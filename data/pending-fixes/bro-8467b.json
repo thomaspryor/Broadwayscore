@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-8467b",
+  "planId": "9eb8793e-db2a-4411-9f52-40528d691fe3",
+  "status": "partial",
+  "createdAt": "2026-11-29T01:36:45.771Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8467: retire Carrie (Oceanside volunteer) and Michael K (wrong-year) regional rows",
+    "steps": [
+      "retire-show",
+      "retire-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retire-show",
+        "id": "carrie-the-musical-regional-2026",
+        "expectTitle": "Carrie: The Musical",
+        "regionalNonProduction": true,
+        "kind": "non-professional",
+        "evidenceUrl": "https://patch.com/california/oceanside-camppendleton/curtain-rises-again-oceanside-s-historic-brooks-theater",
+        "reason": "Oceanside Theatre Company runs the Sunshine Brooks Theatre as a volunteer community company (BRO-8467)",
+        "blockTitleVenue": false
+      },
+      {
+        "type": "retire-show",
+        "id": "life-and-times-of-michael-k-regional-2027",
+        "expectTitle": "Life & Times of Michael K",
+        "regionalNonProduction": true,
+        "kind": "wrong-year",
+        "evidenceUrl": "https://artsemerson.org/2025/01",
+        "reason": "ArtsEmerson ran this production in January 2025; the 2027 row is a wrong-year duplicate (BRO-8467)",
+        "blockTitleVenue": false
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T01:46:04.439Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired carrie-the-musical-regional-2026 (\"Carrie: The Musical\" @ Sunshine Brooks Theatre, Oceanside, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": false,
+      "reason": "retire-show life-and-times-of-michael-k-regional-2027: wrong-year needs a never-opened (upcoming/announced or future-dated) row, status is \"closed\""
+    }
+  ],
+  "executedIn": "ci"
+}

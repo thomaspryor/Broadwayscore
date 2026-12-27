@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-8622",
+  "planId": "d6a9a6ef-8bdb-401c-9eec-f38e9e45bab4",
+  "status": "applied",
+  "createdAt": "2026-12-01T20:58:11.611Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8622: aida-off-broadway-2027 is the Met's spring 2027 revival of Michael Mayer's Dec 2024 production (Playbill/Bachtrack/Met listings); set isRevival true to clear revival-unverified evidence hit",
+    "steps": [
+      "shows.json: aida-off-broadway-2027.isRevival"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "aida-off-broadway-2027",
+        "field": "isRevival",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: aida-off-broadway-2027.isRevival"
+      }
+    ]
+  },
+  "executedAt": "2026-12-01T21:08:32.715Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for aida-off-broadway-2027 (tags: [\"revival\"])"
+    }
+  ],
+  "executedIn": "ci"
+}

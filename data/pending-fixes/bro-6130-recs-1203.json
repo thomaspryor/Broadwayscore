@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-6130-recs-1203",
+  "planId": "56ee639d-681a-4188-a5d9-337ebd5ba729",
+  "status": "applied",
+  "createdAt": "2026-12-04T04:31:59.813Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "The Recs Speculations review: stored 5/5 from the headline star run, but the critic's verdict line reads 4 stars. Set humanReviewScore 80 (4-star band 71-90). Found by the 2026-12-03 opening-night watch (Kilgallen had the same headline-vs-verdict mismatch).",
+    "steps": [
+      "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json: humanReviewScore",
+      "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json: humanReviewNote"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json",
+        "field": "humanReviewScore",
+        "oldValue": null,
+        "newValue": 80,
+        "description": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json: humanReviewScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json",
+        "field": "humanReviewNote",
+        "oldValue": null,
+        "newValue": "The Recs verdict line reads 4 stars; headline shows 5 stars. Score set inside the 4-star band.",
+        "description": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json: humanReviewNote"
+      }
+    ]
+  },
+  "executedAt": "2026-12-04T05:19:58.842Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json humanReviewScore: null -> 80"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json humanReviewNote: null -> \"The Recs verdict line reads 4 stars; headline shows 5 stars. Score set inside the 4-star band.\""
+    }
+  ],
+  "executedIn": "ci"
+}

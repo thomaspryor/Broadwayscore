@@ -1,0 +1,871 @@
+{
+  "issueNumber": "bro-9879-we-1819-b",
+  "planId": "04741c7e-c544-42ff-a8c5-14d978822fdb",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:27.591Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2018-2019 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append gently-down-the-stream-off-west-end-2019 (Park Theatre, 2019-02-13 to 2019-03-16)",
+      "Append the-trick-off-west-end-2019 (Bush Theatre, 2019-02-19 to 2019-03-23)",
+      "Append the-son-off-west-end-2019 (Kiln Theatre, 2019-02-20 to 2019-04-06)",
+      "Append and-the-rest-of-me-floats-off-west-end-2019 (Bush Theatre, 2019-02-20 to 2019-03-16)",
+      "Append alys-always-off-west-end-2019 (Bridge Theatre, 2019-02-25 to 2019-03-30)",
+      "Append the-phlebotomist-off-west-end-2019 (Hampstead Theatre, 2019-03-19 to 2019-04-20)",
+      "Append little-miss-sunshine-off-west-end-2019 (Arcola Theatre, 2019-03-21 to 2019-05-11)",
+      "Append cry-havoc-off-west-end-2019 (Park Theatre, 2019-03-27 to 2019-04-20)",
+      "Append going-through-off-west-end-2019 (Bush Theatre, 2019-03-28 to 2019-04-27)",
+      "Append mouthpiece-off-west-end-2019 (Soho Theatre, 2019-04-02 to 2019-05-04)",
+      "Append intra-muros-off-west-end-2019 (Park Theatre, 2019-04-03 to 2019-05-04)",
+      "Append sweet-charity-off-west-end-2019 (Donmar Warehouse, 2019-04-06 to 2019-06-08)",
+      "Append a-german-life-off-west-end-2019 (Bridge Theatre, 2019-04-06 to 2019-05-11)",
+      "Append three-sisters-off-west-end-2019 (Almeida Theatre, 2019-04-08 to 2019-06-01)",
+      "Append jude-off-west-end-2019 (Hampstead Theatre, 2019-04-23 to 2019-06-01)",
+      "Append the-half-god-of-rainfall-off-west-end-2019 (Kiln Theatre, 2019-04-25 to 2019-05-17)",
+      "Append out-of-water-off-west-end-2019 (Orange Tree Theatre, 2019-04-27 to 2019-06-01)",
+      "Append class-off-west-end-2019 (Bush Theatre, 2019-05-07 to 2019-06-01)",
+      "Append the-glass-menagerie-off-west-end-2019 (Arcola Theatre, 2019-05-23 to 2019-07-13)",
+      "Append wife-off-west-end-2019 (Kiln Theatre, 2019-05-30 to 2019-07-06)",
+      "Append a-midsummer-nights-dream-off-west-end-2019 (Bridge Theatre, 2019-06-03 to 2019-08-31)",
+      "Append while-the-sun-shines-off-west-end-2019 (Orange Tree Theatre, 2019-06-07 to 2019-07-27)",
+      "Append strange-fruit-off-west-end-2019 (Bush Theatre, 2019-06-12 to 2019-07-27)",
+      "Append napoli-brooklyn-off-west-end-2019 (Park Theatre, 2019-06-13 to 2019-07-13)",
+      "Append the-hunt-off-west-end-2019 (Almeida Theatre, 2019-06-17 to 2019-08-03)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "gently-down-the-stream-off-west-end-2019",
+          "title": "Gently Down the Stream",
+          "slug": "gently-down-the-stream-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-02-13",
+          "openingDate": "2019-02-13",
+          "closingDate": "2019-03-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.260Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/gently-down-the-stream_178109/",
+            "https://www.whatsonstage.com/news/review-gently-down-the-stream-park-theatre_48540/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-trick-off-west-end-2019",
+          "title": "The Trick",
+          "slug": "the-trick-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-02-19",
+          "openingDate": "2019-02-19",
+          "closingDate": "2019-03-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.309Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-trick_180957/",
+            "https://www.whatsonstage.com/news/review-the-trick-bush-theatre_48587/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-son-off-west-end-2019",
+          "title": "The Son",
+          "slug": "the-son-off-west-end-2019",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2019-02-20",
+          "openingDate": "2019-02-20",
+          "closingDate": "2019-04-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.369Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-son_164406/",
+            "https://www.whatsonstage.com/news/review-the-son-kiln-theatre_48594/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "and-the-rest-of-me-floats-off-west-end-2019",
+          "title": "And The Rest of Me Floats",
+          "slug": "and-the-rest-of-me-floats-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-02-20",
+          "openingDate": "2019-02-20",
+          "closingDate": "2019-03-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.433Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/and-the-rest-of-me-floats_180955/",
+            "https://www.whatsonstage.com/news/review-and-the-rest-of-me-floats-bush-theatre_48578/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "alys-always-off-west-end-2019",
+          "title": "Alys Always",
+          "slug": "alys-always-off-west-end-2019",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2019-02-25",
+          "openingDate": "2019-02-25",
+          "closingDate": "2019-03-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.485Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/alys-always_160701/",
+            "https://www.whatsonstage.com/news/review-alys-always-bridge-theatre_48639/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-phlebotomist-off-west-end-2019",
+          "title": "The Phlebotomist",
+          "slug": "the-phlebotomist-off-west-end-2019",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2019-03-19",
+          "openingDate": "2019-03-19",
+          "closingDate": "2019-04-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.532Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-phlebotomist_186509/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "little-miss-sunshine-off-west-end-2019",
+          "title": "Little Miss Sunshine",
+          "slug": "little-miss-sunshine-off-west-end-2019",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2019-03-21",
+          "openingDate": "2019-03-21",
+          "closingDate": "2019-05-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.582Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/little-miss-sunshine_179359/",
+            "https://www.whatsonstage.com/news/review-little-miss-sunshine-arcola-theatre_48807/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "cry-havoc-off-west-end-2019",
+          "title": "Cry Havoc",
+          "slug": "cry-havoc-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-03-27",
+          "openingDate": "2019-03-27",
+          "closingDate": "2019-04-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.634Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/cry-havoc_178124/",
+            "https://www.whatsonstage.com/news/review-cry-havoc-park-theatre_48797/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "going-through-off-west-end-2019",
+          "title": "Going Through",
+          "slug": "going-through-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-03-28",
+          "openingDate": "2019-03-28",
+          "closingDate": "2019-04-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.681Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/going-through_180951/",
+            "https://www.whatsonstage.com/news/review-going-through-bush-theatre_48824/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "mouthpiece-off-west-end-2019",
+          "title": "Mouthpiece",
+          "slug": "mouthpiece-off-west-end-2019",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2019-04-02",
+          "openingDate": "2019-04-02",
+          "closingDate": "2019-05-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.736Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mouthpiece_189052/",
+            "https://www.whatsonstage.com/news/review-mouthpiece-soho-theatre_48834/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "intra-muros-off-west-end-2019",
+          "title": "Intra Muros",
+          "slug": "intra-muros-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-04-03",
+          "openingDate": "2019-04-03",
+          "closingDate": "2019-05-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.805Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/intra-muros_178119/",
+            "https://www.whatsonstage.com/news/review-intra-muros-park-theatre_48848/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "sweet-charity-off-west-end-2019",
+          "title": "Sweet Charity",
+          "slug": "sweet-charity-off-west-end-2019",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2019-04-06",
+          "openingDate": "2019-04-06",
+          "closingDate": "2019-06-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.862Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/sweet-charity_188605/",
+            "https://www.whatsonstage.com/news/review-sweet-charity-donmar-warehouse_48914/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-german-life-off-west-end-2019",
+          "title": "A German Life",
+          "slug": "a-german-life-off-west-end-2019",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2019-04-06",
+          "openingDate": "2019-04-06",
+          "closingDate": "2019-05-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.920Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-german-life_189917/",
+            "https://www.whatsonstage.com/news/review-a-german-life-bridge-theatre_48886/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "three-sisters-off-west-end-2019",
+          "title": "Three Sisters",
+          "slug": "three-sisters-off-west-end-2019",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2019-04-08",
+          "openingDate": "2019-04-08",
+          "closingDate": "2019-06-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.977Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/three-sisters_176390/",
+            "https://www.whatsonstage.com/news/review-three-sisters-almeida-theatre_48905/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "jude-off-west-end-2019",
+          "title": "Jude",
+          "slug": "jude-off-west-end-2019",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2019-04-23",
+          "openingDate": "2019-04-23",
+          "closingDate": "2019-06-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.046Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/jude_191743/",
+            "https://www.whatsonstage.com/news/review-jude-hampstead-theatre_49002/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-half-god-of-rainfall-off-west-end-2019",
+          "title": "The Half God of Rainfall",
+          "slug": "the-half-god-of-rainfall-off-west-end-2019",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2019-04-25",
+          "openingDate": "2019-04-25",
+          "closingDate": "2019-05-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.132Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-half-god-of-rainfall_174601/",
+            "https://www.whatsonstage.com/news/review-the-half-god-of-rainfall-kiln-theatre_48977/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "out-of-water-off-west-end-2019",
+          "title": "Out of Water",
+          "slug": "out-of-water-off-west-end-2019",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2019-04-27",
+          "openingDate": "2019-04-27",
+          "closingDate": "2019-06-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.206Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/out-of-water_182760/",
+            "https://www.whatsonstage.com/news/review-out-of-water-orange-tree-theatre_48980/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "class-off-west-end-2019",
+          "title": "Class",
+          "slug": "class-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-05-07",
+          "openingDate": "2019-05-07",
+          "closingDate": "2019-06-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.266Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/class_180953/",
+            "https://www.whatsonstage.com/news/review-class-bush-theatre_49043/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-glass-menagerie-off-west-end-2019",
+          "title": "The Glass Menagerie",
+          "slug": "the-glass-menagerie-off-west-end-2019",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2019-05-23",
+          "openingDate": "2019-05-23",
+          "closingDate": "2019-07-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.323Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-glass-menagerie_187667/",
+            "https://www.whatsonstage.com/news/review-the-glass-menagerie-arcola-theatre_49167/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "wife-off-west-end-2019",
+          "title": "Wife",
+          "slug": "wife-off-west-end-2019",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2019-05-30",
+          "openingDate": "2019-05-30",
+          "closingDate": "2019-07-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.375Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/wife_164405/",
+            "https://www.whatsonstage.com/news/review-wife-kiln-theatre_49195/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-midsummer-nights-dream-off-west-end-2019",
+          "title": "A Midsummer Night's Dream",
+          "slug": "a-midsummer-nights-dream-off-west-end-2019",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2019-06-03",
+          "openingDate": "2019-06-03",
+          "closingDate": "2019-08-31",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.424Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-midsummer-nights-dream_177971/",
+            "https://www.whatsonstage.com/news/review-a-midsummer-nights-dream-bridge-theatre_49239/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "while-the-sun-shines-off-west-end-2019",
+          "title": "While the Sun Shines",
+          "slug": "while-the-sun-shines-off-west-end-2019",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2019-06-07",
+          "openingDate": "2019-06-07",
+          "closingDate": "2019-07-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.500Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/while-the-sun-shines_182748/",
+            "https://www.whatsonstage.com/news/review-while-the-sun-shines-orange-tree-theatre_49241/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "strange-fruit-off-west-end-2019",
+          "title": "Strange Fruit",
+          "slug": "strange-fruit-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-06-12",
+          "openingDate": "2019-06-12",
+          "closingDate": "2019-07-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.580Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/strange-fruit_180956/",
+            "https://www.whatsonstage.com/news/review-strange-fruit-bush-theatre_49284/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "napoli-brooklyn-off-west-end-2019",
+          "title": "Napoli Brooklyn",
+          "slug": "napoli-brooklyn-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-06-13",
+          "openingDate": "2019-06-13",
+          "closingDate": "2019-07-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.639Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/napoli-brooklyn_178115/",
+            "https://www.whatsonstage.com/news/review-napoli-brooklyn-park-theatre_49283/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-hunt-off-west-end-2019",
+          "title": "The Hunt",
+          "slug": "the-hunt-off-west-end-2019",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2019-06-17",
+          "openingDate": "2019-06-17",
+          "closingDate": "2019-08-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.689Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-hunt_176388/",
+            "https://www.whatsonstage.com/news/review-the-hunt-almeida-theatre_49348/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T17:18:17.756Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added gently-down-the-stream-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-trick-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-son-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added and-the-rest-of-me-floats-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added alys-always-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-phlebotomist-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-miss-sunshine-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cry-havoc-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added going-through-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mouthpiece-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added intra-muros-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sweet-charity-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-german-life-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added three-sisters-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jude-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-half-god-of-rainfall-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added out-of-water-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added class-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-glass-menagerie-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wife-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-midsummer-nights-dream-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added while-the-sun-shines-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added strange-fruit-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added napoli-brooklyn-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-hunt-off-west-end-2019"
+    }
+  ],
+  "executedIn": "ci"
+}

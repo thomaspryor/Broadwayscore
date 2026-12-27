@@ -1,0 +1,104 @@
+{
+  "issueNumber": "bro-5823",
+  "planId": "bro-5823-outlet-hygiene-2026-12-09",
+  "status": "applied",
+  "createdAt": "2026-12-09T02:41:23.950Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Re-attribute three reviews filed under look-alike outlets (Deadline, Marquee) to their real publications, register Buffalo Hive, and drop a review copy hosted on a real-estate agent site.",
+    "steps": [
+      "Relabel the Deadline Detroit review from deadline to deadline-detroit",
+      "Re-file two MarqueeByMarquee reviews: delete the copies under marquee and re-ingest the same URLs, which now resolve to marqueebymarquis",
+      "Block and delete the Outsiders tour review copy on a realtor website (not a theatre outlet; the critic writes for Times of San Diego)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "motown-the-musical-2013/deadline--joe-lapointe.json",
+        "field": "outletId",
+        "oldValue": "deadline",
+        "newValue": "deadline-detroit",
+        "description": "Deadline Detroit (deadlinedetroit.com) is a Detroit local news site, not Deadline (deadline.com)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "spamalot-tour-2025/marquee--cate-marquis.json",
+        "destinationPath": null,
+        "description": "Remove the copy filed under Marquee TV; the next step re-ingests the same page under MarqueeByMarquee (the stored outlet label cannot be edited, so a relabel is refused)"
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=spamalot-tour-2025 --url=https://marqueebymarquis.com/2026/05/spamalot-musical-at-fox-theater-review/"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-outsiders-tour-2025/marquee--cate-marquis.json",
+        "destinationPath": null,
+        "description": "Remove the copy filed under Marquee TV; the next step re-ingests the same page under MarqueeByMarquee (the stored outlet label cannot be edited, so a relabel is refused)"
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=the-outsiders-tour-2025 --url=https://marqueebymarquis.com/2026/01/the-outsiders-musical-at-fox-theater-review/"
+      },
+      {
+        "type": "run-script",
+        "script": "block-review.js",
+        "args": "--show=the-outsiders-tour-2025 --url=https://www.marciesandsrealtor.com/blog/review--tremendous-homecoming-for--the-outsiders--musical-tour --reason=BRO-5823-review-copy-on-a-real-estate-agent-site"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-outsiders-tour-2025/marciesandsrealtor--drew-sitton.json",
+        "destinationPath": null,
+        "description": "Delete the review copy hosted on a real-estate agent website; it is not a theatre outlet and the poller blocklist entry keeps it from returning."
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T04:09:51.672Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "motown-the-musical-2013/deadline--joe-lapointe.json outletId: \"deadline\" -> \"deadline-detroit\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted spamalot-tour-2025/marquee--cate-marquis.json"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-outsiders-tour-2025/marquee--cate-marquis.json"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran block-review.js successfully"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-outsiders-tour-2025/marciesandsrealtor--drew-sitton.json"
+    }
+  ],
+  "executedIn": "ci"
+}

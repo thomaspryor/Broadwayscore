@@ -1,0 +1,76 @@
+{
+  "issueNumber": "bro-9639-b",
+  "planId": "55bd2048-386c-4364-9689-30f61dc1e827",
+  "status": "applied",
+  "createdAt": "2026-12-19T22:34:20.656Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9639: cut script/CSS residue from 276 stored review texts, classify DC Theatre Scene listing page as not_a_review",
+    "steps": [
+      "Cut inline page script/CSS residue from the remaining stored review texts (276 rows). No review text in this plan.",
+      "BRO-9639: marker required before isNonReview can be set.",
+      "BRO-9639: URL is a DC Theatre Scene show listing page (/show/madama-butterfly), not a review.",
+      "BRO-9639: listing page classified not_a_review (was wrong_production)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Cut inline page script/CSS residue from the remaining stored review texts (276 rows). No review text in this plan.",
+        "script": "strip-script-residue.js",
+        "args": "--apply --expect=276"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "madama-butterfly-regional-2026/dctheatrescene--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): DC Theatre Scene show listing page, no byline or critique",
+        "description": "BRO-9639: marker required before isNonReview can be set."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "madama-butterfly-regional-2026/dctheatrescene--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9639: URL is a DC Theatre Scene show listing page (/show/madama-butterfly), not a review."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "madama-butterfly-regional-2026/dctheatrescene--unknown.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": "not_a_review",
+        "description": "BRO-9639: listing page classified not_a_review (was wrong_production)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-19T22:44:40.855Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-script-residue.js successfully"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "madama-butterfly-regional-2026/dctheatrescene--unknown.json isNonReviewReason: null -> \"manual (not a review): DC Theatre Scene show listing page, no byline or critique\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "madama-butterfly-regional-2026/dctheatrescene--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "madama-butterfly-regional-2026/dctheatrescene--unknown.json rejectionReason: \"wrong_production\" -> \"not_a_review\""
+    }
+  ],
+  "executedIn": "ci"
+}

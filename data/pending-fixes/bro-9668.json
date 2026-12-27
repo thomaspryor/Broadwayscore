@@ -1,0 +1,65 @@
+{
+  "issueNumber": "bro-9668",
+  "planId": "06c29365-6271-443d-aa3e-a2b4f3171c31",
+  "status": "applied",
+  "createdAt": "2026-12-20T15:50:00.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add Cirque Alice (Royal Festival Hall, West End market) so its roundup reviews stop counting as missing from shows.json (BRO-9668).",
+    "steps": [
+      "Add Cirque Alice (Royal Festival Hall)"
+    ],
+    "riskLevel": "medium",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-9668: add Cirque Alice at the Royal Festival Hall (2026-12-12..2027-01-03; sources: Southbank Centre listing, Theatre Weekly); its roundup reviews are on westendtheatre.com.",
+        "show": {
+          "id": "cirque-alice-west-end-2026",
+          "title": "Cirque Alice",
+          "slug": "cirque-alice-west-end-2026",
+          "venue": "Royal Festival Hall",
+          "openingDate": "2026-12-15",
+          "closingDate": "2027-01-03",
+          "previewsStartDate": "2026-12-12",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "west-end",
+          "market": "west-end",
+          "season": "2026-2027",
+          "tags": [],
+          "images": {
+            "thumbnail": null,
+            "poster": null,
+            "hero": null
+          },
+          "synopsis": "European premiere of the Alice in Wonderland circus production, at the Southbank Centre's Royal Festival Hall.",
+          "openingDateSource": "venue-listing",
+          "discoverySource": "digest-bro-9668",
+          "evidenceUrls": [
+            "https://www.southbankcentre.co.uk/whats-on/cirque-alice/",
+            "https://theatreweekly.com/first-look-at-cirque-alice-as-european-premiere-opens-at-southbank-centre/",
+            "https://www.westendtheatre.com/349531/news/cirque-alice-to-have-european-premiere-at-londons-royal-festival-hall-this-christmas/"
+          ],
+          "theaterAddress": "Belvedere Road, London SE1 8XX",
+          "ticketLinks": [],
+          "cast": [],
+          "creativeTeam": []
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-20T15:53:39.223Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cirque-alice-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

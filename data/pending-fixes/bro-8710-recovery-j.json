@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-j",
+  "planId": "b0b20f27-1684-41d3-ad3a-36b098cff280",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 10 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 43573, date 2025-02-27T04:50:25; matching link https://aroundthetownchicago.com/theatre-reviews/joseph-and-the-amazing-technicolor-dreamcoat-7/",
+      "BRO-8710: WordPress post 33510, date 2022-10-26T20:38:28; matching link https://aroundthetownchicago.com/theatre-reviews/julius-caesar-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 40038, date 2024-05-06T02:01:01; matching link https://aroundthetownchicago.com/theatre-reviews/jump-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/04/hope-and-healing/",
+      "BRO-8710: WordPress post 38290, date 2023-12-11T02:12:05; matching link https://aroundthetownchicago.com/cabaret/just-one-of-those-things-the-nat-king-cole-story-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 51420, date 2026-09-20T06:01:50; matching link https://aroundthetownchicago.com/theatre-reviews/kowalski/",
+      "BRO-8710: WordPress post 48490, date 2026-02-22T04:57:58; matching link https://aroundthetownchicago.com/theatre-reviews/kubrickian-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 30772, date 2022-03-13T02:46:16; matching link https://aroundthetownchicago.com/theatre-reviews/la-cage-aux-folles-3/",
+      "BRO-8710: WordPress post 34774, date 2023-02-06T17:05:53; matching link https://aroundthetownchicago.com/theatre-reviews/lady-day-at-emersons-bar-and-grill-reviewed-by-julia-w-rathe-and-frank-meccia/",
+      "BRO-8710: WordPress post 31453, date 2022-05-03T03:17:27; matching link https://aroundthetownchicago.com/theatre-reviews/last-hermanos-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 35250, date 2023-03-14T12:15:29; matching link https://aroundthetownchicago.com/theatre-reviews/layalina/",
+      "BRO-8710: WordPress post 42900, date 2024-12-21T05:06:34; matching link https://aroundthetownchicago.com/theatre-reviews/legally-blonde-the-musical/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5740-legally-blonde-at-north-shore-center-for-the-performing-arts-blonde-ambition-takes-center-stage-in-skokie.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/12/what-you-want/",
+      "BRO-8710: WordPress post 28525, date 2021-06-21T06:42:23; matching link https://aroundthetownchicago.com/theatre-reviews/legends-of-the-50s-and-60s-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 42319, date 2024-11-05T15:18:29; matching link https://aroundthetownchicago.com/theatre-reviews/leroy-and-lucy-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 41127, date 2024-08-04T04:30:05; matching link https://aroundthetownchicago.com/theatre-reviews/les-miserables-7/",
+      "BRO-8710: WordPress post 32114, date 2022-06-23T03:55:25; matching link https://aroundthetownchicago.com/theatre-reviews/life-after/",
+      "BRO-8710: WordPress post 40698, date 2024-06-24T03:35:41; matching link https://aroundthetownchicago.com/theatre-reviews/little-bear-ridge-road/",
+      "BRO-8710: WordPress post 33000, date 2022-09-19T14:16:43; matching link https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-reviewed-by-edie-reese/",
+      "BRO-8710: WordPress post 37010, date 2023-09-09T13:00:06; matching link https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-5/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/dont-feed-the-plant-2/",
+      "BRO-8710: WordPress post 42047, date 2024-10-26T03:36:13; matching link https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-6/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5678-botanical-bedlam-music-theatre-works-little-shop-of-horrors-thrills-with-campy-delight.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/10/dont-feed-the-plant-3/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "joseph-and-the-amazing-technicolor-dreamcoat-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-27",
+        "description": "BRO-8710: WordPress post 43573, date 2025-02-27T04:50:25; matching link https://aroundthetownchicago.com/theatre-reviews/joseph-and-the-amazing-technicolor-dreamcoat-7/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "julius-caesar-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-10-26",
+        "description": "BRO-8710: WordPress post 33510, date 2022-10-26T20:38:28; matching link https://aroundthetownchicago.com/theatre-reviews/julius-caesar-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jump-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-06",
+        "description": "BRO-8710: WordPress post 40038, date 2024-05-06T02:01:01; matching link https://aroundthetownchicago.com/theatre-reviews/jump-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jump-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-24",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/04/hope-and-healing/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "just-one-of-those-things-and-more-the-nat-king-cole-story-regional-2023/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-12-11",
+        "description": "BRO-8710: WordPress post 38290, date 2023-12-11T02:12:05; matching link https://aroundthetownchicago.com/cabaret/just-one-of-those-things-the-nat-king-cole-story-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "kowalski-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-20",
+        "description": "BRO-8710: WordPress post 51420, date 2026-09-20T06:01:50; matching link https://aroundthetownchicago.com/theatre-reviews/kowalski/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "kubrickian-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-22",
+        "description": "BRO-8710: WordPress post 48490, date 2026-02-22T04:57:58; matching link https://aroundthetownchicago.com/theatre-reviews/kubrickian-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "la-cage-aux-folles-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-13",
+        "description": "BRO-8710: WordPress post 30772, date 2022-03-13T02:46:16; matching link https://aroundthetownchicago.com/theatre-reviews/la-cage-aux-folles-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "lady-day-at-emersons-bar-and-grill-regional-2023/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-02-06",
+        "description": "BRO-8710: WordPress post 34774, date 2023-02-06T17:05:53; matching link https://aroundthetownchicago.com/theatre-reviews/lady-day-at-emersons-bar-and-grill-reviewed-by-julia-w-rathe-and-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "last-hermanos-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-03",
+        "description": "BRO-8710: WordPress post 31453, date 2022-05-03T03:17:27; matching link https://aroundthetownchicago.com/theatre-reviews/last-hermanos-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "layalina-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-14",
+        "description": "BRO-8710: WordPress post 35250, date 2023-03-14T12:15:29; matching link https://aroundthetownchicago.com/theatre-reviews/layalina/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legally-blonde-the-musical-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-12-21",
+        "description": "BRO-8710: WordPress post 42900, date 2024-12-21T05:06:34; matching link https://aroundthetownchicago.com/theatre-reviews/legally-blonde-the-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legally-blonde-the-musical-regional-2024/buzznews--cj-burroughs.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-12-24",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5740-legally-blonde-at-north-shore-center-for-the-performing-arts-blonde-ambition-takes-center-stage-in-skokie.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legally-blonde-the-musical-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-12-22",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/12/what-you-want/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legends-of-the-50s-and-60s-greatest-hits-regional-2021/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-06-21",
+        "description": "BRO-8710: WordPress post 28525, date 2021-06-21T06:42:23; matching link https://aroundthetownchicago.com/theatre-reviews/legends-of-the-50s-and-60s-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "leroy-and-lucy-regional-2024/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-05",
+        "description": "BRO-8710: WordPress post 42319, date 2024-11-05T15:18:29; matching link https://aroundthetownchicago.com/theatre-reviews/leroy-and-lucy-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-04",
+        "description": "BRO-8710: WordPress post 41127, date 2024-08-04T04:30:05; matching link https://aroundthetownchicago.com/theatre-reviews/les-miserables-7/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "life-after-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-06-23",
+        "description": "BRO-8710: WordPress post 32114, date 2022-06-23T03:55:25; matching link https://aroundthetownchicago.com/theatre-reviews/life-after/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-bear-ridge-road-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-24",
+        "description": "BRO-8710: WordPress post 40698, date 2024-06-24T03:35:41; matching link https://aroundthetownchicago.com/theatre-reviews/little-bear-ridge-road/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-shop-of-horrors-regional-2022/around-the-town-chicago--edie-reese.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-09-19",
+        "description": "BRO-8710: WordPress post 33000, date 2022-09-19T14:16:43; matching link https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-reviewed-by-edie-reese/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-shop-of-horrors-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-09",
+        "description": "BRO-8710: WordPress post 37010, date 2023-09-09T13:00:06; matching link https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-5/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-shop-of-horrors-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-12",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/dont-feed-the-plant-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-shop-of-horrors-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-26",
+        "description": "BRO-8710: WordPress post 42047, date 2024-10-26T03:36:13; matching link https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-6/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-shop-of-horrors-regional-2024/buzznews--kimberly-katz.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-29",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5678-botanical-bedlam-music-theatre-works-little-shop-of-horrors-thrills-with-campy-delight.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-shop-of-horrors-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-28",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/10/dont-feed-the-plant-3/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T07:07:44.744Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "joseph-and-the-amazing-technicolor-dreamcoat-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-02-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "julius-caesar-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-10-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jump-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-05-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jump-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-04-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "just-one-of-those-things-and-more-the-nat-king-cole-story-regional-2023/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2023-12-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kowalski-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-09-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kubrickian-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-02-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "la-cage-aux-folles-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-03-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "lady-day-at-emersons-bar-and-grill-regional-2023/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2023-02-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "last-hermanos-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-05-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "layalina-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-03-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "legally-blonde-the-musical-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-12-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "legally-blonde-the-musical-regional-2024/buzznews--cj-burroughs.json publishDate: null -> \"2024-12-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "legally-blonde-the-musical-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-12-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "legends-of-the-50s-and-60s-greatest-hits-regional-2021/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2021-06-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "leroy-and-lucy-regional-2024/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2024-11-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-08-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "life-after-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-06-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-bear-ridge-road-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-06-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-shop-of-horrors-regional-2022/around-the-town-chicago--edie-reese.json publishDate: null -> \"2022-09-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-shop-of-horrors-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-09-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-shop-of-horrors-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-09-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-shop-of-horrors-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-10-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-shop-of-horrors-regional-2024/buzznews--kimberly-katz.json publishDate: null -> \"2024-10-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-shop-of-horrors-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-10-28\""
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,113 @@
+{
+  "issueNumber": "bro-7976-t1226",
+  "planId": "8bade467-09ed-49af-8f94-8f183f148203",
+  "status": "applied",
+  "createdAt": "2026-12-26T13:06:29.511Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Official ticket pages for two open Chicago-area shows; Spamilton tour art from its April 2027 venue page; Souvenir Evanston gets its own theatre's art (it showed a Philadelphia staging's)",
+    "steps": [
+      "shows.json: souvenir-regional-2026.officialUrl",
+      "shows.json: souvenir-regional-2026.images",
+      "shows.json: hairspray-regional-2026-north-shore-center-for-the-performing-arts.officialUrl",
+      "shows.json: spamilton-an-american-parody-tour-2018.images",
+      "shows.json: spamilton-an-american-parody-tour-2018.officialUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "souvenir-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://theo-u.com/souvenir/",
+        "description": "shows.json: souvenir-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "souvenir-regional-2026",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/souvenir-regional-2026/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/souvenir-regional-2026/thumbnail.jpg",
+          "poster": "/images/shows/souvenir-regional-2026/poster.jpg",
+          "hero": null
+        },
+        "description": "shows.json: souvenir-regional-2026.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.musictheaterworks.com/2026-season/hairspray/",
+        "description": "shows.json: hairspray-regional-2026-north-shore-center-for-the-performing-arts.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spamilton-an-american-parody-tour-2018",
+        "field": "images",
+        "oldValue": {
+          "hero": null,
+          "thumbnail": null,
+          "poster": null
+        },
+        "newValue": {
+          "hero": null,
+          "thumbnail": "/images/shows/spamilton-an-american-parody-tour-2018/thumbnail.jpg",
+          "poster": null
+        },
+        "description": "shows.json: spamilton-an-american-parody-tour-2018.images"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spamilton-an-american-parody-tour-2018",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.lewisfamilyplayhouse.com/events/spamilton-american-parody",
+        "description": "shows.json: spamilton-an-american-parody-tour-2018.officialUrl"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T13:29:44.438Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for souvenir-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for souvenir-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for hairspray-regional-2026-north-shore-center-for-the-performing-arts"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for spamilton-an-american-parody-tour-2018"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for spamilton-an-american-parody-tour-2018"
+    }
+  ],
+  "executedIn": "ci"
+}

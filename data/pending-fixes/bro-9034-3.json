@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9034-3",
+  "planId": "12dd2296-b3e8-4378-bd65-bcbc7f88b4fb",
+  "status": "pending",
+  "createdAt": "2026-12-18T16:59:20.976Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct the Metro byline and mark its shorter duplicate",
+    "steps": [
+      "million-dollar-quartet-west-end-2011/metro-uk--arwa-haider.json: duplicateOf",
+      "million-dollar-quartet-west-end-2011/metro-uk--dollar-quartet-this-west-end.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "million-dollar-quartet-west-end-2011/metro-uk--arwa-haider.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "metro-uk--dollar-quartet-this-west-end.json",
+        "description": "million-dollar-quartet-west-end-2011/metro-uk--arwa-haider.json: duplicateOf"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "million-dollar-quartet-west-end-2011/metro-uk--dollar-quartet-this-west-end.json",
+        "field": "criticName",
+        "oldValue": "Dollar Quartet. This West End",
+        "newValue": "Arwa Haider",
+        "description": "million-dollar-quartet-west-end-2011/metro-uk--dollar-quartet-this-west-end.json: criticName"
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "issueNumber": "bro-9879-cable",
+  "planId": "30651e1b-c092-40b3-8065-6b3fed390f10",
+  "status": "applied",
+  "createdAt": "2026-12-26T08:53:20.735Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9879: Cable Street 2024 page covers its February premiere as well as the September return",
+    "steps": [
+      "BRO-9879: the 2024 run opened at Southwark Playhouse Borough on 16 Feb 2024 and returned to the Elephant in September; one page covers both",
+      "BRO-9879: the 2024 run opened at Southwark Playhouse Borough on 16 Feb 2024 and returned to the Elephant in September; one page covers both",
+      "BRO-9879: the 2024 run opened at Southwark Playhouse Borough on 16 Feb 2024 and returned to the Elephant in September; one page covers both"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cable-street-off-west-end-2024",
+        "field": "previewsStartDate",
+        "oldValue": "2024-09-06",
+        "newValue": "2024-02-16",
+        "description": "BRO-9879: the 2024 run opened at Southwark Playhouse Borough on 16 Feb 2024 and returned to the Elephant in September; one page covers both"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cable-street-off-west-end-2024",
+        "field": "venue",
+        "oldValue": "Southwark Playhouse Elephant",
+        "newValue": "Southwark Playhouse",
+        "description": "BRO-9879: the 2024 run opened at Southwark Playhouse Borough on 16 Feb 2024 and returned to the Elephant in September; one page covers both"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cable-street-off-west-end-2024",
+        "field": "season",
+        "oldValue": "2024-2025",
+        "newValue": "2023-2024",
+        "description": "BRO-9879: the 2024 run opened at Southwark Playhouse Borough on 16 Feb 2024 and returned to the Elephant in September; one page covers both"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T09:07:15.090Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for cable-street-off-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for cable-street-off-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: season updated for cable-street-off-west-end-2024"
+    }
+  ],
+  "executedIn": "ci"
+}

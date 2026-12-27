@@ -1,0 +1,181 @@
+{
+  "generatedAt": "2026-12-22T08:53:13.523Z",
+  "grader": "gpt-5.4-mini (diff only, majority of 3)",
+  "poolSize": 105,
+  "noDiff": 2,
+  "landingsWithoutId": 60,
+  "graded": 8,
+  "rootCause": 8,
+  "spot": 0,
+  "unclear": 0,
+  "share": 100,
+  "calibrationOk": true,
+  "calibration": [
+    {
+      "card": "BRO-7066",
+      "expect": "spot-fix",
+      "got": "spot-fix"
+    },
+    {
+      "card": "BRO-7098",
+      "expect": "root-cause",
+      "got": "root-cause"
+    }
+  ],
+  "items": [
+    {
+      "card": "BRO-9200",
+      "grade": "root-cause",
+      "confidence": 0.95,
+      "reason": "The change adds a retention-horizon detector and wires it into the never-run workflow check so workflows with zero visible runs due to GitHub pruning are systematically exempted, with tests covering the new behavior.",
+      "guardFile": "scripts/lib/workflow-run-coverage.js",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "8f17ef0b6617",
+      "truncated": false,
+      "files": [
+        ".github/workflows/discover-historical-shows.yml",
+        ".github/workflows/verify-existing-reviews.yml",
+        "scripts/audit-workflow-hygiene.js",
+        "scripts/health-check.js",
+        "scripts/lib/workflow-run-coverage.js",
+        "tests/unit/workflow-run-coverage.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-8492",
+      "grade": "root-cause",
+      "confidence": 0.95,
+      "reason": "The change adds a workflow-based exemption with a higher cancel threshold and a test that locks the behavior to the preemption list, preventing this class of false alerts for deliberately preempted workflows.",
+      "guardFile": "scripts/lib/cron-fire-rate.test.mjs",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "fe7127bf38e3",
+      "truncated": false,
+      "files": [
+        "scripts/lib/cron-fire-rate.js",
+        "scripts/lib/cron-fire-rate.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-8490",
+      "grade": "root-cause",
+      "confidence": 0.96,
+      "reason": "The patch adds a generalized helper plus regression tests that encode the class of BRO-8490 cases (fresh automated driver commits and pre-fetched hand/ingest-urls paths) so the defect is prevented across the whole category, not just one instance.",
+      "guardFile": "scripts/lib/opening-grade.test.mjs",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "c786b9533ca3",
+      "truncated": false,
+      "files": [
+        "scripts/lib/opening-grade.js",
+        "scripts/lib/opening-grade.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-9388",
+      "grade": "root-cause",
+      "confidence": 0.95,
+      "reason": "The change adds subject generation that incorporates the current numbers and reminder ordinal, plus tests asserting differing subjects, which prevents the repeated-identical-subject class rather than patching one instance.",
+      "guardFile": "scripts/send-opening-night-broadcast.test.mjs",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "49ce4b81fee4",
+      "truncated": false,
+      "files": [
+        "scripts/lib/broadcast-refresh.js",
+        "scripts/remind-unsent-broadcast-draft.js",
+        "scripts/send-opening-night-broadcast.js",
+        "scripts/send-opening-night-broadcast.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-9389",
+      "grade": "root-cause",
+      "confidence": 0.9,
+      "reason": "The change adds a reusable toneProblems guard and wires it into the draft retry loop, making the ai-tone class of defects fail validation rather than slipping through, with tests covering the new rule.",
+      "guardFile": "scripts/lib/reddit-opening-post.js",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "68ed6ef84203",
+      "truncated": false,
+      "files": [
+        "scripts/draft-reddit-opening-posts.js",
+        "scripts/lib/reddit-opening-post.js",
+        "scripts/lib/reddit-opening-post.test.mjs",
+        "scripts/lib/reddit-owner-tone.test.mjs",
+        "scripts/lib/reddit-post-email.js"
+      ]
+    },
+    {
+      "card": "BRO-9384",
+      "grade": "root-cause",
+      "confidence": 0.95,
+      "reason": "The change adds a regression test that exercises the rejection-path logic for ensemble not_a_review handling, and the implementation broadens the guard to cover the whole class of consensus rejection reasons rather than one hardcoded case.",
+      "guardFile": "scripts/lib/stale-announced-not-a-review.test.mjs",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "0abe7a019468",
+      "truncated": false,
+      "files": [
+        "scripts/lib/stale-announced-audit.js",
+        "scripts/lib/stale-announced-not-a-review.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-9386",
+      "grade": "root-cause",
+      "confidence": 0.96,
+      "reason": "The fix adds per-hour, per-route scanner detection with tests covering burst suppression, real-page traffic, and mixed referers, making the scanner-burst misclassification class much harder to regress.",
+      "guardFile": "scripts/four-oh-four-watch.test.mjs",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "6a03566163c9",
+      "truncated": true,
+      "files": [
+        "scripts/four-oh-four-scanner-burst.test.mjs",
+        "scripts/lib/four-oh-four-watch.js",
+        "scripts/lib/four-oh-four-watch.test.mjs"
+      ]
+    },
+    {
+      "card": "BRO-9367",
+      "grade": "root-cause",
+      "confidence": 0.9,
+      "reason": "The fix adds a general embedded-title recovery path with boundary and multiword-title guards, plus tests covering both recovery and false-positive prevention, so it addresses the whole zero-results class rather than one query.",
+      "guardFile": "tests/unit/zero-results-recovery.test.mjs",
+      "votes": [
+        "root-cause",
+        "root-cause",
+        "root-cause"
+      ],
+      "diffHash": "bc3faaa5cd23",
+      "truncated": false,
+      "files": [
+        "scripts/lib/show-search-match.js",
+        "tests/unit/zero-results-recovery.test.mjs"
+      ]
+    }
+  ]
+}

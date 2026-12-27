@@ -1,0 +1,256 @@
+{
+  "generatedAt": "2026-12-26T08:51:55.468Z",
+  "window": {
+    "since": "2026-12-20",
+    "until": "2026-12-26"
+  },
+  "bannerText": "Spend guard audit (last 7 days): no defects.",
+  "items": [
+    {
+      "title": "bd-circuit-breaker-serp_api1",
+      "detail": "OK: 0 trip day(s); spend n/a (no skip label)"
+    },
+    {
+      "title": "bd-circuit-breaker-web_unlocker2",
+      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips"
+    },
+    {
+      "title": "sb-circuit-breaker",
+      "detail": "DISABLED: ScrapingBee permanently off (plan cancelled); breaker inactive"
+    },
+    {
+      "title": "sb-circuit-breaker-shadow",
+      "detail": "DISABLED: ScrapingBee permanently off (plan cancelled); breaker inactive"
+    },
+    {
+      "title": "sd-circuit-breaker",
+      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows)"
+    },
+    {
+      "title": "Data Validation fallback risk",
+      "detail": "Recorded 0/7 day(s) with BD + Scrapingdog trips (web + SD: 0, SERP + SD: 0, all three: 0). Days: none recorded. Same-day trips do not prove simultaneous outages or ScrapingBee coverage; missing observations can undercount trips."
+    }
+  ],
+  "defects": [],
+  "drifts": [],
+  "guards": [
+    {
+      "key": "bd-circuit-breaker-serp_api1",
+      "alertKey": "guard-audit:bd-serp_api1",
+      "provider": "brightdata",
+      "shadow": false,
+      "verdict": "OK",
+      "days": 0,
+      "dayList": [],
+      "lowerBound": false,
+      "spend": {
+        "note": "n/a (no skip label)"
+      },
+      "drift": {
+        "ceiling": 3500,
+        "source": null,
+        "from": "state",
+        "currentZero": false,
+        "median14d": 33,
+        "drift": false,
+        "note": null
+      }
+    },
+    {
+      "key": "bd-circuit-breaker-web_unlocker2",
+      "alertKey": "guard-audit:bd-web_unlocker2",
+      "provider": "brightdata",
+      "shadow": false,
+      "verdict": "OK",
+      "days": 0,
+      "dayList": [],
+      "lowerBound": false,
+      "spend": {
+        "usd": 0,
+        "rows": 0,
+        "unpriced": 0,
+        "label": "bd-budget",
+        "partialSince": null,
+        "caveat": "'bd-budget' also marks per-run budget skips"
+      },
+      "drift": {
+        "ceiling": 3500,
+        "source": null,
+        "from": "state",
+        "currentZero": false,
+        "median14d": 1746,
+        "drift": false,
+        "note": null
+      }
+    },
+    {
+      "key": "sb-circuit-breaker",
+      "alertKey": "guard-audit:sb",
+      "provider": "scrapingbee",
+      "shadow": false,
+      "verdict": "DISABLED",
+      "days": 0,
+      "dayList": [],
+      "lowerBound": false,
+      "spend": {
+        "usd": 0,
+        "rows": 0,
+        "unpriced": 0,
+        "label": "sb-breaker",
+        "partialSince": null,
+        "caveat": null
+      },
+      "drift": {
+        "ceiling": null,
+        "source": null,
+        "from": null,
+        "currentZero": false,
+        "median14d": null,
+        "drift": false,
+        "note": "provider disabled"
+      }
+    },
+    {
+      "key": "sb-circuit-breaker-shadow",
+      "alertKey": "guard-audit:sb-shadow",
+      "provider": "scrapingbee",
+      "shadow": true,
+      "verdict": "DISABLED",
+      "days": 0,
+      "dayList": [],
+      "lowerBound": false,
+      "spend": {
+        "usd": 0,
+        "rows": 0,
+        "unpriced": 0,
+        "label": "sb-breaker",
+        "partialSince": null,
+        "caveat": null
+      },
+      "drift": {
+        "ceiling": null,
+        "source": null,
+        "from": null,
+        "currentZero": false,
+        "median14d": null,
+        "drift": false,
+        "note": "provider disabled"
+      }
+    },
+    {
+      "key": "sd-circuit-breaker",
+      "alertKey": "guard-audit:sd",
+      "provider": "scrapingdog",
+      "shadow": false,
+      "verdict": "OK",
+      "days": 0,
+      "dayList": [],
+      "lowerBound": false,
+      "spend": {
+        "usd": 0,
+        "rows": 0,
+        "unpriced": 0,
+        "label": "sd-breaker",
+        "partialSince": null,
+        "caveat": null
+      },
+      "drift": {
+        "ceiling": 537763,
+        "source": "plan",
+        "from": "state",
+        "currentZero": false,
+        "median14d": 83927,
+        "drift": false,
+        "note": null
+      }
+    }
+  ],
+  "spendByDay": {
+    "2026-12-13": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-14": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-15": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-16": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-17": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-18": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-19": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-20": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-21": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-22": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-23": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-24": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-25": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-26": {
+      "partial": true,
+      "guards": {}
+    }
+  },
+  "dailyBreakerPattern": {
+    "window": {
+      "sinceDay": "2026-12-20",
+      "untilDay": "2026-12-26",
+      "days": 7
+    },
+    "providers": {
+      "web": {
+        "days": 0,
+        "dayList": [],
+        "lowerBound": false
+      },
+      "serp": {
+        "days": 0,
+        "dayList": [],
+        "lowerBound": false
+      },
+      "scrapingdog": {
+        "days": 0,
+        "dayList": [],
+        "lowerBound": false
+      }
+    },
+    "webAndSd": [],
+    "serpAndSd": [],
+    "allThree": [],
+    "observedDays": [],
+    "incomplete": false,
+    "summary": "Recorded 0/7 day(s) with BD + Scrapingdog trips (web + SD: 0, SERP + SD: 0, all three: 0). Days: none recorded. Same-day trips do not prove simultaneous outages or ScrapingBee coverage; missing observations can undercount trips."
+  }
+}

@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-n",
+  "planId": "1ce47bd0-b7be-41d0-a65c-354c18872e07",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 14 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 45559, date 2025-07-29T22:16:05; matching link https://aroundthetownchicago.com/theatre-reviews/pass-over-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 30718, date 2022-03-08T04:47:21; matching link https://aroundthetownchicago.com/theatre-reviews/passage/",
+      "BRO-8710: WordPress post 45347, date 2025-07-16T20:50:34; matching link https://aroundthetownchicago.com/theatre-reviews/passion-reviewed-by-mark-reinecke/",
+      "BRO-8710: WordPress post 32232, date 2022-07-02T03:49:28; matching link https://aroundthetownchicago.com/theatre-reviews/pearls-rollin-with-the-blues/",
+      "BRO-8710: WordPress post 42150, date 2024-10-29T01:37:38; matching link https://aroundthetownchicago.com/theatre-reviews/pericles-reviewed-by-jeffrey-liebham/",
+      "BRO-8710: WordPress post 41077, date 2024-08-01T05:19:25; matching link https://aroundthetownchicago.com/theatre-reviews/peter-and-the-starcatcher-4/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5601-paramount-theatre-s-peter-and-the-starcatcher-is-filled-with-magic-and-wonder.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/08/magic-soaring-up-into-the-sky/",
+      "BRO-8710: WordPress post 36148, date 2023-06-06T01:27:50; matching link https://aroundthetownchicago.com/theatre-reviews/pippin-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 48532, date 2026-02-24T04:32:24; matching link https://aroundthetownchicago.com/theatre-reviews/pivot/",
+      "BRO-8710: WordPress post 51452, date 2026-09-20T13:01:21; matching link https://aroundthetownchicago.com/theatre-reviews/play-on-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 49171, date 2026-04-12T02:07:15; matching link https://aroundthetownchicago.com/theatre-reviews/poor-behavior/",
+      "BRO-8710: WordPress post 40149, date 2024-05-12T05:21:10; matching link https://aroundthetownchicago.com/theatre-reviews/poor-people-the-parody-musical-eviewed-b-julia-w-rath/",
+      "BRO-8710: WordPress post 36612, date 2023-07-28T04:51:53; matching link https://aroundthetownchicago.com/theatre-reviews/port-of-entry/",
+      "BRO-8710: WordPress post 48385, date 2026-02-17T05:24:34; matching link https://aroundthetownchicago.com/theatre-reviews/pot-girls/",
+      "BRO-8710: WordPress post 51531, date 2026-09-25T21:31:43; matching link https://aroundthetownchicago.com/theatre-reviews/the-prayer-circle-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 44282, date 2025-04-20T12:27:56; matching link https://aroundthetownchicago.com/theatre-reviews/prayer-for-the-french-republic-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 41975, date 2024-10-20T04:19:46; matching link https://aroundthetownchicago.com/theatre-reviews/primary-trust/",
+      "BRO-8710: WordPress post 34494, date 2023-01-22T05:16:38; matching link https://aroundthetownchicago.com/theatre-reviews/princess-ivona-reviewed-by-jacob-davis/",
+      "BRO-8710: WordPress post 32461, date 2022-07-22T04:54:07; matching link https://aroundthetownchicago.com/theatre-reviews/priscilla-queen-of-the-desert/",
+      "BRO-8710: WordPress post 40428, date 2024-06-01T13:33:26; matching link https://aroundthetownchicago.com/theatre-reviews/pro-am-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 46586, date 2025-10-12T23:56:31; matching link https://aroundthetownchicago.com/theatre-reviews/prodigal-son-reviewed-by-mark-reinecke/",
+      "BRO-8710: WordPress post 38194, date 2023-12-05T06:12:20; matching link https://aroundthetownchicago.com/theatre-reviews/promisespromises/",
+      "BRO-8710: WordPress post 47831, date 2026-01-17T18:37:16; matching link https://aroundthetownchicago.com/theatre-reviews/prospera-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 45307, date 2025-07-13T20:26:11; matching link https://aroundthetownchicago.com/theatre-reviews/queen-for-a-day-reviewed-by-frank-meccia/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "pass-over-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-29",
+        "description": "BRO-8710: WordPress post 45559, date 2025-07-29T22:16:05; matching link https://aroundthetownchicago.com/theatre-reviews/pass-over-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "passage-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-03-08",
+        "description": "BRO-8710: WordPress post 30718, date 2022-03-08T04:47:21; matching link https://aroundthetownchicago.com/theatre-reviews/passage/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "passion-regional-2025/around-the-town-chicago--mark-reinecke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-16",
+        "description": "BRO-8710: WordPress post 45347, date 2025-07-16T20:50:34; matching link https://aroundthetownchicago.com/theatre-reviews/passion-reviewed-by-mark-reinecke/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pearls-rollin-with-the-blues-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-07-02",
+        "description": "BRO-8710: WordPress post 32232, date 2022-07-02T03:49:28; matching link https://aroundthetownchicago.com/theatre-reviews/pearls-rollin-with-the-blues/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pericles-regional-2024/around-the-town-chicago--jeffrey-liebham.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-29",
+        "description": "BRO-8710: WordPress post 42150, date 2024-10-29T01:37:38; matching link https://aroundthetownchicago.com/theatre-reviews/pericles-reviewed-by-jeffrey-liebham/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-and-the-starcatcher-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-01",
+        "description": "BRO-8710: WordPress post 41077, date 2024-08-01T05:19:25; matching link https://aroundthetownchicago.com/theatre-reviews/peter-and-the-starcatcher-4/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-and-the-starcatcher-regional-2024/buzznews--lauren-katz.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-11",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5601-paramount-theatre-s-peter-and-the-starcatcher-is-filled-with-magic-and-wonder.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-and-the-starcatcher-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-01",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/08/magic-soaring-up-into-the-sky/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pippin-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-06-06",
+        "description": "BRO-8710: WordPress post 36148, date 2023-06-06T01:27:50; matching link https://aroundthetownchicago.com/theatre-reviews/pippin-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pivot-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-24",
+        "description": "BRO-8710: WordPress post 48532, date 2026-02-24T04:32:24; matching link https://aroundthetownchicago.com/theatre-reviews/pivot/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "play-on-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-20",
+        "description": "BRO-8710: WordPress post 51452, date 2026-09-20T13:01:21; matching link https://aroundthetownchicago.com/theatre-reviews/play-on-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "poor-behavior-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-12",
+        "description": "BRO-8710: WordPress post 49171, date 2026-04-12T02:07:15; matching link https://aroundthetownchicago.com/theatre-reviews/poor-behavior/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "poor-people-the-parody-musical-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-12",
+        "description": "BRO-8710: WordPress post 40149, date 2024-05-12T05:21:10; matching link https://aroundthetownchicago.com/theatre-reviews/poor-people-the-parody-musical-eviewed-b-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "port-of-entry-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-07-28",
+        "description": "BRO-8710: WordPress post 36612, date 2023-07-28T04:51:53; matching link https://aroundthetownchicago.com/theatre-reviews/port-of-entry/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pot-girls-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-17",
+        "description": "BRO-8710: WordPress post 48385, date 2026-02-17T05:24:34; matching link https://aroundthetownchicago.com/theatre-reviews/pot-girls/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prayer-circle-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-25",
+        "description": "BRO-8710: WordPress post 51531, date 2026-09-25T21:31:43; matching link https://aroundthetownchicago.com/theatre-reviews/the-prayer-circle-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prayer-for-the-french-republic-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-20",
+        "description": "BRO-8710: WordPress post 44282, date 2025-04-20T12:27:56; matching link https://aroundthetownchicago.com/theatre-reviews/prayer-for-the-french-republic-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "primary-trust-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-20",
+        "description": "BRO-8710: WordPress post 41975, date 2024-10-20T04:19:46; matching link https://aroundthetownchicago.com/theatre-reviews/primary-trust/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "princess-ivona-regional-2023/around-the-town-chicago--jacob-davis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-01-22",
+        "description": "BRO-8710: WordPress post 34494, date 2023-01-22T05:16:38; matching link https://aroundthetownchicago.com/theatre-reviews/princess-ivona-reviewed-by-jacob-davis/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "priscilla-queen-of-the-desert-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-07-22",
+        "description": "BRO-8710: WordPress post 32461, date 2022-07-22T04:54:07; matching link https://aroundthetownchicago.com/theatre-reviews/priscilla-queen-of-the-desert/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pro-am-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-01",
+        "description": "BRO-8710: WordPress post 40428, date 2024-06-01T13:33:26; matching link https://aroundthetownchicago.com/theatre-reviews/pro-am-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prodigal-son-regional-2025/around-the-town-chicago--mark-reinecke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-12",
+        "description": "BRO-8710: WordPress post 46586, date 2025-10-12T23:56:31; matching link https://aroundthetownchicago.com/theatre-reviews/prodigal-son-reviewed-by-mark-reinecke/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "promises-promises-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-12-05",
+        "description": "BRO-8710: WordPress post 38194, date 2023-12-05T06:12:20; matching link https://aroundthetownchicago.com/theatre-reviews/promisespromises/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prospera-regional-2026/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-01-17",
+        "description": "BRO-8710: WordPress post 47831, date 2026-01-17T18:37:16; matching link https://aroundthetownchicago.com/theatre-reviews/prospera-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "queen-for-a-day-regional-2025/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-13",
+        "description": "BRO-8710: WordPress post 45307, date 2025-07-13T20:26:11; matching link https://aroundthetownchicago.com/theatre-reviews/queen-for-a-day-reviewed-by-frank-meccia/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T07:28:37.799Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pass-over-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-07-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "passage-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-03-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "passion-regional-2025/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2025-07-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pearls-rollin-with-the-blues-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-07-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pericles-regional-2024/around-the-town-chicago--jeffrey-liebham.json publishDate: null -> \"2024-10-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-and-the-starcatcher-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-08-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-and-the-starcatcher-regional-2024/buzznews--lauren-katz.json publishDate: null -> \"2024-08-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-and-the-starcatcher-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-08-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pippin-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-06-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pivot-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-02-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "play-on-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-09-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "poor-behavior-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-04-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "poor-people-the-parody-musical-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-05-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "port-of-entry-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-07-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pot-girls-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-02-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prayer-circle-regional-2026/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2026-09-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prayer-for-the-french-republic-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-04-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "primary-trust-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-10-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "princess-ivona-regional-2023/around-the-town-chicago--jacob-davis.json publishDate: null -> \"2023-01-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "priscilla-queen-of-the-desert-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-07-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pro-am-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-06-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prodigal-son-regional-2025/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2025-10-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "promises-promises-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-12-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prospera-regional-2026/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2026-01-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "queen-for-a-day-regional-2025/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2025-07-13\""
+    }
+  ],
+  "executedIn": "ci"
+}

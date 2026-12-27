@@ -1,0 +1,870 @@
+{
+  "issueNumber": "bro-9879-we-1920",
+  "planId": "08848bdf-7dd4-4a53-8c42-c21faab9e652",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:29.971Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2019-2020 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append the-king-of-hells-palace-off-west-end-2019 (Hampstead Theatre, 2019-09-05 to 2019-10-12)",
+      "Append amsterdam-off-west-end-2019 (Orange Tree Theatre, 2019-09-06 to 2019-10-12)",
+      "Append fame-the-musical-off-west-end-2019 (Peacock Theatre, 2019-09-11 to 2019-10-19)",
+      "Append two-ladies-off-west-end-2019 (Bridge Theatre, 2019-09-14 to 2019-10-26)",
+      "Append mother-of-him-off-west-end-2019 (Park Theatre, 2019-09-18 to 2019-10-26)",
+      "Append vassa-off-west-end-2019 (Almeida Theatre, 2019-10-07 to 2019-11-23)",
+      "Append baby-reindeer-off-west-end-2019 (Bush Theatre, 2019-10-09 to 2019-11-09)",
+      "Append blank-off-west-end-2019 (Donmar Warehouse, 2019-10-11 to 2019-11-30)",
+      "Append beryl-off-west-end-2019 (Arcola Theatre, 2019-10-16 to 2019-11-16)",
+      "Append botticelli-in-the-fire-off-west-end-2019 (Hampstead Theatre, 2019-10-18 to 2019-11-23)",
+      "Append high-fidelity-off-west-end-2019 (The Turbine Theatre, 2019-10-21 to 2019-12-07)",
+      "Append when-the-crows-visit-off-west-end-2019 (Kiln Theatre, 2019-10-23 to 2019-11-30)",
+      "Append gods-dice-off-west-end-2019 (Soho Theatre, 2019-10-24 to 2019-11-30)",
+      "Append soho-cinders-off-west-end-2019 (Charing Cross Theatre, 2019-10-24 to 2020-01-11)",
+      "Append sydney-and-the-old-girl-off-west-end-2019 (Park Theatre, 2019-10-31 to 2019-11-30)",
+      "Append wearearrested-off-west-end-2019 (Arcola Theatre, 2019-11-13 to 2019-12-07)",
+      "Append the-arrival-off-west-end-2019 (Bush Theatre, 2019-11-21 to 2020-01-18)",
+      "Append candida-off-west-end-2019 (Orange Tree Theatre, 2019-11-22 to 2020-01-11)",
+      "Append ravens-spassky-vs-fischer-off-west-end-2019 (Hampstead Theatre, 2019-11-29 to 2020-01-18)",
+      "Append the-duchess-of-malfi-off-west-end-2019 (Almeida Theatre, 2019-12-02 to 2020-01-25)",
+      "Append fitter-off-west-end-2019 (Soho Theatre, 2019-12-03 to 2020-01-04)",
+      "Append teenage-dick-off-west-end-2019 (Donmar Warehouse, 2019-12-06 to 2020-02-01)",
+      "Append snowflake-off-west-end-2019 (Kiln Theatre, 2019-12-10 to 2020-01-18)",
+      "Append persona-off-west-end-2020 (Riverside Studios, 2020-01-21 to 2020-02-23)",
+      "Append the-sugar-syndrome-off-west-end-2020 (Orange Tree Theatre, 2020-01-24 to 2020-02-22)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-king-of-hells-palace-off-west-end-2019",
+          "title": "The King of Hell's Palace",
+          "slug": "the-king-of-hells-palace-off-west-end-2019",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2019-09-05",
+          "openingDate": "2019-09-05",
+          "closingDate": "2019-10-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.993Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-king-of-hells-palace_205806/",
+            "https://www.whatsonstage.com/news/review-the-king-of-hells-palace-hampstead-theatre_49886/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "amsterdam-off-west-end-2019",
+          "title": "Amsterdam",
+          "slug": "amsterdam-off-west-end-2019",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2019-09-06",
+          "openingDate": "2019-09-06",
+          "closingDate": "2019-10-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.096Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/amsterdam_200056/",
+            "https://www.whatsonstage.com/news/review-amsterdam-orange-tree-theatre_49869/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "fame-the-musical-off-west-end-2019",
+          "title": "Fame – the Musical",
+          "slug": "fame-the-musical-off-west-end-2019",
+          "venue": "Peacock Theatre",
+          "previewsStartDate": "2019-09-11",
+          "openingDate": "2019-09-11",
+          "closingDate": "2019-10-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.154Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/fame-the-musical_175938/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "two-ladies-off-west-end-2019",
+          "title": "Two Ladies",
+          "slug": "two-ladies-off-west-end-2019",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2019-09-14",
+          "openingDate": "2019-09-14",
+          "closingDate": "2019-10-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.204Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/two-ladies_200074/",
+            "https://www.whatsonstage.com/news/review-two-ladies-bridge-theatre_49980/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "mother-of-him-off-west-end-2019",
+          "title": "Mother of Him",
+          "slug": "mother-of-him-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-09-18",
+          "openingDate": "2019-09-18",
+          "closingDate": "2019-10-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.251Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mother-of-him_195288/",
+            "https://www.whatsonstage.com/news/review-mother-of-him-park-theatre_49970/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "vassa-off-west-end-2019",
+          "title": "Vassa",
+          "slug": "vassa-off-west-end-2019",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2019-10-07",
+          "openingDate": "2019-10-07",
+          "closingDate": "2019-11-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.312Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/vassa_176396/",
+            "https://www.whatsonstage.com/news/review-vassa-almeida-theatre_50180/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "baby-reindeer-off-west-end-2019",
+          "title": "Baby Reindeer",
+          "slug": "baby-reindeer-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-10-09",
+          "openingDate": "2019-10-09",
+          "closingDate": "2019-11-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.362Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/baby-reindeer_202286/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "blank-off-west-end-2019",
+          "title": "[Blank]",
+          "slug": "blank-off-west-end-2019",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2019-10-11",
+          "openingDate": "2019-10-11",
+          "closingDate": "2019-11-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.414Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/blank_195023/",
+            "https://www.whatsonstage.com/news/review-blank-donmar-warehouse_50155/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "beryl-off-west-end-2019",
+          "title": "Beryl",
+          "slug": "beryl-off-west-end-2019",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2019-10-16",
+          "openingDate": "2019-10-16",
+          "closingDate": "2019-11-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.456Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/beryl_203805/",
+            "https://www.whatsonstage.com/news/review-beryl-arcola-theatre_50178/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "botticelli-in-the-fire-off-west-end-2019",
+          "title": "Botticelli in the Fire",
+          "slug": "botticelli-in-the-fire-off-west-end-2019",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2019-10-18",
+          "openingDate": "2019-10-18",
+          "closingDate": "2019-11-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.504Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/botticelli-in-the-fire_205803/",
+            "https://www.whatsonstage.com/news/review-botticelli-in-the-fire-hampstead-theatre_50208/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "high-fidelity-off-west-end-2019",
+          "title": "High Fidelity",
+          "slug": "high-fidelity-off-west-end-2019",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2019-10-21",
+          "openingDate": "2019-10-21",
+          "closingDate": "2019-12-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.554Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/high-fidelity_208880/",
+            "https://www.whatsonstage.com/news/review-high-fidelity-turbine-theatre_50278/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "when-the-crows-visit-off-west-end-2019",
+          "title": "When the Crows Visit",
+          "slug": "when-the-crows-visit-off-west-end-2019",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2019-10-23",
+          "openingDate": "2019-10-23",
+          "closingDate": "2019-11-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.604Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/when-the-crows-visit_164416/",
+            "https://www.whatsonstage.com/news/review-when-the-crows-visit-kiln-theatre_50233/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "gods-dice-off-west-end-2019",
+          "title": "God's Dice",
+          "slug": "gods-dice-off-west-end-2019",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2019-10-24",
+          "openingDate": "2019-10-24",
+          "closingDate": "2019-11-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.653Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/gods-dice_198151/",
+            "https://www.whatsonstage.com/news/review-gods-dice-soho-theatre_50264/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "soho-cinders-off-west-end-2019",
+          "title": "Soho Cinders",
+          "slug": "soho-cinders-off-west-end-2019",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2019-10-24",
+          "openingDate": "2019-10-24",
+          "closingDate": "2020-01-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.702Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/soho-cinders_209960/",
+            "https://www.whatsonstage.com/news/review-soho-cinders-charing-cross-theatre_50228/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "sydney-and-the-old-girl-off-west-end-2019",
+          "title": "Sydney & The Old Girl",
+          "slug": "sydney-and-the-old-girl-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-10-31",
+          "openingDate": "2019-10-31",
+          "closingDate": "2019-11-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.759Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/sydney-the-old-girl_195295/",
+            "https://www.whatsonstage.com/news/review-sydney-and-the-old-girl-park-theatre_50293/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "wearearrested-off-west-end-2019",
+          "title": "#WeAreArrested",
+          "slug": "wearearrested-off-west-end-2019",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2019-11-13",
+          "openingDate": "2019-11-13",
+          "closingDate": "2019-12-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.820Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/wearearrested_203802/",
+            "https://www.whatsonstage.com/news/review-wearearrested-arcola-theatre_50405/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-arrival-off-west-end-2019",
+          "title": "The Arrival",
+          "slug": "the-arrival-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-11-21",
+          "openingDate": "2019-11-21",
+          "closingDate": "2020-01-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.867Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-arrival_202289/",
+            "https://www.whatsonstage.com/news/review-the-arrival-bush-theatre_50447/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "candida-off-west-end-2019",
+          "title": "Candida",
+          "slug": "candida-off-west-end-2019",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2019-11-22",
+          "openingDate": "2019-11-22",
+          "closingDate": "2020-01-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:28.922Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/candida_200079/",
+            "https://www.whatsonstage.com/news/review-candida-orange-tree-theatre_50445/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ravens-spassky-vs-fischer-off-west-end-2019",
+          "title": "Ravens: Spassky Vs. Fischer",
+          "slug": "ravens-spassky-vs-fischer-off-west-end-2019",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2019-11-29",
+          "openingDate": "2019-11-29",
+          "closingDate": "2020-01-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.024Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ravens-spassky-vs-fischer_205804/",
+            "https://www.whatsonstage.com/news/review-ravens-spassky-vs-fischer-hampstead-theatre_50520/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-duchess-of-malfi-off-west-end-2019",
+          "title": "The Duchess of Malfi",
+          "slug": "the-duchess-of-malfi-off-west-end-2019",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2019-12-02",
+          "openingDate": "2019-12-02",
+          "closingDate": "2020-01-25",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.100Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-duchess-of-malfi_212308/",
+            "https://www.whatsonstage.com/news/review-the-duchess-of-malfi-almeida-theatre_50549/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "fitter-off-west-end-2019",
+          "title": "Fitter",
+          "slug": "fitter-off-west-end-2019",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2019-12-03",
+          "openingDate": "2019-12-03",
+          "closingDate": "2020-01-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.151Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/fitter_208044/",
+            "https://www.whatsonstage.com/news/review-fitter-soho-theatre_50542/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "teenage-dick-off-west-end-2019",
+          "title": "Teenage Dick",
+          "slug": "teenage-dick-off-west-end-2019",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2019-12-06",
+          "openingDate": "2019-12-06",
+          "closingDate": "2020-02-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.203Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/teenage-dick_195015/",
+            "https://www.whatsonstage.com/news/review-teenage-dick-donmar-warehouse_50569/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "snowflake-off-west-end-2019",
+          "title": "Snowflake",
+          "slug": "snowflake-off-west-end-2019",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2019-12-10",
+          "openingDate": "2019-12-10",
+          "closingDate": "2020-01-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.252Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/snowflake_202617/",
+            "https://www.whatsonstage.com/news/review-snowflake-kiln-theatre_50589/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "persona-off-west-end-2020",
+          "title": "Persona",
+          "slug": "persona-off-west-end-2020",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2020-01-21",
+          "openingDate": "2020-01-21",
+          "closingDate": "2020-02-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.307Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/persona_214810/",
+            "https://www.whatsonstage.com/news/review-persona-riverside-studios_50806/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-sugar-syndrome-off-west-end-2020",
+          "title": "The Sugar Syndrome",
+          "slug": "the-sugar-syndrome-off-west-end-2020",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2020-01-24",
+          "openingDate": "2020-01-24",
+          "closingDate": "2020-02-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.357Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-sugar-syndrome_215440/",
+            "https://www.whatsonstage.com/news/review-the-sugar-syndrome-orange-tree-theatre_50787/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T22:58:21.748Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-king-of-hells-palace-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added amsterdam-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fame-the-musical-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added two-ladies-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mother-of-him-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added vassa-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added baby-reindeer-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blank-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added beryl-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added botticelli-in-the-fire-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added high-fidelity-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added when-the-crows-visit-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added gods-dice-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added soho-cinders-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sydney-and-the-old-girl-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wearearrested-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-arrival-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added candida-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ravens-spassky-vs-fischer-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-duchess-of-malfi-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fitter-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added teenage-dick-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added snowflake-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added persona-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-sugar-syndrome-off-west-end-2020"
+    }
+  ],
+  "executedIn": "ci"
+}

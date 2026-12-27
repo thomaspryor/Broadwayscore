@@ -1,0 +1,63 @@
+{
+  "issueNumber": "bro-5825-a",
+  "planId": "5c1bea9f-8b89-4040-9ba2-f5f152d54982",
+  "status": "applied",
+  "createdAt": "2026-12-21T09:50:55.541Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-5825: recover two One Day reviews the content-mismatch check rejected (it looked for the full title 'One Day the Musical')",
+    "steps": [
+      "Ingest one-day-the-musical-west-end-2026 from handed-off HTML: https://musicaltheatremusings.co.uk/one-day",
+      "Ingest one-day-the-musical-west-end-2026 from handed-off HTML: https://thespyinthestalls.com/2026/12/one-day-2/"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "ingest-html-handoff",
+        "showId": "one-day-the-musical-west-end-2026",
+        "url": "https://musicaltheatremusings.co.uk/one-day",
+        "outlet": "musicaltheatremusings",
+        "critic": "Sarah McPartlan",
+        "description": "BRO-5886 html handoff: ingest https://musicaltheatremusings.co.uk/one-day from HTML fetched outside CI",
+        "htmlBytes": 114598,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "cd542bd608b27f6f387ded18da03369c4906f92649003f46fdceff2f7dc58bb8",
+          "scrubbed": true
+        }
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "one-day-the-musical-west-end-2026",
+        "url": "https://thespyinthestalls.com/2026/12/one-day-2/",
+        "outlet": "the-spy-in-the-stalls",
+        "critic": "Hannah Bothelton",
+        "publishDate": "2026-12-12",
+        "description": "BRO-5886 html handoff: ingest https://thespyinthestalls.com/2026/12/one-day-2/ from HTML fetched outside CI",
+        "htmlBytes": 248023,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "c8365d484ddc2b053e3267f434dc20bf691600f55eb6fa3c6253d5f428294458",
+          "scrubbed": true
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T11:00:12.202Z",
+  "results": [
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://musicaltheatremusings.co.uk/one-day for one-day-the-musical-west-end-2026 from handed-off HTML (114557 chars)"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://thespyinthestalls.com/2026/12/one-day-2/ for one-day-the-musical-west-end-2026 from handed-off HTML (247314 chars)"
+    }
+  ],
+  "executedIn": "ci"
+}

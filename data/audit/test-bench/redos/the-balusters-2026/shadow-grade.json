@@ -1,0 +1,368 @@
+{
+  "show": "the-balusters-2026",
+  "night": "2026-04-21",
+  "replayAnchorAt": "2026-04-22T02:00:00.000Z",
+  "pass": false,
+  "checks": [
+    {
+      "name": "onTimeRecall",
+      "value": 0.643,
+      "threshold": ">= 0.85",
+      "pass": false
+    },
+    {
+      "name": "falsePositives",
+      "value": 2,
+      "threshold": "<= 2",
+      "pass": true
+    },
+    {
+      "name": "duplicates",
+      "value": 1,
+      "threshold": "<= 0",
+      "pass": false
+    },
+    {
+      "name": "publishErrors",
+      "value": 0,
+      "threshold": "<= 0",
+      "pass": true
+    },
+    {
+      "name": "meanAbsScoreDiff",
+      "value": 2.2,
+      "threshold": "<= 6",
+      "pass": true
+    },
+    {
+      "name": "scoreGapsBeyondEnsemble",
+      "value": 1,
+      "threshold": "<= 1",
+      "pass": true
+    },
+    {
+      "name": "sandboxPublished",
+      "value": 24,
+      "threshold": "> 0 when anything scored",
+      "pass": true
+    }
+  ],
+  "counts": {
+    "laneScored": 24,
+    "siteLive": 41,
+    "both": 22,
+    "laneOnly": 2,
+    "siteOnly": 19,
+    "laneUnscored": 1
+  },
+  "recall": 0.537,
+  "onTimeRecall": 0.643,
+  "meanAbsScoreDiff": 2.2,
+  "siteMeta": {
+    "reviews": 43
+  },
+  "siteScoreSpread": {
+    "reviews": 40,
+    "matched": 21,
+    "ofDiffs": 22
+  },
+  "scoreGapsBeyondEnsemble": [
+    {
+      "url": "https://thewrap.com/creative-content/theater/the-balusters-broadway-review-david-lindsay-abaire",
+      "outlet": "TheWrap",
+      "critic": "Robert Hofler",
+      "laneScore": 75,
+      "siteScore": 62,
+      "delta": 13,
+      "laneTextChars": 4597,
+      "laneContentTier": "complete",
+      "laneModels": {
+        "claude": 72,
+        "openai": 78,
+        "gemini": 75
+      },
+      "siteModels": {
+        "claude": 76,
+        "openai": 78,
+        "gemini": 65
+      },
+      "siteTextChars": 3033,
+      "laneRating": null,
+      "laneScoreSource": "llm-v6",
+      "sameText": false,
+      "siteScoreSpread": null,
+      "siteBand": null,
+      "siteModelAgreement": null,
+      "siteScoreConfidence": null,
+      "beyondEnsemble": true
+    }
+  ],
+  "falsePositives": [
+    {
+      "url": "https://newyorker.com/culture/goings-on/oneohtrix-point-nevers-sense-of-the-uncanny",
+      "outlet": "The New Yorker",
+      "critic": "Sheldon Pearce",
+      "laneScore": 80,
+      "siteScore": null
+    },
+    {
+      "url": "https://variety.com/2026/legit/reviews/balusters-broadway-review-anika-noni-rose-richard-thomas-brilliant-comedy-1236726809",
+      "outlet": "Variety",
+      "critic": "Brent Lang",
+      "laneScore": 94,
+      "siteScore": null
+    }
+  ],
+  "excluded": [],
+  "missed": [
+    {
+      "url": "https://nytimes.com/2026/04/21/theater/the-balusters-review.html",
+      "outlet": "The New York Times",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 88,
+      "siteDate": "2026-04-21",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://culturesauce.com/2026/04/21/the-balusters-broadway-review",
+      "outlet": "Culture Sauce",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 81,
+      "siteDate": "2026-04-21",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://interestedbystander.com/2026/04/broadway-reviews-august-wilsons-joe.html",
+      "outlet": "The Interested Bystander",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 75,
+      "siteDate": "2026-04-27",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://theaterpizzazz.com/the-balusters-a-comedy-of-manners-that-matters",
+      "outlet": "Theater Pizzazz",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 88,
+      "siteDate": "2026-04-21",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://www.washingtonpost.com/entertainment/theater/2026/05/06/lost-boys-schmigadoon-beaches-broadway-review/",
+      "outlet": "The Washington Post",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 91,
+      "siteDate": "2026-05-06",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://cititour.com/NYC_Broadway/The-Balusters/1374",
+      "outlet": "Cititour",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 87,
+      "siteDate": null,
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TDWFDP",
+      "outlet": "Lighting & Sound America",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 87,
+      "siteDate": null,
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://exeuntnyc.com/reviews/review-the-balusters-at-the-samuel-j-friedman-theatre/",
+      "outlet": "Exeunt Magazine",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 84,
+      "siteDate": "2026-04-28",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://theaterlife.com/the-balusters/",
+      "outlet": "Theater Life",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 73,
+      "siteDate": "2026-04-23",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://www.nysun.com/article/sermonizing-and-satire-uneasily-collide-in-the-balusters",
+      "outlet": "The New York Sun",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 44,
+      "siteDate": "2026-04-22",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://therecs.co.uk/the-balusters/",
+      "outlet": "The Recs",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 97,
+      "siteDate": "2026-04-22",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://stageandcinema.com/2026/04/26/the-balusters-broadway-review/",
+      "outlet": "Stage and Cinema",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 90,
+      "siteDate": "2026-04-26",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://dctheaterarts.org/2026/04/21/its-neighbor-against-neighbor-in-mtcs-wildly-funny-and-incisive-comedy-the-balusters-at-broadways-friedman-theatre/",
+      "outlet": "DC Theater Arts",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 89,
+      "siteDate": "2026-04-21",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://t2conline.com/the-balusters-polite-society-brutal-truths/",
+      "outlet": "Times Square Chronicles",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 88,
+      "siteDate": "2026-04-22",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://stagebuddy.com/theater/theater-review/the-balusters",
+      "outlet": "Stage Buddy",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 87,
+      "siteDate": null,
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2026/04/26/in-mtcs-the-balusters-turns-polite-conversation-into-something-far-more-revealing/",
+      "outlet": "Front Mezz Junkies",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 78,
+      "siteDate": "2026-04-26",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2026/05/the-balusters/",
+      "outlet": "Front Row Center",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 75,
+      "siteDate": "2026-05-12",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://thecontending.com/the-balusters-by-david-lindsay-abaire-caps-the-broadway-season-as-the-best-new-play/",
+      "outlet": "The Contending",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 94,
+      "siteDate": "2026-05-11",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://davidcote1.substack.com/p/down-another-rabbit-hole-at-manhattan",
+      "outlet": "Cote Notices",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 63,
+      "siteDate": "2026-04-21",
+      "late": false,
+      "excluded": false
+    }
+  ],
+  "duplicates": [
+    [
+      {
+        "url": "https://variety.com/2026/legit/news/balusters-broadway-review-anika-noni-rose-richard-thomas-brilliant-comedy-1236726809",
+        "outlet": "Variety",
+        "critic": "Brent Lang",
+        "laneScore": 94,
+        "siteScore": 91
+      },
+      {
+        "url": "https://variety.com/2026/legit/reviews/balusters-broadway-review-anika-noni-rose-richard-thomas-brilliant-comedy-1236726809",
+        "outlet": "Variety",
+        "critic": "Brent Lang",
+        "laneScore": 94,
+        "siteScore": null
+      }
+    ]
+  ],
+  "scoreGaps": [
+    {
+      "url": "https://thewrap.com/creative-content/theater/the-balusters-broadway-review-david-lindsay-abaire",
+      "outlet": "TheWrap",
+      "critic": "Robert Hofler",
+      "laneScore": 75,
+      "siteScore": 62,
+      "delta": 13,
+      "laneTextChars": 4597,
+      "laneContentTier": "complete",
+      "laneModels": {
+        "claude": 72,
+        "openai": 78,
+        "gemini": 75
+      },
+      "siteModels": {
+        "claude": 76,
+        "openai": 78,
+        "gemini": 65
+      },
+      "siteTextChars": 3033,
+      "laneRating": null,
+      "laneScoreSource": "llm-v6",
+      "sameText": false,
+      "siteScoreSpread": null,
+      "siteBand": null,
+      "siteModelAgreement": null,
+      "siteScoreConfidence": null,
+      "beyondEnsemble": true
+    }
+  ],
+  "timeToScoreMin": {
+    "median": 2,
+    "p90": 3,
+    "max": 6,
+    "from": "embargo"
+  },
+  "publish": {
+    "errors": 0,
+    "sandboxPublished": 24
+  }
+}

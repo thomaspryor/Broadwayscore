@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-7842",
+  "planId": "99afc26a-0695-4c3a-90ea-496115549b58",
+  "status": "applied",
+  "createdAt": "2026-12-08T23:53:25.985Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7842: clear 25 false-positive CV wrongProduction verdicts in the London Theatre / WhatsOnStage batch of the lifetime sweep, each read by hand. 16 shipped reviews of the right production (9 WhatsOnStage ones misread a site-footer promo for another show at the Tom Stoppard Theatre as the venue; others took Royal Court / National Theatre / Edinburgh history for another run) get wrongProductionManualClear=true. 9 shipped files whose flagged same-url copies were the only CV on that url get the same clear; 2 of those copies get duplicateOf so they count as excluded duplicates. Grace Pervades whatsonstage--kris-hallett (a 2025 Theatre Royal Bath review) is genuine and stays excluded. (part 1 of 2)",
+    "steps": [
+      "BRO-7842: Read the text: Matt Wolf reviews Adrian Lester's RSC Cyrano now at the Noel Coward Theatre, this West End transfer. The verifier took the Stratford history in the lede for another run.",
+      "BRO-7842: Read the text: the 2024 London Palladium pantomime with Julian Clary, this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue.",
+      "BRO-7842: Read the text: Robert Icke's Manhunt at the Royal Court, which is this show's own venue and run. The verifier wrongly treats the Royal Court as a non-West-End tryout.",
+      "BRO-7842: Read the text: Nick Curtis on Icke's Manhunt at the Royal Court, this show's own venue and run. The verifier wrongly treats the Royal Court as a non-West-End tryout.",
+      "BRO-7842: Read the text: review of The Fifth Step now at @sohoplace (published 20 May 2025, the day after opening). The Edinburgh run is only mentioned as history.",
+      "BRO-7842: Read the text: review of the @sohoplace transfer, comparing it with the Edinburgh premiere as history. This production.",
+      "BRO-7842: Read the text: Everything Theatre review of the @sohoplace run (url sohoplace, 20 May 2025); Edinburgh is mentioned as the premiere history only.",
+      "BRO-7842: Read the text: Stage review of the Freeman/Lowden two-hander published the day after the Soho Place opening. This production.",
+      "BRO-7842: Read the text: Jamie Lloyd's Sunset Boulevard (Savoy, 2023), this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue.",
+      "BRO-7842: Read the text: the 2023 full production of Old Friends, this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue.",
+      "BRO-7842: Read the text: the 2023 Gielgud run of Old Friends (url names the Gielgud); the 2022 one-off gala is mentioned only as its predecessor.",
+      "BRO-7842: Read the text: the 2023 Gielgud run of Old Friends (url names the Gielgud, published the day after opening); the 2022 gala is history.",
+      "BRO-7842: Read the text: Parker/Broderick Plaza Suite in the West End, this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue.",
+      "BRO-7842: Read the text: Billy Crudup in Harry Clarke, published on opening night, this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue.",
+      "BRO-7842: Read the text: Rob Madge's show returning to the West End (url names the Ambassadors, published a week after opening). This production.",
+      "BRO-7842: Read the text: the Temptations musical's West End production, published the day after opening. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue.",
+      "BRO-7842: Shipped file for the NT Lyttelton Manor review its duplicate copy carries; read the copy: Manor at the National Theatre, this production (the Lyttelton is in the National).",
+      "BRO-7842: Shipped file for the Shaftesbury Theatre review its duplicate copy carries (published the day after opening). This production; the 2026 'expected date' was a bad prompt input.",
+      "BRO-7842: Shipped file for the Stage review its duplicate copy carries; the url names the Shaftesbury Theatre. The copy's flag was for a missing venue name in a truncated text, not another production.",
+      "BRO-7842: Shipped file for the NT Much Ado review its duplicate copy carries: Lyttelton is part of the National, this production.",
+      "BRO-7842: Shipped file for the Spectator review (url: Much Ado at the Lyttelton). This production; the copy's flag was scrape contamination, not another run.",
+      "BRO-7842: Shipped file for the Soho Place review its duplicate copy carries (18 Sep 2023, days after opening). This production.",
+      "BRO-7842: Shipped file for the NT Trouble in Mind review its duplicate copy carries: the Dorfman is part of the National, this production.",
+      "BRO-7842: shipped file for this url; read the flagged same-url copy: Churchill's What If If Only at the Royal Court, this show's own venue and run.",
+      "BRO-7842: same url and outlet as london-theatre--unknown.json, which ships; this flagged copy is excluded, so mark it as that file's duplicate."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cyrano-de-bergerac-west-end-2026/london-theatre--matt-wolf.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Matt Wolf reviews Adrian Lester's RSC Cyrano now at the Noel Coward Theatre, this West End transfer. The verifier took the Stratford history in the lede for another run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "robin-hood-west-end-2024/whatsonstage--tom-millward.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: the 2024 London Palladium pantomime with Julian Clary, this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "manhunt-west-end-2025/london-theatre--olivia-rook.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Robert Icke's Manhunt at the Royal Court, which is this show's own venue and run. The verifier wrongly treats the Royal Court as a non-West-End tryout."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "manhunt-west-end-2025/standard--nick-curtis.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Nick Curtis on Icke's Manhunt at the Royal Court, this show's own venue and run. The verifier wrongly treats the Royal Court as a non-West-End tryout."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fifth-step-west-end-2025/london-theatre--holly-omahony.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: review of The Fifth Step now at @sohoplace (published 20 May 2025, the day after opening). The Edinburgh run is only mentioned as history."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fifth-step-west-end-2025/whatsonstage--sarah-crompton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: review of the @sohoplace transfer, comparing it with the Edinburgh premiere as history. This production."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fifth-step-west-end-2025/everything-theatre--mary-pollard.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Everything Theatre review of the 2025 London run, published 20 May 2025 during it; Edinburgh is mentioned as the premiere history only."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fifth-step-west-end-2025/thestage--dave-fargnoli.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Stage review of the Freeman/Lowden two-hander published the day after the Soho Place opening. This production."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sunset-boulevard-west-end-2023/whatsonstage--sarah-crompton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Jamie Lloyd's Sunset Boulevard (Savoy, 2023), this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "old-friends-west-end-2023/whatsonstage--sarah-crompton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: the 2023 full production of Old Friends, this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "old-friends-west-end-2023/artsdesk--helen-hawkins.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: the 2023 West End run of Old Friends, published during it; the 2022 one-off gala is mentioned only as its predecessor."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "old-friends-west-end-2023/lost-in-theatreland--amy-rye.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: the 2023 West End run of Old Friends, published the day after opening; the 2022 gala is history."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "plaza-suite-west-end-2024/whatsonstage--sarah-crompton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Parker/Broderick Plaza Suite in the West End, this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "harry-clarke-west-end-2024/whatsonstage--sarah-crompton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Billy Crudup in Harry Clarke, published on opening night, this production. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-sons-a-queer-but-what-can-you-do-west-end-2023/whatsonstage--charlotte-vickers.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Rob Madge returning to the West End with the show, published a week after this run opened. This production."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aint-too-proud-west-end-2023/whatsonstage--alun-hood.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: the Temptations musical's West End production, published the day after opening. The verifier read the WhatsOnStage footer promo (Tom Stoppard Theatre) as the venue."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "manor-west-end-2021/london-theatre--marianka-swain.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Shipped file for the NT Lyttelton Manor review its duplicate copy carries; read the copy: Manor at the National Theatre, this production (the Lyttelton is in the National)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-doubtfire-west-end-2023/london-theatre--marianka-swain.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Shipped file for the Shaftesbury Theatre review its duplicate copy carries (published the day after opening). This production; the 2026 'expected date' was a bad prompt input."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-doubtfire-west-end-2023/thestage--david-benedict.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: names the London lead (Gabriel Vick) and director Jerry Zaks, published the day after the 2023 West End opening. This production; the copy was flagged for a missing venue in a truncated text."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "much-ado-about-nothing-west-end-2022/london-theatre--marianka-swain.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Shipped file for the NT Much Ado review its duplicate copy carries: Lyttelton is part of the National, this production."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "much-ado-about-nothing-west-end-2022/the-spectator-uk--lloyd-evans.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Read the text: Simon Godwin production with Katherine Parkinson and John Heffernan, published 12 days after the 2022 National opening. This production; the copy flag was scrape contamination."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-little-big-things-west-end-2023/london-theatre--matt-wolf.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Shipped file for the Soho Place review its duplicate copy carries (18 Sep 2023, days after opening). This production."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "trouble-in-mind-west-end-2021/london-theatre--lizzie-akita.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: Shipped file for the NT Trouble in Mind review its duplicate copy carries: the Dorfman is part of the National, this production."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-if-if-only-west-end-2021/london-theatre--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7842: shipped file for this url; read the flagged same-url copy: Churchill's What If If Only at the Royal Court, this show's own venue and run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-if-if-only-west-end-2021/london-theatre--marianka-swain.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "london-theatre--unknown.json",
+        "description": "BRO-7842: same url and outlet as london-theatre--unknown.json, which ships; this flagged copy is excluded, so mark it as that file's duplicate."
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T02:35:08.354Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cyrano-de-bergerac-west-end-2026/london-theatre--matt-wolf.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "robin-hood-west-end-2024/whatsonstage--tom-millward.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "manhunt-west-end-2025/london-theatre--olivia-rook.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "manhunt-west-end-2025/standard--nick-curtis.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-fifth-step-west-end-2025/london-theatre--holly-omahony.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-fifth-step-west-end-2025/whatsonstage--sarah-crompton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-fifth-step-west-end-2025/everything-theatre--mary-pollard.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-fifth-step-west-end-2025/thestage--dave-fargnoli.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sunset-boulevard-west-end-2023/whatsonstage--sarah-crompton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "old-friends-west-end-2023/whatsonstage--sarah-crompton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "old-friends-west-end-2023/artsdesk--helen-hawkins.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "old-friends-west-end-2023/lost-in-theatreland--amy-rye.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "plaza-suite-west-end-2024/whatsonstage--sarah-crompton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "harry-clarke-west-end-2024/whatsonstage--sarah-crompton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-sons-a-queer-but-what-can-you-do-west-end-2023/whatsonstage--charlotte-vickers.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aint-too-proud-west-end-2023/whatsonstage--alun-hood.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "manor-west-end-2021/london-theatre--marianka-swain.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-doubtfire-west-end-2023/london-theatre--marianka-swain.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-doubtfire-west-end-2023/thestage--david-benedict.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "much-ado-about-nothing-west-end-2022/london-theatre--marianka-swain.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "much-ado-about-nothing-west-end-2022/the-spectator-uk--lloyd-evans.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-big-things-west-end-2023/london-theatre--matt-wolf.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "trouble-in-mind-west-end-2021/london-theatre--lizzie-akita.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-if-if-only-west-end-2021/london-theatre--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-if-if-only-west-end-2021/london-theatre--marianka-swain.json duplicateOf: null -> \"london-theatre--unknown.json\""
+    }
+  ],
+  "executedIn": "ci"
+}

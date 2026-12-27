@@ -1,0 +1,20 @@
+{
+  "system": "improvement",
+  "status": "pass",
+  "lastChecked": "2026-12-26T08:46:14.334Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "resolved",
+  "details": [
+    {
+      "name": "Improvement: root-cause share",
+      "status": "pass",
+      "message": "Fixes that held: 35 of 62 fixes old enough to judge (at least 3 to 4 weeks since they landed). 27 came back. 21 newer fixes have already come back too. No reading from last week yet. 101 more are quiet so far but too new to judge. Fixing causes: 74% of the 335 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 71%). 75 problems keep coming back; 75 have a card to fix the cause. An independent check of 8 fixes from this week, reading only the code, found 8 of 8 fixed the cause."
+    },
+    {
+      "name": "Improvement: done claims that held",
+      "status": "pass",
+      "message": "Done cards whose own test still passes: 91% (1010 of 1107) over 30 days, 86% (178 of 207) over 7 days; 23 more could not be checked on the recheck machine. On the first independent check: 86% (967 of 1119)."
+    }
+  ]
+}

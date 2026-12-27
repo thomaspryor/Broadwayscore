@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-9892",
+  "planId": "4cd650f9-baef-4af3-a0f7-44fab05228f9",
+  "status": "partial",
+  "createdAt": "2026-12-26T10:45:46.829Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9892: delete the 7 aggregator-archive pages that fail their own check (6 theatre.reviews pages dated outside the filed show's run, 1 older Playbill Verdict misfile). Delete only, so the next scrape can fetch the right page; aborts if the count differs.",
+    "steps": [
+      "Delete aggregator-archive pages that fail the category / run-date check"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Delete aggregator-archive pages that fail the category / run-date check",
+        "script": "quarantine-poisoned-aggregator-archive.js",
+        "args": "--delete --expect=7"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T10:58:15.704Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script quarantine-poisoned-aggregator-archive.js failed: Command failed: node scripts/quarantine-poisoned-aggregator-archive.js --delete --expect=7"
+    }
+  ],
+  "executedIn": "ci"
+}
