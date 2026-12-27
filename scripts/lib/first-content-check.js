@@ -1,0 +1,55 @@
+'use strict';
+/**
+ * first-content-check.js (BRO-10082): which live reviews were never checked against their own page, and how a first
+ * check on one is stored.
+ *
+ * Why: collect-review-texts.js runs the content check on every text it saves, but texts filled by other routes (gap
+ * recovery, the pending-byline replay, form submissions, bulk ingest) never got one. On 2026-12-27 that was 26,931 live
+ * reviews, about 1 in 100 of them a review of another staging: A Christmas Carol at the Bridge (2022) counted reviews of
+ * three other theatres' Carols. settle-live-wrong-production.js runs this check first, then votes on what it doubted.
+ *
+ * A doubt from a first check never takes a live review down by itself: it is stored at low confidence, which the
+ * rebuild leaves advisory and the three-model vote then rules on. In a sample of 1,000 the check called two live reviews
+ * "wrong article" at high confidence and one of the two was a real review inside a column.
+ *
+ * Pure (CLAUDE.md §15): the script reads files and calls the model.
+ */
+const { handSettledProduction } = require('./live-wrong-production-settlement');
+
+const MIN_TEXT = 200; // verifyContent answers "too short" below this without asking a model
+
+/** Has a model already judged this record, or has a person or another rule? */
+function needsFirstCheck(d) {
+  if (!d || typeof d !== 'object') return false;
+  if (typeof d.fullText !== 'string' || d.fullText.length < MIN_TEXT) return false;
+  if (d.contentVerification || String(d.verifiedBy || '').startsWith('llm:')) return false;
+  if (d.wrongProduction || d.wrongShow || d.wrongAttribution || d.isNonReview || d.duplicateOf || d._locked === true) return false;
+  return !handSettledProduction(d);
+}
+
+/** Newest text first, so a review that landed today is checked today whatever the backlog. */
+function arrivedAt(d) {
+  const t = Date.parse((d && (d.textFetchedAt || d.firstSeenAt)) || '');
+  return Number.isFinite(t) ? t : 0;
+}
+
+const isDoubt = (r) => !!(r.wrongProduction || r.wrongArticle || r.isFilmTv || r.isValid === false || (r.articleType && r.articleType !== 'review'));
+
+/**
+ * The contentVerification to store, or null when no model answered (the heuristic fallback proves nothing, so the
+ * review stays unchecked and is tried again).
+ */
+function firstCheckRecord(result, now = Date.now()) {
+  if (!result || !String(result.verifiedBy || '').startsWith('llm:')) return null;
+  const at = new Date(now).toISOString();
+  if (!isDoubt(result)) return { ...result, verifiedAt: at, firstCheck: true };
+  return {
+    ...result,
+    confidence: 'low',
+    articleTypeConfidence: 'low',
+    verifiedAt: at,
+    firstCheck: { modelConfidence: result.confidence || null, modelArticleTypeConfidence: result.articleTypeConfidence || null },
+  };
+}
+
+module.exports = { MIN_TEXT, needsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };

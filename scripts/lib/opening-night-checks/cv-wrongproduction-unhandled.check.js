@@ -216,7 +216,7 @@ function handledReason(data, show, filePath, opts = {}) {
 }
 
 // BRO-7894: hours a fresh row may wait for the live wrong-production vote (enrich-reviews.yml,
-// every 6h, 30 rows a run) before the sweep calls it unhandled. Every daily-row card from
+// every 6h, 90 rows a run) before the sweep calls it unhandled. Every daily-row card from
 // 2026-12-10 to 2026-12-21 was a review the sweep caught 1-12h before that vote (or the rebuild
 // after it) settled it; the vote ruled on each within this window.
 const AWAITING_VOTE_GRACE_HOURS = 36;

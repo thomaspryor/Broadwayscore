@@ -42,6 +42,8 @@ const STAMP = 'liveWrongProductionSettlement';
 const SETTLER = 'live-wrong-production-settler';
 const SPLIT_RECHECK_DAYS = 30;
 const KEEP_RECHECK_DAYS = 45;
+// A kept review is asked about again only while its show is this recent (BRO-10082).
+const KEPT_RECHECK_SHOW_DAYS = 90;
 const STUCK_ALERT_KEY = 'live-wrong-production:settler-stuck';
 const MAX_FAILURES = 3;
 // cvWrongProductionPromotion() reasons that leave a cv.wrongProduction=true verdict advisory on a live review. The
@@ -120,10 +122,10 @@ function whyNotRow(d, { live, promotion, venueMismatch = false, laneHolds = fals
   return null;
 }
 
-/** The settler's scope (scripts/settle-live-wrong-production.js, default --recent-days=90): is the show in scope: opened within `recentDays` of now, or not opened yet. */
+/** The settler's scope (scripts/settle-live-wrong-production.js): is the show in scope: opened within `recentDays` of now, or not opened yet; null = every show. */
 function inScope(show, { recentDays, all, now = Date.now() }) {
   if (!show) return false;
-  if (all) return true;
+  if (all || recentDays === null || recentDays === undefined) return true;
   const open = Date.parse(show.openingDate || '');
   if (!Number.isFinite(open)) return /^(upcoming|previews|open)/i.test(String(show.status || ''));
   return open >= now - recentDays * 864e5;
@@ -146,8 +148,12 @@ function rebuildEffectivePromotion(d, promotion, cvLowButStrong = false) {
   return promotion;
 }
 
-/** Default --recent-days of the settler run in enrich-reviews.yml (every 6h). */
-const DEFAULT_RECENT_DAYS = 90;
+/**
+ * Default --recent-days of the settler run in enrich-reviews.yml (every 6h): null = every show (BRO-10082). At 90 days,
+ * 1,168 doubted reviews on older shows had no vote coming, and every review of a page added for an earlier run was out
+ * of scope from the start.
+ */
+const DEFAULT_RECENT_DAYS = null;
 
 // BRO-7894: a verdict stamped this recently is in scope whatever the show's age. A re-verification
 // of an older show's review (Angry Alan 2025, Les Mis arena concert, Nov 2026) otherwise had no
@@ -262,7 +268,10 @@ function decideStuckAlert(out) {
 async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, now = Date.now() }) {
   // Under two voters no vote can reach quorum: count the failure without paying for a call.
   const votes = voterCount >= 2 ? await castVote(prompt()) : [];
-  const plan = planRow(d, { tally: tallyVotes(votes), venueRow, now });
+  // BRO-10082: an old show's kept verdict is settled for its body too: nothing about it changes, so asking again every 45
+  // days would only re-bill the same answer across the whole back catalogue. A refetched body reopens it (binding).
+  const settledForBody = venueRow || !inScope(show, { recentDays: KEPT_RECHECK_SHOW_DAYS, now });
+  const plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, now });
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
   if (plan.action === 'flag-wrong-production' && explain(next, show, filePath) === null) {
     const fail = planRow(d, { tally: { outcome: 'no-quorum', answered: 0 }, now });
@@ -272,15 +281,28 @@ async function settleRecord(d, { show, filePath, explain, castVote, prompt, vote
   return { action: plan.action, changed: JSON.stringify(next) !== JSON.stringify(d), next, votes };
 }
 
+/**
+ * BRO-10082: did the content check read another house in the text than this show's (reviewedVenueContradicts knows the
+ * renames), for a review no declared earlier run or tour leg explains?
+ */
+function namesAnotherVenue(d, show) {
+  const { reviewedVenueContradicts, computeCvIsStale } = require('./review-guards');
+  if (!reviewedVenueContradicts(d, show) || computeCvIsStale(d)) return false;
+  const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+  return !isWithinPriorRun(d.publishDate, show.priorRuns) && !isWithinTourLeg(d.publishDate, show.tourLegs);
+}
+
 /** The vote prompt: the shared dispute question with the other productions of the title listed. */
-function buildPrompt(show, d, siblings, { venueMismatch = null } = {}) {
+function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false } = {}) {
   const base = buildDisputePrompt(show, d, { siblings });
   if (!venueMismatch) return base;
   // BRO-9400: a venue-URL row is asked about the venue the URL names. A production that played that venue before
   // transferring here (e.g. Almeida -> West End) is the SAME production: only a different staging is other_production.
   const note = [
     '',
-    `Note: the page URL names a different venue (${venueMismatch}). If the same staging (same director and company)`,
+    venueInText
+      ? `Note: the content check read a different venue in the text (${venueMismatch}). If that is only another name for the venue above, or its company, building or stage, it is the same venue. If the same staging (same director and company)`
+      : `Note: the page URL names a different venue (${venueMismatch}). If the same staging (same director and company)`,
     'played that venue before transferring to the venue above, a review of that earlier run is "review", not',
     '"other_production". Answer "other_production" only for a different staging of the title.',
   ].join('\n');
@@ -290,5 +312,5 @@ function buildPrompt(show, d, siblings, { venueMismatch = null } = {}) {
 
 module.exports = {
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SPLIT_RECHECK_DAYS, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
 };
