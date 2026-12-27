@@ -104,5 +104,5 @@ test('no Matinee / Evening tap before the real schedule has loaded (BRO-9241)', 
   assert.match(CARD, /const scheduleTime = date && scheduleReady && !dark \?/, 'no generic time is shown or saved without a schedule');
   assert.match(CARD, /useShowSchedule\(showId, isOpen\)/, 'the sheet stays mounted, so reopening must retry a failed load');
   const seg = read('src/components/user/ShowtimeSegmented.tsx');
-  assert.match(seg, /disabled=\{disabled \|\| dark \|\| !scheduleData\}/, 'same rule in the log/plan form');
+  assert.match(seg, /disabled=\{disabled \|\| dark \|\| \(!scheduleData && !selected\)\}/, 'same rule in the log/plan form');
 });

@@ -34,11 +34,20 @@ export async function loadShowSchedule(
  * This show's live schedule. `failed` is not "no schedule listed": callers must
  * not fall back to generic curtain times on it, because the show may be dark
  * that day (BRO-9241). `active` is for panels that stay mounted while closed:
- * reopening one after a failure tries again.
+ * reopening one after a failure tries again. So does a new `retryKey` (the
+ * picked date) or the connection coming back.
  */
-export function useShowSchedule(showId: string, active = true): { data: ShowScheduleResponse | null; loading: boolean; failed: boolean } {
+export function useShowSchedule(showId: string, active = true, retryKey = ''): { data: ShowScheduleResponse | null; loading: boolean; failed: boolean } {
   const [result, setResult] = useState<{ showId: string; data: ShowScheduleResponse | null } | null>(null);
   const loaded = result?.showId === showId && !!result.data;
+  const failed = result?.showId === showId && !result.data;
+  const [reconnects, setReconnects] = useState(0);
+  useEffect(() => {
+    if (!failed) return;
+    const onOnline = () => setReconnects((n) => n + 1);
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [failed]);
   useEffect(() => {
     if (!active || loaded) return;
     let live = true;
@@ -46,8 +55,8 @@ export function useShowSchedule(showId: string, active = true): { data: ShowSche
     const controller = new AbortController();
     loadShowSchedule(showId, controller).then((data) => { if (live) setResult({ showId, data }); });
     return () => { live = false; controller.abort(); };
-  }, [showId, active, loaded]);
+  }, [showId, active, loaded, retryKey, reconnects]);
   const settled = result?.showId === showId;
   const data = settled ? result.data : null;
-  return { data, loading: !settled, failed: settled && !data };
+  return { data, loading: !settled, failed };
 }
