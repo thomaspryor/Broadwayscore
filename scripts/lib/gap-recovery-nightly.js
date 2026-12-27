@@ -32,6 +32,7 @@ const PENDING_STUCK_HOURS = 24;
 // required from there: the morning digest loads this file and must stay on
 // node built-ins (the ledger pulls review-guards -> scraper -> playwright).
 const INERT = new Set(['URL_FIND_PROBE']);
+const { compareRows } = require('./gap-recovery-row-order');
 const AUTH_STREAK_ALERT = 2;
 // BRO-7944: 26h. Run ~02:30 ET, digest ~08:00 ET (normal age ~6h): no row in 26h means a night was missed
 // (2026-11-20 was missed silently; launchctl showed runs=0), and yesterday must not show as today.
@@ -232,7 +233,6 @@ function pendingStuckCount(ledgerRows, nowMs = Date.now()) {
 
 /** BRO-8737: the review files behind pendingStuckCount (sorted), so the alert can name them. */
 function pendingStuckKeys(ledgerRows, nowMs = Date.now()) {
-  const { compareRows } = require('./gap-recovery-ledger');
   const latest = new Map();
   for (const r of ledgerRows || []) {
     if (INERT.has(r.strategy)) continue; // read-only probe, never resolves a push

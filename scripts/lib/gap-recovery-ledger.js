@@ -181,18 +181,7 @@ function readRows(file = ledgerPathDefault()) {
   return out;
 }
 
-const tsMs = (r) => { const t = Date.parse(r.ts || ''); return Number.isFinite(t) ? t : 0; };
-
-// Same-ts tiebreak: an attempt precedes its acceptance, an acceptance precedes
-// its landing, a landing precedes a reopen of it.
-const LIFECYCLE_RANK = { pending_push: 1, recovered: 2, reopened: 3 };
-const lifeRank = (r) => LIFECYCLE_RANK[r.outcome] || 0;
-const seqOf = (r) => (Number.isFinite(r.seq) ? r.seq : 0);
-
-/** Total order for one review's rows: ts, then lifecycle rank, then write seq. */
-function compareRows(a, b) {
-  return (tsMs(a) - tsMs(b)) || (lifeRank(a) - lifeRank(b)) || (seqOf(a) - seqOf(b));
-}
+const { tsMs, compareRows } = require('./gap-recovery-row-order');
 
 // Logged-only strategies: a read-only probe row (gap-url-find.js) is kept in
 // the ledger as a record but never read as an attempt, so it cannot shadow a
