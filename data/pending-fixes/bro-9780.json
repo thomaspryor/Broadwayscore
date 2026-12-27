@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9780",
   "planId": "750ba533-e76d-44b1-9490-30bc7f130693",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T21:02:57.994Z",
   "submitter": {
     "name": null,
@@ -88,5 +88,59 @@
         "description": "dick-whittington-and-his-cat-off-west-end-2026/northernartsreview--shannaz.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T23:33:51.869Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved dick-whittington-and-his-cat-off-west-end-2026/londonbornandbred--neil-keenan.json → dick-whittington-adults-only-off-west-end-2026/londonbornandbred--neil-keenan.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved dick-whittington-and-his-cat-off-west-end-2026/plays-to-see--richard-voyce.json → dick-whittington-adults-only-off-west-end-2026/plays-to-see--richard-voyce.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved dick-whittington-and-his-cat-off-west-end-2026/west-end-best-friend--stephanie-osztreicher.json → dick-whittington-adults-only-off-west-end-2026/west-end-best-friend--stephanie-osztreicher.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved dick-whittington-and-his-cat-off-west-end-2026/cineramafilm--neil-baker.json → dick-whittington-adults-only-off-west-end-2026/cineramafilm--neil-baker.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved dick-whittington-and-his-cat-off-west-end-2026/theatreandtonic--penny-walshe.json → dick-whittington-adults-only-off-west-end-2026/theatreandtonic--penny-walshe.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted dick-whittington-and-his-cat-off-west-end-2026/the-spy-in-the-stalls--robert-west.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dick-whittington-and-his-cat-off-west-end-2026/thestage--arusa-qureshi.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dick-whittington-and-his-cat-off-west-end-2026/thereviewshub--ron-simpson.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dick-whittington-and-his-cat-off-west-end-2026/northernartsreview--shannaz.json wrongProduction: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
