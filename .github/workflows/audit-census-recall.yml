@@ -299,7 +299,7 @@ jobs:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
         run: |
           rc=0
-          timeout 900 node scripts/outlet-census.js --market=london --since="$(date -u -d '730 days ago' +%F)" \
+          timeout 1500 node scripts/outlet-census.js --market=london --since="$(date -u -d '730 days ago' +%F)" \
             --outlet=west-end-best-friend,all-that-dazzles-uk,theatre-weekly,britishtheatrecom,whatsonstage,thestage,thereviewshub \
             --concurrency=6 > /tmp/london-census.log 2>&1 || echo "::warning::London listings exited $? (see below)"
           tail -n 20 /tmp/london-census.log

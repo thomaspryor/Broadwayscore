@@ -205,6 +205,7 @@ function loadPreviousResultById() {
 // PROVISIONAL sweep already excluded because a same-titled Broadway transfer
 // or the wrong market's page reliably wins scorePlaybillUrl otherwise.
 const { isReviewedVenueAuditExemption } = require('./lib/venue-audit-exemptions');
+const { UK_TOUR_TAIL } = require('./lib/venue-metro');
 function isExemptFromPlaybillCheck(show) {
   if (isReviewedVenueAuditExemption(show)) return true;
   const src = show.discoverySource || '';
@@ -228,6 +229,10 @@ function isExemptFromPlaybillCheck(show) {
   // venue must be a known AU house (data/au-regional-venues.json) or an AU state suffix.
   if (show.category === 'regional' && isAuRegionalVenue(show.venue)
     && new Set((show.evidenceUrls || []).filter((u) => /^https:\/\//.test(u))).size >= 2) return true; // distinct URLs
+  // UK tours (BRO-10023): Playbill has no page for a UK tour, and its same-title page is the Broadway
+  // run. The proof is 2+ distinct https sources for the tour, carried in evidenceUrls.
+  if (show.category === 'regional' && UK_TOUR_TAIL.test(show.venue || '')
+    && new Set((show.evidenceUrls || []).filter((u) => /^https:\/\//.test(u))).size >= 2) return true;
   // Chicago local productions (BRO-6518): theatreinchicago.com lists them with 3+
   // dated critic reviews; Playbill has no page for most, and the page it does have
   // for a same-title show is usually the Broadway transfer. localOnly shows.

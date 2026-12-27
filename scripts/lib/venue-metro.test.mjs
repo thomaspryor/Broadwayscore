@@ -50,13 +50,18 @@ test('generic US suffix uses the /tours/[city] slug rule', () => {
 test('London, NYC, multi-city and generic names do not resolve', () => {
   for (const venue of [
     'Lyceum Theatre', 'Lyric Theatre', 'Old Vic', 'The Old Vic, London', 'Theatre Royal Drury Lane',
-    'Theatre Royal Haymarket', 'Signature Theatre', 'Home', 'Lyric Hammersmith', 'Everyman Theatre, Cheltenham',
+    'Theatre Royal Haymarket', 'Signature Theatre', 'Home', 'Lyric Hammersmith',
     'U.S. National Tour (Chicago, Los Angeles, Washington D.C., San Francisco, Boston)',
     'Regional Tryouts (Arlington, VA 2020; Millburn, NJ 2024)', '', null,
     // display names never match bare (second-opinion review, BRO-6515)
     'Royal Court Theatre', 'Court Theatre', 'Old Globe Theatre, London', 'The Wallis Theatre, London',
     'Park Avenue Armory, New York, NY', 'Steppenwolf, London, UK', 'The Wallis, London, England',
   ]) assert.equal(resolveMetro(venue), null, String(venue));
+  // Its own town, never Liverpool's Everyman; the tour tail is not a place (BRO-10023).
+  assert.equal(resolveMetro('Everyman Theatre, Cheltenham'), 'cheltenham-uk');
+  assert.equal(resolveMetro('Curve, Leicester (UK Tour)'), 'leicester-uk');
+  assert.equal(resolveMetro('New Wimbledon Theatre, London (UK and Ireland Tour)'), null);
+  assert.equal(resolveMetro('Cambridge, MA'), 'boston-ma');
 });
 
 test('no drift: every REGIONAL_FEEDER_VENUES city resolves to a metro', () => {

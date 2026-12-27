@@ -103,4 +103,4 @@ function hubMetros(hub) {
   return Object.entries(TABLE.metros).filter(([, m]) => m.hub === hub).map(([slug]) => slug);
 }
 
-module.exports = { resolveMetro, resolveMetroInfo, hubMetros, citySlug, norm, TABLE };
+module.exports = { resolveMetro, resolveMetroInfo, hubMetros, citySlug, norm, TABLE, UK_TOUR_TAIL };
