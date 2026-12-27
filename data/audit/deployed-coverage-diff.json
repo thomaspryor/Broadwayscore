@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-27T13:21:54.422Z",
+  "generatedAt": "2026-12-27T14:05:58.637Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 360,
-  "clean": 360,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 359,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "witness-for-the-prosecution-off-west-end-2022",
+      "title": "Witness for the Prosecution",
+      "openingDate": "2017-10-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 75.99 vs local 75.13 (Δ0.86)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-27T14:05:53.076Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
