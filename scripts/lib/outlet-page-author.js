@@ -25,6 +25,7 @@ const PAGE_READER_VERSIONS = {
   frontmezzjunkies: 1,
   firstnightmagazine: 1,
   'boston-globe': 1, // JSON-LD author.name is a list (byline-extraction.js extractJsonLdAuthor)
+  'jonathan-baz': 1,
 };
 
 // One "Friday, 2nd June 2017 — By <a href="/author/julie-tomlin">Julie Tomlin</a>" line under the
@@ -88,6 +89,25 @@ const ACCOUNT_RES = [
 // A shared account, not a person.
 const NOT_NAMED_RE = /^(?:guest(?: (?:author|writer|contributor|reviewer))?|staff|admin|editor)$/i;
 
+function jonathanBaz(html) {
+  const $ = require('cheerio').load(html);
+  const posts = $('.post.hentry');
+  if (posts.length !== 1) return null;
+  const post = posts.first();
+  let guest = null;
+  post.find('.post-body *').each((_, el) => {
+    if (guest) return;
+    const match = $(el).text().trim().match(/^Reviewed by\s*:?\s+([\p{L}][\p{L}'’.-]*(?:\s+[\p{L}][\p{L}'’.-]*){1,3})\s*\.?$/u);
+    if (match) guest = match[1];
+  });
+  if (guest) return guest;
+  // An unparseable guest credit must not be replaced by the posting account.
+  if (/\breviewed\s+by\b/i.test(post.find('.post-body').text())) return null;
+  const author = post.find('.post-footer .post-author');
+  if (author.length !== 1 || !/^\s*Posted by\b/i.test(author.text())) return null;
+  return author.find('[itemprop="name"]').first().text().trim() === 'Jonathan Baz' ? 'Jonathan Baz' : null;
+}
+
 function outletOf({ url, outletId } = {}) {
   if (outletId && outletId !== 'unknown') return String(outletId);
   if (!url) return null;
@@ -99,6 +119,7 @@ function outletPageAuthor(html, options = {}) {
   if (!html) return undefined;
   const outlet = outletOf(options);
   if (!outlet) return undefined;
+  if (outlet === 'jonathan-baz') return jonathanBaz(html);
   if (outlet === 'frontmezzjunkies') return frontMezzJunkies(html);
   // The Globe's own JSON-LD names the critic. When it names a desk ("Globe Staff") nobody is credited: the
   // generic readers would go on to its book-event teasers ("By Min Jin Lee").

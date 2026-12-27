@@ -23,6 +23,7 @@ const PAGES = [
   ['firstnightmagazine', 'Guillermo Nazara', '<script type="application/ld+json">{"@graph":[{"@type":"Article","author":{"@id":"https:\\/\\/firstnightmagazine.com\\/author\\/guillermonazarareverter\\/#person"}},{"@type":"Person","@id":"https:\\/\\/firstnightmagazine.com\\/author\\/guillermonazarareverter\\/#person","name":"guillermonazarareverter"}]}</script>'],
   // JSON-LD author name as a list, with a book-event teaser further down the page.
   ['boston-globe', 'Don Aucoin', '<script type="application/ld+json">{"@type":"NewsArticle","author":{"@type":"Person","name":["Don Aucoin"]}}</script><p>By Min Jin Lee</p>'],
+  ['jonathan-baz', 'Jonathan Baz', '<div class="post hentry"><div class="post-body">Review</div><div class="post-footer"><span class="post-author">Posted by <span itemprop="name">Jonathan Baz</span></span></div></div>'],
 ];
 
 test('the shared page reader names the critic at each outlet', () => {
