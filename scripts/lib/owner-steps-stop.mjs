@@ -46,6 +46,77 @@ export function blockMessage(problems) {
   ].join('\n');
 }
 
+// BRO-10043. One rewrite hint in interactive web Codex only. Limit the grammar
+// to a bare paired recommendation or a current, explicit visual question.
+// Ignore examples and completed reports. Check the shape of inline Markdown,
+// never open a path or infer what the owner approved from the text.
+function missingPreview(text) {
+  if (typeof text !== 'string' || text.length > 4096 || Buffer.byteLength(text) > 4096) return false;
+  const lines = text.split(/\r?\n/);
+  if (lines.length > 200 || !/\b(?:recommend|approve|ship|release|publish)\b/i.test(text)) return false;
+  const images = new Set();
+  const links = new Set();
+  // Use the site's Markdown parser only on candidates. No file or network reads
+  // for link targets. Ignore code, examples and destinations as prose.
+  function hasLabel(node) {
+    if (node.type === 'text' || node.type === 'inlineCode') return !!node.value.trim();
+    return node.children?.some(hasLabel);
+  }
+  function read(node) {
+    if (node.type === 'text') return node.value;
+    if (node.type === 'break') return '\n';
+    if (node.type === 'image' || node.type === 'link') {
+      const url = node.url.split('#')[0];
+      const source = lines[node.position.start.line - 1];
+      if (!/^(?: {4}| {0,3}\t)/.test(source) && /^(?:https?:\/\/|(?:sandbox:)?\/(?!\/))\S/i.test(url)) {
+        if (node.type === 'image') images.add(url);
+        else if (hasLabel(node)) links.add(url);
+      }
+      return ' ';
+    }
+    if (!node.children || node.type === 'blockquote') return ' ';
+    const body = node.children.map(read).join('');
+    return node.type === 'paragraph' || node.type === 'heading' ? body + '\n' : body;
+  }
+  let plain;
+  try {
+    plain = read(require('remark').remark().parse(text)).replace(/“[^”]*”|"[^"]*"/g, ' ').trim();
+  } catch { return false; } // Also safe before npm ci, or on a Node without require(ESM).
+
+  const opening = plain.replace(/^step \d+ of \d+[. :—-]*/i, '').split(
+    /\n(?=Nothing (?:is (?:still )?running|needed from you)|Still running|You need to|No action|Next[ :—-]|(?:SAFE TO ARCHIVE|KEEP OPEN)\b)/i,
+  )[0].trim();
+  const bare = /^(?:there are )?(?:two|2) (?:separate )?(?:(?:page|site|ticket|design|visual|layout) ){0,2}(?:changes|edits|fixes|options)(?: from the visual reviewer)?[,.!— -]+\s*i recommend both[.!]?$/i;
+  let needed = bare.test(opening) ? 2 : 0;
+  for (const line of plain.split('\n')) {
+    const request = line.trim().replace(/^(?:DECISION NEEDED|You need to)\s*[:—-]\s*/i, '');
+    const ask = request.match(/^((?:(?:may|can|should) (?:i|we) (?:ship|publish|release)|(?:(?:can|will|could) you )?approve)\b[^.?!]{0,180})\?/i)
+      || request.match(/^(which [^.?!]{1,90}) should (?:i|we) (?:ship|publish|release)\?/i)
+      || (request !== line.trim() && request.match(/^(approve\b[^.?!]{1,100})(?:\.|$)/i));
+    if (!ask) continue;
+    // A technical design or access to the editor is not a visual approval.
+    const visual = /\b(?:(?:visual|visible) (?:changes?|edits?|options?|fixes?|updates?)|screenshots?)$/i.test(ask[1]) ||
+      /\b(?:which|this|the|these|new|both|two|proposed|page) (?:layout|design|redesign)s?(?: (?:options?|changes?|edits?))?$/i.test(ask[1]);
+    if (visual) needed = Math.max(needed, /\b(?:two|2|both)\b/i.test(ask[1]) ? 2 : 1);
+  }
+  return needed > 0 && (images.size < needed || ![...links].some((url) => !images.has(url)));
+}
+
+const PREVIEW_HINT = 'Decision preview: Explain what changes, where, and why it matters in plain English. If a visual choice is really pending, show a distinct inline screenshot per option and link the affected page separately. Give tradeoffs, your recommendation and the default without a reply. Preserve prior decisions. Never invent evidence, approvals or a new question.';
+
+function previewOnce(input) {
+  const id = input.session_id;
+  if (input.stop_hook_active || typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(id)) return 0;
+  try {
+    const key = createHash('sha256').update(id).digest('hex');
+    fs.writeFileSync(path.join(os.tmpdir(), 'owner-steps-preview-' + key), '', { flag: 'wx', mode: 0o600 });
+    // One attempt per session, even when the output pipe is gone. A failed
+    // report must not trigger a loop or consume a different check's budget.
+    const hint = PREVIEW_HINT + '\n';
+    return fs.writeSync(2, hint) === Buffer.byteLength(hint) ? 2 : 0;
+  } catch { return 0; } // Already reminded, or unavailable storage / output.
+}
+
 /** PURE Stop-hook decision. -> { decision, reason, message?, key? } */
 export function stopHookDecision({ lastMessage = '', env = process.env }) {
   const codexOwner = env.CODEX_HOOK_ADAPTER === '1' && env.CODEX_HOOK_EVENT === 'Stop' && env.BSC_CODEX_OWNER_STOP === '1';
@@ -62,6 +133,9 @@ export function stopHookDecision({ lastMessage = '', env = process.env }) {
   }
   if (BYPASS_RE.test(lastMessage)) return { decision: 'allow', reason: 'NO-OWNER-STEPS bypass' };
   const problems = lintOwnerSteps(lastMessage);
+  if (!problems.length && codexOwner && missingPreview(lastMessage)) {
+    return { decision: 'block', reason: 'decision-preview', message: PREVIEW_HINT };
+  }
   if (!problems.length) return { decision: 'allow', reason: 'no unusable owner steps' };
   return {
     decision: 'block',
@@ -89,6 +163,7 @@ export function main(argv, { env = process.env, now = new Date(), stdin = null }
   try { input = JSON.parse(stdin ?? (fs.readFileSync(0, 'utf8') || '{}')); } catch { return 0; }
   const d = stopHookDecision({ lastMessage: input.last_assistant_message || '', env });
   if (d.decision !== 'block') return 0;
+  if (d.reason === 'decision-preview') return previewOnce(input);
   const counter = path.join(os.tmpdir(), `owner-steps-stop-${createHash('sha1').update(String(input.transcript_path || input.session_id || '') + '\u0000' + d.key).digest('hex').slice(0, 12)}`);
   let n = 0;
   try { n = parseInt(fs.readFileSync(counter, 'utf8'), 10) || 0; } catch { /* first block */ }
