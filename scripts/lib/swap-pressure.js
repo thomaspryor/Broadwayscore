@@ -161,23 +161,26 @@ const TOP = '/usr/bin/top';
 const UNIT_GB = { B: 1 / 1024 ** 3, K: 1 / 1024 ** 2, M: 1 / 1024, G: 1 };
 
 /** Pure: largest process in `top -l 1 -o mem -stats pid,uid,mem,command`, or null. */
-function parseTopHog(output) {
+function parseTopHog(output, ownUid = process.getuid ? process.getuid() : -1) {
   let best = null;
   for (const line of String(output || '').split('\n')) {
     const m = /^\s*(\d+)\*?\s+(\d+)\s+(\d+(?:\.\d+)?)([BKMG])[+-]?\s+(\S.*?)\s*$/.exec(line);
     if (!m) continue;
     const memGb = Number(m[3]) * UNIT_GB[m[4]];
-    if (!best || memGb > best.memGb) best = { pid: Number(m[1]), root: m[2] === '0', memGb, command: m[5] };
+    if (!best || memGb > best.memGb) best = { pid: Number(m[1]), system: Number(m[2]) !== ownUid, memGb, command: m[5] };
   }
   return best;
 }
 
-/** Pure: {swapGb, memGb, command, root} when one process explains large swap, else null. */
+/**
+ * Pure: {swapGb, memGb, command, system} when one process explains large swap, else null.
+ * system = not this user's: root daemons, but also WindowServer (uid 88), which must never be quit.
+ */
 function swapHog({ swap, hog }) {
   if (!swap || !hog) return null;
   const swapGb = swap.totalMB / 1024; // allocated swap files, i.e. disk held
   if (swapGb < SWAP_HOG_MIN_SWAP_GB || hog.memGb < SWAP_HOG_MIN_PROC_GB) return null;
-  return { swapGb: Math.round(swapGb), memGb: Math.round(hog.memGb), command: hog.command, root: hog.root };
+  return { swapGb: Math.round(swapGb), memGb: Math.round(hog.memGb), command: hog.command, system: hog.system };
 }
 
 /** I/O wrapper. null off macOS, on any failure, or when swap is not the cause. */

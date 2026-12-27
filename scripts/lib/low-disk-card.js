@@ -109,8 +109,8 @@ function fileWhenUnsaved({ low, state, nowMs }) {
 function hogNote(hog) {
   if (!hog) return [];
   return [
-    `LIKELY CAUSE: swap files hold ${hog.swapGb} GB of this disk and ${hog.command} alone uses ${hog.memGb} GB of memory. ${hog.root
-      ? 'It is a system process, so only a restart of the Mac (or an admin password) frees that: ask the owner with a DECISION NEEDED first. Do not search worktrees for this space.'
+    `LIKELY CAUSE: swap files hold ${hog.swapGb} GB of this disk and ${hog.command} alone uses ${hog.memGb} GB of memory. ${hog.system
+      ? 'It is a system process, so only a restart of the Mac frees that: ask the owner with a DECISION NEEDED first. Do not search worktrees for this space.'
       : 'It is a user process: find what started it and stop the leak there. macOS then releases swap by itself.'}`,
     '',
   ];
@@ -137,9 +137,10 @@ function cardArgs({ free, floorGb, hog }) {
     '--condition-key', 'mac-low-disk', '--source', 'gc-merged-worktrees', '--notes', notes];
 }
 
-function blockedCardArgs({ free, since }) {
+function blockedCardArgs({ free, since, hog }) {
   const need = appTestNeedGb();
   const notes = [
+    ...hogNote(hog),
     `The app heartbeat step "${READY_STEP}" has been skipped in every finished run since ${since}, so app simulator tests do not start on the Mac Studio. The usual cause is free disk, but that step also fails for an unsafe runner checkout: read the log first. The Mac has ${free.toFixed(1)} GiB free; with two web workers running a test needs about ${need} GiB (${APP_BUILD_GB} build + 2 x ${WORKER_LEASE_GB} worker leases + ${DEFAULT_DISPATCH_DISK_FLOOR_GB} reserve).`,
     '',
     '1. The newest skipped run logs what it needed and who held it: `gh run list -R ' + APP_REPO + ' -w mac-runner-heartbeat.yml`, then `gh run view <id> -R ' + APP_REPO + ' --log`.',
@@ -208,7 +209,7 @@ function main(argv) {
   // A failed filing is logged, retried next run, and never stops the general one.
   if (fileBlocked) {
     try {
-      const id = fileCard(repo, blockedCardArgs({ free, since: streak.since }));
+      const id = fileCard(repo, blockedCardArgs({ free, since: streak.since, hog: currentSwapHog() }));
       next = { ...next, blockedFiledAt: new Date().toISOString() };
       save(next);
       console.log(`app-test card: ${beat}; filed ${id}`);

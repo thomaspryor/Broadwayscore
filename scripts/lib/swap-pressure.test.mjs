@@ -58,15 +58,17 @@ PID    UID  MEM   COMMAND
 `;
 const SWAP = { totalMB: 19456, usedMB: 18224, freeMB: 1232 };
 
-test('parseTopHog: picks the largest process and whether root owns it', () => {
-  assert.deepEqual(parseTopHog(TOP_OUT), { pid: 562, root: true, memGb: 37, command: 'fseventsd' });
+test('parseTopHog: picks the largest process and whether it belongs to this user', () => {
+  assert.deepEqual(parseTopHog(TOP_OUT, 501), { pid: 562, system: true, memGb: 37, command: 'fseventsd' });
+  assert.equal(parseTopHog('631 88 12G WindowServer', 501).system, true, 'never tell anyone to quit WindowServer');
+  assert.equal(parseTopHog('700 501 12G node', 501).system, false);
   assert.equal(parseTopHog(''), null);
   assert.equal(parseTopHog('PID UID MEM COMMAND'), null);
 });
 
 test('swapHog: only large swap plus one outsized process is a cause', () => {
-  const hog = parseTopHog(TOP_OUT);
-  assert.deepEqual(swapHog({ swap: SWAP, hog }), { swapGb: 19, memGb: 37, command: 'fseventsd', root: true });
+  const hog = parseTopHog(TOP_OUT, 501);
+  assert.deepEqual(swapHog({ swap: SWAP, hog }), { swapGb: 19, memGb: 37, command: 'fseventsd', system: true });
   assert.equal(swapHog({ swap: { ...SWAP, totalMB: 3072 }, hog }), null, 'little swap');
   assert.equal(swapHog({ swap: SWAP, hog: { ...hog, memGb: 1.8 } }), null, 'no single hog');
   assert.equal(swapHog({ swap: null, hog }), null);

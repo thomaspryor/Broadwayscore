@@ -361,16 +361,23 @@ test('BRO-8179 stale tmp: one reaper at a time; removed paths logged; locked wor
 test('BRO-9646 $TMPDIR pass: only idle Maestro leftovers go; other apps\' entries are never considered', () => {
   const r = root();
   const mk = (name, ageMs) => { const d = path.join(r, name); fs.mkdirSync(path.join(d, 'Logs'), { recursive: true }); fs.writeFileSync(path.join(d, 'Logs', 'f'), 'x'); ageTree(d, ageMs); return d; };
+  const driver = (name, ageMs) => { const d = mk(name, ageMs); fs.writeFileSync(path.join(d, 'maestro-driver-ios-config.xctestrun'), 'x'); ageTree(d, ageMs); return d; };
   const uuid = 'ED68D7BA-1F19-405C-BC1F-77B8981BA69B';
-  const gone = [mk('maestro_xctestrunner_xcodebuild_output8674858569280574181', 2 * DAY_MS), mk(`${uuid}10240342347737551112`, 8 * DAY_MS)];
-  const kept = [mk('maestro_xctestrunner_xcodebuild_output4734157385940180089', DAY_MS / 24), mk(`${uuid}6856669023873350550`, 2 * DAY_MS),
+  const gone = [mk('maestro_xctestrunner_xcodebuild_output8674858569280574181', 2 * DAY_MS), driver(`${uuid}10240342347737551112`, 8 * DAY_MS)];
+  const kept = [mk('maestro_xctestrunner_xcodebuild_output4734157385940180089', DAY_MS / 24), driver(`${uuid}6856669023873350550`, 2 * DAY_MS),
+    mk(`${uuid}7777777777777777777`, 30 * DAY_MS), // same name shape, not Maestro's
     mk(uuid, 30 * DAY_MS), mk('com.apple.imagent', 30 * DAY_MS), mk('metro-cache', 30 * DAY_MS), mk('tmp-Zz9yX1', 30 * DAY_MS)];
   const open = mk('maestro_xctestrunner_xcodebuild_output111111111111', 2 * DAY_MS);
-  const s = S.reapStaleTmp({ root: r, only: S.USER_TMP_RE, snapshotFn: () => [path.join(fs.realpathSync(open), 'Logs', 'f')], measure: false });
+  const s = S.reapStaleTmp({ root: r, userTmp: fs.realpathSync(r), snapshotFn: () => [path.join(fs.realpathSync(open), 'Logs', 'f')], measure: false });
   assert.equal(s.removed, 2, JSON.stringify(s));
   for (const d of gone) assert.equal(fs.existsSync(d), false, d);
   for (const d of [...kept, open]) assert.equal(fs.existsSync(d), true, d);
   assert.equal(S.userTmpRoot(r), null, 'a folder that is not the user temp dir is refused');
+  // The CLI covers both roots by default, and only the named one when told.
+  assert.deepEqual(S.rootsToReap({ env: {}, userTmp: '/u/T' }), [S.DEFAULT_ROOT, '/u/T']);
+  assert.deepEqual(S.rootsToReap({ env: {}, userTmp: null }), [S.DEFAULT_ROOT]);
+  assert.deepEqual(S.rootsToReap({ env: { TMP_REAP_ROOT: '/x' }, userTmp: '/u/T' }), ['/x']);
+  assert.deepEqual(S.rootsToReap({ rootArg: '/y', env: {}, userTmp: '/u/T' }), ['/y']);
   // Headless jobs run with TMPDIR unset; the real folder must still be found.
   if (process.platform === 'darwin') {
     const out = execFileSync(process.execPath, ['-p', `require(${JSON.stringify(require.resolve('./reap-stale-tmp.js'))}).userTmpRoot()`],

@@ -245,11 +245,12 @@ test('a live answer beats the record; a Mac that stopped beating is "cannot tell
 // BRO-9646: 19 GB of swap from a leaking system daemon looked like a worktree problem.
 test('swap held by a leaking process leads the card and the digest line', () => {
   const { macDiskLine, statusDescription } = require('./mac-disk-digest.js');
-  const hog = { swapGb: 19, memGb: 37, command: 'fseventsd', root: true };
+  const hog = { swapGb: 19, memGb: 37, command: 'fseventsd', system: true };
   const notes = (h) => { const a = cardArgs({ free: 19.5, floorGb: 41, hog: h }); return a[a.indexOf('--notes') + 1]; };
   assert.match(notes(hog), /^LIKELY CAUSE: swap files hold 19 GB.*fseventsd alone uses 37 GB.*restart of the Mac/);
-  assert.match(notes({ ...hog, root: false }), /^LIKELY CAUSE.*user process/);
+  assert.match(notes({ ...hog, system: false }), /^LIKELY CAUSE.*user process/);
   assert.doesNotMatch(notes(null), /LIKELY CAUSE/);
+  assert.match(blockedCardArgs({ free: 19.5, since: 'x', hog }).join('\n'), /LIKELY CAUSE.*fseventsd/);
   assert.match(evaluateVerifiability(`MAC-ONLY: x\n\n${notes(hog)}`, []).cmd, /check-mac-disk-free\.js/);
   const line = (h) => macDiskLine({ freeGb: 19, floorGb: 41, worktrees: { total: 9, job: 3 }, sizes: [{ label: 'Caches', kb: 8 * 1024 ** 2 }], hog: h });
   assert.match(statusDescription(line(hog)), /Swap 19GB \(fseventsd 37GB\): restart the Mac\. Biggest: Caches/);
