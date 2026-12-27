@@ -113,3 +113,10 @@ describe('heldEvidence', () => {
     assert.equal(firstReview, null, 'evidence for the night, never a review date to anchor on');
   });
 });
+
+it('a date whose source was never recorded is checked too, one a person set is not', () => {
+  const { isCandidate } = require('../../scripts/lib/opening-date-settlement.js');
+  const show = { id: 'dracula-west-end-2025', openingDate: '2026-02-17', openingDateSource: 'unknown' };
+  assert.equal(isCandidate(show, '2026-12-27'), true);
+  assert.equal(isCandidate({ ...show, openingDateSource: 'human-correction' }, '2026-12-27'), false);
+});

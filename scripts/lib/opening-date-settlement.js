@@ -27,7 +27,9 @@ const EARLIER_REVIEW_SOURCE = 'first-review-date';
 // Estimates that are a run's first performance, not its press night. The London and New York enrichers own the other
 // unconfirmed labels (ibdb, todaytix, inferred-*): this settler leaves those alone.
 const FIRST_PERFORMANCE_SOURCES = new Set(['whatsonstage-first-performance', 'theatricalia-first-performance', 'previews-fallback',
-  'venue-first-performance', 'broadwayworld-regional-listing', 'bww-review-text:first-performance']);
+  'venue-first-performance', 'broadwayworld-regional-listing', 'bww-review-text:first-performance',
+  // An earlier search found no press night, or the source was never recorded: a review may still state it.
+  'first-performance-no-press-night-found', 'first-performance-no-press-night', 'unknown', 'todaytix', 'venue-listing', 'venue-listing-from-date']);
 // Critics go on or just after press night; a preview-week write-up can come a little earlier than that.
 const MAX_DAYS_BEFORE_FIRST_REVIEW = 21;
 // Never move an opening further past a review than the ingest grace (content-filters.js DEFAULT_GRACE_DAYS_BEFORE_OPENING):
