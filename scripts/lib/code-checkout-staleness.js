@@ -505,6 +505,24 @@ function backgroundSyncRunning(repoDir) {
   try { return Date.now() - require('fs').statSync(bgLockPath(repoDir)).mtimeMs < BG_LOCK_STALE_MS; } catch { return false; }
 }
 
+/**
+ * BRO-10034: a shallow clone whose main was once fetched with --depth holds two pieces of history that do not meet, so
+ * HEAD looks "ahead" of main and every sync refuses. Fetch the commits between them. The date is the oldest commit
+ * the clone was cut at, less a day, so no history already here is dropped.
+ */
+function joinShallowHistory(repoDir, git, log, timeoutMs) {
+  try {
+    if (git(['rev-parse', '--is-shallow-repository']) !== 'true') return;
+    try { git(['merge-base', 'HEAD', REMOTE_MAIN]); return; } catch { /* no shared commit: join them */ }
+    const p = git(['rev-parse', '--git-path', 'shallow']);
+    const cuts = require('fs').readFileSync(require('path').resolve(repoDir, p), 'utf8').split('\n').filter(Boolean);
+    const oldest = Math.min(...git(['log', '--no-walk', '--format=%ct', ...cuts]).split('\n').map(Number));
+    if (!(oldest > 0)) return;
+    git(['fetch', '--filter=blob:none', `--shallow-since=${oldest - 86400}`, 'origin', '+refs/heads/main:refs/remotes/origin/main', '-q'], timeoutMs); // unbounded-fetch-ok: bounded by date and timeout
+    log('fetched the history between this checkout and main');
+  } catch (e) { log(`could not join shallow history: ${String(e.message).split('\n')[0]}`); }
+}
+
 function backgroundCatchUp({ repoDir, expectHead = null, execFn = execFileSync, sleepFn = null, attempts = BG_ATTEMPTS,
   fetchTimeoutMs = BG_FETCH_TIMEOUT_MS, pauseMs = BG_PAUSE_MS, syncTimeoutMs = BG_SYNC_TIMEOUT_MS, env = process.env,
   log = () => {}, heartbeat = () => {} } = {}) {
@@ -525,6 +543,7 @@ function backgroundCatchUp({ repoDir, expectHead = null, execFn = execFileSync, 
   let head;
   try { head = git(['rev-parse', 'HEAD']); } catch (e) { return no(`could not read HEAD: ${String(e.message).split('\n')[0]}`); }
   if (expectHead && head !== expectHead) return no('HEAD moved since startup (the session is working in this checkout)');
+  joinShallowHistory(repoDir, git, log, fetchTimeoutMs);
   const { behind, ahead } = getBehindAheadCounts(repoDir, REMOTE_MAIN, execFn);
   if (!(behind > 0)) return no('already current');
   // Share the foreground proof and safety checks; never back up or clear

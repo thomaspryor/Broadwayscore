@@ -744,6 +744,15 @@ test('BRO-10034 backgroundCatchUp: an old shallow clone catches up without downl
     assert.equal(fs.readFileSync(path.join(old, 'a.js'), 'utf8'), 'four\n');
     const missing = git(old, 'rev-list', '--objects', '--missing=print', 'HEAD').split('\n').filter((l) => l.startsWith('?'));
     assert.ok(missing.includes(`?${between}`), 'the in-between file version was not downloaded');
+    // main fetched with --depth: the old checkout and main no longer share a commit
+    const split = path.join(dir, 'split');
+    execFileSync('git', ['clone', '-q', '--depth=1', `file://${origin}`, split]); git(split, 'checkout', '-q', '--detach');
+    for (const v of ['five', 'six', 'seven']) commit(v);
+    git(split, 'fetch', '-q', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/origin/main');
+    assert.throws(() => git(split, 'merge-base', 'HEAD', 'origin/main'));
+    const j = backgroundCatchUp({ repoDir: split, attempts: 1 });
+    assert.equal(j.synced, true, j.reason);
+    assert.equal(fs.readFileSync(path.join(split, 'a.js'), 'utf8'), 'seven\n');
   } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
