@@ -56746,19 +56746,17 @@
       "resolvedAt": "2026-12-09T07:04:28.618Z"
     },
     "cron-health-failed:NYT Critics Picks": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
       "firstSeen": "2026-12-07T18:40:45.849Z",
-      "incidentOpenedAt": "2026-12-07T18:40:45.849Z",
-      "lastSeen": "2026-12-08T23:03:50.157Z",
-      "lastNotifiedAt": "2026-12-08T23:03:50.157Z",
-      "lastSurfacedAt": "2026-12-08T23:03:50.157Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-27T17:42:21.537Z",
+      "lastSeen": "2026-12-27T17:42:21.537Z",
+      "lastNotifiedAt": "2026-12-27T17:42:21.537Z",
+      "lastSurfacedAt": "2026-12-27T17:42:21.537Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-13T03:41:54.103Z",
-      "resolveReason": "latest run no longer failing"
+      "linearIdentifier": null
     },
     "land:land/bro-8903-press-hold": {
       "status": "resolved",
@@ -65685,13 +65683,13 @@
       "title": "Cron stale 3+ consecutive days: Check Cutoff Freshness",
       "firstSeen": "2026-12-25T18:11:56.059Z",
       "incidentOpenedAt": "2026-12-25T18:11:56.059Z",
-      "lastSeen": "2026-12-26T17:13:54.268Z",
+      "lastSeen": "2026-12-27T17:42:21.871Z",
       "lastNotifiedAt": "2026-12-25T18:11:56.059Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9923",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-9615-jacob-marley": {
       "status": "resolved",
@@ -66532,6 +66530,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-27T15:43:08.705Z"
+    },
+    "cron-health-failed:Outlet Listing Poller": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Outlet Listing Poller",
+      "firstSeen": "2026-12-27T17:42:21.584Z",
+      "incidentOpenedAt": "2026-12-27T17:42:21.584Z",
+      "lastSeen": "2026-12-27T17:42:21.584Z",
+      "lastNotifiedAt": "2026-12-27T17:42:21.584Z",
+      "lastSurfacedAt": "2026-12-27T17:42:21.584Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }

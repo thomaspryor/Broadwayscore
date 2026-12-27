@@ -819,5 +819,43 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-27T17:33:52.681Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:NYT Critics Picks",
+    "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
+    "description": "NYT Critics Picks: Latest run failed (last success 30h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52146589296",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52146589296)"
+      }
+    ],
+    "queuedAt": "2026-12-27T17:42:21.538Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Outlet Listing Poller",
+    "title": "Cron's latest run failed (not yet stale): Outlet Listing Poller",
+    "description": "Outlet Listing Poller: Latest run failed (last success 24h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52146589296",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52146589296)"
+      }
+    ],
+    "queuedAt": "2026-12-27T17:42:21.584Z"
   }
 ]
