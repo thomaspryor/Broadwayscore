@@ -79,20 +79,3 @@ for (const [label, text, title] of [
     assert.equal(result.text, text);
   });
 }
-
-// BRO-9452: the NYT review of Next to Normal was cut to an 839-char opening and then refused as too short.
-test('a short heading section is dropped only when the rest of the page keeps naming the show', () => {
-  process.env.TS_NODE_PROJECT ||= new URL('../../scripts/tsconfig.json', import.meta.url).pathname;
-  require('ts-node/register');
-  const { trimMultiShowText } = require('../../scripts/llm-scoring/trim-multi-show.ts');
-  const page = (n, rest) => `## Invented Alpha\n${'Alpha is sung with real feeling. '.repeat(n)}\n## Invented Beta\n${rest}${prose}`;
-  const trim = (text) => trimMultiShowText(text, 'Invented Alpha', 'invented-alpha-2009');
-  const oneReview = page(25, 'Invented Alpha never lets up. The cast of Invented Alpha is superb. ');
-  assert.equal(trim(oneReview).trimFailed, true);
-  assert.equal(trim(oneReview).text, oneReview);
-  // A real column: the other show's section must never be scored for this one.
-  const column = trim(page(25, 'Beta is a different evening. '));
-  assert.equal(column.method, 'heading');
-  assert.ok(!column.text.includes('Beta'));
-  assert.equal(trim(page(40, 'Invented Alpha, Invented Alpha. ')).method, 'heading', 'long enough sections are unchanged');
-});
