@@ -57,7 +57,7 @@ function covers(show, run) {
 }
 
 // Fan events and solo concerts are logged in diaries but are not shows with a run.
-const EVENT_TITLE = /\b(in concert|west end live|musical con\b|live (at|in)\b|live 20\d\d)/i;
+const EVENT_TITLE = /\b(in concert|west end live|musical con\b|live (at|in (london|concert))\b|live 20\d\d)/i;
 
 // A page also covers the earlier runs it declares (The Producers: Menier, then Garrick).
 // An undated one covers nothing, or it would hide every later revival in that house.

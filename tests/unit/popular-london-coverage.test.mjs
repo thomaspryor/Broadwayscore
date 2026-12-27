@@ -41,6 +41,7 @@ test('an undated page covers a run only at the same venue', () => {
   assert.ok(missing(gd, [page('Guys and Dolls', 'Savoy Theatre')]));
   assert.ok(!missing(gd, [page('Guys and Dolls', 'Bridge Theatre')]));
   assert.ok(!missing(gd, [page('Guys and Dolls', 'Bridge Theatre', 'TBA', undefined, { openingDate: '2023-03-14' })]));
+  assert.ok(missing(gd, [page('Guys and Dolls', 'Bridge Theatre', 'TBA', undefined, { openingDate: '2018-01-01' })]), 'TBA falls back to the opening date');
 });
 test('a closed page with no closing date does not cover a later revival', () => {
   assert.ok(missing(gd, [page('Guys and Dolls', 'Bridge Theatre', '2018-01-01')]));
@@ -77,6 +78,7 @@ test('fan events and solo concerts are not shows; a show with "live" in its titl
   for (const t of ['West End Live', 'Musical Con', 'Aaron Tveit in Concert', 'Jamie Muscato Live 2026', 'Someone Live in London', 'Jeremy Jordan - Live at The Royal Albert Hall'])
     assert.ok(!missing(run(t, 'London Palladium', '2025-04-19'), []), t);
   assert.ok(missing(run('Private Lives', 'Ambassadors Theatre', '2023-09-07'), []));
+  assert.ok(missing(run('We Live in Cairo', 'Ambassadors Theatre', '2023-09-07'), []));
   assert.ok(missing(run('A Musical Confession', 'Ambassadors Theatre', '2023-09-07'), []));
   assert.ok(missing(run('Long Live the King', 'Ambassadors Theatre', '2023-09-07'), []));
 });
