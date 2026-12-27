@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-p",
   "planId": "694635b8-e87b-4fd9-b191-ec7f6302620b",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-27T07:09:00.177Z",
   "submitter": {
     "name": null,
@@ -54,5 +54,19 @@
         "args": "data/orphan-production-specs/bro-10035-12.json --apply --expect=3"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T11:00:23.679Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: id \"101-dalmatians-off-west-end-2025\" already exists"
+    },
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script rehome-listed-reviews.js failed: Command failed: node scripts/rehome-listed-reviews.js data/orphan-production-specs/bro-10035-12.json --apply --expect=3"
+    }
+  ],
+  "executedIn": "ci"
 }
