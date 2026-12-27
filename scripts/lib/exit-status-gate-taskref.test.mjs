@@ -126,7 +126,7 @@ function runGate(lastAssistantMessage, extraEnv = {}) {
     });
     return { status: result.status, stderr: result.stderr || '' };
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 }
 
@@ -199,7 +199,7 @@ test('Gate T surfaces a title for a task that only exists under archive/ (task-s
     assert.equal(status, 2);
     assert.match(stderr, /Archived task title for gate T lookup test/);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
 
@@ -232,7 +232,7 @@ test('BRO-3949: ambient hook seam env (live titles, worktree status, tasks dir) 
     for (const k of Object.keys(ambient)) {
       if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
     }
-    rmSync(dirty, { recursive: true, force: true });
+    rmSync(dirty, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
 
@@ -255,7 +255,7 @@ test('every repo test that spawns exit-status-gate.sh pins ESG_LIVE_SHELLS', () 
     .map((f) => [f, readFileSync(path.join(root, f), 'utf8')]);
   assert.deepEqual(sources.filter(([, s]) => spawnsGateUnpinned(s)).map(([f]) => f), []);
   // No env option inherits everything; execFile and a bare process.env leak too.
-  for (const call of ["spawnSync('bash', [H], { input })", 'execFileSync("bash", [H], { env: process.env })']) {
+  for (const call of ["spawn('bash', [H])", 'execFileSync("bash", [H], { env: process.env })']) {
     assert.ok(spawnsGateUnpinned(`const H = path.join(h, 'exit-status-gate.sh');\n${call}`), call);
   }
   // The scan must recognise the two known spawners once their pin is removed.
