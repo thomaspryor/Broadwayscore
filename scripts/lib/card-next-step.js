@@ -27,6 +27,9 @@ const STARTED_QUIET_MS = 7 * DAY_MS;
 const SETTLE_MS = 2 * DAY_MS;
 
 const TIER_OF = { 1: 'p0p1', 2: 'p0p1', 3: 'p2', 4: 'p3' };
+// Dated reports a job posts on its card: "Auto-filed by ..." refreshes and "<Name> audit YYYY-MM-DD (BRO-N): ...".
+// The second kept BRO-9099 looking worked for 17 days: a new audit note every morning, no session since Dec 9.
+const JOB_REPORT_RE = /^\s*(?:Auto-filed by |[A-Z][\w /-]{2,60} audit \d{4}-\d{2}-\d{2} \(BRO-\d+\):)/;
 const nodesOf = (issue) => ((issue && issue.comments && issue.comments.nodes) || []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
 
 // A comment that changes what can take the card, as opposed to one that only says something.
@@ -43,7 +46,7 @@ function quietMs(issue, nowMs, { routeOnly = false } = {}) {
   const { parseSessionReportStatus } = require('./linear-session-reporting.js');
   const held = !routeOnly || (issue.state && issue.state.type === 'started');
   const starts = (body) => held && /^\s*Claimed by /.test(body);
-  const counts = (body) => starts(body) || (!isMachineComment(body) && !/^\s*Auto-filed by /.test(body)
+  const counts = (body) => starts(body) || (!isMachineComment(body) && !JOB_REPORT_RE.test(body)
     && (!routeOnly || ROUTE_CHANGE_RE.test(body) || (held && parseSessionReportStatus(body.trimStart()) != null)));
   const times = nodesOf(issue).filter((c) => counts(String(c.body || ''))).map((c) => Date.parse(c.createdAt)).concat(Date.parse(issue.createdAt)).filter(Number.isFinite);
   return times.length ? nowMs - Math.max(...times) : 0;

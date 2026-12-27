@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { cardBody } from './landed-change-proof.mjs';
 
 const require = createRequire(import.meta.url);
 const N = require('./card-next-step.js');
@@ -62,6 +63,17 @@ test('--check: talking, or claiming and pausing, clears nothing; a new runnable 
 test('a daily machine note does not keep a stuck card off the list', () => {
   const o = { description: '## Acceptance criteria\nThe page looks right.', comments: { nodes: [c('Auto-filed by the morning digest again: still failing', 0.2)] } };
   assert.equal(step(o, 'needs-safe-check').by, null);
+});
+
+test('a job posting its report every morning does not make an unworked started card look worked (BRO-9099)', () => {
+  const IN_PROGRESS = { name: 'In Progress', type: 'started' };
+  // The job's own text, so a reworded report fails here instead of hiding cards again.
+  const audit = c(cardBody([{ sha: 'a'.repeat(40), source: 'cloud', verdict: 'not_run', subject: 'x', files: [] }], { auditDay: '2026-12-26' }), 0.1);
+  assert.equal(step({ state: IN_PROGRESS, comments: { nodes: [audit] } }, 'being-worked').by, null);
+  // A person or session writing about an audit still counts, and so does a claim.
+  assert.equal(step({ state: IN_PROGRESS, comments: { nodes: [audit, c('The audit of 2026-12-26 is fixed, landing now.', 1)] } }, 'being-worked').by, 'session');
+  assert.equal(step({ state: IN_PROGRESS, comments: { nodes: [audit, c('Fixed the audit 2026-12-26 (BRO-7790) rows.', 1)] } }, 'being-worked').by, 'session');
+  assert.equal(step({ state: IN_PROGRESS, comments: { nodes: [audit, c('Claimed by x', 1)] } }, 'being-worked').by, 'session');
 });
 
 test('a Todo card with a RECHECK-AFTER date ahead waits for its date', () => {
