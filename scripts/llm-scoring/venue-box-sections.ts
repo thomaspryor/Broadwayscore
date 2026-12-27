@@ -13,7 +13,6 @@
  * caller scores the full text, as before.
  */
 import * as fs from 'fs';
-import * as path from 'path';
 
 export interface VenueShow { id: string; title: string; venue?: string | null; openingDate?: string | null }
 export interface VenueBoxResult { ok: boolean; text?: string; reason: string; boxes: number }
@@ -175,7 +174,7 @@ let cachedShows: VenueShow[] | null = null;
 function loadShows(): VenueShow[] {
   if (cachedShows) return cachedShows;
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/shows.json'), 'utf-8'));
+    const raw = JSON.parse(fs.readFileSync(require('../lib/shows-json-path').showsJsonPath(), 'utf-8'));
     cachedShows = (raw.shows || raw) as VenueShow[];
   } catch { cachedShows = []; }
   return cachedShows;

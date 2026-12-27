@@ -2,7 +2,6 @@ import { extractVenueBoxSectionForShowId } from './venue-box-sections';
 const { countTitleMentions, getTitleVariants, trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
 const { scoreTimeColumnSection } = require('../lib/column-section-extract');
 const fs = require('fs');
-const path = require('path');
 /**
  * Multi-Show Text Trimmer
  *
@@ -30,7 +29,7 @@ let cachedShows: any[] | null = null;
 function loadShows(): any[] {
   if (cachedShows) return cachedShows;
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/shows.json'), 'utf-8'));
+    const raw = JSON.parse(fs.readFileSync(require('../lib/shows-json-path').showsJsonPath(), 'utf-8'));
     cachedShows = (raw.shows || raw) as any[];
   } catch { cachedShows = []; }
   return cachedShows;

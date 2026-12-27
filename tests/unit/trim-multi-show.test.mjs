@@ -82,6 +82,8 @@ for (const [label, text, title] of [
 
 // BRO-10055: a credits box, photo caption or subhead naming the show is not the start of "its section".
 // The NYT Next to Normal review was cut to its closing credits (839 of 7748 chars) and refused as too short.
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([{ id: 'next-to-normal-2009', title: 'Next to Normal', slug: 'next-to-normal' }]));
 require('tsx/cjs');
 const { trimMultiShowText } = require('../../scripts/llm-scoring/trim-multi-show.ts');
 const longProse = prose.repeat(3);
