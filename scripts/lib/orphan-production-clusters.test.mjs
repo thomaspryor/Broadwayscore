@@ -184,3 +184,10 @@ test('BRO-10035: a Broadway run on at the same time does not hide a London one',
   assert.equal(openE(parkedE(), [hostE, bway]).length, 1);
   assert.equal(openE(parkedE(), [hostE, { ...bway, category: 'west-end' }]).length, 0);
 });
+
+test('BRO-10035: a run whose reviews were only rejected by the scorer, never flagged, is raised too', () => {
+  const rejected = parkedE().map(([a, f, j]) => [a, f, { ...j, wrongProduction: undefined, wrongProductionNote: undefined, rejectionReason: 'wrong_production', rejectedAt: '2026-02-05T01:29:07.264Z', fullText: 'A real review. '.repeat(60) }]);
+  assert.equal(openE(rejected, [hostE]).length, 1);
+  assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, rejectionReason: 'not_a_review' }]), [hostE]).length, 0);
+  assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, wrongProductionOverride: true }]), [hostE]).length, 0, 'a cleared verdict means the review is live here');
+});

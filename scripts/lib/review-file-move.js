@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { safeRenameReview } = require('./review-write-guard');
+const { clearHostRejection } = require('./wrong-production-clear');
 const { locationFlagsStaleAfterMove } = require('./wrong-production-autoclear');
 
 function inside(root, p) {
@@ -41,6 +42,8 @@ function clearStaleLocationFlags(data, srcFolder) {
     delete next.wrongProductionNote;
     cleared.push('wrongProduction');
   }
+  // The ensemble's wrong-production rejection names the page the file is leaving (BRO-10035); a flag that stands keeps it.
+  if (!next.wrongProduction && !next.wrongShow && clearHostRejection(next)) cleared.push('rejectionReason');
   return { next, cleared };
 }
 
