@@ -39,9 +39,12 @@ const isDoubt = (r) => !!(r.wrongProduction || r.wrongArticle || r.isFilmTv || r
  * The contentVerification to store, or null when no model answered (the heuristic fallback proves nothing, so the
  * review stays unchecked and is tried again).
  */
-function firstCheckRecord(result, now = Date.now()) {
+function firstCheckRecord(result, now = Date.now(), fullText = null) {
   if (!result || !String(result.verifiedBy || '').startsWith('llm:')) return null;
   const at = new Date(now).toISOString();
+  // The verifier hashes the text after trimming consent banners; every reader hashes the stored text. Without this the
+  // record would read as stale the moment it is written (6 of 30,998 files, BRO-10082 review).
+  if (typeof fullText === 'string') result = { ...result, contentHash: require('./content-verifier').contentHash(fullText) };
   if (!isDoubt(result)) return { ...result, verifiedAt: at, firstCheck: true };
   return {
     ...result,
@@ -59,4 +62,10 @@ function firstCheckRecord(result, now = Date.now()) {
   };
 }
 
-module.exports = { MIN_TEXT, needsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };
+/** A first check that doubted this is a review of the show at all (another article, a film, a feature): the vote rules. */
+function isArticleDoubt(d) {
+  const cv = d && d.contentVerification;
+  return !!(cv && cv.firstCheck && typeof cv.firstCheck === 'object' && (cv.wrongArticle || cv.isFilmTv || (cv.articleType && cv.articleType !== 'review')));
+}
+
+module.exports = { MIN_TEXT, isArticleDoubt, needsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };

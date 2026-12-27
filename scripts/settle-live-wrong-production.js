@@ -118,8 +118,9 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       let venueInText = false;
       try { venueInText = !venueOnly && S.namesAnotherVenue(d, show); } catch { venueInText = false; }
       venueMismatch = venueMismatch || venueInText;
+      const articleDoubt = F.isArticleDoubt(d);
       const cvRow = !!(d.contentVerification && d.contentVerification.wrongProduction === true);
-      if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch)) continue; // cheap pre-filter
+      if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch || articleDoubt)) continue; // cheap pre-filter
       let live = false;
       try { live = explainExclusion(d, show, filePath) === null; } catch { live = false; }
       let promotion = null;
@@ -132,10 +133,10 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       try { promotion = S.rebuildEffectivePromotion(d, cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }), cvLowButStrong); } catch { promotion = null; }
       // The rebuild never sees a borrowed verdict (it reads the kept copy's own fields), so it stays advisory there.
       if (borrowed && promotion && promotion.promote) promotion = { promote: false, reason: 'cv-advisory' };
-      const why = S.whyNotRow(d, { live, promotion, venueMismatch, laneHolds, now });
+      const why = S.whyNotRow(d, { live, promotion, venueMismatch, articleDoubt, laneHolds, now });
       if (why === 'settler-failing') stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
-      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
     }
   }
   // A verdict from this week goes ahead of the back catalogue: the daily sweep alarms on one that waits past 36 hours.
@@ -158,11 +159,15 @@ function collectUnchecked({ only = null, limit = Infinity, reviewDir = path.join
   try { dirs = fs.readdirSync(reviewDir, { withFileTypes: true }).filter((e) => e.isDirectory() && showsById[e.name]).map((e) => e.name); } catch { /* collectRows' corpus guard reports it */ }
   for (const dir of dirs) {
     if (only && dir !== only) continue;
+    const records = [];
     for (const name of fs.readdirSync(path.join(reviewDir, dir))) {
       if (!name.endsWith('.json') || name.startsWith('_')) continue;
-      let d;
-      try { d = JSON.parse(fs.readFileSync(path.join(reviewDir, dir, name), 'utf8')); } catch { continue; }
-      if (F.needsFirstCheck(d)) waiting.push({ show: dir, file: `${dir}/${name}`, at: F.arrivedAt(d) });
+      try { records.push([name, JSON.parse(fs.readFileSync(path.join(reviewDir, dir, name), 'utf8'))]); } catch { continue; }
+    }
+    // BRO-9511: a duplicate copy's doubt already sends the kept copy to the vote; a first check would hide it.
+    const borrows = duplicateCopyVerdicts(records.filter(([, d]) => d));
+    for (const [name, d] of records) {
+      if (F.needsFirstCheck(d) && !borrows.has(name)) waiting.push({ show: dir, file: `${dir}/${name}`, at: F.arrivedAt(d) });
     }
   }
   waiting.sort((a, b) => b.at - a.at || a.file.localeCompare(b.file));
@@ -201,7 +206,7 @@ async function runFirstChecks({ rows, showsById, apply, verify, write, reviewDir
           criticName: d.criticName || '', openingDate: show.openingDate || '', publishDate: d.publishDate || '', venue: show.venue || '',
           market: resolveCvMarket(show), show, isLongRunningProduction: isLongRunningProduction(show), url: d.url || '',
         })]).finally(() => clearTimeout(timer));
-        const record = F.firstCheckRecord(result, now());
+        const record = F.firstCheckRecord(result, now(), d.fullText);
         if (!record) { out.unanswered++; continue; }
         if (apply) {
           const w = write(filePath, { ...d, contentVerification: record });
@@ -279,7 +284,7 @@ async function main() {
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
-      show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch,
+      show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt,
       prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), row.venueInText ? { venueMismatch: row.venueInText, venueInText: true } : { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });

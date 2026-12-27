@@ -160,6 +160,9 @@ function handledReason(data, show, filePath, opts = {}) {
   // BRO-9511: the live wrong-production vote (settle-live-wrong-production.js, BRO-9286) already ruled on this body.
   // Every answering model (2+) said it is a review of this production, so the rebuild keeps it live on purpose.
   if (unanimousLiveKeep(data)) return 'live-vote-kept';
+  // BRO-10082: a first check's doubt is stored for the vote alone, never for the rebuild, so any live vote on it is the
+  // ruling: a split keeps the review live by design and is asked again on its recheck date.
+  if (cv.firstCheck && typeof cv.firstCheck === 'object' && require('../live-wrong-production-settlement').liveSettlement(data, opts.now)) return 'first-check-voted';
   // BRO-9094: ANY rebuild exclusion counts, not only 'wrongProduction'. A same-url twin
   // flagged wrongProduction + isPreviewPlaceholder reports 'previewPlaceholder' first,
   // yet the shipped row it matched is its sibling's all the same.

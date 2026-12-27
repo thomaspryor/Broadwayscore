@@ -112,6 +112,37 @@ test('a check that approves a review but names another house sends it to the vot
   assert.equal(S.namesAnotherVenue(at('The Jack Studio'), { ...show, priorRuns: [{ venue: 'Jack Studio', openingDate: '2022-11-20', closingDate: '2022-12-10', inheritReviews: false }] }), true, 'that run has its own page');
 });
 
+test('a first check that doubts it is a review at all goes to the vote, and only a unanimous "not a review" takes it down', async () => {
+  const d = review({ contentVerification: F.firstCheckRecord({ ...clean, wrongArticle: true, articleType: 'news' }, NOW) });
+  const c = corpus({ 'a--news.json': d });
+  const [row] = collectRows({ ...c, now: NOW }).rows;
+  assert.equal(row.articleDoubt, true);
+  const { explainExclusion } = require('../../scripts/lib/review-guards.js');
+  const run = (verdicts, articleDoubt = true) => S.settleRecord(d, { show, filePath: `/tmp/x/${show.id}/a--news.json`, explain: explainExclusion, castVote: async () => verdicts.map((verdict, i) => ({ model: `m${i}`, verdict })), prompt: () => '', voterCount: 3, articleDoubt, now: NOW });
+  const flagged = await run(['not_review', 'not_review', 'not_review']);
+  assert.equal(flagged.action, 'flag-not-a-review');
+  assert.equal(flagged.next.isNonReview, true);
+  assert.notEqual((await run(['not_review', 'not_review', 'review'])).next.isNonReview, true);
+  assert.notEqual((await run(['not_review', 'not_review', 'not_review'], false)).next.isNonReview, true, 'other rows keep the old rule');
+});
+
+test("a duplicate copy's doubt is not hidden by a first check of the kept copy", () => {
+  const c = corpus({ 'a--kept.json': review(), 'b--copy.json': review({ duplicateOf: 'a--kept.json', contentVerification: doubt }) });
+  assert.equal(collectUnchecked(c).rows.length, 0);
+  assert.deepEqual(collectRows({ ...c, now: NOW }).rows.map((r) => path.basename(r.file)), ['a--kept.json']);
+});
+
+test('the stored hash is of the stored text, and the daily sweep leaves a first check the vote split on alone', () => {
+  const { contentHash } = require('../../scripts/lib/content-verifier.js');
+  const { handledReason } = require('../../scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
+  const d = review({ contentVerification: F.firstCheckRecord({ ...doubt, contentHash: 'trimmed' }, NOW, review().fullText) });
+  assert.equal(d.contentVerification.contentHash, contentHash(d.fullText));
+  const fp = `/tmp/x/${show.id}/a--b.json`;
+  const plan = S.planRow(d, { tally: { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }, now: NOW });
+  assert.equal(handledReason(S.applyPlan(structuredClone(d), plan, NOW), show, fp, { now: NOW }), 'first-check-voted');
+  assert.equal(handledReason(d, show, fp, { now: NOW + 10 * 864e5 }), null, 'a doubt no vote ruled on still alarms');
+});
+
 test('a dry run, a failed call and a spent time budget write nothing', async () => {
   const c = corpus({ 'x--one.json': review() });
   const { rows } = collectUnchecked(c);

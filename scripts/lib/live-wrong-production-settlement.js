@@ -25,7 +25,8 @@
  * standard the owner set for disputes (2026-12-13). A flag it places is a settled ruling: the held-out queue skips it
  * (held-out-queue.js queueCandidate), and only a refetched body (new binding) re-opens it.
  *
- * not_review does not exclude here on purpose: that is a different question with its own guards (the cv wrongArticle
+ * not_review excludes only a review whose FIRST content check doubted it is a review at all (BRO-10082, articleDoubt):
+ * nothing else ever asks about those. For every other row it does not exclude, on purpose: that is a different question with its own guards (the cv wrongArticle
  * path, the ensemble scoreability check). This settler only answers "which production".
  *
  * lane-exempt: this pure module never sees a lane review. Its only caller (scripts/settle-live-wrong-production.js
@@ -95,13 +96,13 @@ function failureCount(d) {
  * @param {{live:boolean, promotion:{promote:boolean, reason?:string}|null, now?:number}} ctx
  * @returns {string|null} why it is NOT a row, or null when it is one
  */
-function whyNotRow(d, { live, promotion, venueMismatch = false, laneHolds = false, now = Date.now() }) {
+function whyNotRow(d, { live, promotion, venueMismatch = false, articleDoubt = false, laneHolds = false, now = Date.now() }) {
   if (!d) return 'no-record';
   const cv = d.contentVerification;
   // BRO-9400: a West End review whose URL names another venue (rebuild's isVenueMismatch, e.g. an Almeida run filed
   // under the Ambassadors transfer) asks the same "which production" question. Before this it only went to
   // data/audit/needs-human-review.json, where nothing answered it (the same 115 rows from Nov 1 to Dec 15).
-  const venueRow = venueMismatch === true && !(cv && cv.wrongProduction === true && promotion && promotion.promote);
+  const venueRow = (venueMismatch === true || articleDoubt === true) && !(cv && cv.wrongProduction === true && promotion && promotion.promote);
   if (!venueRow && (!cv || cv.wrongProduction !== true)) return 'cv-not-wrong-production';
   if (d.wrongProduction === true || d.wrongShow === true) return 'already-flagged';
   if (!live) return 'not-live';
@@ -188,7 +189,7 @@ function stampOf(d, fields, now) {
  * @param {object|null} tally tallyVotes() output; null asks for a vote
  * @returns {{action:string, needsVote?:boolean, edits?:object, stamp?:object, votes?:object}}
  */
-function planRow(d, { tally = null, venueRow = false, now = Date.now() } = {}) {
+function planRow(d, { tally = null, venueRow = false, articleDoubt = false, now = Date.now() } = {}) {
   if (!tally) return { action: 'vote', needsVote: true };
   if (tally.outcome === 'no-quorum') {
     return { action: 'failed', stamp: stampOf(d, { verdict: null, failures: failureCount(d) + 1, answered: tally.answered }, now) };
@@ -215,6 +216,14 @@ function planRow(d, { tally = null, venueRow = false, now = Date.now() } = {}) {
       votes,
     };
   }
+  if (articleDoubt && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
+    return {
+      action: 'flag-not-a-review',
+      edits: { isNonReview: true, isNonReviewReason: 'BRO-10082 model vote: not a review of this show' },
+      stamp: stampOf(d, { verdict: 'not_review', votes }, now),
+      votes,
+    };
+  }
   // A venue-URL row kept live is settled for its body: the URL does not change, so re-asking every 45 days would only
   // re-bill the same answer across every old West End show (ship-check). A refetched body reopens it (binding).
   return { action: 'kept-live', stamp: stampOf(d, { verdict: tally.verdict, votes, ...(venueRow ? {} : { recheckAfter: recheck(now, KEEP_RECHECK_DAYS) }) }, now) };
@@ -235,7 +244,7 @@ function applyPlan(d, plan, now = Date.now()) {
     const boundTo = approvedFixBinding(d);
     const entries = Object.entries(plan.edits).map(([field, newValue]) => ({
       fixId: `${SETTLER}-${at.slice(0, 10)}`, field, newValue, at, by: SETTLER,
-      reason: 'model vote: a review of a different production', ...(plan.votes ? { votes: plan.votes } : {}), boundTo,
+      reason: plan.edits.isNonReview ? 'model vote: not a review of this show' : 'model vote: a review of a different production', ...(plan.votes ? { votes: plan.votes } : {}), boundTo,
     }));
     d.approvedFixes = [...(Array.isArray(d.approvedFixes) ? d.approvedFixes : []), ...entries];
   }
@@ -265,15 +274,15 @@ function decideStuckAlert(out) {
  * { action, next, changed, votes }; the input is not mutated. A flag is re-checked with `explain`: if the review is
  * still live after it, nothing is written and the attempt counts as a failure.
  */
-async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, now = Date.now() }) {
+async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, now = Date.now() }) {
   // Under two voters no vote can reach quorum: count the failure without paying for a call.
   const votes = voterCount >= 2 ? await castVote(prompt()) : [];
   // BRO-10082: an old show's kept verdict is settled for its body too: nothing about it changes, so asking again every 45
   // days would only re-bill the same answer across the whole back catalogue. A refetched body reopens it (binding).
   const settledForBody = venueRow || !inScope(show, { recentDays: KEPT_RECHECK_SHOW_DAYS, now });
-  const plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, now });
+  const plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, articleDoubt, now });
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
-  if (plan.action === 'flag-wrong-production' && explain(next, show, filePath) === null) {
+  if (plan.action.startsWith('flag-') && explain(next, show, filePath) === null) {
     const fail = planRow(d, { tally: { outcome: 'no-quorum', answered: 0 }, now });
     next = applyPlan(JSON.parse(JSON.stringify(d)), fail, now);
     return { action: 'flag-ineffective (still live)', changed: true, next, votes };
