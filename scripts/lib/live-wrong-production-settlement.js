@@ -219,6 +219,7 @@ function planRow(d, { tally = null, venueRow = false, articleDoubt = false, now 
   if (articleDoubt && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
     return {
       action: 'flag-not-a-review',
+      // lane-guarded: collectRows hands whyNotRow laneHolds, and an article-doubt row on a lane review is carve-out:lane
       edits: { isNonReview: true, isNonReviewReason: 'BRO-10082 model vote: not a review of this show' },
       stamp: stampOf(d, { verdict: 'not_review', votes }, now),
       votes,

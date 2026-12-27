@@ -2,15 +2,15 @@
 // (A Christmas Carol at the Bridge, 2022: Shakespeare North, the Rose, Jack Studio), and the vote that settles doubted
 // reviews skipped shows older than 90 days. These pin: which records get a first check, that a doubt never takes a
 // review down by itself, that the write really lands, and that an old show's doubted review reaches the vote.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const F = require('../../scripts/lib/first-content-check.js');
 const S = require('../../scripts/lib/live-wrong-production-settlement.js');
 const { collectRows, collectUnchecked, runFirstChecks } = require('../../scripts/settle-live-wrong-production.js');
@@ -30,7 +30,7 @@ const doubt = { isValid: false, confidence: 'high', wrongArticle: false, wrongPr
 const clean = { ...doubt, isValid: true, wrongProduction: false, issues: [], reasoning: '' };
 
 function corpus(files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'first-check-'));
+  const root = makeTmpDir({ after }, 'first-check-');
   const reviewDir = path.join(root, 'rt');
   fs.mkdirSync(path.join(reviewDir, show.id), { recursive: true });
   for (const [name, d] of Object.entries(files)) fs.writeFileSync(path.join(reviewDir, show.id, name), JSON.stringify(d));
@@ -141,6 +141,12 @@ test('the stored hash is of the stored text, and the daily sweep leaves a first 
   const plan = S.planRow(d, { tally: { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }, now: NOW });
   assert.equal(handledReason(S.applyPlan(structuredClone(d), plan, NOW), show, fp, { now: NOW }), 'first-check-voted');
   assert.equal(handledReason(d, show, fp, { now: NOW + 10 * 864e5 }), null, 'a doubt no vote ruled on still alarms');
+});
+
+test('an opening-night lane review is never voted on for an article doubt', () => {
+  const d = review({ contentVerification: F.firstCheckRecord({ ...clean, wrongArticle: true }, NOW) });
+  assert.equal(S.whyNotRow(d, { live: true, promotion: { promote: false, reason: null }, articleDoubt: true, laneHolds: true, now: NOW }), 'carve-out:lane');
+  assert.equal(S.whyNotRow(d, { live: true, promotion: { promote: false, reason: null }, articleDoubt: true, now: NOW }), null);
 });
 
 test('a dry run, a failed call and a spent time budget write nothing', async () => {
