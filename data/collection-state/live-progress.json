@@ -1,23 +1,23 @@
 {
-  "updatedAt": "2026-12-27T17:02:09.225Z",
-  "processed": 1138,
+  "updatedAt": "2026-12-27T17:19:30.183Z",
+  "processed": 1152,
   "failed": 485,
-  "successRate": "70.1%",
+  "successRate": "70.4%",
   "tierBreakdown": {
-    "playwright": 811,
-    "amp": 1,
-    "browserbase": 14,
+    "playwright": 816,
+    "amp": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 61,
+    "scrapingdog": 66,
     "scrapingbee": 0,
     "brightdata": 77,
     "archiveToday": 224,
-    "archive": 18
+    "archive": 20
   },
-  "browserbaseSessions": 7,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-27T16:54:02.084Z",
+      "t": "2026-12-27T15:13:23.002Z",
       "event": "bb-session",
       "session": "d2e03dea",
       "url": "http://www.nytimes.com/2014/03/18/theater/julie-atlas-muz-and-mat-fraser-reinven"
@@ -93,6 +93,12 @@
       "t": "2026-12-27T15:29:17.674Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T17:15:47.959Z",
+      "event": "bb-session",
+      "session": "06a82182",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
