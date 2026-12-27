@@ -39880,7 +39880,7 @@
       "resolveReason": "live-data test green"
     },
     "test-yml:red:Unit Test Shard:0e0a79a5": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption\"",
       "firstSeen": "2026-11-08T22:03:17.171Z",
@@ -39897,7 +39897,9 @@
         "runId": "52170562901",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52170562901"
       },
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-27T21:57:19.702Z",
+      "resolveReason": "job-green"
     },
     "land:land/bro-7150-fast-land": {
       "status": "resolved",
