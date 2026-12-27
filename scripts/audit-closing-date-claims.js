@@ -9,15 +9,19 @@
  * shows.json. This audit closes both holes:
  *   1. unappliedExtensions: a sourced closingDate fact from the money pipeline (pending moneyClaims or the hourly
  *      money-news ledger) later than shows.json's closingDate for that show.
+ *      BRO-10083: also a date in a held article (data/review-texts, rejected as "not a review") whose URL says the
+ *      run was extended (scripts/lib/held-extension-claims.js). No other audit compares Off-West-End dates.
  *   2. staleAllowlist: ambiguousAllowlist entries verified more than STALE_DAYS ago whose stored date is still in
  *      the future, so a person re-checks them against the press.
  *
- *   node scripts/audit-closing-date-claims.js [--strict] [--stale-days=90]
+ *   node scripts/audit-closing-date-claims.js [--strict] [--stale-days=90] [--alert]
+ *     --alert: one worker card for the held-article dates (scripts/lib/audit-alert.js), closed when none are left
  */
 const fs = require('fs');
 const path = require('path');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const { exitFlushed } = require('./lib/exit-flushed');
+const { heldExtensionClaim } = require('./lib/held-extension-claims');
 
 const STALE_DAYS = 90;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -57,6 +61,34 @@ function unappliedExtensions(shows, pending, ledger, todayStr) {
   return [...out.values()];
 }
 
+/** Stored date re-checked by hand (either closing-date config) on or after the day the article came out. */
+function settledByHand(claim, configs) {
+  return configs.some(c => {
+    const e = c && c.ambiguousAllowlist && c.ambiguousAllowlist.entries && c.ambiguousAllowlist.entries[claim.id];
+    return !!e && e.verifiedStored === claim.stored && String(e.verifiedAt || '') >= claim.publishedAt;
+  });
+}
+
+/**
+ * @param {object[]} shows
+ * @param {(id: string) => object[]|null} readFiles the show's review-texts files, null when it has none
+ * @param {object[]} configs parsed closing-date audit configs
+ * @returns {{claims: object[], scanned: number}} scanned = running dated shows that had files
+ */
+function heldExtensions(shows, readFiles, configs, todayStr) {
+  const claims = [];
+  let scanned = 0;
+  for (const show of shows || []) {
+    if (!show || !show.closingDate || show.status === 'closed') continue;
+    const files = readFiles(show.id);
+    if (!files) continue;
+    scanned++;
+    const claim = heldExtensionClaim(show, files, { todayStr });
+    if (claim && !settledByHand(claim, configs)) claims.push(claim);
+  }
+  return { claims, scanned };
+}
+
 /** ambiguousAllowlist entries verified more than staleDays ago that still suppress a future closing date. */
 function staleAllowlist(config, shows, todayStr, staleDays = STALE_DAYS) {
   const idx = indexShows(shows);
@@ -88,9 +120,36 @@ function dataFile(f) {
   return fs.existsSync(local) ? local : path.join(MAIN_REPO_ROOT, 'data', f);
 }
 
-function main(argv = process.argv.slice(2)) {
+/** Reader for one show's files, or null when this machine or job has no review-texts. */
+function reviewTextsReader() {
+  const dir = [path.join(__dirname, '..', 'data', 'review-texts'), path.join(MAIN_REPO_ROOT, 'data', 'review-texts')].find(d => fs.existsSync(d));
+  if (!dir) return null;
+  return id => {
+    let names;
+    try { names = fs.readdirSync(path.join(dir, id)); } catch { return null; }
+    return names.filter(n => n.endsWith('.json')).map(n => {
+      try { return JSON.parse(fs.readFileSync(path.join(dir, id, n), 'utf8')); } catch { return null; }
+    }).filter(Boolean);
+  };
+}
+
+const HELD_ALERT_KEY = 'closing-date-held-extension';
+
+async function alertHeld(claims) {
+  const { buildAuditAlert, routeAuditDecisions } = require('./lib/audit-alert');
+  await routeAuditDecisions(buildAuditAlert({
+    conditionKey: HELD_ALERT_KEY,
+    rows: claims.map(c => `${c.id}: site says ${c.stored}, article of ${c.publishedAt} says ${c.claimed} ${c.source}`),
+    title: n => `${n} show(s) extended in an article we hold, old closing date still on the site`,
+    intro: 'An article in data/review-texts announces a later end date than shows.json has.',
+    hint: 'Check each date against the theatre or a second outlet. Right: set closingDate, closingDateSource and closingDateUpdatedAt in shows.json (private core-data repo). Wrong: add the show to ambiguousAllowlist in data/we-closing-date-audit-config.json (London) or data/closing-date-audit-config.json with verifiedStored = the stored date and verifiedAt = today. Done when `node scripts/audit-closing-date-claims.js` prints no "held claim" line.',
+    resolveReason: `${HELD_ALERT_KEY}: every held extension article is reflected in shows.json`,
+  }), 'audit-closing-date-claims');
+}
+
+async function main(argv = process.argv.slice(2)) {
   if (argv.includes('--help') || argv.includes('-h')) {
-    console.log('Usage: node scripts/audit-closing-date-claims.js [--strict] [--stale-days=90]');
+    console.log('Usage: node scripts/audit-closing-date-claims.js [--strict] [--stale-days=90] [--alert]');
     return 0;
   }
   const staleArg = argv.find(a => a.startsWith('--stale-days='));
@@ -102,13 +161,24 @@ function main(argv = process.argv.slice(2)) {
   const shows = showsRaw.shows || showsRaw;
   const today = new Date().toISOString().slice(0, 10);
   const ext = unappliedExtensions(shows, readJson(dataFile('commercial-pending-review.json'), {}), readJson(dataFile('money-news-ledger.json'), {}, { optional: true }), today);
-  const stale = staleAllowlist(readJson(dataFile('closing-date-audit-config.json'), {}), shows, today, staleDays);
+  const config = readJson(dataFile('closing-date-audit-config.json'), {});
+  const readFiles = reviewTextsReader();
+  const held = readFiles ? heldExtensions(shows, readFiles, [config, readJson(dataFile('we-closing-date-audit-config.json'), {})], today) : null;
+  if (held) ext.push(...held.claims);
+  if (held && !held.scanned) problems.push('data/review-texts has no files for any running show');
+  const stale = staleAllowlist(config, shows, today, staleDays);
   console.log(`closing-date blind spots: ${ext.length} sourced later closing date(s) not on the site, ${stale.length} allowlisted date(s) unverified for ${staleDays}+ days`);
+  console.log(held ? `held articles: scanned for ${held.scanned} running show(s), ${held.claims.length} later date(s)` : 'held articles: not scanned (no data/review-texts here)');
   for (const e of ext) console.log(`EXTENSION ${e.id}: stored ${e.stored}, ${e.from} claim ${e.claimed} ${e.source || ''}`);
   for (const s of stale) console.log(`REVERIFY ${s.id}: stored ${s.stored} last verified ${s.verifiedAt || 'never'} (${s.ageDays == null ? '?' : s.ageDays}d)`);
+  if (argv.includes('--alert')) {
+    // No decision on missing input: resolving would close a real card.
+    if (!held || problems.length) console.log('alert: held articles or an input missing, no decision');
+    else await alertHeld(held.claims);
+  }
   if (problems.length) { console.log(`INCOMPLETE: ${problems.join('; ')}. The counts above leave those inputs out.`); if (argv.includes('--strict')) return 2; }
   return argv.includes('--strict') && (ext.length || stale.length) ? 1 : 0;
 }
 
-module.exports = { main, unappliedExtensions, staleAllowlist, STALE_DAYS };
-if (require.main === module) exitFlushed(main());
+module.exports = { main, unappliedExtensions, heldExtensions, staleAllowlist, STALE_DAYS };
+if (require.main === module) main().then(exitFlushed, e => { console.error(e); return exitFlushed(1); });

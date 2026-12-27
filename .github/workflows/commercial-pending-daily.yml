@@ -164,13 +164,28 @@ jobs:
         # lint-allow-swallow: advisory report; a failure here must not block the pending-queue commit below, and the next daily run reports again
         continue-on-error: true
 
+      - name: Checkout review-texts (held extension articles)
+        # BRO-10083: the closing-date audit below also reads the articles we hold. Without them it says so and carries on.
+        if: inputs.dry_run != true && github.event_name != 'workflow_run'
+        timeout-minutes: 6
+        # lint-allow-swallow: read-only input for an advisory audit; must not block the pending-queue commit below
+        continue-on-error: true
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
       - name: Closing-date claims audit (advisory)
         # BRO-9377: sourced later closing dates not on the site, and allowlisted ambiguous rows unverified 90+ days.
+        # BRO-10083: --alert keeps one worker card for extensions announced in an article we hold (its ledger is
+        # committed below).
         # Advisory first (CLAUDE.md rule 19): exits 0 without --strict.
         if: inputs.dry_run != true && github.event_name != 'workflow_run'
+        env:
+          # Linear only: the alert is an 'auto' worker card, never an owner email (pending-verify-policy.test.mjs).
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
         timeout-minutes: 3
-        run: node scripts/audit-closing-date-claims.js
-        # lint-allow-swallow: advisory audit, writes nothing; the next daily run repeats it
+        run: node scripts/audit-closing-date-claims.js --alert
+        # lint-allow-swallow: advisory audit, changes no show data; the next daily run repeats it
         continue-on-error: true
 
       - name: Commit pending queue and rejected log

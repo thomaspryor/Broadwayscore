@@ -34,9 +34,16 @@ describe('daily money workflow wiring', () => {
     const closing = steps.findIndex((s) => /audit-closing-date-claims\.js/.test(s.run || ''));
     assert.ok(speed > -1 && speed < commitIdx);
     assert.ok(closing > -1 && closing < commitIdx);
+    // BRO-10083: the closing audit needs the held articles, or it scans nothing and files no card.
+    const texts = steps.findIndex((s) => /checkout-review-texts/.test(s.uses || ''));
+    assert.ok(texts > -1 && texts < closing, 'review-texts are checked out before the closing audit');
+    assert.equal(steps[texts].if, steps[closing].if);
+    assert.equal(steps[texts]['continue-on-error'], true);
+    assert.match(steps[closing].run, /--alert\b/);
+    assert.ok(steps[closing].env.LINEAR_API_KEY, 'LINEAR_API_KEY');
     assert.ok(steps[speed].env.LINEAR_API_KEY, 'LINEAR_API_KEY');
     // The alert is an 'auto' worker card: no owner-email secrets in this workflow (pending-verify-policy.test.mjs).
-    for (const k of ['RESEND_API_KEY', 'OWNER_EMAIL']) assert.ok(!steps[speed].env[k], k);
+    for (const k of ['RESEND_API_KEY', 'OWNER_EMAIL']) assert.ok(!steps[speed].env[k] && !steps[closing].env[k], k);
     for (const f of ['data/money-news-ledger.json', 'data/audit/alert-ledger.json', 'data/audit/alert-router-attempts.jsonl', 'data/audit/alert-digest-queue.json']) {
       assert.ok(steps[commitIdx].run.includes(f), f);
     }
