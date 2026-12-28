@@ -4,10 +4,12 @@
 // data/ into those functions. api/admin/ingest-review/detect reached 341MB, over
 // Vercel's 250MB limit, and every production deploy failed from 2026-11-23 07:17Z.
 //
-// Class guard: every tracked data/ subdirectory over 1MB is either excluded from
-// function tracing in next.config.js or listed below as read at runtime. A new
-// bulk pipeline directory then fails here instead of breaking prod deploys.
-// Sizes come from `git ls-tree` (tracked blobs), so this test never reads data/.
+// Class guard: every tracked data/ subdirectory is either excluded from function
+// tracing in next.config.js or listed below as read by the site. A new pipeline
+// directory then fails in its own landing instead of breaking prod deploys.
+// BRO-10111: there is no size limit. The old 1MB one let weekly data commits push
+// a folder over it and turn main red (aeo in BRO-9730, then precursors).
+// Names come from `git ls-tree`, so this test never reads data/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -16,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
-const { topLevelDataOffenders } = createRequire(import.meta.url)('../../scripts/lib/trace-exclude-rules.js');
+const { topLevelDataOffenders, unclassifiedDataDirs } = createRequire(import.meta.url)('../../scripts/lib/trace-exclude-rules.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -30,15 +32,16 @@ function tracingExcludes() {
   return [...block.matchAll(/^\s*'([^']+)',/gm)].map((m) => m[1]);
 }
 
-const LIMIT_BYTES = 1_000_000;
-// data/ subdirectories a server function genuinely reads at runtime (keep them traced).
-const RUNTIME_READ_DIRS = new Set([]);
+// data/ subdirectories the site reads (keep them traceable): analysis is imported by
+// data-tony-predictions.ts, social-pulse is read by data-social-pulse.ts.
+const RUNTIME_READ_DIRS = new Set(['analysis', 'social-pulse']);
 
 // BRO-8165: top-level data/<file> over 10MB must be excluded too (data/*.json was
 // skipped above), or be a file a server route reads at runtime.
 const TOP_LEVEL_LIMIT_BYTES = 10_000_000;
 // Read by server functions at runtime (pending-intake.js etc.); must stay traceable.
-const RUNTIME_READ_FILES = new Set(['data/shows.json', 'data/reviews.json']);
+// BRO-10111: the last two are imported by src/ and still growing (7.2MB and 5.4MB on 2026-12-28).
+const RUNTIME_READ_FILES = new Set(['data/shows.json', 'data/reviews.json', 'data/grosses-history.json', 'data/cast-manifest.json']);
 
 // Tracked top-level blobs, plus whatever is on disk (private core data such as
 // reviews.json / mezzanine-productions-raw.json is gitignored, so git ls-tree cannot see it).
@@ -59,31 +62,28 @@ function topLevelDataFiles() {
   return files;
 }
 
-function trackedDataDirSizes() {
-  const out = execFileSync('git', ['ls-tree', '-r', '-l', 'HEAD', '--', 'data'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-  const sizes = new Map();
-  for (const line of out.split('\n')) {
-    const m = line.match(/^\S+ blob \S+\s+(\d+)\t(.+)$/);
-    if (!m) continue;
-    const parts = m[2].split('/');
-    if (parts.length < 3) continue; // top-level data/*.json files: see the top-level rule below
-    sizes.set(parts[1], (sizes.get(parts[1]) || 0) + Number(m[1]));
-  }
-  return sizes;
+function trackedDataDirs() {
+  const out = execFileSync('git', ['ls-tree', '-d', '--name-only', 'HEAD', 'data/'], { cwd: ROOT, encoding: 'utf8' });
+  return out.split('\n').filter(Boolean).map((p) => p.slice('data/'.length));
 }
 
 function isExcluded(dir, excludes) {
   return excludes.includes(`data/${dir}/**`);
 }
 
-test('every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read', () => {
-  const excludes = tracingExcludes();
-  const sizes = trackedDataDirSizes();
-  assert.ok(sizes.size > 0, 'git ls-tree returned no data/ dirs');
-  const offenders = [...sizes]
-    .filter(([dir, bytes]) => bytes > LIMIT_BYTES && !isExcluded(dir, excludes) && !RUNTIME_READ_DIRS.has(dir))
-    .map(([dir, bytes]) => `data/${dir}/ (${(bytes / 1e6).toFixed(1)}MB)`);
-  assert.deepEqual(offenders, [], `add 'data/<dir>/**' to outputFileTracingExcludes in next.config.js (or RUNTIME_READ_DIRS if a server route reads it): ${offenders.join(', ')}`);
+test('every tracked data/ dir is excluded from function tracing or a declared runtime read', () => {
+  const dirs = trackedDataDirs();
+  assert.ok(dirs.length > 0, 'git ls-tree returned no data/ dirs');
+  const offenders = unclassifiedDataDirs(dirs, tracingExcludes(), RUNTIME_READ_DIRS);
+  assert.deepEqual(offenders, [], `add 'data/<dir>/**' to outputFileTracingExcludes in next.config.js (or RUNTIME_READ_DIRS here if the site reads it): ${offenders.join(', ')}`);
+});
+
+test('dir rule: red on an unclassified dir of any size, green once excluded or declared (synthetic)', () => {
+  assert.deepEqual(unclassifiedDataDirs(['new-dir', 'archive'], ['data/archive/**'], []), ['new-dir']);
+  assert.deepEqual(unclassifiedDataDirs(['new-dir'], ['data/new-dir/**'], []), []);
+  assert.deepEqual(unclassifiedDataDirs(['new-dir'], [], ['new-dir']), []);
+  // a prefix of an excluded name is not itself excluded
+  assert.deepEqual(unclassifiedDataDirs(['opening-night'], ['data/opening-night-monitor/**'], []), ['opening-night']);
 });
 
 test('the BRO-8147 bulk dirs stay excluded', () => {
@@ -93,14 +93,26 @@ test('the BRO-8147 bulk dirs stay excluded', () => {
   }
 });
 
-test('no src file names an excluded bulk dir in a runtime fs read', () => {
-  let hits = '';
+test('no src file names an excluded data dir in a path or import', () => {
+  // audit: data-core.ts reads it at build time only (BRO-5811 snapshot at runtime).
+  // review-texts: the admin routes name GitHub API paths, not local files.
+  const BUILD_ONLY = new Set(['audit', 'review-texts']);
+  const dirs = tracingExcludes().map((g) => g.match(/^data\/([a-z0-9-]+)\/\*\*$/)?.[1]).filter((d) => d && !BUILD_ONLY.has(d));
+  assert.ok(dirs.length > 20, `parsed only ${dirs.length} excluded data dirs`);
+  const re = new RegExp(`data(?:/|['"]\\s*,\\s*['"])(?:${dirs.join('|')})(?:['"/]|$)`);
+  // The probe forms prove the pattern matches what it is meant to catch.
+  for (const bad of ["path.join(process.cwd(), 'data', 'precursors')", "import x from '../../data/precursors/lortel.json'"]) assert.ok(re.test(bad), bad);
+  let out = '';
   try {
-    hits = execFileSync('git', ['grep', '-lE', '(readFile|readdir|existsSync|statSync).*(video-reviews-transcripts|pending-fixes|aggregator-archive|llm-scores|opening-night-monitor|aeo/|seat-research-eval|audience-snapshots)', '--', 'src'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    out = execFileSync('git', ['grep', '-nE', 'data[/\'"]', '--', 'src'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   } catch (e) {
     if (e.status !== 1) throw e; // git grep exits 1 on no match
   }
-  assert.equal(hits, '');
+  const hits = out.split('\n').filter((l) => {
+    const code = l.replace(/^[^:]+:\d+:/, '');
+    return !/^\s*(\/\/|\/?\*)/.test(code) && re.test(code);
+  });
+  assert.deepEqual(hits, []);
 });
 
 test('every top-level data/ file over 10MB is excluded from function tracing or a declared runtime read', () => {

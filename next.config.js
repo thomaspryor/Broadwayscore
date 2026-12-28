@@ -137,12 +137,13 @@ const nextConfig = {
       'data/broadway.db',
       'data/llm-scoring-runs.json',
       'data/mezzanine-productions-raw.json',
+      'data/show-score.json', // BRO-10111: 8.3MB and growing towards the 10MB limit, scripts only
       // BRO-8147: more pipeline-only dirs (the BRO-8136 list above covers the
       // biggest). rebuild-all-reviews.js, gap-reference-sources.js and
       // lbo-roundup-discover.js also reach admin API functions via
       // review-completeness and name data/, so NFT can still pull all of it.
       // Guard: tests/unit/trace-excludes-bulk-data.test.mjs (every tracked
-      // data/ dir over 1MB is excluded here or a declared runtime read).
+      // data/ dir is excluded here or a declared runtime read).
       'data/video-reviews-discovery/**',
       'data/llm-scores/**',
       'data/backups/**',
@@ -154,6 +155,21 @@ const nextConfig = {
       'data/aeo/**',
       'data/seat-research-eval/**',
       'data/audience-snapshots/**',
+      // BRO-10111: data/precursors crossed 1MB on a weekly update and turned main
+      // red. Every data/ folder is now classified up front, whatever its size, so
+      // growth alone cannot do that. None of these is opened by a server function
+      // (the Grammy file in precursors is compiled into the JavaScript).
+      'data/precursors/**',
+      'data/award-score-history/**',
+      'data/orphan-production-specs/**',
+      'data/collection-state/**',
+      'data/show-id-renames/**',
+      'data/calibration/**',
+      'data/methodology/**',
+      'data/opening-night/**',
+      'data/cache/**',
+      'data/reviews/**',
+      'data/review-sources/**',
       // BRO-8155: Vercel functions run on glibc. The musl sharp/libvips build
       // (~19MB of libvips) is never loaded there; Next's trace pulls in both.
       'node_modules/@img/sharp-libvips-linuxmusl-*/**',

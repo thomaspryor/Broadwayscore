@@ -35,4 +35,17 @@ function topLevelDataOffenders(files, excludes, runtimeReads, limitBytes) {
     .sort();
 }
 
-module.exports = { globToRegExp, topLevelDataOffenders };
+/**
+ * BRO-10111: every tracked data/ folder must be classified by name, whatever its
+ * size. A size limit let slow data growth fail main long after the folder landed.
+ * @param {Iterable<string>} dirs                folder names directly under data/
+ * @param {string[]} excludes                    outputFileTracingExcludes globs
+ * @param {Set<string>|string[]} runtimeReads    folders the site reads, kept traceable
+ * @returns {string[]} unclassified folders
+ */
+function unclassifiedDataDirs(dirs, excludes, runtimeReads) {
+  const reads = new Set(runtimeReads);
+  return [...new Set(dirs)].filter((d) => !excludes.includes(`data/${d}/**`) && !reads.has(d)).sort();
+}
+
+module.exports = { unclassifiedDataDirs, globToRegExp, topLevelDataOffenders };
