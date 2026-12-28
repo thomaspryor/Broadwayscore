@@ -50393,7 +50393,7 @@
       "resolveReason": "absent"
     },
     "theater-newsletter-facts:5f38ccbf1010a339": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Review 3 Broadway business facts from theater newsletters",
       "firstSeen": "2026-11-23T22:46:12.113Z",
@@ -50403,7 +50403,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8205"
+      "linearIdentifier": "BRO-8205",
+      "resolvedAt": "2026-12-28T21:34:03.465Z",
+      "resolveReason": "every fact is now on file (read-theater-newsletters)"
     },
     "arm-yield:workflow:opening-night-stage-alert": {
       "status": "resolved",
@@ -60270,7 +60272,7 @@
       "resolveReason": "test file passes on main (BRO-9069)"
     },
     "theater-newsletter-facts:6cf85c58775f2623": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Review 1 Broadway business fact from theater newsletters",
       "firstSeen": "2026-12-14T02:30:56.254Z",
@@ -60280,7 +60282,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9292"
+      "linearIdentifier": "BRO-9292",
+      "resolvedAt": "2026-12-28T21:34:03.517Z",
+      "resolveReason": "every fact is now on file (read-theater-newsletters)"
     },
     "test-yml:red:Unit Test Shard:534a7736": {
       "status": "resolved",
@@ -67238,6 +67242,28 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "theater-newsletter-facts:40eba590b558cede": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Review 1 Broadway business fact from theater newsletters",
+      "firstSeen": "2026-12-28T21:34:02.120Z",
+      "incidentOpenedAt": "2026-12-28T21:34:02.120Z",
+      "lastSeen": "2026-12-28T21:34:02.120Z",
+      "lastNotifiedAt": "2026-12-28T21:34:02.120Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-10171",
+      "facts": [
+        {
+          "show": "Galileo",
+          "slug": "galileo",
+          "field": "closing",
+          "value": "2027-01-10",
+          "issueUrl": "https://www.broadway.com/buzz/208074/galileo-starring-raul-esparza-to-close-on-broadway/"
+        }
+      ]
     }
   }
 }
