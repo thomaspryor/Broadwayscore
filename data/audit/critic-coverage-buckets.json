@@ -3,7 +3,7 @@
   "showOutletMatch": [
     {
       "critic": "Elysa Gardner",
-      "expectedOutlet": "new-york-sun",
+      "expectedOutlet": "usatoday",
       "showId": "romeo-juliet-2024",
       "showTitle": "Romeo + Juliet",
       "existsAs": "David Finkle",
@@ -13,7 +13,7 @@
     },
     {
       "critic": "Elysa Gardner",
-      "expectedOutlet": "new-york-sun",
+      "expectedOutlet": "usatoday",
       "showId": "prayer-for-the-french-republic-2024",
       "showTitle": "Prayer for the French Republic",
       "existsAs": "Frank Scheck",
@@ -64,14 +64,6 @@
       "market": "us",
       "title": "Laura and Linda Benanti: Mothers Know Best–Gifted By Nature, and Nurture",
       "url": "https://nystagereview.com/2024/07/22/laura-and-linda-benanti-mothers-know-best-gifted-by-nature-and-nurture/"
-    },
-    {
-      "critic": "Elysa Gardner",
-      "market": "us",
-      "title": "Titanic: A Tale of Doomed Dreams and Hubris Rises Anew",
-      "url": "https://nystagereview.com/2024/06/12/titanic-a-tale-of-doomed-dreams-and-hubris-rises-anew/",
-      "reason": "show-too-old",
-      "matchedShow": "titanic-1997"
     },
     {
       "critic": "Elysa Gardner",
@@ -158,8 +150,12 @@
       "market": "us",
       "title": "A Raisin in the Sun: A Classic Overbaked, but with Radiant Performances",
       "url": "https://nystagereview.com/2022/10/25/a-raisin-in-the-sun-a-classic-overbaked-but-with-radiant-performances/",
-      "reason": "show-too-old",
-      "matchedShow": "a-raisin-in-the-sun-2014"
+      "matchedShow": {
+        "id": "a-raisin-in-the-sun-off-broadway-2022",
+        "title": "A Raisin in the Sun",
+        "category": "off-broadway",
+        "openingDate": "2022-10-25"
+      }
     },
     {
       "critic": "Elysa Gardner",
@@ -358,18 +354,6 @@
     {
       "critic": "Elysa Gardner",
       "market": "us",
-      "title": "Medea: Another Woman on the Verge, and Past It",
-      "url": "https://nystagereview.com/2020/01/30/medea-another-woman-on-the-verge-and-past-it/",
-      "matchedShow": {
-        "id": "medea-off-broadway-2022",
-        "title": "Medea",
-        "category": "off-broadway",
-        "openingDate": "2022-09-27"
-      }
-    },
-    {
-      "critic": "Elysa Gardner",
-      "market": "us",
       "title": "Emojiland: Once You Get Restarted",
       "url": "https://nystagereview.com/2020/01/20/emojiland-once-you-get-restarted/"
     },
@@ -458,12 +442,6 @@
     {
       "critic": "Elysa Gardner",
       "market": "us",
-      "title": "Derren Brown, Secret: International Man of Mystery and Mind Games",
-      "url": "https://nystagereview.com/2019/09/15/derren-brown-secret-international-man-of-mystery-and-mind-games/"
-    },
-    {
-      "critic": "Elysa Gardner",
-      "market": "us",
       "title": "L.O.V.E.R.: From Boy Crazy to Womanly and Wily",
       "url": "https://nystagereview.com/2019/09/08/l-o-v-e-r-from-boy-crazy-to-womanly-and-wily/",
       "reason": "url-slug-mismatch",
@@ -539,7 +517,7 @@
   "trueMissingBwy": [
     {
       "critic": "Elysa Gardner",
-      "expectedOutlet": "new-york-sun",
+      "expectedOutlet": "usatoday",
       "showId": "sunday-in-the-park-with-george-2017",
       "showTitle": "Sunday in the Park with George",
       "outletId": "nysr",
