@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261228-r51",
   "planId": "117a946c-01cf-41a6-869d-9b2b46d40337",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-28T21:20:31.176Z",
   "submitter": {
     "name": null,
@@ -96,5 +96,24 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T21:26:49.369Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added las-bestias-danzan-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added long-shot-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jobphobia-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
