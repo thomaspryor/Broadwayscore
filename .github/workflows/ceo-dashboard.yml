@@ -1,6 +1,6 @@
 name: Owner Dashboard
 # runs-budget: 3/day (morning run by GitHub or cron-redispatch, + late and backup crons that exit at once when the page is current)
-# redispatch-when-late: 23 10 * * * by 1h
+# redispatch-when-late: 23 10 * * * by 0.5h
 
 # BRO-9749. Builds the numbers behind /admin/dashboard once a day and saves them in the PRIVATE
 # data repo (analytics/ceo-dashboard.json), where /api/admin/ceo-dashboard reads them. They never

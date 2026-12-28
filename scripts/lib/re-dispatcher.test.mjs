@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, acceptsRedispatch, redispatchBandHours, redispatchRunTitle, lateRule, lastRunCreatedAt, isScheduleDead, DEFAULT_MAX_PER_SWEEP } = require('./re-dispatcher.js');
+const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, acceptsRedispatch, redispatchBandHours, redispatchRunTitle, lateRule, lastRunCreatedAt, isScheduleDead, LATE_SCHEDULE_DEAD_DAYS, DEFAULT_MAX_PER_SWEEP } = require('./re-dispatcher.js');
 
 const { extractCrons } = require('./cron-coverage.js');
 
@@ -312,4 +312,10 @@ test('BRO-9749: every redispatch-when-late line parses and names one of the file
     assert.ok(acceptsRedispatch(text), `${f}: needs the redispatched input`);
   }
   assert.ok(seen >= 3);
+});
+
+test('BRO-9749: a weekly cron that fired on time last week is not a dead schedule', () => {
+  const now = Date.parse('2026-12-28T10:35:00Z');
+  assert.equal(isScheduleDead('2026-12-21T09:31:00Z', now, null, LATE_SCHEDULE_DEAD_DAYS), false);
+  assert.equal(isScheduleDead('2026-12-14T09:31:00Z', now, null, LATE_SCHEDULE_DEAD_DAYS), true);
 });

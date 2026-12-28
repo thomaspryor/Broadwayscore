@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, redispatchRunTitle, lastRunCreatedAt, isScheduleDead, SCHEDULE_DEAD_DAYS } = require('./lib/re-dispatcher');
+const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, redispatchRunTitle, lastRunCreatedAt, isScheduleDead, SCHEDULE_DEAD_DAYS, LATE_SCHEDULE_DEAD_DAYS } = require('./lib/re-dispatcher');
 
 const USAGE = 'usage: node scripts/cron-redispatch.js [--dry-run] [--no-throttle]';
 const argv = process.argv.slice(2);
@@ -128,9 +128,10 @@ function main() {
       const title = redispatchRunTitle(workflowYaml[d.workflow]);
       const sr = ghJson(`repos/${repo}/actions/workflows/${d.workflow}/runs?event=schedule&branch=main&per_page=${title ? 50 : 1}`).workflow_runs || [];
       const lastScheduled = lastRunCreatedAt(sr, title);
-      if (isScheduleDead(lastScheduled, Date.now(), createdAt[d.workflow])) {
+      const deadDays = d.late ? LATE_SCHEDULE_DEAD_DAYS : SCHEDULE_DEAD_DAYS;
+      if (isScheduleDead(lastScheduled, Date.now(), createdAt[d.workflow], deadDays)) {
         dead.push(d.name);
-        lines.push(`  - its schedule has not fired in ${SCHEDULE_DEAD_DAYS}d (last: ${lastScheduled || 'never'}); kept alive only by re-dispatch`);
+        lines.push(`  - its schedule has not fired in ${deadDays}d (last: ${lastScheduled || 'never'}); kept alive only by re-dispatch`);
       }
     } catch (e) {
       lines.push(`  - schedule-run query failed: ${String(e.message).split('\n')[0]}`);
@@ -146,7 +147,7 @@ function main() {
   const text = lines.join('\n');
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + '\n');
-  if (dead.length) console.log(`::error::schedule not firing for ${SCHEDULE_DEAD_DAYS}d, kept alive only by re-dispatch: ${dead.join(', ')}`);
+  if (dead.length) console.log(`::error::schedule not firing for a week or more, kept alive only by re-dispatch: ${dead.join(', ')}`);
   if (failed || dead.length) process.exitCode = 1;
 }
 

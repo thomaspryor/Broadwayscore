@@ -225,13 +225,16 @@ function shouldThrottle({ prevRunCreatedAt, myCreatedAt, bucketMin = DEFAULT_SWE
 // would otherwise turn the first sweep that re-dispatches it red. Unknown
 // workflowCreatedAt (API failed) keeps the old answer: dead.
 const SCHEDULE_DEAD_DAYS = 7;
-function isScheduleDead(lastScheduleCreatedAt, now = Date.now(), workflowCreatedAt = null) {
+// BRO-9749: a run started because it was late can belong to a weekly cron, whose last one is a week old by
+// definition, so those pass LATE_SCHEDULE_DEAD_DAYS (one whole week missed).
+const LATE_SCHEDULE_DEAD_DAYS = 14;
+function isScheduleDead(lastScheduleCreatedAt, now = Date.now(), workflowCreatedAt = null, deadDays = SCHEDULE_DEAD_DAYS) {
   if (!lastScheduleCreatedAt) {
     const born = workflowCreatedAt ? Date.parse(workflowCreatedAt) : NaN;
-    return !(Number.isFinite(born) && now - born <= SCHEDULE_DEAD_DAYS * 86400000);
+    return !(Number.isFinite(born) && now - born <= deadDays * 86400000);
   }
   const t = Date.parse(lastScheduleCreatedAt);
-  return !Number.isFinite(t) || now - t > SCHEDULE_DEAD_DAYS * 86400000;
+  return !Number.isFinite(t) || now - t > deadDays * 86400000;
 }
 
 module.exports = {
@@ -244,6 +247,7 @@ module.exports = {
   lastRunCreatedAt,
   isScheduleDead,
   SCHEDULE_DEAD_DAYS,
+  LATE_SCHEDULE_DEAD_DAYS,
   decideRedispatches,
   shouldThrottle,
   DEFAULT_MAX_PER_SWEEP,
