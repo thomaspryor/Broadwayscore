@@ -10,10 +10,24 @@
 
 const { removeSourceWithTombstone } = require('./reconcile-audience-buzz');
 const { calculateCombinedScore, getDesignation } = require('./audience-weighting');
+const { canonicalUrlsOf } = require('./show-score-canonical');
 const { recordProductionMismatch } = require('./show-score-url-map');
 const { foldDiacritics } = require('./title-match');
 const { normalizeCacheValue } = require('./cache-collision');
 const { checkShowScoreProduction, checkPageProductionWindow, extractPageDates, exemptionFor } = require('./show-score-production-window');
+
+/**
+ * BRO-10153: the archived page is one already recorded as another production's,
+ * kept from before this show was mapped to its own page. It says nothing about the
+ * page mapped now: A Chorus Line 2006 lost its correct page to its old archive
+ * minutes after being mapped.
+ */
+function isSupersededArchive(html, showId, url, mismatches) {
+  const at = (u) => normalizeCacheValue(u);
+  if (!url || !mismatches || !mismatches[showId]) return false;
+  const wrong = [].concat(mismatches[showId]).map(at);
+  return !wrong.includes(at(url)) && canonicalUrlsOf(html).some((u) => wrong.includes(at(u)));
+}
 
 /**
  * Every mapped show whose Show Score page is another production's.
@@ -21,10 +35,10 @@ const { checkShowScoreProduction, checkPageProductionWindow, extractPageDates, e
  * (show-score.json _meta.wrongProduction), the page's critic dates in
  * show-score.json, then (when the private archive is present) the dates in
  * the archived page.
- * @param {{urlMap: object, showScoreData?: object, showsById: object, readArchive?: (id: string) => string|null}} args
+ * @param {{urlMap: object, showScoreData?: object, showsById: object, readArchive?: (id: string) => string|null, mismatches?: object}} args
  * @returns {{showId: string, url: string, reason: string, evidence: string}[]}
  */
-function findWrongProductionMappings({ urlMap, showScoreData, showsById, readArchive }) {
+function findWrongProductionMappings({ urlMap, showScoreData, showsById, readArchive, mismatches }) {
   const hits = [];
   const recorded = (showScoreData && showScoreData._meta && showScoreData._meta.wrongProduction) || {};
   const entries = (showScoreData && showScoreData.shows) || {};
@@ -41,7 +55,7 @@ function findWrongProductionMappings({ urlMap, showScoreData, showsById, readArc
     let check = null;
     if (dates.length < 3 && readArchive) {
       const html = readArchive(showId);
-      if (html) { dates = extractPageDates(html); evidence = 'archived page dates'; check = checkPageProductionWindow(html, show, url); }
+      if (html && !isSupersededArchive(html, showId, url, mismatches)) { dates = extractPageDates(html); evidence = 'archived page dates'; check = checkPageProductionWindow(html, show, url); }
     }
     if (!check) check = checkShowScoreProduction(dates, show, url);
     if (!check.ok) hits.push({ showId, url, reason: check.reason, evidence });
@@ -151,7 +165,7 @@ function findCopiedSiblingRatings({ urlMap, audienceBuzz, showsById }) {
  * every recorded mismatch whose show still has something to remove.
  */
 function planWrongProductionPurge({ urlData, showScoreData, audienceBuzz, showsById, readArchive }) {
-  const plan = findWrongProductionMappings({ urlMap: (urlData && urlData.shows) || {}, showScoreData, showsById, readArchive });
+  const plan = findWrongProductionMappings({ urlMap: (urlData && urlData.shows) || {}, showScoreData, showsById, readArchive, mismatches: urlData && urlData._productionMismatch });
   const seen = new Set(plan.map((p) => p.showId));
   for (const [showId, recorded] of Object.entries((urlData && urlData._productionMismatch) || {})) {
     if (seen.has(showId)) continue;
@@ -210,4 +224,4 @@ function unmapRecordedWrongProduction({ urlData, showScoreData, showsById = {}, 
   return healed;
 }
 
-module.exports = { findCopiedSiblingRatings, removeWrongProductionShowScore, findWrongProductionMappings, planWrongProductionPurge, applyWrongProductionPurge, unmapRecordedWrongProduction };
+module.exports = { isSupersededArchive, findCopiedSiblingRatings, removeWrongProductionShowScore, findWrongProductionMappings, planWrongProductionPurge, applyWrongProductionPurge, unmapRecordedWrongProduction };
