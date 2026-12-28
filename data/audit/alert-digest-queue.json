@@ -275,5 +275,50 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-28T13:23:07.719Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/verify-adjudication-corrections.test.mjs::every listed review is in its resolved state",
+    "title": "Live-data test failing: every listed review is in its resolved state (scripts/verify-adjudication-corrections.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every listed review is in its resolved state\" in scripts/verify-adjudication-corrections.test.mjs is red against the live corpus.\n\n1 unresolved:\nheisenberg-2016/huffpost--michael-giltz.json (star-corrected): record missing\n+ actual - expected\n\n+ [\n+   'heisenberg-2016/huffpost--michael-giltz.json (star-corrected): record missing'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/verify-adjudication-corrections.test.mjs::every listed review is in its resolved state",
+    "fields": [],
+    "queuedAt": "2026-12-28T13:46:59.695Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-cv-flag-contradiction.js: baseline holds no stale entries",
+    "title": "Live-data test failing: audit-cv-flag-contradiction.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-cv-flag-contradiction.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-cv-flag-contradiction.js --check-stale exited 1; prune with: node scripts/audit-cv-flag-contradiction.js --prune-stale\n[wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json (406w)\n[wrongProduction] a-christmas-carol-the-musical-off-broadway-2026/theater-scene--darryl-reilly.json (706w)\n[isRoundupArticle] fourteen-again-off-west-end-2026/standard--marianne-calnan-holland.json (614w)\n[wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json (834w)\n[wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json (910w)\n[wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json (311w)\n[isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json (2046w)\nCoverage: examined 152 of 7421 corpus show(s) (2076 review file(s) parsed).\n--window=30d selected 291 show(s): 137 already opened, 154 not yet opened (the window filter has no upper bound).\n139 selected show(s) yielded no readable review file (directory missing, unreadable, empty, or every file failed to parse).\n7269 corpus show(s) were NOT examined, of which 443 carry no usable openingDate (missing or unparseable) and are excluded at EVERY window.\nA clean result above covers only the examined shows. It is not a statement about the corpus.\n⚠️  cv-flag-contradiction: 1 stale baseline entry (no live violation behind them):\n- miles-for-mary-off-broadway-2026::talkinbroadway--marc-miller.json\nA stale entry would silent",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-cv-flag-contradiction.js: baseline holds no stale entries",
+    "fields": [],
+    "queuedAt": "2026-12-28T13:46:59.738Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 12 closed shows without scored reviews (max 5): the-man-who-had-all-the-luck-2002, night-mother-2004, the-violet-hour-2003, match-2004, sight-unseen-2004, design-for-living-2001, 42nd-street-2001, father-christmas-off-west-end-2026, how-to-write-a-holiday-regional-2026, a-christmas-story-regional-2026, ebenezer-scrooges-big-san-diego-christmas-show-regional-2026, lambs-festival-of-christmas-regional-2026",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "fields": [],
+    "queuedAt": "2026-12-28T13:46:59.816Z"
   }
 ]
