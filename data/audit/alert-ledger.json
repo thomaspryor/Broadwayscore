@@ -66610,13 +66610,13 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure]",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.631Z",
-      "lastSeen": "2026-12-28T02:08:15.952Z",
+      "lastSeen": "2026-12-28T02:10:29.210Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.631Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.631Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 21
+      "silentRefires": 22
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
@@ -66814,6 +66814,19 @@
       "lastSeen": "2026-12-28T01:48:49.949Z",
       "lastNotifiedAt": "2026-12-28T01:48:49.949Z",
       "lastSurfacedAt": "2026-12-28T01:48:49.949Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9839-we-leftovers": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: scripts-lib-tests red on land/bro-9839-we-leftovers",
+      "firstSeen": "2026-12-28T02:10:29.076Z",
+      "incidentOpenedAt": "2026-12-28T02:10:29.076Z",
+      "lastSeen": "2026-12-28T02:10:29.076Z",
+      "lastNotifiedAt": "2026-12-28T02:10:29.076Z",
+      "lastSurfacedAt": "2026-12-28T02:10:29.076Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
