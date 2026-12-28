@@ -8,13 +8,9 @@
  * ordinal to a year (FIRST_CEREMONY_YEAR=1955 + ordinal - 1, falling back
  * to explicit year in parenthesis when present).
  *
- * Categories scraped (4 confirmed to have Wikipedia pages):
- *   - Best Play
- *   - Best Musical
- *   - Best Actor
- *   - Best Actress
- * (Best Director, Editor's Award, Most Promising Playwright have no
- * Wikipedia pages as of 2026 → omitted.)
+ * Best Play, Best Actor and Best Actress have a page each. The categories in
+ * OVERVIEW_CATEGORIES are read from the main Evening Standard Theatre Awards
+ * article, which lists them by year (BRO-10106).
  *
  * ES is winner-only — no nominee lists are published.
  *
@@ -27,12 +23,11 @@
 
 const path = require('path');
 const fs = require('fs');
-const { fetchESPage, extractCategoryEntries } = require('./lib/evening-standard-parser');
+const { fetchESPage, extractCategoryEntries, extractOverviewEntries, OVERVIEW_CATEGORIES } = require('./lib/evening-standard-parser');
 const { writePrecursorJson, PRECURSORS_DIR } = require('./lib/precursor-wikipedia');
 
 const PAGES = {
   'Best Play':    'Best_Play',
-  'Best Musical': 'Best_Musical',
   'Best Actor':   'Best_Actor',
   'Best Actress': 'Best_Actress',
 };
@@ -64,11 +59,28 @@ const MIN_YEAR = parseInt(
     }
   }
 
+  // One fetch covers every category that only exists on the overview article.
+  try {
+    const overview = await fetchESPage('overview');
+    for (const category of OVERVIEW_CATEGORIES) {
+      try {
+        result[category] = extractOverviewEntries(overview, category, MIN_YEAR);
+        console.log(`${category} (overview): ${result[category].length} entries`);
+      } catch (e) {
+        console.log(`::warning::${category}: ${e.message}`);
+        result[category] = [];
+      }
+    }
+  } catch (e) {
+    console.log(`::warning::Evening Standard overview: ${e.message}`);
+    for (const category of OVERVIEW_CATEGORIES) result[category] = [];
+  }
+
   const fp = path.join(PRECURSORS_DIR, 'evening-standard.json');
   if (fs.existsSync(fp)) {
     const baseline = JSON.parse(fs.readFileSync(fp, 'utf8')).data || {};
     console.log('\nDiff vs baseline:');
-    for (const cat of Object.keys(PAGES)) {
+    for (const cat of Object.keys(result)) {
       const newByYear = new Map(result[cat].map((e) => [e.year, e.winner]));
       const baseByYear = new Map((baseline[cat] || []).map((e) => [e.year, e.winner]));
       const added = [];

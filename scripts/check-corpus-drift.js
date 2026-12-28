@@ -717,6 +717,17 @@ const AUDITS = [
     crashCodes: [],
   },
   {
+    // BRO-10106: Drama Desk's Unique Theatrical Experience award was never
+    // collected and nothing noticed until a reader wrote in.
+    name: 'award-category-coverage',
+    healPathRequired: true,
+    label: 'award category we do not collect or score, or an award article that could not be read',
+    script: 'audit-award-category-coverage.js',
+    args: [],
+    healExempt: 'a new category needs a page added to its scraper and a scoring tier, or a written reason to skip it; no mechanical fix.',
+    crashCodes: [],
+  },
+  {
     // BRO-2320/BRO-2321: explainExclusion() is a MIRROR of rebuild's inline
     // gate. rebuild-reviews.yml runs the census with --compare-rebuild right
     // after the full rebuild (same job, real per-show exclusion lists) and
