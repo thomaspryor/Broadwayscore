@@ -24,6 +24,7 @@
  */
 
 'use strict';
+const { preserveTrimBreadcrumb } = require('./trim-breadcrumb');
 
 const { foldDiacritics } = require('./title-match');
 const { decodeHtmlEntities } = require('./text-cleaning');
@@ -98,7 +99,7 @@ function applyBleedTrim(record, newText, { at, source } = {}) {
   delete out.rescoreCompletedAt;
   out.pageBleedRepair = { at: out.rescoreFlaggedAt, previousLength, newLength: newText.length, source: source || null };
   // Push restore must not read the old (longer) copy as richer text (review-write-guard _deliberateTextTrim, BRO-5254).
-  out.fullTextTrimmed = { reason: RESCORE_REASON, fromLength: previousLength, toLength: newText.length, at: out.rescoreFlaggedAt };
+  out.fullTextTrimmed = preserveTrimBreadcrumb(record.fullTextTrimmed, { reason: RESCORE_REASON, fromLength: previousLength, toLength: newText.length, at: out.rescoreFlaggedAt });
   return out;
 }
 

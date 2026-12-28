@@ -152,11 +152,11 @@ function scanBwwDigitOutlets({ archiveDir, reviewDir, checkArchive = () => null,
       const expected = Object.fromEntries([...replacements].map(([field, quotes]) => [field, [...quotes][0]]));
       const updated = { ...record, ...expected };
       if (replacements.has('fullText')) {
-        updated.fullTextTrimmed = {
+        updated.fullTextTrimmed = require('./trim-breadcrumb').preserveTrimBreadcrumb(record.fullTextTrimmed, {
           reason: 'BWW digit-outlet tail removed (BRO-4371)',
           fromLength: record.fullText.length, toLength: updated.fullText.length,
           at: new Date().toISOString(),
-        };
+        });
         const words = updated.fullText.split(/\s+/).filter(Boolean).length;
         for (const field of ['wordCount', 'textWordCount']) {
           if (typeof updated[field] === 'number') updated[field] = words;

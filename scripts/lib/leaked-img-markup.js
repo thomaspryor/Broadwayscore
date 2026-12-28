@@ -1,4 +1,5 @@
 'use strict';
+const { preserveTrimBreadcrumb } = require('./trim-breadcrumb');
 /**
  * Leaked <img> markup in stored review text (BRO-9418).
  *
@@ -170,13 +171,13 @@ function stripLeakedImgRecord(d, at = new Date().toISOString()) {
   const out = { ...d, fullText: text };
   const words = text.split(/\s+/).filter(Boolean).length;
   for (const f of ['textWordCount', 'wordCount']) if (typeof out[f] === 'number') out[f] = words;
-  out.fullTextTrimmed = {
+  out.fullTextTrimmed = preserveTrimBreadcrumb(d.fullTextTrimmed, {
     reason: TRIM_REASON,
     fromLength: d.fullText.length,
     toLength: text.length,
     priorFullTextHash: crypto.createHash('sha256').update(d.fullText).digest('hex'),
     at,
-  };
+  });
   return out;
 }
 

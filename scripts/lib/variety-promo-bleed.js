@@ -1,4 +1,5 @@
 'use strict';
+const { preserveTrimBreadcrumb } = require('./trim-breadcrumb');
 
 /**
  * Variety promo bleed in stored plain text (BRO-5254).
@@ -226,7 +227,7 @@ function applyVarietyPromoStrip(record, newText, { at, rescore = true } = {}) {
     delete out.rescoreCompletedAt;
   }
   // Push restore must not read the old (longer) copy as richer text (review-write-guard _deliberateTextTrim).
-  out.fullTextTrimmed = { reason: RESCORE_REASON, fromLength: previousLength, toLength: newText.length, at: stamp };
+  out.fullTextTrimmed = preserveTrimBreadcrumb(record.fullTextTrimmed, { reason: RESCORE_REASON, fromLength: previousLength, toLength: newText.length, at: stamp });
   // A second strip (a refetch brought a marker back, or a duplicated lead) keeps the
   // first baseline score; newLength follows the text so restoreBigMove can tell a
   // rescore of this text from one of a later refetch.

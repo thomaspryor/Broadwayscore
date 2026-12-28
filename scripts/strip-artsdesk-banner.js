@@ -49,7 +49,7 @@ function main() {
     for (const f of ['textWordCount', 'wordCount']) if (typeof out[f] === 'number') out[f] = words;
     const norm = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
     if (out.llmPullQuote && norm(d.fullText).includes(norm(out.llmPullQuote)) && !norm(text).includes(norm(out.llmPullQuote))) out.llmPullQuote = null;
-    out.fullTextTrimmed = { reason: TRIM_REASON, fromLength: d.fullText.length, toLength: text.length, at };
+    out.fullTextTrimmed = require('./lib/trim-breadcrumb').preserveTrimBreadcrumb(d.fullTextTrimmed, { reason: TRIM_REASON, fromLength: d.fullText.length, toLength: text.length, at });
     plan.push({ rel: `${row.show}/${row.file}`, file, out, before: d.fullText.length });
   }
   for (const p of plan) console.log(`  ${apply ? '✓' : '·'} ${p.rel}: ${p.before} → ${p.out.fullText.length} chars`);

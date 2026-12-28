@@ -1,4 +1,5 @@
 'use strict';
+const { preserveTrimBreadcrumb } = require('./trim-breadcrumb');
 /**
  * Raw HTML left in stored review text (BRO-10109): signup boilerplate links,
  * paragraph/inline tags, WordPress block comments, ad iframes and the comment
@@ -85,13 +86,13 @@ function stripLeakedMarkupRecord(d, at = new Date().toISOString()) {
   const out = { ...img, fullText: text };
   const words = text.split(/\s+/).filter(Boolean).length;
   for (const f of ['textWordCount', 'wordCount']) if (typeof out[f] === 'number') out[f] = words;
-  out.fullTextTrimmed = {
+  out.fullTextTrimmed = preserveTrimBreadcrumb(d.fullTextTrimmed, {
     reason: TRIM_REASON,
     fromLength: d.fullText.length,
     toLength: text.length,
     priorFullTextHash: crypto.createHash('sha256').update(d.fullText).digest('hex'),
     at,
-  };
+  });
   // Keep one level of history, as page-furniture-record.js does.
   if (d.fullTextTrimmed && typeof d.fullTextTrimmed === 'object') {
     const { previous, ...prev } = d.fullTextTrimmed; // eslint-disable-line no-unused-vars

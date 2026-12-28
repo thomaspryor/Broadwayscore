@@ -24,7 +24,8 @@ const fs = require('fs');
 const path = require('path');
 const { cardNotes, fileWeeklyCard, fileListCard, CARD_TITLE } = require('./lib/catalog-gap-weekly-card');
 const { hasHelpFlag } = require('./lib/cli-help');
-const { proposeCatalogGapShows, gapHealthVerdict, findDisposition } = require('./lib/catalog-gap-promote');
+const { proposeCatalogGapShows, gapHealthVerdict } = require('./lib/catalog-gap-promote');
+const { verifyHandled, heldNow } = require('./lib/catalog-gap-verify');
 
 const ROOT = path.join(__dirname, '..');
 const DEFAULT_DIR = path.join(ROOT, 'data', 'audit', 'outlet-census');
@@ -110,40 +111,12 @@ function buildPlan(o) {
   if (!shows.length) { health.ok = false; health.problems.push('shows.json unreadable or empty'); }
   return {
     week: isoWeek(o.now), generatedAt: o.now, since, outletsRead: reports.length, reportsUnreadable: unreadable,
-    candidates: result.candidates, capped: result.capped.map((c) => ({ title: c.title, outlets: c.outlets, firstReview: c.firstReview })),
+    candidates: result.candidates, capped: result.capped.map((c) => ({ title: c.title, phrase: c.phrase, outlets: c.outlets, firstReview: c.firstReview })),
     skipped: result.skipped.map((c) => ({ title: c.title, reason: c.reason })), stats: result.stats,
     history: [...history, result.stats.candidates], health,
   };
 }
 
-/** --verify: every candidate in the committed weekly file is held in shows.json or has a disposition. */
-function verifyHandled(o) {
-  const plan = readJson(o.out, null);
-  if (!plan) return { ok: false, open: ['weekly file missing'] };
-  // A blind week can list zero titles; that is not "every title handled".
-  if (!plan.health || !plan.health.ok) return { ok: false, open: [`weekly file unhealthy: ${((plan.health || {}).problems || ['no health verdict']).join('; ')}`] };
-  const shows = showRows(readJson(o.shows, []));
-  const dispositions = (readJson(o.dispositions, {}) || {}).titles || {};
-  const open = (plan.candidates || []).filter((c) => !findDisposition(dispositions, c.phrase) && !heldNow(c, shows)).map((c) => c.title);
-  // Titles over the weekly cap are still unhandled, including ones an earlier week listed and newer ones pushed out.
-  open.push(...(plan.capped || []).map((c) => `${c.title} (over this week's cap)`));
-  return { ok: open.length === 0, open };
-}
-
-function heldNow(c, shows) {
-  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const words = (s) => norm(s).split(' ').filter((w) => w.length >= 3);
-  // A trailing headline article ("... the review") is not part of the title (same rule as findDisposition).
-  const pw = words(String(c.phrase || '').replace(/ the$/, ''));
-  // Opened this calendar year, or up to 90 days before the first review (a December opening reviewed in January).
-  const jan1 = `${c.firstReview.slice(0, 4)}-01-01`;
-  const lead = new Date(Date.parse(c.firstReview) - 90 * 86400000).toISOString().slice(0, 10);
-  const earliest = lead < jan1 ? lead : jan1;
-  return shows.some((sh) => {
-    const sw = new Set(words(sh.title));
-    return pw.length > 0 && pw.every((w) => sw.has(w)) && String(sh.openingDate || '9999') >= earliest;
-  });
-}
 
 function main(argv) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }

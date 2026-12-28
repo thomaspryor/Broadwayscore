@@ -1777,7 +1777,7 @@ function stripDowJonesChromeForWrite(filePath, newData) {
     return onDisk;
   };
   const label = `${path.basename(path.dirname(filePath))}/${path.basename(filePath)}`;
-  const trimmed = (fromLength, body) => ({ reason: DOW_JONES_TRIM_REASON, fromLength, toLength: body.length, at: new Date().toISOString() });
+  const trimmed = (fromLength, body) => require('./trim-breadcrumb').preserveTrimBreadcrumb(newData.fullTextTrimmed, { reason: DOW_JONES_TRIM_REASON, fromLength, toLength: body.length, at: new Date().toISOString() });
 
   const keepExistingText = () => {
     console.warn(`[review-write-guard] ${label}: incoming fullText is the WSJ registration interstitial — not stored`);

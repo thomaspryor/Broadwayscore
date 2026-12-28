@@ -1,4 +1,5 @@
 'use strict';
+const { preserveTrimBreadcrumb } = require('./trim-breadcrumb');
 /**
  * One stored review record with its script/style residue cut (BRO-9639). Used by
  * scripts/strip-script-residue.js. Pure, no I/O. Tests: script-residue-record.test.mjs.
@@ -38,7 +39,7 @@ function stripRecord(d, at, { detectMultiShow } = {}) {
     markRescoreNeeded(out, TRIM_REASON, at, { requeue: true });
     delete out.rescoreCompletedAt;
   }
-  out.fullTextTrimmed = { reason: TRIM_REASON, fromLength: d.fullText.length, toLength: text.length, at };
+  out.fullTextTrimmed = preserveTrimBreadcrumb(d.fullTextTrimmed, { reason: TRIM_REASON, fromLength: d.fullText.length, toLength: text.length, at });
   return out;
 }
 

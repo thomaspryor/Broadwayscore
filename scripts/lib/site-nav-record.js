@@ -1,4 +1,5 @@
 'use strict';
+const { preserveTrimBreadcrumb } = require('./trim-breadcrumb');
 /**
  * One stored review record with its site chrome cut (BRO-5859). Used by
  * scripts/strip-leading-site-nav.js; rules live in text-cleaning.js.
@@ -20,7 +21,7 @@ function stripRecord(d, at) {
   const norm = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
   if (out.llmPullQuote && !norm(text).includes(norm(out.llmPullQuote))) out.llmPullQuote = null;
   // Push restore must not read the old (longer) copy as richer text.
-  out.fullTextTrimmed = { reason: TRIM_REASON, fromLength: d.fullText.length, toLength: text.length, at };
+  out.fullTextTrimmed = preserveTrimBreadcrumb(d.fullTextTrimmed, { reason: TRIM_REASON, fromLength: d.fullText.length, toLength: text.length, at });
   return out;
 }
 
