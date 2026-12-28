@@ -34,6 +34,7 @@ const {
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { findConflictingShowId } = require('./lib/show-score-url-map');
 const { showScoreLandingBlockReason } = require('./lib/show-score-discover');
+const { isSupersededArchive } = require('./lib/show-score-wrong-production');
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
 const { createRunBudget, parseTimeBudgetMin } = require('./lib/run-budget');
 const { withDeadline, closeBrowserServer } = require('./lib/cron-deadline');
@@ -169,6 +170,17 @@ function archiveIsStalePreOpening(aggregator: string, showId: string, openingDat
     const fd = fs.openSync(path.join(ARCHIVE_DIR, subdir, `${showId}.html`), 'r');
     const buf = Buffer.alloc(512); fs.readSync(fd, buf, 0, 512, 0); fs.closeSync(fd);
     return isStalePreOpeningArchive({ fetched: parseFetchedDate(buf.toString('utf8')), openingDate });
+  } catch { return false; }
+}
+
+// BRO-10153: a show mapped to its own page after a wrong one still has the wrong page archived.
+let showScoreMismatches: Record<string, string | string[]> | null = null;
+function archiveIsSuperseded(aggregator: string, showId: string, mappedUrl?: string): boolean {
+  if (aggregator !== 'show-score' || !mappedUrl) return false;
+  try {
+    if (!showScoreMismatches) showScoreMismatches = JSON.parse(fs.readFileSync(SHOW_SCORE_URLS_PATH, 'utf8'))._productionMismatch || {};
+    if (!showScoreMismatches![showId]) return false;
+    return isSupersededArchive(fs.readFileSync(path.join(ARCHIVE_DIR, 'show-score', `${showId}.html`), 'utf8'), showId, mappedUrl, showScoreMismatches);
   } catch { return false; }
 }
 
@@ -759,7 +771,7 @@ async function main() {
         }
 
         // Skip if file exists and not forcing
-        if (!force && archiveExists(aggregator, showId) && !archiveIsStalePreOpening(aggregator, showId, show?.openingDate)) {
+        if (!force && archiveExists(aggregator, showId) && !archiveIsStalePreOpening(aggregator, showId, show?.openingDate) && !archiveIsSuperseded(aggregator, showId, showScoreUrls[showId])) {
           continue;
         }
 

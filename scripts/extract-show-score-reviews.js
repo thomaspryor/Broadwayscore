@@ -385,7 +385,7 @@ function main() {
       }
 
       if (isSupersededArchive(html, showId, sourceUrl, urlData._productionMismatch)) {
-        console.log('  SKIP: archive is the wrong-production page this show was mapped to before (BRO-10153)');
+        console.log('  SKIP: archive is another production\'s page, not the one mapped (BRO-10153)');
         failCount++;
         continue;
       }
