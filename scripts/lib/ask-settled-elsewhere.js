@@ -23,6 +23,7 @@
  */
 
 const crypto = require('crypto');
+const { findDecisionQuestion } = require('./decision-card-parse.js');
 
 const LOOKBACK_DAYS = 60;
 const MAX_DF = 8; // a word on more than this many board titles is not "rare"
@@ -93,6 +94,7 @@ function rareTerms(decision, df, { maxDf = MAX_DF, max = MAX_TERMS } = {}) {
 
 // Comments that report finished or attempted work (not dispatcher receipts, not our own markers).
 const OUTCOME_RE = /^\s*(?:#{1,6}\s*(?=(?:\*\*)?Outcome\b))?(?:\*\*)?(?:Outcome\b|Session report \((?:done|paused|blocked)\)|Landed\b|OWNER STEP DONE|Done\b|RESOLVED\b)/i;
+const UNFINISHED_REPORT_RE = /^\s*(?:#{1,6}\s*)?(?:\*\*)?Session report \((?:paused|blocked)\)/i;
 const NOT_EVIDENCE_RE = /Decision (?:email )?ref\s*OD[AE]|Settled check ref OSC|ask-settled-elsewhere|^\s*Claimed by |^\s*Dispatched /i;
 
 /** When the owner's last answer or a clear was recorded on the card, in ms (0 = never). */
@@ -142,7 +144,7 @@ function outcomesSince(issue, sinceMs) {
     out.push({ at: t, text: b });
   }
   const done = ms(issue && issue.completedAt);
-  if (done != null && done > sinceMs && issue.state && issue.state.type === 'completed') out.push({ at: done, text: `Card moved to ${issue.state.name || 'Done'}.` });
+  if (done != null && done > sinceMs && issue.state && issue.state.type === 'completed') out.push({ at: done, bare: true, text: `Card moved to ${issue.state.name || 'Done'}.` });
   return out.sort((a, b) => b.at - a.at);
 }
 
@@ -169,7 +171,7 @@ function priorOnCard(issue, sinceMs, { lookbackDays = LOOKBACK_DAYS } = {}) {
     const b = String(c.body || '');
     if (t == null || t >= sinceMs || t <= floor || NOT_EVIDENCE_RE.test(b)) continue;
     // A paused report is the old ask itself, not proof of anything done.
-    if (/^\s*(?:#{1,6}\s*)?(?:\*\*)?Session report \((?:paused|blocked)\)/i.test(b)) continue;
+    if (UNFINISHED_REPORT_RE.test(b)) continue;
     if (!OUTCOME_RE.test(b) && !OWNER_WORD_RE.test(b)) continue;
     out.push({ at: t, text: b, owner: OWNER_WORD_RE.test(b) });
   }
@@ -181,6 +183,32 @@ function priorOnCard(issue, sinceMs, { lookbackDays = LOOKBACK_DAYS } = {}) {
   // Always keep Tom's newest word: a card with many later outcomes must not drop the go-ahead the vote is told to look for.
   if (!keep.some((o) => o.owner)) keep[keep.length - 1] = out.find((o) => o.owner);
   return keep.sort((a, b) => b.at - a.at).map(({ at, text }) => ({ at, text }));
+}
+
+/**
+ * A card's move to Done says when it closed, not what it did (BRO-9646, Dec 28 2026: a card about git memory use, reported
+ * an hour BEFORE the ask and closed after it, was shown to the vote as only its title plus "Card moved to Done", and an
+ * open ask was cleared). So another card's outcomes lead with its report. Reports that all predate the ask mean the ask was
+ * put with that work already finished: not evidence. No report at all: kept, and labelled as proving nothing by itself.
+ */
+function reportedOutcomes(issue, sinceMs) {
+  // A paused or blocked report is not finished work, before the ask or after it.
+  const finished = (o) => !o.bare && !UNFINISHED_REPORT_RE.test(o.text);
+  const outcomes = outcomesSince(issue, sinceMs);
+  if (outcomes.some(finished) || outcomesSince(issue, 0).some(finished)) {
+    // The vote reads the first outcome: a finished report goes ahead of a newer paused one.
+    return outcomes.filter((o) => !o.bare).sort((a, b) => finished(b) - finished(a));
+  }
+  return outcomes.map((o) => (o.bare ? { ...o, text: `${o.text} It carries no report of finished work.` } : o));
+}
+
+/** The "In plain words:" line under the card's live question (the same parse the question comes from), before the next question. */
+function plainWords(description) {
+  const found = findDecisionQuestion(description);
+  if (!found) return '';
+  const block = found.lines.slice(found.index + 1).join('\n').split(/DECISION NEEDED/i)[0];
+  const m = /^[ \t]*\*{0,2}In plain words\*{0,2}[ \t]*:\*{0,2}[ \t]*([^\s*].*)$/im.exec(block);
+  return m ? m[1].trim() : '';
 }
 
 function mentions(text, id) { return new RegExp(`\\b${id}\\b`).test(String(text || '')); }
@@ -195,7 +223,7 @@ function linearCandidates(decision, askIssue, others, { terms, sinceMs, max = MA
   const scored = [];
   for (const o of others || []) {
     if (!o || !o.identifier || o.identifier === id) continue;
-    const outcomes = outcomesSince(o, sinceMs);
+    const outcomes = reportedOutcomes(o, sinceMs);
     if (!outcomes.length) continue;
     const text = `${o.title || ''}\n${String(o.description || '').slice(0, 4000)}`;
     const linked = rel.has(o.identifier) || relatedIds(o).has(id);
@@ -211,6 +239,23 @@ function linearCandidates(decision, askIssue, others, { terms, sinceMs, max = MA
     scored.push({ issue: o, outcomes, linked, named, shared, score: (linked ? 10 : 0) + (named ? 10 : 0) + shared.length });
   }
   return scored.sort((a, b) => b.score - a.score || b.outcomes[0].at - a.outcomes[0].at).slice(0, max);
+}
+
+/**
+ * linearCandidates over cards whose comments load on demand. Reading a card can drop it (its report predates the ask) and
+ * move the next one up, so read and rank again until every shortlisted card has been read. A card that could not be read is
+ * left out: without its comments nothing can say what it did.
+ * @param {{rank: () => Array, isRead: (id: string) => boolean, read: (ids: string[]) => Promise<void>}} io
+ */
+async function readCandidates({ rank, isRead, read, maxRounds = 12 }) {
+  let list = rank();
+  for (let n = 0; n < maxRounds; n++) {
+    const unread = list.map((c) => c.issue.identifier).filter((id) => !isRead(id));
+    if (!unread.length) return list;
+    try { await read(unread); } catch (e) { console.warn(`[ask-settled] comments for finished cards unavailable (${e.message})`); break; }
+    list = rank();
+  }
+  return list.filter((c) => isRead(c.issue.identifier));
 }
 
 /** Gmail search for the owner's mail about the ask since it was put (sent and received, not our own alerts). */
@@ -268,7 +313,7 @@ function evidenceItems(decision, askIssue, candidates, mail, sinceMs) {
 /** Stable id of the evidence set, so unchanged evidence is judged once. */
 function evidenceFingerprint(decision, items) {
   // Text included: an edited outcome comment keeps its id and time but is new evidence.
-  const key = [decision.identifier, decision.question || decision.title || '', scanSource(decision.description) ? premiseText(decision.description) : '', ...items.map((i) => `${i.kind}:${i.ref}:${i.kind === 'code' ? '' : i.at}:${i.text}`).sort()].join('|');
+  const key = [decision.identifier, decision.question || decision.title || '', ...(decision.context ? [decision.context] : []), scanSource(decision.description) ? premiseText(decision.description) : '', ...items.map((i) => `${i.kind}:${i.ref}:${i.kind === 'code' ? '' : i.at}:${i.text}`).sort()].join('|');
   return crypto.createHash('sha256').update(key).digest('hex').slice(0, 12);
 }
 
@@ -284,6 +329,7 @@ function buildJudgePrompt(decision, items, sinceMs) {
     `Item waiting on Tom since ${day(sinceMs)}:`,
     `Card title: ${sanitize(decision.title, 200)}`,
     `What Tom is asked: ${sanitize(decision.question || decision.title, 400)}`,
+    ...(decision.context ? [`In plain words: ${sanitize(decision.context, 500)}`] : []),
     '',
     ...(scan ? [`This item was raised by an automated scan (${sanitize(scan, 60)}). What the scan reported: ${premiseText(decision.description)}`] : []),
     '',
@@ -293,6 +339,7 @@ function buildJudgePrompt(decision, items, sinceMs) {
     '',
     'Question: does this evidence show that the specific thing Tom is asked to do or decide has ALREADY been done or decided',
     '(by Tom or anyone), so asking him again would be stale? Related-but-different work does not count. If only part is done, answer OPEN.',
+    'A finished card with a similar title is not proof: its report must show this same thing was done. If you only see that a card closed, answer OPEN.',
     'Exception: when Tom is asked to CHOOSE how something is done (option A or B), and earlier evidence shows that SAME choice was already made',
     '(work on this same thing built and shipped one of those ways after his go-ahead), answer SETTLED even if more of that work remains.',
     'Earlier work on a different phase, part or question of the card does not count.',
@@ -478,6 +525,7 @@ function clearedByThisCheckBefore(issue) {
 }
 
 module.exports = {
+  plainWords, reportedOutcomes, readCandidates,
   priorOnCard,
   asksThisWorkMaySettle,
   LOOKBACK_DAYS, MAX_DF, MAX_CANDIDATES, SETTLED_MARKER, CHECK_MARKER_PREFIX,

@@ -194,15 +194,12 @@ async function main() {
     const visible = (i) => ({ ...i, comments: { nodes: ((i.comments && i.comments.nodes) || []).filter((c) => Date.parse(c.createdAt) <= asOf) },
       completedAt: i.completedAt && Date.parse(i.completedAt) <= asOf ? i.completedAt : null });
     const terms = S.rareTerms(d, df);
-    let candidates = S.linearCandidates(d, visible(issue), all.map(visible), { terms, sinceMs });
     // Finished cards were fetched without comments; visible() adds an empty list, so test the stored card.
-    const bare = candidates.filter((c) => { const full = byId.get(c.issue.identifier); return full && !full.comments; });
-    if (bare.length) {
-      let m = null;
-      try { m = await linear.listIssueComments(bare.map((c) => c.issue.identifier)); } catch (e) { console.warn(`[check-asks-settled] comments for finished cards unavailable (${e.message})`); }
-      if (m) for (const c of bare) { const full = byId.get(c.issue.identifier); if (full) full.comments = { nodes: m.get(c.issue.identifier) || [] }; }
-      candidates = S.linearCandidates(d, visible(issue), all.map(visible), { terms, sinceMs });
-    }
+    const candidates = await S.readCandidates({
+      rank: () => S.linearCandidates(d, visible(issue), all.map(visible), { terms, sinceMs }),
+      isRead: (id) => !byId.has(id) || !!byId.get(id).comments,
+      read: async (ids) => { const m = await linear.listIssueComments(ids); for (const id of ids) byId.get(id).comments = { nodes: m.get(id) || [] }; },
+    });
     // A replay may carry the mail it saw (testing without a live Gmail grant).
     const found = Array.isArray(d.mail) ? d.mail : (auth.token ? await searchMail(S.gmailQuery(terms, sinceMs, d), { token: auth.token }) : []);
     const mail = found.filter((m) => m.at > sinceMs && m.at <= asOf);
@@ -218,6 +215,7 @@ async function main() {
     }
     // The vote hears about the scan's claim only while the code check is on (not on a deliberate re-ask).
     d.description = premiseActive ? description : '';
+    d.context = d.context || S.plainWords(description);
     // The workflow log is public: in CI print card ids and verdicts only, never card text, names or mail subjects.
     const head = PUBLIC_LOG ? `${d.identifier} (asked ${new Date(sinceMs).toISOString().slice(0, 10)})`
       : `${d.identifier} (asked ${new Date(sinceMs).toISOString().slice(0, 10)}, words: ${terms.join(', ') || 'none'})`;

@@ -311,3 +311,69 @@ test('priorOnCard keeps the owner\'s go-ahead even behind many later outcomes', 
   assert.equal(prior.length, 3);
   assert.ok(prior.some((p) => /GO-AHEAD/.test(p.text)));
 });
+
+// BRO-9646, Dec 28 2026: an open ask was cleared because another card "moved to Done" after it. That card's report was
+// written an hour before the ask and was about something else (git memory use, not the leak Tom was asked to clear).
+const ASK_9646 = { identifier: 'BRO-9646', title: 'Mac Studio is low on disk after the hourly cleanup',
+  question: "Clear the Mac Studio's memory leak with one typed line, without restarting it?" };
+const ASKED_9646 = Date.parse('2026-12-28T01:29:41Z');
+const card10071 = (comments) => ({ identifier: 'BRO-10071', title: 'Find what makes Mac headless jobs use 15 to 20 GB of memory, and fix it',
+  description: '3 of the last 4 Mac headless jobs (BRO-9646, BRO-10055) were killed.', state: { type: 'completed', name: 'Done' },
+  completedAt: '2026-12-28T14:50:00Z', comments: { nodes: comments } });
+const find9646 = (card) => S.linearCandidates(ASK_9646, { identifier: 'BRO-9646' }, [card], { terms: [], sinceMs: ASKED_9646 });
+
+test('a card reported finished before the ask is not evidence just because it closed after it', () => {
+  assert.deepEqual(find9646(card10071([{ body: '**Session report (done)**\n\nThe memory is git pack-objects.', createdAt: '2026-12-28T00:29:11Z' }])), []);
+});
+
+test('the vote reads what a finished card did, not that it closed', () => {
+  const c = find9646(card10071([{ body: '**Session report (done)**\n\nThe memory is git pack-objects.', createdAt: '2026-12-28T03:00:00Z' }]));
+  const [item] = S.evidenceItems(ASK_9646, { comments: { nodes: [] } }, c, [], ASKED_9646);
+  assert.match(item.text, /git pack-objects/);
+  assert.doesNotMatch(item.text, /Card moved to/);
+});
+
+test('a closed card with no report says so, and the prompt refuses it as proof', () => {
+  const [item] = S.evidenceItems(ASK_9646, { comments: { nodes: [] } }, find9646(card10071([])), [], ASKED_9646);
+  assert.match(item.text, /no report of finished work/);
+  const context = S.plainWords('DECISION NEEDED: Clear the leak?\nIn plain words: fseventsd has grown to 51 GB.');
+  const prompt = S.buildJudgePrompt({ ...ASK_9646, context }, [item], ASKED_9646);
+  assert.match(prompt, /In plain words: fseventsd has grown/);
+  assert.match(prompt, /If you only see that a card closed, answer OPEN/);
+});
+
+test('a paused card that closed after the ask keeps its close, labelled as unreported', () => {
+  const [c] = find9646(card10071([{ body: '**Session report (paused)**\n\nWaiting.', createdAt: '2026-12-28T00:29:11Z' }]));
+  assert.match(c.outcomes[0].text, /no report of finished work/);
+  const [after] = find9646(card10071([{ body: '**Session report (paused)**\n\nWaiting.', createdAt: '2026-12-28T03:00:00Z' }]));
+  assert.ok(after.outcomes.some((o) => /no report of finished work/.test(o.text)));
+});
+
+test('cards that move up once others are dropped are read too; an unreadable card is left out', async () => {
+  const store = Object.fromEntries([1, 2, 3].map((n) => [`BRO-${n}`, { ...card10071(undefined), identifier: `BRO-${n}`, comments: undefined }]));
+  const old = [{ body: 'Outcome: done.', createdAt: '2026-12-28T00:29:11Z' }];
+  const rank = () => S.linearCandidates(ASK_9646, { identifier: 'BRO-9646' }, Object.values(store), { terms: [], sinceMs: ASKED_9646, max: 1 });
+  const isRead = (id) => !!store[id].comments;
+  const seen = [];
+  const read = async (ids) => { for (const id of ids) { seen.push(id); store[id].comments = { nodes: old }; } };
+  assert.deepEqual(await S.readCandidates({ rank, isRead, read }), []);
+  assert.equal(seen.length, 3);
+  for (const c of Object.values(store)) c.comments = undefined;
+  assert.deepEqual(await S.readCandidates({ rank, isRead, read: async () => { throw new Error('down'); } }), []);
+});
+
+test('plain words: the line under this question, never a neighbour block or the next line', () => {
+  const w = S.plainWords;
+  assert.equal(w('DECISION NEEDED: Clear the leak?\n**In plain words:** a leak'), 'a leak');
+  assert.equal(w('DECISION NEEDED: Clear the leak?\n**In plain words**: a leak'), 'a leak');
+  assert.equal(w('DECISION NEEDED: Clear the leak?\nIn plain words:\nOption A - x'), '');
+  assert.equal(w('DECISION NEEDED: answered Dec 1\nIn plain words: old\n\nDECISION NEEDED: Clear the leak?\nIn plain words: new'), 'new');
+  assert.equal(w('DECISION NEEDED: Clear the leak?\n\nDECISION NEEDED: Next?\nIn plain words: next'), '');
+  assert.equal(w(`DECISION NEEDED: ${'long '.repeat(60)}?\nIn plain words: long one`), 'long one');
+});
+
+test('a finished report leads even when a paused one is newer', () => {
+  const [c] = find9646(card10071([{ body: '**Session report (done)**\n\nLeak cleared.', createdAt: '2026-12-28T03:00:00Z' },
+    { body: '**Session report (paused)**\n\nWaiting.', createdAt: '2026-12-28T04:00:00Z' }]));
+  assert.match(c.outcomes[0].text, /Leak cleared/);
+});
