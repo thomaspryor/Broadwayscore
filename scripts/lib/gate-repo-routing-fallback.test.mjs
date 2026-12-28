@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
 
 const hook = path.join(import.meta.dirname, '../../.claude/hooks/pre-merge-review-gate.sh');
 
@@ -24,7 +25,7 @@ function fixture() {
 }
 
 function run({ root, guarded }, command, script = hook) {
-  return spawnSync('bash', [script], {
+  return spawnSyncStdinFile('bash', [script], {
     cwd: guarded,
     env: { ...process.env, HOME: root, CLAUDE_LOG_DIR: root, REVIEW_GATE_DISABLE: '' },
     input: JSON.stringify({ tool_name: 'Bash', tool_input: { command }, transcript_path: path.join(root, 'transcript.jsonl'), session_id: 's' }),
@@ -36,7 +37,7 @@ function run({ root, guarded }, command, script = hook) {
 test('without command-repo.mjs a merge in the guarded repo is still refused', () => {
   const f = fixture();
   try { assert.equal(run(f, 'git checkout main && git merge topic').status, 2); }
-  finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+  finally { fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 5 }); }
 });
 
 test('without command-repo.mjs a merge in another repo is left alone', () => {
@@ -46,13 +47,13 @@ test('without command-repo.mjs a merge in another repo is left alone', () => {
       const r = run(f, command);
       assert.equal(r.status, 0, `${command}: ${r.stderr}`);
     }
-  } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 5 }); }
 });
 
 test('without command-repo.mjs a second cd back into the guarded repo is still refused', () => {
   const f = fixture();
   try { assert.equal(run(f, `cd ${f.other} && cd ${f.guarded} && git checkout main && git merge topic`).status, 2); }
-  finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+  finally { fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 5 }); }
 });
 
 test('push gate without command-repo.mjs exempts only a push that is in another repo', () => {
@@ -64,5 +65,5 @@ test('push gate without command-repo.mjs exempts only a push that is in another 
     for (const command of ['git push origin HEAD:main', `cd ${f.other} && cd ${f.guarded} && git push origin HEAD:main`]) {
       assert.equal(run(f, command, push).status, 2, command);
     }
-  } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 5 }); }
 });
