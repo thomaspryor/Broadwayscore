@@ -517,9 +517,23 @@ function isOwnerApprovedBlockedUrl(url) {
   } catch { return false; }
 }
 
+/**
+ * True for a news agency's own article as hosted by Google (google.com/hostednews/ap/article/<id>, 2007 to about 2013;
+ * also AFP, the Canadian Press and the Press Association). google.com is blocked because a search or profile page is
+ * never a review, but these pages were the agency's published copy: the block hid five scored AP Broadway reviews
+ * (Fences, Lend Me a Tenor, Collected Stories, BRO-10115). Google has since removed every one of them, so
+ * review-url-dead.js publishes the review without the link.
+ */
+function isGoogleHostedWireArticle(url) {
+  try {
+    const u = new URL(url);
+    return /^(?:www\.)?google\.com$/i.test(u.hostname) && /^\/hostednews\/[a-z_]+\/article\/[^/]+/i.test(u.pathname);
+  } catch { return false; }
+}
+
 function isBlockedReviewUrl(url, opts) {
   try {
-    if (isOwnerApprovedBlockedUrl(url)) return false;
+    if (isOwnerApprovedBlockedUrl(url) || isGoogleHostedWireArticle(url)) return false;
     const parsed = new URL(url);
     const hostname = parsed.hostname;
     if (isBlockedSocialHost(hostname, declaredHostsOpt(opts))
@@ -640,6 +654,7 @@ function isOverseasHost(url) {
 }
 
 module.exports = {
+  isGoogleHostedWireArticle,
   OWNER_APPROVED_BLOCKED_URLS,
   isOwnerApprovedBlockedUrl,
   pathNamesReview,

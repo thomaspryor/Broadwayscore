@@ -18,7 +18,8 @@ function refuseInheritedUrl(url, winner, loser) {
   const { canonicalizeUrlForDedup } = require('./review-guards');
   const page = (u) => canonicalizeUrlForDedup(u.trim()).replace(/^https?:\/\/(?:www\.)?/i, '');
   if (typeof winner.junkUrl === 'string' && winner.junkUrl.trim() && page(winner.junkUrl) === page(url)) return 'removed-from-winner';
-  if (require('./review-url-dead').urlDeadActive(loser)) return 'dead';
+  const { urlDeadActive, isRetiredPageUrl } = require('./review-url-dead');
+  if (urlDeadActive(loser) || isRetiredPageUrl(url)) return 'dead';
   if (require('./review-slot-guards').isAggregatorPageUrl(url)) return 'aggregator-page';
   return null;
 }

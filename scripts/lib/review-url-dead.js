@@ -9,6 +9,8 @@
  * address restores the link with no extra step.
  */
 
+const { isGoogleHostedWireArticle } = require('./domain-filters');
+
 const DEAD_STATUSES = new Set([404, 410]);
 const RECHECK_WINDOW_HOURS = 72;
 
@@ -19,9 +21,15 @@ function urlDeadActive(rec) {
   return !rec.urlDeadUrl || rec.urlDeadUrl === rec.url;
 }
 
+/** True when the host took every such page down for good, so no probe or marker is needed (BRO-10115). */
+function isRetiredPageUrl(url) {
+  return isGoogleHostedWireArticle(url);
+}
+
 /** The url the rebuild should publish for a record (null when withheld). */
 function publishedUrl(rec, fallbackUrl) {
   const url = (rec && rec.url) || fallbackUrl || null;
+  if (url && isRetiredPageUrl(url)) return null;
   if (rec && urlDeadActive(rec)) return null;
   return url;
 }
@@ -69,4 +77,4 @@ function applyDecision(rec, decision, nowIso = new Date().toISOString()) {
   return false;
 }
 
-module.exports = { urlDeadActive, publishedUrl, isDeadStatus, withinRecheckWindow, decideRecheck, applyDecision, RECHECK_WINDOW_HOURS };
+module.exports = { urlDeadActive, isRetiredPageUrl, publishedUrl, isDeadStatus, withinRecheckWindow, decideRecheck, applyDecision, RECHECK_WINDOW_HOURS };
