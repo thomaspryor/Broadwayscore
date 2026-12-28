@@ -737,6 +737,20 @@
     "queuedAt": "2026-12-28T21:12:58.743Z"
   },
   {
+    "conditionKey": "review-gap:opening-window:a-wonderful-life-regional-2026",
+    "title": "Review gap — \"A Wonderful Life\" missing 8 cited review(s)",
+    "description": "A Wonderful Life (a-wonderful-life-regional-2026): 8 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=a-wonderful-life-regional-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T22:02:00.901Z"
+  },
+  {
     "conditionKey": "cron-health-failed:Scrape New Aggregators",
     "title": "Cron's latest run failed (not yet stale): Scrape New Aggregators",
     "description": "Scrape New Aggregators: Latest run failed (last success 51h ago). Not stale yet; fix it before it is.",

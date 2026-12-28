@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-28T20:53:28.949Z",
+  "generatedAt": "2026-12-28T22:02:00.159Z",
   "windowDays": 1095,
-  "targets": 13,
-  "auditedThisRun": 13,
-  "carriedForward": 3483,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 3492,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -105825,8 +105825,8 @@
     {
       "showId": "candide-regional-2026",
       "title": "Candide",
-      "openingDate": "2026-11-22",
-      "status": "open",
+      "openingDate": "2026-11-21",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [
         "https://www.broadwayworld.com/article/Review-Roundup-Harold-Princes-CANDIDE-at-NYC-Opera--Updated-20170111"
@@ -106003,13 +106003,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 268,
+        "count": 280,
         "byReason": {
-          "non-review-host": 29,
-          "aggregator-internal-nav": 190,
-          "not-http-url": 43,
+          "not-http-url": 40,
+          "aggregator-internal-nav": 210,
           "aggregator-section-root": 4,
-          "podcast-episode": 1,
+          "non-review-host": 25,
           "tag-index-page": 1
         }
       },
@@ -106117,10 +106116,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (187 chars); no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -106291,7 +106291,7 @@
         "liveCount": 7,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-14T21:05:14.766Z"
+      "computedAt": "2026-12-28T22:02:00.159Z"
     },
     {
       "showId": "cant-pay-wont-pay-regional-2023",
@@ -379738,13 +379738,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 113,
+        "count": 112,
         "byReason": {
-          "aggregator-internal-nav": 68,
           "not-http-url": 6,
-          "production-database-listing": 11,
+          "aggregator-internal-nav": 67,
           "aggregator-section-root": 4,
           "non-review-host": 21,
+          "production-database-listing": 11,
           "non-stage-review": 2,
           "bare-host": 1
         }
@@ -379752,6 +379752,9 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "listedGapSince": {
+        "https://www.theatermania.com/news/review-n-a-is-the-nancy-pelosi-aoc-fan-fic-nobody-asked-for_1743874/": "2026-12-14T22:11:44.390Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -379904,7 +379907,7 @@
         "liveCount": 19,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-28T22:02:00.159Z"
     },
     {
       "showId": "nacho-ate-spiderman-regional-2026",
@@ -536424,7 +536427,7 @@
       "showId": "the-good-thief-off-broadway-2026",
       "title": "The Good Thief",
       "openingDate": "2026-11-17",
-      "status": "open",
+      "status": "closed",
       "category": "off-broadway",
       "previewsStartDate": "2026-11-07",
       "aggregatorArticles": [
@@ -536454,9 +536457,9 @@
         "https://flixrec.tv/movies/details/the-good-thief-6016",
         "https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/"
       ],
-      "dirFiles": 17,
-      "dirClean": 14,
-      "inReviewsJson": 14,
+      "dirFiles": 18,
+      "dirClean": 15,
+      "inReviewsJson": 15,
       "missing": [
         {
           "url": "https://variety.com/legit/reviews/the-good-thief-4-1200552978",
@@ -536545,6 +536548,10 @@
       ],
       "dirOnly": [
         {
+          "host": "adriandimanlig.com",
+          "count": 1
+        },
+        {
           "host": "lightingandsoundamerica.com",
           "count": 1
         },
@@ -536571,10 +536578,10 @@
       "candidatesRejected": {
         "count": 285,
         "byReason": {
-          "non-review-host": 28,
-          "aggregator-internal-nav": 197,
           "not-http-url": 52,
+          "aggregator-internal-nav": 197,
           "aggregator-section-root": 4,
+          "non-review-host": 28,
           "roundup-page": 2,
           "podcast-episode": 1,
           "review-index-page": 1
@@ -536613,7 +536620,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://variety.com/legit/reviews/the-good-thief-1200467893",
@@ -536628,7 +536635,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://variety.com/legit/reviews/the-good-thief-2-1200543605",
@@ -536643,7 +536650,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.houstonpress.com/arts/the-good-thief-a-powerful-one-man-drama-when-predator-becomes-prey-6392759/",
@@ -536673,10 +536680,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  ⊘ url kept: dropping fullText merged from refused https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/ on /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json\n  ⊘ url kept: dropping textFetchedAt merged from refused https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/ on /home/runner/work/Broadwayscore/Broadwayscore/"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  ⊘ url kept: dropping fullText merged from refused https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/ on /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json\n  ⊘ url kept: dropping textFetchedAt merged from refused https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/ on /home/runner/work/Broadwayscore/Broadwayscore/"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -536877,7 +536885,7 @@
         "liveCount": 10,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-14T21:05:14.766Z"
+      "computedAt": "2026-12-28T22:02:00.159Z"
     },
     {
       "showId": "the-goodbye-girl-off-broadway-2023",
@@ -543003,7 +543011,7 @@
       "showId": "the-heiress-regional-2026",
       "title": "The Heiress",
       "openingDate": "2026-11-17",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
@@ -543108,6 +543116,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -543192,7 +543201,7 @@
         "liveCount": 3,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-14T21:05:14.766Z"
+      "computedAt": "2026-12-28T22:02:00.159Z"
     },
     {
       "showId": "the-hen-night-oran-mor-regional-2026",
@@ -667293,21 +667302,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T20:53:28.949Z",
+    "at": "2026-12-28T22:02:00.158Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "mother-russia-off-west-end-2026",
-      "a-clockwork-orange-a-play-with-music-regional-2026"
+      "the-good-thief-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "teeth-off-broadway-2024"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "teeth-off-broadway-2024",
-      "computedAt": "2026-12-14T19:46:39.871Z",
-      "ageHours": 337
+      "showId": "candide-regional-2026",
+      "computedAt": "2026-12-14T21:05:14.766Z",
+      "ageHours": 336.9
     },
     "oldestDueRowAfterRun": null
   }
