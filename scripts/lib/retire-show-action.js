@@ -251,7 +251,22 @@ function wrongHouseDuplicate(kept, row, evidenceUrl, flag, phantomFlag) {
   return gap >= 0 && gap <= WRONG_HOUSE_START_GAP_DAYS; // sameRun refuses an earlier start anyway
 }
 
-function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, phantomFlag, wrongHouseFlag) {
+// BRO-10107: one run listed under the producing company and under the hall it played (Court Theatre vs
+// Rockefeller Memorial Chapel). `offSiteRun: true` + an https url naming both, same title, city and closing date,
+// openings within a week. The venue edit that would satisfy sameHouse is refused by the shows write guard.
+function offSiteRun(kept, row, evidenceUrl, flag) {
+  if (flag !== true || typeof evidenceUrl !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(evidenceUrl)) return false;
+  if (normalizeTitle(kept.title) !== normalizeTitle(row.title) || !row.city || kept.city !== row.city) return false;
+  if (!isoOrNull(row.closingDate) || row.closingDate !== kept.closingDate) return false;
+  if (!(Math.abs(Date.parse(isoOrNull(kept.openingDate)) - Date.parse(isoOrNull(row.openingDate))) <= 7 * 86400000)) return false;
+  const path = evidenceUrl.toLowerCase().replace(/^https:\/\/[^/]+/, '');
+  return [kept.venue, row.venue].every((v) => {
+    const word = houseKey(v).split(/[^a-z0-9]+/).find((w) => w.length > 3 && !HOUSE_WORDS.has(w));
+    return !!word && path.includes(word);
+  });
+}
+
+function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, phantomFlag, wrongHouseFlag, offSiteFlag) {
   if (typeof duplicateOf !== 'string' || !ID_RE.test(duplicateOf) || duplicateOf === row.id) return 'duplicateOf must name another show id';
   const kept = shows.find(s => s && s.id === duplicateOf);
   if (!kept) return `duplicateOf "${duplicateOf}" is not in shows.json`;
@@ -261,9 +276,10 @@ function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, pha
   const evidenceDup = evidenceDuplicate(kept, row, evidenceUrl);
   // isSameRunLeadingTitle: "Honor" / "Honor, An Artist Lecture", same house, same dates (BRO-7156).
   if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !misspeltTitle(kept, row) && !articlePluralTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
-  if (!sameHouse(kept.venue, row.venue) && !(wrongHouseDuplicate(kept, row, evidenceUrl, wrongHouseFlag, phantomFlag) && normalizeTitle(kept.title) === normalizeTitle(row.title))) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
+  const offSite = offSiteRun(kept, row, evidenceUrl, offSiteFlag);
+  if (!offSite && !sameHouse(kept.venue, row.venue) && !(wrongHouseDuplicate(kept, row, evidenceUrl, wrongHouseFlag, phantomFlag) && normalizeTitle(kept.title) === normalizeTitle(row.title))) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
   if ((kept.market || null) !== (row.market || null)) return `market ${row.market} differs from ${kept.market}`;
-  if (!evidenceDup && !phantomReturnRun(kept, row, evidenceUrl, phantomFlag) && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;
+  if (!offSite && !evidenceDup && !phantomReturnRun(kept, row, evidenceUrl, phantomFlag) && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;
   if (typeof reviewCount !== 'function') return 'review count unavailable';
   const n = reviewCount(row.id);
   if (n !== 0) return `${row.id} has ${n} review(s): move them before retiring`;
@@ -369,7 +385,7 @@ function applyRetireShow(shows, action, { retire, now, reviewCount, isRetired } 
     // same house) and has no reviews; it is retired id-only, never with a
     // title+venue block, since the kept row shares both.
     if (a.blockTitleVenue === true) return { ok: false, reason: `retire-show ${a.id}: a duplicate is retired id-only (blockTitleVenue would refuse the kept show's own listing)` };
-    const why = duplicateRefusal(row, a.duplicateOf, shows, reviewCount, a.evidenceUrl, a.phantomReturnRun, a.wrongHouse);
+    const why = duplicateRefusal(row, a.duplicateOf, shows, reviewCount, a.evidenceUrl, a.phantomReturnRun, a.wrongHouse, a.offSiteRun);
     if (why) return { ok: false, reason: `retire-show ${a.id}: ${why}` };
   } else if (row.provisional !== true) {
     return { ok: false, reason: `retire-show ${a.id}: only provisional (automated, uncorroborated) rows can be retired by a plan, a duplicate named with duplicateOf, or a non-production named with nonProduction + evidenceUrl, or a regional non-production named with regionalNonProduction + kind + evidenceUrl` };

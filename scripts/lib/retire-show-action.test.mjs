@@ -511,3 +511,19 @@ test('duplicateOf + wrongHouse: a never-opened same-title row at the wrong house
   assert.equal(go(kept(), wrong(), { phantomReturnRun: true }).ok, false, 'phantomReturnRun never combines with wrongHouse');
   assert.equal(go(kept(), wrong({ previewsStartDate: '2027-02-20' })).ok, false, 'an earlier start is refused');
 });
+
+test('BRO-10107: offSiteRun retires a run listed under both the company and its hall, and nothing wider', () => {
+  const base = { title: 'Tituba', market: 'regional', city: 'chicago-il', closingDate: '2026-12-20', status: 'closed', provisional: false };
+  const kept = { ...base, id: 'tituba-regional-2026', venue: 'Rockefeller Memorial Chapel, Chicago, IL', openingDate: '2026-12-13' };
+  const dup = { ...base, id: 'tituba-regional-2026-court-theatre', venue: 'Court Theatre, Chicago, IL', openingDate: '2026-12-11' };
+  const action = { id: dup.id, expectTitle: 'Tituba', reason: 'same run', duplicateOf: kept.id, offSiteRun: true, evidenceUrl: 'https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel' };
+  const run = (a = action, row = dup, reviews = 0) => applyRetireShow([{ ...kept }, { ...row }], a, { retire: () => {}, reviewCount: () => reviews });
+  assert.equal(run().ok, true, run().reason);
+  assert.match(run({ ...action, offSiteRun: undefined }).reason, /same house/);
+  assert.match(run({ ...action, evidenceUrl: 'https://court.rockefeller.example/review/tituba' }).reason, /same house/, 'the host name is not proof');
+  assert.match(run({ ...action, evidenceUrl: 'https://example.com/tituba-court-theatre' }).reason, /same house/);
+  for (const change of [{ closingDate: '2026-12-27' }, { openingDate: '2026-11-01' }, { city: 'boston-ma' }, { openingDate: undefined }]) {
+    assert.equal(run(action, { ...dup, ...change }).ok, false, JSON.stringify(change));
+  }
+  assert.match(run(action, dup, 2).reason, /2 review/);
+});
