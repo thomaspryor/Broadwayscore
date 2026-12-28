@@ -1,16 +1,11 @@
 {
-  "generatedAt": "2026-12-27T09:04:57.450Z",
-  "bannerText": "152/213 Done(14d) verified on main · 6 FAILED · 0 vacuous · 13 stuck-but-done · 4 mis-armed, needs re-arming (BRO-9882, BRO-9846, BRO-9675, +1 more)",
+  "generatedAt": "2026-12-28T10:11:33.477Z",
+  "bannerText": "188/245 Done(14d) verified on main · 4 FAILED · 0 vacuous · 14 stuck-but-done · 6 mis-armed, needs re-arming (BRO-9675, BRO-9155, BRO-10104, +3 more)",
   "items": [
     {
       "title": "FAILED BRO-9544 — BSC Daily: Dispatch: owner-judgment cards without owner notification",
-      "detail": "[check-health-row-absent] FAIL: \"Dispatch: owner-judgment cards without owner notification\" still listed in the 2026-12-27T08:54:44.979Z health snapshot",
+      "detail": "[check-health-row-absent] FAIL: \"Dispatch: owner-judgment cards without owner notification\" still listed in the 2026-12-28T10:00:05.575Z health snapshot",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9544/bsc-daily-dispatch-owner-judgment-cards-without-owner-notification"
-    },
-    {
-      "title": "FAILED BRO-9499 — Live-data test failing: live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
-      "detail": "not ok: reviews.json: no NEW critic page split by a byline spelling… | first failure: Expected values to be strictly deep-equal:",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9499/live-data-test-failing-live-corpus-scan-no-new-same-showsame-outlet"
     },
     {
       "title": "FAILED BRO-9478 — Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
@@ -23,25 +18,30 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9206/missing-review-from-a-tracked-outlet-kevin-off-broadway-2026"
     },
     {
-      "title": "FAILED BRO-9034 — Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
-      "detail": "not ok: reviews.json: no NEW critic page split by a byline spelling… | first failure: Expected values to be strictly deep-equal:",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9034/live-data-test-failing-reviewsjson-no-new-critic-page-split-by-a"
+      "title": "FAILED BRO-5823 — Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:outlet-identity-hygiene\" still firing — open, last fired 2026-12-28T09:40:23.496Z (0.5h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-5823/corpus-drift-live-reviews-on-look-alikeblocked-hosts-look-alike"
     },
     {
-      "title": "FAILED BRO-4795 — Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:aggregator-archive-integrity\" still firing — open, last fired 2026-12-27T05:45:45.421Z (3.4h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-4795/corpus-drift-cached-aggregator-html-whose-title-mismatches-its"
-    },
-    {
-      "title": "STUCK BRO-10023 — Reader feedback: start work by itself, one useful email per report; fix #1254, #1215 and other dead ends",
+      "title": "STUCK BRO-9743 — Poller: UK regional Reviews Hub items file under US/other productions of the same title (A Christmas Carol x8)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10023/reader-feedback-start-work-by-itself-one-useful-email-per-report-fix"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9743/poller-uk-regional-reviews-hub-items-file-under-usother-productions-of"
     },
     {
-      "title": "STUCK BRO-9955 — validate-data red: 2015 Komisar Scoop review of An Act of God sits on the 2016 entry despite manual clears",
+      "title": "STUCK BRO-9484 — Re-extract Theatre Record texts for rejected run-on files after the BRO-9443 parser fix",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9955/validate-data-red-2015-komisar-scoop-review-of-an-act-of-god-sits-on"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9484/re-extract-theatre-record-texts-for-rejected-run-on-files-after-the"
+    },
+    {
+      "title": "STUCK BRO-9292 — Review 1 Broadway business fact from theater newsletters",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9292/review-1-broadway-business-fact-from-theater-newsletters"
+    },
+    {
+      "title": "STUCK BRO-5362 — Port BRO-5359 cloud skill profile to the Mac masters in ~/.claude/commands",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-5362/port-bro-5359-cloud-skill-profile-to-the-mac-masters-in-claudecommands"
     }
   ],
-  "moreCount": 11
+  "moreCount": 10
 }

@@ -98,5 +98,47 @@
       }
     ],
     "queuedAt": "2026-12-28T10:00:05.255Z"
+  },
+  {
+    "conditionKey": "llm-scoring:daily-cost-breach",
+    "title": "LLM scoring daily spend over budget — escalated after 30 notifications",
+    "description": "Filed BRO-10125 for owner triage after 30 repeats with no tracker.\n\nLLM scoring daily spend over budget: averaging $14.2/day over the last 7 measured days, above the $10 llmScoringDailyUsd line (2026-12-27: $49.67).",
+    "severity": "warning",
+    "url": null,
+    "decision": true,
+    "info": false,
+    "decisionPrompt": "LLM scoring daily spend over budget: about $14.2/day for the last 7 days against a $10/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?",
+    "model": null,
+    "tracked": "BRO-10125",
+    "fields": [],
+    "queuedAt": "2026-12-28T10:06:37.863Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-28.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T10:30:10.826Z"
+  },
+  {
+    "conditionKey": "aggregator-health:thestage-roundups:workflow-stale:scrape-thestage-roundups.yml",
+    "title": "The Stage roundups: scrape-thestage-roundups.yml last succeeded 26 days ago",
+    "description": "The Stage roundups: scrape-thestage-roundups.yml last succeeded 26 days ago\n\nMonitor: node scripts/audit-aggregator-health.js (BRO-6098). Coverage compares the last 2 full quarters with the 4 before; workflow checks use the last 30 scheduled runs.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T10:17:50.555Z"
   }
 ]

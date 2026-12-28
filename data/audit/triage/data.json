@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-27T08:54:41.617Z",
+  "lastChecked": "2026-12-28T10:00:03.950Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -49,7 +49,7 @@
     {
       "name": "Data: Tours To You pages not checked",
       "status": "pass",
-      "message": "All 224 Tours To You show pages read within 4 days"
+      "message": "All 225 Tours To You show pages read within 4 days"
     },
     {
       "name": "Data: national tours added automatically",
@@ -73,8 +73,8 @@
     },
     {
       "name": "Data: uncollected live review strands",
-      "status": "warn",
-      "message": "1 discovered review URL(s) across 1 live show(s) were never fetched. First: book-of-mormon-2011 (1 stranded)"
+      "status": "pass",
+      "message": "Every discovered review URL for live shows was fetched"
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "17 of 301 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9819 Test bench step 4 (cont.): next paced shadow redos of audited Broadway nights"
+      "message": "2 of 291 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9411 Social: switch on Opera Scorecard Buffer channels once the owner connects all five"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-26"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-27"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 2 review(s) with no usable text, 0 rejected although verified as a review, 1 never scored; 11 with a blocked URL (0 published on the site), across 900 current shows"
+      "message": "Unexplained: 2 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 11 with a blocked URL (0 published on the site), across 897 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "warn",
-      "message": "3 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 61381 checked"
+      "message": "3 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 64035 checked"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "19 early publish date(s) awaiting recheck (limit 40); 294 already attempted and not yet confirmed"
+      "message": "26 early publish date(s) awaiting recheck (limit 40); 288 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "warn",
-      "message": "2 unexplained approved-fix drift(s) across 7942 files with approvals"
+      "message": "2 unexplained approved-fix drift(s) across 8227 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,7 +119,7 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 535 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 416 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",

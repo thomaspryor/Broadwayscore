@@ -1,74 +1,68 @@
 {
-  "generatedAt": "2026-12-27T09:04:22.515Z",
+  "generatedAt": "2026-12-28T10:11:21.297Z",
   "shadow": true,
-  "checkoutSha": "871129e38230aa902db42751d479cac58ba0a9ee",
-  "totalCandidates": 296,
-  "eligibleCandidates": 174,
+  "checkoutSha": "10d4ff5aaff5802dce984bfeeb6afd34ce323ca0",
+  "totalCandidates": 277,
+  "eligibleCandidates": 168,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 8,
-    "fail": 6,
-    "unverifiable": 16,
-    "generic": 0,
-    "prepassed": 3
+    "pass": 6,
+    "fail": 5,
+    "unverifiable": 19,
+    "generic": 1,
+    "prepassed": 2
   },
-  "genericVerify": [],
+  "genericVerify": [
+    {
+      "id": "BRO-10121"
+    }
+  ],
   "prepassed": [
     {
-      "id": "BRO-9955"
+      "id": "BRO-10101"
     },
     {
-      "id": "BRO-9926"
-    },
-    {
-      "id": "BRO-9848"
+      "id": "BRO-10091"
     }
   ],
   "alreadyDone": [
     {
-      "id": "BRO-10011",
-      "verifyCmd": "node --test tests/unit/outlet-page-author.test.mjs",
+      "id": "BRO-10101",
+      "verifyCmd": null,
       "detail": null
     },
     {
-      "id": "BRO-9958",
-      "verifyCmd": "node --test tests/unit/stored-long-bylines-data.test.mjs",
+      "id": "BRO-10092",
+      "verifyCmd": "node --test tests/unit/theatre-record-one-copy.test.mjs",
       "detail": null
     },
     {
-      "id": "BRO-9955",
-      "verifyCmd": "node --test tests/unit/act-of-god-komisar-data.test.mjs",
+      "id": "BRO-10091",
+      "verifyCmd": "node --test scripts/lib/scraper-spend-ledger-size.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-10086",
+      "verifyCmd": "node --test tests/unit/watchdog-yields-to-mac-lane.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-10077",
+      "verifyCmd": "node --test tests/unit/talkinbroadway-trailing-markup.test.mjs",
       "detail": null
     },
     {
       "id": "BRO-9950",
       "verifyCmd": "node --test tests/unit/revival-leftovers-data.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-9926",
-      "verifyCmd": "node --test scripts/lib/digest-invariant-fail-monitor.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9875",
-      "verifyCmd": "node --test tests/unit/direct-api-callers-current.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9848",
-      "verifyCmd": "node --test scripts/lib/census-serp-options.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9839",
-      "verifyCmd": "node --test tests/unit/we-2015-16-leftovers.test.mjs",
-      "detail": null
     }
   ],
   "failing": [
+    {
+      "id": "BRO-10121"
+    },
     {
       "id": "BRO-10044"
     },
@@ -80,15 +74,45 @@
     },
     {
       "id": "BRO-9900"
-    },
-    {
-      "id": "BRO-9868"
-    },
-    {
-      "id": "BRO-9844"
     }
   ],
   "unverifiable": [
+    {
+      "id": "BRO-10124"
+    },
+    {
+      "id": "BRO-10120"
+    },
+    {
+      "id": "BRO-10119"
+    },
+    {
+      "id": "BRO-10118"
+    },
+    {
+      "id": "BRO-10117"
+    },
+    {
+      "id": "BRO-10116"
+    },
+    {
+      "id": "BRO-10114"
+    },
+    {
+      "id": "BRO-10112"
+    },
+    {
+      "id": "BRO-10110"
+    },
+    {
+      "id": "BRO-10100"
+    },
+    {
+      "id": "BRO-10095"
+    },
+    {
+      "id": "BRO-10084"
+    },
     {
       "id": "BRO-10064"
     },
@@ -102,67 +126,35 @@
       "id": "BRO-10053"
     },
     {
-      "id": "BRO-10051"
-    },
-    {
-      "id": "BRO-10047"
-    },
-    {
-      "id": "BRO-10039"
-    },
-    {
-      "id": "BRO-10005"
-    },
-    {
       "id": "BRO-10001"
-    },
-    {
-      "id": "BRO-9981"
     },
     {
       "id": "BRO-9980"
     },
     {
       "id": "BRO-9933"
-    },
-    {
-      "id": "BRO-9898"
-    },
-    {
-      "id": "BRO-9887"
-    },
-    {
-      "id": "BRO-9850"
-    },
-    {
-      "id": "BRO-9838"
     }
   ],
   "landedButOpen": [
     {
-      "id": "BRO-10011",
-      "sha": "9bb5aca84dc157271ae444426e6d6816034f1ab1",
-      "landedAt": "2026-12-27T04:50:38.317Z"
+      "id": "BRO-10092",
+      "sha": "1d8d60bf3965d29c760dd9fd07a8151272495dee",
+      "landedAt": "2026-12-28T08:17:52.158Z"
     },
     {
-      "id": "BRO-9958",
-      "sha": "78728891e187667de2162a58ab533a3d6adf491f",
-      "landedAt": "2026-12-27T05:02:01.608Z"
+      "id": "BRO-10086",
+      "sha": "e373cce2722a923a976b727b12c57166f8aa1369",
+      "landedAt": "2026-12-27T17:44:25.557Z"
+    },
+    {
+      "id": "BRO-10077",
+      "sha": "ffbff4a55afa17239e2da5c53ecc11cd96ec2737",
+      "landedAt": "2026-12-28T06:20:04.454Z"
     },
     {
       "id": "BRO-9950",
       "sha": "6be8ec6896e7b97e7a82eb7facffd3e557184b71",
       "landedAt": "2026-12-27T02:46:02.002Z"
-    },
-    {
-      "id": "BRO-9875",
-      "sha": "8600b965b3e0b03a492af8587e1283d40b70b221",
-      "landedAt": "2026-12-25T16:09:34.055Z"
-    },
-    {
-      "id": "BRO-9839",
-      "sha": "f800d83fe225e0a41f05938ed78f373a99932c4e",
-      "landedAt": "2026-12-24T06:12:29.752Z"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10109",
   "planId": "a7d773a5-d022-4b3f-b14c-092b36be5678",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-28T09:01:33.407Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--html --apply --max=360"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T10:21:01.025Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-leaked-img-markup.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
