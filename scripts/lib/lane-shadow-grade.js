@@ -134,6 +134,26 @@ function joinNearSlugs(reviews) {
   return out;
 }
 
+/**
+ * One review syndicated to two outlets (Chris Jones: NY Daily News and Chicago Tribune). The lane publishes the primary
+ * and records the other URL as skipped ("syndicated copy of the <primary> review by ..."); the site may hold that other
+ * one. That is one review, not a miss plus a false positive (BRO-10143), so the two rows become one 'both' row.
+ */
+function joinSyndicatedCopies(reviews, laneSkipped) {
+  const { canonicalUrl } = require('./opening-night-lane/discovery');
+  const out = [...reviews];
+  for (const s of Array.isArray(laneSkipped) ? laneSkipped : []) {
+    const primary = (/^syndicated copy of the (\S+) review by /.exec(String((s && s.reason) || '')) || [])[1];
+    if (!primary) continue;
+    const site = out.find((r) => r.side === 'site-only' && canonicalUrl(r.url) === canonicalUrl(s.key));
+    const lanes = out.filter((r) => r.side === 'lane-only' && outletKey(r) === primary);
+    if (!site || lanes.length !== 1) continue;
+    Object.assign(lanes[0], { side: 'both', siteScore: site.siteScore ?? null, siteLiveAt: site.siteLiveAt || null, siteDate: site.siteDate || null, siteUrl: site.url, joinedBy: 'syndicated-copy' });
+    out.splice(out.indexOf(site), 1);
+  }
+  return out;
+}
+
 function pct(values, p) {
   const v = values.filter((x) => typeof x === 'number').sort((a, b) => a - b);
   if (!v.length) return null;
@@ -146,7 +166,7 @@ function pct(values, p) {
  */
 function gradeShadowReport(rep, opts = {}) {
   const th = { ...DEFAULT_THRESHOLDS, ...(opts.thresholds || {}) };
-  const reviews = joinNearSlugs((Array.isArray(rep && rep.reviews) ? rep.reviews : []).map((r) => ({ ...r })));
+  const reviews = joinSyndicatedCopies(joinNearSlugs((Array.isArray(rep && rep.reviews) ? rep.reviews : []).map((r) => ({ ...r }))), rep && rep.laneSkipped);
   const scored = reviews.filter((r) => r.side === 'both' || r.side === 'lane-only');
   const both = reviews.filter((r) => r.side === 'both');
   const siteLive = reviews.filter((r) => r.side === 'both' || r.side === 'site-only');

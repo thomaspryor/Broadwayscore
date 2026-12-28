@@ -71,9 +71,14 @@ function missingCardFields(row, { quote = true } = {}) {
  * Whether the row carries any text a pull quote could come from: its own page text or an aggregator's excerpt. A row
  * without (a paywall scored from an aggregator's thumb alone) has nothing to quote until the review is re-collected.
  */
+/** Whether the row carries its own page text: the only evidence a missing byline or date could be read from. */
+function hasPageText(row) {
+  return str((row || {}).fullText).length >= 100;
+}
+
 function hasQuotableText(row) {
   const r = row || {};
-  if (str(r.fullText).length >= 100) return true;
+  if (hasPageText(r)) return true;
   return Object.entries(r).some(([k, v]) => /Excerpt$/.test(k) && str(v).length >= 20);
 }
 
@@ -175,4 +180,4 @@ function toCardRow(data, show = {}) {
   return row;
 }
 
-module.exports = { CARD_FIELDS, OUTLET_ID_SHAPE, missingCardFields, hasQuotableText, outletDisplayName, cardCriticName, cardPullQuote, cardPublishDate, toCardRow };
+module.exports = { CARD_FIELDS, OUTLET_ID_SHAPE, missingCardFields, hasPageText, hasQuotableText, outletDisplayName, cardCriticName, cardPullQuote, cardPublishDate, toCardRow };

@@ -33,6 +33,7 @@
  * a row that never went live, goes back on the queue for the next batch (merge-by-key makes the repeat harmless).
  */
 const ledger = require('./ledger');
+const failures = require('./lane-failures');
 const discovery = require('./discovery');
 const nearMiss = require('./near-miss');
 const trust = require('./trust-model');
@@ -684,9 +685,10 @@ async function runLaneNight({
         // BRO-7196: a card needs outlet name, critic and date before any score is spent on it. The date may come from the
         // URL or the text (the rebuild's backfill); never from the opening date. A row with page text still missing one is
         // held: retried on the next passes (a byline can be late to the page), then left to the regular pipeline with a
-        // reason. A row with no text at all (a hard paywall: NYT, WSJ, scored from the aggregators) has no evidence to find
-        // a byline or date in; holding it would drop the night's biggest reviews, so only its outlet name is required and
-        // the gaps are reported on the summary page.
+        // reason. A row with no page text (a hard paywall: NYT, WSJ, scored from an aggregator's excerpt or thumb) has no
+        // evidence to find a byline or date in; holding it would drop the night's biggest reviews, so only its outlet name
+        // is required and the gaps are reported on the summary page. An aggregator excerpt is not page text: counting it
+        // as such held the NYT for three passes and dropped it unscored (BRO-10143).
         if (!row.publishDate) { const d = card.cardPublishDate(row); if (d) row.publishDate = d; }
         if (entry) row = applyManualEntry(row, { entry, night, timeZone });
         // A review a roundup cites whose own page has no date (Cititour): the roundup's date, provisional (BRO-7587). Held
@@ -720,16 +722,16 @@ async function runLaneNight({
           if (v.action === 'hold') {
             const tries = (incomplete.get(a.key) || 0) + 1;
             incomplete.set(a.key, tries);
-            throw Object.assign(new Error(`undated review of an earlier-run show held: ${v.reason}; attempt ${tries}/${INCOMPLETE_TRIES}`), { permanent: tries >= INCOMPLETE_TRIES });
+            throw Object.assign(new Error(`undated review of an earlier-run show held: ${v.reason}; attempt ${tries}/${INCOMPLETE_TRIES}`), { permanent: tries >= INCOMPLETE_TRIES, cardHold: tries });
           }
         }
         // The byline from the text when the page markup gave none (Talkin' Broadway's was null on Wanted).
         if (card.missingCardFields(row, { quote: false }).includes('criticName')) { const c = card.cardCriticName(row); if (c) row.criticName = c; }
-        const gaps = card.missingCardFields(row, { quote: false }).filter((f) => f === 'outlet' || card.hasQuotableText(row));
+        const gaps = card.missingCardFields(row, { quote: false }).filter((f) => f === 'outlet' || card.hasPageText(row));
         if (gaps.length) {
           const tries = (incomplete.get(a.key) || 0) + 1;
           incomplete.set(a.key, tries);
-          throw Object.assign(new Error(`incomplete card (no ${gaps.join(', ')}), attempt ${tries}/${INCOMPLETE_TRIES}; held from publish`), { permanent: tries >= INCOMPLETE_TRIES });
+          throw Object.assign(new Error(`incomplete card (no ${gaps.join(', ')}), attempt ${tries}/${INCOMPLETE_TRIES}; held from publish`), { permanent: tries >= INCOMPLETE_TRIES, cardHold: tries });
         }
         // A syndicated copy (Chris Jones's Chicago Tribune review in the NY Daily News) is the rebuild's to drop only
         // when the primary is present (syndication-pairs.js). Mirror that: skip a copy whose primary is already
@@ -798,7 +800,7 @@ async function runLaneNight({
         if (cardGaps.length && !cardGaps.includes('outlet')) quoteless.push({ key: a.key, missing: cardGaps });
         else if (cardGaps.length) {
           ledger.appendEvent(ledgerDir, { show: show.id, night, reviewKey: a.key, stage: 'scored', at: now() });
-          throw Object.assign(new Error(`incomplete card after scoring (no ${cardGaps.join(', ')}); held from publish, left to the regular pipeline`), { permanent: true });
+          throw Object.assign(new Error(`incomplete card after scoring (no ${cardGaps.join(', ')}); held from publish, left to the regular pipeline`), { permanent: true, cardHold: 1 });
         }
         ledger.appendEvent(ledgerDir, { show: show.id, night, reviewKey: a.key, stage: 'scored', at: now() });
         for (let i = pending.length - 1; i >= 0; i--) {
@@ -839,7 +841,12 @@ async function runLaneNight({
       } catch (e) {
         if (e && e.awaiting) { awaiting.add(a.key); continue; } // held for evidence: not seen, not an error, re-offered next pass
         errors.push({ adapter: a.adapter, error: `${a.key}: ${String((e && e.message) || e).slice(0, 150)}` });
-        if (e && e.permanent) { seen.add(a.key); awaiting.delete(a.key); failed.push({ key: a.key, reason: String(e.message).slice(0, 200) }); } // else: retried next pass
+        if (e && e.permanent) {
+          seen.add(a.key); awaiting.delete(a.key); failed.push({ key: a.key, reason: String(e.message).slice(0, 200) });
+          // BRO-10143: a card hold goes in the failure record too (fetch and score failures are already there), or the
+          // night's files show a review fetched and never scored with no reason.
+          if (e.cardHold) failures.appendFailure(ledgerDir, { show: show.id, night, reviewKey: a.key, stage: 'card', reason: e.message, attempt: e.cardHold, terminal: true, at: now() });
+        } // else: retried next pass
         if (entry) {
           // A pass where inline-score only waited out its backoff made no attempt: it does not count as a try.
           const tries = (manualTries.get(gen(entry)) || 0) + (e && e.backoff ? 0 : 1);

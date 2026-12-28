@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const ledger = require('./ledger');
 
-const STAGES = ['fetch', 'score'];
+const STAGES = ['fetch', 'score', 'card']; // card: lane-runner held the row from publish
 
 function failuresPath(dir, show, night) {
   return ledger.ledgerPath(dir, show, night).replace(/\.jsonl$/, '.failures.jsonl'); // validates show and night
