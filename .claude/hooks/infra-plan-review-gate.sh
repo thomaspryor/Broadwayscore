@@ -102,8 +102,8 @@ verdict_out=$(
   _GIT_COMMON=$(git -C "${SESSION_ROOT:-.}" rev-parse --git-common-dir 2>/dev/null)
   if [ -n "$_GIT_COMMON" ]; then
     case "$_GIT_COMMON" in
-      /*) CANONICAL_ROOT=$(dirname "$_GIT_COMMON") ;;
-      *)  CANONICAL_ROOT=$(dirname "$SESSION_ROOT/$_GIT_COMMON") ;;
+      (/*) CANONICAL_ROOT=$(dirname "$_GIT_COMMON") ;;
+      (*)  CANONICAL_ROOT=$(dirname "$SESSION_ROOT/$_GIT_COMMON") ;;
     esac
   else
     CANONICAL_ROOT="$SESSION_ROOT"
@@ -234,8 +234,8 @@ SESSION_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)
 _GIT_COMMON=$(git -C "${SESSION_ROOT:-.}" rev-parse --git-common-dir 2>/dev/null)
 if [ -n "$_GIT_COMMON" ]; then
   case "$_GIT_COMMON" in
-    /*) LEDGER_ROOT=$(dirname "$_GIT_COMMON") ;;
-    *)  LEDGER_ROOT=$(dirname "$SESSION_ROOT/$_GIT_COMMON") ;;
+    (/*) LEDGER_ROOT=$(dirname "$_GIT_COMMON") ;;
+    (*)  LEDGER_ROOT=$(dirname "$SESSION_ROOT/$_GIT_COMMON") ;;
   esac
 else
   LEDGER_ROOT="$SESSION_ROOT"
