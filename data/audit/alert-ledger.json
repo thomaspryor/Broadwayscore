@@ -39401,13 +39401,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T01:22:35.373Z",
+      "lastSeen": "2026-12-28T02:39:52.613Z",
       "lastNotifiedAt": "2026-12-27T12:41:55.067Z",
       "lastSurfacedAt": "2026-12-27T12:41:55.067Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -65964,7 +65964,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: live reviews.json carries at most 3100 Unknown/missing critic names (tests/unit/unknown-critic-backlog-live-data.test.mjs)",
       "firstSeen": "2026-12-26T14:11:24.997Z",
@@ -65976,7 +65976,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 17,
+      "resolvedAt": "2026-12-28T02:39:52.684Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e": {
       "status": "open",
@@ -66324,13 +66326,13 @@
       "firstSeen": "2026-12-27T06:10:04.384Z",
       "incidentOpenedAt": "2026-12-27T06:10:04.384Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T01:22:35.401Z",
+      "lastSeen": "2026-12-28T02:39:52.646Z",
       "lastNotifiedAt": "2026-12-27T06:10:04.384Z",
       "lastSurfacedAt": "2026-12-27T06:10:04.384Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "land:land/bro-10054-repeat-failure-repair": {
       "status": "resolved",
@@ -66499,13 +66501,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T01:22:35.342Z",
+      "lastSeen": "2026-12-28T02:39:52.575Z",
       "lastNotifiedAt": "2026-12-27T12:41:52.190Z",
       "lastSurfacedAt": "2026-12-27T12:41:52.190Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
@@ -66671,13 +66673,13 @@
       "firstSeen": "2026-12-27T21:14:04.712Z",
       "incidentOpenedAt": "2026-12-27T21:14:04.712Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T01:22:35.310Z",
+      "lastSeen": "2026-12-28T02:39:52.536Z",
       "lastNotifiedAt": "2026-12-27T21:14:04.712Z",
       "lastSurfacedAt": "2026-12-27T21:14:04.712Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land-preexisting:scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists t#1e813504f7": {
       "status": "open",
