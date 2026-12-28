@@ -10,6 +10,7 @@
 //  - anything else (an email, a feature): WORK below, by the recommendation's id.
 // After a change a page is judged on the days since the change only, and not before there are
 // enough of them. Until then a report may say "changed on this date, too early to judge".
+const { foldDiacritics } = require('./title-match');
 const { addDays, ctrByPosition, clickShortfall } = require('./gsc-context');
 
 const SITE = 'https://broadwayscorecard.com';
@@ -39,7 +40,7 @@ const decode = (s) => s.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&quot;/g, 
  * What stays when the parts the site writes by itself are taken out: the verdict and its numbers, dates,
  * a run's status, a tour's stop, and the end of a synopsis that is cut to length. Those are not a rewrite.
  */
-const plain = (s) => decode(s || '').toLowerCase()
+const plain = (s) => foldDiacritics(decode(s || '')).toLowerCase()
   .replace(/: [a-z ]+ \d+\/100/, ': verdict').replace(/^[^.]*?\d+\/100 from \d+ (critic )?(reviews?|critics?)/, 'verdict')
   .replace(/now in [^.]*? through [^.]*\./g, '').replace(/[^.!?]*(\.\.\.|…)\s*$/, '').replace(/\b(now playing|in previews|upcoming)\b/g, '')
   .replace(/\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)\.? \d+/g, '').replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
