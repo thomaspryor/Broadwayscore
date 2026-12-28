@@ -3731,13 +3731,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-28T08:55:44.472Z",
+      "lastSeen": "2026-12-28T09:40:23.530Z",
       "lastNotifiedAt": "2026-12-27T16:15:06.957Z",
       "lastSurfacedAt": "2026-12-23T14:19:26.924Z",
       "notifyCount": 91,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4512,13 +4512,13 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-12-26T11:47:17.649Z",
-      "lastSeen": "2026-12-28T08:55:44.412Z",
+      "lastSeen": "2026-12-28T09:40:23.458Z",
       "lastNotifiedAt": "2026-12-27T12:20:20.743Z",
       "lastSurfacedAt": "2026-12-21T12:08:43.399Z",
       "notifyCount": 86,
       "cardId": null,
       "linearIdentifier": "BRO-4795",
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4929,13 +4929,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-28T08:55:44.361Z",
+      "lastSeen": "2026-12-28T09:40:23.400Z",
       "lastNotifiedAt": "2026-12-27T16:15:06.707Z",
       "lastSurfacedAt": "2026-12-25T16:06:13.832Z",
       "notifyCount": 63,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -10367,13 +10367,13 @@
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
       "firstSeen": "2026-10-03T11:51:42.151Z",
       "incidentOpenedAt": "2026-12-27T18:10:59.692Z",
-      "lastSeen": "2026-12-28T08:55:44.444Z",
+      "lastSeen": "2026-12-28T09:40:23.496Z",
       "lastNotifiedAt": "2026-12-27T18:10:59.692Z",
       "lastSurfacedAt": "2026-12-24T01:52:06.550Z",
       "notifyCount": 66,
       "cardId": null,
       "linearIdentifier": "BRO-5823",
-      "silentRefires": 11
+      "silentRefires": 12
     },
     "broadcast-gate:checklist:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -44424,13 +44424,13 @@
       "title": "4 review publishDates are one day late (UTC truncation)",
       "firstSeen": "2026-11-15T22:03:46.531Z",
       "incidentOpenedAt": "2026-12-25T17:38:26.203Z",
-      "lastSeen": "2026-12-28T08:56:02.157Z",
+      "lastSeen": "2026-12-28T09:40:44.878Z",
       "lastNotifiedAt": "2026-12-28T06:38:08.886Z",
       "lastSurfacedAt": null,
       "notifyCount": 31,
       "cardId": null,
       "linearIdentifier": "BRO-9922",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "uk-show-score-audience:on-us-shows": {
       "status": "resolved",
