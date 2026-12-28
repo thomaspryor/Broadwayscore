@@ -27,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildFollowMembership, buildHonorFacts, buildFollowPeople, membershipPairs, validateMembership } = require('./lib/follow-membership');
+const { partitionShowRows } = require('./lib/show-row-guard');
 const { oldIdsFromAliases } = require('./lib/show-renames');
 const { buildRecentReviews, buildFollowCritics } = require('./lib/follow-critics');
 
@@ -89,7 +90,7 @@ function main() {
     console.log(`::warning::[follow-membership] reviews.json unusable, honors carry no dates: ${e.message.split('\n')[0]}`);
   }
   try {
-    membership.oldIds = oldIdsFromAliases(dataFile('shows.json'));
+    membership.oldIds = oldIdsFromAliases(partitionShowRows(dataFile('shows.json')).valid);
   } catch (e) {
     console.log(`::warning::[follow-membership] shows.json unusable, no old show ids: ${e.message.split('\n')[0]}`);
   }

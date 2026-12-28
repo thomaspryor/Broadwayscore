@@ -304,5 +304,6 @@ test('honors: a returning run wearing its first run\'s pick or gold is quiet; on
     assert.equal(honorRows(run(facts)), 0);
   }
   assert.deepEqual(news(run([nyt(), ...own(GOLD_MIN_REVIEWS)])), ['tag:critical-gold|back-again-2026', 'tag:nyt-pick|back-again-2026']);
+  assert.deepEqual(news(run([nyt({ publishDate: 'December 16th, 2026' })])), ['tag:nyt-pick|back-again-2026']);
   assert.match(run(null).warnings.join(), /honor facts/);
 });

@@ -19,6 +19,8 @@
  * recorded but never pushed.
  */
 
+const { toDateMs } = require('./date-utils');
+
 const SCHEMA_VERSION = 1;
 const FOLLOW_KEY_RE = /^(tag|theater|person|critic):[a-z0-9-]{1,120}$/;
 
@@ -123,9 +125,12 @@ function buildHonorFacts(membership, reviews) {
   for (const r of reviews || []) {
     const f = r && facts[r.showId];
     if (!f || r.inheritedFromShowId) continue;
-    if (Date.parse(r.publishDate) < Date.parse(membership.shows[r.showId]?.d) - OWN_REVIEW_DAYS * 86_400_000) continue;
+    const at = toDateMs(r.publishDate);
+    if (at < Date.parse(membership.shows[r.showId]?.d) - OWN_REVIEW_DAYS * 86_400_000) continue;
     f.own++;
-    if (r.outletId === 'nytimes' && r.designation === 'Critics_Pick' && r.publishDate && !(f.nyt >= r.publishDate)) f.nyt = r.publishDate;
+    if (r.outletId !== 'nytimes' || r.designation !== 'Critics_Pick' || Number.isNaN(at)) continue;
+    const day = new Date(at).toISOString().slice(0, 10);
+    if (!(f.nyt >= day)) f.nyt = day;
   }
   return facts;
 }
