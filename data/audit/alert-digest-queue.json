@@ -940,5 +940,36 @@
     "tracked": "BRO-8077",
     "fields": [],
     "queuedAt": "2026-12-28T23:10:04.586Z"
+  },
+  {
+    "conditionKey": "land:land/email-knows-changes",
+    "title": "Landing blocked: unit-tests-node red on land/email-knows-changes",
+    "description": "land.yml did not land land/email-knows-changes: the unit-tests-node gate went red at 868c876677. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52410317957",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/email-knows-changes"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "868c876677767f5c35c476f410d00575243837d5"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52410317957"
+      }
+    ],
+    "queuedAt": "2026-12-28T23:46:00.361Z"
   }
 ]
