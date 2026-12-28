@@ -214,7 +214,8 @@ async function main() {
   console.log(`[social-channels] sent "${res.subject}"`);
   // History is saved only after a real send, stamped, so a re-run neither re-measures nor re-sends.
   if (saveHistory && !preview) {
-    writeAtomic(historyPath, `${JSON.stringify(markEmailed(next, report.week, new Date(now).toISOString()))}\n`);
+    // lastReport is the report as sent, for the owner's dashboard between emails (BRO-9749).
+    writeAtomic(historyPath, `${JSON.stringify({ ...markEmailed(next, report.week, new Date(now).toISOString()), lastReport: report })}\n`);
     console.log(`[social-channels] saved snapshot for ${report.week} to ${historyPath}`);
   }
 }

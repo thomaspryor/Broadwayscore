@@ -165,7 +165,7 @@ function buildHtml(report, { images = {} } = {}) {
   const parts = [];
   parts.push(`<h1 style="font-size:22px;margin:0 0 4px;">Your social channels, week of ${escapeHtml(shortDate(report.week))}</h1>`);
   const failed = (report.failed || []).length ? ` ${report.failed.length} failed to post (${[...new Set(report.failed.map((f) => f.name))].join(', ')}).` : '';
-  parts.push(`<p style="margin:0 0 12px;font-size:16px;"><strong>${escapeHtml(report.verdict)}</strong> ${report.posted} posts went out (usual ${report.postedNormal == null ? 'n/a' : Math.round(report.postedNormal)}).${escapeHtml(failed)}</p>`);
+  parts.push(`<p style="margin:0 0 12px;font-size:16px;"><strong>${escapeHtml(report.verdict)}</strong> ${report.silent ? '' : `${report.posted} posts went out (usual ${report.postedNormal == null ? 'n/a' : Math.round(report.postedNormal)}).`}${escapeHtml(failed)}</p>`);
 
   // Scorecard: audience, reach, engagement, site visits.
   const fc = report.followersChange;
@@ -240,7 +240,7 @@ function buildHtml(report, { images = {} } = {}) {
 }
 
 function buildSubject(report) {
-  const head = report.verdict.startsWith('Nothing') ? 'a normal week' : 'something stood out';
+  const head = report.silent ? 'no posts went out' : report.verdict.startsWith('Nothing') ? 'a normal week' : 'something stood out';
   return `Your social channels, week of ${shortDate(report.week)}: ${head}`;
 }
 

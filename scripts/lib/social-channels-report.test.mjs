@@ -388,3 +388,15 @@ test('engagement rate: a drop is held until 4 weeks were measured the same way',
   assert.equal(report.realWeeks, 0);
   assert.notEqual(report.tiles.rate.verdict, 'down');
 });
+
+test('a week with no posts at all says so in the subject and headline, never "a normal week"', () => {
+  const { buildSubject } = require('./social-channels-email.js');
+  const posts = steadyPosts().filter((p) => p.sentAt < '2026-12-14');
+  const { report } = buildChannelsReport({ posts, people: steadyPeople(), now: NOW });
+  assert.equal(report.posted, 0);
+  assert.match(report.verdict, /^No automatic posts went out \(usual \d+\)/);
+  assert.match(buildSubject(report), /no posts went out$/);
+  assert.doesNotMatch(buildHtml(report), /Nothing moved|0 posts went out/);
+  // An account that never posted has nothing to go silent from.
+  assert.equal(buildChannelsReport({ posts: [], now: NOW }).report.silent, false);
+});
