@@ -23,6 +23,7 @@ const { checkArchiveCategory } = require('./archive-cache-guard');
 const { extractStageArticleDate, canonicalUrlFromHtml } = require('./aggregator-page-production');
 const { checkShowScoreProduction } = require('./show-score-production-window');
 const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+const { extractJsonLdReviews } = require('./audience-text-store');
 const { parseDate } = require('./date-utils');
 
 const DAY_MS = 86400000;
@@ -37,11 +38,11 @@ const toMs = (v) => { const d = v ? parseDate(String(v)) : null; return d ? d.ge
 
 /**
  * The dates (YYYY-MM-DD) that say when this page was written: its publish date, or a Show Score
- * page's structured review dates. Never dates in visible text, which can be a sidebar's.
+ * page's structured Review entries. Never other dates on the page, which can be a sidebar's or a related article's.
  */
 function pageDates(source, html) {
   if (source === 'show-score') {
-    const dates = [...String(html).matchAll(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]);
+    const dates = extractJsonLdReviews(html).map((r) => String((r && r.datePublished) || '').slice(0, 10)).filter((d) => Number.isFinite(toMs(d)));
     return dates.length >= MIN_REVIEW_DATES ? dates : [];
   }
   const own = extractStageArticleDate(html)

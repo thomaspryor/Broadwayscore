@@ -24,7 +24,7 @@ const byId = (shows) => Object.fromEntries(shows.map((s) => [s.id, s]));
 
 const stage = (date) => `<html><head><title>My Neighbour Totoro at the Barbican – review round-up | The Stage</title></head><body>
 <div class="aos-FeatureArticle"><div class="aos-ArticleMetaData"><span class="aos-ArticleDate">${date}</span></div></div></body></html>`;
-const showScore = (dates, prose = []) => `<html><head><title>Show Score | USHERS: The Front Of House Musical London Reviews and Tickets</title></head><body><script type="application/ld+json">[${dates.map((d) => `{"datePublished":"${d}T10:00:00Z"}`).join(',')}]</script>${prose.map((d) => `<aside>${d}</aside>`).join('')}</body></html>`;
+const showScore = (dates, prose = []) => `<html><head><title>Show Score | USHERS: The Front Of House Musical London Reviews and Tickets</title></head><body><script type="application/ld+json">{"@type":"Product","review":[${dates.map((d) => `{"@type":"Review","datePublished":"${d}T10:00:00Z"}`).join(',')}]}</script>${prose.map((d) => `<aside>${d}</aside>`).join('')}</body></html>`;
 const SPRING_2024 = ['2024-04-28', '2024-04-30', '2024-05-07', '2024-06-02'];
 
 function archive(files) {
@@ -73,6 +73,8 @@ test('a title-guard refusal with dates in the filed run, or no dates, is a guard
   assert.equal(own(['2015-09-15', '2015-09-20', '2015-10-01']), null);
   assert.equal(own([]), null);
   assert.equal(findArchivePageOwner({ source: 'show-score', html: showScore([], ['May 1st, 2024', 'May 2nd, 2024', 'May 3rd, 2024']), show, verdict, shows: SHOWS }), null, 'sidebar dates are not evidence');
+  const related = showScore([]).replace('</body>', `<script type="application/ld+json">${JSON.stringify(SPRING_2024.map((d) => ({ '@type': 'NewsArticle', datePublished: d })))}</script></body>`);
+  assert.equal(findArchivePageOwner({ source: 'show-score', html: related, show, verdict, shows: SHOWS }), null, 'related articles are not evidence');
   assert.equal(own(SPRING_2024).id, 'ushers-2024');
 });
 
@@ -98,6 +100,8 @@ test('an owner must share the title and pass the archive guard; an exempt page i
   const verdict = { ok: false, reason: 'roundup-page-date-outside-run' };
   const find = (owner) => findArchivePageOwner({ source: 'thestage-roundups', html: page, show: SHOWS[0], verdict, shows: [SHOWS[0], owner], siblingCategoriesById: {} });
   assert.equal(find(SHOWS[1]).id, 'totoro-2022');
+  const ownEarlierRun = { ...SHOWS[0], priorRuns: [{ openingDate: '2022-10-08', closingDate: '2023-01-21' }] };
+  assert.equal(findArchivePageOwner({ source: 'thestage-roundups', html: page, show: ownEarlierRun, verdict, shows: SHOWS }), null);
   // "Barbican" is in the page title, so only the title rule stops this one.
   assert.equal(find({ ...SHOWS[1], id: 'other', title: 'Barbican' }), null);
   // Same title, run dates fit the 60-day margin, but the guard's own 21-day window refuses the page.
