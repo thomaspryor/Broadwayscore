@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-28T04:58:01.682Z",
+  "generatedAt": "2026-12-28T06:22:05.619Z",
   "windowDays": 1095,
-  "targets": 32,
-  "auditedThisRun": 32,
-  "carriedForward": 3464,
+  "targets": 11,
+  "auditedThisRun": 11,
+  "carriedForward": 3485,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 735,
-    "missingCurrentRun": 1957,
+    "missingCurrentRun": 1955,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 904,
+    "totalFlaggedMisses": 905,
     "totalRecoverable": 44,
     "totalRecovered": 285,
-    "humanExcluded": 64,
+    "humanExcluded": 65,
     "automatedExcluded": 935,
     "automatedExcludedListed": 738,
-    "priorProductionCitations": 10302
+    "priorProductionCitations": 10310
   },
   "results": [
     {
@@ -68764,14 +68764,29 @@
       "openingDate": "2026-10-24",
       "status": "closed",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park",
+        "https://playbill.com/article/what-did-critics-think-of-off-broadways-as-you-like-it-starring-ellen-burstyn",
+        "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830"
+      ],
       "aggregatorListedUrls": [
+        "https://cititour.com/NYC_News/Review-A-Likeable-As-You-Like-It/6684",
+        "https://nystagereview.com/2022/08/30/as-you-like-it-a-pastoral-musical-comedy-delight/",
+        "https://www.nysun.com/article/shakespeare-himself-nodded-toward-this-as-you-like-it",
+        "https://newyorktheater.me/2022/08/30/as-you-like-it-review/",
+        "https://www.newyorktheatreguide.com/reviews/as-you-like-it-off-broadway-review-shakespeare-in-the-park",
+        "https://www.nytimes.com/2022/08/30/theater/review-as-you-like-it.html",
+        "https://variety.com/2022/legit/reviews/as-you-like-it-review-public-works-central-park-shaina-taub-1235354601/",
+        "https://www.thewrap.com/as-you-like-it-off-broadway-review-the-bards-comedy-gets-a-musical-update/",
+        "http://deadline.com/2017/09/review-as-you-like-it-hannah-cabell-stephen-schwartz-ellen-burstyn-1202178984/",
+        "http://www.hollywoodreporter.com/review/as-you-like-it-theater-1043704",
+        "https://www.nytimes.com/2017/09/28/theater/as-you-like-it-review-classic-stage-company.html",
+        "https://www.thestage.co.uk/reviews/2017/as-you-like-it-ellen-burstyn-new-york-review/",
         "https://www.sandiegouniontribune.com/2026/10/26/review-new-village-arts-as-you-like-it-a-spirited-twist-on-shakespeare/",
         "http://partially-obstructed-view.blogspot.com/2026/09/theatre-review-as-you-like-it.html",
         "https://dailytarheel.com/es_mx/387812/estilo-de-vida/arts-culture/playmakers_repertory_companys_as_you_like_it_reviewed_as_pleasing_despite_a_slow_start-5bc1318dea25e/",
         "https://dailytarheel.com/316648/lifestyle/arts-culture/playmakers_repertory_companys_as_you_like_it_reviewed_as_pleasing_despite_a_slow_start/",
         "https://www.sandiegouniontribune.com/2026/10/15/new-village-arts-founder-comes-full-circle-with-as-you-like-it/",
-        "https://enjoy-things.com/as-you-like-it-rsc-review/",
         "https://broadwaybaby.com/shows/as-you-like-it/839334"
       ],
       "dirFiles": 7,
@@ -68779,10 +68794,179 @@
       "inReviewsJson": 1,
       "missing": [
         {
+          "url": "https://cititour.com/NYC_News/Review-A-Likeable-As-You-Like-It/6684",
+          "host": "cititour.com",
+          "knownOutletId": "cititour",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2022/08/30/as-you-like-it-a-pastoral-musical-comedy-delight/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nysun.com/article/shakespeare-himself-nodded-toward-this-as-you-like-it",
+          "host": "nysun.com",
+          "knownOutletId": "new-york-sun",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2022/08/30/as-you-like-it-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2022/08/30/theater/review-as-you-like-it.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2022/legit/reviews/as-you-like-it-review-public-works-central-park-shaina-taub-1235354601/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/as-you-like-it-off-broadway-review-the-bards-comedy-gets-a-musical-update/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://deadline.com/2017/09/review-as-you-like-it-hannah-cabell-stephen-schwartz-ellen-burstyn-1202178984/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-off-broadways-as-you-like-it-starring-ellen-burstyn"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/as-you-like-it-theater-1043704",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-off-broadways-as-you-like-it-starring-ellen-burstyn"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2017/09/28/theater/as-you-like-it-review-classic-stage-company.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-off-broadways-as-you-like-it-starring-ellen-burstyn"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2017/as-you-like-it-ellen-burstyn-new-york-review/",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-off-broadways-as-you-like-it-starring-ellen-burstyn"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
           "url": "http://partially-obstructed-view.blogspot.com/2026/09/theatre-review-as-you-like-it.html",
           "host": "partially-obstructed-view.blogspot.com",
           "knownOutletId": "partially-obstructed-view",
           "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "other-market-held:as-you-like-it-globe-off-west-end-2026",
           "sources": [
             {
               "source": "serp-census",
@@ -68830,6 +69014,44 @@
       "dirOnly": [],
       "flaggedMisses": [
         {
+          "url": "https://www.newyorktheatreguide.com/reviews/as-you-like-it-off-broadway-review-shakespeare-in-the-park",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nytg--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.newyorktheatreguide.com/reviews/as-you-like-it-off-broadway-review-shakespeare-in-the-park"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "ensemble-3-agree"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830"
+            }
+          ],
+          "reverify": false
+        },
+        {
           "url": "https://broadwaybaby.com/shows/as-you-like-it/839334",
           "host": "broadwaybaby.com",
           "knownOutletId": "broadway-baby",
@@ -68866,23 +69088,118 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 516,
+        "byReason": {
+          "not-http-url": 61,
+          "production-database-listing": 26,
+          "aggregator-section-root": 12,
+          "aggregator-internal-nav": 346,
+          "non-review-host": 67,
+          "non-stage-review": 4
+        }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
+      "priorRunArticles": [
         {
-          "url": "https://enjoy-things.com/as-you-like-it-rsc-review/",
-          "host": "enjoy-things.com",
-          "knownOutletId": "enjoy-things",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2023-07-07"
+          "url": "https://playbill.com/article/reviews-what-did-critics-think-of-the-public-works-as-you-like-it-at-free-shakespeare-in-the-park",
+          "publishDate": "2022-08-31"
+        },
+        {
+          "url": "https://playbill.com/article/what-did-critics-think-of-off-broadways-as-you-like-it-starring-ellen-burstyn",
+          "publishDate": "2017-09-29"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Shakespeares-AS-YOU-LIKE-IT-At-the-Delacorte-Theatre-20220830",
+          "publishDate": "2022-08-30"
         }
       ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://cititour.com/NYC_News/Review-A-Likeable-As-You-Like-It/6684",
+          "host": "cititour.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2022/08/30/as-you-like-it-a-pastoral-musical-comedy-delight/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nysun.com/article/shakespeare-himself-nodded-toward-this-as-you-like-it",
+          "host": "nysun.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2022/08/30/as-you-like-it-review/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2022/08/30/theater/review-as-you-like-it.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2022/legit/reviews/as-you-like-it-review-public-works-central-park-shaina-taub-1235354601/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/as-you-like-it-off-broadway-review-the-bards-comedy-gets-a-musical-update/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2017/09/review-as-you-like-it-hannah-cabell-stephen-schwartz-ellen-burstyn-1202178984/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/as-you-like-it-theater-1043704",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2017/09/28/theater/as-you-like-it-review-classic-stage-company.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2017/as-you-like-it-ellen-burstyn-new-york-review/",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://partially-obstructed-view.blogspot.com/2026/09/theatre-review-as-you-like-it.html",
+          "host": "partially-obstructed-view.blogspot.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://dailytarheel.com/es_mx/387812/estilo-de-vida/arts-culture/playmakers_repertory_companys_as_you_like_it_reviewed_as_pleasing_despite_a_slow_start-5bc1318dea25e/",
           "host": "dailytarheel.com",
@@ -68900,21 +69217,6 @@
       ],
       "ingestResults": [
         {
-          "url": "http://partially-obstructed-view.blogspot.com/2026/09/theatre-review-as-you-like-it.html",
-          "host": "partially-obstructed-view.blogspot.com",
-          "outletId": "partially-obstructed-view",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "as-you-like-it-regional-2026: http://partially-obstructed-view.blogspot.com/2026/09/theatre-review-as-you-like-it.html is already owned by as-you-like-it-globe-off-west-end-2026 — one of the two is contaminated. Inspect data/review-texts/as-you-like-it-globe-off-west-end-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
           "url": "https://www.sandiegouniontribune.com/2026/10/15/new-village-arts-founder-comes-full-circle-with-as-you-like-it/",
           "host": "sandiegouniontribune.com",
           "outletId": "san-diego-union-tribune",
@@ -68931,16 +69233,10 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "partially-obstructed-view",
-            "outlet": "partially-obstructed-view",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "http://partially-obstructed-view.blogspot.com/2026/09/theatre-review-as-you-like-it.html"
-          },
           {
             "outletId": "dailytarheel.com",
             "outlet": "dailytarheel.com",
@@ -68979,13 +69275,6 @@
             "firstSeenAt": "2026-11-11T02:57:43.665Z"
           },
           {
-            "url": "http://partially-obstructed-view.blogspot.com/2026/09/theatre-review-as-you-like-it.html",
-            "outletId": "partially-obstructed-view",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-11T02:57:43.665Z"
-          },
-          {
             "url": "https://dailytarheel.com/es_mx/387812/estilo-de-vida/arts-culture/playmakers_repertory_companys_as_you_like_it_reviewed_as_pleasing_despite_a_slow_start-5bc1318dea25e/",
             "outletId": "dailytarheel.com",
             "state": "GAP",
@@ -69015,17 +69304,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://enjoy-things.com/as-you-like-it-rsc-review/",
-            "host": "enjoy-things.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
-        "candidateCount": 5
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-14T05:09:43.481Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "as-you-like-it-royal-bath-regional-2025",
@@ -69855,21 +70138,10 @@
       "category": "regional",
       "aggregatorArticles": [
         "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins",
-        "https://playbill.com/article/read-reviews-for-signature-theatres-assassins-directed-by-eric-schaeffer"
+        "https://playbill.com/article/read-reviews-for-signature-theatres-assassins-directed-by-eric-schaeffer",
+        "https://www.broadwayworld.com/article/Review-Roundup-ASSASSINS-Opens-Off-Broadway-at-Classic-Stage-Company-Read-the-Reviews-20211115"
       ],
       "aggregatorListedUrls": [
-        "https://www.amny.com/entertainment/theater/broadway-review-assassins-draws-historical-connection-to-january-6/",
-        "https://cititour.com/NYC_Broadway/Assassins/1054",
-        "http://nystagereview.com/2021/11/14/assassins-taking-aim-but-missing-the-mark/",
-        "http://nystagereview.com/2021/11/14/assassins-not-throwing-away-their-shots/",
-        "https://newyorktheater.me/2021/11/14/assassins-review-csc-revives-sondheims-unsettling-musical-about-lee-harvey-oswald-john-wilkes-booth-and-7-others/",
-        "https://www.nytimes.com/2021/11/14/theater/assassins-review-classic-stage.html",
-        "https://observer.com/2021/11/american-psychos-assassins-takes-wobbly-aim-off-broadway-review/",
-        "https://www.theaterpizzazz.com/assassins-at-classic-stage-company/",
-        "https://www.theatrely.com/post/everybodys-got-the-right-to-storm-the-capitol-at-assassins-review",
-        "https://www.timeout.com/newyork/theater/assassins-review-musical-off-broadway-revival-sondheim",
-        "https://variety.com/2021/legit/reviews/assassins-review-classic-stage-company-sondheim-musical-1235111096/",
-        "https://www.thewrap.com/assassins-off-broadway-review-sondheim-john-doyle/",
         "https://dcmetrotheaterarts.com/2019/08/23/assassins-at-signature-theatre/",
         "https://mdtheatreguide.com/2019/08/theatre-review-assassins-at-signature-theatre/",
         "https://washingtonpost.com/entertainment/theater_dance/insanity-thrives-giddily-in-signatures-assassins/2019/08/22/425a02ca-c4e6-11e9-b5e4-54aa56d5b7ce_story.html",
@@ -69880,165 +70152,9 @@
         "https://variety.com/legit/reviews/assassins-2-1200441492"
       ],
       "dirFiles": 7,
-      "dirClean": 4,
+      "dirClean": 3,
       "inReviewsJson": 3,
       "missing": [
-        {
-          "url": "https://www.amny.com/entertainment/theater/broadway-review-assassins-draws-historical-connection-to-january-6/",
-          "host": "amny.com",
-          "knownOutletId": "amny",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ]
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Assassins/1054",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://nystagereview.com/2021/11/14/assassins-taking-aim-but-missing-the-mark/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://nystagereview.com/2021/11/14/assassins-not-throwing-away-their-shots/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://newyorktheater.me/2021/11/14/assassins-review-csc-revives-sondheims-unsettling-musical-about-lee-harvey-oswald-john-wilkes-booth-and-7-others/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2021/11/14/theater/assassins-review-classic-stage.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://observer.com/2021/11/american-psychos-assassins-takes-wobbly-aim-off-broadway-review/",
-          "host": "observer.com",
-          "knownOutletId": "observer",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theaterpizzazz.com/assassins-at-classic-stage-company/",
-          "host": "theaterpizzazz.com",
-          "knownOutletId": "theater-pizzazz",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatrely.com/post/everybodys-got-the-right-to-storm-the-capitol-at-assassins-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ]
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/assassins-review-musical-off-broadway-revival-sondheim",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ]
-        },
-        {
-          "url": "https://variety.com/2021/legit/reviews/assassins-review-classic-stage-company-sondheim-musical-1235111096/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/assassins-off-broadway-review-sondheim-john-doyle/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
         {
           "url": "https://dcmetrotheaterarts.com/2019/08/23/assassins-at-signature-theatre/",
           "host": "dcmetrotheaterarts.com",
@@ -70097,7 +70213,37 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://latheatrebites.com/last-to-leave-theatre-company-presents-stephen-sondheims-assassins-actors-company-review/",
+          "host": "latheatrebites.com",
+          "knownOutletId": "la-theatre-bites",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "la-theatre-bites--la-theatre-bites.json",
+              "flag": "nonReview",
+              "urlInDir": "https://latheatrebites.com/last-to-leave-theatre-company-presents-stephen-sondheims-assassins-actors-company-review/"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -70105,24 +70251,35 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 251,
+        "count": 587,
         "byReason": {
-          "not-http-url": 13,
-          "aggregator-internal-nav": 115,
-          "aggregator-section-root": 8,
-          "non-review-host": 40,
-          "roundup-page": 50,
+          "not-http-url": 104,
           "production-database-listing": 20,
+          "aggregator-section-root": 12,
+          "aggregator-internal-nav": 329,
+          "non-review-host": 68,
           "non-stage-review": 4,
-          "stored-date-before-production": 1
+          "roundup-page": 50
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
+      "otherShowArticles": [
         {
           "url": "https://playbill.com/article/read-the-reviews-for-the-off-broadway-revival-of-assassins",
-          "publishDate": "2021-11-15"
+          "ownerShowId": "assassins-off-broadway-2021",
+          "owned": 0,
+          "total": 12,
+          "reason": "same-title-new-york-run"
         },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-ASSASSINS-Opens-Off-Broadway-at-Classic-Stage-Company-Read-the-Reviews-20211115",
+          "ownerShowId": "assassins-off-broadway-2021",
+          "owned": 0,
+          "total": 6,
+          "reason": "same-title-new-york-run"
+        }
+      ],
+      "priorRunArticles": [
         {
           "url": "https://playbill.com/article/read-reviews-for-signature-theatres-assassins-directed-by-eric-schaeffer",
           "publishDate": "2019-08-26"
@@ -70131,90 +70288,6 @@
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://www.amny.com/entertainment/theater/broadway-review-assassins-draws-historical-connection-to-january-6/",
-          "host": "amny.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Assassins/1054",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://nystagereview.com/2021/11/14/assassins-taking-aim-but-missing-the-mark/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://nystagereview.com/2021/11/14/assassins-not-throwing-away-their-shots/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://newyorktheater.me/2021/11/14/assassins-review-csc-revives-sondheims-unsettling-musical-about-lee-harvey-oswald-john-wilkes-booth-and-7-others/",
-          "host": "newyorktheater.me",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2021/11/14/theater/assassins-review-classic-stage.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://observer.com/2021/11/american-psychos-assassins-takes-wobbly-aim-off-broadway-review/",
-          "host": "observer.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theaterpizzazz.com/assassins-at-classic-stage-company/",
-          "host": "theaterpizzazz.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/everybodys-got-the-right-to-storm-the-capitol-at-assassins-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/assassins-review-musical-off-broadway-revival-sondheim",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2021/legit/reviews/assassins-review-classic-stage-company-sondheim-musical-1235111096/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/assassins-off-broadway-review-sondheim-john-doyle/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://dcmetrotheaterarts.com/2019/08/23/assassins-at-signature-theatre/",
           "host": "dcmetrotheaterarts.com",
@@ -70251,10 +70324,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -70281,12 +70355,6 @@
             "firstSeenAt": "2026-11-18T04:02:42.632Z"
           },
           {
-            "url": "https://latheatrebites.com/last-to-leave-theatre-company-presents-stephen-sondheims-assassins-actors-company-review/",
-            "outletId": "latheatrebites.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-23T19:41:30.797Z"
-          },
-          {
             "url": "https://stageraw.com/strage-raw-review-assassins-2",
             "outletId": "stageraw.com",
             "state": "live",
@@ -70301,11 +70369,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 3,
-        "candidateCount": 4
+        "excluded": [
+          {
+            "url": "https://latheatrebites.com/last-to-leave-theatre-company-presents-stephen-sondheims-assassins-actors-company-review/",
+            "host": "latheatrebites.com",
+            "reason": "collected-and-excluded"
+          }
+        ],
+        "liveCount": 2,
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-14T06:20:20.078Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "at-the-very-bottom-of-a-body-of-water-regional-2026",
@@ -258453,7 +258527,7 @@
           "host": "oazis.app",
           "outletId": "oazis",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -258461,10 +258535,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": null
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -258497,7 +258572,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-14T05:09:43.481Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "house-of-bernarda-alba-regional-2026",
@@ -387894,8 +387969,8 @@
         "https://www.timeout.com/san-francisco/theater/north-by-northwest"
       ],
       "dirFiles": 12,
-      "dirClean": 9,
-      "inReviewsJson": 9,
+      "dirClean": 10,
+      "inReviewsJson": 10,
       "missing": [],
       "dirOnly": [
         {
@@ -387904,6 +387979,10 @@
         },
         {
           "host": "localnewsmatters.org",
+          "count": 1
+        },
+        {
+          "host": "sfgate.com",
           "count": 1
         },
         {
@@ -387955,6 +388034,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -388017,7 +388097,7 @@
         "liveCount": 6,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-14T06:20:20.078Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "north-by-northwest-york-royal-regional-2025",
@@ -415035,7 +415115,7 @@
     {
       "showId": "passing-strange-regional-2026",
       "title": "Passing Strange",
-      "openingDate": "2026-11-10",
+      "openingDate": "2026-11-08",
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
@@ -415052,7 +415132,6 @@
         "https://www.ladancechronicle.com/a-brilliant-passing-strange-at-the-pasadena-playhouse/",
         "https://laexcites.com/britton-smith-passing-strange-pasadena-playhouse",
         "https://www.theatreinla.com/passing-strange",
-        "https://aroundthetownchicago.com/theatre-reviews/passing-strange-2",
         "https://concerts.consequence.net/events/passing-strange-at-pasadena-playhouse-on-2026-11-07-19-00",
         "https://www.latimes.com/passing-strange-review-theater-pasadena-playhouse",
         "https://www.latimes.com/entertainment-arts/story/2026-11-05/passing-strange-premieres-in-la-at-pasadena-playhouse"
@@ -415077,18 +415156,6 @@
           "url": "https://www.theatreinla.com/passing-strange",
           "host": "theatreinla.com",
           "knownOutletId": "theatreinla",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/passing-strange-2",
-          "host": "aroundthetownchicago.com",
-          "knownOutletId": "around-the-town-chicago",
           "serpCensus": true,
           "sources": [
             {
@@ -415195,9 +415262,9 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 1,
         "byReason": {
-          "roundup-page": 2
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
@@ -415235,37 +415302,23 @@
           "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/passing-strange-2",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago",
+          "url": "https://concerts.consequence.net/events/passing-strange-at-pasadena-playhouse-on-2026-11-07-19-00",
+          "host": "consequence.net",
+          "outletId": "consequence",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "ingest no-op — exit 0 but no file with this URL landed in this show dir"
-        },
-        {
-          "url": "https://concerts.consequence.net/events/passing-strange-at-pasadena-playhouse-on-2026-11-07-19-00",
-          "host": "consequence.net",
-          "outletId": "consequence",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "passing-strange-regional-2026: https://concerts.consequence.net/events/passing-strange-at-pasadena-playhouse-on-2026-11-07-19-00 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -415282,13 +415335,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theatreinla.com/passing-strange"
-          },
-          {
-            "outletId": "around-the-town-chicago",
-            "outlet": "around-the-town-chicago",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://aroundthetownchicago.com/theatre-reviews/passing-strange-2"
           },
           {
             "outletId": "consequence",
@@ -415389,13 +415435,6 @@
             "firstSeenAt": "2026-11-15T22:18:36.639Z"
           },
           {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/passing-strange-2",
-            "outletId": "around-the-town-chicago",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-24T23:47:00.728Z"
-          },
-          {
             "url": "https://concerts.consequence.net/events/passing-strange-at-pasadena-playhouse-on-2026-11-07-19-00",
             "outletId": "consequence",
             "state": "GAP",
@@ -415420,9 +415459,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 7,
-        "candidateCount": 12
+        "candidateCount": 11
       },
-      "computedAt": "2026-12-14T05:09:43.481Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "passion-regional-2025",
@@ -431688,41 +431727,84 @@
       "category": "broadway",
       "previewsStartDate": "2026-03-31",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-PROOF-Returns-to-Broadway-Starring-Ayo-Edebiri-Don-Cheadle-20260416"
+        "https://playbill.com/article/read-reviews-for-proof-of-love-off-broadway"
       ],
       "aggregatorListedUrls": [
+        "https://www.newyorktheatreguide.com/reviews/review-of-audibles-proof-of-love-at-the-minetta-lane-theatre",
+        "https://nystagereview.com/2019/05/15/proof-of-love-a-classy-lady-speaks-to-classism-in-african-american-life/",
+        "https://www.nytimes.com/2019/05/14/theater/proof-of-love-review.html",
         "https://www.nytimes.com/2026/04/16/theater/proof-review-ayo-edebiri-don-cheadle.html",
-        "https://variety.com/2026/legit/reviews/proof-broadway-review-ayo-edebiri-don-cheadle-1236723836/",
-        "https://www.theguardian.com/stage/2026/apr/16/proof-broadway-revival-review-ayo-edebiri-kara-young",
-        "https://deadline.com/2026/04/proof-broadway-review-ayo-edebiri-don-cheadle-kara-young-1236861306/",
-        "https://www.timeout.com/newyork/news/broadway-review-ayo-edebiri-shows-her-work-in-proof-041626",
-        "https://nystagereview.com/2026/04/16/proof-25-year-old-pulitzer-winner-proves-to-be-even-better-than-before/",
-        "https://www.thewrap.com/creative-content/reviews/proof-broadway-review-obama-ayo-edebiri-don-cheadle/",
-        "https://nystagereview.com/2026/04/16/proof-calculated-brilliance/",
-        "https://ew.com/proof-review-ayo-edebiri-don-cheadle-broadway-11949024",
-        "https://www.chicagotribune.com/2026/04/16/review-proof-broadway-edebiri/",
-        "https://culturesauce.com/2026/04/16/proof-ayo-edibiri-don-cheadle-broadway-review/",
-        "https://newyorktheater.me/2026/04/16/proof-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/proof-broadway-review-ayo-edebiri-don-cheadle",
-        "https://cititour.com/NYC_Broadway/Proof/1371",
+        "https://www.timeout.com/newyork/news/broadway-review-ayo-edebiri-shows-her-work-in-proof-041626",
         "https://www.vulture.com/article/theater-review-proof-auburn-cheadle-edebiri.html",
-        "https://thecontending.com/proof-stirring-revival-showcases-powerful-work-by-ayo-edebiri-kara-young/",
         "https://www.nydailynews.com/2026/04/16/broadway-review-ayo-edebiri-is-spectacular-captivating-in-proof/",
+        "https://variety.com/2026/legit/reviews/proof-broadway-review-ayo-edebiri-don-cheadle-1236723836/",
         "https://nypost.com/2026/04/16/entertainment/proof-review-ayo-edebiri-and-don-cheadle-star-in-underpowered-broadway-revival/",
+        "https://ew.com/proof-review-ayo-edebiri-don-cheadle-broadway-11949024",
         "https://www.theatermania.com/news/review-ayo-edebiri-and-don-cheadle-try-to-solve-a-precise-but-passionless-proof_1832726/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=TDN4FF",
         "https://www.talkinbroadway.com/page/world/Proof26.html",
         "https://www.theaterscene.net/plays/broadway-plays/proof/victor-gluck/",
         "https://theaterpizzazz.com/proof-strong-performances-but-contrivances-are-showing/",
+        "https://newyorktheater.me/2026/04/16/proof-broadway-review/",
+        "https://culturesauce.com/2026/04/16/proof-ayo-edibiri-don-cheadle-broadway-review/",
         "https://pagesonstages.com/2026/04/26/proof/",
         "https://1minutecritic.com/ayo-edebiri-proof-broadway-review/",
+        "https://www.theguardian.com/stage/2026/apr/16/proof-broadway-revival-review-ayo-edebiri-kara-young",
+        "https://deadline.com/2026/04/proof-broadway-review-ayo-edebiri-don-cheadle-kara-young-1236861306/",
+        "https://nystagereview.com/2026/04/16/proof-25-year-old-pulitzer-winner-proves-to-be-even-better-than-before/",
+        "https://www.thewrap.com/creative-content/reviews/proof-broadway-review-obama-ayo-edebiri-don-cheadle/",
+        "https://nystagereview.com/2026/04/16/proof-calculated-brilliance/",
+        "https://www.chicagotribune.com/2026/04/16/review-proof-broadway-edebiri/",
+        "https://cititour.com/NYC_Broadway/Proof/1371",
+        "https://thecontending.com/proof-stirring-revival-showcases-powerful-work-by-ayo-edebiri-kara-young/",
         "https://thefrontrowcenter.com/2026/04/proof/",
         "https://www.wsj.com/articles/proof-review-ayo-edebiri-and-don-cheadles-actorly-equation-eef3dd87"
       ],
       "dirFiles": 59,
-      "dirClean": 33,
-      "inReviewsJson": 33,
-      "missing": [],
+      "dirClean": 34,
+      "inReviewsJson": 34,
+      "missing": [
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/review-of-audibles-proof-of-love-at-the-minetta-lane-theatre",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-proof-of-love-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2019/05/15/proof-of-love-a-classy-lady-speaks-to-classism-in-african-american-life/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-proof-of-love-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2019/05/14/theater/proof-of-love-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-proof-of-love-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
       "dirOnly": [
         {
           "host": "frontmezzjunkies.com",
@@ -431792,19 +431874,51 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 304,
+        "count": 106,
         "byReason": {
-          "aggregator-internal-nav": 208,
-          "not-http-url": 60,
+          "not-http-url": 5,
+          "production-database-listing": 12,
           "aggregator-section-root": 4,
-          "non-review-host": 27,
-          "roundup-page": 3,
-          "podcast-episode": 2
+          "aggregator-internal-nav": 63,
+          "non-review-host": 20,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-proof-of-love-off-broadway",
+          "publishDate": "2019-05-16"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/review-of-audibles-proof-of-love-at-the-minetta-lane-theatre",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2019/05/15/proof-of-love-a-classy-lady-speaks-to-classism-in-african-american-life/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2019/05/14/theater/proof-of-love-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -431817,20 +431931,8 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://variety.com/2026/legit/reviews/proof-broadway-review-ayo-edebiri-don-cheadle-1236723836/",
-            "outletId": "variety.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2026/apr/16/proof-broadway-revival-review-ayo-edebiri-kara-young",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://deadline.com/2026/04/proof-broadway-review-ayo-edebiri-don-cheadle-kara-young-1236861306/",
-            "outletId": "deadline.com",
+            "url": "https://www.newyorktheatreguide.com/reviews/proof-broadway-review-ayo-edebiri-don-cheadle",
+            "outletId": "newyorktheatreguide.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -431841,74 +431943,26 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://nystagereview.com/2026/04/16/proof-25-year-old-pulitzer-winner-proves-to-be-even-better-than-before/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.thewrap.com/creative-content/reviews/proof-broadway-review-obama-ayo-edebiri-don-cheadle/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/04/16/proof-calculated-brilliance/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://ew.com/proof-review-ayo-edebiri-don-cheadle-broadway-11949024",
-            "outletId": "ew.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.chicagotribune.com/2026/04/16/review-proof-broadway-edebiri/",
-            "outletId": "chicagotribune.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://culturesauce.com/2026/04/16/proof-ayo-edibiri-don-cheadle-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/04/16/proof-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/proof-broadway-review-ayo-edebiri-don-cheadle",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/Proof/1371",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
             "url": "https://www.vulture.com/article/theater-review-proof-auburn-cheadle-edebiri.html",
             "outletId": "vulture.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://thecontending.com/proof-stirring-revival-showcases-powerful-work-by-ayo-edebiri-kara-young/",
-            "outletId": "thecontending.com",
+            "url": "https://variety.com/2026/legit/reviews/proof-broadway-review-ayo-edebiri-don-cheadle-1236723836/",
+            "outletId": "variety.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
             "url": "https://nypost.com/2026/04/16/entertainment/proof-review-ayo-edebiri-and-don-cheadle-star-in-underpowered-broadway-revival/",
             "outletId": "nypost.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://ew.com/proof-review-ayo-edebiri-don-cheadle-broadway-11949024",
+            "outletId": "ew.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -431943,6 +431997,18 @@
             "firstSeenAt": "2026-11-08T18:35:32.101Z"
           },
           {
+            "url": "https://newyorktheater.me/2026/04/16/proof-broadway-review/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://culturesauce.com/2026/04/16/proof-ayo-edibiri-don-cheadle-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
             "url": "https://pagesonstages.com/2026/04/26/proof/",
             "outletId": "pagesonstages.com",
             "state": "live",
@@ -431951,6 +432017,54 @@
           {
             "url": "https://1minutecritic.com/ayo-edebiri-proof-broadway-review/",
             "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2026/apr/16/proof-broadway-revival-review-ayo-edebiri-kara-young",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://deadline.com/2026/04/proof-broadway-review-ayo-edebiri-don-cheadle-kara-young-1236861306/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/04/16/proof-25-year-old-pulitzer-winner-proves-to-be-even-better-than-before/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.thewrap.com/creative-content/reviews/proof-broadway-review-obama-ayo-edebiri-don-cheadle/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/04/16/proof-calculated-brilliance/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.chicagotribune.com/2026/04/16/review-proof-broadway-edebiri/",
+            "outletId": "chicagotribune.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Proof/1371",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://thecontending.com/proof-stirring-revival-showcases-powerful-work-by-ayo-edebiri-kara-young/",
+            "outletId": "thecontending.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -431978,7 +432092,7 @@
         "liveCount": 25,
         "candidateCount": 25
       },
-      "computedAt": "2026-12-14T05:09:43.481Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "prospera-regional-2026",
@@ -468071,13 +468185,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 309,
+        "count": 300,
         "byReason": {
-          "not-http-url": 67,
-          "aggregator-internal-nav": 206,
+          "not-http-url": 60,
           "aggregator-section-root": 4,
-          "non-review-host": 27,
-          "roundup-page": 5
+          "aggregator-internal-nav": 209,
+          "non-review-host": 25,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [
@@ -468112,10 +468226,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 7 cookies for vulture.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 404\n⚠️  Scrapingdog failed (dynamic=false, domain=vulture.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 7 cookies for vulture.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 404\n⚠️  Scrapingdog failed (dynamic=false, domain=vulture.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -468190,7 +468305,7 @@
         "liveCount": 5,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-14T06:20:20.078Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "slaughterhouse-five-off-west-end-2026",
@@ -477786,73 +477901,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Standing On the Corner\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Standing On the Corner\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Standing On the Corner\" review cherry",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Standing On the Corner Cherry Lane Theatre review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Standing On the Corner Cherry Lane Theatre review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Standing On the Corner Cherry Lane Theatre review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "non-stage-review": 1,
-          "show-listing-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -477909,7 +477963,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-27T09:53:24.730Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "stargazers-off-broadway-2024",
@@ -502607,8 +502661,14 @@
       "openingDate": "2026-11-12",
       "status": "closed",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-39-STEPS-Opens-Off-Broadway-20150413"
+      ],
       "aggregatorListedUrls": [
+        "http://www.nytimes.com/2015/04/14/theater/review-39-steps-frenetic-thriller-spoof-rises-again.html",
+        "http://news.yahoo.com/review-39-steps-back-ny-good-cheer-manic-231831524.html",
+        "http://www.timeout.com/newyork/theater/39-steps",
+        "http://www.ew.com/article/2015/04/13/39-steps-off-broadway-ew-review",
         "https://www.ocregister.com/2026/11/06/review-the-39-steps-frantically-gambols-a-familiar-path-in-laguna/",
         "https://www.onthereels.com/wheezing-with-laughter-the-39-steps",
         "https://www.broadwayworld.com/los-angeles/article/Review-THE-39-STEPS-at-Laguna-Playhouse-20261113",
@@ -502630,6 +502690,58 @@
       "dirClean": 3,
       "inReviewsJson": 3,
       "missing": [
+        {
+          "url": "http://www.nytimes.com/2015/04/14/theater/review-39-steps-frenetic-thriller-spoof-rises-again.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-39-STEPS-Opens-Off-Broadway-20150413"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://news.yahoo.com/review-39-steps-back-ny-good-cheer-manic-231831524.html",
+          "host": "yahoo.com",
+          "knownOutletId": "yahoo",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-39-STEPS-Opens-Off-Broadway-20150413"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/39-steps",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-39-STEPS-Opens-Off-Broadway-20150413"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.ew.com/article/2015/04/13/39-steps-off-broadway-ew-review",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-39-STEPS-Opens-Off-Broadway-20150413"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.theatreinla.com/the-39-steps",
           "host": "theatreinla.com",
@@ -502802,13 +502914,52 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 284,
+        "byReason": {
+          "not-http-url": 40,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 214,
+          "non-review-host": 26
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-39-STEPS-Opens-Off-Broadway-20150413",
+          "publishDate": "2015-04-13"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "http://www.nytimes.com/2015/04/14/theater/review-39-steps-frenetic-thriller-spoof-rises-again.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://news.yahoo.com/review-39-steps-back-ny-good-cheer-manic-231831524.html",
+          "host": "yahoo.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/39-steps",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ew.com/article/2015/04/13/39-steps-off-broadway-ew-review",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.itsonthehouse.com.au/reviews/review/the-39-steps",
           "host": "itsonthehouse.com.au",
@@ -502840,22 +502991,22 @@
       ],
       "ingestResults": [
         {
-          "url": "https://concerts.consequence.net/events/the-39-steps-at-the-laguna-playhouse-on-2026-11-01-12-00",
-          "host": "consequence.net",
-          "outletId": "consequence",
+          "url": "https://theblurb.com.au/the-39-steps-comedy-theatre-and-touring-theatre-review",
+          "host": "theblurb.com.au",
+          "outletId": "the-blurb-au",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-39-steps-regional-2026: https://concerts.consequence.net/events/the-39-steps-at-the-laguna-playhouse-on-2026-11-01-12-00 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theblurb.com.au): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (355 chars); archive.org index unavailable (fetch failed), capture unknown"
         },
         {
-          "url": "https://oazis.app/en/event/the-39-steps-laguna-beach-2026-11-17",
+          "url": "https://oazis.app/en/event/laguna-playhouse-presents-the-39-steps-2026-11-11",
           "host": "oazis.app",
           "outletId": "oazis",
           "provisional": false,
@@ -502917,16 +503068,17 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://theblurb.com.au/the-39-steps-comedy-theatre-and-touring-theatre-review",
-          "host": "theblurb.com.au",
-          "outletId": "the-blurb-au"
+          "url": "https://concerts.consequence.net/events/the-39-steps-at-the-laguna-playhouse-on-2026-11-01-12-00",
+          "host": "consequence.net",
+          "outletId": "consequence"
         },
         {
-          "url": "https://oazis.app/en/event/laguna-playhouse-presents-the-39-steps-2026-11-11",
+          "url": "https://oazis.app/en/event/the-39-steps-laguna-beach-2026-11-17",
           "host": "oazis.app",
           "outletId": "oazis"
         }
       ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -503131,7 +503283,7 @@
         "liveCount": 3,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-14T06:20:20.078Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "the-39-steps-uk-tour-regional-2024",
@@ -631616,6 +631768,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -631648,7 +631801,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-14T05:09:43.481Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "triumph-off-west-end-2026",
@@ -653209,9 +653362,9 @@
         "https://www.theguardian.com/stage/nov/well-see-play-midterm-elections",
         "https://www.theguardian.com/2026/nov/well-see-play-midterm-elections"
       ],
-      "dirFiles": 25,
-      "dirClean": 20,
-      "inReviewsJson": 20,
+      "dirFiles": 27,
+      "dirClean": 21,
+      "inReviewsJson": 21,
       "missing": [
         {
           "url": "https://www.theguardian.com/stage/nov/well-see-play-midterm-elections",
@@ -653264,6 +653417,10 @@
           "count": 1
         },
         {
+          "host": "theaterscene.com",
+          "count": 1
+        },
+        {
           "host": "t2conline.com",
           "count": 1
         },
@@ -653280,14 +653437,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 388,
+        "count": 383,
         "byReason": {
-          "not-http-url": 74,
-          "aggregator-internal-nav": 247,
-          "aggregator-section-root": 9,
-          "non-review-host": 47,
-          "roundup-page": 3,
+          "not-http-url": 72,
           "production-database-listing": 6,
+          "aggregator-section-root": 9,
+          "aggregator-internal-nav": 249,
+          "non-review-host": 45,
           "non-stage-review": 2
         }
       },
@@ -653327,6 +653483,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -653457,7 +653614,7 @@
         "liveCount": 11,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-14T06:20:20.078Z"
+      "computedAt": "2026-12-28T06:22:05.619Z"
     },
     {
       "showId": "wells-and-welles-regional-2024",
@@ -668290,26 +668447,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T04:58:01.681Z",
+    "at": "2026-12-28T06:22:05.619Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "finn-off-broadway-2026",
-      "inspecting-carol-regional-2026",
-      "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026",
-      "alice-in-wonderland-regional-2026",
-      "pinocchio-globe-off-west-end-2026"
+      "proof-2026",
+      "hound-of-the-baskervilles-off-west-end-2026",
+      "the-39-steps-regional-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "the-cherry-orchard-west-end-2026",
-      "speculations-off-west-end-2026",
-      "kilgallen-off-broadway-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026",
-      "computedAt": "2026-12-14T03:42:31.698Z",
-      "ageHours": 337
+      "showId": "proof-2026",
+      "computedAt": "2026-12-14T05:09:43.481Z",
+      "ageHours": 337.1
     },
     "oldestDueRowAfterRun": null
   }
