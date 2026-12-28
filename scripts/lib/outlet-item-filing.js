@@ -123,9 +123,11 @@ async function decideFiling(item, ctx) {
   // BRO-6921: subtitled or short titles the headline alone cannot prove.
   // notReviewsOnly: the item came from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435).
   const reviewOnlyFeed = fromFeed && !viaCensus && !notReviewsOnly && !!outletCfg.reviewsOnly;
+  // BRO-8749: titleLedCandidates adds title-led headlines as page-check candidates and, unlike titleLedReviews, takes no
+  // title match away.
   const candidates = [
     ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
-    ...(unlabeled ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed })),
+    ...(unlabeled ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed || (fromFeed && !viaCensus && !!outletCfg.titleLedCandidates) })),
   ].filter(c => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
     .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
     .filter(c => !skipCandidate(c.show.id));

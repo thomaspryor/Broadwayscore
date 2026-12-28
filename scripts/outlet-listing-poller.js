@@ -269,7 +269,12 @@ const OUTLET_STRATEGY_CONFIG = {
   // Front Row Center: covers theater + classical + cabaret; findMatchingShows guards non-theater content
   // NOT reviewsOnly (BRO-7402 ship-check): the feed also carries classical/cabaret news, and its show-titled reviews
   // are caught by findMatchingShows or the bare-title candidate rule (titleForms, incl. the author-possessive form).
-  'front-row-center':  { strategy: 'rss', url: 'https://thefrontrowcenter.com/feed' },
+  // BRO-8749: "It's a Wonderful Life – a Radio Play" is Broadway's "It's A Wonderful Life: A Live Radio Play". The shortened
+  // subtitle matched only the London show of the plain title, whose write was refused, so the review was dropped until the
+  // sweep found it. markets: its reviews are of New York shows (814 of 816 on file, 2026-12). titleLedCandidates: a headline
+  // that leads with the title is page-checked. Not titleLedReviews: over its last 400 posts that lost 5 real reviews
+  // ("Masticate at The Players Theatre").
+  'front-row-center':  { strategy: 'rss', url: 'https://thefrontrowcenter.com/feed', markets: ['broadway', 'off-broadway'], titleLedCandidates: true },
   // NY Post theater-specific RSS; urlFilter keeps only slugs with "review" (drops news/awards coverage)
   nypost:              { strategy: 'rss', url: 'https://nypost.com/theater/feed/', urlFilter: /review/ },
   // Observer: observer.com/theater/feed/ stopped in June 2026 and the outlet's reviews now
@@ -281,7 +286,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // TheatreCat: UK theater review aggregator; pure review content, no filter needed
   theatrecat:          { strategy: 'rss', url: 'https://theatrecat.com/feed/' },
   // Theater Pizzazz: NYC/Broadway review site; pure theater content, no filter needed
-  'theater-pizzazz':   { strategy: 'rss', url: 'https://theaterpizzazz.com/feed/' },
+  // titleLedCandidates (BRO-8749): its "Penelope" review of Penelope: An Epic New Musical (2026-12) matched nothing.
+  'theater-pizzazz':   { strategy: 'rss', url: 'https://theaterpizzazz.com/feed/', titleLedCandidates: true },
   // Front Mezz Junkies: NYC theater features + reviews; findMatchingShows guards non-review content
   frontmezzjunkies:    { strategy: 'rss', url: 'https://frontmezzjunkies.com/feed/' },
 
@@ -383,7 +389,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // Theatre Reviews Limited: Broadway/off-Broadway reviews; mix of reviews + news, findMatchingShows guards
   'theatre-reviews-limited': { strategy: 'rss', url: 'https://www.theatrereviews.com/feed/' },
   // The Recs: UK theatre review site; pure review content
-  'the-recs':               { strategy: 'rss', url: 'https://therecs.co.uk/feed/' },
+  // titleLedCandidates (BRO-8749): its "Penelope" review of Penelope: An Epic New Musical (2026-12) matched nothing.
+  'the-recs':               { strategy: 'rss', url: 'https://therecs.co.uk/feed/', titleLedCandidates: true },
   // New York Classical Review: classical music + opera + some Broadway; show matching guards non-theater
   'new-york-classical-review': { strategy: 'rss', url: 'https://www.newyorkclassicalreview.com/feed/' },
   // Operawire: opera news + reviews; show matching keeps only matched Broadway/WE opera productions

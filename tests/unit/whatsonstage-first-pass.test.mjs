@@ -67,8 +67,9 @@ test('Nine Night: an openingDate equal to previewsStartDate stays in the opening
   // A real, distinct press night keeps the normal 7-day Off-West End window.
   const dated = { ...nineNight, id: 'dated', openingDate: '2026-11-12', previewsStartDate: '2026-11-04' };
   assert.deepEqual(ow.selectWindowShows([dated], at), []);
-  // Broadway / West End equal dates are a real press night (the placeholder pattern is an Off-market one).
-  assert.deepEqual(ow.selectWindowShows([{ ...nineNight, category: 'broadway' }], at), []);
+  // West End equal dates are a real press night: 11 days past opening is outside its 7-day window.
+  // Broadway's are a placeholder too (BRO-8749, front-row-center-first-pass.test.mjs).
+  assert.deepEqual(ow.selectWindowShows([{ ...nineNight, category: 'west-end' }], at), []);
   // Closed or announced shows with the same dates gain nothing.
   assert.deepEqual(ow.selectWindowShows([{ ...nineNight, status: 'closed' }], at), []);
 });

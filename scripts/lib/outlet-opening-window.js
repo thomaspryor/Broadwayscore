@@ -93,8 +93,12 @@ const UNDATED_PRESS_NIGHT_DAYS = Object.freeze({ 'off-west-end': 10, 'west-end':
 const UNDATED_STATUSES = new Set(['previews', 'open']);
 
 // Markets where openingDate == previewsStartDate is common (2026-06..12 openings: Off-Broadway 73 of 275, Off-West End
-// 49 of 213; West End 8 of 74, Broadway 0 of 32). Elsewhere equal dates stay a real press night.
-const PLACEHOLDER_DATE_CATEGORIES = new Set(['off-west-end', 'off-broadway']);
+// 49 of 213; West End 8 of 74, Broadway 0 of 32). On the West End equal dates stay a real press night.
+// BRO-8749: Broadway too. That count read the dates after they were corrected: Now You See Me Live carried openingDate
+// 2026-11-11 (its first preview) until 11-19 while its press night was 11-16, so from 11-15 it was past the 3-day window
+// and the 11-18 20:35 and 11-19 02:37 UTC runs read Front Row Center's review and dropped it. No Broadway show of the
+// 16 opened 2026-06..12 truly opened on its first preview, so the longer allowance costs nothing there.
+const PLACEHOLDER_DATE_CATEGORIES = new Set(['off-west-end', 'off-broadway', 'broadway']);
 
 /** UTC day the window counts from, and the extra days it allows: openingDate, else (running, undated) previewsStartDate.
  *  BRO-7471: an openingDate equal to previewsStartDate is read as undated. It is usually the previews date
