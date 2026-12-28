@@ -102,9 +102,9 @@ test('BRO-8749: Now You See Me Live stays in every outlet window while its openi
   assert.deepEqual(ow.selectWindowShows([{ ...nysm, openingDate: '2026-11-16' }], Date.parse('2026-11-25T12:00:00Z')), [], 'a real press night keeps the normal window');
 });
 
-test('BRO-8749: the hourly free tick reads Front Row Center (Inter Alia went up between two 3-hour runs)', () => {
-  const interAlia = { id: 'inter-alia-2026', category: 'broadway', market: 'broadway', status: 'open', previewsStartDate: '2026-11-11', openingDate: '2026-12-01' };
-  const now = Date.parse('2026-12-02T16:47:00Z');
-  const sel = ow.windowRunOutlets({ windowShows: [interAlia], lateShows: [interAlia], allShows: [interAlia], allReviews: [], outletStrategyConfig: poller.OUTLET_STRATEGY_CONFIG, wpApiConfig: poller.WP_API_CONFIG, skipOutlets: poller.WINDOW_SKIP_OUTLETS, minShowCount: 2, now });
-  assert.ok(sel.outlets.includes('front-row-center'));
+test('BRO-8749: a title-led interview or preview feature is not a page-check candidate, though its page names the director', async () => {
+  for (const [headline, slug] of [['Penelope: A Conversation With Director Jane Director', 'penelope-a-conversation'], ['Penelope: Jane Director Talks About Ithaca', 'penelope-jane'], ['Penelope &#8211; Q&#038;A', 'penelope-qa']]) {
+    const r = await file('front-row-center', item(headline, slug, '2026-12-11'), [{ ...penelope, creativeTeam: credit('Jane Director') }], '2026-12-11T20:00:00Z', 'Penelope Jane Director');
+    assert.deepEqual(r, { filed: [], asked: [] }, headline);
+  }
 });

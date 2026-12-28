@@ -18,6 +18,7 @@ const {
 const BARE_PAGE_DAYS_PAST = 21;
 const BARE_PAGE_DAYS_AHEAD = 14;
 const BARE_PAGE_CATEGORIES = new Set(['broadway', 'off-broadway']);
+const INTERVIEW_WORD_RE = /\b(?:interview(?:s|ed)?|(?:in )?conversation with|q ?(?:&|&amp;|&#0?38;|and) ?a|meet (?:the|director|playwright|composer|star)|talks? (?:to|with|about)|behind the scenes|rehearsals?|previews?)\b/i;
 const isBarePageItem = (url, cfg) => !!cfg.barePageUrl && cfg.barePageUrl.test(url) && !(cfg.barePageExclude && cfg.barePageExclude.test(url));
 function nearOpening(show, now) {
   const opened = Date.parse(show.openingDate || '');
@@ -125,9 +126,11 @@ async function decideFiling(item, ctx) {
   const reviewOnlyFeed = fromFeed && !viaCensus && !notReviewsOnly && !!outletCfg.reviewsOnly;
   // BRO-8749: titleLedCandidates adds title-led headlines as page-check candidates and, unlike titleLedReviews, takes no
   // title match away.
+  // An interview names the director too, so the page check would pass it: those headlines are refused here.
+  const titleLedExtra = fromFeed && !viaCensus && !!outletCfg.titleLedCandidates && !headlineReadsAsFeature(headline) && !INTERVIEW_WORD_RE.test(headline || '');
   const candidates = [
     ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
-    ...(unlabeled ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed || (fromFeed && !viaCensus && !!outletCfg.titleLedCandidates) })),
+    ...(unlabeled ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
   ].filter(c => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
     .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
     .filter(c => !skipCandidate(c.show.id));
