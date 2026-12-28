@@ -148,7 +148,7 @@ function buildModel({ end, site, funnel, orders, users, shows, soFar = null, tod
     funnel: { periods, now, was, steps: { show: step(now.show, now.vis, was.show, was.vis), tap: step(now.tap, now.vis, was.tap, was.vis), paid: step(now.paid, now.tap, was.paid, was.tap), buy: step(now.buyers, now.paid, was.buyers, was.paid) }, source: seg(funnel.bySource, 'src'), device: seg(funnel.byDevice, 'dev'), sellers, tapsTotal: taps28.length, sellerOrders: Object.fromEntries(splitBy(O28, 'seller').map((x) => [x.k, x])), landed: { now: land(0), before: land(1), googleNow: land(0, 'Google'), googleBefore: land(1, 'Google') } },
     shows: { top: showRows.filter((r) => r.orders).sort((a, b) => b.pay - a.pay).slice(0, 10), low, groups, marketViewers },
     active: { dau, weekly: visitors, roll: site.roll, cohorts: site.cohorts }, accounts, holders: acct, acts,
-    traffic: { visits: visitsTotal, sources: mix(site.sources, visitsTotal), sections: mix(site.sections, totalOf(site.sections)), sectionTotal: totalOf(site.sections), countries: mix(site.countries, totalOf(site.countries)), devices: mix(site.devices, visitsTotal), levels: trafficLevels(site.weeks), months: site.months, pages: site.pages, why: site.why || {} },
+    traffic: { visits: visitsTotal, sources: mix(site.sources, visitsTotal), sections: mix(site.sections, totalOf(site.sections)), sectionTotal: totalOf(site.sections), countries: mix(site.countries, totalOf(site.countries)), levels: trafficLevels(site.weeks), months: site.months, pages: site.pages, why: site.why || {} },
     months, soFar: soFar && soFarModel({ ...soFar, all, users }),
   };
 }

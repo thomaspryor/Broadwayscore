@@ -29,14 +29,15 @@ const range = (j, f) => (j && Number.isFinite(j.low) && Number.isFinite(j.high) 
 const SCRAPING_FMT = { brightdata: 'usd', browserbase: 'usd', scoring: 'usd' };
 
 /** The Monday cost check for the week ending `end`, kept to what the cards show. */
-function costWeekModel({ expenses, providerDaily, reviewQueue, end }) {
+function costWeekModel({ expenses, providerDaily, reviewQueue, end, today = addDays(end, 1) }) {
   const r = buildWeeklyCheck({ expenses, providerDaily, reviewQueue, asOf: addDays(end, 1) });
+  const { upcoming } = buildWeeklyCheck({ expenses, asOf: today }); // the page is rebuilt daily: due from today, not from Monday
   const j = (x) => ({ verdict: x.verdict, mean: num(x.mean), low: num(x.low), high: num(x.high) });
   return {
     start: r.weekStart, end: r.weekEnd, total: r.weekTotal, judge: j(r.weekJudge), weeks: [...r.history].reverse().concat(r.weekTotal),
     month: r.month, monthDay: r.monthDay, mtd: r.mtd, avgMtd: r.avgMtd, overage: { week: r.overage.week, mtd: r.overage.mtd },
     flags: r.flags.map((f) => ({ vendor: f.vendor || (f.kind === 'reader' ? 'Receipts' : ''), text: f.text.replace(/ this week\b/g, ' last week'), good: !!f.good })),
-    upcoming: r.upcoming.map((u) => ({ date: u.date, vendor: u.vendor, amount: u.amount })),
+    from: today, upcoming: upcoming.map((u) => ({ date: u.date, vendor: u.vendor, amount: u.amount })),
     charged: r.topVendors.slice(0, 8), newestReceipt: r.newestReceipt,
     scraping: {
       metrics: r.scraping.metrics.map((m) => ({ label: m.label, fmt: SCRAPING_FMT[m.key] || 'int', value: num(m.value), judge: j(m.judge) })),
@@ -58,13 +59,13 @@ function costCards(d) {
         [`${monthName} 1 to ${d.monthDay}`, usd(d.mtd), d.avgMtd ? { v: usd(d.avgMtd), s: 'same days, last 3 months' } : '–'],
       ]),
       chart('bar', starts.map(day), [['Costs', d.weeks]], 'usd', 'Costs each week'),
-      note(`Anthropic overage, left out above: ${usd(d.overage.week)} last week, ${usd(d.overage.mtd)} in ${monthName} so far.`),
+      (d.overage.week > 0 || d.overage.mtd > 0) && note(`Anthropic overage, left out above: ${usd(d.overage.week)} last week, ${usd(d.overage.mtd)} in ${monthName} so far.`),
     ]),
     card('cost-flags', 'Costs worth a look', '', [d.flags.length
       ? { type: 'list', tone: 'gold', items: d.flags.map((x, i) => ({ id: `cost-flag-${i}`, title: x.vendor || 'Costs', text: x.text })) }
       : note('Nothing last week: no unusual charges, no new suppliers, no missed bills.')]),
     d.charged.length > 0 && card('cost-charged', 'Charged last week', '', [table(['Supplier', 'Charges', 'Amount'], d.charged.map((v) => [v.vendor, n0(v.count), usd2(v.amount)]))]),
-    d.upcoming.length > 0 && card('cost-upcoming', 'Bills due in the next 7 days', `From ${dayLong(addDays(d.end, 1))}, based on when each one usually arrives.`, [table(['Date', 'Supplier', 'Usual amount'], d.upcoming.map((u) => [day(u.date), u.vendor, usd2(u.amount)]))]),
+    d.upcoming.length > 0 && card('cost-upcoming', 'Bills due in the next 7 days', `From ${dayLong(d.from)}, based on when each one usually arrives.`, [table(['Date', 'Supplier', 'Usual amount'], d.upcoming.map((u) => [day(u.date), u.vendor, usd2(u.amount)]))]),
     s.metrics.length > 0 && card('scraping-week', 'Scraping last week', `The services’ own readings, newest ${s.newestDay ? dayLong(s.newestDay) : 'none'}.`, [
       table(['', 'Last week', 'Usual'], s.metrics.map((m) => [{ v: m.label, p: verdictPill(m.judge, true) }, f(m, m.value), m.judge.mean == null ? '–' : { v: f(m, m.judge.mean), s: range(m.judge, (v) => f(m, v)) }])),
       s.plans.length > 0 && table(['Plan allowance', 'Used so far', 'By renewal'], s.plans.map((p) => [
@@ -135,6 +136,7 @@ function socialSection(d, end) {
     fun.length > 0 && card('social-actions', 'What those visitors did', 'People last week, then what share of the 8 weeks before did each thing. Up or down: the later 4 weeks against the earlier 4, by more than chance.', [table(['', ...fun.map((f) => SOURCES[f.group] || f.group)], [
       ['People', ...fun.map((f) => ({ v: n0(f.week.people), s: f.usual == null ? undefined : `usual ${n0(f.usual)}`, p: f.judge && ['up', 'down'].includes(f.judge.verdict) ? verdictPill(f.judge) : undefined }))],
       ['Opened 2 or more pages', ...fun.map((f) => share(f, 'multi'))], ['Came back another day', ...fun.map((f) => share(f, 'back'))], ['Tapped a ticket link', ...fun.map((f) => share(f, 'buyers'))]])]),
+    fun.length === 0 && card('social-actions', 'What those visitors did', '', [note('The website numbers for these visitors could not be read last week.')]),
   ].filter(Boolean);
   return { id: 'social', nav: 'Social', title: 'How social is doing', sub: 'Weeks run Monday to Sunday, UTC. A visit counts a person once a day.', cards: old ? cards.map((c) => ({ ...c, stale: old })) : cards };
 }

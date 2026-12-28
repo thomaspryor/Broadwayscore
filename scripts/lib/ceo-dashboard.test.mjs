@@ -16,7 +16,7 @@ const span = (n, f) => [...Array(n)].map((_, i) => f(i));
 function fixture({ orders, quiet = false } = {}) {
   const v = quiet ? 0 : 1; const wk = () => Array(26).fill(500 * v);
   const list = orders || span(26, (w) => [order(`n${w}`, 7 * w + 1), order(`e${w}`, 7 * w + 2, { Payout: '1.00' })]).flat();
-  const site = { end: END, weeks: span(26, () => ({ visitors: 500 * v, visits: 600 * v, pages: 900 * v, returning: 50 * v })), sources: { Google: wk(), Direct: wk() }, sections: { 'Show pages': wk() }, countries: { US: wk() }, devices: { Mobile: wk() }, months: [{ month: '2026-11', visitors: 2000 * v }, { month: '2026-12', visitors: 1300 * v }],
+  const site = { end: END, weeks: span(26, () => ({ visitors: 500 * v, visits: 600 * v, pages: 900 * v, returning: 50 * v })), sources: { Google: wk(), Direct: wk() }, sections: { 'Show pages': wk() }, countries: { US: wk() }, months: [{ month: '2026-11', visitors: 2000 * v }, { month: '2026-12', visitors: 1300 * v }],
     pages: [{ path: '/show/wicked', now: 9, before: 8 }], roll: [1, 0].map((k) => ({ end: iso(28 * k), visitors: 2000 * v, fresh: 0, stayed: 50 * v, wereNew: 9 * v, back: 5 * v, before: 100 * v, multi: 0 })), cohorts: [{ k: 1, from: '2026-10-26', to: '2026-11-22', n: 900 * v, b7: 40 * v, b28: 70 * v }], why: {} };
   const rows = (n, a) => span(n, (p) => [p, ...a.map((x) => x * v)]); const dim = (k, a) => span(6, (p) => [p, k, ...a.map((x) => x * v)]);
   const funnel = { weekly: rows(26, [500, 350, 40, 35]), monthly: rows(6, [2000, 1400, 160, 140]), bySource: dim('Google', [2000, 1400, 160, 140]), byDevice: dim('Mobile', [2000, 1400, 160, 140]), daily: rows(182, [80, 50, 6, 5]), landings: [[0, 'Google', 900 * v, 600 * v], [1, 'Google', 900 * v, 600 * v]], byAccount: [['acct', 50 * v, 40 * v, 9 * v], ['anon', 1950 * v, 1300 * v, 151 * v]], signedInTappers: [],
@@ -466,8 +466,24 @@ test('the social report takes its own section, a silent week is never normal, an
   const { buildChannelsReport } = require('./social-channels-report'); const now = Date.parse('2026-12-22T14:00:00Z');
   const posts = span(8, (w) => span(4, (i) => ({ id: `${w}-${i}`, service: 'twitter', lane: 'score', title: 'A post', link: 'https://x.com/a/status/1234567890123456789', sentAt: `${iso(7 * w + 9)}T12:00:00Z`, metrics: [{ type: 'impressions', value: 100 }] }))).flat();
   const d = plain(O.socialModel(buildChannelsReport({ posts, now }).report)); assert.equal(B.privacyProblem(text(d)), null, 'post links stay out');
-  const v = view(M.buildModel(fixture()), { socialWeek: d }); const week = allCards(v).find((c) => c.id === 'social-week');
+  const v = view(M.buildModel(fixture()), { socialWeek: { data: d, fresh: true, asOf: END } }); const week = allCards(v).find((c) => c.id === 'social-week');
   assert.match(week.sub, /^No automatic posts went out/); assert.match(text(week), /No posts/); assert.equal(week.stale, undefined);
   assert.ok(!allCards(v).some((c) => c.id === 'social'), 'the simple card gives way'); assert.doesNotMatch(text(v), /NaN|Infinity|undefined/);
   assert.match(O.socialSection(d, '2026-12-27').cards[0].stale, /week of December 14/);
+});
+
+test('a new receipt or social report makes a page out of date, and a bad or old report never stops the build', async (t) => {
+  const dir = makeTmpDir(t, 'ceo-'); const f = fixture(); const put = (n, d) => { fs.mkdirSync(path.dirname(path.join(dir, n)), { recursive: true }); fs.writeFileSync(path.join(dir, n), JSON.stringify(d)); };
+  put('shows.json', { shows: SHOWS });
+  const src = { ...S, gatherUsers: async () => ({ users: f.users, ownerIds: [] }), gatherOrders: async () => f.orders, gatherSite: async () => f.site, runQueries: async (q) => (q.soFar ? { soFar: [] } : f.funnel), gatherScores: async () => ({}) };
+  for (const k of ['gatherSearch', 'gatherEmailClicks', 'gatherSocial', 'gatherSubscribers', 'gatherAppStore']) src[k] = async () => { throw new Error('HTTP 500'); };
+  const at = async (day) => JSON.parse((await B.build({ now: new Date(`${day}T12:00:00Z`), dataDir: dir, auditDir: dir, src, log: () => {} })).text);
+  const page = { ...(await at('2026-12-22')), cache: {} }; const today = '2026-12-22';
+  assert.equal(B.isCurrent(page, dir, today), true);
+  put('data/finances/expense-ledger.json', [{ date: '2026-12-21', amount: 5 }]); assert.equal(B.isCurrent(page, dir, today), false, 'a new receipt');
+  fs.rmSync(path.join(dir, 'data'), { recursive: true }); assert.equal(B.isCurrent(page, dir, today), true);
+  put('analytics/social-history.json', { lastReport: { week: '2026-12-14' } }); assert.equal(B.isCurrent(page, dir, today), false, 'a new social report');
+  const broken = await at('2026-12-22'); assert.equal(broken.view.sections.some((s) => s.id === 'social'), false); assert.equal(broken.cache.socialWeek.since, today, 'a report it cannot read is counted as failing');
+  put('analytics/social-history.json', { lastReport: { week: '2026-12-07' } }); assert.ok((await at('2026-12-23')).cache.socialWeek.since);
+  put('analytics/social-history.json', { lastReport: { week: '2026-11-30' } }); assert.equal((await at('2026-12-23')).cache.socialWeek, undefined, 'an old report gives way to the daily card');
 });
