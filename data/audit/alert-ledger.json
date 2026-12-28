@@ -25032,7 +25032,7 @@
       "resolvedAt": "2026-10-23T02:38:25.343Z"
     },
     "live-data-test:tests/unit/bro3887-cache-fix-acceptance.test.mjs::BRO-3887: repo Actions cache stays below the size that evicts the SERP cache": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: BRO-3887: repo Actions cache stays below the size that evicts the SERP cache (tests/unit/bro3887-cache-fix-acceptance.test.mjs)",
       "firstSeen": "2026-10-22T20:59:52.372Z",
@@ -25045,7 +25045,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
-      "sweptTracker": "BRO-6993"
+      "sweptTracker": "BRO-6993",
+      "resolvedAt": "2026-12-28T06:18:11.756Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-5969-index-bloat-v3": {
       "status": "resolved",
@@ -39400,13 +39402,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T03:12:04.008Z",
+      "lastSeen": "2026-12-28T06:18:11.666Z",
       "lastNotifiedAt": "2026-12-27T12:41:55.067Z",
       "lastSurfacedAt": "2026-12-27T12:41:55.067Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -39504,22 +39506,20 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-27T21:14:04.659Z",
+      "incidentOpenedAt": "2026-12-28T06:18:11.552Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T21:14:04.659Z",
-      "lastNotifiedAt": "2026-12-27T21:14:04.659Z",
-      "lastSurfacedAt": "2026-12-27T21:14:04.659Z",
-      "notifyCount": 27,
+      "lastSeen": "2026-12-28T06:18:11.552Z",
+      "lastNotifiedAt": "2026-12-28T06:18:11.552Z",
+      "lastSurfacedAt": "2026-12-28T06:18:11.552Z",
+      "notifyCount": 28,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639",
-      "resolvedAt": "2026-12-27T22:36:56.808Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-8639"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -56339,13 +56339,12 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T00:34:06.372Z",
-      "lastNotifiedAt": "2026-12-27T04:39:51.193Z",
-      "lastSurfacedAt": "2026-12-27T04:39:51.193Z",
-      "notifyCount": 10,
+      "lastSeen": "2026-12-28T06:18:11.719Z",
+      "lastNotifiedAt": "2026-12-28T06:18:11.719Z",
+      "lastSurfacedAt": "2026-12-28T06:18:11.719Z",
+      "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 16
+      "linearIdentifier": null
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -66490,13 +66489,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T03:12:03.986Z",
+      "lastSeen": "2026-12-28T06:18:11.632Z",
       "lastNotifiedAt": "2026-12-27T12:41:52.190Z",
       "lastSurfacedAt": "2026-12-27T12:41:52.190Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
@@ -66662,13 +66661,13 @@
       "firstSeen": "2026-12-27T21:14:04.712Z",
       "incidentOpenedAt": "2026-12-27T21:14:04.712Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T03:12:03.963Z",
+      "lastSeen": "2026-12-28T06:18:11.595Z",
       "lastNotifiedAt": "2026-12-27T21:14:04.712Z",
       "lastSurfacedAt": "2026-12-27T21:14:04.712Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land-preexisting:scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists t#1e813504f7": {
       "status": "open",
@@ -66839,7 +66838,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/we-2015-16-leftovers.test.mjs::both productions are on the site as closed runs with their sourced closing dates": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: both productions are on the site as closed runs with their sourced closing dates (tests/unit/we-2015-16-leftovers.test.mjs)",
       "firstSeen": "2026-12-28T03:12:04.095Z",
@@ -66850,7 +66849,9 @@
       "lastSurfacedAt": "2026-12-28T03:12:04.095Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-28T06:18:11.796Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/job/linear-BRO-10105-my6nv1nr": {
       "status": "resolved",

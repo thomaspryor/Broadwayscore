@@ -1834,6 +1834,36 @@
     "queuedAt": "2026-12-28T05:53:21.682Z"
   },
   {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"these-paper-bullets-off-broadway-2015/nytg--diandra-rivera.json\",\n\"criticName\": \"Diandra Rivera\",\n\"defaultCriticOf\": [\n\"diandra-reviews-it-all\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://nytheatreguide.com/2015/12/off-broadway-review-these-paper-bullets-at-linda-gross-theater/\"\n}\n]\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "fields": [],
+    "queuedAt": "2026-12-28T06:18:11.553Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
+    "title": "Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-sibling-title-misroute.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-sibling-title-misroute.js --check-stale exited 1; prune with: node scripts/audit-sibling-title-misroute.js --prune-stale\n⚠️  sibling-title-misroute: 4 stale baseline entries (no live violation behind them):\n- reroute:tituba-regional-2026:chicago-sun-times--steven-oxman.json:tituba-regional-2026-court-theatre\n- reroute:tituba-regional-2026:chicago-sun-times--unknown.json:tituba-regional-2026-court-theatre\n- reroute:tituba-regional-2026:chicagotribune--emily-mcclanathan.json:tituba-regional-2026-court-theatre\n- reroute:tituba-regional-2026:chicagotribune--web-behrens.json:tituba-regional-2026-court-theatre\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-sibling-title-misroute.js --prune-stale\n\n⚠️  Domain collision on \"thetimes.co.uk\": keeping times-uk, ignoring sunday-times\n⚠️  Domain collision on \"timeout.com\": keeping timeout, ignoring timeout-london\n⚠️  Domain collision on \"dailymail.co.uk\": keeping daily-mail, ignoring mail-on-sunday\n⚠️  Domain collision on \"telegraph.co.uk\": keeping telegraph, ignoring sunday-telegraph\n⚠️  Domain collision on \"express.co.uk\": keeping express-uk, ignoring sunday-express\n⚠️  Domain collision on \"timeout.com\": keeping timeout, ignoring timeout-sydney\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
+    "fields": [],
+    "queuedAt": "2026-12-28T06:18:11.720Z"
+  },
+  {
     "conditionKey": "land:land/bro-10020-two-more",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-10020-two-more",
     "description": "land.yml did not land land/bro-10020-two-more: the scripts-lib-tests gate went red at 3368312f1c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52234812598",
