@@ -92,24 +92,23 @@ function findProvenMisfiles(bad, showById) {
 const DEFAULT_MAX_PROVEN = 10;
 
 /**
- * --quarantine-proven (BRO-9865): the unattended heal check-corpus-drift.yml runs before its audits.
- * Renames only proven misfiles to <file>.mismatch; everything else stays put and keeps alerting.
+ * --delete-proven (BRO-9865): the unattended heal check-corpus-drift.yml runs before its audits.
+ * Deletes only proven misfiles; everything else stays put and keeps alerting. A delete, not a rename to
+ * .mismatch: if a scraper replaced the page meanwhile, git reports modify/delete and the push fails (the
+ * job then restores the page), where a rename would silently carry the new, correct page aside.
  * More than --max at once means a scraper or guard broke, so nothing moves.
  */
-function quarantineProven(bad, args, { showById, log, error }) {
+function deleteProven(bad, args, { showById, log, error }) {
   const maxArg = args.find(a => a.startsWith('--max='));
   if (maxArg && !/^\d+$/.test(maxArg.slice(6))) { error('--max needs a whole number'); return 2; }
   const max = maxArg ? Number(maxArg.slice(6)) : DEFAULT_MAX_PROVEN;
   const proven = findProvenMisfiles(bad, showById);
   if (proven.length > max) {
-    error(`::warning::${proven.length} proven misfiled archive pages exceed --max=${max}: nothing moved, a scraper or guard may have regressed`);
+    error(`::warning::${proven.length} proven misfiled archive pages exceed --max=${max}: nothing deleted, a scraper or guard may have regressed`);
     return 2;
   }
-  for (const p of proven) {
-    fs.renameSync(p.file, `${p.file}.mismatch`);
-    log(`moved aside ${p.source}/${p.showId} (${p.reason}): page belongs to ${p.owner}`);
-  }
-  log(`${proven.length} moved aside, ${bad.length - proven.length} left for the audit to report`);
+  for (const p of proven) log(`deleting ${p.source}/${p.showId} (${p.reason}): page belongs to ${p.owner}`);
+  log(`${deletePages(proven)} deleted, ${bad.length - proven.length} left for the audit to report`);
   return 0;
 }
 
@@ -122,17 +121,17 @@ function runQuarantine(args, { defaultArchiveRoot, showById, log = console.log, 
   const archiveArg = args.find(a => a.startsWith('--archive='));
   const archiveRoot = archiveArg ? path.resolve(archiveArg.slice(10)) : defaultArchiveRoot;
   const deleting = args.includes('--delete');
-  const healing = args.includes('--quarantine-proven');
-  if (deleting && healing) { error('use --delete or --quarantine-proven, not both'); return 2; }
+  const healing = args.includes('--delete-proven');
+  if (deleting && healing) { error('use --delete or --delete-proven, not both'); return 2; }
   if (!fs.existsSync(archiveRoot)) {
-    if (deleting || healing) { error(`archive not present at ${archiveRoot}: refusing a no-op ${deleting ? '--delete' : '--quarantine-proven'}`); return 2; }
+    if (deleting || healing) { error(`archive not present at ${archiveRoot}: refusing a no-op ${deleting ? '--delete' : '--delete-proven'}`); return 2; }
     log(`archive not present at ${archiveRoot}, nothing to audit`);
     return 0;
   }
   const { bad } = scanArchiveIntegrity(archiveRoot, showById);
   for (const b of bad) log(`${b.source}\t${b.showId}\t${b.reason}`);
   log(`\n${bad.length} poisoned archive page(s)`);
-  if (healing) return quarantineProven(bad, args, { showById, log, error });
+  if (healing) return deleteProven(bad, args, { showById, log, error });
   if (!deleting) return bad.length ? 1 : 0;
   const expectArg = args.find(a => a.startsWith('--expect='));
   if (!expectArg || !/^\d+$/.test(expectArg.slice(9))) {

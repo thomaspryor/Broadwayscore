@@ -236,15 +236,15 @@ jobs:
           git -C data/review-texts reset -q --hard origin/main
           git -C data/review-texts clean -fdq
 
-      - name: Move aside archive pages proven to be another production's (BRO-9865)
+      - name: Delete archive pages proven to be another production's (BRO-9865)
         # A saved page turns wrong when shows.json gains the run it really covers or a date guard is tightened. Readers
-        # refuse it at once, but it kept the archive-integrity alert below firing until someone renamed it by hand
-        # (BRO-4795, 9865, 9892). Moves only pages whose own dates prove the other production; the audit reports the rest.
+        # refuse it at once, but it kept the archive-integrity alert below firing until someone removed it by hand
+        # (BRO-4795, 9865, 9892). Deletes only pages whose own dates prove the other production; the audit reports the rest.
         id: archive_heal
         continue-on-error: true # lint-allow-swallow: non-blocking self-heal; the archive-integrity audit still alerts on what it leaves (BRO-9865)
-        run: timeout 180 node scripts/quarantine-poisoned-aggregator-archive.js --quarantine-proven
+        run: timeout 180 node scripts/quarantine-poisoned-aggregator-archive.js --delete-proven
 
-      - name: Push archive pages moved aside
+      - name: Push the archive page deletions
         id: archive_push
         if: steps.archive_heal.outcome == 'success'
         continue-on-error: true
@@ -252,11 +252,12 @@ jobs:
         uses: ./.github/actions/push-aggregator-archive
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-          message: 'data: Move aside archive pages of another production (corpus-drift, BRO-9865)'
+          message: 'data: Delete archive pages of another production (corpus-drift, BRO-9865)'
 
-      - name: Restore archive pages whose move did not reach the private repo
+      - name: Restore archive pages whose deletion did not reach the private repo
         # Otherwise the integrity audit would read clean on a repair that never landed. The next run redoes it.
-        if: steps.archive_heal.outcome == 'failure' || steps.archive_push.outcome == 'failure'
+        # != 'success', not == 'failure': a step that hits timeout-minutes ends 'cancelled'.
+        if: steps.archive_heal.outcome != 'success' || steps.archive_push.outcome != 'success'
         run: |
           echo "::warning::archive heal did not land (heal ${{ steps.archive_heal.outcome }}, push ${{ steps.archive_push.outcome }}); restoring the checked-out pages"
           rsync -a --delete /tmp/aggregator-archive-snapshot/ data/aggregator-archive/

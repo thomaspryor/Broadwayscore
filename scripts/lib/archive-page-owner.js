@@ -20,8 +20,9 @@
 
 const { coreTitle } = require('./title-containment');
 const { checkArchiveCategory } = require('./archive-cache-guard');
-const { extractStageArticleDate } = require('./aggregator-page-production');
-const { checkPageProductionWindow, extractPageDates } = require('./show-score-production-window');
+const { extractStageArticleDate, canonicalUrlFromHtml } = require('./aggregator-page-production');
+const { checkShowScoreProduction } = require('./show-score-production-window');
+const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
 const { parseDate } = require('./date-utils');
 
 const DAY_MS = 86400000;
@@ -34,26 +35,42 @@ const INSIDE_SHARE = 0.9;
 
 const toMs = (v) => { const d = v ? parseDate(String(v)) : null; return d ? d.getTime() : NaN; };
 
-/** The dates that say when this page was written: its publish date, or a Show Score page's review dates. */
+/**
+ * The dates (YYYY-MM-DD) that say when this page was written: its publish date, or a Show Score
+ * page's structured review dates. Never dates in visible text, which can be a sidebar's.
+ */
 function pageDates(source, html) {
   if (source === 'show-score') {
-    const dates = extractPageDates(html).map(toMs).filter(Number.isFinite);
+    const dates = [...String(html).matchAll(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]);
     return dates.length >= MIN_REVIEW_DATES ? dates : [];
   }
-  const own = toMs(extractStageArticleDate(html)
-    || require('./article-extractor').extractPublishDate(html, undefined, { strictMetadata: true }));
-  return Number.isFinite(own) ? [own] : [];
+  const own = extractStageArticleDate(html)
+    || require('./article-extractor').extractPublishDate(html, undefined, { strictMetadata: true });
+  return Number.isFinite(toMs(own)) ? [own] : [];
 }
 
-/** Do nearly all `dates` fall in this show's own dated run? False when the show has no start date. */
-function datesInsideRun(dates, show) {
+/**
+ * Share of `dates` inside the show's own dated run (`openRunDays` past opening when it has no
+ * closing date), or null when the show has no start date and so no run to judge.
+ */
+function shareInsideRun(dates, show, openRunDays) {
   const start = toMs(show.previewsStartDate || show.openingDate);
-  if (!dates.length || !Number.isFinite(start)) return false;
+  if (!dates.length || !Number.isFinite(start)) return null;
   const opening = toMs(show.openingDate);
   const closing = toMs(show.closingDate);
   const from = start - LEAD_DAYS * DAY_MS;
-  const to = closing >= start ? closing + TRAIL_DAYS * DAY_MS : (Number.isFinite(opening) ? opening : start) + OPEN_RUN_DAYS * DAY_MS;
-  return dates.filter((d) => d >= from && d <= to).length / dates.length >= INSIDE_SHARE;
+  const to = closing >= start ? closing + TRAIL_DAYS * DAY_MS : (Number.isFinite(opening) ? opening : start) + openRunDays * DAY_MS;
+  return dates.filter((d) => toMs(d) >= from && toMs(d) <= to).length / dates.length;
+}
+
+/** Do nearly all dates sit in this candidate owner's run? */
+const datesFitOwner = (dates, show) => shareInsideRun(dates, show, OPEN_RUN_DAYS) >= INSIDE_SHARE;
+
+/** Are nearly all dates outside the filed show's run, its declared earlier runs and its tour legs? */
+function datesRuleOutShow(dates, show) {
+  const inside = shareInsideRun(dates, show, Infinity);
+  if (inside === null || inside > 1 - INSIDE_SHARE) return false;
+  return !dates.some((d) => isWithinPriorRun(new Date(d), show.priorRuns) || isWithinTourLeg(new Date(d), show.tourLegs));
 }
 
 /** Guard reasons that are themselves a date mismatch with the filed show. */
@@ -62,20 +79,19 @@ const isDateReason = (reason) => /outside[- ](?:this[- ])?run$/.test(String(reas
 /**
  * @param {{source:string, html:string, show:object, verdict:object, shows:object[], siblingCategoriesById?:object}} args
  *   verdict: the failing checkArchiveCategory() result for `show`.
- * @returns {object|null} the show the page belongs to
+ * @returns {object|null} a show the page belongs to; with two matching rows the first, which is enough to rule the filed show out
  */
 function findArchivePageOwner({ source, html, show, verdict, shows, siblingCategoriesById = {} }) {
   if (!verdict || verdict.ok) return null;
   const dates = pageDates(source, html);
-  if (!dates.length || datesInsideRun(dates, show)) return null;
+  if (!datesRuleOutShow(dates, show)) return null;
   if (!isDateReason(verdict.reason)) {
-    const { canonicalUrlFromHtml } = require('./aggregator-page-production');
-    if (source !== 'show-score' || checkPageProductionWindow(html, show, canonicalUrlFromHtml(html)).ok) return null;
+    if (source !== 'show-score' || checkShowScoreProduction(dates, show, canonicalUrlFromHtml(html)).ok) return null;
   }
   const titles = new Set([coreTitle(show.title), verdict.sibling].filter(Boolean));
   return shows.find((s) => s && s.id !== show.id && typeof s.title === 'string' && titles.has(coreTitle(s.title))
-    && datesInsideRun(dates, s)
+    && datesFitOwner(dates, s)
     && checkArchiveCategory(html, s, siblingCategoriesById[s.id]).ok) || null;
 }
 
-module.exports = { findArchivePageOwner, datesInsideRun, pageDates };
+module.exports = { findArchivePageOwner, datesFitOwner, datesRuleOutShow, pageDates };

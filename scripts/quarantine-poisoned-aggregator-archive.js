@@ -13,14 +13,14 @@
  * (test-archive-writers-category-guard.js), so a refetch cannot restore a bad one.
  * Rollback is the private archive repo's git history (the workflow commits the deletions).
  *
- * --quarantine-proven (BRO-9865) is the unattended form check-corpus-drift.yml runs daily:
- * it renames to <file>.mismatch only the pages whose own dates prove they belong to another
+ * --delete-proven (BRO-9865) is the unattended form check-corpus-drift.yml runs daily:
+ * it deletes only the pages whose own dates prove they belong to another
  * production in shows.json (scripts/lib/archive-page-owner.js), at most --max (default 10).
  *
  * Usage:
  *   node scripts/quarantine-poisoned-aggregator-archive.js [--archive=DIR]
  *   node scripts/quarantine-poisoned-aggregator-archive.js --delete --expect=N [--archive=DIR]
- *   node scripts/quarantine-poisoned-aggregator-archive.js --quarantine-proven [--max=N] [--archive=DIR]
+ *   node scripts/quarantine-poisoned-aggregator-archive.js --delete-proven [--max=N] [--archive=DIR]
  *   node scripts/quarantine-poisoned-aggregator-archive.js --help, -h
  *
  * Exit: 0 clean / deleted / healed (unproven pages may remain), 1 poisoned pages found (report mode), 2 usage, count mismatch or over --max.
