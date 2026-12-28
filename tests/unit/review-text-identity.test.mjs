@@ -147,6 +147,8 @@ test('rebuild: a twin whose page is marked gone hands on no link (BRO-10115)', (
   const d = dropped();
   d.data = { ...d.data, url: URL, urlDead: true, urlDeadUrl: URL };
   assert.deepEqual(decideUnknownTwinUrlCarry(d, [{ url: null, fullText: TR_TEXT }]), { carry: false, reason: 'url-dead' });
+  const retired = { ...dropped(), url: 'https://www.google.com/hostednews/ap/article/ALeqM5x' };
+  assert.deepEqual(decideUnknownTwinUrlCarry(retired, [{ url: null, fullText: TR_TEXT }]), { carry: false, reason: 'url-dead' });
 });
 
 test('rebuild: picks the matching twin among several named critics at the outlet', () => {

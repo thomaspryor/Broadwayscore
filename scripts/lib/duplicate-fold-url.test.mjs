@@ -43,12 +43,15 @@ test('a link removed from the winner is not inherited back from its duplicate', 
 });
 test('an aggregator, blocked or gone page on the duplicate is never inherited, and a good second duplicate still is', () => {
   const blocked = { url: 'https://www.google.com/hostednews/ap/article/ALeqM5jCtp6?docId=D9IR4UN80', duplicateOf: 'w.json' };
+  const search = { url: 'https://www.google.com/search?q=some+show+review', duplicateOf: 'w.json' };
   const roundup = { url: 'https://www.broadwayworld.com/article/Review-Roundup-SOME-SHOW-20101014', duplicateOf: 'w.json' };
   const gone = { url: 'https://a.com/gone', urlDead: true, urlDeadUrl: 'https://a.com/gone', duplicateOf: 'w.json' };
   const good = { url: 'https://z.com/review', duplicateOf: 'w.json' };
-  for (const bad of [blocked, roundup, gone]) {
+  for (const bad of [blocked, search, roundup, gone]) {
     assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', { url: null }, ['b.json'], () => bad), null, bad.url);
     const m = { 'b.json': bad, 'g.json': good };
     assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', { url: null }, Object.keys(m), (n) => m[n]), good.url);
   }
+  // A winner whose own page was retired by its host still takes a duplicate's live link.
+  assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', { url: blocked.url }, ['g.json'], () => good), good.url);
 });

@@ -28,8 +28,8 @@ function isRetiredPageUrl(url) {
 
 /** The url the rebuild should publish for a record (null when withheld). */
 function publishedUrl(rec, fallbackUrl) {
-  const url = (rec && rec.url) || fallbackUrl || null;
-  if (url && isRetiredPageUrl(url)) return null;
+  const live = (u) => (u && !isRetiredPageUrl(u) ? u : null); // a retired own link gives way to a duplicate's live one
+  const url = live(rec && rec.url) || live(fallbackUrl);
   if (rec && urlDeadActive(rec)) return null;
   return url;
 }

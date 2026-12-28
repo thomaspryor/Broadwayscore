@@ -22,7 +22,8 @@ test('a wire article hosted by Google is a review source, not a blocked page', (
 
 test('every other google page stays blocked', () => {
   for (const url of ['https://www.google.com/search?q=fences+review', 'https://www.google.com/', 'https://www.google.com/hostednews/',
-    'https://news.google.com/hostednews/ap/article/x', 'https://sites.google.com/view/a-play', 'https://www.google.com/maps/place/hostednews/ap/article/x']) {
+    'https://news.google.com/hostednews/ap/article/x',
+    'https://www.google.com/hostednews/somebody/article/x', 'https://www.google.com/hostednews/ap/article/x/comments', 'https://sites.google.com/view/a-play', 'https://www.google.com/maps/place/hostednews/ap/article/x']) {
     assert.equal(isBlockedReviewUrl(url), true, url);
   }
 });
@@ -30,5 +31,6 @@ test('every other google page stays blocked', () => {
 test('the retired page is never published as the link, its own or inherited', () => {
   assert.equal(publishedUrl({ url: AP }, null), null);
   assert.equal(publishedUrl({ url: null }, AP), null);
+  assert.equal(publishedUrl({ url: AP }, 'https://apnews.com/live'), 'https://apnews.com/live');
   assert.equal(publishedUrl({ url: 'https://apnews.com/x' }, null), 'https://apnews.com/x');
 });

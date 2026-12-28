@@ -527,7 +527,7 @@ function isOwnerApprovedBlockedUrl(url) {
 function isGoogleHostedWireArticle(url) {
   try {
     const u = new URL(url);
-    return /^(?:www\.)?google\.com$/i.test(u.hostname) && /^\/hostednews\/[a-z_]+\/article\/[^/]+/i.test(u.pathname);
+    return /^(?:www\.)?google\.com$/i.test(u.hostname) && /^\/hostednews\/(?:ap|afp|canadianpress|ukpress)\/article\/[^/]+\/?$/i.test(u.pathname);
   } catch { return false; }
 }
 

@@ -33,7 +33,8 @@ function refuseInheritedUrl(url, winner, loser) {
  */
 function inheritUrlFromDuplicateLosers(winnerFile, winnerData, siblingFiles, load) {
   if (!winnerData) return null;
-  if (typeof winnerData.url === 'string' && winnerData.url.trim()) return null;
+  if (typeof winnerData.url === 'string' && winnerData.url.trim()
+    && !require('./review-url-dead').isRetiredPageUrl(winnerData.url)) return null;
   const urls = [];
   for (const name of siblingFiles) {
     if (name === winnerFile) continue;
