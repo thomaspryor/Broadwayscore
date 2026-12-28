@@ -91,8 +91,8 @@ audit_out=$(
   GIT_C_REPO=""
   if [ -n "$_GIT_C" ]; then
     case "$_GIT_C" in
-      \~/*)  _GIT_C="$HOME/${_GIT_C#\~/}" ;;  # \~ : a bare tilde in a case pattern or prefix-strip is tilde-EXPANDED, so it never matched (BRO-4134)
-      \~)    _GIT_C="$HOME" ;;
+      (\~/*)  _GIT_C="$HOME/${_GIT_C#\~/}" ;;  # \~ : a bare tilde in a case pattern or prefix-strip is tilde-EXPANDED, so it never matched (BRO-4134)
+      (\~)    _GIT_C="$HOME" ;;
     esac
     [ -d "$_GIT_C" ] && GIT_C_REPO=$(git -C "$_GIT_C" rev-parse --show-toplevel 2>/dev/null)
   fi
@@ -106,8 +106,8 @@ audit_out=$(
     CANONICAL_ROOT="$SESSION_ROOT"
   else
     case "$_GIT_COMMON" in
-      /*) CANONICAL_ROOT=$(dirname "$_GIT_COMMON") ;;
-      *)  CANONICAL_ROOT=$(dirname "$SESSION_ROOT/$_GIT_COMMON") ;;
+      (/*) CANONICAL_ROOT=$(dirname "$_GIT_COMMON") ;;
+      (*)  CANONICAL_ROOT=$(dirname "$SESSION_ROOT/$_GIT_COMMON") ;;
     esac
   fi
 

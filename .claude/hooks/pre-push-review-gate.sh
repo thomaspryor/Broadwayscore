@@ -34,8 +34,6 @@
 # Self-skip preamble (project copy only): if the user-level master exists,
 # it is the registered one on local CLI — let it fire and exit here. On cloud
 # sandboxes ~/.claude/hooks/ doesn't exist, so this project copy runs.
-# BRO-6136: the Mac master ~/.claude/hooks/pre-push-review-gate.sh still needs
-# the command-repo.mjs resolution port below; changing this copy cannot fix it.
 if [ -f "$HOME/.claude/hooks/pre-push-review-gate.sh" ] && \
    [ "${BASH_SOURCE[0]}" != "$HOME/.claude/hooks/pre-push-review-gate.sh" ]; then
   exit 0
@@ -69,7 +67,7 @@ _GIT_C=$(printf '%s' "$command" | grep -oE 'git[[:space:]]+-C[[:space:]]+[^[:spa
 GIT_C_REPO=""
 if [ -n "$_GIT_C" ]; then
   case "$_GIT_C" in
-    \~/*)  _GIT_C="$HOME/${_GIT_C#\~/}" ;;
+    \~/*)  _GIT_C="$HOME/${_GIT_C#\~/}" ;;  # \~ : a bare tilde in a case pattern or prefix-strip is tilde-EXPANDED, so it never matched (BRO-4134)
     \~)    _GIT_C="$HOME" ;;
   esac
   [ -d "$_GIT_C" ] && GIT_C_REPO=$(git -C "$_GIT_C" rev-parse --show-toplevel 2>/dev/null)
@@ -98,6 +96,39 @@ SCAN="$CANONICAL_ROOT/scripts/lib/transcript-scan.mjs"
 GATE="$CANONICAL_ROOT/scripts/lib/review-gate.mjs"
 [ ! -f "$SCAN" ] && exit 0
 [ ! -f "$GATE" ] && exit 0
+
+# ── BRO-3425 transitional guard: a stale copy of the landing script ────────
+# scripts/merge-worktree-to-main.sh is the ONLY session path to main; a
+# worktree branched before BRO-3873 step 4 carries a copy that still merges
+# into the SHARED main checkout and then pushes main directly (refused by
+# scripts/hooks/pre-push — but only after the shared checkout was touched).
+# The new copy carries the MERGE_SCRIPT_STALENESS_GUARD marker and re-execs
+# origin/main's copy itself; a copy without the marker is refused here with
+# the exact way to run origin/main's copy instead.
+if [ "${LAND_ENFORCE_OFF:-0}" != "1" ] && ! printf '%s' "$command" | grep -qE '(^|[[:space:];&|(])LAND_ENFORCE_OFF=1([[:space:]]|;|$)'; then
+  # Only an EXECUTION of the script: at a command boundary (optionally
+  # behind VAR=val prefixes) or behind bash/sh/source. `cat …`, `sed -n …`,
+  # `git diff -- …`, `git checkout origin/main -- …` name the file without
+  # running it and must pass (ship-check finding: ~20 pre-change worktrees
+  # could not even read or refresh their copy).
+  _MS_TOKEN=$(printf '%s' "$command" | grep -oE '(^|[;&|(][[:space:]]*|(bash|sh|source)[[:space:]]+)([A-Z_][A-Z0-9_]*=[^[:space:]]*[[:space:]]+)*[^[:space:];&|("'"'"']*scripts/merge-worktree-to-main\.sh' | head -1 | grep -oE '[^[:space:];&|("'"'"']*scripts/merge-worktree-to-main\.sh$')
+  if [ -n "$_MS_TOKEN" ]; then
+    # SESSION_ROOT (EVAL_ROOT is not resolved until the push section below);
+    # a `cd <path> && bash scripts/…` from another checkout resolves there.
+    _MS_BASE="$SESSION_ROOT"
+    _MS_CD=$(printf '%s' "$command" | grep -oE '(^|[[:space:];&|(])cd[[:space:]]+[^[:space:];&|<>)]+' | head -1 | sed 's/^[[:space:];&|(]*cd[[:space:]]*//')
+    case "$_MS_CD" in \~/*) _MS_CD="$HOME/${_MS_CD#\~/}" ;; esac
+    [ -n "$_MS_CD" ] && [ -d "$_MS_CD" ] && _MS_BASE="$_MS_CD"
+    case "$_MS_TOKEN" in
+      /*) _MS_PATH="$_MS_TOKEN" ;;
+      *)  _MS_PATH="$_MS_BASE/${_MS_TOKEN#./}" ;;
+    esac
+    if [ -f "$_MS_PATH" ] && ! grep -q 'MERGE_SCRIPT_STALENESS_GUARD' "$_MS_PATH"; then
+      echo "🛑 BLOCKED: $_MS_TOKEN is a pre-BRO-3425 copy of the landing script — it would merge into the SHARED main checkout and then be refused at push. Run origin/main's copy instead (it lands via land/** + land.yml, never touching the shared checkout): git fetch origin main && git show origin/main:scripts/merge-worktree-to-main.sh > \"\${TMPDIR:-/tmp}/land-main.sh\" && bash \"\${TMPDIR:-/tmp}/land-main.sh\" <branch>   (rollback only, logged: LAND_ENFORCE_OFF=1)" >&2
+      exit 2
+    fi
+  fi
+fi
 
 # Is this a push-ingress command?
 PUSH_RESULT=$(node "$SCAN" --query=push-ingress --command="$command" 2>/dev/null)
@@ -212,24 +243,50 @@ EOF
   [ -z "${CANDIDATES// /}" ] && exit 0  # explicit refspecs, none bound for main
 fi
 
-# ── Cloud sessions do not push main (BRO-4238; port of the Mac BRO-3425 block)
-# Reaching here means a push whose destination is main. Sessions land via
-# `git push origin HEAD:refs/heads/land/<name>` (land.yml re-runs the gates on
-# the rebased tree and fast-forwards main); a direct push skips those gates,
-# reviewed or not. This repo only: other repos' routines push their own main.
-# Only an EXECUTED push at a command boundary counts (quoted strings stripped
-# first), so `grep "git push origin main" file` passes. `gh pr merge` is caught
-# only when the checkout is on main (like the Mac master); `bash -c "..."`
-# pushes are not seen (push-ingress). Overrides: LAND_ENFORCE_OFF=1 (prefix
-# or env); REVIEW_GATE_DISABLE=1 skips this whole hook, block included.
+# ── Sessions do not push main (BRO-3425 on the Mac, BRO-4238 in cloud) ──────
+# Reaching here means a push whose destination is main. The only session path
+# to main is a land/<name> branch: land.yml re-runs the gates on the rebased
+# tree and fast-forwards main. Refused BEFORE the review-verdict check below: a
+# reviewed diff still may not skip those gates. This repo only (on the Mac
+# an origin that is missing or a local path counts as this repo too). Only an EXECUTED push at a command boundary counts (quoted strings
+# stripped first), so `grep "git push origin main" file` passes. `gh pr merge`
+# is caught only when the checkout is on main; `bash -c "..."` pushes are not
+# seen (push-ingress). On the Mac every attempt is a `direct-push-attempt`
+# row in the dispatch ledger. Overrides: LAND_ENFORCE_OFF=1 (prefix or env, logged as
+# direct-push-allowed); REVIEW_GATE_DISABLE=1 skips this whole hook.
 _DPA_REMOTE=$(git -C "$EVAL_ROOT" remote get-url origin 2>/dev/null | tr '[:upper:]' '[:lower:]')
 _DPA_STRIPPED=$(printf '%s' "$command" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")
-if printf '%s' "$_DPA_REMOTE" | grep -qE 'thomaspryor/broadwayscore(\.git)?/?$' \
-   && [ "${LAND_ENFORCE_OFF:-0}" != "1" ] \
-   && ! printf '%s' "$command" | grep -qE '(^|[[:space:];&|(])LAND_ENFORCE_OFF=1([[:space:]]|;|$)' \
+_DPA_OURS='thomaspryor/broadwayscore(\.git)?/?$'
+[ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || _DPA_OURS="^\$|^/|^file:|$_DPA_OURS"
+if printf '%s\n' "$_DPA_REMOTE" | grep -qE "$_DPA_OURS" \
    && printf '%s' "$_DPA_STRIPPED" | grep -qE '(^|[;&|(][[:space:]]*|&&[[:space:]]*|\|\|[[:space:]]*)([A-Z_][A-Z0-9_]*=[^[:space:]]*[[:space:]]+)*(env[[:space:]]+([A-Z_][A-Z0-9_]*=[^[:space:]]*[[:space:]]+)*)?((command|time|exec)[[:space:]]+)*(git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--?[^[:space:]]+))*[[:space:]]+push|(bash[[:space:]]+)?[^[:space:]]*push-with-retry\.sh|gh[[:space:]]+pr[[:space:]]+merge)'; then
-  echo "🛑 BLOCKED: sessions never push main directly (BRO-4238). Land it instead: git push origin HEAD:refs/heads/land/<name>, then follow the Land run (CLOUD.md § Landing); land.yml runs the gates on the rebased tree and fast-forwards main. Data-only changes land the same way. Emergency override only: LAND_ENFORCE_OFF=1 git push …" >&2
+_DPA_OFF=0
+if [ "${LAND_ENFORCE_OFF:-0}" = "1" ] || printf '%s' "$command" | grep -qE '(^|[[:space:];&|(])LAND_ENFORCE_OFF=1([[:space:]]|;|$)'; then _DPA_OFF=1; fi
+_DPA_LEDGER="${DIRECT_PUSH_LEDGER_PATH:-$CANONICAL_ROOT/data/audit/dispatch-ledger.jsonl}"
+_DPA_EVENT="direct-push-attempt"; [ "$_DPA_OFF" = 1 ] && _DPA_EVENT="direct-push-allowed"
+if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
+  : # the ledger is Mac-local
+elif [ -f "$CANONICAL_ROOT/scripts/lib/dispatch-ledger.js" ]; then
+  DPA_LIB="$CANONICAL_ROOT/scripts/lib/dispatch-ledger.js" DPA_LEDGER="$_DPA_LEDGER" DPA_EVENT="$_DPA_EVENT" \
+  DPA_SESSION="$session_id" DPA_CMD="$command" DPA_CWD="$EVAL_ROOT" DPA_BRANCH="$CUR_BRANCH" \
+  node -e '
+    try {
+      const { appendEntry } = require(process.env.DPA_LIB);
+      appendEntry({ event: process.env.DPA_EVENT, taskId: "direct-push", source: "pre-push-review-gate.sh",
+        sessionId: process.env.DPA_SESSION || null, command: String(process.env.DPA_CMD || "").slice(0, 300),
+        cwd: process.env.DPA_CWD, branch: process.env.DPA_BRANCH || null }, process.env.DPA_LEDGER);
+    } catch (e) { process.exit(0); }
+  ' >/dev/null 2>&1 || true
+else
+  mkdir -p "$(dirname "$_DPA_LEDGER")" 2>/dev/null
+  jq -nc --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg e "$_DPA_EVENT" --arg s "$session_id" --arg c "${command:0:300}" --arg d "$EVAL_ROOT" --arg b "$CUR_BRANCH" \
+    '{ts:$ts,event:$e,taskId:"direct-push",source:"pre-push-review-gate.sh",sessionId:$s,command:$c,cwd:$d,branch:$b}' \
+    >> "$_DPA_LEDGER" 2>/dev/null || true
+fi
+if [ "$_DPA_OFF" != 1 ]; then
+  echo "🛑 BLOCKED: sessions never push main directly (BRO-4238), data-only pushes included. On the Mac land via scripts/merge-worktree-to-main.sh (land/** branch) — direct pushes to main are refused (BRO-3425); run it with bash from your worktree, it prints LANDED with the sha (re-run to resume). Cloud: git push origin HEAD:refs/heads/land/<name>, then follow the Land run (CLOUD.md § Landing). land.yml runs the gates on the rebased tree and fast-forwards main. On the Mac this attempt was recorded in data/audit/dispatch-ledger.jsonl. Emergency override only, logged: LAND_ENFORCE_OFF=1 git push …" >&2
   exit 2
+fi
 fi
 
 # Compound-command candidates (round 3 P0-1): the pushed state may not exist as
@@ -283,10 +340,14 @@ done
 [ -z "$BLOCK_RESULT" ] && exit 0
 
 log_bypass() {
-  mkdir -p "$HOME/.claude/logs" 2>/dev/null
-  printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$1" "$transcript" "$2" \
-    >> "$HOME/.claude/logs/finish-line-bypass.log" 2>/dev/null
-  local log_file="$HOME/.claude/logs/finish-line-bypass.log"
+  # CLAUDE_LOG_DIR: test runners point this at a temp dir so fixture rows never
+  # land in the real audit log. The reason is flattened to one line: a newline
+  # in it split one row into several unparseable ones (BRO-4134).
+  local _ld="${CLAUDE_LOG_DIR:-$HOME/.claude/logs}"
+  mkdir -p "$_ld" 2>/dev/null
+  printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$1" "$transcript" "$(printf '%s' "$2" | tr '\n\t' '  ' | cut -c1-200)" \
+    >> "$_ld/finish-line-bypass.log" 2>/dev/null
+  local log_file="$_ld/finish-line-bypass.log"
   if [ -f "$log_file" ] && [ "$(wc -l < "$log_file")" -gt 5000 ]; then
     tail -n 2000 "$log_file" > "$log_file.tmp" 2>/dev/null && mv "$log_file.tmp" "$log_file"
   fi

@@ -2186,6 +2186,7 @@ on:
       - 'scripts/check-bd-breaker.js'
       # BRO-4239 — cloud parity drift check and its colocated test.
       - 'scripts/check-cloud-parity.js'
+      - 'scripts/sync-stale-hooks.js'
       # Card #1252 — ScrapingDog's equivalent daily breaker (same allow-list
       # gate reasoning as the Bright Data entries above).
       - 'scripts/check-sd-breaker.js'

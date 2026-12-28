@@ -86,10 +86,10 @@ function buildAlert(result) {
   return {
     conditionKey: 'cloud-parity-drift',
     title: `Cloud parity drift: ${result.drifted.length} repo cop${result.drifted.length === 1 ? 'y differs' : 'ies differ'} from ~/.claude`,
-    description: `These repo files differ from their ~/.claude masters. Cloud sessions run only the repo copy:\n${list}\n\nMerge best-of-both, make both sides identical, commit the repo side and claude-sync push.`,
+    description: `These repo files differ from their ~/.claude masters. Cloud sessions run only the repo copy:\n${list}\n\nOn the Mac run node scripts/sync-stale-hooks.js --apply first: it tests and installs every master that is just an older version of the repo hook. For what it skips: merge best-of-both, land the repo side, copy it over without the self-skip guard, and claude-sync push.`,
     severity: 'warning',
     disposition: 'digest',
   };
 }
 
-module.exports = { GUARD_RE, parseManifest, stripSelfSkip, compareManifest, buildAlert };
+module.exports = { GUARD_RE, parseManifest, stripSelfSkip, normalize, compareManifest, buildAlert };

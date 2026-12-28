@@ -21,6 +21,51 @@ else
   [ -z "$SESSION_EVENT" ] && SESSION_EVENT="startup"
 fi
 
+# ── Xcode toolchain guard (BRO-3375) ─────────────────────────────────────────
+# 2026-09-15: an Xcode CLT update revoked license acceptance and every `git`
+# command on this Mac died at once, taking out 35+ live sessions and the whole
+# launchd fleet. /usr/bin/git is a stub linked against libxcselect (the license
+# gate); the real git binaries are not. The guard keeps PATH `git` off the stub
+# by maintaining a managed shim at ~/.claude/bin/git and /opt/homebrew/bin/git,
+# and repairs it here, at session start, before this session's first git call.
+#
+# Fail-soft by construction: node missing, lib missing, or the lib throwing must
+# all leave session start completely unaffected. Silent when healthy — 35+
+# sessions start per day, and a banner that appears every time is a banner
+# nobody reads by the end of the week.
+#
+# NOTE the explicit `exit 0` at the end of this file. session-start.sh has no
+# `set -e` and no trailing exit, so whatever the LAST command evaluates to
+# becomes the hook's status; a bare `if` that happens to be false would make
+# every session start report a failed hook.
+XCODE_GUARD_LIB="$HOME/.claude/hooks/lib/xcode-toolchain-guard.js"
+if [ -f "$XCODE_GUARD_LIB" ] && command -v node >/dev/null 2>&1; then
+  XCODE_GUARD_OUT=$(node -e '
+    try {
+      const g = require(process.argv[1]);
+      // skipLicense: the license layer costs up to ~15s when it is unhappy
+      // (two probes plus a sudo -n lookup) and it is NOT what keeps this
+      // session alive — the shim is. The launchd job owns the license.
+      // probeTimeoutMs is likewise bounded: session start must never stall
+      // behind a sick toolchain, which is exactly when it would otherwise be
+      // slowest, on every one of 35+ sessions.
+      const banner = g.formatBanner(g.ensureToolchain({
+        log: () => {},
+        skipLicense: true,
+        probeTimeoutMs: 3000,
+      }));
+      if (banner) process.stdout.write(banner);
+    } catch (e) {
+      // A guard failure must never surface as a session-start failure.
+    }
+  ' "$XCODE_GUARD_LIB" 2>/dev/null || true)
+  if [ -n "${XCODE_GUARD_OUT:-}" ]; then
+    echo ""
+    echo "$XCODE_GUARD_OUT"
+    echo ""
+  fi
+fi
+
 # Auto-pull claude-config (silent, non-blocking — if it fails, session continues)
 if [ -x "$HOME/.claude/bin/claude-sync" ]; then
   "$HOME/.claude/bin/claude-sync" pull >/dev/null 2>&1 || true
@@ -45,8 +90,9 @@ if [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/CLAUDE.md" ]; then
     PHRASES=$(node -e 'try{const a=require(process.argv[1]).anchors||[];process.stdout.write(a.join("\n"))}catch(e){}' "$ANCHORS_JSON" 2>/dev/null || true)
   fi
   # Fallback to the built-in list if the JSON yielded nothing (older checkout,
-  # parse error, node missing) — keeps the check working everywhere.
-  [ -z "$PHRASES" ] && PHRASES=$'Board = Linear\nOpening Night Readiness\nTest Extraction Pattern\nEmail Broadcast Safety'
+  # parse error, node missing). Only for a repo with Broadwayscore's layout: every
+  # other repo's CLAUDE.md would trip a bogus INTEGRITY FAILURE (2026-07-26).
+  [ -z "$PHRASES" ] && [ -d "$REPO_ROOT/scripts/lib" ] && PHRASES=$'Board = Linear\nOpening Night Readiness\nTest Extraction Pattern\nEmail Broadcast Safety'
   MISSING=""
   while IFS= read -r phrase; do
     [ -z "$phrase" ] && continue
@@ -175,51 +221,8 @@ if [ -n "$REPO_ROOT" ] && [ -d "$REPO_ROOT/.claude/commands" ] && [ -d "$HOME/.c
   fi
 fi
 
-# Hook-file drift check. Same rationale as COMMAND-FILE DRIFT above, applied to
-# .claude/hooks/*.sh — added 2026-07-24 (#428) after session-start.sh itself sat
-# 141 lines out of sync for months with nothing catching it (the commands/ loop
-# above only ever walked .claude/commands/*.md, never hooks/). Cloud sessions
-# (no ~/.claude) run ONLY the repo copy, so drift there is a silent capability
-# gap, not just a stale-skill nuisance.
-# Several repo hooks (session-start.sh, pre-push-visual-gate.sh,
-# verify-edits.sh — #430)
-# intentionally carry a repo-only "# Self-skip ... fi" guard block at the top
-# (so local sessions, which load BOTH this global hook AND the repo's
-# settings.json-wired copy, don't double-fire) that must never exist in the
-# global master copy. Strip that block before comparing so this permanent,
-# by-design difference doesn't re-flag every session — a hardcoded per-file
-# exception list would need updating by hand every time a new hook adopts the
-# convention; stripping the block generically self-heals for future hooks too.
-if [ -n "$REPO_ROOT" ] && [ -d "$REPO_ROOT/.claude/hooks" ] && [ -d "$HOME/.claude/hooks" ]; then
-  HOOK_DRIFTED=""
-  for hf in "$REPO_ROOT"/.claude/hooks/*.sh; do
-    [ -f "$hf" ] || continue
-    hb=$(basename "$hf")
-    gh="$HOME/.claude/hooks/$hb"
-    if [ -f "$gh" ] && ! diff -q <(sed '/# Self-skip/,/^fi$/d' "$hf") <(sed '/# Self-skip/,/^fi$/d' "$gh") >/dev/null 2>&1; then
-      if [ "$hf" -nt "$gh" ]; then
-        HOOK_DRIFTED="$HOOK_DRIFTED
-     $hb (repo copy has newer mtime)"
-      elif [ "$gh" -nt "$hf" ]; then
-        HOOK_DRIFTED="$HOOK_DRIFTED
-     $hb (global ~/.claude copy has newer mtime)"
-      else
-        HOOK_DRIFTED="$HOOK_DRIFTED
-     $hb (same mtime — inspect the diff)"
-      fi
-    fi
-  done
-  if [ -n "$HOOK_DRIFTED" ]; then
-    echo ""
-    echo "🔶 HOOK-FILE DRIFT: repo .claude/hooks/ differs from ~/.claude/hooks/ —"
-    echo "   cloud sessions run ONLY the repo copy, so drift there is a silent"
-    echo "   capability gap, not just a stale-skill nuisance:$HOOK_DRIFTED"
-    echo "   Merge best-of-both, make both sides identical (repo-only"
-    echo "   self-skip guard blocks excepted — see comment above), commit"
-    echo "   repo + claude-sync push."
-    echo ""
-  fi
-fi
+# Hook-file drift (.claude/hooks vs ~/.claude/hooks) is not checked here: scripts/check-cloud-parity.js owns it (BRO-4239,
+# alerts from sync-memory-to-repo.sh), and scripts/sync-stale-hooks.js carries a newer repo hook to its Mac master (BRO-8077).
 
 # Staleness check for private-repo data checkouts (startup event only).
 # Pattern: sessions frequently read stale local data, burn context on a bad
@@ -368,15 +371,14 @@ fi
 # nothing can be lost (trySyncCodeCheckout), so hook fixes landed on main reach
 # sessions already in flight. It targets $CLAUDE_PROJECT_DIR, where the hook
 # wrappers in .claude/settings.json read their scripts from, even when $PWD is
-# a worktree. Never runs on the Mac: this file self-skips there (top of file),
-# and the gate below also requires CLAUDE_CODE_REMOTE=true.
+# a worktree. On the Mac (CODE_SYNC=no) it only reports, on startup and resume.
 CODE_DIR="$REPO_ROOT"
 CODE_SYNC=no
 if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
   CODE_DIR="$CLAUDE_PROJECT_DIR"
   CODE_SYNC=yes
 fi
-if { [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ] || [ "$SESSION_EVENT" = "compact" ]; } \
+if { [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ] || { [ "$SESSION_EVENT" = "compact" ] && [ "$CODE_SYNC" = yes ]; }; } \
    && [ -n "$CODE_DIR" ] && [[ "$CODE_DIR" != *"/.claude/worktrees/"* ]] \
    && [ -f "$CODE_DIR/scripts/lib/code-checkout-staleness.js" ] \
    && command -v node >/dev/null 2>&1; then
@@ -575,8 +577,24 @@ if { [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } && [
   fi
 fi
 
-# BRO-7631: on resume print what a container restart killed (waits to re-run, unfinished worktrees); RESTART_RECOVERY_DISABLED=true silences
-[ "$SESSION_EVENT" = "resume" ] && [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/scripts/lib/restart-recovery.js" ] && perl -e 'alarm shift; exec @ARGV' 10 node "$REPO_ROOT/scripts/lib/restart-recovery.js" resume "$REPO_ROOT" 2>/dev/null
+# Board-gate hatch age check (BRO-5845). ~/.claude/BOARD_GATE_DISABLED is a
+# meant-to-be-temporary off switch for every board gate on this machine; one
+# created 2026-08-31 sat forgotten for 7 weeks, silently disabling the Linear
+# Stop gate fleet-wide. Warn once it is older than 24h so a session removes it.
+if [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; then
+  for _bg_hatch in "$HOME/.claude/BOARD_GATE_DISABLED"*; do
+    [ -e "$_bg_hatch" ] || continue
+    if [ -n "$(find "$_bg_hatch" -maxdepth 0 -mtime +0 2>/dev/null)" ]; then
+      echo ""
+      echo "🔶 BOARD GATE HATCH LEFT ON: $_bg_hatch is older than 24h — every board gate is off machine-wide."
+      echo "   If no session is mid-commit using it, remove it: rm \"$_bg_hatch\" (one-off use: BOARD_GATE_DISABLED=1 <cmd>)."
+      echo ""
+    fi
+  done
+fi
+
+# BRO-7631: on resume print what a container restart killed (waits to re-run, unfinished worktrees); RESTART_RECOVERY_DISABLED=true silences. Cloud only: Mac worktrees belong to other live sessions.
+[ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "$SESSION_EVENT" = "resume" ] && [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/scripts/lib/restart-recovery.js" ] && perl -e 'alarm shift; exec @ARGV' 10 node "$REPO_ROOT/scripts/lib/restart-recovery.js" resume "$REPO_ROOT" 2>/dev/null
 # BRO-7918: on resume print the live Linear status of the BRO-N cards this session worked on, so the first answer is not stale memory; CARD_FRESHNESS_DISABLED=true silences
 [ "$SESSION_EVENT" = "resume" ] && [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/scripts/lib/card-freshness.js" ] && echo "$SESSION_INPUT" | perl -e 'alarm shift; exec @ARGV' 10 node "$REPO_ROOT/scripts/lib/card-freshness.js" 2>/dev/null
 # Disk-space check (BRO-2258). Added 2026-08-30 after the machine silently
@@ -638,7 +656,7 @@ fi
 # Private (nothing committed to this public repo) and always current. Fails
 # open; never touches a ~/.claude file without the GENERATED marker.
 # Kill switch: CLOUD_GLOBAL_RULES_DISABLED=1.
-# repo-only: never copy this block into the ~/.claude/hooks master.
+# Cloud only: on the Mac ~/.claude/CLAUDE.md IS the original, so the CLAUDE_CODE_REMOTE test below must stay.
 if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${CLOUD_GLOBAL_RULES_DISABLED:-}" != "1" ] \
    && command -v node >/dev/null 2>&1; then
   GI_DIR="${CLAUDE_PROJECT_DIR:-$REPO_ROOT}"
@@ -657,6 +675,8 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${CLOUD_GLOBAL_RULES_DISABLED:-}
   fi
 fi
 
+# Same rules, two wordings: cloud lands with land/<name> and has its own close-out; the Mac has its own gates.
+if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
 cat << 'EOF'
 CRITICAL SESSION RULES (full text: CLAUDE.md, .claude/CLOUD.md):
 1. LINEAR CARD FIRST, before any edit: `node scripts/linear-brain.js create "<title>" --self --notes "...## Acceptance criteria..."`. Dispatched onto an existing issue: `node scripts/linear-session.js claim --issue=BRO-N`. Never notion-brain.js.
@@ -668,6 +688,18 @@ CRITICAL SESSION RULES (full text: CLAUDE.md, .claude/CLOUD.md):
 7. NO OFFERS: never end on "shall I" or "want me to"; do it, then report. A real owner call (money, irreversible, real-person email, taste) is a DECISION NEEDED block; a design choice is shown (screenshots or an Artifact), never only described.
 Flow: implement → /did-it-work → /ship-check → /what-else → /wrap-up, each as a real skill call. Don't stop between skills unless the owner said stop or you hit a real blocker.
 EOF
+else
+cat << 'EOF'
+CRITICAL SESSION RULES (CLAUDE.md has full text — these 6 are the most-violated):
+1. LINEAR CARD FIRST, before any edit (Broadwayscore): `node scripts/linear-brain.js create "<title>" --self --notes "...## Acceptance criteria..."`. Dispatched onto an existing issue → `node scripts/linear-session.js claim --issue=BRO-N` instead. Notion is retired: never notion-brain.js create.
+2. VERIFY: run the command + show output before claiming done. `node --check` is syntax only, not a test.
+3. ASYNC = WAIT: deploys/CI started ≠ done. Verify it succeeded; fix if it failed.
+4. FIX, DON'T REPORT: an owner-reported or discovered problem is fixed in this session; a board card is not a fix (BRO-8914).
+5. KEEP GOING: do natural follow-ups (rebuild, deploy, fix adjacent). Don't offer handoffs to "a new session" — banned phrase list in CLAUDE.md §5.
+6. TERSE OUTPUT: short answers, no trailing recap, drop pleasantries. Output tokens cost ~5x input — verbose explanation is the single biggest token leak Claude controls. Verification evidence still required (rule 2); cut narration, keep proof.
+Flow: implement → /did-it-work → /ship-check → /wrap-up. Don't stop between skills unless user said stop or you hit a real blocker.
+EOF
+fi
 
 # ── Self-heal: data-repo pre-commit guards (conflict markers / invalid JSON) ──
 # Source of truth: <web repo>/scripts/data-repo-hooks/pre-commit. Installed into
@@ -681,3 +713,5 @@ if [ -f "$HOOK_SRC" ]; then
     fi
   done
 fi
+
+exit 0

@@ -36,6 +36,23 @@ if [ "${REPORT_BACK_RELAY_STOP_DISABLED:-0}" != "1" ] && [ -z "${VE_ONLY_CODES:-
 if [ -f "$HOME/.claude/hooks/$(basename "$0")" ]; then
   exit 0
 fi
+# ─── Mac master mode (BRO-8077) ──────────────────────────────────────────────
+# This same text is ~/.claude/hooks/verify-edits.sh (scripts/check-cloud-parity.js). Run from there on the Mac it enforces only
+# the gates listed below: status lines, review chain, board and stall checks belong to the Mac's own Stop hooks
+# (exit-status-gate, finish-line-gate, linear-issue-required-stop, stall-stop-gate). Its libs come from this session's
+# Broadwayscore checkout, never from another project's directory.
+_ve_mac=""; _ve_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)"
+if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ] && [ "$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd -P)" = "$(cd "$HOME/.claude/hooks" 2>/dev/null && pwd -P)" ]; then
+  _ve_mac=1
+  VE_ONLY_CODES='UNVERIFIED|UNVERIFIED_SCORING|SCORING_FAILED|UNVERIFIED_REGEX|AUDIT_MATCHER_MISSING|UNSHIPCHECKED|UNVERIFIED_VISUAL|UNVERIFIED_VISUAL_SCHEMA|UNVERIFIED_VISUAL_REF|UNVERIFIED_VISUAL_CLAIM|HUMAN_TIME_ESTIMATE|ENGINE_CRASH'
+  # The allow-list filters verdicts; these switches also skip the work (Linear probe, ls-remote, node calls).
+  for _g in CARD CHILDJOBS CHILDSTALL CHILDWAIT CHILDWATCH CLEARCLOSE CLOUD_CHAIN DEADWAIT INFLIGHT LOOSEENDS NEWSESSIONASK OPENCLAIM OPENWORK PR_FOLLOWTHROUGH QUEUEDNOTFIXED SESSION_STATUS WAKELESS WRAPUP; do export "${_g}_GATE_DISABLE=1"; done
+  export PROMISE_GATE_MODE=off LANDREFUSED_GATE_MODE=off DEADWAIT_GATE_MODE=off OPENCLAIM_GATE_MODE=off OWNERASK_PLAIN_MODE=off
+  _ve_root="$(git rev-parse --show-toplevel 2>/dev/null)"
+  git -C "${_ve_root:-/nonexistent}" remote get-url origin 2>/dev/null | grep -qiE 'thomaspryor/broadwayscore(\.git)?/?$' && [ -f "$_ve_root/scripts/lib/verify_edits_writes.py" ] \
+    || _ve_root="${BROADWAYSCORE_REPO:-$HOME/Broadwayscore}"
+fi
+export VE_ONLY_CODES="${VE_ONLY_CODES:-}" VE_MAC_MASTER="$_ve_mac"
 # ─── Visual-QA gate: kill switch ─────────────────────────────────────────────
 # Off-ramp consumed by the is_ui_edit branch only. Does NOT disable the
 # existing scoring/ship-check gates.
@@ -62,6 +79,9 @@ export VISUAL_QA_OK=1
 # Bypass: include `NO-VERIFY: <reason>` in your final message text if the change is
 # genuinely untestable (comment-only, docs, config that has no runtime effect).
 
+# BRO-3914 (Mac): a wrap-up block recorded with `wrapup-block` as the last tool call is appended to last_assistant_message,
+# so the owner's chat stays free of it. Any failure keeps the original stdin.
+[ -f "$HOME/.claude/hooks/lib/wrapup_block.py" ] && merged=$(printf '%s' "$input" | WRAPUP_BLOCK_HOOK=verify-edits python3 "$HOME/.claude/hooks/lib/wrapup_block.py" --merge 2>/dev/null) && [ -n "$merged" ] && input=$merged
 transcript=$(echo "$input" | jq -r '.transcript_path // empty' 2>/dev/null)
 
 if [ -z "$transcript" ] || [ ! -f "$transcript" ]; then
@@ -101,9 +121,9 @@ fi
 # would silently read one message behind without this. The harness passes the
 # live final text separately.
 export VE_LAST_MSG=$(echo "$input" | jq -r '.last_assistant_message // empty' 2>/dev/null)
-# The repo this hook ships in (.claude/hooks/ -> repo root): the chain gate
-# loads scripts/lib/infra-review-scope.js from here.
-export VE_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)"
+# The repo this hook ships in (.claude/hooks/ -> repo root; the Mac master picks it above): the
+# chain gate loads scripts/lib/infra-review-scope.js from here.
+export VE_REPO_ROOT="$_ve_root"
 
 export VE_SKIP_CODES=""
 if [ "$stop_hook_active" = "true" ]; then
@@ -176,8 +196,12 @@ fi
 if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${SKEPTIC_REVIEW_STOP_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/skeptic-review-stop.mjs" ] && command -v node >/dev/null 2>&1; then
   _skr_err=$(printf '%s' "$input" | timeout 35 node "$VE_REPO_ROOT/scripts/lib/skeptic-review-stop.mjs" --stop-hook 2>&1 >/dev/null); _ve_s=$?; if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:SKEPTIC]\n' "$_skr_err" >&2; exit 2; fi; _ve_pre_died skeptic-review-stop.mjs $_ve_s
 fi
-result=$(python3 - "$transcript" <<'PYEOF'
-import hashlib, json, sys, os, re, shlex, subprocess
+# A function, not result=$(python3 ... <<'PYEOF'): macOS /bin/bash 3.2 cannot parse a heredoc with quotes and parentheses
+# inside $( ), and a Stop hook that does not parse blocks every stop.
+_ve_engine() { python3 - "$1" <<'PYEOF'
+import sys
+sys.path[:] = [p for p in sys.path if p]  # `python3 -` puts the cwd first: a project's own hashlib.py must not load here
+import hashlib, json, os, re, shlex, subprocess
 
 # Per-gate loop guard (BRO-4367): keys that already blocked in this
 # turn-chain (bash passes them in VE_SKIP_CODES) must not hide the gates
@@ -1537,13 +1561,15 @@ if os.environ.get('WRAPUP_GATE_DISABLE', '0') != '1':
 # supports the controlled hook copies used by the heredoc regression tests.
 import runpy
 _audit_lib = os.path.join(os.environ.get('VE_REPO_ROOT', ''), 'scripts/lib/verify_edits_writes.py')
-if not os.path.isfile(_audit_lib):
+if not os.path.isfile(_audit_lib) and not os.environ.get('VE_MAC_MASTER'):
     _audit_lib = os.path.join(os.getcwd(), 'scripts/lib/verify_edits_writes.py')
 try:
     _audit_match = runpy.run_path(_audit_lib)['is_review_texts_write']
 except Exception:
-    print('AUDIT_MATCHER_MISSING')
-    sys.exit(0)
+    if not os.environ.get('VE_MAC_MASTER'):
+        print('AUDIT_MATCHER_MISSING')
+        sys.exit(0)
+    _audit_match = lambda _cmd: False  # the Mac hook runs in every project, with or without this repo
 
 def _is_review_texts_write(cmd: str) -> bool:
     return _audit_match(_strip_heredocs(cmd)) if cmd else False
@@ -1577,7 +1603,7 @@ for _i in range(len(events) - 1, -1, -1):
     if _k == 'text':
         _txt = _p or ''
         _m = _HUMAN_TIME_ESTIMATE_RE.search(_txt)
-        if _m and not _VE_ONLY and 'NO-VERIFY:' not in _txt and not _ve_seen('HUMAN_TIME_ESTIMATE'):
+        if _m and (not _VE_ONLY or 'HUMAN_TIME_ESTIMATE' in _VE_ONLY) and 'NO-VERIFY:' not in _txt and not _ve_seen('HUMAN_TIME_ESTIMATE'):
             print(f"HUMAN_TIME_ESTIMATE:{_m.group(1)}")
             sys.exit(0)
         break  # only the most recent assistant_text counts
@@ -2759,7 +2785,8 @@ if generic_verified:
 
 _ve_final(f"UNVERIFIED:{basename}")
 PYEOF
-)
+}
+result=$(_ve_engine "$transcript")
 _ve_py_rc=$?
 # BRO-7315: every python exit above is sys.exit(0), so a non-zero status means the engine itself
 # crashed (a traceback, or no python3). That used to leave $result empty, match no branch below and
