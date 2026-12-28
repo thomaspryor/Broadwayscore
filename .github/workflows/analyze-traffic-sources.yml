@@ -1,4 +1,5 @@
 name: Analyze Traffic Sources
+run-name: ${{ inputs.redispatched == 'true' && 'Analyze Traffic Sources (replacement)' || 'Analyze Traffic Sources' }} # the gate job reads this title
 
 # Weekly traffic-source comparison across GA4 and PostHog with spike detection
 # (BRO-3419). PostHog/GA4 credentials exist only as repo secrets, so this runs
@@ -15,6 +16,8 @@ name: Analyze Traffic Sources
 # commission and holiday notes (build-weekly-extras.js) and the competitor
 # watch (BRO-9031, its own advisory job). The email is its own job so a slow
 # competitor check never delays the PostHog queries or the history save.
+# GitHub starts this 7 to 14h late (9 of 10 Mondays to 2026-12-21), so cron-redispatch starts it instead (BRO-9749).
+# redispatch-when-late: 30 9 * * 1 by 1h
 on:
   schedule:
     - cron: '30 9 * * 1'  # Monday 09:30 UTC
@@ -23,6 +26,12 @@ on:
     - cron: '30 13 * * 1'
   workflow_dispatch:
     inputs:
+      redispatched:
+        # Set by scripts/cron-redispatch.js when GitHub has not started the scheduled run in time (BRO-9749).
+        description: 'Internal: replacement for a late scheduled run (behaves like the cron)'
+        required: false
+        default: 'false'
+        type: string
       preview:
         description: 'true = "[Preview]" in the subject and the competitor baseline stays put (for checking a change)'
         required: false
@@ -58,18 +67,19 @@ jobs:
       - id: g
         env:
           GH_TOKEN: ${{ github.token }}
+          REPLACEMENT: ${{ inputs.redispatched }}
         run: |
-          # The 13:30 backup cron runs only when no scheduled run this week is still going or
-          # already sent the email. A readable fallback may be accepted before a
+          # A scheduled run or its replacement (cron-redispatch, check-cron-health) runs only when no
+          # other one this week is still going or already sent the email. A readable fallback may be accepted before a
           # later step fails the job. Check the actual send in every attempt.
           # Also recognize older successful email jobs (BRO-9305).
           # A failed lookup leaves skip=false: a possible second email beats none.
           skip=false
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "$REPLACEMENT" = "true" ]; then
             repo="${{ github.repository }}"
             since=$(date -u -d '5 days ago' +%Y-%m-%dT%H:%M:%SZ)
-            ids=$(gh api "repos/$repo/actions/workflows/analyze-traffic-sources.yml/runs?event=schedule&created=>=${since}&per_page=10" \
-              --jq ".workflow_runs[] | select(.id != ${{ github.run_id }}) | \"\(.id) \(.status)\"" || true)
+            ids=$(gh api "repos/$repo/actions/workflows/analyze-traffic-sources.yml/runs?created=>=${since}&per_page=100" \
+              --jq ".workflow_runs[] | select(.id != ${{ github.run_id }} and (.event == \"schedule\" or .display_title == \"Analyze Traffic Sources (replacement)\")) | \"\(.id) \(.status)\"" || true)
             while read -r id status; do
               [ -z "$id" ] && continue
               if [ "$status" != "completed" ]; then skip=true; break; fi

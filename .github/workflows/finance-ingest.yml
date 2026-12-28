@@ -27,11 +27,19 @@ name: Daily Gmail Ingest
 # NOT in the scraping-token gate's scope: this workflow calls the Gmail API
 # with OAuth, no page scraping, no SCRAPINGBEE/BRIGHTDATA.
 
+# GitHub starts this about 6h late; the owner's Monday cost email goes from it (BRO-9749).
+# redispatch-when-late: 17 11 * * * by 1h
 on:
   schedule:
     - cron: '17 11 * * *' # daily, offset from top-of-hour cron congestion
   workflow_dispatch:
     inputs:
+      redispatched:
+        # Set by scripts/cron-redispatch.js when GitHub has not started the scheduled run in time (BRO-9749).
+        description: 'Internal: replacement for a late scheduled run (behaves like the cron)'
+        required: false
+        default: 'false'
+        type: string
       backfill:
         description: 'Full 400-day historical backfill (first run / recovery)'
         type: boolean
@@ -149,7 +157,7 @@ jobs:
       # (set once the owner approves the previews; unset it to stop the emails).
       - name: Send owner cost email (weekly Mon / monthly 1st business day)
         id: cost_email
-        if: ${{ !cancelled() && github.event_name == 'schedule' && vars.EXPENSE_EMAIL_ENABLED == 'true' }}
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.redispatched == 'true') && vars.EXPENSE_EMAIL_ENABLED == 'true' }}
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
@@ -285,8 +293,9 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           MODE: ${{ inputs.newsletters }}
+          REPLACEMENT: ${{ inputs.redispatched }}
         run: |
-          if [ "$EVENT" = "workflow_dispatch" ]; then
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$REPLACEMENT" != "true" ]; then
             if [ "$MODE" = "dry-run" ] || [ "$MODE" = "live" ]; then echo "mode=$MODE" >> "$GITHUB_OUTPUT"; else echo "mode=off" >> "$GITHUB_OUTPUT"; fi
           elif [ "$(date -u +%u)" = "1" ]; then
             echo "mode=live" >> "$GITHUB_OUTPUT"
