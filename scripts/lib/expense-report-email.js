@@ -164,6 +164,7 @@ function buildWeeklyHtml(r) {
     parts.push(table(['Vendor', 'Charges', 'Amount'], r.topVendors.slice(0, 8).map((v) => [v.vendor, String(v.count), money(v.amount)]), { alignRight: [1, 2] }));
   }
 
+  parts.push(require('./ceo-dashboard/email').button('money'));
   parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">From the receipts in your finance dashboard (business share only), newest ${r.newestReceipt ? escapeHtml(shortDate(r.newestReceipt)) : 'none'}. Every figure leaves out Anthropic overage, which is shown on its own line. Usual week is the average of the last 8 weeks; usual month so far is the same days averaged over the last 3 months. The full picture comes in the monthly report.</p>`);
   return wrap(parts);
 }

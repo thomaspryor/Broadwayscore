@@ -177,4 +177,4 @@ function buildOwnerEmail(kind, view, { images = {} } = {}) {
   return { from: spec.from, key: spec.key, subject: spec.subject(c, view.end), html: wrap(spec.body(c, view, images)), charts: spec.charts.filter((id) => c.has(id)).map((id) => [id, c.get(id).blocks.find((b) => b.type === 'chart')]).filter(([, b]) => b) };
 }
 
-module.exports = { buildOwnerEmail, chartSource, cardsOf, EMAILS };
+module.exports = { button, buildOwnerEmail, chartSource, cardsOf, EMAILS };

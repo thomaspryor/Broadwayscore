@@ -135,8 +135,7 @@ function buildView({ m, aux, scores, shows, updated, takes, coverage, watch }) {
 
   // ---- 4 money
   const money = moneySection(m, aux.money, K);
-  // Last week's cost check goes in front of the monthly picture.
-  if (aux.costWeek) money.cards.unshift(...(aux.costWeek.data ? costCards(aux.costWeek.data).map((c) => (aux.costWeek.fresh ? c : { ...c, stale: `These costs are from ${dayLong(aux.costWeek.asOf)}. They could not be updated since.` })) : [card('cost-week', 'Costs last week', '', [note('This source has not answered yet, so there is nothing to show.')])]));
+  addCostWeek(money.cards, aux.costWeek);
   if (takes) money.cards.push(takesCard(takes));
   if (coverage) money.cards.push(usageCoverageCard(coverage));
 
@@ -223,6 +222,15 @@ function takesCard(t) {
     ]);
 }
 
+/** Last week's costs after the monthly picture, and last week's scraping beside the monthly scraping. */
+function addCostWeek(cards, src) {
+  if (!src) return;
+  const mine = src.data ? costCards(src.data) : [card('cost-week', 'Costs last week', '', [note('This source has not answered yet, so there is nothing to show.')])];
+  if (src.data && !src.fresh) for (const c of mine) c.stale = `These costs are from ${dayLong(src.asOf)}. They could not be updated since.`;
+  const after = (id, list) => { const i = cards.findIndex((c) => c.id === id); cards.splice(i < 0 ? cards.length : i + 1, 0, ...list); };
+  after('money-scraping', mine.filter((c) => c.id === 'scraping-week')); after('money-months', mine.filter((c) => c.id !== 'scraping-week'));
+}
+
 function moneySection(m, src, K) {
   const sec = { id: 'money', nav: 'Money', title: 'Commission against costs', sub: 'Commission counts in the month the ticket sold, paid out or not. Costs come from your receipts and leave out Anthropic overage.' };
   if (!src || !src.data) return { ...sec, cards: [card('money-months', 'Month by month', '', [note('Costs have not answered yet, so there is nothing to show.')])] };
@@ -293,7 +301,7 @@ function trafficSection(m, aux, ctx, x, watch) {
   const email = m.funnel.source.find((s) => s.k === 'Email'); const social = src.Social;
   return { id: 'traffic', nav: 'Traffic', title: 'Where visitors come from', sub: 'Visits over 28 days beside the 28 before. “Was” is the 28 days before. The label under each name is the longer trend: whether its share of the total has really moved.', cards: [
     card('visits-by-source', 'Visits by source each week', '', [chart('stack', x, [...main.map((k, i) => [k, src[k].s, `c${i + 1}`]), ['Everything else', rest, 'gray']], 'int', 'Visits by source each week')]),
-    T.levels.length > 0 && card('traffic-levels', 'Is traffic growing?', 'A typical week: the last 4 weeks beside the 8 before.', [table(['', 'Now', 'Before'], T.levels.map((v) => [{ v: v.name, p: trendPill(v) }, (v.rate ? n1 : n0)(v.now), (v.rate ? n1 : n0)(v.before)]))]),
+    T.levels.length > 0 && card('traffic-levels', 'Is traffic growing?', 'A typical week. “Now” is the last 4 weeks, “Before” the 8 before those, and “Earlier” is 2 to 6 months ago.', [table(['', 'Now', 'Before', 'Earlier'], T.levels.map((v) => [{ v: v.name, p: trendPill(v) }, (v.rate ? n1 : n0)(v.now), (v.rate ? n1 : n0)(v.before), v.longBefore == null ? '–' : (v.rate ? n1 : n0)(v.longBefore)]))]),
     card('sources', 'Sources', '', [table(['Source', 'Visits', 'Share'], mix(src, tot, 60, sourceName, 'sources'))]),
     ...(watch ? [trafficWatchCard(watch)] : []),
     card('visitors-monthly', 'Visitors each month', partial ? `${monLong(m.end)} is the 1st to the ${lastDay}${lastDay % 10 === 1 && lastDay !== 11 ? 'st' : lastDay % 10 === 2 && lastDay !== 12 ? 'nd' : lastDay % 10 === 3 && lastDay !== 13 ? 'rd' : 'th'} only.` : '', [chart('bar', months.map((t) => mon(`${t.month}-01`)), [['Visitors', months.map((t) => t.visitors)]], 'int', 'Visitors each month', { xn: 'Month', partialLast: partial })]),

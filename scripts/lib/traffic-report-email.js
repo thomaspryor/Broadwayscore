@@ -412,9 +412,9 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
       const png = await renderChartPng(c.config, { width: 420, height: c.height });
       if (png) { img[k] = `monday-${k}`; files.push({ filename: `monday-${k}.png`, content: png.toString('base64'), content_id: `monday-${k}` }); }
     }
-    const links = (dashboardUrl ? `<p style="margin:12px 0 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="${LINK}">Full dashboard</a>${accountsUrl ? ` · <a href="${attr(accountsUrl)}" style="${LINK}">Accounts page</a>` : ''}</p>` : '')
+    const links = (dashboardUrl ? `<p style="margin:12px 0 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="${LINK}">Traffic charts</a>${accountsUrl ? ` · <a href="${attr(accountsUrl)}" style="${LINK}">Accounts page</a>` : ''}</p>` : '')
       + (runUrl ? `<p style="margin:6px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${attr(runUrl)}">open</a></p>` : '');
-    html = M.wrap(M.assertClean(m.html(img)) + (social && social.error ? socialHtml(social) : '') + require('./competitor-watch-section').competitorHtml(competitors) + m.foot + links);
+    html = M.wrap(M.assertClean(m.html(img)) + (social && social.error ? socialHtml(social) : '') + require('./competitor-watch-section').competitorHtml(competitors) + require('./ceo-dashboard/email').button('traffic') + m.foot + links);
     subject = `${subjectPrefix}${m.subject}`;
     charts = { images: Object.values(img), attachments: [] };
     extraAttachments.push(...files, { filename: 'traffic-summary.md', content: Buffer.from(body).toString('base64') });

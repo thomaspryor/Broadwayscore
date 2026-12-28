@@ -447,3 +447,27 @@ test('private traffic check compares like weekdays, requires two days and withho
   assert.deepEqual(after, baseline, 'all other metrics and wording are unchanged');
   assert.match(text(page({ unavailable: true })), /No comparison/);
 });
+
+// ---- last week's costs and social, from the same reports as the emails
+const O = require('./ceo-dashboard/owner-reports'); const allCards = (v) => v.sections.flatMap((s) => s.cards); const plain = (x) => JSON.parse(JSON.stringify(x));
+const bill = (date, over = {}) => ({ date, vendor: 'Host', vendorKey: 'host', kind: 'usage', amountUsd: 100, amountBusiness: 100, category: 'hosting', ...over });
+const costWeek = () => plain(O.costWeekModel({ end: END, reviewQueue: [], providerDaily: span(63, (i) => ({ day: iso(i), providers: { brightdata: { cost: i < 7 ? 50 : 2, serpReqs: 1, unlockerReqs: 1 } } })), expenses: [...span(9, (w) => bill(iso(7 * w + 2))), bill(iso(1), { vendor: 'Anthropic (API)', vendorKey: 'anthropic', kind: 'usage-recharge', amountUsd: 900, amountBusiness: 900 })] }));
+
+test('last week’s costs match the cost email, leave out Anthropic overage, and flag a scraping spike', () => {
+  const d = costWeek(); assert.equal(d.total, 100); assert.equal(d.overage.week, 900); assert.equal(d.weeks.length, 9);
+  const v = view(M.buildModel(fixture()), { costWeek: { data: d, fresh: true, asOf: '2026-12-22' } }); const get = (id) => allCards(v).find((c) => c.id === id);
+  assert.match(text(get('cost-week')), /Anthropic overage, left out above: \$900/); assert.match(text(get('scraping-week')), /Above usual/); assert.match(text(get('cost-flags')), /Bright Data/); assert.doesNotMatch(text(get('cost-flags')), /this week/);
+  assert.doesNotMatch(text(v), /NaN|Infinity|undefined/);
+  const old = view(M.buildModel(fixture()), { costWeek: { data: d, fresh: false, asOf: '2026-12-18' } }); assert.match(allCards(old).find((c) => c.id === 'cost-week').stale, /December 18/);
+  assert.ok(allCards(view(M.buildModel(fixture()), { costWeek: { data: null, fresh: false } })).some((c) => c.id === 'cost-week'), 'a source that never answered still shows its card');
+});
+
+test('the social report takes its own section, a silent week is never normal, and an old report says so', () => {
+  const { buildChannelsReport } = require('./social-channels-report'); const now = Date.parse('2026-12-22T14:00:00Z');
+  const posts = span(8, (w) => span(4, (i) => ({ id: `${w}-${i}`, service: 'twitter', lane: 'score', title: 'A post', link: 'https://x.com/a/status/1234567890123456789', sentAt: `${iso(7 * w + 9)}T12:00:00Z`, metrics: [{ type: 'impressions', value: 100 }] }))).flat();
+  const d = plain(O.socialModel(buildChannelsReport({ posts, now }).report)); assert.equal(B.privacyProblem(text(d)), null, 'post links stay out');
+  const v = view(M.buildModel(fixture()), { socialWeek: d }); const week = allCards(v).find((c) => c.id === 'social-week');
+  assert.match(week.sub, /^No automatic posts went out/); assert.match(text(week), /No posts/); assert.equal(week.stale, undefined);
+  assert.ok(!allCards(v).some((c) => c.id === 'social'), 'the simple card gives way'); assert.doesNotMatch(text(v), /NaN|Infinity|undefined/);
+  assert.match(O.socialSection(d, '2026-12-27').cards[0].stale, /week of December 14/);
+});

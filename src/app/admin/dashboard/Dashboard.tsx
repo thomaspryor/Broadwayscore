@@ -34,6 +34,14 @@ export default function Dashboard() {
     view.sections.forEach((s) => { const el = document.getElementById(s.id); if (el) io.observe(el); });
     return () => io.disconnect();
   }, [view]);
+  // The numbers arrive after the page, so a link to one section (the emails' buttons) scrolls once they are in.
+  const linked = useRef(false);
+  useEffect(() => {
+    if (!view || linked.current) return;
+    linked.current = true;
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, [view]);
   useEffect(() => {
     const n = nav.current; const a = n?.querySelector<HTMLElement>('[aria-current]');
     if (n && a) n.scrollLeft = a.offsetLeft - n.offsetLeft - 24;
