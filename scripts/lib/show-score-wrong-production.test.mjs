@@ -203,9 +203,15 @@ test('an archive of the wrong page a show was mapped to before does not unmap it
   const urlData = { shows: { [acl.id]: RIGHT }, _productionMismatch: { [acl.id]: OLD } };
   const plan = (archive, data = urlData) => planWrongProductionPurge({ urlData: data, showScoreData: { shows: {} }, showsById: { [acl.id]: acl }, readArchive: () => archive });
   assert.deepEqual(plan(page(OLD)), [], 'evidence about the old page');
+  // What Show Score really serves at OLD: London's page, under London's canonical.
+  assert.deepEqual(plan(page('https://www.show-score.com/uk/london/off-west-end-shows/a-chorus-line')), []);
   assert.equal(plan(page(RIGHT)).length, 1, 'the mapped page itself is still judged');
   assert.equal(plan(page(OLD), { shows: { [acl.id]: OLD } }).length, 1, 'and so is a wrong page still mapped');
   assert.equal(isSupersededArchive(page(OLD), acl.id, RIGHT, undefined), false);
+  assert.equal(isSupersededArchive(page(OLD), acl.id, null, urlData._productionMismatch), true, 'unmapped since: still the wrong page');
+  // The header (what was fetched) wins: a mapped URL that redirects to the wrong page is still judged.
+  assert.equal(isSupersededArchive(`<!--\nArchive: show-score - A Chorus Line\nURL: ${RIGHT}\n-->\n${page(OLD)}`, acl.id, RIGHT, urlData._productionMismatch), false);
+  assert.equal(isSupersededArchive(`<!--\nURL: ${OLD}\n-->\n<html></html>`, acl.id, RIGHT, urlData._productionMismatch), true);
 });
 
 test('extractor wiring: a superseded archive is skipped before it is read as this show', async () => {
@@ -213,4 +219,7 @@ test('extractor wiring: a superseded archive is skipped before it is read as thi
   const src = fs.readFileSync(new URL('../extract-show-score-reviews.js', import.meta.url), 'utf8');
   const skip = src.indexOf('isSupersededArchive(html, showId, sourceUrl');
   assert.ok(skip > 0 && skip < src.indexOf('extractShowData(html, showId, sourceUrl)', skip));
+  // The excerpt merge skips it too, and the fetcher replaces it with the mapped page.
+  assert.match(fs.readFileSync(new URL('../merge-aggregator-excerpts.js', import.meta.url), 'utf8'), /isSupersededArchive\(html, showId, /);
+  assert.match(fs.readFileSync(new URL('../fetch-aggregator-pages.ts', import.meta.url), 'utf8'), /&& !archiveIsSuperseded\(aggregator, showId, showScoreUrls\[showId\]\)/);
 });

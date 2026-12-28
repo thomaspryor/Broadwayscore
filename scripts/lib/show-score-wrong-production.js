@@ -16,16 +16,21 @@ const { normalizeCacheValue } = require('./cache-collision');
 const { checkShowScoreProduction, checkPageProductionWindow, extractPageDates, exemptionFor } = require('./show-score-production-window');
 
 /**
- * BRO-10153: the archived page is one already recorded as another production's,
- * kept from before this show was mapped to its own page. It says nothing about the
- * page mapped now: A Chorus Line 2006 lost its correct page to its old archive
- * minutes after being mapped.
+ * BRO-10153: this show was once mapped to another production's page, and the archive is
+ * still that page rather than the one mapped now. It says nothing about the mapped page
+ * (A Chorus Line 2006 lost its correct page to its old archive minutes after being mapped)
+ * and none of its reviews are this show's. The archive header names the URL fetched and
+ * the canonical the page served; Show Score serves London's page at some US URLs, so a
+ * mapped show's archive has to prove it IS the mapped page.
  */
 function isSupersededArchive(html, showId, url, mismatches) {
-  const at = (u) => normalizeCacheValue(u);
-  if (!url || !mismatches || !mismatches[showId]) return false;
-  const wrong = [].concat(mismatches[showId]).map(at);
-  return !wrong.includes(at(url)) && canonicalUrlsOf(html).some((u) => wrong.includes(at(u)));
+  if (!mismatches || !mismatches[showId]) return false;
+  const wrong = [].concat(mismatches[showId]).map((u) => normalizeCacheValue(u));
+  const mapped = url ? normalizeCacheValue(url) : null;
+  if (mapped && wrong.includes(mapped)) return false;
+  const header = String(html || '').slice(0, 1000).match(/^URL:\s*(\S+)/m);
+  const named = [header && header[1], ...canonicalUrlsOf(html)].filter(Boolean).map((u) => normalizeCacheValue(u));
+  return mapped ? !named.includes(mapped) : named.some((u) => wrong.includes(u));
 }
 
 /**
