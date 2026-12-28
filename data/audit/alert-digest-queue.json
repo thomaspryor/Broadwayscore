@@ -448,5 +448,33 @@
       }
     ],
     "queuedAt": "2026-12-28T19:42:08.757Z"
+  },
+  {
+    "conditionKey": "traffic:ga4-engaged-sessions",
+    "title": "Traffic (7d): 2,753 engaged sessions; 5.5x raw-session inflation (15,167 raw sessions). Weekly update 2026-12-28.",
+    "description": "GA4 engaged sessions across all channels for the seven completed days ending yesterday. Inflation is raw sessions divided by engaged sessions.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T19:49:56.730Z"
+  },
+  {
+    "conditionKey": "bot-fingerprint:Windows|Chrome|945",
+    "title": "New bot device detected: Chrome on Windows, 945px window",
+    "description": "Weekly audit: 810 PostHog visits in 7 days from Chrome on Windows with a 945px window, 1.00 new people per visit and 1.00 pages per visit. Add it to BOT_FINGERPRINTS in scripts/lib/posthog-query.js so the Monday email and dashboards stop counting it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T19:49:58.007Z"
   }
 ]
