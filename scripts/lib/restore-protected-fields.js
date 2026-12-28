@@ -29,7 +29,7 @@ const { execSync } = require('child_process');
 // human-verified review. See review-write-guard.js. (2026-06-05)
 const { isIntentionalClear, CLEARABLE_VERDICT_FLAGS } = require(path.join(__dirname, 'review-write-guard.js'));
 const { carryNewerScoring } = require(path.join(__dirname, 'scoring-recency.js'));
-const { fresherTextWins } = require(path.join(__dirname, 'review-json-three-way-merge.js'));
+const { fresherTextWins, TEXT_STATE_GROUP } = require(path.join(__dirname, 'review-json-three-way-merge.js'));
 const { approvedFixStillBound } = require(path.join(__dirname, 'approved-fix-flag.js'));
 // Approved-fix fields whose review-field-edit writes nothing else, so re-applying the value alone
 // restores the whole fix (BRO-7131). Other stamped fields only get their stamp back.
@@ -257,6 +257,71 @@ const SCORE_FIELDS = [
   'originalScoreType',
 ];
 
+// The critic's own star and where it was read. It belongs to the page, not to an LLM score, so it
+// comes back even when the remote was never scored (BRO-10032). Every field in
+// published-star-capture.js's STAR_CAPTURE_FIELDS (pinned by a test), plus the type.
+const STAR_FIELDS = ['originalScore', 'originalScoreNormalized', 'originalScoreSource', 'originalScoreType',
+  'originalScoreCapturedFrom', 'scoreExtractedFrom', 'scoreRecoveredAt'];
+// A failed fetch's own verdict. When the remote's body replaces that run's empty one, these no longer apply.
+const FETCH_FAILURE_FIELDS = ['incompleteReason', 'incompleteDetail', 'fetchDiscoveryAbandoned'];
+
+const _blank = (v) => v === undefined || v === null;
+// This script also runs over queues, ledgers and other JSON in both repos; only a review record qualifies.
+const _isReview = (d) => !!d && typeof d === 'object' && !Array.isArray(d) && !!d.showId && !!d.outletId && typeof d.url === 'string';
+
+function _starRemovedHere(local, remote) {
+  // Push helpers may run this file beside a partial copy of scripts/lib. A failed load must cost only the
+  // star, never the body and flags already restored for this file.
+  let AGGREGATOR_SCORE_SOURCES;
+  try { ({ AGGREGATOR_SCORE_SOURCES } = require(path.join(__dirname, 'review-normalization.js'))); } catch (e) {
+    process.stderr.write(`  star not restored: ${e.message.split('\n')[0]}\n`);
+    return true;
+  }
+  return local.originalScoreCleared === true || local.humanReviewScore != null
+    || (!!local.scoreSource && AGGREGATOR_SCORE_SOURCES.has(local.scoreSource))
+    || (Array.isArray(local.approvedFixes) && local.approvedFixes.some((e) => e && e.field === 'originalScore' && _blank(e.newValue)))
+    || isIntentionalClear('originalScore', local, remote);
+}
+
+/**
+ * The page's star and date, when only the remote added them (BRO-10032). `git rebase -X theirs` gives a
+ * whole conflicting hunk to our commit, so a stale checkpoint erased the star another run had just saved.
+ * With the common base the rule is mergeReviewJson's: nothing there at the base and nothing on our side means
+ * we never touched it. Without a base only the star is recovered, and only when ours lacked the very body it
+ * was read from; anything else could be our own removal.
+ * Deliberately these two groups and not every added field: verdicts and scores have clear and recency rules
+ * of their own above.
+ * @param {object|null|function} base (or a function returning it) {} when the file did not exist at the base; null when the base is unreadable
+ * @returns {string[]} the fields restored
+ */
+function restoreRemotePageFacts(local, remote, base, contentRestored) {
+  if (!_isReview(local) || !_isReview(remote) || local.url !== remote.url) return [];
+  if (![...STAR_FIELDS, 'publishDate', 'dateSource'].some((k) => !_blank(remote[k]) && _blank(local[k]))) return [];
+  if (typeof base === 'function') base = base(); // one more git read, only for a file that lacks something
+  const restored = [];
+  const fill = (fields) => {
+    for (const k of fields) {
+      if (_blank(remote[k]) || !_blank(local[k])) continue;
+      local[k] = JSON.parse(JSON.stringify(remote[k]));
+      restored.push(k);
+    }
+  };
+  const onlyRemoteAddedStar = _blank(local.originalScore) && (base ? _blank(base.originalScore) : contentRestored);
+  const sameStar = !_blank(local.originalScore) && local.originalScore === remote.originalScore;
+  if (!_blank(remote.originalScore) && (onlyRemoteAddedStar || sameStar) && !_starRemovedHere(local, remote)) {
+    fill(STAR_FIELDS);
+    if (remote.scoreSource === remote.originalScoreSource) fill(['scoreSource']); // the label of the star, not of a model score
+    // The flag that asks for a score within this star's band travels with the star.
+    if (onlyRemoteAddedStar && remote.needsRescore === true && remote.rescoreReason === 'late-star-anchor' && local.needsRescore !== true) {
+      for (const k of ['needsRescore', 'rescoreReason', 'rescoreFlaggedAt']) if (!_blank(remote[k])) { local[k] = remote[k]; restored.push(k); }
+    }
+  }
+  if (base && _blank(base.publishDate) && !isIntentionalClear('publishDate', local, remote)) fill(['publishDate']);
+  // A date's source only ever describes that same date.
+  if (base && _blank(base.dateSource) && (local.publishDate || null) === (remote.publishDate || null)) fill(['dateSource']);
+  return restored;
+}
+
 /**
  * Pure reconciliation for one review file after a `-X theirs` rebase.
  * Mutates and returns `local`.
@@ -271,6 +336,8 @@ const SCORE_FIELDS = [
  *   ORIG_HEAD) would make "remote" the pre-correction state and this guard
  *   would resurrect exactly what the correction removed (ship-check 2026-07-23,
  *   Codex finding). The CLI sets this automatically from the ref name.
+ * @param {object|null|function} [opts.base] (or a function returning it) the common ancestor's version of the file ({} when it did not exist there,
+ *   null when git cannot read the ancestor). Lets the stale-checkout guard tell a field only the remote added from one we removed.
  * @returns {{ modified: boolean, notes: string[] }}
  */
 function reconcileProtectedFields(local, remote, ours, opts = {}) {
@@ -463,6 +530,10 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
       for (const field of CONTENT_FIELDS) {
         if (remote[field] !== undefined) local[field] = remote[field];
       }
+      for (const field of FETCH_FAILURE_FIELDS) {
+        if (_blank(remote[field])) delete local[field];
+        else local[field] = remote[field];
+      }
       contentRestoredFromRemote = true;
       modified = true;
       notes.push(`Restored fullText (${remoteText.length} chars) + content fields from remote (stale-checkout guard)`);
@@ -503,6 +574,14 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
         modified = true;
         notes.push(`Restored newer scoring group from ${label}`);
       }
+    }
+  }
+
+  if (staleCheckoutGuard) {
+    const added = restoreRemotePageFacts(local, remote, opts.base || null, contentRestoredFromRemote);
+    if (added.length) {
+      modified = true;
+      notes.push(`Restored page facts only the remote added: ${added.join(', ')}`);
     }
   }
 
@@ -654,6 +733,7 @@ module.exports = {
   MANUAL_FIELDS,
   CONTENT_FIELDS,
   SCORE_FIELDS,
+  STAR_FIELDS,
 };
 
 if (require.main === module) {
@@ -684,6 +764,14 @@ if (require.main === module) {
     );
 
     let restoredCount = 0;
+
+    // The version both sides started from. A shallow clone may not hold it; then the guard falls back to
+    // the rule that needs no base.
+    let baseRef = null;
+    try {
+      baseRef = execSync(`git merge-base ORIG_HEAD ${remoteRef}`, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim() || null;
+    } catch { /* no ORIG_HEAD or no common history */ }
+    if (!baseRef && files.length) process.stderr.write('  No common base readable: only the body and its star can be restored\n');
 
     for (const f of files) {
       try {
@@ -719,7 +807,10 @@ if (require.main === module) {
           // reviews.js passes ORIG_HEAD — there "remote" is the pre-correction
           // local state and the guard would resurrect what the correction removed.
           const staleCheckoutGuard = /^(origin|refs\/remotes)\//.test(remoteRef);
-          ({ modified, notes } = reconcileProtectedFields(local, remote, ours, { staleCheckoutGuard }));
+          ({ modified, notes } = reconcileProtectedFields(local, remote, ours, {
+            staleCheckoutGuard,
+            base: baseRef ? () => committedHistoryFor(f, local, readAt(baseRef)) || {} : null,
+          }));
         }
         for (const n of notes) process.stderr.write(`  ${n} in ${f}\n`);
 

@@ -37,6 +37,7 @@ const { safeWriteReview, preserveFlaggedFields } = require('./lib/review-write-g
 const { namedNonReviewReason } = require('./lib/non-review-url-patterns');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { prefetchDiscoveredArticle } = require('./lib/discovery-prefetch');
+const { captureStarFromTextOrPage } = require('./lib/published-star-capture');
 const { classifyContentTier } = require('./lib/content-quality');
 
 // --help must print usage and exit BEFORE any side effect (BRO-1711).
@@ -343,6 +344,9 @@ async function discoverForOutlet(outletId, config, shows, opts) {
       }
 
       const filePath = path.join(showDir, filename);
+      if (pre && pre.fullText) {
+        captureStarFromTextOrPage(reviewData, pre.html, { show: shows.find((s) => s.id === showId), filePath, sectionOfPage: pre.sectionOfPage === true });
+      }
       saveDiscoveredReviewStub(filePath, reviewData);
       stats.newFiles++;
     }

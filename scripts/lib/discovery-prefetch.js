@@ -29,7 +29,7 @@ function outletEntryFor(outletId) {
  *   (the writer's unknown-outlet guard only refuses text-less files, so body text would defeat it)
  * @param {string} [opts.showId] - for multi-show post section isolation
  * @param {number} [opts.timeoutMs]
- * @returns {Promise<{fullText: string|null, publishDate: string|null, criticName: string|null}>}
+ * @returns {Promise<{fullText: string|null, publishDate: string|null, criticName: string|null, html?: string, sectionOfPage?: boolean}>}
  */
 async function prefetchDiscoveredArticle(url, opts = {}) {
   const empty = { fullText: null, publishDate: null, criticName: opts.criticName || null };
@@ -58,11 +58,13 @@ async function prefetchDiscoveredArticle(url, opts = {}) {
   if (!html || typeof html !== 'string' || html.length < 500) return empty;
 
   let text = '';
+  let sectionOfPage = false; // the page then carries other shows' stars too (BRO-10032)
   let sectionCritic = { creditsSection: false, criticName: null };
   try {
     text = stripTrailingJunk(extractArticleTextFromUrl(html, url, opts.criticName || null) || '') || '';
     if (text && opts.showId) {
       const iso = isolateMultiShowSectionForShowId(url, text, opts.showId);
+      sectionOfPage = iso.action === 'isolated' || iso.action === 'refuse';
       text = iso.action === 'refuse' ? '' : (iso.text || '');
       sectionCritic = sectionCriticFor(url, iso, null);
     }
@@ -80,8 +82,9 @@ async function prefetchDiscoveredArticle(url, opts = {}) {
   return {
     ...(sectionCritic.creditsSection ? { criticOverride: true } : {}),
     fullText: hasBody ? text : null,
-    // Carry raw evidence to the canonical writer before furniture is lost.
-    ...(require('./paywall-detector').detectSubscriberPaywall(html, url).detected ? { html } : {}),
+    // The writer reads what the text loses: a star drawn as images (BRO-10032) and a subscriber wall.
+    html,
+    ...(sectionOfPage ? { sectionOfPage: true } : {}),
     publishDate,
     criticName,
   };
@@ -94,6 +97,7 @@ function applyPrefetch(input, pre) {
   else if (pre && pre.criticName) out.criticName = pre.criticName;
   if (pre && pre.fullText) out.fields.fullText = pre.fullText;
   if (pre && pre.html) out.html = pre.html;
+  if (pre && pre.sectionOfPage) out.sectionOfPage = true;
   if (pre && pre.publishDate) out.fields.publishDate = pre.publishDate;
   return out;
 }
