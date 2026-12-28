@@ -31,3 +31,24 @@ test('multiple losers pick deterministically', () => {
   assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', {}, ['a.json', 'b.json'], get), 'https://a.com/1');
   assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', {}, ['b.json', 'a.json'], get), 'https://a.com/1');
 });
+
+// BRO-10115: bloody-bloody-andrew-jackson-2010 ap--mark-kennedy.json. The settler removed the dead Google-hosted link
+// from the winner; the folded ap--unknown.json still held it and every rebuild published it again.
+test('a link removed from the winner is not inherited back from its duplicate', () => {
+  const url = 'https://www.outlet.com/2015/12/some-other-article/';
+  const loser = { url: 'http://outlet.com/2015/12/some-other-article', duplicateOf: 'w.json' };
+  assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', { url: null, junkUrl: url }, ['l.json'], () => loser), null);
+  // A different link on the duplicate is still a good donor.
+  assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', { url: null, junkUrl: 'https://www.outlet.com/other' }, ['l.json'], () => loser), loser.url);
+});
+test('an aggregator, blocked or gone page on the duplicate is never inherited, and a good second duplicate still is', () => {
+  const blocked = { url: 'https://www.google.com/hostednews/ap/article/ALeqM5jCtp6?docId=D9IR4UN80', duplicateOf: 'w.json' };
+  const roundup = { url: 'https://www.broadwayworld.com/article/Review-Roundup-SOME-SHOW-20101014', duplicateOf: 'w.json' };
+  const gone = { url: 'https://a.com/gone', urlDead: true, urlDeadUrl: 'https://a.com/gone', duplicateOf: 'w.json' };
+  const good = { url: 'https://z.com/review', duplicateOf: 'w.json' };
+  for (const bad of [blocked, roundup, gone]) {
+    assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', { url: null }, ['b.json'], () => bad), null, bad.url);
+    const m = { 'b.json': bad, 'g.json': good };
+    assert.strictEqual(inheritUrlFromDuplicateLosers('w.json', { url: null }, Object.keys(m), (n) => m[n]), good.url);
+  }
+});

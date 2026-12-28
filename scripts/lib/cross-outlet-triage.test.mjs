@@ -138,3 +138,17 @@ test('BRO-9811: a roundup page excluded from scoring is not an attribution suspe
     }
   });
 }
+
+test('BRO-9811: a review waiting for a score is vouched for by the critic\'s one other review at that outlet', () => {
+  const { buildRepeatAppearances } = require('./cross-outlet-triage.js');
+  const row = (showId, outletId, criticName = 'Diandra Rivera') => ({ showId, outletId, criticName });
+  const canon = (id) => (id === 'new-york-theatre-guide' ? 'nytg' : id);
+  const writes = (rows, showId) => buildRepeatAppearances(rows, canon)('nytg', 'Diandra Rivera', showId);
+  // The judged file is not published yet; the one row is another show.
+  assert.equal(writes([row('smart-people', 'new-york-theatre-guide')], 'these-paper-bullets'), true);
+  // The one row IS the judged file: no evidence (Carmen, parterre-box--david-salazar).
+  assert.equal(writes([row('these-paper-bullets', 'nytg')], 'these-paper-bullets'), false);
+  assert.equal(writes([row('these-paper-bullets', 'nytg'), row('smart-people', 'nytg')], 'these-paper-bullets'), true);
+  // Reviews at another outlet, or by another critic, prove nothing.
+  assert.equal(writes([row('smart-people', 'diandra-reviews-it-all'), row('smart-people', 'nytg', 'Someone Else')], 'these-paper-bullets'), false);
+});

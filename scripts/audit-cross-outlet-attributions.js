@@ -14,7 +14,7 @@
  *   2. source is aggregator-derived (bww-roundup / show-score* / dtli /
  *      playbill-verdict / outlet-listing-poller)
  *   3. no stored fullText backs the byline
- *   4. the critic appears at this outlet at most once in reviews.json
+ *   4. reviews.json shows no OTHER review by this critic at this outlet
  *      (legit syndication/freelancing shows repeat appearances)
  *
  * BOTH scans share ONE exclusion predicate, scripts/lib/cross-outlet-triage.js.
@@ -80,7 +80,7 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { getTier } = require('./lib/outlet-tiers');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
-const { isTriagedOut, makeOutletCanonicalizer, bylineConfirmedInFullText, setAsidePageConfirmsByline } = require('./lib/cross-outlet-triage');
+const { isTriagedOut, makeOutletCanonicalizer, bylineConfirmedInFullText, setAsidePageConfirmsByline, buildRepeatAppearances } = require('./lib/cross-outlet-triage');
 const { explainExclusion } = require('./lib/review-guards');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { buildEvidencedDefaultHomes } = require('./lib/default-critic-home');
@@ -155,11 +155,7 @@ const defaultOf = buildEvidencedDefaultHomes(registryDoc, reviews);
     .map(([oid, e]) => `${oid}|${e.defaultCritic}`);
   if (dropped.length) console.error(`ignoring ${dropped.length} registry defaultCritic(s) with no reviews at their own outlet: ${dropped.join(', ')}`);
 }
-const perOutletCritic = new Map();
-for (const r of reviews) {
-  const key = `${canonOutlet(r.outletId)}||${r.criticName}`;
-  perOutletCritic.set(key, (perOutletCritic.get(key) || 0) + 1);
-}
+const writesForOutlet = buildRepeatAppearances(reviews, canonOutlet);
 
 const INCLUDE_FULLTEXT = process.argv.includes('--include-fulltext');
 const PLAYBILL_BLEED = process.argv.includes('--playbill-bleed');
@@ -243,7 +239,7 @@ if (PLAYBILL_BLEED) {
       const homes = defaultOf.get(criticName) || [];
       const canonId = canonOutlet(outletId);
       if (!homes.length || homes.includes(canonId)) continue;
-      if ((perOutletCritic.get(`${canonId}||${criticName}`) || 0) > 1) continue;
+      if (writesForOutlet(canonId, criticName, showId)) continue;
 
       if (INCLUDE_FULLTEXT) {
         if (!d.fullText) continue;

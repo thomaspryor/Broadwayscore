@@ -170,7 +170,32 @@ function setAsidePageConfirmsByline(d, registryDoc) {
   return byNamePattern(d.criticName, '(?:^|\\n)\\s*by\\s+')?.test(d.wrongFullText.slice(0, LEADING_BYLINE_CHARS)) === true;
 }
 
+/**
+ * "Does this critic write for this outlet anyway?", from the published reviews.
+ *
+ * The rule is one published review BESIDES the file being judged. It used to be written as "more than one row in
+ * reviews.json", which assumes the judged file is one of the rows. A review waiting for a score is not in reviews.json,
+ * so its critic's one other review there was mistaken for the file itself and the pairing was reported (BRO-9811:
+ * these-paper-bullets-off-broadway-2015 nytg--diandra-rivera, whose Smart People review for the same outlet is live).
+ *
+ * @param {Array<{showId:string, outletId:string, criticName:string}>} reviews published reviews
+ * @param {(id:string)=>string} canonOutlet
+ * @returns {(canonId:string, criticName:string, showId:string) => boolean}
+ */
+function buildRepeatAppearances(reviews, canonOutlet) {
+  const showsOf = new Map();
+  for (const r of reviews) {
+    const key = `${canonOutlet(r.outletId)}||${r.criticName}`;
+    if (!showsOf.has(key)) showsOf.set(key, []);
+    showsOf.get(key).push(r.showId);
+  }
+  return (canonId, criticName, showId) => {
+    const shows = showsOf.get(`${canonId}||${criticName}`) || [];
+    return shows.length > 1 || (shows.length === 1 && shows[0] !== showId);
+  };
+}
+
 module.exports = {
   makeOutletCanonicalizer, isTriagedOut, hasApprovedCriticName,
-  bylineConfirmedInFullText, setAsidePageConfirmsByline,
+  bylineConfirmedInFullText, setAsidePageConfirmsByline, buildRepeatAppearances,
 };

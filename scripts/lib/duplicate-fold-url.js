@@ -5,6 +5,23 @@
  *
  * Pure: callers pass a loader so this is unit-testable without the filesystem.
  */
+'use strict';
+
+/**
+ * Why a loser's url must not be handed to the winner, or null when it may (BRO-10115).
+ *
+ * The junk-page settler removes a wrong link from a review (url -> junkUrl). Its folded duplicate still held the same
+ * link, so every rebuild put it straight back on the site. A link that is itself an aggregator, listing or otherwise
+ * blocked page, or one already marked as gone, is no better as an inherited link than as the review's own.
+ */
+function refuseInheritedUrl(url, winner, loser) {
+  const { canonicalizeUrlForDedup } = require('./review-guards');
+  const page = (u) => canonicalizeUrlForDedup(u.trim()).replace(/^https?:\/\/(?:www\.)?/i, '');
+  if (typeof winner.junkUrl === 'string' && winner.junkUrl.trim() && page(winner.junkUrl) === page(url)) return 'removed-from-winner';
+  if (require('./review-url-dead').urlDeadActive(loser)) return 'dead';
+  if (require('./review-slot-guards').isAggregatorPageUrl(url)) return 'aggregator-page';
+  return null;
+}
 
 /**
  * @param {string} winnerFile basename of the winning review-text file
@@ -22,6 +39,7 @@ function inheritUrlFromDuplicateLosers(winnerFile, winnerData, siblingFiles, loa
     const d = load(name);
     if (!d || d.duplicateOf !== winnerFile) continue;
     if (typeof d.url !== 'string' || !/^https?:\/\//i.test(d.url.trim())) continue;
+    if (refuseInheritedUrl(d.url.trim(), winnerData, d)) continue;
     urls.push(d.url.trim());
   }
   if (urls.length === 0) return null;
@@ -29,4 +47,4 @@ function inheritUrlFromDuplicateLosers(winnerFile, winnerData, siblingFiles, loa
   return urls.sort()[0];
 }
 
-module.exports = { inheritUrlFromDuplicateLosers };
+module.exports = { refuseInheritedUrl, inheritUrlFromDuplicateLosers };
