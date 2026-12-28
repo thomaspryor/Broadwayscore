@@ -7,6 +7,8 @@
  * so the logged-in browser never ran (romeo-juliet-2024, showstopper). Archive.org
  * stays available as the later fallback tier.
  */
+const { COOKIE_PROBES } = require('./cookie-probes');
+
 const LIVE_FIRST_WITH_COOKIES = /^https?:\/\/(?:www\.)?thestage\.co\.uk\//i;
 
 const isLiveFirst = (url, hasCookiesLoaded) => !!hasCookiesLoaded && LIVE_FIRST_WITH_COOKIES.test(url || '');
@@ -23,6 +25,14 @@ function pinLiveFirst(chain, url, hasCookiesLoaded, builtChain = chain) {
   return live.length ? [...live, ...chain.filter(t => t.id !== 'playwright')] : chain;
 }
 
+/**
+ * The Stage sometimes answers a saved login with the reader's account page (200, no
+ * article, canonical = home page, reader's name in <title>). It must be refused before
+ * the title can reach the public log, an archive or the review file.
+ */
+const isStageAccountPage = (url, html) =>
+  LIVE_FIRST_WITH_COOKIES.test(url || '') && COOKIE_PROBES.thestage.accountMarker.test(html || '');
+
 function shouldArchiveFirst({ url, hasCookiesLoaded, forceArchiveFirst, archiveOrgDisabledForBatch,
   archiveFirstExplicitlyDisabled, isArchiveFirstSite, archiveFirstDefault, isOldReview }) {
   if (isLiveFirst(url, hasCookiesLoaded)) return false;
@@ -31,4 +41,4 @@ function shouldArchiveFirst({ url, hasCookiesLoaded, forceArchiveFirst, archiveO
   return !!((!archiveFirstExplicitlyDisabled && isArchiveFirstSite) || (archiveFirstDefault && isOldReview));
 }
 
-module.exports = { shouldArchiveFirst, pinLiveFirst, isLiveFirst };
+module.exports = { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage };

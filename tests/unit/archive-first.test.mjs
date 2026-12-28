@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { shouldArchiveFirst, pinLiveFirst } = require('../../scripts/lib/archive-first.js');
+const { shouldArchiveFirst, pinLiveFirst, isStageAccountPage } = require('../../scripts/lib/archive-first.js');
 
 const stage = 'https://www.thestage.co.uk/reviews/romeo-juliet-review';
 const base = { hasCookiesLoaded: true, forceArchiveFirst: false, archiveOrgDisabledForBatch: false,
@@ -30,13 +30,21 @@ test('the learned tier order cannot put Wayback ahead of the logged-in browser',
   const learned = require('../../scripts/config/domain-tier-order.json');
   const order = (learned['thestage.co.uk'] || learned.domains?.['thestage.co.uk'] || ['archive-cdx-final', 'playwright']);
   const chain = order.map(id => ({ id }));
-  const out = pinLiveFirst(chain, stage, true).map(t => t.id);
+  const built = chain.some(t => t.id === 'playwright') ? chain : [...chain, { id: 'playwright' }];
+  const out = pinLiveFirst(chain, stage, true, built).map(t => t.id);
   assert.equal(out[0], 'playwright');
-  assert.deepEqual([...out].sort(), [...order].sort());
+  assert.deepEqual([...out].sort(), built.map(t => t.id).sort());
   assert.deepEqual(pinLiveFirst(chain, stage, false), chain);
 });
 
 test('a learned skip of playwright is restored for live-first URLs', () => {
   const built = [{ id: 'archive-cdx-final' }, { id: 'playwright' }];
   assert.deepEqual(pinLiveFirst([built[0]], stage, true, built).map(t => t.id), ['playwright', 'archive-cdx-final']);
+});
+
+test('The Stage account page is refused; an article page and other sites are not', () => {
+  const account = '<link rel="canonical" href="https://www.thestage.co.uk/"><title>A Reader</title>';
+  assert.equal(isStageAccountPage(stage, account), true);
+  assert.equal(isStageAccountPage(stage, `<link rel="canonical" href="${stage}">`), false);
+  assert.equal(isStageAccountPage('https://a.com/x', account), false);
 });

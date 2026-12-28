@@ -708,7 +708,7 @@ const { clearFailureFlags } = require('./lib/clear-failure-flags');
 const { clearAutomatedTextRejectionOnRefetch, isRejectedRefetchOnHold } = require('./lib/stale-automated-text-verdict');
 const { neutralizeStaleFlagsOnBodyReplacement } = require('./lib/stale-flag-neutralization');
 const { emitStage } = require('./lib/stage-latency');
-const { shouldArchiveFirst, pinLiveFirst, isLiveFirst } = require('./lib/archive-first');
+const { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage } = require('./lib/archive-first');
 
 // Outlet-specific Playwright wait configurations
 // Some outlets render content via JS and need specific selectors/waits
@@ -1081,6 +1081,11 @@ async function fetchWithPlaywright(url, review) {
       // Check for blocking/CAPTCHA
       if (isBlocked(html)) {
         throw new Error('CAPTCHA or access blocked');
+      }
+
+      // Before the paywall and title checks: this page's title is a person's name (BRO-10005).
+      if (isStageAccountPage(url, html)) {
+        throw new Error('The Stage served an account page instead of the article');
       }
 
       // Check for paywall text (not fully logged in)
@@ -3479,7 +3484,7 @@ function buildTierContext(review) {
   // NOT scraper_garbage — many got garbage FROM archive.org, so archive-first creates a loop
   const forceArchiveFirst = ['paywall', 'partial_text'].includes(reason);
   // Only skip direct scrapers for paywall if we DON'T have cookies (cookies = try Playwright first)
-  const skipDirectScrapers = reason === 'paywall' && !getPaywallCredentials(url)?.email && !isLiveFirst(url, hasCookiesLoaded);
+  const skipDirectScrapers = reason === 'paywall' && !getPaywallCredentials(url)?.email;
   const enableBrowserbase = reason === 'bot_blocked' || reason === 'url_content_mismatch' || reason === 'route_capped';
 
   const isArchiveFirst = shouldArchiveFirst({
@@ -3494,6 +3499,7 @@ function buildTierContext(review) {
     isKnownBlocked,
     hasCookiesLoaded,
     isArchiveFirst,
+    isLiveFirst: isLiveFirst(url, hasCookiesLoaded),
     hasPaywallCreds,
     // Reason-aware routing signals
     skipDirectScrapers,
@@ -3609,7 +3615,8 @@ function buildTierChain(ctx, review) {
       method: 'playwright',
       label: 'Playwright with stealth',
       shouldRun: () => {
-        if (ctx.skipDirectScrapers) return false;
+        // Only the logged-in browser ignores the paywall skip; paid tiers stay skipped (BRO-10005).
+        if (ctx.skipDirectScrapers && !ctx.isLiveFirst) return false;
         return !ctx.isKnownBlocked || ctx.hasCookiesLoaded;
       },
       skipMessage: 'Skipped (known-blocked site, no cookies)',
