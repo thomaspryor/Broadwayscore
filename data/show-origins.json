@@ -16,8 +16,8 @@
       "other",
       "original"
     ],
-    "count": 919,
-    "updatedAt": "2026-12-21T16:01:20.353Z"
+    "count": 950,
+    "updatedAt": "2026-12-28T17:14:59.987Z"
   },
   "shows": {
     "110-in-the-shade-2007": {
@@ -2022,6 +2022,65 @@
       "originalKind": "invented",
       "originalKindNote": "fictional family drama"
     },
+    "american-utopia-2019": {
+      "title": "David Byrne's American Utopia",
+      "openingDate": "2019-10-20",
+      "path": [
+        "international",
+        "regional-us"
+      ],
+      "pathNote": "2018 world tour opened in Copenhagen and played Europe/other international stops before the 2019 Boston Emerson Colonial Theatre pre-Broadway run.",
+      "source": "music-catalog",
+      "sourceTitle": "American Utopia",
+      "confidence": "high",
+      "evidence": [
+        "https://www.nonesuch.com/journal/david-byrne-announces-world-tour-coincide-new-album-american-utopia-2018-01-16",
+        "https://www.nonesuch.com/journal/david-byrne-american-utopia-coming-broadway-october-2019-05-17"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "music-catalog",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "international"
+        ],
+        "source": "music-catalog"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium"
+    },
+    "american-utopia-2021": {
+      "title": "David Byrne's American Utopia",
+      "openingDate": "2021-10-17",
+      "path": [
+        "regional-us"
+      ],
+      "pathNote": "2019 pre-Broadway engagement at the Emerson Colonial Theatre in Boston; this 2021 St. James Theatre run is a return engagement of that same Broadway staging.",
+      "source": "music-catalog",
+      "sourceTitle": "David Byrne song catalog",
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/american-utopia-526748",
+        "https://playbill.com/article/david-byrnes-american-utopia-opens-on-broadway-october-17"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [],
+        "source": "music-catalog"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium"
+    },
     "amour-2002": {
       "title": "Amour",
       "openingDate": "2002-10-20",
@@ -2046,6 +2105,26 @@
         "model": "gemini-2.5-flash"
       },
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed"
+    },
+    "an-act-of-god-2015": {
+      "title": "An Act of God",
+      "openingDate": "2015-05-28",
+      "path": [],
+      "pathNote": "Direct Broadway premiere in 2015; no earlier staged production of this same staging found.",
+      "source": "book",
+      "sourceTitle": "The Last Testament: A Memoir by God",
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/an-act-of-god-499263",
+        "https://www.concordtheatricals.com/p/60434/an-act-of-god"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "book",
+        "model": "gemini-3.5-flash-lite"
+      }
     },
     "an-act-of-god-2016": {
       "title": "An Act of God",
@@ -5324,6 +5403,32 @@
       "originalKind": "true-story",
       "originalKindNote": "fictionalized life of real Cyrano de Bergerac"
     },
+    "dame-edna-back-with-a-vengeance-2004": {
+      "title": "Dame Edna: Back with a Vengeance",
+      "openingDate": "2004-11-21",
+      "path": [
+        "regional-us"
+      ],
+      "pathNote": "San Francisco (Curran Theatre, 2004) before Broadway.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.playbill.com/article/dame-edna-back-with-a-vengeance-begins-pre-broadway-run-in-san-francisco-aug-31-com-121665",
+        "https://www.playbill.com/article/diva-talk-catching-up-with-bernadette-peters-plus-a-q-a-with-barbara-cook-com-120761"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "invented",
+      "originalKindNote": "Dame Edna persona is fictional"
+    },
     "dames-at-sea-2015": {
       "title": "Dames at Sea",
       "openingDate": "2015-10-22",
@@ -5697,6 +5802,32 @@
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed",
       "originalKind": "true-story",
       "originalKindNote": "Willy Brandt and Günter Guillaume affair"
+    },
+    "derren-brown-secret-2019": {
+      "title": "Derren Brown: Secret",
+      "openingDate": "2019-09-15",
+      "path": [
+        "off-broadway"
+      ],
+      "pathNote": "Atlantic Theater Company, 2017.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/derren-brown-secret-522958",
+        "https://playbill.com/article/derren-brown-secret-to-play-on-broadway-this-fall"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "off-broadway"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "invented",
+      "originalKindNote": "mind-reading/illusion show, not a biography"
     },
     "design-for-living-2001": {
       "title": "Design For Living",
@@ -6156,6 +6287,30 @@
       "originalKind": "invented",
       "originalKindNote": "fictional post-release drama"
     },
+    "dr-seuss-how-the-grinch-stole-christmas-2006": {
+      "title": "Dr. Seuss' How the Grinch Stole Christmas!",
+      "openingDate": "2006-11-08",
+      "path": [
+        "regional-us"
+      ],
+      "pathNote": "Children's Theatre Company, Minneapolis (1994) → Old Globe Theatre, San Diego (1998)",
+      "source": "book",
+      "sourceTitle": "How the Grinch Stole Christmas!",
+      "confidence": "high",
+      "evidence": [
+        "https://childrenstheatre.org/about-us/production-history/",
+        "https://www.playbill.com/article/lion-king-star-will-don-green-fur-for-broadways-grinch-musical-com-134706"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "book",
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
     "dr-seuss-how-the-grinch-stole-christmas-2007": {
       "title": "Dr. Seuss' How the Grinch Stole Christmas!",
       "openingDate": "2007-11-09",
@@ -6310,6 +6465,26 @@
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed",
       "originalKind": "invented",
       "originalKindNote": "fictional women in Liberia during war"
+    },
+    "elf-2010": {
+      "title": "Elf",
+      "openingDate": "2010-11-14",
+      "path": [],
+      "pathNote": "Broadway direct in 2010; no earlier staged productions found.",
+      "source": "film",
+      "sourceTitle": "Elf",
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-show/elf-488283",
+        "https://www.ibdb.com/broadway-production/elf-488284"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "film",
+        "model": "gemini-3.5-flash-lite"
+      }
     },
     "elf-2012": {
       "title": "Elf",
@@ -7395,6 +7570,35 @@
       "originalKind": "invented",
       "originalKindNote": "poetic ensemble of fictional women"
     },
+    "forever-tango-2013": {
+      "title": "Forever Tango",
+      "openingDate": "2013-07-14",
+      "path": [],
+      "pathNote": null,
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/forever-tango-494813",
+        "https://www.playbill.com/production/forever-tango-walter-kerr-theatre-vault-0000014017"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "true-story",
+      "originalKindNote": "the birth of tango in Argentina"
+    },
     "fortunes-fool-2002": {
       "title": "Fortune's Fool",
       "openingDate": "2002-04-02",
@@ -7472,6 +7676,73 @@
       },
       "originalKind": "invented",
       "originalKindNote": "fictional two-person relationship drama"
+    },
+    "freestyle-love-supreme-2019": {
+      "title": "Freestyle Love Supreme",
+      "openingDate": "2019-10-02",
+      "path": [
+        "off-broadway",
+        "london",
+        "international"
+      ],
+      "pathNote": "Ars Nova (2004); Edinburgh Festival Fringe (2005); Melbourne International Comedy Festival (2006); Montreal Just for Laughs Festival (2006); Ars Nova at Greenwich House Theater (2019) before Broadway.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "medium",
+      "evidence": [
+        "https://shubert.nyc/press/freestyle-love-supreme-comes-to-broadway/",
+        "https://www.theatermania.com/shows/new-york-city-theater/off-off-broadway/freestyle-love-supreme_107400/"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "off-broadway"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "off-broadway",
+          "international"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "invented",
+      "originalKindNote": "improvised rap comedy show"
+    },
+    "freestyle-love-supreme-2021": {
+      "title": "Freestyle Love Supreme",
+      "openingDate": "2021-10-19",
+      "path": [
+        "off-broadway"
+      ],
+      "pathNote": "Ars Nova’s Greenwich House Theater, New York (2019); the 2021 Booth Theatre production was a return engagement of that staging.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/freestyle-love-supreme-531879",
+        "https://playbill.com/article/lin-manuel-mirandas-freestyle-love-supreme-opens-february-12"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "off-broadway"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "invented",
+      "originalKindNote": "improvised rap comedy show"
     },
     "frostnixon-2007": {
       "title": "Frost/Nixon",
@@ -7898,6 +8169,42 @@
           "regional-us"
         ],
         "source": "book"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium"
+    },
+    "girl-from-the-north-country-2020": {
+      "title": "Girl From The North Country",
+      "openingDate": "2020-03-05",
+      "path": [
+        "london",
+        "off-broadway",
+        "international"
+      ],
+      "pathNote": "The Old Vic (2017) → Noël Coward Theatre / West End (2017–18) → The Public Theater (2018) → Royal Alexandra Theatre, Toronto (2019) → Gielgud Theatre / West End (2019–20).",
+      "source": "music-catalog",
+      "sourceTitle": "Bob Dylan song catalog",
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/girl-from-the-north-country-534369",
+        "https://shubert.nyc/press/casting-announced-for-girl-from-the-north-country/"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "london",
+          "off-broadway",
+          "international"
+        ],
+        "source": "music-catalog",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "london",
+          "off-broadway"
+        ],
+        "source": "music-catalog"
       },
       "resolvedBy": "gpt-5.4-mini:medium"
     },
@@ -10178,6 +10485,40 @@
       },
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed"
     },
+    "irving-berlins-white-christmas-2008": {
+      "title": "Irving Berlin's White Christmas",
+      "openingDate": "2008-11-23",
+      "path": [
+        "regional-us",
+        "international"
+      ],
+      "pathNote": "The Muny, St. Louis (2000) → Curran Theatre, San Francisco (2004) → San Francisco (2005) → Los Angeles (2005) → Boston (2005) → Detroit (2006) → St. Paul (2006) → Theatre Royal Plymouth / Mayflower Southampton (2006) → Edinburgh Playhouse /",
+      "source": "film",
+      "sourceTitle": "White Christmas",
+      "confidence": "medium",
+      "evidence": [
+        "https://www.ibdb.com/broadway-show/irving-berlins-white-christmas-480730",
+        "https://en.wikipedia.org/wiki/White_Christmas_(musical)"
+      ],
+      "needsReview": "pathNote names london stops the route codes leave out",
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "regional-us",
+          "international"
+        ],
+        "source": "film",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "film"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium"
+    },
     "irving-berlins-white-christmas-2009": {
       "title": "Irving Berlin's White Christmas",
       "openingDate": "2009-11-22",
@@ -10353,6 +10694,38 @@
       "originalKind": "invented",
       "originalKindNote": "backstage comedy with fictional characters"
     },
+    "jackie-mason-freshly-squeezed-2005": {
+      "title": "Jackie Mason: Freshly Squeezed",
+      "openingDate": "2005-03-23",
+      "path": [
+        "regional-us",
+        "international"
+      ],
+      "pathNote": "Chicago (2004), then Montreal and Toronto (2004), then a pre-Broadway U.S. tour through Atlanta, Indianapolis, Columbus, Cleveland, Pittsburgh, Baltimore, Washington D.C., Philadelphia, Los Angeles, San Diego, and Miami before the Broadway ",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "medium",
+      "evidence": [
+        "https://playbill.com/article/on-my-own-jackie-mason-is-back-on-broadway-with-new-solo-freshly-squeezed-com-124560",
+        "https://www.ibdb.com/broadway-production/jackie-mason-freshly-squeezed-392187"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "true-story",
+      "originalKindNote": "solo comic memoir material"
+    },
     "jackie-masons-laughing-room-only-2003": {
       "title": "Jackie Mason's Laughing Room Only",
       "openingDate": "2003-11-19",
@@ -10457,6 +10830,63 @@
         "model": "gemini-2.5-flash"
       },
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed"
+    },
+    "jay-johnson-the-two-and-only-2006": {
+      "title": "Jay Johnson: The Two and Only",
+      "openingDate": "2006-09-28",
+      "path": [
+        "off-broadway",
+        "regional-us"
+      ],
+      "pathNote": "Atlantic Theater Company (2004) → Brentwood Theatre, Los Angeles (2006) → Colony Theatre, Burbank (2006) → American Repertory Theatre, Cambridge (2006).",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/jay-johnson-the-two-and-only--408471",
+        "https://www.broadwayworld.com/article/JAY-JOHNSON-THE-TWO-AND-ONLY-to-Play-Brentwood-Theatre-in-LA-PreBroadway-20060103"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "off-broadway",
+          "regional-us"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "true-story",
+      "originalKindNote": "autobiographical ventriloquist show"
+    },
+    "jeff-ross-take-a-banana-for-the-ride-2025": {
+      "title": "Jeff Ross: Take a Banana for the Ride",
+      "openingDate": "2025-08-18",
+      "path": [],
+      "pathNote": "Direct Broadway production; no earlier staged production of this show led to the Broadway run.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/jeff-ross-take-a-banana-for-the-ride-543193",
+        "https://www.broadwaynews.com/how-roastmaster-jeff-ross-chose-the-title-for-his-new-broadway-show/"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "true-story",
+      "originalKindNote": "one-man show with personal stories"
     },
     "jekyll-and-hyde-2013": {
       "title": "Jekyll & Hyde",
@@ -10906,6 +11336,38 @@
       },
       "resolvedBy": "gpt-5.4-mini:medium",
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed"
+    },
+    "kiki-herb-alive-on-broadway-2006": {
+      "title": "Kiki & Herb: Alive on Broadway",
+      "openingDate": "2006-08-15",
+      "path": [
+        "off-broadway",
+        "regional-us"
+      ],
+      "pathNote": "Cherry Lane Theatre, New York (2003); Wilma Theatre, Philadelphia preview performances before Broadway (2006). ([playbill.com](https://playbill.com/venue/cherry-lane-theatre-1924-new-york?utm_source=openai))",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "medium",
+      "evidence": [
+        "https://playbill.com/venue/cherry-lane-theatre-1924-new-york",
+        "https://en.wikipedia.org/wiki/Kiki_and_Herb"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "off-broadway"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "invented",
+      "originalKindNote": "fictional cabaret characters"
     },
     "kimberly-akimbo-2022": {
       "title": "Kimberly Akimbo",
@@ -11373,6 +11835,28 @@
       "originalKind": "invented",
       "originalKindNote": "comic monologues and sketches"
     },
+    "laugh-whore-2004": {
+      "title": "Laugh Whore",
+      "openingDate": "2004-10-24",
+      "path": [],
+      "pathNote": "Direct Broadway run; no earlier staged production of this same staging.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/laugh-whore-384287",
+        "https://www.ibdb.com/broadway-show/laugh-whore-384286"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "true-story",
+      "originalKindNote": "one-man autobiographical comedy"
+    },
     "leap-of-faith-2012": {
       "title": "Leap of Faith",
       "openingDate": "2012-04-26",
@@ -11684,6 +12168,30 @@
         "model": "gemini-2.5-flash"
       },
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed"
+    },
+    "let-it-be-2013": {
+      "title": "Let It Be",
+      "openingDate": "2013-07-24",
+      "path": [
+        "london"
+      ],
+      "pathNote": "West End production at the Prince of Wales Theatre in 2012–2013, then Broadway in 2013.",
+      "source": "music-catalog",
+      "sourceTitle": "The Beatles' song catalog",
+      "confidence": "high",
+      "evidence": [
+        "https://officiallondontheatre.com/show/let-it-be-139684/",
+        "https://www.ibdb.com/broadway-production/let-it-be-494772"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "london"
+        ],
+        "source": "music-catalog",
+        "model": "gemini-3.5-flash-lite"
+      }
     },
     "liberation-2025": {
       "title": "Liberation",
@@ -12100,6 +12608,42 @@
       "originalKind": "invented",
       "originalKindNote": "fictional family secrets drama"
     },
+    "lost-lear-2027": {
+      "title": "Lost Lear",
+      "openingDate": "2027-04-23",
+      "path": [
+        "international",
+        "regional-us",
+        "london"
+      ],
+      "pathNote": "Riverbank Arts Centre, Newbridge (preview, 2022) → Dublin Theatre Festival / Project Arts Centre (premiere, 2022) → Mermaid Arts Centre, Bray (2022) → Irish tour incl. The Everyman, Westival, Town Hall Theatre, Project Arts Centre, The Hawk",
+      "source": "play",
+      "sourceTitle": "King Lear",
+      "confidence": "high",
+      "evidence": [
+        "https://www.dancolley.com/theatre/lostlear?itemId=rqimd9ud1rh8tk7xsrqbzeclrbbg9s",
+        "https://www.dancolley.com/upcoming-2"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "international",
+          "regional-us"
+        ],
+        "source": "other",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "international",
+          "regional-us",
+          "london"
+        ],
+        "source": "play"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium"
+    },
     "love-letters-2014": {
       "title": "Love Letters",
       "openingDate": "2014-09-18",
@@ -12369,6 +12913,41 @@
       },
       "originalKind": "invented",
       "originalKindNote": "Shakespeare tragedy about fictional regicide ([ibdb.com](https://www.ibdb.com/broadway-production/macbeth-532512?utm_sou"
+    },
+    "macbeth-ethel-barrymore-2013": {
+      "title": "Macbeth",
+      "openingDate": "2013-04-21",
+      "path": [
+        "international",
+        "off-broadway"
+      ],
+      "pathNote": "National Theatre of Scotland at Tramway, Glasgow (2012); Lincoln Center Festival at the Rose Theater, New York (2012).",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.nationaltheatrescotland.com/past-performances/macbeth",
+        "https://www.playbill.com/article/broadway-box-office-will-open-march-18-for-alan-cummings-one-man-macbeth-com-203475"
+      ],
+      "needsReview": "pathNote names london stops the route codes leave out",
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "international"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "international"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "invented",
+      "originalKindNote": "Shakespeare tragedy about fictional regicide"
     },
     "machinal-2014": {
       "title": "Machinal",
@@ -12999,6 +13578,35 @@
       "originalKind": "invented",
       "originalKindNote": "Greek mythic tragedy"
     },
+    "melissa-etheridge-my-window-2023": {
+      "title": "Melissa Etheridge: My Window",
+      "openingDate": "2023-09-28",
+      "path": [
+        "off-broadway"
+      ],
+      "pathNote": "New World Stages (2022 world premiere Off-Broadway)",
+      "source": "music-catalog",
+      "sourceTitle": "Melissa Etheridge song catalog",
+      "confidence": "high",
+      "evidence": [
+        "https://playbill.com/article/melissa-etheridge-my-window-will-play-limited-broadway-engagement",
+        "https://playbill.com/venue/new-world-stages-stage-1-coms-0000036049"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "off-broadway"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium"
+    },
     "memphis-2009": {
       "title": "Memphis",
       "openingDate": "2009-10-19",
@@ -13139,6 +13747,28 @@
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed",
       "originalKind": "true-story",
       "originalKindNote": "autobiographical solo show"
+    },
+    "mike-tyson-undisputed-truth-2012": {
+      "title": "Mike Tyson: Undisputed Truth",
+      "openingDate": "2012-08-02",
+      "path": [],
+      "pathNote": "Broadway direct in 2012; no earlier staged productions found.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/mike-tyson-undisputed-truth-493055",
+        "https://www.ibdb.com/broadway-show/mike-tyson-undisputed-truth-493054"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "true-story",
+      "originalKindNote": "Mike Tyson’s autobiographical one-man show"
     },
     "million-dollar-quartet-2010": {
       "title": "Million Dollar Quartet",
@@ -15231,6 +15861,37 @@
       "originalKind": "true-story",
       "originalKindNote": "Boris Berezovsky and Putin rise"
     },
+    "penn-teller-on-broadway-2015": {
+      "title": "Penn & Teller on Broadway",
+      "openingDate": "2015-07-12",
+      "path": [
+        "regional-us"
+      ],
+      "pathNote": "Developed from Penn & Teller’s Las Vegas residency at the Rio All-Suite Hotel & Casino (2001–2015) before the 2015 Broadway run.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "medium",
+      "evidence": [
+        "https://playbill.com/article/penn-tellers-return-to-broadway-sets-july-12-opening-night-com-350113",
+        "https://www.ibdb.com/broadway-production/penn-teller-on-broadway-500015"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "invented",
+      "originalKindNote": "magic variety show, not a biographical story"
+    },
     "peter-and-the-starcatcher-2012": {
       "title": "Peter and the Starcatcher",
       "openingDate": "2012-04-15",
@@ -16840,6 +17501,28 @@
       },
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed"
     },
+    "shatners-world-2012": {
+      "title": "Shatner's World: We Just Live in It",
+      "openingDate": "2012-02-16",
+      "path": [],
+      "pathNote": "Broadway direct in 2012; no earlier staged productions found.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/shatners-world-we-just-live-in-it-491532",
+        "https://playbill.com/production/shatners-world-we-just-live-in-it-music-box-theatre-vault-0000013866"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "true-story",
+      "originalKindNote": "William Shatner autobiographical solo show"
+    },
     "she-loves-me-2016": {
       "title": "She Loves Me",
       "openingDate": "2016-03-17",
@@ -17277,6 +17960,104 @@
       "resolvedBy": "gpt-5.4-mini:medium",
       "originalKind": "invented",
       "originalKindNote": "fictional ex-lovers drama"
+    },
+    "slavas-snowshow-2008": {
+      "title": "Slava's Snowshow",
+      "openingDate": "2008-12-07",
+      "path": [
+        "international",
+        "london",
+        "off-broadway"
+      ],
+      "pathNote": "Moscow world premiere (1993) → Edinburgh Festival/UK premiere (1994) → Old Vic, London (1997–98) → Union Square Theatre, New York (2004–2007) before Broadway (2008).",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "medium",
+      "evidence": [
+        "https://officiallondontheatre.com/news/slavas-snowshow-returns-to-southbank-393760/",
+        "https://playbill.com/article/cue-the-blizzard-slavas-snowshow-makes-broadway-premiere-dec-2-com-155636"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "international",
+          "london",
+          "off-broadway"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "international",
+          "off-broadway"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "invented",
+      "originalKindNote": "wordless clown fantasia"
+    },
+    "slavas-snowshow-2019": {
+      "title": "Slava's Snowshow",
+      "openingDate": "2019-11-14",
+      "path": [
+        "international",
+        "london",
+        "off-broadway"
+      ],
+      "pathNote": "Moscow world premiere (1993), then UK runs in Edinburgh and the Old Vic (1996–97), then Off-Broadway at the Union Square Theatre (2004), with a later Toronto engagement in 2018 before the 2019 Broadway return. ([en.wikipedia.org](https://en",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "medium",
+      "evidence": [
+        "https://en.wikipedia.org/wiki/Slava%27s_Snowshow",
+        "https://www.ibdb.com/broadway-production/slavas-snowshow-523929"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "london",
+          "off-broadway"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "invented",
+      "originalKindNote": "wordless clown fantasia"
+    },
+    "slave-play-2019": {
+      "title": "Slave Play",
+      "openingDate": "2019-10-06",
+      "path": [
+        "off-broadway"
+      ],
+      "pathNote": "New York Theatre Workshop, 2018.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/slave-play-523147",
+        "https://www.ibdb.com/broadway-production/slave-play-523147"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [
+          "off-broadway"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "invented",
+      "originalKindNote": "fictional contemporary drama"
     },
     "slave-play-2021": {
       "title": "Slave Play",
@@ -18690,6 +19471,34 @@
       "originalKind": "invented",
       "originalKindNote": "fictional family drama"
     },
+    "the-amish-project-2027": {
+      "title": "The Amish Project",
+      "openingDate": "2027-03-17",
+      "path": [],
+      "pathNote": null,
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "medium",
+      "evidence": [
+        "https://amishprojectbroadway.com/"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "off-broadway"
+        ],
+        "source": "original"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium",
+      "originalKind": "invented",
+      "originalKindNote": "fictionalized response to a real shooting"
+    },
     "the-anarchist-2012": {
       "title": "The Anarchist",
       "openingDate": "2012-12-02",
@@ -18856,6 +19665,36 @@
       },
       "originalKind": "invented",
       "originalKindNote": "fictional Hollywood-actor downfall story ([playbill.com](https://playbill.com/article/playbill-on-opening-night-the-big-"
+    },
+    "the-blonde-in-the-thunderbird-2005": {
+      "title": "The Blonde in the Thunderbird",
+      "openingDate": "2005-07-17",
+      "path": [
+        "regional-us",
+        "international"
+      ],
+      "pathNote": "Spreckels Theatre, San Diego (2004); Princess of Wales Theatre, Toronto (2005).",
+      "source": "book",
+      "sourceTitle": "Keeping Secrets and After the Fall",
+      "confidence": "high",
+      "evidence": [
+        "https://playbill.com/article/suzanne-somers-is-the-blonde-in-the-thunderbird-on-broadway-july-8-com-125269",
+        "https://www.ibdb.com/broadway-production/the-blonde-in-the-thunderbird-394734"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "book",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "firstAnswer": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "book"
+      },
+      "resolvedBy": "gpt-5.4-mini:medium"
     },
     "the-boy-from-oz-2003": {
       "title": "The Boy From Oz",
@@ -24359,6 +25198,28 @@
       "originalKind": "true-story",
       "originalKindNote": "autobiographical memoir play"
     },
+    "whoopi-2004": {
+      "title": "Whoopi",
+      "openingDate": "2004-11-17",
+      "path": [],
+      "pathNote": "Direct Broadway run as a revised solo show; no earlier staged production of this same 2004 staging.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-cast-staff/whoopi-goldberg-42457/",
+        "https://www.playbill.com/article/re-makin-whoopi-revising-characters-and-scenes-after-20-years-goldberg-opens-on-bway-nov-17-com-122619"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "invented",
+      "originalKindNote": "comic monologues and characters, not memoir"
+    },
     "whos-afraid-of-virginia-woolf-2005": {
       "title": "Who's Afraid of Virginia Woolf?",
       "openingDate": "2005-03-20",
@@ -24713,6 +25574,27 @@
         "model": "gemini-2.5-flash"
       },
       "verifiedBy": "BRO-5842 web audit 2026-10-21: confirmed"
+    },
+    "youre-welcome-america-2009": {
+      "title": "You're Welcome America. A Final Night with George W Bush",
+      "openingDate": "2009-02-05",
+      "path": [],
+      "pathNote": "Broadway direct in 2009; no earlier staged productions found.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/youre-welcome-america-481605"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-28",
+      "check": {
+        "path": [],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "invented",
+      "originalKindNote": "satirical George W. Bush impression show"
     }
   }
 }
