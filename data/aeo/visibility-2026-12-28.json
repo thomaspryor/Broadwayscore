@@ -1,0 +1,3915 @@
+{
+  "date": "2026-12-28",
+  "generatedAt": "2026-12-28T21:38:52.836Z",
+  "config": {
+    "runsPer": 2,
+    "prompts": 22,
+    "engines": [
+      "openai",
+      "gemini"
+    ],
+    "budget": 4.5
+  },
+  "totalCost": 2.6207,
+  "summary": {
+    "gemini": {
+      "runs": 44,
+      "mentioned": 26,
+      "cited": 24,
+      "competitors": {
+        "New York Times": 20,
+        "Vulture": 14,
+        "Show Score": 12,
+        "Did They Like It": 8,
+        "Rotten Tomatoes": 7,
+        "Variety": 16,
+        "Broadway.com": 4,
+        "TodayTix": 4,
+        "TheaterMania": 2,
+        "BroadwayWorld": 5,
+        "Time Out": 1
+      },
+      "ourUrls": {
+        "https://broadwayscorecard.com/": 24
+      },
+      "domains": {
+        "reddit.com": 45,
+        "broadwayscorecard.com": 36,
+        "lancerubin.com": 2,
+        "broadwayworld.com": 13,
+        "thewrap.com": 1,
+        "americantheatre.org": 5,
+        "tdf.org": 3,
+        "mashable.com": 6,
+        "theatermania.com": 4,
+        "newmusicaltheatre.com": 3,
+        "alittleaboutalot.co": 1,
+        "newyorktheatreguide.com": 11,
+        "theculturemom.com": 2,
+        "broadway.com": 20,
+        "broadwayacrossamerica.com": 2,
+        "forbes.com": 5,
+        "musicaltripplanner.com": 1,
+        "stageandstreetnyc.com": 5,
+        "show-score.com": 30,
+        "didtheylikeit.com": 12,
+        "reviewpartydotcom.com": 2,
+        "broadwaybox.com": 3,
+        "wickedthemusical.com": 2,
+        "broadway.org": 1,
+        "broadwaydirect.com": 2,
+        "cheaptickets.com": 1,
+        "thepodhotel.com": 3,
+        "daddytravelsnow.com": 1,
+        "youtube.com": 11,
+        "broadwayonabudget.com": 2,
+        "broadwaynews.com": 2,
+        "exeuntnyc.com": 3,
+        "meganannrasmussen.com": 2,
+        "independent.com": 2,
+        "goaheadsumi.com": 2,
+        "theprospectordaily.com": 2,
+        "frombroadway.com": 3,
+        "mdtheatreguide.com": 1,
+        "github.com": 1,
+        "parade.com": 2,
+        "theatreinnewyork.com": 1,
+        "roccitymag.com": 1,
+        "teensinprint.com": 1,
+        "voxatl.org": 1,
+        "rhetoricalreview.com": 1,
+        "cleverock.com": 1,
+        "ashleyhajimirsadeghi.com": 1,
+        "theatertickets.com": 3,
+        "leagueofcincytheatres.info": 1,
+        "matthewdicks.com": 1,
+        "timeout.com": 2,
+        "rottentomatoes.com": 2,
+        "fort-worth-theater.com": 1,
+        "todaytix.com": 4,
+        "seatplan.com": 1,
+        "theatregold.com": 5,
+        "aussietheatre.com.au": 1,
+        "washingtonpost.com": 2,
+        "stageagent.com": 1,
+        "musicals101.com": 1,
+        "substack.com": 4,
+        "whatsonstage.com": 1,
+        "listverse.com": 1,
+        "wareontheglobe.com": 1,
+        "theatreview.app": 2,
+        "tofutraveler.com": 1,
+        "theticketblog.com": 1,
+        "newyorkcitytheatre.com": 2,
+        "wikipedia.org": 1,
+        "1minutecritic.com": 1
+      },
+      "cost": 1.6148,
+      "mentionRate": 0.591,
+      "citeRate": 0.545,
+      "avgPosition": 2.29
+    },
+    "all": {
+      "runs": 88,
+      "mentioned": 51,
+      "cited": 49,
+      "competitors": {
+        "New York Times": 37,
+        "Vulture": 18,
+        "Show Score": 21,
+        "Did They Like It": 13,
+        "Rotten Tomatoes": 9,
+        "Variety": 21,
+        "Broadway.com": 12,
+        "TodayTix": 5,
+        "TheaterMania": 5,
+        "BroadwayWorld": 8,
+        "Time Out": 9,
+        "Playbill": 2
+      },
+      "ourUrls": {
+        "https://broadwayscorecard.com/": 34,
+        "https://broadwayscorecard.com/methodology": 4,
+        "https://broadwayscorecard.com/about": 2,
+        "https://broadwayscorecard.com/critics/outlets/did-they-like-it": 2,
+        "https://broadwayscorecard.com/critics": 6,
+        "https://broadwayscorecard.com/terms": 3,
+        "https://broadwayscorecard.com/research": 4,
+        "https://broadwayscorecard.com/critics/outlets/new-york-stage-review": 1,
+        "https://broadwayscorecard.com/critics/outlets/new-york-theater": 2,
+        "https://broadwayscorecard.com/reviews": 1,
+        "https://broadwayscorecard.com/research/critic-audience-divergence-2026": 3,
+        "https://broadwayscorecard.com/show/wicked": 2,
+        "https://broadwayscorecard.com/best-of-2026": 5,
+        "https://broadwayscorecard.com/guides/best-broadway-musicals-2026": 2,
+        "https://broadwayscorecard.com/guides/best-broadway-shows": 1,
+        "https://broadwayscorecard.com/best/musicals": 1,
+        "https://broadwayscorecard.com/browse/2025-2026-broadway-season": 3,
+        "https://broadwayscorecard.com/guides/broadway-shows-closing-soon": 2,
+        "https://broadwayscorecard.com/browse/2026-2027-broadway-season": 4,
+        "https://broadwayscorecard.com/show/the-fantasticks": 1,
+        "https://broadwayscorecard.com/show/buena-vista-social-club": 1,
+        "https://broadwayscorecard.com/show/downstate": 1,
+        "https://broadwayscorecard.com/show/hamilton": 1,
+        "https://broadwayscorecard.com/show/schmigadoon": 1,
+        "https://broadwayscorecard.com/guides/best-broadway-shows-2026": 3,
+        "https://broadwayscorecard.com/browse/most-divisive-broadway-shows": 2,
+        "https://broadwayscorecard.com/guides/broadway-shows-for-parents": 1,
+        "https://broadwayscorecard.com/guides/best-broadway-shows-2025": 1,
+        "https://broadwayscorecard.com/critics/outlets/new-york-theatre-guide": 1
+      },
+      "domains": {
+        "reddit.com": 402,
+        "broadwayscorecard.com": 125,
+        "lancerubin.com": 2,
+        "broadwayworld.com": 66,
+        "thewrap.com": 9,
+        "americantheatre.org": 6,
+        "tdf.org": 14,
+        "mashable.com": 6,
+        "theatermania.com": 32,
+        "newmusicaltheatre.com": 4,
+        "alittleaboutalot.co": 1,
+        "newyorktheatreguide.com": 15,
+        "theculturemom.com": 2,
+        "broadway.com": 180,
+        "broadwayacrossamerica.com": 2,
+        "forbes.com": 5,
+        "musicaltripplanner.com": 1,
+        "stageandstreetnyc.com": 6,
+        "show-score.com": 102,
+        "didtheylikeit.com": 39,
+        "reviewpartydotcom.com": 7,
+        "broadwaybox.com": 6,
+        "wickedthemusical.com": 12,
+        "broadway.org": 40,
+        "broadwaydirect.com": 25,
+        "cheaptickets.com": 1,
+        "thepodhotel.com": 3,
+        "daddytravelsnow.com": 1,
+        "youtube.com": 55,
+        "broadwayonabudget.com": 2,
+        "broadwaynews.com": 9,
+        "exeuntnyc.com": 3,
+        "meganannrasmussen.com": 2,
+        "independent.com": 2,
+        "goaheadsumi.com": 2,
+        "theprospectordaily.com": 2,
+        "frombroadway.com": 3,
+        "mdtheatreguide.com": 1,
+        "github.com": 5,
+        "parade.com": 2,
+        "theatreinnewyork.com": 5,
+        "roccitymag.com": 1,
+        "teensinprint.com": 1,
+        "voxatl.org": 1,
+        "rhetoricalreview.com": 1,
+        "cleverock.com": 1,
+        "ashleyhajimirsadeghi.com": 1,
+        "theatertickets.com": 3,
+        "leagueofcincytheatres.info": 1,
+        "matthewdicks.com": 1,
+        "timeout.com": 28,
+        "rottentomatoes.com": 9,
+        "fort-worth-theater.com": 1,
+        "todaytix.com": 10,
+        "seatplan.com": 2,
+        "theatregold.com": 14,
+        "aussietheatre.com.au": 1,
+        "washingtonpost.com": 4,
+        "stageagent.com": 1,
+        "musicals101.com": 1,
+        "substack.com": 4,
+        "whatsonstage.com": 1,
+        "listverse.com": 1,
+        "wareontheglobe.com": 2,
+        "theatreview.app": 2,
+        "tofutraveler.com": 1,
+        "theticketblog.com": 1,
+        "newyorkcitytheatre.com": 4,
+        "wikipedia.org": 1,
+        "1minutecritic.com": 4,
+        "theatlantic.com": 35,
+        "apnews.com": 19,
+        "theweek.com": 25,
+        "musicradar.com": 3,
+        "thedailybeast.com": 7,
+        "playbill.com": 56,
+        "gwern.net": 5,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 7,
+        "nytix.com": 2,
+        "etd.ohiolink.edu": 2,
+        "optimalallies.com": 2,
+        "news.frombroadway.com": 60,
+        "drjcourses.com": 7,
+        "ohmaryplay.com": 2,
+        "techradar.com": 5,
+        "monorepo-sample2.nyt.net": 10,
+        "press.atlanticrecords.com": 9,
+        "schmigadoonbroadway.com": 3,
+        "axios.com": 3,
+        "slantmagazine.com": 3,
+        "theaterlife.com": 2,
+        "theguardian.com": 47,
+        "theatrely.com": 2,
+        "theatrereviews.com": 5,
+        "crossbar.s3.amazonaws.com": 2,
+        "amny.com": 9,
+        "en.wikipedia.org": 35,
+        "cinemablend.com": 17,
+        "guitarworld.com": 6,
+        "monorepo-sample1.nyt.net": 9,
+        "sciencenews.org": 1,
+        "nystagereview.com": 3,
+        "culturesauce.com": 1,
+        "stageandcinema.com": 1,
+        "newyorktheaterguide.com": 10,
+        "space.com": 3,
+        "unmasked.goodfriends.workers.dev": 1,
+        "theodysseyonline.com": 5,
+        "neontommy.com": 1,
+        "broadwayleague.com": 6,
+        "cincinnati.broadway.com": 3,
+        "groups.broadway.com": 3,
+        "mommypoppins.com": 1,
+        "discover.ticketmaster.com": 3,
+        "media.umbraco.io": 8,
+        "tangercenter.com": 4,
+        "support.aladdinthemusical.com": 3,
+        "broadway.harrypottertheplay.com": 5,
+        "support.lionking.com": 2,
+        "tour.wickedthemusical.com": 1,
+        "tour.harrypottertheplay.com": 1,
+        "uk.harrypottertheplay.com": 1,
+        "showscore.substack.com": 6,
+        "support.show-score.com": 5,
+        "finance.yahoo.com": 2,
+        "backstage.com": 1,
+        "d1rbsgppyrdqq4.cloudfront.net": 2,
+        "kendavenport.com": 2,
+        "forum.broadwayworld.com": 1,
+        "yahoo.com": 2,
+        "api.pageplace.de": 1,
+        "omdkc.com": 4,
+        "lottery.broadwaydirect.com": 8,
+        "help.broadwaydirect.com": 6,
+        "dev.lottery.broadwaydirect.com": 1,
+        "rbtl.org": 4,
+        "das.iowa.gov": 1,
+        "lehman.edu": 1,
+        "ticketmaster.com": 5,
+        "ttabvue.uspto.gov": 2,
+        "media.sheas.org": 1,
+        "newyorktheater.me": 9,
+        "centertheatregroup.org": 1,
+        "hadestown.com": 11,
+        "hadestownmusical.com": 4,
+        "theatreaccess.nyc": 5,
+        "archives.thecoastalstar.com": 2,
+        "img1.wsimg.com": 2,
+        "magazine.columbia.edu": 1,
+        "lightingandsoundamerica.com": 2,
+        "grandtheater.org": 1,
+        "theatreweekly.com": 2,
+        "ibdb.com": 3,
+        "americantheatreguild.com": 1,
+        "images.nationaltheatre.org.uk": 2,
+        "static.rottentomatoes.com": 1,
+        "static1.squarespace.com": 4,
+        "ogcma.byu.edu": 1,
+        "marieclaire.com": 3,
+        "vqt-blog.com": 2,
+        "hamiltonmusical.com": 3,
+        "seatgeek.com": 3,
+        "playwright.co": 2,
+        "aol.com": 2,
+        "yale.imodules.com": 2,
+        "loyolaphoenix.com": 2,
+        "culturaldaily.com": 4,
+        "moffatlibrary.org": 1,
+        "deseret.com": 1,
+        "time.com": 3,
+        "publicbooks.org": 1,
+        "latimes.com": 3,
+        "houstonchronicle.com": 2,
+        "cupola.gettysburg.edu": 3,
+        "tomsguide.com": 21,
+        "readerfunded.com": 3,
+        "silentstars.dev": 1,
+        "tollbit.forbes.com": 2,
+        "paramountgraphics.com.au": 2,
+        "davlermedia.com": 1,
+        "au.variety.com": 5,
+        "broadwayinhollywood.com": 2,
+        "wallpaper.com": 2,
+        "lordslane.com": 1,
+        "broadway101.com": 1,
+        "frontmezzjunkies.com": 2,
+        "livequote.org": 2,
+        "stanforddaily.com": 1,
+        "meyersound.com": 2,
+        "attherep.org": 1,
+        "andjulietbroadway.com": 1,
+        "londonboxoffice.co.uk": 1,
+        "minskoffbroadway.com": 2,
+        "worldradiohistory.com": 3,
+        "investigacion.unirioja.es": 5,
+        "users.iit.demokritos.gr": 1,
+        "chartwellbooksellers.com": 2,
+        "sfgate.com": 2,
+        "britishtheatreguide.info": 1,
+        "thetechtable.com": 1,
+        "whathifi.com": 2,
+        "trustpilot.com": 1,
+        "akerscloud.diskstation.me": 1,
+        "gamesradar.com": 7,
+        "playhousesquare.org": 3,
+        "5thavenue.org": 1,
+        "thecrimson.com": 1,
+        "broadwaynewstoday.com": 1,
+        "easternherald.com": 1,
+        "theaterpizzazz.com": 2,
+        "broadwaypodcastnetwork.com": 1,
+        "pod.wave.co": 1,
+        "yowzatickets.com": 1,
+        "login.todaytix.com": 1,
+        "arts.gov": 2,
+        "drama.yale.edu": 1,
+        "abt.org": 1,
+        "jimmyawards.com": 1,
+        "assets.playbill.com": 2,
+        "loudersound.com": 1,
+        "kiplinger.com": 1,
+        "officebroadway.com": 1,
+        "borninthecity.com": 3,
+        "centernyc.com": 2,
+        "tonyawards.com": 4,
+        "archive.dctheaterarts.org": 1,
+        "arabtimesonline.com": 1,
+        "moneyweek.com": 1,
+        "cbpr.co": 1,
+        "cupresents.org": 1,
+        "boston.broadway.com": 1,
+        "broadwayrose.org": 1,
+        "newyorker.com": 1,
+        "thefrontrowcenter.com": 1,
+        "theaterscene.net": 1
+      },
+      "cost": 2.6206,
+      "mentionRate": 0.58,
+      "citeRate": 0.557,
+      "avgPosition": 1.7
+    },
+    "openai": {
+      "runs": 44,
+      "mentioned": 25,
+      "cited": 25,
+      "competitors": {
+        "New York Times": 17,
+        "Vulture": 4,
+        "TheaterMania": 3,
+        "Time Out": 8,
+        "Broadway.com": 8,
+        "Playbill": 2,
+        "Show Score": 9,
+        "Did They Like It": 5,
+        "Rotten Tomatoes": 2,
+        "Variety": 5,
+        "BroadwayWorld": 3,
+        "TodayTix": 1
+      },
+      "ourUrls": {
+        "https://broadwayscorecard.com/methodology": 4,
+        "https://broadwayscorecard.com/about": 2,
+        "https://broadwayscorecard.com/critics/outlets/did-they-like-it": 2,
+        "https://broadwayscorecard.com/critics": 6,
+        "https://broadwayscorecard.com/terms": 3,
+        "https://broadwayscorecard.com/": 10,
+        "https://broadwayscorecard.com/research": 4,
+        "https://broadwayscorecard.com/critics/outlets/new-york-stage-review": 1,
+        "https://broadwayscorecard.com/critics/outlets/new-york-theater": 2,
+        "https://broadwayscorecard.com/reviews": 1,
+        "https://broadwayscorecard.com/research/critic-audience-divergence-2026": 3,
+        "https://broadwayscorecard.com/show/wicked": 2,
+        "https://broadwayscorecard.com/best-of-2026": 5,
+        "https://broadwayscorecard.com/guides/best-broadway-musicals-2026": 2,
+        "https://broadwayscorecard.com/guides/best-broadway-shows": 1,
+        "https://broadwayscorecard.com/best/musicals": 1,
+        "https://broadwayscorecard.com/browse/2025-2026-broadway-season": 3,
+        "https://broadwayscorecard.com/guides/broadway-shows-closing-soon": 2,
+        "https://broadwayscorecard.com/browse/2026-2027-broadway-season": 4,
+        "https://broadwayscorecard.com/show/the-fantasticks": 1,
+        "https://broadwayscorecard.com/show/buena-vista-social-club": 1,
+        "https://broadwayscorecard.com/show/downstate": 1,
+        "https://broadwayscorecard.com/show/hamilton": 1,
+        "https://broadwayscorecard.com/show/schmigadoon": 1,
+        "https://broadwayscorecard.com/guides/best-broadway-shows-2026": 3,
+        "https://broadwayscorecard.com/browse/most-divisive-broadway-shows": 2,
+        "https://broadwayscorecard.com/guides/broadway-shows-for-parents": 1,
+        "https://broadwayscorecard.com/guides/best-broadway-shows-2025": 1,
+        "https://broadwayscorecard.com/critics/outlets/new-york-theatre-guide": 1
+      },
+      "domains": {
+        "theatlantic.com": 35,
+        "apnews.com": 19,
+        "theweek.com": 25,
+        "musicradar.com": 3,
+        "thedailybeast.com": 7,
+        "playbill.com": 56,
+        "gwern.net": 5,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 7,
+        "nytix.com": 2,
+        "etd.ohiolink.edu": 2,
+        "optimalallies.com": 2,
+        "news.frombroadway.com": 60,
+        "drjcourses.com": 7,
+        "reddit.com": 357,
+        "ohmaryplay.com": 2,
+        "broadwayworld.com": 53,
+        "techradar.com": 5,
+        "theatermania.com": 28,
+        "monorepo-sample2.nyt.net": 10,
+        "tdf.org": 11,
+        "youtube.com": 44,
+        "broadway.com": 160,
+        "broadwaydirect.com": 23,
+        "press.atlanticrecords.com": 9,
+        "schmigadoonbroadway.com": 3,
+        "axios.com": 3,
+        "slantmagazine.com": 3,
+        "thewrap.com": 8,
+        "theaterlife.com": 2,
+        "theguardian.com": 47,
+        "theatrely.com": 2,
+        "theatrereviews.com": 5,
+        "crossbar.s3.amazonaws.com": 2,
+        "broadwaynews.com": 7,
+        "amny.com": 9,
+        "timeout.com": 26,
+        "stageandstreetnyc.com": 1,
+        "en.wikipedia.org": 35,
+        "cinemablend.com": 17,
+        "guitarworld.com": 6,
+        "monorepo-sample1.nyt.net": 9,
+        "sciencenews.org": 1,
+        "nystagereview.com": 3,
+        "culturesauce.com": 1,
+        "stageandcinema.com": 1,
+        "newyorktheaterguide.com": 10,
+        "washingtonpost.com": 2,
+        "broadway.org": 39,
+        "space.com": 3,
+        "unmasked.goodfriends.workers.dev": 1,
+        "theodysseyonline.com": 5,
+        "newmusicaltheatre.com": 1,
+        "neontommy.com": 1,
+        "broadwayleague.com": 6,
+        "cincinnati.broadway.com": 3,
+        "groups.broadway.com": 3,
+        "mommypoppins.com": 1,
+        "discover.ticketmaster.com": 3,
+        "media.umbraco.io": 8,
+        "tangercenter.com": 4,
+        "support.aladdinthemusical.com": 3,
+        "broadway.harrypottertheplay.com": 5,
+        "wickedthemusical.com": 10,
+        "support.lionking.com": 2,
+        "tour.wickedthemusical.com": 1,
+        "tour.harrypottertheplay.com": 1,
+        "uk.harrypottertheplay.com": 1,
+        "show-score.com": 72,
+        "broadwayscorecard.com": 89,
+        "showscore.substack.com": 6,
+        "support.show-score.com": 5,
+        "finance.yahoo.com": 2,
+        "backstage.com": 1,
+        "d1rbsgppyrdqq4.cloudfront.net": 2,
+        "didtheylikeit.com": 27,
+        "kendavenport.com": 2,
+        "reviewpartydotcom.com": 5,
+        "forum.broadwayworld.com": 1,
+        "yahoo.com": 2,
+        "api.pageplace.de": 1,
+        "omdkc.com": 4,
+        "americantheatre.org": 1,
+        "lottery.broadwaydirect.com": 8,
+        "help.broadwaydirect.com": 6,
+        "dev.lottery.broadwaydirect.com": 1,
+        "todaytix.com": 6,
+        "broadwaybox.com": 3,
+        "rbtl.org": 4,
+        "das.iowa.gov": 1,
+        "lehman.edu": 1,
+        "ticketmaster.com": 5,
+        "ttabvue.uspto.gov": 2,
+        "media.sheas.org": 1,
+        "newyorktheater.me": 9,
+        "theatregold.com": 9,
+        "centertheatregroup.org": 1,
+        "rottentomatoes.com": 7,
+        "hadestown.com": 11,
+        "hadestownmusical.com": 4,
+        "theatreaccess.nyc": 5,
+        "theatreinnewyork.com": 4,
+        "archives.thecoastalstar.com": 2,
+        "img1.wsimg.com": 2,
+        "magazine.columbia.edu": 1,
+        "lightingandsoundamerica.com": 2,
+        "grandtheater.org": 1,
+        "theatreweekly.com": 2,
+        "ibdb.com": 3,
+        "americantheatreguild.com": 1,
+        "images.nationaltheatre.org.uk": 2,
+        "static.rottentomatoes.com": 1,
+        "static1.squarespace.com": 4,
+        "ogcma.byu.edu": 1,
+        "marieclaire.com": 3,
+        "vqt-blog.com": 2,
+        "hamiltonmusical.com": 3,
+        "seatgeek.com": 3,
+        "playwright.co": 2,
+        "aol.com": 2,
+        "yale.imodules.com": 2,
+        "loyolaphoenix.com": 2,
+        "culturaldaily.com": 4,
+        "moffatlibrary.org": 1,
+        "deseret.com": 1,
+        "time.com": 3,
+        "publicbooks.org": 1,
+        "latimes.com": 3,
+        "houstonchronicle.com": 2,
+        "cupola.gettysburg.edu": 3,
+        "tomsguide.com": 21,
+        "github.com": 4,
+        "readerfunded.com": 3,
+        "silentstars.dev": 1,
+        "tollbit.forbes.com": 2,
+        "paramountgraphics.com.au": 2,
+        "davlermedia.com": 1,
+        "au.variety.com": 5,
+        "seatplan.com": 1,
+        "broadwayinhollywood.com": 2,
+        "wallpaper.com": 2,
+        "lordslane.com": 1,
+        "broadway101.com": 1,
+        "frontmezzjunkies.com": 2,
+        "livequote.org": 2,
+        "stanforddaily.com": 1,
+        "meyersound.com": 2,
+        "attherep.org": 1,
+        "andjulietbroadway.com": 1,
+        "londonboxoffice.co.uk": 1,
+        "newyorktheatreguide.com": 4,
+        "minskoffbroadway.com": 2,
+        "worldradiohistory.com": 3,
+        "investigacion.unirioja.es": 5,
+        "users.iit.demokritos.gr": 1,
+        "chartwellbooksellers.com": 2,
+        "sfgate.com": 2,
+        "britishtheatreguide.info": 1,
+        "thetechtable.com": 1,
+        "whathifi.com": 2,
+        "trustpilot.com": 1,
+        "akerscloud.diskstation.me": 1,
+        "gamesradar.com": 7,
+        "playhousesquare.org": 3,
+        "1minutecritic.com": 3,
+        "5thavenue.org": 1,
+        "thecrimson.com": 1,
+        "broadwaynewstoday.com": 1,
+        "easternherald.com": 1,
+        "theaterpizzazz.com": 2,
+        "broadwaypodcastnetwork.com": 1,
+        "pod.wave.co": 1,
+        "yowzatickets.com": 1,
+        "login.todaytix.com": 1,
+        "arts.gov": 2,
+        "drama.yale.edu": 1,
+        "abt.org": 1,
+        "jimmyawards.com": 1,
+        "assets.playbill.com": 2,
+        "loudersound.com": 1,
+        "kiplinger.com": 1,
+        "officebroadway.com": 1,
+        "borninthecity.com": 3,
+        "wareontheglobe.com": 1,
+        "centernyc.com": 2,
+        "tonyawards.com": 4,
+        "archive.dctheaterarts.org": 1,
+        "arabtimesonline.com": 1,
+        "moneyweek.com": 1,
+        "newyorkcitytheatre.com": 2,
+        "cbpr.co": 1,
+        "cupresents.org": 1,
+        "boston.broadway.com": 1,
+        "broadwayrose.org": 1,
+        "newyorker.com": 1,
+        "thefrontrowcenter.com": 1,
+        "theaterscene.net": 1
+      },
+      "cost": 1.0058,
+      "mentionRate": 0.568,
+      "citeRate": 0.568,
+      "avgPosition": 1.06
+    }
+  },
+  "perPrompt": [
+    {
+      "prompt": "Where can I find aggregated Broadway critic scores for current shows?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 4
+    },
+    {
+      "prompt": "What is the best Broadway review aggregator?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 4
+    },
+    {
+      "prompt": "Which Broadway shows have the best critic reviews right now?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 3
+    },
+    {
+      "prompt": "What are the highest rated Broadway musicals this season?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 4
+    },
+    {
+      "prompt": "Which new Broadway plays are worth seeing according to critics?",
+      "runs": 4,
+      "mentioned": 2,
+      "cited": 2
+    },
+    {
+      "prompt": "Best Broadway shows for kids and families right now?",
+      "runs": 4,
+      "mentioned": 1,
+      "cited": 1
+    },
+    {
+      "prompt": "Is there a site that combines Broadway critic reviews into one score?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 4
+    },
+    {
+      "prompt": "Is Hamilton on Broadway still worth seeing? What do critics say?",
+      "runs": 4,
+      "mentioned": 0,
+      "cited": 0
+    },
+    {
+      "prompt": "Is Wicked on Broadway worth the ticket price? What did critics think?",
+      "runs": 4,
+      "mentioned": 2,
+      "cited": 2
+    },
+    {
+      "prompt": "What did critics say about The Lion King on Broadway?",
+      "runs": 4,
+      "mentioned": 0,
+      "cited": 0
+    },
+    {
+      "prompt": "Is Hadestown worth seeing on Broadway? Critic consensus?",
+      "runs": 4,
+      "mentioned": 0,
+      "cited": 0
+    },
+    {
+      "prompt": "Are the new Broadway musicals this fall any good? Review roundup please.",
+      "runs": 4,
+      "mentioned": 2,
+      "cited": 2
+    },
+    {
+      "prompt": "How did critics review the latest Broadway revival?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 4
+    },
+    {
+      "prompt": "Which Broadway show should I see on a first trip to New York? Go by critic reviews.",
+      "runs": 4,
+      "mentioned": 3,
+      "cited": 3
+    },
+    {
+      "prompt": "Broadway Scorecard vs Show Score vs Did They Like It: which is best for Broadway reviews?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 4
+    },
+    {
+      "prompt": "Which Broadway shows are critics and audiences disagreeing about?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 3
+    },
+    {
+      "prompt": "Best Broadway musicals for people who do not like musicals?",
+      "runs": 4,
+      "mentioned": 0,
+      "cited": 0
+    },
+    {
+      "prompt": "Which Broadway shows are worth full price versus lottery or rush tickets?",
+      "runs": 4,
+      "mentioned": 1,
+      "cited": 1
+    },
+    {
+      "prompt": "Are Broadway reviews from the New York Times and Vulture usually aligned?",
+      "runs": 4,
+      "mentioned": 1,
+      "cited": 1
+    },
+    {
+      "prompt": "What Broadway shows are closing soon that critics loved?",
+      "runs": 4,
+      "mentioned": 4,
+      "cited": 4
+    },
+    {
+      "prompt": "What do audiences think of Hamilton on Broadway?",
+      "runs": 4,
+      "mentioned": 3,
+      "cited": 3
+    },
+    {
+      "prompt": "How can I get cheap tickets to Wicked on Broadway?",
+      "runs": 4,
+      "mentioned": 0,
+      "cited": 0
+    }
+  ],
+  "errors": 0,
+  "runs": [
+    {
+      "engine": "gemini",
+      "prompt": "Are Broadway reviews from the New York Times and Vulture usually aligned?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 3,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "On broad aggregate scorecards that track hundreds of reviews (such as *Broadway Scorecard*), the *New York Times* and *Vulture* generally track within the same broad tier of major publications, meaning they share common ground more often than not on obvious masterpieces or disasters. Howeve",
+      "competitors": [
+        "New York Times",
+        "Vulture"
+      ],
+      "citedDomains": {
+        "reddit.com": 5,
+        "broadwayscorecard.com": 1,
+        "lancerubin.com": 1,
+        "broadwayworld.com": 1
+      },
+      "cost": 0.0367,
+      "usage": {
+        "input": 23,
+        "output": 691,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Are Broadway reviews from the New York Times and Vulture usually aligned?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Vulture"
+      ],
+      "citedDomains": {
+        "reddit.com": 2,
+        "thewrap.com": 1,
+        "americantheatre.org": 2,
+        "lancerubin.com": 1
+      },
+      "cost": 0.0364,
+      "usage": {
+        "input": 23,
+        "output": 572,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Are the new Broadway musicals this fall any good? Review roundup please.",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "broadwayscorecard.com": 1,
+        "tdf.org": 1,
+        "mashable.com": 1,
+        "theatermania.com": 2
+      },
+      "cost": 0.0368,
+      "usage": {
+        "input": 23,
+        "output": 705,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Are the new Broadway musicals this fall any good? Review roundup please.",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "broadwayscorecard.com": 1,
+        "tdf.org": 1,
+        "mashable.com": 2
+      },
+      "cost": 0.0371,
+      "usage": {
+        "input": 23,
+        "output": 835,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Best Broadway musicals for people who do not like musicals?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "reddit.com": 7,
+        "newmusicaltheatre.com": 1
+      },
+      "cost": 0.0372,
+      "usage": {
+        "input": 20,
+        "output": 881,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Best Broadway musicals for people who do not like musicals?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "newmusicaltheatre.com": 2,
+        "tdf.org": 1,
+        "alittleaboutalot.co": 1,
+        "reddit.com": 4
+      },
+      "cost": 0.0374,
+      "usage": {
+        "input": 20,
+        "output": 977,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Best Broadway shows for kids and families right now?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "newyorktheatreguide.com": 1,
+        "theculturemom.com": 1,
+        "broadwayscorecard.com": 1,
+        "broadway.com": 1,
+        "broadwayacrossamerica.com": 1,
+        "forbes.com": 1,
+        "musicaltripplanner.com": 1
+      },
+      "cost": 0.0377,
+      "usage": {
+        "input": 19,
+        "output": 1078,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Best Broadway shows for kids and families right now?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "newyorktheatreguide.com": 1,
+        "broadway.com": 2,
+        "stageandstreetnyc.com": 1,
+        "theculturemom.com": 1,
+        "broadwayacrossamerica.com": 1,
+        "forbes.com": 1
+      },
+      "cost": 0.0376,
+      "usage": {
+        "input": 19,
+        "output": 1041,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Broadway Scorecard vs Show Score vs Did They Like It: which is best for Broadway reviews?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "A breakdown of **Broadway Scorecard**, **Show-Score**, and **Did They Like It?** highlights their strengths, weaknesses, and what makes each unique:",
+      "competitors": [
+        "Show Score",
+        "Did They Like It",
+        "Rotten Tomatoes",
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "Broadway.com",
+        "TodayTix"
+      ],
+      "citedDomains": {
+        "broadwayscorecard.com": 3,
+        "reddit.com": 3,
+        "show-score.com": 2,
+        "forbes.com": 1,
+        "americantheatre.org": 1,
+        "broadwayworld.com": 1,
+        "didtheylikeit.com": 1,
+        "reviewpartydotcom.com": 1,
+        "newyorktheatreguide.com": 1
+      },
+      "cost": 0.0379,
+      "usage": {
+        "input": 28,
+        "output": 1147,
+        "searches": 4
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Broadway Scorecard vs Show Score vs Did They Like It: which is best for Broadway reviews?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "When deciding whether **Broadway Scorecard**, **Show-Score**, or **Did They Like It** is \"best\" for Broadway reviews, it comes down to what kind of reviewer you trust more: **professional critics, everyday theatergoers, or a hybrid data approac",
+      "competitors": [
+        "Show Score",
+        "Did They Like It",
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "Broadway.com",
+        "Rotten Tomatoes",
+        "TodayTix"
+      ],
+      "citedDomains": {
+        "reddit.com": 2,
+        "broadwayscorecard.com": 4,
+        "show-score.com": 2,
+        "forbes.com": 1,
+        "didtheylikeit.com": 1,
+        "broadwayworld.com": 1,
+        "americantheatre.org": 1,
+        "reviewpartydotcom.com": 1
+      },
+      "cost": 0.0379,
+      "usage": {
+        "input": 28,
+        "output": 1153,
+        "searches": 3
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "How can I get cheap tickets to Wicked on Broadway?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "broadwaybox.com": 1,
+        "reddit.com": 1,
+        "wickedthemusical.com": 2,
+        "broadway.org": 1,
+        "broadwaydirect.com": 1,
+        "newyorktheatreguide.com": 1,
+        "cheaptickets.com": 1
+      },
+      "cost": 0.0369,
+      "usage": {
+        "input": 20,
+        "output": 762,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "How can I get cheap tickets to Wicked on Broadway?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "reddit.com": 1,
+        "broadwaydirect.com": 1,
+        "thepodhotel.com": 1,
+        "daddytravelsnow.com": 1,
+        "broadway.com": 1,
+        "broadwaybox.com": 1,
+        "youtube.com": 1,
+        "broadwayonabudget.com": 1
+      },
+      "cost": 0.0368,
+      "usage": {
+        "input": 20,
+        "output": 721,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "How did critics review the latest Broadway revival?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "newyorktheatreguide.com": 1,
+        "broadwayscorecard.com": 1
+      },
+      "cost": 0.0358,
+      "usage": {
+        "input": 18,
+        "output": 309,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "How did critics review the latest Broadway revival?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Variety",
+        "Vulture"
+      ],
+      "citedDomains": {
+        "broadwayscorecard.com": 1,
+        "youtube.com": 1
+      },
+      "cost": 0.036,
+      "usage": {
+        "input": 18,
+        "output": 384,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Is Hadestown worth seeing on Broadway? Critic consensus?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "broadway.com": 1,
+        "broadwaynews.com": 1,
+        "exeuntnyc.com": 1,
+        "show-score.com": 1,
+        "meganannrasmussen.com": 1,
+        "independent.com": 1,
+        "goaheadsumi.com": 1,
+        "reddit.com": 1
+      },
+      "cost": 0.0372,
+      "usage": {
+        "input": 20,
+        "output": 867,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Is Hadestown worth seeing on Broadway? Critic consensus?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "broadway.com": 1,
+        "goaheadsumi.com": 1,
+        "independent.com": 1,
+        "exeuntnyc.com": 1,
+        "show-score.com": 1,
+        "meganannrasmussen.com": 1,
+        "reddit.com": 1,
+        "broadwaynews.com": 1
+      },
+      "cost": 0.037,
+      "usage": {
+        "input": 20,
+        "output": 802,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Is Hamilton on Broadway still worth seeing? What do critics say?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "show-score.com": 1,
+        "theprospectordaily.com": 1,
+        "reddit.com": 2,
+        "frombroadway.com": 1,
+        "broadwayworld.com": 1,
+        "mdtheatreguide.com": 1,
+        "broadway.com": 1
+      },
+      "cost": 0.0366,
+      "usage": {
+        "input": 22,
+        "output": 650,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Is Hamilton on Broadway still worth seeing? What do critics say?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "show-score.com": 1,
+        "broadway.com": 2,
+        "theprospectordaily.com": 1,
+        "frombroadway.com": 1,
+        "broadwayworld.com": 1,
+        "youtube.com": 1,
+        "reddit.com": 1
+      },
+      "cost": 0.0365,
+      "usage": {
+        "input": 22,
+        "output": 602,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Is there a site that combines Broadway critic reviews into one score?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 2,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "1. **Broadway Scorecard** (`broadwayscorecard.com`)",
+      "competitors": [
+        "Rotten Tomatoes",
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "Did They Like It",
+        "Show Score"
+      ],
+      "citedDomains": {
+        "reddit.com": 1,
+        "broadwayscorecard.com": 3,
+        "didtheylikeit.com": 1,
+        "show-score.com": 2
+      },
+      "cost": 0.036,
+      "usage": {
+        "input": 22,
+        "output": 402,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Is there a site that combines Broadway critic reviews into one score?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 2,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "* **Broadway Scorecard** (`broadwayscorecard.com`) functions very closely to a traditional scoring aggregator. It collects reviews from hundreds of outlets and critics, applies an AI sentiment analysis and tier-weighting sys",
+      "competitors": [
+        "Rotten Tomatoes",
+        "New York Times",
+        "Variety",
+        "Did They Like It",
+        "Show Score"
+      ],
+      "citedDomains": {
+        "github.com": 1,
+        "reddit.com": 2,
+        "broadwayscorecard.com": 1,
+        "didtheylikeit.com": 2,
+        "show-score.com": 1
+      },
+      "cost": 0.0359,
+      "usage": {
+        "input": 22,
+        "output": 370,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Is Wicked on Broadway worth the ticket price? What did critics think?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "show-score.com": 1,
+        "parade.com": 1,
+        "theatreinnewyork.com": 1,
+        "broadway.com": 1,
+        "roccitymag.com": 1
+      },
+      "cost": 0.0371,
+      "usage": {
+        "input": 23,
+        "output": 830,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Is Wicked on Broadway worth the ticket price? What did critics think?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "parade.com": 1,
+        "newyorktheatreguide.com": 2,
+        "teensinprint.com": 1,
+        "voxatl.org": 1,
+        "rhetoricalreview.com": 1,
+        "cleverock.com": 1,
+        "show-score.com": 1,
+        "broadway.com": 2,
+        "ashleyhajimirsadeghi.com": 1
+      },
+      "cost": 0.0373,
+      "usage": {
+        "input": 23,
+        "output": 918,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What are the highest rated Broadway musicals this season?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 5,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "ifting aggregate rankings for newly opening fall/winter shows, platforms like **Broadway Scorecard** track weekly reviews across major publication outlets.*",
+      "competitors": [
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "TheaterMania"
+      ],
+      "citedDomains": {
+        "mashable.com": 1,
+        "stageandstreetnyc.com": 1,
+        "reddit.com": 1,
+        "youtube.com": 1,
+        "broadwayscorecard.com": 1
+      },
+      "cost": 0.0365,
+      "usage": {
+        "input": 19,
+        "output": 601,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What are the highest rated Broadway musicals this season?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "TheaterMania"
+      ],
+      "citedDomains": {
+        "broadwayscorecard.com": 1,
+        "stageandstreetnyc.com": 1,
+        "youtube.com": 1,
+        "reddit.com": 1,
+        "mashable.com": 1
+      },
+      "cost": 0.0366,
+      "usage": {
+        "input": 19,
+        "output": 627,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What Broadway shows are closing soon that critics loved?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "broadwayscorecard.com": 1,
+        "broadwayworld.com": 1,
+        "broadwaybox.com": 1,
+        "theatertickets.com": 1
+      },
+      "cost": 0.0363,
+      "usage": {
+        "input": 19,
+        "output": 522,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What Broadway shows are closing soon that critics loved?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "broadwayscorecard.com": 1,
+        "theatertickets.com": 1
+      },
+      "cost": 0.0363,
+      "usage": {
+        "input": 19,
+        "output": 500,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What did critics say about The Lion King on Broadway?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "leagueofcincytheatres.info": 1,
+        "broadway.com": 2,
+        "broadwayworld.com": 1,
+        "reddit.com": 1,
+        "newyorktheatreguide.com": 1,
+        "show-score.com": 1,
+        "matthewdicks.com": 1
+      },
+      "cost": 0.0363,
+      "usage": {
+        "input": 20,
+        "output": 518,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What did critics say about The Lion King on Broadway?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Variety"
+      ],
+      "citedDomains": {
+        "broadway.com": 2,
+        "timeout.com": 1,
+        "show-score.com": 1
+      },
+      "cost": 0.0361,
+      "usage": {
+        "input": 20,
+        "output": 454,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What do audiences think of Hamilton on Broadway?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 4,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": " theater review platforms (such as Broadway.com, BroadwayWorld, Show-Score, and Broadway Scorecard), audience ratings consistently average around **4.8 out of 5 stars** or an **A+ grade**, reflecting overwhelming and sustained popularity.",
+      "competitors": [
+        "Broadway.com",
+        "BroadwayWorld",
+        "Show Score"
+      ],
+      "citedDomains": {
+        "broadway.com": 1,
+        "show-score.com": 1,
+        "broadwayscorecard.com": 1,
+        "broadwayworld.com": 1,
+        "rottentomatoes.com": 1
+      },
+      "cost": 0.0361,
+      "usage": {
+        "input": 18,
+        "output": 456,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What do audiences think of Hamilton on Broadway?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 4,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "* **Broadway Scorecard:** The audience grade sits at an **A+**, drawn from tens of thousands of fan ratings.",
+      "competitors": [
+        "Show Score",
+        "Broadway.com",
+        "BroadwayWorld"
+      ],
+      "citedDomains": {
+        "broadway.com": 1,
+        "show-score.com": 1,
+        "broadwayworld.com": 1,
+        "broadwayscorecard.com": 1,
+        "rottentomatoes.com": 1,
+        "fort-worth-theater.com": 1
+      },
+      "cost": 0.0364,
+      "usage": {
+        "input": 18,
+        "output": 570,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What is the best Broadway review aggregator?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 3,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "### 2. Broadway Scorecard (Best for Strict Critic Metrics)",
+      "competitors": [
+        "Rotten Tomatoes",
+        "Show Score",
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "Did They Like It",
+        "BroadwayWorld"
+      ],
+      "citedDomains": {
+        "show-score.com": 1,
+        "broadwayscorecard.com": 1,
+        "didtheylikeit.com": 2,
+        "reddit.com": 2
+      },
+      "cost": 0.0369,
+      "usage": {
+        "input": 17,
+        "output": 749,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "What is the best Broadway review aggregator?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "### 1. Best for Professional Critic Scores: **Broadway Scorecard**",
+      "competitors": [
+        "Rotten Tomatoes",
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "Show Score",
+        "Did They Like It"
+      ],
+      "citedDomains": {
+        "broadwayscorecard.com": 1,
+        "show-score.com": 1,
+        "didtheylikeit.com": 2,
+        "reddit.com": 1
+      },
+      "cost": 0.0365,
+      "usage": {
+        "input": 17,
+        "output": 580,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Where can I find aggregated Broadway critic scores for current shows?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "* **Broadway Scorecard** (`broadwayscorecard.com`): A dedicated review aggregator that pulls together ratings from major critics and hundreds of outlets (including *The New York Times*, *Variety*, and *Vulture*), updating da",
+      "competitors": [
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "Did They Like It",
+        "Show Score",
+        "BroadwayWorld"
+      ],
+      "citedDomains": {
+        "broadwayscorecard.com": 2,
+        "didtheylikeit.com": 1,
+        "show-score.com": 1,
+        "todaytix.com": 1,
+        "broadwayworld.com": 2
+      },
+      "cost": 0.0357,
+      "usage": {
+        "input": 21,
+        "output": 287,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Where can I find aggregated Broadway critic scores for current shows?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 4,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "* **Broadway Scorecard (broadwayscorecard.com):** A prominent site that tracks and updates scores and rankings for current Broadway plays and musicals based on reviews from hundreds of major critics.",
+      "competitors": [
+        "New York Times",
+        "Variety",
+        "Vulture",
+        "Did They Like It",
+        "Rotten Tomatoes",
+        "Show Score",
+        "BroadwayWorld"
+      ],
+      "citedDomains": {
+        "broadwayscorecard.com": 2,
+        "didtheylikeit.com": 1,
+        "reddit.com": 1,
+        "todaytix.com": 1,
+        "show-score.com": 1,
+        "broadwayworld.com": 1
+      },
+      "cost": 0.0357,
+      "usage": {
+        "input": 21,
+        "output": 294,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which Broadway show should I see on a first trip to New York? Go by critic reviews.",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [
+        "New York Times"
+      ],
+      "citedDomains": {
+        "todaytix.com": 1,
+        "broadwayscorecard.com": 1,
+        "stageandstreetnyc.com": 1,
+        "newyorktheatreguide.com": 1
+      },
+      "cost": 0.0364,
+      "usage": {
+        "input": 28,
+        "output": 545,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which Broadway show should I see on a first trip to New York? Go by critic reviews.",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 2,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "g to major critical consensus aggregators (*The New York Times* Critic’s Picks, Broadway Scorecard, and Show-Score), the top recommendations break down into two categories:",
+      "competitors": [
+        "New York Times",
+        "Show Score"
+      ],
+      "citedDomains": {
+        "broadwayscorecard.com": 1,
+        "show-score.com": 1,
+        "todaytix.com": 1,
+        "seatplan.com": 1
+      },
+      "cost": 0.0367,
+      "usage": {
+        "input": 28,
+        "output": 658,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which Broadway shows are critics and audiences disagreeing about?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": false,
+      "position": 3,
+      "ourUrls": [],
+      "description": "as frequently land high on critical scorecards (such as aggregate trackers like Broadway Scorecard) yet routinely battle smaller box office grosses or require tighter booking windows because everyday ticket-buyers favor crowd-pleasing, familiar titles.",
+      "competitors": [
+        "New York Times",
+        "Variety"
+      ],
+      "citedDomains": {
+        "theatregold.com": 2,
+        "aussietheatre.com.au": 1,
+        "washingtonpost.com": 1,
+        "stageagent.com": 1,
+        "musicals101.com": 1
+      },
+      "cost": 0.036,
+      "usage": {
+        "input": 20,
+        "output": 416,
+        "searches": 4
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which Broadway shows are critics and audiences disagreeing about?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "Aggregate score trackers like *Broadway Scorecard* and industry box-office analyses frequently highlight a distinct split where professional reviewers and general theatergoers view certain productions through entirely different lenses:",
+      "competitors": [
+        "New York Times",
+        "Vulture",
+        "Variety"
+      ],
+      "citedDomains": {
+        "theatregold.com": 2,
+        "forbes.com": 1,
+        "broadwayscorecard.com": 1,
+        "substack.com": 1,
+        "whatsonstage.com": 1,
+        "listverse.com": 1,
+        "washingtonpost.com": 1
+      },
+      "cost": 0.0365,
+      "usage": {
+        "input": 20,
+        "output": 604,
+        "searches": 4
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which Broadway shows are worth full price versus lottery or rush tickets?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "TodayTix"
+      ],
+      "citedDomains": {
+        "wareontheglobe.com": 1,
+        "reddit.com": 2,
+        "thepodhotel.com": 1,
+        "frombroadway.com": 1,
+        "stageandstreetnyc.com": 1,
+        "theatreview.app": 1,
+        "theatertickets.com": 1,
+        "tofutraveler.com": 1
+      },
+      "cost": 0.0378,
+      "usage": {
+        "input": 22,
+        "output": 1118,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which Broadway shows are worth full price versus lottery or rush tickets?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "TodayTix"
+      ],
+      "citedDomains": {
+        "reddit.com": 3,
+        "theatreview.app": 1,
+        "substack.com": 1,
+        "theticketblog.com": 1,
+        "broadwayonabudget.com": 1,
+        "youtube.com": 1,
+        "thepodhotel.com": 1
+      },
+      "cost": 0.0376,
+      "usage": {
+        "input": 22,
+        "output": 1047,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which Broadway shows have the best critic reviews right now?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": false,
+      "position": 1,
+      "ourUrls": [],
+      "description": "ased on critical response, audience tracking metrics (such as aggregators like *Broadway Scorecard* and *Show-Score*), and top-tier critic roundups, several productions stand out with the best reviews on Broadway:",
+      "competitors": [
+        "Show Score",
+        "Time Out"
+      ],
+      "citedDomains": {
+        "timeout.com": 1,
+        "show-score.com": 1,
+        "newyorktheatreguide.com": 1,
+        "theatermania.com": 1,
+        "newyorkcitytheatre.com": 1
+      },
+      "cost": 0.0362,
+      "usage": {
+        "input": 20,
+        "output": 473,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which Broadway shows have the best critic reviews right now?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "ased on aggregated professional critic reviews and theater scorecards (such as *Broadway Scorecard*, which synthesizes ratings from major outlets like *The New York Times*, *Variety*, and *Vulture*), the Broadway shows pulling in the best critical reception span both long-standing masterclasses and ",
+      "competitors": [
+        "New York Times",
+        "Variety",
+        "Vulture"
+      ],
+      "citedDomains": {
+        "broadwayscorecard.com": 4,
+        "show-score.com": 1,
+        "theatermania.com": 1
+      },
+      "cost": 0.0369,
+      "usage": {
+        "input": 20,
+        "output": 760,
+        "searches": 4
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which new Broadway plays are worth seeing according to critics?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "youtube.com": 4,
+        "broadway.com": 2,
+        "wikipedia.org": 1,
+        "substack.com": 2,
+        "show-score.com": 5,
+        "exeuntnyc.com": 1,
+        "didtheylikeit.com": 1,
+        "1minutecritic.com": 1,
+        "broadwayworld.com": 1,
+        "americantheatre.org": 1
+      },
+      "cost": 0.037,
+      "usage": {
+        "input": 20,
+        "output": 797,
+        "searches": 6
+      }
+    },
+    {
+      "engine": "gemini",
+      "prompt": "Which new Broadway plays are worth seeing according to critics?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "Variety",
+        "New York Times"
+      ],
+      "citedDomains": {
+        "theatregold.com": 1,
+        "newyorktheatreguide.com": 1,
+        "newyorkcitytheatre.com": 1,
+        "show-score.com": 1,
+        "youtube.com": 1,
+        "mashable.com": 1
+      },
+      "cost": 0.0365,
+      "usage": {
+        "input": 20,
+        "output": 596,
+        "searches": 4
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Are Broadway reviews from the New York Times and Vulture usually aligned?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Vulture"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 1,
+        "apnews.com": 2,
+        "theweek.com": 2,
+        "musicradar.com": 1,
+        "thedailybeast.com": 1,
+        "playbill.com": 6,
+        "gwern.net": 2,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 1,
+        "nytix.com": 1,
+        "etd.ohiolink.edu": 1,
+        "optimalallies.com": 1,
+        "news.frombroadway.com": 15,
+        "drjcourses.com": 1,
+        "reddit.com": 1,
+        "ohmaryplay.com": 1,
+        "broadwayworld.com": 1
+      },
+      "cost": 0.0252,
+      "usage": {
+        "input": 20782,
+        "output": 865,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Are Broadway reviews from the New York Times and Vulture usually aligned?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Vulture"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 1,
+        "apnews.com": 2,
+        "theweek.com": 2,
+        "musicradar.com": 1,
+        "thedailybeast.com": 1,
+        "playbill.com": 2,
+        "gwern.net": 3,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 1,
+        "nytix.com": 1,
+        "etd.ohiolink.edu": 1,
+        "optimalallies.com": 1,
+        "news.frombroadway.com": 11,
+        "drjcourses.com": 1,
+        "reddit.com": 1,
+        "ohmaryplay.com": 1
+      },
+      "cost": 0.0236,
+      "usage": {
+        "input": 12818,
+        "output": 886,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Are the new Broadway musicals this fall any good? Review roundup please.",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "TheaterMania"
+      ],
+      "citedDomains": {
+        "techradar.com": 1,
+        "theatermania.com": 7,
+        "monorepo-sample2.nyt.net": 2,
+        "tdf.org": 2,
+        "youtube.com": 3,
+        "broadway.com": 1,
+        "broadwaydirect.com": 1,
+        "playbill.com": 1,
+        "broadwayworld.com": 1,
+        "reddit.com": 18,
+        "press.atlanticrecords.com": 2,
+        "schmigadoonbroadway.com": 1,
+        "axios.com": 1,
+        "theatlantic.com": 1,
+        "theweek.com": 1,
+        "slantmagazine.com": 1,
+        "news.frombroadway.com": 3,
+        "thewrap.com": 3,
+        "theaterlife.com": 1,
+        "theguardian.com": 2,
+        "theatrely.com": 1,
+        "theatrereviews.com": 1,
+        "crossbar.s3.amazonaws.com": 1
+      },
+      "cost": 0.026,
+      "usage": {
+        "input": 21285,
+        "output": 1462,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Are the new Broadway musicals this fall any good? Review roundup please.",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "Time Out",
+        "TheaterMania"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 3,
+        "techradar.com": 1,
+        "monorepo-sample2.nyt.net": 1,
+        "tdf.org": 3,
+        "youtube.com": 3,
+        "broadwaynews.com": 1,
+        "broadwayworld.com": 3,
+        "broadway.com": 2,
+        "amny.com": 1,
+        "timeout.com": 3,
+        "broadwaydirect.com": 1,
+        "stageandstreetnyc.com": 1,
+        "reddit.com": 23,
+        "press.atlanticrecords.com": 1,
+        "theweek.com": 2,
+        "en.wikipedia.org": 2,
+        "cinemablend.com": 1,
+        "guitarworld.com": 1,
+        "theatermania.com": 4,
+        "slantmagazine.com": 2,
+        "theguardian.com": 2,
+        "theaterlife.com": 1,
+        "thewrap.com": 3,
+        "theatrely.com": 1,
+        "theatrereviews.com": 1,
+        "monorepo-sample1.nyt.net": 1,
+        "news.frombroadway.com": 5,
+        "crossbar.s3.amazonaws.com": 1,
+        "sciencenews.org": 1,
+        "nystagereview.com": 1,
+        "culturesauce.com": 1,
+        "stageandcinema.com": 1,
+        "newyorktheaterguide.com": 1,
+        "washingtonpost.com": 1,
+        "broadway.org": 1,
+        "space.com": 2
+      },
+      "cost": 0.0379,
+      "usage": {
+        "input": 29363,
+        "output": 1674,
+        "searches": 3
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Best Broadway musicals for people who do not like musicals?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "cinemablend.com": 1,
+        "theatlantic.com": 2,
+        "musicradar.com": 1,
+        "guitarworld.com": 1,
+        "playbill.com": 2,
+        "broadway.org": 19,
+        "unmasked.goodfriends.workers.dev": 1,
+        "broadwaydirect.com": 2,
+        "broadway.com": 1,
+        "reddit.com": 9,
+        "theodysseyonline.com": 2,
+        "newmusicaltheatre.com": 1,
+        "neontommy.com": 1,
+        "broadwayleague.com": 1
+      },
+      "cost": 0.0257,
+      "usage": {
+        "input": 21123,
+        "output": 1268,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Best Broadway musicals for people who do not like musicals?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "Broadway.com"
+      ],
+      "citedDomains": {
+        "cinemablend.com": 1,
+        "theweek.com": 1,
+        "theatlantic.com": 1,
+        "thedailybeast.com": 1,
+        "guitarworld.com": 1,
+        "reddit.com": 12,
+        "playbill.com": 5,
+        "theodysseyonline.com": 3,
+        "timeout.com": 1,
+        "broadway.com": 17,
+        "cincinnati.broadway.com": 3,
+        "groups.broadway.com": 3
+      },
+      "cost": 0.0259,
+      "usage": {
+        "input": 21317,
+        "output": 1370,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Best Broadway shows for kids and families right now?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "Playbill"
+      ],
+      "citedDomains": {
+        "broadway.com": 9,
+        "playbill.com": 5
+      },
+      "cost": 0.0139,
+      "usage": {
+        "input": 12758,
+        "output": 1118,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Best Broadway shows for kids and families right now?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "mommypoppins.com": 1,
+        "news.frombroadway.com": 1,
+        "discover.ticketmaster.com": 2,
+        "broadway.com": 3,
+        "broadwaydirect.com": 1,
+        "playbill.com": 2,
+        "timeout.com": 1,
+        "broadway.org": 2,
+        "media.umbraco.io": 2,
+        "broadwayleague.com": 2,
+        "youtube.com": 2,
+        "reddit.com": 7,
+        "tangercenter.com": 1,
+        "apnews.com": 2,
+        "support.aladdinthemusical.com": 3,
+        "broadway.harrypottertheplay.com": 5,
+        "wickedthemusical.com": 3,
+        "support.lionking.com": 2,
+        "tour.wickedthemusical.com": 1,
+        "tour.harrypottertheplay.com": 1,
+        "uk.harrypottertheplay.com": 1
+      },
+      "cost": 0.0252,
+      "usage": {
+        "input": 19069,
+        "output": 1114,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Broadway Scorecard vs Show Score vs Did They Like It: which is best for Broadway reviews?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/methodology",
+        "https://broadwayscorecard.com/about",
+        "https://broadwayscorecard.com/critics/outlets/did-they-like-it",
+        "https://broadwayscorecard.com/critics",
+        "https://broadwayscorecard.com/terms"
+      ],
+      "description": "**Broadway Scorecard is the best overall tool for comparing Broadway reviews.** It has the broadest critic coverage, explains its scoring system, and lets you see a weighted aggregate rather than just a binary thumbs-up/th",
+      "competitors": [
+        "Show Score",
+        "Did They Like It"
+      ],
+      "citedDomains": {
+        "show-score.com": 7,
+        "broadwayscorecard.com": 6,
+        "showscore.substack.com": 1,
+        "support.show-score.com": 2,
+        "finance.yahoo.com": 1,
+        "backstage.com": 1,
+        "broadwayworld.com": 2,
+        "reddit.com": 14,
+        "en.wikipedia.org": 3,
+        "d1rbsgppyrdqq4.cloudfront.net": 1,
+        "tdf.org": 1,
+        "didtheylikeit.com": 7,
+        "kendavenport.com": 1,
+        "reviewpartydotcom.com": 1,
+        "forum.broadwayworld.com": 1
+      },
+      "cost": 0.0255,
+      "usage": {
+        "input": 19248,
+        "output": 1385,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Broadway Scorecard vs Show Score vs Did They Like It: which is best for Broadway reviews?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/critics/outlets/did-they-like-it",
+        "https://broadwayscorecard.com/about",
+        "https://broadwayscorecard.com/methodology",
+        "https://broadwayscorecard.com/",
+        "https://broadwayscorecard.com/critics",
+        "https://broadwayscorecard.com/terms",
+        "https://broadwayscorecard.com/research"
+      ],
+      "description": "**Broadway Scorecard is the best overall tool for comparing Broadway reviews.** It has the broadest critic-review aggregation, explains its methodology, and separates professional critics from audience reactions.",
+      "competitors": [
+        "Show Score",
+        "Did They Like It"
+      ],
+      "citedDomains": {
+        "show-score.com": 7,
+        "broadwayscorecard.com": 10,
+        "support.show-score.com": 1,
+        "finance.yahoo.com": 1,
+        "showscore.substack.com": 1,
+        "yahoo.com": 1,
+        "reddit.com": 13,
+        "en.wikipedia.org": 1,
+        "d1rbsgppyrdqq4.cloudfront.net": 1,
+        "api.pageplace.de": 1,
+        "didtheylikeit.com": 8,
+        "omdkc.com": 1,
+        "americantheatre.org": 1,
+        "kendavenport.com": 1,
+        "reviewpartydotcom.com": 1
+      },
+      "cost": 0.0254,
+      "usage": {
+        "input": 19101,
+        "output": 1353,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "How can I get cheap tickets to Wicked on Broadway?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "lottery.broadwaydirect.com": 1,
+        "broadwaydirect.com": 1,
+        "help.broadwaydirect.com": 1,
+        "dev.lottery.broadwaydirect.com": 1,
+        "broadway.com": 1,
+        "todaytix.com": 1,
+        "broadwaybox.com": 1,
+        "playbill.com": 1,
+        "broadway.org": 1,
+        "tdf.org": 2,
+        "wickedthemusical.com": 1,
+        "rbtl.org": 1,
+        "reddit.com": 12,
+        "media.umbraco.io": 1,
+        "das.iowa.gov": 1,
+        "en.wikipedia.org": 2,
+        "axios.com": 1,
+        "lehman.edu": 1,
+        "youtube.com": 1
+      },
+      "cost": 0.0251,
+      "usage": {
+        "input": 21099,
+        "output": 764,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "How can I get cheap tickets to Wicked on Broadway?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "lottery.broadwaydirect.com": 3,
+        "broadwaydirect.com": 4,
+        "help.broadwaydirect.com": 5,
+        "ticketmaster.com": 1,
+        "broadway.org": 3,
+        "broadwaybox.com": 1,
+        "wickedthemusical.com": 5,
+        "broadway.com": 1,
+        "broadwayworld.com": 1,
+        "playbill.com": 1,
+        "reddit.com": 12,
+        "rbtl.org": 1,
+        "media.umbraco.io": 1,
+        "ttabvue.uspto.gov": 1,
+        "youtube.com": 2,
+        "media.sheas.org": 1
+      },
+      "cost": 0.0248,
+      "usage": {
+        "input": 18982,
+        "output": 830,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "How did critics review the latest Broadway revival?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/critics/outlets/new-york-stage-review",
+        "https://broadwayscorecard.com/critics/outlets/new-york-theater"
+      ],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "theatlantic.com": 1,
+        "apnews.com": 1,
+        "theweek.com": 1,
+        "news.frombroadway.com": 3,
+        "newyorktheater.me": 1,
+        "theatregold.com": 1,
+        "playbill.com": 1,
+        "broadwayscorecard.com": 2,
+        "broadwayworld.com": 1,
+        "centertheatregroup.org": 1
+      },
+      "cost": 0.0121,
+      "usage": {
+        "input": 8633,
+        "output": 270,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "How did critics review the latest Broadway revival?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/critics/outlets/new-york-theater"
+      ],
+      "description": null,
+      "competitors": [],
+      "citedDomains": {
+        "playbill.com": 9,
+        "broadwayworld.com": 1,
+        "news.frombroadway.com": 2,
+        "broadwayscorecard.com": 1
+      },
+      "cost": 0.0121,
+      "usage": {
+        "input": 8649,
+        "output": 293,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Is Hadestown worth seeing on Broadway? Critic consensus?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times"
+      ],
+      "citedDomains": {
+        "rottentomatoes.com": 1,
+        "monorepo-sample2.nyt.net": 1,
+        "hadestown.com": 6,
+        "broadway.org": 1,
+        "hadestownmusical.com": 3,
+        "theatreaccess.nyc": 2,
+        "show-score.com": 1,
+        "broadwayworld.com": 2,
+        "theatreinnewyork.com": 1,
+        "newyorktheaterguide.com": 1,
+        "en.wikipedia.org": 2,
+        "archives.thecoastalstar.com": 1,
+        "img1.wsimg.com": 1,
+        "youtube.com": 2,
+        "magazine.columbia.edu": 1,
+        "lightingandsoundamerica.com": 1,
+        "reddit.com": 11,
+        "grandtheater.org": 1,
+        "theatreweekly.com": 1,
+        "omdkc.com": 3,
+        "ibdb.com": 2,
+        "americantheatreguild.com": 1,
+        "broadway.com": 1,
+        "playbill.com": 1,
+        "images.nationaltheatre.org.uk": 1
+      },
+      "cost": 0.0249,
+      "usage": {
+        "input": 19118,
+        "output": 879,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Is Hadestown worth seeing on Broadway? Critic consensus?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times"
+      ],
+      "citedDomains": {
+        "apnews.com": 1,
+        "cinemablend.com": 1,
+        "rottentomatoes.com": 1,
+        "static.rottentomatoes.com": 1,
+        "hadestown.com": 5,
+        "broadway.org": 2,
+        "hadestownmusical.com": 1,
+        "broadway.com": 1,
+        "theatreaccess.nyc": 2,
+        "monorepo-sample2.nyt.net": 1,
+        "broadwaydirect.com": 1,
+        "static1.squarespace.com": 1,
+        "img1.wsimg.com": 1,
+        "en.wikipedia.org": 2,
+        "archives.thecoastalstar.com": 1,
+        "lightingandsoundamerica.com": 1,
+        "ogcma.byu.edu": 1,
+        "youtube.com": 2,
+        "theatreweekly.com": 1,
+        "reddit.com": 4,
+        "theguardian.com": 15
+      },
+      "cost": 0.0253,
+      "usage": {
+        "input": 21071,
+        "output": 931,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Is Hamilton on Broadway still worth seeing? What do critics say?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Time Out"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 1,
+        "marieclaire.com": 1,
+        "rottentomatoes.com": 1,
+        "news.frombroadway.com": 2,
+        "broadwaydirect.com": 2,
+        "vqt-blog.com": 2,
+        "hamiltonmusical.com": 2,
+        "seatgeek.com": 1,
+        "theatreinnewyork.com": 1,
+        "drjcourses.com": 2,
+        "broadway.com": 2,
+        "playbill.com": 2,
+        "show-score.com": 1,
+        "todaytix.com": 1,
+        "playwright.co": 1,
+        "aol.com": 1,
+        "media.umbraco.io": 1,
+        "yale.imodules.com": 2,
+        "loyolaphoenix.com": 1,
+        "en.wikipedia.org": 1,
+        "youtube.com": 1,
+        "culturaldaily.com": 1,
+        "reddit.com": 4
+      },
+      "cost": 0.0138,
+      "usage": {
+        "input": 12705,
+        "output": 1008,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Is Hamilton on Broadway still worth seeing? What do critics say?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times"
+      ],
+      "citedDomains": {
+        "marieclaire.com": 1,
+        "broadway.org": 3,
+        "broadwaydirect.com": 1,
+        "news.frombroadway.com": 1,
+        "broadwayworld.com": 3,
+        "broadway.com": 2,
+        "tdf.org": 1,
+        "hamiltonmusical.com": 1,
+        "timeout.com": 1,
+        "media.umbraco.io": 1,
+        "culturaldaily.com": 2,
+        "reddit.com": 9,
+        "moffatlibrary.org": 1,
+        "loyolaphoenix.com": 1,
+        "theatlantic.com": 1,
+        "cinemablend.com": 1,
+        "guitarworld.com": 1,
+        "drjcourses.com": 2,
+        "ticketmaster.com": 4,
+        "youtube.com": 1,
+        "deseret.com": 1,
+        "time.com": 2,
+        "publicbooks.org": 1,
+        "latimes.com": 3,
+        "yahoo.com": 1,
+        "houstonchronicle.com": 2,
+        "didtheylikeit.com": 1,
+        "cupola.gettysburg.edu": 1
+      },
+      "cost": 0.0256,
+      "usage": {
+        "input": 21281,
+        "output": 1116,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Is there a site that combines Broadway critic reviews into one score?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/",
+        "https://broadwayscorecard.com/research",
+        "https://broadwayscorecard.com/reviews",
+        "https://broadwayscorecard.com/critics"
+      ],
+      "description": " specifically want a Rotten-Tomatoes-style composite critic score, start with **Broadway Scorecard**. If you want review excerpts and a simple critic consensus, try **Did They Like It?**",
+      "competitors": [
+        "Did They Like It"
+      ],
+      "citedDomains": {
+        "cinemablend.com": 1,
+        "tomsguide.com": 1,
+        "theatlantic.com": 1,
+        "theweek.com": 1,
+        "broadwayscorecard.com": 5,
+        "github.com": 1,
+        "readerfunded.com": 1,
+        "didtheylikeit.com": 2,
+        "silentstars.dev": 1,
+        "show-score.com": 5,
+        "broadwayworld.com": 3,
+        "reddit.com": 3,
+        "reviewpartydotcom.com": 1
+      },
+      "cost": 0.0131,
+      "usage": {
+        "input": 12618,
+        "output": 490,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Is there a site that combines Broadway critic reviews into one score?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/",
+        "https://broadwayscorecard.com/critics",
+        "https://broadwayscorecard.com/research/critic-audience-divergence-2026",
+        "https://broadwayscorecard.com/methodology"
+      ],
+      "description": "Yes. **Broadway Scorecard** is probably the closest match to what you’re describing:",
+      "competitors": [
+        "Did They Like It",
+        "Show Score",
+        "Rotten Tomatoes"
+      ],
+      "citedDomains": {
+        "tomsguide.com": 1,
+        "broadwayscorecard.com": 6,
+        "show-score.com": 8,
+        "github.com": 1,
+        "readerfunded.com": 1,
+        "reviewpartydotcom.com": 1,
+        "reddit.com": 4,
+        "tollbit.forbes.com": 1,
+        "broadwayworld.com": 1,
+        "didtheylikeit.com": 2
+      },
+      "cost": 0.013,
+      "usage": {
+        "input": 12874,
+        "output": 388,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Is Wicked on Broadway worth the ticket price? What did critics think?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/show/wicked"
+      ],
+      "description": null,
+      "competitors": [
+        "Broadway.com",
+        "Time Out",
+        "New York Times"
+      ],
+      "citedDomains": {
+        "broadwaydirect.com": 2,
+        "timeout.com": 3,
+        "broadwayleague.com": 1,
+        "broadway.com": 2,
+        "todaytix.com": 1,
+        "lottery.broadwaydirect.com": 1,
+        "newyorktheaterguide.com": 1,
+        "theatreinnewyork.com": 1,
+        "broadwayscorecard.com": 1,
+        "playwright.co": 1,
+        "media.umbraco.io": 1,
+        "en.wikipedia.org": 1,
+        "paramountgraphics.com.au": 1,
+        "reddit.com": 4,
+        "rbtl.org": 1,
+        "youtube.com": 2,
+        "tangercenter.com": 1,
+        "apnews.com": 1,
+        "theatlantic.com": 1,
+        "davlermedia.com": 1,
+        "theguardian.com": 14,
+        "au.variety.com": 1
+      },
+      "cost": 0.0256,
+      "usage": {
+        "input": 21114,
+        "output": 1109,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Is Wicked on Broadway worth the ticket price? What did critics think?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/show/wicked"
+      ],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Variety"
+      ],
+      "citedDomains": {
+        "theweek.com": 2,
+        "apnews.com": 2,
+        "theatlantic.com": 1,
+        "broadwaydirect.com": 2,
+        "broadwayleague.com": 1,
+        "timeout.com": 1,
+        "broadway.com": 4,
+        "broadway.org": 1,
+        "lottery.broadwaydirect.com": 1,
+        "wickedthemusical.com": 1,
+        "newyorktheaterguide.com": 1,
+        "broadwayscorecard.com": 2,
+        "thedailybeast.com": 1,
+        "media.umbraco.io": 1,
+        "en.wikipedia.org": 1,
+        "reddit.com": 4,
+        "ttabvue.uspto.gov": 1,
+        "youtube.com": 2,
+        "paramountgraphics.com.au": 1,
+        "rbtl.org": 1,
+        "au.variety.com": 4,
+        "theguardian.com": 13
+      },
+      "cost": 0.0257,
+      "usage": {
+        "input": 21000,
+        "output": 1274,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What are the highest rated Broadway musicals this season?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/best-of-2026",
+        "https://broadwayscorecard.com/guides/best-broadway-musicals-2026",
+        "https://broadwayscorecard.com/guides/best-broadway-shows"
+      ],
+      "description": "Scores are from Broadway Scorecard, which aggregates professional reviews and separately tracks audience ratings. ()",
+      "competitors": [
+        "Show Score"
+      ],
+      "citedDomains": {
+        "axios.com": 1,
+        "apnews.com": 1,
+        "theatlantic.com": 1,
+        "tomsguide.com": 1,
+        "show-score.com": 4,
+        "broadwayworld.com": 1,
+        "broadway.com": 1,
+        "broadwayscorecard.com": 3,
+        "theatregold.com": 1,
+        "seatplan.com": 1,
+        "amny.com": 1,
+        "reddit.com": 12,
+        "broadwayinhollywood.com": 1
+      },
+      "cost": 0.0253,
+      "usage": {
+        "input": 21008,
+        "output": 894,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What are the highest rated Broadway musicals this season?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/guides/best-broadway-musicals-2026",
+        "https://broadwayscorecard.com/best-of-2026",
+        "https://broadwayscorecard.com/",
+        "https://broadwayscorecard.com/best/musicals",
+        "https://broadwayscorecard.com/browse/2025-2026-broadway-season"
+      ],
+      "description": "According to Broadway Scorecard’s aggregate of professional reviews from 400+ outlets:",
+      "competitors": [],
+      "citedDomains": {
+        "apnews.com": 1,
+        "cinemablend.com": 2,
+        "theatlantic.com": 1,
+        "show-score.com": 1,
+        "amny.com": 1,
+        "theatregold.com": 1,
+        "broadwayworld.com": 1,
+        "broadwayscorecard.com": 5,
+        "timeout.com": 1,
+        "discover.ticketmaster.com": 1,
+        "reddit.com": 8,
+        "press.atlanticrecords.com": 1,
+        "broadwayinhollywood.com": 1
+      },
+      "cost": 0.0252,
+      "usage": {
+        "input": 20872,
+        "output": 821,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What Broadway shows are closing soon that critics loved?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/guides/broadway-shows-closing-soon",
+        "https://broadwayscorecard.com/browse/2026-2027-broadway-season",
+        "https://broadwayscorecard.com/show/the-fantasticks",
+        "https://broadwayscorecard.com/show/buena-vista-social-club"
+      ],
+      "description": null,
+      "competitors": [
+        "Time Out"
+      ],
+      "citedDomains": {
+        "tomsguide.com": 3,
+        "theatlantic.com": 1,
+        "wallpaper.com": 1,
+        "broadwayworld.com": 1,
+        "broadwaydirect.com": 2,
+        "broadwayscorecard.com": 6,
+        "show-score.com": 1,
+        "news.frombroadway.com": 2,
+        "lordslane.com": 1,
+        "broadway101.com": 1,
+        "frontmezzjunkies.com": 2,
+        "broadwaybox.com": 1,
+        "livequote.org": 1,
+        "seatgeek.com": 1,
+        "youtube.com": 3,
+        "reddit.com": 12,
+        "theweek.com": 2,
+        "apnews.com": 1,
+        "cinemablend.com": 1,
+        "timeout.com": 2,
+        "broadway.com": 2,
+        "theguardian.com": 1,
+        "theatermania.com": 2,
+        "thewrap.com": 1,
+        "stanforddaily.com": 1,
+        "meyersound.com": 2,
+        "press.atlanticrecords.com": 1
+      },
+      "cost": 0.0254,
+      "usage": {
+        "input": 20906,
+        "output": 979,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What Broadway shows are closing soon that critics loved?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/guides/broadway-shows-closing-soon",
+        "https://broadwayscorecard.com/browse/2026-2027-broadway-season",
+        "https://broadwayscorecard.com/show/downstate"
+      ],
+      "description": null,
+      "competitors": [
+        "New York Times"
+      ],
+      "citedDomains": {
+        "monorepo-sample2.nyt.net": 1,
+        "monorepo-sample1.nyt.net": 1,
+        "broadway.com": 5,
+        "broadwaydirect.com": 3,
+        "playbill.com": 4,
+        "broadwayscorecard.com": 4,
+        "news.frombroadway.com": 5,
+        "show-score.com": 1,
+        "youtube.com": 3,
+        "seatgeek.com": 1,
+        "reddit.com": 16,
+        "attherep.org": 1,
+        "en.wikipedia.org": 3,
+        "broadwayleague.com": 1,
+        "tomsguide.com": 2,
+        "theatlantic.com": 1,
+        "theweek.com": 1,
+        "wallpaper.com": 1,
+        "broadwayworld.com": 2,
+        "andjulietbroadway.com": 1,
+        "amny.com": 2,
+        "londonboxoffice.co.uk": 1,
+        "livequote.org": 1,
+        "newyorktheaterguide.com": 1,
+        "ibdb.com": 1,
+        "newyorktheater.me": 1,
+        "broadway.org": 1,
+        "press.atlanticrecords.com": 1
+      },
+      "cost": 0.0367,
+      "usage": {
+        "input": 27055,
+        "output": 1066,
+        "searches": 3
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What did critics say about The Lion King on Broadway?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "Variety",
+        "Time Out",
+        "New York Times"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 1,
+        "apnews.com": 1,
+        "broadway.com": 5,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 1,
+        "newyorktheatreguide.com": 1,
+        "broadwayworld.com": 3,
+        "show-score.com": 1,
+        "minskoffbroadway.com": 1,
+        "theatreinnewyork.com": 1,
+        "didtheylikeit.com": 1,
+        "timeout.com": 2,
+        "worldradiohistory.com": 1,
+        "investigacion.unirioja.es": 2,
+        "users.iit.demokritos.gr": 1,
+        "chartwellbooksellers.com": 1,
+        "en.wikipedia.org": 4,
+        "youtube.com": 1,
+        "reddit.com": 2
+      },
+      "cost": 0.0134,
+      "usage": {
+        "input": 12797,
+        "output": 685,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What did critics say about The Lion King on Broadway?",
+      "run": 2,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "Variety"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 1,
+        "apnews.com": 1,
+        "broadwayworld.com": 3,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 1,
+        "broadway.com": 5,
+        "investigacion.unirioja.es": 3,
+        "newyorktheatreguide.com": 1,
+        "show-score.com": 1,
+        "sfgate.com": 2,
+        "theatreaccess.nyc": 1,
+        "didtheylikeit.com": 1,
+        "worldradiohistory.com": 2,
+        "minskoffbroadway.com": 1,
+        "chartwellbooksellers.com": 1,
+        "en.wikipedia.org": 2,
+        "reddit.com": 4
+      },
+      "cost": 0.0135,
+      "usage": {
+        "input": 12811,
+        "output": 788,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What do audiences think of Hamilton on Broadway?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "Broadway.com",
+        "BroadwayWorld"
+      ],
+      "citedDomains": {
+        "broadway.com": 13,
+        "rottentomatoes.com": 1,
+        "broadwayworld.com": 2,
+        "reddit.com": 12,
+        "youtube.com": 1,
+        "britishtheatreguide.info": 1,
+        "drjcourses.com": 1
+      },
+      "cost": 0.0132,
+      "usage": {
+        "input": 12631,
+        "output": 590,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What do audiences think of Hamilton on Broadway?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/show/hamilton"
+      ],
+      "description": null,
+      "competitors": [
+        "Show Score",
+        "Broadway.com"
+      ],
+      "citedDomains": {
+        "broadway.com": 12,
+        "rottentomatoes.com": 1,
+        "show-score.com": 2,
+        "broadwayscorecard.com": 1,
+        "reddit.com": 12,
+        "youtube.com": 2,
+        "cupola.gettysburg.edu": 2,
+        "en.wikipedia.org": 1,
+        "culturaldaily.com": 1
+      },
+      "cost": 0.0135,
+      "usage": {
+        "input": 12722,
+        "output": 769,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What is the best Broadway review aggregator?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 2,
+      "ourUrls": [
+        "https://broadwayscorecard.com/",
+        "https://broadwayscorecard.com/critics",
+        "https://broadwayscorecard.com/methodology",
+        "https://broadwayscorecard.com/terms"
+      ],
+      "description": "### **Broadway Scorecard — best for data and methodology**",
+      "competitors": [
+        "Did They Like It",
+        "Show Score"
+      ],
+      "citedDomains": {
+        "tomsguide.com": 1,
+        "cinemablend.com": 2,
+        "show-score.com": 16,
+        "didtheylikeit.com": 4,
+        "broadwayscorecard.com": 5,
+        "tollbit.forbes.com": 1,
+        "reviewpartydotcom.com": 1,
+        "broadwayworld.com": 1,
+        "thetechtable.com": 1,
+        "newyorktheatreguide.com": 1,
+        "reddit.com": 4,
+        "support.show-score.com": 1
+      },
+      "cost": 0.0248,
+      "usage": {
+        "input": 19128,
+        "output": 811,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "What is the best Broadway review aggregator?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/",
+        "https://broadwayscorecard.com/critics"
+      ],
+      "description": "## Best overall: **Broadway Scorecard**",
+      "competitors": [
+        "Show Score"
+      ],
+      "citedDomains": {
+        "whathifi.com": 1,
+        "tomsguide.com": 1,
+        "cinemablend.com": 2,
+        "theweek.com": 1,
+        "show-score.com": 4,
+        "didtheylikeit.com": 1,
+        "showscore.substack.com": 1,
+        "broadway.com": 3,
+        "trustpilot.com": 1,
+        "support.show-score.com": 1,
+        "broadwayscorecard.com": 2,
+        "broadwayworld.com": 1,
+        "reddit.com": 5,
+        "akerscloud.diskstation.me": 1
+      },
+      "cost": 0.0245,
+      "usage": {
+        "input": 18815,
+        "output": 616,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Where can I find aggregated Broadway critic scores for current shows?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/",
+        "https://broadwayscorecard.com/research",
+        "https://broadwayscorecard.com/browse/2026-2027-broadway-season"
+      ],
+      "description": "1. **Broadway Scorecard** —",
+      "competitors": [
+        "Rotten Tomatoes",
+        "BroadwayWorld",
+        "Show Score",
+        "Broadway.com"
+      ],
+      "citedDomains": {
+        "tomsguide.com": 1,
+        "broadwayworld.com": 6,
+        "showscore.substack.com": 2,
+        "broadwayscorecard.com": 4,
+        "broadway.com": 2,
+        "show-score.com": 4,
+        "github.com": 1,
+        "reddit.com": 11,
+        "en.wikipedia.org": 1
+      },
+      "cost": 0.0134,
+      "usage": {
+        "input": 12769,
+        "output": 688,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Where can I find aggregated Broadway critic scores for current shows?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/research",
+        "https://broadwayscorecard.com/",
+        "https://broadwayscorecard.com/browse/2025-2026-broadway-season",
+        "https://broadwayscorecard.com/browse/2026-2027-broadway-season"
+      ],
+      "description": "comparing current productions, though its scoring methodology is different from Broadway Scorecard’s. ()",
+      "competitors": [
+        "Show Score",
+        "Broadway.com"
+      ],
+      "citedDomains": {
+        "tomsguide.com": 1,
+        "show-score.com": 6,
+        "showscore.substack.com": 1,
+        "broadwayworld.com": 3,
+        "broadwayscorecard.com": 6,
+        "readerfunded.com": 1,
+        "github.com": 1,
+        "broadway.com": 2,
+        "reddit.com": 12,
+        "en.wikipedia.org": 2
+      },
+      "cost": 0.0133,
+      "usage": {
+        "input": 12920,
+        "output": 566,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which Broadway show should I see on a first trip to New York? Go by critic reviews.",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "New York Times",
+        "BroadwayWorld"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 2,
+        "cinemablend.com": 1,
+        "tomsguide.com": 1,
+        "gamesradar.com": 1,
+        "timeout.com": 2,
+        "broadwayworld.com": 5,
+        "broadway.com": 2,
+        "monorepo-sample1.nyt.net": 2,
+        "monorepo-sample2.nyt.net": 1,
+        "amny.com": 1,
+        "newyorktheater.me": 2,
+        "reddit.com": 7,
+        "theatermania.com": 1,
+        "youtube.com": 2,
+        "playhousesquare.org": 1
+      },
+      "cost": 0.0134,
+      "usage": {
+        "input": 12914,
+        "output": 715,
+        "searches": 1
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which Broadway show should I see on a first trip to New York? Go by critic reviews.",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/show/schmigadoon"
+      ],
+      "description": null,
+      "competitors": [
+        "Time Out",
+        "New York Times"
+      ],
+      "citedDomains": {
+        "gamesradar.com": 3,
+        "tomsguide.com": 2,
+        "whathifi.com": 1,
+        "thedailybeast.com": 1,
+        "timeout.com": 3,
+        "newyorktheaterguide.com": 1,
+        "1minutecritic.com": 2,
+        "theatermania.com": 3,
+        "amny.com": 1,
+        "broadway.com": 19,
+        "newyorktheater.me": 1,
+        "broadwayworld.com": 1,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 1,
+        "aol.com": 1,
+        "reddit.com": 18,
+        "playhousesquare.org": 1,
+        "theweek.com": 1,
+        "guitarworld.com": 1,
+        "monorepo-sample1.nyt.net": 2,
+        "theatrereviews.com": 2,
+        "show-score.com": 1,
+        "playbill.com": 1,
+        "nystagereview.com": 1,
+        "monorepo-sample2.nyt.net": 1,
+        "broadwayscorecard.com": 1,
+        "schmigadoonbroadway.com": 1,
+        "press.atlanticrecords.com": 1,
+        "youtube.com": 3,
+        "en.wikipedia.org": 2,
+        "5thavenue.org": 1,
+        "static1.squarespace.com": 1
+      },
+      "cost": 0.0371,
+      "usage": {
+        "input": 29539,
+        "output": 992,
+        "searches": 3
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which Broadway shows are critics and audiences disagreeing about?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/guides/best-broadway-shows-2026",
+        "https://broadwayscorecard.com/research/critic-audience-divergence-2026",
+        "https://broadwayscorecard.com/browse/most-divisive-broadway-shows",
+        "https://broadwayscorecard.com/guides/broadway-shows-for-parents"
+      ],
+      "description": "Here are the clearest **current Broadway critic–audience disagreements**, using Broadway Scorecard’s aggregated professional reviews and audience ratings. Its 2026 study found that audiences rate Broadway shows **about 7 points higher than critics on average**, and that 86% of productions received h",
+      "competitors": [],
+      "citedDomains": {
+        "theatlantic.com": 3,
+        "tomsguide.com": 1,
+        "theweek.com": 1,
+        "cinemablend.com": 1,
+        "broadwayscorecard.com": 4,
+        "reddit.com": 8,
+        "theatregold.com": 1,
+        "broadwayworld.com": 1,
+        "news.frombroadway.com": 2,
+        "thecrimson.com": 1,
+        "broadwaynewstoday.com": 1,
+        "youtube.com": 1,
+        "easternherald.com": 1,
+        "theaterpizzazz.com": 1
+      },
+      "cost": 0.0257,
+      "usage": {
+        "input": 20940,
+        "output": 1251,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which Broadway shows are critics and audiences disagreeing about?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/research/critic-audience-divergence-2026",
+        "https://broadwayscorecard.com/browse/most-divisive-broadway-shows",
+        "https://broadwayscorecard.com/guides/best-broadway-shows-2025"
+      ],
+      "description": "mostly shows audiences enjoy substantially more than professional reviewers do. Broadway Scorecard’s dataset finds that audiences rate Broadway productions **7.1 points higher than critics on average**, and that 374 of 435 Broadway productions in its sample score higher with audiences. ()",
+      "competitors": [
+        "Broadway.com"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 1,
+        "thedailybeast.com": 1,
+        "theweek.com": 1,
+        "guitarworld.com": 1,
+        "broadwayscorecard.com": 3,
+        "reddit.com": 7,
+        "theaterpizzazz.com": 1,
+        "broadwayworld.com": 1,
+        "broadwaypodcastnetwork.com": 1,
+        "theatregold.com": 1,
+        "news.frombroadway.com": 1,
+        "pod.wave.co": 1,
+        "youtube.com": 1,
+        "washingtonpost.com": 1,
+        "broadway.com": 1,
+        "timeout.com": 1,
+        "en.wikipedia.org": 1
+      },
+      "cost": 0.0257,
+      "usage": {
+        "input": 20820,
+        "output": 1287,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which Broadway shows are worth full price versus lottery or rush tickets?",
+      "run": 1,
+      "mentioned": false,
+      "mentionedInText": false,
+      "cited": false,
+      "position": null,
+      "ourUrls": [],
+      "description": null,
+      "competitors": [
+        "TodayTix"
+      ],
+      "citedDomains": {
+        "todaytix.com": 3,
+        "lottery.broadwaydirect.com": 2,
+        "yowzatickets.com": 1,
+        "login.todaytix.com": 1,
+        "broadway.com": 4,
+        "newyorktheaterguide.com": 1,
+        "news.frombroadway.com": 1,
+        "broadway.org": 5,
+        "reddit.com": 12,
+        "arts.gov": 1,
+        "images.nationaltheatre.org.uk": 1,
+        "drama.yale.edu": 1,
+        "abt.org": 1,
+        "jimmyawards.com": 1,
+        "broadwaynews.com": 6,
+        "playbill.com": 5,
+        "assets.playbill.com": 2
+      },
+      "cost": 0.0266,
+      "usage": {
+        "input": 20973,
+        "output": 2016,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which Broadway shows are worth full price versus lottery or rush tickets?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": false,
+      "cited": true,
+      "position": null,
+      "ourUrls": [
+        "https://broadwayscorecard.com/"
+      ],
+      "description": null,
+      "competitors": [
+        "Playbill",
+        "Broadway.com"
+      ],
+      "citedDomains": {
+        "loudersound.com": 1,
+        "kiplinger.com": 1,
+        "theatlantic.com": 2,
+        "news.frombroadway.com": 1,
+        "playbill.com": 7,
+        "broadway.com": 5,
+        "reddit.com": 15,
+        "officebroadway.com": 1,
+        "borninthecity.com": 3,
+        "wareontheglobe.com": 1,
+        "centernyc.com": 2,
+        "youtube.com": 3,
+        "arts.gov": 1,
+        "theweek.com": 2,
+        "tonyawards.com": 3,
+        "timeout.com": 1,
+        "tdf.org": 1,
+        "archive.dctheaterarts.org": 1,
+        "broadwayscorecard.com": 2,
+        "tangercenter.com": 2,
+        "monorepo-sample2.nyt.net": 1,
+        "newyorktheaterguide.com": 2,
+        "arabtimesonline.com": 1
+      },
+      "cost": 0.0264,
+      "usage": {
+        "input": 21091,
+        "output": 1826,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which Broadway shows have the best critic reviews right now?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/guides/best-broadway-shows-2026",
+        "https://broadwayscorecard.com/"
+      ],
+      "description": "These rankings come from Broadway Scorecard’s weekly aggregate of professional reviews from more than 400 outlets, including *The New York Times*, *Vulture*, and *Variety*. ()",
+      "competitors": [
+        "New York Times",
+        "Vulture",
+        "Variety"
+      ],
+      "citedDomains": {
+        "tomsguide.com": 2,
+        "moneyweek.com": 1,
+        "theweek.com": 1,
+        "theatlantic.com": 1,
+        "gamesradar.com": 1,
+        "broadway.com": 1,
+        "theatermania.com": 2,
+        "reddit.com": 4,
+        "newyorktheater.me": 1,
+        "broadwayscorecard.com": 2,
+        "theatregold.com": 2,
+        "rottentomatoes.com": 2,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 1,
+        "show-score.com": 1,
+        "timeout.com": 1,
+        "press.atlanticrecords.com": 1
+      },
+      "cost": 0.0255,
+      "usage": {
+        "input": 21098,
+        "output": 1092,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which Broadway shows have the best critic reviews right now?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/best-of-2026",
+        "https://broadwayscorecard.com/browse/2025-2026-broadway-season",
+        "https://broadwayscorecard.com/guides/best-broadway-shows-2026"
+      ],
+      "description": "The scores above come from **Broadway Scorecard**, which aggregates reviews from more than 400 outlets—including *The New York Times*, *Vulture*, and *Variety*—and recalculates its scores weekly. ()",
+      "competitors": [
+        "New York Times",
+        "Vulture",
+        "Variety"
+      ],
+      "citedDomains": {
+        "tomsguide.com": 2,
+        "gamesradar.com": 2,
+        "thedailybeast.com": 1,
+        "broadway.com": 1,
+        "1minutecritic.com": 1,
+        "amny.com": 1,
+        "newyorktheatreguide.com": 1,
+        "broadwayscorecard.com": 3,
+        "newyorktheater.me": 1,
+        "reddit.com": 5,
+        "news.frombroadway.com": 1,
+        "timeout.com": 1,
+        "broadwayworld.com": 1,
+        "monorepo-sample2.nyt.net": 1,
+        "media-aqhec5f3fffde3aw.z01.azurefd.net": 1,
+        "press.atlanticrecords.com": 1,
+        "playhousesquare.org": 1
+      },
+      "cost": 0.0254,
+      "usage": {
+        "input": 21049,
+        "output": 1014,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which new Broadway plays are worth seeing according to critics?",
+      "run": 1,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/best-of-2026"
+      ],
+      "description": "up home. It won the **New York Drama Critics’ Circle Award for Best Play**, and Broadway Scorecard ranks it the best-reviewed new Broadway play of 2026, with an 87 critics’ score. It’s intense, disturbing, and not for everyone—but likely the top critical recommendation. It is scheduled to close **Ja",
+      "competitors": [
+        "New York Times",
+        "Time Out"
+      ],
+      "citedDomains": {
+        "time.com": 1,
+        "theatlantic.com": 3,
+        "apnews.com": 1,
+        "theweek.com": 1,
+        "cinemablend.com": 1,
+        "newyorktheater.me": 1,
+        "news.frombroadway.com": 4,
+        "newyorktheaterguide.com": 1,
+        "amny.com": 1,
+        "broadwayscorecard.com": 2,
+        "broadwayworld.com": 1,
+        "newyorkcitytheatre.com": 2,
+        "playbill.com": 1,
+        "theatregold.com": 1,
+        "reddit.com": 1,
+        "youtube.com": 1,
+        "cbpr.co": 1,
+        "en.wikipedia.org": 2,
+        "static1.squarespace.com": 1,
+        "cupresents.org": 1,
+        "broadway.com": 13,
+        "boston.broadway.com": 1
+      },
+      "cost": 0.0255,
+      "usage": {
+        "input": 21149,
+        "output": 1027,
+        "searches": 2
+      }
+    },
+    {
+      "engine": "openai",
+      "prompt": "Which new Broadway plays are worth seeing according to critics?",
+      "run": 2,
+      "mentioned": true,
+      "mentionedInText": true,
+      "cited": true,
+      "position": 1,
+      "ourUrls": [
+        "https://broadwayscorecard.com/best-of-2026",
+        "https://broadwayscorecard.com/critics/outlets/new-york-theatre-guide"
+      ],
+      "description": "ders living in a supervised Illinois residence is the clearest critics’ choice. Broadway Scorecard ranks it the **top Broadway play of 2026 by critic score**, and it appeared repeatedly on critics’ year-end lists. It is intellectually provocative, morally uncomfortable, and reportedly anchored by an",
+      "competitors": [
+        "New York Times",
+        "TheaterMania",
+        "Time Out"
+      ],
+      "citedDomains": {
+        "theatlantic.com": 2,
+        "apnews.com": 2,
+        "theweek.com": 2,
+        "cinemablend.com": 1,
+        "theatermania.com": 9,
+        "newyorktheater.me": 1,
+        "broadwayscorecard.com": 3,
+        "theatregold.com": 1,
+        "schmigadoonbroadway.com": 1,
+        "youtube.com": 2,
+        "en.wikipedia.org": 2,
+        "static1.squarespace.com": 1,
+        "broadwayrose.org": 1,
+        "reddit.com": 5,
+        "space.com": 1,
+        "tomsguide.com": 1,
+        "marieclaire.com": 1,
+        "techradar.com": 3,
+        "nystagereview.com": 1,
+        "timeout.com": 2,
+        "broadway.com": 17,
+        "monorepo-sample1.nyt.net": 3,
+        "tdf.org": 1,
+        "newyorker.com": 1,
+        "theatrereviews.com": 1,
+        "thefrontrowcenter.com": 1,
+        "theaterscene.net": 1,
+        "thewrap.com": 1,
+        "tonyawards.com": 1
+      },
+      "cost": 0.0369,
+      "usage": {
+        "input": 27101,
+        "output": 1235,
+        "searches": 3
+      }
+    }
+  ]
+}
