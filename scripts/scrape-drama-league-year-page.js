@@ -10,9 +10,9 @@
  *   node scripts/scrape-drama-league-year-page.js --year=2026 --write
  */
 
-const { runYearPageScraper } = require('./lib/year-page-precursor');
+const { runYearPageScraper, yearsThroughNow } = require('./lib/year-page-precursor');
 
-const DEFAULT_YEARS = [2024, 2025, 2026];
+const DEFAULT_YEARS = yearsThroughNow(2024);
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
 const YEAR_ARG = process.argv.find((a) => a.startsWith('--year='));

@@ -24,6 +24,7 @@
 const path = require('path');
 const fs = require('fs');
 const { fetchESPage, extractCategoryEntries, extractOverviewEntries, OVERVIEW_CATEGORIES } = require('./lib/evening-standard-parser');
+const { EVENING_STANDARD, withVerifiedResults } = require('./lib/verified-award-results');
 const { writePrecursorJson, PRECURSORS_DIR } = require('./lib/precursor-wikipedia');
 
 const PAGES = {
@@ -38,7 +39,7 @@ const MIN_YEAR = parseInt(
 );
 
 (async () => {
-  const result = {};
+  let result = {};
   for (const [category, slug] of Object.entries(PAGES)) {
     process.stdout.write(`Fetching ${slug}... `);
     try {
@@ -76,6 +77,8 @@ const MIN_YEAR = parseInt(
     for (const category of OVERVIEW_CATEGORIES) result[category] = [];
   }
 
+  result = withVerifiedResults(result, EVENING_STANDARD, MIN_YEAR);
+
   const fp = path.join(PRECURSORS_DIR, 'evening-standard.json');
   if (fs.existsSync(fp)) {
     const baseline = JSON.parse(fs.readFileSync(fp, 'utf8')).data || {};
@@ -94,6 +97,8 @@ const MIN_YEAR = parseInt(
   const out = writePrecursorJson('evening-standard', result, {
     force: process.argv.includes('--force'),
     dryRun: !process.argv.includes('--write'),
+    // Best Play once held 2020 and 2021 rows for ceremonies that never took place.
+    replaceFromYear: Math.max(2020, MIN_YEAR),
     meta: { sourcePages: Object.values(PAGES).map((s) => 'Evening_Standard_Theatre_Award_for_' + s), minYear: MIN_YEAR },
   });
   console.log(

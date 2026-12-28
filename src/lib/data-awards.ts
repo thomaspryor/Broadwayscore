@@ -21,6 +21,9 @@ interface AwardsFile {
 
 const awards = awardsData as unknown as AwardsFile;
 
+/** The Tony's best-production awards. Until 1994 plays and musicals shared "Best Revival". */
+const TOP_TONYS = ['Best Musical', 'Best Play', 'Best Revival', 'Best Revival of a Musical', 'Best Revival of a Play'];
+
 /**
  * Get awards data for a specific show by ID
  */
@@ -104,9 +107,7 @@ export function getAwardsDesignation(showId: string, openingDate?: string): Awar
   const tonyWinCount = tonyWins.length;
   const totalNominations = tony.nominations || 0;
 
-  const wonBestMusicalOrPlay = tonyWins.some(win =>
-    ['Best Musical', 'Best Play', 'Best Revival of a Musical', 'Best Revival of a Play'].includes(win)
-  );
+  const wonBestMusicalOrPlay = tonyWins.some(win => TOP_TONYS.includes(win));
 
   if (wonBestMusicalOrPlay && tonyWinCount >= 6) return 'sweeper';
   if (tonyWinCount >= 3) return 'lavished';
@@ -141,7 +142,7 @@ export function getShowsByTonyWins(limit = 10): Array<{ showId: string; wins: nu
 export function isTopTonyWinner(showId: string): boolean {
   const showAwards = awards.shows[showId];
   const wins = showAwards?.tony?.wins || [];
-  return wins.includes('Best Musical') || wins.includes('Best Play') || wins.includes('Best Revival of a Musical') || wins.includes('Best Revival of a Play');
+  return wins.some(win => TOP_TONYS.includes(win));
 }
 
 /**

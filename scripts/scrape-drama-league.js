@@ -12,14 +12,12 @@
 
 const { runCategoryScraper } = require('./lib/per-category-precursor');
 
+// Wikipedia deleted the other category pages (Production, Revival and Direction)
+// and every page for a single year during 2026. The years they held stay in
+// drama-league.json. New years need another source (dramaleague.org refuses our
+// requests); audit-award-category-coverage.js reports the gap if none arrives by August.
 const PAGES = {
-  'Outstanding Production of a Musical': 'Drama_League_Award_for_Outstanding_Production_of_a_Musical',
   'Outstanding Production of a Play':    'Drama_League_Award_for_Outstanding_Production_of_a_Play',
-  'Outstanding Revival of a Musical':    'Drama_League_Award_for_Outstanding_Revival_of_a_Musical',
-  'Outstanding Revival of a Play':       'Drama_League_Award_for_Outstanding_Revival_of_a_Play',
-  // Direction sub-categories (established 2022 — limited historical coverage)
-  'Outstanding Direction of a Musical':  'Drama_League_Award_for_Outstanding_Direction_of_a_Musical',
-  'Outstanding Direction of a Play':     'Drama_League_Award_for_Outstanding_Direction_of_a_Play',
   // Individual performer recognition (goes back to 1975)
   'Distinguished Performance Award':     'Drama_League_Award_for_Distinguished_Performance',
 };

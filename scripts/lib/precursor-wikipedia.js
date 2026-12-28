@@ -248,6 +248,9 @@ function writePrecursorJson(name, data, opts = {}) {
     }
   }
 
+  // Second names for a category that is now stored under one name.
+  for (const cat of opts.dropCategories || []) delete mergedData[cat];
+
   const newCount = countEntries(mergedData);
   const shrink = oldCount > 0 ? (oldCount - newCount) / oldCount : 0;
   if (shrink > 0.05 && !opts.force) {

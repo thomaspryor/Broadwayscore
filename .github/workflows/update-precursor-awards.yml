@@ -130,8 +130,7 @@ jobs:
           case "$CEREMONY" in
             drama-desk)     run_scraper scripts/scrape-drama-desk.js
                             run_year_page_scraper scripts/scrape-drama-desk-year-page.js ;;
-            outer-critics)  run_scraper scripts/scrape-outer-critics.js
-                            run_year_page_scraper scripts/scrape-occ-year-page.js ;;
+            outer-critics)  run_scraper scripts/scrape-outer-critics.js ;;
             drama-league)   run_scraper scripts/scrape-drama-league.js
                             run_year_page_scraper scripts/scrape-drama-league-year-page.js ;;
             nydcc)          run_scraper scripts/scrape-nydcc.js ;;
@@ -162,7 +161,6 @@ jobs:
               run_scraper scripts/scrape-evening-standard.js
               run_scraper scripts/scrape-whatsonstage.js
               # Year-page scrapers — authoritative for covered years (override per-category).
-              run_year_page_scraper scripts/scrape-occ-year-page.js
               run_year_page_scraper scripts/scrape-drama-desk-year-page.js
               run_year_page_scraper scripts/scrape-drama-league-year-page.js
               ;;

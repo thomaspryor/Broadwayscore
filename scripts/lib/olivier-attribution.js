@@ -12,6 +12,7 @@
 
 const { JSDOM } = require('jsdom');
 const { normalizeTitle } = require('./title-match');
+const { canonicalizeAwardCategory } = require('./award-category-canonical');
 const { NOT_THE_NAMESAKE } = require('./precursor-attribution');
 
 const DAY = 864e5;
@@ -225,13 +226,27 @@ function isSameProduction(show, group, londonPages) {
   return own === title || SHORT_TITLES[title] === own || / musical$/.test(own);
 }
 
+/** Broadway revivals that were the London staging, with no Olivier honors to show it. */
+const SAME_STAGING_ON_BROADWAY = new Set(['betrayal-2019', 'boeingboeing-2008', 'the-winslow-boy-2013']);
+
+/**
+ * May a Broadway page keep London honors stored on it? Yes when its production also
+ * carries Olivier honors, which are matched run by run, or when it was the title's
+ * first Broadway production and not one we know was staged separately.
+ */
+function cameFromLondon(show, honors) {
+  if (!show) return false;
+  return Boolean(honors.olivier) || SAME_STAGING_ON_BROADWAY.has(show.id) || (show.isRevival === false && !OTHER_STAGING.has(show.id));
+}
+
 /**
  * @param {Record<string, Array<{year:number, entries:Array}>>} source category -> years
  * @returns {Map<string, {year:number, nominatedFor:string[], wins:string[]}>} by show id
  */
 function attributeOliviers(source, shows) {
   const groups = new Map(); // "year|title" -> what one production was up for
-  for (const [category, years] of Object.entries(source)) {
+  for (const [page, years] of Object.entries(source)) {
+    const category = canonicalizeAwardCategory('olivier', page);
     for (const { year, entries } of years) {
       for (const e of entries) {
         const title = titleKey(e.show);
@@ -301,4 +316,4 @@ function applyOliviers(stored, honors) {
   return result;
 }
 
-module.exports = { parseOlivierPage, parseCeremonyPage, preferCeremonyPage, applyOliviers, sameTitle, londonWindowFits, isSameProduction, attributeOliviers };
+module.exports = { parseOlivierPage, parseCeremonyPage, preferCeremonyPage, applyOliviers, sameTitle, londonWindowFits, isSameProduction, cameFromLondon, attributeOliviers };

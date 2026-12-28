@@ -30,6 +30,7 @@
 
 const { fetchPage } = require('./lib/scraper');
 const { serpQuery } = require('./lib/url-discovery');
+const { OFF_BROADWAY_ALLIANCE, withVerifiedResults } = require('./lib/verified-award-results');
 const { writePrecursorJson } = require('./lib/precursor-wikipedia');
 const { JSDOM } = require('jsdom');
 // Shared JSON-LD reader — handles schema.org @graph, which a hand-rolled
@@ -203,7 +204,7 @@ function cleanTitle(s) {
   if (!s) return null;
   const t = s.replace(/^\s*WINNER\s*[-:]\s*/i, '')
     .replace(/\s+/g, ' ')
-    .replace(/^[-\s,]+|[-\s,]+$/g, '')
+    .replace(/^[-\s,*]+|[-\s,*]+$/g, '')
     .trim();
   if (t.length < 2) return null;
   if (/^(by|winner|the winners|the nominees|honorees?)$/i.test(t)) return null;
@@ -217,11 +218,12 @@ function escapeRegex(s) {
 async function main() {
   const years = SINGLE_YEAR ? [SINGLE_YEAR] : [];
   if (!SINGLE_YEAR) {
-    for (let y = MIN_YEAR; y <= MAX_YEAR; y++) years.push(y);
+    // Years already read by hand need no paid search.
+    for (let y = MIN_YEAR; y <= MAX_YEAR; y++) if (!OFF_BROADWAY_ALLIANCE[y]) years.push(y);
   }
   console.log(`Scraping OBA for ${years.length} year(s): ${years.join(', ')}`);
 
-  const result = {};
+  let result = {};
   let okYears = 0;
   let failYears = 0;
   const seenUrls = new Map();      // url -> first query year that used it
@@ -249,6 +251,12 @@ async function main() {
     }
     const actualYear = perCat.__ceremonyYear || queryYear;
     delete perCat.__ceremonyYear;
+    // The nominations article parses too, and used to be stored as a year with no winners.
+    if (!Object.values(perCat).some((c) => c.winner)) {
+      console.log(`  ${queryYear}: skipped (no winner marked, so this is the nominations article)`);
+      failYears++;
+      continue;
+    }
     if (seenCeremonyYears.has(actualYear)) {
       console.log(`  ${queryYear}: skipped (ceremony year ${actualYear} already recorded)`);
       failYears++;
@@ -266,6 +274,7 @@ async function main() {
     console.log(`  ${queryYear}: ${catsFound} categories parsed [ceremony ${yearLabel}]`);
   }
 
+  result = withVerifiedResults(result, OFF_BROADWAY_ALLIANCE, SINGLE_YEAR || MIN_YEAR);
   for (const cat of Object.keys(result)) {
     result[cat].sort((a, b) => a.year - b.year);
   }

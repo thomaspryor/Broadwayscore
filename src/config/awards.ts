@@ -4,6 +4,7 @@
 export const TONY_CATEGORY_ORDER = [
   'Best Musical',
   'Best Play',
+  'Best Revival', // one award for plays and musicals until 1994
   'Best Revival of a Musical',
   'Best Revival of a Play',
   'Best Book of a Musical',
@@ -14,6 +15,7 @@ export const TONY_CATEGORY_ORDER = [
   'Best Actress in a Play',
   'Best Direction of a Musical',
   'Best Direction of a Play',
+  'Best Special Theatrical Event',
   'Best Featured Actor in a Musical',
   'Best Featured Actress in a Musical',
   'Best Featured Actor in a Play',
@@ -49,6 +51,7 @@ export function sortByImportance(items: string[]): string[] {
 const MAJOR_CATEGORIES = [
   'Best Musical',
   'Best Play',
+  'Best Revival', // one award for plays and musicals until 1994
   'Best Revival of a Musical',
   'Best Revival of a Play',
   'Best Book of a Musical',

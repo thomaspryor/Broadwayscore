@@ -5,6 +5,10 @@
  * Experience" was missing for years because nothing compared the two lists.
  */
 
+const fs = require('fs');
+const path = require('path');
+const { SPECIAL_EVENT } = require('./tony-gaps');
+
 /** Every body whose article links one page per category. Reasons are shown when a skip is questioned. */
 const DANCE_OR_OPERA = 'dance or opera, which the site does not cover';
 const BODIES = [
@@ -35,7 +39,29 @@ const BODIES = [
       Outstanding_Achievement_in_Opera: DANCE_OR_OPERA,
     },
   },
+  {
+    // Stored as one list (tony-nominations.json) rather than read page by page.
+    name: 'Tony',
+    article: 'Tony_Awards',
+    prefix: 'Tony_Award_for_',
+    collected: () => tonyPages(),
+    notCollected: {
+      Best_Author: 'last given in 1965, before the shows we cover',
+      Best_Conductor_and_Musical_Director: 'last given in 1964, before the shows we cover',
+      Best_Director: 'split into play and musical in 1960',
+      Best_Newcomer: 'only given in the 1940s',
+      Best_Stage_Technician: 'last given in 1963, before the shows we cover',
+      Best_Sound_Design: 'one page for the play and musical awards, which we collect',
+    },
+  },
 ];
+
+/** The Tony categories we hold, under their Wikipedia page names. */
+function tonyPages() {
+  const { nominations } = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/tony-nominations.json'), 'utf8'));
+  return [...new Set([...nominations.map((n) => n.category), SPECIAL_EVENT])]
+    .map((c) => `'Tony_Award_for_${c.replace(/ Design of a /, ' Design in a ').replace(/ /g, '_')}'`).join('\n');
+}
 
 /** Category pages an article links to, without the body's prefix. */
 function linkedCategories(html, prefix) {
@@ -59,4 +85,43 @@ function unscoredCategories(categories, classifyCategory, knownUnscored) {
   return categories.filter((c) => !classifyCategory(c) && !knownUnscored.has(c));
 }
 
-module.exports = { BODIES, linkedCategories, collectedCategories, uncoveredCategories, unscoredCategories };
+/** Scrapers that read a fixed list of Wikipedia pages. */
+const PAGE_LIST_SCRAPERS = ['scrape-drama-desk.js', 'scrape-drama-league.js', 'enrich-olivier-awards.js', 'scrape-pulitzer.js'];
+
+/** Wikipedia page names written out in a scraper ('Drama_Desk_Award_for_...'). */
+function wikipediaPages(scraperSource) {
+  const code = scraperSource.split('\n').filter((l) => !/^\s*(\/\/|\*)/.test(l)).join('\n');
+  return [...new Set([...code.matchAll(/['"]([A-Z][^\s'"_]*(?:_[^\s"_]+?)*_(?:Award|Awards|Prize)(?:_[^\s"]+?)?)['"][,;\]\s)]/g)].map((m) => decodeURIComponent(m[1])).filter((t) => !t.endsWith('_')))];
+}
+
+/** Titles the MediaWiki API reports as missing. */
+function missingTitles(apiAnswer) {
+  return Object.values(apiAnswer?.query?.pages || {}).filter((p) => 'missing' in p).map((p) => p.title);
+}
+
+/**
+ * How many months after January 1 of the year on the award its results are in, at the
+ * latest. A body whose newest year is older than that has stopped updating: the
+ * Lortels, Obies and WhatsOnStage each had, for up to seven years, while the file kept
+ * changing because the other bodies did (BRO-10106).
+ */
+const RESULTS_IN_AFTER_MONTHS = {
+  'critics-circle': 6, 'drama-desk': 7, 'drama-league': 7, lortel: 7, nydcc: 7, oba: 7, 'outer-critics': 7, pulitzer: 7, whatsonstage: 6,
+  // The 2025 ceremonies of these two were held in early 2026.
+  'evening-standard': 17, obie: 17,
+  // Named for the year of the ceremony, in February.
+  'grammy-musical-theater-album': 4,
+};
+
+/** Bodies whose newest stored year is older than it should be by `now`. */
+function staleBodies(newestYearByBody, now = new Date()) {
+  return Object.entries(newestYearByBody).flatMap(([body, newest]) => {
+    const months = RESULTS_IN_AFTER_MONTHS[body];
+    if (!months) return [`${body}: no due month set, so nothing would notice it stopping`];
+    let due = now.getUTCFullYear();
+    while (Date.UTC(due, months, 1) > now.getTime()) due--;
+    return newest >= due ? [] : [`${body}: newest results are ${newest}, ${due}'s should be in`];
+  });
+}
+
+module.exports = { PAGE_LIST_SCRAPERS, wikipediaPages, missingTitles, staleBodies, BODIES, linkedCategories, collectedCategories, uncoveredCategories, unscoredCategories };

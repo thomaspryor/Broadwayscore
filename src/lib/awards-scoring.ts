@@ -61,14 +61,14 @@ const POINTS: Record<CeremonyKey, Partial<Record<CategoryTier, TierPoints>>> = {
   dramaLeague:  { S: { win: 35,  nom: 5 },  A: { win: 22, nom: 3 } },
   dramaDesk:    { S: { win: 28,  nom: 4 },  A: { win: 18, nom: 2 },  B: { win: 12, nom: 2 }, C: { win: 8,  nom: 1 } },
   // Off-Broadway and UK critics' awards — lower weight than Broadway ceremony equivalents.
-  // Obie: wins only (Wikipedia has no nominee lists), S-tier per category matching.
+  // Obie: wins only (the Obies announce no nominees), S-tier per category matching.
   // Lortel: full nom tracking, Off-Broadway prestige tier below OCC.
   // criticsCircle: UK Critics' Circle Theatre Awards; primarily West End-relevant.
   obie:         { S: { win: 18,  nom: 0 },  A: { win: 12, nom: 0 },  B: { win: 8,  nom: 0 }, C: { win: 5,  nom: 0 } },
   lortel:       { S: { win: 20,  nom: 3 },  A: { win: 12, nom: 2 },  B: { win: 8,  nom: 1 }, C: { win: 5,  nom: 1 } },
   // Off Broadway Alliance Awards (industry-voted alliance, 2011-present, annual).
   // Slotted BELOW Lortel — OBA is industry-voted, Lortel is critic-voted. Above
-  // Obie in S because Obie is wins-only (no noms) and on hiatus since 2019.
+  // Obie in S because the Obies are wins-only (no nominees announced).
   oba:          { S: { win: 12,  nom: 2 },  A: { win: 8,  nom: 1 },  B: { win: 5,  nom: 1 }, C: { win: 3,  nom: 0 } },
   criticsCircle:{ S: { win: 30,  nom: 0 },  A: { win: 18, nom: 0 },  B: { win: 10, nom: 0 }, C: { win: 6,  nom: 0 } },
   // Evening Standard Theatre Awards (UK, 1955–present). Second-most prestigious
@@ -147,16 +147,19 @@ export function classifyCategory(category: string): { tier: CategoryTier; reviva
   if (/john gassner award|most promising playwright/.test(c)) return { tier: 'C', revival: false };
   // NYDCC Best Foreign Play — S-tier like Best Play; foreign-authored Broadway productions
   if (/best (foreign|american) play/.test(c)) return { tier: 'S', revival: false };
-  // Obie Award categories (Village Voice Off-Broadway, 1956–2019)
+  // Obie Award categories (Village Voice Off-Broadway, since 1956)
   if (/best new american play|outstanding new american play/.test(c)) return { tier: 'S', revival: false };
   if (/best new musical/.test(c)) return { tier: 'S', revival: false };
   if (/\bbest performance\b/.test(c)) return { tier: 'B', revival: false };
+  // Obie craft honors: the playwright's sits with the director's, music and dance with choreography.
+  if (/^best playwriting$/.test(c)) return { tier: 'A', revival: false };
+  if (/^best music$/.test(c)) return { tier: 'B', revival: false };
   // Off Broadway Alliance Awards categories (since 2011).
   // Family Show is a niche category — C tier.
   if (/best family show/.test(c)) return { tier: 'C', revival: false };
   // Niche production and craft categories — C tier, wherever they are given. Drama
   // Desk's is named without "Outstanding"/"Best" (BRO-10106, reader report).
-  if (/unique theatrical experience|alternative theat(er|re) experience/.test(c)) return { tier: 'C', revival: false };
+  if (/unique theatrical experience|special theatrical event|alternative theat(er|re) experience/.test(c)) return { tier: 'C', revival: false };
   if (/^outstanding (revue|adaptation|puppetry|puppet design|wig and hair( design)?)$/.test(c)) return { tier: 'C', revival: false };
   // Special/honorary career awards — recognized but intentionally worth 0 points; not a typo.
   if (/special achievement|body of work/.test(c)) return null;

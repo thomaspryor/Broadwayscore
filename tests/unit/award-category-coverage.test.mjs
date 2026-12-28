@@ -26,6 +26,31 @@ test('Unique Theatrical Experience scores, and an unknown category is reported',
   assert.deepEqual(cov.unscoredCategories(['Unique Theatrical Experience', 'Best Hat', 'Special Citation'], classifyCategory, KNOWN_UNSCORED_CATEGORIES), ['Best Hat']);
 });
 
+test('the Tonys are compared too: Best Special Theatrical Event was never collected', () => {
+  const tony = cov.BODIES.find((b) => b.name === 'Tony');
+  const listed = ['Best_Musical', 'Best_Revival', 'Best_Lighting_Design_in_a_Play', 'Best_Special_Theatrical_Event']
+    .map((c) => `<a href="/wiki/Tony_Award_for_${c}" title="x">x</a>`).join('');
+  assert.deepEqual(cov.uncoveredCategories(tony, listed, tony.collected()), []);
+  assert.deepEqual(cov.uncoveredCategories(tony, listed, tony.collected().replace(/.*Special.*/, '')), ['Best_Special_Theatrical_Event']);
+  assert.equal(classifyCategory('Best Special Theatrical Event').tier, 'C');
+});
+
 test('every skipped category has a reason', () => {
   for (const b of cov.BODIES) for (const [c, why] of Object.entries(b.notCollected)) assert.ok(why.length > 10, c);
+});
+
+test('a source page Wikipedia no longer has is found (20 Lortel pages went unnoticed)', () => {
+  const scraper = "const PAGES = {\n  'Outstanding Play': 'Lucille_Lortel_Award_for_Outstanding_Play',\n  // 'Old_Award_for_Hats',\n};\nconst PREFIX = 'Lucille_Lortel_Award_for_';";
+  assert.deepEqual(cov.wikipediaPages(scraper), ['Lucille_Lortel_Award_for_Outstanding_Play']);
+  const answer = { query: { pages: { '-1': { title: 'Gone', missing: '' }, 12: { title: 'Here', pageid: 12 } } } };
+  assert.deepEqual(cov.missingTitles(answer), ['Gone']);
+});
+
+test('a body that stopped updating is found even while the others move on', () => {
+  const now = new Date('2026-12-28T00:00:00Z');
+  assert.deepEqual(cov.staleBodies({ obie: 2019 }, now), ["obie: newest results are 2019, 2025's should be in"]);
+  assert.deepEqual(cov.staleBodies({ obie: 2025, lortel: 2026, 'evening-standard': 2025 }, now), []);
+  assert.deepEqual(cov.staleBodies({ lortel: 2026 }, new Date('2027-05-01T00:00:00Z')), [], 'not due yet');
+  assert.equal(cov.staleBodies({ lortel: 2026 }, new Date('2027-09-01T00:00:00Z')).length, 1);
+  assert.match(cov.staleBodies({ 'new-body': 2026 }, now)[0], /no due month/);
 });

@@ -10,7 +10,8 @@
  *   - Some ceremonies have multiple winners (ties) → multiple winner rows
  *     before the next ordinal row
  *
- * Ceremony ordinal → year: ES launched 1955 (1st ceremony). Year = 1954 + N.
+ * Ceremony ordinal → year: ES launched 1955 (1st ceremony). Year = 1954 + N
+ * up to the 65th (2019); see ceremonyYear for the later ones.
  * Ceremonies have run yearly except for a few skipped years (pandemic, etc.)
  * — Wikipedia displays the actual year in the ordinal cell text sometimes
  * ("70th (2024)") so we extract the explicit year when present.
@@ -61,6 +62,13 @@ function fetchESPage(slug) {
       .on('error', reject)
       .setTimeout(60000, function () { this.destroy(new Error(`timed out after 60s: ${url}`)); }); // BRO-5261
   });
+}
+
+/** 1 → 1955. Yearly until the 65th (2019); then 2022, 2023 and 2025. A later number
+ *  with no year in the cell is unknown, so it is skipped rather than guessed. */
+function ceremonyYear(ordinal) {
+  if (ordinal <= 65) return FIRST_CEREMONY_YEAR + ordinal - 1;
+  return { 66: 2022, 67: 2023, 68: 2025 }[ordinal] ?? null;
 }
 
 /** "1st" → 1, "23rd" → 23. Returns NaN if no ordinal. */
@@ -178,7 +186,7 @@ function extractCategoryEntries(html, category, minYear = 1990) {
       // Ceremony/Year header cell (1 cell with ordinal OR standalone year)?
       const ord = parseOrdinal(firstText);
       const explicitYear = parseExplicitYear(firstText);
-      const yearFromHeader = explicitYear ?? (Number.isNaN(ord) ? null : FIRST_CEREMONY_YEAR + ord - 1);
+      const yearFromHeader = explicitYear ?? (Number.isNaN(ord) ? null : ceremonyYear(ord));
       if (yearFromHeader != null && cells.length === 1) {
         currentYear = yearFromHeader;
         isFirstDataRowAfterHeader = true;
@@ -313,6 +321,7 @@ module.exports = {
   fetchESPage,
   extractCategoryEntries,
   parseOrdinal,
+  ceremonyYear,
   parseExplicitYear,
   FIRST_CEREMONY_YEAR,
   SHOW_COL_BY_CATEGORY,

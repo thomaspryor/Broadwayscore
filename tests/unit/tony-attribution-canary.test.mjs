@@ -81,9 +81,9 @@ describe('Tony attribution canary (2026-05-17 fixes)', () => {
       'grease-1994',
       'fiddler-on-the-roof-1976',
       'out-cry-1973',
-      'play-on-1997',
       'purlie-1972',
-      'a-day-in-the-death-of-joe-egg-2003',  // 2003-04 is the boundary; scrape covers 2005+ only
+      // play-on-1997 and a-day-in-the-death-of-joe-egg-2003 left this list in BRO-10106: both were
+      // nominated for their own productions, and tony-gaps.js fills them from tony-nominations.json.
     ];
     const reverted = [];
     for (const id of PRE_2005_DELETIONS) {
@@ -97,8 +97,6 @@ describe('Tony attribution canary (2026-05-17 fixes)', () => {
     const stillWrong = [];
     const removed = {
       'porgy-and-bess-1976': 'Best Actress in a Musical',
-      'the-cherry-orchard-1977': 'Best Costume Design',
-      'talleys-folly-1980': 'Best Scenic Design',
       'little-me-1982': 'Best Actor in a Musical',
       'you-cant-take-it-with-you-1983': 'Best Actress in a Play',
     };

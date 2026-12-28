@@ -63,7 +63,7 @@ export interface TopicShowInput {
   tony?: TopicTony | null;
 }
 
-const TOP_CATEGORIES = new Set(['Best Musical', 'Best Play', 'Best Revival of a Musical', 'Best Revival of a Play']);
+const TOP_CATEGORIES = new Set(['Best Musical', 'Best Play', 'Best Revival', 'Best Revival of a Musical', 'Best Revival of a Play']);
 
 /** Reads a Tony record from awards.json. No nominations count and no nominatedFor list (ceremony not held yet) gives null; a list without a count is a decided season, counted by its length. */
 export function tonyFromAwards(tony: { season?: unknown; nominations?: unknown; nominatedFor?: unknown; wins?: unknown } | null | undefined): TopicTony | null {

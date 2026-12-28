@@ -47,8 +47,11 @@ const { validateAwardsObject, validatePrecursorSource } = require('./lib/awards-
 const { canonicalizeAllShows, findSynonymDuplicates, canonicalizeAwardCategory } = require('./lib/award-category-canonical');
 const { classifyCategory, KNOWN_UNSCORED_CATEGORIES } = require('./lib/classify-category');
 const {
-  winnerIsAlwaysShow, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, NOT_THE_NAMESAKE, pairedShowIndex, marketFits, reconcileWinnerNames,
+  winnerIsAlwaysShow, wentToNamesake, londonCandidates, isNewWorkCategory, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, NOT_THE_NAMESAKE, pairedShowIndex, marketFits, reconcileWinnerNames,
 } = require('./lib/precursor-attribution');
+const { dropContradicted } = require('./lib/award-contradictions');
+const { fillTonyGaps } = require('./lib/tony-gaps');
+const { cameFromLondon } = require('./lib/olivier-attribution');
 
 const PUBLIC_AWARDS = path.join(__dirname, '..', 'data', 'awards.json');
 // Private repo path. Defaults to ~/broadway-scorecard-data/awards.json so the
@@ -165,7 +168,17 @@ function findShowIdByTitle(scrapedTitle, awardsShows, titleById, opts = {}) {
   // A London award for a play that ran on Broadway the same season (Heisenberg)
   // belongs to its London page, or to none: never search the Broadway entries.
   if (opts.strictSeason) {
-    return matchShowId(scrapedTitle, {}, titleById, { ...opts, broadwayShowsBySeason: null, stubs: awardsShows });
+    const norm = normalizeTitle(scrapedTitle);
+    const [show, ...laterRuns] = londonCandidates(norm, opts.ceremonyKey, opts.sourceYear, opts.londonShows || [],
+      opts.newWorks && opts.newWorks.has(`${opts.sourceYear}|${norm}`));
+    if (!show) return null;
+    if (laterRuns.length && opts.onLaterRuns) opts.onLaterRuns(show.id, laterRuns.map((s) => s.id));
+    if (!awardsShows[show.id]) {
+      awardsShows[show.id] = {};
+      if (opts.onCreateOB) opts.onCreateOB(show.id);
+    }
+    titleById[show.id] = show.title;
+    return show.id;
   }
   return matchShowId(scrapedTitle, awardsShows, titleById, opts);
 }
@@ -310,7 +323,7 @@ function matchShowId(scrapedTitle, awardsShows, titleById, opts) {
     }
   }
 
-  // Pass 4: shows.json fallback for any PREDICTIONS_ERA season — match the
+  // Pass 4: shows.json fallback for any season — match the
   // Broadway production whose opening date falls in the source year's Tony
   // season window (May Y-1 → April Y for ceremony year Y). Lazy-creates an
   // awards.json stub or backfills tony.season on existing entries that lack it.
@@ -323,7 +336,7 @@ function matchShowId(scrapedTitle, awardsShows, titleById, opts) {
   // 2015 OB matches hamilton-2015 in 2015-16 Tony season via pass 1).
   if (opts.broadwayShowsBySeason && opts.sourceYear) {
     const targetSeason = ceremonyYearToTonySeason(opts.sourceYear);
-    if (PREDICTIONS_ERA.includes(targetSeason)) {
+    {
       const candidates = opts.broadwayShowsBySeason.get(targetSeason) || [];
       const matchAndApply = (sh) => {
         if (!awardsShows[sh.id]) {
@@ -432,6 +445,14 @@ function ensurePrecursorField(sh, key, defaultSeason) {
   // Preserve existing `nominations` count if present (used by AwardsCard "noms" display)
 }
 
+/** Remove a ceremony's nodes that were reset and got nothing back. They are reset
+ *  rather than deleted so a node keeps its place in the file from run to run. */
+function dropEmptied(awardsShows, key) {
+  for (const sh of Object.values(awardsShows)) {
+    if (sh[key] && !(sh[key].wins || []).length && !(sh[key].nominatedFor || []).length) delete sh[key];
+  }
+}
+
 /** Migrate Pulitzer field to canonical shape: { wins?, finalist?, year? }.
  *  Drops legacy {category} key (always "Drama" — redundant). */
 function migratePulitzer(sh) {
@@ -492,6 +513,22 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
   // route correctly via their built-in season gate.
   const UK_CEREMONIES = new Set(['criticsCircle', 'eveningStandard', 'whatsOnStage', 'olivier']);
   const strictSeason = UK_CEREMONIES.has(fieldKey);
+  // The London sources hold every year we show, so what they credit is the whole
+  // truth for a London page: start clean, and an honor once put on the wrong run
+  // cannot linger. Broadway pages gain none here; they keep the ones stored from
+  // before if it was the same production.
+  const newWorks = new Set();
+  const laterRuns = new Map(); // first run's id -> later runs' ids
+  if (strictSeason) {
+    const london = new Set((opts.londonShows || []).map((s) => s.id));
+    for (const [id, sh] of Object.entries(awardsShows)) {
+      if (sh[fieldKey] && (london.has(id) || !cameFromLondon(opts.showById.get(id), sh))) sh[fieldKey] = {};
+    }
+    for (const [category, years] of Object.entries(source)) {
+      if (!isNewWorkCategory(category)) continue;
+      for (const y of years) for (const t of [y.winner, ...(y.winners || []), ...(y.nominees || [])]) if (t) newWorks.add(`${y.year}|${normalizeTitle(t)}`);
+    }
+  }
   let matched = 0;
   const unmatched = [];
   const credited = new Set(); // "showId|category" the source supports
@@ -521,7 +558,8 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
     // miss already-canonicalized entries, leaving a stale winner on the wrong show.
     const scrapedCategory = canonicalizeAwardCategory(fieldKey, rawScrapedCategory);
     for (const yearEntry of years) {
-      const callOpts = { ...opts, sourceYear: yearEntry.year, strictSeason, ceremonyKey: fieldKey };
+      const callOpts = { ...opts, sourceYear: yearEntry.year, strictSeason, ceremonyKey: fieldKey, newWorks,
+        onLaterRuns: (id, ids) => laterRuns.set(id, new Set([...(laterRuns.get(id) || []), ...ids])) };
 
       // Explicit tie co-winners from the year-page parser: each winner is
       // paired with its OWN production in the markup (e.g. DD 2026 Lead
@@ -679,10 +717,14 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
           .filter((n) => !winnerTitles.includes(n) || explicitWinnerEntries.some((e) => e.show === n))
         : yearEntry.nominees;
       for (const nomineeName of candidates) {
-        const showId = lookup(nomineeName, awardsShows, titleById, {
+        let showId = lookup(nomineeName, awardsShows, titleById, {
           ...callOpts,
           onRefused: (id) => refused.set(`${id}|${scrapedCategory}`, [id, scrapedCategory]),
         });
+        if (showId && wentToNamesake(showId, fieldKey, scrapedCategory)) {
+          refused.set(`${showId}|${scrapedCategory}`, [showId, scrapedCategory]);
+          showId = null;
+        }
         if (showId) credited.add(`${showId}|${scrapedCategory}`);
         if (!showId) {
           // Silently skip person names that appear in acting-category nominees lists.
@@ -762,6 +804,24 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
     if (node.wins.length === 0 && node.nominatedFor.length === 0 && !node.nominations) delete awardsShows[id][fieldKey];
     otherProduction++;
   }
+  const contradicted = strictSeason ? [] : dropContradicted(awardsShows, fieldKey, source, {
+    credited,
+    won: new Set([...titleWins, ...[...supported].map((k) => k.split('|').slice(0, 2).join('|'))]),
+    otherProductions: opts.belongsToOtherProduction || (() => false),
+  });
+  if (contradicted.length && opts.onContradicted) opts.onContradicted(fieldKey, contradicted);
+  // A production that moved carries its honors to the page of the later run (Dear
+  // England, the National then the Prince Edward): the page most readers open.
+  for (const [first, later] of laterRuns) {
+    const from = awardsShows[first] && awardsShows[first][fieldKey];
+    for (const id of from ? later : []) {
+      const sh = awardsShows[id] || (awardsShows[id] = {});
+      ensurePrecursorField(sh, fieldKey, from.season);
+      sh[fieldKey].nominatedFor = uniqSorted([...sh[fieldKey].nominatedFor, ...from.nominatedFor]);
+      sh[fieldKey].wins = uniqSorted([...sh[fieldKey].wins, ...from.wins]);
+    }
+  }
+  if (strictSeason) dropEmptied(awardsShows, fieldKey);
   const takenBack = reconcileWinnerNames(awardsShows, fieldKey, winnersByCategory, supported, titleWins).length;
   return { matched, unmatched, takenBack, otherProduction };
 }
@@ -810,17 +870,20 @@ function applyNYDCCC(source, awardsShows, titleById, opts) {
   return { matched, unmatched };
 }
 
-/** Apply Obie source. Winners only (Wikipedia has no nominees list for Obie Awards).
+/** Apply Obie source. Winners only (the Obies announce no nominees).
  *  Per-category keyed, same source shape as DD/OCC/DL but only `winner` present. */
 function applyObie(source, awardsShows, titleById, opts) {
   let matched = 0;
   const unmatched = [];
+  // The official list is complete, so start clean: burn-this-2019 still held a win
+  // from the 2002 staging, stored before gaps that long were refused.
+  for (const sh of Object.values(awardsShows)) if (sh.obie) sh.obie = {};
   for (const [category, years] of Object.entries(source)) {
     for (const yearEntry of years) {
       if (!yearEntry.winner) continue;
       const callOpts = { ...opts, sourceYear: yearEntry.year, ceremonyKey: 'obie' };
       const showId = findShowIdByTitle(yearEntry.winner, awardsShows, titleById, callOpts);
-      if (!showId) {
+      if (!showId || wentToNamesake(showId, 'obie', category)) {
         unmatched.push(`obie/${category}/${yearEntry.year}: ${yearEntry.winner}`);
         continue;
       }
@@ -834,6 +897,7 @@ function applyObie(source, awardsShows, titleById, opts) {
       matched++;
     }
   }
+  dropEmptied(awardsShows, 'obie');
   return { matched, unmatched };
 }
 
@@ -957,14 +1021,16 @@ function main() {
     if (Object.keys(snap).length > 0) eligibilitySnapshot.set(showId, snap);
   }
 
-  // Broadway shows from shows.json bucketed by Tony season (PREDICTIONS_ERA only).
+  // Broadway shows from shows.json bucketed by Tony season. Until BRO-10106 this
+  // stopped at 2013-14, so an older show with no Tony nominations had no page to
+  // take its other awards (Wishful Drinking, Spider-Man: Turn Off the Dark).
   // Used by matcher pass 4 to attribute DD/OCC/DL/Pulitzer noms to non-Tony-nominated
   // Broadway shows that aren't currently in awards.json. Year-gated by source year
   // so a DD 2015 entry only matches Broadway shows opened in 2014-15 season.
   const broadwayShowsBySeason = new Map();
   for (const s of showsArr) {
     if (!s || !s.id || !s.title || s.category !== 'broadway') continue;
-    const season = seasonForOpeningDate(s.openingDate || s.previewsStartDate);
+    const season = seasonForOpeningDate(s.openingDate || s.previewsStartDate, { anySeason: true });
     if (!season) continue;
     if (!broadwayShowsBySeason.has(season)) broadwayShowsBySeason.set(season, []);
     broadwayShowsBySeason.get(season).push(s);
@@ -994,12 +1060,33 @@ function main() {
   const createdEntries = [];
   const createdOBEntries = [];
   const backfilledTony = [];
+  // A node labelled with a season its show did not play in, when that season had a
+  // production of the same name (Hair 2009, not the 2011 return) or is far from this one.
+  const seasonsByTitle = new Map();
+  for (const s of showsArr) {
+    if (!s || !s.id || !s.title || s.category !== 'broadway') continue;
+    const season = seasonForOpeningDate(s.openingDate || s.previewsStartDate, { anySeason: true });
+    if (season) seasonsByTitle.set(normalizeTitle(s.title), [...(seasonsByTitle.get(normalizeTitle(s.title)) || []), [s.id, season]]);
+  }
+  const belongsToOtherProduction = (id, season) => {
+    const productions = seasonsByTitle.get(normalizeTitle(titleById[id] || '')) || [];
+    const own = productions.find(([other]) => other === id);
+    if (!own || own[1] === season) return false;
+    return productions.some(([other, s]) => other !== id && s === season) || !isPlausibleTransfer(Number(season.slice(0, 4)) + 1, own[1], id);
+  };
   const matcherOpts = {
+    belongsToOtherProduction,
+    showById: new Map(showsArr.map((s) => [s && s.id, s])),
+    londonShows: showsArr.filter((s) => s && s.id && s.title && /west-end$/.test(s.category || '')),
     broadwayShowsBySeason,
     obShowsBySeason,
     onCreate: (id) => createdEntries.push(id),
     onCreateOB: (id) => createdOBEntries.push(id),
     onBackfillTony: (id) => backfilledTony.push(id),
+    onContradicted: (key, list) => {
+      console.log(`Removed ${list.length} ${key} credit(s) the award's own list contradicts:`);
+      for (const line of list) console.log(`  - ${line}`);
+    },
   };
 
   // 1) Migrate Pulitzer schema for ALL shows (idempotent)
@@ -1012,7 +1099,20 @@ function main() {
   }
   console.log(`Pulitzer schema migrated for ${migrated} shows (legacy → canonical)`);
 
-  // 2) Apply each precursor source
+  // 2) Tony categories first: the matcher reads them. Second names go before new credits arrive.
+  const showsById = new Map(showsArr.map((s) => [s && s.id, s]));
+  const openingSeason = (id) => {
+    const s = showsById.get(id);
+    return s ? seasonForOpeningDate(s.openingDate || s.previewsStartDate, { anySeason: true }) : null;
+  };
+  const tonyAdded = fillTonyGaps(awardsShows, getTonyNoms(), openingSeason);
+  if (tonyAdded.length) {
+    console.log(`Added ${tonyAdded.length} missing Tony credit(s):`);
+    for (const line of tonyAdded) console.log(`  + ${line}`);
+  }
+  canonicalizeAllShows(awardsShows);
+
+  // Apply each precursor source
   const ddRes = applyDDOCCDL(DRAMA_DESK, 'dramadesk', awardsShows, titleById, matcherOpts);
   const occRes = applyDDOCCDL(OUTER_CRITICS, 'outerCriticsCircle', awardsShows, titleById, matcherOpts);
   const dlRes = applyDDOCCDL(DRAMA_LEAGUE, 'dramaLeague', awardsShows, titleById, matcherOpts);
@@ -1126,6 +1226,8 @@ function main() {
     migratePulitzer(sh);
     if (JSON.stringify(sh.pulitzer) !== before) migrated2++;
   }
+  fillTonyGaps(secondShows, getTonyNoms(), openingSeason);
+  canonicalizeAllShows(secondShows);
   // Idempotency check uses the same matcher opts so pass 4 lookups behave consistently.
   applyDDOCCDL(DRAMA_DESK, 'dramadesk', secondShows, titleById, matcherOpts);
   applyDDOCCDL(OUTER_CRITICS, 'outerCriticsCircle', secondShows, titleById, matcherOpts);

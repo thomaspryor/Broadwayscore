@@ -3001,6 +3001,7 @@ on:
       - 'scripts/send-btc-confirmation-emails.js'
       - 'scripts/scrape-drama-desk.js'
       - 'scripts/scrape-outer-critics.js'
+      - 'scripts/scrape-lortel.js'
       - 'scripts/scrape-drama-league.js'
       - 'scripts/scrape-tony-awards.js'
       # Data-integrity + cron-coverage guards (colocated scripts/lib/*.test.mjs run in the
