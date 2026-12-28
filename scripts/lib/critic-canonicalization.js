@@ -66,6 +66,15 @@ const CRITIC_CANONICAL_MAP = {
   'city-am': {
     [normalizeCriticKey('Steve Dineen')]: 'Steve Dinneen',
   },
+  'gauravnijjer': {
+    [normalizeCriticKey('Gaurav Singh')]: 'Gaurav Singh Nijjer',
+  },
+  // Front Mezz Junkies is Steven Ross's blog (frontmezzjunkies.com/author/stvnross/). He signs "By Ross",
+  // and the reader ran on into the next word ("By Ross It was ..."). Guests sign their own names (BRO-9989).
+  'frontmezzjunkies': Object.fromEntries(
+    ['', ' An', ' Back', ' California', ' It', ' Opening', ' Pop', ' Preview', ' That', ' There', ' Two', ' Typically', ' When']
+      .map((cut) => [normalizeCriticKey(`Ross${cut}`), 'Steven Ross']),
+  ),
   'jks-theatre-scene': {
     [normalizeCriticKey('JK')]: 'Jeff Kyler',
     [normalizeCriticKey('Jk')]: 'Jeff Kyler',

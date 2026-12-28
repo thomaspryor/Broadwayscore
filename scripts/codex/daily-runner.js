@@ -24,7 +24,7 @@
  *      secrets kept out of its shell) in .claude/worktrees/codex-runner
  *   4. commit, run land's unit batches + lint-workflows audits (new failures
  *      go straight back to Codex once, same attempt), then the Claude check:
- *      `claude -p --model opus` with scripts/codex/check-prompt.md. Only
+ *      `claude -p --model <DISPATCH_OPUS or DISPATCH_SONNET>` with scripts/codex/check-prompt.md. Only
  *      `VERDICT: SHIP` passes.
  *   5. not SHIP: a Codex fix round with the findings (two after a
  *      SHIP-WITH-FIXES; a no-diff run the environment blocked retries once
@@ -99,8 +99,10 @@ require(path.join(ROOT, 'scripts/lib/load-env')).loadEnv();
 const linear = require(path.join(ROOT, 'scripts/lib/linear-client.js'));
 const { verifyCommand } = require(path.join(ROOT, 'scripts/lib/linear-drain-parked.js'));
 const { makeVerifyCmdEvidence } = require(path.join(ROOT, 'scripts/lib/linear-cmd-execution.js'));
+const { isFlapRefusal } = require(path.join(ROOT, 'scripts/lib/alert-flap-close.js'));
 const R = require(path.join(ROOT, 'scripts/lib/codex-runner.js'));
 const UH = require(path.join(ROOT, 'scripts/lib/codex-ui-hold.js'));
+const AH = require(path.join(ROOT, 'scripts/lib/codex-automation-hold.js'));
 const DF = require(path.join(ROOT, 'scripts/lib/codex-data-fixes.js'));
 const TL = require(path.join(ROOT, 'scripts/lib/codex-trust-ladder.js'));
 const PF = require(path.join(ROOT, 'scripts/lib/codex-sandbox-preflight.js'));
@@ -139,6 +141,11 @@ function arg(name, def) {
 }
 // --pr N (BRO-5646): land one Codex cloud pull request instead of working cards (runPr).
 const PR_NUM = Number(arg('pr', 0)) || 0;
+// BRO-9942: the automation files Codex may edit as a held change (the whole card then goes to a Claude worker, nothing
+// lands here). Card mode only: a --pr landing has no card hand-off, so it keeps the full .github/ block. The list comes
+// from this running checkout (ROOT), never from Codex's worktree. Empty list = off, in both lanes.
+const HOLD_FILES = PR_NUM > 0 ? [] : AH.AUTOMATION_HOLD_FILES;
+const AUTOMATION_HOLD_RULE = HOLD_FILES.length ? `\n- One exception to the .github/ rule, as a DRAFT only: you may edit ${HOLD_FILES.map((f) => `\`${f}\``).join(', ')} in place when the card cannot be finished without it (the card itself asks for a change there, or its acceptance check cannot pass without one). The runner does not land a change that touches such a file: it hands your WHOLE change to a Claude worker, who reviews and lands it, so nothing of yours lands from this run. So prefer a route that needs no workflow edit whenever one exists (for a test, the scripts/lib/ route below), and use the exception only when none does. When you use it: finish every other card item as usual; keep the edit small and in place (no new, renamed or deleted workflow files, nothing that mentions secrets or tokens, no new triggers, permissions or \`uses:\` actions: a change like that is refused and the card bounces); and say in your report exactly what you changed in the file and why. A hook may refuse your first two edits to that file and ask for a plan review: that review is the Claude worker's, not yours, so make the edit again. Every other path under .github/ stays off limits: list that item as \`REMAINING:\`.` : '';
 let timeLimits;
 try {
   timeLimits = R.runnerTimeLimits({ lane: String(arg('lane', 'cloud')), pr: PR_NUM, maxMinutes: arg('max-minutes'), hardStopMinutes: arg('hard-stop-minutes') });
@@ -196,6 +203,7 @@ function log(msg) {
   console.log(line);
   fs.appendFileSync(RUN_LOG, `${line}\n`);
 }
+const timings = require('./runner-timings').createRunnerTimings({ slot: SLOT, card: () => current, write: log });
 
 function sh(cmd, args, opts = {}) {
   // No git hooks, ever: core.hooksPath (set by npm ci's postinstall) is relative, so a hook
@@ -239,10 +247,10 @@ const takeCardInRun = (id) => LAUNCH.takeCard(id);
 // A wait that would leave no time to run the checks before the hard stop gives up (LandWaitTimeout)
 // instead of holding the run past it: the card is handed back unjudged, not crashed mid-land-checks.
 class LandWaitTimeout extends Error {}
-const withLandMutex = (fn) => {
+const withLandMutex = (fn, fits = () => fitsBeforeHardStop(landChecksMs)) => {
   let lastStamp = Date.now();
   const onWait = () => {
-    if (!fitsBeforeHardStop(landChecksMs)) throw new LandWaitTimeout('no time left to wait for the land-check slot before the hard stop');
+    if (!fits()) throw new LandWaitTimeout('no time left to wait for the land-check slot before the hard stop');
     if (Date.now() - lastStamp > 10 * 60_000) { keepLock(); lastStamp = Date.now(); }
   };
   // Slots of this launch first, then any other land check in the container (land-local-check.js).
@@ -627,7 +635,7 @@ function runCodex(id, prompt, tag, timeoutMs = CODEX_TIMEOUT_MS) {
     { cwd: WT, timeoutMs, env: { ...scrubbedEnv(), ...(srv ? { CODEX_LOOKUP_DIR: srv.dir } : {}) }, input: '' }) };
   };
   try {
-    return runCodexExec(id, tag, cfg, exec, last);
+    return runCodexExec(id, tag, cfg, () => timings.time('exec', exec), last);
   } finally {
     stopLookupServer(id, srv);
   }
@@ -660,6 +668,9 @@ let oauthTokenFailed = false; // BRO-7596: the subscription token failed on auth
 /** The reviewer's whole tool list: reading only (see runCheck). */
 const CHECK_TOOLS = 'Read,Grep,Glob';
 function runCheck(card, body, codexReport, tag, data) {
+  return timings.time('review', () => runCheckNow(card, body, codexReport, tag, data));
+}
+function runCheckNow(card, body, codexReport, tag, data) {
   const tpl = fs.readFileSync(path.join(ROOT, 'scripts/codex/check-prompt.md'), 'utf8');
   // Fresh main beside the change, so the reviewer counts only test failures the change adds
   // (BRO-5384: 16 of BRO-4820's 17 cited failures failed on main too). Same tree land judges against.
@@ -682,11 +693,14 @@ function runCheck(card, body, codexReport, tag, data) {
   // --add-dir: the data the worktree links to (review texts live outside it), or the
   // reviewer is denied every read there.
   const model = pickCheckModel(card.identifier);
+  // The exact id, never the bare alias: an alias means whatever the installed CLI thinks it means,
+  // and an old CLI ran 5.5 under "opus" after the switch to 5.6 (BRO-9938).
+  const modelId = checkModelId(model);
   requireSandbox();
   // The reviewer holds Claude auth, so it gets no tool that runs code: any of Bash's commands (node,
   // git -c, sed's e, sort's compress-program) would run the tree's code next to that auth.
   // --restricted: no code-running tools and no settings files; --strict-mcp-config: no MCP servers.
-  const args = ['-p', '--model', model, '--restricted', '--strict-mcp-config', '--output-format', 'json',
+  const args = ['-p', '--model', modelId, '--restricted', '--strict-mcp-config', '--output-format', 'json',
     '--max-budget-usd', String(OPTS.checkMaxUsd),
     ...(data.dirs.length || base ? ['--add-dir', ...data.dirs, ...(base ? [base] : [])] : []),
     // No --allowedTools: unallowed reads outside the worktree and --add-dir dirs are refused in -p mode,
@@ -743,8 +757,8 @@ function runCheck(card, body, codexReport, tag, data) {
   const m = (checkByModel[model] = checkByModel[model] || { n: 0, usd: 0 });
   m.n += 1;
   m.usd += out.costUsd;
-  require(path.join(ROOT, 'scripts/lib/gemini-usage-ledger.js')).recordClaudeCheck({ model, costUsd: out.costUsd, error: out.error, card: card.identifier, auth: RA.ledgerAuth(authPick) }); // BRO-7522, BRO-7596
-  log(`${card.identifier} ${tag}: Claude check (${model}) cost $${out.costUsd.toFixed(2)}${out.error ? ` (${out.error})` : ''}`);
+  require(path.join(ROOT, 'scripts/lib/gemini-usage-ledger.js')).recordClaudeCheck({ model: modelId, costUsd: out.costUsd, error: out.error, card: card.identifier, auth: RA.ledgerAuth(authPick) }); // BRO-7522, BRO-7596
+  log(`${card.identifier} ${tag}: Claude check (${modelId}) cost $${out.costUsd.toFixed(2)}${out.error ? ` (${out.error})` : ''}`);
   const verdict = r.code === 0 && !tampered && !out.error ? R.parseVerdict(out.text) : 'NONE';
   return { verdict, text: tampered ? 'The reviewer changed the worktree, so its verdict was discarded.' : tail(out.text || r.out, 3000) };
 }
@@ -765,6 +779,11 @@ function pickCheckModel(id) {
   log(`${id}: Claude check on ${c.model} (${c.why})`);
   return c.model;
 }
+/** 'opus' | 'sonnet' -> the id the owner picked for workers (scripts/lib/models.js). */
+function checkModelId(alias) {
+  const M = require(path.join(ROOT, 'scripts/lib/models.js'));
+  return alias === 'sonnet' ? M.DISPATCH_SONNET : M.DISPATCH_OPUS;
+}
 const CHECK_BINARY_LINES = 1000; // a binary file is never "small"
 
 /** Commit Codex's working-tree changes (message: a --pr landing's own). -> { hasDiff, blocked } */
@@ -773,15 +792,22 @@ function commitAttempt(card, attempt, message = null) {
   // A slim tree lacks the CI-only ledgers; a script a job ran may have re-created one as a few rows, which would land as a mass deletion of the real file.
   if (R.isSlimTree(WT)) { try { git(['reset', '-q', '--', ...R.SLIM_EXCLUDED_CI_FILES]); } catch { /* nothing staged there */ } }
   const names = R.parseNameList(git(['diff', '--cached', ...R.NAME_LIST_FLAGS]));
-  if (!names.length) return { hasDiff: git(['rev-list', '--count', 'origin/main..HEAD']) !== '0', blocked: null };
-  const barred = R.neverLandBlock(names); // all of .github/: workflows, the shared actions they call, dependabot (BRO-9517)
-  if (barred) return { hasDiff: true, blocked: barred };
+  const who = ['-c', 'user.name=Codex runner', '-c', 'user.email=codex-runner@broadwayscorecard.com'];
+  if (!names.length) {
+    const hasDiff = git(['rev-list', '--count', 'origin/main..HEAD']) !== '0';
+    if (hasDiff) require('../lib/skip-ci-marker').ensureTipStartsCi(git, who); // BRO-8237: Codex's own commit
+    return { hasDiff, blocked: null };
+  }
+  // All of .github/ is barred: workflows, the shared actions they call, dependabot (BRO-9517). BRO-9942: an in-place
+  // edit to a listed file passes here, so Codex's whole change is committed locally and then held (heldChange), never landed.
+  const auto = AH.automationHoldDecision({ names, patch: names.some((n) => n.startsWith('.github/')) ? git(['diff', '--cached', '--no-renames', '--', '.github']) : '', files: HOLD_FILES });
+  if (auto.kind === 'block') return { hasDiff: true, blocked: auto.reason };
   if (names.some((n) => TL.isProtectedPath(n))) return { hasDiff: true, blocked: 'Codex edited the trust ladder (its own grading rules or the inputs they read), which the runner never lands' };
   // A staged symlink could point at the private data the runner links in (land refuses tracked symlinks too).
   if (/^:\d+ 120000 /m.test(git(['diff', '--cached', '--raw']))) return { hasDiff: true, blocked: 'the change adds a symlink, which the runner never lands' };
   if (R.looksLikeSecretLeak(git(['diff', '--cached']))) return { hasDiff: true, blocked: 'the diff looks like it carries token material' };
-  git(['-c', 'user.name=Codex runner', '-c', 'user.email=codex-runner@broadwayscorecard.com', 'commit', '-q', '-m',
-    message || `fix(${card.identifier}): ${card.title.slice(0, 80)}${attempt > 1 ? ' (review fixes)' : ''}\n\nWorked by the daily Codex runner; passed the independent check before landing.`]);
+  git([...who, 'commit', '-q', '-m',
+    require('../lib/skip-ci-marker').neutralizeSkipCiMarkers(message || `fix(${card.identifier}): ${card.title.slice(0, 80)}${attempt > 1 ? ' (review fixes)' : ''}\n\nWorked by the daily Codex runner; passed the independent check before landing.`)]);
   return { hasDiff: true, blocked: null };
 }
 
@@ -808,7 +834,7 @@ function lintWorkflows(cwd, gauntlet) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-lw-'));
   try {
     fs.chmodSync(out, 0o777); // the sandbox writes the gate's .exit and .log here
-    SB.run(cwd, 'bash', [gauntlet, out], { timeoutMs: 30 * 60_000, env: { GAUNTLET_GATES: 'lint-workflows' } });
+    SB.run(cwd, 'bash', [gauntlet, out], { timeoutMs: 30 * 60_000, env: R.lintWorkflowsGateEnv(cardBase) }); // BRO-9555: live-data-lane as land.yml runs it
     // The sandbox wrote these: regular files only, so a planted symlink cannot make the runner read its own secrets.
     const exitText = readSandboxFile(path.join(out, 'lint-workflows.exit'));
     const exit = exitText === null ? NaN : Number(exitText.trim());
@@ -820,6 +846,9 @@ function cleanTree(cwd) {
   git(['clean', '-qfdx', '-e', 'node_modules'], cwd);
 }
 function prepareBase() {
+  return timings.time('prepare-base', prepareBaseNow);
+}
+function prepareBaseNow() {
   if (SB.dropStale(BASE_WT, { gitCommon: gitCommonDir() })) log(`removed ${BASE_WT}: a sandboxed run that did not finish left it owned by the sandbox`);
   if (!fs.existsSync(path.join(BASE_WT, '.git'))) {
     sh('git', ['worktree', 'prune'], { cwd: ROOT });
@@ -833,7 +862,9 @@ function prepareBase() {
 }
 function newLandFailures() {
   const t0 = Date.now();
-  try { return withLandMutex(newLandFailuresNow); } finally { landChecksMs = Math.min(2 * R.LAND_CHECKS_MS, Math.max(R.LAND_CHECKS_MS, Date.now() - t0)); }
+  try {
+    return timings.locked('land', enter => withLandMutex(enter), newLandFailuresNow);
+  } finally { landChecksMs = Math.min(2 * R.LAND_CHECKS_MS, Math.max(R.LAND_CHECKS_MS, Date.now() - t0)); }
 }
 function newLandFailuresNow() {
   const D = require(path.join(ROOT, 'scripts/lib/land-gate-delta.js'));
@@ -861,7 +892,7 @@ function isolatedBranchRuns(D, red, branch) {
     SB.withTrees([WT], () => {
       for (const { b, scope } of plans) {
         keepLock();
-        const r = b.run(WT, scope.files);
+        const r = timings.time('isolated', () => b.run(WT, scope.files), b.gate, scope.files.length);
         if (typeof r.exit === 'number') out.set(b.gate, r); // no exit code: keep the batch verdict
       }
     });
@@ -895,7 +926,8 @@ function landFailuresWith(D, gauntlet) {
     for (const b of batches) {
       keepLock();
       const empty = R.emptyBatchVerdict(b.gate, b.files);
-      branch.set(b.gate, empty ? { ...empty, root: WT } : b.run(WT, b.files));
+      branch.set(b.gate, empty ? { ...empty, root: WT }
+        : timings.time('branch', () => b.run(WT, b.files), b.gate, b.files?.length));
     }
   });
   // Some tests rewrite tracked files (data/audit/*.json). The attempt is already committed,
@@ -929,11 +961,12 @@ function landFailuresWith(D, gauntlet) {
       if (b.files) {
         const failing = [...new Set([...D.parseGateFailures(b.gate, br.text, WT).values()].map((f) => f.file))].filter((f) => f && f !== '?');
         const onBase = failing.filter((f) => fs.existsSync(path.join(BASE_WT, f)));
-        base = onBase.length ? b.run(BASE_WT, onBase) : { exit: 0, text: '', root: BASE_WT };
-      } else base = b.run(BASE_WT);
+        base = onBase.length ? timings.time('base', () => b.run(BASE_WT, onBase), b.gate, onBase.length)
+          : { exit: 0, text: '', root: BASE_WT };
+      } else base = timings.time('base', () => b.run(BASE_WT), b.gate);
       const d = D.decideGateDelta({ gate: b.gate, base, branch: br });
       if (d.verdict === 'pass') continue;
-      const lines = d.newFailures.map((f) => `- ${f.file}::${f.name}${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`);
+      const lines = d.newFailures.map(R.landFailureLine); // BRO-10027: the lane alarm reads these back
       report.push(`${b.gate}: ${d.reason}\n${lines.join('\n') || tail(br.text, 2000)}`);
     } });
     cleanTree(BASE_WT);
@@ -947,7 +980,24 @@ function changedNames(base = cardBase) {
 }
 /** BRO-7636: a UI diff is held for the visual-approval route, never landed by the runner. -> { files, note } | null */
 function uiHold(opts = {}) { return R.uiApprovalBlock(changedNames(), opts); }
+/**
+ * A change the runner may not judge or land by itself, read off the whole branch (an earlier attempt's edit still counts).
+ * BRO-9942: an edit to a listed automation file holds the WHOLE card for a Claude worker; no land checks and no review
+ * run here, because that worker reviews it. BRO-7636: a UI diff is held for the visual-approval route. A change that is
+ * both is an automation hold that also carries the UI requirement.
+ * -> { kind: 'automation', files, ui, checkText } | { kind: 'ui', files, note, checkText } | null
+ */
+function heldChange(id) {
+  const names = changedNames();
+  const ui = R.uiApprovalBlock(names, { holdRef: UH.uiHoldRef(id) });
+  const auto = AH.automationHoldDecision({ names, patch: names.some((n) => n.startsWith('.github/')) ? git(['diff', '--no-renames', `${cardBase}...HEAD`, '--', '.github']) : '', files: HOLD_FILES });
+  if (auto.kind === 'hold') return { kind: 'automation', files: auto.files, ui, checkText: `Held for a Claude worker (not a Codex miss): the change edits ${auto.files.join(', ')}, and the Codex runner never lands an automation file.` };
+  // auto.kind 'block' here means a commit made some other way; landPreflight refuses it, as before.
+  return ui ? { kind: 'ui', ...ui, checkText: `Held for visual approval (not a Codex miss): ${ui.note}` } : null;
+}
 const SITE_BUILD_MS = 20 * 60_000; // autonomous-checks.js BUILD_TIMEOUT_MS
+/** The build and the review after it still fit before the hard stop (R.siteBuildFits, BRO-9921). */
+const siteBuildFitsNow = () => R.siteBuildFits({ nowMs: Date.now(), hardEndMs: HARD_END_MS, wrapUpMs: WRAP_UP_MS, siteBuildMs: SITE_BUILD_MS });
 /**
  * BRO-7636: land.yml does not run `npm run build` (Claude's ship-check does for src/ diffs), so a src/
  * change that does not compile reached main. Same flags as the ship-check build (autonomous-checks BUILD_ENV,
@@ -960,7 +1010,8 @@ function buildIn(tree) {
   try {
     SB.withTrees([tree], () => {
       keepLock(MAX_STAMP_GAP_MS, 'site-build');
-      r = SB.run(tree, 'npm', ['run', 'build'], { timeoutMs: SITE_BUILD_MS, env: { ...require(path.join(ROOT, 'scripts/lib/autonomous-checks.js')).BUILD_ENV, NODE_OPTIONS: '--max-old-space-size=6144' } });
+      r = timings.time(tree === BASE_WT ? 'build-base' : 'build-branch', () =>
+        SB.run(tree, 'npm', ['run', 'build'], { timeoutMs: SITE_BUILD_MS, env: { ...require(path.join(ROOT, 'scripts/lib/autonomous-checks.js')).BUILD_ENV, NODE_OPTIONS: '--max-old-space-size=6144' } }));
     });
   } finally {
     cleanTree(tree);
@@ -975,13 +1026,13 @@ function buildIn(tree) {
  */
 function siteBuildFailure() {
   requireSandbox();
-  return withLandMutex(() => {
-    const failure = buildIn(WT);
-    if (!failure) return null;
-    prepareBase();
-    const base = buildIn(BASE_WT);
-    if (base) { log(`site build: fails on fresh main too (not counted against this change): ${tail(base, 200).replace(/\s+/g, ' ')}`); return null; }
-    return failure;
+  return timings.locked('build', enter => withLandMutex(enter, siteBuildFitsNow), () => {
+    // R.judgeSiteBuild asks siteBuildFitsNow before each build: the wait for the slot is not in the caller's
+    // gate, and a red build's comparison build on fresh main is a second 20 minutes (BRO-9921).
+    const j = R.judgeSiteBuild({ fits: siteBuildFitsNow, buildBranch: () => buildIn(WT), buildBase: () => { prepareBase(); return buildIn(BASE_WT); } });
+    if (j.outOfTime) throw new LandWaitTimeout(`the site build and the review no longer fit (${j.outOfTime})`);
+    if (j.baseFailure) log(`site build: fails on fresh main too (not counted against this change): ${tail(j.baseFailure, 200).replace(/\s+/g, ' ')}`);
+    return j.failure;
   });
 }
 
@@ -1095,14 +1146,22 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
     const { owner, code } = R.splitOwnerSteps(remaining);
     if (owner.length) {
       const card = await linear.getIssue(id).catch(() => null);
-      // One try, not linearBrain's retries: create is not idempotent, and a failed split only leaves the items on this card.
-      const made = sh('node', ['scripts/linear-brain.js', ...R.ownerStepCardArgs(id, card && card.title, owner)], { timeoutMs: 600_000 });
-      const ref = R.filedCardId(made && made.out);
-      if (made && made.code === 0 && ref) {
-        log(`${id}: owner steps split to ${ref}`);
-        body = `${body}\n\n### Owner steps split off\n${ref} (parked) carries:\n${owner.map((x) => `- ${x}`).join('\n')}`;
-        remaining = code;
-        partial = code.length > 0;
+      // BRO-9832: one card per kind (a Mac-lane card per safe command, one park card for the rest). One try each,
+      // not linearBrain's retries: create is not idempotent, and a failed create only leaves its items on this card.
+      const filed = [];
+      const kept = [];
+      for (const plan of R.ownerStepCardPlans(id, card && card.title, owner)) {
+        const made = sh('node', ['scripts/linear-brain.js', ...plan.args], { timeoutMs: 600_000 });
+        const ref = R.filedCardId(made && made.out);
+        if (made && made.code === 0 && ref) {
+          log(`${id}: owner steps split to ${ref}`);
+          filed.push(`${ref} (filed as a ${plan.args.includes('--mac-only') ? 'Mac-lane card' : 'parked card'}) carries:\n${plan.items.map((x) => `- ${x}`).join('\n')}`);
+        } else kept.push(...plan.items);
+      }
+      if (filed.length) {
+        body = `${body}\n\n### Owner steps split off\n${filed.join('\n\n')}`;
+        remaining = [...code, ...kept];
+        partial = remaining.length > 0;
       }
     }
   }
@@ -1135,11 +1194,28 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
   const done = await moveCard(id, 'Done', `## Codex runner: landed\n\n${body}`);
   if (done.code === 0) { stats.landed.push(id); return true; }
   if (done.code !== 5) return false;
+  if (isFlapRefusal(done.out)) {
+    const w = await pauseForFlap(id, done.out, `## Codex runner: landed, waiting on a quiet window\n\n${body}`);
+    if (w.code === 0) stats.landed.push(id);
+    return w.code === 0;
+  }
   // Only a card this run worked stops the run; a leftover from an earlier run just goes to review.
   if (countRefusal) stats.doneRefusals += 1;
   stats.inReview.push(id);
   const rev = await moveCard(id, 'In Review', `## Codex runner: landed, but the Done gate refused\n\n${fence(tail(done.out, 1200))}\n\n${body}`);
   return rev.code === 0;
+}
+
+/** BRO-8774: an alert card that came back is not a gate fault: pause it until the window passes. */
+async function pauseForFlap(id, refusal, body) {
+  const stamp = (String(refusal).match(/RECHECK-AFTER: \d{4}-\d{2}-\d{2}/) || [])[0];
+  if (!stamp) return { code: 1 };
+  // Stamp first: the parser takes the first date in a comment, and ${body} may quote an older one.
+  const note = `${stamp}\nPROVE-NOW-BLOCKED: waiting on the 48h quiet window after the last alert\n\n${body}`;
+  let parked = await moveCard(id, 'Paused', note);
+  if (parked.code !== 0) parked = await moveCard(id, 'Backlog', note);
+  if (parked.code !== 0) log(`${id}: could not pause for the alert quiet window`);
+  return parked;
 }
 
 /** Comments + startedAt of a card, to tell whether its pending landing is partial. */
@@ -1255,7 +1331,7 @@ async function workCard(pick, stats, inFlight) {
       const v = makeVerifyCmdEvidence({ timeoutMs: 600_000 })(cmd);
       onMain = `\`${cmd}\` on fresh main: ${v.allowed ? 'PASSES already (the card may be fixed; confirm before changing code)' : `does not pass (${v.verdict}): ${String(v.reason).slice(0, 600)}`}`;
     }
-    const tpl = fs.readFileSync(path.join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8').replace('{{DATA_FIX_RULE}}', DF.dataFixesEnabled() && DF.canDispatchWorkflows() ? DATA_FIX_RULE : '');
+    const tpl = fs.readFileSync(path.join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8').replace('{{DATA_FIX_RULE}}', DF.dataFixesEnabled() && DF.canDispatchWorkflows() ? DATA_FIX_RULE : '').replace('{{AUTOMATION_HOLD_RULE}}', AUTOMATION_HOLD_RULE);
     const prompt = (extra) => R.fillPrompt(tpl, { id, title: card.title, body, extra, data: data.lines.join('\n') });
     // A fix-round exec starts only while 15 min of exec plus the review after it still fit the
     // card budget. The land checks and review after the last exec still run, so
@@ -1307,7 +1383,8 @@ async function workCard(pick, stats, inFlight) {
       } else extra = `${onMain}\n\n${where} The independent reviewer judged it SHIP-WITH-FIXES (the approach is right, specific fixes are needed). Fix every blocking issue below (or, if a finding is wrong, show the evidence in your report):\n${fence(carry.findings || 'See the newest card comment ("fix round carried to the next run").')}`;
     }
     // Set when the hard stop leaves no room for the land checks or the review: the work is
-    // unjudged, so the card goes back without the bounce marker and outside the REJECT streak.
+    // unjudged, so the card goes back outside the REJECT streak. R.outOfTimeBody writes the note: a
+    // carry while there is a change to resume, else an out-of-time bounce that counts toward BOUNCE_CAP.
     let outOfTime = null;
     let rejectOutOfTime = null; // BRO-8857: the verdict whose fix round did not fit before the run's end
     // One Codex exec, retried (from the same commit) when it failed for a provider reason such as
@@ -1329,7 +1406,7 @@ async function workCard(pick, stats, inFlight) {
     };
     const failed = (cx) => `Codex exited ${cx.code}: ${tail(R.stripHookNoise(R.redactSecrets(R.codexExitTransient(cx.out) ? cx.out : cx.report, process.env)).trim(), 400)}`;
     let lastHasDiff = null; // the branch holds a Codex commit after the newest attempt (BRO-7133)
-    let uiHeld = null; // BRO-7636: the change touches UI files; held for the visual-approval route, never landed
+    let held = null; // BRO-7636 / BRO-9942: the change touches UI files or a listed automation file; held (heldChange), never landed here
     let buildRetryUsed = false; // the site build failure goes back to Codex once, like the land-check failures
     for (;;) {
       // The first exec gets the full timeout unless the hard stop is near; fix rounds fit the card budget.
@@ -1346,7 +1423,7 @@ async function workCard(pick, stats, inFlight) {
       let c = commitAttempt(card, attempt);
       lastHasDiff = c.hasDiff;
       if (c.blocked) { check = { verdict: 'REJECT', text: `Blocked before review: ${c.blocked}.` }; step = 'bounce'; break; }
-      if (c.hasDiff && (uiHeld = uiHold({ holdRef: UH.uiHoldRef(id) }))) { check = { verdict: 'REJECT', text: `Held for visual approval (not a Codex miss): ${uiHeld.note}` }; step = 'bounce'; break; }
+      if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
       // Land refuses new unit/audit failures half an hour after the push, when the worktree has
       // moved on; catch them here and hand them straight back to Codex in the same attempt.
       if (c.hasDiff && !fitsBeforeHardStop(landChecksMs + REVIEW_RESERVE_MS)) { outOfTime = 'the land checks and the review'; break; }
@@ -1360,15 +1437,17 @@ async function workCard(pick, stats, inFlight) {
         report = `${report}\n\n--- after fixing the land-check failures ---\n${fx.report}`;
         c = commitAttempt(card, attempt);
         if (c.blocked) { check = { verdict: 'REJECT', text: `Blocked before review: ${c.blocked}.` }; step = 'bounce'; break; }
-        if (c.hasDiff && (uiHeld = uiHold({ holdRef: UH.uiHoldRef(id) }))) { check = { verdict: 'REJECT', text: `Held for visual approval (not a Codex miss): ${uiHeld.note}` }; step = 'bounce'; break; }
+        if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
         keepLock(MAX_STAMP_GAP_MS, 'land-checks');
         try { landFails = throwIfDisk(newLandFailures(), 'the land checks'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
       }
       // BRO-7636: the site build, for src/ diffs, before the paid review. A failure goes back to Codex once.
       let buildFail = null;
       if (!landFails && c.hasDiff && R.siteBuildNeeded(changedNames())) {
-        if (!fitsBeforeHardStop(SITE_BUILD_MS + landChecksMs + REVIEW_RESERVE_MS)) { outOfTime = 'the site build and the review'; break; }
-        buildFail = throwIfDisk(siteBuildFailure(), 'the site build');
+        // BRO-9921: the build and the review, nothing more. The land checks above are done; a red build that has no
+        // room for its retry (execFits) is judged as a REJECT of the out-of-time class instead of handed back unjudged.
+        if (!siteBuildFitsNow()) { outOfTime = 'the site build and the review'; break; }
+        try { buildFail = throwIfDisk(siteBuildFailure(), 'the site build'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the site build and the review'; break; } throw e; }
         if (buildFail && !buildRetryUsed && execFits()) {
           buildRetryUsed = true;
           log(`${id}: attempt ${attempt} site build red, back to Codex`);
@@ -1377,19 +1456,20 @@ async function workCard(pick, stats, inFlight) {
           report = `${report}\n\n--- after fixing the site build ---\n${fx.report}`;
           c = commitAttempt(card, attempt);
           if (c.blocked) { check = { verdict: 'REJECT', text: `Blocked before review: ${c.blocked}.` }; step = 'bounce'; break; }
-          if (c.hasDiff && (uiHeld = uiHold({ holdRef: UH.uiHoldRef(id) }))) { check = { verdict: 'REJECT', text: `Held for visual approval (not a Codex miss): ${uiHeld.note}` }; step = 'bounce'; break; }
+          if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
           keepLock(MAX_STAMP_GAP_MS, 'land-checks');
           // The fix changed the branch: the land checks and the build both run again before the review.
           try { landFails = throwIfDisk(newLandFailures(), 'the land checks'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
           if (!landFails) {
-            if (!fitsBeforeHardStop(SITE_BUILD_MS + REVIEW_RESERVE_MS)) { outOfTime = 'the site build and the review'; break; }
-            buildFail = throwIfDisk(siteBuildFailure(), 'the site build');
+            if (!siteBuildFitsNow()) { outOfTime = 'the site build and the review'; break; }
+            try { buildFail = throwIfDisk(siteBuildFailure(), 'the site build'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the site build and the review'; break; } throw e; }
           }
         }
       }
       envBlocked = null;
       if (landFails) {
-        check = { verdict: 'REJECT', text: `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) have new failures on this branch that fresh main does not have:\n${landFails}` };
+        // landFailures: the full list of failing checks, for the note's codex-land-failures line (BRO-10027).
+        check = { verdict: 'REJECT', text: `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) ${R.LAND_CHECKS_HEADING}:\n${landFails}`, landFailures: R.landFailureNamesIn(landFails) };
         log(`${id}: attempt ${attempt} land checks red`);
         step = R.nextStep({ verdict: 'REJECT', hasDiff: true, attempt });
       } else if (buildFail) {
@@ -1447,7 +1527,7 @@ async function workCard(pick, stats, inFlight) {
       stats.outOfTime.push(id);
       // BRO-8497: keep Codex's committed change on the card so the next attempt resumes it, not redoes it.
       const patch = lastHasDiff ? R.carryPatch(WT, cardBase) : '';
-      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)), priorUnjudged: carry ? carry.unjudgedRuns : 0 });
+      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)), priorUnjudged: carry ? carry.unjudgedRuns : 0, comments, nowMs: Date.now() });
       // Not stats.carried: that list is the SHIP-WITH-FIXES line of the run summary, and an unjudged
       // change was never reviewed (BRO-8838: six out-of-time runs read as "SHIP-WITH-FIXES" on 2026-12-06).
       handedBack = (await moveCard(id, 'Todo', body)).code === 0;
@@ -1462,8 +1542,8 @@ async function workCard(pick, stats, inFlight) {
       return 'done';
     }
     // An environment block is not Codex's miss, so it does not feed the REJECT streak.
-    stats.rejectStreak = uiHeld ? stats.rejectStreak : check.verdict === 'REJECT' && !envBlocked ? stats.rejectStreak + 1 : 0; // a UI hold is no verdict on Codex's work
-    let summary = `### Codex report\n${fence(tail(report, 2500))}\n\n### Independent check (${check.verdict})\n${fence(tail(check.text, 2000))}`;
+    stats.rejectStreak = held ? stats.rejectStreak : check.verdict === 'REJECT' && !envBlocked ? stats.rejectStreak + 1 : 0; // a hold (UI, automation) is no verdict on Codex's work
+    let summary = R.handBackFindings({ report, verdict: check.verdict, checkText: check.text, landFailures: check.landFailures });
     const lookupLine = LK.transcriptSummaryLine(lookupTranscripts[id] || ''); // BRO-9566: every live look-up is named on the card
     if (lookupLine) summary += `\n\n${lookupLine}`;
     // Card items the reviewer found correctly left undone (SHIP with REMAINING lines).
@@ -1518,6 +1598,10 @@ async function workCard(pick, stats, inFlight) {
     if (step === 'close-already-fixed') {
       const r = await moveCard(id, 'Done', `## Codex runner: already fixed on main, no code change\n\nThe independent check confirmed nothing was needed.\n\n${summary}`);
       if (r.code === 0) { stats.alreadyFixed.push(id); handedBack = true; disposed = true; return 'done'; }
+      if (r.code === 5 && isFlapRefusal(r.out)) {
+        const w = await pauseForFlap(id, r.out, `## Codex runner: already fixed on main, waiting on a quiet window\n\n${summary}`);
+        if (w.code === 0) { stats.alreadyFixed.push(id); handedBack = true; disposed = true; return 'done'; }
+      }
       // Refused: the card's own check still fails, so it is not fixed after all. That is this
       // card's answer, not a sign the checks are broken: hand it back like any unfinished card.
       // Counting it as a Done refusal stopped all three slots of the 2026-10-15 12:47 launch
@@ -1528,24 +1612,45 @@ async function workCard(pick, stats, inFlight) {
         const rev = await moveCard(id, 'In Review', `## Codex runner: already fixed on main, no code change\n\nThe independent check found nothing left to do, but the card has no check the Done gate can run, so it waits here for a person to close it.\n\n${summary}`);
         if (rev.code === 0) { stats.inReview.push(id); handedBack = true; disposed = true; return 'done'; }
       }
+      // A quiet-window refusal that could not be parked is still not "unfixed": a person's queue, not a bounce.
+      if (r.code === 5 && isFlapRefusal(r.out)) {
+        const rev = await moveCard(id, 'In Review', `## Codex runner: already fixed on main, waiting on a quiet window\n\n${summary}`);
+        if (rev.code === 0) { stats.inReview.push(id); handedBack = true; disposed = true; return 'done'; }
+      }
       if (r.code === 5) { refusedClose = true; refusalOut = r.out || ''; }
       if (r.code === 5) summary += `\n\n### Not fixed after all\nThe reviewer judged it already fixed, but the card's own check still fails on main (the Done gate refused to close it):\n${fence(tail(R.redactSecrets(r.out || '', process.env), 800))}`;
     }
+    const uiHeld = held && held.kind === 'ui' ? held : null;
     stats.bounced.push(id);
     let uiHeldRef = null;
-    if (uiHeld && OPTS.land) {
+    // Never a ref for a branch that touches .github/ (BRO-9942): a pushed workflow edit can run as edited.
+    if (uiHeld && OPTS.land && !R.neverLandBlock(changedNames())) {
       // The commit is kept on an inert ref (not land/, not visual-hold/: neither workflow set may fire) so the Claude worker can fetch it.
       const hold = UH.uiHoldRef(id);
       try { git(['push', '--no-verify', '--force', 'origin', `HEAD:refs/heads/${hold}`]); uiHeldRef = hold; } catch (e) { log(`${id}: UI hold ref not pushed (${e.message.split('\n')[0]})`); }
     }
-    const why = uiHeld ? `${uiHeld.note}${uiHeldRef ? `\n\nCodex's commit is on the ref ${uiHeldRef} (git fetch origin ${uiHeldRef}).` : ' Codex\'s commit was not pushed anywhere; redo the change or ask Codex to redo it.'}`
+    // BRO-9942: a held automation change travels on the card as text (gzip, base64), never as a push.
+    let autoHold = null;
+    if (held && held.kind === 'automation') {
+      let base = 'unknown';
+      try { base = git(['rev-parse', cardBase]); } catch { /* the note says unknown */ }
+      const carried = AH.heldPatchBlock(R.carryPatch(WT, cardBase, { plain: true }), process.env);
+      autoHold = {
+        line: AH.automationHoldLine({ files: held.files, base, ui: !!held.ui, sha: carried.sha }),
+        block: carried.block,
+        why: `Codex's change edits ${held.files.join(', ')} (an automation file). The Codex runner never lands automation files, so the whole card is held and nothing from this change has landed. ${AH.automationHoldInstructions({ card: id, files: held.files, base, ui: !!held.ui, hasPatch: !carried.reason, sha: carried.sha })}${carried.reason ? ` (The draft is not attached: ${carried.reason}.)` : ''}`,
+      };
+      log(`${id}: automation hold on ${held.files.join(', ')} (${carried.reason ? `draft not carried: ${carried.reason}` : 'draft carried on the card'})`);
+    }
+    const why = autoHold ? autoHold.why
+      : uiHeld ? `${uiHeld.note}${uiHeldRef ? `\n\nCodex's commit is on the ref ${uiHeldRef} (git fetch origin ${uiHeldRef}).` : ' Codex\'s commit was not pushed anywhere; redo the change or ask Codex to redo it.'}`
       : landBlocked ? R.LAND_BLOCKED_WHY
       : remaining.length ? `Nothing needed landing, but these card items are still open:\n${remaining.map((x) => `- ${x}`).join('\n')}`
       : `${attempt} Codex attempt(s) did not pass the checks, so nothing was pushed.`;
     // BRO-6144: name why, so a card that needs the owner, the Mac, a credential or files Codex may not
     // edit (or is already fixed) is not offered to Codex again when a timer runs out. After the heading line.
     const blockedText = /^Blocked before review: /.test(check.text || '') ? check.text : null;
-    const bounceClassRaw = R.bounceClassFor({ refusedClose, refusalOut, uiApproval: !!uiHeld, envBlocked, blocked: blockedText || (landBlocked ? check.text : null), remaining: [...remaining, ...R.parseRemaining(check.text)], report });
+    const bounceClassRaw = R.bounceClassFor({ refusedClose, refusalOut, held: held ? held.kind : null, envBlocked, blocked: blockedText || (landBlocked ? check.text : null), remaining: [...remaining, ...R.parseRemaining(check.text)], report });
     const bounceClass = rejectOutOfTime ? R.outOfTimeBounceClass({ ...rejectOutOfTime, raw: bounceClassRaw }) : bounceClassRaw;
     log(`${id}: bounce class ${bounceClass}`);
     // BRO-7133: Codex changed nothing (a later date, another repo, the owner's Mac, missing telemetry): another
@@ -1563,7 +1668,14 @@ async function workCard(pick, stats, inFlight) {
       log(`${id}: could not park (exit ${parked.code}); bouncing to Todo`);
     }
     // BRO-7639: a pushed hold ref gets a parseable CODEX-UI-HOLD line (cloud-worker-pick.js prints it as pick.uiHold).
-    handedBack = (await moveCard(id, 'Todo', R.bounceTodoNote({ bounceClass, holdRef: uiHeldRef, why, summary }))).code === 0;
+    // BRO-9942: an automation hold gets its own parseable line (pick.automationHold) and carries the change below the findings.
+    const todoNote = R.bounceTodoNote({ bounceClass, holdRef: uiHeldRef, handoffLine: autoHold && autoHold.line, appendix: autoHold ? autoHold.block : [], why, summary });
+    let moved = await moveCard(id, 'Todo', todoNote);
+    // A held automation change exists only in this note (no ref, no landing): a Linear blip must not lose it.
+    // Three more tries over about two and a half minutes; past that the card goes back without the draft and is redone from scratch.
+    for (const waitMs of autoHold ? [20_000, 45_000, 90_000] : []) { if (moved.code === 0) break; await sleep(waitMs); moved = await moveCard(id, 'Todo', todoNote); }
+    if (autoHold && moved.code !== 0) log(`${id}: the held change could not be posted (exit ${moved.code}); the card will be redone from scratch`);
+    handedBack = moved.code === 0;
     disposed = true;
     return 'done';
   } catch (e) {
@@ -2240,7 +2352,7 @@ async function runPr(n) {
 
 module.exports = { newLandFailures, landPreflight, provideData, takeLock, refreshLock, readLock, releaseLock, weeklyPct, recoverOrphans, pruneClaudeWorktrees };
 // BRO-7636: the pieces a live backtest drives against real trees (tests/live/codex-parity-live.mjs).
-module.exports.live = { SB, buildIn, siteBuildFailure, uiHold, changedNames, prepareBase, addWorktree, linkNodeModules, applyTreeMode, cleanTree, WT, BASE_WT, git, setCardBase: (b) => { cardBase = b; } };
+module.exports.live = { SB, buildIn, siteBuildFailure, uiHold, heldChange, commitAttempt, runCodex, HOLD_FILES, AUTOMATION_HOLD_RULE, changedNames, prepareBase, addWorktree, linkNodeModules, applyTreeMode, cleanTree, WT, BASE_WT, git, setCardBase: (b) => { cardBase = b; } };
 if (require.main === module) {
   main().catch(async (e) => {
     log(`runner failed: ${e && e.stack ? e.stack : e}`);

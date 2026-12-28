@@ -1,0 +1,887 @@
+{
+  "issueNumber": "bro-10035-h",
+  "planId": "4782694d-d67e-45ef-b71d-99e0534f6e3e",
+  "status": "applied",
+  "createdAt": "2026-12-27T01:49:54.346Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: add 23 earlier runs as their own pages and move the reviews already held onto them",
+    "steps": [
+      "BRO-10035: earlier run at 47th Street Theatre, 2015-06-11 to 2015-06-28.",
+      "BRO-10035: earlier run at Laura Pels Theatre, 2015-06-18 to 2015-08-16.",
+      "BRO-10035: earlier run at DR2 Theatre, 2015-07-09 to 2015-09-06.",
+      "BRO-10035: earlier run at New York City Center, 2015-07-15 to 2015-07-18.",
+      "BRO-10035: earlier run at Cherry Lane Theatre, 2015-07-23 to 2015-08-16.",
+      "BRO-10035: earlier run at Delacorte Theater, 2015-08-10 to 2015-08-23.",
+      "BRO-10035: earlier run at Laura Pels Theatre, 2015-10-25 to 2016-01-03.",
+      "BRO-10035: earlier run at Polonsky Shakespeare Center, 2016-02-25 to 2016-04-10.",
+      "BRO-10035: earlier run at Barrow Street Theatre, 2016-03-20 to 2016-09-04.",
+      "BRO-10035: earlier run at St. Ann's Warehouse, 2016-05-01 to 2016-06-04.",
+      "BRO-10035: earlier run at Vineyard Theatre, 2016-05-17 to 2016-06-19.",
+      "BRO-10035: earlier run at York Theatre Company at Saint Peter's, 2016-05-29 to 2016-06-26.",
+      "BRO-10035: earlier run at New York City Center, 2016-07-06 to 2016-07-09.",
+      "BRO-10035: earlier run at 59E59 Theaters, 2016-08-24 to 2016-09-04.",
+      "BRO-10035: earlier run at American Irish Historical Society, 2016-12-01 to 2017-01-07.",
+      "BRO-10035: earlier run at New York City Center, 2017-02-08 to 2017-02-12.",
+      "BRO-10035: earlier run at New York Theatre Workshop, 2017-05-16 to 2017-06-11.",
+      "BRO-10035: earlier run at The Duke on 42nd Street, 2017-06-01 to 2017-08-20.",
+      "BRO-10035: earlier run at National Black Theatre, 2017-09-17 to 2017-10-01.",
+      "BRO-10035: earlier run at The Public Theater, 2017-10-02 to 2017-12-10.",
+      "BRO-10035: earlier run at St. Luke's Theatre, 2017-11-02 to 2017-12-31.",
+      "BRO-10035: earlier run at Playwrights Horizons, 2018-01-22 to 2018-02-25.",
+      "BRO-10035: earlier run at York Theatre Company at Saint Peter's, 2018-01-28 to 2018-02-04.",
+      "BRO-10035: move 214 held reviews onto the 23 runs they review."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at 47th Street Theatre, 2015-06-11 to 2015-06-28.",
+        "inheritReviews": false,
+        "show": {
+          "id": "a-midsummer-nights-dream-off-broadway-2015",
+          "title": "A Midsummer Night's Dream",
+          "slug": "a-midsummer-nights-dream-off-broadway-2015",
+          "venue": "47th Street Theatre",
+          "openingDate": "2015-06-11",
+          "closingDate": "2015-06-28",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://www.nytimes.com/2015/06/18/theater/review-a-midsummer-nights-dream-embraces-fun-and-folly-of-a-classic.html",
+            "https://blogcritics.org/theater-review-nyc-off-broadway-william-shakespeares-a-midsummer-nights-dream-by-masterworks-theater-company/",
+            "https://stagebuddy.com/reviews/review-masterworks-theater-company-a-midsummer-nights-dream",
+            "https://www.theaterpizzazz.com/magical-a-midsummer-nights-dream/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Laura Pels Theatre, 2015-06-18 to 2015-08-16.",
+        "inheritReviews": false,
+        "show": {
+          "id": "significant-other-off-broadway-2015",
+          "title": "Significant Other",
+          "slug": "significant-other-off-broadway-2015",
+          "venue": "Laura Pels Theatre",
+          "previewsStartDate": "2015-05-21",
+          "openingDate": "2015-06-18",
+          "closingDate": "2015-08-16",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/significant-other-starring-gideon-glick-and-lindsay-mendez-opens-at-roundabout_73301/",
+            "https://www.theatermania.com/news/joshua-harmons-significant-other-sets-dates-for-roundabout-theatre-company-production_71547/",
+            "https://www.philly.com/philly/blogs/308313872.html",
+            "http://nypost.com/2015/06/18/significant-other-is-a-modern-non-musical-spin-on-company/"
+          ]
+        },
+        "crossLinkFrom": "significant-other-2017"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at DR2 Theatre, 2015-07-09 to 2015-09-06.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-weir-off-broadway-2015",
+          "title": "The Weir",
+          "slug": "the-weir-off-broadway-2015",
+          "venue": "DR2 Theatre",
+          "previewsStartDate": "2015-06-30",
+          "openingDate": "2015-07-09",
+          "closingDate": "2015-09-06",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/irish-rep-extends-acclaimed-revival-of-conor-mcphersons-the-weir_73689/",
+            "http://www.nytimes.com/2015/07/10/theater/review-in-the-weir-things-go-bump-in-the-night-at-the-pub.html",
+            "http://blogcritics.org/theater-review-nyc-off-broadway-the-weir-by-conor-mcpherson-at-the-irish-rep/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center, 2015-07-15 to 2015-07-18.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-wild-party-off-broadway-2015",
+          "title": "The Wild Party",
+          "slug": "the-wild-party-off-broadway-2015",
+          "venue": "New York City Center",
+          "openingDate": "2015-07-15",
+          "closingDate": "2015-07-18",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://www.nytimes.com/2015/07/17/theater/review-the-wild-party-with-sutton-foster-as-a-louche-jazz-baby.html?partner=rss&emc=rss&_r=0",
+            "https://www.vulture.com/2015/07/theater-review-a-brief-return-to-the-wild-party.html",
+            "https://www.talkinbroadway.com/ob/7_15_15.html",
+            "https://www.amny.com/entertainment/the-wild-party-theater-review-2-5-stars-1.10650264"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Cherry Lane Theatre, 2015-07-23 to 2015-08-16.",
+        "inheritReviews": false,
+        "show": {
+          "id": "colin-quinn-the-new-york-story-off-broadway-2015",
+          "title": "Colin Quinn: The New York Story",
+          "slug": "colin-quinn-the-new-york-story-off-broadway-2015",
+          "venue": "Cherry Lane Theatre",
+          "previewsStartDate": "2015-07-09",
+          "openingDate": "2015-07-23",
+          "closingDate": "2015-08-16",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.hollywoodreporter.com/review/colin-quinn-new-york-story-810675",
+            "http://deadline.com/2015/07/colin-quinn-jerry-seinfeld-new-york-story-review-1201483904/",
+            "http://www.nydailynews.com/entertainment/theater-arts/colin-quinn-new-york-story-review-article-1.2299477",
+            "http://www.nbcnewyork.com/entertainment/the-scene/Review-Colin-Quinn-Seinfeld-New-York-318277891.html",
+            "https://playbill.com/article/trainwreck-star-colin-quinn-opens-in-new-jerry-seinfeld-helmed-solo-show-com-353920"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Delacorte Theater, 2015-08-10 to 2015-08-23.",
+        "inheritReviews": false,
+        "show": {
+          "id": "cymbeline-off-broadway-2015",
+          "title": "Cymbeline",
+          "slug": "cymbeline-off-broadway-2015",
+          "venue": "Delacorte Theater",
+          "openingDate": "2015-08-10",
+          "closingDate": "2015-08-23",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/lily-rabe-and-hamish-linklater-star-in-shakespeares-cymbeline_73680/",
+            "http://www.nytimes.com/2015/08/11/theater/review-cymbeline-unspools-its-many-plot-twists-at-the-delacorte-theater.html",
+            "http://www.hollywoodreporter.com/review/cymbeline-theater-review-813603"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Laura Pels Theatre, 2015-10-25 to 2016-01-03.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-humans-off-broadway-2015",
+          "title": "The Humans",
+          "slug": "the-humans-off-broadway-2015",
+          "venue": "Laura Pels Theatre",
+          "previewsStartDate": "2015-09-30",
+          "openingDate": "2015-10-25",
+          "closingDate": "2016-01-03",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/the-humans-starring-reed-birney-and-jayne-houdyshell-celebrates-opening-night_74715/",
+            "https://www.theatermania.com/news/stephen-karams-the-humans-will-transfer-to-broadway_74741/",
+            "https://whatsonoffbroadway.com/2015/10/26/lifes-struggles-and-victories-with-the-humans/",
+            "https://www.theaterscene.net/plays/the-humans/victor-gluck/"
+          ]
+        },
+        "crossLinkFrom": "the-humans-2016"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Polonsky Shakespeare Center, 2016-02-25 to 2016-04-10.",
+        "inheritReviews": false,
+        "show": {
+          "id": "pericles-off-broadway-2016",
+          "title": "Pericles",
+          "slug": "pericles-off-broadway-2016",
+          "venue": "Polonsky Shakespeare Center",
+          "openingDate": "2016-02-25",
+          "closingDate": "2016-04-10",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/theatre-for-a-new-audience-extends-pericles-with-will-swenson-and-christian-camargo_76259/",
+            "http://www.theatermania.com/off-broadway/reviews/pericles_76159.html",
+            "http://www.amny.com/entertainment/pericles-review-trevor-nunn-turns-out-bloated-play-1.11519654"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Barrow Street Theatre, 2016-03-20 to 2016-09-04.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-effect-off-broadway-2016",
+          "title": "The Effect",
+          "slug": "the-effect-off-broadway-2016",
+          "venue": "Barrow Street Theatre",
+          "previewsStartDate": "2016-03-02",
+          "openingDate": "2016-03-20",
+          "closingDate": "2016-09-04",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://www.theatermania.com/off-broadway/reviews/the-effect_76408.html",
+            "http://www.amny.com/entertainment/theater-review-lucy-prebble-s-the-effect-at-barrow-theatre-1.11611017",
+            "http://www.huffingtonpost.com/fern-siegel/stage-door-the-effect-stu_b_9596526.html",
+            "http://www.nydailynews.com/entertainment/theater-arts/lucy-prebble-effect-love-medicine-morals-review-article-1.2569660"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at St. Ann's Warehouse, 2016-05-01 to 2016-06-04.",
+        "inheritReviews": false,
+        "show": {
+          "id": "a-streetcar-named-desire-off-broadway-2016",
+          "title": "A Streetcar Named Desire",
+          "slug": "a-streetcar-named-desire-off-broadway-2016",
+          "venue": "St. Ann's Warehouse",
+          "openingDate": "2016-05-01",
+          "closingDate": "2016-06-04",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/gillian-anderson-rides-a-streetcar-named-desire-to-st-anns-warehouse_76865/",
+            "https://www.theatermania.com/news/st-anns-warehouse-extends-nice-fish-and-a-streetcar-named-desire_75649/",
+            "http://www.theatermania.com/off-broadway/reviews/a-streetcar-named-desire_76914.html",
+            "http://www.theepochtimes.com/n3/2058947-theater-review-a-streetcar-named-desire/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Vineyard Theatre, 2016-05-17 to 2016-06-19.",
+        "inheritReviews": false,
+        "show": {
+          "id": "indecent-off-broadway-2016",
+          "title": "Indecent",
+          "slug": "indecent-off-broadway-2016",
+          "venue": "Vineyard Theatre",
+          "previewsStartDate": "2016-04-27",
+          "openingDate": "2016-05-17",
+          "closingDate": "2016-06-19",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/indecent_77094/",
+            "https://www.theatermania.com/news/paula-vogels-indecent-opens-at-vineyard-theatre_77077/",
+            "http://www.theguardian.com/stage/2016/may/17/indecent-broadway-review-lesbian-kiss",
+            "https://www.hollywoodreporter.com/review/indecent-theater-review-894878"
+          ]
+        },
+        "crossLinkFrom": "indecent-2017"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at York Theatre Company at Saint Peter's, 2016-05-29 to 2016-06-26.",
+        "inheritReviews": false,
+        "show": {
+          "id": "youre-a-good-man-charlie-brown-off-broadway-2016",
+          "title": "You're a Good Man, Charlie Brown",
+          "slug": "youre-a-good-man-charlie-brown-off-broadway-2016",
+          "venue": "York Theatre Company at Saint Peter's",
+          "openingDate": "2016-05-29",
+          "closingDate": "2016-06-26",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/york-theatres-youre-a-good-man-charlie-brown-to-release-revival-cast-recording_77245/",
+            "http://www.nytimes.com/2016/06/01/theater/review-youre-a-good-man-charlie-brown-takes-a-youthful-turn.html?partner=rss&emc=rss",
+            "http://www.theatermania.com/off-broadway/reviews/youre-a-good-man-charlie-brown_77246.html"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center, 2016-07-06 to 2016-07-09.",
+        "inheritReviews": false,
+        "show": {
+          "id": "runaways-off-broadway-2016",
+          "title": "Runaways",
+          "slug": "runaways-off-broadway-2016",
+          "venue": "New York City Center",
+          "openingDate": "2016-07-06",
+          "closingDate": "2016-07-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/runaways_77688/",
+            "https://www.theatermania.com/news/the-cast-of-runaways-celebrates-closing-night-at-new-york-city-center_77719/",
+            "http://www.nytimes.com/2016/07/08/theater/review-homeless-teenagers-strutting-and-seething-in-runaways.html",
+            "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/runaways-theater-review-909035/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at 59E59 Theaters, 2016-08-24 to 2016-09-04.",
+        "inheritReviews": false,
+        "show": {
+          "id": "touch-off-broadway-2016",
+          "title": "Touch",
+          "slug": "touch-off-broadway-2016",
+          "venue": "59E59 Theaters",
+          "openingDate": "2016-08-24",
+          "closingDate": "2016-09-04",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://www.theepochtimes.com/n3/2146457-theater-review-touch/",
+            "http://www.theaterpizzazz.com/touch-and-be-touched/",
+            "http://blogcritics.org/theater-review-off-broadway-nyc-touch-by-toni-press-coffman/",
+            "http://www.theaterscene.net/plays/touch/victor-gluck/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at American Irish Historical Society, 2016-12-01 to 2017-01-07.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-dead-1904-off-broadway-2016",
+          "title": "The Dead, 1904",
+          "slug": "the-dead-1904-off-broadway-2016",
+          "venue": "American Irish Historical Society",
+          "previewsStartDate": "2016-11-19",
+          "openingDate": "2016-12-01",
+          "closingDate": "2017-01-07",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/full-cast-announced-for-irish-repertory-theatre-immersive-adaptation-of-the-dead_78867/",
+            "http://www.theatermania.com/off-broadway/reviews/the-dead-1904_79367.html",
+            "http://www.hollywoodreporter.com/review/dead-1904-954670"
+          ]
+        },
+        "crossLinkFrom": "the-dead-1904-off-broadway-2026"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center, 2017-02-08 to 2017-02-12.",
+        "inheritReviews": false,
+        "show": {
+          "id": "big-river-off-broadway-2017",
+          "title": "Big River",
+          "slug": "big-river-off-broadway-2017",
+          "venue": "New York City Center",
+          "openingDate": "2017-02-08",
+          "closingDate": "2017-02-12",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/big-river_79984/",
+            "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/big-river-974392/",
+            "https://www.amny.com/entertainment/big-river-review-an-unusually-polished-dramatically-compelling-production-1-13103981/",
+            "https://www.newsday.com/entertainment/theater/big-river-review-a-boring-trip-but-the-music-helps-o83430"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York Theatre Workshop, 2017-05-16 to 2017-06-11.",
+        "inheritReviews": false,
+        "show": {
+          "id": "sojourners-off-broadway-2017",
+          "title": "Sojourners",
+          "slug": "sojourners-off-broadway-2017",
+          "venue": "New York Theatre Workshop",
+          "previewsStartDate": "2017-04-22",
+          "openingDate": "2017-05-16",
+          "closingDate": "2017-06-11",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/sojourners-and-her-portmanteau_81093/",
+            "https://www.theatermania.com/news/sojourners-and-her-portmanteau-extend-at-new-york-theatre-workshop_81181/",
+            "https://www.nytimes.com/2017/05/16/theater/sojourners-review.html?_r=0",
+            "http://exeuntmagazine.com/reviews/sojourners-portmanteau-new-york-theater-workshop/"
+          ]
+        },
+        "priorRunOf": "sojourners-off-broadway-2016"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at The Duke on 42nd Street, 2017-06-01 to 2017-08-20.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-government-inspector-off-broadway-2017",
+          "title": "The Government Inspector",
+          "slug": "the-government-inspector-off-broadway-2017",
+          "venue": "The Duke on 42nd Street",
+          "previewsStartDate": "2017-05-16",
+          "openingDate": "2017-06-01",
+          "closingDate": "2017-08-20",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/first-look-at-michael-urie-and-company-of-the-government-inspector_81135/",
+            "https://www.theatermania.com/news/the-government-inspector-to-transfer-to-new-world-stages_81470/",
+            "https://www.theatermania.com/news/the-government-inspector_81288/",
+            "https://theaterlife.com/the-government-inspector-12/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at National Black Theatre, 2017-09-17 to 2017-10-01.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-peculiar-patriot-off-broadway-2017",
+          "title": "The Peculiar Patriot",
+          "slug": "the-peculiar-patriot-off-broadway-2017",
+          "venue": "National Black Theatre",
+          "openingDate": "2017-09-17",
+          "closingDate": "2017-10-01",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/the-peculiar-patriot_82477/",
+            "https://www.nytimes.com/2017/09/18/theater/the-peculiar-patriot-review.html",
+            "http://www.theatermania.com/off-broadway/reviews/the-peculiar-patriot-national-black-theatre_82477.html",
+            "http://www.politeonsociety.com/2017/09/20/peculiar-patriot-a-searing-indictment-of-carceral-state/"
+          ]
+        },
+        "crossLinkFrom": "the-peculiar-patriot-off-broadway-2026"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at The Public Theater, 2017-10-02 to 2017-12-10.",
+        "inheritReviews": false,
+        "show": {
+          "id": "tiny-beautiful-things-off-broadway-2017",
+          "title": "Tiny Beautiful Things",
+          "slug": "tiny-beautiful-things-off-broadway-2017",
+          "venue": "The Public Theater",
+          "previewsStartDate": "2017-09-19",
+          "openingDate": "2017-10-02",
+          "closingDate": "2017-12-10",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/tiny-beautiful-things-opens-at-the-public_82629/",
+            "http://www.theatermania.com/off-broadway/reviews/tiny-beautiful-things-public-theater_82615.html",
+            "http://www.vulture.com/2017/10/theater-tiny-beautiful-things-won-me-over-against-my-will.html"
+          ]
+        },
+        "priorRunOf": "tiny-beautiful-things-off-broadway-2016"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at St. Luke's Theatre, 2017-11-02 to 2017-12-31.",
+        "inheritReviews": false,
+        "show": {
+          "id": "friends-the-musical-parody-off-broadway-2017",
+          "title": "Friends! The Musical Parody",
+          "slug": "friends-the-musical-parody-off-broadway-2017",
+          "venue": "St. Luke's Theatre",
+          "previewsStartDate": "2017-10-13",
+          "openingDate": "2017-11-02",
+          "closingDate": "2017-12-31",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/friends-the-musical-parody-brings-new-life-to-an-old-favorite_82831/",
+            "https://zealnyc.com/review-friends-the-musical-parody-isnt-always-there-for-you/",
+            "https://www.broadwayworld.com/off-broadway/article/BWW-Review-FRIENDS-THE-MUSICAL-PARODY-Cleverly-and-Lovingly-Pokes-Fun-at-the-Iconic-Sitcom-20171104"
+          ]
+        },
+        "crossLinkFrom": "friends-the-musical-parody-off-broadway-2022"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Playwrights Horizons, 2018-01-22 to 2018-02-25.",
+        "inheritReviews": false,
+        "show": {
+          "id": "miles-for-mary-off-broadway-2018",
+          "title": "Miles for Mary",
+          "slug": "miles-for-mary-off-broadway-2018",
+          "venue": "Playwrights Horizons",
+          "previewsStartDate": "2018-01-11",
+          "openingDate": "2018-01-22",
+          "closingDate": "2018-02-25",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/miles-for-mary-extends-at-playwrights-horizons_83800/",
+            "https://www.nytimes.com/2018/01/22/theater/miles-for-mary-review.html",
+            "http://www.theatermania.com/off-broadway/reviews/miles-for-mary_83776.html"
+          ]
+        },
+        "crossLinkFrom": "miles-for-mary-off-broadway-2026"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at York Theatre Company at Saint Peter's, 2018-01-28 to 2018-02-04.",
+        "inheritReviews": false,
+        "show": {
+          "id": "hallelujah-baby-off-broadway-2018",
+          "title": "Hallelujah, Baby!",
+          "slug": "hallelujah-baby-off-broadway-2018",
+          "venue": "York Theatre Company at Saint Peter's",
+          "openingDate": "2018-01-28",
+          "closingDate": "2018-02-04",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/first-look-at-york-theatre-companys-concert-production-of-hallelujah-baby_83869/",
+            "http://www.theaterscene.net/musicals/offbway/hallelujah-baby/victor-gluck/",
+            "https://www.broadwayworld.com/article/BWW-Review-Stephanie-Umoh-is-Thrilling-In-York-Theatres-HALLELUJAH-BABY-20180203"
+          ]
+        }
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10035: move 214 held reviews onto the 23 runs they review.",
+        "script": "rehome-listed-reviews.js",
+        "args": "data/orphan-production-specs/bro-10035-7.json --apply --expect=214"
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T11:24:33.602Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-midsummer-nights-dream-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added significant-other-off-broadway-2015 (priorRuns link on significant-other-2017)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-weir-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-wild-party-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added colin-quinn-the-new-york-story-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cymbeline-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-humans-off-broadway-2015 (priorRuns link on the-humans-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pericles-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-effect-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-streetcar-named-desire-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added indecent-off-broadway-2016 (priorRuns link on indecent-2017)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added youre-a-good-man-charlie-brown-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added runaways-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added touch-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-dead-1904-off-broadway-2016 (priorRuns link on the-dead-1904-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added big-river-off-broadway-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sojourners-off-broadway-2017 (priorRuns -> sojourners-off-broadway-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-government-inspector-off-broadway-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-peculiar-patriot-off-broadway-2017 (priorRuns link on the-peculiar-patriot-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tiny-beautiful-things-off-broadway-2017 (priorRuns -> tiny-beautiful-things-off-broadway-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added friends-the-musical-parody-off-broadway-2017 (priorRuns link on friends-the-musical-parody-off-broadway-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added miles-for-mary-off-broadway-2018 (priorRuns link on miles-for-mary-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hallelujah-baby-off-broadway-2018"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}

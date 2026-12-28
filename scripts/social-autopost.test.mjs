@@ -788,6 +788,26 @@ test('london matcher: more than one candidate, a different type, a revival, a lo
   assert.match(find(gi, [gi, { ...one, title: 'Giants' }]).reason, /no London run/);
 });
 
+test('Benjamin Button compares only with the scored Ambassadors run, never the Southwark tryout', () => {
+  const title = 'The Curious Case of Benjamin Button';
+  const ny = lshow('the-curious-case-of-benjamin-button-off-broadway-2026', title, 'off-broadway', 'musical', '2026-10-21');
+  const we = lshow('the-curious-case-of-benjamin-button-west-end-2024', title, 'west-end', 'musical', '2024-11-06');
+  const tryout = lshow('the-curious-case-of-benjamin-button-off-west-end-2023', title, 'off-west-end', 'musical', '2023-05-22');
+  const all = [ny, tryout, we];
+  assert.equal(find(ny, all).london?.id, we.id);
+  assert.equal(find(ny, [ny, tryout]).london, null);
+  assert.equal(find(ny, [ny, { ...we, id: 'unrelated-revival' }]).london, null);
+  for (const omitted of [ny, we]) {
+    assert.equal(find(ny, all, all.filter(s => s !== omitted).map(s => s.id)).london, null);
+  }
+  for (const over of [
+    { _devOnly: true }, { provisional: true }, { category: 'regional' }, { title: 'Other' },
+    { type: 'play' }, { type: null }, { openingDate: null }, { openingDate: '2027-03-01' },
+  ]) {
+    assert.equal(find(ny, [ny, tryout, { ...we, ...over }]).london, null);
+  }
+});
+
 test('london matcher on the real data: Benjamin Button matches, the known false-positive traps do not', { skip: !fs.existsSync(new URL('../data/shows.json', import.meta.url)) }, () => {
   const raw = JSON.parse(fs.readFileSync(new URL('../data/shows.json', import.meta.url), 'utf8'));
   const shows = Array.isArray(raw) ? raw : raw.shows;

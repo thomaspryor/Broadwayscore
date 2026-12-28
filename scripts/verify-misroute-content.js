@@ -36,6 +36,7 @@
  *   var -> nested repo checkout -> legacy ~/broadway-review-texts).
  */
 
+const { buildVenueContext } = require('./lib/venue-aliases');
 const fs = require('fs');
 const { getExcerpts } = require('./lib/excerpt-fields');
 const path = require('path');
@@ -105,8 +106,8 @@ function reviewEvidence(f) {
 function buildPrompt(f, ev) {
   const fromY = f.fromShow && f.fromShow.openingDate ? f.fromShow.openingDate.slice(0, 4) : '?';
   const toY = f.toShow && f.toShow.openingDate ? f.toShow.openingDate.slice(0, 4) : '?';
-  const fromV = f.fromShow && f.fromShow.venue ? ` at ${f.fromShow.venue}` : '';
-  const toV = f.toShow && f.toShow.venue ? ` at ${f.toShow.venue}` : '';
+  const fromV = f.fromShow && f.fromShow.venue ? ` at ${buildVenueContext(f.fromShow.venue, f.fromShow.category)}` : '';
+  const toV = f.toShow && f.toShow.venue ? ` at ${buildVenueContext(f.toShow.venue, f.toShow.category)}` : '';
   return `You are auditing whether a theater review file is filed under the correct show.
 
 A review is currently stored under production A. A slug matcher suggests it actually belongs to production B. Decide which production this review is ACTUALLY about, using ONLY the review's own evidence below (its URL, outlet, publish date, and text). Do NOT assume the matcher is right — it sometimes is wrong.

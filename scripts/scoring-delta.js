@@ -1823,7 +1823,7 @@ function decideInclusion(review, show, guards, filePath) {
 // review-texts) checks out one commit, so a --base=<sha> from before the
 // change is a "bad object" there (BRO-5015). Fetch just that commit.
 function ensureBaseRef(ref, run = execSync) {
-  const has = () => { try { run(`git cat-file -e ${ref}^{commit}`, { stdio: 'ignore' }); return true; } catch { return false; } };
+  const has = () => { try { run(`git cat-file -e ${ref}^{commit}`, { stdio: 'ignore', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }); return true; } catch { return false; } };
   if (has()) return true;
   if (!/^[0-9a-f]{40}$/.test(ref)) return false;
   try { run(`git fetch --no-tags --depth=1 origin ${ref}`, { stdio: 'ignore' }); } catch { return false; }

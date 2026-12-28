@@ -41,8 +41,10 @@ module.exports = {
   // Headless `claude` CLI dispatch (autonomous-budget.js, bsc-next-model.js):
   // the CLI owns thinking and sampling, so the current generation is safe here
   // and 2-2.5x cheaper per token than the 4.x pair above.
-  DISPATCH_SONNET: 'claude-sonnet-5-5',
-  DISPATCH_OPUS: 'claude-opus-5-5',
+  // BRO-9792 (2026-12-24): moved from the 5.5 pair, same list prices. Needs claude CLI >= 2.1.354.
+  // Rollback: docs/cloud-model-default-runbook.md.
+  DISPATCH_SONNET: 'claude-sonnet-5-6',
+  DISPATCH_OPUS: 'claude-opus-5-6',
   // Caller-group pins (BRO-4497). claude-sonnet-4-5 shuts down 2026-11-30 and
   // claude-3-5-sonnet is already retired (BRO-7527), so these moved to 4.6 with the
   // same request shape (temperature accepted, no default
@@ -52,6 +54,7 @@ module.exports = {
   ADJUDICATE_SONNET: 'claude-sonnet-4-6',
   EXTRACTION_SONNET: 'claude-sonnet-4-6',
   COPY_FALLBACK_SONNET: 'claude-sonnet-4-6',
+  // BRO-9885: kept on 5.5. Of 3 drafts each, 5.6 had one claiming the owner saw a show; 5.5 had none.
   REDDIT_SONNET: 'claude-sonnet-5-5',
   WALKTHROUGH_SONNET: 'claude-sonnet-5',
   TRIAGE_SONNET: 'claude-sonnet-5',
@@ -121,8 +124,14 @@ module.exports = {
   // ~$0.02. Its own pin so a swap never moves other callers. Rollback = this line.
   SHOW_TAKES_MODEL: 'gpt-5.4-mini',
   // Social score posts (BRO-6959): Claude writes from the fact pool, GPT-5.5 fact-checks it.
-  SOCIAL_WRITER: 'claude-opus-5-5',
+  // BRO-9885 (2026-12-27): moved to 5.6 after old-vs-new drafts on 3 shows came out level (2 of 3
+  // clean each, same failure). Rollback = this line. Eval: scripts/evals/social-reddit-model-check.js.
+  SOCIAL_WRITER: 'claude-opus-5-6',
+  // Newsletter subject and intro writer: its own pin because BRO-9885 compared captions only.
+  NEWSLETTER_WRITER: 'claude-opus-5-5',
   GPT55: 'gpt-5.5',
+  // Asks the owner's questions before a project thread says something is done (thread-done-claim-review.mjs, BRO-10034).
+  GPT56_SOL: 'gpt-5.6-sol',
   // Web-grounded OpenAI checker in the Gemini+OpenAI audit scripts
   // (dual-model-client, audit-review-crossmodel, fact-check-historical-sample).
   // BRO-7339: gpt-5-mini shuts down 2026-12-11; OpenAI names gpt-5.6-terra as the

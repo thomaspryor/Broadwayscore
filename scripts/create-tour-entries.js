@@ -49,7 +49,7 @@ const { mergeAnnounced } = require('./lib/next-lives');
 const { toursOfTitle } = require('./lib/tour-family');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
-const { openTourCandidates, recordTourCandidates, candidateParentId, sortForCreate, applyTourCreationResults } = require('./lib/tour-roundup-candidate');
+const { STANDALONE_CAP_SKIP, openTourCandidates, recordTourCandidates, candidateParentId, sortForCreate, applyTourCreationResults } = require('./lib/tour-roundup-candidate');
 const { buildTourEntry, scheduleSlugOf } = require('./lib/tour-entry');
 const { newRowDuplicate } = require('./lib/add-show-action');
 const { decideTourCreation, candidateRoundupUrl, isParentPinned, isStandalonePinned } = require('./lib/tour-create-decision');
@@ -174,7 +174,7 @@ async function main() {
     // decided on the next daily run (a backlog drains in days, a bad batch stays small).
     if (standalone && write && standaloneMode === 'write' && results.filter(r => r.standalone && writable(r)).length >= STANDALONE_WRITES_PER_RUN) {
       console.log(`  waits for the next run: ${STANDALONE_WRITES_PER_RUN} standalone tours already written this run`);
-      record({ skip: 'standalone write cap reached this run' });
+      record({ skip: STANDALONE_CAP_SKIP });
       continue;
     }
     // Two companies of one show on the road: which is "the" tour is the

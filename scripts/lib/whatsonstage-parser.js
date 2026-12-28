@@ -35,8 +35,18 @@ const { JSDOM } = require('jsdom');
 
 const WOS_BASE_URL = 'https://en.wikipedia.org/wiki/';
 
-function fetchWOSPage(year) {
-  const url = `${WOS_BASE_URL}${year}_WhatsOnStage_Awards`;
+/** Wikipedia names these pages either way round (2026's is the second form). */
+async function fetchWOSPage(year) {
+  try {
+    return await fetchPageByTitle(`${year}_WhatsOnStage_Awards`);
+  } catch (e) {
+    if (!e.message.includes('HTTP 404')) throw e;
+    return fetchPageByTitle(`WhatsOnStage_Awards_${year}`);
+  }
+}
+
+function fetchPageByTitle(title) {
+  const url = `${WOS_BASE_URL}${title}`;
   return new Promise((resolve, reject) => {
     https
       .get(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0 (data ingestion)' } }, (res) => {

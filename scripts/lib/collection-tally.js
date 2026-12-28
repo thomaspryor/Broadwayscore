@@ -23,10 +23,19 @@ function normalizeTitle(title) {
  * List points (owner 2026-12-11, "some kind of weighted score"): on a ranked
  * list No. 1 earns 10 down to 1 for No. 10 and below; an unranked pick earns
  * 5.5, the average of 1..10, so a critic who declines to rank neither helps
- * nor hurts a show against a ranked list. Every list counts the same.
+ * nor hurts a show against a ranked list. Every critic list counts the same; staff lists count half (STAFF_POINTS).
  */
 const UNRANKED_POINTS = 5.5;
-function pickPoints(rank) {
+/**
+ * A pick on a staff list (owner 2026-12-22: "add those staff picks lists, just
+ * with an applicable way of counting them"): Playbill's or New York Theatre
+ * Guide's team list, where each pick is one staffer's single choice rather
+ * than a critic's whole year. Half an unranked pick, so a 15-pick staff list
+ * moves the tally about as much as a critic's top 10 would at most.
+ */
+const STAFF_POINTS = UNRANKED_POINTS / 2;
+function pickPoints(rank, staff = false) {
+  if (staff) return STAFF_POINTS;
   if (rank == null) return UNRANKED_POINTS;
   return Math.max(1, 11 - rank);
 }
@@ -58,7 +67,7 @@ function tallyCollection(lists) {
       seenInList.add(key);
       let row = byKey.get(key);
       if (!row) {
-        row = { key, title: entry.title, showId: entry.showId || null, image: null, count: 0, points: 0, listIds: [], ranks: {}, outlets: [], bestRank: null };
+        row = { key, title: entry.title, showId: entry.showId || null, image: null, count: 0, criticCount: 0, staffCount: 0, points: 0, listIds: [], ranks: {}, outlets: [], bestRank: null };
         byKey.set(key, row);
       }
       // Art saved for an entry with no show page (BRO-9357); the first list that has it wins.
@@ -66,9 +75,10 @@ function tallyCollection(lists) {
       row.count += 1;
       row.listIds.push(list.id);
       if (!row.outlets.includes(list.outlet)) row.outlets.push(list.outlet);
-      const rank = list.ranked ? i + 1 : null;
+      const rank = list.ranked && !list.staff ? i + 1 : null;
       row.ranks[list.id] = rank;
-      row.points += pickPoints(rank);
+      row.points += pickPoints(rank, list.staff === true);
+      if (list.staff) row.staffCount += 1; else row.criticCount += 1;
       if (rank !== null && (row.bestRank === null || rank < row.bestRank)) row.bestRank = rank;
     });
   }
@@ -83,7 +93,8 @@ function tallyCollection(lists) {
   // crowning whichever row the tiebreak sorted first.
   const topPoints = rows.length ? rows[0].points : 0;
   const tiedAtTop = rows.filter(r => r.points === topPoints).length;
-  return { rows, tiedAtTop, listCount: (lists || []).length, outletCount: outlets.size, showCount: rows.length };
+  const staffListCount = (lists || []).filter(l => l.staff === true).length;
+  return { rows, tiedAtTop, listCount: (lists || []).length, criticListCount: (lists || []).length - staffListCount, staffListCount, outletCount: outlets.size, showCount: rows.length };
 }
 
-module.exports = { tallyCollection, normalizeTitle, entryKey, pickPoints, UNRANKED_POINTS };
+module.exports = { tallyCollection, normalizeTitle, entryKey, pickPoints, UNRANKED_POINTS, STAFF_POINTS };

@@ -27,6 +27,8 @@
  * (and be safe to repeat: check-cron-health's self-heal can still dispatch it
  * once more while this one is in flight). Optional `# redispatch-after-hours: N`
  * sets a tighter band than the paging band (never looser).
+ * Optional `# redispatch-run-title: T` counts only runs titled T (run-name), for
+ * a workflow file that also hosts other jobs.
  */
 
 // Same entry grammar as audit-cron-health-coverage.js and check-cron-health.yml:
@@ -34,6 +36,7 @@
 const ENTRY_RE = /"([a-z0-9-]+\.yml)\|(\d+)\|([^"|]+)(?:\|(\d+)-(\d+))?"/g;
 
 const REDISPATCHED_INPUT_RE = /^\s+redispatched\s*:\s*$/m;
+const RUN_TITLE_RE = /^\s*#\s*redispatch-run-title:\s*(\S.*?)\s*$/m;
 const AFTER_HOURS_RE = /^\s*#\s*redispatch-after-hours:\s*(\d+(?:\.\d+)?)\b/m;
 
 // Sizing rule (BRO-6751): must exceed the number of opted-in workflows with a
@@ -88,6 +91,24 @@ function redispatchBandHours(yamlText, maxHours) {
   return Number.isFinite(n) && n > 0 && n < maxHours ? n : maxHours;
 }
 
+// A workflow that hosts several crons or on-demand jobs marks the runs that do
+// its watched job with a run-name, and declares it: `# redispatch-run-title: X`
+// (BRO-8882). null = every run of the file counts.
+function redispatchRunTitle(yamlText) {
+  const m = String(yamlText || '').match(RUN_TITLE_RE);
+  return m ? m[1] : null;
+}
+
+// created_at of the newest run that did the watched job (runs newest first).
+// With no titled run on the page, fall back to the newest run of any title:
+// it still starts a recovery that never ran under the title, and any dispatch
+// resets it, so a renamed title can never cause a dispatch every sweep.
+function lastRunCreatedAt(runs, title = null) {
+  const list = runs || [];
+  const hit = (title && list.find((r) => r.display_title === title)) || list[0];
+  return hit ? hit.created_at : null;
+}
+
 function inSeason(months, month) {
   if (!months) return true;
   return month >= months[0] && month <= months[1];
@@ -130,7 +151,13 @@ function decideRedispatches({ entries, lastRuns, workflowYaml, states = {}, now 
     if (!Number.isFinite(ts)) { skip('unparseable created_at'); continue; }
     const hoursSince = (now - ts) / 3600000;
     const band = redispatchBandHours(yaml, e.maxHours);
-    if (hoursSince <= band) continue;
+    // Feedback has a one-hour delivery target. Waiting the full hour before
+    // checking misses that target by up to another sweep, even when the
+    // dispatcher is healthy. Start looking one sweep earlier (BRO-9716).
+    const dispatchAfter = e.workflow === 'process-feedback.yml'
+      ? Math.min(band, DEFAULT_SWEEP_BUCKET_MIN / 60)
+      : band;
+    if (hoursSince <= dispatchAfter) continue;
     due.push({ workflow: e.workflow, name: e.name, hoursSince: Math.round(hoursSince * 10) / 10, maxHours: band });
   }
   // Most overdue (relative to its own band) first; cap the burst so a GitHub
@@ -177,6 +204,8 @@ module.exports = {
   hasDispatchTrigger,
   acceptsRedispatch,
   redispatchBandHours,
+  redispatchRunTitle,
+  lastRunCreatedAt,
   isScheduleDead,
   SCHEDULE_DEAD_DAYS,
   decideRedispatches,

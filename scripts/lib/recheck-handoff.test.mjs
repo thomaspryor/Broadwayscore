@@ -128,3 +128,39 @@ test('BRO-7595: the PARKED line is cleared only after the move; a failed move le
   await handoffCard({ ...base, linearBrainMain: async () => {}, getIssue: async () => (++reads === 1 ? issue : { ...issue, description: `${MACHINE}\nPARKED: owner wants to look first` }), updateIssue: async () => { raced.push(1); } });
   assert.equal(raced.length, 0);
 });
+
+// BRO-8611: the real case. Stamped RECHECK-AFTER 2026-12-22 (21 days after the 12-01 land), but the
+// first-pass miss class needs 28 quiet days from its last case (2026-11-24T21:00Z), so the check could
+// not pass until 12-22 21:00Z. The 09:13Z run handed it to a 2h worker that had nothing to do.
+test('handoff: a fail whose quiet window ends within 7 days of the stamp is held, not handed off (BRO-8611)', () => {
+  const c = card(['RECHECK-AFTER: 2026-12-22'], { id: 'BRO-8611' });
+  const t = target({ cardId: 'BRO-8611', verifyCmd: 'node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-redbuslondinium --quiet' });
+  const fail = { status: 'fail', earliestPass: { at: '2026-12-22T21:00:00.000Z', why: '"missed-at-first-pass:off-west-end:redbuslondinium" last had a case 2026-11-24 and needs 28 quiet days' } };
+  const nowMs = Date.parse('2026-12-22T09:13:29Z');
+  const h = decideHandoff({ card: c, target: t, result: fail, nowMs });
+  assert.equal(h.handoff, false);
+  assert.equal(h.held, true);
+  assert.match(h.reason, /^quiet window not over: its check cannot pass before 2026-12-22T21:00Z/);
+  // Kill switch (RECHECK_EARLY_HOLD_DISABLED=true in the caller) restores the old hand-off.
+  assert.equal(decideHandoff({ card: c, target: t, result: fail, nowMs, earlyHold: false }).reason, 'test-failed');
+  // The next night the window is over: a still-failing check goes to a worker.
+  assert.equal(decideHandoff({ card: c, target: t, result: fail, nowMs: Date.parse('2026-12-23T09:00:00Z') }).reason, 'test-failed');
+});
+
+test('handoff: early hold is bounded by the stamp, ignores unknown windows, and covers the re-hand-off', () => {
+  const c = card(['RECHECK-AFTER: 2026-12-10']);
+  const nowMs = Date.parse('2026-12-12T09:00:00Z');
+  const failAt = (at) => ({ status: 'fail', earliestPass: { at, why: 'w' } });
+  // A new case after the fix (or a refiring alert) moves the window past stamp + 7 days: hand off.
+  assert.equal(decideHandoff({ card: c, target: target(), result: failAt('2026-12-18T00:00:00Z'), nowMs }).reason, 'test-failed');
+  assert.equal(decideHandoff({ card: c, target: target(), result: failAt('2026-12-16T00:00:00Z'), nowMs }).held, true);
+  // Unknown window (alert needing an explicit resolve), legacy never, or a window already over: unchanged.
+  assert.equal(decideHandoff({ card: c, target: target(), result: { status: 'fail', earliestPass: { at: null, never: true, why: 'w' } }, nowMs }).reason, 'test-failed');
+  assert.equal(decideHandoff({ card: c, target: target(), result: failAt('2026-12-11T00:00:00Z'), nowMs }).reason, 'test-failed');
+  assert.equal(decideHandoff({ card: c, target: target(), result: { status: 'fail' }, nowMs }).reason, 'test-failed');
+  // Re-hand-off branch: an old hand-off after the stamp, still failing, window ending soon -> held too.
+  const handed = card(['RECHECK-AFTER: 2026-12-10', core.RECHECK_HANDOFF_MARKER + '\nx'], { commentRecords: [{ createdAt: '2026-12-01T00:00:00Z' }, { createdAt: '2026-12-09T09:00:00Z' }] });
+  const later = Date.parse('2026-12-16T09:00:00Z');
+  assert.equal(decideHandoff({ card: handed, target: target(), result: failAt('2026-12-16T20:00:00Z'), nowMs: later }).held, true);
+  assert.equal(decideHandoff({ card: handed, target: target(), result: failAt('2026-12-16T20:00:00Z'), nowMs: later, earlyHold: false }).reason, 'test-still-failing');
+});

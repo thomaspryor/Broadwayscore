@@ -19,6 +19,11 @@ on:
         required: false
         default: 'false'
         type: boolean
+      recheck_limit:
+        description: 'Old title-only tryout links to recheck by model vote this run (2 on schedule; up to 30 to clear a backlog, BRO-9745)'
+        required: false
+        default: '2'
+        type: string
 
 permissions:
   contents: write
@@ -64,7 +69,8 @@ jobs:
     # below) + setup-node/misc ~5 min ≈ 109-128 min worst case, ~5-24 min margin to 133.
     # +10 (BRO-9400): long-runtime model check, 8 min hard step cap (~1-5 min normally); audit-push-retry-budgets.js needs 15% headroom.
     # +9 (BRO-9550): transfer settler (model vote), 8 min hard step cap (~1 min normally), same 15% headroom.
-    timeout-minutes: 157
+    # +14 (BRO-9745): a dispatched recheck burst raises that step's cap from 8 to 20 min, same 15% headroom.
+    timeout-minutes: 171
     outputs:
       new_shows_count: ${{ steps.discover.outputs.new_shows_count }}
       new_shows: ${{ steps.discover.outputs.new_shows }}
@@ -365,15 +371,26 @@ jobs:
       # or distinctFrom. It also rechecks, two a run, regional links a title
       # match alone made. Nothing goes to a person. validate-data (below)
       # enforces reciprocity before anything pushes.
+      # BRO-9745: a dispatch can pass recheck_limit (up to 30) to clear a backlog of wrong
+      # title-only links in one run; it then gets a larger spend/time budget. Scheduled runs: 2.
       - name: Settle transfer links (model vote)
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: ${{ (github.event_name == 'workflow_dispatch' && inputs.recheck_limit != '' && inputs.recheck_limit != '2') && 20 || 8 }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TRANSFER_VOTE_DISABLED: ${{ vars.TRANSFER_VOTE_DISABLED }}
-        run: node scripts/settle-transfers.js --apply --limit=3 --recheck-limit=2 --max-usd=0.4 --time-budget-min=6
+          RECHECK_LIMIT_INPUT: ${{ inputs.recheck_limit }}
+        run: |
+          LIMIT=2; USD=0.4; MIN=6
+          if [[ "$RECHECK_LIMIT_INPUT" =~ ^[0-9]+$ ]] && [ "$RECHECK_LIMIT_INPUT" -gt 2 ]; then
+            LIMIT=$(( RECHECK_LIMIT_INPUT > 30 ? 30 : RECHECK_LIMIT_INPUT )); USD=1.5; MIN=15
+            echo "::notice::recheck burst: $LIMIT old links, budget \$$USD / $MIN min (BRO-9745)"
+          elif [ -n "$RECHECK_LIMIT_INPUT" ] && [ "$RECHECK_LIMIT_INPUT" != "2" ]; then
+            echo "::warning::recheck_limit '$RECHECK_LIMIT_INPUT' is not a whole number above 2; using 2"
+          fi
+          node scripts/settle-transfers.js --apply --limit=3 --recheck-limit="$LIMIT" --max-usd="$USD" --time-budget-min="$MIN"
 
       # Step 3: Enrich new/incomplete shows with metadata from free APIs
       - name: Enrich shows with TodayTix runtimes

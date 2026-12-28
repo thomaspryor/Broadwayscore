@@ -4,6 +4,7 @@ import { Metadata } from 'next';
 import { PortableText, type PortableTextComponents } from '@portabletext/react';
 import { getPostBySlug, getPostSlugs } from '@/sanity/posts';
 import { BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 3600;
 
@@ -122,7 +123,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLdHtml({
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
             headline: post.title,
@@ -143,7 +144,7 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
             mainEntityOfPage: { '@type': 'WebPage', '@id': `${BASE_URL}/blog/${params.slug}` },
             // CMS-sourced strings could contain "</script>"; < keeps the JSON
             // valid while preventing tag breakout.
-          }).replace(/</g, '\\u003c'),
+          }),
         }}
       />
     </article>

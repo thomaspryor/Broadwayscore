@@ -728,7 +728,8 @@ async function main() {
         const showId = sub.showId;
         const action = (sub.action || 'follow').toLowerCase();
 
-        if (!isValidEmail(email) || !showId) {
+        // Object.hasOwn below: `constructor` or `__proto__` as a show id must not reach a built-in.
+        if (!isValidEmail(email) || typeof showId !== 'string' || !/^[a-z0-9][a-z0-9-]{1,200}$/.test(showId) || showId in Object.prototype) {
           skippedInvalid++;
           continue;
         }

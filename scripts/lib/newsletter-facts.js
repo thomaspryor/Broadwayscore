@@ -16,6 +16,7 @@
 
 const crypto = require('crypto');
 const { costForWeek, hasCostAnchor } = require('./cost-for-week');
+const { openKeysWithPrefix } = require('./resolve-open-conditions');
 
 // Briefing is the only newsletter still read from Gmail (it has no web archive). Its senders
 // need the DKIM check because the email text decides which third-party URLs get fetched.
@@ -297,13 +298,78 @@ function buildAlertOpts(items, nowIso = new Date().toISOString()) {
   });
   const key = rows.map((r) => factId(r.fact)).sort().join(',');
   return {
-    conditionKey: `theater-newsletter-facts:${crypto.createHash('sha1').update(key).digest('hex').slice(0, 16)}`,
+    conditionKey: `${FACTS_KEY_PREFIX}${crypto.createHash('sha1').update(key).digest('hex').slice(0, 16)}`,
     title: `Review ${rows.length} Broadway business fact${rows.length > 1 ? 's' : ''} from theater newsletters`,
     description: `The weekly newsletter reader found facts in public newsletter issues that data/commercial.json does not have yet or disagrees with. Nothing was written to commercial data.\n${lines.join('\n')}\nDetected ${nowIso}.`,
-    hint: 'Open each issue URL and confirm the fact is about a Broadway production. If it holds, add the figure and the issue URL as a citation to data/commercial.json by hand (recouped: true needs explicit text).',
+    hint: 'Open each issue URL and confirm the fact is about a Broadway production. If it holds, add the figure and the issue URL as a citation to data/commercial.json by hand (recouped: true needs explicit text); a closing date belongs on the show in data/shows.json. The check passes once every value is on file: a citation alone counts only for profit and investorReturn, which have no field of their own. If the newsletter is wrong, close the condition with: ALERT_LEDGER_PATH=data/audit/alert-ledger.json node scripts/lib/resolve-open-conditions.js "<the condition key on this card>" "<why it is wrong>"',
     disposition: 'auto',
     severity: 'warning',
   };
+}
+
+const FACTS_KEY_PREFIX = 'theater-newsletter-facts:';
+
+/**
+ * BRO-9292: the condition key is a hash of the fact set, so nothing could tell later which facts a
+ * condition was about and no run ever resolved one. These rows are stored on the ledger entry
+ * (`facts`) so a later run can ask diffFact again. No newsletter wording is kept: a closing fact
+ * keeps only the date it names, an investorReturn fact only its URL.
+ */
+function factsForLedger(items) {
+  return (items || []).filter((i) => i && (i.status === 'new' || i.status === 'conflict')).map(({ fact, slug }) => ({
+    show: fact.show,
+    slug: slug || null,
+    field: fact.field,
+    value: fact.field === 'closing' ? factDate(fact.value) : fact.field === 'investorReturn' ? null : fact.value,
+    issueUrl: fact.issueUrl,
+  }));
+}
+
+// The two conditions raised before facts were stored, copied from their cards (BRO-9292, BRO-8205).
+const LEGACY_CONDITION_FACTS = {
+  [`${FACTS_KEY_PREFIX}6cf85c58775f2623`]: [
+    { show: 'Schmigadoon!', slug: 'schmigadoon', field: 'closing', value: '2027-06-13', issueUrl: 'https://www.broadway.com/buzz/208078/tony-winning-musical-schmigadoon-sets-broadway-closing-date/' },
+  ],
+  [`${FACTS_KEY_PREFIX}5f38ccbf1010a339`]: [
+    { show: 'SIX', slug: 'six', field: 'closing', value: null, issueUrl: 'https://chromolume.io/blog/composite-october-11-2026' },
+    { show: 'Buena Vista Social Club', slug: 'buena-vista-social-club', field: 'closing', value: null, issueUrl: 'https://gordoncox.substack.com/p/k-dramas-musicals-trump-art-of-the-deal-musical' },
+    { show: 'Two Strangers (Carry a Cake Across New York)', slug: 'two-strangers', field: 'closing', value: '2026-11-29', issueUrl: 'https://www.broadwaynews.com/two-strangers-to-transfer-to-off-broadway-after-broadway-closing/' },
+  ],
+};
+
+// Fields commercial.json has no place for: the issue URL in the show's sources is the only possible record.
+const CITATION_ONLY_FIELDS = new Set(['profit', 'investorReturn']);
+
+/**
+ * Facts of one ledger condition that the site's data still lacks or contradicts, or null when the
+ * condition's facts are unknown (never treated as "all known").
+ */
+function outstandingFacts(conditionKey, entry, { shows, commercialShows }) {
+  const stored = entry && Array.isArray(entry.facts) && entry.facts.length ? entry.facts : null;
+  const facts = stored || LEGACY_CONDITION_FACTS[conditionKey] || null;
+  if (!facts) return null;
+  return facts.filter((f) => {
+    // The slug was matched when the fact was found; a later same-title production must not take over.
+    // A slug that no longer exists stays outstanding.
+    const pinned = f.slug ? (shows || []).filter((s) => s && s.slug === f.slug) : null;
+    if (pinned && !pinned.length) return true;
+    const match = pinned ? matchShow(pinned[0].title, pinned, commercialShows) : matchShow(f.show, shows, commercialShows);
+    // diffFact calls every fact from an already-cited issue known. One citation must not settle the
+    // issue's other facts here, so the value itself has to be on file wherever it can be stored.
+    let record = match && match.record;
+    if (record && !CITATION_ONLY_FIELDS.has(f.field)) record = { ...record, sources: [] };
+    return diffFact(f, record, match && match.show).status !== 'known';
+  });
+}
+
+/** Resolve every open facts condition whose facts are all on file now. Returns the resolved keys. */
+function resolveKnownFactConditions(router, data) {
+  const resolved = [];
+  for (const key of openKeysWithPrefix(router.loadLedger(), FACTS_KEY_PREFIX)) {
+    const left = outstandingFacts(key, router.loadLedger().conditions[key], data);
+    if (left && !left.length && router.resolveCondition(key, { reason: 'every fact is now on file (read-theater-newsletters)' })) resolved.push(key);
+  }
+  return resolved;
 }
 
 /** routeAlert options for a failed Gmail fetch. */
@@ -339,5 +405,10 @@ module.exports = {
   diffFact,
   factId,
   buildAlertOpts,
+  FACTS_KEY_PREFIX,
+  LEGACY_CONDITION_FACTS,
+  factsForLedger,
+  outstandingFacts,
+  resolveKnownFactConditions,
   buildFetchFailureAlertOpts,
 };

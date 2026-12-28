@@ -1,4 +1,4 @@
-import { getAuRegionalVenueCity, getUkRegionalVenueCity, getUsVenueCity } from './market-utils';
+import { isUkTour, getAuRegionalVenueCity, getUkRegionalVenueCity, getUsVenueCity } from './market-utils';
 
 /**
  * Today (YYYY-MM-DD) in the viewer's own device timezone — for personal data
@@ -20,6 +20,13 @@ export function isIsoCalendarDate(value: string): boolean {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
+// Built once per timezone: constructing a formatter costs ~0.1 ms and scoring every
+// show asks for a market date per show, which added ~1 s to a cold server's first page (BRO-9804).
+const MARKET_DAY = {
+  'Europe/London': new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }),
+  'America/New_York': new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }),
+};
+
 /**
  * Get today's date (YYYY-MM-DD) in the market's local timezone.
  * Opening dates are calendar dates in ET (Broadway/OB) or London (WE/OWE).
@@ -32,7 +39,7 @@ export function getMarketDate(category?: string, now?: Date | number): string {
     : 'America/New_York';
   // BRO-8056: `now` is an injected instant (show-refresh renders at the build's
   // instant); each market still gets its own local date from it.
-  return new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(now == null ? new Date() : new Date(now));
+  return MARKET_DAY[tz].format(now == null ? new Date() : new Date(now));
 }
 
 /**
@@ -243,6 +250,7 @@ export function getDurationSuffix(category?: string, venue?: string, hubProducti
   if (category === 'off-broadway') return 'Off-Broadway';
   // Regional tryouts are emphatically NOT "on Broadway" — that's the point.
   if (category === 'regional') {
+    if (isUkTour({ category, venue })) return 'on tour';
     const ukCity = getUkRegionalVenueCity(category, venue);
     if (ukCity) return `in ${ukCity}`;
     const auCity = getAuRegionalVenueCity(category, venue);

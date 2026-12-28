@@ -1,28 +1,28 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-20T06:36:37.560Z",
+  "generatedAt": "2026-12-27T09:41:18.099Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1929,
-    "inWindow": 1929,
+    "enumerated": 1972,
+    "inWindow": 1972,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1083,
-      "held": 553,
+      "not-review": 1119,
+      "held": 559,
       "held-unmatched": 12,
-      "gap": 54,
-      "catalog-gap": 50,
+      "catalog-gap": 49,
       "held-alt-url": 160,
-      "out-of-window": 17
+      "gap": 55,
+      "out-of-window": 18
     },
     "viaTitleVariant": {
       "held": 26,
@@ -30,22 +30,22 @@
       "gap": 3,
       "not-review": 1
     },
-    "recall": 0.93,
-    "recallWithCatalog": 0.873
+    "recall": 0.929,
+    "recallWithCatalog": 0.874
   },
   "seasons": {
     "2026-27": {
-      "not-review": 97,
-      "held": 107,
+      "not-review": 135,
+      "held": 110,
       "held-unmatched": 2,
-      "gap": 2,
-      "catalog-gap": 3,
-      "held-alt-url": 7
+      "catalog-gap": 4,
+      "held-alt-url": 8,
+      "gap": 2
     },
     "2025-26": {
-      "held": 171,
+      "held": 174,
       "held-unmatched": 2,
-      "not-review": 157,
+      "not-review": 154,
       "gap": 25,
       "catalog-gap": 12,
       "out-of-window": 2,
@@ -54,15 +54,15 @@
     "2024-25": {
       "not-review": 185,
       "held-unmatched": 3,
-      "held": 93,
-      "catalog-gap": 8,
-      "gap": 15,
-      "held-alt-url": 47,
-      "out-of-window": 3
+      "held": 94,
+      "gap": 16,
+      "catalog-gap": 6,
+      "held-alt-url": 46,
+      "out-of-window": 4
     },
     "2023-24": {
-      "not-review": 198,
-      "held": 76,
+      "not-review": 199,
+      "held": 75,
       "held-unmatched": 2,
       "held-alt-url": 27,
       "catalog-gap": 10,
@@ -91,9 +91,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 911,
+    "rowsInWindow": 923,
     "heldExcludedRows": 0,
-    "notEnumerated": 111,
+    "notEnumerated": 115,
     "noUrl": 0,
     "samples": [
       {
@@ -106,6 +106,12 @@
         "showId": "a-case-for-the-existence-of-god-off-broadway-2022",
         "url": "http://www.theaterscene.net/plays/offbway-plays/a-case-for-the-existence-of-god/darryl-reilly/",
         "publishDate": "2022-05-10",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-christmas-carol-2022",
+        "url": "https://theaterscene.org/2022/12/a-christmas-carol/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -313,6 +319,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "high-spirits-off-broadway-2026",
+        "url": "https://www.theaterscene.net/musicals/offbway/high-spirits/tony-marinelli/",
+        "publishDate": "2026-02-11",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "hillary-and-clinton-2019",
         "url": "http://theaterscene.com/Hillary_and_Clinton.html",
         "publishDate": null,
@@ -322,18 +334,6 @@
         "showId": "house-of-mcqueen-off-broadway-2025",
         "url": "https://theaterscene.org/2025/09/house-of-mcqueen/",
         "publishDate": "2025-09-09",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "how-i-learned-to-drive-2022",
-        "url": "https://www.theaterscene.net/plays/broadway-plays/how-i-learned-to-drive/darryl-reilly/",
-        "publishDate": "2022-04-22",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "hughie-2016",
-        "url": "https://theaterscene.com/broadway-review-of-HUGHIE.html",
-        "publishDate": null,
         "why": "not-enumerated"
       }
     ]
@@ -663,6 +663,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/jeff-ross-take-a-banana-for-the-ride/",
+      "headline": "Jeff Ross: Take a Banana for the Ride",
+      "publishDate": "2025-08-28",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/the-weir/",
       "headline": "The Weir",
       "publishDate": "2025-08-26",
@@ -987,6 +998,17 @@
     }
   ],
   "heldAltUrl": [
+    {
+      "url": "https://theaterscene.com/reviews/inter-alia/",
+      "headline": "Inter Alia",
+      "publishDate": "2026-12-26",
+      "matched": [
+        "inter-alia-2026"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/plays/broadway-plays/inter-alia/joseph-pisano/"
+      ]
+    },
     {
       "url": "https://theaterscene.com/reviews/mountain-girl/",
       "headline": "Mountain Girl",
@@ -1570,17 +1592,6 @@
       ]
     },
     {
-      "url": "https://theaterscene.com/reviews/lowcountry/",
-      "headline": "Lowcountry",
-      "publishDate": "2025-07-07",
-      "matched": [
-        "lowcountry-off-broadway-2025"
-      ],
-      "heldUrls": [
-        "https://www.theaterscene.net/plays/offbway-plays/lowcountry/victor-gluck/"
-      ]
-    },
-    {
       "url": "https://theaterscene.com/reviews/call-me-izzy/",
       "headline": "Call Me Izzy",
       "publishDate": "2025-06-30",
@@ -1813,6 +1824,15 @@
   "ambiguous": [],
   "catalogGaps": [
     {
+      "url": "https://theaterscene.com/reviews/alvin-ailey-american-dance-theater-2/",
+      "headline": "Alvin Ailey American Dance Theater",
+      "publishDate": "2026-12-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/waiting-for-lefty/",
       "headline": "Waiting For Lefty",
       "publishDate": "2026-11-24",
@@ -1948,15 +1968,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://theaterscene.com/reviews/jeff-ross-take-a-banana-for-the-ride/",
-      "headline": "Jeff Ross: Take a Banana for the Ride",
-      "publishDate": "2025-08-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://theaterscene.com/reviews/amaze/",
       "headline": "Amaze",
       "publishDate": "2025-08-21",
@@ -2005,15 +2016,6 @@
       "url": "https://theaterscene.com/reviews/cockeyed-optimist-where-hammerstein-found-his-hope/",
       "headline": "Cockeyed Optimist: Where Hammerstein Found His Hope",
       "publishDate": "2024-11-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterscene.com/reviews/our-class/",
-      "headline": "Our Class",
-      "publishDate": "2024-10-02",
       "via": null,
       "held": [],
       "matched": [],
@@ -2325,6 +2327,17 @@
       "matched": [],
       "outOfWindow": [
         "wings-1979"
+      ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/our-class/",
+      "headline": "Our Class",
+      "publishDate": "2024-10-02",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {

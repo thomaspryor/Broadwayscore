@@ -104,4 +104,35 @@ function multiShowColumnReason(row, otherTitles = []) {
   return `multi-show column (also names ${named.join(', ')}); held for the regular pipeline`;
 }
 
-module.exports = { laneNonReviewReason, multiShowColumnReason, nearbyShowTitles, COLUMN_POST_HOSTS };
+// BRO-9831: New Yorker "Goings On" pages are 1,000-char blurbs and also long columns on other subjects (a music column
+// on Oneohtrix Point Never was scored 80 as The Balusters, admitted through a DTLI link). Measured on the 79 stored
+// New Yorker /goings-on/ review files: 78 have a URL slug naming a word of the show's title; the one that does not is
+// held here too (unscored, for the regular pipeline), as is any page whose slug names none of the title's words while
+// the body names the title at most twice. Scoped to this host path: other outlets' slugs do not follow the headline.
+const SLUG_SUBJECT_PATHS = [/(^|\.)newyorker\.com$/i];
+const TITLE_STOP = new Set(['the', 'and', 'for', 'with', 'of', 'a', 'an', 'in', 'on', 'at', 'to']);
+const MAX_BODY_MENTIONS = 2;
+
+const fold = (s) => normTitle(String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''));
+
+function wrongSubjectReason(row, show) {
+  // No page text (a paywall excerpt or aggregator-thumb fallback): nothing to count, and the guard must not drop it.
+  if (!row || !row.url || !row.fullText || !show || !show.title) return null;
+  let u; try { u = new URL(row.url); } catch { return null; }
+  if (!SLUG_SUBJECT_PATHS.some((re) => re.test(u.hostname)) || !/\/goings-on\//i.test(u.pathname)) return null;
+  let last = u.pathname.split('/').filter(Boolean).pop() || '';
+  try { last = decodeURIComponent(last); } catch { /* malformed escape: match the raw segment */ }
+  const slugTokens = fold(last).trim().split(' ');
+  // A title word names the slug when a slug token starts with it, so "Balusters" is named by "baluster-night" and "Hamilton" by "hamiltons".
+  const stem = (w) => (w.length > 4 ? w.replace(/s$/, '') : w);
+  const words = fold(String(show.title).replace(/\([^)]*\)/g, ' ')).trim().split(' ').filter((w) => w.length > 2 && !TITLE_STOP.has(w));
+  if (!words.length || words.some((w) => slugTokens.some((t) => t.startsWith(stem(w))))) return null;
+  const title = fold(columnTitle(show.title));
+  const text = fold(row.fullText);
+  let n = 0; let at = -1;
+  while (title.trim() && (at = text.indexOf(title, at + 1)) >= 0) n++;
+  if (n > MAX_BODY_MENTIONS) return null;
+  return `wrong subject (URL slug names none of "${show.title}" and the page names it ${n}x); held for the regular pipeline`;
+}
+
+module.exports = { laneNonReviewReason, multiShowColumnReason, wrongSubjectReason, nearbyShowTitles, COLUMN_POST_HOSTS };

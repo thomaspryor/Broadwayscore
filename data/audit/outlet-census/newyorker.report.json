@@ -1,7 +1,7 @@
 {
   "outletId": "newyorker",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:53:15.438Z",
+  "generatedAt": "2026-12-27T10:04:52.019Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -16,23 +16,21 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "gap": 3,
-      "held": 32,
+      "held": 33,
       "held-unmatched": 34,
       "not-review": 41,
-      "out-of-window": 12
+      "out-of-window": 12,
+      "gap": 2
     },
     "viaTitleVariant": {
-      "gap": 1,
-      "held": 6
+      "held": 7
     },
-    "recall": 0.914,
-    "recallWithCatalog": 0.914
+    "recall": 0.943,
+    "recallWithCatalog": 0.943
   },
   "seasons": {
     "2026-27": {
-      "gap": 1,
-      "held": 2,
+      "held": 3,
       "held-unmatched": 3,
       "not-review": 4
     },
@@ -67,9 +65,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 177,
+    "rowsInWindow": 183,
     "heldExcludedRows": 0,
-    "notEnumerated": 38,
+    "notEnumerated": 40,
     "noUrl": 0,
     "samples": [
       {
@@ -82,6 +80,12 @@
         "showId": "and-juliet-2022",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/and-juliet-11-28-22",
         "publishDate": "2022-11-18",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "balkan-erotic-epic-off-broadway-2026",
+        "url": "https://www.newyorker.com/magazine/2026/12/28/balkan-erotic-epic-marina-abramovic-dance-review",
+        "publishDate": "2026-12-16",
         "why": "not-enumerated"
       },
       {
@@ -229,15 +233,15 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "someone-spectacular-off-broadway-2024",
-        "url": "https://www.newyorker.com/culture/goings-on/nick-caves-transfixing-chants",
-        "publishDate": "2024-08-09",
+        "showId": "slave-play-2021",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/slave-play-10-21-19",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "sticks-and-bones-1972",
-        "url": "https://www.newyorker.com/goings-on-about-town/theatre/sticks-bones",
-        "publishDate": null,
+        "showId": "someone-spectacular-off-broadway-2024",
+        "url": "https://www.newyorker.com/culture/goings-on/nick-caves-transfixing-chants",
+        "publishDate": "2024-08-09",
         "why": "not-enumerated"
       },
       {
@@ -268,6 +272,12 @@
         "showId": "the-realistic-joneses-2014",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-realistic-joneses-2",
         "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "the-rocky-horror-show-2026",
+        "url": "https://www.newyorker.com/culture/goings-on/oneohtrix-point-nevers-sense-of-the-uncanny",
+        "publishDate": "2026-04-24",
         "why": "not-enumerated"
       },
       {
@@ -303,22 +313,6 @@
     ]
   },
   "gaps": [
-    {
-      "url": "https://www.newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-hole",
-      "headline": "spring awakening theatre review hole",
-      "publishDate": "2026-12-01",
-      "dateSoft": true,
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "hole-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "spring-awakening-2015",
-        "spring-awakening-2006",
-        "spring-awakening-off-broadway-2026"
-      ]
-    },
     {
       "url": "https://www.newyorker.com/magazine/2025/03/10/grangeville-and-curse-of-the-starving-class-theatre-review",
       "headline": "grangeville and curse of the starving class theatre review",

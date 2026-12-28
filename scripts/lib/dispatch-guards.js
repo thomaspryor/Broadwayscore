@@ -257,6 +257,23 @@ function parkedGuard(task, ledgerEntries, opts, cliName = 'scripts/bsc-next.js')
     `  To resume it: node ${cliName} --id ${task.id} --force`;
 }
 
+// BRO-9827: the vanished-tab park also moves its Linear card to Backlog with a
+// comment naming the tab (bsc-prune parkLinearCard). A card in Todo that carries
+// that comment was moved back since, so the park is answered. Without the comment
+// the move may have failed and the ledger park is all there is, so it holds.
+// Only for --mac-headless (the hourly Mac drain): it picks Todo cards and has
+// nobody to type --force, so BRO-8949 sat first in line, refused every run.
+// Writes nothing: the launch row clears the park once the job really starts.
+function parkAnsweredByTodo(task, issue, ledgerEntries, opts) {
+  if (!opts['mac-headless'] || !issue || !issue.state || issue.state.type !== 'unstarted') return null;
+  const park = dispatchLedger.parkedTasks(ledgerEntries).get(String(task.id));
+  if (!park || !park.workspaceRef) return null;
+  const tab = `its cmux tab (${park.workspaceRef}) vanished`;
+  const comments = (issue.comments && issue.comments.nodes) || [];
+  const moved = comments.some((c) => c && String(c.body || '').includes(tab) && Date.parse(c.createdAt) >= Date.parse(park.ts));
+  return moved ? park : null;
+}
+
 // Stale-outcome guard (task #1272, the #383 class): a card whose Outcome
 // PROPERTY already records completed work, with no acceptance criteria to
 // verify a NEW attempt against, is DONE-BUT-NEVER-CLOSED — dispatching it
@@ -1150,7 +1167,7 @@ module.exports = {
   makeProvablyDeadFn,
   safeLedgerEntries,
   deadDispatchGuard,
-  parkedGuard,
+  parkedGuard, parkAnsweredByTodo,
   staleOutcomeGuard,
   isNativeTaskDoneWithoutCard,
   closedCardGuard,

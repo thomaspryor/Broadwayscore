@@ -80,6 +80,14 @@ const DUPLICATE_IMAGE_ALLOWLIST = [
     ids: ['little-shop-of-horrors-hope-mill-regional-2026', 'little-shop-of-horrors-off-broadway-2019'],
     reason: 'Little Shop of Horrors licensed key art; Hope Mill\'s own ticketing app serves the same image (viewed 2026-12-14, BRO-9304)',
   },
+  {
+    ids: ['hamilton-uk-tour-regional-2023', 'hamilton-west-end-2021'],
+    reason: 'Hamilton gold star logo art, the producer\'s one key art for the London run and its UK tour (viewed 2026-12-27, BRO-10073)',
+  },
+  {
+    ids: ['the-very-hungry-caterpillar-show-off-broadway-2023', 'the-very-hungry-caterpillar-show-off-broadway-2026'],
+    reason: 'The Very Hungry Caterpillar Show key art; the 2026 run is the same production back at DR2 Theatre (viewed 2026-12-27, BRO-10073)',
+  },
 ];
 
 /** Title key: lowercase, no accents, no trailing "(YYYY)", letters and digits only. */

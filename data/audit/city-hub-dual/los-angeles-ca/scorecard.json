@@ -1,26 +1,26 @@
 {
  "city": "los-angeles-ca",
- "today": "2026-12-16",
+ "today": "2026-12-22",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 74,
+  "shows": 77,
   "images": 79,
-  "publishedReviews": 301,
+  "publishedReviews": 322,
   "excludedFiles": 15,
-  "reviewsWithoutText": 28,
+  "reviewsWithoutText": 29,
   "tourStops": 14,
-  "coverageShows": 52,
-  "totalShows": 103,
-  "totalPublished": 387
+  "coverageShows": 55,
+  "totalShows": 106,
+  "totalPublished": 390
  },
- "flaggedByGemini": 92,
- "flaggedByOpenAI": 79,
- "flaggedLocalChecks": 14,
- "flaggedAny": 128,
- "flaggedByBoth": 57,
+ "flaggedByGemini": 95,
+ "flaggedByOpenAI": 83,
+ "flaggedLocalChecks": 10,
+ "flaggedAny": 129,
+ "flaggedByBoth": 59,
  "triagedItems": 150,
  "confirmed": 63,
  "falsePositives": 87,
@@ -119,7 +119,7 @@
    "reason": "Review URL verified live and title-matched but absent from our corpus; ingest of registry-known outlets dispatched, others need outlet registry entries."
   }
  ],
- "untriaged": 25,
+ "untriaged": 26,
  "flags": [
   {
    "kind": "show",
@@ -1138,14 +1138,6 @@
    "detail": "show has no images.poster"
   },
   {
-   "kind": "show",
-   "id": "nacho-ate-spiderman-regional-2026",
-   "label": "Nacho Ate Spiderman",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
    "kind": "image",
    "id": "recent-alien-abductions-regional-2026",
    "label": "Recent Alien Abductions",
@@ -1155,40 +1147,88 @@
   },
   {
    "kind": "show",
-   "id": "destiny-of-desire-regional-2026",
-   "label": "Destiny of Desire",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
+   "id": "thistles-regional-2026",
+   "label": "Thistles",
+   "model": "gemini",
+   "code": "opening-date",
+   "detail": "ours 2026-11-10 / page 2026-11-07"
+  },
+  {
+   "kind": "show",
+   "id": "thistles-regional-2026",
+   "label": "Thistles",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-11-06, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "thistles-regional-2026",
+   "label": "Thistles",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2026-11-10 / page 2026-11-07"
+  },
+  {
+   "kind": "show",
+   "id": "thistles-regional-2026",
+   "label": "Thistles",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-11-06, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "into-the-woods-regional-2026",
+   "label": "Into the Woods",
+   "model": "gemini",
+   "code": "opening-date",
+   "detail": "ours 2026-10-01 / page 2026-09-12"
+  },
+  {
+   "kind": "show",
+   "id": "into-the-woods-regional-2026",
+   "label": "Into the Woods",
+   "model": "gemini",
+   "code": "venue",
+   "detail": "ours \"South Coast Repertory, Costa Mesa, CA\" / page \"Segerstrom Stage\""
+  },
+  {
+   "kind": "show",
+   "id": "into-the-woods-regional-2026",
+   "label": "Into the Woods",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2026-10-01 / page 2026-09-12"
+  },
+  {
+   "kind": "show",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "gemini",
+   "code": "opening-date",
+   "detail": "ours 2026-10-01 / page 2026-09-19"
+  },
+  {
+   "kind": "show",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-09-16, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2026-10-01 / page 2026-09-19"
   },
   {
    "kind": "show",
    "id": "the-farce-awakens-feydeau-x-2-regional-2026",
    "label": "The Farce Awakens: Feydeau x 2",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "death-and-the-maiden-regional-2026",
-   "label": "Death and the Maiden",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "romeo-and-juliet-time-enough-for-love-regional-2026",
-   "label": "Romeo and Juliet: Time Enough for Love",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "madam-scrooge-a-christmas-carol-musical-regional-2026",
-   "label": "Madam Scrooge: A Christmas Carol Musical",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -1218,6 +1258,14 @@
    "detail": "closingDateSource missing"
   },
   {
+   "kind": "show",
+   "id": "a-christmas-carol-regional-2026-south-coast-repertory",
+   "label": "A Christmas Carol",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
    "kind": "review",
    "id": "a-case-for-the-existence-of-god-regional-2026|https://www.artsbeatla.com/2026/09/a-case-for-the-existence-of-god|terry morgan",
    "label": "A Case for the Existence of God | ArtsBeatLA / Terry Morgan",
@@ -1232,54 +1280,6 @@
    "model": "openai",
    "code": "wrong-production",
    "detail": "A Case for the Existence of God is presented by and at Rogue Machine Theatre through October 11, 2026."
-  },
-  {
-   "kind": "review",
-   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
-   "label": "A Wonderful Life | Colin Thomas / null",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "Produced by Gateway Theatre with the support of Patrick Street Productions. At the Gateway Theatre on Friday, December 7."
-  },
-  {
-   "kind": "review",
-   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
-   "label": "A Wonderful Life | Colin Thomas / null",
-   "model": "gemini",
-   "code": "publish-date",
-   "detail": "ours 2026-12-12 / article 2018-12-08"
-  },
-  {
-   "kind": "review",
-   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
-   "label": "A Wonderful Life | Colin Thomas / null",
-   "model": "gemini",
-   "code": "pre-run-date",
-   "detail": "article dated 2018-12-08, run opens 2026-12-10"
-  },
-  {
-   "kind": "review",
-   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
-   "label": "A Wonderful Life | Colin Thomas / null",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "Produced by Gateway Theatre with the support of Patrick Street Productions. At the Gateway Theatre"
-  },
-  {
-   "kind": "review",
-   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
-   "label": "A Wonderful Life | Colin Thomas / null",
-   "model": "openai",
-   "code": "publish-date",
-   "detail": "ours 2026-12-12 / article 2018-12-08"
-  },
-  {
-   "kind": "review",
-   "id": "a-wonderful-life-regional-2026|https://colinthomas.ca/wonderful-life|",
-   "label": "A Wonderful Life | Colin Thomas / null",
-   "model": "openai",
-   "code": "pre-run-date",
-   "detail": "article dated 2018-12-08, run opens 2026-12-10"
   },
   {
    "kind": "review",
@@ -1315,19 +1315,11 @@
   },
   {
    "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://rhombusrota.co.uk/2026/11/12/dear-evan-hansen-a-reflection-of-contemporary-musical-excellence|",
-   "label": "Dear Evan Hansen | Rhombus Rota / null",
+   "id": "falsettos-regional-2026|https://stagescenela.com/2026/10/falsettos-3|",
+   "label": "Falsettos | StageSceneLA / null",
    "model": "gemini",
-   "code": "wrong-production",
-   "detail": "The article is an analysis and review of the musical's score and cast album rather than a specific regional theatre production."
-  },
-  {
-   "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://rhombusrota.co.uk/2026/11/12/dear-evan-hansen-a-reflection-of-contemporary-musical-excellence|",
-   "label": "Dear Evan Hansen | Rhombus Rota / null",
-   "model": "openai",
-   "code": "non-review:other",
-   "detail": "This is a song-by-song appreciation of the musical rather than a review of a stated production."
+   "code": "publish-date",
+   "detail": "ours 2026-10-17 / article 2026-10-03"
   },
   {
    "kind": "review",
@@ -2728,6 +2720,54 @@
    "model": "gemini",
    "code": "missing-review-candidate",
    "detail": "Ticket Holders LA / Travis Michael Holder 2026-11-23 https://ladramacriticscircle.com/nacho-ate-spiderman-the-ruskin-group-theatre/"
+  },
+  {
+   "kind": "coverage",
+   "id": "radio-galaxy-regional-2026",
+   "label": "Radio Galaxy",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "It's Not About Me / Karen Salkin 2026-11-16 https://itsnotaboutme.tv/news/theatre-radio-galaxy/"
+  },
+  {
+   "kind": "coverage",
+   "id": "radio-galaxy-regional-2026",
+   "label": "Radio Galaxy",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Larchmont Buzz / Gabrielle Johnsen 2026-11-19 https://larchmontbuzz.com/theater/a-radio-galaxy-far-far-away/"
+  },
+  {
+   "kind": "coverage",
+   "id": "recent-alien-abductions-regional-2026",
+   "label": "Recent Alien Abductions",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage and Cinema / Michael M. Landman-Karny 2026-11-05 https://stageandcinema.com/2026/11/05/recent-alien-abductions-sacred-fools-review/"
+  },
+  {
+   "kind": "coverage",
+   "id": "recent-alien-abductions-regional-2026",
+   "label": "Recent Alien Abductions",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Gia On The Move / Guy Picot 2026-11-14 https://giaonthemove.com/2026/11/14/l-a-theater-briefs-vol1126/"
+  },
+  {
+   "kind": "coverage",
+   "id": "thistles-regional-2026",
+   "label": "Thistles",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Splash Magazines / Leigh Kennicott 2026-11-21 http://showmag.com/2026/11/21/family-ties-unravel-in-thistles-at-the-theatre-68-complex/"
+  },
+  {
+   "kind": "coverage",
+   "id": "thistles-regional-2026",
+   "label": "Thistles",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "NoHo Arts District / Samantha Simmonds-Ronceros 2026-11-18 https://nohoartsdistrict.com/thistles-theatre-review-2026/"
   }
  ]
 }

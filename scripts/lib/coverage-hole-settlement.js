@@ -109,11 +109,16 @@ function parseVerdict(text) {
   return VERDICTS.includes(bare) ? bare : null;
 }
 
+const { isUkTourVenue, getRegionalPromptContext } = require('./market-label');
+const { buildVenueContext } = require('./venue-aliases'); // a review printed before a rename uses the old name (BRO-10128)
+
 /** The question each model answers for a B row. Review text goes to the model only; it is never logged or stored. */
 function buildDisputePrompt(show, d, { siblings = [] } = {}) {
   const sh = show || {};
   // BRO-9281: other productions of the same title, so "this production" vs a transfer, revival or tour is answerable.
-  const others = (siblings || []).filter(Boolean).slice(0, 4).map((o) => `- ${o.title || 'unknown'} at ${o.venue || o.theater || 'unknown venue'}, ${[o.market, o.category].filter(Boolean).join(' / ') || 'unknown market'}, opened ${o.openingDate || 'unknown'}`);
+  const others = (siblings || []).filter(Boolean).slice(0, 4).map((o) => `- ${o.title || 'unknown'} at ${buildVenueContext(o.venue || o.theater, o.category) || 'unknown venue'}, ${[o.market, o.category].filter(Boolean).join(' / ') || 'unknown market'}, opened ${o.openingDate || 'unknown'}`);
+  // A UK tour is filed at its first theatre; its reviews come from every stop (BRO-10023).
+  const ukTour = isUkTourVenue(sh.venue || sh.theater);
   const text = String(d.fullText || '').slice(0, MAX_TEXT_CHARS).replace(/"""/g, '"');
   return [
     'You check whether a saved web page is a critic\'s review of one specific theatre production.',
@@ -121,9 +126,10 @@ function buildDisputePrompt(show, d, { siblings = [] } = {}) {
     '',
     'The production:',
     `- Title: ${sh.title || 'unknown'}`,
-    `- Venue: ${sh.venue || sh.theater || 'unknown'}`,
+    `- Venue: ${buildVenueContext(sh.venue || sh.theater, sh.category) || 'unknown'}`,
     `- Market/category: ${[sh.market, sh.category].filter(Boolean).join(' / ') || 'unknown'}`,
     `- Opening date: ${sh.openingDate || 'unknown'}`,
+    ...(ukTour ? [getRegionalPromptContext(sh.venue || sh.theater).replace('Mark wrong_production', 'Answer "other_production"')] : []),
     ...(others.length ? ['', 'Other productions with the same title (a review of one of these is "other_production"):', ...others] : []),
     '',
     'The saved page:',
@@ -134,7 +140,9 @@ function buildDisputePrompt(show, d, { siblings = [] } = {}) {
     '- "review": a critic\'s review of THIS production: its main purpose is to assess the show the writer saw',
     '  (performances, staging, writing) and give a verdict. A short review, a blog review, or a review that also',
     '  covers other shows still counts if this production gets its own verdict.',
-    '- "other_production": a review, but of a different production or show (another city, year, tour, a film, an album).',
+    ukTour
+      ? '- "other_production": a review, but of a different production or show (a West End, Broadway or overseas run, another tour, a film, an album). Another town on this tour is THIS production.'
+      : '- "other_production": a review, but of a different production or show (another city, year, tour, a film, an album).',
     '- "not_review": anything else, even when it praises or criticises the show: news (casting, closing, box office),',
     '  a feature, profile or interview, a gossip or opinion column, a think-piece, a "first look" or preview, a seating',
     '  or ticket guide, listings, a round-up quoting other critics, an aggregator page, a teaser linking elsewhere.',

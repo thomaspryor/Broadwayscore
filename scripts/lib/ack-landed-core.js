@@ -24,6 +24,8 @@
  */
 'use strict';
 
+const { isMachineRefusal } = require('./login-outage.js');
+
 const MIN_REASON_CHARS = 15;
 // bsc-runner writes the terminal row moments after the job process exits; a
 // commit stamped a little after it (clock skew, a push racing the exit) is
@@ -74,7 +76,7 @@ const ACKABLE_TERMINAL_EVENTS = new Set([
 // disk check runs BEFORE the lease, so the reason alone does not prove no
 // sibling is live (review finding): every job-spawned jobId in the rows must
 // also have a later end row of its own.
-const NO_SIBLING_ABANDON_REASON = /^(?:disk-pressure:|memory-pressure:|acquireLease threw:)/;
+const isNoSiblingAbandon = (reason) => isMachineRefusal(reason) || /^acquireLease threw:/.test(String(reason || ''));
 const JOB_LEG_END_EVENTS = new Set([...ACKABLE_TERMINAL_EVENTS, 'job-done', 'job-retried']);
 // A sibling writes job-spawned only after taking the lease and provisioning
 // its worktree, so a fresh abandon could precede a starting sibling's first
@@ -83,7 +85,7 @@ const JOB_LEG_END_EVENTS = new Set([...ACKABLE_TERMINAL_EVENTS, 'job-done', 'job
 const ABANDON_SETTLE_MS = 30 * 60 * 1000;
 function isAckableAbandon(newest, rows, nowMs = Date.now()) {
   if (!newest || newest.event !== 'job-abandoned') return false;
-  if (!NO_SIBLING_ABANDON_REASON.test(String(newest.reason || ''))) return false;
+  if (!isNoSiblingAbandon(newest.reason)) return false;
   const abandonTs = Date.parse(newest.ts || '');
   if (!Number.isFinite(abandonTs) || nowMs - abandonTs < ABANDON_SETTLE_MS) return false;
   const open = new Set();

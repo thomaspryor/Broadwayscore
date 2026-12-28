@@ -137,6 +137,14 @@ for (const shape of NAVIGATOR_SHAPES) {
   });
 }
 
+// BRO-9722: a show page now has two ticket buttons; the event says which one was tapped.
+test('trackTicketClick reports which button was tapped, null when the caller does not say', () => {
+  const placementOf = (event: typeof BROWSE_CLICK & { placement?: string }) =>
+    JSON.parse(withMockedBrowser('v', () => trackTicketClick(event))[0].body).properties.placement;
+  assert.equal(placementOf({ ...BROWSE_CLICK, placement: 'sticky_header' }), 'sticky_header');
+  assert.equal(placementOf(BROWSE_CLICK), null);
+});
+
 test('buildAffiliateUrl reports is_affiliate: true and wraps the URL for a real affiliate platform (TodayTix)', () => {
   const result = buildAffiliateUrl('https://todaytix.com/x/hamilton', 'TodayTix', 'browse');
   assert.equal(result.isAffiliate, true);

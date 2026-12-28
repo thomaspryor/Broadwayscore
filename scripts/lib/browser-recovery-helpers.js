@@ -19,7 +19,7 @@ const { readReviewForUpdate, persistReviewSnapshot } = require('./persist-review
 const { isVanishedReviewFile } = require('./gap-recovery-ledger');
 const path = require('path');
 
-const { recoverReviewText } = require('./gap-acceptance');
+const { recoverReviewText, pagePublishDate } = require('./gap-acceptance');
 const { withReviewTextsLock } = require('./review-texts-lock');
 const { checkpointReviewTexts, retryPendingPushes, createWriteTracker, logRenameOutcomes } = require('./review-texts-checkpoint');
 
@@ -264,6 +264,8 @@ async function processPendingCandidate(candidate, html, opts = {}) {
  * @param {object} labels - { fetchMethod, sourceMethod, contentTierReasonFallback }
  * @param {{dryRun?: boolean, tracker?: Set<string>, headline?: string}} [opts]  headline: the
  *   fetched page's own og:title/h1 (gap-acceptance headlineIdentity, The Stage only)
+ * @param {string} [opts.html]  the page itself. Its publish date fills an undated or provisional record; one
+ *   implausible for this production is kept as pageDateCandidate, not stored (recoveredDateFields, BRO-9312)
  * @returns {{ok: boolean, code: string, reason?: string, newLen?: number}}
  */
 function processRecoveredText(candidate, rawText, labels, opts = {}) {
@@ -273,6 +275,9 @@ function processRecoveredText(candidate, rawText, labels, opts = {}) {
     filePath: candidate.filePath,
     rawText,
     headline: opts.headline || null,
+    // BRO-9312: the logged-in page prints the review's date; without it the text landed undated.
+    pageDate: pagePublishDate(opts.html, candidate.url),
+    pageHtml: opts.html || null, // BRO-10032: its printed star
     // The browser fetched candidate.url: refuse if another writer moved the
     // record's url meanwhile, so old-page text never lands under a new url.
     expectUrl: candidate.url || null,

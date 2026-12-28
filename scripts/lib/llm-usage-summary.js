@@ -59,29 +59,47 @@ function mergeRowSets(lists) {
   return out;
 }
 
-/** rows -> { providers: {name: totals}, callers: [{provider, workflow, script, ...totals}] } */
+/**
+ * rows -> { providers: {name: totals}, callers: [{provider, workflow, script, ...totals}] }
+ * unknownCalls tracks missing usage from the meter. unpricedCalls includes
+ * calls with usage but no recorded price. OAuth counts as activity only.
+ */
 function summarize(rows, { fromMs = -Infinity, toMs = Infinity } = {}) {
-  const blank = () => ({ usd: 0, calls: 0, unknownCalls: 0, groundedCalls: 0, dupCalls: 0 });
-  const providers = {};
+  const blank = () => ({ usd: 0, calls: 0, unknownCalls: 0, unpricedCalls: 0, groundedCalls: 0, dupCalls: 0 });
+  const providers = new Map();
   const callers = new Map();
+  const count = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
   for (const r of rows) {
+    if (!r || typeof r.ts !== 'string') continue;
     const t = Date.parse(r.ts);
     if (!(t >= fromMs && t < toMs)) continue;
     const provider = r.provider || 'gemini'; // rows written before the provider field are all Gemini
+    const calls = count(r.calls);
+    const unknown = Math.min(calls, count(r.unknownCalls));
     const add = (a) => {
-      a.usd += r.auth === 'oauth' ? 0 : (r.costUsd || 0); // subscription logins are not billed per call (BRO-7596)
-      a.calls += r.calls || 0;
-      a.unknownCalls += r.unknownCalls || 0;
-      a.groundedCalls += r.groundedCalls || 0;
-      a.dupCalls += r.dupCalls || 0;
+      if (r.auth !== 'oauth') {
+        // A finite estimate covers the known portion of an aggregate row.
+        if (Number.isFinite(r.costUsd) && r.costUsd >= 0) {
+          a.usd += r.costUsd;
+          a.unpricedCalls += unknown;
+        } else {
+          a.unpricedCalls += calls;
+        }
+      }
+      a.calls += calls;
+      a.unknownCalls += unknown;
+      // OpenAI counts search actions, which can exceed the number of calls.
+      a.groundedCalls += count(r.groundedCalls);
+      a.dupCalls += Math.min(calls, count(r.dupCalls));
     };
-    add(providers[provider] || (providers[provider] = blank()));
+    if (!providers.has(provider)) providers.set(provider, blank());
+    add(providers.get(provider));
     const kind = r.kind || 'api';
     const key = `${provider}|${r.workflow || 'unknown'}|${r.script || 'unknown'}|${kind}`;
     if (!callers.has(key)) callers.set(key, { provider, workflow: r.workflow || 'unknown', script: r.script || 'unknown', kind, ...blank() });
     add(callers.get(key));
   }
-  return { providers, callers: [...callers.values()].sort((a, b) => b.usd - a.usd) };
+  return { providers: Object.fromEntries(providers), callers: [...callers.values()].sort((a, b) => b.usd - a.usd) };
 }
 
 const PROVIDER_LABEL = { openai: 'OpenAI', gemini: 'Gemini', anthropic: 'Claude' };
@@ -98,7 +116,7 @@ function digestTitle(rows, day, { top = 3 } = {}) {
     const extra = [
       a.groundedCalls ? `${a.groundedCalls} search-grounded` : '',
       a.dupCalls ? `${a.dupCalls} repeats` : '',
-      a.unknownCalls ? `${a.unknownCalls} unpriced` : '',
+      a.unpricedCalls ? `${a.unpricedCalls} unpriced` : '',
     ].filter(Boolean).join(', ');
     return `${PROVIDER_LABEL[p] || p} est ${money(a.usd)} (${a.calls} calls${extra ? `; ${extra}` : ''})`;
   });

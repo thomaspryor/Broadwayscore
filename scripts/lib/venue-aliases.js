@@ -46,6 +46,7 @@ const VENUE_ALIASES = {
   'Gielgud Theatre': {
     region: 'london',
     aliases: ['Globe Theatre'],
+    reusedNames: ['Globe Theatre'], // today it means Shakespeare's Globe
     note: 'Renamed Oct 1994 for John Gielgud\'s 90th birthday (to avoid confusion with Shakespeare\'s Globe).',
   },
   'Gillian Lynne Theatre': {
@@ -203,6 +204,14 @@ const PARENT_BUILDINGS = [
     parentNames: ['Royal Court Theatre', 'Royal Court'],
     stages: ['Jerwood Theatre Downstairs', 'Jerwood Theatre Upstairs'],
     stageKeys: ['jerwood theatre downstairs', 'jerwood theatre upstairs', 'royal court jerwood'] },
+  // BRO-7821: The Reviews Hub headlined Cirque Alice (Royal Festival Hall, 2026-12-16) "Cirque Alice – Southbank
+  // Centre, London"; without this entry the poller's other-house veto read it as another production and dropped it
+  // (and the same item from three more outlets) until the sweep filed it four days later.
+  { parent: 'Southbank Centre', region: 'london',
+    // No spaced "South Bank" form: its words (south, bank) would join the London house-word set and veto unrelated slugs.
+    parentNames: ['Southbank Centre', 'Southbank'],
+    stages: ['Royal Festival Hall', 'Queen Elizabeth Hall', 'Purcell Room'],
+    stageKeys: ['royal festival hall', 'queen elizabeth hall', 'purcell room'] },
   // BRO-6945: NYC multi-stage buildings. Keys avoid bare generic words
   // ("newman", "stage 2", "griffin") that other NYC venues also use.
   { parent: 'Lincoln Center Theater', region: 'nyc',
@@ -422,6 +431,18 @@ function otherVenueNames(venue, market) {
   return [hit[0], ...hit[1].aliases].filter((x) => _normalize(x) !== n);
 }
 
+/**
+ * otherVenueNames minus names that now mean a different house ("Globe Theatre" was the Gielgud until 1994 and is
+ * Shakespeare's Globe today). For matching a headline to a production, where a reused name proves nothing (BRO-8695).
+ */
+function unambiguousVenueNames(venue, market) {
+  const hit = _entryForAnyName(venue, market);
+  if (!hit) return [];
+  const reused = new Set((hit[1].reusedNames || []).map(_normalize));
+  if (reused.has(_normalize(venue))) return [];
+  return otherVenueNames(venue, market).filter((x) => !reused.has(_normalize(x)));
+}
+
 function _normalize(s) {
   // foldDiacritics so an accented rendering of a venue ("Théâtre Royal") still
   // resolves to its ASCII canonical/alias entry. Task #648.
@@ -438,6 +459,7 @@ module.exports = {
   hasAliases,
   buildVenueContext,
   otherVenueNames,
+  unambiguousVenueNames,
   PARENT_BUILDINGS,
   parentBuildingOf,
   stagesOfBuilding,

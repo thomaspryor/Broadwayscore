@@ -141,7 +141,8 @@ jobs:
     # 167->173 (BRO-8286): the NYT-pick step 10->15 min for the review-page pass; (10020*0.85+300)/0.85 = ~10373s.
     # 173->190 (BRO-9270): fast_path rebuild step 15->25 adds 600s to the summed step budgets; (10380*0.85+600)/0.85 = ~11090s.
     # 190->198 (BRO-7117): readiness rebuild step 15->25 adds 600s; (11100*0.85+600)/0.85 = ~11806s.
-    timeout-minutes: 198
+    # 198->210 (BRO-9251): fast_path rebuild step 25->35 adds 600s; (11806*0.85+600)/0.85 = ~12512s, so 210min = 12600s.
+    timeout-minutes: 210
     steps:
       # BRO-4231: this job checks out a blobless partial clone (filter: blob:none
       # on the checkout below), so rebase/diff/show fetch missing blobs over the
@@ -358,6 +359,8 @@ jobs:
       - name: Install dependencies
         if: steps.find.outputs.has_shows == 'true'
         run: npm ci
+        env:
+          NPM_CONFIG_AUDIT: 'false'
 
       # BRO-5955: an apt mirror stall here failed the whole poller run
       # (39880121721) on the Imaginary Invalid night. Without a browser,
@@ -1389,8 +1392,9 @@ jobs:
         # never finish. 15 = two rebuilds plus the re-clone, with headroom.
         # audit-workflow-hygiene.js rule (y) enforces the floor.
         # BRO-9270: 15 -> 25. A cold rebuild now takes 14-15 min on CI (rebuild-fast
-        # takes 9-13), so a row-cache miss must still finish; the job cap is 84 min.
-        timeout-minutes: 25
+        # takes 9-13), so a row-cache miss must still finish; the job cap is 210 min.
+        # BRO-9251: 25 -> 35. Slowest recent cold rebuild took 21.1 min (84% of 25, run 51133894804); job cap is 210 min.
+        timeout-minutes: 35
 
       # BRO-9291: save the row cache only after a COLD rebuild (see
       # scripts/lib/row-cache-save-decision.js); warm runs skip, so no churn.
@@ -1509,6 +1513,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHOWS: ${{ steps.find.outputs.shows }}
+          # The downstream actor will be our bot even for an owner-started poller.
+          AUTO_TAKES: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'thomaspryor/Broadwayscore' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]' && github.run_attempt == 1 }}
         run: |
           SHOWS="${SHOWS//[[:space:]]/}"
           if [ -z "$SHOWS" ]; then
@@ -1516,7 +1522,9 @@ jobs:
             exit 0
           fi
           echo "Dispatching Critics' Take generation once for: $SHOWS"
-          gh workflow run update-critic-consensus.yml -f show="$SHOWS" || echo "::warning::Critics' Take dispatch failed for $SHOWS"
+          EXTRA=()
+          if [ "$AUTO_TAKES" = true ]; then EXTRA+=(-f automatic_show_takes=true); fi
+          gh workflow run update-critic-consensus.yml -f show="$SHOWS" "${EXTRA[@]}" || echo "::warning::Critics' Take dispatch failed for $SHOWS"
         continue-on-error: true
         timeout-minutes: 2
 
@@ -1935,7 +1943,7 @@ jobs:
 
       - name: Notify on failure
         id: notify
-        # BRO-3707: a hang hitting the job's own timeout-minutes: 145 reports
+        # BRO-3707: a hang hitting the job's own timeout-minutes (210 now) reports
         # conclusion "cancelled", not "failure" — a bare failure() here would
         # silently drop this critical alert. Guarded against the Express-
         # takeover false positive by check_preemption above.

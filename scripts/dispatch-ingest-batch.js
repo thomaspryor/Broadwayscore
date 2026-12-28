@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { dispatchWorkflow, fetchGitHubJSON } = require('./lib/gh-api-client');
 const { hasHelpFlag } = require('./lib/cli-help');
-const { DEFAULT_MAX_ACTIVE, pendingShows, emptyShows, formatUrlsInput, queueHasRoom } = require('./lib/ingest-batch-pacing');
+const { DEFAULT_MAX_ACTIVE, runCountQuery, pendingShows, emptyShows, formatUrlsInput, queueHasRoom } = require('./lib/ingest-batch-pacing');
 
 const REPO = 'thomaspryor/Broadwayscore';
 const CALLER = 'dispatch-ingest-batch';
@@ -49,7 +49,7 @@ async function countRuns(statuses, workflowFile) {
   let total = 0;
   try {
     for (const s of statuses) {
-      const body = await fetchGitHubJSON(`${base}?status=${s}&per_page=1`, { caller: CALLER });
+      const body = await fetchGitHubJSON(`${base}?${runCountQuery(s)}`, { caller: CALLER });
       total += Number(body && body.total_count);
     }
     return total;

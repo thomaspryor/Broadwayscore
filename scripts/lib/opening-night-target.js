@@ -5,10 +5,12 @@
  * (opening-night-checklist.js). Pure.
  */
 
+const WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
+
 function isWithinTwoDays(openingDate, now) {
   if (!openingDate) return false;
   const diff = Math.abs(new Date(openingDate).getTime() - now.getTime());
-  return diff <= 2 * 24 * 60 * 60 * 1000;
+  return diff <= WINDOW_MS;
 }
 
 /**
@@ -20,4 +22,10 @@ function isOpeningNightTarget(show, now) {
   return !!show && show.category !== 'tour' && isWithinTwoDays(show.openingDate, now);
 }
 
-module.exports = { isWithinTwoDays, isOpeningNightTarget };
+/** Epoch ms after which the checklist stops looking at the show, or null without a usable opening date. */
+function windowClosesAt(show) {
+  const t = Date.parse(show && show.openingDate);
+  return Number.isFinite(t) ? t + WINDOW_MS : null;
+}
+
+module.exports = { windowClosesAt, isWithinTwoDays, isOpeningNightTarget };

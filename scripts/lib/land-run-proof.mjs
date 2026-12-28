@@ -62,11 +62,12 @@ export function commandRunsFile(cmd, file) {
   const direct = new RegExp(`${CMD_START}(?:node|npx\\s+tsx|npx\\s+ts-node|tsx|ts-node|bash|sh|python3?)\\s+(?:-\\S+\\s+)*(?:\\S*/)?${esc(file)}(?=\\s|$|[;&|)])([^\\n;&|]*)`);
   const m = direct.exec(c);
   if (m && !NOT_A_RUN_RE.test(m[1]) && !/\s(?:--check|-c)\s/.test(m[0])) return true;
-  // The audit's own proof for a script: its colocated / scripts/tests / tests/unit unit test under node --test.
+  // Share the audit's reviewed suite and runner, including grouped suites that need tsx.
   const testCmd = safeRunCommand(file, () => ({ ok: true }), (t) => c.includes(t));
-  if (testCmd) {
-    const t = testCmd.replace(/^node --test /, '');
-    if (new RegExp(`${CMD_START}node\\s+(?:-\\S+\\s+)*--test\\b[^\\n;&|]*?(?:\\S*/)?${esc(t)}(?=\\s|$|[;&|)])`).test(c)) return true;
+  if (testCmd && !NOT_A_RUN_RE.test(c)) {
+    const [runner, t] = testCmd.split(' --test ');
+    const interpreter = runner.split(' ').map(esc).join('\\s+');
+    if (new RegExp(`${CMD_START}${interpreter}\\s+(?:-\\S+\\s+)*--test\\b[^\\n;&|]*?(?:\\S*/)?${esc(t)}(?=\\s|$|[;&|)])`).test(c)) return true;
   }
   return false;
 }

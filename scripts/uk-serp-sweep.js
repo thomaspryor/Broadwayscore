@@ -21,7 +21,7 @@ const { pickForShow } = require('./lib/uk-serp-sweep');
 const { urlKey } = require('./lib/outlet-feed-reconcile');
 const { heldUrlIndex } = require('./uk-regional-census-match');
 const { coverage } = require('./uk-regional-coverage');
-const { isUkRegionalVenue } = require('./lib/market-label');
+const { isUkRegionalVenue, isUkTourVenue, stripUkTourSuffix } = require('./lib/market-label');
 const { isLocalOnlyShow } = require('./lib/local-market');
 const { loadReviewsWithBlog } = require('./lib/load-reviews-with-blog');
 
@@ -52,10 +52,10 @@ async function main(argv = process.argv.slice(2)) {
   let serpFailed = 0;
   for (const s of pool) {
     const house = String(s.venue || '').split(',')[0].trim();
-    const city = String(s.venue || '').split(',')[1]?.trim() || '';
+    const city = stripUkTourSuffix(String(s.venue || '')).split(',')[1]?.trim() || '';
     const year = String(s.openingDate || '').slice(0, 4);
     const results = [];
-    const queries = [{ q: `"${s.title}" ${house} ${year} review` }, { q: `"${s.title}" ${city} theatre review` }];
+    const queries = [{ q: `"${s.title}" ${house} ${year} review` }, { q: isUkTourVenue(s.venue) ? `"${s.title}" UK tour review` : `"${s.title}" ${city} theatre review` }];
     // --deep: an unquoted query and the second result page of the first, for shows the plain pass left under the bar.
     if (argv.includes('--deep')) queries.push({ q: `${s.title} ${house} review` }, { q: queries[0].q, page: 1 });
     for (const { q, page } of queries) {

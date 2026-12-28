@@ -80,7 +80,7 @@ const cleanup = () => { for (const d of tempDirs) fs.rmSync(d, { recursive: true
 // --preserve-symlinks keeps the rebuild's __dirname inside it, so its
 // ../data and ../../src resolve to this checkout.
 function commitRoot(sha) {
-  try { execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: ROOT, stdio: 'ignore' }); }
+  try { execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }); }
   catch { execFileSync('git', ['fetch', '-q', '--depth=1', 'origin', sha], { cwd: ROOT, stdio: 'inherit' }); }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rebuild-commit-'));
   tempDirs.push(dir);

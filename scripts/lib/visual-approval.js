@@ -17,6 +17,7 @@ const MAX_OPEN = 8;
 // The email shows 1 picture and at most 2 more links, so a card never needs more than 3 shots.
 const MAX_CROPS = 3;
 // Email thumbnails: Gmail's image proxy drops huge or oddly-typed images (BRO-7486: a 360 x 152,120 px, 13.7 MB PNG).
+const GIT_TIMEOUT_MS = 120 * 1000;
 const THUMB_MAX_BYTES = 300 * 1024;
 const THUMB_MAX_WIDTH = 600;
 const THUMB_MAX_HEIGHT = 1200;
@@ -24,7 +25,8 @@ const THUMB_PREFIX = 'thumb_';
 const QUESTION_LABEL_MAX = 100;
 
 function git(args, opts = {}) {
-  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'], ...opts }).trim();
+  // BRO-10105: bounded, because in a blobless checkout a diff downloads files.
+  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'], timeout: GIT_TIMEOUT_MS, ...opts }).trim();
 }
 
 /** Rebase-stable id of what `head` changes relative to `base`  (land squashes and rebases, so a commit sha would not survive). --verbatim, not --stable: --stable ignores whitespace inside lines, so a re-pushed hold branch with a changed string literal would still match. */
@@ -93,15 +95,16 @@ function parkRef(branch) {
 /**
  * Push HEAD to parked/<branch> so committed work survives the container. Best effort: never throws.
  * --no-verify: the repo pre-push lint gates guard landing; a park is not a landing and must not be lost to a lint run.
+ * rev: the commit to save (a caller that checked one exact commit passes its sha, so a later commit cannot slip in).
  * -> { ok, ref, reason }
  */
-function parkHeld({ cwd = process.cwd(), branch = null, run = git } = {}) {
+function parkHeld({ cwd = process.cwd(), branch = null, rev = 'HEAD', run = git } = {}) {
   let b = branch;
   try { if (!b) b = run(['branch', '--show-current'], { cwd }); } catch { b = ''; }
   const ref = parkRef(b);
   if (!ref) return { ok: false, ref: null, reason: `branch "${b || 'detached'}" is not one that gets parked` };
   try {
-    if (run(['rev-list', '--count', 'origin/main..HEAD'], { cwd }) === '0') return { ok: false, ref, reason: 'no commits ahead of main (commit the change first)' };
+    if (run(['rev-list', '--count', `origin/main..${rev}`], { cwd }) === '0') return { ok: false, ref, reason: 'no commits ahead of main (commit the change first)' };
   } catch { /* no origin/main locally: push anyway */ }
   // Never force (ship-check BRO-9065): a parked ref may be another container's only copy. A fast-forward updates it;
   // a diverged tip (amend, rebase, a same-named branch elsewhere) gets its own ref named after this HEAD instead.
@@ -110,12 +113,12 @@ function parkHeld({ cwd = process.cwd(), branch = null, run = git } = {}) {
     const remote = (run(['ls-remote', 'origin', `refs/heads/${ref}`], { cwd }) || '').split(/\s+/)[0];
     if (remote) {
       let ff = false;
-      try { run(['merge-base', '--is-ancestor', remote, 'HEAD'], { cwd }); ff = true; } catch { ff = false; }
-      if (!ff) target = `${ref}-${run(['rev-parse', '--short=10', 'HEAD'], { cwd })}`;
+      try { run(['merge-base', '--is-ancestor', remote, rev], { cwd }); ff = true; } catch { ff = false; }
+      if (!ff) target = `${ref}-${run(['rev-parse', '--short=10', rev], { cwd })}`;
     }
   } catch { /* ls-remote failed: the plain push below fails safe (no force) */ }
   try {
-    run(['push', '--no-verify', '--quiet', 'origin', `HEAD:refs/heads/${target}`], { cwd });
+    run(['push', '--no-verify', '--quiet', 'origin', `${rev}:refs/heads/${target}`], { cwd });
     return { ok: true, ref: target, reason: null };
   } catch (e) {
     return { ok: false, ref, reason: String((e && (e.stderr || e.message)) || e).trim().split('\n')[0] };
@@ -286,7 +289,7 @@ function changeSignature(base, head, cwd) {
  */
 function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false } = {}) {
   // Raw output: git() trims, which would cut a trailing blank context line and corrupt the patch.
-  const run = (range) => execFileSync('git', ['diff', '--binary', ...range], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, LC_ALL: 'C' } });
+  const run = (range) => execFileSync('git', ['diff', '--binary', ...range], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], timeout: GIT_TIMEOUT_MS, env: { ...process.env, LC_ALL: 'C' } });
   let diff;
   try { diff = run([`${main}...${holdRef}`]); } catch (e) {
     // BRO-8849: a hold forked from a commit main no longer reaches (a shallow checkout, or a base older than the window)
@@ -311,6 +314,10 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
     }
   }
   if (!diff.trim()) return true;
+  // BRO-10105: in a blobless checkout `apply` needs main's copy of these files, and a failed lazy fetch there would read
+  // as "not on main". Diffing them first fetches the blobs and throws if they cannot be read.
+  const touched = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', `${main}...${holdRef}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: GIT_TIMEOUT_MS }).split('\0').filter(Boolean);
+  execFileSync('git', ['--literal-pathspecs', 'diff', '--binary', '--no-ext-diff', main, holdRef, '--', ...touched], { cwd, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'ignore', 'pipe'], timeout: GIT_TIMEOUT_MS });
   const os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'va-onmain-'));
   const env = { ...process.env, GIT_INDEX_FILE: path.join(dir, 'index') };
@@ -326,10 +333,11 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
  * on `main` since `sinceSec` names the card and changes exactly the lines the hold changes (same signature, -U0).
  * Used only to close an owner question; never to delete a hold. Throws on a git error (callers fail closed).
  */
-// BRO-8849: how far back a shallow (CI) checkout of main is deepened for a Void. Main takes ~1,700 commits a day and
-// the whole job (checkout included, ~2.5 min) has 5 minutes: runs 47736269714 (6 days) and 47743407396 (30 hours) were both cancelled mid-fetch. Older than the cap, a commit is
-// simply not visible, so a Void that needs it is refused (fails closed), never wrongly accepted.
-const SHALLOW_WINDOW_MAX_SEC = 16 * 3600;
+// BRO-8849: how far back a shallow (CI) checkout of main is deepened for a Void: 6 hours before the ask, because
+// `request` rebases onto current main just before it asks. BRO-10105: the deepen is blobless now, so the 16-hour cap a
+// full fetch needed is gone; it cut the hold's branch point out of a next-day Void (BRO-9241, BRO-9949). Asks older than
+// 2 days never deepen (GitHub answers, void-stale-hold.js), so 54 hours covers every ask that does.
+const SHALLOW_WINDOW_MAX_SEC = 54 * 3600;
 function shallowWindowStart(sinceSec, nowSec = Math.floor(Date.now() / 1000)) {
   return Math.max(sinceSec - 6 * 3600, nowSec - SHALLOW_WINDOW_MAX_SEC);
 }
@@ -360,13 +368,16 @@ function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main',
   // The revert may not name the card (a hand edit of the message), so its commits come from their own log call.
   const revLog = git(['log', main, `--since=@${Math.max(1, Math.floor(Number(sinceSec)) || 1)}`, '--grep=This reverts commit', '--format=%B%x1e'], { cwd });
   const reverted = [...revLog.matchAll(/This reverts commit ([0-9a-f]{7,40})/gi)].map((m) => m[1].toLowerCase());
+  let unread = null;
   for (const { sha, msg } of recs) {
     if (!named.test(msg)) continue;
     if (/^revert\b/i.test(msg) || reverted.some((r) => sha.toLowerCase().startsWith(r))) continue;
     let sig = null;
-    try { sig = changeSignature(`${sha}~1`, sha, cwd); } catch { continue; }
+    try { sig = changeSignature(`${sha}~1`, sha, cwd); } catch (e) { unread = e; continue; }
     if (sig && sig === want) return true;
   }
+  // A candidate that could not be read is not a "no" (callers fail closed either way, with a different message).
+  if (unread) throw unread;
   return false;
 }
 

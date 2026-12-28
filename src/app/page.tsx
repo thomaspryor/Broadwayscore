@@ -3,15 +3,15 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { getBroadwayShows, getNotableOffBroadwayShows, getDataStats, getSiteStats, upcomingFrom, getMarketStats } from '@/lib/data-core';
+import { getBroadwayShows, getNotableOffBroadwayShows, getDataStats, upcomingFrom } from '@/lib/data-core';
+import { getSiteStats, getMarketStats } from '@/lib/site-shell';
 import { getAwardWinnerSets } from '@/lib/data-awards';
 import type { ComputedShow } from '@/lib/data-types';
 import { createShowSerializer } from '@/lib/serialize-show';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import { BASE_URL, generateHomepageFAQSchema } from '@/lib/seo';
-import { getOptimizedImageUrl } from '@/lib/images';
-import { getServerImageSrcSet } from '@/lib/show-image-srcset.server';
+import PosterPreload from '@/components/PosterPreload';
 import HomePageClient from '@/components/HomePageClient';
 import type { HomepageShow } from '@/components/HomePageClient';
 import FeaturedRowServer from '@/components/FeaturedRowServer';
@@ -21,6 +21,7 @@ import { isDraftOpen, draftDeadlineDate, PRIZE_VALUE } from '@/config/fantasy';
 import { isFantasyListed } from '@/config/fantasy-listing';
 import { formatShowDate } from '@/lib/date-utils';
 import { getListOverlay, applyOverlay } from '@/lib/show-render';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const homeOgImageUrl = `${BASE_URL}/og/home.png`;
 const currentYear = new Date().getFullYear();
@@ -121,28 +122,14 @@ export default async function HomePage() {
     .slice(0, 10)
     .map(serializeShow);
 
-  // Preload the LCP poster only; the other first-row posters load eagerly
-  // from the markup without competing with it.
-  const featuredPosterUrls = bestRecentShows
-    .slice(0, 1)
-    .map(s => {
-      const img = s.images?.poster || s.images?.thumbnail || s.images?.hero;
-      if (!img) return null;
-      const href = getOptimizedImageUrl(img, 'card');
-      // Match the <img> srcset/sizes in FeaturedRowServer so the browser preloads the file it will use.
-      return { href, srcSet: getServerImageSrcSet(href) };
-    })
-    .filter((u): u is { href: string; srcSet: string } => !!u);
-
   return (
     <>
-      {featuredPosterUrls.map(({ href, srcSet }, i) => (
-        <link key={`preload-${i}`} rel="preload" as="image" href={href} fetchPriority="high"
-          {...(srcSet ? { imageSrcSet: srcSet, imageSizes: '(min-width: 640px) 128px, 112px' } : {})} />
-      ))}
+      {/* The LCP poster only; the other first-row posters load eagerly from
+          the markup without competing with it. */}
+      <PosterPreload shows={bestRecentShows.slice(0, 1)} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(generateHomepageFAQSchema({ totalShows: siteStats.scoredShows, totalReviews: siteStats.totalReviews })) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(generateHomepageFAQSchema({ totalShows: siteStats.scoredShows, totalReviews: siteStats.totalReviews })) }}
       />
       {/* Server-rendered hero + featured row — LCP image appears in initial HTML, no JS needed */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-12">

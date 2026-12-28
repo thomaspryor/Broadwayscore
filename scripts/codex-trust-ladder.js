@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const L = require('./lib/codex-trust-ladder.js');
+const { breachesForTrustLadder } = require('./lib/codex-lane-health.js');
 // The protected parser itself, never a re-export from a file Codex may edit (BRO-6303).
 const { runnerSummaryFacts } = require('./lib/codex-runner-grading.js');
 
@@ -44,9 +45,7 @@ async function readSummaries() {
 // The alarm's confirmed breaches. A missing file, or one where a source was unreadable, is unknown, not clean.
 function readBreaches() {
   const f = arg('health');
-  const h = f && readJson(f);
-  if (!h || (h.unknown && h.unknown.length)) return null;
-  return h.confirmed || [];
+  return breachesForTrustLadder(f && readJson(f));
 }
 
 const mdLine = (r) => `- ${r.rung}: ${r.regression.why}`;

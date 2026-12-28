@@ -24,6 +24,8 @@ const { shouldTrustShowScoreClosed } = require('./lib/showscore-closure-guard');
 const { writeClosingDate, canWriteClosingDate } = require('./lib/closing-date-guard');
 const { isTodayTixBookingHorizon } = require('./lib/closing-date-evidence');
 const { hasBookableEvidence, buildBlockedReopenRecord, formatBlockedReopensSummary } = require('./lib/todaytix-reopen-guard');
+const { isSeparateReturnRun, latestRow, listingStartOf, postponedDates } = require('./lib/separate-return-run');
+const { titleKeyLoose } = require('./lib/theatermania-ob');
 const { countByShow, isStuckInPreviews, reviewsPredateRun, openingDateStillAhead, openSignalFromReviews, openSignalFromDiscovery, openingDateCorrectionFromCluster, openingDateCorrectionFromRoundup, chooseOpeningDateBackfill, estimatePressNight, dayOutletsFromDiscoveredReviews, openingDateFixForOpenShow, REVIEW_DERIVED_SOURCES } = require('./lib/opening-signal');
 const { previewsFallbackOpening, PREVIEWS_FALLBACK_GRACE_DAYS } = require('./lib/opening-date-fallback');
 const { openingDateSourceHint } = require('./lib/opening-date-sources');
@@ -164,6 +166,34 @@ function showCategory(show) {
   return show.category || 'broadway';
 }
 
+/** Move an upcoming run whose dates were put back (see postponedDates), before its old date turns it "open". */
+function applyPostponement(shows, ttShow, loc, updates) {
+  const today = new Date().toISOString().slice(0, 10);
+  for (const show of shows) {
+    if (!show.todaytixId || String(show.todaytixId) !== String(ttShow.id) || !loc.categories.has(showCategory(show))) continue;
+    // TodayTix recycles ids: another title on ours says nothing about our dates.
+    if (titleKeyLoose(show.title) !== titleKeyLoose(ttShow.displayName || ttShow.name)) continue;
+    const next = postponedDates(show, ttShow, today);
+    if (!next || !canWriteClosingDate(show)) continue;
+    const from = { previewsStartDate: show.previewsStartDate || 'none', closingDate: show.closingDate };
+    console.log(`  📅 ${show.title}: postponed, now ${next.previewsStartDate} to ${next.closingDate || 'open-ended'} (was ${from.previewsStartDate} to ${from.closingDate})`);
+    updates.push({
+      id: show.id,
+      title: show.title,
+      changes: {
+        previewsStartDate: { from: from.previewsStartDate, to: next.previewsStartDate },
+        closingDate: { from: from.closingDate, to: next.closingDate || 'none' },
+        note: `Run postponed before its first performance (TodayTix ${loc.label})`,
+      },
+    });
+    if (dryRun) continue;
+    writeClosingDate(show, next.closingDate, `TodayTix (${loc.label}): run postponed`, { recordExtension: false });
+    show.previewsStartDate = next.previewsStartDate;
+    show.openingDate = null; // the old press night went with the old dates
+    show.openingDateSource = null;
+  }
+}
+
 /**
  * Refresh closing dates for all markets from TodayTix API.
  * Also detects wrongly-closed shows that TodayTix still lists as active.
@@ -217,7 +247,7 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
     const cat = showCategory(show);
     if (!catMaps[cat]) continue;
     if (!closedByTtId[cat]) closedByTtId[cat] = {};
-    closedByTtId[cat][show.todaytixId] = show;
+    closedByTtId[cat][show.todaytixId] = latestRow([closedByTtId[cat][show.todaytixId], show].filter(Boolean));
   }
 
   let dateUpdates = 0;
@@ -228,7 +258,9 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
   // feed presence (a stale "ghost listing") must not count as "still active"
   // for stale-open auto-close suppression or the ShowScore cross-validation
   // below, or this reproduces the exact same bug those paths are meant to guard.
-  const seenTtIds = new Set();
+  const seenTtIds = new Map();
+  // A return on sale under the same id says nothing about whether the earlier run is still playing.
+  const seenOnTodayTix = (show) => seenTtIds.has(String(show.todaytixId)) && !isSeparateReturnRun(show, seenTtIds.get(String(show.todaytixId)));
 
   for (const loc of locations) {
     try {
@@ -240,13 +272,14 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
 
       const feedEndDates = ttShows.map(t => (t.endDate === 'null' ? null : t.endDate || null)).filter(Boolean).map(d => String(d).slice(0, 10));
       for (const ttShow of ttShows) {
-        if (hasBookableEvidence(ttShow)) seenTtIds.add(String(ttShow.id));
+        if (hasBookableEvidence(ttShow)) seenTtIds.set(String(ttShow.id), ttShow);
         const ttEndDate = ttShow.endDate === 'null' ? null : ttShow.endDate || null;
         // BRO-7251: a far-out date shared by several shows is the on-sale window,
         // not an announced closing. Skip it for the extension/discovered writes
         // below only (the reopen path keeps the raw date).
         const ttDateIsHorizon = !!ttEndDate && isTodayTixBookingHorizon(String(ttEndDate).slice(0, 10), feedEndDates, new Date().toISOString().slice(0, 10));
         const normTtTitle = (ttShow.displayName || ttShow.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (hasBookableEvidence(ttShow)) applyPostponement(data.shows, ttDateIsHorizon ? { ...ttShow, endDate: null } : ttShow, loc, updates);
 
         // Try to match within each category this location covers
         // Id first across every category, then title: a title hit in the first
@@ -294,11 +327,19 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
                 blockedReopens.push(buildBlockedReopenRecord(closedMatch, ttShow, 'no-bookable-evidence'));
                 break;
               }
+              // A return on the same id is a new run, not proof the old one never closed:
+              // reopening would stretch the old run over the gap. Discovery adds the return.
+              if (isSeparateReturnRun(closedMatch, ttShow)) {
+                console.log(`  ⏭️  ${closedMatch.title}: TodayTix (id=${ttShow.id}) sells a new run from ${listingStartOf(ttShow)}; ours ended ${closedMatch.closingDate} — staying closed`);
+                blockedReopens.push(buildBlockedReopenRecord(closedMatch, ttShow, 'separate-return-run'));
+                break;
+              }
               // A human-corrected closingDate is an explicit signal to trust over
               // TodayTix — reopening would leave status=open next to a protected,
               // now-contradictory closingDate.
-              if (!canWriteClosingDate(closedMatch)) {
-                console.log(`  🔒 ${closedMatch.title}: humanCorrectedClosingDate=true — not reopening despite TodayTix (id=${ttShow.id}) listing (closingDate=${closedMatch.closingDate} preserved)`);
+              // No end date on the listing would mean open-ended, the latest date of all.
+              if (!canWriteClosingDate(closedMatch, ttEndDate || '9999-12-31')) {
+                console.log(`  🔒 ${closedMatch.title}: closing date set by hand or cut short by an announced early close — not reopening despite TodayTix (id=${ttShow.id}) listing (closingDate=${closedMatch.closingDate} preserved)`);
                 blockedReopens.push(buildBlockedReopenRecord(closedMatch, ttShow, 'human-corrected-closing-date'));
                 break;
               }
@@ -343,12 +384,16 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
 
         if (!ttEndDate) continue; // Open-ended run, skip date updates
         if (ttDateIsHorizon) continue; // BRO-7251: booking horizon, not a closing
+        if (isSeparateReturnRun(match, ttShow)) {
+          console.log(`  ⏭️  ${match.title}: TodayTix sells a new run from ${listingStartOf(ttShow)}; ours ends ${match.closingDate} — not an extension`);
+          continue;
+        }
 
         // Compare dates: only update if TodayTix date is LATER (extension)
         if (match.closingDate && ttEndDate > match.closingDate) {
           const oldDate = match.closingDate;
-          if (!canWriteClosingDate(match)) {
-            console.log(`  🔒 ${match.title}: humanCorrectedClosingDate=true — skipping TodayTix extension ${oldDate} → ${ttEndDate}`);
+          if (!canWriteClosingDate(match, ttEndDate)) {
+            console.log(`  🔒 ${match.title}: closing date set by hand or cut short by an announced early close — skipping TodayTix extension ${oldDate} → ${ttEndDate}`);
           } else {
             console.log(`  📅 ${match.title}: closing date extended ${oldDate} → ${ttEndDate}`);
             if (!dryRun) {
@@ -413,7 +458,7 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
     if (cat === 'broadway') continue; // Broadway has better closing date sources
     if (cat === 'tour') continue; // BRO-4876: tour lifecycle comes from the tour schedule; auto-close here writes no closingDate
 
-    if (seenTtIds.has(String(show.todaytixId))) {
+    if (seenOnTodayTix(show)) {
       // Show seen on TodayTix — clear any staleness tracking
       if (show._staleMissingSince && !dryRun) {
         delete show._staleMissingSince;
@@ -491,7 +536,7 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
   const ttActiveShowIds = new Set();
   for (const show of data.shows) {
     if (!show.todaytixId) continue;
-    if (seenTtIds.has(String(show.todaytixId))) {
+    if (seenOnTodayTix(show)) {
       ttActiveShowIds.add(show.id);
     }
   }
@@ -1030,15 +1075,13 @@ async function updateShowStatuses() {
     }
 
     // Check 2f (BRO-8446): an already-open/closed show whose openingDate is null or a review-derived guess
-    // is fixed from its press wave. Status-neutral: it never sets changes.status, so it cannot reach
-    // opening-night automation (splitOpenedShows only counts status flips) and never calls Resend.
+    // is fixed from its press wave. Status-neutral: it never sets changes.status, and
+    // splitOpenedShows only counts status flips. The date can make an opening-night draft, never a send.
     if (!changes.status && !changes.openingDate && (show.status === 'open' || show.status === 'closed')
         && (!show.openingDate || REVIEW_DERIVED_SOURCES.has(show.openingDateSource))) {
       const entry = reviewCounts[show.id];
       const items = [...((entry && entry.dayOutlets) || []), ...dayOutletsFromDiscoveredReviews(loadDiscoveredReviews(show.id), show)];
-      // Broadcast lookback is 2 days; keep a day of margin (see openingDateFixForOpenShow).
-      const safeBefore = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
-      const fix = openingDateFixForOpenShow(show, items, isDateReached, { broadcastSafeBefore: safeBefore });
+      const fix = openingDateFixForOpenShow(show, items, isDateReached);
       if (fix) {
         changes.openingDate = { from: show.openingDate || 'null', to: fix.date };
         changes.note = `${fix.kind === 'fill' ? 'press wave fills missing' : 'press wave of ' + fix.outlets + ' outlets contradicts review-derived'} openingDate (${fix.outlets} outlets on ${fix.date})`;

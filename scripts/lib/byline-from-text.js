@@ -142,10 +142,14 @@ function extractNewYorkTheatreGuideByline(text) {
 const TO_WRITTEN_BY_RE = new RegExp(String.raw`Written by\s+(${PRINTED_NAME}?)(?=\s*(?:Theat(?:er|re)|Associate|Senior|Chief|Deputy|Features?|Head|Global|Arts|Film|Travel|Editor|Critic|Contributing|Staff|Writer|Reporter|Advertising))`, "u");
 // The scraped text glues the role onto the name ("Andrzej LukowskiTheatre Editor"); cut it back off.
 const TO_GLUED_ROLE_RE = /(?<=\p{Ll})(?:Theat(?:er|re)|Associate|Senior|Chief|Deputy|Features?|Head|Global|Arts|Film|Travel|Editor|Critic|Contributing|Staff|Writer|Reporter|Advertising)$/u;
+// Older Time Out New York reviews sign off instead: "...his own worst enemy.—Adam Feldman" (BRO-9779).
+// Only its own critics count: reader comments and pull quotes on the same page can end the same way.
+const TO_SIGN_OFF_RE = /[.!?…][”"’')]?[ \t]*—[ \t]*(Adam Feldman|David Cote|Raven Snook|Helen Shaw|Regina Robbins|Melissa Rose Bernardo|Sandy MacDonald|Diane Snyder|Jenna Scherer)[ \t]*(?=\n|$)/u;
 function extractTimeOutByline(text) {
   if (!text) return null;
   const m = TO_WRITTEN_BY_RE.exec(String(text).slice(0, 1200));
-  const name = m && printedPerson(m[1].replace(TO_GLUED_ROLE_RE, ""));
+  const signed = m ? null : TO_SIGN_OFF_RE.exec(String(text));
+  const name = m ? printedPerson(m[1].replace(TO_GLUED_ROLE_RE, "")) : signed && printedPerson(signed[1]);
   return name ? { name, known: true } : null;
 }
 
@@ -296,6 +300,18 @@ function extractChicagoTheaterAndArtsByline(text) {
   return name && !/^jodie jacobs$/i.test(name) ? { name, known: true } : null;
 }
 
+// The 100 Word Review (the100wordreview.com) has no author metadata; the critic is a closing sign-off,
+// "... does its best. – Adam Z. Horvath At 59E59 Theaters, through Dec. 27, 2026; 59e59.org". Some pages
+// are unsigned. The dash must follow the end of a sentence and the name must run straight into the venue
+// line, a photo credit or the end of the text, so a dash aside in the prose is never read as a name.
+const HWR_SIGNOFF_RE = new RegExp(String.raw`[.!?…]["”’')]*\s*[–—-]\s*(${PRINTED_NAME}?)\.?\s*(?=(?:At|Presented by|Produced by)\s|\(\s*[Pp]hoto|$)`, "u");
+function extractHundredWordReviewByline(text) {
+  if (!text) return null;
+  const m = HWR_SIGNOFF_RE.exec(String(text).replace(/\s+/g, " ").trim().slice(-450));
+  const name = m && printedPerson(m[1]);
+  return name ? { name, known: true } : null;
+}
+
 const BYLINE_EXTRACTORS = {
   "plays-international": extractPlaysInternationalByline,
   "theater-scene": extractTheaterSceneByline,
@@ -313,6 +329,7 @@ const BYLINE_EXTRACTORS = {
   "sierz-co-uk": extractSierzByline,
   "the-morning-star": extractMorningStarByline,
   "chicagotheaterandarts": extractChicagoTheaterAndArtsByline,
+  "the-100-word-review": extractHundredWordReviewByline,
 };
 
 /**
@@ -425,6 +442,8 @@ function otherNamedCriticAtOutlet(seenKeys, outletKey, criticKey) {
 }
 
 module.exports = {
+  BYLINE_READER_OUTLETS: Object.keys(BYLINE_EXTRACTORS),
+  extractHundredWordReviewByline,
   extractChicagoTheaterAndArtsByline,
   extractMorningStarByline,
   otherNamedCriticAtOutlet,

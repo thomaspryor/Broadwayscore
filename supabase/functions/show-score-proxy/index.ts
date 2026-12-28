@@ -21,7 +21,7 @@
  * 'upstream_blocked'} for all handled failures; non-200 only for bugs.
  * Mirrored by ShowScoreProxyResponse in src/lib/show-import.ts.
  */
-import { parseProfileHtml, parsePageCount, venueHintIsMarket, cleanVenueHint } from './parser.mjs';
+import { parseProfileHtml, parsePageCount, parseVenueHint } from './parser.mjs';
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/i;
 const MAX_PAGES = 20; // ~50 reviews/page → 1000 reviews before truncated:true
@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
       // from this directory.
       reviews: reviews.map((r) => ({
         ...r,
-        venue: venueHintIsMarket(r.venueHint) ? null : cleanVenueHint(r.venueHint),
+        ...parseVenueHint(r.venueHint),
       })),
       unparsed: reviews.filter((r) => r.rating === null).length,
       truncated: pageCount > MAX_PAGES,

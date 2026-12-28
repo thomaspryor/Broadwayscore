@@ -665,17 +665,17 @@ function parseVenueListingHtml(venue, html, { todayIso = new Date().toISOString(
     if (typeof payload === 'string') {
       try { payload = JSON.parse(payload); } catch { return []; }
     }
-    if (venue.strategy === 'ovationtix') rows = parseOvationTixBundle(payload, { clientId: venue.ovationtixClientId });
+    if (venue.strategy === 'ovationtix') rows = parseOvationTixBundle(payload, { clientId: venue.ovationtixClientId, todayIso });
     else if (venue.strategy === 'spektrix') rows = parseSpektrixEvents(payload, { genres: venue.spektrixGenres, genreField: venue.spektrixGenreField, exclude: venue.spektrixExclude, todayIso });
-    else if (venue.strategy === 'json-api') rows = extractJsonItems(payload, venue.jsonSpec);
-    else rows = parseTribeEvents(payload);
+    else if (venue.strategy === 'json-api') rows = extractJsonItems(payload, venue.jsonSpec, { todayIso });
+    else rows = parseTribeEvents(payload, { todayIso });
   } else if (venue.strategy === 'ticketsolve') {
     rows = parseTicketsolveShows(html, { todayIso, excludeCategory: venue.ticketsolveExcludeCategory });
   } else if (venue.strategy === 'nytg-venue') {
-    rows = parseNytgVenuePages(html);
+    rows = parseNytgVenuePages(html, { todayIso });
   } else if (venue.strategy === 'next-data') {
     const data = extractNextData(html);
-    rows = data ? extractJsonItems(data, venue.jsonSpec) : [];
+    rows = data ? extractJsonItems(data, venue.jsonSpec, { todayIso }) : [];
   } else {
     const dom = new JSDOM(html);
     const doc = dom.window.document;
@@ -687,7 +687,7 @@ function parseVenueListingHtml(venue, html, { todayIso = new Date().toISOString(
         rows = extractBySelector(doc, venue).map(title => ({ title }));
         break;
       case 'json-ld':
-        rows = extractDatedJsonLdEvents(doc);
+        rows = extractDatedJsonLdEvents(doc, { todayIso });
         break;
       case 'dated-selector':
         rows = extractDatedCards(doc, venue, { todayIso });

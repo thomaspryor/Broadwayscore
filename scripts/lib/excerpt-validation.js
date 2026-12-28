@@ -14,6 +14,7 @@
 const { isWithinPriorRun } = require('./wrong-production-autoclear');
 const { cleanRole, isNoInfoRole } = require('./cast-role');
 const { showsJsonPath, readShowsList } = require('./shows-json-path');
+const { isUkTourVenue } = require('./market-label');
 
 // --- Layer 3: Cross-Show Validation ---
 
@@ -715,7 +716,7 @@ function tourContextForShow(show) {
     currentShowCategory: show.category || 'broadway',
     currentShowVenue: show.venue || show.theater || null,
     currentShowYear: Number.isFinite(year) ? year : null,
-    tourWordingExpected: show.category === 'tour' || show.status === 'tour-stop' || show.type === 'special',
+    tourWordingExpected: show.category === 'tour' || (show.category === 'regional' && isUkTourVenue(show.venue || show.theater)) || show.status === 'tour-stop' || show.type === 'special',
   };
 }
 

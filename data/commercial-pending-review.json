@@ -1,75 +1,115 @@
 {
-  "generatedAt": "2026-12-20T12:43:55.638Z",
+  "generatedAt": "2026-12-26T22:10:40.887Z",
   "shows": {
-    "downstate": {
-      "designation": "TBD",
-      "confidence": "low",
-      "sources": [],
-      "requiresHumanReview": true,
-      "noData": true,
-      "slug": "downstate",
-      "title": "Downstate",
-      "openingDate": "2026-11-15",
-      "status": "open",
-      "researchTrigger": "closing-announcement:2027-01-10",
-      "researchedAt": "2026-12-17T18:10:52.254Z",
-      "model": "gemini-3.8-flash",
-      "researchAttempts": 1,
-      "autoApplyBlocked": "held for review: needs a person to edit commercial.json",
-      "autoApplyBlockedAt": "2026-12-18T13:30:34.046Z"
-    },
-    "maybe-happy-ending": {
-      "capitalization": 16000000,
-      "capitalizationSource": "SEC Form D/A (Jan 22, 2025): \"Maximum capitalization was $18,250,000/Minimum capitalization was $16,000,000/Offering capitalized at $16,000,000.\" https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/xslFormDX01/primary_doc.xml",
-      "weeklyRunningCost": 765000,
-      "weeklyRunningCostSource": "The New York Times via Yonkers Observer reprint (Jun 10, 2025): \"Weekly grosses were under $300,000, which is well below the show’s $765,000 weekly running costs.\" https://yonkersobserver.com/how-maybe-happy-ending-overcame-a-shaky-start-and-won-big-at-the-tonys/",
-      "costMethodology": "trade-reported",
+    "schmigadoon": {
+      "capitalization": 12900000,
+      "capitalizationSource": "The New York Times (Jun 7, 2026): \"It was capitalized for $12.9 million, according to the show’s publicist.\" https://www.nytimes.com/2026/06/07/theater/schmigadoon-wins-best-musical-tony-award.html",
+      "weeklyRunningCost": 750000,
+      "weeklyRunningCostSource": "r/Broadway (Dec 22, 2026): \"Gross Less-Fees: $817k; Estimated Weekly Operating Cost: $750k/week; Estimated Profit (Loss): $0-$100k.\" https://www.reddit.com/r/Broadway/comments/1yri65w/grosses_analysis_week_ending_december_20/",
+      "costMethodology": "industry-estimate",
       "recouped": null,
       "recoupedDate": null,
-      "recoupedSource": "BroadwayWorld (Jun 5, 2026) said Maybe Happy Ending was \"still playing on the main stem working towards its recoupment.\" No newer verified recoupment announcement was found. https://www.broadwayworld.com/article/How-Much-Does-a-Tony-Award-Boost-Ticket-Sales-20260A05",
-      "estimatedRecoupmentPct": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": [
+        0,
+        0
+      ],
       "designation": "TBD",
-      "notes": "SEC-confirmed capitalization is $16 million, not the $18.25 million maximum offering. Reported weekly running costs were $765,000; Broadway Journal separately reported an approximately $820,000 weekly published-gross break-even based on an early production document. The show later received the capped $3 million New York tax credit. Recoupment has not been publicly verified.",
+      "notes": "Publicist-reported actual capitalization was $12.9M; the Corn Puddin Broadway LLC Form D authorized a maximum $15M offering. Weekly cost and 0% recoupment are analyst estimates, not producer-confirmed. No verified recoupment announcement or applicable NYC tax-credit payment was found.",
       "confidence": "medium",
       "sources": [
         {
+          "type": "trade",
+          "url": "https://www.nytimes.com/2026/06/07/theater/schmigadoon-wins-best-musical-tony-award.html",
+          "date": "2026-06-07"
+        },
+        {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/xslFormDX01/primary_doc.xml",
-          "date": "2025-01-22"
+          "url": "https://www.sec.gov/Archives/edgar/data/2096416/000209641625000001/primary_doc.xml",
+          "date": "2025-11-20"
         },
         {
           "type": "trade",
-          "url": "https://yonkersobserver.com/how-maybe-happy-ending-overcame-a-shaky-start-and-won-big-at-the-tonys/",
-          "date": "2025-06-10"
+          "url": "https://www.broadwayworld.com/article/when-broadway-finance-becomes-public-record-how-sec-filings-reveal-multi-mullion-dollar-fundraising-moves-20260912",
+          "date": "2026-09-12"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1yri65w/grosses_analysis_week_ending_december_20/",
+          "date": "2026-12-22"
         },
         {
           "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/intimate-maybe-happy-ending-engineers-turnaround",
-          "date": "2025-06-09"
-        },
-        {
-          "type": "trade",
-          "url": "https://news.bloombergtax.com/health-law-and-business/broadway-shows-backed-by-disney-billionaires-nab-ny-tax-credits",
-          "date": "2026-06-02"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwayworld.com/article/How-Much-Does-a-Tony-Award-Boost-Ticket-Sales-20260A05",
-          "date": "2026-06-05"
+          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+          "date": "2026-05-06"
         }
       ],
-      "title": "Maybe Happy Ending",
-      "slug": "maybe-happy-ending",
-      "openingDate": "2024-11-12",
+      "title": "Schmigadoon!",
+      "slug": "schmigadoon",
+      "openingDate": "2026-04-20",
       "status": "open",
-      "researchedAt": "2026-12-19T21:21:10.615Z",
+      "researchedAt": "2026-12-26T18:03:19.138Z",
       "model": "gpt-5.6-sol",
       "researchTrigger": "backlog",
       "sourceVerifyAttempts": 2
     },
+    "parade-2023": {
+      "capitalization": 7000000,
+      "capitalizationSource": "Broadway Journal (May 8, 2023): \"Capitalized at $7 million, the show cost $5.7 million exclusive of bonds, reserves, deposits and advances.\" https://www.broadwayjournal.com/p/new-york-extends-3-million-broadway-tax-credit-disneys-aladdin-approved",
+      "weeklyRunningCost": 659000,
+      "weeklyRunningCostSource": "Broadway Journal (Dec 23, 2022): \"Fixed weekly operating expenses, before royalties, for the limited run are projected to be $659,000.\" https://www.broadwayjournal.com/p/ben-platt-to-lead-6-5-million-parade-exclusive",
+      "costMethodology": "trade-reported",
+      "recouped": true,
+      "recoupedDate": null,
+      "recoupedSource": "Not Another CEO (Oct 1, 2024): Parade investor Kathryn Minshew said, \"It ... returned more than we put in.\" https://notanotherceo.substack.com/p/kathryn-minshew-leading-with-vision",
+      "estimatedRecoupmentPct": null,
+      "notes": "Planned limited engagement led by Ben Platt. The exact recoupment month and return multiple were not disclosed. Leo & Lucille LLC's SEC Form D listed a $7 million offering. A $3 million tax-credit payment was dated 2024-11-25; at the 25% rate this represents at least $12 million of eligible production and operating expenditure, not a $12 million capitalization.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/1959626/000195962623000001/xslFormDX01/primary_doc.xml",
+          "date": "2023-01-09"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayjournal.com/p/new-york-extends-3-million-broadway-tax-credit-disneys-aladdin-approved",
+          "date": "2023-05-08"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayjournal.com/p/ben-platt-to-lead-6-5-million-parade-exclusive",
+          "date": "2022-12-23"
+        },
+        {
+          "type": "manual",
+          "url": "https://notanotherceo.substack.com/p/kathryn-minshew-leading-with-vision",
+          "date": "2024-10-01"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        }
+      ],
+      "_recoupedClaim": true,
+      "_recoupedNote": "AI claimed recouped — requires human verification with citation before applying",
+      "title": "Parade",
+      "slug": "parade-2023",
+      "openingDate": "2023-03-16",
+      "status": "closed",
+      "researchedAt": "2026-12-26T22:03:44.936Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "backlog",
+      "partyCheck": {
+        "at": "2026-12-27T13:52:33.739Z",
+        "reason": "the page does not say the show recouped",
+        "round": 1
+      }
+    },
     "buena-vista-social-club": {
       "capitalization": 17000000,
-      "capitalizationSource": "SEC Form D (Jun 14, 2024): “Total Offering Amount $17,000,000” for BVSC Broadway LLC. https://www.sec.gov/Archives/edgar/data/2026887/000202688724000001/xslFormDX01/primary_doc.xml. BroadwayWorld’s Equity notice identifies BVSC Broadway LLC as the producer of Buena Vista Social Club: https://www.broadwayworld.com/equity-audition/BUENA-VISTA-SOCIAL-CLUB-BVSC-Broadway-LLC-2026-51703",
+      "capitalizationSource": "SEC Form D (Jun 14, 2024): BVSC Broadway LLC reported a “Total Offering Amount” of $17,000,000; BroadwayWorld’s Apr 24, 2024 Equity notice identifies BVSC Broadway LLC as the Broadway production company. https://www.sec.gov/Archives/edgar/data/2026887/000202688724000001/xslFormDX01/primary_doc.xml ; https://www.broadwayworld.com/equity-audition/BUENA-VISTA-SOCIAL-CLUB--Broadway--BVSC-Broadway-LLC-2024-42865",
       "weeklyRunningCost": null,
       "weeklyRunningCostSource": null,
       "costMethodology": null,
@@ -78,8 +118,8 @@
       "recoupedSource": "Broadway News (Dec 15, 2026): “The $17 million capitalization has been earned back.” https://www.broadwaynews.com/broadways-buena-vista-social-club-recoups/",
       "estimatedRecoupmentPct": null,
       "designation": "Recouped",
-      "notes": "The open-ended Broadway production recouped its $17 million capitalization on December 15, 2026, before its announced January 17, 2027 closing. No return multiple or authoritative exact weekly running cost was found.",
-      "confidence": "high",
+      "notes": "The open-ended Broadway production recouped before its scheduled January 17, 2027 closing. No verified weekly running-cost figure or investor return multiple was found.",
+      "confidence": "medium",
       "sources": [
         {
           "type": "sec",
@@ -87,18 +127,13 @@
           "date": "2024-06-14"
         },
         {
-          "type": "manual",
-          "url": "https://www.broadwayworld.com/equity-audition/BUENA-VISTA-SOCIAL-CLUB-BVSC-Broadway-LLC-2026-51703",
-          "date": "2026-07-22"
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/equity-audition/BUENA-VISTA-SOCIAL-CLUB--Broadway--BVSC-Broadway-LLC-2024-42865",
+          "date": "2024-04-24"
         },
         {
           "type": "trade",
           "url": "https://www.broadwaynews.com/broadways-buena-vista-social-club-recoups/",
-          "date": "2026-12-15"
-        },
-        {
-          "type": "reddit",
-          "url": "https://www.reddit.com/r/Broadway/comments/1yls180/grosses_analysis_week_ending_december_13/",
           "date": "2026-12-15"
         }
       ],
@@ -108,15 +143,15 @@
       "slug": "buena-vista-social-club",
       "openingDate": "2025-03-19",
       "status": "open",
-      "researchedAt": "2026-12-19T21:22:11.422Z",
+      "researchedAt": "2026-12-26T22:06:07.929Z",
       "model": "gpt-5.6-sol",
       "researchTrigger": "backlog",
       "partyCheck": {
-        "at": "2026-12-20T12:54:31.931Z",
+        "at": "2026-12-27T13:52:36.368Z",
         "reason": "grosses through the recoup month are 0.00x capitalization, under 1.5x",
         "round": 1
       }
     }
   },
-  "lastUpdated": "2026-12-20T15:20:24.300Z"
+  "lastUpdated": "2026-12-27T16:28:54.069Z"
 }

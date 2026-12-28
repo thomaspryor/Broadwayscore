@@ -1,0 +1,134 @@
+{
+  "issueNumber": "bro-9958-b",
+  "planId": "4abaf906-c08f-4260-b165-f848045c94c9",
+  "status": "applied",
+  "createdAt": "2026-12-27T01:25:49.546Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Remove outlet attributions from 33 stored criticName fields; filename migration remains separate. (part 2 of 2)",
+    "steps": [
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-music-man-tour-2026/post-and-courier--vincent-harris-special-to-the-post-and-courier.json",
+        "field": "criticName",
+        "oldValue": "Vincent Harris Special to The Post and Courier",
+        "newValue": "Vincent Harris",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-realistic-joneses-2014/amny--matt-windman-special-to-amnewyork.json",
+        "field": "criticName",
+        "oldValue": "Matt Windman. Special to AmNewYork",
+        "newValue": "Matt Windman",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-sound-of-music-2027/the-chronicle--howard-gollopnthe-chronicle-telegram.json",
+        "field": "criticName",
+        "oldValue": "Howard Gollop\\nThe Chronicle-Telegram",
+        "newValue": "Howard Gollop",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-sound-of-music-tour-2025/thesuburban--alexandra-cohen-the-suburban.json",
+        "field": "criticName",
+        "oldValue": "Alexandra Cohen The Suburban",
+        "newValue": "Alexandra Cohen",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-white-chip-regional-2026/localnewsmatters--woody-weingarten-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Woody Weingarten, Bay City News",
+        "newValue": "Woody Weingarten",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twelfth-night-west-end-2012/metro-uk--claire-allfree-for-metro.json",
+        "field": "criticName",
+        "oldValue": "Claire Allfree for Metro",
+        "newValue": "Claire Allfree",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/masslive--keith-oconnor-special-to-the-republican.json",
+        "field": "criticName",
+        "oldValue": "Keith O'Connor | Special to The Republican",
+        "newValue": "Keith O'Connor",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wreckage-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Jean Schiffman, Bay City News",
+        "newValue": "Jean Schiffman",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T05:10:01.944Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-music-man-tour-2026/post-and-courier--vincent-harris-special-to-the-post-and-courier.json criticName: \"Vincent Harris Special to The Post and Courier\" -> \"Vincent Harris\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-realistic-joneses-2014/amny--matt-windman-special-to-amnewyork.json criticName: \"Matt Windman. Special to AmNewYork\" -> \"Matt Windman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sound-of-music-2027/the-chronicle--howard-gollopnthe-chronicle-telegram.json criticName: \"Howard Gollop\\\\nThe Chronicle-Telegram\" -> \"Howard Gollop\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sound-of-music-tour-2025/thesuburban--alexandra-cohen-the-suburban.json criticName: \"Alexandra Cohen The Suburban\" -> \"Alexandra Cohen\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-white-chip-regional-2026/localnewsmatters--woody-weingarten-bay-city-news.json criticName: \"Woody Weingarten, Bay City News\" -> \"Woody Weingarten\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "twelfth-night-west-end-2012/metro-uk--claire-allfree-for-metro.json criticName: \"Claire Allfree for Metro\" -> \"Claire Allfree\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-tour-2021/masslive--keith-oconnor-special-to-the-republican.json criticName: \"Keith O'Connor | Special to The Republican\" -> \"Keith O'Connor\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wreckage-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json criticName: \"Jean Schiffman, Bay City News\" -> \"Jean Schiffman\""
+    }
+  ],
+  "executedIn": "ci"
+}

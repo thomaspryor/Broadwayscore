@@ -322,27 +322,41 @@ export function digestLineWithCatchUp(ledgerRows, { now = new Date(), runAudit =
   return { line: digestLine(ledgerRows, { now }), caughtUp: false };
 }
 
+// BRO-10075: reviewed suites whose names differ from the source, or need a TS loader.
+// Keep explicit: discovering any test that mentions a path would run unreviewed code.
+const GROUPED_PROOF_TESTS = new Map([
+  ['scripts/lib/show-updates-email.js', ['tests/unit/show-updates.test.mjs', 'node']],
+  ['scripts/file-add-show-plan-card.js', ['tests/unit/add-requested-show-workflow-exit3.test.mjs', 'node']],
+  ['scripts/money-monthly/lib.js', ['tests/unit/money-monthly.test.mjs', 'node']],
+  ['src/lib/closing-label.ts', ['tests/unit/closing-label.test.mjs', 'npx tsx']],
+]);
+
 /**
  * PURE. The command the audit may run itself to prove a not-run script, or null. A bare `node <file>` is never
  * accepted by the vetted read-only safe-form gate (autonomous-triage-core.js explainUnsafeCheckCommand, kind:shape), so
  * the proof is the file's own unit test: colocated `<name>.test.{mjs,js}`, then `scripts/tests/<name>.test.*`, then
  * `tests/unit/<name>.test.mjs`, run as `node --test <test>`. Only a test that exists and that the gate accepts is
- * returned; a script with no test gets null (the card says so). BRO-7796: the old `node <file>` mapping was dead.
+ * returned, followed by the reviewed grouped suites above (with their required runner). A script with no test gets
+ * null (the card says so). BRO-7796: the old `node <file>` mapping was dead.
  * exists(path) -> boolean (repo-relative); defaults to "nothing exists" so a missing oracle never invents a command.
  */
 export function safeRunCommand(file, explain, exists = () => false) {
   const m = /^(scripts\/(?:[\w.-]+\/)*)([\w.-]+?)\.(?:m?js|cjs)$/.exec(file);
-  if (!m || /\.test\.[mc]?js$/.test(file)) return null;
-  const [, dir, base] = m;
+  const grouped = GROUPED_PROOF_TESTS.get(file);
+  if ((!m && !grouped) || /\.test\.[mc]?js$/.test(file)) return null;
   const candidates = [];
-  for (const ext of ['mjs', 'js']) candidates.push(`${dir}${base}.test.${ext}`);
-  for (const ext of ['mjs', 'js']) candidates.push(`scripts/tests/${base}.test.${ext}`);
-  candidates.push(`tests/unit/${base}.test.mjs`);
-  for (const t of candidates) {
+  if (m) {
+    const [, dir, base] = m;
+    for (const ext of ['mjs', 'js']) candidates.push([`${dir}${base}.test.${ext}`, 'node']);
+    for (const ext of ['mjs', 'js']) candidates.push([`scripts/tests/${base}.test.${ext}`, 'node']);
+    candidates.push([`tests/unit/${base}.test.mjs`, 'node']);
+  }
+  if (grouped) candidates.push(grouped);
+  for (const [t, runner] of candidates) {
     let present = false;
     try { present = !!exists(t); } catch { present = false; }
     if (!present) continue;
-    const cmd = `node --test ${t}`;
+    const cmd = `${runner} --test ${t}`;
     try { if (explain(cmd)?.ok) return cmd; } catch { /* gate error: never run anything */ }
   }
   return null;
@@ -419,7 +433,8 @@ export function cardBody(rows, { auditDay }) {
     'For each change: run it for real now (a --dry-run counts, --help does not), or dispatch the workflow that runs it and read the run. If it failed, fix it.',
     '',
     '## Acceptance criteria',
-    `VERIFY: node scripts/landed-change-proof-audit.js --dry-run --sha=${rows.map((r) => r.sha.slice(0, 10)).slice(0, 10).join(',')} --expect-proven`,
+    'The latest tracked audit row for every named commit is proven, deployed or waiting. After running the change, refresh the audit ledger so the read-only check can see the evidence.',
+    `VERIFY: node scripts/check-landed-change-proof.js --sha=${rows.map((r) => r.sha).join(',')}`,
   ].join('\n');
 }
 

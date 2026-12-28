@@ -1,23 +1,23 @@
 {
   "outletId": "the-recs",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:39:15.512Z",
+  "generatedAt": "2026-12-27T09:47:15.835Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 448,
-    "inWindow": 448,
+    "enumerated": 449,
+    "inWindow": 449,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-other-market": 42,
-      "not-review": 401,
+      "held-other-market": 45,
+      "not-review": 399,
       "held-unmatched": 1,
       "held": 4
     },
@@ -27,8 +27,8 @@
   },
   "seasons": {
     "2026-27": {
-      "held-other-market": 30,
-      "not-review": 39,
+      "held-other-market": 32,
+      "not-review": 38,
       "held-unmatched": 1
     },
     "2025-26": {
@@ -47,7 +47,8 @@
       "not-review": 73
     },
     "2021-22": {
-      "not-review": 31
+      "not-review": 30,
+      "held-other-market": 1
     },
     "2020-21": {
       "not-review": 1

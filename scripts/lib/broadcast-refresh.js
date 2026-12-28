@@ -10,7 +10,8 @@
  *
  * Pure functions over the opening-night-sent.json `shows` map. "Numbers" are
  * always { [showId]: { score, reviewCount } } with score already rounded the
- * way the email and the site display it. Nothing here sends anything: the
+ * way the email and the site display it. `closingDate` rides along (BRO-9928):
+ * the email prints it, so a run extended or cut short must refresh the draft too. Nothing here sends anything: the
  * workflow and scripts/remind-unsent-broadcast-draft.js do, draft-only and
  * owner-only (CLAUDE.md §17).
  */
@@ -23,6 +24,8 @@ const path = require('path');
 const REMINDER_GAP_HOURS = 6;
 const MAX_REMINDERS = 3;
 
+const { shortDate } = require('./closing-line');
+
 const displayScore = cs => (typeof cs === 'number' && Number.isFinite(cs) ? Math.round(cs) : null);
 
 // Numbers as the email shows them, from the showsForEmail rows the broadcast
@@ -31,16 +34,33 @@ function numbersFromEmailRows(rows) {
   const out = {};
   for (const r of rows || []) {
     if (!r || !r.showId) continue;
-    out[r.showId] = { score: displayScore(r.score), reviewCount: Number.isFinite(r.reviewCount) ? r.reviewCount : null };
+    out[r.showId] = { score: displayScore(r.score), reviewCount: Number.isFinite(r.reviewCount) ? r.reviewCount : null,
+      ...(r.closingDate !== undefined && { closingDate: r.closingDate || null }) };
   }
   return out;
 }
 
+// Closing dates from the same shows.json the broadcast script builds from.
+let _closingDates = null;
+function readClosingDate(showId) {
+  if (!_closingDates) {
+    const { shows } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'shows.json'), 'utf8'));
+    _closingDates = new Map(shows.map(s => [s.id || s.slug, s.closingDate || null]));
+  }
+  return _closingDates.get(showId);
+}
+
 // Same numbers read from the per-show public JSON the email is built from.
-function readShowNumbers(showId, dir = path.join(__dirname, '..', '..', 'public', 'data', 'shows')) {
+const SHOW_JSON_DIR = path.join(__dirname, '..', '..', 'public', 'data', 'shows');
+function readShowNumbers(showId, dir = SHOW_JSON_DIR) {
   try {
     const j = JSON.parse(fs.readFileSync(path.join(dir, `${showId}.json`), 'utf8'));
-    return { score: displayScore(j.cs), reviewCount: Number.isFinite(j.rc) ? j.rc : null };
+    const out = { score: displayScore(j.cs), reviewCount: Number.isFinite(j.rc) ? j.rc : null };
+    if (dir === SHOW_JSON_DIR) {
+      // An unreadable shows.json leaves the date out: unknown is not a change.
+      try { const d = readClosingDate(showId); if (d !== undefined) out.closingDate = d; } catch { /* unknown */ }
+    }
+    return out;
   } catch {
     return null;
   }
@@ -52,7 +72,7 @@ function readShowNumbers(showId, dir = path.join(__dirname, '..', '..', 'public'
 function draftUpdateSubject(marketDisplay, showsForEmail, nowNumbers) {
   const parts = (showsForEmail || []).map(s => {
     const n = nowNumbers && nowNumbers[s.showId];
-    const nums = n ? `${n.score != null ? `${n.score}/100` : 'no score'}${n.reviewCount != null ? `, ${n.reviewCount} reviews` : ''}` : null;
+    const nums = n ? `${n.score != null ? `${n.score}/100` : 'no score'}${n.reviewCount != null ? `, ${n.reviewCount} reviews` : ''}${n.closingDate ? `, closes ${shortDate(n.closingDate.slice(0, 10))}` : ''}` : null;
     return nums ? `${s.showTitle} (now ${nums})` : s.showTitle;
   });
   return `${marketDisplay} opening-night draft updated: ${parts.join(', ')}`;
@@ -68,6 +88,8 @@ function numbersDiffer(was, now) {
     const b = now[id];
     if (!a || !b) return true;
     if (a.score !== b.score || a.reviewCount !== b.reviewCount) return true;
+    // Drafts stamped before BRO-9928 carry no date: unknown is not a change.
+    if ('closingDate' in a && 'closingDate' in b && a.closingDate !== b.closingDate) return true;
   }
   return false;
 }

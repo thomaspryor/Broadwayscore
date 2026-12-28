@@ -28,7 +28,7 @@ reported "healthy" by the expiry-only check.
   extractor → a few hundred. This catches BOTH failure modes regardless of cause.
 - Run `node scripts/verify-cookie-login.js` to get the logged-in map (free,
   residential IP). It's auto-run at the tail of `extract-safari-cookies.py`.
-- The twice-weekly `check-cookie-health.yml` cron now forces `LIVE_CHECK=true`
+- The daily `check-cookie-health.yml` cron now forces `LIVE_CHECK=true`
   and `checkLiveAccess` has a `minBodyChars` floor per outlet (stage 1200,
   variety 1500, nytimes 1500).
 - **Fixing a dead session needs the user** — log into the site in Safari (we

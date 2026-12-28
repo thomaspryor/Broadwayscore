@@ -10,6 +10,8 @@
  *                           or humanReviewedDesignation
  *   --held-empty            the pending-review file has no rows left
  *   --issue-closed=<N>      GitHub issue N (the feedback report) is closed (one read-only gh api GET)
+ *   --report-closed=<N>     as above, and its comments carry the WIDER-CHECK and CAUSE-FIXED lines
+ *                           (scripts/lib/wider-check.js, BRO-10023)
  * Exit 0 resolved, 1 still open, 2 bad usage. Never writes.
  */
 'use strict';
@@ -61,6 +63,7 @@ function parse(argv) {
   if ((m = /^--(claim|closure)=([a-z0-9][a-z0-9:_-]{0,120})$/.exec(a[0]))) return { mode: m[1], value: m[2] };
   if (a[0] === '--held-empty') return { mode: 'held-empty', value: '' };
   if ((m = /^--issue-closed=([1-9]\d{0,6})$/.exec(a[0]))) return { mode: 'issue-closed', value: m[1] };
+  if ((m = /^--report-closed=([1-9]\d{0,6})$/.exec(a[0]))) return { mode: 'report-closed', value: m[1] };
   return null;
 }
 
@@ -84,19 +87,46 @@ function issueState(n, { spawn = require('child_process').spawnSync } = {}) {
   } catch { return null; }
 }
 
+const REPO_API = 'repos/thomaspryor/Broadwayscore';
+
+/** One GitHub GET, or null. Same two routes as issueState: gh, then the public API. */
+function readJson(p, { spawn = require('child_process').spawnSync } = {}) {
+  for (const [cmd, args] of [['gh', ['api', p]], ['curl', ['-sf', '--max-time', '20', '-H', 'Accept: application/vnd.github+json', `https://api.github.com/${p}`]]]) {
+    const r = spawn(cmd, args, { encoding: 'utf8', timeout: 30000, maxBuffer: 32 * 1024 * 1024 });
+    if (!r || r.status !== 0) continue;
+    try { return JSON.parse(r.stdout); } catch { /* next route */ }
+  }
+  return null;
+}
+
+/** PURE. The same decision draft-fixed-replies.js makes, so a card and its report always agree. */
+function reportWiderCheck(issue, comments) {
+  if (!issue || !Array.isArray(comments)) return { ok: false, why: 'its comments could not be read' };
+  const WC = require('./lib/wider-check.js');
+  const FF = require('./lib/fixed-followup.js');
+  const note = FF.outcomeNote(WC.withoutWiderCheckLines(comments), issue.closed_at);
+  if (!WC.needsWiderCheck(issue, FF.outcomeKind(issue, note), note)) return { ok: true, why: 'no wider check needed' };
+  const w = WC.widerCheckFrom(comments, issue.closed_at);
+  return { ok: w.ok, why: `no recent comment has both ${w.checked ? 'lines: CAUSE-FIXED is missing' : 'a WIDER-CHECK line with a count and a CAUSE-FIXED line'}` };
+}
+
 function main(argv) {
   const parsed = parse(argv);
-  if (parsed && parsed.mode !== 'issue-closed' && !fs.existsSync(path.join(DATA, 'commercial.json'))) {
+  if (parsed && !/^(?:issue|report)-closed$/.test(parsed.mode) && !fs.existsSync(path.join(DATA, 'commercial.json'))) {
     console.error('OPEN: private data/commercial.json is missing in this checkout');
     return 1;
   }
   if (!parsed) {
-    console.error('usage: check-review-item-resolved.js --claim=<pending key> | --closure=<slug> | --held-empty | --issue-closed=<N>');
+    console.error('usage: check-review-item-resolved.js --claim=<pending key> | --closure=<slug> | --held-empty | --issue-closed=<N> | --report-closed=<N>');
     return 2;
   }
-  if (parsed.mode === 'issue-closed') {
+  if (/^(?:issue|report)-closed$/.test(parsed.mode)) {
     const state = issueState(parsed.value);
     if (state === null) { console.error(`OPEN: could not read issue ${parsed.value}`); return 1; }
+    if (state === 'closed' && parsed.mode === 'report-closed') {
+      const w = reportWiderCheck(readJson(`${REPO_API}/issues/${parsed.value}`), readJson(`${REPO_API}/issues/${parsed.value}/comments?per_page=100`));
+      if (!w.ok) { console.error(`OPEN: issue ${parsed.value} is closed but ${w.why}`); return 1; }
+    }
     console.log(`${state === 'closed' ? 'RESOLVED' : 'OPEN'}: issue ${parsed.value} is ${state}`);
     return state === 'closed' ? 0 : 1;
   }
@@ -106,4 +136,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv));
-module.exports = { checkResolved, parse, slugOfKey, issueState };
+module.exports = { checkResolved, parse, slugOfKey, issueState, reportWiderCheck };

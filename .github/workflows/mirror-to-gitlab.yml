@@ -13,95 +13,147 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
   mirror:
+    # No checkout, credentials or notification steps on untrusted refs.
+    if: >-
+      github.repository == 'thomaspryor/Broadwayscore' &&
+      toJSON(github.event.repository.private) == 'false' &&
+      github.event.repository.default_branch == 'main' &&
+      github.ref == 'refs/heads/main' &&
+      github.workflow_ref == 'thomaspryor/Broadwayscore/.github/workflows/mirror-to-gitlab.yml@refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     # BRO-5883: 3 scheduled runs hit the old 30-min cap mid-clone (last success: 21 min).
     timeout-minutes: 90
     steps:
+      - name: Require the public main workflow
+        id: trusted
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == thomaspryor/Broadwayscore && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/mirror-to-gitlab.yml@refs/heads/main" ]]
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && "$GITHUB_WORKFLOW_SHA" == "$GITHUB_SHA" ]]
+          [[ "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
+
+      - name: Checkout web destination verifier
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          path: guard
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: 'scripts/lib/verify-web-mirror.js'
+
       - name: Mirror clone from GitHub
         # BRO-5883: only heads and tags are pushed, so fetch only those instead of
         # `clone --mirror`, which also pulls every refs/pull/* ref (459) and the
         # objects only they reach. Every branch and tag is still mirrored.
         run: |
-          git init --bare repo.git
+          set -euo pipefail
+          [[ "$(git -C guard rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          git init --bare repo.git || { echo "::error::Mirror initialization failed"; exit 1; }
           # hygiene-unbounded-clone-ok: whole-repo mirror transfer (21+ min); job timeout-minutes bounds it, a per-op cap or lowSpeedTime abort would kill a legit pack phase (BRO-6029)
           git -C repo.git fetch --no-tags "https://github.com/thomaspryor/Broadwayscore.git" \
             '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
-
-      - name: Unprotect main branch (allow force push)
-        run: |
-          PROJECT=$(echo "${GITLAB_NAMESPACE}/broadwayscorecard" | sed 's/\//%2F/g')
-          curl -s -X DELETE -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
-            "https://gitlab.com/api/v4/projects/${PROJECT}/protected_branches/main" || true
-        env:
-          GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
-          GITLAB_NAMESPACE: ${{ vars.GITLAB_NAMESPACE }}
+          # Never let a missing source branch turn into a deletion on prune.
+          git -C repo.git rev-parse --verify refs/heads/main^{commit} >/dev/null
 
       - name: Report GitLab storage and compact when near quota (BRO-6363)
-        # Pushes failed with "exceeded the allocated storage" (pre-receive hook declined)
-        # for 3+ days: GitLab held 12.2 GB (free limit 10 GB) vs 4 GB on GitHub, because
-        # force-pushes leave unreachable objects that only GitLab housekeeping removes.
-        # The failure alert mislabels this as push-contention, so log the numbers here and
-        # ask GitLab to prune + eager-repack when over 8 GB (valid task values: prune, eager). Never fails the job.
+        # Near quota request prune and eager once each. An unavailable
+        # capacity report must not prevent the independent transfer check.
         continue-on-error: true
         run: |
-          PROJECT=$(echo "${GITLAB_NAMESPACE}/broadwayscorecard" | sed 's/\//%2F/g')
-          SIZE=$(curl -s -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
-            "https://gitlab.com/api/v4/projects/${PROJECT}?statistics=true" \
-            | jq -r '.statistics.repository_size // 0') || SIZE=0
-          case "$SIZE" in ''|*[!0-9]*) echo "::warning::GitLab storage stats unavailable (got '${SIZE}'); skipping housekeeping"; SIZE=0 ;; esac
-          echo "GitLab repository_size=${SIZE} bytes; GitHub clone: heads=$(git -C repo.git for-each-ref refs/heads | wc -l) size=$(du -sh repo.git | cut -f1)"
-          if [ "$SIZE" -gt 8000000000 ]; then
-            echo "Over 8 GB: requesting GitLab housekeeping (prune, then eager)"
-            for TASK in prune eager; do
-              CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-                -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
-                "https://gitlab.com/api/v4/projects/${PROJECT}/housekeeping?task=${TASK}")
-              echo "housekeeping ${TASK}: HTTP ${CODE}"
-              case "$CODE" in 2*) ;; *) echo "::warning::GitLab housekeeping ${TASK} rejected (HTTP ${CODE})" ;; esac
-            done
-          fi
+          set +x
+          set -euo pipefail
+          unset NODE_DEBUG NODE_DEBUG_NATIVE
+          trap 'unset GITLAB_TOKEN' EXIT
+          timeout --kill-after=2s 65s node "$GITHUB_WORKSPACE/guard/scripts/lib/verify-web-mirror.js" capacity 2>/dev/null || {
+            echo "::warning::GitLab capacity was not confirmed"
+            exit 1
+          }
+          unset GITLAB_TOKEN
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
           GITLAB_NAMESPACE: ${{ vars.GITLAB_NAMESPACE }}
 
       - name: Push to GitLab
         id: push
-        run: |
-          cd repo.git
-          # hygiene-unbounded-clone-ok: whole-repo mirror transfer (21+ min); job timeout-minutes bounds it, a per-op cap or lowSpeedTime abort would kill a legit pack phase (BRO-6029)
-          git push --force --prune "https://oauth2:${GITLAB_TOKEN}@gitlab.com/${GITLAB_NAMESPACE}/broadwayscorecard.git" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' 2>&1
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
           GITLAB_NAMESPACE: ${{ vars.GITLAB_NAMESPACE }}
+        run: |
+          set +x
+          set -euo pipefail
+          unset "${!GIT_TRACE@}" GIT_CURL_VERBOSE NODE_DEBUG NODE_DEBUG_NATIVE
+          export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0
+          trap 'unset AUTH_HEADER GITLAB_TOKEN' EXIT
+          [[ "$GITLAB_NAMESPACE" =~ ^[a-zA-Z0-9_./-]+$ ]]
+          TARGET=$(timeout --kill-after=2s 40s node "$GITHUB_WORKSPACE/guard/scripts/lib/verify-web-mirror.js" verify 2>/dev/null) || {
+            echo "::error::Cannot confirm the web mirror destination"
+            exit 1
+          }
+          [[ "$TARGET" == "https://gitlab.com/${GITLAB_NAMESPACE}/broadwayscorecard.git" && "$TARGET" != *[[:cntrl:]]* ]]
+          AUTH_HEADER="Authorization: Basic $(printf 'oauth2:%s' "$GITLAB_TOKEN" | base64 | tr -d '\n')"
+          unset GITLAB_TOKEN
+          echo "::add-mask::$AUTH_HEADER"
+          # hygiene-unbounded-clone-ok: the 90-minute job timeout bounds this whole-repo mirror transfer.
+          AUTH_HEADER="$AUTH_HEADER" git -c credential.helper= -c core.hooksPath=/dev/null -c http.followRedirects=false --config-env=http.https://gitlab.com/.extraheader=AUTH_HEADER -C repo.git \
+            push --atomic --force --prune "$TARGET" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' >/dev/null 2>&1 || {
+              echo "::error::Web mirror push refused or interrupted"
+              exit 1
+            }
 
       - name: Verify mirror is in sync
-        run: |
-          GITHUB_SHA=$(cd repo.git && git rev-parse refs/heads/main)
-          GITLAB_SHA=$(git ls-remote "https://oauth2:${GITLAB_TOKEN}@gitlab.com/${GITLAB_NAMESPACE}/broadwayscorecard.git" main | cut -f1)
-          if [ "$GITHUB_SHA" != "$GITLAB_SHA" ]; then
-            echo "::error::Mirror out of sync! GitHub=$GITHUB_SHA GitLab=$GITLAB_SHA"
-            exit 1
-          fi
-          echo "Mirror verified: $GITHUB_SHA"
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
           GITLAB_NAMESPACE: ${{ vars.GITLAB_NAMESPACE }}
+        run: |
+          set +x
+          set -euo pipefail
+          unset "${!GIT_TRACE@}" GIT_CURL_VERBOSE NODE_DEBUG NODE_DEBUG_NATIVE
+          export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0
+          trap 'unset AUTH_HEADER GITLAB_TOKEN' EXIT
+          [[ "$GITLAB_NAMESPACE" =~ ^[a-zA-Z0-9_./-]+$ ]]
+          TARGET=$(timeout --kill-after=2s 40s node "$GITHUB_WORKSPACE/guard/scripts/lib/verify-web-mirror.js" verify 2>/dev/null) || {
+            echo "::error::Cannot confirm the web mirror destination"
+            exit 1
+          }
+          [[ "$TARGET" == "https://gitlab.com/${GITLAB_NAMESPACE}/broadwayscorecard.git" && "$TARGET" != *[[:cntrl:]]* ]]
+          AUTH_HEADER="Authorization: Basic $(printf 'oauth2:%s' "$GITLAB_TOKEN" | base64 | tr -d '\n')"
+          unset GITLAB_TOKEN
+          echo "::add-mask::$AUTH_HEADER"
+          LOCAL=$(git -C repo.git rev-parse --verify refs/heads/main 2>/dev/null)
+          [[ "$LOCAL" =~ ^[0-9a-f]{40}$ ]]
+          ROW=$(AUTH_HEADER="$AUTH_HEADER" git -c credential.helper= -c core.hooksPath=/dev/null -c http.followRedirects=false --config-env=http.https://gitlab.com/.extraheader=AUTH_HEADER -C repo.git \
+            ls-remote --exit-code --refs "$TARGET" refs/heads/main 2>/dev/null) || {
+              echo "::error::Cannot read main from the web mirror"
+              exit 1
+            }
+          # Only a single exact Linux Git row can attest to a match.
+          if [[ "$ROW" != "$LOCAL"$'\t'refs/heads/main ]]; then
+            echo "::error::The mirror does not match the source"
+            exit 1
+          fi
+          echo "Mirror verified: $LOCAL"
 
+      # Cancellation alerts are best effort if the runner has stopped.
       - name: Checkout for notify action
-        if: failure() || cancelled()
+        id: notify_checkout
+        if: (failure() || cancelled()) && steps.trusted.outcome == 'success'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          ref: refs/heads/main
+          persist-credentials: false
           sparse-checkout: |
             .github/actions/notify-failure
-            scripts/lib/discord-notify.js
+            scripts/lib
 
       - name: Notify on failure
-        if: failure() || cancelled()
+        if: (failure() || cancelled()) && steps.trusted.outcome == 'success' && steps.notify_checkout.outcome == 'success'
         uses: ./.github/actions/notify-failure
         with:
           title: 'GitLab Mirror Failed'

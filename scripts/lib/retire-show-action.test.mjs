@@ -511,3 +511,18 @@ test('duplicateOf + wrongHouse: a never-opened same-title row at the wrong house
   assert.equal(go(kept(), wrong(), { phantomReturnRun: true }).ok, false, 'phantomReturnRun never combines with wrongHouse');
   assert.equal(go(kept(), wrong({ previewsStartDate: '2027-02-20' })).ok, false, 'an earlier start is refused');
 });
+
+test('BRO-10107: a hand-listed company/hall pair is one house for one run, and nothing wider', () => {
+  const base = { title: 'Tituba', market: 'regional', city: 'chicago-il', closingDate: '2026-12-20', status: 'closed', provisional: false };
+  const kept = { ...base, id: 'tituba-regional-2026', venue: 'Rockefeller Memorial Chapel, Chicago, IL', openingDate: '2026-12-13' };
+  const dup = { ...base, id: 'tituba-regional-2026-court-theatre', venue: 'Court Theatre, Chicago, IL', openingDate: '2026-12-11' };
+  const action = { id: dup.id, expectTitle: 'Tituba', reason: 'same run', duplicateOf: kept.id };
+  const run = (row = dup, reviews = 0, k = kept) => applyRetireShow([{ ...k }, { ...row }], { ...action, expectTitle: row.title }, { retire: () => {}, reviewCount: () => reviews });
+  assert.equal(run().ok, true, run().reason);
+  assert.match(run({ ...dup, venue: 'Courtyard Theatre, Chicago, IL' }).reason, /same house/);
+  assert.match(run(dup, 0, { ...kept, venue: 'Goodman Theatre, Chicago, IL' }).reason, /same house/);
+  for (const change of [{ title: 'Tituba Returns' }, { closingDate: '2026-12-27' }, { openingDate: '2026-11-01' }, { openingDate: undefined }, { city: 'boston-ma' }]) {
+    assert.equal(run({ ...dup, ...change }).ok, false, JSON.stringify(change));
+  }
+  assert.match(run(dup, 2).reason, /2 review/);
+});

@@ -1,0 +1,187 @@
+{
+  "issueNumber": "bro-7976-b",
+  "planId": "4e02ba87-c70b-4a3a-88ec-3291b69eaf08",
+  "status": "applied",
+  "createdAt": "2026-12-23T13:03:16.258Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7976: fill synopsis/officialUrl gaps on 10 aged regional/off-broadway shows from review and venue sources; fix Contact type to play",
+    "steps": [
+      "shows.json: contact-oran-mor-regional-2026.synopsis",
+      "shows.json: contact-oran-mor-regional-2026.type",
+      "shows.json: whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026.synopsis",
+      "shows.json: wilderness-generation-regional-2026.synopsis",
+      "shows.json: cygnets-a-magical-holiday-regional-2026.synopsis",
+      "shows.json: king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026.synopsis",
+      "shows.json: king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026.officialUrl",
+      "shows.json: a-christmas-carol-a-musical-ghost-story-regional-2026.officialUrl",
+      "shows.json: waiting-in-the-wings-regional-2026.officialUrl",
+      "shows.json: summer-1976-regional-2026.officialUrl",
+      "shows.json: creation-story-off-broadway-2026.officialUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "contact-oran-mor-regional-2026",
+        "field": "synopsis",
+        "oldValue": null,
+        "newValue": "Jonny Donahoe's two-hander for A Play, a Pie and a Pint finds a son visiting his estranged mother in her back garden, where she is burning old belongings on a bonfire. With his partner expecting their first child, he wants to repair a relationship scarred by an abusive husband and father, while she meets every attempt at reconciliation with sharp humor and deflection. Ben Standish directs Blythe Duff and Mark Barrett.",
+        "description": "shows.json: contact-oran-mor-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "contact-oran-mor-regional-2026",
+        "field": "type",
+        "oldValue": "musical",
+        "newValue": "play",
+        "description": "shows.json: contact-oran-mor-regional-2026.type"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026",
+        "field": "synopsis",
+        "oldValue": null,
+        "newValue": "Brian Logan's lunchtime comedy drama revisits the 1756 Edinburgh premiere of John Home's verse tragedy Douglas, which outraged the Church of Scotland and prompted the audience heckle that gives the play its title. Four actors play Home, his Enlightenment supporters including David Hume, and the ministers who condemned the theatre, mixing songs and Scots dialogue. Logan writes and directs.",
+        "description": "shows.json: whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wilderness-generation-regional-2026",
+        "field": "synopsis",
+        "oldValue": null,
+        "newValue": "Four adult cousins gather at their late grandmother Bobbie's house in Tidewater, Virginia, to pack it up before it is sold. Over a weekend of board games and in-jokes they trade secrets and face hard truths about the choices their parents made, and ask whether preserving a legacy means holding on or letting something new in. James Ijames wrote the play and Taibi Magar directs.",
+        "description": "shows.json: wilderness-generation-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cygnets-a-magical-holiday-regional-2026",
+        "field": "synopsis",
+        "oldValue": null,
+        "newValue": "A 90-minute holiday spectacular of live renditions of festive classics, with choreography, vocals and colorful production design. Cygnet Theatre presents it as a family event with an intermission; children under five are not admitted.",
+        "description": "shows.json: cygnets-a-magical-holiday-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
+        "field": "synopsis",
+        "oldValue": null,
+        "newValue": "The councilmen of Plymouth Colony debate how to be good in the New World. Daniel Glenn wrote the play and Brooks Reeves directs it for Apollinaire Theatre Company.",
+        "description": "shows.json: king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.apollinairetheatre.com/",
+        "description": "shows.json: king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://nsmt.org/achristmascarol.html",
+        "description": "shows.json: a-christmas-carol-a-musical-ghost-story-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "waiting-in-the-wings-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://theatricum.com/waiting-in-the-wings/",
+        "description": "shows.json: waiting-in-the-wings-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "summer-1976-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.berkshiretheatregroup.org/behind-summer-1976/",
+        "description": "shows.json: summer-1976-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "creation-story-off-broadway-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.notchtheatre.org/creation-story",
+        "description": "shows.json: creation-story-off-broadway-2026.officialUrl"
+      }
+    ]
+  },
+  "executedAt": "2026-12-23T13:44:21.716Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for contact-oran-mor-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for contact-oran-mor-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for wilderness-generation-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for cygnets-a-magical-holiday-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for a-christmas-carol-a-musical-ghost-story-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for waiting-in-the-wings-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for summer-1976-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for creation-story-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

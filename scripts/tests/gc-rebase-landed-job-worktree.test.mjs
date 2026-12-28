@@ -376,6 +376,32 @@ test('gatherIgnoredInputs: a setup copy much older than the newest setup link is
   assert.equal(facts['data/commercial.json'].untouchedSinceSetup, false);
 });
 
+test('gatherIgnoredInputs (BRO-9646): an old .env copy is disposable only while main still has its every line', (t) => {
+  const { gatherIgnoredInputs, decideIgnoredInputs } = require('../lib/worktree-ignored-inputs.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-env-lines-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  const [main, wt] = ['main', 'wt'].map((n) => { fs.mkdirSync(path.join(dir, n)); return path.join(dir, n); });
+  execFileSync('git', ['-C', wt, 'init', '-q']);
+  fs.writeFileSync(path.join(wt, '.gitignore'), '.env.local\nnotes.local\n');
+  const verdict = (copy, inMain, name = '.env.local') => {
+    fs.writeFileSync(path.join(wt, name), copy);
+    if (inMain === null) fs.rmSync(path.join(main, name), { force: true }); else fs.writeFileSync(path.join(main, name), inMain);
+    return decideIgnoredInputs(gatherIgnoredInputs(wt, main)).safe;
+  };
+  assert.equal(verdict('A=1\nB=2\n', 'A=1\nC=3\nB=2\n'), true, 'main only gained a line');
+  assert.equal(verdict('A=1\nB=9\n', 'A=1\nB=2\n'), false, 'a changed value');
+  assert.equal(verdict('A=1\nX=1\n', 'A=1\n'), false, 'a setting main lacks');
+  assert.equal(verdict('A=1\n# keep me\n', 'A=1\n'), false, 'a comment main lacks');
+  assert.equal(verdict('M="a\n  b\nc"\n', 'M="a\nb\nc"\n'), false, 'a multiline value is never compared line by line');
+  assert.equal(verdict('M="a\nB=1\nc"\n', 'M="a\nc"\nB=1\n'), false, 'same lines, different multiline value');
+  assert.equal(verdict('V="p\\"\n#one\n#two"\n', 'V="p\\"\n#two"\n#one\n'), false, 'an escaped quote does not close the value');
+  assert.equal(verdict('V=a"b\n#c"\n', 'V=a"b\n#c"\nX=1\n'), false, 'a quote opened mid-value');
+  assert.equal(verdict('A="x y" # why\n', 'A="x y" # why\nB=2\n'), true, 'a quoted one-line value');
+  assert.equal(verdict('A=1\n', null), false, 'main has no such file');
+  assert.equal(verdict('A=1\n', 'A=1\n'), true, 'identical');
+  assert.equal(verdict('A=1\n', 'A=1\nB=2\n', 'notes.local'), false, 'only .env files get this rule');
+});
+
 test('ignored-input classifier: disposable vs keep', () => {
   for (const e of ['.cache/', 'data/audit/outlet-census/.cache/', 'scripts/x/__pycache__/', 'tsconfig.tsbuildinfo',
     'next-env.d.ts', 'expo-env.d.ts', '.expo/', 'dist/', 'ios/', 'node_modules/', '.claude/visual-qa/',
@@ -441,6 +467,52 @@ test('parity (BRO-9111): every gitignored public/data/ entry is a registered pre
     assert.ok(Object.prototype.hasOwnProperty.call(PREBUILD_OUTPUTS, e), `${e} is gitignored under public/data/ but not in PREBUILD_OUTPUTS (or NOT_PREBUILD_PUBLIC_DATA)`);
     assert.equal(classifyIgnoredEntry(e, {}), 'prebuild-output');
   }
+});
+
+// What next.config.js's own modules write on every build, by module. A new
+// module there that writes files fails the test below until its output is
+// listed here and the GC knows it (BRO-9646: data/runtime/ was missed).
+const NEXT_CONFIG_WRITERS = {
+  'site-image-versions': ['data/site-image-versions.json'],
+  'runtime-json': ['data/runtime/'],
+};
+
+test('parity (BRO-9646): everything next.config.js writes during a build is disposable to the GC', () => {
+  const config = fs.readFileSync(path.join(REPO_ROOT_FOR_PARITY, 'next.config.js'), 'utf8');
+  const mods = [...new Set([...config.matchAll(/require\('\.\/scripts\/lib\/([^']+)'\)/g)].map((m) => m[1]))];
+  const lib = path.join(REPO_ROOT_FOR_PARITY, 'scripts/lib');
+  const writers = mods.filter((m) => /\b(writeFile|appendFile|copyFile|cp|rename|createWriteStream)(Sync)?\(/.test(fs.readFileSync(require.resolve(path.join(lib, m)), 'utf8')));
+  assert.deepEqual(writers.sort(), Object.keys(NEXT_CONFIG_WRITERS).sort(), 'a next.config.js module that writes files must list its output in NEXT_CONFIG_WRITERS');
+  for (const out of Object.values(NEXT_CONFIG_WRITERS).flat()) {
+    assert.equal(classifyIgnoredEntry(out, {}), 'disposable', `${out} would keep every worktree that ran a build`);
+  }
+  // Run the real writer: whatever it leaves behind must be disposable.
+  const { writeRuntimeCopies } = require('../lib/runtime-json');
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-runtime-json-')));
+  FIXTURE_ROOTS.push(tmp);
+  git(tmp, 'init', '-q');
+  fs.copyFileSync(path.join(REPO_ROOT_FOR_PARITY, '.gitignore'), path.join(tmp, '.gitignore'));
+  fs.mkdirSync(path.join(tmp, 'data'));
+  writeUnder(tmp, 'data/tracked.json', '[]');
+  git(tmp, 'add', 'data/tracked.json');
+  writeRuntimeCopies(['data/tracked.json'], tmp);
+  const left = gatherIgnoredInputs(tmp, null);
+  assert.deepEqual(left.map((i) => i.entry), ['data/runtime/']);
+  assert.equal(decideIgnoredInputs(left).safe, true);
+});
+
+test('gatherIgnoredInputs (BRO-9646): ignored files beside a tracked visual-qa screenshot are disposable', () => {
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-visual-qa-')));
+  FIXTURE_ROOTS.push(tmp);
+  git(tmp, 'init', '-q');
+  writeUnder(tmp, '.gitignore', '.claude/visual-qa/*\n');
+  fs.mkdirSync(path.join(tmp, '.claude/visual-qa/shots'), { recursive: true });
+  writeUnder(tmp, '.claude/visual-qa/shots/a.png', 'x');
+  git(tmp, 'add', '-f', '.claude/visual-qa/shots/a.png');
+  writeUnder(tmp, '.claude/visual-qa/last-satisfied', '{}');
+  const items = gatherIgnoredInputs(tmp, null);
+  assert.deepEqual(items.map((i) => i.entry), ['.claude/visual-qa/last-satisfied'], 'git lists the file, not the folder');
+  assert.equal(decideIgnoredInputs(items).safe, true);
 });
 
 test('parity: every file setup-local-data.sh copies into data/ is a known setup copy', () => {

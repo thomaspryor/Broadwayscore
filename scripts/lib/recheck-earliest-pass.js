@@ -26,6 +26,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const PROBES = {
   'scripts/recurrence-detector.js': () => require(path.join(ROOT, 'scripts/recurrence-detector.js')),
+  'scripts/check-health-row-absent.js': () => require(path.join(ROOT, 'scripts/check-health-row-absent.js')),
   'scripts/check-alert-condition-absent.js': () => require(path.join(ROOT, 'scripts/check-alert-condition-absent.js')),
 };
 

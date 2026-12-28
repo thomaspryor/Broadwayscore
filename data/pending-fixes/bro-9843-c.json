@@ -1,0 +1,87 @@
+{
+  "issueNumber": "bro-9843-c",
+  "planId": "15dc9113-a9d5-44d8-8e49-eff0a79633bf",
+  "status": "applied",
+  "createdAt": "2026-12-24T02:31:12.653Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9843: label the 2018 and 2022 Tango After Dark runs as dance, and drop a 2018 review filed under 2022",
+    "steps": [
+      "shows.json: tango-after-dark-off-west-end-2018.genre",
+      "shows.json: tango-after-dark-off-west-end-2022.genre",
+      "BRO-9843: Sunday Express review dated 11 Mar 2018, filed under the wrong run",
+      "Ingest tango-after-dark-off-west-end-2018 from handed-off HTML: https://www.express.co.uk/entertainment/theatre/930221/Tango-After-Dark-review-dancing-Cornejo-Peacock-London-Gisela-Galeassi"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "tango-after-dark-off-west-end-2018",
+        "field": "genre",
+        "oldValue": null,
+        "newValue": "dance",
+        "description": "shows.json: tango-after-dark-off-west-end-2018.genre"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "tango-after-dark-off-west-end-2022",
+        "field": "genre",
+        "oldValue": null,
+        "newValue": "dance",
+        "description": "shows.json: tango-after-dark-off-west-end-2022.genre"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "tango-after-dark-off-west-end-2022/express-uk--unknown.json",
+        "description": "BRO-9843: Sunday Express review dated 11 Mar 2018, filed under the wrong run"
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "tango-after-dark-off-west-end-2018",
+        "url": "https://www.express.co.uk/entertainment/theatre/930221/Tango-After-Dark-review-dancing-Cornejo-Peacock-London-Gisela-Galeassi",
+        "outlet": "express-uk",
+        "critic": "Jeffery Taylor",
+        "publishDate": "2018-03-11",
+        "description": "BRO-5886 html handoff: ingest https://www.express.co.uk/entertainment/theatre/930221/Tango-After-Dark-review-dancing-Cornejo-Peacock-London-Gisela-Galeassi from HTML fetched outside CI",
+        "htmlBytes": 149203,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "0ce07817eb6ba16a094d4933d05d7c15d357bfb626b9fec875eeb1e6d1be9016",
+          "scrubbed": true
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-24T02:42:38.162Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: genre already \"dance\", pins refreshed for tango-after-dark-off-west-end-2018",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: genre already \"dance\", pins refreshed for tango-after-dark-off-west-end-2022",
+      "noop": true
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted tango-after-dark-off-west-end-2022/express-uk--unknown.json"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.express.co.uk/entertainment/theatre/930221/Tango-After-Dark-review-dancing-Cornejo-Peacock-London-Gisela-Galeassi for tango-after-dark-off-west-end-2018 from handed-off HTML (149151 chars)"
+    }
+  ],
+  "executedIn": "ci"
+}

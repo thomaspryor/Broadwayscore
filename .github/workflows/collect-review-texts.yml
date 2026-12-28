@@ -286,6 +286,21 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
 
+      # BRO-8932: persist the 24h SERP cache across runs. The ledger showed most of this
+      # script's SD searches were the same show+query repeated inside 24h from a cold /tmp.
+      # Skipped for opening-night chain runs: a cached non-empty answer could hide a review published since.
+      - name: Restore SERP cache (BRO-8932)
+        if: steps.sched.outputs.skip != 'true' && !inputs.opening_night
+        # hygiene-cache-runid-ok: KB-sized payload (SERP json only, never core data); the run-id in
+        # the SAVE key is load-bearing, an exact key hit skips the save and would freeze the cache.
+        # Cross-run reuse comes from the restore-keys prefix. Same pattern as opening-night-poller.yml.
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: /tmp/bd-serp-cache
+          key: serp-cache-collect-single-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            serp-cache-collect-single-
+
       - name: Run review collection
         if: steps.sched.outputs.skip != 'true'
         id: collect
@@ -366,6 +381,18 @@ jobs:
           fi
           node scripts/collect-review-texts.js $ARGS
 
+      - name: Prune expired SERP cache files (BRO-8932)
+        if: always() && steps.sched.outputs.skip != 'true' && !inputs.opening_night
+        run: find /tmp/bd-serp-cache -type f -mmin +1440 -delete 2>/dev/null || true
+
+      - name: Save SERP cache (BRO-8932)
+        if: always() && steps.sched.outputs.skip != 'true' && !inputs.opening_night
+        # hygiene-cache-runid-ok: see the restore step above (KB-sized, run-id key is load-bearing).
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: /tmp/bd-serp-cache
+          key: serp-cache-collect-single-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Validate data before commit
         run: node scripts/validate-data.js
         continue-on-error: true
@@ -427,6 +454,9 @@ jobs:
           # BRO-6866: keep the data commit eligible for the Git Data API push fallback.
           # lint-allow-swallow: the helper only UNSTAGES regenerable diagnostics (it writes nothing); if it crashes the commit proceeds exactly as before this change, so failing the push over it would be worse
           node scripts/lib/unstage-api-fallback-disqualifiers.js || true
+          # BRO-8968: the 7.7 MB LLM usage ledger rides the later non-fatal "Commit LLM usage ledger" step (BRO-7521).
+          # In this fatal push it made each Git Data API fallback attempt ~50s, so it lost the race on main and the job went red (3 runs/wk).
+          git reset -q -- data/audit/gemini-usage-ledger.jsonl
           if git diff --staged --quiet; then
             echo "No changes to commit"
             echo "has_changes=false" >> $GITHUB_OUTPUT
@@ -744,6 +774,21 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
 
+      # BRO-8932: persist the 24h SERP cache across runs. The ledger showed most of this
+      # script's SD searches were the same show+query repeated inside 24h from a cold /tmp.
+      # Skipped for opening-night chain runs: a cached non-empty answer could hide a review published since.
+      - name: Restore SERP cache (BRO-8932)
+        if: ${{ !inputs.opening_night }}
+        # hygiene-cache-runid-ok: KB-sized payload (SERP json only, never core data); the run-id in
+        # the SAVE key is load-bearing, an exact key hit skips the save and would freeze the cache.
+        # Cross-run reuse comes from the restore-keys prefix. Same pattern as opening-night-poller.yml.
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: /tmp/bd-serp-cache
+          key: serp-cache-collect-parallel-${{ matrix.outlet_tier }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            serp-cache-collect-parallel-${{ matrix.outlet_tier }}-
+
       - name: Run review collection for ${{ matrix.outlet_tier }}
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -822,6 +867,18 @@ jobs:
           fi
           node scripts/collect-review-texts.js $ARGS
 
+      - name: Prune expired SERP cache files (BRO-8932)
+        if: always() && !inputs.opening_night
+        run: find /tmp/bd-serp-cache -type f -mmin +1440 -delete 2>/dev/null || true
+
+      - name: Save SERP cache (BRO-8932)
+        if: always() && !inputs.opening_night
+        # hygiene-cache-runid-ok: see the restore step above (KB-sized, run-id key is load-bearing).
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: /tmp/bd-serp-cache
+          key: serp-cache-collect-parallel-${{ matrix.outlet_tier }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Validate data before commit
         if: always()
         run: node scripts/validate-data.js
@@ -882,6 +939,9 @@ jobs:
           # BRO-6866: keep the data commit eligible for the Git Data API push fallback.
           # lint-allow-swallow: the helper only UNSTAGES regenerable diagnostics (it writes nothing); if it crashes the commit proceeds exactly as before this change, so failing the push over it would be worse
           node scripts/lib/unstage-api-fallback-disqualifiers.js || true
+          # BRO-8968: the 7.7 MB LLM usage ledger rides the later non-fatal "Commit LLM usage ledger" step (BRO-7521).
+          # In this fatal push it made each Git Data API fallback attempt ~50s, so it lost the race on main and the job went red (3 runs/wk).
+          git reset -q -- data/audit/gemini-usage-ledger.jsonl
           if git diff --staged --quiet; then
             echo "No changes to commit for ${{ matrix.outlet_tier }}"
           else

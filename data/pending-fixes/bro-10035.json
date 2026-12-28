@@ -1,0 +1,228 @@
+{
+  "issueNumber": "bro-10035",
+  "planId": "8e553a40-c523-4236-b8eb-aff51a66ddc7",
+  "status": "applied",
+  "createdAt": "2026-12-27T01:28:45.927Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 5 earlier runs we were missing (test batch) and move the reviews already held onto them",
+    "steps": [
+      "BRO-10035: earlier run at John Golden Theatre, 2019-10-06 to 2020-01-19.",
+      "BRO-10035: earlier run at Studio 54, 2015-05-28 to 2015-08-02.",
+      "BRO-10035: earlier run at Donmar Warehouse, 2024-10-10 to 2024-11-30.",
+      "BRO-10035: earlier run at Menier Chocolate Factory, 2023-03-15 to 2023-05-06.",
+      "BRO-10035: earlier run at Menier Chocolate Factory, 2023-12-04 to 2024-02-24.",
+      "BRO-10035: move 83 held reviews onto the 5 runs they review."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at John Golden Theatre, 2019-10-06 to 2020-01-19.",
+        "inheritReviews": false,
+        "show": {
+          "id": "slave-play-2019",
+          "title": "Slave Play",
+          "slug": "slave-play-2019",
+          "venue": "John Golden Theatre",
+          "previewsStartDate": "2019-09-10",
+          "openingDate": "2019-10-06",
+          "closingDate": "2020-01-19",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.nytimes.com/2019/10/06/theater/slave-play-review-broadway.html",
+            "https://variety.com/2019/legit/reviews/slave-play-review-broadway-1203357814/",
+            "https://www.telegraph.co.uk/theatre/what-to-see/slave-play-golden-theatre-new-york-review-broadway-has-never/",
+            "https://www.theatermania.com/broadway/news/review-slave-play-by-jeremy-o-harris_89912.html/"
+          ],
+          "season": "2019-2020"
+        },
+        "crossLinkFrom": "slave-play-2021"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Studio 54, 2015-05-28 to 2015-08-02.",
+        "inheritReviews": false,
+        "show": {
+          "id": "an-act-of-god-2015",
+          "title": "An Act of God",
+          "slug": "an-act-of-god-2015",
+          "venue": "Studio 54",
+          "previewsStartDate": "2015-05-07",
+          "openingDate": "2015-05-28",
+          "closingDate": "2015-08-02",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://www.nytimes.com/2015/05/29/theater/review-an-act-of-god-with-jim-parsons-as-an-almighty-comedian.html?ref=theater",
+            "https://www.theatermania.com/broadway/reviews/an-act-of-god_73063.html",
+            "http://www.vulture.com/2015/05/theater-review-an-act-of-god.html",
+            "http://www.thestar.com/entertainment/stage/2015/05/28/jim-parsons-divine-in-an-act-of-god-on-broadway.html"
+          ],
+          "season": "2015-2016"
+        },
+        "crossLinkFrom": "an-act-of-god-2016"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Donmar Warehouse, 2024-10-10 to 2024-11-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-fear-of-13-off-west-end-2024",
+          "title": "The Fear of 13",
+          "slug": "the-fear-of-13-off-west-end-2024",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2024-10-04",
+          "openingDate": "2024-10-10",
+          "closingDate": "2024-11-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theguardian.com/stage/2024/oct/11/the-fear-of-13-review-adrien-brody-lacks-space-to-shine-in-death-row-drama",
+            "https://www.thetimes.com/culture/theatre-dance/article/the-fear-of-13-review-adrien-brody-donmar-warehouse-nick-yarris-fxqblg6zg",
+            "https://www.timeout.com/london/theatre/the-fear-of-13-review#google_vignette",
+            "https://www.whatsonstage.com/news/the-fear-of-13-review-adrien-brody-is-sensational-in-new-era-for-the-donmar-warehouse_1639108/"
+          ],
+          "season": "2024-2025"
+        },
+        "crossLinkFrom": "the-fear-of-13-2026"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Menier Chocolate Factory, 2023-03-15 to 2023-05-06.",
+        "inheritReviews": false,
+        "show": {
+          "id": "marjorie-prime-off-west-end-2023",
+          "title": "Marjorie Prime",
+          "slug": "marjorie-prime-off-west-end-2023",
+          "venue": "Menier Chocolate Factory",
+          "previewsStartDate": "2023-03-03",
+          "openingDate": "2023-03-15",
+          "closingDate": "2023-05-06",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theguardian.com/stage/2023/mar/17/marjorie-prime-review-menier-chocolate-factory-anne-reid-ai",
+            "https://www.thetimes.co.uk/article/marjorie-prime-review-anne-reid-and-nancy-carroll-are-brilliant-in-a-dystopian-fantasy-n3tj728v6",
+            "https://www.timeout.com/london/theatre/marjorie-primereview",
+            "https://www.telegraph.co.uk/theatre/what-to-see/marjorie-prime-menier-chocolate-factory-review-fascinating-ai/"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Menier Chocolate Factory, 2023-12-04 to 2024-02-24.",
+        "inheritReviews": false,
+        "show": {
+          "id": "pacific-overtures-off-west-end-2023",
+          "title": "Pacific Overtures",
+          "slug": "pacific-overtures-off-west-end-2023",
+          "venue": "Menier Chocolate Factory",
+          "previewsStartDate": "2023-11-25",
+          "openingDate": "2023-12-04",
+          "closingDate": "2024-02-24",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2023/12/5586-pacific-overtures",
+            "https://www.theguardian.com/stage/2023/dec/10/infinite-life-annie-baker-dorfman-national-theatre-review-the-homecoming-pinter-young-vic-pacific-overtures-sondheim-menier-chocolate-factory",
+            "https://www.theguardian.com/stage/2023/dec/05/pacific-overtures-review-sondheim-menier-chocolate-factory",
+            "https://www.thetimes.co.uk/article/pacific-overtures-review-a-great-sondheim-musical-about-japan-nd6rp83rv"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10035: move 83 held reviews onto the 5 runs they review.",
+        "script": "rehome-listed-reviews.js",
+        "args": "data/orphan-production-specs/bro-10035-0.json --apply --expect=83"
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T05:25:36.206Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added slave-play-2019 (priorRuns link on slave-play-2021)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added an-act-of-god-2015 (priorRuns link on an-act-of-god-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-fear-of-13-off-west-end-2024 (priorRuns link on the-fear-of-13-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added marjorie-prime-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pacific-overtures-off-west-end-2023"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}

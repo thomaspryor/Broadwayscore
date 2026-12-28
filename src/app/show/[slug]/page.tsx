@@ -34,9 +34,9 @@ import { getOutletSlugById, getCriticSlugByName } from '@/lib/data-reviews';
 import { getOutletBadge } from '@/config/outlet-logos';
 import { getBlogReviewByShowSlug } from '@/lib/data-reviews-blog';
 import { featureFlags } from '@/config/feature-flags';
-import { generateShowSchema, generateBreadcrumbSchema, generateShowFAQSchema, getShowFAQs, getShowFAQExtras, BASE_URL } from '@/lib/seo';
+import { generateShowSchema, generateBreadcrumbSchema, generateShowFAQSchema, getShowFAQs, getShowFAQExtras, metaVerdictSentence, BASE_URL } from '@/lib/seo';
 import { isLondonMarket } from '@/lib/venue-classification';
-import { getCurrencySymbol, getRegionalCityLabel, getRegionalTitleCity, getTierMarket, isAuRegionalShow, isUkRegionalShow, londonTitleNeedsSuffix } from '@/lib/market-utils';
+import { getCurrencySymbol, getRegionalCityLabel, getRegionalTitleCity, getTierMarket, isAuRegionalShow, isUkRegionalShow, isUkTour, londonTitleNeedsSuffix } from '@/lib/market-utils';
 import { isOperaShow, getOperaHouseSuffix, getOperaMarketLabel } from '@/lib/show-market';
 import { liveInHdLine, liveInHdDescription } from '@/lib/met-live-in-hd';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -51,9 +51,10 @@ import { getVideoReviews } from '@/lib/data-video-reviews';
 import { getShowTakes } from '@/lib/data-show-takes';
 import TakeLists from '@/components/show-page/TakeLists';
 import { showsMarketBadge } from '../../../../scripts/lib/market-badge';
-import { StatusBadge, ReviewsSyncingBadge, FormatPill, ProductionPill, CategoryBadge, OffOffBroadwayPill, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
+import { StatusBadge, ReviewsSyncingBadge, FormatPill, GenrePill, ProductionPill, CategoryBadge, OffOffBroadwayPill, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
 import { computeShowTBD } from '@/lib/show-score-tbd';
+import { isConfirmedBroadwayTryout, tryoutScoreSentence } from '@/lib/tryout-transfer-meta';
 import { selectHotShows } from '../../../../scripts/lib/live-score/core';
 import { LiveScoreProvider, LiveStickyScoreHeader, LiveReviewCount, LiveCallResultStrip, LiveBreakdownBar, LiveReviewsList, LiveReviewsSectionIfAbsent, LiveHideWhenOverlay } from '@/components/show-page/LiveScoreOverlay';
 import { scoreGateArg, TOP_CRITICS } from '@/config/scoring';
@@ -61,6 +62,7 @@ import { getBroadwayDuration, formatShowDate } from '@/lib/date-utils';
 import { getShowDateLineSegments, getHeroDurationSuffix, getReviewAgeNote, formatShowDate as formatDate } from '@/lib/show-date-line';
 import TicketLink from '@/components/TicketLink';
 import ShowPageTicketCTA from '@/components/ShowPageTicketCTA';
+import StickyTicketButton from '@/components/show-page/StickyTicketButton';
 import { sortTicketLinks } from '@/lib/ticket-utils';
 import { getComparisonsForShow } from '@/config/comparisons';
 import { createShowSerializer } from '@/lib/serialize-show';
@@ -73,10 +75,12 @@ import ShowTrustLines from '@/components/show-page/ShowTrustLines';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import { RedesignOn, RedesignOff } from '@/components/show-page/RedesignGate';
 import LimitedRunBadge from '@/components/show-page/LimitedRunBadge';
+import { showsLimitedRun } from '@/lib/hero-status-pill';
 import { getShowRanks } from '@/lib/data-show-ranks';
 import { getBrowseSlug } from '@/lib/browse-slugs';
 import HeroRankLine from '@/components/show-page/HeroRankLine';
 import { AwardsNavLink } from '@/components/AwardsNavLink';
+import { belongsInLondonEvents, isNonTheatricalGenre } from '@/lib/genre';
 import { showFormatTitle, showFormatTextClass, showFormatPlural } from '@/lib/show-format';
 import { getTourSchedule, getTourScheduleSource, getTourNowNextForShow, getTourTicketLinks, getTourStopTickets } from '@/lib/data-tour-schedule';
 import { stopForReview, stopKey } from '@/lib/tour-schedule';
@@ -91,6 +95,7 @@ import { ShowPageWatchlistButton, ShowPageAddToListButton } from '@/components/u
 import { isPreOpeningStatus } from '@/lib/pre-opening';
 import { getCreditSentences, getCreativePrincipals } from '@/lib/show-credits';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 86400;
 
@@ -158,7 +163,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   // Whole-word match, so "Bath" is not found inside "Bathsheba".
   const titleWords = ` ${show.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
   const addsCity = !!regionalCity && !titleWords.includes(` ${regionalCity.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `);
-  const cityTitle = addsCity ? `${show.title} ${regionalCity}` : show.title;
+  // BRO-9742: a confirmed US tryout of a Broadway show says "Tryout", so Broadway searches can tell it apart.
+  const isBroadwayTryout = isConfirmedBroadwayTryout(show);
+  const cityTitle = `${addsCity ? `${show.title} ${regionalCity}` : show.title}${isBroadwayTryout ? ' Tryout' : ''}`;
   const cityLabel = addsCity ? getRegionalCityLabel(show) : undefined;
   const seoTitle = isTourMeta ? `${show.title} National Tour` : addsLondon ? `${show.title} London` : cityTitle;
   // Revivals share a title with their other productions: add the production year so
@@ -221,28 +228,22 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const tourNow = isTourMeta && show.status !== 'closed' ? getTourNowNextForShow(show)?.now : null;
   const venuePhrase = (label: string) => (tourNow
     ? ` Now in ${tourNow.city} (${tourNow.venue}) through ${formatShowDate(tourNow.end, { month: 'short', day: 'numeric' })}.`
-    : isTourMeta ? ` ${label} on tour.` : show.venue ? ` ${label} at ${show.venue}.` : ` ${label}.`);
+    : isUkTour(show) || isTourMeta ? ` ${label} on tour.` : show.venue ? ` ${label} at ${show.venue}.` : ` ${label}.`);
   const statusPart = statusLabel ? venuePhrase(statusLabel) : '';
   // A regional production's description names its city too ("My Fair Lady in Melbourne, Australia").
-  const descTitle = cityLabel ? `${show.title} in ${cityLabel}` : show.title;
-  const SENTIMENT_PHRASES: Record<string, string> = {
-    'Critical Gold': `Critics rave about ${descTitle}: ${roundedScore}/100 from ${reviewCount} reviews.`,
-    'Recommended': `${descTitle} earns positive reviews: ${roundedScore}/100 from ${reviewCount} critics.`,
-    'Worth Seeing': `Critics say ${descTitle} is worth seeing: ${roundedScore}/100 from ${reviewCount} reviews.`,
-    'Mixed': `Critics are mixed on ${descTitle}: ${roundedScore}/100 from ${reviewCount} reviews.`,
-    'Critical Miss': `${descTitle} gets poor reviews from critics: ${roundedScore}/100 from ${reviewCount} reviews.`,
-  };
+  const descTitle = isBroadwayTryout ? `${show.title}'s ${cityLabel ?? 'pre-Broadway'} tryout` : cityLabel ? `${show.title} in ${cityLabel}` : show.title;
+  const descNamesPlace = !!cityLabel || isBroadwayTryout;
   const descriptionLead = (score && roundedScore && tier
-    ? SENTIMENT_PHRASES[tier.label] ?? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
+    ? metaVerdictSentence(tier.label, descTitle, roundedScore, reviewCount, show.status === 'closed') ?? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
     : `${noCriticReviewsExpected(show, reviewCount)
-      ? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`}: no critic reviews were found for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
+      ? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`}: no critic reviews were found for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
       : isLiveTour(show) && reviewCount === 0
       ? `Reviews of ${descTitle} ${marketLabel} are coming in as local critics see it in each city.`
-      : `Read ${reviewCount > 0 ? `${reviewCount} ` : ''}critic reviews for ${descTitle}${cityLabel ? '' : ` ${marketLabel}`}.`}`
+      : `Read ${reviewCount > 0 ? `${reviewCount} ` : ''}critic reviews for ${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`}.`}`
   ).trim();
   // Put the date immediately after the verdict, ahead of venue and synopsis.
   const hd = await getLiveInHdForRender(params.slug);
-  const fullDescription = `${descriptionLead}${hd.description ? ` ${hd.description}` : ''}${statusPart}${synopsisSnippet ? ` ${synopsisSnippet}` : ''}`.trim();
+  const fullDescription = `${descriptionLead}${tryoutScoreSentence(show, reviewCount)}${hd.description ? ` ${hd.description}` : ''}${statusPart}${synopsisSnippet ? ` ${synopsisSnippet}` : ''}`.trim();
   const truncatedDescription = fullDescription.length > 160
     ? fullDescription.slice(0, 157).replace(/\s\S*$/, '...')
     : fullDescription;
@@ -353,8 +354,10 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
   // /west-end 404s when the westEnd flag is off; fall back to home there.
   const homeHref = isWestEnd || (isUkRegional && featureFlags.westEnd) ? '/west-end' : isOffBroadway ? '/off-broadway' : '/';
   // An AU show crumbs to its own shelf (only while the regional flag keeps that page alive).
+  const isLondonEvent = belongsInLondonEvents(show);
   const browseSlug = isUkRegional ? null
     : isAuRegionalShow(show) ? (featureFlags.regional ? 'australian-theatre' : null)
+    : isLondonEvent ? 'london-comedy-dance-events'
     : getBrowseSlug(show.category, show.type);
   const breadcrumbHome = { name: 'Home', url: `${BASE_URL}${homeHref === '/' ? '' : homeHref}` };
   const breadcrumbSchema = isOpera
@@ -365,7 +368,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
       ])
     : generateBreadcrumbSchema(browseSlug ? [
         breadcrumbHome,
-        { name: isTour ? 'Tours' : isAuRegionalShow(show) ? 'Australian Theatre' : showFormatPlural(show.type), url: `${BASE_URL}/browse/${browseSlug}` },
+        { name: isTour ? 'Tours' : isAuRegionalShow(show) ? 'Australian Theatre' : isLondonEvent ? 'Comedy, Dance & Events' : showFormatPlural(show.type), url: `${BASE_URL}/browse/${browseSlug}` },
         { name: isTour ? `${show.title} (Tour)` : show.title, url: `${BASE_URL}/show/${show.slug}` },
       ] : [
         breadcrumbHome,
@@ -575,7 +578,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
     <LiveScoreProvider showId={show.id} staticRev={liveStaticRev} staticReviewCount={reviewCount} eligible={liveEligible}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml({
           '@context': 'https://schema.org',
           // Strip per-schema @context keys — they're invalid inside @graph (spec requires
           // @context only at the document root, not on member objects).
@@ -587,7 +590,20 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
       />
 
       {/* Sticky Score Header */}
-      <LiveStickyScoreHeader title={show.title} score={score} category={getTierMarket(show)} backHref={homeHref} />
+      <LiveStickyScoreHeader title={show.title} score={score} category={getTierMarket(show)} backHref={homeHref}
+        ticketCta={(
+          <StickyTicketButton
+            showName={show.title}
+            showId={show.id}
+            showSlug={show.slug}
+            showStatus={show.status}
+            showCategory={show.category}
+            showVenue={show.venue}
+            showScore={score ?? null}
+            ticketLinks={sortedTicketLinks}
+          />
+        )}
+      />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
         <Breadcrumb items={isOpera ? [
@@ -596,7 +612,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
           { label: show.title },
         ] : browseSlug ? [
           { label: 'Home', href: homeHref },
-          { label: isTour ? 'Tours' : isAuRegionalShow(show) ? 'Australian Theatre' : showFormatPlural(show.type), href: `/browse/${browseSlug}` },
+          { label: isTour ? 'Tours' : isAuRegionalShow(show) ? 'Australian Theatre' : isLondonEvent ? 'Comedy, Dance & Events' : showFormatPlural(show.type), href: `/browse/${browseSlug}` },
           { label: isTour ? `${show.title} (Tour)` : show.title },
         ] : [
           { label: 'Home', href: homeHref },
@@ -652,7 +668,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                     show.images?.thumbnail ? getOptimizedImageUrl(show.images.thumbnail, 'poster') : null,
                     show.images?.hero ? getOptimizedImageUrl(show.images.hero, 'poster') : null,
                   ]}
-                  alt={`${show.title} ${isOpera ? getOperaMarketLabel(show) : isWestEnd ? 'West End' : isOffBroadway ? 'Off-Broadway' : isRegional ? 'Regional' : isTour ? 'National Tour' : 'Broadway'} ${show.type} poster`}
+                  alt={`${show.title} ${isOpera ? getOperaMarketLabel(show) : isWestEnd ? 'West End' : isOffBroadway ? 'Off-Broadway' : isRegional ? (isUkTour(show) ? 'UK Tour' : 'Regional') : isTour ? 'National Tour' : 'Broadway'} ${show.type} poster`}
                   width={176}
                   height={264}
                   decoding="async"
@@ -668,11 +684,11 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               {/* Compact pill labels under poster — mobile only */}
               <div className="flex sm:hidden flex-wrap justify-center gap-x-1.5 gap-y-0.5 text-[9px] font-semibold uppercase tracking-wide leading-none" data-testid="show-pills-poster">
                 {show.category && showsMarketBadge(show.category, isOpera) && (
-                  <span className={show.offOffBroadway ? 'text-indigo-300' : show.category === 'west-end' ? 'text-teal-400' : show.category === 'off-west-end' ? 'text-violet-400' : show.category === 'regional' ? 'text-emerald-400' : show.category === 'tour' ? 'text-sky-400' : 'text-indigo-400'}>{show.category === 'west-end' ? 'West End' : show.category === 'off-west-end' ? 'Off-West End' : show.category === 'regional' ? 'Regional' : show.category === 'tour' ? 'Tour' : show.offOffBroadway ? 'Off-Off-Bway' : 'Off-Bway'}</span>
+                  <span className={show.offOffBroadway ? 'text-indigo-300' : show.category === 'west-end' ? 'text-teal-400' : show.category === 'off-west-end' ? 'text-violet-400' : show.category === 'regional' ? 'text-emerald-400' : show.category === 'tour' ? 'text-sky-400' : 'text-indigo-400'}>{show.category === 'west-end' ? 'West End' : show.category === 'off-west-end' ? 'Off-West End' : show.category === 'regional' ? (isUkTour(show) ? 'UK Tour' : 'Regional') : show.category === 'tour' ? 'Tour' : show.offOffBroadway ? 'Off-Off-Bway' : 'Off-Bway'}</span>
                 )}
-                <span className={isOpera ? 'text-indigo-400' : showFormatTextClass(show.type)}>{isOpera ? 'Opera' : showFormatTitle(show.type)}</span>
+                <span className={isOpera ? 'text-indigo-400' : isNonTheatricalGenre(show.genre) ? 'text-amber-400' : showFormatTextClass(show.type)}>{isOpera ? 'Opera' : isNonTheatricalGenre(show.genre) ? show.genre : showFormatTitle(show.type)}</span>
                 <span className={show.isRevival ? 'text-gray-400' : 'text-amber-400'}>{show.isRevival ? 'Revival' : 'Original'}</span>
-                {show.limitedRun && <span className="text-red-400">Limited</span>}
+                {showsLimitedRun(show) && <span className="text-red-400">Limited</span>}
               </div>
             </div>
 
@@ -680,10 +696,10 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             <div className="flex-1 min-w-0">
               {/* Pills row — desktop only (mobile pills moved below poster) */}
               <div className="hidden sm:flex flex-wrap items-center gap-1.5 mb-2" data-testid="show-pills-row">
-                {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOpera} />}
-                <FormatPill type={show.type} />
+                {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOpera} ukTour={isUkTour(show)} />}
+                {isNonTheatricalGenre(show.genre) ? <GenrePill genre={show.genre} /> : <FormatPill type={show.type} />}
                 <ProductionPill isRevival={show.isRevival === true} />
-                {show.limitedRun && <LimitedRunBadge />}
+                <LimitedRunBadge show={show} />
                 <StatusBadge status={show.status} />
               </div>
 
@@ -943,6 +959,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             <LazyChunkBoundary><Suspense fallback={null}>
               <ShowPageWatchlistButton
                 showId={show.id}
+                isClosed={show.status === 'closed'}
                 title={show.title}
                 slug={show.slug}
                 category={show.category}

@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-9773",
+  "planId": "5d0c3e0a-9773-4c1e-9a77-3b2f1a0c9773",
+  "status": "applied",
+  "createdAt": "2026-12-22T17:00:00.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Shakespeare Over My Shoulder: venue is Theatre 33 (African-American Shakespeare Company is the producer, not the venue) (BRO-9773)",
+    "steps": [
+      "shakespeare-over-my-shoulder-regional-2026: venue -> Theatre 33, San Francisco, CA"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "shakespeare-over-my-shoulder-regional-2026",
+        "field": "venue",
+        "oldValue": "African-American Shakespeare Company, San Francisco, CA",
+        "newValue": "Theatre 33, San Francisco, CA",
+        "description": "shows.json: shakespeare-over-my-shoulder-regional-2026.venue (theatreeddys.com review: 'by the African-American Shakespeare Company at the Theatre 33, 533 Sutter Street')"
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T21:48:26.313Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for shakespeare-over-my-shoulder-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

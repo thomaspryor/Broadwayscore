@@ -9,6 +9,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import CompareShowPicker from '@/components/CompareShowPicker';
 import { showFormatTitle } from '@/lib/show-format';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Broadway Show Comparisons - Which Show Should You See?',
@@ -127,7 +128,7 @@ export default function ComparePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, {
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, {
           '@context': 'https://schema.org',
           '@type': 'ItemList',
           name: 'Broadway Show Comparisons',
@@ -197,13 +198,13 @@ export default function ComparePage() {
             Looking for more options? Browse all Broadway shows by category.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <Link href="/guides/best-broadway-shows" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/guides/best-broadway-shows" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Best Shows
             </Link>
-            <Link href="/guides/best-broadway-musicals" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/guides/best-broadway-musicals" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Best Musicals
             </Link>
-            <Link href="/guides/cheap-broadway-tickets" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/guides/cheap-broadway-tickets" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Cheap Tickets
             </Link>
           </div>

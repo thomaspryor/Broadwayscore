@@ -227,7 +227,7 @@ function buildCensusPlan(show, opts = {}) {
  */
 function isCensusPassComplete(queryStatus) {
   const arms = Array.isArray(queryStatus) ? queryStatus : [];
-  if (arms.length === 0) return false;
+  if (arms.length === 0 || arms.some(a => Number(a.hidden) > 0)) return false;
   const isNaive = (a) => String(a && a.arm || '').startsWith('naive');
   const scoped = arms.filter(a => !isNaive(a));
   const naive = arms.filter(isNaive);
@@ -280,7 +280,36 @@ function censusCooldownHoursFor(show, now = Date.now()) {
   return DEFAULT_COOLDOWN_HOURS;
 }
 
+/**
+ * serpQuery options for every SERP census search (BRO-8829). PURE.
+ *
+ * Since 2026-11-16 Scrapingdog hands back most organic results as opaque
+ * google.com/url?q=CAES... click tokens. url-discovery drops a token unless
+ * the caller opts into resolving it (resolveOpaque, BRO-8721), and the census
+ * callers never did: the weekly census recall run dropped 0 tokens on
+ * 2026-11-02, then 100-130 per run from 2026-11-16 (about 8 of every 10
+ * results, 0 resolved). Naive yield fell from ~4 to ~1.4 URLs per show, naive
+ * recall from ~0.33 to 0.03-0.18, and the "Coverage: SERP census recall" row
+ * kept firing (BRO-7970, 8752, 8766, the 2026-12-20 return). The census is a
+ * recall harness and the adversarial probe are weekly measurements, never a
+ * press-night flow, so they can wait on the paced resolver;
+ * census-serp-options.test.mjs fails either if it stops using this helper.
+ * The hourly gap-audit census does not use it yet: Google throttles the
+ * resolver, and url-discovery never caches an answer with unresolved tokens,
+ * so that job would lose its 24h cache and re-pay queries.
+ * Kill switch for the resolver: SERP_OPAQUE_RESOLVE=0.
+ * The resolver is throttled after ~3 links, so it alone did not bring recall back
+ * (CI run 51497151499: 2 resolved, 73 dropped). Pass `hiddenRows: []` to also get
+ * the dropped rows; census-hidden-match.js recognises known reviews among them.
+ * @param {{dateRange?: object|null, page?: number, geo?: string, hiddenRows?: Array}} opts
+ * @returns {object} serpQuery options
+ */
+function censusSerpOptions({ dateRange = null, page = 0, geo, hiddenRows } = {}) {
+  return { dateRange, page, ...(geo ? { geo } : {}), ...(hiddenRows ? { hiddenRows } : {}), preferSpeed: false, resolveOpaque: true };
+}
+
 module.exports = {
+  censusSerpOptions,
   censusCooldownHoursFor,
   AGE_COOLDOWN_TIERS,
   DEFAULT_COOLDOWN_HOURS,

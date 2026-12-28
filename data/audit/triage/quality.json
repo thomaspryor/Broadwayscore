@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-21T08:57:25.602Z",
+  "lastChecked": "2026-12-28T10:00:03.951Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,32 +9,32 @@
     {
       "name": "Quality: opening date vs review dates",
       "status": "pass",
-      "message": "No opening date contradicts its reviews (1 acked); advisory, 12 stored date(s) look too early: kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); gotta-dance-off-broadway-2026 (stored 2026-03-20, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-04)"
+      "message": "No opening date contradicts its reviews (1 acked); 1 new one(s) waiting for the automatic correction: da-vincis-laundry-off-west-end-2025 (stored 2025-10-15, reviews 2025-10-09); advisory, 1 show(s) reviewed 3+ days before the stored opening: the-rocky-horror-show-west-end-2015 (stored 2015-09-11, first review 2015-08-26); advisory, 33 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); gotta-dance-off-broadway-2026 (stored 2026-03-20, first review 2026-03-31)"
     },
     {
       "name": "Quality: star-vs-score mismatch",
       "status": "warn",
-      "message": "7 NEW review(s) whose explicit rating contradicts the score (worst: cleansed-west-end-2016 The Times (UK) 1/5 stars→20 vs LLM 71, gap 51)"
+      "message": "1 NEW review(s) whose explicit rating contradicts the score (worst: hamlet-off-broadway-2015 The Guardian 2/5 stars→40 vs LLM null, gap 48)"
     },
     {
       "name": "Quality: extractor vs hand-corrected ratings",
       "status": "pass",
-      "message": "Extractor never contradicts the 325 hand-corrected ratings (291 abstain, 0 unreadable)"
+      "message": "Extractor never contradicts the 385 hand-corrected ratings (343 abstain, 0 unreadable)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.1% scored (57807/58326)"
+      "message": "98.1% scored (66633/67893)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (5h ago)"
+      "message": "31 audit(s) drifting, each reported on its own card or the digest FYI line (0h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "33784 messages, 9 auth failures (p=reject)"
+      "message": "34975 messages, 10 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -44,7 +44,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 557 unregistered host(s)"
+      "message": "No probable domain moves in 578 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -54,17 +54,17 @@
     {
       "name": "Quality: Show Score unmapped",
       "status": "pass",
-      "message": "No Show Score era Broadway show is stalled (8 closed Broadway show(s) have no page yet but the monthly retry is working them; 597 off-Broadway still unmapped and 142 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
+      "message": "No Show Score era Broadway show is stalled (9 closed Broadway show(s) have no page yet but the monthly retry is working them; 625 off-Broadway still unmapped and 161 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1947 outlet(s), 90937 review(s)"
+      "message": "No broken-extractor signature in 1963 outlet(s), 101582 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1947 outlet(s), 90937 review(s)"
+      "message": "No broken-extractor signature in 1963 outlet(s), 101582 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -73,8 +73,8 @@
     },
     {
       "name": "Quality: expected critics missing",
-      "status": "warn",
-      "message": "1 usual-critic review(s) the automatic search could not settle (10 more still being searched for automatically): Talkin' Broadway on Galileo: no review on the site, and the automatic search has stopped running."
+      "status": "pass",
+      "message": "Every usual critic has reviewed (or is acked) for openings 4-42 days old (8 more still being searched for automatically)"
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -84,12 +84,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "154 outlet×market rows checked, none NEW silent 2+ consecutive weeks (8 known/baselined, 31 dormant 1y+, 12 selective-coverage, 3d ago)"
+      "message": "154 outlet×market rows checked, none NEW silent 2+ consecutive weeks (5 known/baselined, 32 dormant 1y+, 12 selective-coverage, 7d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "104 feed(s) checked, none stale or failing"
+      "message": "114 feed(s) checked, none stale or failing"
     }
   ]
 }

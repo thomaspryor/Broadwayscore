@@ -25,8 +25,8 @@ function parseFrontmatter(text) {
 }
 
 const EXPECTED = {
-  'review-panelist': { model: 'claude-sonnet-5-5', effort: 'medium' },
-  'repo-sweeper': { model: 'claude-sonnet-5-5', effort: 'low' },
+  'review-panelist': { model: 'claude-sonnet-5-6', effort: 'medium' },
+  'repo-sweeper': { model: 'claude-sonnet-5-6', effort: 'low' },
 };
 const BUILTIN = new Set(['general-purpose', 'Explore', 'Plan', 'claude', 'claude-code-guide', 'statusline-setup']);
 

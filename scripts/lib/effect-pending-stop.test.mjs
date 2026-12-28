@@ -171,10 +171,16 @@ test('main(): a real transcript file blocks once (exit 2), then the budget lets 
   fs.writeFileSync(tp, lines.join('\n') + '\n');
   const input = JSON.stringify({ transcript_path: tp, session_id: 's', last_assistant_message: CLOSE });
   const run = () => { const orig = fs.readFileSync; fs.readFileSync = (f, ...a) => (f === 0 ? input : orig(f, ...a)); const w = process.stderr.write; process.stderr.write = () => true; try { return main(['--stop-hook'], { env: ENV, now: new Date('2026-11-15T00:00:00Z') }); } finally { fs.readFileSync = orig; process.stderr.write = w; } };
-  assert.equal(run(), 2);
-  assert.equal(run(), 0);
-  for (const f of fs.readdirSync(os.tmpdir())) if (f.startsWith('effect-pending-stop-')) fs.rmSync(path.join(os.tmpdir(), f), { force: true });
-  fs.rmSync(dir, { recursive: true, force: true });
+  const originalTmpdir = process.env.TMPDIR;
+  try {
+    process.env.TMPDIR = dir;
+    assert.equal(run(), 2);
+    assert.equal(run(), 0);
+  } finally {
+    if (originalTmpdir === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = originalTmpdir;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the did-it-work and ship-check docs carry the cost-change rules the gate enforces', () => {

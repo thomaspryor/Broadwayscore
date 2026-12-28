@@ -53,7 +53,7 @@ const missingOnly = !force; // Default: only fill missing
 // BRO-8188: daily pass over Broadway shows whose press night is near, regardless of missing fields, so a
 // postponed opening that IBDB moved is picked up (the missing-only filter skipped every fully-dated show).
 const nearOpening = args.includes('--near-opening');
-const { selectNearOpeningShows, decideOpeningRefresh } = require('./lib/ibdb-opening-refresh');
+const { selectNearOpeningShows, decideOpeningRefresh, decidePreviewsRefresh } = require('./lib/ibdb-opening-refresh');
 
 const showArg = args.find(a => a.startsWith('--show='));
 const showSlug = showArg ? showArg.split('=')[1] : null;
@@ -299,7 +299,13 @@ async function main() {
           current: show.previewsStartDate,
           ibdb: ibdb.previewsStartDate
         });
-        if (force) {
+        // BRO-7275: a moved first preview follows IBDB near press night, like the opening below.
+        let previewsRefresh = force ? null : decidePreviewsRefresh(show, ibdb, Date.now());
+        if (previewsRefresh && previewsRefresh.refresh && titleCounts.get(String(show.title).toLowerCase()) > 1) {
+          previewsRefresh = { refresh: false, reason: 'another selected show has the same title (IBDB results are keyed by title)' };
+        }
+        if (previewsRefresh) console.log(`    ${previewsRefresh.refresh ? '📅' : '·'} previewsStartDate ${show.previewsStartDate} vs IBDB ${ibdb.previewsStartDate}: ${previewsRefresh.reason}`);
+        if (force || (previewsRefresh && previewsRefresh.refresh)) {
           showChanges.push({
             field: 'previewsStartDate',
             old: show.previewsStartDate,
@@ -375,9 +381,9 @@ async function main() {
 
     // Data integrity guards
     const filteredChanges = showChanges.filter(c => {
-      // BRO-8188: the daily near-opening pass only moves opening dates. ibdbUrl/previews/closing stay with the
+      // BRO-8188: the daily near-opening pass only moves opening and first-preview dates. ibdbUrl/closing stay with the
       // weekly run (a daily ibdbUrl write would fight update-show-status's shared-ibdbUrl self-heal).
-      if (nearOpening && c.field !== 'openingDate') return false;
+      if (nearOpening && !(c.field === 'openingDate' || (c.field === 'previewsStartDate' && c.old))) return false;
       // Never set previewsStartDate >= openingDate
       if (c.field === 'previewsStartDate' && ibdb.openingDate) {
         if (c.new >= ibdb.openingDate) {

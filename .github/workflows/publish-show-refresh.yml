@@ -94,6 +94,10 @@ jobs:
       - name: Setup node
         if: vars.SHOW_REFRESH_PUBLISH_DISABLED != 'true'
         uses: ./.github/actions/setup-node
+        # BRO-10013: the daily audit-dependencies workflow handles advisories.
+        # Keep the full locked install without requesting a fresh report on every refresh.
+        env:
+          NPM_CONFIG_AUDIT: 'false'
 
       - name: Checkout core data
         if: vars.SHOW_REFRESH_PUBLISH_DISABLED != 'true'

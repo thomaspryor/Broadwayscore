@@ -12,7 +12,7 @@
 
 const WATCHED_WORKFLOWS = [
   { file: 'check-performance.yml', name: 'Bundle Size Check', fix: 'cut the first-load JS or HTML that grew (lazy-load / dynamic import); do not raise the cap without evidence' },
-  { file: 'test-ugc.yml', name: 'UGC visual tests', fix: 'confirm each screenshot diff is an intended UI change, then regenerate baselines (workflow_dispatch update_snapshots); fix the UI if it is a regression' },
+  { file: 'test-ugc.yml', name: 'UGC tests', fix: 'if the signed-in job is red, fix the page or the spec its log names; if the visual one is, confirm each screenshot diff is an intended UI change, then regenerate baselines (workflow_dispatch update_snapshots); fix the UI if it is a regression' },
 ];
 
 /** Conclusions that mean "this workflow is red". Cancelled/skipped runs say nothing. */

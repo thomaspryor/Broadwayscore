@@ -356,7 +356,7 @@ const TERMINAL_EXCLUSION_REASONS = new Set([
   'skippedDirectorMismatch', 'skippedFabricated', 'skippedFilmTvContamination',
   'skippedFullTextWrongAuthor', 'skippedGarbage', 'skippedInvalidUrl', 'skippedListingPage',
   'skippedLlmRejected', 'skippedNamedNonReviewUrl', 'skippedNonReview', 'skippedNotReview',
-  'skippedPersonalRepost', 'skippedPreviewFirstLookPiece', 'skippedRejectedAt',
+  'skippedPersonalRepost', 'skippedPostLoopOtherProductionUrl', 'skippedPreviewFirstLookPiece', 'skippedRejectedAt',
   'skippedRejectionReason', 'skippedRoundup', 'skippedSyndicated', 'skippedTourContamination',
   'skippedUrlPathCrossMarket', 'skippedUrlYearMismatch', 'skippedUrlYearStandalone',
   'skippedWrongAttribution', 'skippedWrongContent', 'skippedWrongProduction', 'skippedWrongShow',
@@ -391,7 +391,7 @@ const NON_TERMINAL_EXCLUSION_REASONS = new Set([
   'skippedCircularDuplicateTiebreak', 'skippedExcerptFingerprintDedup', 'skippedFingerprintDedup',
   'skippedFingerprintDedupSwapped', 'skippedGluedBylineTwin', 'skippedPlaceholderBylineTwin',
   'skippedSameArticleNamedTwin', 'skippedOutletAsCriticDedup', 'skippedUnknownCriticDedup',
-  'skippedUnknownOutletDedup',
+  'skippedUnknownOutletDedup', 'skippedTheatreRecordDuplicate',
   // a real review behind bad or missing data
   'skippedDateMismatch', 'skippedLateDateMismatch', 'skippedPreOpening', 'skippedPrematurePreOpening',
   'heldPreOpeningCorroboration', 'skippedBodylessAggregatorScore', 'skippedCvWrongProductionHeld',

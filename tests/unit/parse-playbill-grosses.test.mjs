@@ -382,3 +382,63 @@ test('findUnstoredRunWeeks: a closed Broadway run inside the history with no sto
   assert.deepEqual(out.map((x) => x.week), [...out.map((x) => x.week)].sort());
   assert.deepEqual(findUnstoredRunWeeks({ weeks: {} }, shows, NOW), []);
 });
+
+test('preview-only strict parsing rejects ambiguous selectors, missing or malformed cells and repeated totals', () => {
+  const page = miniPage([HAMILTON_CELLS], {
+    options: '<option selected>2026-04-05</option>',
+    total: '<div class="week-total"><span class="accent">$2,541,403</span></div>',
+  });
+  assert.deepEqual(parsePlaybillGrossesHtml(page, { strict: true }), parsePlaybillGrossesHtml(page));
+  for (const broken of [
+    page.replace('</select>', '<option selected>2026-04-12</option></select>'),
+    page.replace('<option selected>', '<option selected value="?week=2026-03-29">'),
+    page.replace('</div>', '<span class="accent">$2,541,403</span></div>'),
+    page.replace('</tbody>', '<tr><td>unknown</td></tr></tbody>'),
+    page.replace('data-label="Show"', 'data-label="Perfs"'),
+    page.replace('>8<', '>8</span><span class="data-value">7<'),
+    page.replace('1,324', '1,324 seats'),
+    page.replace('Hamilton', ''), page.replace('>8<', '>8.7<'),
+    page.replace('10,334', '10,334 sold'), page.replace('2,541,403.00', '2,541,403?'),
+  ]) {
+    assert.ok(parsePlaybillGrossesHtml(broken, { strict: true }).schemaError);
+    assert.equal(parsePlaybillGrossesHtml(broken).schemaError, null);
+  }
+});
+
+test('strict staging also accepts the real saved Playbill page without altering any fields', () => {
+  const page = parsePlaybillGrossesHtml(FIXTURE, { strict: true });
+  assert.deepEqual(validatePlaybillGrosses(page, { expectedWeek: '2026-09-13' }), []);
+  assert.deepEqual(page, parsePlaybillGrossesHtml(FIXTURE));
+});
+
+test('a conflicting theatre size cannot be replaced by an estimated number of seats on preview recovery', () => {
+  const { stageLeadingPreviews } = require('../../scripts/lib/grosses-preview-starts');
+  const week = '2026-04-05', now = Date.parse('2026-06-01');
+  const shows = [
+    { slug: 'a', category: 'broadway', title: 'Hamilton', openingDate: '2015-08-06' },
+    { slug: 'b', category: 'broadway', title: 'New Play', venue: 'Gershwin Theatre',
+      previewsStartDate: '2026-03-30', openingDate: '2026-04-09' },
+  ];
+  const prior = { gross: 2541403, attendance: 10334, performances: 8 };
+  const history = { _meta: {}, weeks: { [week]: { a: prior }, '2026-04-12': { a: prior, b: { gross: 1 } } } };
+  const match = title => shows.find(s => s.title === title)?.slug;
+  function recover(size) {
+    const cells = {
+      ...HAMILTON_CELLS,
+      Show: HAMILTON_CELLS.Show.replace('Hamilton', 'New Play').replace('Richard Rodgers', 'Gershwin'),
+      'This Week Gross': '<span class="data-value">$700,100</span>',
+      'Avg Ticket': '<span class="data-value">$100</span>',
+      'Seats Sold': '<span class="data-value">7,001</span><span class="subtext">' + size + '</span>',
+      Perfs: '<span class="data-value">0</span><span class="subtext">7</span>',
+      '% Cap': '<span class="data-value">80.01%</span>',
+    };
+    const page = miniPage([HAMILTON_CELLS, cells], {
+      options: '<option selected>2026-04-05</option>',
+      total: '<div class="week-total"><span class="accent">$3,241,503</span></div>',
+    });
+    const parsed = parsePlaybillGrossesHtml(page, { strict: true });
+    return stageLeadingPreviews(history, shows, week, parsed, match, now);
+  }
+  assert.equal(recover('1,250').b.seatsOffered, 8750);
+  for (const size of ['2,000', '0']) assert.throws(() => recover(size), /Unconfirmed/);
+});

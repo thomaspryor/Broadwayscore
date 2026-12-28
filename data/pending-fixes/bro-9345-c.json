@@ -1,0 +1,78 @@
+{
+  "issueNumber": "bro-9345-c",
+  "planId": "fd9efe6c-627c-4762-80f9-ab7b98d2c00d",
+  "status": "partial",
+  "createdAt": "2026-12-28T00:38:14.998Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Stop two other productions counting on the Into the Woods 2012 and Car Man 2026 pages",
+    "steps": [
+      "URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run",
+      "URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run",
+      "Review of the Amsterdam (Carre) November 2026 performances, not the Sadler's Wells run",
+      "Review of the Amsterdam (Carre) November 2026 performances, not the Sadler's Wells run"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "into-the-woods-off-broadway-2012/metrmag--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "into-the-woods-off-broadway-2012/metrmag--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "manual (BRO-9345): URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run",
+        "description": "URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-car-man-off-west-end-2026/bachtrack--mark-vicente.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Review of the Amsterdam (Carre) November 2026 performances, not the Sadler's Wells run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-car-man-off-west-end-2026/bachtrack--mark-vicente.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "manual (BRO-9345): Review of the Amsterdam (Carre) November 2026 performances, not the Sadler's Wells run",
+        "description": "Review of the Amsterdam (Carre) November 2026 performances, not the Sadler's Wells run"
+      }
+    ]
+  },
+  "executedAt": "2026-12-28T00:50:45.328Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "Review file not found: into-the-woods-off-broadway-2012/metrmag--unknown.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "Review file not found: into-the-woods-off-broadway-2012/metrmag--unknown.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-car-man-off-west-end-2026/bachtrack--mark-vicente.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-car-man-off-west-end-2026/bachtrack--mark-vicente.json wrongProductionReason: null -> \"manual (BRO-9345): Review of the Amsterdam (Carre) November 2026 performances, not the Sadler's Wells run\""
+    }
+  ],
+  "executedIn": "ci"
+}

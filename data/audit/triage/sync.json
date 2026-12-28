@@ -1,7 +1,7 @@
 {
   "system": "sync",
-  "status": "pass",
-  "lastChecked": "2026-12-21T08:57:25.601Z",
+  "status": "warn",
+  "lastChecked": "2026-12-28T10:00:03.951Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "91415 files, 57807 reviews (surplus: 33608)"
+      "message": "102085 files, 66633 reviews (surplus: 35452)"
     },
     {
       "name": "Sync: open show coverage",
@@ -24,17 +24,17 @@
     {
       "name": "Sync: cast coverage",
       "status": "pass",
-      "message": "38 active Broadway shows all have cast data"
+      "message": "38 active Broadway shows all have cast data; no other open show has an app cast missing from its page"
     },
     {
       "name": "Sync: baseline drift",
-      "status": "pass",
-      "message": "6543 shows, 375 open, 57807 reviews (all at or above baseline)"
+      "status": "warn",
+      "message": "2 show(s) lost many of their reviews: dick-whittington-and-his-cat-off-west-end-2026 13 to 5, a-christmas-carol-off-west-end-2022 3 to 0"
     },
     {
       "name": "Sync: grosses weekEnding",
       "status": "pass",
-      "message": "weekEnding 12/13/2026 (8d ago)"
+      "message": "weekEnding 12/20/2026 (8d ago)"
     }
   ]
 }

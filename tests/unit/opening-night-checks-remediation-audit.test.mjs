@@ -39,7 +39,7 @@ const REMEDIATION_COVERAGE = {
   'empty-cast.check.js': 'scripts/opening-night-checklist.test.mjs',
   'fulltext-mentions-show.check.js': 'tests/unit/opening-night-checks-juan-a-ramirez-bypass.test.mjs',
   'orphan-scoresource.check.js': 'tests/unit/opening-night-checks-remediation-coverage.test.mjs',
-  'placeholder-synopsis.check.js': 'tests/unit/opening-night-checks-metadata-completeness.test.mjs',
+  'placeholder-synopsis.check.js': 'tests/unit/placeholder-synopsis-fix-first.test.mjs',
   'publish-date-pre-opening.check.js': 'tests/unit/opening-night-checks-remediation-coverage.test.mjs',
   'review-cards-complete.check.js': 'tests/unit/review-card-completeness.test.mjs',
   'review-count-match.check.js': 'scripts/opening-night-checklist.test.mjs',

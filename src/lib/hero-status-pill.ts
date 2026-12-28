@@ -20,3 +20,8 @@ export function statusPillFits(rowWidth: number, nextStart: number, statusWidth:
 export function showStatusPill(status: string, fits: boolean): boolean {
   return status !== OPTIONAL_STATUS || fits;
 }
+
+/** "Limited Run" tells people to hurry; once the show has closed it is out of date (BRO-9795). */
+export function showsLimitedRun(show: { limitedRun?: boolean | null; status: string }): boolean {
+  return show.limitedRun === true && show.status !== 'closed';
+}

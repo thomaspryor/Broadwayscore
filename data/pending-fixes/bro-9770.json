@@ -1,0 +1,157 @@
+{
+  "issueNumber": "bro-9770",
+  "planId": "d4a3dd96-0705-4835-adee-c0c3864232ea",
+  "status": "applied",
+  "createdAt": "2026-12-22T19:10:30.772Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct confirmed opening and preview dates: Thistles https://www.broadwayworld.com/los-angeles/article/THISTLES-West-Coast-Premiere-to-Open-at-Theatre-68-Arts-Complex-20260831; Into the Woods https://www.scr.org/tickets/ticket-landing/subscriptions/opening-nights/ and https://www.broadwayworld.com/equity-audition/South-Coast-Repertory-2026-27-Season-South-Coast-Repertory-2026-50641; The Peterson Show https://www.lucypr.com/theater/the-peterson-show/press-release/",
+    "steps": [
+      "shows.json: thistles-regional-2026.openingDate",
+      "shows.json: thistles-regional-2026.openingDateSource",
+      "shows.json: thistles-regional-2026.previewsStartDate",
+      "shows.json: into-the-woods-regional-2026.openingDate",
+      "shows.json: into-the-woods-regional-2026.openingDateSource",
+      "shows.json: into-the-woods-regional-2026.previewsStartDate",
+      "shows.json: the-peterson-show-regional-2026.openingDate",
+      "shows.json: the-peterson-show-regional-2026.openingDateSource",
+      "shows.json: the-peterson-show-regional-2026.previewsStartDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "thistles-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-11-10",
+        "newValue": "2026-11-07",
+        "description": "shows.json: thistles-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "thistles-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "manual",
+        "description": "shows.json: thistles-regional-2026.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "thistles-regional-2026",
+        "field": "previewsStartDate",
+        "oldValue": null,
+        "newValue": "2026-11-06",
+        "description": "shows.json: thistles-regional-2026.previewsStartDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "into-the-woods-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-10-01",
+        "newValue": "2026-09-18",
+        "description": "shows.json: into-the-woods-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "into-the-woods-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "manual",
+        "description": "shows.json: into-the-woods-regional-2026.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "into-the-woods-regional-2026",
+        "field": "previewsStartDate",
+        "oldValue": null,
+        "newValue": "2026-09-12",
+        "description": "shows.json: into-the-woods-regional-2026.previewsStartDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-peterson-show-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-10-01",
+        "newValue": "2026-09-19",
+        "description": "shows.json: the-peterson-show-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-peterson-show-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "manual",
+        "description": "shows.json: the-peterson-show-regional-2026.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-peterson-show-regional-2026",
+        "field": "previewsStartDate",
+        "oldValue": null,
+        "newValue": "2026-09-16",
+        "description": "shows.json: the-peterson-show-regional-2026.previewsStartDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T20:25:08.083Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for thistles-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for thistles-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for thistles-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for into-the-woods-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for into-the-woods-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for into-the-woods-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-peterson-show-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for the-peterson-show-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for the-peterson-show-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

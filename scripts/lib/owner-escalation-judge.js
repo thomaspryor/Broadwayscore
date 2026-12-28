@@ -10,7 +10,8 @@
  *  - FAIL OPEN. Any error, timeout, missing key, bad JSON or low confidence returns null and the caller treats the
  *    ask as the owner's. A judge outage never blocks a question, a report or a Stop hook.
  *  - CACHED on disk by a hash of (prompt version, model, ask text), so one ask costs one call, ever.
- *  - ADVISORY. Callers keep the OWNER_ESCALATION_ENFORCE=1 switch; this module only supplies a verdict.
+ *  - This module only supplies a verdict. gateTextJudged (owner-escalation-gate.js) acts on it where a session
+ *    writes a new ask: linear-session.js report and card creation (BRO-9896). OWNER_ESCALATION_ENFORCE=0 warns only.
  *  - The prompt is built from the DOC's definitions and its eight worked examples only. It never contains a card
  *    from a labelled fixture, so a fixture score measures the judge, not memorisation (BRO-8947).
  *
@@ -157,6 +158,8 @@ async function callOpenAI(prompt, { env = process.env, fetchImpl = globalThis.fe
 async function judgeOwnerAsk(ask, { env = process.env, callModel, callModel2, minConfidence = DEFAULT_MIN_CONFIDENCE } = {}) {
   try {
     if (env.OWNER_ESCALATION_JUDGE_DISABLED === '1' || env.OWNER_ESCALATION_GATE_DISABLED === '1') return null;
+    // A unit test never makes a paid model call; tests of this module inject callModel.
+    if (!callModel && env.NODE_TEST_CONTEXT) return null;
     const text = askText(ask);
     if (!text.trim()) return null;
     const file = cacheFile(env);
@@ -171,7 +174,8 @@ async function judgeOwnerAsk(ask, { env = process.env, callModel, callModel2, mi
       // owner asks (BRO-8947 dev runs). Any second-model failure fails open to "the owner's".
       let second = null;
       if (first.label !== 'A' && env.OWNER_ESCALATION_JUDGE_SINGLE !== '1') {
-        try { second = parseVerdict(await (callModel2 || ((p) => callOpenAI(p, { env })))(prompt)); } catch { second = null; }
+        if (!callModel2 && env.NODE_TEST_CONTEXT) return null;
+        try { second = parseVerdict(await (callModel2 || ((p) => callOpenAI(p, { env })))(prompt)); } catch { noteUnavailable('second'); }
         if (!second) return null;
         if (second.label === 'A') verdict = { label: 'A', category: second.category, confidence: Math.min(first.confidence, second.confidence), reason: `models disagreed: ${second.reason}`, split: true };
         else verdict = { ...first, label: first.label === second.label ? first.label : 'B', confidence: Math.min(first.confidence, second.confidence), agreed: true };
@@ -184,7 +188,12 @@ async function judgeOwnerAsk(ask, { env = process.env, callModel, callModel2, mi
     }
     if (verdict.confidence < minConfidence) return null;
     return verdict;
-  } catch { return null; }
+  } catch { noteUnavailable('first'); return null; }
+}
+
+// Fail open, but never silently: a container without a key would otherwise skip every check unseen. No error text (it can carry a key).
+function noteUnavailable(which) {
+  console.error(`[owner-escalation] the ${which} judge model could not be reached (missing key, outage or timeout); this ask was not checked and goes to the owner`);
 }
 
 module.exports = { judgeOwnerAsk, parseVerdict, askText, RUBRIC, PROMPT_VERSION, DEFAULT_MIN_CONFIDENCE };

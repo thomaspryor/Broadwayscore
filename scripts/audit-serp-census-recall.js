@@ -65,18 +65,23 @@
 
 const fs = require('fs');
 const path = require('path');
+// url-discovery reads SCRAPINGDOG_API_KEY when it loads, so a local run needs .env first: without this
+// Scrapingdog was silently skipped on the Mac and every arm was measured on Bright Data alone (BRO-8829).
+if (require.main === module) require('./lib/load-env.js').loadEnv(path.join(__dirname, '..'));
 const { serpQuery, calculateDateWindow, getShowInfo } = require('./lib/url-discovery');
-const { buildCensusQueries, buildCensusPlan, buildNaiveCensusQuery, censusGeoFor, DEFAULT_NAIVE_PAGES } = require('./lib/serp-review-census');
+const { buildCensusQueries, buildCensusPlan, buildNaiveCensusQuery, censusGeoFor, censusSerpOptions, DEFAULT_NAIVE_PAGES } = require('./lib/serp-review-census');
 const { acceptSerpCensusResult, normalizeReviewUrl } = require('./audit-show-review-gap.js');
 // On-disk files are indexed by the base URL rule, not the gap-candidate gate
 // (BRO-4190): a stored Show Score star stub still identifies a covered URL.
 const { classifyReviewUrl } = require('./lib/non-review-url-patterns');
 const isReviewUrl = (u) => classifyReviewUrl(u).ok;
+const { settleShowArms, isOffShowCode } = require('./lib/census-hidden-match.js');
+const { explainExclusion } = require('./lib/review-guards.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { loadEnv } = require('./lib/load-env.js');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight.js');
 const {
-  classifySample, detectProviderOutage, detectRecallRegression, outranksSameDayEntry, parseTrendJsonl,
+  armFamily, classifySample, detectProviderOutage, detectRecallRegression, outranksSameDayEntry, parseTrendJsonl,
   perArmRecall, perCategoryRecall, summarizeRun,
 } = require('./lib/census-recall.js');
 
@@ -134,10 +139,10 @@ function loadShows() {
   return Array.isArray(data) ? data : (data.shows || []);
 }
 
-/** Normalized review URLs already on disk for a show. */
-function onDiskUrls(showId) {
+/** Review files on disk for a show: {url, offShow} (offShow: not a review of this production, see isOffShowCode). */
+function onDiskReviews(showId, show = null) {
   const dir = path.join(REVIEW_TEXTS_DIR, showId);
-  const out = new Set();
+  const out = [];
   let entries;
   try { entries = fs.readdirSync(dir); } catch { return out; }
   for (const f of entries) {
@@ -145,10 +150,13 @@ function onDiskUrls(showId) {
     let rec;
     try { rec = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
     const u = rec && rec.url;
-    if (u && isReviewUrl(u)) out.add(normalizeReviewUrl(u));
+    if (u && isReviewUrl(u)) out.push({ url: normalizeReviewUrl(u), offShow: isOffShowCode(explainExclusion(rec, show, path.join(dir, f))) });
   }
   return out;
 }
+
+/** Every stored review URL of a show, flagged or not (outlet-registry-census-reconciler.js asks "was it fetched?"). */
+const onDiskUrls = (showId) => new Set(onDiskReviews(showId).map(d => d.url));
 
 /**
  * Choose the sample.
@@ -214,23 +222,27 @@ function pickShows(shows, opts = {}) {
   };
 }
 
-/** Run one arm; returns {urls:Set, raw:number, ok:boolean, error:string|null}. */
+/** Run one arm; returns {urls:Set, hidden:Array (results whose link the provider hid), raw:number, ok:boolean, error:string|null}. */
 async function runArm(show, showInfo, { query, dateRange, page, geo }) {
   const urls = new Set();
+  const hidden = [];
   try {
-    const results = await serpQuery(query, { dateRange, preferSpeed: false, page, geo });
+    // BRO-8829: censusSerpOptions resolves Google's opaque click tokens where it can; the rest come back in `hidden`.
+    const results = await serpQuery(query, censusSerpOptions({ dateRange, page, geo, hiddenRows: hidden }));
     // BRO-7162 F14: null = every provider unavailable, not an honest empty page. Counting it ok:true
-    // made an outage read as zero recall.
-    if (results === null) return { urls, raw: 0, ok: false, error: 'serp-provider-unavailable' };
-    for (const sr of results) {
+    // made an outage read as zero recall. Hidden rows mean a provider did answer.
+    if (results === null && !hidden.length) return { urls, hidden, raw: 0, ok: false, error: 'serp-provider-unavailable' };
+    for (const sr of results || []) {
       const accepted = acceptSerpCensusResult(sr, { show, showInfo });
       if (accepted) urls.add(accepted);
     }
-    return { urls, raw: results.length, ok: true, error: null };
+    return { urls, hidden, raw: (results || []).length + hidden.length, ok: true, error: null };
   } catch (e) {
-    return { urls, raw: 0, ok: false, error: (e.message || '').slice(0, 160) };
+    return { urls, hidden, raw: 0, ok: false, error: (e.message || '').slice(0, 160) };
   }
 }
+
+const openingYear = (show) => Number(String((show && show.openingDate) || '').slice(0, 4)) || null;
 
 const pct = (n, d) => (d === 0 ? 1 : Math.round((n / d) * 1000) / 1000);
 
@@ -314,36 +326,45 @@ async function main() {
 
     // Pre-#872 behavior: quoted arms, date-windowed, page 1, geo left to
     // url-discovery's "does the query contain 'West End'" heuristic.
-    const scopedUrls = new Set();
     const armDetail = [];
     const scopedQueries = buildCensusQueries(show, { creativeNames });
     for (let qi = 0; qi < scopedQueries.length; qi++) {
       const query = scopedQueries[qi];
       const r = await runArm(show, showInfo, { query, dateRange, page: 0, geo: undefined });
-      for (const u of r.urls) scopedUrls.add(u);
       // Labelled per QUERY SLOT (q0 = primary, q1 = venue-scoped, q2 =
       // people-scoped), not lumped as 'scoped'. The failure this cadence has to
       // catch is one arm dying while its siblings cover for it — a single
       // 'scoped' number cannot show that, and the run-level recall barely moves.
       armDetail.push({
         arm: `scoped-q${qi}`, query, page: 0, geo: null,
-        raw: r.raw, accepted: r.urls.size, urls: [...r.urls], ok: r.ok, error: r.error,
+        raw: r.raw, accepted: r.urls.size, urls: [...r.urls], hidden: r.hidden, ok: r.ok, error: r.error,
       });
     }
 
     // The owner's query, read N pages deep.
-    const naiveUrls = new Set();
     const naiveQuery = buildNaiveCensusQuery(show);
     for (let page = 0; page < naivePages && naiveQuery; page++) {
       const r = await runArm(show, showInfo, { query: naiveQuery, dateRange: null, page, geo });
-      for (const u of r.urls) naiveUrls.add(u);
       armDetail.push({
         arm: `naive-p${page}`, query: naiveQuery, page, geo,
-        raw: r.raw, accepted: r.urls.size, urls: [...r.urls], ok: r.ok, error: r.error,
+        raw: r.raw, accepted: r.urls.size, urls: [...r.urls], hidden: r.hidden, ok: r.ok, error: r.error,
       });
     }
 
-    const disk = onDiskUrls(show.id);
+    // One review counts once, wrong-show files count for nothing, and a result
+    // whose link Google's provider hid still counts when it is a review we know
+    // (BRO-8829, census-hidden-match.js).
+    const settled = settleShowArms({ disk: onDiskReviews(show.id, show), arms: armDetail, showTitle: show.title, showYear: openingYear(show) });
+    armDetail.forEach((rec, i) => {
+      rec.urls = settled.arms[i].urls;
+      rec.hiddenMatched = settled.arms[i].hiddenMatched;
+      rec.hiddenUnknown = settled.arms[i].hiddenUnknown.length;
+      rec.hidden = rec.hidden.map(h => ({ title: h.title, displayed_link: h.displayed_link }));
+    });
+    const urlsOf = (family) => new Set(armDetail.filter(r => armFamily(r.arm) === family).flatMap(r => r.urls));
+    const scopedUrls = urlsOf('scoped');
+    const naiveUrls = urlsOf('naive');
+    const disk = new Set(settled.disk);
     // What the pipeline currently holds is itself an arm — the one whose trend
     // the owner actually feels — so it is recorded in the same shape as the
     // SERP arms and rides the same per-arm recall + regression machinery.
@@ -372,6 +393,7 @@ async function main() {
         scoped: scopedUrls.size,
         naive: naiveUrls.size,
         onDisk: disk.size,
+        offShowOnDisk: settled.offShow, // left out: files flagged as another production, show or roundup
       },
       recall: {
         scoped: pct(inTruth(scopedUrls), truth.size),
@@ -383,11 +405,16 @@ async function main() {
       },
       newFromNaive,
       missedByCensus: [...truth].filter(u => !scopedUrls.has(u)),
+      // Read from the record itself, not from the queries built: a query builder that
+      // stops asking must not also remove the evidence that it should have asked.
+      supports: { hasVenue: !!(show.venue || show.theater), hasPeople: (show.creativeTeam || []).length > 0 },
       arms: armDetail,
     };
     report.push(row);
 
     console.log(`${show.id} (${show.title})${sample.state === 'measured' ? '' : `  [${sample.state}: ${sample.reason}]`}`);
+    const hid = armDetail.reduce((n, r) => n + (r.hidden || []).length, 0);
+    if (hid) console.log(`  ${hid} result(s) came back without a link; ${armDetail.reduce((n, r) => n + (r.hiddenMatched || 0), 0)} recognised as known reviews`);
     console.log(`  truth ${row.counts.truth} | scoped ${row.counts.scoped} (recall ${row.recall.scoped}) | naive ${row.counts.naive} (recall ${row.recall.naive}) | onDisk ${row.counts.onDisk}`);
     if (newFromNaive.length) {
       console.log(`  + ${newFromNaive.length} URL(s) ONLY the naive arm found:`);
@@ -560,4 +587,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { appendTrendEntry, onDiskUrls, pickShows, USAGE };
+module.exports = { appendTrendEntry, onDiskReviews, onDiskUrls, pickShows, runArm, USAGE };

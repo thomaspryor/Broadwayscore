@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { getAllOutlets } from '@/lib/data-reviews';
 import { generateBreadcrumbSchema, generateOutletItemListSchema, BASE_URL } from '@/lib/seo';
 import OutletIndexClient from './OutletIndexClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateMetadata(): Metadata {
   const allOutlets = getAllOutlets();
@@ -54,7 +55,7 @@ export default function OutletIndexPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, itemListSchema]) }}
       />
       <OutletIndexClient outlets={outletSummaries} totalReviews={totalReviews} />
     </>

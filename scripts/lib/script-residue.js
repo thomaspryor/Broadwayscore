@@ -142,7 +142,8 @@ function carveProse(text, ranges) {
 }
 
 const CSS_VALUEISH = /(?:^|[;\s])[a-z]+-[a-z-]+\s*:|:\s*(?:-?\d*\.?\d+(?:px|em|rem|%|pt|vh|vw)|#[0-9a-f]{3,8}|var\(|rgba?\(|none|auto|inherit)/i;
-const CSS_DECL_G = /(?:^|[;\s])(?:--[\w-]+|-?[a-z][a-z-]{2,34})\s*:\s*[^;{}]+;/g;
+// Do not consume the previous declaration's delimiter; minified rules have no spaces.
+const CSS_DECL_G = /(?:^|(?<=[;\s]))(?:--[\w-]+|-?[a-z][a-z-]{2,34})\s*:\s*[^;{}]+(?:;|$)/g;
 /**
  * Brace-balanced CSS rules ("<selector>{prop:value;...}") left in the text by a page's inline style block.
  * Needs a selector token and at least two declarations (one when the selector starts with . # @ [ :).
@@ -174,7 +175,10 @@ function findCssRanges(text) {
       const bare = tok.replace(/,$/, '');
       const prevTok = (() => { let q = bg; while (q > 0 && /\s/.test(text[q - 1])) q--; let r = q; while (r > 0 && !/[\s{}]/.test(text[r - 1])) r--; return text.slice(r, q); })();
       const atRuleName = /^[\w-]+$/.test(bare) && /^@(?:page|font-face|keyframes)$/.test(prevTok);
-      const ok = atRuleName || SEL_START.test(bare) || (decls >= 3 || bare.startsWith('style[')) && /^(?:[a-z]+\.(?:Mso|css-)[\w-]*|style\[data-emotion\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_BARE_SELECTOR.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
+      const attribute = /^[a-z]+\[[\w-]+=[\w'"-]+\](?::[\w-]+)?$/i.test(bare);
+      const classList = /^[a-z][\w-]*,[.#][\w-]+$/i.test(bare);
+      const descendant = TAGS.test(bare) && /^(?:[>+~])$|(?:^|,)[.#][\w-]+$/.test(prevTok);
+      const ok = atRuleName || attribute || classList || descendant || SEL_START.test(bare) || (decls >= 3 || bare.startsWith('style[')) && /^(?:[a-z]+\.(?:Mso|css-)[\w-]*|style\[data-emotion\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_BARE_SELECTOR.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
       if (!ok) break;
       start = bg;
       hops++;
@@ -195,6 +199,63 @@ function findCssRanges(text) {
     out.push([start, end]);
   }
   return out;
+}
+
+/** A charset-led stylesheet may retain nested wrappers after its leaf rules were stripped. */
+function findCharsetRanges(text) {
+  const ranges = [];
+  for (const m of text.matchAll(/@charset\s+["'][\w-]+["']\s*;/g)) {
+    let at = m.index + m[0].length;
+    let rules = 0;
+    // Consume only stylesheet syntax, stopping before the first prose token, even
+    // when a damaged @media block is missing its closing brace (BRO-9653).
+    for (;;) {
+      const rest = text.slice(at);
+      const wrapper = /^(?:\s+|\/\*[^]*?\*\/|[}\\]|@(?:media|(?:-webkit-)?keyframes)\b[^{};]*\{)/.exec(rest);
+      if (wrapper) { at += wrapper[0].length; continue; }
+      const rule = /^((?:[.#][\w-]+|[a-z][\w-]*\.[\w-]+|\d+(?:\.\d+)?%)[^{};]{0,240})\{([^{}]*)\}/.exec(rest);
+      if (!rule || !(rule[2].match(CSS_DECL_G) || []).length || rule[2].replace(CSS_DECL_G, '').trim()) break;
+      const selectors = rule[1].trim().split(/[\s,]+/);
+      if (!selectors.every(s => /^[>+~]$|^\d+(?:\.\d+)?%$/.test(s)
+        || /^(?:[.#][\w-]+|[a-z][\w-]*[.#][\w-]+)(?:::[\w-]+|:[\w-]+)?$/i.test(s)
+        || /^(?:span|i|div|p|a|img)(?:::[\w-]+|:[\w-]+)?$/i.test(s))) break;
+      at += rule[0].length;
+      rules++;
+    }
+    if (rules) ranges.push([m.index, at]);
+  }
+  return ranges;
+}
+
+/** Blogger leaves selectors with their declarations missing, as well as its comment RPC call. */
+function findBloggerRanges(text) {
+  const call = /\bBLOG_CMT_createIframe\(\s*(['"])https:\/\/(?:www|draft)\.blogger\.com\/rpc_relay\.html\1\s*\)\s*;?/g;
+  const ranges = [...text.matchAll(call)].map(m => [m.index, m.index + m[0].length]);
+  const css = /\.post-body\s+a\.b-tooltip-container\b/g;
+  let m;
+  while ((m = css.exec(text))) {
+    let at = m.index;
+    const token = /^(?:\.post-body\s+a\.b-tooltip-container(?::hover)?(?=[\s{}]|$)(?:\s*\{[^{}]*\})?|@media\s*\(hover:\s*hover\)|[{}\s]+)/;
+    let next;
+    while ((next = token.exec(text.slice(at)))) at += next[0].length;
+    const fragment = text.slice(m.index, at);
+    const opens = (fragment.match(/\{/g) || []).length;
+    const closes = (fragment.match(/\}/g) || []).length;
+    // A complete rule or repeated stripped selectors are widget evidence. Never
+    // pre-cut half a rule, or a lone selector mentioned in ordinary prose.
+    if (at > m.index && opens === closes && (opens || fragment.split('.post-body').length > 2)) {
+      ranges.push([m.index, at]); css.lastIndex = at;
+    }
+  }
+  return ranges;
+}
+
+/** An archive widget is identified by arrow/date/count entries, never its title alone. */
+function stripBloggerArchive(text) {
+  const arrow = String.raw`(?:[►▼]|&#(?:9658|9660);|&#x25(?:ba|bc);)(?:\s|&#160;|&nbsp;)*`;
+  const month = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
+  const archive = new RegExp(String.raw`\bBlog Archive\s+${arrow}(?:19|20)\d{2}\s*\(\d+\)\s*${arrow}${month}\s*\(\d+\)`, 'i').exec(text);
+  return archive && archive.index >= 200 ? cutRanges(text, [[archive.index, text.length]]) : text;
 }
 
 /**
@@ -327,7 +388,7 @@ function stripHtmlTail(text) {
   return text.slice(0, m.index).trim();
 }
 
-const CSS_RULE_HINT = /\{[^{}]{0,3000};[^{}]{0,3000}\}/;
+const CSS_RULE_HINT = /\{[^{}]{0,3000};[^{}]{0,3000}\}|\{\s*[a-z-]{3,35}\s*:[^{}]{1,3000}\}/;
 
 /** `text` with the [start, end) ranges replaced by a space and the whitespace tidied; the text itself when that would leave almost nothing. */
 function cutRanges(text, ranges) {
@@ -342,6 +403,14 @@ function cutRanges(text, ranges) {
 /** Cut code regions out of `text`. Returns the same string when nothing is cut. */
 function stripScriptResidue(text) {
   if (typeof text !== 'string' || text.length < 120) return text;
+  // Word exports can leave just the comment banner and a single section rule.
+  // Match only this specific fragment so an unterminated banner cannot eat prose.
+  // Closed banners belong to findCssRanges, including both comment delimiters.
+  const wordStub = /<!--\s*\/\*\s*(?:Font|Style|List) Definitions\b(?!\s*\*\/)(?:\s+(?:a:link,\s*a:visited,\s*)?div\.(?:Word)?Section\d+\s*\{\s*page\s*:\s*(?:Word)?Section\d+\s*;\s*\})?(?:\s*-->)?/g;
+  const wordRanges = [...text.matchAll(wordStub)].map(m => [m.index, m.index + m[0].length]);
+  const templateRanges = unionRanges(wordRanges.concat(findBloggerRanges(text), findCharsetRanges(text)));
+  if (templateRanges.length) text = cutRanges(text, templateRanges);
+  text = stripBloggerArchive(text);
   if (countScriptMarkers(text) < 3) {
     // CSS-only residue (a Word "Style Definitions" block, a WSJ emotion style tag) carries 1-2 markers (BRO-9650).
     if (CSS_RULE_HINT.test(text)) {

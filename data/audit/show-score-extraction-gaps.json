@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-20T19:43:58.939Z",
+    "generatedAt": "2026-12-27T20:15:02.986Z",
     "description": "Per-show critic-review extraction gaps (extracted < page-stated count). See scripts/fetch-aggregator-pages.ts carousel-scroll logic."
   },
-  "totalGaps": 377,
-  "errorSeverity": 264,
-  "warningSeverity": 113,
+  "totalGaps": 372,
+  "errorSeverity": 261,
+  "warningSeverity": 111,
   "gaps": [
     {
       "showId": "1776-2022",
@@ -890,15 +890,6 @@
       "severity": "error"
     },
     {
-      "showId": "friends-the-musical-parody-off-broadway-2022",
-      "category": "off-broadway",
-      "expected": 9,
-      "extracted": 8,
-      "gap": 1,
-      "ratio": 0.89,
-      "severity": "warning"
-    },
-    {
       "showId": "frozen-2018",
       "category": "broadway",
       "expected": 62,
@@ -959,15 +950,6 @@
       "extracted": 8,
       "gap": 39,
       "ratio": 0.17,
-      "severity": "error"
-    },
-    {
-      "showId": "girl-from-the-north-country-2022",
-      "category": "broadway",
-      "expected": 27,
-      "extracted": 8,
-      "gap": 19,
-      "ratio": 0.3,
       "severity": "error"
     },
     {
@@ -1067,15 +1049,6 @@
       "extracted": 8,
       "gap": 2,
       "ratio": 0.8,
-      "severity": "warning"
-    },
-    {
-      "showId": "hallelujah-baby-off-broadway-2026",
-      "category": "off-broadway",
-      "expected": 9,
-      "extracted": 8,
-      "gap": 1,
-      "ratio": 0.89,
       "severity": "warning"
     },
     {
@@ -1193,15 +1166,6 @@
       "extracted": 8,
       "gap": 56,
       "ratio": 0.13,
-      "severity": "error"
-    },
-    {
-      "showId": "hells-kitchen-2024",
-      "category": "broadway",
-      "expected": 35,
-      "extracted": 8,
-      "gap": 27,
-      "ratio": 0.23,
       "severity": "error"
     },
     {
@@ -2318,15 +2282,6 @@
       "extracted": 8,
       "gap": 23,
       "ratio": 0.26,
-      "severity": "error"
-    },
-    {
-      "showId": "slave-play-2021",
-      "category": "broadway",
-      "expected": 27,
-      "extracted": 8,
-      "gap": 19,
-      "ratio": 0.3,
       "severity": "error"
     },
     {

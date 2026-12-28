@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { fetchPage, cleanup } = require('./lib/scraper');
 const tic = require('./lib/theatreinchicago');
-const { runDaily, saveAddedShows, drainIngestQueue, withBackfill, backfillSynopses, applySynopsisFills, SYNOPSIS_TRIED_KEY } = require('./lib/tic-daily');
+const { runDaily, saveAddedShows, drainIngestQueue, withBackfill, priorSeasonUrls, backfillSynopses, applySynopsisFills, SYNOPSIS_TRIED_KEY } = require('./lib/tic-daily');
 const { getCity, assertRunnable } = require('./lib/tic-cities');
 const { openingDateFor } = require('./tic-stage-shows');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
@@ -61,19 +61,14 @@ async function stageAndAdd() {
   const live = only ? [] : tic.parseListing((await fetchPage(`${CITY.base}/reviewlistings.php`)).content);
   const listing = withBackfill(live, only || backfill);
   console.log(`[tic-daily] ${listing.length} listed`);
-  let reviewUrls = null;
-  const loadReviewUrls = () => {
-    const m = new Map();
-    const r = readJson(path.join(ROOT, 'data', 'reviews.json'), {}).reviews || [];
-    for (const x of (Array.isArray(r) ? r : Object.values(r))) { if (!x || !x.url) continue; if (!m.has(x.showId)) m.set(x.showId, new Set()); m.get(x.showId).add(x.url); }
-    return m;
-  };
+  let reviewRows = null;
+  const loadReviews = () => Object.values(readJson(path.join(ROOT, 'data', 'reviews.json'), {}).reviews || []);
   const io = {
     page: async (id) => tic.parseReviewsPage((await fetchPage(tic.reviewsUrl(id, 'show', CITY.base), { skipVerify: true })).content, id, CITY.base),
     detail: async (page) => tic.parseDetailPage((await fetchPage(tic.detailUrl(page.id, page.slug, CITY.base), { skipVerify: true })).content),
     dates: (page) => openingDateFor(page),
     // URLs already ingested for a show (derived reviews.json): lets the remount check tell a new season from a late review.
-    knownUrls: (showId) => { reviewUrls = reviewUrls || loadReviewUrls(); return reviewUrls.get(showId) || new Set(); },
+    knownUrls: (row) => { reviewRows = reviewRows || loadReviews(); return priorSeasonUrls(reviewRows, row); },
   };
   const { added, topups = [], seen: nextSeen } = await runDaily({ listing, shows, seen, today, io, max: Number(arg('max', 15)), log: console.log, city: CITY });
   console.log(`[tic-daily] added ${added.length}, topped up ${topups.length}`);

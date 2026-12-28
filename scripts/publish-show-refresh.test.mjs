@@ -249,6 +249,30 @@ test('publish-show-refresh.yml: the DISABLED switch gates work steps, not the jo
   assert.ok(wf.on.workflow_dispatch.inputs.redispatched, 'opted into cron-redispatch');
 });
 
+test('BRO-10013: omit the automatic npm advisory report only during publisher setup', async () => {
+  const yaml = (await import('js-yaml')).default;
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github');
+  const read = (file) => yaml.load(fs.readFileSync(path.join(dir, file), 'utf8'));
+  const publisher = read('workflows/publish-show-refresh.yml');
+  const { publish } = publisher.jobs;
+  const setup = publish.steps.find((step) => step.name === 'Setup node');
+  const auditKeys = (scope) => Object.keys(scope.env || {}).filter((key) => key.toUpperCase() === 'NPM_CONFIG_AUDIT');
+
+  assert.equal(setup.uses, './.github/actions/setup-node');
+  assert.equal(setup.env?.NPM_CONFIG_AUDIT, 'false');
+  assert.deepEqual([publisher, publish, ...publish.steps].filter((scope) => auditKeys(scope).length), [setup]);
+
+  const action = read('actions/setup-node/action.yml');
+  const install = action.runs.steps.find((step) => step.name === 'Install dependencies');
+  assert.equal(install.run.trim(), 'npm ci', 'keep the full install and its lifecycle scripts');
+  assert.deepEqual(auditKeys(install), []);
+
+  const audit = read('workflows/audit-dependencies.yml');
+  assert.ok(audit.on.schedule.length, 'keep the dedicated dependency monitor scheduled');
+  assert.ok(Object.values(audit.jobs).some((job) =>
+    job.steps?.some((step) => /^\s*node scripts\/audit-dependencies\.js\b/m.test(step.run || ''))));
+});
+
 test('sliceCodeClosure: the slice computation\'s own imports, not every script; none in a dir without the code', (t) => {
   const c = sliceCodeClosure();
   assert.ok(Array.isArray(c), 'closure computed in the repo');

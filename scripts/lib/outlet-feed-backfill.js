@@ -10,13 +10,15 @@
  *   via "baseline"  hosts already read when the ledger was created (2026-12-19); not individually verified
  *   via "census"    outlet census (scripts/outlet-census.js) enumerates this host since --since, gaps ingested
  *   via "lookback"  poller run with --lookback-days covering the feed's life (cite the run in note)
+ *   via "replay"    recorded misses already held in the corpus, replayed through the new feed filters;
+ *                   note must state the scope and any unresolved live read (not a complete archive backfill)
  *   via "n/a"       a feed that carries no history to miss (note says why)
  */
 const fs = require('fs');
 const path = require('path');
 
 const LEDGER_PATH = path.join(__dirname, '..', '..', 'data', 'audit', 'outlet-feed-backfill.json');
-const VIAS = new Set(['baseline', 'census', 'lookback', 'n/a']);
+const VIAS = new Set(['baseline', 'census', 'lookback', 'replay', 'n/a']);
 
 function hostOf(u) {
   try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return null; }

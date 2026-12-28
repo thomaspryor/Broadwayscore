@@ -24,6 +24,7 @@ const { getAffiliateStats, fetchImpactCommissionRange, CI_FETCH_TIMEOUT_MS } = r
 const {
   computeAffiliateAccrual, daysInPriorMonth, monthsNeedingFinalization, monthRange, applyMonthFinalizations,
 } = require('./lib/revenue-accrual');
+const sharedLog = Boolean(process.env.GITHUB_ACTIONS || process.env.CI);
 
 function parseArgs(argv) {
   const a = { out: 'data/finances', dryRun: false, today: null };
@@ -48,8 +49,8 @@ async function main() {
 
   const mtdStats = await getAffiliateStats({ days: Math.max(dom, 1), retry: true, timeoutMs: CI_FETCH_TIMEOUT_MS });
   if (!impactHealthy(mtdStats)) {
-    console.error('Impact unavailable — refusing to accrue partial revenue.',
-      JSON.stringify(mtdStats.errors || []), mtdStats.impact && mtdStats.impact.reason || '');
+    console.error('Impact unavailable — refusing to accrue partial revenue.');
+    if (!sharedLog) console.error(JSON.stringify(mtdStats.errors || []), mtdStats.impact && mtdStats.impact.reason || '');
     process.exit(1);
   }
   const mtdCommission = mtdStats.totals.commission;
@@ -91,7 +92,7 @@ async function main() {
       } catch (e) {
         if (attempt === 2) {
           stuck.push(month);
-          console.error(`::error title=Affiliate revenue not finalized::${month}: ${e.message}`);
+          console.error(`::error title=Affiliate revenue not finalized::${month}: ${sharedLog ? 'Impact range fetch failed twice' : e.message}`);
         }
       }
     }
@@ -101,7 +102,9 @@ async function main() {
     next = healed.ledger;
     changes = changes.concat(healed.changes);
   }
-  for (const c of changes) console.log(`  ${c.month} affiliate $${c.amountUsd} (${c.status}) — ${c.action}`);
+  // Report progress in CI without publishing the amounts from the private ledger.
+  if (sharedLog) console.log(`Affiliate revenue changes: ${changes.length}`);
+  else for (const c of changes) console.log(`  ${c.month} affiliate $${c.amountUsd} (${c.status}) — ${c.action}`);
 
   if (args.dryRun) { console.log('[dry-run] nothing written.'); if (stuck.length) process.exit(1); return; }
   fs.mkdirSync(args.out, { recursive: true });
@@ -110,5 +113,8 @@ async function main() {
   if (stuck.length) process.exit(1); // finalized months are saved above; non-zero fails the step loudly
 }
 
-if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
+if (require.main === module) main().catch((e) => {
+  console.error(sharedLog ? 'Affiliate accrual failed. Check the private revenue ledger and provider reports.' : e.message);
+  process.exit(1);
+});
 module.exports = { parseArgs, impactHealthy };

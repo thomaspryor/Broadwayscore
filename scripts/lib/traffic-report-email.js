@@ -26,6 +26,7 @@
  * Requires env: RESEND_API_KEY, OWNER_EMAIL
  */
 const fs = require('fs');
+const { acceptedReceipt } = require('./owner-email-send');
 const { postJSON, escapeHtml, FONT } = require('./email-templates');
 const { networkName } = require('./social-report');
 
@@ -133,6 +134,14 @@ function tilesHtml(tiles) {
   if (!Array.isArray(tiles) || !tiles.length) return '';
   const tile = (t) => {
     const lines = (t.lines || []).map((l) => {
+      // BRO-9736: a {text, tone} line colours its leading figure only when tone is 'up'/'down'
+      // (outside the normal range, insight-gate.js); a plain change stays grey.
+      if (l && typeof l === 'object') {
+        const m2 = String(l.text).match(/^([+−±-]\d+%)(.*)$/);
+        const c = l.tone === 'up' ? '#047857' : l.tone === 'down' ? '#b91c1c' : null;
+        if (!m2 || !c) return `<div style="font-size:12px;color:#6b7280;">${escapeHtml(l.text)}</div>`;
+        return `<div style="font-size:12px;color:#6b7280;"><span style="color:${c};font-weight:600;">${escapeHtml(m2[1])}</span>${escapeHtml(m2[2])}</div>`;
+      }
       // Colour only the leading change figure: green up, red down.
       const m = String(l).match(/^([+−-]\d+%)(.*)$/);
       if (!m) return `<div style="font-size:12px;color:#6b7280;">${escapeHtml(l)}</div>`;
@@ -172,8 +181,53 @@ function buildHtml(md, { runUrl, tiles, images, dashboardUrl, accounts, social, 
   const dash = dashboardUrl ? `<p style="margin:16px 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="color:#2563eb;font-weight:600;">See the dashboard</a> for the full charts, 52 weeks back.</p>` : '';
   const acct = accountsHtml(accounts) + socialHtml(social) + require('./competitor-watch-section').competitorHtml(competitors);
   const safeUrl = runUrl ? attr(runUrl) : '';
-  const link = runUrl ? `<p style="margin:16px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${safeUrl}">${safeUrl}</a></p>` : '';
+  const link = runUrl ? `<p style="margin:16px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${safeUrl}">open</a></p>` : '';
   return `<div style="font-family:${FONT};font-size:14px;line-height:1.5;color:#111827;max-width:720px;">${title ? markdownToHtml(title) : ''}${block}${markdownToHtml(rest)}${acct}${dash}${link}</div>`;
+}
+
+/**
+ * The short Monday email (BRO-9736, the layout the owner approved Dec 22 2026): a short-version
+ * box, tiles that colour only unusual weeks, Google in context, the visits chart, the iPhone app,
+ * signed-in readers, then the existing Social and competitor sections, and a method footnote.
+ * `b` is scripts/lib/weekly-brief.js buildBrief output; `shareImage`/`images` are rendered charts.
+ */
+function briefHtml(b, { title, shareImage, images, social, competitors, dashboardUrl, accountsUrl, runUrl }) {
+  const p = (t, extra = '') => `<p style="margin:6px 0;${extra}">${t}</p>`;
+  const small = 'font-size:12px;color:#6b7280;';
+  const box = `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;margin:8px 0 12px;"><div style="font-weight:700;margin-bottom:4px;">The short version</div><ul style="margin:0;padding-left:18px;">${b.bullets.map((x) => `<li style="margin:3px 0;">${x}</li>`).join('')}</ul></div>`;
+  let html = `<h2 style="font-size:20px;margin:4px 0 8px;">${escapeHtml(title)}</h2>${box}${tilesHtml(b.tiles)}`;
+  // Google in context: the share chart and only the pages that call for a decision.
+  if (b.share || b.clickRows.length) {
+    html += `${H2}Google search, in context</h2>`;
+    if (b.share) html += p(`Clicks per Broadway search: ${b.share.current}, usual range ${b.share.band[0]} to ${b.share.band[1]}.`);
+    if (shareImage) html += chartsHtml([shareImage]);
+    if (b.clickRows.length) {
+      const td = 'padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:13px;';
+      html += `${H3}Pages Google shows but people skip</h3><table style="border-collapse:collapse;width:100%;"><tr><th style="${td}text-align:left;color:#6b7280;">Page</th><th style="${td}text-align:right;color:#6b7280;">Position</th><th style="${td}text-align:right;color:#6b7280;">Clicks</th><th style="${td}text-align:right;color:#6b7280;">Usual there</th></tr>`
+        + b.clickRows.map((r) => `<tr><td style="${td}">${escapeHtml(r.page)}</td><td style="${td}text-align:right;">${r.position}</td><td style="${td}text-align:right;color:#b91c1c;font-weight:600;">${r.clicks}</td><td style="${td}text-align:right;">${r.expected}</td></tr>`).join('') + '</table>';
+    }
+  }
+  if (b.actions.length) html += `${H2}Worth acting on</h2><ul style="margin:0;padding-left:20px;">${b.actions.map((x) => `<li style="margin:4px 0;">${x}</li>`).join('')}</ul>`;
+  if (images && images.length) html += `${H2}Visits per week</h2>${chartsHtml(images.slice(0, 1))}`;
+  if (b.appTiles.length || b.appLine) html += `${H2}iPhone app</h2>${tilesHtml(b.appTiles)}${b.appLine ? p(escapeHtml(b.appLine)) : ''}`;
+  if (b.readers.length) html += `${H2}Signed-in readers</h2>${tilesHtml(b.readers)}${accountsUrl ? p(`<a href="${attr(accountsUrl)}" style="${LINK}">Accounts page</a> for the daily numbers.`, small) : ''}`;
+  // Social: the one-line takeaway; every post and comment moves to the separate social email.
+  if (social && social.weekly && social.weekly.takeaway) html += `${H2}Social</h2>${p(escapeHtml(social.weekly.takeaway))}${p('Every post, comment and channel is in the weekly social email.', small)}`;
+  else if (social && social.error) html += socialHtml(social);
+  html += require('./competitor-watch-section').competitorHtml(competitors);
+  html += `<div style="margin-top:20px;border-top:1px solid #e5e7eb;padding-top:8px;">${b.footnote.map((f) => p(escapeHtml(f), small)).join('')}${p('The full report, every page and every show, is attached.', small)}</div>`;
+  if (dashboardUrl) html += p(`<a href="${attr(dashboardUrl)}" style="${LINK}font-weight:600;">See the dashboard</a> for the full charts.`);
+  if (runUrl) html += p(`Run log (for debugging only): <a href="${attr(runUrl)}">open</a>`, 'color:#9ca3af;font-size:11px;');
+  return `<div style="font-family:${FONT};font-size:14px;line-height:1.5;color:#111827;max-width:720px;">${html}</div>`;
+}
+
+/** account-dashboard.json as-is (null when absent, unreadable or older than 3 days). */
+function loadAccountsRaw(accountsPath, now = Date.now()) {
+  if (!accountsPath || !fs.existsSync(accountsPath)) return null;
+  try {
+    const d = JSON.parse(fs.readFileSync(accountsPath, 'utf8'));
+    return d.generatedAt && now - Date.parse(d.generatedAt) <= 3 * 86400000 ? d : null;
+  } catch { return null; }
 }
 
 /**
@@ -267,31 +321,8 @@ function loadSocialSection(socialPath, now = Date.now()) {
   }
 }
 
-const QUICKCHART_URL = 'https://quickchart.io/chart';
-
-/**
- * Render a Chart.js config to PNG via QuickChart's POST endpoint (no URL
- * length limit, no API key). Returns a Buffer, or null on any failure — the
- * caller then sends without that chart. `fetchImpl` is injectable for tests.
- */
-async function renderChartPng(config, { width = 640, height = 260, timeoutMs = 15000, fetchImpl = fetch } = {}) {
-  try {
-    const res = await fetchImpl(QUICKCHART_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chart: config, width, height, backgroundColor: 'white', devicePixelRatio: 2, format: 'png' }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!res.ok) { console.error(`[email] QuickChart ${res.status}; sending without this chart`); return null; }
-    const buf = Buffer.from(await res.arrayBuffer());
-    // PNG signature check: an error page with a 200 must not go out as a broken image.
-    if (buf.length < 100 || buf.readUInt32BE(0) !== 0x89504e47) { console.error('[email] QuickChart returned a non-PNG body; sending without this chart'); return null; }
-    return buf;
-  } catch (e) {
-    console.error(`[email] QuickChart unreachable (${e.message}); sending without this chart`);
-    return null;
-  }
-}
+// renderChartPng lives in quickchart.js (no env or secret reads), so light emails can use it alone.
+const { renderChartPng } = require('./quickchart');
 
 /** Render the charts in traffic-metrics.json → { images: [{cid, alt}], attachments: [...] }. */
 async function renderCharts(charts, opts = {}) {
@@ -343,10 +374,12 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   // The GA-style block is optional: an older artifact (or a failed metrics
   // write) still sends the plain summary.
   let tiles = null;
+  let metricsJson = null;
   let charts = { images: [], attachments: [] };
   if (metricsPath && fs.existsSync(metricsPath)) {
     try {
       const m = JSON.parse(fs.readFileSync(metricsPath, 'utf8'));
+      metricsJson = m;
       tiles = m.tiles;
       charts = await renderCharts(m.charts);
     } catch (e) { console.error(`[email] metrics at ${metricsPath} unreadable (${e.message}); sending without tiles`); }
@@ -358,23 +391,91 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   if (extras) { body = X.insertExtras(body, extras); tiles = X.mergeTiles(tiles, extras); }
   const competitors = require('./competitor-watch-section').loadCompetitorSection(competitorsPath);
   subject = `${subjectPrefix}${subject}`;
-  const html = require('./email-type-floor.js').enforceTypeFloor(buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social, competitors }));
+  let html = null;
+  const extraAttachments = [];
+  const ds = ((((metricsJson || {}).charts || {}).weekly || {}).data || {});
+  // The visits series must end on the same Monday as every other number in the brief.
+  const visitsAligned = extras && extras.week && ds.labels && ds.labels.length
+    && ds.labels[ds.labels.length - 1] === new Date(`${extras.week.start}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const wantsSite = Boolean(extrasPath); // the Monday run always asks for the website numbers
+  let olderWhy = !wantsSite ? null : !extras ? 'the numbers file is missing or out of date' : !extras.brief ? 'the numbers step crashed' : extras.brief.error || (extras.brief.site ? extras.brief.site.error : 'no website numbers'); // why the older layout is going out
+  if (extras && extras.brief && extras.brief.site && !extras.brief.site.error) try {
+    // BRO-9736: website first, then people. Any fault falls back to the short layout below.
+    const M = require('./monday-report');
+    const H = require('./traffic-report-human');
+    const shows = H.loadShows();
+    const raw = loadAccountsRaw(accountsPath);
+    const m = M.buildMondayReport({ week: extras.week, ...extras.brief, accountTotal: raw && raw.accounts ? raw.accounts.total : null, // Only once Sunday has ended in New York: an older file holds half a day of it.
+      signups: raw && raw.generatedAt && require('./monday-report-gather').nyDay(raw.generatedAt) > extras.week.end ? raw.nyDaily : null, pageName: (path) => H.pageName(path, shows).replace(/^the /, '').replace(/ page$/, '').replace(/^./, (c) => c.toUpperCase()) });
+    const img = {}; const files = [];
+    for (const [k, c] of Object.entries(m.charts)) {
+      const png = await renderChartPng(c.config, { width: 420, height: c.height });
+      if (png) { img[k] = `monday-${k}`; files.push({ filename: `monday-${k}.png`, content: png.toString('base64'), content_id: `monday-${k}` }); }
+    }
+    const links = (dashboardUrl ? `<p style="margin:12px 0 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="${LINK}">Full dashboard</a>${accountsUrl ? ` · <a href="${attr(accountsUrl)}" style="${LINK}">Accounts page</a>` : ''}</p>` : '')
+      + (runUrl ? `<p style="margin:6px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${attr(runUrl)}">open</a></p>` : '');
+    html = M.wrap(M.assertClean(m.html(img)) + (social && social.error ? socialHtml(social) : '') + require('./competitor-watch-section').competitorHtml(competitors) + m.foot + links);
+    subject = `${subjectPrefix}${m.subject}`;
+    charts = { images: Object.values(img), attachments: [] };
+    extraAttachments.push(...files, { filename: 'traffic-summary.md', content: Buffer.from(body).toString('base64') });
+  } catch (e) {
+    console.error(`[email] website-and-people layout failed (${e.message}); trying the short layout`);
+    olderWhy = `the new layout failed: ${e.message}`;
+    html = null; extraAttachments.length = 0;
+  }
+  if (!html && extras && extras.brief && !extras.brief.error && metricsJson) try {
+    // BRO-9736: the short layout. The long human summary goes into the attachment.
+    const H = require('./traffic-report-human');
+    const shows = H.loadShows();
+    const sets = ds.datasets || [];
+    if (!visitsAligned) console.error('[email] visits chart does not end on the brief week; leaving the visits tile out');
+    const b = require('./weekly-brief').buildBrief({
+      week: extras.week, visits: visitsAligned && sets[0] ? sets[0].data.slice(-9) : null,
+      tickets: extras.brief.tickets, search: extras.brief.search, app: extras.brief.app,
+      accounts: loadAccountsRaw(accountsPath), pageName: (path) => H.pageName(path, shows).replace(/^the /, '').replace(/^./, (c) => c.toUpperCase()),
+    });
+    let shareImage = null;
+    const cfg = require('./weekly-brief').shareChartConfig(b.share);
+    if (cfg) {
+      const png = await renderChartPng(cfg, { height: 280 });
+      if (png) { shareImage = { cid: 'google-share', alt: 'Google clicks per Broadway search' }; extraAttachments.push({ filename: 'google-share.png', content: png.toString('base64'), content_id: 'google-share' }); }
+    }
+    const title = `Your week: ${b.weekLabel}`;
+    subject = `${subjectPrefix}${b.subject}`;
+    html = briefHtml(b, { title, shareImage, images: charts.images, social, competitors, dashboardUrl, accountsUrl, runUrl });
+    extraAttachments.push({ filename: 'traffic-summary.md', content: Buffer.from(body).toString('base64') });
+  } catch (e) {
+    // Any fault in the short layout falls back to the old one: the email must still go out.
+    console.error(`[email] short layout failed (${e.message}); sending the full layout`);
+    html = null; extraAttachments.length = 0; subject = `${subjectPrefix}${summaryPath ? buildHumanSubject(body) : buildSubject(md)}`;
+  }
+  if (!html) {
+    html = buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social, competitors });
+  }
+  if (olderWhy) {
+    console.error(`::warning::[email] older layout sent: ${olderWhy}`);
+    html = `<p style="margin:0 0 12px;font-size:14px;color:#c2410c;">The full visitor report is missing this week, so this is the older, shorter version (${escapeHtml(olderWhy)}).</p>${html}`;
+  }
+  html = require('./email-type-floor.js').enforceTypeFloor(html);
+  if (Buffer.byteLength(html) > 100000) console.error(`::warning::[email] ${Buffer.byteLength(html)} bytes: Gmail cuts emails off at 102,000, so the end will be hidden behind a link`);
+  charts.attachments.push(...extraAttachments.filter((a) => a.content_id));
   if (dryRun) {
     console.log(`[email] DRY RUN — would send "${subject}" to ${OWNER_EMAIL} (${html.length} bytes HTML, ${tiles ? tiles.length : 0} tiles, ${charts.images.length} charts, ${md.length} bytes attachment)`);
     return { sent: false, reason: 'dry-run', subject, html, attachments: charts.attachments };
   }
   try {
-    await postJSON('https://api.resend.com/emails', {
+    const receipt = await postJSON('https://api.resend.com/emails', {
       from: `${FROM_NAME} <${FROM_EMAIL}>`,
       to: [OWNER_EMAIL],
       subject,
       html,
-      attachments: [...charts.attachments, { filename: 'traffic-sources-report.md', content: Buffer.from(md).toString('base64') }],
+      attachments: [...charts.attachments, ...extraAttachments.filter((a) => !a.content_id), { filename: 'traffic-sources-report.md', content: Buffer.from(md).toString('base64') }],
     }, { Authorization: `Bearer ${RESEND_API_KEY}` });
+    if (!acceptedReceipt(receipt)) return { sent: false, reason: 'Resend acceptance unconfirmed' };
     return { sent: true, subject, to: OWNER_EMAIL };
-  } catch (e) {
-    return { sent: false, reason: `Resend API error: ${e.message}` };
+  } catch {
+    return { sent: false, reason: 'Resend API error. Check the provider history before retrying.' };
   }
 }
 
-module.exports = { sendTrafficReportEmail, accountsHtml, loadAccountsSection, socialHtml, loadSocialSection, markdownToHtml, splitReport, buildSubject, buildHumanSubject, buildHtml, tilesHtml, chartsHtml, renderChartPng, renderCharts };
+module.exports = { briefHtml, loadAccountsRaw, sendTrafficReportEmail, accountsHtml, loadAccountsSection, socialHtml, loadSocialSection, markdownToHtml, splitReport, buildSubject, buildHumanSubject, buildHtml, tilesHtml, chartsHtml, renderChartPng, renderCharts };

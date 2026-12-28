@@ -54,7 +54,7 @@ function runCollector(plan, { dryRun }) {
   const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ecr-')), 'result.json');
   const args = [path.join(__dirname, 'collect-outlet-reviews.js'), ...R.collectorArgs(plan, { resultJson: tmp, dryRun })];
   console.log(`\n$ node scripts/collect-outlet-reviews.js ${args.slice(1).join(' ')}`);
-  const res = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit', timeout: 10 * 60 * 1000 });
+  const res = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit', timeout: 5 * 60 * 1000 });
   if (res.status !== 0) console.warn(`collector exited ${res.status}${res.error ? ` (${res.error.message})` : ''}`);
   try {
     return JSON.parse(fs.readFileSync(tmp, 'utf8')).results || [];
@@ -98,10 +98,11 @@ function main() {
   const nowMs = Date.now();
   const dryRun = flag('dry-run');
   const planOnly = flag('plan-only');
-  const maxSearches = Number(arg('max-searches') || 12);
+  const maxSearches = Number(arg('max-searches') || R.MAX_SEARCHES_PER_RUN);
   // Stop starting new shows before the workflow's 30-minute timeout can kill
-  // the job mid-run (state is also saved after every show).
-  const budgetMs = Number(arg('budget-minutes') || 22) * 60 * 1000;
+  // the job mid-run (state is also saved after every show): ~4 min of setup,
+  // this budget, one last collector (5 min cap) and the pushes must all fit.
+  const budgetMs = Number(arg('budget-minutes') || 15) * 60 * 1000;
   const only = arg('cells') ? new Set(arg('cells').split(',').filter(Boolean)) : null;
 
   const loaded = R.loadRecoveryState();

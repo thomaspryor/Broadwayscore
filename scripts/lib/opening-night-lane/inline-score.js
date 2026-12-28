@@ -30,7 +30,7 @@
 const failures = require('./lane-failures');
 const trust = require('./trust-model');
 const { canonicalUrl, hasReviewSignal, PREFETCHED_PAGE } = require('./discovery');
-const { laneNonReviewReason, multiShowColumnReason, nearbyShowTitles } = require('./lane-guards');
+const { laneNonReviewReason, multiShowColumnReason, nearbyShowTitles, wrongSubjectReason } = require('./lane-guards');
 const { BODY_GATE_CHARS, MIN_SHORT_PARTIAL_CHARS } = require('../scorable-text');
 const { EXCERPT_FIELDS } = require('../excerpt-fields');
 const { getHardPaywallDomain, HARD_PAYWALL_FLOORS, SCRAPED_SOURCE_METHODS, SOFT_PAYWALL_MIN_CHARS, truncatedTierPatch } = require('../paywall-completeness');
@@ -380,6 +380,8 @@ function createInlineScoring({
     if (notAReview) return fail('score', key, new Error(`not a review: ${notAReview}`), true);
     const column = multiShowColumnReason(row, otherTitles);
     if (column) return fail('score', key, new Error(column), true);
+    const subject = wrongSubjectReason(row, show);
+    if (subject) return fail('score', key, new Error(subject), true);
     const excerpts = usableExcerpts((fetchedReview && fetchedReview.excerpts) || {});
     const ctx = { showId: row.showId, showTitle: show.title, category: show.category, venue: show.venue, type: show.type, outletId: row.outletId, outlet: row.outlet, criticName: row.criticName, publishDate: row.publishDate, url: row.url, contentTier: (fetchedReview && fetchedReview.contentTier) || 'complete', ...(fetchedReview && fetchedReview.rating ? { rating: fetchedReview.rating } : {}), ...aggregatorThumbs(fetchedReview && fetchedReview.aggregator) };
     // The excerpt is the scorer's text only when there is no page text to score: page text is scored as it always was,

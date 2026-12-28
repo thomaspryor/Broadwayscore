@@ -1,0 +1,82 @@
+{
+  "issueNumber": "bro-9879-totoro-b",
+  "planId": "a88d32b2-f700-48f8-9d39-563d7ba042a8",
+  "status": "applied",
+  "createdAt": "2026-12-26T04:47:08.724Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9879: move My Neighbour Totoro's Barbican reviews from the Gillian Lynne page onto the Barbican pages (part 2 of 2)",
+    "steps": [
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: rating labelled Barbican by its source, so it belongs to the Barbican page",
+      "BRO-9879: rating labelled Barbican by its source, so it belongs to the Barbican page",
+      "BRO-9879: rating labelled Barbican by its source, so it belongs to the Barbican page"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/counselmagazine--daniel-barnett.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2023/counselmagazine--daniel-barnett.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/thestage--unknown.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/thestage--unknown.json",
+        "description": "BRO-9879: rating labelled Barbican by its source, so it belongs to the Barbican page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/times-uk--unknown.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/times-uk--unknown.json",
+        "description": "BRO-9879: rating labelled Barbican by its source, so it belongs to the Barbican page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/london-box-office--unknown.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/london-box-office--unknown.json",
+        "description": "BRO-9879: rating labelled Barbican by its source, so it belongs to the Barbican page",
+        "overwrite": true
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T06:10:40.842Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/counselmagazine--daniel-barnett.json → my-neighbour-totoro-off-west-end-2023/counselmagazine--daniel-barnett.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/thestage--unknown.json → my-neighbour-totoro-off-west-end-2022/thestage--unknown.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/times-uk--unknown.json → my-neighbour-totoro-off-west-end-2022/times-uk--unknown.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/london-box-office--unknown.json → my-neighbour-totoro-off-west-end-2022/london-box-office--unknown.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

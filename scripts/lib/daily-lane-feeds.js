@@ -47,7 +47,11 @@ function dailyLaneFeedConfigs(configured, skipOutlets = new Set()) {
 const FILM_TV_WORDS = /\b(movies?|films?|streaming|netflix|disney\+?|hbo|hulu|prime video|apple tv\+?|peacock|box office|trailer|tv series|tv show|miniseries|season \d+)\b/i;
 const STAGE_WORDS = /\b(broadway|off-broadway|off broadway|west end|theat(?:er|re)|musical|stage|playhouse|revival|national tour)\b/i;
 // Outlets whose feed is not theater-first.
-const MIXED_TOPIC_OUTLETS = new Set(['dailybeast', 'mashable', 'josh-at-the-movies', 'new-york-notebook', 'the-contending']);
+// New York Notebook is NOT here (BRO-8742): every item is a stage review titled "*** <Show>" with a one-line
+// subtitle and no stage word, so the stage-word rule dropped all four of its 2026 press-night reviews (Rope,
+// Ms. Blakk for President, Inter Alia, Wild Rose) even after the feed read worked. Only list an outlet here when
+// its feed really carries film/TV; tests/unit/outlet-listing-nyn-first-pass.test.mjs replays NYN's real items.
+const MIXED_TOPIC_OUTLETS = new Set(['dailybeast', 'mashable', 'josh-at-the-movies', 'the-contending']);
 function looksLikeStageItem(item) {
   const headUrl = `${item.headline || ''} ${item.url || ''}`;
   if (FILM_TV_WORDS.test(headUrl)) return false;

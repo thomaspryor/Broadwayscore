@@ -289,6 +289,9 @@ const PROTECTED_FIELDS = [
   // error page, voided when real text was accepted. isIntentionalClear() keys
   // on it; lost on a rebase, the restore would resurrect the voided verdicts.
   'errorPageVerdictVoid',
+  // BRO-10085: junk page set aside with the verdicts read from it (junkPageClearedField keys on it), and the vote's stamp.
+  'junkPageSetAside',
+  'junkPageSettlement',
   'wrongAttribution',
   'wrongAttributionReason',
   'manualContentTier',
@@ -683,6 +686,7 @@ const WRONG_PRODUCTION_CLEAR_MARKERS = [
  */
 // One-shot batch clears stamp their script's bare name or a dated label instead of
 // "<file>.js" (BRO-5239): both are machine clears, so a later human flag must win.
+const { isUnstampedScriptClear, backfillClearCompanions, isVouchedBackfillRecord } = require('./unstamped-script-clear');
 const SCRIPT_CLEAR_SET_BY = new Set([
   'clear-own-venue-tour-fps-2026-10',
   'reverify-era-venue-wrongprod',
@@ -692,8 +696,9 @@ const SCRIPT_CLEAR_SET_BY = new Set([
 function isScriptWrongProductionClear(d) {
   if (!d) return false;
   const by = typeof d.wrongProductionOverrideSetBy === 'string' ? d.wrongProductionOverrideSetBy.trim() : '';
-  if (by) return /\.js\b/.test(by) || SCRIPT_CLEAR_SET_BY.has(by);
-  return d.wrongProductionManualClear !== true;
+  if (by) return (/\.js\b/.test(by) || SCRIPT_CLEAR_SET_BY.has(by)) && !isVouchedBackfillRecord(d);
+  // BRO-9994: two scripts wrote ManualClear before they signed it; each is recognisable.
+  return d.wrongProductionManualClear !== true || isUnstampedScriptClear(d);
 }
 
 /**
@@ -705,14 +710,20 @@ function isScriptWrongProductionClear(d) {
  * @returns {{retracted: string[], blockedByHumanClear: boolean}}
  */
 function retractScriptWrongProductionClear(d) {
-  const present = WRONG_PRODUCTION_CLEAR_MARKERS.filter((k) => !_isEmptyValue(d && d[k]));
+  // BRO-9994: the sitemap backfill's own humanReviewedWrongProduction:false / allowEarlyDate make
+  // the rebuild ignore the flag, so they go with its clear.
+  const companions = backfillClearCompanions(d);
+  const present = [...WRONG_PRODUCTION_CLEAR_MARKERS.filter((k) => !_isEmptyValue(d && d[k])), ...companions];
   if (present.length === 0) return { retracted: [], blockedByHumanClear: false };
   if (!isScriptWrongProductionClear(d)) return { retracted: [], blockedByHumanClear: true };
+  // A later retraction must not forget companions an earlier one dropped (_companionRetracted reads them).
+  const retractedCompanions = Array.from(new Set([...((d._previousWrongProductionClear || {}).companions || []), ...companions]));
   d._previousWrongProductionClear = {
     by: d.wrongProductionOverrideSetBy,
     at: d.wrongProductionOverrideSetAt || null,
     reason: d.wrongProductionOverrideReason || d.wrongProductionClearedNote || null,
     retractedAt: new Date().toISOString().split('T')[0],
+    ...(retractedCompanions.length ? { companions: retractedCompanions } : {}),
   };
   for (const k of present) delete d[k];
   _recordClearBreadcrumbRetraction(d, present, 'retracted script wrongProduction clear: later human flag (BRO-5000)');
@@ -1035,6 +1046,9 @@ const _wrongArticleCleared = (d) =>
 // fix-cross-outlet-attributions-fulltext.js:332, fix-playbill-bleed-attributions.js:129).
 const CLEAR_RETRACTION_FRESH_DAYS = 7;
 
+const _companionRetracted = (d, field) => d.wrongProduction === true && d[field] == null
+  && ((d._previousWrongProductionClear || {}).companions || []).includes(field);
+
 const _clearBreadcrumbRetracted = (field) => (d) => {
   if (_isEmptyValue(d.clearBreadcrumbRetracted)) return false;
   const fields = d.clearBreadcrumbRetractedFields;
@@ -1267,6 +1281,11 @@ const CLEAR_BREADCRUMBS = {
   // BRO-4998: retractScriptWrongProductionClear removes this marker too.
   // Without this entry merge mode resurrects it and refuses the fix plan.
   wrongProductionClearedNote: _clearBreadcrumbRetracted('wrongProductionClearedNote'),
+  // BRO-9994: the same retraction drops the sitemap backfill's companions.
+  // The second test has no 7-day expiry: a companion restored alone mutes the flag and no rebuild
+  // step would notice, so the retraction stands for as long as the flag does.
+  humanReviewedWrongProduction: (d) => _clearBreadcrumbRetracted('humanReviewedWrongProduction')(d) || _companionRetracted(d, 'humanReviewedWrongProduction'),
+  allowEarlyDate: (d) => _clearBreadcrumbRetracted('allowEarlyDate')(d) || _companionRetracted(d, 'allowEarlyDate'),
   // BRO-4599: retractScriptWrongShowClear deletes these; without entries the guard restores them.
   wrongShowOverride: _clearBreadcrumbRetracted('wrongShowOverride'),
   wrongShowOverrideReason: _clearBreadcrumbRetracted('wrongShowOverrideReason'),
@@ -1427,6 +1446,8 @@ function _isBreadcrumbClear(field, localData, committedData) {
   // accepted (errorPageVerdictVoid). Restore-scope only, and only while the
   // committed copy holds exactly the voided value; not a human clear.
   if (require('./error-page-verdict').isErrorPageVoidedField(field, localData, committedData)) return true;
+  // BRO-10085: the same for any junk page stored in place of a review a listing site quotes.
+  if (require('./junk-page-settlement').junkPageClearedField(field, localData, committedData)) return true;
   return _urlChangeCleared(field, localData, committedData);
 }
 
@@ -2221,6 +2242,15 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
+  // BRO-10085: a link removed with its junk page (a ticket page, another article) must not be filled back in by a
+  // listing import, which would hide the review again.
+  if (newData && newData.url && fs.existsSync(filePath)) {
+    try {
+      const onDisk = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      if (!onDisk.url && require('./junk-page-settlement').isRemovedLink(onDisk, newData.url)) newData = { ...newData, url: null };
+    } catch { /* unreadable file: nothing to compare */ }
+  }
+
   // Wrong-article write guard (BRO-4383). Text ARRIVING (new or changed fullText)
   // that never names the show and carries no cast/creative/venue evidence is a
   // different article. Recovery writers (wayback, WSJ, SERP) validate against a
@@ -2240,7 +2270,13 @@ function safeWriteReview(filePath, newData, options = {}) {
       const humanDecided = onDiskForArticle && (onDiskForArticle._locked === true || _wrongShowCleared(onDiskForArticle) || _freshWrongShowAutoClear(onDiskForArticle));
       if (show && textArriving && !humanDecided && !laneBypasses(newData, 'wrongProduction', show || {})) {
         const verdict = require('./wrong-article-screen').screenWrongArticle(newData.fullText, show);
-        if (verdict.applicable && !verdict.sparseIdentity && verdict.suspect && verdict.titleMentions === 0) {
+        const neverNamed = verdict.applicable && !verdict.sparseIdentity && verdict.suspect && verdict.titleMentions === 0;
+        // BRO-10085: a review a listing site quotes keeps standing on its quote when the fetched page is another page.
+        // The page is refused; before this, the page was stored and the review was hidden for what the page said.
+        if (require('./junk-page-settlement').refusesArrivingPage(onDiskForArticle, newData.fullText, neverNamed)) {
+          newData = require('./junk-page-settlement').withoutArrivingPage(newData, onDiskForArticle);
+          console.warn(`[review-write-guard] ${parentDirName}/${path.basename(filePath)} → fetched page refused (not the review its listing quotes)`);
+        } else if (neverNamed) {
           newData = {
             ...newData,
             wrongShow: true,
@@ -2322,7 +2358,9 @@ function safeWriteReview(filePath, newData, options = {}) {
           // executeReviewFieldEditIn has compared the on-disk value with the
           // approved plan. A previously stored breadcrumb does not make that
           // explicit, field-scoped null stale. Locks and collisions still win.
-          || (approvedClearScope(options.approvedFieldClear).includes(field) && incomingSnapshot[field] === null));
+          || (approvedClearScope(options.approvedFieldClear).includes(field) && incomingSnapshot[field] === null)
+          // BRO-10085: a junk-page clear names this exact stored value (by hash), so an older breadcrumb cannot make it stale.
+          || require('./junk-page-settlement').junkPageClearedField(field, incomingSnapshot, existing));
 
       const effectiveFields = getEffectiveProtectedFields(existing);
       for (const field of effectiveFields) {

@@ -195,5 +195,5 @@ test('rate limiter and kill switch', () => {
 
 test('critic page JSON-LD escapes < so a bio cannot close the script tag', () => {
   const src = require('node:fs').readFileSync('src/app/critics/[slug]/page.tsx', 'utf8');
-  assert.ok(/JSON\.stringify\(\[breadcrumbSchema, criticSchema, faqSchema\]\)\.replace\(\/<\/g/.test(src));
+  assert.ok(/jsonLdHtml\(\[breadcrumbSchema, criticSchema, faqSchema\]\)/.test(src));
 });

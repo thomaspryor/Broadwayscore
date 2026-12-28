@@ -15,6 +15,7 @@
 // This manifest collapses the per-show files into a single ~5MB JSON that
 // data-actors.ts can static-require, so NFT can keep data/cast/** excluded.
 // See memory/feedback_vercel_nft_dynamic_paths.md.
+require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');
 const path = require('path');

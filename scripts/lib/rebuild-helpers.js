@@ -509,20 +509,20 @@ function hardCutExcerpt(text, limit = EXCERPT_MAX_LENGTH) {
  * BRO-9064: a closing curly quote (\u201d) typed where an opening one belongs. NYT, EW and a few others ship
  * \u201dThe Graduate,\u201d with both marks closing, and the pull quote then reads as starting inside a quotation.
  * A \u201d with nothing before it (or whitespace or an opening bracket) and a letter, digit or quote mark after it
- * cannot close anything, so it is turned into \u201c. A \u201d after a letter, punctuation or a dash, or one that closes an open \u201c, is untouched.
+ * (at the very start, also before a "...", as Show Score cuts them: BRO-9879) cannot close anything, so it is turned into \u201c. A \u201d after a letter, punctuation or a dash, or one that closes an open \u201c, is untouched.
  */
 function repairStrayOpeningQuotes(text) {
   if (!text) return text;
   // Scan left to right on the OUTPUT so each balance check sees earlier repairs.
   let out = '';
   let last = 0;
-  const re = /(^|[\s(\[])\u201d(?=[A-Za-z0-9\u2018'\u201c])/g;
+  const re = /(^|[\s(\[])\u201d(?=[A-Za-z0-9\u2018'\u201c])|(^)\u201d(?=(?:\.{2,}|\u2026)\s*[A-Za-z0-9\u2018'\u201c])/g;
   let m;
   while ((m = re.exec(text))) {
     const sofar = out + text.slice(last, m.index);
     const opens = (sofar.match(/\u201c/g) || []).length;
     const closes = (sofar.match(/\u201d/g) || []).length;
-    out = sofar + m[1] + (opens > closes ? '\u201d' : '\u201c');
+    out = sofar + (m[1] || '') + (opens > closes ? '\u201d' : '\u201c');
     last = m.index + m[0].length;
   }
   return repairLeadingCloser(out + text.slice(last));

@@ -15,6 +15,7 @@ import PriceMapLazy from '@/components/box-office/PriceMapLazy';
 // Unreleased (BRO-5007): a client loader, so the tables are their own chunk and a flag-off page never fetches them.
 import BoxOfficeV2Tables from '@/components/BoxOfficeV2TablesLazy';
 import { DataStalenessBanner } from '@/components/show-cards';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 
 export const metadata: Metadata = {
@@ -91,7 +92,7 @@ export default function BoxOfficePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([faqSchema, breadcrumbSchema]) }}
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">

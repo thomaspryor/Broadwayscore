@@ -65,6 +65,10 @@ interface TicketButtonsABProps {
    * the primary ticket CTA. Only renders when splitVariant=true.
    */
   secondaryAfter?: React.ReactNode;
+  /** Short label for tight spaces; replaces "Get Tickets from $X". */
+  label?: React.ReactNode;
+  /** Which button on the page this is; analytics only. */
+  placement?: string;
 }
 
 /**
@@ -81,7 +85,7 @@ export default function TicketButtonsAB({
   buttonClassName = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-overlay hover:bg-white/10 text-gray-300 hover:text-white text-xs leading-none font-medium transition-colors border border-white/10 whitespace-nowrap flex-shrink-0",
   splitVariant = false,
   primaryButtonClassName = "w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg bg-gradient-cta text-white text-shadow-cta font-bold text-sm hover:shadow-glow-sm hover:scale-[1.01] active:scale-[0.99] transition-all whitespace-nowrap",
-  secondaryAfter,
+  secondaryAfter, label, placement,
 }: TicketButtonsABProps) {
   // undefined until the PostHog flag resolves to a string value. Rendering never
   // blocks on this resolving — sortTicketLinks() with no override already
@@ -164,9 +168,10 @@ export default function TicketButtonsAB({
       linkPosition={i}
       totalLinks={totalLinks}
       abVariant={abVariantStr}
+      placement={placement}
       className={className}
     >
-      {link.priceFrom ? `Get Tickets from ${getCurrencySymbol(showCategory, showVenue)}${link.priceFrom}` : `Get Tickets on ${link.platform}`}
+      {label ?? (link.priceFrom ? `Get Tickets from ${getCurrencySymbol(showCategory, showVenue)}${link.priceFrom}` : `Get Tickets on ${link.platform}`)}
       {withArrow && <span aria-hidden="true">→</span>}
     </TicketLink>
   );
@@ -188,6 +193,7 @@ export default function TicketButtonsAB({
       pageType={pageType}
       linkPosition={0}
       totalLinks={totalLinks}
+      placement={placement}
       className={className}
     >
       Visit Official Site

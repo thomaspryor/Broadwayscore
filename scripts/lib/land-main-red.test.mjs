@@ -184,7 +184,14 @@ test('workflow wiring: e2e-local verdict gates the land (BRO-7101)', () => {
   const msg = /MSG="([^"]*)"/.exec(gate)[1].replace(/\$BRANCH/g, 'land/x').replace(/\$WHY/g, 'the branch newly breaks 2 browser E2E test(s)');
   assert.equal(causeFromMessage(msg), 'landing refused: e2e-local');
   const alert = landJob.slice(at('Alert — landing refused'), at('Commit alert-router ledger changes'));
-  assert.match(alert, /failure\(\) && steps\.e2e_gate\.outcome == 'failure'/);
+  assert.match(alert, /failure\(\) && \(steps\.e2e_gate\.outcome == 'failure' \|\| steps\.bundle_gate\.outcome == 'failure'\)/);
   assert.match(alert, /steps\.e2e_gate\.outputs\.failed_check/);
-  assert.match(landJob.slice(at('Notify on failure')), /if: failure\(\) && steps\.refused\.outcome != 'failure' && steps\.e2e_gate\.outcome != 'failure'\n/);
+  assert.match(alert, /steps\.bundle_gate\.outputs\.failed_check/);
+  assert.match(landJob.slice(at('Notify on failure')), /if: failure\(\) && steps\.refused\.outcome != 'failure' && steps\.e2e_gate\.outcome != 'failure' && steps\.bundle_gate\.outcome != 'failure'\n/);
+  // BRO-9137: the bundle-size refusal sits between the E2E gate and the mutex,
+  // and land-timing-report.js keys its cause the same way.
+  const bundle = landJob.slice(at('Refuse on bundle-size breach (BRO-9137)'), at('Wait for the landing mutex'));
+  assert.ok(at('Refuse on new E2E failures') < at('Refuse on bundle-size breach (BRO-9137)'));
+  const bmsg = /MSG="([^"]*)"/.exec(bundle)[1].replace(/\$BRANCH/g, 'land/x').replace(/\$\{BUNDLE_REASON[^}]*\}/g, 'over the 340kB cap: /my-shows 345kB');
+  assert.equal(causeFromMessage(bmsg), 'landing refused: bundle-size');
 });

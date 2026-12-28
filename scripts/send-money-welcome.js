@@ -102,8 +102,8 @@ async function main() {
   const recentTotal = await countRecent().catch((e) => { console.log(`::warning::recent sign-up count failed (${e.message}); using the per-run guard only`); return 0; });
   const out = await w.sendWelcomes(rows, { claim, release, send: (row) => resendSend(row, apiKey), recentTotal });
   console.log(`Done: sent=${out.sent} rejected=${out.rejected} stamped=${out.stamped} lost_claim=${out.lost_claim} halted=${out.halted} recent_signups=${recentTotal} max_delay_min=${out.max_delay_min == null ? 'n/a' : out.max_delay_min} skipped=${JSON.stringify(out.skipped)}`);
-  // BRO-7704: a welcome older than 30 minutes means the sign-up kick (/api/money-welcome-wake) did not fire.
-  if (out.max_delay_min > 30) console.log(`::warning::A welcome went out ${out.max_delay_min} min after sign-up; the instant kick may be failing (see /api/money-welcome-wake logs).`);
+  // BRO-7704: a welcome older than 30 minutes means the sign-up kick (/api/money-welcome-kick, called by the database) did not fire.
+  if (out.max_delay_min > 30) console.log(`::warning::A welcome went out ${out.max_delay_min} min after sign-up; the instant kick may be failing (see /api/money-welcome-kick logs).`);
   if (out.flood) {
     console.error('FLOOD GUARD: more than ' + w.FLOOD_LIMIT + ' new sign-ups waiting in one run or created in the last ' + w.FLOOD_WINDOW_MIN + ' minutes. Nothing was sent. Check for junk sign-ups, then clear them or raise the limit.');
     process.exit(1);

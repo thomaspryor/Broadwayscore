@@ -23,6 +23,7 @@ const { dataFixesEnabled, canDispatchWorkflows } = require('./codex-data-fixes.j
 // file Codex can never land an edit to (codex-trust-ladder.js isProtectedPath).
 const { LANES, summaryHeading, parseSummaryHeading, laneOfSummary, runnerSummaryFacts, runnerSummaryText } = require('./codex-runner-grading.js');
 const TL = require('./codex-trust-ladder.js');
+const MOM = require('./mac-only-marker.js');
 
 const AUTH_MARKER = '<!-- codex-auth-v1 -->';
 // Opens every comment the runner posts when Codex could not finish a card, so
@@ -55,7 +56,7 @@ function outOfTimeBounceClass({ verdict, hasDiff, rejectRunEnd = true, raw }) {
 const BOUNCE_CLASS_RE = /^<!-- codex-bounce-class: ([a-z-]+) -->[ \t]*$/m;
 // BRO-7133: 'blocked-no-change' is a bounce where Codex changed nothing because something outside the code
 // blocks the card (a later date, another repo, the owner's Mac, telemetry or recordings that do not exist yet).
-const STRUCTURAL_BOUNCE_CLASSES = new Set(['already-fixed', 'owner-decision', 'mac-or-private', 'missing-credential', 'forbidden-files', 'blocked-no-change', 'ui-approval']);
+const STRUCTURAL_BOUNCE_CLASSES = new Set(['already-fixed', 'owner-decision', 'mac-or-private', 'missing-credential', 'forbidden-files', 'blocked-no-change', 'ui-approval', 'automation-hold']);
 const STRUCTURAL_MEMORY_MS = 60 * 24 * 3600_000;
 // Opens every runner note about a landing that leaves card items undone, so whichever
 // path settles the landing (this run, reconcileLanded, recoverOrphans) returns the card
@@ -330,6 +331,22 @@ const DATA_FILES = [
 const DATA_DIRS = ['review-texts'];
 
 /**
+ * BRO-9555: env for the Codex land check's lint-workflows gate. land-gauntlet.sh runs its
+ * live-data-lane step only when LAND_BASE is set, and that step blocks only when armed;
+ * land.yml sets both (LAND_LIVE_DATA_LANE_ARMED from a repo variable), and so does
+ * land-local-check.js (BRO-7101). The Codex check passed neither, so it skipped the step and
+ * pushed branches land.yml then refused (land/codex-bro-9452, land/codex-bro-9652, Dec 19-20).
+ * `base` is the commit the card's branch started from.
+ */
+function lintWorkflowsGateEnv(base, env = process.env) {
+  if (typeof base !== 'string' || !base.trim()) throw new Error('lintWorkflowsGateEnv: base commit required');
+  // Kill switch, as in land-local-check.js: LAND_LIVE_DATA_LANE_ARMED=0 in the runner's env (the
+  // sandbox does not inherit it, so it is read here) drops the step back to advisory.
+  const armed = typeof env.LAND_LIVE_DATA_LANE_ARMED === 'string' ? env.LAND_LIVE_DATA_LANE_ARMED : '1';
+  return { GAUNTLET_GATES: 'lint-workflows', LAND_BASE: base, LAND_LIVE_DATA_LANE_ARMED: armed };
+}
+
+/**
  * Remove a worktree's data dir whether it is the symlink provideData() made or a real
  * directory a test created while the link was dropped (land-check batches and the reviewer
  * run without it). fs.rmSync(p, {force:true}) on a real directory throws EISDIR, which
@@ -537,9 +554,12 @@ function neverLandBlock(names) {
  * Only a card with a real blocker is structural; everything unmatched stays 'genuine-failure'
  * and keeps the old time-based ban.
  */
-function classifyBounce({ envBlocked = null, blocked = null, remaining = [], report = '', uiApproval = false } = {}) {
+function classifyBounce({ envBlocked = null, blocked = null, remaining = [], report = '', uiApproval = false, held = null } = {}) {
+  // BRO-9942: the change edits a listed automation file; the whole card is held for a Claude worker. It wins
+  // over the UI hold (that note carries the visual-approval step too): the card belongs to the Claude lane either way.
+  if (held === 'automation') return 'automation-hold';
   // BRO-7636: a UI diff is held for the visual-approval route; Codex's change is not wrong, so it is no failure.
-  if (uiApproval) return 'ui-approval';
+  if (uiApproval || held === 'ui') return 'ui-approval';
   const text = [envBlocked, blocked, ...(Array.isArray(remaining) ? remaining : []), String(report || '').slice(0, 700)]
     .filter(Boolean).join('\n');
   // A pre-review block is Codex's own slip unless it touched workflows (a symlink or token material is not structural).
@@ -576,9 +596,78 @@ const bounceClassLine = (cls) => `<!-- codex-bounce-class: ${cls} -->`;
  * BRO-7639: the Todo note a bounced card gets. A UI hold whose commit reached a ref carries the
  * CODEX-UI-HOLD line (codex-ui-hold.js) that cloud-worker-pick.js prints as pick.uiHold.
  */
-function bounceTodoNote({ bounceClass, holdRef = null, why, summary }) {
-  const holdLine = holdRef ? `\n${require('./codex-ui-hold.js').uiHoldHandoffLine(holdRef)}` : '';
-  return `${BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${bounceClassLine(bounceClass)}${holdLine}\n\n${why} Findings for whoever takes it next:\n\n${summary}`;
+function bounceTodoNote({ bounceClass, holdRef = null, handoffLine = null, appendix = [], why, summary }) {
+  // One parseable hand-off line: BRO-9942's automation hold when given, else BRO-7639's UI hold ref.
+  const holdLine = handoffLine ? `\n${handoffLine}` : holdRef ? `\n${require('./codex-ui-hold.js').uiHoldHandoffLine(holdRef)}` : '';
+  const tailBlock = Array.isArray(appendix) && appendix.length ? `\n${appendix.join('\n')}` : '';
+  return `${BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${bounceClassLine(bounceClass)}${holdLine}\n\n${why} Findings for whoever takes it next:\n\n${summary}${tailBlock}`;
+}
+// Quoted text can never close the fence, nor carry a codex-land-failures line of its own (a report
+// quoting an earlier note must not be read as this card's failures).
+const fencedBlock = (text) => `\`\`\`\n${String(text).replace(/```/g, "'''").replace(/<!-- codex-land-failures:/g, '<!- codex-land-failures:')}\n\`\`\``;
+const lastChars = (text, n) => (text.length > n ? `...${text.slice(-n)}` : text);
+/**
+ * BRO-10027. One new land-check failure as the runner's report lists it: "- <file>::<name>", with
+ * the assertion text (if any) on the lines below.
+ */
+function landFailureLine(f) {
+  return `- ${f.file}::${f.name}${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`;
+}
+// The file part is any run without spaces (a route test can sit under a [slug] folder). The
+// " [testCodeFailure]" kind tag is dropped, so a timeout and an assertion are the same check.
+const LAND_FAILURE_LINE_RE = /^- (\S+?)::(.+?)(?: \[[A-Za-z]+\])?\s*$/;
+/** -> the "<file>::<name>" names in a land-check report built from landFailureLine, in order, each once. */
+function landFailureNamesIn(text) {
+  const names = [];
+  for (const line of String(text || '').split('\n')) {
+    const hit = LAND_FAILURE_LINE_RE.exec(line);
+    if (hit && !names.includes(`${hit[1]}::${hit[2]}`)) names.push(`${hit[1]}::${hit[2]}`);
+  }
+  return names;
+}
+const LAND_FAILURES_MARK_RE = /^<!-- codex-land-failures: (\[.*\]) -->$/gm;
+const LAND_FAILURES_MAX = 100; // a card with more new failures than this is a broken runner, which other alarms see
+const LAND_CHECKS_HEADING = 'have new failures on this branch that fresh main does not have';
+/**
+ * The machine-readable line a hand-back note carries when land's checks turned the card back: the
+ * full list of failing checks, taken before the note cuts the check text to its tail. ">" is
+ * written as its JSON escape, so a test name can never close the comment early. '' for no names.
+ * At most LAND_FAILURES_MAX names, each cut to 300 characters.
+ */
+function landFailuresMark(names) {
+  const list = [...new Set((Array.isArray(names) ? names : []).map((n) => String(n).slice(0, 300)))].slice(0, LAND_FAILURES_MAX);
+  return list.length ? `<!-- codex-land-failures: ${JSON.stringify(list).replace(/>/g, '\\u003e')} -->` : '';
+}
+/**
+ * The findings block of a hand-back note: Codex's report, then the check that judged it (its last
+ * 2000 characters). landFailures (names from landFailureNamesIn, only when land's checks are what
+ * rejected the card) adds the line the lane alarm reads.
+ */
+function handBackFindings({ report, verdict, checkText, landFailures = null }) {
+  const mark = landFailuresMark(landFailures);
+  return `### Codex report\n${fencedBlock(lastChars(String(report ?? ''), 2500))}\n\n### Independent check (${verdict})\n${fencedBlock(lastChars(String(checkText ?? ''), 2000))}${mark ? `\n${mark}` : ''}`;
+}
+/**
+ * -> the land checks a runner hand-back note says turned the card back ("<file>::<name>"), in
+ * order, each once; [] for any other comment. Read only from the note's codex-land-failures line
+ * (the last one, which the runner writes after the fenced blocks).
+ *
+ * legacy: also read a note written before that line existed, from its "### Independent check
+ * (REJECT)" block when that block is land's check report or was cut before its heading. A cut
+ * reviewer verdict that quotes "- a::b" lines is read the same way, so this is for replaying old
+ * notes, never for the alarm.
+ */
+function landFailureNames(body, { legacy = false } = {}) {
+  const b = String(body || '');
+  if (!b.startsWith(BOUNCED_MARKER)) return [];
+  const marks = [...b.matchAll(LAND_FAILURES_MARK_RE)];
+  if (marks.length) {
+    try { const list = JSON.parse(marks[marks.length - 1][1]); return Array.isArray(list) ? [...new Set(list.map(String))] : []; } catch { return []; }
+  }
+  if (!legacy) return [];
+  const m = /### Independent check \(REJECT\)\n```[^\n]*\n([\s\S]*?)\n```/.exec(b);
+  if (!m || !(m[1].includes(LAND_CHECKS_HEADING) || m[1].startsWith('...'))) return [];
+  return landFailureNamesIn(m[1]);
 }
 /** -> the class a bounce note records, or null for a note written before BRO-6144. */
 function bounceClassOf(body) {
@@ -665,7 +754,8 @@ function codexBouncedRecently(comments, nowMs) {
   // A full disk is the machine's fault, so it never counts toward the card's two crashes (BRO-5384).
   // BRO-8857: a REJECT the run had no time to answer with a fix round ('out-of-time') is the runner's
   // clock, not Codex failing the card, so it does not start the 14-day wait. It still counts toward
-  // BOUNCE_CAP (codexBounceCapped), so a card that keeps running out of time goes to the Claude lane.
+  // BOUNCE_CAP (codexBounceCapped), so a card that keeps running out of time goes to the Claude lane. The plain
+  // out-of-time hand-back (outOfTimeBody, BRO-9921) is the same class and counts the same way.
   return recent.some((c) => isCodexBounce(c.body) && !isPartial(c) && !unclaimed(c) && bounceClassOf(c.body) !== OUT_OF_TIME_CLASS)
     || partials.length >= PARTIAL_MAX_PER_MEMORY
     || partials.some((c) => nowMs - Date.parse(c.createdAt) < PARTIAL_MEMORY_MS)
@@ -1022,7 +1112,10 @@ function blockedParkBody({ reason, recheckAfter = null, summary = '' }) {
     `BLOCKED: ${String(reason || '').replace(/\s+/g, ' ').trim()}`,
     ...(recheckAfter ? [`RECHECK-AFTER: ${recheckAfter}`] : []),
     '',
-    'Codex changed nothing: the card is blocked outside this repo\'s code. Parked so it stops going back to Codex; a person\'s comment or a CODEX-OK line sends it back.',
+    `Codex changed nothing: the card is blocked outside this repo's code, so it does not go back to Codex. ${recheckAfter
+      ? `Next: the nightly recheck runs its check on ${recheckAfter}.`
+      // BRO-10028: this used to say a person's comment sends it back, and nobody ever came.
+      : 'Next: a Claude worker, or the 4-hourly stalled-card check (docs/cloud-routines/stalled-cards.md) when no worker can take it as written.'}`,
     '',
     summary,
   ].join('\n');
@@ -1140,13 +1233,65 @@ function filedCardId(out) {
   return m ? m[1] : null;
 }
 
+// BRO-9691: an item that only needs the Mac (a shell check, a script run) has its own lane; the owner's
+// logins, money, keys, 2FA and visual approvals stay the owner's. The Mac lane takes only a card with a safe
+// VERIFY command, so an item needs a concrete command in it, or it stays an owner park.
+const OWNER_HANDS_RE = /\bvisual approval\b|\bapprove\b|\bowner (?:must|needs? to|has to)\b|\bsign[- ]?in\b|\b2fa\b|\bpasscode\b|\bkeychain\b|\bunlock\b|\b(?:tap|click|install)\b/i;
+const MAC_SHELL_CMD_RE = /`([^`\r\n]+)`|\b((?:node|npm|npx|bash|sh)\s+[\w./=:@-]+(?:\s+(?:-[\w=.:/@-]+|[\w@-]*[./=][\w./=:@-]*))*)/;
+function macStepCommand(item) {
+  const t = String(item || '');
+  // The Mac drain only takes a card whose reason names something only the Mac has (macLaneVerdict); a bare "Mac" is cloud-fit and no lane would take it.
+  if (!MOM.MAC_WORK_RE.test(t) || !MOM.MAC_SPECIFIC_RE.test(t) || MOM.REAL_BLOCK_RE.test(t) || MOM.EXTRA_OWNER_BLOCK_RE.test(t) || OWNER_HANDS_RE.test(t)) return null;
+  const m = MAC_SHELL_CMD_RE.exec(t);
+  const cmd = m && (m[1] || m[2]).trim();
+  if (!cmd || !/^(?:node|npm|npx|bash|sh)\s/.test(cmd)) return null;
+  // Whitelist, not denylist: what is left around the command may only be filler like "On the Mac, run ... to confirm it passes".
+  const rest = t.replace(m[0], ' ').replace(/`/g, ' ').replace(new RegExp(MOM.MAC_SPECIFIC_RE.source, 'gi'), ' ');
+  if (!/^(?:[\s.,:;()-]|\b(?:on|from|the|owner'?s?|mac|studio|run|then|and|to|confirm|check|verify|that|it|they|passes|pass|again|also|once|with|in|a|terminal|shell|script)\b)*$/i.test(rest)) return null;
+  const ok = require('./verify-gate.js').evaluateVerifiability(`VERIFY: ${cmd}`, []).cmd;
+  return ok ? cmd : null;
+}
+function isPlainMacStep(item) { return macStepCommand(item) !== null; }
+
 /** linear-brain create args for the parked card that carries a partial landing's owner steps. */
 function ownerStepCardArgs(id, title, owner) {
   const short = String(title || '').replace(/\s+/g, ' ').slice(0, 70);
+  const list = Array.isArray(owner) ? owner : [];
+  // One VERIFY covers the card, so every step must resolve to the same single command.
+  if (list.length && list.every(isPlainMacStep) && new Set(list.map(macStepCommand)).size === 1) {
+    const verifyCmd = macStepCommand(list[0]);
+    return ['create', `Mac step from ${id}: ${short}`,
+      '--dispatch', '--mac-only', `plain shell step on the owner's Mac (${(MOM.MAC_SPECIFIC_RE.exec(list.join(' ')) || ['Mac'])[0]}): ${String(list[0]).replace(/\s+/g, ' ').slice(0, 120)}`,
+      '--source', 'codex-runner',
+      '--notes', [`Split from ${id} by the Codex runner (BRO-9691): Codex landed the code part; these steps only need the Mac, so the Mac lane runs them.`, '', ...list.map((x) => `- ${x}`), '', `VERIFY: ${verifyCmd}`].join('\n')];
+  }
   return ['create', `Owner step from ${id}: ${short}`,
     '--park', `needs the owner's own hands: ${String(owner[0]).replace(/\s+/g, ' ').slice(0, 120)}`,
     '--source', 'codex-runner',
     '--notes', [`Split from ${id} by the Codex runner (BRO-7133): Codex landed the code part; these steps need the owner.`, '', ...owner.map((x) => `- ${x}`)].join('\n')];
+}
+
+/**
+ * BRO-9832. Split a mixed owner-step list by kind: one Mac-lane card per distinct safe command (the plain Mac
+ * shell steps), and one parked card for everything else (owner hands, mutating or non-safe-form steps).
+ * -> [{ items, args }]; a list with no plain Mac step is one park card, exactly as ownerStepCardArgs makes it.
+ */
+function ownerStepCardPlans(id, title, owner) {
+  const list = Array.isArray(owner) ? owner : [];
+  const byCmd = new Map();
+  const rest = [];
+  for (const item of list) {
+    const cmd = macStepCommand(item);
+    if (cmd) { if (!byCmd.has(cmd)) byCmd.set(cmd, []); byCmd.get(cmd).push(item); } else rest.push(item);
+  }
+  // Distinct commands need distinct titles: linear-brain reuses an open card with the same title, which would drop the second command.
+  const plans = [...byCmd.entries()].map(([cmd, items]) => {
+    const args = ownerStepCardArgs(id, title, items);
+    if (byCmd.size > 1) args[1] = `${args[1]} [${cmd.slice(0, 60)}]`;
+    return { items, args };
+  });
+  if (rest.length) plans.push({ items: rest, args: ownerStepCardArgs(id, title, rest) });
+  return plans;
 }
 
 function codexCardFit({
@@ -1324,10 +1469,38 @@ function cardsInLocks(subjects, { nowMs = Date.now(), staleMs = Infinity } = {})
 const SWF_CARRY_MARKER = '<!-- codex-runner-swf-carry -->';
 const SWF_CARRY_MAX_MS = 3 * 24 * 3600_000;
 const SWF_PATCH_MAX_CHARS = 60_000;
+const SWF_PATCH_LABEL = 'Carried change (gzip, base64):';
+const escapeRe = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * A patch as the lines of a note block: ['', label, '```', base64 of the gzip in 100-char rows, '```'].
+ * -> null when there is no patch or its blob is over maxChars (a Linear comment holds SWF_PATCH_MAX_CHARS
+ * with a short note around it; larger would not post). One encoder for every note that carries a change
+ * (the carry notes, BRO-9942's held change).
+ */
+function encodeCarriedPatch(patch, label = SWF_PATCH_LABEL, maxChars = SWF_PATCH_MAX_CHARS) {
+  const blob = patch ? require('zlib').gzipSync(Buffer.from(String(patch))).toString('base64') : '';
+  if (!blob || blob.length > maxChars) return null;
+  return ['', label, '```', blob.match(/.{1,100}/g).join('\n'), '```'];
+}
+// What one carried block may inflate to. A comment is text anyone with board access can write, so the
+// decoder never inflates without a bound (a few KB of base64 can hold gigabytes of zeros).
+const CARRIED_PATCH_MAX_BYTES = 32 * 1024 * 1024;
+const carriedBlockRe = (label, flags) => new RegExp(`${escapeRe(label)}\\n\`\`\`\\n([A-Za-z0-9+/=\\n]+?)\\n\`\`\``, flags);
+const inflateCarried = (rows, maxBytes) => {
+  try { return require('zlib').gunzipSync(Buffer.from(rows.replace(/\n/g, ''), 'base64'), { maxOutputLength: maxBytes || CARRIED_PATCH_MAX_BYTES }).toString('utf8'); } catch { return null; }
+};
+/** Every patch a note carries under `label`, in note order (a block that does not decode, or inflates past maxBytes, is left out). */
+function decodeCarriedPatches(body, label = SWF_PATCH_LABEL, { maxBytes } = {}) {
+  return [...String(body || '').matchAll(carriedBlockRe(label, 'g'))].map((m) => inflateCarried(m[1], maxBytes)).filter((t) => t != null);
+}
+/** The first patch a note carries under `label`, or null (no block, or it does not decode). */
+function decodeCarriedPatch(body, label = SWF_PATCH_LABEL, { maxBytes } = {}) {
+  const m = String(body || '').match(carriedBlockRe(label, ''));
+  return m ? inflateCarried(m[1], maxBytes) : null;
+}
 function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudgedRuns = 1 }) {
-  const zlib = require('zlib');
-  const blob = patch ? zlib.gzipSync(Buffer.from(String(patch))).toString('base64') : '';
-  const carried = blob && blob.length <= SWF_PATCH_MAX_CHARS;
+  const block = encodeCarriedPatch(patch);
+  const carried = !!block;
   // BRO-8497: an out-of-time hand-back carries the same way, but nobody has judged the change yet.
   const head = unjudgedBefore
     ? ['## Codex runner: out of time, unjudged change carried to the next run', '',
@@ -1342,18 +1515,33 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
     `attempt: ${Number(attempt) || 1}`,
     '',
     summary || '',
-    ...(carried ? ['', 'Carried change (gzip, base64):', '```', blob.match(/.{1,100}/g).join('\n'), '```'] : []),
+    ...(carried ? block : []),
   ].join('\n');
 }
 /**
  * The Todo hand-back comment when the hard stop leaves no room for the checks or the review
- * (BRO-8497). With a committed change it is a carry note the next claim applies first; with none
- * it is the plain note.
+ * (BRO-8497). With a committed change it is a carry note the next claim applies first; with none,
+ * or after UNJUDGED_CARRY_MAX carries in a row, it is the plain note.
+ *
+ * BRO-9921: the plain note is a Codex bounce of the out-of-time class. It used to carry no marker,
+ * so nothing counted it: BRO-9571 went carry, carry, plain for 17 runs in four days and BRO-9228 for
+ * 7, each cycle ending "free for any worker, Codex included". As an out-of-time bounce one note still
+ * starts no 14-day wait (codexBouncedRecently skips the class, BRO-8857), but it counts toward
+ * BOUNCE_CAP like the REJECT that ran out of time: the second one (two full carry cycles, or any
+ * earlier Codex bounce plus one) keeps the card with the Claude lane until a person comments or a
+ * CODEX-OK line follows it. Both lanes share the cap; a CODEX-OK older than the newest bounce does
+ * not lift it. Carry notes stay outside the bounce history. `comments` is the card's history, so
+ * the note says truthfully which of the two it is.
  */
 const UNJUDGED_CARRY_MAX = 2; // a card that times out this many times in a row is redone, not resumed again
-function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0 }) {
+function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0, comments = [], nowMs = Date.now() }) {
   if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${report}`, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1 });
-  return `## Codex runner: out of time before ${outOfTime}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. The card is free for any worker, Codex included.`;
+  const note = (next) => `${BOUNCED_MARKER}\n## Codex runner: out of time before ${outOfTime}\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. ${next}`;
+  const free = 'The card is free for any worker, Codex included.';
+  const capped = codexBounceCapped([...(Array.isArray(comments) ? comments : []), { createdAt: new Date(nowMs).toISOString(), body: note(free) }], nowMs);
+  return note(capped
+    ? `Codex has now handed this card back ${BOUNCE_CAP} times or more without finishing it (running out of time counts), so it stays with the Claude lane until a person comments or a CODEX-OK line sends it back.`
+    : free);
 }
 /**
  * The carry to resume: the newest comment is a carry note under 3 days old.
@@ -1372,11 +1560,9 @@ function parseSwfCarry(comments, nowMs) {
   const km = head.match(/^kind: unjudged(?: (\d+))?$/m);
   const unjudged = !!km;
   const unjudgedRuns = km ? Number(km[1]) || 1 : 0;
-  const m = body.match(/Carried change \(gzip, base64\):\n```\n([A-Za-z0-9+/=\n]+?)\n```/);
-  let patch = null;
-  if (m) { try { patch = require('zlib').gunzipSync(Buffer.from(m[1].replace(/\n/g, ''), 'base64')).toString('utf8'); } catch { patch = null; } }
+  const patch = decodeCarriedPatch(body);
   const after = body.split(/^attempt: \d+$/m)[1] || '';
-  const findings = after.split('\nCarried change (gzip, base64):')[0].trim();
+  const findings = after.split(`\n${SWF_PATCH_LABEL}`)[0].trim();
   return { attempt, patch, findings, unjudged, unjudgedRuns };
 }
 
@@ -1385,8 +1571,11 @@ function parseSwfCarry(comments, nowMs) {
  * card's base, never trimmed (a patch without its final newline is "corrupt", and a binary hunk
  * then applies only in part). '' when git fails.
  */
-function carryPatch(cwd, base) {
-  const r = require('child_process').spawnSync('git', ['diff', '--binary', `${base}...HEAD`], { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+function carryPatch(cwd, base, { plain = false } = {}) {
+  // plain (BRO-9942's held change): every file under its own unquoted `diff --git a/P b/P` header, a rename
+  // as a delete plus an add, so a reader can match the headers against the paths git itself reports.
+  const args = plain ? ['-c', 'core.quotePath=false', 'diff', '--binary', '--no-renames', `${base}...HEAD`] : ['diff', '--binary', `${base}...HEAD`];
+  const r = require('child_process').spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : '';
 }
 
@@ -1401,6 +1590,31 @@ const LAND_CHECKS_MS = 15 * 60_000;
 function fixRoundFits({ deadlineMs, nowMs, hardEndMs, wrapUpMs, landChecksMs = LAND_CHECKS_MS }) {
   return deadlineMs - nowMs >= FIX_EXEC_MIN_MS + REVIEW_RESERVE_MS
     && hardEndMs - wrapUpMs - nowMs >= FIX_EXEC_MIN_MS + landChecksMs + REVIEW_RESERVE_MS;
+}
+/**
+ * Whether the site build (src/ diffs, BRO-7636) and the review after it still fit before the hard
+ * stop's wrap-up. BRO-9921: the gate used to add the land checks as well, although they had just
+ * finished on the line above it. With measured land checks of 25-30 min it asked for 75-80 free
+ * minutes, which a resumed carry on the 112-min lane never has once its own land checks are done:
+ * 13 of the 26 "out of time before the site build" hand-backs of Dec 11-25 2026 fit this gate.
+ */
+function siteBuildFits({ nowMs, hardEndMs, wrapUpMs, siteBuildMs }) {
+  return hardEndMs - wrapUpMs - nowMs >= siteBuildMs + REVIEW_RESERVE_MS;
+}
+/**
+ * The site-build judgement. A red build on the branch is compared with fresh main: only a failure main
+ * does not have is Codex's. `fits()` (siteBuildFits) is asked before EACH build: the comparison build is a
+ * second 20 minutes, and a gate that reserved one build let two slow ones run into the hard stop's
+ * wrap-up (BRO-9921 review). -> { failure } (null when it builds or main fails too, with baseFailure),
+ * or { outOfTime: 'before the build' | 'before the comparison build on fresh main' } with nothing more run.
+ */
+function judgeSiteBuild({ fits, buildBranch, buildBase }) {
+  if (!fits()) return { outOfTime: 'before the build' };
+  const failure = buildBranch();
+  if (!failure) return { failure: null };
+  if (!fits()) return { outOfTime: 'before the comparison build on fresh main' };
+  const baseFailure = buildBase();
+  return baseFailure ? { failure: null, baseFailure } : { failure };
 }
 /**
  * Codex exec time that still leaves the land checks and the review before `untilMs` (the hard
@@ -1934,7 +2148,7 @@ function firingThroughput(comments) {
  *  - 2+ cards crashed mid-card, at least as many as landed (disk-stopped runs excluded: lane alarm) -> warn
  * -> { status: 'pass'|'warn'|'error', message }
  */
-function runnerHealth(comments, nowMs, { windowMs = 24 * 3600_000 } = {}) {
+function runnerHealth(comments, nowMs, { windowMs = 24 * 3600_000, shared = false } = {}) {
   const recent = (Array.isArray(comments) ? comments : [])
     .filter((c) => c && /^## Codex runner \d{4}-\d{2}-\d{2}:/.test(String(c.body || ''))
       && Number.isFinite(Date.parse(c.createdAt)) && Date.parse(c.createdAt) <= nowMs && nowMs - Date.parse(c.createdAt) <= windowMs);
@@ -1957,10 +2171,10 @@ function runnerHealth(comments, nowMs, { windowMs = 24 * 3600_000 } = {}) {
     const ms = Date.parse(c.createdAt);
     if (runStoppedForDisk(f.stop) && laneOfSummary(c.body, ms) === 'cloud' && nowMs - ms <= DISK_ALARM_WINDOW_MS) diskCrashed += f.crashed; else crashed += f.crashed;
     checkUsd += f.checkUsd;
-    if (/lock/i.test(f.stop)) lockStops.push(String(c.createdAt).slice(0, 16));
+    if (/lock/i.test(f.stop)) lockStops.push(shared ? new Date(ms).toISOString().slice(0, 16) : String(c.createdAt).slice(0, 16));
   }
   // The Claude spend the Codex lane costs (its check), per card it landed (BRO-5384 savings line).
-  const spend = `, Claude check $${checkUsd.toFixed(2)}${landed ? ` ($${(checkUsd / landed).toFixed(2)} per landed card)` : ''}`;
+  const spend = shared ? '' : `, Claude check $${checkUsd.toFixed(2)}${landed ? ` ($${(checkUsd / landed).toFixed(2)} per landed card)` : ''}`;
   const facts = `${recent.length} run(s), ${landed} card(s) landed, ${crashed} crashed mid-card${diskCrashed ? ` (${diskCrashed} more on runs that stopped for disk: the lane alarm's disk-low)` : ''}${spend} in the last 24h`;
   if (lockStops.length) return { status: 'error', message: `Codex runner stopped on its run lock (${lockStops.join(', ')}): ${facts}.` };
   if (!landed) return { status: 'error', message: `Codex runner landed nothing: ${facts}.` };
@@ -2095,7 +2309,7 @@ const FULL_WORKTREE_BYTES = 1773 * 1048576;
 // BRO-8113: re-measured 2026-12-09 at 810 MiB (the audit ledgers grew), over the card's 700 MB bar. These CI-only ledgers (37 + 33 + 24 MB, appended by
 // workflows, never by a job), the 24 MB gap audit, a 13 MB stray reviews.json backup nothing reads, and the downloadable brand-kit zip (9.6 MB, linked from src/app/brand, never read; the logos beside it stay because social-autopost renders them; the social, references and badge folders are download-only output) leave a tree
 // of about 664 MiB (679,000 kB by du -sk, under 700 MB read either way). Every test that reads one skips when it is absent, as bro3887-cache-fix-acceptance already did for the spend ledger.
-const SLIM_EXCLUDED_DIRS = ['public/images/shows', 'public/images/video-reviews', 'data/video-reviews-transcripts', 'data/audit/deleted-images', 'data/audit/outlet-census-2015', 'public/brand-kit/social', 'public/brand-kit/references', 'public/brand-kit/grade-badges', 'public/brand-kit/score-badges'];
+const SLIM_EXCLUDED_DIRS = ['public/images/shows', 'public/images/video-reviews', 'data/video-reviews-transcripts', 'data/audit/deleted-images', 'data/audit/outlet-census-2015', 'data/audit/gap-recovery-attempts-archive', 'public/brand-kit/social', 'public/brand-kit/references', 'public/brand-kit/grade-badges', 'public/brand-kit/score-badges'];
 const SLIM_EXCLUDED_FILES = ['data/audit/shows-pre-backfill-2026-04-29.json', 'data/audit/shows-pre-ob-backfill-v2-2026-04-29.json'];
 // Files that CI scripts and workflows name (so the BRO-7097 "nothing reads it" guard cannot cover them) but no job writes or needs; their tests skip when absent.
 const SLIM_EXCLUDED_CI_FILES = ['public/brand-kit/broadway-scorecard-brand-kit.zip', 'data/audit/gap-recovery-attempts.jsonl', 'data/audit/scraper-spend-ledger.jsonl', 'data/audit/stage-latency.jsonl', 'data/audit/show-review-gap.json', 'data/reviews.json.pre-symlink-backup'];
@@ -2340,6 +2554,12 @@ function buildFailureNote(tailText) {
 }
 
 module.exports = {
+  handBackFindings,
+  landFailureLine,
+  landFailureNamesIn,
+  landFailuresMark,
+  LAND_CHECKS_HEADING,
+  landFailureNames,
   OUT_OF_TIME_CLASS,
   outOfTimeBounceClass,
   LAND_BLOCKED_WHY,
@@ -2393,6 +2613,10 @@ module.exports = {
   laneForLogin,
   cardsInLocks,
   SWF_CARRY_MARKER,
+  SWF_PATCH_MAX_CHARS,
+  encodeCarriedPatch,
+  decodeCarriedPatch,
+  decodeCarriedPatches,
   swfCarryBody,
   outOfTimeBody,
   UNJUDGED_CARRY_MAX,
@@ -2422,6 +2646,8 @@ module.exports = {
   REVIEW_RESERVE_MS,
   LAND_CHECKS_MS,
   fixRoundFits,
+  siteBuildFits,
+  judgeSiteBuild,
   execBudgetMs,
   resumeSkipsExec,
   cardStartMs,
@@ -2440,6 +2666,7 @@ module.exports = {
   neverLandBlock, NEVER_LAND_PREFIX, NAME_LIST_FLAGS, parseNameList,
   bounceClassFor,
   bounceClassLine,
+  isCrashNote,
   bounceTodoNote,
   waitOnlyRemaining,
   trimRemaining,
@@ -2456,6 +2683,7 @@ module.exports = {
   parseRemaining,
   DATA_FILES,
   DATA_DIRS,
+  lintWorkflowsGateEnv,
   dropDataDir,
   hasCredentialRemote,
   MAX_ATTEMPTS_SHIP_WITH_FIXES,
@@ -2482,6 +2710,8 @@ module.exports = {
   blockedParkBody,
   splitOwnerSteps,
   ownerStepCardArgs,
+  ownerStepCardPlans,
+  isPlainMacStep,
   filedCardId,
   parkOnNoChange,
   encryptAuth,

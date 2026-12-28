@@ -76,6 +76,8 @@ const KNOWN_SETTERS = [
   // shouldSkipWrongProductionAudit() before writing wrongProduction=true.
   // (added 2026-09-16, BRO-3586)
   'audit-corpus-contamination.js',
+  // BRO-9345: daily sibling-misroute heal; a person's clear or override stops both its move and its flag.
+  'heal-sibling-misroutes.js',
 ];
 
 describe('wrongProduction setter scripts honor manual-clear breadcrumb', () => {

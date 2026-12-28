@@ -1,28 +1,28 @@
 {
   "outletId": "wsj",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:37:37.410Z",
+  "generatedAt": "2026-12-27T10:04:41.536Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1505,
-    "inWindow": 1430,
+    "enumerated": 1507,
+    "inWindow": 1432,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-unmatched": 197,
-      "not-review": 1002,
+      "held-unmatched": 198,
+      "not-review": 1001,
       "gap": 8,
       "held": 26,
       "held-other-market": 5,
-      "out-of-window": 163,
-      "catalog-gap": 24,
+      "out-of-window": 167,
+      "catalog-gap": 22,
       "misfile": 2,
       "ambiguous": 1,
       "held-alt-url": 2
@@ -34,12 +34,12 @@
       "held-alt-url": 1
     },
     "recall": 0.737,
-    "recallWithCatalog": 0.452
+    "recallWithCatalog": 0.467
   },
   "seasons": {
     "2025-26": {
-      "held-unmatched": 62,
-      "not-review": 41,
+      "held-unmatched": 63,
+      "not-review": 42,
       "gap": 1,
       "held": 9,
       "held-other-market": 2,
@@ -49,18 +49,18 @@
     "2024-25": {
       "held-other-market": 1,
       "not-review": 44,
-      "held-unmatched": 43,
+      "held-unmatched": 44,
       "out-of-window": 14,
       "gap": 1,
-      "catalog-gap": 5,
+      "catalog-gap": 4,
       "held": 5
     },
     "2023-24": {
-      "out-of-window": 18,
-      "held-unmatched": 36,
-      "not-review": 39,
+      "out-of-window": 21,
+      "held-unmatched": 35,
+      "not-review": 38,
       "gap": 1,
-      "catalog-gap": 2,
+      "catalog-gap": 1,
       "held-other-market": 2,
       "held": 7
     },
@@ -75,8 +75,8 @@
       "ambiguous": 1
     },
     "2021-22": {
-      "out-of-window": 66,
-      "not-review": 484,
+      "out-of-window": 67,
+      "not-review": 483,
       "catalog-gap": 8,
       "held-unmatched": 20,
       "misfile": 1,
@@ -86,10 +86,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 518,
+    "rowsInWindow": 523,
     "heldExcludedRows": 0,
-    "notEnumerated": 35,
-    "noUrl": 1,
+    "notEnumerated": 36,
+    "noUrl": 2,
     "samples": [
       {
         "showId": "a-case-for-the-existence-of-god-off-broadway-2022",
@@ -100,6 +100,12 @@
       {
         "showId": "act-one-2014",
         "url": "http://stream.wsj.com/story/latest-headlines/SS-2-63399/SS-2-511161/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "after-miss-julie-2009",
+        "url": "https://online.wsj.com/article/SB10001424052748704597704574485933547494794.html",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -179,12 +185,6 @@
         "showId": "hangmen-2022",
         "url": "https://www.wsj.com/articles/hangmen-martin-mcdonagh-david-threlfall-gaby-french-tracie-bennett-alfie-allen-matthew-dunster-11650577471",
         "publishDate": "2022-04-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "hells-kitchen-2024",
-        "url": "https://www.wsj.com/arts-culture/theater/hells-kitchen-review-alicia-keys-musical-broadway-75f8b5c0",
-        "publishDate": "2024-04-21",
         "why": "not-enumerated"
       },
       {
@@ -290,6 +290,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-royal-family-2009",
+        "url": "https://online.wsj.com/article/SB10001424052748703298004574457001553209162.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-trip-to-bountiful-2013",
         "url": "https://online.wsj.com/article/SB10001424127887324874204578440540234119324.html",
         "publishDate": null,
@@ -300,6 +306,12 @@
         "url": "https://www.wsj.com/articles/tina-review-another-jukebox-musical-rolls-on-the-river-of-broadway-11573182000?gaa_at=eafs&gaa_n=AWEtsqdpk1Ay_n1S_F_k0hi8FJ3SLjHulKlgULDmshObifUKB5oKboUkt8zV&gaa_ts=698b9708&gaa_sig=wokVTmusAdFgBII6uR2nuMliWecVRfWmrff7-QmL70v_-otiF9Sn-PibVayyYhfEiuZGLEVDa2jlaMfXORIKOg%3D%3D",
         "publishDate": null,
         "why": "not-enumerated"
+      },
+      {
+        "showId": "title-of-show-2008",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
       },
       {
         "showId": "you-cant-take-it-with-you-2014",
@@ -482,6 +494,21 @@
     }
   ],
   "heldUnmatched": [
+    {
+      "url": "https://www.wsj.com/articles/degenerates-review-an-incel-drama-off-broadway-45c9af65",
+      "headline": "degenerates review an incel drama off broadway 45c9af65",
+      "publishDate": "2026-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "degenerates-dec-jan-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "degenerates-off-broadway-2026",
+        "degenerates-dec-jan-off-broadway-2026"
+      ]
+    },
     {
       "url": "https://www.wsj.com/articles/a-view-from-the-bridge-review-sam-rockwell-stars-in-a-tragedy-16b50bcf",
       "headline": "a view from the bridge review sam rockwell stars in a tragedy 16b50bcf",
@@ -779,7 +806,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     },
     {
@@ -1545,6 +1573,21 @@
       ]
     },
     {
+      "url": "https://www.wsj.com/articles/little-bear-ridge-road-and-endgame-review-a-tale-of-two-samuels-e3a727bb",
+      "headline": "little bear ridge road and endgame review a tale of two samuels e3a727bb",
+      "publishDate": "2025-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "little-bear-ridge-road-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "little-bear-ridge-road-2025",
+        "endgame-off-broadway-2025"
+      ]
+    },
+    {
       "url": "https://www.wsj.com/articles/lets-love-review-ethan-coens-disenchanted-evening-5d225ba7",
       "headline": "lets love review ethan coens disenchanted evening 5d225ba7",
       "publishDate": "2025-01-01",
@@ -2046,20 +2089,6 @@
         "gypsy-2003",
         "gypsy-1989",
         "gypsy-1974"
-      ]
-    },
-    {
-      "url": "https://www.wsj.com/articles/music-city-review-struggling-for-country-stardom-5191e293",
-      "headline": "music city review struggling for country stardom 5191e293",
-      "publishDate": "2024-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "music-city-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "music-city-off-broadway-2026"
       ]
     },
     {
@@ -3425,16 +3454,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.wsj.com/articles/jeff-ross-take-a-banana-for-the-ride-review-the-roastmaster-on-broadway-c0bc6dc9",
-      "headline": "jeff ross take a banana for the ride review the roastmaster on broadway c0bc6dc9",
-      "publishDate": "2025-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.wsj.com/articles/lunar-eclipse-review-off-broadway-a-field-of-fallen-dreams-a6c67c79",
       "headline": "lunar eclipse review off broadway a field of fallen dreams a6c67c79",
       "publishDate": "2025-01-01",
@@ -3467,16 +3486,6 @@
     {
       "url": "https://www.wsj.com/articles/walden-review-space-between-sisters-at-second-stage-theater-emmy-rossum-zoe-winters-fbf1b37c",
       "headline": "walden review space between sisters at second stage theater emmy rossum zoe winters fbf1b37c",
-      "publishDate": "2024-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.wsj.com/articles/our-class-review-bam-nazis-world-war-ii-poland-jewish-catholic-play-f7dac63a",
-      "headline": "our class review bam nazis world war ii poland jewish catholic play f7dac63a",
       "publishDate": "2024-01-01",
       "dateSoft": true,
       "via": null,
@@ -3756,19 +3765,6 @@
       ]
     },
     {
-      "url": "https://www.wsj.com/articles/little-bear-ridge-road-and-endgame-review-a-tale-of-two-samuels-e3a727bb",
-      "headline": "little bear ridge road and endgame review a tale of two samuels e3a727bb",
-      "publishDate": "2025-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "little-bear-ridge-road-2025",
-        "endgame-off-broadway-2025"
-      ]
-    },
-    {
       "url": "https://www.wsj.com/articles/the-book-of-memory-review-ghosts-inside-us-64a619dc",
       "headline": "the book of memory review ghosts inside us 64a619dc",
       "publishDate": "2025-01-01",
@@ -3779,6 +3775,18 @@
       "outOfWindow": [
         "ghosts-1982",
         "ghosts-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://www.wsj.com/articles/jeff-ross-take-a-banana-for-the-ride-review-the-roastmaster-on-broadway-c0bc6dc9",
+      "headline": "jeff ross take a banana for the ride review the roastmaster on broadway c0bc6dc9",
+      "publishDate": "2025-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
       ]
     },
     {
@@ -3934,6 +3942,18 @@
       ]
     },
     {
+      "url": "https://www.wsj.com/articles/music-city-review-struggling-for-country-stardom-5191e293",
+      "headline": "music city review struggling for country stardom 5191e293",
+      "publishDate": "2024-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "music-city-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://www.wsj.com/articles/the-blood-quilt-review-a-patchwork-family-drama-36a62b42",
       "headline": "the blood quilt review a patchwork family drama 36a62b42",
       "publishDate": "2024-01-01",
@@ -4005,6 +4025,18 @@
       "matched": [],
       "outOfWindow": [
         "the-marriage-of-figaro-1985"
+      ]
+    },
+    {
+      "url": "https://www.wsj.com/arts-culture/theater/woolf-works-review-american-ballet-theatres-novel-approach-ee14039a",
+      "headline": "woolf works review american ballet theatres novel approach ee14039a",
+      "publishDate": "2024-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-approach-off-broadway-2026"
       ]
     },
     {
@@ -4131,7 +4163,20 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
+      ]
+    },
+    {
+      "url": "https://www.wsj.com/articles/our-class-review-bam-nazis-world-war-ii-poland-jewish-catholic-play-f7dac63a",
+      "headline": "our class review bam nazis world war ii poland jewish catholic play f7dac63a",
+      "publishDate": "2024-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {
@@ -5172,6 +5217,18 @@
       ]
     },
     {
+      "url": "https://www.wsj.com/articles/new-guidelines-could-signal-tougher-approach-from-foreign-investment-review-body-11666303889",
+      "headline": "new guidelines could signal tougher approach from foreign investment review body 11666303889",
+      "publishDate": "2022-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-approach-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://www.wsj.com/articles/chester-bailey-review-irish-reperatory-theatre-reed-birney-ephraim-birney-joseph-dougherty-ron-lagomarsino-john-lee-beatty-brian-macdevitt-11666303039",
       "headline": "chester bailey review irish reperatory theatre reed birney ephraim birney joseph dougherty ron lagomarsino john lee beatty brian macdevitt 11666303039",
       "publishDate": "2022-01-01",
@@ -5305,7 +5362,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "kevin-off-broadway-2026"
+        "kevin-off-broadway-2026",
+        "grace-2012"
       ]
     },
     {

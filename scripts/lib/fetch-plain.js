@@ -18,6 +18,12 @@
 
 const { buildCookieHeaderForUrl } = require('./cookie-loader');
 const { isBrowserOnlyUrl } = require('./wsj-route');
+const { fetchWalkingRedirects } = require('./cookie-redirect-walk');
+
+// Sites known to renew a session by cookie plus redirect: walk from the first request, so a run
+// does not spend ~20 looping requests per article before getting there (BRO-10099). A site that
+// loops once joins the set for the rest of the process.
+const WALK_FIRST_HOSTS = new Set(['newspaper.dailymail.com']);
 
 /**
  * @param {string} url
@@ -26,7 +32,7 @@ const { isBrowserOnlyUrl } = require('./wsj-route');
  *   fetchPage keeps that on its error so a caller can tell a login wall from a
  *   broken fetch).
  */
-async function fetchWithCookiesPlain(url, { onHttpStatus = null } = {}) {
+async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = false } = {}) {
   // BRO-8813: WSJ serves this route the paywall teaser (or a 401) even with valid
   // subscriber cookies; only a logged-in real browser reads the article. Refuse it
   // here so no caller scores a teaser or reads one as a dead login.
@@ -44,26 +50,25 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null } = {}) {
     return null;
   }
 
+  const walk = WALK_FIRST_HOSTS.has(new URL(url).hostname);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
 
   try {
-    const resp = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9',
-        'Cookie': cookieHeader,
-        'Referer': referer,
-        'Sec-Fetch-Dest': 'document',
-        'Sec-Fetch-Mode': 'navigate',
-        'Sec-Fetch-Site': 'same-origin',
-        'Sec-Fetch-User': '?1',
-        'Upgrade-Insecure-Requests': '1',
-      },
-      redirect: 'follow',
-      signal: controller.signal,
-    });
+    const headers = {
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9',
+      'Referer': referer,
+      'Sec-Fetch-Dest': 'document',
+      'Sec-Fetch-Mode': 'navigate',
+      'Sec-Fetch-Site': 'same-origin',
+      'Sec-Fetch-User': '?1',
+      'Upgrade-Insecure-Requests': '1',
+    };
+    const resp = walk
+      ? await fetchWalkingRedirects(url, { headers, signal: controller.signal })
+      : await fetch(url, { headers: { ...headers, Cookie: cookieHeader }, redirect: 'follow', signal: controller.signal });
 
     clearTimeout(timeout);
 
@@ -77,10 +82,20 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null } = {}) {
       content,
       format: 'html',
       source: 'cookies-plain',
+      finalUrl: resp.url || url,
     };
   } catch (error) {
     clearTimeout(timeout);
-    console.error(`⚠️  Cookie-plain fetch failed: ${error.message}`);
+    // undici reports every network failure as "fetch failed" and keeps the reason on error.cause.
+    const reason = error.cause ? ` (${error.cause.code || error.cause.message})` : '';
+    console.error(`⚠️  Cookie-plain fetch failed: ${error.message}${reason}`);
+    // A redirect loop is a site renewing the session by cookie: only a walk that keeps cookies gets through.
+    if (/redirect count exceeded/i.test(error.cause?.message || '') && !walk) {
+      WALK_FIRST_HOSTS.add(new URL(url).hostname);
+      return fetchWithCookiesPlain(url, { onHttpStatus, _retried });
+    }
+    // A dropped connection gets one more try; an HTTP answer or our own timeout does not.
+    if (error.cause && !_retried) return fetchWithCookiesPlain(url, { onHttpStatus, _retried: true });
     return null;
   }
 }

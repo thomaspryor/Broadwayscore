@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-10107-c",
+  "planId": "63553110-f95a-4614-9328-badd1497b8b5",
+  "status": "applied",
+  "createdAt": "2026-12-28T04:31:16.794Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Stop counting the NewsBreak copy of the BroadwayWorld Tituba review twice",
+    "steps": [
+      "tituba-regional-2026/newsbreak--unknown.json: duplicateOf"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "tituba-regional-2026/newsbreak--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "broadwayworld--emily-werner.json",
+        "description": "tituba-regional-2026/newsbreak--unknown.json: duplicateOf"
+      }
+    ]
+  },
+  "executedAt": "2026-12-28T04:44:14.317Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tituba-regional-2026/newsbreak--unknown.json duplicateOf: null -> \"broadwayworld--emily-werner.json\""
+    }
+  ],
+  "executedIn": "ci"
+}

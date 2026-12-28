@@ -3,6 +3,7 @@
 import { Fragment, useState, useRef, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import LateLink from '@/components/LateLink';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useCurrentMarket } from '@/hooks/useCurrentMarket';
 import { useIsOperaDomain } from '@/hooks/useIsOperaDomain';
@@ -65,6 +66,8 @@ export default function MarketNav({ stats }: { stats: MarketStats }) {
   const isBroadway = !isWestEnd && !isOffWestEnd && !isOffBroadway && !isRegional && !isAustralia && !isTour && !isOpera && !activeHub;
   const currentMarket = isWestEnd || isOffWestEnd ? 'west-end' : 'nyc';
 
+  const logoHref = isOpera ? '/opera' : (isWestEnd || isOffWestEnd ? '/west-end' : '/');
+
   const closeDropdown = useCallback(() => setIsOpen(false), []);
   useClickOutside(dropdownRef, closeDropdown, isOpen);
 
@@ -83,7 +86,8 @@ export default function MarketNav({ stats }: { stats: MarketStats }) {
           repeat clicks on it were filed as broken UI (BRO-4739). Applies on
           every page, so a broken logo link would not show as rage clicks;
           the build and route checks cover that instead. */}
-      <Link href={isOpera ? '/opera' : (isWestEnd || isOffWestEnd ? '/west-end' : '/')} className="flex items-center shrink-0 group ph-no-rageclick">
+      {/* No prefetch of the page the visitor is already on (37kB on the homepage, BRO-9800). */}
+      <LateLink href={logoHref} prefetch={pathname === logoHref ? false : undefined} className="flex items-center shrink-0 group ph-no-rageclick">
         {isOpera ? (
           <span className="text-xs min-[360px]:text-base min-[390px]:text-lg sm:text-3xl font-extrabold text-white tracking-tight">Opera<span className="bg-gradient-to-r from-[#f0627a] to-[#c4213f] bg-clip-text text-transparent">Scorecard</span></span>
         ) : isWestEnd || isOffWestEnd ? (
@@ -92,7 +96,7 @@ export default function MarketNav({ stats }: { stats: MarketStats }) {
           <span className="text-xs min-[360px]:text-base min-[390px]:text-lg sm:text-3xl font-extrabold text-white tracking-tight">Broadway<span className="text-gradient">Scorecard</span></span>
         )}
         <span className="hidden sm:inline text-xs text-gray-400 font-normal align-super ml-0.5">™</span>
-      </Link>
+      </LateLink>
 
       {/* Market Pill */}
       <button

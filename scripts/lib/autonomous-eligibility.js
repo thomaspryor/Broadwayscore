@@ -196,6 +196,8 @@ const EXCLUDED_FILES = new Set([
   'scripts/lib/regional-venue-mismatch.js', // BRO-8643: on the scoring inclusion watchlist
   'scripts/rebuild-all-reviews.js',
   'scripts/lib/date-guard.js',
+  'scripts/lib/import-date-piles.js', // BRO-10036: on the scoring inclusion watchlist
+  'scripts/lib/run-tied-clear.js', // BRO-10036: read by import-date-piles.js and review-guards.js
   'scripts/lib/wrong-production-autoclear.js',
   'scripts/lib/show-title-years.js', // BRO-8591: scoring watchlist entry
   'scripts/lib/collected-before-previews.js',
@@ -222,6 +224,7 @@ const EXCLUDED_FILES = new Set([
   'scripts/lib/text-hash.js', // BRO-8691
   'scripts/lib/show-title-variants.js',
   'scripts/lib/prior-run-sibling.js',
+  'scripts/lib/post-loop-row-guard.js',
   'scripts/lib/cross-production-guards.js',  // BRO-5876
   'scripts/lib/domain-filters.js',  // BRO-5876
   'scripts/lib/non-review-url-patterns.js',  // BRO-5876

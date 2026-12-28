@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getShowBySlug, getTheaterBySlug, slugify } from '@/lib/data-core';
 import { formatShowDate } from '@/lib/date-utils';
+import { formatOpeningNight } from '@/lib/show-date-line';
 import { getLotteryRush } from '@/lib/data-lottery';
 import { getCriticConsensus } from '@/lib/data-guides';
 import { getAudienceBuzz } from '@/lib/data-audience';
@@ -24,6 +25,7 @@ import { getBrowseSlug } from '@/lib/browse-slugs';
 import { getCriticsTakeDisplayMode } from '../../../../scripts/lib/critics-take-display';
 import { scoreGateArg } from '@/config/scoring';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateStaticParams() {
   return getAllComparisonSlugs().map((shows) => ({ shows }));
@@ -330,7 +332,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, comparisonSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, comparisonSchema]) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -449,8 +451,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           />
           <Row
             label="Opened"
-            valueA={showA.openingDate ? formatDate(showA.openingDate) : 'TBD'}
-            valueB={showB.openingDate ? formatDate(showB.openingDate) : 'TBD'}
+            valueA={formatOpeningNight(showA) || 'TBD'}
+            valueB={formatOpeningNight(showB) || 'TBD'}
           />
           <Row
             label="Running"
@@ -544,7 +546,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
               valueA={
                 <div className="flex flex-wrap justify-center gap-1">
                   {sortedLinksA.map((link, i) => (
-                    <TicketLink key={i} showName={showA.title} showId={showA.id} showSlug={showA.slug} showStatus={showA.status} platform={link.platform} url={link.url} pageType="comparison" linkPosition={i} totalLinks={sortedLinksA.length} className="text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <TicketLink key={i} showName={showA.title} showId={showA.id} showSlug={showA.slug} showStatus={showA.status} platform={link.platform} url={link.url} pageType="comparison" linkPosition={i} totalLinks={sortedLinksA.length} className="inline-flex items-center justify-center text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
                       {link.platform}
                     </TicketLink>
                   ))}
@@ -553,7 +555,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
               valueB={
                 <div className="flex flex-wrap justify-center gap-1">
                   {sortedLinksB.map((link, i) => (
-                    <TicketLink key={i} showName={showB.title} showId={showB.id} showSlug={showB.slug} showStatus={showB.status} platform={link.platform} url={link.url} pageType="comparison" linkPosition={i} totalLinks={sortedLinksB.length} className="text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <TicketLink key={i} showName={showB.title} showId={showB.id} showSlug={showB.slug} showStatus={showB.status} platform={link.platform} url={link.url} pageType="comparison" linkPosition={i} totalLinks={sortedLinksB.length} className="inline-flex items-center justify-center text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
                       {link.platform}
                     </TicketLink>
                   ))}
@@ -785,13 +787,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
         <div className="mt-8 pt-6 border-t border-white/10">
           <h3 className="font-bold text-white text-base mb-3">More Comparisons</h3>
           <div className="flex flex-wrap gap-2">
-            <Link href="/browse/best-recent-shows" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/browse/best-recent-shows" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Best Broadway Shows
             </Link>
-            <Link href="/guides/best-broadway-musicals" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/guides/best-broadway-musicals" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Best Musicals
             </Link>
-            <Link href="/lotteries" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/lotteries" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Lottery Tickets
             </Link>
           </div>

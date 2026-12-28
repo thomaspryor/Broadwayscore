@@ -89,7 +89,7 @@ test('getDurationSuffix: a UK regional show is not "in tryout"; a US one still i
 
 // ── Show page and related shows (ship-check of BRO-5103) ────────────────────
 import { getRelatedShowsOpen, getRelatedShowsClosed } from '../../src/lib/data-core';
-import { getUkRegionalVenueCity } from '../../src/lib/market-utils';
+import { getUkRegionalVenueCity, getRegionalTitleCity, getRegionalCityLabel } from '../../src/lib/market-utils';
 
 test('isUkRegionalShow accepts the aliases the pipeline accepts', () => {
   assert.equal(isUkRegionalShow({ category: 'regional', venue: 'Sheffield Crucible, Sheffield' }), true);
@@ -110,6 +110,18 @@ test('FAQ copy names the regional city and distinguishes UK houses from US tryou
   assert.doesNotMatch(faqText(uk), /regional production/);
   assert.doesNotMatch(faqText(us), /, UK\?/);
   assert.doesNotMatch(faqText(us), /regional production/);
+});
+
+test('a UK tour is described as a tour, not as a run in the town it opened in (BRO-10023)', () => {
+  const tour = { id: 'x-uk-tour-regional-2023', slug: 'x', title: 'X', category: 'regional', venue: 'Palace Theatre, Manchester (UK and Ireland Tour)', status: 'closed', openingDate: '2023-11-11', closingDate: '2025-12-27' };
+  assert.equal(isUkRegionalShow(tour), true);
+  assert.equal(getDurationSuffix('regional', tour.venue), 'on tour');
+  assert.equal(getRegionalTitleCity(tour), 'UK Tour');
+  assert.equal(getRegionalCityLabel(tour), 'the UK and Ireland');
+  assert.equal(getRegionalCityLabel({ ...tour, venue: 'New Wimbledon Theatre, London (UK Tour)' }), 'the UK');
+  const faq = getShowFAQs(tour).map((f) => `${f.question} ${f.answer}`).join(' ');
+  assert.match(faq, /on its UK tour/);
+  assert.doesNotMatch(faq, /in Manchester|UK Tour, UK/);
 });
 
 test('related shows never mix UK flagship shows with US tryouts', () => {
@@ -202,8 +214,10 @@ test('Beyond London browse lists the entire eligible UK shelf and is registered 
 test('UK market overrides and the view-all link are wired to existing UI callers (BRO-6420)', async () => {
   const { readFileSync } = await import('node:fs');
   const layout = readFileSync('src/app/layout.tsx', 'utf8');
-  assert.match(layout, /getUkRegionalShows\(\)\.map\(show => \[show.slug, getEffectiveMarket\(show\)\]/);
-  assert.match(layout, /getAuRegionalShows\(\)\.map\(show => \[show.slug, 'au-regional'\]/);
+  const core = readFileSync('src/lib/data-core.ts', 'utf8'); // getNavShowMarkets (BRO-9809)
+  assert.match(layout, /const showMarkets = getNavShowMarkets\(\)/);
+  assert.match(core, /getUkRegionalShows\(\)\.map\(show => \[show.slug, getEffectiveMarket\(show\)\]/);
+  assert.match(core, /getAuRegionalShows\(\)\.map\(show => \[show.slug, 'au-regional'\]/);
   assert.match(layout, /<ShowMarketProvider showMarkets=\{showMarkets\}>/);
   assert.match(layout, /<MarketNav stats=\{marketStats\}/);
   const nav = readFileSync('src/components/MarketNav.tsx', 'utf8');

@@ -6,6 +6,7 @@ import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE } f
 import { DiscountTicketsTable, type DiscountShowRow } from './DiscountTicketsTable';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
 import { DataStalenessBanner } from '@/components/show-cards';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Cheap Broadway Tickets - Lotteries, Rush & Standing Room',
@@ -148,7 +149,7 @@ export default function DiscountTicketsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([faqSchema, breadcrumbSchema]) }}
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">

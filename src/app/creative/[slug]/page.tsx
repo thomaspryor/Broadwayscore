@@ -5,6 +5,7 @@ import { getPersonTonyStatsByName, getShowTonyMapByName } from '@/lib/data-tony-
 import { generateBreadcrumbSchema, generateUnifiedCreativePersonSchema, generateUnifiedCreativeFAQSchema, BASE_URL } from '@/lib/seo';
 import { isThinCreative } from '@/lib/creative-indexability';
 import UnifiedCreativeDetailClient from '@/components/creative/UnifiedCreativeDetailClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 86400;
 
@@ -61,7 +62,7 @@ export default async function UnifiedCreativeDetailPage(props: { params: Promise
     <div className="min-h-screen bg-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, personSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, personSchema, faqSchema]) }}
       />
       <UnifiedCreativeDetailClient
         profile={profile}

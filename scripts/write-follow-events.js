@@ -2,8 +2,8 @@
 /**
  * write-follow-events.js (BRO-9678)
  *
- * Records newly seen memberships of followable things (NYT Critic's Pick, a New
- * York theater, a performer) as follow_events rows, which the iOS app's
+ * Records newly seen memberships of followable things (NYT Critic's Pick, Critical
+ * Gold, new Broadway shows, a New York theater, a performer, a critic's new review) as follow_events rows, which the iOS app's
  * "followed" alert reads. The pure decision is planFollowEvents in
  * scripts/lib/follow-membership.js; the table's unique key (key, show_id) is the
  * diff, so there is no baseline file to go stale (the show_events pattern,
@@ -20,7 +20,9 @@
 
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
-const { planFollowEvents, validateMembership, SCHEMA_VERSION, BASELINE_SHOW } = require('./lib/follow-membership');
+const { planFollowEvents, validateMembership, SCHEMA_VERSION, BASELINE_SHOW, isMarkerShow } = require('./lib/follow-membership');
+const { planCriticEvents } = require('./lib/follow-critics');
+const { loadOldShowIds, mergeOldIds } = require('./lib/show-renames');
 
 const PAGE = 1000;
 const INSERT_BATCH = 1000;
@@ -66,13 +68,12 @@ async function loadMembership(baselineDone) {
 function rest(base, key) {
   const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   return {
-    /** Every recorded pair, plus when each show's site row was recorded (the freshness window). */
+    /** Every recorded pair, as `key|show_id`. */
     async existing() {
       const pairs = new Set();
-      const siteSeenAt = new Map();
       for (let offset = 0; ; offset += PAGE) {
         // limit/offset (not a Range header): an ignored header would return page one forever.
-        const res = await fetch(`${base}/rest/v1/follow_events?select=key,show_id,detected_at&order=id&limit=${PAGE}&offset=${offset}`, {
+        const res = await fetch(`${base}/rest/v1/follow_events?select=key,show_id&order=id&limit=${PAGE}&offset=${offset}`, {
           headers,
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         });
@@ -83,11 +84,8 @@ function rest(base, key) {
         }
         if (!res.ok) throw new Error(`reading follow_events failed: HTTP ${res.status}`);
         const page = await res.json();
-        for (const r of page) {
-          pairs.add(`${r.key}|${r.show_id}`);
-          if (r.key === 'site') siteSeenAt.set(r.show_id, Date.parse(r.detected_at));
-        }
-        if (page.length < PAGE) return { pairs, siteSeenAt };
+        for (const r of page) pairs.add(`${r.key}|${r.show_id}`);
+        if (page.length < PAGE) return pairs;
       }
     },
     async insert(rows) {
@@ -112,21 +110,28 @@ async function main() {
   if (!base || !key) throw new Error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set');
 
   const db = rest(base, key);
-  const { pairs: existing, siteSeenAt } = await db.existing();
+  const existing = await db.existing();
   const baselineDone = existing.has(`site|${BASELINE_SHOW}`);
   const membership = await loadMembership(baselineDone);
-  const existingSiteShows = [...siteSeenAt.keys()].filter(id => id !== BASELINE_SHOW).length;
+  const existingSiteShows = [...existing].filter(p => p.startsWith('site|') && !isMarkerShow(p.slice('site|'.length))).length;
   const invalid = validateMembership(membership, { existingSiteShows });
   if (invalid) throw new Error(`follow-membership.json looks incomplete: ${invalid}; not recording events`);
-  const plan = planFollowEvents({ existingPairs: existing, membership, siteSeenAt });
+  const oldIds = mergeOldIds(loadOldShowIds(), membership.oldIds);
+  const plan = planFollowEvents({ existingPairs: existing, membership, oldIds });
+  // Critics are planned apart, so a brake on one never silences the other.
+  const critic = planCriticEvents({ existingPairs: existing, reviews: membership.reviews, oldIds });
+  // PostgREST needs the same columns on every row of a batch.
+  plan.rows = [...plan.rows.map(r => ({ ...r, score: null })), ...critic.rows];
+  plan.alerting += critic.alerting;
+  plan.warnings.push(...critic.warnings);
 
   // Followable rows first, then the site rows, then the baseline marker: a run that dies
   // midway never marks a show "seen" before its followable rows are written, and a first
   // run is not finished until its marker is.
   const isSite = r => r.key === 'site';
-  const isMarker = r => isSite(r) && r.show_id === BASELINE_SHOW;
+  const isMarker = r => isSite(r) && isMarkerShow(r.show_id);
   const rows = [...plan.rows.filter(r => !isSite(r)), ...plan.rows.filter(r => isSite(r) && !isMarker(r)), ...plan.rows.filter(isMarker)];
-  const kinds = ['tag:', 'theater:', 'person:'].map(p => `${p.slice(0, -1)} ${plan.rows.filter(r => !r.seeded && r.key.startsWith(p)).length}`);
+  const kinds = ['tag:', 'theater:', 'person:', 'critic:'].map(p => `${p.slice(0, -1)} ${plan.rows.filter(r => !r.seeded && r.key.startsWith(p)).length}`);
   const line = `follow_events: ${existing.size} on file, ${rows.length} new, ${plan.alerting} alerting (${kinds.join(', ')})` +
     `${plan.firstRun ? ', first run: all seeded (no alerts)' : ''}${dryRun ? ' [dry run, nothing written]' : ''}`;
   console.log(line);

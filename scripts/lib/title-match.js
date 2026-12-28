@@ -279,6 +279,15 @@ const VENUE_ALIASES = [
     canonical: 'august wilson',
     matches: [/august\s*wilson\s*theat/i, /virginia\s*theat/i],
   },
+  // Theater 154 (ex-Jewish Repertory/Theatre 154) sits at 154 Christopher St, and Playbill names
+  // the venue by its address ("154 Christopher Street"). shows.json uses "Theater 154", so
+  // validate-show-venue flagged to-have-and-to-hold-off-broadway-2026 as a venue mismatch and
+  // ran audit-provisional-venues.yml red (BRO-8432, Dec 2026). Anchored: a bare "Christopher
+  // Street" or another house number on the same street must not match.
+  {
+    canonical: 'theater 154',
+    matches: [/^\s*(the\s*)?theat(?:re|er)\s*154\s*$/i, /^\s*154\s*christopher\s*(street|st\.?)\s*$/i],
+  },
   // Lincoln Center's opera house. Show Score listing titles carry the bare
   // "(The Metropolitan Opera)" parenthetical; shows.json has the full
   // "Metropolitan Opera House" (BRO-2592 parity check on live listing data —
@@ -336,6 +345,16 @@ const VENUE_ALIASES = [
     // One-way: only a venue stored as the bare "Globe Theatre" gains the full name (spokenFor); "Shakespeare's Globe" gains nothing.
     spoken: ['shakespeares globe'],
     spokenFor: /^\s*globe\s*theat(?:re|er)\s*$/i,
+  },
+  // BRO-8610: ReviewsGate's Middlemarch review (2026-12-04) heads the page "Middlemarch ... RSC, RST"; shows.json stores
+  // "Royal Shakespeare Theatre, Stratford-upon-Avon" and the provisional show has no cast or creative team, so the venue
+  // was the only proof and the comma form needs the city verbatim. The first pass fetched the page and called it "not
+  // confirmed". Spoken forms only (matches: [] leaves canonicalVenue/aliasCanonical dedup keys exactly as before).
+  {
+    canonical: 'royal shakespeare theatre',
+    matches: [],
+    spoken: ['royal shakespeare theatre', 'rsc rst'],
+    spokenFor: /^\s*royal\s+shakespeare\s+theat(?:re|er)\s*(?:,\s*stratford[\s\-‐-―]+upon[\s\-‐-―]+avon\s*(?:,\s*(?:uk|england)\s*)?)?$/i, // any dash (ship-check)
   },
 ];
 

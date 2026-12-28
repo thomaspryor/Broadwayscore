@@ -391,6 +391,32 @@ function _slugHas(pathSlug, phrase) {
 }
 
 /**
+ * BRO-8830: the slot holds a piece the content check rejected as not a review
+ * (a preview interview, a "show focus" feature) and nothing else flags it.
+ * The same critic's real review, at a different article url, used to merge
+ * into it as "no-changes" (the rejection held it out) and was never written:
+ * loureviews' 2026-10-26 Pulman & Stilgoe preview swallowed the 2026-11-07
+ * review, and the coverage probe re-reported it as a gap until a person came.
+ * Such a slot is superseded exactly like a wrongProduction/wrongShow slot.
+ */
+function isNonReviewPieceSlot(existing) {
+  return !!existing && existing.rejectionReason === 'not_a_review'
+    && existing.wrongProduction !== true && existing.wrongShow !== true;
+}
+
+/**
+ * A non-review slot a person has touched (scored, pinned, cleared, protected)
+ * is never moved: same protections as priorRunSlotSupersededBy, plus the
+ * manual clears manual-review-fields.js sets.
+ */
+function nonReviewSlotHumanHeld(existing) {
+  return existing.urlVerified === true || existing.humanReviewScore != null || !!existing.manualContentTier
+    || existing.source === 'manual-entry' || (Array.isArray(existing.protectedFields) && existing.protectedFields.length > 0)
+    || !!existing.nonReviewManualClear || !!existing.wrongArticleManualClear
+    || !!require('./human-cleared-rejection').humanClearOverridingRejection(existing, existing.rejectionReason);
+}
+
+/**
  * True when an incoming review should take over an outlet+critic slot held by
  * a flagged record about another show or production (BRO-4956).
  *
@@ -420,7 +446,8 @@ function _slugHas(pathSlug, phrase) {
  */
 function flaggedSlotSupersededBy(existing, incoming, show) {
   if (!existing || typeof existing !== 'object' || !incoming || !show) return false;
-  if (existing.wrongProduction !== true && existing.wrongShow !== true) return false;
+  const nonReviewPiece = isNonReviewPieceSlot(existing);
+  if (existing.wrongProduction !== true && existing.wrongShow !== true && !nonReviewPiece) return false;
   if (existing._locked === true || existing.urlManualOverride === true || existing.duplicateOf) return false;
   if (existing.wrongProductionManualClear || existing.wrongShowManualClear) return false;
   // A human confirmed this flag: never undo it by moving the file.
@@ -430,6 +457,22 @@ function flaggedSlotSupersededBy(existing, incoming, show) {
   if (existing.url && (_sameUrl(existing.url, inUrl) || _articleKey(existing.url) === _articleKey(inUrl))) return false;
   // Same date as the flagged record: likely the same (re-dated) article, not a second review.
   if (incoming.publishDate && existing.publishDate && String(incoming.publishDate).slice(0, 10) === String(existing.publishDate).slice(0, 10)) return false;
+  // A preview or interview comes before the review: a non-review piece is only replaced by an article
+  // dated LATER than it (both dates required), so two non-review pieces by one critic can never swap each
+  // other back and forth on re-ingest (BRO-8830). Human-held slots never move.
+  if (nonReviewPiece) {
+    // Only the same NAMED critic's review: an unresolved byline proves nothing about who wrote it (BRO-3182).
+    if (incoming.criticNamed !== true) return false;
+    if (nonReviewSlotHumanHeld(existing)) return false;
+    const { toDateMs } = require('./date-utils');
+    const inMs = incoming.publishDate ? toDateMs(incoming.publishDate) : NaN;
+    const exMs = existing.publishDate ? toDateMs(existing.publishDate) : NaN;
+    if (!Number.isFinite(inMs) || !Number.isFinite(exMs) || inMs <= exMs) return false;
+    // The replacement must say it is a review in its own url, as the interview-slot guard requires
+    // (a later feature or interview by the same critic never retires the slot).
+    const inPath = _pathOf(incoming.url);
+    if (!inPath || !REVIEW_SLUG.test(inPath)) return false;
+  }
   if (_classify(inUrl).ok !== true || isAggregatorPageUrl(inUrl)) return false;
   // A flagged non-review page keeps its own in-place url swap (BRO-4430/4431).
   if (isStaleNonReviewSlot(existing, inUrl)) return false;
@@ -545,6 +588,7 @@ module.exports = {
   isAggregatorPageUrl,
   isStaleNonReviewSlot,
   isInterviewSlotSupersededBy,
+  isNonReviewPieceSlot,
   flaggedSlotSupersededBy,
   urlOwnedByOtherCritic,
   tbDatedPage,

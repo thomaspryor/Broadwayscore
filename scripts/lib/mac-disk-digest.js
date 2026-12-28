@@ -17,6 +17,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { currentSwapHog } = require('./swap-pressure.js');
 
 function fmtGb(kb) {
   const gb = kb / 1024 / 1024;
@@ -27,12 +28,13 @@ function fmtGb(kb) {
  * Pure.
  * @param {{freeGb:number|null, worktrees:{total:number, job:number}, sizes:{label:string, kb:number}[]|null}} o
  */
-function macDiskLine({ freeGb, worktrees, sizes, floorGb }) {
+function macDiskLine({ freeGb, worktrees, sizes, floorGb, hog }) {
   const free = Number.isFinite(freeGb) ? `${freeGb}GB free` : 'free space unknown';
   // BRO-8526: below the GC's headroom floor the line leads with what is wrong.
   if (Number.isFinite(freeGb) && Number.isFinite(floorGb) && floorGb > 0 && freeGb < floorGb) {
-    let top = '';
-    if (Array.isArray(sizes) && sizes.length) top = ` Biggest: ${[...sizes].sort((a, b) => b.kb - a.kb).slice(0, 3).map((s) => `${s.label} ${fmtGb(s.kb)}`).join(', ')}.`;
+    // BRO-9646: swap held by a leaking process comes first; cleanup cannot free it.
+    let top = hog ? ` Swap ${hog.swapGb}GB (${hog.command} ${hog.memGb}GB${hog.system ? ', restart frees it' : ''}).` : '';
+    if (Array.isArray(sizes) && sizes.length) top += ` Biggest: ${[...sizes].sort((a, b) => b.kb - a.kb).slice(0, 3).map((s) => `${s.label} ${fmtGb(s.kb)}`).join(', ')}.`;
     return `LOW DISK: Mac ${freeGb}GB free < ${floorGb}GB floor after GC + cache tiers.${top}`;
   }
   const wt = `${worktrees.total} worktrees (${worktrees.job} job)`;
@@ -165,7 +167,7 @@ function postCli(argv) {
   // not drop back to the 6h throttle while the stale LOW line is still showing.
   if (!dry) fs.writeFileSync(stateFile, `${JSON.stringify({ at: new Date(now).toISOString(), attempt: true, low: Boolean(last && last.low) })}\n`);
   const repos = require('./worktree-gc-repos.js').getGcRepos().map((r) => r.path).filter((p) => fs.existsSync(p));
-  const line = macDiskLine({ ...collectMacDisk({ repos: repos.length ? repos : [main] }), floorGb });
+  const line = macDiskLine({ ...collectMacDisk({ repos: repos.length ? repos : [main] }), floorGb, hog: currentSwapHog() });
   const sha = git('rev-parse', 'origin/main');
   const desc = statusDescription(line);
   if (dry) { console.log(`mac/disk (dry-run) would post on ${sha.slice(0, 10)}: ${desc}`); return 0; }

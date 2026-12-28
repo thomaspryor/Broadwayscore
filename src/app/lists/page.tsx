@@ -17,6 +17,7 @@ import { getGoldListSeasons, getSeasonsForList } from '@/lib/data-gold-list-badg
 import { GoldListBadge } from '@/components/gold-list/GoldListBadge';
 import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Gold Lists: Broadway & West End',
@@ -105,7 +106,7 @@ export default function GoldListsIndex() {
     <>
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }}
     />
     <div className="min-h-screen bg-surface">
       <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
@@ -151,7 +152,7 @@ export default function GoldListsIndex() {
               <Link
                 key={season}
                 href={`/lists/critical-gold/${season}`}
-                className="px-3 py-1.5 rounded-lg bg-surface-overlay border border-white/5 text-sm text-gray-300 hover:text-white hover:border-white/15 transition-colors"
+                className="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-overlay border border-white/5 text-sm text-gray-300 hover:text-white hover:border-white/15 transition-colors"
               >
                 {season}
               </Link>

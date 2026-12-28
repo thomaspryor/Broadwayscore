@@ -5,11 +5,13 @@ import { getBestOfList, getAllBestOfCategories } from '@/lib/data-core';
 import type { BestOfCategory } from '@/lib/data-types';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { generateBreadcrumbSchema, generateItemListSchema, generateBrowseFAQSchema, BASE_URL, toAbsoluteUrl } from '@/lib/seo';
+import { omitGenericListFAQ } from '@/config/list-faq';
 import Breadcrumb from '@/components/Breadcrumb';
 import BrowseListClient from '@/components/BrowseListClient';
 import HowThisWorks from '@/components/HowThisWorks';
 import type { BrowseShow } from '@/components/BrowseListClient';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateStaticParams() {
   return getAllBestOfCategories().map((category) => ({ category }));
@@ -79,7 +81,7 @@ export default async function BestOfPage(props: { params: Promise<{ category: st
     list.title
   );
 
-  const faqSchema = generateBrowseFAQSchema(
+  const faqSchema = omitGenericListFAQ(`/best/${params.category}`) ? null : generateBrowseFAQSchema(
     list.title,
     list.shows.map(show => ({
       title: show.title,
@@ -112,7 +114,7 @@ export default async function BestOfPage(props: { params: Promise<{ category: st
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">

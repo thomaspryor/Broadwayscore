@@ -15,7 +15,9 @@
 --    (fantasy_entries_email_season_key) would otherwise refuse their new team.
 --    The leaderboard already ignores entries created before draftOpens.
 --
--- Rollback: re-run 20261019_fantasy_hide_rosters_until_draft_closes.sql and
+-- Rollback: re-run 20261019_fantasy_hide_rosters_until_draft_closes.sql, THEN
+--   20261224c_fantasy_server_only.sql (the October file grants the public key
+--   access again; the second one closes it), and
 --   UPDATE public.fantasy_entries SET season = '2026-2027' WHERE season = '2026-2027-october';
 
 CREATE OR REPLACE FUNCTION public.fantasy_entries_masked()
@@ -87,8 +89,12 @@ AS $function$
    LIMIT 1
 $function$;
 
-GRANT EXECUTE ON FUNCTION public.fantasy_entries_masked() TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.find_fantasy_entry_by_email(text, text) TO anon, authenticated;
+-- Server only since 20261224c_fantasy_server_only.sql. CREATE OR REPLACE keeps
+-- the closed grants; repeated here so this file never reopens them.
+REVOKE ALL ON FUNCTION public.fantasy_entries_masked() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.find_fantasy_entry_by_email(text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fantasy_entries_masked() TO service_role;
+GRANT EXECUTE ON FUNCTION public.find_fantasy_entry_by_email(text, text) TO service_role;
 
 UPDATE public.fantasy_entries
    SET season = '2026-2027-october'

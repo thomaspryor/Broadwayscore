@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -66,4 +67,78 @@ test('countLines ignores blank lines and handles a missing trailing newline', ()
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'drill-cl-')), 'x.ndjson');
   fs.writeFileSync(f, '{"a":1}\n\n{"a":2}');
   assert.equal(d.countLines(f), 2);
+});
+
+// BRO-10080. Run the drill as a separate process on the same files the
+// recount sees. No target, network calls or inherited credentials.
+function archive(t, change = '') {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'private drill '));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const dir = path.join(temp, 'drill', 'supabase', 'data');
+  fs.mkdirSync(path.join(dir, 'tables'), { recursive: true });
+  const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+  const tables = {
+    profiles: [{ id: id(1) }],
+    lists: [{ id: id(2), user_id: id(1), name: 'Private list' }],
+    list_items: [{ id: id(3), list_id: id(2), show_id: 'one' }, { id: id(4), list_id: id(2), show_id: 'two' }],
+    // Planning checks configuration too. Actual recovery must exclude it.
+    money_welcome_kick_config: [{ id: true }],
+  };
+  if (change === 'duplicate') tables.list_items[1].id = id(3);
+  if (change === 'orphan') tables.list_items[1].list_id = id(8);
+  if (change === 'config') tables.money_welcome_kick_config[0].id = false;
+  if (change === 'unknown') tables.unrecognized = [{ id: id(7) }];
+  const manifest = { created: '2026-12-01T00:00:00Z', tables: {}, auth_users: 1 };
+  function write(name, rows, partial) {
+    const data = rows.map(row => JSON.stringify(row)).join('\n') + '\n';
+    fs.writeFileSync(path.join(dir, name), partial ? data.slice(0, -4) : data);
+  }
+  for (const [name, rows] of Object.entries(tables)) {
+    manifest.tables[name] = { rows: rows.length, pk: ['id'] };
+    write('tables/' + name + '.ndjson', rows, name === 'list_items' && change === 'partial');
+  }
+  write('auth_users.ndjson', [{ id: id(1), email: 'private@example.invalid' }], change === 'account');
+  if (change === 'keys') manifest.tables.lists.pk = ['user_id'];
+  if (change === 'external') delete manifest.tables.lists;
+  fs.writeFileSync(path.join(dir, 'BACKUP_MANIFEST.json'), JSON.stringify(manifest));
+  return { temp, dir };
+}
+
+const cli = require.resolve('../backup-restore-drill.js');
+function checkPlan(temp, ok, ...extra) {
+  const r = spawnSync(process.execPath, [cli, 'plan', ...extra], {
+    env: { RUNNER_TEMP: temp }, encoding: 'utf8', timeout: 10000,
+  });
+  assert.equal(r.status, ok ? 0 : 1);
+  assert.equal(r.stdout, '');
+  assert.equal(r.stderr, ok ? '' : 'Offline import plan unconfirmed.\n');
+}
+
+test('offline plan checks the listed data even when the counts still match', t => {
+  for (const change of ['', 'partial', 'account', 'duplicate', 'orphan', 'keys', 'external', 'config', 'unknown']) {
+    const { temp, dir } = archive(t, change);
+    assert.deepEqual(d.recountExport(dir).problems, [], change);
+    if (change === 'external') {
+      // Normal subset imports may refer to existing parents on a target. A
+      // complete recovery drill must resolve them using only the archive.
+      const { prepareRestore } = require('./supabase-restore-plan');
+      const plan = prepareRestore({ dir, includeAuth: true, skipConfig: false });
+      assert.deepEqual([...plan.external], ['lists']);
+    }
+    checkPlan(temp, change === '');
+  }
+});
+
+test('offline plan only reads the fixed drill directory and reports a generic failure', t => {
+  const { temp, dir } = archive(t);
+  checkPlan('', false);
+  checkPlan('relative', false);
+  checkPlan(temp, false, dir);
+  checkPlan(temp, false, '--help');
+  checkPlan(temp, false, '--apply');
+  const moved = path.join(temp, 'elsewhere');
+  fs.renameSync(dir, moved);
+  checkPlan(temp, false);
+  fs.symlinkSync(moved, dir, 'junction');
+  checkPlan(temp, false);
 });

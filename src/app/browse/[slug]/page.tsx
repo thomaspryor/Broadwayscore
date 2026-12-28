@@ -5,6 +5,7 @@ import { getBrowseList, getAllBrowseSlugs, getShowById } from '@/lib/data-core';
 import { getShowGrosses } from '@/lib/data-grosses';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { generateBreadcrumbSchema, generateItemListSchema, generateBrowseFAQSchema, BASE_URL, toAbsoluteUrl } from '@/lib/seo';
+import { omitGenericListFAQ } from '@/config/list-faq';
 import { getBrowsePageConfig } from '@/config/browse-pages';
 import { GUIDE_PAGES } from '@/config/guide-pages';
 import { isCategoryEnabled } from '@/lib/markets';
@@ -24,6 +25,7 @@ import { stopDateRange } from '@/lib/tour-cities';
 import { ukHubForCity, ukHubFilterOptions } from '@/lib/uk-hubs';
 import { calendarDay } from '@/lib/upcoming-day-headings';
 import { isUpcomingListSlug, compareUpcoming } from '@/lib/upcoming-date-tile';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // "How This Works" default per market. The Broadway outlets (NYT, Vulture,
 // Variety) also review Off-Broadway; London and regional runs are reviewed by
@@ -35,6 +37,7 @@ const HOW_IT_WORKS_BY_SOURCE: Partial<Record<string, string>> = {
 };
 HOW_IT_WORKS_BY_SOURCE['off-broadway'] = HOW_IT_WORKS_BY_SOURCE.broadway;
 HOW_IT_WORKS_BY_SOURCE['off-west-end'] = HOW_IT_WORKS_BY_SOURCE['west-end'];
+HOW_IT_WORKS_BY_SOURCE['london-events'] = HOW_IT_WORKS_BY_SOURCE['west-end'];
 
 export function generateStaticParams() {
   return getAllBrowseSlugs().map((slug) => ({ slug }));
@@ -206,7 +209,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
     config.title
   );
 
-  const faqSchema = generateBrowseFAQSchema(
+  const faqSchema = omitGenericListFAQ(`/browse/${params.slug}`) ? null : generateBrowseFAQSchema(
     config.title,
     shows.map(show => ({
       id: show.id,
@@ -326,7 +329,10 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
 
   // Determine available sorts and filters for this page
   const availableSorts = getAvailableSorts(config);
-  const showTypeFilter = isMixedType;
+  // Comedy, dance and events: "Musicals / Plays" is no choice there, and the list mixes
+  // West End and Off-West End rooms, so each card says which.
+  const isEventsList = config.source === 'london-events';
+  const showTypeFilter = isMixedType && !isEventsList;
   // Show score toggle on pages that aren't specifically about critic rankings
   // Season pages, general browse, closing soon etc. all make sense for audience toggle.
   // Not on upcoming pages: those shows have neither a critic score nor an audience
@@ -337,7 +343,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-8 sm:py-8">
@@ -380,7 +386,8 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
           <BrowseListClient
             shows={serializedShows}
             showRanks={!config.hideRanks && config.limit !== 1 && config.sort !== 'opening-date-asc' && config.sort !== 'opening-date' && config.sort !== 'closing-date'}
-            isMixedType={isMixedType}
+            isMixedType={isMixedType || isEventsList}
+            showMarketBadges={isEventsList}
             isMixedStatus={isMixedStatus}
             defaultSort={isTourHub ? 'opening-date' : config.customSort ? 'custom' : (config.sort || 'score')}
             hasPerformanceData={hasPerformanceData}

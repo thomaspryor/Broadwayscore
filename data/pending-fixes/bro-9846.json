@@ -1,0 +1,74 @@
+{
+  "issueNumber": "bro-9846",
+  "planId": "a1bc23b8-4a99-46a0-b6da-792819be70d8",
+  "status": "applied",
+  "createdAt": "2026-12-25T23:12:18.865Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Galileo extended two weeks: closing date Jan 10 to Jan 24, 2027 (producer press release and TheaterMania, Dec 21 2026)",
+    "steps": [
+      "shows.json: galileo-2026.closingDate",
+      "shows.json: galileo-2026.closingDateSource",
+      "shows.json: galileo-2026.closingExtensions"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "galileo-2026",
+        "field": "closingDate",
+        "oldValue": "2027-01-10",
+        "newValue": "2027-01-24",
+        "description": "shows.json: galileo-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "galileo-2026",
+        "field": "closingDateSource",
+        "oldValue": "Playbill/BroadwayWorld closing announcement 2026-12-15, final performance Jan 10, 2027 (https://playbill.com/article/broadways-galileo-will-close-in-january)",
+        "newValue": "DKC/O&M press release 2026-12-21, extended two weeks through January 24, 2027 (https://omdkc.com/broadways-galileo-extends-through-january-24-2027-made-possible-by-an-anonymous-philanthropist-from-the-scientific-community/)",
+        "description": "shows.json: galileo-2026.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "galileo-2026",
+        "field": "closingExtensions",
+        "oldValue": null,
+        "newValue": [
+          {
+            "announcedAt": "2026-12-21",
+            "from": "2027-01-10",
+            "to": "2027-01-24",
+            "source": "DKC/O&M press release 2026-12-21, two-week extension"
+          }
+        ],
+        "description": "shows.json: galileo-2026.closingExtensions"
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T23:23:47.436Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for galileo-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for galileo-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for galileo-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

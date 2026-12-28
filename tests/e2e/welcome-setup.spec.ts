@@ -1,5 +1,6 @@
 import { test, expect } from './helpers/test';
 import { type Locator, type Page, type Route } from '@playwright/test';
+import { titleFromLabel } from './helpers/show-title-from-label';
 
 /**
  * BRO-6917 Part 4: the optional two-screen welcome setup, run as a REAL
@@ -147,6 +148,10 @@ async function installBackend(page: Page, be: Backend) {
   });
 }
 
+// supabaseRestInsert retries a seen_unrated XX000 once, so one failed pick needs two failed POSTs.
+// A single injected failure is absorbed by the retry and no error ever shows (BRO-9872).
+const SEEN_UNRATED_FAILS_ONE_PICK = 2;
+
 async function signInAs(page: Page) {
   await page.addInitScript(({ token, user }) => {
     try {
@@ -183,9 +188,8 @@ async function idsByTitle(page: Page): Promise<Map<string, string>> {
   return new Map(all.map(s => [s.title, s.id]));
 }
 
-async function titleOf(button: Locator): Promise<string> {
-  const label = (await button.getAttribute('aria-label')) || '';
-  return label.split(',')[0];
+async function titleOf(button: Locator, ids: Map<string, string>): Promise<string> {
+  return titleFromLabel((await button.getAttribute('aria-label')) || '', ids.keys());
 }
 
 /** Opens the sheet on its start screen (BRO-8203), without choosing. */
@@ -223,8 +227,8 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
     // Two picks: the first gets 4 stars, the second stays "seen it".
     const posters = seenPosters(sheet);
     await expect(posters.nth(1)).toBeVisible({ timeout: 20_000 });
-    const firstTitle = await titleOf(posters.nth(0));
-    const secondTitle = await titleOf(posters.nth(1));
+    const firstTitle = await titleOf(posters.nth(0), ids);
+    const secondTitle = await titleOf(posters.nth(1), ids);
     const firstId = ids.get(firstTitle);
     const secondId = ids.get(secondTitle);
     expect(firstId && secondId && firstId !== secondId, 'both picks resolve to distinct show ids').toBeTruthy();
@@ -251,7 +255,8 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
     // Shows just saved are not offered again as "want to see".
     const wantGrid = sheet.getByTestId('welcome-want-grid');
     await expect(wantGrid).toBeVisible();
-    const offeredTitles = await wantGrid.locator('li button').evaluateAll(els => els.map(e => (e.getAttribute('aria-label') || '').split(',')[0]));
+    const offeredLabels = await wantGrid.locator('li button').evaluateAll(els => els.map(e => e.getAttribute('aria-label') || ''));
+    const offeredTitles = offeredLabels.map(label => titleFromLabel(label, ids.keys()));
     expect(offeredTitles.length).toBeGreaterThan(2);
     expect(offeredTitles).not.toContain(firstTitle);
     expect(offeredTitles).not.toContain(secondTitle);
@@ -310,7 +315,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
     const posters = seenPosters(sheet);
     await expect(posters.first()).toBeVisible({ timeout: 20_000 });
-    const title = await titleOf(posters.first());
+    const title = await titleOf(posters.first(), ids);
     await posters.first().click();
     await page.keyboard.press('Escape');
 
@@ -329,7 +334,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
     const posters = seenPosters(sheet);
     await expect(posters.first()).toBeVisible({ timeout: 20_000 });
-    const id = ids.get(await titleOf(posters.first()));
+    const id = ids.get(await titleOf(posters.first(), ids));
     await posters.first().click();
     // Another tab saved it after the sheet looked, so the sheet's insert hits the unique key.
     be.tables.seen_unrated.push({ user_id: USER_ID, show_id: id });
@@ -343,7 +348,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
   test('a failed save keeps the sheet open with an error, and the retry succeeds', async ({ page }) => {
     const be = newBackend();
-    be.failNext.seen_unrated = 1;
+    be.failNext.seen_unrated = SEEN_UNRATED_FAILS_ONE_PICK;
     await installBackend(page, be);
     await signInAs(page);
     const sheet = await openSheet(page);
@@ -370,7 +375,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
     const posters = seenPosters(sheet);
     await expect(posters.nth(1)).toBeVisible({ timeout: 20_000 });
-    const firstId = ids.get(await titleOf(posters.nth(0)));
+    const firstId = ids.get(await titleOf(posters.nth(0), ids));
 
     // The PostHog rage-click sequence: pick, rate, move away, come back, then tap twice more quickly.
     await posters.nth(0).click();
@@ -402,7 +407,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
   test('a partly failed save is shown, keeps only the failed pick, and the counts add up after the retry', async ({ page }) => {
     const be = newBackend();
-    be.failNext.seen_unrated = 1; // the first of two inserts fails, the second goes through
+    be.failNext.seen_unrated = SEEN_UNRATED_FAILS_ONE_PICK; // the first of two picks fails, the second goes through
     await installBackend(page, be);
     await signInAs(page);
     const sheet = await openSheet(page);
@@ -431,7 +436,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
   test('a failed close-time save does not make the second screen throw its bookmarks away', async ({ page }) => {
     const be = newBackend();
-    be.failNext.seen_unrated = 1;
+    be.failNext.seen_unrated = SEEN_UNRATED_FAILS_ONE_PICK;
     await installBackend(page, be);
     await signInAs(page);
     const sheet = await openSheet(page);
@@ -517,7 +522,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
     const wantGrid = sheet.getByTestId('welcome-want-grid');
     await expect(wantGrid).toBeVisible({ timeout: 20_000 });
-    const wanted = (await wantGrid.locator('li button').nth(0).getAttribute('aria-label') || '').split(',')[0];
+    const wanted = await titleOf(wantGrid.locator('li button').nth(0), await idsByTitle(page));
     await wantGrid.locator('li button').nth(0).click();
     // Not the last screen, so it moves on rather than finishing.
     await expect(sheet.getByTestId('welcome-done')).toHaveText('Next');

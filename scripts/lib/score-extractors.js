@@ -187,6 +187,61 @@ function findOwnWordStars(sources, { anchored = false } = {}) {
   return null;
 }
 
+/**
+ * Blank out star ratings that belong to ANOTHER story on the page (BRO-9708).
+ * Old Evening Standard and Daily Mail reviews no longer print their own stars,
+ * so the raw-HTML fallbacks took the first ones they met:
+ *   - a photo gallery of other shows, whose captions sit in an attribute's JSON
+ *     ("caption":"★★★★, Apollo Theatre"): 91 of 98 such Standard files read 4/5;
+ *   - a sidebar headline link ("... trade except two stars... as NBA champs"):
+ *     every such Daily Mail page read 2/5.
+ *   - a blog's "recent comments" tooltip: title="Aladdin - Playhouse ★★★★★ - Blog".
+ * Only the glyphs / the word "stars" are dropped, and only inside gallery
+ * captions, worded tooltips and link text, so every structural reader still sees its markup.
+ */
+const GALLERY_CAPTION_RE = /((?:&quot;|&#34;|")caption(?:&quot;|&#34;|")\s*:\s*(?:&quot;|&#34;|"))([\s\S]{0,2000}?)(?=(?<!\\)(?:&quot;|&#34;|"))/gi;
+// The Standard's gallery widget: item titles carry stars too ("The Deep Blue Sea ★★★★").
+const ISLAND_PROPS_RE = /\sdata-island-hydrate-props="[^"]*"/gi;
+// An icon sheet (Letterboxd) labels its unused star icons "★", "★½", "★★★".
+const ICON_SHEET_SVG_RE = /<svg\b[^>]*\sid="icon-[^>]*>[\s\S]{0,4000}?<\/svg>/gi;
+// A review's own <h1> may link to itself, so headings are matched first and kept.
+const H1_OR_LINK_RE = /<h1\b[^>]*>[\s\S]{0,4000}?<\/h1\s*>|<a\b[^>]*>(?:(?!<a\b)[\s\S]){0,4000}?<\/a\s*>/gi;
+const TITLE_ATTR_RE = /\stitle=("[^"]*"|'[^']*')/gi;
+const STAR_GLYPHS_RE = /[★☆⭐🌟]/gu;
+// Text naming something: a bare "★★★★☆" or "4 stars" can be the review's own widget.
+const namesAnotherStory = (t) => (t.match(/\p{L}/gu) || []).length > 12 && !/\brat(?:ed|ing)\b|\bout of (?:5|five)\b/i.test(t);
+function stripOtherStoryStars(html) {
+  if (typeof html !== 'string' || !/[★☆⭐🌟]|\bstars?\b/iu.test(html)) return html || '';
+  const noGlyphs = (t) => t.replace(STAR_GLYPHS_RE, '');
+  return html
+    .replace(GALLERY_CAPTION_RE, (m, key, value) => key + noGlyphs(value))
+    .replace(ISLAND_PROPS_RE, m => (/&quot;gallery&quot;\s*:\s*\[/i.test(m) ? noGlyphs(m) : m))
+    .replace(ICON_SHEET_SVG_RE, noGlyphs)
+    .replace(TITLE_ATTR_RE, m => (namesAnotherStory(m.slice(7)) ? noGlyphs(m) : m))
+    .replace(H1_OR_LINK_RE, (block) => {
+      if (/^<h1/i.test(block) || !namesAnotherStory(block.replace(/<[^>]*>/g, ' '))) return block;
+      return block.replace(/>[^<]+/g, t => noGlyphs(t).replace(/\bstars?\b/gi, ''));
+    });
+}
+
+/**
+ * BRO-10066: the same gallery once its page is plain text. Evening Standard reviews of 2015-2019 end in a
+ * "Latest theatre reviews" list, one item per OTHER show: "1/25 Company ★★★★★ 'Nothing short of a triumph' Read our
+ * review". With no star of its own in the text, the first item was stored as this review's: White Teeth (3/5) got
+ * 5/5, Hand to God (2/5) and Art (3/5) got 4/5. A star run, a quoted tagline and "Read our review" together are
+ * always such an item; a review's own star is never followed by a quoted tagline and that link.
+ */
+// Tags between the parts are allowed, so page html is covered by the same rule.
+const RELATED_REVIEW_ITEM_RE = /[★☆]{1,5}(?![★☆])(?:\s|<[^<>]{0,300}>)*(?:['‘’"“]|&[#\w]{2,6};)(?:<[^<>]{0,300}>|[^★☆<]){3,300}?(?:['’"”]|&[#\w]{2,6};)(?:\s|<[^<>]{0,300}>)*Read our review/gi;
+// The older widget prints a venue in place of the tagline: "★★★, National Theatre Read our review of Dear Lupin".
+// One of those could follow a review's own verdict line, so only a list of three or more is stripped.
+const RELATED_REVIEW_VENUE_ITEM_RE = /[★☆]{1,5}(?![★☆])[^★☆\n]{0,90}?Read our review of/gi;
+function stripRelatedReviewItems(text) {
+  if (typeof text !== 'string' || !text.includes('★')) return text || '';
+  const out = text.replace(RELATED_REVIEW_ITEM_RE, ' ');
+  return (out.match(RELATED_REVIEW_VENUE_ITEM_RE) || []).length >= 3 ? out.replace(RELATED_REVIEW_VENUE_ITEM_RE, ' ') : out;
+}
+
 // Star rating to numeric (out of 5)
 function starsToNumeric(filled, total = 5) {
   return Math.round((filled / total) * 100);
@@ -358,7 +413,14 @@ function extractAllThatDazzlesScore(html, text) {
     }
   }
   // Check body HTML for emoji star clusters (ATD puts them in <span> tags)
-  const bodyMatch = html.match(/((?:⭐️?|🌟|★){2,5})/);
+  // Visible page only: the related-posts data in its scripts carries other shows' stars, and a
+  // one-star verdict (Opening Night 2024) was skipped for the first five-star one there (BRO-10032).
+  const visible = html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ');
+  // First verdict in page order. A lone star counts only as the single one in an element of its own
+  // (several are one verdict split over elements, which this cannot count), and never as a link.
+  const lone = /(?<=<(?!a\b)[a-z][^>]*>\s*)(?:⭐️?|🌟|★)(?=\s*<)/g;
+  const loneIsVerdict = (visible.match(lone) || []).length === 1;
+  const bodyMatch = visible.match(loneIsVerdict ? new RegExp(`((?:⭐️?|🌟|★){2,5}|${lone.source})`) : /((?:⭐️?|🌟|★){2,5})/);
   if (bodyMatch) {
     const starCount = (bodyMatch[1].match(/⭐️|⭐|🌟|★/g) || []).length;
     if (starCount >= 1 && starCount <= 5) {
@@ -1000,6 +1062,34 @@ function pickUnicodeStarsForShow(text, showTitle) {
   return [g, g];
 }
 
+/**
+ * BRO-10032: the star on a Times / Sunday Times page with at most one star group in its text. A paywalled column
+ * prints its stars only in the page description, which quotes the FIRST show's review ("BeginnersUnicorn, London
+ * SE1 ★★★★★The Unicorn ..."); reading it for a show reviewed further down gave Ruthless! Beginners' 5/5. When the
+ * headline lists several shows ("A; B; C"), a star counts only if its own words name this show.
+ * @returns {string[]|null|false} the star match; null when there is no star; false when it is another show's
+ */
+function columnStar(html, text, showTitle) {
+  const anyStar = text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/);
+  if (!anyStar || !showTitle) return anyStar;
+  const { decodeHtmlEntities } = require('./text-cleaning');
+  const headline = decodeHtmlEntities((html.match(/<title[^>]*>([^<]*)/i) || [])[1] || '');
+  if (!/;\s*\S/.test(headline)) return anyStar;
+  const { normalizeShowLabel } = require('./known-show-titles');
+  const wants = showTitleWants(showTitle);
+  // Descriptions glue words ("THEATREUncle VanyaHarold", "1984Playhouse"): look at them glued and split.
+  const names = (str) => [str, str.replace(/([a-z0-9!?.])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')]
+    .some((v) => wants.some((w) => countWord(normalizeShowLabel(v), w) > 0));
+  const inText = text.match(/((?:[★☆]\s*){2,5})/);
+  // The headline names every show, so it does not count.
+  if (inText) return names(text.split(headline.trim()).join(' ')) ? inText : false;
+  const meta = (html.match(/<meta\s[^>]*>/gi) || []).find((t) => /\bname=["']description["']/i.test(t)) || '';
+  const desc = decodeHtmlEntities((meta.match(/\bcontent="([^"]*)"/i) || meta.match(/\bcontent='([^']*)'/i) || [])[1] || '');
+  const groups = [...desc.matchAll(/(?:[★☆]\s*){1,5}/g)];
+  const named = groups.filter((m, i) => names(desc.slice(i > 0 ? groups[i - 1].index + groups[i - 1][0].length : 0, m.index).slice(-100)));
+  return named.length === 1 ? [named[0][0], named[0][0]] : false;
+}
+
 /** Normalized forms of showTitle to look for in a heading: the full title and its pre-subtitle head. */
 function showTitleWants(showTitle) {
   const { normalizeShowLabel } = require('./known-show-titles');
@@ -1210,7 +1300,12 @@ function extractUKStarRating(html, text, showTitle, opts) {
     && /\b(?:href|content)=["']https?:\/\/(?:www\.)?thestage\.co\.uk\/news\//i.test(tag));
   if (!stageNewsPage && (html.includes('StarRating') || html.includes('stageStar.svg'))) {
     const blockMatch = html.match(/StarRating[^"]*">((?:<img[^>]*>[\s]*){1,5})/);
-    if (blockMatch) {
+    // BRO-10032: an older review with no star of its own starts with the "More Reviews" list. Old Times 2013
+    // read A Christmas Carol: The Panto's 2/5 that way. A list card's headline is a link to the other review;
+    // the article's own headline is not.
+    const headBefore = blockMatch && html.slice(0, blockMatch.index).match(/<h\d[^>]*ArticleTitle[^>]*>(?![\s\S]*<h\d[^>]*ArticleTitle)\s*(<a\b)?/);
+    const inOtherReviewCard = !!(headBefore && headBefore[1]);
+    if (blockMatch && !inOtherReviewCard) {
       const block = blockMatch[1];
       const filled = (block.match(/stageStar\.svg/g) || []).length;
       const empty = (block.match(/stageNoStar\.svg/g) || []).length;
@@ -1367,7 +1462,8 @@ function extractUKStarRating(html, text, showTitle, opts) {
   // one "Title (★★☆☆☆)" group per show. Taking the first group gave Beaches
   // Schmigadoon!'s 5/5. With 2+ groups and a known show, take only the group
   // whose lead-in names this show, else abstain from this step.
-  const unicodeMatch = (opts && opts.multiShowColumn ? pickUnicodeStarsForShow(text, showTitle) : null) || (opts && opts.multiShowColumn && hasMultipleStarGroups(text) && showTitle ? null : (text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/)));
+  const unicodeMatch = (opts && opts.multiShowColumn ? pickUnicodeStarsForShow(text, showTitle) : null) || (opts && opts.multiShowColumn && hasMultipleStarGroups(text) && showTitle ? null : (opts && opts.multiShowColumn ? columnStar(html, text, showTitle) : (text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/))));
+  if (unicodeMatch === false) return { __skipGeneric: true }; // another show's star: the generic scan must not take it either
   if (unicodeMatch) {
     const stars = unicodeMatch[1].replace(/\s/g, '');
     const filled = (stars.match(/★/g) || []).length;
@@ -2268,8 +2364,8 @@ function extractScore(html, text, outletId, showTitle) {
   // carry star glyphs (inews.co.uk's Jetpack widget: content:"★★★★★"), which
   // the raw-HTML outlet-extractor pass below read as 5/5 on a ★★★ review.
   // Drop those glyphs up front so every extractor (raw and cleaned) is covered.
-  html = stripStyleStarGlyphs(html || '');
-  text = text || '';
+  html = stripRelatedReviewItems(stripOtherStoryStars(stripStyleStarGlyphs(html || ''))); // BRO-9708: nor do other stories' links and gallery captions
+  text = stripRelatedReviewItems(text || ''); // BRO-10066: nor do the "Latest theatre reviews" items in the text
   outletId = (outletId || '').toLowerCase();
 
   // Clean HTML to avoid CSS/JS false positives
@@ -2281,6 +2377,9 @@ function extractScore(html, text, outletId, showTitle) {
   const sectionScore = require('./multi-verdict-sections').multiVerdictScore(text, outletId, showTitle);
   if (sectionScore === null) return null;
   if (sectionScore) return { ...sectionScore, outlet: outletId };
+  // BRO-10032: an Express / Scotsman / i page reviewing several shows: this show's own star, or none.
+  const roundup = require('./roundup-page-star').roundupPageStar(html, text, outletId, showTitle);
+  if (roundup !== undefined) return roundup && { ...roundup, outlet: outletId };
 
   // Try outlet-specific extractor first
   // Some outlets (Telegraph) have rating elements that cleanHtmlForScoring corrupts,
@@ -2662,7 +2761,10 @@ function publishesNoCriticRating(outletId, data) {
 const HOST_GATED_STAR_OUTLETS = new Set(['british-theatre', 'britishtheatrecom']);
 
 module.exports = {
+  stripRelatedReviewItems,
   extractScore,
+  showTitleWants,
+  countWord,
   dailyMailRatingSections,
   pickDailyMailRatingForShow,
   extractLeadEmojiStars,
@@ -2708,5 +2810,6 @@ module.exports = {
   findStarGroups,
   OUTLET_STAR_AUTHORITATIVE,
   OUTLET_EXTRACTORS,
-  EXTRACTOR_VERSION
+  EXTRACTOR_VERSION,
+  stripOtherStoryStars
 };

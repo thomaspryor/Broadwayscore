@@ -4,7 +4,9 @@
  * engine (BRO-7171 Stage 2): data/audit/gap-recovery-attempts.jsonl,
  * merge=union in .gitattributes. One JSON row per attempt; state is DERIVED
  * by reading all rows (sorted by ts, never by file order: a union merge
- * appends the other side's rows after ours).
+ * appends the other side's rows after ours). The published copy keeps its
+ * oldest rows in shard files next to it (gap-recovery-archive.js), so read a
+ * ledger through readRows, never by parsing the file yourself.
  *
  * Row: { ts, reviewKey ("<showId>/<file>"), gapClass, strategy, outcome,
  *        reason, url, bytesBefore, bytesAfter, priorFullTextHash, pushedBlob,
@@ -156,29 +158,30 @@ function appendRows(rows, file = ledgerPathDefault()) {
   return rows.length;
 }
 
+/**
+ * Every row of a ledger: its archive shards (published copy only) then the
+ * file. A row in both is read once: a merge or an older checkout can put
+ * archived rows back in the file, and twice would count as two attempts.
+ */
 function readRows(file = ledgerPathDefault()) {
-  let text;
-  try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) {
+    if (e.code !== 'ENOENT') throw e; // not "no attempts yet": rows we cannot see
+  }
+  const shards = require('./gap-recovery-archive').readShardTexts(file);
+  const seen = shards.length ? new Set() : null;
   const out = [];
-  for (const line of text.split('\n')) {
-    if (!line.trim()) continue;
-    try { const j = JSON.parse(line); if (j && j.reviewKey && j.outcome) out.push(j); } catch { /* skip torn line */ }
+  for (const t of [...shards, text]) {
+    for (const line of t.split('\n')) {
+      if (!line.trim()) continue;
+      if (seen) { if (seen.has(line)) continue; seen.add(line); }
+      try { const j = JSON.parse(line); if (j && j.reviewKey && j.outcome) out.push(j); } catch { /* skip torn line */ }
+    }
   }
   return out;
 }
 
-const tsMs = (r) => { const t = Date.parse(r.ts || ''); return Number.isFinite(t) ? t : 0; };
-
-// Same-ts tiebreak: an attempt precedes its acceptance, an acceptance precedes
-// its landing, a landing precedes a reopen of it.
-const LIFECYCLE_RANK = { pending_push: 1, recovered: 2, reopened: 3 };
-const lifeRank = (r) => LIFECYCLE_RANK[r.outcome] || 0;
-const seqOf = (r) => (Number.isFinite(r.seq) ? r.seq : 0);
-
-/** Total order for one review's rows: ts, then lifecycle rank, then write seq. */
-function compareRows(a, b) {
-  return (tsMs(a) - tsMs(b)) || (lifeRank(a) - lifeRank(b)) || (seqOf(a) - seqOf(b));
-}
+const { tsMs, compareRows } = require('./gap-recovery-row-order');
 
 // Logged-only strategies: a read-only probe row (gap-url-find.js) is kept in
 // the ledger as a record but never read as an attempt, so it cannot shadow a

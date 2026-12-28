@@ -10,7 +10,7 @@ import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
 const { hasNoAutomatedPath, isFetchAbandonedAwaitingManual, isAutomationStillWorking } = require('../../scripts/lib/t1-silent-gap.js');
-const { silentGapBacklogResults, bwwRoundupMissBacklogResults, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, obClosingBacklogResults, neverRunWorkflowResults, cardVerifiabilityBacklogResults, progressWatchResults, getDigestSubject, getPlaybookEntry } = require('../../scripts/health-check.js');
+const { silentGapBacklogResults, bwwRoundupMissBacklogResults, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, readerReportBacklogResults, obClosingBacklogResults, neverRunWorkflowResults, cardVerifiabilityBacklogResults, progressWatchResults, getDigestSubject, getPlaybookEntry } = require('../../scripts/health-check.js');
 
 test('repeatFailureResults: skipped summary yields no synthetic checks', () => {
   assert.deepEqual(repeatFailureResults({ skipped: true, repeatFailures: [{ name: 'x.yml', count: 9 }] }), []);
@@ -266,6 +266,19 @@ test('feedbackBacklogResults: open backlog warns with count, oldest age, newest 
   assert.match(results[0].message, /2 open user-feedback issue\(s\)/);
   assert.match(results[0].message, /oldest 78d/);
   assert.match(results[0].message, /#393/);
+});
+
+test('readerReportBacklogResults: one row for reports open over a day, old digest batches ignored', () => {
+  const now = new Date('2026-12-26T12:00:00Z');
+  const issue = (number, title, createdAt) => ({ number, title, createdAt });
+  const batch = issue(1, 'Feedback Digest - 2026-03-02', '2026-03-02T00:00:00Z');
+  const fresh = issue(2, 'Bug Diagnosis: x', '2026-12-26T01:00:00Z');
+  assert.deepEqual(readerReportBacklogResults({ issues: [batch, fresh] }, now).map((r) => r.status), ['pass']);
+  const [row, ...rest] = readerReportBacklogResults({ issues: [batch, fresh, issue(965, 'Bug Diagnosis: y', '2026-09-20T00:00:00Z')] }, now);
+  assert.equal(rest.length, 0);
+  assert.equal(row.status, 'warn');
+  assert.match(row.message, /1 reader report\(s\).*oldest 97d.*#965/);
+  assert.deepEqual(readerReportBacklogResults({ skipped: true, issues: [] }, now), []);
 });
 
 // --- obClosingBacklogResults (weekly OB closing-detector digest check) ---

@@ -95,8 +95,6 @@ const FIXES = {
 // Verified against Wikipedia Tony Awards by Year.
 const WIN_REMOVALS = {
   'porgy-and-bess-1976': ['Best Actress in a Musical'],          // Dorothy Loudon (Annie) won outright
-  'the-cherry-orchard-1977': ['Best Costume Design'],            // Theoni V. Aldredge (Annie) won outright
-  'talleys-folly-1980': ['Best Scenic Design'],                  // David Mitchell (Barnum) won outright
   'little-me-1982': ['Best Actor in a Musical'],                 // Ben Harney (Dreamgirls) won outright
   'you-cant-take-it-with-you-1983': ['Best Actress in a Play'],  // Jessica Tandy (Foxfire) won outright
   'cabaret-1987': [

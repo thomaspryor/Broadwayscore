@@ -1310,7 +1310,12 @@ async function routeAlert(opts) {
   // BRO-4487: an 'auto' request that is still waiting out its incident age.
   // Callers that check for a filed tracker (audit-dependencies, health-check)
   // read this to say "watching" instead of "dispatch failed".
-  if (deferAuto && effectiveDisposition === 'digest') result.deferred = true;
+  if (deferAuto && effectiveDisposition === 'digest') {
+    result.deferred = true;
+    // BRO-7757: past the cooldown of an incident whose card is still open this path runs again. Name the card, as the
+    // cooldown path does, or a caller reads "already filed" as "still waiting to file".
+    if (existingForDecision && existingForDecision.linearIdentifier && incidentContinues(existing, nowMs)) result.linearIdentifier = existingForDecision.linearIdentifier;
+  }
   const ageEscalation = promotedFromDigest && digestDecision && (digestDecision.reason === 'age' || digestDecision.reason === 'open-age');
   const ageEscalationDays = digestDecision && digestDecision.reason === 'open-age' ? ESCALATION_OPEN_DAYS : Math.round(fileAfterHours / 24);
   if (pageGated) result.requestedDisposition = disposition;

@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-16T01:06:31.964Z",
+    "generatedAt": "2026-12-22T12:31:40.840Z",
     "threshold": 40,
-    "showsScanned": 4924,
-    "reviewsScanned": 75028,
-    "duplicatesFound": 124,
+    "showsScanned": 4974,
+    "reviewsScanned": 75895,
+    "duplicatesFound": 122,
     "byMethod": {
       "similarity": [
         {
@@ -137,9 +137,9 @@
           "secondaryFile": "thedaviddesk2--davidsheward.json",
           "secondaryOutlet": "Thedaviddesk2",
           "secondaryCritic": "David.sheward",
-          "primaryScore": 80,
+          "primaryScore": 82,
           "secondaryScore": 79,
-          "scoreDiff": 1,
+          "scoreDiff": 3,
           "textSource": "fullText"
         },
         {
@@ -370,16 +370,16 @@
         {
           "showId": "frankie-and-johnny-in-the-clair-de-lune-2019",
           "method": "similarity",
-          "similarity": 86,
-          "primaryFile": "chicagotribune--chris-jones.json",
-          "primaryOutlet": "Chicago Tribune",
-          "primaryCritic": "Chris Jones",
-          "secondaryFile": "nydailynews--unknown.json",
-          "secondaryOutlet": "New York Daily News",
-          "secondaryCritic": "Unknown",
-          "primaryScore": 87,
-          "secondaryScore": 85,
-          "scoreDiff": 2,
+          "similarity": 89,
+          "primaryFile": "nydailynews--unknown.json",
+          "primaryOutlet": "New York Daily News",
+          "primaryCritic": "Unknown",
+          "secondaryFile": "chicagotribune--chris-jones.json",
+          "secondaryOutlet": "Chicago Tribune",
+          "secondaryCritic": "Chris Jones",
+          "primaryScore": 85,
+          "secondaryScore": 90,
+          "scoreDiff": 5,
           "textSource": "fullText"
         },
         {
@@ -797,9 +797,9 @@
           "secondaryFile": "thedaviddesk2--davidsheward.json",
           "secondaryOutlet": "The David Desk 2",
           "secondaryCritic": "David.sheward",
-          "primaryScore": 89,
+          "primaryScore": 88,
           "secondaryScore": null,
-          "scoreDiff": 89,
+          "scoreDiff": 88,
           "textSource": "fullText"
         },
         {
@@ -980,6 +980,21 @@
           "primaryScore": 41,
           "secondaryScore": 45,
           "scoreDiff": 4,
+          "textSource": "fullText"
+        },
+        {
+          "showId": "sherlocks-last-tape-off-west-end-2026",
+          "method": "similarity",
+          "similarity": 80,
+          "primaryFile": "fringereview--unknown.json",
+          "primaryOutlet": "FringeReview",
+          "primaryCritic": "Unknown",
+          "secondaryFile": "viewfromthegods--simon-jenner.json",
+          "secondaryOutlet": "View From The Gods",
+          "secondaryCritic": "Simon Jenner",
+          "primaryScore": 76,
+          "secondaryScore": 76,
+          "scoreDiff": 0,
           "textSource": "fullText"
         },
         {
@@ -1360,36 +1375,6 @@
           "textSource": "excerpts"
         },
         {
-          "showId": "merrily-we-roll-along-west-end-2013",
-          "method": "fingerprint",
-          "similarity": 100,
-          "primaryFile": "standard--fiona-mountford.json",
-          "primaryOutlet": "Evening Standard",
-          "primaryCritic": "Fiona Mountford",
-          "secondaryFile": "eveningstandard--fiona-mountford.json",
-          "secondaryOutlet": "eveningstandard",
-          "secondaryCritic": "Fiona Mountford",
-          "primaryScore": 88,
-          "secondaryScore": 87,
-          "scoreDiff": 1,
-          "textSource": "fullText"
-        },
-        {
-          "showId": "singin-in-the-rain-west-end-2012",
-          "method": "fingerprint",
-          "similarity": 100,
-          "primaryFile": "jewishchronicle--john-nathan.json",
-          "primaryOutlet": "jewishchronicle",
-          "primaryCritic": "John Nathan",
-          "secondaryFile": "the-jewish-chronicle--john-nathan.json",
-          "secondaryOutlet": "The Jewish Chronicle",
-          "secondaryCritic": "John Nathan",
-          "primaryScore": 90,
-          "secondaryScore": 90,
-          "scoreDiff": 0,
-          "textSource": "fullText"
-        },
-        {
           "showId": "stick-fly-2011",
           "method": "fingerprint",
           "similarity": 100,
@@ -1433,21 +1418,6 @@
           "secondaryScore": null,
           "scoreDiff": 0,
           "textSource": "excerpts"
-        },
-        {
-          "showId": "twelfth-night-west-end-2012",
-          "method": "fingerprint",
-          "similarity": 100,
-          "primaryFile": "telegraph--tim-walker.json",
-          "primaryOutlet": "The Telegraph",
-          "primaryCritic": "Tim Walker",
-          "secondaryFile": "sunday-telegraph--tim-walker.json",
-          "secondaryOutlet": "Sunday Telegraph",
-          "secondaryCritic": "Tim Walker",
-          "primaryScore": 97,
-          "secondaryScore": 90,
-          "scoreDiff": 7,
-          "textSource": "fullText"
         }
       ],
       "similarity+llm": [
@@ -2080,9 +2050,9 @@
       "secondaryFile": "thedaviddesk2--davidsheward.json",
       "secondaryOutlet": "Thedaviddesk2",
       "secondaryCritic": "David.sheward",
-      "primaryScore": 80,
+      "primaryScore": 82,
       "secondaryScore": 79,
-      "scoreDiff": 1,
+      "scoreDiff": 3,
       "textSource": "fullText"
     },
     {
@@ -2403,16 +2373,16 @@
     {
       "showId": "frankie-and-johnny-in-the-clair-de-lune-2019",
       "method": "similarity",
-      "similarity": 86,
-      "primaryFile": "chicagotribune--chris-jones.json",
-      "primaryOutlet": "Chicago Tribune",
-      "primaryCritic": "Chris Jones",
-      "secondaryFile": "nydailynews--unknown.json",
-      "secondaryOutlet": "New York Daily News",
-      "secondaryCritic": "Unknown",
-      "primaryScore": 87,
-      "secondaryScore": 85,
-      "scoreDiff": 2,
+      "similarity": 89,
+      "primaryFile": "nydailynews--unknown.json",
+      "primaryOutlet": "New York Daily News",
+      "primaryCritic": "Unknown",
+      "secondaryFile": "chicagotribune--chris-jones.json",
+      "secondaryOutlet": "Chicago Tribune",
+      "secondaryCritic": "Chris Jones",
+      "primaryScore": 85,
+      "secondaryScore": 90,
+      "scoreDiff": 5,
       "textSource": "fullText"
     },
     {
@@ -2866,21 +2836,6 @@
       "textSource": "fullText"
     },
     {
-      "showId": "merrily-we-roll-along-west-end-2013",
-      "method": "fingerprint",
-      "similarity": 100,
-      "primaryFile": "standard--fiona-mountford.json",
-      "primaryOutlet": "Evening Standard",
-      "primaryCritic": "Fiona Mountford",
-      "secondaryFile": "eveningstandard--fiona-mountford.json",
-      "secondaryOutlet": "eveningstandard",
-      "secondaryCritic": "Fiona Mountford",
-      "primaryScore": 88,
-      "secondaryScore": 87,
-      "scoreDiff": 1,
-      "textSource": "fullText"
-    },
-    {
       "showId": "messy-white-gays-off-broadway-2025",
       "method": "similarity",
       "similarity": 94,
@@ -2935,9 +2890,9 @@
       "secondaryFile": "thedaviddesk2--davidsheward.json",
       "secondaryOutlet": "The David Desk 2",
       "secondaryCritic": "David.sheward",
-      "primaryScore": 89,
+      "primaryScore": 88,
       "secondaryScore": null,
-      "scoreDiff": 89,
+      "scoreDiff": 88,
       "textSource": "fullText"
     },
     {
@@ -3196,6 +3151,21 @@
       "textSource": "fullText"
     },
     {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "method": "similarity",
+      "similarity": 80,
+      "primaryFile": "fringereview--unknown.json",
+      "primaryOutlet": "FringeReview",
+      "primaryCritic": "Unknown",
+      "secondaryFile": "viewfromthegods--simon-jenner.json",
+      "secondaryOutlet": "View From The Gods",
+      "secondaryCritic": "Simon Jenner",
+      "primaryScore": 76,
+      "secondaryScore": 76,
+      "scoreDiff": 0,
+      "textSource": "fullText"
+    },
+    {
       "showId": "shucked-2023",
       "method": "similarity",
       "similarity": 94,
@@ -3238,21 +3208,6 @@
       "primaryScore": 78,
       "secondaryScore": 80,
       "scoreDiff": 2,
-      "textSource": "fullText"
-    },
-    {
-      "showId": "singin-in-the-rain-west-end-2012",
-      "method": "fingerprint",
-      "similarity": 100,
-      "primaryFile": "jewishchronicle--john-nathan.json",
-      "primaryOutlet": "jewishchronicle",
-      "primaryCritic": "John Nathan",
-      "secondaryFile": "the-jewish-chronicle--john-nathan.json",
-      "secondaryOutlet": "The Jewish Chronicle",
-      "secondaryCritic": "John Nathan",
-      "primaryScore": 90,
-      "secondaryScore": 90,
-      "scoreDiff": 0,
       "textSource": "fullText"
     },
     {
@@ -3613,21 +3568,6 @@
       "primaryScore": 90,
       "secondaryScore": 86,
       "scoreDiff": 4,
-      "textSource": "fullText"
-    },
-    {
-      "showId": "twelfth-night-west-end-2012",
-      "method": "fingerprint",
-      "similarity": 100,
-      "primaryFile": "telegraph--tim-walker.json",
-      "primaryOutlet": "The Telegraph",
-      "primaryCritic": "Tim Walker",
-      "secondaryFile": "sunday-telegraph--tim-walker.json",
-      "secondaryOutlet": "Sunday Telegraph",
-      "secondaryCritic": "Tim Walker",
-      "primaryScore": 97,
-      "secondaryScore": 90,
-      "scoreDiff": 7,
       "textSource": "fullText"
     },
     {
@@ -4506,6 +4446,22 @@
       ]
     },
     {
+      "showId": "dead-funny-west-end-2016",
+      "method": "fingerprint",
+      "files": [
+        "sunday-times--unknown.json",
+        "times-uk--dominic-maxwell.json"
+      ],
+      "outlets": [
+        "The Sunday Times",
+        "The Times (UK)"
+      ],
+      "critics": [
+        "Unknown",
+        "Dominic Maxwell"
+      ]
+    },
+    {
       "showId": "dear-evan-hansen-2016",
       "method": "fingerprint",
       "files": [
@@ -5111,22 +5067,6 @@
       "critics": [
         "Charles Isherwood",
         "Charles Isherwood"
-      ]
-    },
-    {
-      "showId": "hay-fever-west-end-2026",
-      "method": "fingerprint",
-      "files": [
-        "mail-on-sunday--patrick-marmion.json",
-        "daily-mail--patrick-marmion.json"
-      ],
-      "outlets": [
-        "The Mail on Sunday",
-        "Daily Mail"
-      ],
-      "critics": [
-        "Patrick Marmion",
-        "Patrick Marmion"
       ]
     },
     {
@@ -6797,22 +6737,6 @@
       "showId": "the-lion-king-1997",
       "method": "fingerprint",
       "files": [
-        "jasonraize--michael-sommers.json",
-        "njcom--michael-sommers.json"
-      ],
-      "outlets": [
-        "The Raize Resource",
-        "NJ.com"
-      ],
-      "critics": [
-        "Michael Sommers",
-        "Michael Sommers"
-      ]
-    },
-    {
-      "showId": "the-lion-king-1997",
-      "method": "fingerprint",
-      "files": [
         "vulture--john-simon.json",
         "variety--greg-evans.json"
       ],
@@ -6858,19 +6782,19 @@
       ]
     },
     {
-      "showId": "the-mirror-and-the-light-west-end-2021",
+      "showId": "the-madness-of-george-iii-west-end-2012",
       "method": "fingerprint",
       "files": [
-        "mail-on-sunday--holly-williams.json",
-        "daily-mail--holly-williams.json"
+        "telegraph--charles-spencer.json",
+        "metro-uk--claire-allfree.json"
       ],
       "outlets": [
-        "The Mail on Sunday",
-        "Daily Mail"
+        "The Telegraph",
+        "Metro UK"
       ],
       "critics": [
-        "Holly Williams",
-        "Holly Williams"
+        "Charles Spencer",
+        "Claire Allfree"
       ]
     },
     {
@@ -7207,6 +7131,22 @@
       "critics": [
         "Robert Feldberg",
         "David Finkle"
+      ]
+    },
+    {
+      "showId": "twelfth-night-west-end-2012",
+      "method": "fingerprint",
+      "files": [
+        "telegraph--tim-walker.json",
+        "sunday-telegraph--tim-walker.json"
+      ],
+      "outlets": [
+        "The Telegraph",
+        "Sunday Telegraph"
+      ],
+      "critics": [
+        "Tim Walker",
+        "Tim Walker"
       ]
     },
     {
@@ -7561,6 +7501,24 @@
       "critics": [
         "Michael Giltz",
         "David NouNou"
+      ]
+    },
+    {
+      "showId": "be-more-chill-west-end-2021",
+      "method": "similarity",
+      "similarity": 43,
+      "reason": "different-critics-unverified",
+      "files": [
+        "londontheatre1--olivia-jannesson.json",
+        "thestage--paul-vale.json"
+      ],
+      "outlets": [
+        "LondonTheatre1",
+        "The Stage"
+      ],
+      "critics": [
+        "Olivia Jannesson",
+        "Paul Vale"
       ]
     },
     {
@@ -8302,6 +8260,24 @@
       ]
     },
     {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "method": "similarity",
+      "similarity": 79,
+      "reason": "different-critics-unverified",
+      "files": [
+        "british-theatre--anita-butler.json",
+        "revstanstheatreblog--rightrevstan.json"
+      ],
+      "outlets": [
+        "British Theatre Guide",
+        "Rev Stan's Theatre Blog"
+      ],
+      "critics": [
+        "Anita Butler",
+        "rightrevstan"
+      ]
+    },
+    {
       "showId": "shucked-tour-2024",
       "method": "similarity",
       "similarity": 83,
@@ -8536,24 +8512,6 @@
       ]
     },
     {
-      "showId": "the-madness-of-george-iii-west-end-2012",
-      "method": "fingerprint",
-      "similarity": 100,
-      "reason": "different-critics-unverified",
-      "files": [
-        "telegraph--charles-spencer.json",
-        "metro-uk--claire-allfree.json"
-      ],
-      "outlets": [
-        "The Telegraph",
-        "Metro UK"
-      ],
-      "critics": [
-        "Charles Spencer",
-        "Claire Allfree"
-      ]
-    },
-    {
       "showId": "the-mirror-and-the-light-west-end-2021",
       "method": "similarity",
       "similarity": 45,
@@ -8677,6 +8635,42 @@
       "critics": [
         "Ryan Gilbey",
         "Sam Marlowe"
+      ]
+    },
+    {
+      "showId": "the-windsors-endgame-west-end-2021",
+      "method": "similarity",
+      "similarity": 48,
+      "reason": "different-critics-unverified",
+      "files": [
+        "daily-mail--unknown.json",
+        "theatrecat--libby-purves.json"
+      ],
+      "outlets": [
+        "Daily Mail",
+        "Theatrecat"
+      ],
+      "critics": [
+        "Unknown",
+        "Libby Purves"
+      ]
+    },
+    {
+      "showId": "tituba-regional-2026",
+      "method": "similarity",
+      "similarity": 62,
+      "reason": "different-critics-unverified",
+      "files": [
+        "broadwayworld--emily-werner.json",
+        "newsbreak--unknown.json"
+      ],
+      "outlets": [
+        "BroadwayWorld",
+        "NewsBreak"
+      ],
+      "critics": [
+        "Emily Werner",
+        "Unknown"
       ]
     },
     {

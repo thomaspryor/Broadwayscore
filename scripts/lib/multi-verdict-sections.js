@@ -65,6 +65,22 @@ function countMentions(hay, variant) {
   return (hay.match(re) || []).length;
 }
 
+// The FT page's furniture before the first review: headline, share links, newsletter sign-up.
+const PAGE_FURNITURE_RE = /opens in a new window\)|Jump to comments section|Print this page|in this weekly newsletter\.?/g;
+
+/**
+ * The first section without the page furniture. The headline and its share links name every show in the column
+ * (BRO-10032: eight copies of "The Upstart Crow, The Prince of Egypt, The Tin Drum" gave Prince of Egypt the
+ * Upstart Crow's 4/5 for its own 3/5), so only the review itself may count.
+ */
+function withoutFurniture(text) {
+  const ends = [...text.matchAll(PAGE_FURNITURE_RE)].map((m) => m.index + m[0].length);
+  // Only the opening run of markers close together: a lone link inside the review is not furniture.
+  let last = 0;
+  while (last + 1 < ends.length && ends[last + 1] - ends[last] < 500) last++;
+  return last > 0 ? text.slice(ends[last]) : text;
+}
+
 /**
  * This show's verdict in a multi-review article.
  * @param {string} text  the article's fullText
@@ -78,8 +94,8 @@ function pickShowVerdict(text, showTitle) {
   const sections = splitVerdictSections(text);
   if (!sections) return { status: 'single' };
   const variants = showTitle ? sectionTitleVariants(showTitle) : [];
-  const mentions = sections.map((s) => {
-    const hay = normSectionText(s.text);
+  const mentions = sections.map((s, i) => {
+    const hay = normSectionText(i === 0 ? withoutFurniture(s.text) : s.text);
     return variants.reduce((n, v) => Math.max(n, countMentions(hay, v)), 0);
   });
   const max = Math.max(...mentions);

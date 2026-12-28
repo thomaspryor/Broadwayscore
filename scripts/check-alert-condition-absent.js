@@ -29,7 +29,8 @@
  * loadLedger/persist paths write), it only JSON.parses the files.
  *
  * Ledger read: ALERT_LEDGER_PATH when set (the router's own override; tests point
- * it at a fixture), otherwise the git-tracked CI ledger data/audit/alert-ledger.json.
+ * it at a fixture), otherwise the git-tracked CI ledger data/audit/alert-ledger.json,
+ * falling back to the machine-local ledger for keys only it knows (ledgersForKey).
  *
  * The key travels as base64url (--key-b64) for the same reason as
  * check-health-row-absent.js: the check runner splits on whitespace with no
@@ -44,6 +45,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { rootCauseIssueNumber, replayCase: replayRootCauseCase } = require('./lib/feedback-rootcause-cases.js');
 const { earliestPass: computeEarliestPass, matchingRows, ledgerIsStale, newestActivity, ts, LEDGER_MAX_AGE_H } = require('./lib/earliest-pass.js');
 const { undecoratedDigestTitle, digestKeyMatchesTitle } = require('./lib/digest-condition-title.js');
@@ -77,10 +79,27 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
   // BRO-9400: the short-text warning keys on `…:short:<showId>` and the checklist only runs near opening night, so a
   // landed fix (BRO-9189) left its card open on a ledger row nothing re-ran. Firing = this check still has a short
   // warning (its error variant can carry them too, under the other key).
-  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:short:', needsReviewTexts: true,
+  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:short:', needsReviewTexts: true, skipIsUnknown: true,
     firing: (r) => !r.ok && !!(r.details && Array.isArray(r.details.shortWarnings) && r.details.shortWarnings.length),
     load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
+  // BRO-9768: the rest of the alert-raising checks. Fixed reviews kept their cards open for the 168h quiet sweep.
+  // skipIsUnknown: these checks answer ok with a "skipping" / "could not read" message when they looked at nothing, which is not a fix.
+  // The `:short:` / `:missing:` entries must stay above their bare-prefix sibling (first match wins).
+  { name: 'cv-wrongproduction-unhandled', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/cv-wrongproduction-unhandled.check.js') },
+  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
+  { name: 'publish-date-pre-opening', keyPrefix: 'opening-night-publish-date-pre-opening:missing:', needsReviewTexts: true, skipIsUnknown: true,
+    firing: (r) => !r.ok && !!(r.details && Array.isArray(r.details.missingDateWarnings) && r.details.missingDateWarnings.length),
+    load: () => require('./lib/opening-night-checks/publish-date-pre-opening.check.js') },
+  { name: 'publish-date-pre-opening', keyPrefix: 'opening-night-publish-date-pre-opening:', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/publish-date-pre-opening.check.js') },
+  { name: 'roundup-url-mismatch', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/roundup-url-mismatch.check.js') },
+  { name: 'slug-mismatch', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/slug-mismatch.check.js') },
 ];
+
+// Alert-raising checks that cannot be replayed, with why (tests/unit/check-alert-condition-absent.test.mjs
+// fails when a check raises an alert and is in neither list).
+const NOT_REPLAYABLE = {
+  'unexplained-score-jump': 'compares two daily score snapshots; today\'s data alone cannot answer it',
+};
 
 // Remediation keys of the form `<remediationKey>:<showId>` (opening-night-remediation.js escalates with
 // `opening-night-remediation-exhausted-<remediationKey>:<showId>`). `name` is the REMEDIATION key, which can
@@ -88,14 +107,23 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
 // fails AND still declares that remediation key for this show (BRO-9068, again for t1-missing).
 const EXHAUSTED_REPLAYS = [
   { name: 'empty-cast', load: () => require('./lib/opening-night-checks/empty-cast.check.js') },
-  { name: 't1-missing', load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
-  { name: 't1-unscored', load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
+  { name: 't1-missing', needsScore: true, load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
+  { name: 't1-unscored', needsScore: true, load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
 ];
 
 function declaresRemediation(result, remediationKey) {
   const raw = result && result.details && result.details.remediation;
   const specs = Array.isArray(raw) ? raw : raw ? [raw] : [];
-  return specs.some(sp => sp && sp.key === remediationKey);
+  // A quietWhenExhausted spec keeps retrying but never raises the "gave up" alert, so it is not that condition (BRO-9822).
+  return specs.some(sp => sp && sp.key === remediationKey && !sp.quietWhenExhausted);
+}
+
+// shows.json carries no compositeScore: the checklist computes it (opening-night-checklist.js resolveTargetShows).
+// Replaying on the raw row made every score-gated check answer "No compositeScore yet" = ok, a pass for any show (BRO-9822).
+function withCompositeScore(show, showReviews) {
+  const outlets = require('../data/outlet-registry.json').outlets;
+  const r = require('./lib/compute-critic-score.js').computeCriticScore(showReviews, outlets, show.category, show.type);
+  return { ...show, compositeScore: r ? Math.round(r.s) : null, reviewCount: showReviews.length };
 }
 
 function replayTarget(key) {
@@ -143,10 +171,11 @@ function replayOpeningNightCheck(key, env = process.env) {
   let reviewsDoc;
   try {
     // Old core data proves nothing about today (same bound as the ledger).
-    if ((Date.now() - fs.statSync(showsPath).mtimeMs) / 36e5 > LEDGER_MAX_AGE_H) return null;
+    const reviewsPath = env.ALERT_REPLAY_REVIEWS_PATH || path.join(dataDir, 'reviews.json');
+    if ([showsPath, reviewsPath].some(p => (Date.now() - fs.statSync(p).mtimeMs) / 36e5 > LEDGER_MAX_AGE_H)) return null;
     const doc = readJson(showsPath);
     shows = Array.isArray(doc) ? doc : doc.shows;
-    const reviews = readJson(env.ALERT_REPLAY_REVIEWS_PATH || path.join(dataDir, 'reviews.json'));
+    const reviews = readJson(reviewsPath);
     const flat = Array.isArray(reviews) ? reviews : reviews && reviews.reviews;
     if (!Array.isArray(flat) || flat.length === 0) return null;
     reviewsDoc = groupReviewsByShow(flat);
@@ -173,11 +202,15 @@ function replayOpeningNightCheck(key, env = process.env) {
   let result;
   try {
     const mod = target.load();
-    result = mod.run(show, { shows, reviewsDoc, reviewTextsRoot, now: new Date() });
+    const scored = target.needsScore ? withCompositeScore(show, reviewsDoc[show.id] || []) : show;
+    // Deferred is not fixed: with no score yet the check cannot answer, so the ledger does.
+    if (target.needsScore && scored.compositeScore == null) return null;
+    result = mod.run(scored, { shows, reviewsDoc, reviewTextsRoot, now: new Date() });
   } catch {
     return null;
   }
   if (!result || typeof result.then === 'function' || typeof result.ok !== 'boolean') return null;
+  if (target.skipIsUnknown && result.ok && /\bskipping\b|could not read/i.test(String(result.message || ''))) return null;
   const emitted = result.details && result.details.remediation && result.details.remediation.conditionKey;
   if (target.firing ? target.firing(result) : (!result.ok && (!emitted || emitted === key))) {
     return { code: 1, message: `FAIL: "${key}" still firing — re-ran the ${target.name} check on ${show.id}: ${result.message}` };
@@ -185,6 +218,37 @@ function replayOpeningNightCheck(key, env = process.env) {
   return { code: 0, message: `PASS: "${key}" not firing — re-ran the ${target.name} check on ${show.id} against current data: ${result.message} (the alert-ledger row, if still open, closes on the router's quiet sweep)` };
 }
 
+/**
+ * BRO-9292: a `theater-newsletter-facts:<hash>` condition is "these facts are not on file". The weekly
+ * reader resolves the row, so ask the same question of today's data instead of waiting up to a week.
+ * A resolved row is left to the ledger: a reviewer may have ruled the newsletter wrong.
+ */
+function replayNewsletterFacts(key, ledgers, env = process.env) {
+  const nf = require('./lib/newsletter-facts.js');
+  if (env.ALERT_REPLAY_DISABLED === '1' || !key.startsWith(nf.FACTS_KEY_PREFIX)) return null;
+  const row = matchingRows(ledgers, key).get(key);
+  if (!row || !row.entry || row.entry.status !== 'open') return null;
+  const dataDir = path.join(__dirname, '..', 'data');
+  const showsPath = env.ALERT_REPLAY_SHOWS_PATH || path.join(dataDir, 'shows.json');
+  const commercialPath = env.ALERT_REPLAY_COMMERCIAL_PATH || path.join(dataDir, 'commercial.json');
+  let left;
+  try {
+    if ([showsPath, commercialPath].some(p => (Date.now() - fs.statSync(p).mtimeMs) / 36e5 > LEDGER_MAX_AGE_H)) return null;
+    const { shows } = readJson(showsPath);
+    const { shows: commercialShows } = readJson(commercialPath);
+    if (!Array.isArray(shows) || !shows.length || !commercialShows) return null;
+    left = nf.outstandingFacts(key, row.entry, { shows, commercialShows });
+  } catch {
+    return null;
+  }
+  if (!left) return null;
+  if (left.length) return { code: 1, message: `FAIL: "${key}" still firing — not on file or contradicted: ${left.map(f => `${f.slug || f.show} ${f.field} (${f.issueUrl})`).join('; ')}` };
+  return { code: 0, message: `PASS: "${key}" not firing — every fact it names is on file in today's data (the ledger row closes on the next weekly newsletter run)` };
+}
+
+function replayWith(ledgers) {
+  return key => replayOpeningNightCheck(key) || replayNewsletterFacts(key, ledgers);
+}
 
 function ledgerPaths() {
   if (process.env.ALERT_LEDGER_PATH) return [process.env.ALERT_LEDGER_PATH];
@@ -192,6 +256,27 @@ function ledgerPaths() {
   // (autonomous-checks.js checksEnv), so a machine-local ledger is never visible
   // there and reading it only in some runs would make the verdict depend on the caller.
   return [TRACKED_LEDGER];
+}
+
+/**
+ * BRO-7700: a Mac launchd alert (dispatch watchdog) is only ever written to the
+ * machine-local ledger, so its card could never pass. Fallback ONLY when the
+ * tracked ledger has no row for the key, and then the local ledger alone is
+ * judged (its own staleness). userInfo().homedir ignores the verify runner's
+ * throwaway $HOME.
+ */
+function defaultLocalLedger() {
+  if (process.env.ALERT_LEDGER_PATH) return null;
+  // userInfo() throws for a uid with no passwd entry (some containers).
+  try { return path.join(os.userInfo().homedir, '.broadwayscore-state', 'alert-ledger.json'); } catch { return null; }
+}
+
+function ledgersForKey(key, { paths = ledgerPaths(), localPath = defaultLocalLedger() } = {}) {
+  const ledgers = loadLedgers(paths);
+  if (!localPath || matchingRows(ledgers, key).size || !fs.existsSync(localPath)) return ledgers;
+  let local;
+  try { local = loadLedgers([localPath]); } catch { return ledgers; }
+  return matchingRows(local, key).size ? local : ledgers;
 }
 
 /** Loads every ledger that exists. Throws only if NONE is readable. */
@@ -241,7 +326,7 @@ function classifyEntry(entry, nowMs) {
 }
 
 function earliestPass(ledgers, key, nowMs = Date.now(), options = {}) {
-  return computeEarliestPass(ledgers, key, nowMs, { ...options, replay: options.replay === undefined ? replayOpeningNightCheck : options.replay });
+  return computeEarliestPass(ledgers, key, nowMs, { ...options, replay: options.replay === undefined ? replayWith(ledgers) : options.replay });
 }
 
 /** earliestPass for this script's own argv (scripts/lib/recheck-earliest-pass.js). */
@@ -249,7 +334,7 @@ function earliestPassForArgv(argv, nowMs = Date.now()) {
   const key = keyFromArgs(argv);
   if (!key) return null;
   let ledgers;
-  try { ledgers = loadLedgers(ledgerPaths()); } catch { return null; }
+  try { ledgers = ledgersForKey(key); } catch { return null; }
   return earliestPass(ledgers, key, nowMs);
 }
 
@@ -271,7 +356,7 @@ function keyFromArgs(args) {
  * Pure decision over already-loaded ledgers. Exported for tests.
  * @returns {{ code: 0|1|3, message: string }}
  */
-function decide(ledgers, key, nowMs = Date.now(), { replay = replayOpeningNightCheck } = {}) {
+function decide(ledgers, key, nowMs = Date.now(), { replay = replayWith(ledgers) } = {}) {
   // BRO-7919: the proposal email's root-cause button keys its card
   // `reader-feedback-rootcause-<issue>`, which no router writes to the ledger.
   // Its condition is "the intake router still leaves that ask open": replay the
@@ -312,7 +397,7 @@ function main(argv) {
   }
   let ledgers;
   try {
-    ledgers = loadLedgers(ledgerPaths());
+    ledgers = ledgersForKey(key);
   } catch (err) {
     console.error(`[check-alert-condition-absent] CANNOT TELL: alert ledger unreadable — ${err.message}`);
     return 3;
@@ -330,4 +415,4 @@ if (require.main === module) {
     process.exit(3);
   }
 }
-module.exports = { main, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };
+module.exports = { main, ledgersForKey, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayNewsletterFacts, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, NOT_REPLAYABLE, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };

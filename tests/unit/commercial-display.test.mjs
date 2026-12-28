@@ -259,6 +259,17 @@ test('BRO-5520: a TBD show that has not opened does not say "Still running"', as
   assert.ok(getLegendEntries().every((e) => !/still running;/i.test(e.description)));
 });
 
+test('BRO-10026: Recouped leaves room for reported interim payouts on open and closed shows', async () => {
+  const { getLegendEntries } = await import('../../src/config/commercial.ts');
+  const expected = 'The show earned back its investment. We haven’t confirmed the total return.';
+  assert.equal(getLegendEntries().find((e) => e.name === 'Recouped').description, expected);
+  for (const status of ['open', 'closed']) {
+    const display = getDesignationDisplay('Recouped', status, true);
+    assert.equal(display.label, 'Recouped');
+    assert.equal(display.description, expected);
+  }
+});
+
 test('BRO-5020: a closed TBD that announced recoupment does not say "outcome not announced"', async () => {
   const d = getDesignationDisplay('TBD', 'closed', true);
   assert.equal(d.label, 'Recouped · return undisclosed');

@@ -25,12 +25,15 @@
  *   Default unit gates run related tests and repo-wide invariants; land.yml runs the full suite.
  *   --all    every gauntlet gate and the full unit suite (may exceed the local budget)
  *   The CLI has a 25 minute total budget, including mutex wait and base comparison.
+ *   On first contention, try the optional source scans once (BRO-9957). To run them
+ *   before committing: node scripts/lib/land-early-checks.js. No release authority.
  *   --max-wait-minutes  give up waiting for the mutex after N min (default 20): exit 4 with a
  *            warning, so a worker is never stranded behind another check
  * Exit: 0 no new failures | 1 new failures (printed) | 2 usage | 3 not ready (tracked
  *       changes, under 4 GB free disk (BRO-7186, BRO-7467), no common history with origin/main even after bounded
  *       --deepen rounds on a shallow clone (BRO-7731: prints the cut-new-branch recipe), or no local core data) | 4 skipped
- *       (mutex wait timed out) | 124 incomplete (25 minute budget exhausted)
+ *       (mutex wait timed out; lint of changed src files and related tests still run outside the mutex
+ *       and exit 1 on a confirmed failure, BRO-10038) | 124 incomplete (25 minute budget exhausted)
  */
 'use strict';
 
@@ -50,7 +53,9 @@ const LOCAL_SKIPPED_GATES = {
   'toplevel-regression': 'slow top-level regression scripts (run with --all)',
 };
 const isAdvisory = (g) => !!(ADVISORY_GATES[g] && ADVISORY_GATES[g]());
-const DEFAULT_GATES = GATES.filter((g) => !isAdvisory(g) && !LOCAL_SKIPPED_GATES[g]);
+// Land has armed this gate via a repo variable that local shells cannot read.
+const DEFAULT_GATES = GATES.filter((g) => (g === 'unit-tests-e2e' || !isAdvisory(g)) && !LOCAL_SKIPPED_GATES[g]);
+const localGateEnv = (env) => ({ ...env, LAND_E2E_UNIT_BLOCKING: '1' });
 // Gates whose test files run under plain `node --test`; a tsx gate's .mjs files import .ts
 // source through `@/` aliases, so a lone `node --test` re-run fails for another reason.
 const NODE_RERUN_GATES = new Set(['unit-tests-node', 'scripts-lib-tests']);
@@ -214,10 +219,10 @@ function parseArgs(argv) {
 // scope file means "run everything" to the gauntlet, costing 26 minutes for node alone.
 function prepareLocalScope(root, base, head, dir, { full = false, select = require('./land-fast-tests.js').selectForTree } = {}) {
   if (full) return { dir: '', count: null };
-  const selection = select(root, base, head, { profile: 'ci' });
+  const selection = select(root, base, head, { profile: 'ci', includeE2e: true });
   if (!selection || !selection.files.length) throw new Error('could not select related tests and repo-wide invariants');
   const { FAST_GATES } = require('./land-fast-tests.js');
-  writeScopeFiles(dir, FAST_GATES.map((gate) => ({ gate, files: selection.files.filter((f) => f.gate === gate).map((f) => f.file) })));
+  writeScopeFiles(dir, [...FAST_GATES, 'unit-tests-e2e'].map((gate) => ({ gate, files: selection.files.filter((f) => f.gate === gate).map((f) => f.file) })));
   return { dir, count: selection.files.length };
 }
 
@@ -297,6 +302,29 @@ function findMergeBase(head, { cwd = ROOT, rounds = null, timeoutMs = DEEPEN_TIM
 }
 
 class MutexTimeout extends Error {}
+
+// The same wall clock pays for both the wait and any diagnostics. Never
+// restart the timer or suppress the locked run, even after a failed scan.
+function makeWaiter(started, maxWaitMs, scan) {
+  let attempted = false;
+  return () => {
+    const remaining = maxWaitMs - (Date.now() - started);
+    if (remaining < 0) throw new MutexTimeout();
+    if (attempted) return;
+    attempted = true;
+    console.log('land-local-check: another land check holds the container mutex; waiting');
+    try {
+      const { runEarlyChecks, EARLY_BUDGET_MS } = require('./land-early-checks');
+      // Leave room for withFileMutex's normal 15 s between polls.
+      if (remaining < EARLY_BUDGET_MS + 15_000) {
+        console.log('land-local-check: too little wait time left for advisory scans');
+        return;
+      }
+      (scan || runEarlyChecks)();
+    } catch { console.log('land-local-check: advisory scans inconclusive'); }
+    if (Date.now() - started > maxWaitMs) throw new MutexTimeout();
+  };
+}
 
 // The gauntlet already persists stdout and stderr per gate. Surface diagnostics
 // before the potentially long base comparison, reusing the verdict's parsers.
@@ -454,6 +482,13 @@ function resolvedNodeModules(root) {
 /** True when <head> changes package.json or package-lock.json relative to <base>. */
 function depsChangedSince(git, base, head) {
   return Boolean(git('diff', '--name-only', base, head, '--', 'package.json', 'package-lock.json').stdout);
+}
+
+// A scoped run cannot establish that a dependency change passes the full suite.
+function reportScopedDependencyGates(summary, git, base, head, scoped) {
+  if (!scoped || !depsChangedSince(git, base, head)) return summary;
+  return summary.replace(/^(\| (?:unit-tests-node|unit-tests-tsx|unit-tests-e2e|scripts-lib-tests) \|) PASS (\|.*) \|$/gm,
+    '$1 SKIPPED $2; related tests only, dependencies changed, full suite runs in land.yml |');
 }
 
 /**
@@ -661,6 +696,7 @@ function main(argv = process.argv.slice(2)) {
   const env = { LAND_LIVE_DATA_LANE_ARMED: '1', ...process.env, GAUNTLET_PARALLEL: '1', LAND_BASE: base };
   const t0 = Date.now();
   let waited = false;
+  const wait = makeWaiter(t0, opts.maxWaitMs);
   try {
     return R.withFileMutex(R.CONTAINER_LAND_MUTEX, () => {
       if (waited) console.log(`land-local-check: got the land-check mutex after ${Math.round((Date.now() - t0) / 60_000)} min`);
@@ -735,8 +771,9 @@ function main(argv = process.argv.slice(2)) {
           console.error(`land-local-check: base run failed (${e.message}); the verdict below has no base to compare against`);
         }
       }
-      const d = run('node', ['scripts/lib/land-gate-delta.js', '--base-dir', baseDir, '--branch-dir', branchDir, '--gates', opts.gates.join(','), '--base-source', depsChanged ? 'skipped: deps changed vs base (BRO-6114)' : red ? `ran locally for ${red}` : 'not needed (every gate green on HEAD)'], { stdio: ['ignore', 'pipe', 'inherit'] });
-      console.log(d.stdout);
+      const d = run('node', ['scripts/lib/land-gate-delta.js', '--base-dir', baseDir, '--branch-dir', branchDir, '--gates', opts.gates.join(','), '--base-source', depsChanged ? 'skipped: deps changed vs base (BRO-6114)' : red ? `ran locally for ${red}` : 'not needed (every gate green on HEAD)'], { env: localGateEnv(env), stdio: ['ignore', 'pipe', 'inherit'] });
+      const report = reportScopedDependencyGates(d.stdout, git, base, head, Boolean(localScope.dir));
+      console.log(report);
       let clean = d.code === 0;
       // BRO-7186: disk filled during the run, or the raw gate logs show ENOSPC (on either side, clean or not):
       // those failures are the machine's, not the branch's. The delta summary drops error text, so read the logs.
@@ -753,25 +790,32 @@ function main(argv = process.argv.slice(2)) {
         console.log(`land-local-check: re-ran ${files.length} new-failure file(s) alone: ${again.code === 0 ? 'all pass (failed only under gauntlet load)' : 'still failing'}`);
         clean = again.code === 0;
       }
-      console.log(`land-local-check: ${clean ? 'CLEAN, no new failures' : 'NEW FAILURES, fix them before pushing land/'} (${Math.round((Date.now() - t0) / 60_000)} min; logs in ${out})`);
+      console.log(`land-local-check: ${clean ? (report !== d.stdout ? 'SCOPED, no new failures; dependency test gates skipped' : 'CLEAN, no new failures') : 'NEW FAILURES, fix them before pushing land/'} (${Math.round((Date.now() - t0) / 60_000)} min; logs in ${out})`);
       return clean ? 0 : 1;
     }, {
       pollMs: 15_000,
       onWait: () => {
-        if (!waited) console.log('land-local-check: another land check holds the container mutex; waiting');
         waited = true;
-        if (Date.now() - t0 > opts.maxWaitMs) throw new MutexTimeout();
+        wait();
       },
     });
   } catch (e) {
     if (!(e instanceof MutexTimeout)) throw e;
-    console.error(`land-local-check: SKIPPED, waited ${Math.round(opts.maxWaitMs / 60_000)} min for the land-check mutex. Pushing now means land.yml is the only check.`);
-    return 4;
+    console.error(`land-local-check: waited ${Math.round(opts.maxWaitMs / 60_000)} min for the land-check mutex; running only lint and the related tests outside it (BRO-10038)`);
+    const { runMutexFallback, fallbackBudgetMs } = require('./land-local-mutex-fallback.js');
+    const code = runMutexFallback({ root: ROOT, base, head, env, budgetMs: fallbackBudgetMs(LOCAL_BUDGET_MS, process.uptime() * 1000) });
+    // No restorePrebuildResidue here: without the mutex it could revert files under another check's run.
+    console.error(code === 1
+      ? 'land-local-check: NEW FAILURES in the lint/related-test fallback, fix them before pushing land/'
+      : 'land-local-check: SKIPPED, the full gates did not run. Pushing now means land.yml is the only full check.');
+    return code;
   }
 }
 
-module.exports = { prepareLocalScope, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
+module.exports = { localGateEnv, prepareLocalScope, reportScopedDependencyGates, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
 
+module.exports.makeWaiter = makeWaiter;
+module.exports.MutexTimeout = MutexTimeout;
 if (require.main === module) {
   const argv = process.argv.slice(2);
   if (argv[0] === '--budget-worker') {

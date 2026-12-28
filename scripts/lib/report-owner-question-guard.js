@@ -81,6 +81,23 @@ function checkHiddenOwnerQuestion({ status, summary, verification, description }
   };
 }
 
+/**
+ * BRO-9896: the judged half of the check above, for a question this report itself carries (a question already on
+ * the card was judged when it was written). Async, so linear-session.js report awaits it after the sync guard.
+ * @returns {Promise<{hidden: boolean, notOwners?: boolean, reason?: string, advisory?: string}>}
+ */
+async function checkReportAskJudged({ status, summary, verification, description } = {}, { env = process.env, judge } = {}) {
+  if (env.OWNER_QUESTION_GUARD_DISABLED === '1' || !GUARDED_STATUSES.has(status)) return { hidden: false };
+  // Through the promoter, so an inline "Report. DECISION NEEDED: ..." is judged as the block the owner would get.
+  // Null when the card already carries a question or its answer: then this report puts nothing new to the owner.
+  const after = promotedDecisionDescription({ status, summary, verification, description });
+  if (!after) return { hidden: false };
+  const block = after.split(PROMOTED_MARKER)[0];
+  const gate = await require('./owner-escalation-gate.js').gateTextJudged(block, { env, judge, source: 'linear-session-report' });
+  if (gate.refuse) return { hidden: true, notOwners: true, reason: gate.message };
+  return gate.message ? { hidden: false, advisory: gate.message } : { hidden: false };
+}
+
 const TEMPLATE =
       '  DECISION NEEDED: <what, one sentence, plain English, no code names or card numbers>\n' +
       '  In plain words: <what the subject is, 2-3 sentences a non-technical reader follows>\n' +
@@ -166,4 +183,4 @@ function promotedDecisionDescription({ status, summary, verification, descriptio
   return `${block}\n\n${PROMOTED_MARKER}\n\n${desc}`;
 }
 
-module.exports = { unclearBlock, checkHiddenOwnerQuestion, GUARDED_STATUSES, promotedDecisionDescription, PROMOTED_MARKER };
+module.exports = { unclearBlock, checkHiddenOwnerQuestion, checkReportAskJudged, GUARDED_STATUSES, promotedDecisionDescription, PROMOTED_MARKER };

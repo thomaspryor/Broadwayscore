@@ -26,11 +26,12 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { titleMatchWords, textHasWord } = require('./lib/title-word-match');
 const cheerio = require('cheerio');
-const { matchTitleToShow, loadShows } = require('./lib/show-matching');
+const { matchTitleToShow, loadShows, buildSiblingCategoriesFromShows } = require('./lib/show-matching');
 const { normalizeOutlet, normalizeCritic, findExistingReviewFile } = require('./lib/review-normalization');
 const { resolveUrlEditionOutletId } = require('./lib/outlet-canonicalize');
 const { isAggregatorPageUrl } = require('./lib/review-slot-guards');
 const { safeWriteReview } = require('./lib/review-write-guard');
+const { EXCERPT_FIELDS } = require('./lib/excerpt-fields');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { serpQuery } = require('./lib/url-discovery');
 const { isScrapingBeeOff, scrapingBeeKey } = require('./lib/sb-switch');
@@ -43,7 +44,7 @@ const { extractReviews: extractStageReviews } = require('./scrape-thestage-round
 // SERP for per-show aggregator discovery
 const { discoverCorrectUrl } = require('./lib/url-discovery');
 const { preflightCredits } = require('./lib/credit-preflight');
-const { verifyAggregatorUrl } = require('./lib/show-match-verifier');
+const { sweepPageVerdict, quarantineArchive } = require('./lib/sweep-page-verdict');
 const { fetchPage } = require('./lib/scraper');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -317,11 +318,20 @@ function bumpUrlGuessTier(aggregator, tier, showId) {
   }
 }
 
-// Run verifyAggregatorUrl against a fetched aggregator URL + html. Reject
+// Memoized same-title sibling index for the archive guard inside sweepPageVerdict().
+let _siblingCategoriesCache = null;
+function siblingCategoriesByShowId() {
+  if (!_siblingCategoriesCache) _siblingCategoriesCache = buildSiblingCategoriesFromShows(loadShows());
+  return _siblingCategoriesCache;
+}
+
+// Run sweepPageVerdict (verifyAggregatorUrl, plus the archive audit's own
+// guard) against a fetched aggregator URL + html. Reject
 // rows that don't match the show — Stage Cuckoo's-Nest trap is the canary.
 // Returns true if the page is accepted, false otherwise (and logs the
-// rejection reason + bumps the rejectedByVerifier counter).
-function verifyPage(aggregator, url, html, show) {
+// rejection reason + bumps the rejectedByVerifier counter). `cachedPath` names
+// the archive file the html was read from: the audit's guard refusing it moves it aside.
+function verifyPage(aggregator, url, html, show, { cachedPath = null } = {}) {
   // S3-T5 mock-via-env: set FORCE_VERIFIER_REJECT=1 to assert no save path
   // bypasses the gate. Used by the audit acceptance test.
   if (process.env.FORCE_VERIFIER_REJECT === '1') {
@@ -329,23 +339,20 @@ function verifyPage(aggregator, url, html, show) {
     bumpUrlGuessTier(aggregator, 'rejectedByVerifier', show.id);
     return false;
   }
-  const result = verifyAggregatorUrl({
-    url,
-    html,
-    show: {
-      id: show.id,
-      title: show.title,
-      venue: show.venue,
-      openingDate: show.openingDate,
-      category: show.category,
-    },
+  const verdict = sweepPageVerdict({
+    aggregator, url, html, show, siblingCategories: siblingCategoriesByShowId()[show.id],
   });
-  if (!result.isValid) {
-    console.log(`  [${aggregator}] verifier rejected ${url} — ${result.rejectReason}`);
+  if (!verdict.ok) {
+    console.log(`  [${aggregator}] ${verdict.by} rejected ${url} — ${verdict.reason}`);
     bumpUrlGuessTier(aggregator, 'rejectedByVerifier', show.id);
-    appendNeedsHumanReview({
-      aggregator, showId: show.id, url, rejectReason: result.rejectReason, signals: result.signals,
-    });
+    // The archive guard is the audit's own deterministic check: nothing to review by hand.
+    if (verdict.by === 'verifier') {
+      appendNeedsHumanReview({
+        aggregator, showId: show.id, url, rejectReason: verdict.reason, signals: verdict.signals,
+      });
+    } else if (cachedPath && !DRY_RUN) {
+      quarantineArchive(cachedPath);
+    }
     return false;
   }
   return true;
@@ -441,10 +448,13 @@ function writeReview(review, showId) {
   if (review.url && !data.url && !(isExistingFile && isAggregatorPageUrl(review.url))) data.url = review.url;
 
   // Source-specific excerpt fields
+  const excerptsBefore = JSON.stringify(EXCERPT_FIELDS.map((f) => data[f] || null));
   if (review.source === 'westendtheatre' && review.excerpt) data.westEndTheatreExcerpt = review.excerpt;
   if (review.source === 'theatre-reviews' && review.excerpt) data.theatreReviewsExcerpt = review.excerpt;
   if (review.source === 'thestage-roundup' && review.excerpt) data.theStageExcerpt = review.excerpt;
   if (review.source === 'stagedoor' && review.excerpt) data.stagedoorExcerpt = review.excerpt;
+  // BRO-7505: an excerpt added with no stamp reads as a wiring gap until the next rebuild.
+  if (JSON.stringify(EXCERPT_FIELDS.map((f) => data[f] || null)) !== excerptsBefore) data.excerptAddedAt = new Date().toISOString();
 
   // Aggregator star rating → aggregatorStars only (never originalScore).
   // WE aggregators (WET, TR, SD, TS) provide third-party compilations of outlet scores,
@@ -766,7 +776,7 @@ async function sweepTheatreReviews(show) {
   // page from before the gate was wired in.
   if (!FORCE && fs.existsSync(archivePath)) {
     const html = fs.readFileSync(archivePath, 'utf8');
-    if (verifyPage('theatre-reviews', archivePath, html, show)) {
+    if (verifyPage('theatre-reviews', archivePath, html, show, { cachedPath: archivePath })) {
       const reviews = extractTheatreReviews(html, show.id);
       if (reviews.length > 0) {
         bumpUrlGuessTier('theatre-reviews', 'tier1', show.id);
@@ -1139,7 +1149,7 @@ async function sweepTheStage(show) {
   // that landed before the gate was wired in (S1-T4 / S3-T4).
   if (!FORCE && fs.existsSync(archivePath)) {
     const html = fs.readFileSync(archivePath, 'utf8');
-    if (verifyPage('thestage', archivePath, html, show)) {
+    if (verifyPage('thestage', archivePath, html, show, { cachedPath: archivePath })) {
       const reviews = extractStageReviews(html, show.id);
       if (reviews.length > 0) {
         bumpUrlGuessTier('thestage', 'tier1', show.id);
@@ -1404,4 +1414,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { writeReview, writePageRows, CAN_RENDER, RENDER_TIERS };
+module.exports = { writeReview, writePageRows, verifyPage, CAN_RENDER, RENDER_TIERS };

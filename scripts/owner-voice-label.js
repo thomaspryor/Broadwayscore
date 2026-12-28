@@ -47,13 +47,14 @@ async function main() {
   if (!inP || !outP) { console.error('usage: --in=<jsonl> --out=<jsonl>'); return 2; }
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) { console.error('GEMINI_API_KEY not set'); return 2; }
-  const rows = fs.readFileSync(inP, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const raw = fs.readFileSync(inP, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const rows = OV.ownerRows(raw); // rows saved before the capture filter include machine-written prompts
   const out = [];
   for (let i = 0; i < rows.length; i += 30) out.push(...await labelBatch(rows.slice(i, i + 30), apiKey));
   fs.writeFileSync(outP, out.map((r) => JSON.stringify(r)).join('\n') + '\n', { mode: 0o600 });
   const counts = {};
   for (const r of out) counts[r.label] = (counts[r.label] || 0) + 1;
-  console.log(JSON.stringify({ labeled: out.length, labels: counts }));
+  console.log(JSON.stringify({ labeled: out.length, skippedMachine: raw.length - rows.length, labels: counts }));
   return 0;
 }
 if (require.main === module) main().then((c) => exitFlushed(c), (e) => { console.error(String(e.message).replace(/key=[^&\s]+/g, 'key=***')); exitFlushed(1); });

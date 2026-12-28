@@ -15,6 +15,7 @@ test('classifyCommit: bots (both spellings), data-only, docs-only, reverts, land
   assert.equal(classifyCommit({ ...bot('a'), authorName: 'GitHub Action', files: ['scripts/y.js'] }), 'bot-code');
   assert.equal(classifyCommit({ ...bot('a'), authorName: 'GitHub Action', files: ['data/shows.json'] }), 'data-bot');
   assert.equal(classifyCommit({ ...landing('a'), files: ['data/reviews.json', 'data/audit/x.jsonl'] }), 'data-bot');
+  assert.equal(classifyCommit({ ...landing('a'), files: ['data/shows.d.json.ts'] }), 'landing', 'a type file under data/ is code (BRO-10018)');
   assert.equal(classifyCommit({ ...landing('a'), files: ['memory/x.md', 'CLAUDE.md'] }), 'docs-only');
   assert.equal(classifyCommit({ ...landing('a'), subject: 'Revert "BRO-1 fix x"' }), 'revert');
   assert.equal(classifyCommit({ ...landing('a'), body: 'This reverts commit 0123abcd.' }), 'revert');

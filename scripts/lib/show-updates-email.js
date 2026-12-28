@@ -19,6 +19,7 @@ const { applyUtm } = require('./email-utm');
 const { buildAppStoreBadgeHtml } = require('./app-store-email');
 const { changeRank } = require('./show-updates');
 const BRAND = require('./brand-colors');
+const { closingLine, closingLineHtml, CLOSING_COLOR } = require('./closing-line');
 
 const FONT = BRAND.font.family;
 const SITE = 'https://broadwayscorecard.com';
@@ -62,7 +63,7 @@ function anchorFor(type) {
   return '';
 }
 
-function showCard(item, idx) {
+function showCard(item, idx, now) {
   const { show, changes, source } = item;
   const showUrl = `${SITE}/show/${show.slug || show.id}`;
   const posterCell = posterImg(show, { width: 64, href: link(showUrl, `poster_${idx}`) });
@@ -71,6 +72,7 @@ function showCard(item, idx) {
     return `<tr><td style="padding:5px 0 5px 12px;border-left:2px solid ${TOKENS.brand};font-size:15px;line-height:1.45;color:${TOKENS.text};font-family:${FONT};"><a href="${escapeHtml(href)}" style="color:${TOKENS.text};text-decoration:none;">${esc(c.message)}</a></td></tr>`;
   }).join('<tr><td style="height:6px;line-height:6px;font-size:0;">&nbsp;</td></tr>');
   const why = source === 'saved' ? 'On your Want to See list' : source === 'both' ? 'You follow it and want to see it' : 'You follow this show';
+  const closing = closingLine(show, changes, now);
   return `<tr><td style="padding:0 0 14px;">
   <table width="100%" cellpadding="0" cellspacing="0" bgcolor="${TOKENS.surfaceRaised}" style="background:${TOKENS.surfaceRaised};border:1px solid ${TOKENS.border};border-radius:14px;">
     <tr><td style="padding:16px;">
@@ -78,7 +80,8 @@ function showCard(item, idx) {
         <td width="64" valign="top" style="width:64px;padding-right:14px;">${posterCell}</td>
         <td valign="top" style="padding-right:10px;">
           <a href="${escapeHtml(link(showUrl, `title_${idx}`))}" style="font-size:18px;font-weight:700;line-height:1.25;color:${TOKENS.text};text-decoration:none;font-family:${FONT};">${esc(show.title)}</a>
-          <div style="margin-top:4px;font-size:12px;line-height:1.4;color:${TOKENS.textMuted};font-family:${FONT};">${esc(statusLine(show))}</div>
+          <div style="margin-top:4px;font-size:12px;line-height:1.4;color:${TOKENS.textMuted};font-family:${FONT};">${esc(statusLine(show))}</div>${closing ? `
+          <div style="margin-top:2px;font-size:12px;font-weight:600;line-height:1.4;color:${CLOSING_COLOR};font-family:${FONT};">${closingLineHtml(closing)}</div>` : ''}
           <div style="margin-top:2px;font-size:11px;line-height:1.4;color:${TOKENS.textDim};font-family:${FONT};">${esc(why)}</div>
         </td>
         <td width="52" valign="top" align="center" style="width:52px;text-align:center;">${criticBadge(item.score, getTierMarket(show))}<br>${gradeChip(item.audienceGrade)}</td>
@@ -112,7 +115,7 @@ function subjectFor(items) {
 
 /**
  * items: [{ show, changes, source: 'follow'|'saved'|'both', score, audienceGrade }]
- * opts: { email, settingsUrl, unfollowUrlFor(show) }
+ * opts: { email, settingsUrl, unfollowUrlFor(show), now }
  */
 function buildShowUpdatesEmail(items, opts = {}) {
   const sorted = [...items].sort((a, b) =>
@@ -141,7 +144,7 @@ function buildShowUpdatesEmail(items, opts = {}) {
     <h1 style="margin:0;font-size:24px;font-weight:800;line-height:1.25;color:${TOKENS.text};font-family:${FONT};">Your shows this week</h1>
   </td></tr>
   <tr><td style="padding:0 0 20px;font-size:15px;line-height:1.5;color:${TOKENS.textMuted};font-family:${FONT};">${esc(intro)}</td></tr>
-  ${sorted.map(showCard).join('\n')}
+  ${sorted.map((item, idx) => showCard(item, idx, opts.now)).join('\n')}
   <tr><td align="center" style="padding:10px 0 28px;">
     <a href="${escapeHtml(myShows)}" style="display:inline-block;padding:12px 28px;background:${TOKENS.brand};color:${TOKENS.surface};font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">See all your shows</a>
   </td></tr>
@@ -158,6 +161,7 @@ function buildShowUpdatesEmail(items, opts = {}) {
     'Your shows this week', intro, '',
     ...sorted.flatMap(i => [
       `${i.show.title}${i.score != null ? ` (critic score ${Math.round(i.score)}${i.audienceGrade ? `, audience ${i.audienceGrade}` : ''})` : ''}`,
+      ...[closingLine(i.show, i.changes, opts.now)].filter(Boolean),
       ...[...i.changes].sort((a, b) => changeRank(a) - changeRank(b)).map(c => `- ${c.message}`),
       `${SITE}/show/${i.show.slug || i.show.id}`, '',
     ]),
@@ -167,4 +171,4 @@ function buildShowUpdatesEmail(items, opts = {}) {
   return { subject: subjectFor(sorted), html: applyUtm(html, { source: 'show_updates', campaign: UTM_CAMPAIGN }), text, market };
 }
 
-module.exports = { buildShowUpdatesEmail, criticBadge, subjectFor };
+module.exports = { buildShowUpdatesEmail, criticBadge, subjectFor, closingLine };

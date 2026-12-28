@@ -29,6 +29,7 @@ const NEEDLE = 'api.resend.com';
 const ALLOWLIST = new Set([
   // Router + base send lib
   'scripts/lib/cloud-secrets-smoke.js', // BRO-6258: read-only GET /domains key check for check-cloud-secrets.js --smoke; sends nothing
+  'scripts/lib/ceo-dashboard/sources.js', // BRO-9749: GET /emails read-only, counts delivered and clicked per send for the owner dashboard; sends nothing
   'scripts/lib/discord-notify.js', // sendAlert() — the shared human-disposition email path
   // KEEP — owner-confirmed product emails (email-consolidation-plan-2026-07-21.md)
   'src/lib/email-prefs.js', // BRO-9315 (owner chose the full plan, Dec 14): reader email settings read and change Resend contacts/topics, plus the one "here is your settings link" email a reader asks for
@@ -41,8 +42,7 @@ const ALLOWLIST = new Set([
   'scripts/reddit-engagement-digest.js',
   'scripts/fantasy-weekly-email.js',
   'scripts/predict-the-score-weekly.js', // owner-requested Friday product email, counts only (BRO-7463)
-  'scripts/generate-remediation-plan.js',
-  'scripts/lib/owner-email-thread.js', // BRO-7847: owner-approved (2026-11-19) reader-feedback proposal email, OWNER_EMAIL only, no `to` parameter, one per issue, 10/day cap
+  'scripts/lib/owner-email-thread.js', // BRO-7847: the one reader-feedback outcome email per report (BRO-10023), OWNER_EMAIL only, no `to` parameter
   'scripts/lib/brand-mention-email.js',
   'scripts/autonomous-email.js',
   // Weekly traffic-source report to the owner (BRO-3419). Owner sign-off
@@ -53,11 +53,6 @@ const ALLOWLIST = new Set([
   // sign-off 2026-09-29: "Send it as a separate email, not an existing one."
   // Transactional to the owner only.
   'scripts/send-reddit-post-email.js',
-  // "Reader fix applied" email, one per fixed reader bug report (BRO-4452).
-  // Owner sign-off 2026-10-01: "If a reader sends a bug, and you fix it, I
-  // need to know what the reader sent in, their name, email address, etc."
-  // Transactional to the owner only.
-  'scripts/lib/owner-fix-email.js',
   // One-time welcome email to each new account (BRO-4620). Owner sign-off
   // 2026-10-04: "yes new accounts should get a welcome email." Transactional,
   // one recipient per call, never the broadcasts API. Its failure alerts go
@@ -77,7 +72,6 @@ const ALLOWLIST = new Set([
   // it's migrated onto owner-alert-router.js.
   'scripts/sync-followers.js',
   'scripts/lib/signup-city-tags.js', // BRO-6929: not a sender. Only GET/POST /contact-properties and PATCH /contacts/{email} to write the `city` property on existing subscribers; no /emails, /broadcasts or /send anywhere in the file. Split out of sync-followers.js (above) so the push logic is unit-testable with a fake http
-  'scripts/execute-approved-fix.js',
   'scripts/send-opening-night-broadcast.js',
   'scripts/send-btc-results.js',
   // Entrant-facing BTC confirmation resend (BRO-1325, owner-filed: "send retroactive

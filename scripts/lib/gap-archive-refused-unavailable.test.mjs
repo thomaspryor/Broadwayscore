@@ -35,13 +35,13 @@ test('URL_FIND: Wayback prefix refused on 4 nights over 15 days -> unavailable, 
 });
 
 test('URL_FIND: prefix refused on too few nights or too short a span stays open', () => {
-  assert.equal(RE.routeExhaustion([uf(10, 'prefix_refused'), uf(5, 'prefix_refused'), uf(0, 'prefix_refused')], 'URL_FIND').exhausted, false);
-  assert.equal(RE.routeExhaustion([uf(9, 'prefix_refused'), uf(6, 'prefix_refused'), uf(3, 'prefix_refused'), uf(0, 'prefix_refused')], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([uf(10, 'prefix_refused'), uf(5, 'prefix_refused'), uf(0, 'prefix_refused')], 'URL_FIND', { tally: false }).exhausted, false);
+  assert.equal(RE.routeExhaustion([uf(9, 'prefix_refused'), uf(6, 'prefix_refused'), uf(3, 'prefix_refused'), uf(0, 'prefix_refused')], 'URL_FIND', { tally: false }).exhausted, false);
 });
 
 test('URL_FIND: pending_index (lane still working) never counts as a refusal', () => {
   const rows = [uf(15, 'pending_index'), uf(10, 'pending_index'), uf(5, 'pending_index'), uf(0, 'pending_index')];
-  assert.equal(RE.routeExhaustion(rows, 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion(rows, 'URL_FIND', { tally: false }).exhausted, false);
 });
 
 test('a host refusing prefix scans is not a failing method in health', () => {

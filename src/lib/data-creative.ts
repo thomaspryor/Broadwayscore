@@ -1,10 +1,9 @@
 // Creative team profile data module
-// Builds profiles for directors, playwrights, composers, lyricists at module load time
+// Builds profiles and link lookups on demand
 // Import directly — NOT through data.ts barrel (bundle protection)
 
 import type { CreativeCategory, CreativeProfile, CreativeShowEntry, UnifiedCreativeProfile, UnifiedCreativeShowEntry } from './data-types';
-import { getBroadwayShows } from './data-core';
-import { slugify } from './data-core';
+import { getAllShows, getBroadwayShows, slugify } from './data-core';
 import { getCategoriesForRole as getCategoriesForRoleJs } from '../../scripts/lib/creative-roles';
 import { creativeNamesInPageOrder } from '../../scripts/lib/page-name-sources';
 import { creativeCreditNames } from '../../scripts/lib/creative-credit-names';
@@ -49,7 +48,7 @@ export const CREATIVE_CATEGORY_CONFIG: Record<CreativeCategory, {
 export const ALL_CREATIVE_CATEGORIES: CreativeCategory[] = ['director', 'playwright', 'composer', 'lyricist'];
 
 // ============================================
-// Build profiles at module load time
+// Profiles grouped by category
 // ============================================
 
 // Per-category: name → { roles, shows }
@@ -171,9 +170,53 @@ function buildAllProfiles() {
 // Unified profiles — one page per person across ALL categories
 // ============================================
 
-const unifiedProfiles: UnifiedCreativeProfile[] = [];
+let unifiedProfiles: UnifiedCreativeProfile[] = [];
 const unifiedSlugMap = new Map<string, UnifiedCreativeProfile>();
-const nameToUnifiedSlug = new Map<string, string>();
+let creativeLinkSlugs: Map<string, string> | null = null;
+let catalog: ReturnType<typeof getAllShows> | undefined;
+let built = false;
+
+// data-core caches one immutable array per catalog. getBroadwayShows() filters
+// it on every call, so compare the source, never a newly filtered array.
+function checkCatalog() {
+  const current = getAllShows();
+  if (catalog === current) return;
+  catalog = current;
+  built = false;
+  creativeLinkSlugs = null;
+  unifiedProfiles = [];
+  unifiedSlugMap.clear();
+  categoryProfiles.clear();
+  categorySlugs.clear();
+}
+
+// Show pages only need the URL. Building every profile would also collect roles,
+// sort show credits and compute scores on the first link lookup in each process.
+function creativeSlugsByName(shows?: ReturnType<typeof getBroadwayShows>): Map<string, string> {
+  checkCatalog();
+  if (creativeLinkSlugs) return creativeLinkSlugs;
+  const allShows = shows ?? getBroadwayShows();
+  // Slugs, with collision numbering, from the ONE shared rule: the names in
+  // page order (scripts/lib/page-name-sources.js creativeNamesInPageOrder:
+  // existing identities first, then new collaborators) through assignUniqueSlugs
+  // (scripts/lib/url-slug.js). scripts/build-slug-redirects.js replays exactly
+  // this over shows.json to derive the retired pre-fold slugs, so "Noël Coward"
+  // (`noel-coward-2`, because "Noel Coward" reached `noel-coward` first) redirects
+  // to the page it actually gets, never to the other person (S7-T3 follow-up).
+  const names = creativeNamesInPageOrder(allShows);
+  const byName = new Map<string, string>();
+  assignUniqueSlugs(names).forEach((slug, i) => byName.set(names[i], slug));
+
+  // Only eligible credits get aliases. Guessing on an arbitrary team name can
+  // link an unrelated credit to a collaborator who happens to have a profile.
+  for (const name of creativeNamesInPageOrder(allShows, { splitTeams: false })) {
+    if (byName.has(name)) continue;
+    const slug = byName.get(creativeCreditNames(name)[0]);
+    if (slug) byName.set(name, slug);
+  }
+  creativeLinkSlugs = byName;
+  return byName;
+}
 
 function buildUnifiedProfiles() {
   const allShows = getBroadwayShows();
@@ -229,16 +272,7 @@ function buildUnifiedProfiles() {
     }
   }
 
-  // Slugs, with collision numbering, from the ONE shared rule: the names in
-  // page order (scripts/lib/page-name-sources.js creativeNamesInPageOrder:
-  // existing identities first, then new collaborators) through assignUniqueSlugs
-  // (scripts/lib/url-slug.js). scripts/build-slug-redirects.js replays exactly
-  // this over shows.json to derive the retired pre-fold slugs, so "Noël Coward"
-  // (`noel-coward-2`, because "Noel Coward" reached `noel-coward` first) redirects
-  // to the page it actually gets, never to the other person (S7-T3 follow-up).
-  const namesInPageOrder = creativeNamesInPageOrder(allShows);
-  const slugByName = new Map<string, string>();
-  assignUniqueSlugs(namesInPageOrder).forEach((slug, i) => slugByName.set(namesInPageOrder[i], slug));
+  const slugByName = creativeSlugsByName(allShows);
 
   // Build profiles from accumulated data
   // Use Array.from() — downlevelIteration is disabled
@@ -295,23 +329,15 @@ function buildUnifiedProfiles() {
 
     unifiedProfiles.push(profile);
     unifiedSlugMap.set(slug, profile);
-    nameToUnifiedSlug.set(name, slug);
   }
 
   // Sort by show count descending
   unifiedProfiles.sort((a, b) => b.showCount - a.showCount);
-
-  // Show pages still display the original credit. Its link goes directly to
-  // the same first collaborator as the retired team URL's permanent redirect.
-  for (const name of creativeNamesInPageOrder(allShows, { splitTeams: false })) {
-    const slug = nameToUnifiedSlug.get(creativeCreditNames(name)[0]);
-    if (slug) nameToUnifiedSlug.set(name, slug);
-  }
 }
 
 // Build on first access (lazy init)
-let built = false;
 function ensureBuilt() {
+  checkCatalog();
   if (!built) {
     buildAllProfiles();
     buildUnifiedProfiles();
@@ -339,8 +365,7 @@ export function getCreativeSlugs(category: CreativeCategory): string[] {
  * Returns the unified /creative/ page URL, or null if no creative page exists.
  */
 export function getCreativeLink(name: string, _role: string): string | null {
-  ensureBuilt();
-  const slug = nameToUnifiedSlug.get(name);
+  const slug = creativeSlugsByName().get(name);
   return slug ? `/creative/${slug}` : null;
 }
 
@@ -376,6 +401,5 @@ export function getUnifiedCreativeSlugs(): string[] {
 }
 
 export function getUnifiedSlugForName(name: string): string | undefined {
-  ensureBuilt();
-  return nameToUnifiedSlug.get(name);
+  return creativeSlugsByName().get(name);
 }

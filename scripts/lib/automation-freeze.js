@@ -90,6 +90,7 @@ const ALWAYS_FREEZABLE_CRITICAL = new Set([
   'discover-tour-stop-reviews.yml',
   'historical-backfill.yml',
   'scrape-new-aggregators.yml',
+  'collect-outlet-reviews.yml', // BRO-8882: joined for its daily expected-critics recovery; also hosts the weekly SERP collection
 ]);
 
 // Anything named opening-night-* is part of the pipeline: never frozen, even when added later.

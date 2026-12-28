@@ -32,12 +32,13 @@ const { killedTasksLedgerFields } = require('./headless-background-task-guard.js
 const { acquireStorage } = require('./mac-storage-budget.js');
 const { isSlimTree, treeModeArgs } = require('./codex-runner.js');
 const jobMemCap = require('./job-memory-cap.js'); // BRO-8167
+const loginOutage = require('./login-outage.js'); // BRO-9199
 
 // Hardcoded for the same reason as dispatch-ledger.js: callers routinely run
 // from inside worktrees, and leases/logs must be one canonical set.
 const { MAIN_REPO_ROOT: REPO } = require('./repo-root');
 const { jobToWaitFor } = require('./mac-job-limit.js');
-const LEASE_ROOT = path.join(REPO, 'data', 'audit', 'job-leases');
+const LEASE_ROOT = process.env.BSC_JOB_LEASE_ROOT || path.join(REPO, 'data', 'audit', 'job-leases'); // same override the lease readers take
 const LOG_ROOT = path.join(os.homedir(), 'Library', 'Logs', 'bsc-jobs');
 
 function leaseDir(taskId) { return path.join(LEASE_ROOT, String(taskId)); }
@@ -199,6 +200,16 @@ function provisionJobWorktree(jobId, mode = 'full', repo = REPO) {
       }
       throw error;
     }
+  } else {
+    // BRO-9654: a full checkout repeats ~1.8 GiB of public/ + data/ that the
+    // main checkout already holds; swap identical files for APFS clones before
+    // the worker starts. Best effort and time-boxed; the hourly GC finishes it.
+    // 45 s keeps worktree add + this well inside PID_NULL_GRACE_MS (the lease
+    // has pid:null until the worker spawns). A full pass measured 61 s.
+    require('./worktree-clone-dedupe.js').dedupeFreshWorktree(wtPath, repo, {
+      budgetMs: Number(process.env.BSC_CLONE_DEDUPE_BUDGET_MS) || 45000,
+      log: (line) => console.error(`[bsc-runner] ${line}`),
+    });
   }
   return wtPath;
 }
@@ -263,7 +274,9 @@ function freeDiskGB(repoPath) {
 // (BRO-2553). Keep the wait bounded so dispatch can still refuse safely.
 function selfHealDiskPressure() {
   // BRO-9627: a dispatch waits on this run, so skip its end-of-run GitHub lookup.
-  const env = { ...process.env, WORKTREE_GC_ASK_GITHUB: '0' };
+  // BRO-9654: and its clone dedupe, which can take minutes before the removals
+  // and cache cleanups this wait needs.
+  const env = { ...process.env, WORKTREE_GC_ASK_GITHUB: '0', WORKTREE_GC_CLONE_DEDUPE: '0' };
   try { execFileSync('bash', [GC_SCRIPT], { env, stdio: 'ignore', timeout: 10 * 60 * 1000 }); } catch { /* best-effort */ }
 }
 
@@ -465,6 +478,15 @@ async function runJob(opts) {
     return { ok: false, jobId, stage: 'memory-pressure', sessionId: null, resultText: '', logFile: null, cwd: null, keptWorktree: false };
   }
 
+  // BRO-9199: after a worker died on a login error, prove the login works before
+  // spending the next card on it. ABANDONED for the same reason as disk-pressure.
+  const login = (opts.loginAdmissionFn || loginOutage.checkLoginAdmission)();
+  if (!login.ok) {
+    console.error(`[bsc-runner] REFUSING dispatch: ${login.detail}`);
+    try { ledger.appendEntry({ event: ledger.JOB_EVENTS.ABANDONED, taskId, jobId, subject, reason: `${loginOutage.LOGIN_REFUSAL_STAGE}: ${login.detail}` }); } catch (e) { console.error(`[bsc-runner] ledger write failed (non-fatal): ${e.message}`); }
+    return { ok: false, jobId, stage: loginOutage.LOGIN_REFUSAL_STAGE, detail: login.detail, sessionId: null, resultText: '', logFile: null, cwd: null, keptWorktree: false };
+  }
+
   // Card #1454: acquireLease() (mkdirSync-based) can throw (e.g. LEASE_ROOT
   // unwritable) before ever returning ok/not-ok — without this catch, that
   // exception propagated straight to the caller's own .catch(), which only
@@ -581,7 +603,9 @@ async function runJob(opts) {
     // so a job-done hiding one is auditable. Record-only: see the guard module
     // header for why this must not change the outcome.
     const killedFields = killedTasksLedgerFields(res.killedTasks);
-    if (res.ok) {
+    const failureClass = loginOutage.classifyRunFailure(res); // BRO-9199
+    const ranOk = res.ok && !failureClass; // a logged-out CLI can exit 0
+    if (ranOk) {
       // BRO-3442: an exit-0 job is not automatically job-done — classify what
       // the session's own final text actually said before trusting it.
       // BRO-4064: prefer the session's own recorded wrapup-block (still
@@ -632,10 +656,12 @@ async function runJob(opts) {
       // row shape is unchanged for everything except a signalled death.
       // BRO-8167: the watchdog's memory-cap backstop may already have written this
       // job's terminal row; a second one would count as two dead attempts.
-      let alreadyFailed = false;
-      try { alreadyFailed = ledger.readEntries().some(e => e.jobId === jobId && e.event === ledger.JOB_EVENTS.FAILED && e.killedBy === 'watchdog-memory-cap'); } catch { /* fail open: write the row */ }
-      if (!alreadyFailed) ledger.appendEntry({
-        event: ledger.JOB_EVENTS.FAILED, taskId, jobId, stage: res.stage,
+      let capRow = null;
+      try { capRow = ledger.readEntries().find(e => e.jobId === jobId && e.event === ledger.JOB_EVENTS.FAILED && e.killedBy === 'watchdog-memory-cap') || null; } catch { /* fail open: write the row */ }
+      if (capRow) endReason = capRow.reason || null; // BRO-10063: the card note says why, not just "killed by SIGTERM"
+      if (!capRow) ledger.appendEntry({
+        event: ledger.JOB_EVENTS.FAILED, taskId, jobId, stage: res.stage || 'implementer-error',
+        failureClass: failureClass || undefined,
         sessionId: res.sessionId, cwd, model: model || null,
         costUSD: res.costUSD, costEstimated: res.costEstimated || undefined,
         exitSignal: res.exitSignal || undefined,
@@ -643,10 +669,10 @@ async function runJob(opts) {
         reason: res.memoryCap ? res.memoryCap.reason : undefined,
         memoryCapGB: res.memoryCap ? res.memoryCap.capGB : undefined,
         rssGB: res.memoryCap ? res.memoryCap.rssGB : undefined,
-        detail: (res.errorDetail || '').slice(0, 300),
+        detail: (res.errorResultText || res.errorDetail || res.resultText || '').slice(0, 300),
       });
     }
-    out = { ok: res.ok, jobId, stage: res.stage, headlessOutcome, endReason: endReason || (res.ok ? null : (res.errorDetail || '').slice(0, 300) || null), exitSignal: res.exitSignal || null, killedBackgroundTasks: killedFields.killedBackgroundTasks || [], sessionId: res.sessionId, resultText: res.resultText, logFile, cwd, keptWorktree: false };
+    out = { ok: ranOk, jobId, stage: res.stage || (ranOk ? null : 'implementer-error'), failureClass, headlessOutcome, endReason: endReason || (res.ok ? null : (res.errorDetail || '').slice(0, 300) || null), exitSignal: res.exitSignal || null, killedBackgroundTasks: killedFields.killedBackgroundTasks || [], sessionId: res.sessionId, resultText: res.resultText, logFile, cwd, keptWorktree: false };
     return out;
   } finally {
     // finally runs after the return expression is evaluated but before the

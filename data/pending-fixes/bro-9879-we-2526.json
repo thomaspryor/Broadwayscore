@@ -1,0 +1,756 @@
+{
+  "issueNumber": "bro-9879-we-2526",
+  "planId": "290add6b-8e27-4ce4-a6ad-c8135c45461a",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:50.657Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 22 closed West End production(s) for 2025-2026 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append not-your-superwoman-off-west-end-2025 (Bush Theatre, 2025-09-06 to 2025-10-25)",
+      "Append dracula-off-west-end-2025 (Lyric Hammersmith, 2025-09-11 to 2025-10-11)",
+      "Append the-code-off-west-end-2025 (Southwark Playhouse Elephant, 2025-09-12 to 2025-10-11)",
+      "Append reunion-off-west-end-2025 (Kiln Theatre, 2025-09-11 to 2025-10-11)",
+      "Append 50-first-dates-the-musical-off-west-end-2025 (The Other Palace, 2025-09-16 to 2025-11-16)",
+      "Append entertaining-mr-sloane-off-west-end-2025 (Young Vic, 2025-09-16 to 2025-11-08)",
+      "Append ghost-stories-off-west-end-2025 (Peacock Theatre, 2025-09-30 to 2025-11-08)",
+      "Append da-vincis-laundry-off-west-end-2025 (Riverside Studios, 2025-10-06 to 2025-10-25)",
+      "Append crocodile-fever-off-west-end-2025 (Arcola Theatre, 2025-10-17 to 2025-11-22)",
+      "Append wendy-and-peter-off-west-end-2025 (Barbican Centre, 2025-10-21 to 2025-11-22)",
+      "Append hot-mess-off-west-end-2025 (Southwark Playhouse Elephant, 2025-10-16 to 2025-11-08)",
+      "Append elf-the-musical-west-end-2025 (Aldwych Theatre, 2025-10-28 to 2026-01-04)",
+      "Append the-meat-kings-inc-of-brooklyn-heights-off-west-end-2025 (Park Theatre, 2025-10-30 to 2025-11-29)",
+      "Append coven-off-west-end-2025 (Kiln Theatre, 2025-10-31 to 2026-01-17)",
+      "Append ride-the-cyclone-off-west-end-2025 (Southwark Playhouse Elephant, 2025-11-14 to 2026-01-10)",
+      "Append lovers-actually-off-west-end-2025 (The Other Palace, 2025-11-21 to 2026-01-04)",
+      "Append ms-holmes-and-ms-watson-apt-2b-off-west-end-2025 (Arcola Theatre, 2025-11-27 to 2025-12-20)",
+      "Append fallen-angels-off-west-end-2025 (Menier Chocolate Factory, 2025-11-21 to 2026-02-21)",
+      "Append dracapella-off-west-end-2025 (Park Theatre, 2025-12-03 to 2026-01-17)",
+      "Append twelfth-night-off-west-end-2025 (Barbican Centre, 2025-12-08 to 2026-01-17)",
+      "Append most-favoured-off-west-end-2025 (Soho Theatre, 2025-12-11 to 2026-01-24)",
+      "Append ron-off-west-end-2026 (Riverside Studios, 2026-06-13 to 2026-07-05)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "not-your-superwoman-off-west-end-2025",
+          "title": "Not Your Superwoman",
+          "slug": "not-your-superwoman-off-west-end-2025",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2025-09-06",
+          "openingDate": null,
+          "closingDate": "2025-10-25",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.012Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/not-your-superwoman_1670346/",
+            "https://www.whatsonstage.com/news/not-your-superwoman-with-golda-rosheuvel-and-letitia-wright-at-bush-theatre-review_1694491/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "dracula-off-west-end-2025",
+          "title": "Dracula",
+          "slug": "dracula-off-west-end-2025",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2025-09-11",
+          "openingDate": "2025-09-11",
+          "closingDate": "2025-10-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.126Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/dracula_1637919/",
+            "https://www.whatsonstage.com/news/dracula-at-lyric-hammersmith-theatre-review_1695273/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-code-off-west-end-2025",
+          "title": "The Code",
+          "slug": "the-code-off-west-end-2025",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2025-09-12",
+          "openingDate": "2025-09-17",
+          "closingDate": "2025-10-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.191Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-code_1692721/",
+            "https://www.whatsonstage.com/news/the-code-with-tracie-bennett-and-john-partridge-at-southwark-playhouse-elephant-review_1695289/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "reunion-off-west-end-2025",
+          "title": "Reunion",
+          "slug": "reunion-off-west-end-2025",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2025-09-11",
+          "openingDate": "2025-09-17",
+          "closingDate": "2025-10-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.244Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/reunion_1675464/",
+            "https://www.whatsonstage.com/news/reunion-at-the-kiln-theatre-review_1695296/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "50-first-dates-the-musical-off-west-end-2025",
+          "title": "50 First Dates The Musical",
+          "slug": "50-first-dates-the-musical-off-west-end-2025",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2025-09-16",
+          "openingDate": "2025-09-23",
+          "closingDate": "2025-11-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.297Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/50-first-dates-the-musical_1677350/",
+            "https://www.whatsonstage.com/news/50-first-dates-musical-review-an-emotive-show-that-wont-soon-be-forgotten_1695939/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "entertaining-mr-sloane-off-west-end-2025",
+          "title": "Entertaining Mr Sloane",
+          "slug": "entertaining-mr-sloane-off-west-end-2025",
+          "venue": "Young Vic",
+          "previewsStartDate": "2025-09-16",
+          "openingDate": "2025-09-24",
+          "closingDate": "2025-11-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.354Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/entertaining-mr-sloane_1680775/",
+            "https://www.whatsonstage.com/news/entertaining-mr-sloane-at-the-young-vic-review_1695898/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ghost-stories-off-west-end-2025",
+          "title": "Ghost Stories",
+          "slug": "ghost-stories-off-west-end-2025",
+          "venue": "Peacock Theatre",
+          "previewsStartDate": "2025-09-30",
+          "openingDate": null,
+          "closingDate": "2025-11-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.409Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/ghost-stories_1670320/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "da-vincis-laundry-off-west-end-2025",
+          "title": "Da Vinci's Laundry",
+          "slug": "da-vincis-laundry-off-west-end-2025",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2025-10-06",
+          "openingDate": "2025-10-15",
+          "closingDate": "2025-10-25",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.477Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/da-vincis-laundry_1692146/",
+            "https://www.whatsonstage.com/news/da-vincis-laundry-with-arsema-thomas-at-riverside-studios-review_1697650/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "crocodile-fever-off-west-end-2025",
+          "title": "Crocodile Fever",
+          "slug": "crocodile-fever-off-west-end-2025",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2025-10-17",
+          "openingDate": null,
+          "closingDate": "2025-11-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.626Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/crocodile-fever_1693951/",
+            "https://www.whatsonstage.com/news/crocodile-fever-at-arcola-theatre-review_1699620/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "wendy-and-peter-off-west-end-2025",
+          "title": "Wendy and Peter",
+          "slug": "wendy-and-peter-off-west-end-2025",
+          "venue": "Barbican Centre",
+          "previewsStartDate": "2025-10-21",
+          "openingDate": null,
+          "closingDate": "2025-11-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.699Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/wendy-and-peter_1687082/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "hot-mess-off-west-end-2025",
+          "title": "Hot Mess",
+          "slug": "hot-mess-off-west-end-2025",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2025-10-16",
+          "openingDate": "2025-10-22",
+          "closingDate": "2025-11-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.754Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/hot-mess_1696113/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "elf-the-musical-west-end-2025",
+          "title": "Elf the Musical",
+          "slug": "elf-the-musical-west-end-2025",
+          "venue": "Aldwych Theatre",
+          "previewsStartDate": "2025-10-28",
+          "openingDate": null,
+          "closingDate": "2026-01-04",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.841Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/elf-the-musical_1685784/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-meat-kings-inc-of-brooklyn-heights-off-west-end-2025",
+          "title": "The Meat Kings! (Inc.) of Brooklyn Heights",
+          "slug": "the-meat-kings-inc-of-brooklyn-heights-off-west-end-2025",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2025-10-30",
+          "openingDate": "2025-11-04",
+          "closingDate": "2025-11-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.914Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-meat-kings-inc-of-brooklyn-heights_1674255/",
+            "https://www.whatsonstage.com/news/the-meat-kings-inc-of-brooklyn-heights-at-the-park-theatre-review_1701287/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "coven-off-west-end-2025",
+          "title": "Coven",
+          "slug": "coven-off-west-end-2025",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2025-10-31",
+          "openingDate": "2025-11-11",
+          "closingDate": "2026-01-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:49.967Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/coven_1665126/",
+            "https://www.whatsonstage.com/news/coven-musical-at-the-kiln-theatre-review_1702266/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ride-the-cyclone-off-west-end-2025",
+          "title": "Ride the Cyclone",
+          "slug": "ride-the-cyclone-off-west-end-2025",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2025-11-14",
+          "openingDate": null,
+          "closingDate": "2026-01-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:50.019Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ride-the-cyclone_1704274/",
+            "https://www.whatsonstage.com/news/ride-the-cyclone-musical-at-southwark-playhouse-elephant-review_1703355/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "lovers-actually-off-west-end-2025",
+          "title": "Lovers Actually",
+          "slug": "lovers-actually-off-west-end-2025",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2025-11-21",
+          "openingDate": "2025-11-26",
+          "closingDate": "2026-01-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:50.078Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/lovers-actually_1674991/",
+            "https://www.whatsonstage.com/news/lovers-actually-at-the-other-palace-review_1704488/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ms-holmes-and-ms-watson-apt-2b-off-west-end-2025",
+          "title": "Ms. Holmes and Ms. Watson – Apt. 2B",
+          "slug": "ms-holmes-and-ms-watson-apt-2b-off-west-end-2025",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2025-11-27",
+          "openingDate": "2025-12-01",
+          "closingDate": "2025-12-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:50.132Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ms-holmes-and-ms-watson-apt-2b_1700356/",
+            "https://www.whatsonstage.com/news/ms-holmes-and-ms-watson-apt-2b-at-arcola-theatre-review_1705209/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "fallen-angels-off-west-end-2025",
+          "title": "Fallen Angels",
+          "slug": "fallen-angels-off-west-end-2025",
+          "venue": "Menier Chocolate Factory",
+          "previewsStartDate": "2025-11-21",
+          "openingDate": "2025-12-02",
+          "closingDate": "2026-02-21",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:50.196Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/fallen-angels_1695012/",
+            "https://www.whatsonstage.com/news/fallen-angels-at-menier-chocolate-factory-review_1705263/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "dracapella-off-west-end-2025",
+          "title": "Dracapella",
+          "slug": "dracapella-off-west-end-2025",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2025-12-03",
+          "openingDate": "2025-12-08",
+          "closingDate": "2026-01-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:50.257Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/dracapella_1689410/",
+            "https://www.whatsonstage.com/news/dracapella-at-the-park-theatre-review_1705804/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "twelfth-night-off-west-end-2025",
+          "title": "Twelfth Night",
+          "slug": "twelfth-night-off-west-end-2025",
+          "venue": "Barbican Centre",
+          "previewsStartDate": "2025-12-08",
+          "openingDate": null,
+          "closingDate": "2026-01-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:50.307Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/twelfth-night_1687201/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "most-favoured-off-west-end-2025",
+          "title": "Most Favoured",
+          "slug": "most-favoured-off-west-end-2025",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2025-12-11",
+          "openingDate": null,
+          "closingDate": "2026-01-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:50.434Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/most-favoured_1707302/",
+            "https://www.whatsonstage.com/news/most-favoured-at-soho-theatre-review_1706656/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ron-off-west-end-2026",
+          "title": "RON",
+          "slug": "ron-off-west-end-2026",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2026-06-13",
+          "openingDate": null,
+          "closingDate": "2026-07-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2025-2026",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:50.539Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ron_1722304/",
+            "https://www.whatsonstage.com/news/ron-at-riverside-studios-review_1725088/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T18:24:43.714Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added not-your-superwoman-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dracula-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-code-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added reunion-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 50-first-dates-the-musical-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added entertaining-mr-sloane-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ghost-stories-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added da-vincis-laundry-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added crocodile-fever-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wendy-and-peter-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hot-mess-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added elf-the-musical-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-meat-kings-inc-of-brooklyn-heights-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added coven-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ride-the-cyclone-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lovers-actually-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ms-holmes-and-ms-watson-apt-2b-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fallen-angels-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dracapella-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added twelfth-night-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added most-favoured-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ron-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

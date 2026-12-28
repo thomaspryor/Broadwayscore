@@ -99,4 +99,51 @@ test('zeroDataFailure flags a run where every fetch failed even with cached arch
   assert.match(zeroDataFailure({ pagesChecked: 0, cached: 35, reviewsExtracted: 0, fetchErrors: 12 }), /Every Stage page fetch failed/);
   assert.equal(zeroDataFailure({ pagesChecked: 3, cached: 35, reviewsExtracted: 0, fetchErrors: 12 }), null);
   assert.equal(zeroDataFailure({ pagesChecked: 0, cached: 35, reviewsExtracted: 0, fetchErrors: 0 }), null);
+  assert.match(zeroDataFailure({ pagesChecked: 1, cached: 35, reviewsExtracted: 9, fetchErrors: 57 }), /Nearly every/);
+});
+
+// BRO-9840: with the saved login every page came back with the reader's name in <title>.
+const { fetchRoundupHtml: fetchOne } = require('./thestage-fetch.js');
+const neverPaid = async () => { throw new Error('paid route used'); };
+const served = (html) => ({ plain: async () => ({ content: html }), paid: neverPaid });
+
+test('a page whose <title> is the reader\'s name gets its own title back from og:title', async () => {
+  const html = '<html><head><title>Jane Reader</title><meta property="og:title" content="Hedda $& Gabler – review round-up"></head></html>';
+  const out = await fetchOne('u', served(html));
+  assert.match(out, /<title>Hedda \$& Gabler – review round-up<\/title>/);
+});
+
+test('an account page served in place of a round-up is a failed fetch, and the log never holds its title', async () => {
+  const html = '<html><head><title>Jane Reader</title><link rel="canonical" href="https://www.thestage.co.uk/my-account?u=9"></head><body>Your details</body></html>';
+  await assert.rejects(fetchOne('u', served(html)), (e) => /not titled as a round-up/.test(e.message) && /my-account, og/.test(e.message) && !/Jane|u=9/.test(e.message));
+});
+
+// Built for BRO-9840: what The Stage serves for every article while the saved login is not honoured.
+const ACCOUNT_PAGE = '<title>My account</title><link href="https://www.thestage.co.uk" rel="canonical"><h1>Jane Reader</h1><h2>Jane Reader\u2019s devices (3)</h2><label>jane&#64;x.org</label><button>Sign out all</button>';
+
+test('the saved login being sent to an account page says what the page asks, and hides who the reader is', async () => {
+  const err = await fetchOne('u', { plain: async () => ({ content: ACCOUNT_PAGE, finalUrl: 'https://www.thestage.co.uk/my-account/jane-reader?u=jane' }), paid: neverPaid }).catch((e) => e);
+  assert.equal(err.accountPage, true);
+  assert.match(err.message, /path \/account\/\*; page mentions: devices \| sign out$/);
+  assert.doesNotMatch(err.message, /jane|reader|x\.org/i);
+});
+
+test('the paid route carries no login, so its home page is only a failed fetch', async () => {
+  const err = await fetchOne('u', { plain: async () => null, paid: async () => ({ format: 'html', content: ACCOUNT_PAGE }) }).catch((e) => e);
+  assert.equal(err.accountPage, undefined);
+  assert.match(err.message, /not titled as a round-up/);
+});
+
+test('gate, challenge and ordinary round-up pages are returned unchanged', async () => {
+  for (const html of [
+    '<title>Subscribe</title><a href="?utm_source=Reggate">x</a>',
+    '<title>Just a moment...</title>',
+    '<title>Vanya starring Andrew Scott - review round-up</title><meta property="og:title" content="Other - review round-up">',
+  ]) assert.equal(await fetchOne('u', served(html)), html);
+});
+
+test('the paid route gets the same title repair, and attribute order does not matter', async () => {
+  const html = "<title>Jane Reader</title><meta content='Vanya - review round-up' property='og:title'>";
+  const out = await fetchOne('u', { plain: async () => null, paid: async () => ({ format: 'html', content: html }) });
+  assert.match(out, /<title>Vanya - review round-up<\/title>/);
 });

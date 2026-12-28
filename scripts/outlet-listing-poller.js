@@ -18,8 +18,8 @@
  *       rss     — Free RSS/Atom feed (Guardian, Vulture)
  *       wp-api  — WordPress REST API (NYSR)
  *       serp    — SERP site: query (all others, including paywalled)
- *   - Three outlets are skipped (have dedicated scrapers/pollers):
- *       broadwayworld, london-box-office, loureviews
+ *   - Two outlets are skipped (have dedicated scrapers/pollers): broadwayworld, loureviews.
+ *       BroadwayWorld's London reviews are read in opening-window mode (BRO-8126, WINDOW_SKIP_OUTLETS).
  *     (london-theatre is polled via its /reviews listing, BRO-7470)
  *
  * Usage:
@@ -62,6 +62,8 @@ const { normalizeUrl, sameArticleUrl } = require('./lib/url-utils');
 const { dailyLaneFeedConfigs, laneFeedAccepts } = require('./lib/daily-lane-feeds');
 const { extractPublishDate } = require('./lib/article-extractor');
 const ow = require('./lib/outlet-opening-window');
+const { decideFiling, pageBudgetFor } = require('./lib/outlet-item-filing');
+const { resolveNewsItems } = require('./lib/google-news-decode'); // BRO-8126
 const { cdnStaleness } = require('./lib/cdn-staleness'); // BRO-7470
 const { describeSkip } = require('./lib/ingest-skip-classify');
 const censusListing = require('./lib/outlet-listing-census');
@@ -69,6 +71,7 @@ const {
   findMatchingShows,
   venueHeadlineMatches,
   preferNamedMarket,
+  preferOutletHomeMarket, outletHomeMarketCounts,
   preferNamedVenue,
   findPageConfirmCandidates,
   dropShowsOutrankedByConfirmed,
@@ -83,6 +86,7 @@ const {
   deriveQualifyingOutlets,
   mergeAlwaysOnOutlets,
   parseRssFeed,
+  outletCritics, // BRO-8125
   feedItemCritic,
   collisionBylineRetry, // BRO-7821
   looksLikeFeed,
@@ -106,6 +110,7 @@ const {
   isFeedStale,
   bulkTouchedLastmod, undateItems, feedMatchCandidates, // BRO-7470
   slugNamesOtherHouse, // BRO-9179
+  titleForms, hyphenSpaced, // BRO-8126
 } = require('./lib/outlet-listing-helpers');
 
 // ---------------------------------------------------------------------------
@@ -143,6 +148,14 @@ const REJECTED_URL_CACHE_MAX = 1000;
 // in neither, so the hourly audit-aggregator-gap sweep found all three (BRO-9179). It is polled via its news
 // sitemap below (free direct fetch, so the --max-paid 0 hourly window tick reads it).
 const SKIP_OUTLETS = new Set(['broadwayworld', 'loureviews']);
+// BRO-8126: the daily run leaves BroadwayWorld to its roundup scrapers, but nothing read its London reviews during an
+// opening window except the per-show poller's site search, which stops with the press-night polls. BWW posts one to three
+// days later, so the hourly gap sweep found 9 London reviews first (Oct-Dec 2026). Window runs read its London feed.
+const WINDOW_SKIP_OUTLETS = new Set([...SKIP_OUTLETS].filter((id) => id !== 'broadwayworld'));
+// Google News carries every BWW London review, dated, with BWW's own headline. BWW itself answers datacenter IPs with 403, so
+// its listing page would cost a paid fetch and the free hourly tick could not read it.
+const BWW_LONDON_NEWS_FEED = 'https://news.google.com/rss/search?q=site:broadwayworld.com/westend+intitle:Review+when:10d&hl=en-GB&gl=GB&ceid=GB:en';
+const BWW_WESTEND_REVIEW_URL_FILTER = /broadwayworld\.com\/westend\/article\/(?:BWW-)?Review-(?!Roundup-)[^/?#]+$/;
 
 // Per-outlet fetch strategies. Each entry declares a strategy + required URL/config.
 // Outlets not listed here fall back to SERP. All strategy fetches are wrapped in
@@ -182,6 +195,17 @@ const ARTSDESK_REVIEW_URL_FILTER = /\/(?:theatre|dance|opera)\/[^/]+-review-/; /
 const VULTURE_ARTICLE_URL_FILTER = /vulture\.com\/article\/(?![^/?#]*(?:interview|backstage|recap|podcast|profile|q-and-a|-qa-|essay|explained|ranked|best-)[^/?#]*\.html)[^/?#]+\.html/i;
 // BRO-9436: new reviews live at /newyork/news/(broadway|theater|off-broadway)-review-<show>-<MMDDYY>, linked from /newyork/theater (the reviews index only links evergreen /theater/ pages).
 const TIMEOUT_NY_REVIEW_URL_FILTER = /\/newyork\/theater\/[^/]+-review(?!s)[^/]*$|\/newyork\/news\/(?:off-)?(?:broadway|theater)-review-[^/?#]+$/;
+// BRO-9748: the reviews index also links some reviews as the show's bare page (/newyork/theater/<show>), the same shape
+// as a plain listing for a show nobody has reviewed. The index keeps those links too; decideFiling files one only for a
+// Broadway/Off-Broadway show near its opening, after the page check finds a review with a named critic (barePageUrl).
+const TIMEOUT_NY_BARE_PAGE_URL = /timeout\.com\/newyork\/theater\/(?!new-york-theater-and-broadway-reviews)[^/?#]+\/?(?:[?#].*)?$/;
+const TIMEOUT_NY_INDEX_URL_FILTER = new RegExp(`${TIMEOUT_NY_REVIEW_URL_FILTER.source}|${TIMEOUT_NY_BARE_PAGE_URL.source}`);
+// BRO-8348: Time Out London files fringe/Off-West-End reviews as /london/theatre/<show>-review (on the reviews
+// index), but big West End press-night reviews as news articles, /london/news/<slug>-review-<date> (The Lives of
+// Others 2026-11-03, One Day 2026-12-11). Those never reach the index; the /london/theatre hub links them while new.
+// The hub is read through this filter only: it keeps the news-form review and drops the hub's guides and evergreen
+// pages (hamilton-tickets-and-review). A trailing slash, query or fragment on the link still passes.
+const TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER = /\/london\/news\/[^/?#]+-review-[^/?#]+\/?(?:[?#].*)?$/;
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_(?:News|Broadway)\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
 // BRO-9419: Guardian stage pieces filed outside /stage/rss. urlFilter keeps stage articles out of the culture feed's film/TV.
 const GUARDIAN_STAGE_URL_FILTER = /theguardian\.com\/stage\//;
@@ -192,6 +216,11 @@ const GUARDIAN_EXTRA_FEEDS = [
   { url: 'https://www.theguardian.com/stage/off-broadway/rss', noPaid: true },
   { url: 'https://www.theguardian.com/us/culture/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
 ];
+// BRO-9215: londonbornandbred headlines that are never reviews ("Christmas Shows 2026: ...", "Adult Pantomime 2026: ...",
+// "... UPDATE - NOW CANCELLED", interviews). A headline carrying "review" is always kept ("Review of The Interview").
+// Exported for the class guard.
+const LBB_NOT_REVIEW_HEADLINE = /^(?=.*\breview)|^(?!.*(?:\b20\d\d:|\bupdate\b|\bcancell?ed\b|\binterview|\bin conversation\b|\bthings to do\b|\bbest\b.*\bshows\b|\bwhat['’]?s on\b))/i;
+
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
   // BRO-9419: /stage/rss is the UK stage desk; Guardian US reviews (Spring Awakening, 2026-12-14) are in the
@@ -204,7 +233,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-8125: NYT review headlines rarely say "Review" ("In 'Much Ado,' Tom Hiddleston and Hayley
   // Atwell Will Make You Swoon"); the word is in the URL slug (.../waiting-for-lefty-review-odets.html).
   // A headline-only filter dropped Waiting for Lefty and Ms. Blakk, found later by audit-aggregator-gap.
-  nytimes:             { strategy: 'rss', url: 'https://rss.nytimes.com/services/xml/rss/nyt/Theater.xml', urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/theater\//, titleOrUrlFilter: /\b(review|critic['’]?s[\s-]+pick)\b/i },
+  nytimes:             { strategy: 'rss', url: 'https://rss.nytimes.com/services/xml/rss/nyt/Theater.xml', urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/theater\//, titleOrUrlFilter: /\b(review|critic['’]?s[\s-]+pick)\b/i, unlabeledByCritic: true },
   // TheaterMania: /rss.xml → 302 → sitemap.rss (site-wide feed, no reviews).
   // Listing page at /news/?categories=reviews is SSR; plain fetch returns review anchors.
   // theatermania: WP_API_CONFIG below (BRO-6921). The /news/?categories=reviews
@@ -240,7 +269,12 @@ const OUTLET_STRATEGY_CONFIG = {
   // Front Row Center: covers theater + classical + cabaret; findMatchingShows guards non-theater content
   // NOT reviewsOnly (BRO-7402 ship-check): the feed also carries classical/cabaret news, and its show-titled reviews
   // are caught by findMatchingShows or the bare-title candidate rule (titleForms, incl. the author-possessive form).
-  'front-row-center':  { strategy: 'rss', url: 'https://thefrontrowcenter.com/feed' },
+  // BRO-8749: "It's a Wonderful Life – a Radio Play" is Broadway's "It's A Wonderful Life: A Live Radio Play". The shortened
+  // subtitle matched only the London show of the plain title, whose write was refused, so the review was dropped until the
+  // sweep found it. markets: its reviews are of New York shows (814 of 816 on file, 2026-12). titleLedCandidates: a headline
+  // that leads with the title is page-checked. Not titleLedReviews: over its last 400 posts that lost 5 real reviews
+  // ("Masticate at The Players Theatre").
+  'front-row-center':  { strategy: 'rss', url: 'https://thefrontrowcenter.com/feed', markets: ['broadway', 'off-broadway'], titleLedCandidates: true },
   // NY Post theater-specific RSS; urlFilter keeps only slugs with "review" (drops news/awards coverage)
   nypost:              { strategy: 'rss', url: 'https://nypost.com/theater/feed/', urlFilter: /review/ },
   // Observer: observer.com/theater/feed/ stopped in June 2026 and the outlet's reviews now
@@ -252,7 +286,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // TheatreCat: UK theater review aggregator; pure review content, no filter needed
   theatrecat:          { strategy: 'rss', url: 'https://theatrecat.com/feed/' },
   // Theater Pizzazz: NYC/Broadway review site; pure theater content, no filter needed
-  'theater-pizzazz':   { strategy: 'rss', url: 'https://theaterpizzazz.com/feed/' },
+  // titleLedCandidates (BRO-8749): its "Penelope" review of Penelope: An Epic New Musical (2026-12) matched nothing.
+  'theater-pizzazz':   { strategy: 'rss', url: 'https://theaterpizzazz.com/feed/', titleLedCandidates: true },
   // Front Mezz Junkies: NYC theater features + reviews; findMatchingShows guards non-review content
   frontmezzjunkies:    { strategy: 'rss', url: 'https://frontmezzjunkies.com/feed/' },
 
@@ -299,11 +334,17 @@ const OUTLET_STRATEGY_CONFIG = {
   // timeout (NY): SSR reviews index page — 21 individual reviews confirmed via plain fetch;
   // usePlainFetch avoids BD/SB overhead; urlFilter keeps individual review slugs (*-review,
   // *-review-*) and drops the aggregate listing page itself (*-reviews plural).
-  timeout:           { strategy: 'listing-html', url: 'https://www.timeout.com/newyork/theater/new-york-theater-and-broadway-reviews', urlFilter: TIMEOUT_NY_REVIEW_URL_FILTER, extraUrls: ['https://www.timeout.com/newyork/theater'], usePlainFetch: true },
+  timeout:           { strategy: 'listing-html', url: 'https://www.timeout.com/newyork/theater/new-york-theater-and-broadway-reviews', urlFilter: TIMEOUT_NY_INDEX_URL_FILTER, extraUrls: [{ url: 'https://www.timeout.com/newyork/theater', urlFilter: TIMEOUT_NY_REVIEW_URL_FILTER }], usePlainFetch: true, barePageUrl: TIMEOUT_NY_BARE_PAGE_URL, barePageExclude: TIMEOUT_NY_REVIEW_URL_FILTER },
   // timeout-london: SSR reviews index (~36 links). BRO-8348: plain fetch (same host as NY timeout, which plain-reads
   // in every CI run) so the hourly window tick reads it at no cost. The 3h tick lost Robin Hood (posted between the
   // 16:05 and 18:27 runs on 2026-12-01) and Fly You Fools (11-30) to the hourly sweep. Guard: tests/unit/nytimes-hourly-tick.test.mjs.
-  'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', usePlainFetch: true, paidFallback: true },
+  // The news-form press-night reviews (see TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER) come from the /london/theatre hub. Not the
+  // critics' choice page: it lists evergreen long-runners (Hamilton, Les Mis) that match other markets' productions.
+  // Guard: tests/unit/timeout-london-news-reviews.test.mjs.
+  'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', extraUrls: [{ url: 'https://www.timeout.com/london/theatre', urlFilter: TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER }], usePlainFetch: true, paidFallback: true },
+  // BroadwayWorld's London reviews (BRO-8126), window runs only (WINDOW_SKIP_OUTLETS). headlineStrip: Google's source suffix and BWW's own template tail ("... at N/A, UK / West End").
+  broadwayworld:     { strategy: 'rss', url: BWW_LONDON_NEWS_FEED, titleFilter: /^(?:BWW )?Review:/i, reviewsOnly: true, pageConfirmAll: true, headlineProof: 'file', markets: ['west-end', 'off-west-end'],
+    googleNews: { urlFilter: BWW_WESTEND_REVIEW_URL_FILTER, headlineStrip: /(?: at (?:N\/A|\S+@\S+))?(?:, UK \/ West End)?\s+-\s+BroadwayWorld\s*$/i } },
   // londontheatre.co.uk (BRO-7470): SSR /reviews index, plain fetch OK; lists West End AND fringe/Off-West-End
   // reviews as /reviews/<show>-review-<venue>. Page 1 carries the newest 10. Served with stale-while-revalidate,
   // so plain reads go through fetchFreshPlain (re-read on a STALE copy, BRO-7470 Nine Night).
@@ -314,11 +355,13 @@ const OUTLET_STRATEGY_CONFIG = {
   // makes a match read as a review (itemReadsAsReview) before it is filed.
   'london-theatre-reviews': { strategy: 'listing-html', url: 'https://www.londontheatrereviews.co.uk/', urlFilter: /\/post\.cfm\?p=\d+$/, usePlainFetch: true, titleLedReviews: true },
   // BRO-8945: Cititour (Brian Scott Lipton) has no feed and 403s plain fetch, so it was SERP-only and skipped in
-  // opening-window mode: Waiting for Lefty, Much Ado About Nothing and Kilgallen were all found later. Its home page
-  // (via fetchPage, not usePlainFetch) lists /NYC_News/<Slug>/<id> posts, mixing reviews (headlines carry no
-  // "review" word: "Donna Vivino Kills It in Kilgallen") with restaurant news, so every title match is page-confirmed
-  // (pageConfirmAll: the page must carry the show's cast/director). altHeadline: stories are image-only links.
-  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/', urlFilter: CITITOUR_URL_FILTER, pageConfirmAll: true, altHeadline: true },
+  // opening-window mode: Waiting for Lefty, Much Ado About Nothing and Kilgallen were all found later. /NYC_News/
+  // (via fetchPage, not usePlainFetch) lists every post of the last ~3 weeks. The home page, read until 2026-12-22, is
+  // a curated subset: it dropped posts 11277, 11280 and 11281, and a run 41 minutes after the Spring Awakening review
+  // matched nothing there. Reviews (headlines carry no "review" word: "Donna Vivino Kills It in Kilgallen") are mixed
+  // with restaurant news, so every title match is page-confirmed (pageConfirmAll: the page must carry the show's
+  // cast/director). altHeadline: read the story-title or image alt, never a "Details"/"HOT TICKET" label.
+  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/NYC_News/', urlFilter: CITITOUR_URL_FILTER, pageConfirmAll: true, altHeadline: true },
   // Evening Standard UK theatre reviews topic page — SSR, reviews-only (avoids news/features on /culture/theatre)
   // BRO-8952: the topic page is curated (Speculations b1303733 never appeared on it) and the monthly
   // sitemap lags (the December one was empty on 12-07), so the 24h sitemap-recent is read as well.
@@ -346,7 +389,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // Theatre Reviews Limited: Broadway/off-Broadway reviews; mix of reviews + news, findMatchingShows guards
   'theatre-reviews-limited': { strategy: 'rss', url: 'https://www.theatrereviews.com/feed/' },
   // The Recs: UK theatre review site; pure review content
-  'the-recs':               { strategy: 'rss', url: 'https://therecs.co.uk/feed/' },
+  // titleLedCandidates (BRO-8749): its "Penelope" review of Penelope: An Epic New Musical (2026-12) matched nothing.
+  'the-recs':               { strategy: 'rss', url: 'https://therecs.co.uk/feed/', titleLedCandidates: true },
   // New York Classical Review: classical music + opera + some Broadway; show matching guards non-theater
   'new-york-classical-review': { strategy: 'rss', url: 'https://www.newyorkclassicalreview.com/feed/' },
   // Operawire: opera news + reviews; show matching keeps only matched Broadway/WE opera productions
@@ -376,8 +420,9 @@ const OUTLET_STRATEGY_CONFIG = {
   'firstnightmagazine':      { strategy: 'rss', url: 'https://firstnightmagazine.com/feed/' },
   'london-unattached':       { strategy: 'rss', url: 'https://www.london-unattached.com/feed/' },
   // Squarespace: /news is the review collection (the probe's first hit was /shop)
-  // BRO-8828: the Squarespace feed holds only the latest 20 posts (~3 days at ~7 posts/day), so The Lives of
-  // Others, Cranford and Lear scrolled off before a poll saw them (all arrived days later via audit-aggregator-gap).
+  // BRO-8828: the Squarespace feed holds only the latest 20 posts (~3 days at ~7 posts/day). Lear (posted 12-02) had
+  // scrolled off page 1 by the first window run after the show was added to shows.json (2026-12-05). Day-4+ West End
+  // reviews were a separate gap (WINDOW_DAYS_BY_CATEGORY in lib/outlet-opening-window.js).
   // ?page=2..4 reach back ~11 days; extraUrls dedupes by url and a dead page never fails the primary read.
   'west-end-best-friend':    { strategy: 'rss', url: 'https://www.westendbestfriend.co.uk/news?format=rss', extraUrls: WEBF_DEEP_PAGES, urlFilter: /review/i },
   'all-that-dazzles-uk':     { strategy: 'rss', url: 'https://www.allthatdazzles.co.uk/blog-feed.xml' },
@@ -404,14 +449,24 @@ const OUTLET_STRATEGY_CONFIG = {
   // headlines are dropped before show matching; max-results=100 keeps a busy opening week in one page.
   londonlivinglarge:         { strategy: 'rss', url: 'https://www.londonlivinglarge.com/feeds/posts/default?max-results=100',
     titleFilter: /^(?!.*\b(?:Gallery|Tate|Museum|Courtauld|Royal Academy|Somerset House|V&A|Whitechapel|Serpentine|Hayward|Barbican Art)\b)/i },
-  // BRO-9215: London Born & Bred (Wix blog) posts Off-West End reviews days late and SERP never surfaced them
-  // (Fly You Fools, Dick Whittington And His Cat, Stick Man all arrived via audit-aggregator-gap).
-  // blog-feed.xml lists the latest 20 posts; reviews slug as /review-of-... or /<show>-the-review, so urlFilter /review/ drops
-  // panto promo, listicle and event posts ("Cinderella: Buttons Undone!" read as a review via titleLedHeadline without it).
   // BRO-9541: musicaltheatremusings had no listing strategy (SERP-only); first pass missed Jack and the Beanstalk,
   // Miss Bennet, Sherlock's Last Tape. Reviews are titled "<Show> at <Venue>" (not title-led), the feed also has gift guides/essays, so filter on ' at ' and treat the rest as reviews.
   musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleOrUrlFilter: /\sat\s/i, reviewsOnly: true, headlineAliases: [[/\bBennett\b/gi, 'Bennet']] },
-  londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleOrUrlFilter: /\breview/i, titleLedReviews: true },
+  // BRO-9215: London Born & Bred (Wix blog) posts Off-West End reviews days late and SERP never surfaced them
+  // (Fly You Fools, Dick Whittington And His Cat, Stick Man all arrived via audit-aggregator-gap).
+  // blog-feed.xml lists the latest 20 posts. Many reviews carry no "review" word at all: headline is the bare title
+  // ("Sherlock's Last Tape", "Cinderella: Buttons Undone!", "Sophie's Surprise Christmas Party", "JACK AND THE BEANSTALK
+  // AT THE HACKNEY EMPIRE"), so a review-word filter dropped them (Sherlock's Last Tape missed 2026-12-16 after the first
+  // fix). Instead drop only what is not a review (dated listicles, interviews, update/cancelled notices) and let
+  // titleLedReviews + show matching decide: a headline must be the show title, lead with it, or carry "review".
+  // pageConfirmUnlabelled: with no review word required, a bare "Cinderella" or a show-titled interview could reach a
+  // same-titled production, so an item with no review word is checked on the article page (which production it is
+  // about). The page check does not prove review-ness (LBB pages carry no reliable marker: stars on some, none on the
+  // Hackney review); an interview about the real production is left to content verification (isNonReview, contamination-gate.js). Not pageConfirmAll: the
+  // page check refuses labelled reviews (Miss Bennet, Potted Panto) that the review word already proves.
+  // titleAtHouseReviews: "JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE" (exactly title + own house) reads as a review.
+  londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleFilter: LBB_NOT_REVIEW_HEADLINE, titleLedReviews: true,
+    titleAtHouseReviews: true, pageConfirmUnlabelled: true },
   // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
   // /feed/ lists the latest 10 posts; reviews carry "/review-" in the slug, pantomime/news posts do not.
@@ -421,6 +476,23 @@ const OUTLET_STRATEGY_CONFIG = {
   cherylmarkosky:            { strategy: 'rss', url: 'https://cherylmarkosky.com/feed/', pageConfirmAll: true },
   adriandimanlig:            { strategy: 'rss', url: 'https://www.adriandimanlig.com/feed/', pageConfirmAll: true },
   'seeing-dance':            { strategy: 'rss', url: 'https://www.seeingdance.com/feed/', pageConfirmAll: true },
+  // RULE21 / BRO-9903: nine SERP-only outlets missed two opening-window passes each.
+  // Page-confirm every candidate, including bare-title reviews on the theatre blogs.
+  bachtrack:                { strategy: 'rss', url: 'https://bachtrack.com/rss.xml', urlFilter: /bachtrack\.com\/(?:[a-z]{2}(?:_[a-z]{2})?\/)?review-[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  // The theatre category retains the past misses; the site-wide ten-item feed is mostly film/TV.
+  // No "review" requirement in the slug: Franz and Marie, Jeeves Takes Charge and The Children lack it.
+  cineramafilm:              { strategy: 'rss', url: 'https://cineramafilm.com/category/theatre-arts/theatre-reviews/feed/', urlFilter: /cineramafilm\.com\/\d{4}\/\d{2}\/\d{2}\/[^/?#]+\/?(?:[?#].*)?$/i, titleLedReviews: true, pageConfirmAll: true },
+  jolienstheatrediary:       { strategy: 'rss', url: 'https://www.jolienstheatrediary.com/reviews?format=rss', extraUrls: squarespaceDeepPages('https://www.jolienstheatrediary.com/reviews?format=rss'), urlFilter: /jolienstheatrediary\.com\/reviews\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  liftedleg:                { strategy: 'rss', url: 'https://www.liftedleg.com/feed.rss', urlFilter: /liftedleg\.com\/\d{4}\/\d{2}\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  // Canonical registry ID, not "morning-star". Reviews have editorial slugs with no review word.
+  'the-morning-star':        { strategy: 'rss', url: 'https://morningstaronline.co.uk/rss.xml', urlFilter: /morningstaronline\.co\.uk\/article\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  chortle:                  { strategy: 'rss', url: 'https://www.chortle.co.uk/rss/', urlFilter: /chortle\.co\.uk\/review\/\d{4}\/\d{2}\/\d{2}\/\d+\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  // The probe's /rss/UK/interviews contains interviews only. /reviews/All holds both past misses.
+  'theatre-news':           { strategy: 'rss', url: 'https://www.theatre-news.com/rss/UK/reviews/All', urlFilter: /theatre-news\.com\/review\/UK\/\d+\/(?:Theatre|Musicals|Dance|Opera)\/(?!Top-\d+-)[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  // Its theatre-category feed froze in October; the main feed still carries new theatre reviews.
+  // Keep unlabelled stage pieces (Bourne's Cinderella), but drop explicit film articles and roundups.
+  closeupculture:            { strategy: 'rss', url: 'https://closeupculture.com/feed/', urlFilter: /closeupculture\.com\/\d{4}\/\d{2}\/\d{2}\/(?![^/?#]*(?:\bfilms?\b|\bmovies?\b|\bcinema\b|\binterview\b|theatre-shows-we))[^/?#]+\/?(?:[?#].*)?$/i, titleLedReviews: true, pageConfirmAll: true },
+  operationlivetheatre:      { strategy: 'rss', url: 'https://www.operationlivetheatre.com/blog-feed.xml', urlFilter: /operationlivetheatre\.com\/post\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
   'sierz-co-uk':             { strategy: 'rss', url: 'https://sierz.co.uk/reviews/feed/' },
   liamodell:                 { strategy: 'rss', url: 'https://liamodell.com/feed/' },
   readaboutstuff:            { strategy: 'rss', url: 'https://readaboutstuff.com/feed/' },
@@ -461,7 +533,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // 3-hourly opening-window run (feed + listing only, no SERP) could not see them.
   // Feeds probed 200 with items on 2026-11-06 (probe-outlet-feeds.js). Mixed feeds page-confirm.
   londonpubtheatres:         { strategy: 'rss', url: 'https://www.londonpubtheatres.com/feed/rss2' },
-  fringereview:              { strategy: 'rss', url: 'https://fringereview.co.uk/feed/' },
+  // BRO-9810: /feed/ carries only interviews/news (newest item 5+ weeks stale); reviews live on the custom
+  // post type feed /review/feed/ (100 items, ~3 months deep). Relative Motion, Attention and Sherlock's
+  // Last Tape were all found days late by audit-aggregator-gap because of the wrong feed.
+  // Bare-title headlines on a UK-wide feed (Brighton/Scotland too): page-confirm so a regional "Peter Pan" can't reach a same-titled show.
+  fringereview:              { strategy: 'rss', url: 'https://fringereview.co.uk/review/feed/', titleLedReviews: true, pageConfirmUnlabelled: true },
   // BRO-8610: reviewsgate had no listing strategy, so The Moth, Dogstar and Relative Motion were all
   // found days late by audit-aggregator-gap. The site (now Squarespace; reviewsgate.com is a different,
   // unrelated site and /feed/ 404s) serves its reviews as RSS at /all-reviews?format=rss.
@@ -471,7 +547,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // SERP-only: skipped by the opening-window runs, never surfaced by SERP. Dogstar, Relative Motion
   // and Are You Even Indian? all arrived days late via audit-aggregator-gap. /feed/ lists the
   // latest 10 posts, every one a review titled "“Show” at the Venue".
-  onceaweektheatre:          { strategy: 'rss', url: 'https://onceaweektheatre.com/feed/' },
+  // The critic also backdates posts to the night of the visit: Cloud 9 (post id 9441) went up after the Dec 8 post (id 9438)
+  // dated 2026-11-29, and Rent (9412) after Dogstar (9402) dated 2026-10-31. A 7-day cut on the stamped date never
+  // sees such a post, so this feed's 10 items are read back 60 days (rssItemsInWindow). Every slug ends in the house.
+  onceaweektheatre:          { strategy: 'rss', url: 'https://onceaweektheatre.com/feed/', lookbackDays: 60, slugNamesVenue: true },
   'partially-obstructed-view': { strategy: 'rss', url: 'https://partially-obstructed-view.blogspot.com/feeds/posts/default' },
   stagebuddy:                { strategy: 'rss', url: 'https://stagebuddy.com/feed', pageConfirmAll: true },
   'the-knockturnal':         { strategy: 'rss', url: 'https://theknockturnal.com/feed/', pageConfirmAll: true },
@@ -554,6 +633,9 @@ const WP_API_CONFIG = {
     urlFilter: /\/review-/,
     reviewsOnly: true,
     pageConfirmAll: true,
+    // BRO-7401: every headline is "Review: <Title>, <House>". Its page often names no credit on file (Nutcracker, London
+    // Coliseum) or writes the house short (Orlando, "New Diorama"), and those two real reviews were refused unseen.
+    headlineProof: 'page',
     // The daily run still reads the census source every day (the feed sees only running shows and
     // one page of posts; the census also matches runs that closed in the lookback, and covers a
     // failed or blocked feed).
@@ -585,6 +667,17 @@ const WP_API_CONFIG = {
     pageConfirmAll: true,
     keepCensus: true,
   },
+  // OpeningNight.Online (BRO-9900): no entry, so it was SERP-only (skipped by the opening-window runs) and the
+  // aggregator-gap sweep found Kate, Allie and the '86 Mets, Inter Alia and Rowling In It days later. The site mixes
+  // press releases and music in one feed; categories 28 Theater, 31 Off Broadway, 590 Broadway, 609 Musical Theater
+  // hold the stage reviews. Titles are the bare show title ("Rowling In It: Villain In Progress"), so no review word
+  // to filter on: every match is checked on the page.
+  openingnight: {
+    apiBase: 'https://openingnight.online/wp-json/wp/v2/posts',
+    params: 'categories=28,31,590,609&per_page=100&orderby=date&order=desc&_fields=link,date,title',
+    reviewsOnly: true,
+    pageConfirmAll: true,
+  },
   // Chicago Tribune: WP REST API, category 135 = Theater (confirmed 9000+ posts)
   chicagotribune: {
     apiBase: 'https://www.chicagotribune.com/wp-json/wp/v2/posts',
@@ -608,7 +701,7 @@ function parseArgs(args = process.argv.slice(2)) {
     outlets: null,
     market: null,
     minShowCount: 5,
-    openingWindow: false, // BRO-7051: 0-3 days past opening (Off-West End 0-7, BRO-7401), free feeds/listings only, capped paid fetches
+    openingWindow: false, // BRO-7051: 0-3 days past opening (West End and Off-West End 0-7, BRO-7401/8828), free feeds/listings only, capped paid fetches
     maxPaid: ow.DEFAULT_MAX_PAID,
   };
   for (let i = 0; i < args.length; i++) {
@@ -970,6 +1063,15 @@ function applyRssFilters(items, config) {
   return out;
 }
 
+// BRO-8125: items the review-word filter dropped, for an outlet that prints some reviews without the word. Candidates
+// only: decideFiling still needs a critic's byline, the show named by the headline or a feed tag (never the URL), a date
+// 0-10 days after opening, and an article page that names the show and reads as a review. Page unreadable: not filed.
+function unlabeledFeedItems(items, config) {
+  if (!config.unlabeledByCritic || !config.titleOrUrlFilter) return [];
+  const labeled = new Set(applyRssFilters(items, config).map(i => i.url));
+  return applyRssFilters(items, { ...config, titleOrUrlFilter: null }).filter(i => !labeled.has(i.url)).map(i => ({ ...i, unlabeled: true }));
+}
+
 // An extraUrls entry (BRO-7435): a bare url reads with the outlet's own filters; an object overrides urlFilter/reviewsOnly.
 function extraFeedConfig(config, entry) {
   if (typeof entry === 'string') return { url: entry, cfg: config };
@@ -982,6 +1084,21 @@ function extraFeedConfig(config, entry) {
 /** Every feed url an rss config reads: its url, then each extraUrls entry's url. */
 function configFeedUrls(config) {
   return [config.url, ...(config.extraUrls || []).map(e => (typeof e === 'string' ? e : e.url))].filter(Boolean);
+}
+
+// BRO-8695: `lookbackDays` on an rss config keeps items dated before the run's own cutoff, for a feed whose critic
+// backdates posts. Those items are tagged pastLookback: decideFiling files them only to a show already running on that
+// date. Per outlet on purpose: a 45-day read of all 98 feeds mostly added wrong matches (one Coventry A Christmas Carol
+// filed to four US productions).
+function outletCutoff(config, cutoff, now = Date.now()) {
+  const own = config && config.lookbackDays ? new Date(now - config.lookbackDays * 24 * 60 * 60 * 1000) : cutoff;
+  return own < cutoff ? own : cutoff;
+}
+function rssItemsInWindow(xml, config, cutoff, now = Date.now()) {
+  const own = outletCutoff(config, cutoff, now);
+  if (own >= cutoff) return parseRssFeed(xml, cutoff);
+  const fresh = new Set(parseRssFeed(xml, cutoff).map(i => i.url));
+  return parseRssFeed(xml, own).map(i => (fresh.has(i.url) ? i : { ...i, pastLookback: true }));
 }
 
 // `health` (optional, BRO-6352): filled with the feed's newest item date
@@ -1001,7 +1118,8 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
     console.warn(`  ⚠ primary feed ${url} failed: ${err.message}`);
     if (health) (health.feedErrors = health.feedErrors || []).push({ url, error: String(err.message).slice(0, 200) });
   }
-  let items = xml ? applyRssFilters(parseRssFeed(xml, cutoff), config) : [];
+  const primary = xml ? rssItemsInWindow(xml, config, cutoff) : [];
+  let items = [...applyRssFilters(primary, config), ...unlabeledFeedItems(primary, config)];
   let healthXml = xml;
   let extraOk = false;
   // extraUrls (BRO-7435): more feeds of the same outlet (Theater Scene runs .net and .com). A dead extra feed never
@@ -1016,7 +1134,7 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
       const exml = await fetchXmlWithProxyRetry(extra, 'rss', looksLikeFeed, { proxyRetry: proxyRetry && !noPaid });
       const have = new Set(items.map(i => i.url));
       const tag = (i) => (cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
-      items = items.concat(applyRssFilters(parseRssFeed(exml, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
+      items = items.concat(applyRssFilters(rssItemsInWindow(exml, cfg, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
       if (health) extraMatching.push(...applyRssFilters(parseRssFeed(exml, new Date(0)), cfg));
       healthXml += '\n' + exml;
       // A deep page never rescues a dead primary: the newest posts live only on the primary (BRO-8828).
@@ -1038,6 +1156,37 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
   }
   console.log(`  [rss] ${items.length} items in window`);
   return items;
+}
+
+const SAME_ARTICLE_DAYS = 3;
+/**
+ * Is this feed item already on file for the show? A usable file (not flagged as another production or a duplicate) from the
+ * outlet, with an article URL, dated within SAME_ARTICLE_DAYS of the item. A later review of a new cast is a new item.
+ */
+function hasFiledArticle(showId, outletId, urlFilter, publishDate, reviewTextsDir = REVIEW_TEXTS_DIR) {
+  const showDir = path.join(reviewTextsDir, showId);
+  let names;
+  try { names = fs.readdirSync(showDir); } catch { return false; }
+  return names.some((name) => {
+    if (!name.startsWith(`${outletId}--`) || !name.endsWith('.json')) return false;
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(showDir, name), 'utf-8'));
+      return urlFilter.test(String(d.url || '')) && !isFlaggedMergeTarget(d) && Math.abs(toDateMs(d.publishDate) - toDateMs(publishDate)) <= SAME_ARTICLE_DAYS * 86400000;
+    } catch { return false; }
+  });
+}
+
+/** BRO-8126: a feed read through Google News: BWW's own headline, and BWW's URL for the items that name a pool show. */
+async function resolveGoogleNewsArticles(articles, sc, shows, { health = null, decodeImpl, reviewed = () => false } = {}) {
+  const { headlineStrip, urlFilter } = sc.googleNews;
+  const clean = articles.map((a) => ({ ...a, headline: String(a.headline || '').replace(headlineStrip, '').trim(), description: null }));
+  // A show whose review is already filed needs no link: every hourly run would decode the same ten again.
+  const named = shows.map((s) => [s, titleForms(s)]);
+  const r = await resolveNewsItems(clean, { wanted: (a) => { const h = ` ${hyphenSpaced(a.headline)} `; return named.some(([s, forms]) => forms.some((f) => h.includes(` ${f} `)) && !reviewed(s, a)); }, accept: (u) => urlFilter.test(u), ...(decodeImpl ? { decodeImpl } : {}) });
+  console.log(`  [google-news] ${r.wanted} of ${articles.length} items name a window show with no review on file; ${r.decoded} links decoded, ${r.items.length} kept`);
+  // Every link failing means Google changed the decode: the feed would look healthy and file nothing.
+  if (health && (r.stopped || (r.wanted > 0 && r.decoded === 0))) health.error = `${r.decoded} of ${r.wanted} Google News links decoded`;
+  return r.items;
 }
 
 function looksLikeWpPostList(body) {
@@ -1145,12 +1294,16 @@ async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetc
 
 // A listing-html config: its main url, then any extraUrls (deduped). The main
 // url's errors propagate (SERP fallback); an extra list failing only warns.
-async function fetchViaListingConfig(outletId, sc) {
-  const articles = await fetchViaListingHtml(outletId, sc.url, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback });
+// An extraUrls entry is a url (read with the config's urlFilter) or { url, urlFilter } for a page that mixes reviews
+// with other links (BRO-8348 Time Out London hub). `listingFetch` is injectable for tests.
+async function fetchViaListingConfig(outletId, sc, { listingFetch = fetchViaListingHtml } = {}) {
+  const articles = await listingFetch(outletId, sc.url, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback });
   const seen = new Set(articles.map(a => a.url));
-  for (const extra of sc.extraUrls || []) {
+  for (const entry of sc.extraUrls || []) {
+    const extra = typeof entry === 'string' ? entry : entry.url;
+    const filter = typeof entry === 'string' || !('urlFilter' in entry) ? sc.urlFilter : entry.urlFilter;
     try {
-      for (const a of await fetchViaListingHtml(outletId, extra, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback })) {
+      for (const a of await listingFetch(outletId, extra, filter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback })) {
         if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
       }
     } catch (err) { console.warn(`  ⚠ extra listing ${extra} failed: ${err.message}`); }
@@ -1311,7 +1464,14 @@ function loadUnconfirmedCache(file = UNCONFIRMED_CACHE, nowMs = Date.now(), logi
   }
   return live;
 }
-function isUnconfirmedCached(cache, url, showId) { return !!(cache[unconfirmedKey(url, showId)] || cache[unconfirmedKey(url, FAILED_SHOW_ID)]); }
+// BRO-8125: a label-less item's failed page is held for its own shows only (same one-day life), so it cannot hold back
+// another show, or a labeled copy of the article matched to one.
+const heldKey = (url, showId) => `${unconfirmedKey(url, showId)}|${FAILED_SHOW_ID}`;
+function isUnconfirmedCached(cache, url, showId) { return [unconfirmedKey(url, showId), heldKey(url, showId), unconfirmedKey(url, FAILED_SHOW_ID)].some((k) => !!cache[k]); }
+/** Is this show not to be tried for this item: already filed, rejected by the writer, or recently not confirmed? */
+function skipFilingCandidate({ showId, outletId, url, unconfirmedCache = null, reviewTextsDir = REVIEW_TEXTS_DIR, isRejected = isRejectedCached }) {
+  return alreadyFiled(showId, outletId, url, reviewTextsDir) || isRejected(url, showId) || (!!unconfirmedCache && isUnconfirmedCached(unconfirmedCache, url, showId));
+}
 function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLogicFingerprint()) {
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -1327,10 +1487,15 @@ function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLo
  * @param {{fetcher?: (url: string) => Promise<string>, activeShows?: Array,
  *   publishDate?: string|null, unconfirmedCache?: object}} [opts]
  */
-async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null } = {}) {
+async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null, htmlReadsAsReview = null } = {}) {
   if (stats.fetched >= maxFetches) { stats.overBudget += candidates.length; return []; }
   stats.fetched++;
-  const markUnreadable = () => { stats.failed++; if (unconfirmedCache) unconfirmedCache[unconfirmedKey(url, FAILED_SHOW_ID)] = new Date().toISOString(); return []; };
+  const markUnreadable = () => {
+    stats.failed++;
+    const keys = readsAsReview ? candidates.map(({ show }) => heldKey(url, show.id)) : [unconfirmedKey(url, FAILED_SHOW_ID)];
+    if (unconfirmedCache) for (const k of keys) unconfirmedCache[k] = new Date().toISOString();
+    return [];
+  };
   const namesACandidate = (h) => { const t = pageText(h); return candidates.some(({ show }) => pageNamesTitle(t, show)); };
   let html;
   try { html = await fetcher(url, namesACandidate); } catch (err) {
@@ -1343,6 +1508,18 @@ async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtm
   // No candidate's title anywhere on the page: not a verdict on the show, an
   // unreadable page. Never record it as "does not confirm" for a week.
   if (!candidates.some(({ show }) => pageNamesTitle(text, show))) return markUnreadable();
+  // BRO-8125: a label-less item must also read as a review. A cut-off page looks the same as a feature, so it is held a day, not a week.
+  if (readsAsReview && !readsAsReview(text)) {
+    console.log(`  [page-confirm] held, page does not read as a review: ${url}`);
+    return markUnreadable();
+  }
+  // BRO-9748: a show's bare page is a plain listing until the outlet puts a review on it. Not cached: the next run
+  // must see a review posted minutes later, and the re-read is a free plain fetch of a handful of pages.
+  if (htmlReadsAsReview && !htmlReadsAsReview(html)) {
+    console.log(`  [page-confirm] held, page carries no review: ${url}`);
+    stats.unconfirmed += candidates.length;
+    return [];
+  }
   // Undated (listing) items: the page's own date stands in, and must be in the run.
   const pageDate = publishDate ? null : extractPublishDate(html, url);
   const nowMs = toDateMs(publishDate || pageDate) || Date.now();
@@ -1351,10 +1528,12 @@ async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtm
   for (const { show, needsPageDate } of candidates) {
     const dated = !needsPageDate || (pageDate && publishedInRunWindow(show, pageDate));
     // titleOnly gets the item's date (feed date, else the page's own) for titleOnlyAtOpening (BRO-8189).
-    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
+    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows, headline }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
     else {
       stats.unconfirmed++;
-      if (unconfirmedCache) unconfirmedCache[unconfirmedKey(url, show.id)] = new Date().toISOString();
+      console.log(`  [page-confirm] not confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`); // BRO-7401: a refusal is cached a week, so say which
+      // BRO-9748: a bare show page keeps its url when a new review replaces the old one: hold it a day, not a week.
+      if (unconfirmedCache) unconfirmedCache[(htmlReadsAsReview ? heldKey : unconfirmedKey)(url, show.id)] = new Date().toISOString();
     }
   }
   return out;
@@ -1393,6 +1572,7 @@ async function main() {
   const { reviews: allReviews } = JSON.parse(fs.readFileSync(REVIEWS_PATH, 'utf-8'));
   const { outlets: outletRegistry } = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf-8'));
   const outletMarkets = censusListing.outletMarketCounts(allReviews, allShows); // BRO-7083 census wrong-city guard
+  const outletHomeMarkets = outletHomeMarketCounts(allReviews, allShows); // BRO-8742 same-title cross-market tie-break
 
   // Active shows only (open or previews), optionally filtered by market
   let activeShows = allShows.filter(s => s.status === 'open' || s.status === 'previews');
@@ -1400,11 +1580,11 @@ async function main() {
   const liveShows = activeShows;
   let lateShows = [];
   if (win) {
-    // Match only against shows 0-3 days past opening (Off-West End 0-7); nothing in the window means no fetches at all.
+    // Match only against shows 0-3 days past opening (West End and Off-West End 0-7); nothing in the window means no fetches at all.
     activeShows = ow.selectWindowShows(allShows);
     lateShows = ow.selectLateWindowShows(allShows); // BRO-7574: late publishers (LATE_PUBLISHER_WINDOW_DAYS) match a longer window
     if (activeShows.length === 0 && lateShows.length === 0) {
-      console.log('No shows in the opening window (0-3 days, Off-West End 0-7, or 0-${ow.LATE_WINDOW_MAX_DAYS} for late publishers): nothing to fetch.');
+      console.log(`No shows in the opening window (0-3 days, West End and Off-West End 0-7, or 0-${ow.LATE_WINDOW_MAX_DAYS} for late publishers): nothing to fetch.`);
       console.log('OPENING_WINDOW_STATS fetches=0 paid=0');
       if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'new_stubs=0\n');
       return;
@@ -1453,7 +1633,7 @@ async function main() {
   if (win && !opts.outlets) {
     const sel = ow.windowRunOutlets({
       windowShows: activeShows, lateShows, allShows, allReviews,
-      outletStrategyConfig: OUTLET_STRATEGY_CONFIG, wpApiConfig: WP_API_CONFIG, skipOutlets: SKIP_OUTLETS,
+      outletStrategyConfig: OUTLET_STRATEGY_CONFIG, wpApiConfig: WP_API_CONFIG, skipOutlets: WINDOW_SKIP_OUTLETS,
       minShowCount: opts.minShowCount,
     });
     qualifyingOutlets = sel.outlets;
@@ -1500,6 +1680,7 @@ async function main() {
   // Per-outlet rss/sitemap feed health (BRO-6352), written to OUTLET_FEED_HEALTH_REL.
   const feedHealth = {};
   const pageConfirmStats = { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 };
+  const latePageStats = { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 }; // BRO-8125: shows past the normal window
   const unconfirmedCache = loadUnconfirmedCache();
   const feedHealthFor = (outletId, sc) => (feedHealth[outletId] = { strategy: sc.strategy, url: null, newestAny: null, oldestAny: null, newestFiltered: null, directBlocked: false });
 
@@ -1605,6 +1786,13 @@ async function main() {
       }
     }
 
+    const newsCfg = OUTLET_STRATEGY_CONFIG[outletId];
+    if (newsCfg && newsCfg.googleNews && !viaSerp && articles.length) {
+      articles = await resolveGoogleNewsArticles(articles, newsCfg, ow.poolForMarkets([...activeShows, ...lateShows, ...announcedShows], newsCfg.markets), {
+        health: feedHealth[outletId], reviewed: (show, a) => hasFiledArticle(show.id, outletId, newsCfg.googleNews.urlFilter, a.publishDate),
+      });
+    }
+
     // BRO-7076: read the outlet's free census source over the lookback when the feed is absent,
     // failed, stale or shorter than the lookback. Items join `articles` flagged viaCensus.
     if (!censusDisabled) {
@@ -1648,93 +1836,35 @@ async function main() {
 
     // --- Match each article to shows ---
     let outletNewStubs = 0;
+    const critics = articles.some(a => a.unlabeled) ? outletCritics(allReviews, outletId) : new Set();
 
-    for (const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, notReviewsOnly, dateUntrusted } of articles) {
+    const outletCfg = WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {};
+    // BRO-8695: an outlet read further back also needs the shows that closed since (page-checked like any closed show).
+    const outletPool = outletCfg.lookbackDays && !win ? ow.dailyFeedPool(activeShows, allShows, outletCutoff(outletCfg, cutoff), { market: opts.market }) : feedPool;
+    for (const article of articles) {
+      const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus } = article;
+      const fromFeed = !viaSerp && !itemViaSerp;
       // Census items run report-only unless CENSUS_LISTING_WRITE=1: dry writer, plain fetches, no cache writes.
       const { censusDry, itemDry } = censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS });
-      const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows) : feedPool);
-      // BRO-7402: a closed show in the pool (daily: recently closed; window: by days past opening) needs a dated
-      // item and yields to a running same-market show of the same title. Closed pool shows are page-confirm rivals too.
-      const closedOk = (show) => ow.closedShowMatchOk(show, { liveShows, publishDate });
-      const rivalPool = [...liveShows, ...showPool.filter(s => s.status === 'closed')];
-      const censusOk = (show) => closedOk(show) && (!viaCensus || (censusListing.censusMarketOk(outletId, show, outletMarkets) && censusListing.censusItemAccepted({ url, headline, description, publishDate }, show)));
-      const urlSlug = (() => { try { return new URL(url).pathname; } catch { return url; } })();
-      const outletCfg = WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {};
-      const fromFeed = !viaSerp && !itemViaSerp;
-      // BRO-8640: an item naming one production's house belongs to that production only.
-      // The shows it drops stay out of the page-confirm and venue-headline paths below too.
-      // BRO-9541: an outlet's recurring misspelling of a title ("Miss Bennett") is rewritten for matching only (headlineAliases).
-      const aliasFix = (t) => (outletCfg.headlineAliases || []).reduce((x, [re, to]) => x.replace(re, to), String(t || ''));
-      const titleMatched = preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug));
-      // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
-      const slugOtherHouse = (show) => {
-        if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
-        console.log(`  [venue-veto] ${show.id}: slug names another house, item dropped: ${urlSlug.slice(0, 100)}`);
-        return true;
-      };
-      // BRO-9286: after the named-house rule (an item naming the closed show's house keeps it), a closed show yields
-      // to a running same-country production when the item names only the running title ("Lear", never "King Lear").
-      const venueKept = ow.yieldClosedToRunningRelated(
-        preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s)),
-        { text: `${headline || ''} ${urlSlug || ''}`, log: console.log });
-      const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
-      let feedMatched = venueKept.filter(censusOk);
-      // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
-      // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
-      if (feedMatched.length === 0 && !viaCensus && venueDropped.size === 0) {
-        feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate, { allShows }).filter(censusOk);
-        if (feedMatched.length) console.log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
-      }
-      // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).
-      // notReviewsOnly: an item from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435), read the same way.
-      const titleLed = fromFeed && (!!outletCfg.titleLedReviews || !!notReviewsOnly);
-      if (titleLed) {
-        feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show));
-      } else if (outletCfg.titleLedReviews && headlineLooksLikeNews(headline)) {
-        // The SERP sweep on these outlets returns their news too ("Memoirs of
-        // Amorous Gentlemen Offers a First Look ..."): keep its old recall, minus news.
-        feedMatched = [];
-      }
-      // Feeds taken from LANE_FEEDS (BRO-6965) file only what the lane would file.
-      if (fromFeed && outletCfg.laneRules) {
-        feedMatched = feedMatched.filter(show => laneFeedAccepts(outletCfg, outletId, { url, headline, description }, show));
-      }
-      // pageConfirmAll outlets: feed matches go through the page check too.
-      // Census items are matched on a slug or headline only, so every one is page-confirmed.
-      // BRO-7402: so is a title match on a closed show. A title alone filed other productions to closed shows
-      // (a Dublin "Good Girls" onto Girls, a Bay Street To Kill a Mockingbird onto the Boston run).
-      // BRO-7470: a sitemap item whose lastmod was dropped (bulk-touched / ignoreLastmod) may be an old review: page-check it.
-      const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted;
-      const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed');
-
-      // BRO-6921: subtitled or short titles the headline alone cannot prove.
-      // notReviewsOnly: the item came from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435).
-      const reviewOnlyFeed = fromFeed && !viaCensus && !notReviewsOnly && !!outletCfg.reviewsOnly;
-      const candidates = [
-        ...feedMatchCandidates(feedMatched, { confirmAll, publishDate }), // undated → page date must be in the run (BRO-7470)
-        ...findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed }),
-      ].filter(c => censusOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
-        .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
-        .filter(c => !alreadyFiled(c.show.id, outletId, url) && !isRejectedCached(url, c.show.id)
-          && !(!censusDry && isUnconfirmedCached(unconfirmedCache, url, c.show.id)));
-      let stubDate = publishDate;
-      if (candidates.length > 0) {
-        const confirmed = await confirmOnPage(url, candidates, viaCensus ? censusPageStats : pageConfirmStats, {
-          activeShows: showPool, rivalShows: rivalPool, publishDate, maxFetches: viaCensus ? censusPageBase + CENSUS_PAGE_MAX : PAGE_CONFIRM_MAX_FETCHES,
-          titleOnly: viaCensus ? (show) => censusListing.censusTitleOnly({ url, headline, publishDate }, show, showPool, { siblingOk: (o) => censusListing.censusMarketOk(outletId, o, outletMarkets) })
-            : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
-          unconfirmedCache: censusDry ? null : unconfirmedCache,
-          // A dry run never spends paid scraper fetches: plain fetch only.
-          fetcher: itemDry ? (u => fetchSimple(u, 20000)) : viaCensus ? censusFetch.fetcher : fetchArticleHtml,
-        });
-        if (!publishDate && confirmed.pageDate) stubDate = confirmed.pageDate;
-        for (const show of confirmed) {
-          console.log(`  Page-confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`);
-          matchedShows.push(show);
-        }
-        // BRO-9420: a title-only match in another market yields to the page-confirmed show.
-        if (confirmed.length) matchedShows.splice(0, matchedShows.length, ...dropShowsOutrankedByConfirmed(matchedShows, confirmed));
-      }
+      // The filing decision is scripts/lib/outlet-item-filing.js; this loop owns the budgets, caches and writes.
+      const { matchedShows, stubDate } = await decideFiling(article, {
+        outletId, outletCfg, win, activeShows, lateShows, feedPool: outletPool, censusShows, liveShows, announcedShows, allShows, outletMarkets, outletHomeMarkets, critics, viaSerp,
+        skipCandidate: (showId) => skipFilingCandidate({ showId, outletId, url, unconfirmedCache: censusDry ? null : unconfirmedCache }),
+        confirm: (u, candidates, { lateOnly, ...o }) => {
+          const { stats, maxFetches } = pageBudgetFor({ viaCensus, lateOnly }, {
+            main: { stats: pageConfirmStats, maxFetches: PAGE_CONFIRM_MAX_FETCHES },
+            late: { stats: latePageStats, maxFetches: ow.LATE_PAGE_CHECKS_PER_RUN },
+            census: { stats: censusPageStats, maxFetches: censusPageBase + CENSUS_PAGE_MAX },
+          });
+          return confirmOnPage(u, candidates, stats, {
+            ...o,
+            maxFetches,
+            unconfirmedCache: censusDry ? null : unconfirmedCache,
+            // A dry run never spends paid scraper fetches: plain fetch only.
+            fetcher: itemDry ? (x => fetchSimple(x, 20000)) : viaCensus ? censusFetch.fetcher : fetchArticleHtml,
+          });
+        },
+      });
 
       if (matchedShows.length === 0) continue;
 
@@ -1805,6 +1935,7 @@ async function main() {
   if (win) console.log(`OPENING_WINDOW_STATS fetches=${windowFetches} paid=${paidBudget.used} paidRefused=${paidBudget.refused} cap=${paidBudget.max} paidTotal=${paidBudget.used + (paidBudget.reserveUsed || 0)} reservedUsed=${paidBudget.reserveUsed || 0}/${(paidBudget.reserved || []).length}`);
   if (pageConfirmStats.overBudget > 0) console.warn(`⚠ Page-confirm budget (${PAGE_CONFIRM_MAX_FETCHES} pages${paidBudget && paidBudget.refused ? ', paid cap ' + paidBudget.max : ''}) ran out: ${pageConfirmStats.overBudget} candidate(s) not checked this run`);
   console.log(`Census listing (BRO-7076): ${censusStats.outlets} outlet(s) read, ${censusStats.items} extra item(s), ${censusStats.wouldAdd} would-add, ${censusStats.added} added; page-confirm ${censusPageStats.fetched} fetched/${censusPageStats.confirmed} confirmed/${censusPageStats.overBudget} over cap; paid ${censusFetch.stats.paid}/${censusFetch.stats.paidRefused} refused; add cap ${CENSUS_MAX_ADDS}; mode=${censusDisabled ? 'disabled' : censusWrite ? 'write' : 'report-only'}; reasons=${JSON.stringify(censusStats.reasons)}; incomplete=${censusStats.incomplete.length}${censusStats.incomplete.length ? ' [' + censusStats.incomplete.join(',') + ']' : ''}`);
+  if (win) console.log(`Page-confirm, shows past the normal window (BRO-8125): ${latePageStats.fetched}/${ow.LATE_PAGE_CHECKS_PER_RUN} pages, ${latePageStats.confirmed} confirmed, ${latePageStats.unconfirmed} not confirmed, ${latePageStats.overBudget} left for the next run, ${latePageStats.failed} unreadable`);
   console.log(`Page-confirm (BRO-6921): ${pageConfirmStats.fetched} pages fetched, ${pageConfirmStats.confirmed} confirmed, ${pageConfirmStats.unconfirmed} not confirmed, ${pageConfirmStats.overBudget} over budget, ${pageConfirmStats.failed} fetch failures`);
   if (outletsFailed > 0) console.warn(`Outlets with errors: ${outletsFailed}`);
   if (serpOnlyEmpty.length > 0) {
@@ -1859,7 +1990,9 @@ function buildFeedHealthReport(feedHealth, allReviews, { now = Date.now(), previ
     const prev = previous && previous.outlets && previous.outlets[outletId];
     // holdStreak (3-hourly window runs): FEED_FAIL_STREAK counts daily runs, so a window run must not bump it.
     const prevStreak = (prev && prev.failStreak) || 0;
-    const failStreak = h.error ? (holdStreak ? prevStreak : prevStreak + 1) : 0;
+    // An outlet read only in window runs (BRO-8126) has no daily run to count, so its window runs do.
+    const windowOnly = SKIP_OUTLETS.has(outletId) && !WINDOW_SKIP_OUTLETS.has(outletId);
+    const failStreak = h.error ? (holdStreak && !windowOnly ? prevStreak : prevStreak + 1) : 0;
     outlets[outletId] = { ...h, latestReviewDate, stale, failStreak, checkedAt };
   }
   const stale = Object.keys(outlets).filter(id => outlets[id].stale).sort();
@@ -1912,14 +2045,17 @@ if (require.main === module) {
 
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
+  rssItemsInWindow, outletCutoff, // BRO-8695
+  unlabeledFeedItems, // BRO-8125
+  LBB_NOT_REVIEW_HEADLINE, // BRO-9215
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
-  confirmOnPage, loadUnconfirmedCache, isUnconfirmedCached,
+  confirmOnPage, skipFilingCandidate, loadUnconfirmedCache, isUnconfirmedCached,
   alreadyFiled, stubCriticName,
   buildFeedHealthReport, fetchViaSerpPerShow, fetchViaListingConfigWithSerp,
 };

@@ -135,7 +135,9 @@ function extractJsonLdAuthor(html) {
         for (let a of [].concat(node.author)) {
           if (a && typeof a === 'object' && !a.name && a['@id'] && byId.has(a['@id'])) a = byId.get(a['@id']);
           if (a && typeof a === 'object' && a['@type'] && !/^Person$/i.test([].concat(a['@type'])[0])) continue;
-          const raw = typeof a === 'string' ? a : a && a.name;
+          // The Boston Globe prints "name": ["Don Aucoin"]. Skipping the list sent the reader on to the
+          // page's book-event teasers, which credited 8 reviews to novelists (BRO-9989).
+          const raw = typeof a === 'string' ? a : [].concat((a && a.name) || []).find((n) => typeof n === 'string' && n.trim());
           if (typeof raw !== 'string') continue;
           const name = stripBylineSuffixes(decodeHtmlEntities(raw).trim());
           if (!name || name.length < 2 || name.length > 80 || !/[A-Za-z]/.test(name)) continue;

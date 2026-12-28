@@ -17,7 +17,7 @@ const { isLegacyWebSearchOnly } = require('../lib/legacy-web-search');
 // same thing but could drift on the first time someone broadens opera
 // detection (e.g. to non-Met houses).
 const { isOperaShow, getOperaHouse } = require('../lib/opera-prompt-context');
-const { getMarketLabel, isNonMetroMarket, getRegionalPromptContext, isTourMarket, getTourPromptContext } = require('../lib/market-label');
+const { getMarketLabel, isNonMetroMarket, getRegionalPromptContext, isTourMarket, getTourPromptContext, isUkTourVenue } = require('../lib/market-label');
 // A renamed house is the same venue (BRO-4956: Rent at the Duke of York's,
 // reviewed as the Tom Stoppard Theatre, was rejected as wrong_production).
 const { otherVenueNames, buildParentBuildingNote } = require('../lib/venue-aliases');
@@ -215,14 +215,16 @@ export function buildScoringInput(rawReview: ReviewInputData): ScoringInput {
     // A tour's venue is "North American Tour", not a theater; the tour note
     // below says every stop counts (BRO-4211).
     const isTour = !isOpera && isTourMarket(review.category);
-    const formerly = review.venue && !isTour ? otherVenueNames(review.venue, review.category) : [];
-    const venueInfo = review.venue && !isTour
+    // A UK tour is filed at its first theatre; naming it reads as "only this stop" (BRO-10023).
+    const onTheRoad = isTour || (!isOpera && isNonMetroMarket(review.category) && isUkTourVenue(review.venue));
+    const formerly = review.venue && !onTheRoad ? otherVenueNames(review.venue, review.category) : [];
+    const venueInfo = review.venue && !onTheRoad
       ? ` at ${review.venue}${formerly.length ? ` (same building, also called ${formerly.join(' / ')})` : ''}`
       : '';
     contextParts.push(`Show: ${review.showTitle}${venueInfo} (${marketLabel})`);
     // A show filed at a stage inside a bigger building (The Maria / Young Vic,
     // Lyttelton / National Theatre): the critic names the building (BRO-6923).
-    const buildingNote = review.venue && !isTour ? buildParentBuildingNote(review.venue, review.category) : '';
+    const buildingNote = review.venue && !onTheRoad ? buildParentBuildingNote(review.venue, review.category) : '';
     if (buildingNote) contextParts.push(`NOTE: ${buildingNote}.`);
     if (!isOpera && isNonMetroMarket(review.category)) {
       contextParts.push(getRegionalPromptContext(review.venue));

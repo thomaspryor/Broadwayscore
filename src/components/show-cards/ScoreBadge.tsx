@@ -134,9 +134,19 @@ export interface ScoreBadgeProps {
   labelTbd?: boolean;
 }
 
-function TbdBadge({ sizeClass, labelTbd, caption }: { sizeClass: string; labelTbd?: boolean; caption: string }) {
+/** "TBD" is three letters, so at the number's font size it runs to the box
+ *  edges. Same box, smaller lettering. */
+const TBD_TEXT_CLASSES: Record<ScoreBoxSize, string> = {
+  xs: 'text-xs',
+  sm: 'text-sm lg:text-xl',
+  md: 'text-base lg:text-xl',
+  lg: 'text-xl sm:text-2xl',
+};
+
+function TbdBadge({ size, labelTbd, caption }: { size: ScoreBoxSize; labelTbd?: boolean; caption: string }) {
+  const boxClass = SCORE_BOX_SIZE_CLASSES[size].replace(/(^|\s)(?:[a-z]+:)?text-(?:xs|sm|base|lg|[2-9]?xl)(?=\s|$)/g, ' ').trim();
   const badge = (
-    <div className={`score-badge ${sizeClass} score-none font-bold text-gray-400`} title={caption}>
+    <div className={`score-badge ${boxClass} ${TBD_TEXT_CLASSES[size]} score-none font-bold text-gray-400`} title={caption}>
       TBD
     </div>
   );
@@ -156,7 +166,7 @@ export function ScoreBadge({ score, size = 'md', reviewCount, status, showCrown,
 
   // Show TBD for previews/upcoming shows
   if (status === 'previews' || status === 'upcoming') {
-    return <TbdBadge sizeClass={sizeClass} labelTbd={labelTbd} caption="Score arrives once critics review this show after opening night" />;
+    return <TbdBadge size={size} labelTbd={labelTbd} caption="Score arrives once critics review this show after opening night" />;
   }
 
   // Show TBD below the site-wide display gate (scripts/lib/min-reviews.js via
@@ -164,7 +174,7 @@ export function ScoreBadge({ score, size = 'md', reviewCount, status, showCrown,
   // An inline copy here lacked the curated carve-out, so curated shows' own
   // pages said "Not enough critic reviews" while lists showed a score (BRO-4312).
   if (reviewCount !== undefined && reviewsRemainingForScore(reviewCount, category, tier1And2Count, isCuratedHistorical) > 0) {
-    return <TbdBadge sizeClass={sizeClass} labelTbd={labelTbd} caption="Not enough critic reviews yet to calculate a score" />;
+    return <TbdBadge size={size} labelTbd={labelTbd} caption="Not enough critic reviews yet to calculate a score" />;
   }
 
   if (score === undefined || score === null) {

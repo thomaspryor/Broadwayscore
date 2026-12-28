@@ -13,17 +13,21 @@ const bc = require('./lib/board-categories.js');
 const M = require('./lib/mac-only-marker.js');
 
 /** PURE. issues = raw open board, categoryOf = Map id -> category. */
-function planMacLane(issues, categoryOf) {
+function planMacLane(issues, categoryOf, nowMs) {
   const lane = M.orderMacQueue((issues || []).filter((i) => categoryOf.get(i.identifier) === 'mac-lane'));
   const rows = lane.map((i) => ({ identifier: i.identifier, priority: i.priority, title: String(i.title || '').slice(0, 80), ...M.macLaneVerdict(i) }));
-  return { total: rows.length, macQueue: rows.filter((r) => r.verdict === 'mac-queue'), cloudFit: rows.filter((r) => r.verdict === 'cloud-fit') };
+  // BRO-9993: every open card, not just the 'mac-lane' category: some refused cards are filed elsewhere.
+  const D = require('./lib/linear-drain-parked.js');
+  const refused = (issues || []).map((i) => ({ identifier: i.identifier, title: String(i.title || '').slice(0, 80), reason: D.macOnlyRefusalReason(i, nowMs) })).filter((r) => r.reason);
+  return { refused, total: rows.length, macQueue: rows.filter((r) => r.verdict === 'mac-queue'), cloudFit: rows.filter((r) => r.verdict === 'cloud-fit') };
 }
 
 function render(plan, nowMs) {
   const L = [`# Mac lane sweep ${new Date(nowMs).toISOString().slice(0, 10)} (report only)`, '',
     `${plan.total} cards wait for the Mac. ${plan.macQueue.length} name something only the Mac has; ${plan.cloudFit.length} do not and should get a cloud look first.`, '',
     '## Mac drain order', ...plan.macQueue.map((r, n) => `${n + 1}. ${r.identifier} P${r.priority} ${r.title}`), '',
-    '## Cloud-fit (no Mac-only thing named)', ...plan.cloudFit.map((r) => `- ${r.identifier} P${r.priority} ${r.title} (${r.reason})`)];
+    '## Cloud-fit (no Mac-only thing named)', ...plan.cloudFit.map((r) => `- ${r.identifier} P${r.priority} ${r.title} (${r.reason})`), '',
+    `## Todo Mac cards the Mac drain will not take (${plan.refused.length})`, ...plan.refused.map((r) => `- ${r.identifier} ${r.title}: ${r.reason}`)];
   return L.join('\n');
 }
 
@@ -32,7 +36,7 @@ async function main() {
   const now = new Date();
   const issues = await bc.fetchOpenBoard({ graphql });
   const board = bc.categorizeBoard(issues, { now, secret: process.env.APPROVAL_HMAC_SECRET || null });
-  const plan = planMacLane(issues, new Map(board.cards.map((c) => [c.identifier, c.category])));
+  const plan = planMacLane(issues, new Map(board.cards.map((c) => [c.identifier, c.category])), now.getTime());
   if (process.argv.includes('--json')) { console.log(JSON.stringify(plan, null, 2)); return; }
   const text = render(plan, now.getTime());
   console.log(text);

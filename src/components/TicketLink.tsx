@@ -1,8 +1,8 @@
 'use client';
 
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
-import { buildAffiliateUrl, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
+import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 
 declare global {
   interface Window {
@@ -33,6 +33,8 @@ interface TicketLinkProps {
   totalLinks?: number;
   /** A/B test variant — tracked in analytics events */
   abVariant?: string;
+  /** Which button on the page this is (analytics only), e.g. 'sticky_header' */
+  placement?: string;
   className?: string;
   children: ReactNode;
 }
@@ -41,56 +43,12 @@ export default function TicketLink({
   showName, showId, showSlug, showStatus, showCategory, showScore,
   platform, url, pageType,
   linkPosition = 0, totalLinks = 1,
-  abVariant,
+  abVariant, placement,
   className, children,
 }: TicketLinkProps) {
-  // Read PostHog distinct_id so the rendered href carries it (Impact
-  // subId1). We need it on the href, not just the click handler, because
-  // users middle-click / right-click → copy URL too. TicketButtonsAB no
-  // longer withholds render until the PostHog SDK loads (task #1936 —
-  // that gate caused the primary CTA to be invisible for up to 5s, which
-  // is what drove the rage clicks), so TicketLink can now mount before
-  // `window.posthog` exists on ANY call site, not just the ones the old
-  // comment already accepted this for (compare/guides/showtimes). A
-  // one-shot read at mount would then permanently miss the id — nothing
-  // re-ran it once PostHog finished loading a moment later. Poll instead
-  // (same 250ms/~2s budget as AnalyticsWrapper's own load window) so a
-  // click that happens shortly after mount still gets a populated href;
-  // first paint before that resolves is still acceptable — the id
-  // reaches the href well before a human can realistically click.
-  //
-  // ⚠ If anyone ever calls `posthog.identify()` (e.g. on login), this state
-  // snapshot goes stale: the rendered href keeps the old anonymous UUID
-  // while the click-time beacon (~line 78) reads the fresh identified ID.
-  // That breaks the join between PostHog clicks and Impact subId1. Either
-  // subscribe to PostHog's distinct_id changes here, or audit identify()
-  // call sites before adding one. There are no identify() calls today.
-  const [distinctId, setDistinctId] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    let attempts = 0;
-    const maxAttempts = 8; // 8 × 250ms = 2s — covers AnalyticsWrapper's ≤1.5s load budget
-    const tryRead = () => {
-      const id = window.posthog?.get_distinct_id?.();
-      if (typeof id === 'string' && id.length > 0) {
-        setDistinctId(id);
-        return true;
-      }
-      return false;
-    };
-    if (tryRead()) return;
-    const intervalId = setInterval(() => {
-      attempts++;
-      if (tryRead() || attempts >= maxAttempts) clearInterval(intervalId);
-    }, 250);
-    return () => clearInterval(intervalId);
-  }, []);
+  const { isAffiliate, marker } = affiliateLink(url, platform, pageType);
 
-  const { url: affiliateUrl, isAffiliate } = useMemo(
-    () => buildAffiliateUrl(url, platform, pageType, { distinctId, abVariant }),
-    [url, platform, pageType, distinctId, abVariant],
-  );
-
-  const handleClick = () => {
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (typeof window === 'undefined') return;
 
     // PostHog — send via sendBeacon for guaranteed delivery.
@@ -99,10 +57,11 @@ export default function TicketLink({
     // survives tab focus changes.
     trackTicketClick({
       showId, showName, platform, pageType, showStatus, isAffiliate,
-      linkPosition, totalLinks, abVariant,
+      linkPosition, totalLinks, abVariant, placement,
     });
 
     if (typeof window.gtag !== 'function') return;
+    const affiliateUrl = e.currentTarget.href; // armed by affiliate-arm.ts before this runs
 
     // Primary click event — enriched with full attribution context
     window.gtag('event', 'ticket_link_click', {
@@ -119,6 +78,7 @@ export default function TicketLink({
       page_type: pageType,
       link_position: linkPosition,
       total_links: totalLinks,
+      placement: placement ?? null,
     });
 
     // Separate affiliate-specific event for easy GA4 filtering / conversion setup
@@ -129,6 +89,7 @@ export default function TicketLink({
         platform,
         affiliate_url: affiliateUrl,
         page_type: pageType,
+        placement: placement ?? null,
       });
     }
   };
@@ -160,9 +121,12 @@ export default function TicketLink({
 
   return (
     <a
-      href={affiliateUrl}
+      href={url}
       target="_blank"
       rel={affiliateRel(isAffiliate)}
+      data-affiliate-platform={marker}
+      data-affiliate-page={marker && pageType}
+      data-affiliate-variant={marker && abVariant}
       className={resolvedClassName}
       onClick={handleClick}
     >

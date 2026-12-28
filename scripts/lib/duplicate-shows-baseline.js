@@ -90,4 +90,14 @@ function dedupeClustersByPair(clusters) {
   return out;
 }
 
-module.exports = { pairKey, baselineKeySet, computeNewViolators, dedupeClustersByPair };
+// BRO-9672: a pair a row declares as separate (distinctFrom, or a priorRuns link naming the other run) is not a
+// new violation. Applied to new pairs only, so baselined entries never turn stale.
+function dropDeclaredDistinct(clusters, shows) {
+  const byId = new Map(shows.map((s) => [s.id, s]));
+  const names = (from, id) => [...(byId.get(from)?.distinctFrom || []), ...(byId.get(from)?.priorRuns || []).map((r) => r && r.id)].includes(id);
+  return clusters
+    .map((c) => ({ key: c.key, pairs: c.pairs.filter((p) => !names(p.a.id, p.b.id) && !names(p.b.id, p.a.id)) }))
+    .filter((c) => c.pairs.length > 0);
+}
+
+module.exports = { dropDeclaredDistinct, pairKey, baselineKeySet, computeNewViolators, dedupeClustersByPair };

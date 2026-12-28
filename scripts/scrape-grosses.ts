@@ -28,12 +28,10 @@
 import { chromium } from 'playwright';
 import * as fs from 'fs';
 import * as path from 'path';
-import * as cheerio from 'cheerio';
 
 // Use the shared show-matching utility (260+ aliases, multi-level matching)
 const { matchTitleToShow, loadShows: loadShowsFromMatching } = require('./lib/show-matching');
-// Pure BWW row parser — extracted for unit testing (see tests/unit/parse-bww-grosses-row.test.mjs)
-const { parseBwwGrossesRow, resolveBwwColumnIndices } = require('./lib/parse-bww-grosses-row');
+const { parseBwwGrossesHtml, validateBwwPage, bwwWriteProblem } = require('./lib/parse-bww-grosses');
 // Bright Data / Scrapingdog fetchers — proxy through non-CI IPs. This
 // script's own Playwright (last-resort tier) fails identically to a direct
 // ScrapingBee call when BroadwayWorld throttles/blocks the GitHub Actions IP
@@ -44,7 +42,6 @@ const { parseBwwGrossesRow, resolveBwwColumnIndices } = require('./lib/parse-bww
 // BD/SD route through proxy IPs that aren't in that blocklist, so they
 // belong ahead of Playwright, not just as review-text tiers.
 const { fetchPage, fetchWithBrightData, fetchWithScrapingdog, cleanup: cleanupScraper } = require('./lib/scraper');
-const { assertTableSchema, TableSchemaError } = require('./lib/table-schema-assertion');
 const { recordPublishedTotal } = require('./lib/grosses-integrity');
 // Pure Playbill parser + gap finder (see tests/unit/parse-playbill-grosses.test.mjs)
 const {
@@ -91,13 +88,6 @@ if (!Number.isFinite(MAX_BACKFILL) || MAX_BACKFILL < 0) {
   process.exit(1);
 }
 
-// Verified live 2026-08-12: .table-header .cell = Show/Theater, Gross, Gross/Prev week,
-// Gross Diff., Avg. Tix/Top Tix, Attend./Capacity, Perf./Prev., Cap %/This Wk, Cap %/Last Wk, Diff. %
-const TABLE_SCHEMA = {
-  minCells: 10,
-  expectedHeaders: ['Show', 'Gross', 'Avg. Tix', 'Attend', 'Perf', 'Cap %'],
-};
-
 // Long-running shows expected in every weekly scrape. Soft-warn (not hard-fail)
 // so the pipeline doesn't break when a show closes — but surfaces the gap loudly.
 const EXPECTED_SHOWS = [
@@ -105,7 +95,7 @@ const EXPECTED_SHOWS = [
 ];
 
 // ============================================================
-// Interfaces (unchanged)
+// Interfaces
 // ============================================================
 
 interface ShowGrosses {
@@ -131,6 +121,9 @@ interface ShowGrosses {
     performances: number | null;
     attendance: number | null;
   };
+  // Attribution markers carried forward by both update paths (BRO-5016).
+  allTimeSource?: 'history';
+  partialRun?: ShowGrosses['allTime'] & { since: string };
   lastUpdated: string;
 }
 
@@ -181,125 +174,11 @@ interface ScrapeResult {
   // Playbill only: every week its ?week= selector offers (YYYY-MM-DD, newest
   // first). Drives the history gap fill; BWW has no per-week URL.
   availableWeeks?: string[];
-  // Playbill only: the published League "Week's Total" and how many shows the
+  // The published weekly total and how many shows the
   // page listed, saved into history._meta.weekTotals for the integrity check
   // (scripts/lib/grosses-integrity.js, BRO-4988).
   weekTotalGross?: number | null;
   publishedRowCount?: number;
-}
-
-// ============================================================
-// BWW Theater Name Map (confirmed from live page)
-// ============================================================
-
-// Explicit BWW theater names derived from actual BroadwayWorld grosses page.
-// BWW concatenates show + theater in a single cell with no delimiter.
-// These are the exact uppercase strings BWW uses (sorted longest-first for matching).
-const BWW_THEATERS: string[] = [
-  // Multi-word theaters (must come first to avoid partial matches)
-  'CIRCLE IN THE SQUARE',
-  'JAMES EARL JONES',
-  'ETHEL BARRYMORE',   // Joe Turner 2026-04: must match before bare BARRYMORE
-  'STEPHEN SONDHEIM',
-  'RICHARD RODGERS',
-  'VIVIAN BEAUMONT',
-  'BROOKS ATKINSON',
-  'BERNARD B. JACOBS',
-  'GERALD SCHOENFELD',
-  'SAMUEL J. FRIEDMAN',
-  'AMERICAN AIRLINES',
-  'AUGUST WILSON',
-  'AL HIRSCHFELD',
-  'NEW AMSTERDAM',
-  'WINTER GARDEN',
-  'TODD HAIMES',
-  'HELEN HAYES',
-  'LUNT-FONTANNE',
-  'LUNT FONTANNE',     // BWW sometimes drops the hyphen
-  'NEIL SIMON',
-  'WALTER KERR',
-  'LENA HORNE',
-  'EUGENE O\'NEILL',
-  'EUGENE ONEILL',     // BWW sometimes drops the apostrophe
-  'STUDIO 54',
-  'ST. JAMES',
-  'MUSIC BOX',
-  // Single-word theaters
-  'SCHOENFELD',
-  'HIRSCHFELD',
-  'NEDERLANDER',
-  'BARRYMORE',
-  'AMBASSADOR',
-  'BROADHURST',
-  'FRIEDMAN',
-  'MAJESTIC',          // Added 2026-04-14 for Beaches preview run
-  'MINSKOFF',
-  'IMPERIAL',
-  'LONGACRE',
-  'BROADWAY',
-  'GERSHWIN',
-  'BELASCO',
-  'MARQUIS',
-  'SHUBERT',
-  'JACOBS',
-  'PALACE',
-  'GOLDEN',
-  'LYCEUM',
-  'HUDSON',
-  'BOOTH',
-  'LYRIC',
-  'HAYES',
-].sort((a, b) => b.length - a.length); // Longest first for greedy matching
-
-// ============================================================
-// Show-Theater Splitting
-// ============================================================
-
-// BWW appends status suffixes to shows that aren't yet open in their regular
-// run. Observed variants (2026-04-14 data): "IN PREVIEWS", "PREVIEWING",
-// "CLOSING WEEK", "FINAL WEEK". Strip these before the theater-suffix match
-// below, otherwise every in-previews show gets dropped (bug: on the week
-// ending 2026-04-12 this lost 12 shows including Titanique's opening week).
-const BWW_STATUS_SUFFIXES: string[] = [
-  ' IN PREVIEWS',
-  ' PREVIEWING',
-  ' CLOSING WEEK',
-  ' FINAL WEEK',
-  ' PREVIEWS',
-];
-
-function stripStatusSuffix(upper: string, original: string): { upper: string; original: string } {
-  for (const suffix of BWW_STATUS_SUFFIXES) {
-    if (upper.endsWith(suffix)) {
-      return {
-        upper: upper.slice(0, upper.length - suffix.length).trim(),
-        original: original.slice(0, original.length - suffix.length).trim(),
-      };
-    }
-  }
-  return { upper, original };
-}
-
-function splitShowTheater(text: string): { show: string; theater: string } | null {
-  let upper = text.toUpperCase().trim();
-  if (!upper) return null;
-
-  // Remove BWW's status suffix (" In Previews" etc.) so the theater name is
-  // actually at the end of the string where endsWith() can find it.
-  let current = text.trim();
-  ({ upper, original: current } = stripStatusSuffix(upper, current));
-
-  for (const theater of BWW_THEATERS) {
-    if (upper.endsWith(theater)) {
-      const showPart = current.slice(0, current.length - theater.length).trim();
-      if (showPart) {
-        return { show: showPart, theater };
-      }
-    }
-  }
-
-  console.warn(`  ⚠ No theater match for: "${text}"`);
-  return null;
 }
 
 // ============================================================
@@ -351,31 +230,6 @@ function findMatchingSlug(bwwTitle: string, market: string = 'broadway', pastWee
   return null;
 }
 
-// ============================================================
-// Parse Utilities (unchanged)
-// ============================================================
-
-function parseCurrency(value: string | null | undefined): number | null {
-  if (!value || value === '-') return null;
-  const cleaned = value.replace(/[$,]/g, '');
-  const num = parseFloat(cleaned);
-  return isNaN(num) ? null : num;
-}
-
-function parsePercentage(value: string | null | undefined): number | null {
-  if (!value || value === '-') return null;
-  const cleaned = value.replace(/%/g, '');
-  const num = parseFloat(cleaned);
-  return isNaN(num) ? null : num;
-}
-
-function parseNumber(value: string | null | undefined): number | null {
-  if (!value || value === '-') return null;
-  const cleaned = value.replace(/,/g, '');
-  const num = parseInt(cleaned, 10);
-  return isNaN(num) ? null : num;
-}
-
 function parseWeekEndingToISO(weekEnding: string): string {
   const parts = weekEnding.split('/');
   const month = parts[0].padStart(2, '0');
@@ -384,103 +238,16 @@ function parseWeekEndingToISO(weekEnding: string): string {
   return `${year}-${month}-${day}`;
 }
 
-// ============================================================
-// Shared Row Parser (used by both tiers)
-// ============================================================
-
-function parseExtractedRow(cells: string[], headerCells?: string[]): BWWRowData | null {
-  // Delegates to scripts/lib/parse-bww-grosses-row.js. Kept as a thin wrapper
-  // so unit tests exercise the same pure function this production path calls.
-  // headerCells resolves column positions by label instead of a fixed index
-  // (BRO-2375) — pass the live header row through so a BWW column
-  // insertion/reorder doesn't silently misassign cell values.
-  // On sanity-guard drop, log the row loudly (the pure lib returns null silently).
-  const row = parseBwwGrossesRow(cells, splitShowTheater, headerCells);
-  if (row !== null) return row;
-
-  // The lib returned null. Distinguish three cases so we log the interesting one:
-  //   (a) row too short (< 10 cells) — data plumbing bug, skip silently
-  //   (b) splitShowTheater failed — already logged by splitShowTheater itself
-  //   (c) sanity guard failed — log LOUDLY (column shift, ATP/perf/cap malformed)
-  // Case (c) is the one we always logged pre-refactor. Don't re-call
-  // splitShowTheater here — it re-emits its own warn. Use the raw show/theater
-  // cell text as the identifier for the drop log.
-  if (!cells || cells.length < 10) return null;
-  const idx = resolveBwwColumnIndices(headerCells);
-  if (cells[idx.grossIdx] && parseCurrency(cells[idx.grossIdx]) != null) {
-    // Format values the same way the old inline parser did (parsed numbers,
-    // not raw strings with $/%) so grep-alerts on the log message keep working.
-    const atp = parseCurrency(cells[idx.atpIdx]?.split(/\s+/)?.[0]);
-    const perfs = parseNumber(cells[idx.perfIdx]);
-    const cap = parsePercentage(cells[idx.capIdx]);
-    const showCell = cells[idx.showIdx]?.trim() || '(unknown)';
-    console.warn(`  ⚠ Dropping "${showCell}" — implausible parsed values ` +
-      `(atp=${atp}, perf=${perfs}, cap=${cap}). BWW columns may have shifted.`);
+// All BWW tiers use the same date, header, seat and preview handling.
+function bwwResult(label: string, html: string): ScrapeResult | null {
+  const parsed = parseBwwGrossesHtml(html);
+  const problem = validateBwwPage(parsed, latestPublishableWeek(new Date()), MIN_SHOWS);
+  if (problem) {
+    console.warn(`  ⚠ [${label}] ${parsed.schemaError || problem}`);
+    return null;
   }
-  return null;
-}
-
-function extractWeekEndingFromTitle(title: string): string | null {
-  // Old format: "5/10/26" or "5/10/2026"
-  const numericMatch = title.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/);
-  if (numericMatch) return numericMatch[1];
-
-  // New format (2026+): "Week of May 10, 2026"
-  const MONTHS: Record<string, string> = {
-    January: '1', February: '2', March: '3', April: '4', May: '5', June: '6',
-    July: '7', August: '8', September: '9', October: '10', November: '11', December: '12',
-  };
-  const monthMatch = title.match(/Week of (\w+) (\d{1,2}),\s*(\d{4})/);
-  if (monthMatch) {
-    const month = MONTHS[monthMatch[1]];
-    if (month) return `${month}/${monthMatch[2]}/${monthMatch[3]}`;
-  }
-  return null;
-}
-
-// ============================================================
-// Tiers 2 & 3: BWW via Bright Data / Scrapingdog (raw HTML + cheerio parse)
-// ============================================================
-
-// Shared parser for any provider that returns raw HTML (BD, Scrapingdog).
-// Mirrors the Playwright DOM extraction below (.cell, preferring .out/.value
-// spans) but via cheerio since there's no live page to query.
-function parseHtmlRows(html: string): { rows: BWWRowData[]; weekEnding: string | null } {
-  const $ = cheerio.load(html);
-  const weekEnding = extractWeekEndingFromTitle($('title').first().text() || '');
-
-  // Header schema check BEFORE processing rows — see table-schema-assertion.js.
-  const headerCells = $('.table-header .cell').map((_i, el) => $(el).text().trim()).get();
-  try {
-    assertTableSchema([headerCells], TABLE_SCHEMA);
-  } catch (err) {
-    if (err instanceof TableSchemaError) {
-      console.error(`::error::scrape-grosses: ${err.message}`);
-      return { rows: [], weekEnding };
-    }
-    throw err;
-  }
-
-  const showIdx = resolveBwwColumnIndices(headerCells).showIdx;
-  const rows: BWWRowData[] = [];
-  $('.all-gross-data .row').each((_i, rowEl) => {
-    const cells: string[] = [];
-    $(rowEl).find('.cell').each((_j, cellEl) => {
-      const $cell = $(cellEl);
-      const out = $cell.find('.out').first();
-      const value = $cell.find('.value').first();
-      const target = out.length ? out : (value.length ? value : $cell);
-      cells.push(target.text().trim());
-    });
-    if (!cells[showIdx]?.trim()) return; // empty row
-    if (cells[showIdx]?.trim()?.startsWith('Show')) return; // header row
-    if (cells[showIdx]?.trim()?.startsWith('Total')) return; // total/average row
-
-    const row = parseExtractedRow(cells, headerCells);
-    if (row) rows.push(row);
-  });
-
-  return { rows, weekEnding };
+  const { rows, weekEnding, weekTotalGross, publishedRowCount } = parsed;
+  return { rows, weekEnding, source: label, weekTotalGross, publishedRowCount };
 }
 
 async function fetchWithHtmlProvider(
@@ -488,14 +255,7 @@ async function fetchWithHtmlProvider(
   fetchFn: (url: string) => Promise<{ content: string } | null>
 ): Promise<ScrapeResult | null> {
   const result = await fetchFn(GROSSES_URL);
-  if (!result || !result.content) return null;
-
-  const { rows, weekEnding } = parseHtmlRows(result.content);
-  if (!weekEnding) {
-    console.warn(`  ⚠ [${label}] Could not extract week ending from page title`);
-    return null;
-  }
-  return { rows, weekEnding, source: label };
+  return result?.content ? bwwResult(label, result.content) : null;
 }
 
 // ============================================================
@@ -570,55 +330,7 @@ async function fetchWithPlaywright(): Promise<ScrapeResult | null> {
     await page.waitForTimeout(5000);
     await page.waitForSelector('.all-gross-data .row', { timeout: 30000 });
 
-    // Extract week ending from page title
-    const title = await page.title();
-    const weekEnding = extractWeekEndingFromTitle(title);
-    if (!weekEnding) {
-      console.warn('  ⚠ Could not extract week ending from page title');
-      return null;
-    }
-
-    // Header schema check BEFORE processing rows — see table-schema-assertion.js.
-    const headerCells = await page.$$eval('.table-header .cell', cells =>
-      cells.map(c => c.textContent?.trim() || '')
-    );
-    try {
-      assertTableSchema([headerCells], TABLE_SCHEMA);
-    } catch (err) {
-      if (err instanceof TableSchemaError) {
-        console.error(`::error::scrape-grosses: ${err.message}`);
-        return { rows: [], weekEnding, source: 'playwright' };
-      }
-      throw err;
-    }
-
-    // Extract cell text arrays from all rows (normalize to same format as ScrapingBee)
-    const rawRows: string[][] = await page.$$eval('.all-gross-data .row', (rows) => {
-      return rows.map((row) => {
-        const cells = row.querySelectorAll('.cell');
-        return Array.from(cells).map(cell => {
-          // For cells with .out or .value spans, prefer those
-          const outSpan = cell.querySelector('.out');
-          const valueSpan = cell.querySelector('.value');
-          return (outSpan || valueSpan || cell).textContent?.trim() || '';
-        });
-      });
-    });
-
-    // Parse rows through the shared parser
-    const showIdx = resolveBwwColumnIndices(headerCells).showIdx;
-    const rows: BWWRowData[] = [];
-    for (const cellArray of rawRows) {
-      // Skip header, total, and empty rows
-      if (cellArray[showIdx]?.trim()?.startsWith('Show')) continue;
-      if (cellArray[showIdx]?.trim()?.startsWith('Total')) continue;
-      if (!cellArray[showIdx]?.trim()) continue;
-
-      const row = parseExtractedRow(cellArray, headerCells);
-      if (row) rows.push(row);
-    }
-
-    return { rows, weekEnding, source: 'playwright' };
+    return bwwResult('playwright', await page.content());
   } finally {
     await browser.close();
   }
@@ -940,11 +652,16 @@ function snapshotOf(rows: MatchedRow[]): Record<string, HistoryEntry> {
 }
 
 // Save the source's published week total beside the week's rows, so the
-// integrity check can compare them after every ingest (BRO-4988). BWW pages
-// carry no total; nothing is recorded for them.
+// integrity check can compare them after every ingest (BRO-4988). A fallback
+// may fill a missing total but must not replace one already stored for the week.
 function recordWeekTotal(history: GrossesHistory, key: string, result: ScrapeResult): void {
   if (result.weekTotalGross == null) return;
-  recordPublishedTotal(history, key, { gross: result.weekTotalGross, showCount: result.publishedRowCount ?? null, source: result.source });
+  const primary = result.source === 'playbill';
+  if (!primary && Object.keys(history._meta.weekTotals || {}).some(k => weekKeyFor(k) === key)) return;
+  recordPublishedTotal(history, key, {
+    gross: result.weekTotalGross, showCount: result.publishedRowCount ?? null,
+    source: primary ? 'playbill' : 'broadwayworld',
+  });
 }
 
 // Ends the run with exit code 1 after the reason has been logged. Thrown
@@ -995,7 +712,7 @@ async function fetchFromBww(): Promise<ScrapeResult | null> {
   // Tier 2: BWW via Bright Data (proxied — survives a BWW-side block of the
   // CI IP). Previously tried ScrapingBee's CSS-extraction feature first with
   // premium_proxy=true (10cr, $2.48/1k) — more expensive than Bright Data
-  // ($1.50/1k), and parseHtmlRows() below already parses the same table
+  // ($1.50/1k), and the shared parser already reads the same table
   // from raw HTML, so the SB-specific extraction added cost without adding
   // capability (task #5).
   console.log('\n[Tier 2] BWW via Bright Data...');
@@ -1047,7 +764,7 @@ async function scrapeGrosses(): Promise<void> {
     if (playbill && parseWeekEndingToISO(playbill.weekEnding) < newestPossible) {
       console.log(`\nPlaybill shows week ${parseWeekEndingToISO(playbill.weekEnding)}; week ${newestPossible} may be out. Checking BroadwayWorld for a newer week...`);
       const bww = await fetchFromBww();
-      if (bww && parseWeekEndingToISO(bww.weekEnding) > parseWeekEndingToISO(playbill.weekEnding)) {
+      if (bww && weekKeyFor(parseWeekEndingToISO(bww.weekEnding)) > weekKeyFor(parseWeekEndingToISO(playbill.weekEnding))) {
         result = { ...bww, availableWeeks: playbill.availableWeeks };
       } else {
         console.log('  BroadwayWorld has nothing newer; using Playbill.');
@@ -1073,6 +790,10 @@ async function scrapeGrosses(): Promise<void> {
       existingGrosses = JSON.parse(fs.readFileSync(GROSSES_PATH, 'utf-8'));
       console.log(`Loaded existing grosses data (${Object.keys(existingGrosses!.shows).length} shows, week ending ${existingGrosses!.weekEnding})`);
     } catch {
+      if (result.source !== 'playbill') {
+        console.error('GUARD: unreadable current file. Refusing fallback.');
+        throw new ScrapeAbort();
+      }
       console.log('Could not load existing grosses.json, starting fresh');
     }
   }
@@ -1116,6 +837,17 @@ async function scrapeGrosses(): Promise<void> {
   }
 
   const history = loadHistory();
+  if (result.source !== 'playbill') {
+    // Before history-only writes, backfill, a backup or indexing by slug.
+    const problem = bwwWriteProblem({
+      week: weekKeyFor(weekISO), rowCount: result.rows.length, matched: matchedRows,
+      current: existingGrosses, history,
+    });
+    if (problem) {
+      console.error(`GUARD: ${problem}. Refusing fallback.`);
+      throw new ScrapeAbort();
+    }
+  }
 
   if (historyOnly) {
     if (history.weeks[weekISO]) console.log(`Replacing existing history week ${weekISO} (${Object.keys(history.weeks[weekISO]).length} shows)`);

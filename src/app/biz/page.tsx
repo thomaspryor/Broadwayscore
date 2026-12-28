@@ -61,6 +61,7 @@ import { BASE_URL, generateBreadcrumbSchema } from '@/lib/seo';
 import { bizOgImage } from '@/lib/biz-og';
 import BizHeader from '@/components/biz/BizHeader';
 import { getMarketDate } from '@/lib/date-utils';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const OG_ALT = 'Broadway Profitability Scorecard: who made money on Broadway, and who lost it';
 const PAGE_TITLE = "Broadway Profitability Database: Who Recouped and Who Didn't";
@@ -169,7 +170,7 @@ export default function BizDashboard() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, bizFaqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, bizFaqSchema]) }}
       />
     <div className="min-h-screen bg-surface">
       {/* Track page views (analytics only: /biz never shows the blocking

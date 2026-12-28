@@ -3,7 +3,7 @@
 // Import directly — NOT through data.ts barrel (bundle protection)
 
 import type { ActorProfile, ActorShowEntry } from './data-types';
-import { getBroadwayShows, slugify } from './data-core';
+import { getAllShows, getBroadwayShows, slugify } from './data-core';
 import { getAudienceBuzz } from './data-audience';
 import { actorIdentitiesInPageOrder } from '../../scripts/lib/page-name-sources';
 import { assignUniqueSlugs } from '../../scripts/lib/url-slug';
@@ -40,10 +40,43 @@ type CastManifestEntry = {
 
 let profiles: ActorProfile[] = [];
 const slugMap = new Map<string, ActorProfile>();
-const idToSlug = new Map<string, string>(); // ibdbPersonId → slug
+let idToSlug: ReadonlyMap<string, string> | null = null;
+let indexedCatalog: ReturnType<typeof getAllShows> | undefined;
+let indexedCast: CastManifestEntry[] | undefined;
 let built = false;
 
+// The show loader caches a single catalog. Cast entries come from a static
+// import. Both are replaced as a whole, never edited by a profile lookup.
+function checkCatalog() {
+  const catalog = getAllShows();
+  const entries = (castManifest as { entries: CastManifestEntry[] }).entries;
+  if (indexedCatalog === catalog && indexedCast === entries) return;
+  indexedCatalog = catalog;
+  indexedCast = entries;
+  built = false;
+  idToSlug = null;
+  profiles = [];
+  slugMap.clear();
+}
+
+// A show needs only the cast links. Defer scoring and sorting histories
+// until the first profile request. Reuse its show list if it arrives first.
+function actorLinks(shows?: ReturnType<typeof getBroadwayShows>): ReadonlyMap<string, string> {
+  checkCatalog();
+  if (idToSlug) return idToSlug;
+  // The same identity order, current spellings and collision numbering used
+  // by scripts/build-slug-redirects.js. Never guess an ID from a name.
+  const showIds = new Set((shows ?? getBroadwayShows()).map(s => s.id));
+  const identities = actorIdentitiesInPageOrder((castManifest as { entries: CastManifestEntry[] }).entries, showIds);
+  const links = new Map<string, string>();
+  assignUniqueSlugs(identities.map(a => a.name)).forEach((slug, i) => links.set(identities[i].ibdbPersonId, slug));
+
+  idToSlug = links;
+  return links;
+}
+
 function ensureBuilt() {
+  checkCatalog();
   if (!built) {
     buildAllProfiles();
     built = true;
@@ -56,6 +89,7 @@ function ensureBuilt() {
 
 function buildAllProfiles() {
   const allShows = getBroadwayShows();
+  const links = actorLinks(allShows);
   const showMap = new Map(allShows.map(s => [s.id, s]));
 
   // Accumulate: ibdbPersonId → { name, showEntries }
@@ -145,16 +179,6 @@ function buildAllProfiles() {
 
   const actorImages = actorImagesData as Record<string, { name: string; imageUrl: string; source: string }>;
 
-  // Slugs, with collision numbering, from the ONE shared rule: the identities
-  // in page order (scripts/lib/page-name-sources.js actorIdentitiesInPageOrder
-  // — the same walk as the loop above: same skips, same "most recent current
-  // spelling" name) through assignUniqueSlugs (scripts/lib/url-slug.js).
-  // scripts/build-slug-redirects.js replays exactly this over the cast
-  // manifest to derive the retired pre-fold /cast slugs (S7-T3 follow-up).
-  const identities = actorIdentitiesInPageOrder(allEntries, new Set(showMap.keys()));
-  const slugById = new Map<string, string>();
-  assignUniqueSlugs(identities.map(a => a.name)).forEach((slug, i) => slugById.set(identities[i].ibdbPersonId, slug));
-
   // Build profiles from accumulated data
   for (const [, data] of Array.from(actorMap.entries())) {
     const shows: ActorShowEntry[] = [];
@@ -192,7 +216,7 @@ function buildAllProfiles() {
     }
 
     // Slug with collision handling (assigned above from the shared rule)
-    const slug = slugById.get(data.ibdbPersonId) ?? slugify(data.name);
+    const slug = links.get(data.ibdbPersonId) ?? slugify(data.name);
 
     const profile: ActorProfile = {
       name: data.name,
@@ -212,7 +236,6 @@ function buildAllProfiles() {
 
     profiles.push(profile);
     slugMap.set(slug, profile);
-    idToSlug.set(data.ibdbPersonId, slug);
   }
 
   // Sort by show count descending
@@ -254,19 +277,19 @@ export function getAllActorProfiles(): ActorProfile[] {
  * Get actor slug from ibdbPersonId — used by CastSection to build links
  */
 export function getActorSlug(ibdbPersonId: string): string | null {
-  ensureBuilt();
-  return idToSlug.get(ibdbPersonId) || null;
+  return actorLinks().get(ibdbPersonId) || null;
 }
 
 /**
  * Build a slug map for a list of ibdbPersonIds — batch lookup for CastSection
- * Returns Map<ibdbPersonId, slug>
+ * Each result is an independent snapshot of the requested links.
  */
 export function getActorSlugMap(personIds: string[]): Map<string, string> {
-  ensureBuilt();
   const result = new Map<string, string>();
+  if (!personIds.length) return result;
+  const links = actorLinks();
   for (const id of personIds) {
-    const slug = idToSlug.get(id);
+    const slug = links.get(id);
     if (slug) result.set(id, slug);
   }
   return result;

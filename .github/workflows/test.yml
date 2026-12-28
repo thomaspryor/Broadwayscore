@@ -4,10 +4,14 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/validate-core-push.js' # BRO-7976: scripts/lib/core-push-gate.test.mjs spawns it
       - 'data/collections.json' # BRO-9163: scripts/lib/collection-tally.test.mjs reads it
+      - 'scripts/cron-redispatch.js' # BRO-8882: scripts/lib/re-dispatcher.test.mjs spawns it (--dry-run)
       - 'scripts/visual-compare.mjs' # BRO-9346: scripts/visual-compare.test.mjs covers it; the thread visual-show gate reads its ledger
+      - 'scripts/adjustable-mockup.mjs' # BRO-9797: scripts/adjustable-mockup.test.mjs covers it
       - 'scripts/verify-stranded-commit.js' # BRO-2781: crown loop runs this before pushing a stranded commit
       - 'scripts/collect-audience-text.js' # BRO-9266: scripts/lib/audience-text-store.test.mjs requires it
+      - 'scripts/generate-show-takes.js' # BRO-9941: tests/unit/show-takes-workflows.test.mjs runs the CLI
       - 'scripts/accrue-revenue.js' # BRO-9395: scripts/lib/affiliate-stats.test.mjs reads it (CI timeout guard)
       - 'scripts/affiliate-report.js' # BRO-9395: scripts/lib/affiliate-stats.test.mjs reads it (CI timeout guard)
       - 'scripts/send-welcome-series.js' # BRO-9316: scripts/lib/welcome-series.test.mjs requires it
@@ -16,6 +20,7 @@ on:
       - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
+      - 'scripts/scrape-boring-waltz-costs.js' # BRO-9946: tests/unit/waltz-archive-status.test.mjs runs the CLI
       - 'scripts/inbox-review.js' # BRO-9530: tests/unit/inbox-check-handoff.test.mjs covers it
       - 'scripts/audit-closing-date-claims.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
       - 'scripts/audit-person-holds.js' # BRO-9400: tests/unit/person-holds-guard.test.mjs covers it
@@ -25,6 +30,9 @@ on:
       - 'scripts/settle-coverage-holes.js' # BRO-9070: tests/unit/settle-coverage-holes.test.mjs covers it
       - 'scripts/settle-critic-splits.js' # BRO-9550: tests/unit/critic-split-settlement.test.mjs covers it
       - 'scripts/settle-held-out-reviews.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs covers it
+      - 'scripts/settle-junk-page-reviews.js' # BRO-10085: tests/unit/settle-junk-page-reviews.test.mjs covers it
+      - 'scripts/settle-opening-dates.js' # BRO-10089: tests/unit/opening-date-settlement.test.mjs covers it
+      - 'scripts/audit-scored-absent.js' # BRO-10085: tests/unit/scored-review-drop-reason.test.mjs covers it
       - 'scripts/audit-cross-show-url-flags.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs requires its scan
       - 'scripts/backtest-held-out-settler.js' # BRO-9281: replays the vote on past human rulings (manual)
       - 'scripts/settle-live-wrong-production.js' # BRO-9286: tests/unit/settle-live-wrong-production.test.mjs covers it
@@ -46,6 +54,7 @@ on:
       - 'scripts/replay-lane-deploy-durations.js' # BRO-8909: tests/unit/replay-lane-deploy-durations-write-guard.test.mjs covers it
       - 'scripts/replay-lane-store-refresh.js' # BRO-9013: tests/unit/lane-write-replacement.test.mjs covers it
       - 'scripts/clear-wrong-show-blockers.js' # BRO-7204: tests/unit/wrong-show-url-tombstones.test.mjs covers it
+      - 'scripts/city-finder-stage.js' # BRO-10089: tests/unit/opening-after-reviews.test.mjs reads its labels
       - 'scripts/check-deploy-frequency.js'
       - 'scripts/vercel-cost-by-day.js' # BRO-8281: scripts/vercel-cost-by-day.test.mjs covers it
       - 'scripts/generate-theater-tips.js'
@@ -87,6 +96,8 @@ on:
       - '.github/workflows/recover-explicit-ratings.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/weekly-integrity.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/weekly-nyt-critics-picks.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/codex-runner.yml' # BRO-9938: tests/unit/claude-cli-pin.test.mjs reads its Claude CLI version
+      - '.github/workflows/codex-pr-lander.yml' # BRO-9938: same
       - '.github/workflows/check-cron-health.yml'
       - '.github/workflows/cron-redispatch.yml'
       # Project agent definitions and the commands that name them are covered by
@@ -211,12 +222,15 @@ on:
       # BRO-6488: scripts/lib/outlet-census-london.test.mjs requires it (readEmittedItems, cdxItems).
       # BRO-9644: tests/unit/catalog-gap-promote.test.mjs requires it (buildPlan, fileWeeklyCard).
       - 'scripts/catalog-gap-weekly.js'
+      # BRO-10023: tests/unit/uk-tour-gaps.test.mjs requires it (buildPlan, cardNotes).
+      - 'scripts/uk-tour-gaps-weekly.js'
       - 'scripts/outlet-census.js'
       # BRO-6391: scripts/lib/cost-report-alerts.test.mjs requires it (routeLines, renderActionHtml).
       - 'scripts/route-cost-report-alerts.js'
       - 'scripts/route-workflow-alerts.js'
       - 'scripts/route-tour-candidates.js'
       - 'scripts/draft-fixed-replies.test.js'
+      - 'scripts/draft-fixed-replies.js' # BRO-10023: tests/unit/feedback-one-email.test.mjs requires it
       - 'scripts/route-workflow-alerts.test.js'
       - 'scripts/spend-effect-check.test.js'
       - 'scripts/cms-handle-audit-wired.test.js'
@@ -311,6 +325,9 @@ on:
       # tests/unit/tour-schedule-now-next.test.ts requires tourStops from
       # scripts/fetch-tour-schedules.js (BRO-4601).
       - 'scripts/fetch-tour-schedules.js'
+      - 'scripts/fetch-todaytix-showtimes.js' # BRO-9952: scripts/lib/todaytix-curtain-index.test.mjs runs the CLI
+      # tests/unit/tour-audit-real-pages.test.ts runs its auditTourPages (BRO-7118).
+      - 'scripts/audit-tour-pages.js'
       # Manual tour-stop date fixes (BRO-7271); validated by tour-stop-overrides.test.mjs.
       - 'data/tour-stop-overrides.json'
       # I/O wrapper for scripts/lib/tour-art.js (globbed above, BRO-4726): a
@@ -460,6 +477,8 @@ on:
       - 'scripts/test-fixtures/stub-fetch-resend.cjs'
       # BRO-9023: stale --unknown stub cleanup CLI, required by scripts/lib/stub-rename-recreate.test.mjs.
       - 'scripts/cleanup-renamed-unknown-stubs.js'
+      # BRO-9970: ltd-rating.test.mjs runs the scraper on a synthetic catalog.
+      - 'scripts/scrape-ltd-audience.js'
       # BRO-5325: multi-show column section copier; its colocated CLI test runs on fixtures.
       - 'scripts/copy-multishow-section.js'
       # BRO-6650: lane code freeze CLI (land.yml advisory step), spawned by tests/unit/lane-code-freeze.test.mjs.
@@ -643,6 +662,7 @@ on:
       - 'scripts/fix-printed-bylines.js'
       # tests/unit/build-ob-venues.test.mjs
       - 'scripts/build-ob-venues.js'
+      - 'scripts/build-ceo-dashboard.js'
       # scripts/lib/stuck-card-closer.test.mjs (BRO-4523 CLI exit-code tests)
       - 'scripts/close-stuck-verified-cards.js'
       # scripts/lib/board-closer.test.mjs (BRO-7135 sweep CLI end-to-end)
@@ -703,6 +723,7 @@ on:
       - 'scripts/record-push-retry-failure.js'
       # tests/unit/pending-promote-validation.test.mjs
       - 'scripts/replay-pending-bylines.js'
+      - 'scripts/repeat-failure-watch.js' # BRO-10054: scripts/lib/repeat-failure-watch.test.mjs covers it
       # BRO-8090: tests/unit/pending-triage.test.mjs
       - 'scripts/rejudge-settled-pending.js'
       # BRO-7442: scripts/lib/tb-collector-kick.test.mjs (colocated, globbed) covers it
@@ -828,10 +849,12 @@ on:
       - 'scripts/apply-branch-ruleset.js'
       - 'scripts/apply-commercial-pending.js'
       - 'scripts/apply-image-cleanup.js'
+      - 'scripts/apply-orphan-production.js'
       - 'scripts/audit-llm-scoring-parity.js'
       - 'scripts/audit-pre2005-reviews.js'
       - 'scripts/audit-star-band-drift.js'
       - 'scripts/audit-stuck-rescore-flags.js'
+      - 'scripts/auto-draft-orphan-productions.js'
       - 'scripts/audit-tour-leg-venues.js'
       - 'scripts/auto-triage-cross-production.js'
       - 'scripts/backfill-critics-archive-org.js'
@@ -889,6 +912,8 @@ on:
       - 'scripts/morning-radar.js'
       - 'scripts/query.js'
       - 'scripts/re-extract-aggregator-reviews.js'
+      - 'scripts/rehome-listed-reviews.js' # BRO-10035: scripts/lib/listed-rehome.test.mjs covers it
+      - 'scripts/heal-sibling-misroutes.js' # BRO-9345: scripts/lib/sibling-misroute-heal.test.mjs covers it
       - 'scripts/recover-login-page-reviews.js'
       - 'scripts/recover-wayback-reviews.js'
       - 'scripts/recover-wsj-browser.js'
@@ -1160,6 +1185,7 @@ on:
       # digest renderer's test is in tests/unit-test-manifest.txt — these are
       # path-listed so a solo edit to either triggers CI.
       - 'scripts/audit-serp-census-recall.js'
+      - 'scripts/replay-census-recall-ledger.js'
       - '.github/workflows/audit-census-recall.yml'
       - 'scripts/health-check.js'
       # Digest invariant FAIL monitor (task #1648): colocated *.test.mjs runs
@@ -1306,6 +1332,7 @@ on:
       # itself, so both the script and its test are path-listed — a solo edit
       # to either would otherwise run in ZERO CI jobs.
       - 'scripts/analyze-traffic-sources.js'
+      - 'scripts/build-social-report.js'
       # BRO-4327: the ad-hoc HogQL runner behind posthog-adhoc-query.yml and
       # its scripts/tests/ test (registered in tests/unit-test-manifest.txt,
       # not globbed) — same reason as the two entries above.
@@ -1712,6 +1739,7 @@ on:
       - 'scripts/neutralize-stale-theatr-buzz.js'
       - 'scripts/prune-orphan-cast-files.js'
       - 'scripts/report-review-drift-details.js'
+      - 'scripts/report-return-evidence.js'
       - 'scripts/report-shouted-title-holds.js'
       - 'scripts/audit-commercial-contamination.js'
       - 'scripts/audit-audience-buzz-contamination.js'
@@ -2808,6 +2836,7 @@ on:
       # BRO-4815: salvage of landed untracked-notes-only worktrees (lib + colocated test).
       - 'scripts/lib/worktree-gc-salvage.js'
       - 'scripts/check-mac-disk-free.js' # BRO-9627: scripts/lib/low-disk-card.test.mjs requires it
+      - 'scripts/check-app-parity-resolved.js' # BRO-9661: scripts/lib/app-parity-card.test.mjs runs it
       - 'tests/unit/worktree-gc-salvage.test.mjs'
       # The GC lock test had NO paths entry and no run step, so it ran in ZERO
       # CI. It guards the mutual exclusion that stops two GCs deleting
@@ -2972,6 +3001,7 @@ on:
       - 'scripts/send-btc-confirmation-emails.js'
       - 'scripts/scrape-drama-desk.js'
       - 'scripts/scrape-outer-critics.js'
+      - 'scripts/scrape-lortel.js'
       - 'scripts/scrape-drama-league.js'
       - 'scripts/scrape-tony-awards.js'
       # Data-integrity + cron-coverage guards (colocated scripts/lib/*.test.mjs run in the
@@ -3043,6 +3073,7 @@ on:
       - 'package-lock.json'
       - 'next.config.*'
       - 'tsconfig.*'
+      - 'data/*.d.json.ts' # BRO-10018: types tsc reads instead of the JSON
       # The TypeScript Check job's llm-scoring tsc reads these (BRO-6114).
       - 'scripts/tsconfig.json'
       - 'scripts/llm-scoring/tsconfig.json'
@@ -3786,6 +3817,8 @@ on:
       - 'scripts/run-show-refresh-manifest.js'
       - 'scripts/verify-show-refresh-manifest.js'
       - 'scripts/build-show-refresh-manifest.ts'
+      # BRO-10023 weekly review-flag backfill (tests/unit/reader-verdict-show-mention.test.mjs); a solo edit would otherwise trigger zero CI.
+      - 'scripts/backfill-review-flags.js'
       # BRO-8214 show-refresh publisher CLI (scripts/publish-show-refresh.test.mjs); a solo edit would otherwise trigger zero CI.
       - 'scripts/publish-show-refresh.ts'
       # BRO-8056 1c show-refresh store CLI (tests/unit/show-refresh-store.test.mjs); a solo edit would otherwise trigger zero CI.
@@ -3800,6 +3833,7 @@ on:
       - 'scripts/visual-qa.mjs'
       # BRO-7639: codex UI-hold handoff + hold-ref sweeper
       - 'scripts/cloud-worker-pick.js'
+      - 'scripts/owed-gathers.js'
       - 'scripts/prune-stale-land-refs.js'
   pull_request:
     branches: [main]
@@ -4967,7 +5001,8 @@ jobs:
       - name: tsc — root (src/, app/, tests/)
         # Catches type errors in app code. Root tsconfig excludes scripts/.
         # Currently green on main — this gate ensures it stays that way.
-        run: npx tsc --noEmit
+        # Same heap floor as land.yml: the 4 GB default ran out (BRO-10018).
+        run: NODE_OPTIONS="$(bash scripts/lib/tsc-node-options.sh)" npx tsc --noEmit
       - name: tsc — scripts/llm-scoring/
         # if: always() so this runs even if root tsc fails (root tsc covers
         # src/app/tests/; llm-scoring is scoped separately and must not be
@@ -4981,7 +5016,7 @@ jobs:
         # shipped a 12-error consumer mismatch (evaluate.ts:446-448)
         # that no CI check caught because root tsc skips scripts/. Adding
         # this gate would have failed the merge and prevented the bug.
-        run: npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json
+        run: NODE_OPTIONS="$(bash scripts/lib/tsc-node-options.sh)" npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json
       - name: eslint
         # if: always() so lint runs even if tsc above fails — they're independent
         # gates and either failure should surface in this job.
@@ -7105,6 +7140,8 @@ jobs:
         # BRO-7130: also on green runs, which now resolve per-step conditions.
         if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
         run: |
+          # BRO-9564: validate-data.js side outputs, never committed by this job; left dirty they hit the push's autostash.
+          git checkout -- data/audit/london-only-nyc-accumulation.json data/audit/tony-coverage-gaps.json data/audit/validation-baseline.json || true
           git add data/audit/alert-ledger.json data/audit/alert-digest-queue.json data/audit/alert-router-attempts.jsonl 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git config user.name "github-actions[bot]"
@@ -7244,6 +7281,19 @@ jobs:
           bash scripts/lib/summarize-failing-tests.sh "e2e unit" /tmp/e2e-unit-batch.log "$rc"
           exit "$rc"
 
+      # BRO-9750: live-site tests run at most hourly on main pushes (they were
+      # ~62% of Vercel requests in a 12h sample). A failed live run lifts the limit until one
+      # passes. Kill switch: repo variable E2E_LIVE_THROTTLE_DISABLED=true.
+      # Consumers test `!= 'false'`, so a missing answer runs the tests.
+      - name: Limit live-site tests to once an hour
+        id: live_gate
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.E2E_LIVE_THROTTLE_DISABLED != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/lib/e2e-live-throttle.js
+
       # BRO-4668: E2E hits production, so a push that lands site code with its
       # own E2E test raced the Vercel deploy and went red for ~10 min with
       # nothing wrong (run 37255760139). Wait only while the checkout has site
@@ -7252,7 +7302,7 @@ jobs:
       # merge SHAs are never deployed), and fail open: a timeout or error still
       # runs E2E. Kill switch: repo variable E2E_AWAIT_DEPLOY_DISABLED=true.
       - name: Wait for undeployed site code to go live
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.E2E_AWAIT_DEPLOY_DISABLED != 'true'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.E2E_AWAIT_DEPLOY_DISABLED != 'true' && steps.live_gate.outputs.run != 'false'
         continue-on-error: true
         timeout-minutes: 27
         env:
@@ -7265,13 +7315,15 @@ jobs:
       # approved hero change (BRO-7628's "Seen it?" link) kept main red until
       # the next cron. It is skipped here and re-run below as advisory.
       - name: Run E2E tests
+        id: e2e_live
+        if: steps.live_gate.outputs.run != 'false'
         run: npx playwright test --project=chromium
         env:
           TEST_BASE_URL: https://broadwayscorecard.com
           E2E_SKIP_PROD_VISUAL_BASELINES: '1'
 
       - name: Visual baseline drift vs live prod (advisory, BRO-7268)
-        if: success() || failure()
+        if: (success() || failure()) && steps.live_gate.outputs.run != 'false' && steps.e2e_live.outcome != 'skipped'
         continue-on-error: true
         shell: bash # -eo pipefail: status must be playwright's, not tee's (hygiene rule s)
         run: |

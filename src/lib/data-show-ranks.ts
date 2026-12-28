@@ -48,6 +48,7 @@
 
 import type { ComputedShow } from '@/lib/data-types';
 import { getAllShows } from '@/lib/data-core';
+import { belongsInLondonEvents } from '@/lib/genre';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { getSeason } from '@/lib/data-commercial';
 import { getAudienceBuzz, hasFullConfidenceAudienceReviews } from '@/lib/data-audience';
@@ -307,6 +308,8 @@ function computePool(
   const entries: { id: string; v: number }[] = [];
   for (const s of allShows) {
     if (s.category !== market) continue;
+    // Comedy, dance and magic are listed apart from plays and musicals, so never ranked among them.
+    if (belongsInLondonEvents(s)) continue;
     if (!matchesFormat(s, format)) continue;
     if (!predicate(s)) continue;
     const v = getMetricValue(s, metric, pool);

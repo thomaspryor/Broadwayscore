@@ -37,6 +37,8 @@ import { MODEL, SYSTEM_PROMPT, OUTPUT_SCHEMA } from './prompt.mjs';
 // Clients send at most 30 screenshots per import in batches of 6 (5 calls),
 // so 15 leaves room for a retry or two.
 const MAX_CALLS_PER_HOUR = 15;
+// One account cannot use up the site-wide day on its own (60 calls = 360 screenshots).
+const MAX_CALLS_PER_USER_PER_DAY = 60;
 // Global spend ceiling: ~$0.05-0.10 per 6-image call, so 300/day caps a
 // runaway at roughly $30/day while covering ~60 full imports.
 const MAX_CALLS_PER_DAY = 300;
@@ -82,40 +84,29 @@ function userIdFromJwt(req: Request): string | null {
   }
 }
 
-async function countRows(base: string, auth: Record<string, string>, filter: string): Promise<number> {
-  const res = await fetch(`${base}/rest/v1/theatr_screenshot_log?${filter}&select=id`, {
-    headers: { ...auth, Prefer: 'count=exact', Range: '0-0' },
-  });
-  if (!res.ok) throw new Error(`rate-limit count failed: ${res.status}`);
-  const range = res.headers.get('content-range') || '/0';
-  return parseInt(range.split('/')[1], 10) || 0;
-}
-
-/** Count-first, then log only allowed calls. Unlike show-score-proxy's
- *  insert-first pattern, refused calls must NOT leave a row: the global daily
- *  count would otherwise let one user's refused retries lock everyone out.
- *  Concurrent calls can overshoot a cap by a call or two, which is fine for a
- *  spend ceiling. Any failed count or insert fails CLOSED (throw → 500). */
-async function checkAndLogRateLimit(userId: string, imageCount: number): Promise<'ok' | 'rate_limited' | 'busy'> {
+/** Check and log in one database step (reserve_theatr_screenshot_call), so
+ *  calls sent at the same moment see each other. Refused calls leave no row:
+ *  the global daily count would otherwise let one user's refused retries lock
+ *  everyone out. Any failure fails CLOSED (throw → 500). */
+async function checkAndLogRateLimit(userId: string, imageCount: number): Promise<'ok' | 'rate_limited' | 'busy' | 'unauthorized'> {
   const base = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!base || !key) throw new Error('missing service credentials');
-  const auth = { apikey: key, Authorization: `Bearer ${key}` };
-
-  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  if (await countRows(base, auth, `user_id=eq.${userId}&created_at=gte.${hourAgo}`) >= MAX_CALLS_PER_HOUR) {
-    return 'rate_limited';
-  }
-  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  if (await countRows(base, auth, `created_at=gte.${dayAgo}`) >= MAX_CALLS_PER_DAY) return 'busy';
-
-  const insertRes = await fetch(`${base}/rest/v1/theatr_screenshot_log`, {
+  const res = await fetch(`${base}/rest/v1/rpc/reserve_theatr_screenshot_call`, {
     method: 'POST',
-    headers: { ...auth, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ user_id: userId, image_count: imageCount }),
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      p_user_id: userId,
+      p_image_count: imageCount,
+      p_user_hourly: MAX_CALLS_PER_HOUR,
+      p_user_daily: MAX_CALLS_PER_USER_PER_DAY,
+      p_all_daily: MAX_CALLS_PER_DAY,
+    }),
   });
-  if (!insertRes.ok) throw new Error(`rate-limit log insert failed: ${insertRes.status}`);
-  return 'ok';
+  if (!res.ok) throw new Error(`rate-limit reserve failed: ${res.status}`);
+  const answer = await res.json();
+  if (answer === 'ok' || answer === 'rate_limited' || answer === 'busy' || answer === 'unauthorized') return answer;
+  throw new Error('rate-limit reserve gave an unknown answer');
 }
 
 Deno.serve(async (req) => {

@@ -13,6 +13,7 @@ import { previewRebase, checkTestRegistration, runHook, blockMessage } from '../
 import collection from '../../scripts/lib/unit-test-collection.js';
 import { MIN_EXPECTED_WORKFLOWS } from '../../scripts/lib/workflow-glob-guard.js';
 import { spawnSyncStdinFile } from '../helpers/spawn-stdin-file.mjs';
+import { copyPendingPlanChecks } from '../helpers/pending-plan-checks.mjs';
 const HEADER = collection.RETIRED_HEADER.join('\n') + '\n';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -727,10 +728,12 @@ test('pending plans: a branch adding a pending bro-* plan over the cap blocks; w
   const { MAX_PLAN_ACTIONS } = (await import('../../scripts/lib/pending-fix-limits.js')).default;
   const planJson = (n, status = 'pending') => JSON.stringify({
     issueNumber: 'bro-1', planId: 'p-1', status,
-    plan: { actions: Array.from({ length: n }, () => ({ type: 'data-edit', file: 'shows.json', showSlug: 's', field: 'title', oldValue: null, newValue: 'x' })) },
+    plan: { actions: Array.from({ length: n }, () => ({ type: 'data-edit', file: 'shows.json', showId: 's', field: 'closingDate', oldValue: null, newValue: '2026-01-01' })) },
   }, null, 2) + '\n';
   const check = (extra = {}) => checkPendingPlans({ base: 'main', tip: 'HEAD', cwd: d, ...extra });
   const d = baseRepo();
+  copyPendingPlanChecks(d);
+  sh(d, 'git add scripts data && git commit -qm checker-fixture');
   // Already on main: land judges new failures only, so it is not this branch's to fix.
   write(d, 'data/pending-fixes/bro-0.json', planJson(MAX_PLAN_ACTIONS + 5));
   sh(d, 'git add -A && git commit -qm "plan on main" && git checkout -qb feat && echo two > g.txt && git commit -qam other');
@@ -795,10 +798,11 @@ test('pending plans: a branch moving a bro-* plan off pending blocks; editing on
   const { checkPendingPlans } = await import('../../scripts/lib/land-preflight.mjs');
   const planJson = (status, summary = 's') => JSON.stringify({
     issueNumber: 'bro-7', planId: 'p-7', status,
-    plan: { summary, actions: [{ type: 'data-edit', file: 'shows.json', showSlug: 's', field: 'title', oldValue: null, newValue: 'x' }] },
+    plan: { summary, actions: [{ type: 'data-edit', file: 'shows.json', showId: 's', field: 'closingDate', oldValue: null, newValue: '2026-01-01' }] },
   }, null, 2) + '\n';
   const check = () => checkPendingPlans({ base: 'main', tip: 'HEAD', cwd: d });
   const d = baseRepo();
+  copyPendingPlanChecks(d);
   write(d, 'data/pending-fixes/bro-7.json', planJson('applied'));
   write(d, 'data/pending-fixes/bro-8.json', planJson('pending'));
   sh(d, 'git add -A && git commit -qm "plans on main" && git checkout -qb feat');

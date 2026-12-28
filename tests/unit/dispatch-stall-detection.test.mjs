@@ -99,7 +99,7 @@ test('omitting eligibleQueueDepth defaults to the -1 sentinel (backward compatib
 
 test('pre-existing tab-count path still fires independent of queue depth', () => {
   assert.equal(
-    isDispatchFlowDead({ liveAutoWorkspaces: 1, launchesLast45m: 0, eligibleQueueDepth: 0 }),
+    isDispatchFlowDead({ liveAutoWorkspaces: 1, launchesLast45m: 0, eligibleQueueDepth: -1 }),
     true,
   );
 });

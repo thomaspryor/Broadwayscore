@@ -13,7 +13,8 @@
  *   cannot be validated: no <title> tag).
  */
 const { titleWordsMatchWithConfidence } = require('./show-matching');
-const { findContainingTitleSibling } = require('./title-containment');
+const { findContainingTitleSibling, defaultShows } = require('./title-containment');
+const { isSameWorkOtherMarketPage } = require('./same-work-other-market');
 
 function quickTitleCheck(html, showTitle, { log = console.log, shows, showId } = {}) {
   const titleMatch = String(html || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i);
@@ -27,7 +28,8 @@ function quickTitleCheck(html, showTitle, { log = console.log, shows, showId } =
   // Hand-verified same-work shows ("Tina" vs "Tina - The Tina Turner Musical", BRO-6141) keep their longer-title pages.
   if (showId && require('./archive-cache-guard').SAME_WORK_OTHER_MARKET_SHOWS.has(showId)) return true;
   const containing = findContainingTitleSibling(pageTitle, showTitle, shows ? { shows } : {});
-  if (containing) {
+  const show = containing && showId && (shows || defaultShows()).find((s) => s.id === showId);
+  if (containing && !(show && isSameWorkOtherMarketPage({ html, pageTitle, show, sibling: containing.sibling, shows }))) {
     log(`    [TITLE MISMATCH] Page title "${pageTitle.trim().slice(0, 80)}" names the longer show "${containing.sibling}", not "${showTitle}"`);
     return false;
   }

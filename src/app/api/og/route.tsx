@@ -49,12 +49,15 @@ export async function GET(request: NextRequest) {
   const score = searchParams.get('score') ? parseInt(searchParams.get('score')!) : null;
   const reviewCount = searchParams.get('reviews') ? parseInt(searchParams.get('reviews')!) : 0;
   const theater = searchParams.get('theater') || '';
-  const posterUrl = searchParams.get('poster') || '';
+  // The server fetches these, so only our own images: never an address from the query string.
+  const ownImage = (p: string | null) =>
+    p && /^\/images\/[\w./-]+$/.test(p) && !p.includes('..') && !p.includes('//') ? `https://broadwayscorecard.com${p}` : '';
+  const posterUrl = ownImage(searchParams.get('poster'));
   const subtitle = searchParams.get('subtitle') || '';
   const category = searchParams.get('category') || '';
 
   // For browse pages
-  const posters = searchParams.get('posters')?.split(',').filter(Boolean) || [];
+  const posters = searchParams.get('posters')?.split(',').slice(0, 4).map(ownImage).filter(Boolean) || [];
 
   const count = searchParams.get('count') ? parseInt(searchParams.get('count')!) : 0;
   const creator = searchParams.get('creator') || '';

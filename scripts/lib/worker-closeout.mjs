@@ -8,8 +8,8 @@
 // are the two small IO helpers at the bottom. Wired in session-fanout-guards.mjs (afterReportDecision, --before-report).
 // Kill switch: WORKER_CLOSEOUT_DISABLE=1 (back to the old refuse-everything behaviour).
 // Tests: tests/unit/worker-closeout-deadlock.test.mjs (replays the 2026-12-19 sequence).
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { splitShellCommands, skipWrappers } from './push-command.mjs';
 
 /** The only files a post-report commit may carry. */
@@ -125,7 +125,12 @@ export function beforeReportDecision({ owed, message, mode = 'advisory' }) {
 
 // ---- IO helpers (each fails to "unknown", which only ever withholds the exemption)
 // Facts are read at the hook's cwd; closeoutShape forbids cd, git -C and wrappers, so the command runs in that same checkout.
-const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean);
+// runGitOrThrow (BRO-7458): the fetch below is network git; a raw child-process timeout would orphan its index-pack.
+let runGitOrThrow = null;
+const git = (cwd, args) => {
+  if (!runGitOrThrow) runGitOrThrow = createRequire(import.meta.url)('./git-proc-guard.js').runGitOrThrow;
+  return String(runGitOrThrow(args, { cwd, encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] }) || '').split('\n').filter(Boolean);
+};
 
 /** { stagedFiles, branchFiles } for the checkout at cwd; either is null when git cannot say. */
 export function gitFacts(cwd) {

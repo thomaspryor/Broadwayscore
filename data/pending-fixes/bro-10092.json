@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-10092",
+  "planId": "d333ddc1-35a7-40ea-8312-c0f3280d5a0a",
+  "status": "applied",
+  "createdAt": "2026-12-28T01:21:30.049Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct Theatre Record duplicate bylines, exclude a reader review, and repair live credit and sentence-fragment bylines.",
+    "steps": [
+      "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText.",
+      "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText.",
+      "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets.",
+      "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText.",
+      "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText.",
+      "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets.",
+      "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText.",
+      "BRO-10092: Clear the retained NY1 review back-pointer before marking the wrong-byline copy, so the review survives the rebuild.",
+      "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets.",
+      "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets.",
+      "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText.",
+      "BRO-10092: Stored text has explicit By Rick Mauch; photographer credit followed that byline.",
+      "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets.",
+      "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText.",
+      "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText.",
+      "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets.",
+      "BRO-10092: Same Daily Mail review as the Quentin Letts copy; Henry Hitchings is the neighbouring Standard byline.",
+      "BRO-10092: Same John Nathan review with a neighbouring column appended under the wrong byline.",
+      "BRO-10092: Correct the OCR spelling of the retained Sunday Times critic.",
+      "BRO-10092: Stored text explicitly labels this a reader review.",
+      "BRO-10092: Time Out reader review, not a professional critic review.",
+      "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline.",
+      "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline.",
+      "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline.",
+      "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-flea-in-her-ear-west-end-2010/independent--reviewed.json",
+        "field": "criticName",
+        "oldValue": "Reviewed",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-taste-of-honey-west-end-2019/closeupculture--read-more-from.json",
+        "field": "criticName",
+        "oldValue": "Read More From",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bagdad-cafe-west-end-2021/mail-on-sunday--revies-by-robert.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "mail-on-sunday--robert-gore-langton.json",
+        "description": "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "camp-siegfried-west-end-2021/closeupculture--read-more-from.json",
+        "field": "criticName",
+        "oldValue": "Read More From",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "emilia-west-end-2019/the-jewish-chronicle--at-the-end-of-morgan-lloyd-malcolms.json",
+        "field": "criticName",
+        "oldValue": "At the end of Morgan Lloyd Malcolm’s",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "farinelli-and-the-king-west-end-2015/telegraph--performance-seen-to-acclaim-at.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "telegraph--dominic-cavendish.json",
+        "description": "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fly-more-than-you-fall-off-west-end-2024/londontheatre1--lighting-designer.json",
+        "field": "criticName",
+        "oldValue": "Lighting Designer",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "freestyle-love-supreme-2019/ny1--roma-torre.json",
+        "field": "duplicateTextOf",
+        "oldValue": "ny1--published-935-pm-et-oct-02-2019.json",
+        "newValue": null,
+        "description": "BRO-10092: Clear the retained NY1 review back-pointer before marking the wrong-byline copy, so the review survives the rebuild."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "freestyle-love-supreme-2019/ny1--published-935-pm-et-oct-02-2019.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "ny1--roma-torre.json",
+        "description": "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "goodnight-mister-tom-west-end-2015/times-uk--composer-matthew-scott.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "times-uk--kate-bassett.json",
+        "description": "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "other-desert-cities-west-end-2014/sunday-express--ambassador-named-lyman-with-michael-arditti.json",
+        "field": "criticName",
+        "oldValue": "ambassador named Lyman with Michael Arditti",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "spamalot-tour-2025/the-business-press--rick-mauch-and-photo-by-matthew-murphy-and-evan-zimmerman.json",
+        "field": "criticName",
+        "oldValue": "Rick Mauch and Photo by Matthew Murphy and Evan Zimmerman",
+        "newValue": "Rick Mauch",
+        "description": "BRO-10092: Stored text has explicit By Rick Mauch; photographer credit followed that byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "superhoe-west-end-2019/timeout-london--nicole-lecky-is-a-serious-name-to.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "timeout-london--andrzej-lukowski.json",
+        "description": "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-seagull-off-west-end-2025/broadwayworld--not-everyone-was-an-enthusiast.json",
+        "field": "criticName",
+        "oldValue": "Not everyone was an enthusiast",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tosca-english-national-opera-west-end-2026/closeupculture--read-more-from.json",
+        "field": "criticName",
+        "oldValue": "Read More From",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Stored display name is a credit, sentence fragment or page chrome; no attested personal byline recovered from stored fullText."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "treasure-island-west-end-2014/sunday-times--robert-louis-stevensons.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "sunday-times--patricia-nlcol.json",
+        "description": "BRO-10092: Canonical named sibling with same review prose; measured at least 60% overlap of 5+ letter word sets."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "private-lives-west-end-2013/daily-mail--henry-hitchings.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "daily-mail--quentin-letts.json",
+        "description": "BRO-10092: Same Daily Mail review as the Quentin Letts copy; Henry Hitchings is the neighbouring Standard byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "farinelli-and-the-king-west-end-2015/the-jewish-chronicle--rachel-halliburton.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "the-jewish-chronicle--john-nathan.json",
+        "description": "BRO-10092: Same John Nathan review with a neighbouring column appended under the wrong byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "treasure-island-west-end-2014/sunday-times--patricia-nlcol.json",
+        "field": "criticName",
+        "oldValue": "Patricia Nlcol",
+        "newValue": "Patricia Nicol",
+        "description": "BRO-10092: Correct the OCR spelling of the retained Sunday Times critic."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "photograph-51-west-end-2015/timeout-london--camilla-summerfield.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Time Out reader review; excluded from professional CriticScore (BRO-10092).",
+        "description": "BRO-10092: Stored text explicitly labels this a reader review."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "photograph-51-west-end-2015/timeout-london--camilla-summerfield.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10092: Time Out reader review, not a professional critic review."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "house-of-ife-off-west-end-2022/independent--taboola.json",
+        "field": "criticName",
+        "oldValue": "Taboola",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-breach-off-west-end-2022/independent--taboola.json",
+        "field": "criticName",
+        "oldValue": "Taboola",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "south-pacific-off-west-end-2022/independent--taboola.json",
+        "field": "criticName",
+        "oldValue": "Taboola",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fellowship-off-west-end-2022/independent--taboola.json",
+        "field": "criticName",
+        "oldValue": "Taboola",
+        "newValue": "Unknown",
+        "description": "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline."
+      }
+    ]
+  },
+  "executedAt": "2026-12-28T08:24:33.237Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-flea-in-her-ear-west-end-2010/independent--reviewed.json criticName: \"Reviewed\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-taste-of-honey-west-end-2019/closeupculture--read-more-from.json criticName: \"Read More From\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bagdad-cafe-west-end-2021/mail-on-sunday--revies-by-robert.json duplicateOf: null -> \"mail-on-sunday--robert-gore-langton.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "camp-siegfried-west-end-2021/closeupculture--read-more-from.json criticName: \"Read More From\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "emilia-west-end-2019/the-jewish-chronicle--at-the-end-of-morgan-lloyd-malcolms.json criticName: \"At the end of Morgan Lloyd Malcolm’s\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "farinelli-and-the-king-west-end-2015/telegraph--performance-seen-to-acclaim-at.json duplicateOf: null -> \"telegraph--dominic-cavendish.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fly-more-than-you-fall-off-west-end-2024/londontheatre1--lighting-designer.json criticName: \"Lighting Designer\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "freestyle-love-supreme-2019/ny1--roma-torre.json duplicateTextOf: \"ny1--published-935-pm-et-oct-02-2019.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "freestyle-love-supreme-2019/ny1--published-935-pm-et-oct-02-2019.json duplicateOf: null -> \"ny1--roma-torre.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "goodnight-mister-tom-west-end-2015/times-uk--composer-matthew-scott.json duplicateOf: null -> \"times-uk--kate-bassett.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-desert-cities-west-end-2014/sunday-express--ambassador-named-lyman-with-michael-arditti.json criticName: \"ambassador named Lyman with Michael Arditti\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/the-business-press--rick-mauch-and-photo-by-matthew-murphy-and-evan-zimmerman.json criticName: \"Rick Mauch and Photo by Matthew Murphy and Evan Zimmerman\" -> \"Rick Mauch\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "superhoe-west-end-2019/timeout-london--nicole-lecky-is-a-serious-name-to.json duplicateOf: null -> \"timeout-london--andrzej-lukowski.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-seagull-off-west-end-2025/broadwayworld--not-everyone-was-an-enthusiast.json criticName: \"Not everyone was an enthusiast\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tosca-english-national-opera-west-end-2026/closeupculture--read-more-from.json criticName: \"Read More From\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "treasure-island-west-end-2014/sunday-times--robert-louis-stevensons.json duplicateOf: null -> \"sunday-times--patricia-nlcol.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "private-lives-west-end-2013/daily-mail--henry-hitchings.json duplicateOf: null -> \"daily-mail--quentin-letts.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "farinelli-and-the-king-west-end-2015/the-jewish-chronicle--rachel-halliburton.json duplicateOf: null -> \"the-jewish-chronicle--john-nathan.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "treasure-island-west-end-2014/sunday-times--patricia-nlcol.json criticName: \"Patricia Nlcol\" -> \"Patricia Nicol\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "photograph-51-west-end-2015/timeout-london--camilla-summerfield.json isNonReviewReason: null -> \"manual (not a review): Time Out reader review; excluded from professional CriticScore (BRO-10092).\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "photograph-51-west-end-2015/timeout-london--camilla-summerfield.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "house-of-ife-off-west-end-2022/independent--taboola.json criticName: \"Taboola\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-breach-off-west-end-2022/independent--taboola.json criticName: \"Taboola\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "south-pacific-off-west-end-2022/independent--taboola.json criticName: \"Taboola\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-fellowship-off-west-end-2022/independent--taboola.json criticName: \"Taboola\" -> \"Unknown\""
+    }
+  ],
+  "executedIn": "ci"
+}

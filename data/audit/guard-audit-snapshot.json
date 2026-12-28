@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-21T09:02:52.965Z",
+  "generatedAt": "2026-12-28T10:06:33.783Z",
   "window": {
-    "since": "2026-12-15",
-    "until": "2026-12-21"
+    "since": "2026-12-22",
+    "until": "2026-12-28"
   },
-  "bannerText": "Spend guard audit (last 7 days): 0 defect(s), 1 cap drift(s).",
+  "bannerText": "Spend guard audit (last 7 days): no defects.",
   "items": [
     {
       "title": "bd-circuit-breaker-serp_api1",
@@ -12,15 +12,15 @@
     },
     {
       "title": "bd-circuit-breaker-web_unlocker2",
-      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 2172"
+      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips"
     },
     {
       "title": "sb-circuit-breaker",
-      "detail": "NO DATA: no data; rerouted spend on trip days $0.00 (0 rows)"
+      "detail": "DISABLED: ScrapingBee permanently off (plan cancelled); breaker inactive"
     },
     {
       "title": "sb-circuit-breaker-shadow",
-      "detail": "SHADOW: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows)"
+      "detail": "DISABLED: ScrapingBee permanently off (plan cancelled); breaker inactive"
     },
     {
       "title": "sd-circuit-breaker",
@@ -32,9 +32,7 @@
     }
   ],
   "defects": [],
-  "drifts": [
-    "bd-circuit-breaker-web_unlocker2"
-  ],
+  "drifts": [],
   "guards": [
     {
       "key": "bd-circuit-breaker-serp_api1",
@@ -49,11 +47,11 @@
         "note": "n/a (no skip label)"
       },
       "drift": {
-        "ceiling": 2450,
+        "ceiling": 3250,
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 114,
+        "median14d": 26,
         "drift": false,
         "note": null
       }
@@ -76,12 +74,12 @@
         "caveat": "'bd-budget' also marks per-run budget skips"
       },
       "drift": {
-        "ceiling": 2450,
-        "source": "opening-window-reserve",
-        "from": "trip-row",
+        "ceiling": 3250,
+        "source": null,
+        "from": "state",
         "currentZero": false,
-        "median14d": 2172,
-        "drift": true,
+        "median14d": 1541,
+        "drift": false,
         "note": null
       }
     },
@@ -90,34 +88,7 @@
       "alertKey": "guard-audit:sb",
       "provider": "scrapingbee",
       "shadow": false,
-      "verdict": "NO DATA",
-      "days": 0,
-      "dayList": [],
-      "lowerBound": false,
-      "spend": {
-        "usd": 0,
-        "rows": 0,
-        "unpriced": 0,
-        "label": "sb-breaker",
-        "partialSince": null,
-        "caveat": null
-      },
-      "drift": {
-        "ceiling": 15993,
-        "source": "plan+opening-window-reserve+median-floor",
-        "from": "state",
-        "currentZero": false,
-        "median14d": 208,
-        "drift": false,
-        "note": "not enforcing (shadow)"
-      }
-    },
-    {
-      "key": "sb-circuit-breaker-shadow",
-      "alertKey": "guard-audit:sb-shadow",
-      "provider": "scrapingbee",
-      "shadow": true,
-      "verdict": "SHADOW",
+      "verdict": "DISABLED",
       "days": 0,
       "dayList": [],
       "lowerBound": false,
@@ -134,9 +105,36 @@
         "source": null,
         "from": null,
         "currentZero": false,
-        "median14d": 208,
+        "median14d": null,
         "drift": false,
-        "note": "n/a"
+        "note": "provider disabled"
+      }
+    },
+    {
+      "key": "sb-circuit-breaker-shadow",
+      "alertKey": "guard-audit:sb-shadow",
+      "provider": "scrapingbee",
+      "shadow": true,
+      "verdict": "DISABLED",
+      "days": 0,
+      "dayList": [],
+      "lowerBound": false,
+      "spend": {
+        "usd": 0,
+        "rows": 0,
+        "unpriced": 0,
+        "label": "sb-breaker",
+        "partialSince": null,
+        "caveat": null
+      },
+      "drift": {
+        "ceiling": null,
+        "source": null,
+        "from": null,
+        "currentZero": false,
+        "median14d": null,
+        "drift": false,
+        "note": "provider disabled"
       }
     },
     {
@@ -157,45 +155,17 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 368904,
+        "ceiling": 508307,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 98219,
+        "median14d": 84559,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-12-08": {
-      "partial": false,
-      "guards": {}
-    },
-    "2026-12-09": {
-      "partial": false,
-      "guards": {}
-    },
-    "2026-12-10": {
-      "partial": false,
-      "guards": {}
-    },
-    "2026-12-11": {
-      "partial": false,
-      "guards": {}
-    },
-    "2026-12-12": {
-      "partial": false,
-      "guards": {}
-    },
-    "2026-12-13": {
-      "partial": false,
-      "guards": {}
-    },
-    "2026-12-14": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-12-15": {
       "partial": false,
       "guards": {}
@@ -221,14 +191,42 @@
       "guards": {}
     },
     "2026-12-21": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-22": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-23": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-24": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-25": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-26": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-27": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-28": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-15",
-      "untilDay": "2026-12-21",
+      "sinceDay": "2026-12-22",
+      "untilDay": "2026-12-28",
       "days": 7
     },
     "providers": {

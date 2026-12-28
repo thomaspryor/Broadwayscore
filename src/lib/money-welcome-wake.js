@@ -1,24 +1,16 @@
 'use strict';
 /**
- * money-welcome-wake.js (BRO-7704): pure helpers for src/app/api/money-welcome-wake/route.ts.
- * The sign-up page calls the route right after a sign-up is stored. The route starts
- * money-welcome.yml now instead of waiting for GitHub's throttled hourly cron. Nothing sensitive
- * travels in the request: the route reads the sign-up table itself and only dispatches when a
- * recent, unwelcomed, not-unsubscribed row exists, so a stranger calling it cannot cause more than
- * a debounced, idempotent run. The send itself (claim, flood guard, probe skip) is unchanged.
+ * money-welcome-wake.js (BRO-7704): helpers for src/app/api/money-welcome-kick/route.ts, which a
+ * database trigger calls with a secret when a sign-up is stored. There was also a public
+ * /api/money-welcome-wake route that the page called; the trigger made it redundant and it is gone.
  */
 
-// A row older than this is the hourly cron's job (and a fresh kick would not change its fate).
-const WAKE_WINDOW_MS = 30 * 60 * 1000;
-
-/** True when any row is still waiting for its welcome and was created inside the wake window. */
-function shouldWake(rows, now = Date.now(), windowMs = WAKE_WINDOW_MS) {
-  if (!Array.isArray(rows)) return false;
-  return rows.some((r) => {
-    if (!r || r.welcomed_at || r.unsubscribed_at) return false;
-    const t = Date.parse(r.created_at);
-    return Number.isFinite(t) && now - t >= 0 && now - t <= windowMs;
-  });
+/**
+ * GitHub said no because the token's allowance is spent (403) or we are too fast (429). The caller keeps
+ * its cooldown, so it does not ask again at once; the hourly cron still sends whatever is waiting.
+ */
+function isQuotaRefusal(status) {
+  return status === 403 || status === 429;
 }
 
 /**
@@ -32,7 +24,7 @@ function hasQueuedRun(...listRunsJsons) {
 }
 
 // BRO-9481: the owner's sign-up notice. Its own 15-minute cron really fired about twice a day, so the
-// notices for a day's sign-ups arrived in one clump. Both wake routes now start it alongside the welcome.
+// notices for a day's sign-ups arrived in one clump. The kick route now starts it alongside the welcome.
 const OWNER_NOTIFY_WORKFLOW = 'money-signup-notify.yml';
 
 // Per-instance debounce for the owner notice, kept short on purpose: a run cannot start within 2s of the
@@ -63,7 +55,7 @@ async function kickOwnerNotify({ repo, headers, fetchImpl = fetch, now = Date.no
       method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main' }),
       cache: 'no-store', signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) { lastNotifyAt = prev; console.error('[owner-notify-kick] dispatch failed', res.status); return `notify-github-${res.status}`; }
+    if (!res.ok) { if (!isQuotaRefusal(res.status)) lastNotifyAt = prev; console.error('[owner-notify-kick] dispatch failed', res.status); return `notify-github-${res.status}`; }
     return 'notify-dispatched';
   } catch (e) {
     lastNotifyAt = prev;
@@ -72,4 +64,4 @@ async function kickOwnerNotify({ repo, headers, fetchImpl = fetch, now = Date.no
   }
 }
 
-module.exports = { WAKE_WINDOW_MS, OWNER_NOTIFY_WORKFLOW, shouldWake, hasQueuedRun, kickOwnerNotify };
+module.exports = { OWNER_NOTIFY_WORKFLOW, isQuotaRefusal, hasQueuedRun, kickOwnerNotify };

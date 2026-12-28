@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const { shouldSendThankYouNow } = require('./lib/feedback-thank-you-gate.js');
 const { planContentRequestActions } = require('./lib/content-request-routing.js');
 
-// BRO-129: process-feedback.js sends the thank-you email from classification
+// BRO-129: process-feedback.js decides the thank-you from the settled category
 // output alone, before add-requested-show.yml (dispatched separately, later,
 // asynchronously) has any outcome to report. These tests exercise the real
 // gate (shouldSendThankYouNow) the script calls, and the real routing
@@ -14,13 +14,13 @@ const { planContentRequestActions } = require('./lib/content-request-routing.js'
 // proving the email decision is unaffected by whatever that downstream step
 // goes on to do.
 
-test('a content-addition request ("add my show") gets a thank-you now', () => {
-  const categorized = { category: 'Content Error', contentRequest: true, submissionNumber: 1 };
-  assert.equal(shouldSendThankYouNow(categorized), true);
+test('a content-addition request ("add my show") gets its reply when the work closes, not now', () => {
+  const categorized = { category: 'Content Error', contentRequest: true, submissionNumber: 1, needsWork: true };
+  assert.equal(shouldSendThankYouNow(categorized), false);
 });
 
 test('thank-you decision is identical whether the downstream add-show action would later be accepted or rejected', () => {
-  const categorized = { category: 'Content Error', contentRequest: true, submissionNumber: 1 };
+  const categorized = { category: 'Content Error', contentRequest: true, submissionNumber: 1, needsWork: true };
 
   // What process-feedback.js actually computes for this submission before
   // dispatch — a 'missing-show' action targeting add-requested-show.yml.
@@ -45,9 +45,9 @@ test('thank-you decision is identical whether the downstream add-show action wou
   const withRejected = shouldSendThankYouNow(categorized, rejectedOutcome);
   const withStaged = shouldSendThankYouNow(categorized, stagedOutcome);
 
-  assert.equal(withAccepted, true);
-  assert.equal(withRejected, true);
-  assert.equal(withStaged, true);
+  assert.equal(withAccepted, false);
+  assert.equal(withRejected, false);
+  assert.equal(withStaged, false);
   assert.equal(shouldSendThankYouNow.length, 1, 'shouldSendThankYouNow accepts no dispatch-outcome parameter');
 });
 
@@ -61,8 +61,8 @@ test('a Content Error that is not a content-addition request is NOT thanked now'
   assert.equal(shouldSendThankYouNow(categorized), false);
 });
 
-test('Praise, Feature Request, and Other are always thanked now', () => {
-  for (const category of ['Praise', 'Feature Request', 'Other']) {
-    assert.equal(shouldSendThankYouNow({ category, contentRequest: false }), true, category);
-  }
+test('only a message with nothing to do is thanked now', () => {
+  assert.equal(shouldSendThankYouNow({ category: 'Praise', needsWork: false, nothingToDo: 'praise' }), true);
+  assert.equal(shouldSendThankYouNow({ category: 'Feature Request', needsWork: true }), false);
+  assert.equal(shouldSendThankYouNow({ category: 'Other' }), false, 'an unsettled item is never thanked');
 });

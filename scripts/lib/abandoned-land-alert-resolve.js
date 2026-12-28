@@ -15,6 +15,15 @@ const GONE_MIN_AGE_H = 2;
 // A ref whose card is finished: give a session a day to push a fix to the same
 // ref (a later push re-fires and reopens the alert anyway).
 const DONE_CARD_MIN_AGE_H = 24;
+const WORK_ON_MAIN_MIN_AGE_H = 24;
+
+// BRO-9774: expensive Git evidence is only useful for an old, still-live ref.
+function workOnMainEligible(alert, { remoteRefs, now }) {
+  const seen = Date.parse(alert.lastSeen || '');
+  return Boolean(remoteRefs && remoteRefs.has(alert.ref)
+    && refOfKey(`${PREFIX}${alert.ref}`) && Number.isFinite(seen)
+    && Number.isFinite(now) && now - seen >= WORK_ON_MAIN_MIN_AGE_H * HOUR);
+}
 
 /** land/<ref> inside a land:<ref> key, or null. */
 function refOfKey(key) {
@@ -38,10 +47,17 @@ function cardOfRef(ref) {
  * The base name a land ref's -vN retries share: land/codex-bro-7560-v2 and
  * land/codex-bro-7560 both give land/codex-bro-7560. Returns { base, n } with
  * n = 1 for the unsuffixed ref.
+ * BRO-9201: sessions also name the retry with a bare -N (land/bro-9578-app-promo
+ * landed as land/bro-9578-app-promo-3), so -N counts too, but only when the base
+ * left over still names a card (land/bro-134 is card BRO-134, not "land/bro" v134).
  */
 function refVersion(ref) {
-  const m = /^(.*)-v(\d{1,3})$/.exec(String(ref || ''));
-  return m ? { base: m[1], n: Number(m[2]) } : { base: String(ref || ''), n: 1 };
+  const s = String(ref || '');
+  const v = /^(.*)-v(\d{1,3})$/.exec(s);
+  if (v) return { base: v[1], n: Number(v[2]) };
+  const bare = /^(.*)-(\d{1,2})$/.exec(s);
+  if (bare && cardOfRef(bare[1])) return { base: bare[1], n: Number(bare[2]) };
+  return { base: s, n: 1 };
 }
 
 /**
@@ -89,9 +105,10 @@ function openLandAlerts(conditions) {
  *   could not be read (then nothing resolves).
  * ctx.cardStateType: Linear state.type of the card the ref names, or null/undefined.
  * ctx.landedBranches: optional Map(branch -> landed ISO time) from landings.jsonl.
+ * ctx.workOnMain: optional Git evidence for this ref from checkLandAlertWorkOnMain.
  * @returns {{resolve:boolean, reason:string}}
  */
-function decideLandAlert(alert, { remoteRefs, cardStateType, now, landedBranches }) {
+function decideLandAlert(alert, { remoteRefs, cardStateType, now, landedBranches, workOnMain }) {
   if (!remoteRefs) return { resolve: false, reason: 'origin ref list unavailable' };
   const seen = Date.parse(alert.lastSeen || '');
   if (!Number.isFinite(seen)) return { resolve: false, reason: 'no last-seen time' };
@@ -105,6 +122,9 @@ function decideLandAlert(alert, { remoteRefs, cardStateType, now, landedBranches
   if (sup && ageH >= GONE_MIN_AGE_H) {
     return { resolve: true, reason: `superseded: ${sup} landed after this ref's last failure` };
   }
+  if (workOnMainEligible(alert, { remoteRefs, now }) && workOnMain?.onMain === true && workOnMain.ref === alert.ref) {
+    return { resolve: true, reason: `work already on main: ${workOnMain.reason}` };
+  }
   if (isTerminalStateType(cardStateType)) {
     return ageH >= DONE_CARD_MIN_AGE_H
       ? { resolve: true, reason: `card ${cardOfRef(alert.ref)} is ${cardStateType}; the branch was left behind` }
@@ -113,4 +133,4 @@ function decideLandAlert(alert, { remoteRefs, cardStateType, now, landedBranches
   return { resolve: false, reason: cardStateType ? `card still ${cardStateType}` : 'branch still live, no finished card' };
 }
 
-module.exports = { PREFIX, GONE_MIN_AGE_H, DONE_CARD_MIN_AGE_H, refOfKey, cardOfRef, refVersion, supersedingLanding, openLandAlerts, decideLandAlert };
+module.exports = { PREFIX, GONE_MIN_AGE_H, DONE_CARD_MIN_AGE_H, WORK_ON_MAIN_MIN_AGE_H, workOnMainEligible, refOfKey, cardOfRef, refVersion, supersedingLanding, openLandAlerts, decideLandAlert };

@@ -191,7 +191,9 @@ test('fetcher saves shows.json when only markers changed', () => {
   const path = require('node:path');
   const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'fetch-show-images-auto.js'), 'utf8');
   assert.match(src, /results\.success\.length > 0 \|\| verifyCtx\?\.noArtChanged > 0\)\) \{\n\s+console\.log\(`\\n   💾 CHECKPOINT/);
-  assert.match(src, /\(results\.success\.length > 0 \|\| verifyCtx\?\.noArtChanged > 0\) && !dryRunMode\) \{\n\s+saveShowsData\(\);/);
+  assert.match(src, /\(results\.success\.length > 0 \|\| verifyCtx\?\.noArtChanged > 0 \|\| stockCleared\.length > 0\) && !dryRunMode\) \{\n\s+saveShowsData\(\);/);
+  // Stock-photo previews are cleared for the shows searched, before the poster can remake the thumbnail.
+  assert.match(src, /const stockCleared = dryRunMode \? \[\] : clearStockPhotos\(shows, [\s\S]+Thumbnail fallback: if thumbnail file is missing/);
   assert.doesNotMatch(src, /if \(results\.success\.length > 0 && !dryRunMode\) \{\n\s+saveShowsData\(\);/);
 });
 

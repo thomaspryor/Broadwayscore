@@ -9,6 +9,8 @@
  * Pure: no IO, never throws.
  */
 
+const { isUnstampedScriptClear } = require('./unstamped-script-clear');
+
 // approvedFixes fields that decide whether a file can go live. A criticName
 // fix is cosmetic: the review was live before and after it.
 const GATING_FIX_FIELDS = new Set(['wrongShow', 'wrongProduction', 'combinedWith', 'duplicateOf',
@@ -69,7 +71,7 @@ function handSteps(file) {
     // by a script is the pipeline healing itself, not a person stepping in
     // (24 of 67 hand-steps in the 2026-09-08..11-05 baseline). A clear with no
     // setBy stays a hand step (the reader form, manual entry, an owner fix).
-    (isScriptClearSetBy(file.wrongProductionOverrideSetBy) ? cosmetic : gating).push('wrongProductionManualClear');
+    (isScriptClearSetBy(file.wrongProductionOverrideSetBy) || isUnstampedScriptClear(file) ? cosmetic : gating).push('wrongProductionManualClear');
   }
   if (file.suspectedMisattributionClearedNote) cosmetic.push('misattributionCleared');
   if (file.humanReviewScore != null) gating.push('humanReviewScore');

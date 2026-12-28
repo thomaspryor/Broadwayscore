@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { classifyClaim, claimsLoss, normalizeClaim } = require('./lib/deep-research-claim-check');
+const { classifyClaim, reportedOutcome, normalizeClaim } = require('./lib/deep-research-claim-check');
 const { resolveShow, resolveShowMatches } = require('./lib/resolve-show');
 
 const FIELD_ON_RECORD = { capitalization: 'capitalization', 'weekly running cost': 'weeklyRunningCost' };
@@ -43,8 +43,9 @@ function recordStatus(claim, record) {
     return Math.abs(record[field] - claim.value) < 1 ? 'same' : `differs (record ${record[field]})`;
   }
   if (claim.field === 'outcome for investors') {
-    const says = claimsLoss(claim.value) ? false : /recoup/i.test(String(claim.value)) ? true : null;
-    if (says === null) return 'n/a';
+    const outcome = reportedOutcome(claim.value);
+    if (outcome === 'indeterminate') return 'n/a';
+    const says = outcome === 'recouped';
     if (record.recouped == null) return 'new';
     return record.recouped === says ? 'same' : `differs (record recouped=${record.recouped})`;
   }

@@ -101,6 +101,7 @@ const ALLOWED_SCRIPTS = [
   'unlink-tour-aggregate.js',
   'strip-variety-promo-bleed.js', // BRO-5254: strip Variety promo modules from stored texts
   'strip-script-residue.js', // BRO-9639: cut inline page JS/CSS (and Metro Weekly related-review tail) from stored texts; plans pass --apply --expect=N [--files=...]
+  'strip-leaked-img-markup.js', // BRO-9418: cut leaked <img> markup from stored texts (incl. _pending), no rescore; plans pass --apply --max=N
   'strip-leading-site-nav.js', // BRO-5859: cut site nav menus / Stage and Cinema footer from stored texts
   // BRO-5080: West End historical rows whose openingDate is a WhatsOnStage
   // first-performance date (221 rows, past the plan action cap). --apply
@@ -124,6 +125,9 @@ const ALLOWED_SCRIPTS = [
   // BRO-7257: remove named stale manualEntry rows from reviews.json (a manual row always beats its
   // pipeline twin in the snapshot merge). Needs --row=show:outlet:critic_name:score, --apply --expect=N.
   'retire-stale-manual-rows.js',
+  // BRO-10035: move listed review files onto the earlier run they review (rules: scripts/lib/listed-rehome.js).
+  // Put the add-show actions first. Plans pass data/orphan-production-specs/<file>.json --apply --expect=N.
+  'rehome-listed-reviews.js',
 ];
 
 /** Why the executor would refuse this run-script name, or null. */

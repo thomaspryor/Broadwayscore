@@ -1,28 +1,28 @@
 {
   "outletId": "vulture",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:25:54.482Z",
+  "generatedAt": "2026-12-27T09:34:25.644Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap-years",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 3232,
-    "inWindow": 2963,
+    "enumerated": 3240,
+    "inWindow": 2971,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2386,
-      "held": 329,
-      "catalog-gap": 27,
+      "not-review": 2390,
+      "held": 332,
+      "catalog-gap": 26,
       "held-unmatched": 36,
-      "out-of-window": 160,
-      "gap": 5,
-      "held-alt-url": 16,
+      "out-of-window": 162,
+      "gap": 6,
+      "held-alt-url": 15,
       "misfile": 3,
       "ambiguous": 1
     },
@@ -32,7 +32,7 @@
       "held-alt-url": 2,
       "misfile": 1
     },
-    "recall": 0.977,
+    "recall": 0.975,
     "recallWithCatalog": 0.908
   },
   "seasons": {
@@ -51,46 +51,46 @@
       "catalog-gap": 2
     },
     "2022-23": {
-      "not-review": 384,
+      "not-review": 383,
       "held-unmatched": 5,
       "held": 52,
       "gap": 1,
-      "out-of-window": 15,
+      "out-of-window": 16,
       "catalog-gap": 6,
       "held-alt-url": 2
     },
     "2023-24": {
-      "not-review": 424,
+      "not-review": 423,
       "out-of-window": 33,
       "held": 70,
       "catalog-gap": 3,
       "held-unmatched": 4,
-      "gap": 1,
+      "gap": 2,
       "held-alt-url": 3,
       "misfile": 1
     },
     "2024-25": {
-      "not-review": 465,
-      "held": 64,
-      "out-of-window": 49,
+      "not-review": 464,
+      "held": 65,
+      "out-of-window": 50,
       "gap": 2,
       "held-unmatched": 10,
-      "held-alt-url": 3,
+      "held-alt-url": 2,
       "catalog-gap": 4,
       "misfile": 1,
       "ambiguous": 1
     },
     "2025-26": {
-      "not-review": 346,
+      "not-review": 345,
       "out-of-window": 19,
-      "held": 70,
+      "held": 72,
       "held-alt-url": 7,
-      "catalog-gap": 2,
+      "catalog-gap": 1,
       "held-unmatched": 3,
       "gap": 1
     },
     "2026-27": {
-      "not-review": 137,
+      "not-review": 145,
       "held-unmatched": 8,
       "held": 29,
       "out-of-window": 9,
@@ -100,15 +100,51 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 768,
+    "rowsInWindow": 813,
     "heldExcludedRows": 0,
-    "notEnumerated": 36,
+    "notEnumerated": 79,
     "noUrl": 4,
     "samples": [
+      {
+        "showId": "a-behanding-in-spokane-2010",
+        "url": "http://nymag.com/arts/theater/reviews/64505/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
       {
         "showId": "a-christmas-carol-2022",
         "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html#:~:text=If%20you%20want%20a%20big%2Dhearted%2C,community%2Dminded%2C%20UK%2Ddeveloped%20musical&text=Theater%20Review%3A%20A%20Christmas%20Carol,Tags%3A",
         "publishDate": "2022-11-21",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-life-in-the-theatre-2010",
+        "url": "http://nymag.com/daily/entertainment/2010/10/theater_review_a_very_chilly_l.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-little-night-music-2009",
+        "url": "http://nymag.com/arts/theater/reviews/62707/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-time-to-kill-2013",
+        "url": "http://www.vulture.com/2013/10/theater-review-a-time-to-kill.html?utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+thr%2Fvulture+(The+Hollywood+Reporter+-+Vulture+Inbound)",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-view-from-the-bridge-2010",
+        "url": "https://nymag.com/arts/theater/reviews/63230/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "american-idiot-2010",
+        "url": "https://nymag.com/arts/theater/reviews/65582/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -124,9 +160,33 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "bengal-tiger-at-the-baghdad-zoo-2011",
+        "url": "http://nymag.com/daily/entertainment/2011/03/theater_review_robin_williams.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "birthday-candles-2022",
         "url": "https://www.vulture.com/2022/04/birthday-candles-with-debra-messing-is-not-much-of-a-party.html",
         "publishDate": "2022-04-10",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "bloody-bloody-andrew-jackson-2010",
+        "url": "https://nymag.com/daily/entertainment/2010/10/theater_review_andrew_jackson.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "brief-encounter-2010",
+        "url": "https://nymag.com/daily/entertainment/2010/09/stage_dive_a_brief_encounter_t.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "bring-it-on-the-musical-2012",
+        "url": "https://www.vulture.com/2012/08/theater-review-bring-it-on-the-musical.html",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -136,9 +196,39 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "cat-on-a-hot-tin-roof-2013",
+        "url": "https://www.vulture.com/2013/01/theater-review-cat-on-a-hot-tin-roof.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "catch-me-if-you-can-2011",
+        "url": "https://nymag.com/daily/entertainment/2011/04/theater_review_catch_it_if_you.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "cats-the-jellicle-ball-2026",
         "url": "https://www.vulture.com/article/cats-the-jellicle-ball-is-the-real-thing.html",
         "publishDate": "2026-04-07",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "collected-stories-2010",
+        "url": "https://nymag.com/arts/theater/reviews/65716/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "come-fly-away-2010",
+        "url": "https://nymag.com/arts/theater/reviews/65116/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "cyrano-de-bergerac-2012",
+        "url": "https://www.vulture.com/2012/10/theater-review-cyrano.html",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -166,9 +256,45 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "enron-2010",
+        "url": "https://nymag.com/arts/theater/reviews/65714/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "floyd-collins-2025",
         "url": "https://www.vulture.com/article/floyd-collins-is-beautiful-but-cant-break-free.html",
         "publishDate": "2025-04-21",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "ghost-the-musical-2012",
+        "url": "https://www.vulture.com/2012/04/theater-review-ghost-the-musical.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "good-people-2011",
+        "url": "http://nymag.com/daily/entertainment/2011/03/stage_dive_the_bad_moves_of_da_1.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "high-2011",
+        "url": "http://nymag.com/daily/entertainment/2011/04/theater_review_an_over-the-top.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "how-to-succeed-in-business-without-really-trying-2011",
+        "url": "https://nymag.com/daily/entertainment/2011/03/stage_dive_how_daniel_radcliff.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "in-the-next-room-2009",
+        "url": "http://nymag.com/arts/theater/reviews/62196/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -190,158 +316,32 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "macbeth-off-broadway-2026",
-        "url": "https://www.vulture.com/article/the-mets-macbeth-is-a-bubbling-cauldron-of-operatic-fun.html",
-        "publishDate": "2026-09-23",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "marjorie-prime-2025",
-        "url": "https://www.vulture.com/article/return-of-the-replicants-marjorie-prime.html",
-        "publishDate": "2025-12-08",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "meat-suit-or-the-stshow-of-motherhood-off-broadway-2026",
-        "url": "https://www.vulture.com/article/ayo-ogala-meat-suit-theater-review.html",
-        "publishDate": "2026-02-26",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "morgan-bassichis-can-i-be-frank-off-broadway-2026",
-        "url": "https://www.vulture.com/article/morgan-bassichis-can-i-be-frank.html",
-        "publishDate": "2026-05-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "my-joy-is-heavy-off-broadway-2025",
-        "url": "https://www.vulture.com/article/review-bengsons-my-joy-is-heavy-nytw",
+        "showId": "jerusalem-2011",
+        "url": "http://nymag.com/daily/entertainment/2011/04/theater_review_the_chav_anthem.html",
         "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "new-york-new-york-2023",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "once-upon-a-mattress-1996",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "other-desert-cities-2026",
-        "url": "https://www.vulture.com/article/other-desert-cities-dreyfus-janney-harris-rabe.html",
-        "publishDate": "2026-10-19",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "patriots-2024",
-        "url": "https://www.vulture.com/article/patriots-peter-morgan-russia-putin.html",
-        "publishDate": "2024-04-22",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "pre-existing-condition-off-broadway-2026",
-        "url": "https://www.vulture.com/article/good-news-pre-existing-condition-has-recurred.html",
-        "publishDate": "2026-09-14",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "romeo-and-juliet-off-broadway-2026",
-        "url": "https://www.vulture.com/article/romeo-and-juliet-shakespeare-park-saheem-ali-public.html",
-        "publishDate": "2026-06-12",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "runaways-1978",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "the-cherry-orchard-park-avenue-armory-off-broadway-2026",
-        "url": "https://www.vulture.com/article/chekhov-cherry-orchard-armory-stone-korean.html",
-        "publishDate": "2026-09-17",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-hairy-ape-irish-repertory-theatre-off-broadway-2026",
-        "url": "https://www.vulture.com/article/oneill-the-hairy-ape-irish-rep-oreilly.html",
-        "publishDate": "2026-10-05",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-invention-of-love-off-broadway-2026",
-        "url": "https://www.vulture.com/article/how-much-did-i-love-the-invention-of-love.html",
-        "publishDate": "2026-09-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-last-five-years-2025",
-        "url": "https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.htmlhttps://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html",
-        "publishDate": "2025-04-07",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-maids-off-broadway-2026",
-        "url": "https://www.vulture.com/article/video-killed-the-maids.html",
-        "publishDate": "2026-05-26",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-pitmen-painters-2010",
-        "url": "http://nymag.com/daily/entertainment/2010/10/theater_review_the_art-appreci.html",
+        "showId": "la-cage-aux-folles-2010",
+        "url": "http://nymag.com/arts/theater/reviews/65485/",
         "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "the-robber-bridegroom-1976",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "the-verge-off-broadway-2026",
-        "url": "https://www.vulture.com/article/the-verge-needs-to-be-much-weirder-than-this.html",
-        "publishDate": "2026-11-05",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "this-world-of-tomorrow-off-broadway-2025",
-        "url": "https://www.vulture.com/article/dawn-of-a-dull-day-tom-hanks-in-this-world-of-tomorrow.html",
-        "publishDate": "2025-11-18",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "twelfth-night-2013",
-        "url": "http://www.vulture.com/2013/11/theater-review-richard-iii.html",
+        "showId": "leap-of-faith-2012",
+        "url": "https://www.vulture.com/2012/04/how-leap-of-faith-falls-short.html",
         "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "uncle-vanya-2024",
-        "url": "https://www.vulture.com/article/uncle-vanya-steve-carell-heidi-schreck.html",
-        "publishDate": "2024-04-24",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "waiting-for-godot-2025",
-        "url": "https://www.vulture.com/article/godot-keanu-reeves-alex-winter-jamie-lloyd-beckett.html",
-        "publishDate": "2025-09-28",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "whos-afraid-of-virginia-woolf-2012",
-        "url": "https://www.vulture.com/2012/10/theater-review-whos-afraid-of-virginia-woolf.html",
+        "showId": "lombardi-2010",
+        "url": "https://nymag.com/daily/entertainment/2010/10/theater_review_lombardis_well-.html",
         "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "you-cant-take-it-with-you-2014",
-        "url": "http://www.vulture.com/2014/09/theater-review-you-cant-take-it-with-you.html",
+        "showId": "lysistrata-jones-2011",
+        "url": "https://nymag.com/daily/entertainment/2011/12/theater-review-lysistrata-jones.html",
         "publishDate": null,
         "why": "not-enumerated"
       }
@@ -356,6 +356,17 @@
       "held": [],
       "matched": [
         "des-moines-off-broadway-2022"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.vulture.com/2023/09/theater-review-melissa-etheridge-my-window.html",
+      "headline": "theater review melissa etheridge my window",
+      "publishDate": "2023-09-29",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "melissa-etheridge-my-window-2023"
       ],
       "outOfWindow": []
     },
@@ -541,17 +552,6 @@
       ],
       "heldUrls": [
         "https://www.vulture.com/article/theater-review-dead-outlaw-musical-broadway"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html",
-      "headline": "theater review nick jonas adrienne warren last five years jason robert brown",
-      "publishDate": "2025-04-06",
-      "matched": [
-        "the-last-five-years-2025"
-      ],
-      "heldUrls": [
-        "https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.htmlhttps://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html"
       ]
     },
     {
@@ -1292,15 +1292,6 @@
       "held": [],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-moby-dick-robert-wilson-bam.html",
-      "headline": "theater review moby dick robert wilson bam",
-      "publishDate": "2026-04-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
     }
   ],
   "otherMarketReviews": [],
@@ -1928,6 +1919,17 @@
       ]
     },
     {
+      "url": "https://www.vulture.com/article/class-of-09-ending-review-explained.html",
+      "headline": "class of 09 ending review explained",
+      "publishDate": "2023-06-28",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://www.vulture.com/2023/05/max-streaming-service-review-first-week.html",
       "headline": "max streaming service review first week",
       "publishDate": "2023-05-26",
@@ -2219,6 +2221,17 @@
       "matched": [],
       "outOfWindow": [
         "network-2018"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/article/culinary-class-wars-review-netflix-best-cooking-show.html",
+      "headline": "culinary class wars review netflix best cooking show",
+      "publishDate": "2024-10-07",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {

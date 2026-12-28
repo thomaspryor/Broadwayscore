@@ -1,0 +1,113 @@
+name: Owner Dashboard
+# runs-budget: 3/day (daily cron + backup cron that exits at once when the page is current, + rare manual)
+
+# BRO-9749. Builds the numbers behind /admin/dashboard once a day and saves them in the PRIVATE
+# data repo (analytics/ceo-dashboard.json), where /api/admin/ceo-dashboard reads them. They never
+# enter this repo, an artifact or this log.
+#
+#   - Website analytics, orders and accounts are required: if one fails, nothing is saved and the
+#     last page stays up with its date.
+#   - The other sources keep their last good copy, dated on the page. One failing for 3 days fails
+#     this run, after the page is saved.
+#   - The second schedule is a backup: it stops at once when today's page is built and complete.
+on:
+  schedule:
+    - cron: '23 10 * * *'   # 5:23 AM New York in winter, 6:23 AM in summer
+    - cron: '23 15 * * *'   # backup
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ceo-dashboard
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - uses: ./.github/actions/setup-node
+
+      - name: Checkout core data (private repo)
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Build the page
+        env:
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
+          IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          REVIEW_TEXTS_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          SKIP: ${{ github.event_name == 'schedule' && '--skip-if-current' || '' }}
+        run: node scripts/build-ceo-dashboard.js --data=/tmp/core-data-checkout --out="$RUNNER_TEMP/ceo-dashboard.json" $SKIP
+
+      # hygiene-push-ok: pushes to the private-repo checkout in /tmp; push-with-retry.sh only handles
+      # the main checkout. Same loop as account-metrics.yml. This job owns the one file it pushes.
+      - name: Save the page (private repo)
+        run: |
+          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
+          if [ ! -f "$RUNNER_TEMP/ceo-dashboard.json" ]; then echo "Nothing new to save."; exit 0; fi
+          mkdir -p /tmp/core-data-checkout/analytics
+          cp "$RUNNER_TEMP/ceo-dashboard.json" /tmp/core-data-checkout/analytics/ceo-dashboard.json
+          cd /tmp/core-data-checkout
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add analytics/ceo-dashboard.json
+          git commit -qm "analytics: owner dashboard ($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3 4 5; do
+            if git_net 180 push origin HEAD:main; then exit 0; fi
+            if [ "$i" = "5" ]; then echo "::error::push failed after 5 attempts"; exit 1; fi
+            sleep $((i * 3 + RANDOM % 5))
+            if ! git_net 300 -c "merge.ours.driver=bash '$GITHUB_WORKSPACE/scripts/lib/merge-keep-run.sh' B %O %A %B %P" pull --rebase -X theirs origin main; then
+              git rebase --abort 2>/dev/null || true
+              echo "::error::rebase onto the new private main failed; the page was not saved this run"
+              exit 1
+            fi
+          done
+
+      # The Monday owner emails, drawn from the page just saved. Each has its own switch (repo
+      # variables AFFILIATE_EMAIL_V2 and APP_EMAIL_ENABLED). Each goes once a week: the backup run
+      # sends only what the first did not. They refuse a page, or app numbers, that are not last week's.
+      - name: Send the Monday emails
+        if: vars.AFFILIATE_EMAIL_V2 == 'true' || vars.APP_EMAIL_ENABLED == 'true'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          REVENUE: ${{ vars.AFFILIATE_EMAIL_V2 == 'true' && 'true' || 'false' }}
+          APP: ${{ vars.APP_EMAIL_ENABLED == 'true' && 'true' || 'false' }}
+        run: |
+          if [ "$(TZ=America/New_York date +%u)" != "1" ]; then echo "Not Monday."; exit 0; fi
+          FAILED=0
+          send() { node scripts/send-owner-dashboard-email.js --kind="$1" --page=/tmp/core-data-checkout/analytics/ceo-dashboard.json >/dev/null 2>&1 || FAILED=1; }
+          if [ "$REVENUE" = "true" ]; then send revenue; fi
+          if [ "$APP" = "true" ]; then send app; fi
+          if [ "$FAILED" = 1 ]; then echo "::error::A Monday report failed. Check provider history before resending."; fi
+          exit $FAILED
+
+      - name: Fail when a source has been down for 3 days
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f "$RUNNER_TEMP/ceo-dashboard.json.stale" ]; then
+            echo "::error::not updating for 3 days or more: $(cat "$RUNNER_TEMP/ceo-dashboard.json.stale")"
+            exit 1
+          fi
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Owner Dashboard Failed'
+          severity: 'warning'

@@ -318,10 +318,8 @@ if (result.filepath && !dryRun && (result.action !== 'new' || fullText)) {
   }
 }
 
-if (result.action === 'new') {
-  console.log(`✅ Created: ${result.filepath}`);
-} else if (result.action === 'updated') {
-  console.log(`✅ Updated: ${result.filepath}`);
+if (result.action === 'new' || result.action === 'updated') {
+  console.log(require('./lib/ingest-result-line').ingestResultLine(result.action, result.filepath, dryRun));
 } else {
   console.log(`⚠️  Skipped: ${result.reason}`);
   if (!dryRun) process.exit(1);

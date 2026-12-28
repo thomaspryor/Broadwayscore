@@ -4,6 +4,7 @@
 const { calculateDateWindow } = require('./url-discovery');
 const { _parseDomain, lookupOutletForHost } = require('./outlet-canonicalize');
 const { isOverseasHost } = require('./domain-filters');
+const { isUkTourVenue, stripUkTourSuffix } = require('./market-label');
 
 // A show stays in the discovery pool while open, or for ~15 months after
 // closing (or after opening, if closingDate is unknown) — long enough to
@@ -20,7 +21,7 @@ function ageInDays(dateStr) {
 function cityFromVenue(venue) {
   if (!venue || typeof venue !== 'string') return null;
   // "Venue Name, City, ST" — city is the second-to-last comma segment.
-  const parts = venue.split(',').map((s) => s.trim()).filter(Boolean);
+  const parts = stripUkTourSuffix(venue).split(',').map((s) => s.trim()).filter(Boolean);
   if (parts.length < 2) return null;
   // A trailing 2-letter state/province ("Red Bank, NJ") means the city is one back;
   // a UK venue ("Royal Shakespeare Theatre, Stratford-upon-Avon") ends in the city.
@@ -47,6 +48,8 @@ function selectDiscoveryShows(shows, filter) {
 // Returns null when no query can be built (regional show with no parsable city).
 function buildDiscoveryQuery(show) {
   if (show.market === 'tour') return `"${show.title}" national tour review`;
+  // A UK tour is filed at its first theatre; its reviews come from every town after it (BRO-10023).
+  if (isUkTourVenue(show.venue)) return `"${show.title}" UK tour review`;
   const city = cityFromVenue(show.venue);
   return city ? `"${show.title}" review ${city}` : null;
 }
@@ -62,7 +65,7 @@ function buildDiscoveryQuery(show) {
 const TOUR_LOOKBACK_DAYS = 120;
 function buildDiscoveryDateRange(show, now = new Date()) {
   const base = calculateDateWindow(show);
-  if (show.market !== 'tour') return base;
+  if (show.market !== 'tour' && !isUkTourVenue(show.venue)) return base;
   const day = 24 * 60 * 60 * 1000;
   const closed = show.closingDate ? new Date(show.closingDate) : null;
   const anchor = closed && !isNaN(closed) && closed < now ? closed : now;

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const planner = require('./press-night-priority.js');
-const skill = readFileSync(path.join(root, '.claude/skills/go-live-now/skill.md'), 'utf8');
+const skill = readFileSync(path.join(root, '.claude/skills/go-live-now/SKILL.md'), 'utf8');
 
 function section(startLabel, endLabel) {
   const a = skill.indexOf(startLabel);

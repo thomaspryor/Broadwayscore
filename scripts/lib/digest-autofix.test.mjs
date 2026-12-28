@@ -1,3 +1,4 @@
+// timebomb-audit-exempt-test: check-health-row-absent.js: absent row exits 0, present row exits 1 (real snapshot) | the script runs as a child process on the real clock, the test judges freshness on the shifted one.
 // LIVE-DATA-LANE: reads data/audit/health-digest-snapshot.json (read by the test); data/audit/health-digest-snapshot.json (bot ledger). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

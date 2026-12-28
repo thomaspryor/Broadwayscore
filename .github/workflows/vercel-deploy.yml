@@ -110,8 +110,29 @@ jobs:
         run: |
           printf '%s' "$WAIT_FOR_RUN" | grep -Eq '^[0-9]{1,20}$' || { echo "::error::wait_for_run must be a run id (digits only)"; exit 1; }
           echo "proceed=true" >> "$GITHUB_OUTPUT"
+      # Routine gates compare committed trees. Reveal checks read individual
+      # show files, so keep the full checkout for every other source.
+      - name: Limit checkout on routine checks
+        id: gate-files
+        if: inputs.wait_for_run == '' && vars.DEPLOY_GATE_SPARSE_DISABLED != 'true'
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          case "$GITHUB_EVENT_NAME:$SOURCE" in
+            schedule:|workflow_dispatch:|workflow_dispatch:land|workflow_dispatch:deferred)
+              echo 'paths=scripts' >> "$GITHUB_OUTPUT" ;;
+            *) echo 'paths=' >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Checkout (routine checks)
+        if: inputs.wait_for_run == '' && steps.gate-files.outputs.paths == 'scripts'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: scripts
+      # A disabled or skipped selector has no output. Default to the full tree.
       - name: Checkout (shallow — the gate fetches the live baseline commit itself)
-        if: inputs.wait_for_run == ''
+        if: inputs.wait_for_run == '' && steps.gate-files.outputs.paths != 'scripts'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -130,6 +151,7 @@ jobs:
         id: check
         if: inputs.wait_for_run == ''
         env:
+          GIT_NO_LAZY_FETCH: ${{ steps.gate-files.outputs.paths == 'scripts' && '1' || '0' }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           # BRO-3149: single GitHub Contents API call (no clone) to read the
           # current blob SHA of reviews.json in the private core-data repo —
@@ -596,7 +618,7 @@ jobs:
         # BRO-8154: on 2026-11-23 api/admin/ingest-review/detect traced 341 MB and
         # every prod deploy failed for ~7h, found only after the ~1.3 GB upload.
         # Sums each .next/server/**/*.nft.json (node_modules included) and fails
-        # above the script's 180 MB limit, naming the 5 biggest files (Next's shared
+        # above the script's limit (240 MB), naming the 5 biggest files (Next's shared
         # runtime trace is added to each function).
         # Armed (BRO-8159): only exit 1 (over the limit) fails the deploy. Exit 2
         # means the measurement itself broke; the script prints a ::warning and the
@@ -604,7 +626,7 @@ jobs:
         # gate-arm-ok: 8 successful main deploy runs (45716455962, 45716160898,
         # 45715948251, 45715699164, 45715537328, 45707730331, 45706895166,
         # 45706596004) all reported largest app/page 144.3 MB traced and
-        # api/admin/ingest-review 148.8 MB packaged against the 180 MB limit.
+        # api/admin/ingest-review 148.8 MB packaged (limit then 180 MB, 240 since BRO-10054).
         run: node scripts/lib/check-function-trace-size.js .next || [ $? -eq 2 ]
 
       - name: Guard — PACKAGED function size under Vercel's 250 MB limit
@@ -972,11 +994,8 @@ jobs:
         run: node scripts/lib/check-coverage-floor-trace.js .next
 
       - name: Guard — no route fs-reads a data file its trace dropped (advisory)
-        # BRO-8155: next.config.js drops the inlined copies of reviews.json,
-        # grosses-history.json and cast-manifest.json from every route that does
-        # not fs-read them (scripts/lib/trace-route-excludes.js). A route that
-        # starts reading one by path would lose it at runtime; this fails then.
-        # Advisory first (§19).
+        # BRO-9804: the build's own postbuild step runs this check first and blocks
+        # on it. This is a second look at the output that shipped. Advisory (§19).
         continue-on-error: true
         if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
         timeout-minutes: 5
@@ -1086,55 +1105,11 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: 'data: reviews-in push marker (after deploy)'
 
-      - name: Check if newer deploy is already queued
-        if: failure()
-        id: check-newer
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
-        with:
-          script: |
-            // If a newer deploy is already queued/running, skip the alert —
-            // that run will either succeed (fix landed) or fail and alert then.
-            const { data } = await github.rest.actions.listWorkflowRuns({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'vercel-deploy.yml',
-              per_page: 10
-            });
-            // BRO-7766: a pre-warm run sits in_progress for minutes waiting on a
-            // rebuild; it is not a retry of this deploy, so it must not mute the alert.
-            const newerRuns = data.workflow_runs.filter(r =>
-              r.id > context.runId && r.status !== 'completed'
-              && !String(r.display_title || '').includes('pre-warm')
-            );
-            if (newerRuns.length > 0) {
-              console.log(`Skipping alert — ${newerRuns.length} newer deploy(s) already queued/running`);
-              core.setOutput('skip_alert', 'true');
-              return;
-            }
-
-            // Confirm-before-page (card #608, 2026-07-28): the 5-min cron means an
-            // isolated blip pages immediately, then self-heals 2-3 ticks later —
-            // exactly what happened 2026-07-28 (run failed 12:53 UTC, next TWO runs
-            // at 13:06/13:11 succeeded). Only page if the most recently COMPLETED
-            // run before this one ALSO failed — i.e. this is at least the 2nd
-            // consecutive real failure (~5-10min of broken deploys), not a
-            // one-off. check-streak (below) still escalates further at streak 3.
-            const completedRuns = data.workflow_runs
-              .filter(r => r.id < context.runId && r.status === 'completed'
-                && r.conclusion !== 'skipped' && r.conclusion !== 'cancelled')
-              .sort((a, b) => b.id - a.id);
-            const previous = completedRuns[0];
-            if (!previous || previous.conclusion !== 'failure') {
-              console.log(`Skipping alert — previous completed run ${previous ? previous.id : '(none)'} was '${previous ? previous.conclusion : 'n/a'}', not a confirmed repeat failure. Will page if the NEXT run also fails.`);
-              core.setOutput('skip_alert', 'true');
-            } else {
-              console.log(`Previous completed run ${previous.id} also failed — confirmed repeat failure, sending alert`);
-              core.setOutput('skip_alert', 'false');
-            }
-
+      # BRO-10054: this notice used to be skipped whenever a newer deploy was queued,
+      # which is always true during an outage, so 49 failures in a row said nothing.
+      # The repair is started by check-streak below, not by a notice.
       - name: Notify on failure
-        id: notify
-        if: failure() && steps.check-newer.outputs.skip_alert != 'true'
+        if: failure()
         uses: ./.github/actions/notify-failure
         with:
           title: 'Deploy to Vercel Failed'
@@ -1149,95 +1124,35 @@ jobs:
           owner_email: ${{ secrets.OWNER_EMAIL }}
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
 
-      - name: Trigger investigation
-        # Share the notify step's 2h cooldown. investigate-alert.yml has no dedup
-        # of its own and always emails, so without this every consecutive failed
-        # deploy (one per cron tick) sent another "[Investigation] Deploy to
-        # Vercel Failed" email while the plain alert was correctly suppressed
-        # (00:18 and 00:32 on 2026-09-23). The 3rd-consecutive-failure
-        # escalation in check-streak below is unaffected.
-        if: failure() && steps.check-newer.outputs.skip_alert != 'true' && steps.notify.outputs.suppressed != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-        run: |
-          gh workflow run investigate-alert.yml \
-            -f alert_type=vercel_deploy_fail \
-            -f alert_title="Deploy to Vercel Failed" \
-            -f alert_context='{}' \
-            -f run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-
-  # Fires only when the deploy job fails AND this is the 3rd consecutive failure.
-  # Sends a second "still broken" alert (~15 min into the outage) so parallel sessions
-  # notice without polling. First-failure alert comes from the deploy job above.
-  # Uses streak == 3 exactly (not >= 3) to fire once per outage, not every cron tick.
+  # BRO-10054: a run of failed deploys starts its own repair. At the 4th failed
+  # deploy in a row this files one START-NOW card for the outage and wakes a
+  # worker; later failures find that card and stop there. The owner is not
+  # emailed: the live site keeps serving the last good build. Deploys that hang,
+  # are cancelled or never start are caught by the same script in land.yml.
+  # Rules, replay numbers and tests: scripts/lib/repeat-failure-watch.js.
+  # Off switch: repo variable REPEAT_FAILURE_WATCH_DISABLED=true.
   check-streak:
     needs: [deploy]
-    if: failure()
+    if: failure() && vars.REPEAT_FAILURE_WATCH_DISABLED != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
-      - name: Count consecutive failures and re-alert at streak 3
+      - name: Checkout the watcher
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/actions/notify-failure
+            scripts
+            src/lib
+
+      - name: Start a repair if deploys keep failing
         env:
-          GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-        run: |
-          # Count leading consecutive failures in the last 20 completed deploy runs.
-          # Exclude null conclusions (in-progress), skipped, and cancelled runs —
-          # those are workflow_run triggers for failed rebuilds and don't represent
-          # real deploy attempts.
-          #
-          # BRO-2771: this is a LEADING-consecutive-failure scan, so it is the most
-          # order-sensitive run query in the repo — a stale or mis-ordered page does not
-          # just shift a number, it reports a streak that never happened (or hides a real
-          # one). `gh run list --limit=N` returns arbitrary, sometimes months-stale result
-          # SETS on this repo (BRO-2767), so this reads the Actions REST endpoint and sorts
-          # newest-first explicitly rather than trusting the transport.
-          #
-          # This is the bash body of scripts/lib/gh-runs-query.sh, inlined: the
-          # `check-streak` job has no actions/checkout step, so it cannot source the helper.
-          # Keep the two in sync.
-          # A failed query used to collapse to STREAK=0, which reads as "no escalation
-          # needed" — so an API error during a real outage would silently suppress the
-          # streak-3 page. Capture the failure separately and say so loudly.
-          if ! STREAK=$(gh api \
-            "repos/$GITHUB_REPOSITORY/actions/workflows/vercel-deploy.yml/runs?per_page=20" \
-            --jq '[.workflow_runs[] | {conclusion: .conclusion, createdAt: .created_at}] |
-                  sort_by(if (.createdAt | type) == "string" and (.createdAt | test("^[0-9]{4}-")) then .createdAt else "" end) | reverse |
-                  [.[] | select(.conclusion != null and .conclusion != "skipped" and .conclusion != "cancelled")] |
-                  reduce .[] as $r (
-                    {"streak": 0, "done": false};
-                    if .done then .
-                    elif $r.conclusion == "failure" then {"streak": (.streak + 1), "done": false}
-                    else {"streak": .streak, "done": true}
-                    end
-                  ) | .streak' 2>/dev/null); then
-            echo "::warning::deploy failure-streak query FAILED (auth/rate-limit/network) — cannot tell whether this is the 3rd consecutive failure, so no escalation was dispatched. Check the Actions tab manually."
-            exit 0
-          fi
-
-          # An empty or non-numeric result is also not a zero-streak. Treat it the
-          # same way rather than letting `[ "$STREAK" -eq 3 ]` error out under set -e.
-          case "$STREAK" in
-            ''|*[!0-9]*)
-              echo "::warning::deploy failure-streak query returned a non-numeric result ('${STREAK}') — no escalation dispatched. Check the Actions tab manually."
-              exit 0
-              ;;
-          esac
-
-          echo "Consecutive failure streak: $STREAK"
-
-          # Fire exactly at 3 — the first-failure alert covers streak 1.
-          # Streak 3 = ~15 min of broken deploys on the 5-min cron.
-          # BRO-4603: vercel-deploy is not on the owner's page-worthy list
-          # (scripts/lib/page-worthy-alerts.js PAGE_WORTHY_WORKFLOWS), so the
-          # streak-6 escalation no longer dispatches investigate-alert.yml (which
-          # always emails). The site keeps serving the last good deploy; a broken
-          # deploy pipeline is fixed by a session, not the owner, and
-          # check-cron-health.yml's vercel-deploy check puts it in the digest.
-          if [ "$STREAK" -ge 6 ]; then
-            echo "::warning::Deploy failure streak is $STREAK (~$((STREAK * 5)) min) — not paging (BRO-4603); see check-cron-health.yml / the morning digest."
-          else
-            echo "Streak is $STREAK — no escalation needed"
-          fi
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          BOARD_WORKER_WAKE_ENABLED: 'true'
+        run: node scripts/repeat-failure-watch.js --only=vercel-deploy.yml
 
       - name: Notify on failure
         if: failure()

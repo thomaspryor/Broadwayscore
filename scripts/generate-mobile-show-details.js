@@ -23,6 +23,7 @@ const { loadReviewsWithBlog } = require('./lib/load-reviews-with-blog');
 const { formatOriginalRating } = require('./lib/format-original-rating');
 const { getTier: getAuthoritativeTier } = require('./lib/outlet-tiers');
 const { computeSlimCriticScore } = require('./lib/slim-critic-score');
+const { isTopCriticReview } = require('./lib/compute-critic-score');
 const { consensusDisplayCount } = require('./lib/consensus-display-count');
 const { getCriticsTakeDisplayMode } = require('./lib/critics-take-display');
 const { toPlainProse } = require('./lib/strip-inline-markdown');
@@ -570,19 +571,6 @@ for (const review of reviews) {
   reviewsByShow[review.showId].push(review);
 }
 
-// Exact-string set of CANONICAL display names — the spelling
-// scripts/lib/critic-display-name.js displayCriticName() emits into
-// reviews.json (S7-T2), which is why no typo/alias map is needed here and
-// why every entry must be a fixed point of that helper
-// (tests/unit/rebuild-display-critic-name-call-site.test.mjs checks it).
-// Mirrors src/lib/engine.ts and scripts/lib/compute-critic-score.js.
-const TOP_CRITICS = new Set([
-  'Jesse Green', 'Ben Brantley', 'Charles Isherwood', 'David Rooney',
-  'Hilton Als', 'Helen Shaw', 'Peter Marks', 'Elisabeth Vincentelli',
-  'Adam Feldman', 'Linda Winer', 'Alexis Soloski', 'Sara Holdren',
-  'Johnny Oleksinski', 'Chris Jones',
-]);
-
 // showCategory picks the regional tier (outlet-tiers.json `tiers: {nyc, london}`),
 // matching engine.ts resolveTier. Without it West End reviews carried NYC tiers,
 // which the app's tier chips would show (BRO-4881).
@@ -722,7 +710,7 @@ for (const show of visibleShows) {
   const reviewEntries = showReviews
     .filter(r => r.assignedScore != null)
     .map(r => {
-      const isTopCritic = !!(r.criticName && TOP_CRITICS.has(r.criticName));
+      const isTopCritic = isTopCriticReview(r, outletRegistry);
       const tier = isTopCritic ? 1 : getOutletTier(r.outletId, show.category);
 
       const entry = {

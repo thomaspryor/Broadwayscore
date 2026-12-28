@@ -1,65 +1,33 @@
 {
  "city": "san-francisco-ca",
- "today": "2026-12-16",
+ "today": "2026-12-22",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 6,
+  "shows": 8,
   "images": 0,
-  "publishedReviews": 24,
+  "publishedReviews": 48,
   "excludedFiles": 0,
   "reviewsWithoutText": 13,
   "tourStops": 0,
-  "coverageShows": 3,
-  "totalShows": 71,
-  "totalPublished": 62
+  "coverageShows": 6,
+  "totalShows": 75,
+  "totalPublished": 65
  },
- "flaggedByGemini": 8,
- "flaggedByOpenAI": 10,
- "flaggedLocalChecks": 2,
- "flaggedAny": 13,
- "flaggedByBoth": 7,
- "triagedItems": 0,
+ "flaggedByGemini": 13,
+ "flaggedByOpenAI": 17,
+ "flaggedLocalChecks": 0,
+ "flaggedAny": 19,
+ "flaggedByBoth": 11,
+ "triagedItems": 1,
  "confirmed": 0,
- "falsePositives": 0,
+ "falsePositives": 1,
  "fixed": 0,
  "remaining": [],
- "untriaged": 13,
+ "untriaged": 19,
  "flags": [
-  {
-   "kind": "show",
-   "id": "takes-all-kinds-marsh-regional-2026",
-   "label": "Takes All Kinds",
-   "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-05-02 / page 2026-08-01"
-  },
-  {
-   "kind": "show",
-   "id": "takes-all-kinds-marsh-regional-2026",
-   "label": "Takes All Kinds",
-   "model": "gemini",
-   "code": "closing-date-missing",
-   "detail": "page 2026-09-18, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "takes-all-kinds-marsh-regional-2026",
-   "label": "Takes All Kinds",
-   "model": "openai",
-   "code": "opening-date",
-   "detail": "ours 2026-05-02 / page 2026-08-01"
-  },
-  {
-   "kind": "show",
-   "id": "takes-all-kinds-marsh-regional-2026",
-   "label": "Takes All Kinds",
-   "model": "openai",
-   "code": "closing-date-missing",
-   "detail": "page 2026-09-18, ours empty"
-  },
   {
    "kind": "show",
    "id": "oy-what-they-said-about-love-regional-2026",
@@ -105,40 +73,96 @@
    "id": "la-cage-aux-folles-regional-2026",
    "label": "La Cage aux Folles",
    "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-05-11 / page 2026-05-14"
+   "code": "closing-date-missing",
+   "detail": "page 2026-06-07, ours empty"
   },
   {
    "kind": "show",
    "id": "la-cage-aux-folles-regional-2026",
    "label": "La Cage aux Folles",
+   "model": "openai",
+   "code": "closing-date-missing",
+   "detail": "page 2026-06-07, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "shakespeare-over-my-shoulder-regional-2026",
+   "label": "Shakespeare Over My Shoulder",
    "model": "gemini",
    "code": "closing-date-missing",
    "detail": "page 2026-06-07, ours empty"
   },
   {
    "kind": "show",
-   "id": "la-cage-aux-folles-regional-2026",
-   "label": "La Cage aux Folles",
-   "model": "openai",
-   "code": "opening-date",
-   "detail": "ours 2026-05-11 / page 2026-05-14"
+   "id": "shakespeare-over-my-shoulder-regional-2026",
+   "label": "Shakespeare Over My Shoulder",
+   "model": "gemini",
+   "code": "venue",
+   "detail": "ours \"African-American Shakespeare Company, San Francisco, CA\" / page \"Theatre 33\""
   },
   {
    "kind": "show",
-   "id": "la-cage-aux-folles-regional-2026",
-   "label": "La Cage aux Folles",
+   "id": "shakespeare-over-my-shoulder-regional-2026",
+   "label": "Shakespeare Over My Shoulder",
    "model": "openai",
    "code": "closing-date-missing",
    "detail": "page 2026-06-07, ours empty"
   },
   {
    "kind": "show",
-   "id": "measure-for-measure-live-regional-2026",
-   "label": "Measure for Measure",
-   "model": "local",
-   "code": "no-closing-date",
-   "detail": "open show without closingDate"
+   "id": "shakespeare-over-my-shoulder-regional-2026",
+   "label": "Shakespeare Over My Shoulder",
+   "model": "openai",
+   "code": "venue",
+   "detail": "ours \"African-American Shakespeare Company, San Francisco, CA\" / page \"Theater 33\""
+  },
+  {
+   "kind": "show",
+   "id": "dracula-a-feminist-revenge-fantasy-really-regional-2026",
+   "label": "Dracula: A Feminist Revenge Fantasy, Really",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2026-05-20 / page 2026-05-15"
+  },
+  {
+   "kind": "show",
+   "id": "dracula-a-feminist-revenge-fantasy-really-regional-2026",
+   "label": "Dracula: A Feminist Revenge Fantasy, Really",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-05-14, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "hedwig-and-the-angry-inch-new-regional-2026",
+   "label": "Hedwig and the Angry Inch",
+   "model": "gemini",
+   "code": "opening-date",
+   "detail": "ours 2026-05-18 / page 2027-07-11"
+  },
+  {
+   "kind": "show",
+   "id": "hedwig-and-the-angry-inch-new-regional-2026",
+   "label": "Hedwig and the Angry Inch",
+   "model": "gemini",
+   "code": "closing-date-missing",
+   "detail": "page 2027-08-01, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "hedwig-and-the-angry-inch-new-regional-2026",
+   "label": "Hedwig and the Angry Inch",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2027-07-09, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "hedwig-and-the-angry-inch-new-regional-2026",
+   "label": "Hedwig and the Angry Inch",
+   "model": "openai",
+   "code": "closing-date-missing",
+   "detail": "page 2026-06-14, ours empty"
   },
   {
    "kind": "review",
@@ -174,11 +198,27 @@
   },
   {
    "kind": "review",
-   "id": "rent-san-regional-2026||aliya al hassan",
-   "label": "rent-san-regional-2026 | BroadwayWorld",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
+   "id": "king-lear-oakland-regional-2026|https://www.broadwayworld.com/san-francisco/article/review-king-lear-at-z-space-20260928|steve murray",
+   "label": "King Lear | BroadwayWorld / Steve Murray",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads rave, score 81"
+  },
+  {
+   "kind": "review",
+   "id": "little-big-mouth-regional-2026|https://theatrius.com/2026/07/29/little-big-mouth-pays-tribute-to-women-artists-at-the-marsh|mary lou herlihy",
+   "label": "Little BIG Mouth | Theatrius / Mary Lou Herlihy",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "“Little BIG Mouth” —written & performed by Pamela Gaye Walker , directed by Pam Walker , at The Marsh , Berkeley ."
+  },
+  {
+   "kind": "review",
+   "id": "north-by-northwest-regional-2026|https://culturevulture.net/theater/north-by-northwest-adapted-by-emma-rice|emily s mendel",
+   "label": "North by Northwest | Culture Vulture / Emily S. Mendel",
+   "model": "gemini",
+   "code": "pre-run-date",
+   "detail": "article dated 2025, run opens 2026-09-22"
   },
   {
    "kind": "coverage",
@@ -347,6 +387,142 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "TheatreStorm / Charles Kruger 2026-08-21 https://theatrestorm.com/2026/08/21/review-iphigenia-in-splott-at-shotgun-players-1-2/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Steve Murray 2026-09-03 https://www.broadwayworld.com/san-francisco-bay-area/article/Review-THE-WHITE-CHIP-at-Marin-Theatre-20260903"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Theatrius / Jenyth Jo 2026-09-05 https://theatrius.com/2026/09/05/the-white-chip-a-kaleidoscope-of-alcohol-dependence-at-marin/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Francisco Chronicle / Steven Winn 2026-09-02 https://www.sfchronicle.com/entertainment/theater/article/white-chip-marin-theatre-review-22377602.php"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "TheaterDogs / Chad Jones 2026-09-02 https://www.theaterdogs.net/reviews/recovery-with-a-twist-comedy-in-white-chip"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Steve Murray 2026-09-03 https://www.broadwayworld.com/san-francisco/article/Review-THE-WHITE-CHIP-at-Marin-Theatre-20260903"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "For All Events / Joe Cillo 2026-09-03 https://forallevents.com/reviews/the-white-chip/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Theatrius / Jenyth Jo 2026-09-05 https://theatrius.com/2026/09/05/the-white-chip-a-kaleidoscope-of-alcohol-dependence-at-marin/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Marin Independent Journal / Barry Willis 2026-09-07 https://enjoymillvalley.com/2026/09/07/marin-ij-review-marin-theatres-white-chip-brilliant-from-top-to-bottom/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Pacific Sun / Caitlin Strom-Martin 2026-09-08 https://pacificsun.com/first-step-dark-comedy-runs-at-marin-theatre/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-white-chip-regional-2026",
+   "label": "The White Chip",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage and Cinema / Chuck Louden 2026-09-11 https://stageandcinema.com/2026/09/11/the-white-chip-marin-theatre/"
+  },
+  {
+   "kind": "coverage",
+   "id": "crushing-regional-2026",
+   "label": "Crushing",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Broadway with AJ / AJ Jaffari 2026-09-12 https://broadwaywithaj.com/review-crushing-at-american-conservatory-theater/"
+  },
+  {
+   "kind": "coverage",
+   "id": "crushing-regional-2026",
+   "label": "Crushing",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Broadway with AJ / AJ Jaffari 2026-09-12 https://broadwaywithaj.com/2026/09/12/review-crushing-at-american-conservatory-theater/"
+  },
+  {
+   "kind": "coverage",
+   "id": "african-stew-regional-2026",
+   "label": "African Stew",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Steve Murray 2026-09-13 https://www.broadwayworld.com/san-francisco/article/Review-AFRICAN-STEW-at-Lorraine-Hansberry-Theatre-20260913"
+  },
+  {
+   "kind": "coverage",
+   "id": "african-stew-regional-2026",
+   "label": "African Stew",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Local News Matters / Jean Schiffman 2026-09-21 https://localnewsmatters.org/2026/09/21/review-lorraine-hansberry-theatres-african-stew-serves-up-familial-clashes-at-one-couples-dinner-party/"
+  },
+  {
+   "kind": "coverage",
+   "id": "african-stew-regional-2026",
+   "label": "African Stew",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Steve Murray 2026-09-13 https://www.broadwayworld.com/san-francisco/article/review-african-stew-at-lorraine-hansberry-theatre-20260913"
+  },
+  {
+   "kind": "coverage",
+   "id": "african-stew-regional-2026",
+   "label": "African Stew",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "48 Hills / Charles Lewis III 2026-09-16 https://48hills.org/2026/09/sf-opera-orchestra-strike-manning-african-stew-theater-reviews/"
+  },
+  {
+   "kind": "coverage",
+   "id": "african-stew-regional-2026",
+   "label": "African Stew",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Local News Matters / Jean Schiffman 2026-09-21 https://localnewsmatters.org/2026/09/21/review-lorraine-hansberry-theatres-african-stew-serves-up-familial-clashes-at-one-couples-dinner-party/"
   }
  ]
 }

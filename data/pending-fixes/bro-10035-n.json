@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-10035-n",
+  "planId": "0648ff1c-2eee-4015-b6b5-5a44960d0674",
+  "status": "applied",
+  "createdAt": "2026-12-27T06:07:40.643Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "An Act of God: remove a moved 2015 file that held the 2016 NJ.com text",
+    "steps": [
+      "BRO-10035: this file held the text of the 2016 NJ.com review, which hid that review. The Towleroad review is ingested again from its URL."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "an-act-of-god-2015/towleroad--naveen-kumar.json",
+        "description": "BRO-10035: this file held the text of the 2016 NJ.com review, which hid that review. The Towleroad review is ingested again from its URL."
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T07:11:22.493Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted an-act-of-god-2015/towleroad--naveen-kumar.json"
+    }
+  ],
+  "executedIn": "ci"
+}

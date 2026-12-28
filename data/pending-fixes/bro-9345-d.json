@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-9345-d",
+  "planId": "c85b20ee-cccd-41fc-8d1b-c20f51f7b3ed",
+  "status": "applied",
+  "createdAt": "2026-12-28T00:53:19.757Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Stop a community-theatre review counting on the 2012 Into the Woods page",
+    "steps": [
+      "URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run",
+      "URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "into-the-woods-off-broadway-2012/metrmag--kevin-t-baldwin.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "into-the-woods-off-broadway-2012/metrmag--kevin-t-baldwin.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "manual (BRO-9345): URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run",
+        "description": "URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run"
+      }
+    ]
+  },
+  "executedAt": "2026-12-28T01:41:07.267Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "into-the-woods-off-broadway-2012/metrmag--kevin-t-baldwin.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "into-the-woods-off-broadway-2012/metrmag--kevin-t-baldwin.json wrongProductionReason: null -> \"manual (BRO-9345): URL is a Bradley Playhouse (Putnam, CT) community production, not the 2012 Delacorte run\""
+    }
+  ],
+  "executedIn": "ci"
+}

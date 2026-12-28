@@ -15,7 +15,8 @@
  * Writes data/tour-tickets.json:
  *   { tours: { <id>: [{ city, start, url, onSale, todaytixId, locationId }] },
  *     regional: { <id>: { url, onSale, todaytixId, locationId } } }
- * only when the links changed. Exits 1 when every location failed.
+ * only when the links changed. Exits 1 when every location failed; links of
+ * stops and tours that are gone are still dropped then (BRO-7118).
  *
  * Usage: node scripts/fetch-tour-tickets.js [--dry-run]
  */
@@ -24,7 +25,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { TOUR_LOCATIONS, matchTourTickets, mergeTickets, matchRegionalTickets, mergeRegional } = require('./lib/todaytix-tour-tickets');
+const { TOUR_LOCATIONS, matchTourTickets, mergeTickets, pruneTicketRows, matchRegionalTickets, mergeRegional } = require('./lib/todaytix-tour-tickets');
 
 const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
@@ -81,14 +82,14 @@ async function main() {
     }
   }
   if (failed.length === Object.keys(TOUR_LOCATIONS).length) {
-    console.error('::error::every TodayTix location failed; tour ticket links left as they were');
-    process.exit(1);
+    console.error('::error::every TodayTix location failed; no new tour ticket links');
+    process.exitCode = 1;
   }
 
   const prevFile = fs.existsSync(OUT_PATH) ? JSON.parse(fs.readFileSync(OUT_PATH, 'utf8')) : {};
   const prev = { tours: prevFile.tours || {}, regional: prevFile.regional || {} };
   const next = {
-    tours: mergeTickets(prev.tours, matchTourTickets(listings, tours, schedules), failed),
+    tours: pruneTicketRows(mergeTickets(prev.tours, matchTourTickets(listings, tours, schedules), failed), tours, schedules),
     regional: mergeRegional(prev.regional, matchRegionalTickets(listings, regionalShows), failed),
   };
   for (const [id, links] of Object.entries(next.tours)) {

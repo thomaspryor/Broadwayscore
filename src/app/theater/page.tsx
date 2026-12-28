@@ -4,6 +4,7 @@ import { getAllTheaters } from '@/lib/data-core';
 import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { getTheaterAvgScore } from '@/lib/theater-avg-score';
 import TheaterIndexClient from './TheaterIndexClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 
 /** Local theater image path (Wikimedia hotlinking deprecated April 2026) */
@@ -54,7 +55,7 @@ export default function TheatersIndexPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }}
       />
       <TheaterIndexClient theaters={theaterSummaries} />
     </>

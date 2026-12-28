@@ -37,6 +37,11 @@
    "via": "baseline",
    "at": "2026-12-19"
   },
+  "broadwayworld|news.google.com": {
+   "via": "n/a",
+   "at": "2026-12-26",
+   "note": "BRO-8126: read in opening-window mode only (shows days past press night), so it has no backlog to fill. All 9 recorded firstPassMisses are already in the review corpus."
+  },
   "british-theatre|britishtheatreguide.info": {
    "via": "baseline",
    "at": "2026-12-19"
@@ -234,8 +239,9 @@
    "at": "2026-12-19"
   },
   "onceaweektheatre|onceaweektheatre.com": {
-   "via": "baseline",
-   "at": "2026-12-19"
+   "via": "lookback",
+   "at": "2026-12-25",
+   "note": "BRO-9891: 25 reviews published Mar-Oct 2026 filed by ingest-urls.yml (first run 51744070012, last 51746739438, caller bro-9891-backfill). BRO-9899: 74 West End and Off-West End reviews published April 2024 to February 2026 filed by ingest-urls.yml (first run 51823733017, last 51838623658, caller bro-9899-backfill). Posts from before April 2024 are not covered."
   },
   "one-minute-critic|1minutecritic.com": {
    "via": "baseline",
@@ -244,6 +250,11 @@
   "onin|onin.london": {
    "via": "baseline",
    "at": "2026-12-19"
+  },
+  "openingnight|openingnight.online": {
+   "via": "lookback",
+   "at": "2026-12-25",
+   "note": "BRO-9900: outlet-listing-poller.yml workflow_dispatch outlets=openingnight lookback_days=400, dispatched on landing; run URL on the card"
   },
   "operawire|operawire.com": {
    "via": "baseline",
@@ -490,6 +501,51 @@
   "whatsonstage|whatsonstage.com": {
    "via": "baseline",
    "at": "2026-12-19"
+  },
+  "bachtrack|bachtrack.com": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (iphigenie-en-tauride-english-national-opera-west-end-2026, matthew-bournes-cinderella-off-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Live feed read returned HTTP 403 with both fetchViaRss and direct-only fetchPage; successful live read remains outstanding. Archived-text production check with the poller's live/window rival pools confirms 2/2. Historical URL replay only; no review records written and no complete archive backfill claimed."
+  },
+  "cineramafilm|cineramafilm.com": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (nero-off-west-end-2026, a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Read all 10 currently available feed items with fetchViaRss, cutoff 1970-01-01, proxyRetry false (oldest dated item 2026-10-17). Archived-text production check with the poller's live/window rival pools confirms 2/2. Historical URL replay only; no review records written and no complete archive backfill claimed."
+  },
+  "the-morning-star|morningstaronline.co.uk": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (dogstar-off-west-end-2026, the-silence-and-the-noise-off-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Read all 10 currently available feed items with fetchViaRss, cutoff 1970-01-01, proxyRetry false (oldest dated item 2026-12-23). Archived-text production check with the poller's live/window rival pools confirms 1/2 (unconfirmed: the-silence-and-the-noise-off-west-end-2026). Historical URL replay only; no review records written and no complete archive backfill claimed."
+  },
+  "theatre-news|theatre-news.com": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (relative-motion-off-west-end-2026, adriana-mater-english-national-opera-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Read all 50 currently available feed items with fetchViaRss, cutoff 1970-01-01, proxyRetry false (oldest dated item 2026-06-05). Archived-text production check with the poller's live/window rival pools confirms 2/2. Historical URL replay only; no review records written and no complete archive backfill claimed."
+  },
+  "operationlivetheatre|operationlivetheatre.com": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (are-you-even-indian-off-west-end-2026, global-majority-off-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Read all 20 currently available feed items with fetchViaRss, cutoff 1970-01-01, proxyRetry false (oldest dated item 2026-09-10). Archived-text production check with the poller's live/window rival pools confirms 1/2 (unconfirmed: global-majority-off-west-end-2026). Historical URL replay only; no review records written and no complete archive backfill claimed."
+  },
+  "jolienstheatrediary|jolienstheatrediary.com": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (pride-bridge-theatre-off-west-end-2026, private-jones-off-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Read all 63 currently available feed items across the primary feed and three no-paid older pages with fetchViaRss, cutoff 1970-01-01, proxyRetry false (oldest dated item 2025-10-01). Archived-text production check with the poller's live/window rival pools confirms 2/2. Historical URL replay only; no review records written and no complete archive backfill claimed."
+  },
+  "closeupculture|closeupculture.com": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (fly-you-fools-off-west-end-2026, the-little-match-girl-off-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Read all 10 currently available feed items with fetchViaRss, cutoff 1970-01-01, proxyRetry false (oldest dated item 2026-12-21). Archived-text production check with the poller's live/window rival pools confirms 2/2. Historical URL replay only; no review records written and no complete archive backfill claimed."
+  },
+  "chortle|chortle.co.uk": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (fourteen-again-off-west-end-2026, bill-bailey-vaudevillean-off-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Read all 3 currently available feed items with fetchViaRss, cutoff 1970-01-01, proxyRetry false (oldest dated item 2026-12-23). Archived-text production check with the poller's live/window rival pools confirms 1/2 (unconfirmed: fourteen-again-off-west-end-2026). Historical URL replay only; no review records written and no complete archive backfill claimed."
+  },
+  "liftedleg|liftedleg.com": {
+   "via": "replay",
+   "at": "2026-12-25",
+   "note": "BRO-9903: replayed 2 recorded firstPassMisses (the-little-match-girl-off-west-end-2026, matthew-bournes-cinderella-off-west-end-2026), all already present in the review corpus. New opening-window strategy and URL filter accept 2/2. Read all 10 currently available feed items with fetchViaRss, cutoff 1970-01-01, proxyRetry false (oldest dated item 2026-11-20). Archived-text production check with the poller's live/window rival pools confirms 2/2. Historical URL replay only; no review records written and no complete archive backfill claimed."
   }
  }
 }

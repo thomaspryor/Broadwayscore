@@ -10,6 +10,7 @@ import { getTierMarket } from '@/lib/market-utils';
 import { useMemo } from 'react';
 import { Modal, ModalCloseButton, ScoreBadge } from '@/components/show-cards';
 import { Poster } from '@/components/user/upcoming-cards';
+import { showStatusLabel } from '@/lib/show-status-label';
 import MiniStars from '@/components/user/Stars';
 import type { UserReview } from '@/types/user';
 import type { StatsShow } from '@/lib/stats-ui/bundle';
@@ -110,7 +111,7 @@ export default function StatsDrilldown({
               const subtitle =
                 row.kind === 'review'
                   ? [show?.venue, formatDateSeen(row.review.date_seen)].filter(Boolean).join(' · ')
-                  : [show?.venue, show?.status === 'previews' ? 'In previews' : show?.status === 'open' ? 'Now playing' : 'Closed']
+                  : [show?.venue, showStatusLabel(show?.status, 'sentence')]
                       .filter(Boolean)
                       .join(' · ');
               const score = payload.scoreOverrides?.[showId] ?? show?.compositeScore ?? null;

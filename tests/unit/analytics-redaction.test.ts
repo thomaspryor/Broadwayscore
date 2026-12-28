@@ -198,6 +198,7 @@ test('email settings and unsubscribe links: address and token never reach analyt
   // Reversed order and the unsubscribe page's email= param.
   assert.equal(redactPrivateShareUrl('/email-settings?t=tok&e=a@b.co'), '/email-settings?t=:redacted&e=:redacted');
   assert.equal(redactPrivateShareUrl('/unsubscribe?email=a@b.co&market=west-end'), '/unsubscribe?email=:redacted&market=west-end');
+  assert.equal(redactPrivateShareUrl('/unfollow?email=a%40b.co&show=x-2026'), '/unfollow?email=:redacted&show=x-2026');
   // The settings page's own API calls (Sentry fetch breadcrumbs).
   assert.equal(redactPrivateShareUrl('/api/email-prefs?e=a%40b.co&t=tok'), '/api/email-prefs?e=:redacted&t=:redacted');
   // Other pages keep their e/t params (too generic to strip site-wide).

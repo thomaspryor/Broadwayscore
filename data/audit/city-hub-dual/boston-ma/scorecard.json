@@ -1,32 +1,32 @@
 {
  "city": "boston-ma",
- "today": "2026-12-16",
+ "today": "2026-12-22",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 19,
+  "shows": 23,
   "images": 0,
-  "publishedReviews": 131,
+  "publishedReviews": 151,
   "excludedFiles": 0,
-  "reviewsWithoutText": 27,
+  "reviewsWithoutText": 29,
   "tourStops": 0,
-  "coverageShows": 15,
+  "coverageShows": 18,
   "totalShows": 63,
-  "totalPublished": 210
+  "totalPublished": 213
  },
- "flaggedByGemini": 20,
- "flaggedByOpenAI": 25,
+ "flaggedByGemini": 22,
+ "flaggedByOpenAI": 29,
  "flaggedLocalChecks": 5,
- "flaggedAny": 34,
- "flaggedByBoth": 16,
- "triagedItems": 9,
+ "flaggedAny": 38,
+ "flaggedByBoth": 18,
+ "triagedItems": 10,
  "confirmed": 3,
- "falsePositives": 6,
+ "falsePositives": 7,
  "fixed": 3,
  "remaining": [],
- "untriaged": 34,
+ "untriaged": 38,
  "flags": [
   {
    "kind": "show",
@@ -125,6 +125,38 @@
    "detail": "page 2026-07-17, ours empty"
   },
   {
+   "kind": "show",
+   "id": "all-my-sons-regional-2026",
+   "label": "All My Sons",
+   "model": "gemini",
+   "code": "opening-date",
+   "detail": "ours 2026-09-18 / page 2026-09-30"
+  },
+  {
+   "kind": "show",
+   "id": "all-my-sons-regional-2026",
+   "label": "All My Sons",
+   "model": "gemini",
+   "code": "closing-date",
+   "detail": "ours 2026-10-18 / page 2026-10-25"
+  },
+  {
+   "kind": "show",
+   "id": "all-my-sons-regional-2026",
+   "label": "All My Sons",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2026-09-18 / page 2026-09-30"
+  },
+  {
+   "kind": "show",
+   "id": "all-my-sons-regional-2026",
+   "label": "All My Sons",
+   "model": "openai",
+   "code": "closing-date",
+   "detail": "ours 2026-10-18 / page 2026-10-25"
+  },
+  {
    "kind": "review",
    "id": "1972-regional-2026|https://themusicaltheatrereport.com/2026/11/08/1972-wanted-and-more|ben west",
    "label": "1972 | Musical Theatre Report / Ben West",
@@ -139,22 +171,6 @@
    "model": "openai",
    "code": "non-review:roundup",
    "detail": "The piece calls 1972 'a very poor piece of theatre' but suggests it could improve with rewriting and restaging."
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-for-the-birds-regional-2026|https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds|joanne chang",
-   "label": "A Christmas for the Birds | Boston Globe / Joanne Chang",
-   "model": "gemini",
-   "code": "byline",
-   "detail": "ours \"Joanne Chang\" / article \"Chris Vognar\""
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-for-the-birds-regional-2026|https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds|joanne chang",
-   "label": "A Christmas for the Birds | Boston Globe / Joanne Chang",
-   "model": "openai",
-   "code": "byline",
-   "detail": "ours \"Joanne Chang\" / article \"Chris Vognar\""
   },
   {
    "kind": "review",
@@ -258,7 +274,7 @@
    "label": "Frozen | Rachel Reviews Theatre / null",
    "model": "gemini",
    "code": "wrong-production",
-   "detail": "Such is the case with Heritage Theatre's new production of Frozen... It is worth supporting if you are up in Northern Utah looking for quality family theater."
+   "detail": "Such is the case with Heritage Theatre's new production of Frozen... if you are up in Northern Utah looking for quality family theater."
   },
   {
    "kind": "review",
@@ -299,6 +315,22 @@
    "model": "openai",
    "code": "score-vs-text",
    "detail": "text reads rave, score 79"
+  },
+  {
+   "kind": "review",
+   "id": "peter-pan-goes-wrong-regional-2026|https://www.bostonglobe.com/2026/11/23/arts/peter-pan-goes-wrong|garrett m graff",
+   "label": "Peter Pan Goes Wrong | Boston Globe / Garrett M. Graff",
+   "model": "gemini",
+   "code": "byline",
+   "detail": "ours \"Garrett M. Graff\" / article \"Don Aucoin\""
+  },
+  {
+   "kind": "review",
+   "id": "peter-pan-goes-wrong-regional-2026|https://www.bostonglobe.com/2026/11/23/arts/peter-pan-goes-wrong|garrett m graff",
+   "label": "Peter Pan Goes Wrong | Boston Globe / Garrett M. Graff",
+   "model": "openai",
+   "code": "byline",
+   "detail": "ours \"Garrett M. Graff\" / article \"Don Aucoin\""
   },
   {
    "kind": "review",
@@ -595,6 +627,62 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "BroadwayWorld / R. Scott Reedy 2026-11-25 https://www.broadwayworld.com/boston/article/Review-A-Gripping-THE-GETAWAY-DRIVER-at-Central-Square-Theater-20261125"
+  },
+  {
+   "kind": "coverage",
+   "id": "peter-pan-goes-wrong-regional-2026",
+   "label": "Peter Pan Goes Wrong",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Poplar Review / The Poplar Review 2026-11-21 https://thepoplarreview.substack.com/p/big-laughs-and-loose-planks-peter"
+  },
+  {
+   "kind": "coverage",
+   "id": "peter-pan-goes-wrong-regional-2026",
+   "label": "Peter Pan Goes Wrong",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "On Boston Stages / Rich Fahey 2026-11-23 https://onbostonstages.blog/2026/11/23/lyric-stages-peter-pan-is-so-bad-its-wonderful/"
+  },
+  {
+   "kind": "coverage",
+   "id": "adia-and-clora-snatch-joy-regional-2026",
+   "label": "Adia & Clora Snatch Joy",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / R. Scott Reedy 2026-12-12 https://www.broadwayworld.com/boston/article/Review-The-Huntingtons-ADIA-CLORA-SNATCH-JOY-Brings-Ufot-Family-Cycle-to-a-Glorious-Close-20261212"
+  },
+  {
+   "kind": "coverage",
+   "id": "adia-and-clora-snatch-joy-regional-2026",
+   "label": "Adia & Clora Snatch Joy",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "The Theater Mirror / Shelley A. Sackett 2026-12-10 https://www.theatermirror.net/the-huntingtons-adia-clora-snatch-joy-connects-the-dots-in-the-ufot-familys-100-year-saga/"
+  },
+  {
+   "kind": "coverage",
+   "id": "adia-and-clora-snatch-joy-regional-2026",
+   "label": "Adia & Clora Snatch Joy",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Theater Mirror / Shelley A. Sackett 2026-12-10 https://www.theatermirror.net/the-huntingtons-adia-clora-snatch-joy-connects-the-dots-in-the-ufot-familys-100-year-saga/"
+  },
+  {
+   "kind": "coverage",
+   "id": "adia-and-clora-snatch-joy-regional-2026",
+   "label": "Adia & Clora Snatch Joy",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / R. Scott Reedy 2026-12-12 https://www.broadwayworld.com/boston/article/Review-The-Huntingtons-ADIA-CLORA-SNATCH-JOY-Brings-Ufot-Family-Cycle-to-a-Glorious-Close-20261212"
+  },
+  {
+   "kind": "coverage",
+   "id": "a-christmas-carol-a-musical-ghost-story-regional-2026",
+   "label": "A CHRISTMAS CAROL A Musical Ghost Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "On Boston Stages / Rich Fahey 2026-12-09 https://onbostonstages.blog/2026/12/09/young-professionals-are-vital-to-nsmts-carol/"
   }
  ]
 }

@@ -39,9 +39,16 @@ const CLOUD_FETCH_TIMEOUT_MS = 40000;
  * cached ref (whatever was last fetched) is strictly better than hanging.
  */
 function fetchOriginMain(repoDir, execFn = execFileSync, timeoutMs = FETCH_TIMEOUT_MS) {
+  // BRO-10034: catching up a two-week-old shallow clone downloads every old file version (14 min measured, so each
+  // 5-min attempt was killed and began again from zero). Without old file contents it is seconds; the merge then
+  // fetches only the files it needs. Never --depth: that loses the history the "nothing local is lost" check reads.
+  let shallow = false;
+  try {
+    shallow = String(execFn('git', ['-C', repoDir, 'rev-parse', '--is-shallow-repository'], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] })).trim() === 'true';
+  } catch { /* plain fetch */ }
   try {
     // unbounded-fetch-ok: session-start refresh of one ref with a hard timeout (never a workflow checkout step); it only ever deepens a clone the session already has
-    execFn('git', ['-C', repoDir, 'fetch', 'origin', '+refs/heads/main:refs/remotes/origin/main', '-q'], {
+    execFn('git', ['-C', repoDir, 'fetch', ...(shallow ? ['--filter=blob:none'] : []), 'origin', '+refs/heads/main:refs/remotes/origin/main', '-q'], {
       timeout: timeoutMs,
       stdio: 'ignore',
     });
@@ -375,6 +382,10 @@ function trySyncCodeCheckout({ repoDir, behind, ahead, execFn = execFileSync, en
   if (env.CODE_SYNC_DISABLED === '1') return no('disabled (CODE_SYNC_DISABLED=1)');
   if (!(behind > 0)) return no('not behind origin/main');
   const alreadyLanded = ahead > 0;
+  if (alreadyLanded && historySplit(git)) {
+    const bgPid = startBackground(repoDir);
+    return { ...no(`this shallow clone shares no commit with origin/main${bgPid ? `; background catch-up started, pid ${bgPid}` : ''}`), bgPid };
+  }
   let branch = '';
   try {
     branch = git(['symbolic-ref', '-q', 'HEAD']);
@@ -393,7 +404,7 @@ function trySyncCodeCheckout({ repoDir, behind, ahead, execFn = execFileSync, en
   // are re-read. If main deleted a script this session still has registered,
   // its wrapper skips it ("Hook script missing") and that gate is off for the session.
   const missing = liveRegisteredHookScripts(repoDir, git).filter((p) => {
-    try { git(['cat-file', '-e', `${REMOTE_MAIN}:${p}`]); return false; } catch { return true; }
+    try { return !git(['ls-tree', REMOTE_MAIN, '--', p]); } catch { return true; } // reads the tree only: a blobless clone would download each file for cat-file
   });
   if (missing.length) return no(`origin/main removes registered hook script(s): ${missing.join(', ')}`);
 
@@ -491,10 +502,32 @@ function bgLockPath(repoDir) {
   const key = require('crypto').createHash('sha1').update((() => { try { return fs.realpathSync(String(repoDir)); } catch { return String(repoDir); } })()).digest('hex').slice(0, 8);
   return bgPath('CODE_CHECKOUT_BG_LOCK', `/tmp/code-checkout-bg-sync-${key}.lock`);
 }
-const BG_LOCK_STALE_MS = 90 * 60 * 1000;
+// Longer than any one step between heartbeats; a killed job (its lock is left behind) blocks one 30-min round, not three (BRO-10034).
+const BG_LOCK_STALE_MS = 30 * 60 * 1000;
 /** BRO-7789: true while a background catch-up holds a fresh lock for this checkout; a compact sync then stays out of its way. */
 function backgroundSyncRunning(repoDir) {
   try { return Date.now() - require('fs').statSync(bgLockPath(repoDir)).mtimeMs < BG_LOCK_STALE_MS; } catch { return false; }
+}
+
+/**
+ * BRO-10034: a shallow clone whose main was once fetched with --depth holds two pieces of history that do not meet, so
+ * HEAD looks "ahead" of main and every sync refuses. Fetch the commits between them. The date is the oldest commit
+ * the clone was cut at, less a day, so no history already here is dropped.
+ */
+function historySplit(git) {
+  try { if (git(['rev-parse', '--is-shallow-repository']) !== 'true') return false; } catch { return false; }
+  try { git(['merge-base', 'HEAD', REMOTE_MAIN]); return false; } catch { return true; }
+}
+function joinShallowHistory(repoDir, git, log, timeoutMs) {
+  try {
+    if (!historySplit(git)) return;
+    const p = git(['rev-parse', '--git-path', 'shallow']);
+    const cuts = require('fs').readFileSync(require('path').resolve(repoDir, p), 'utf8').split('\n').filter(Boolean);
+    const oldest = Math.min(...git(['log', '--no-walk', '--format=%ct', ...cuts]).split('\n').map(Number));
+    if (!(oldest > 0)) return;
+    git(['fetch', '--filter=blob:none', `--shallow-since=${oldest - 86400}`, 'origin', '+refs/heads/main:refs/remotes/origin/main', '-q'], timeoutMs); // unbounded-fetch-ok: bounded by date and timeout
+    log('fetched the history between this checkout and main');
+  } catch (e) { log(`could not join shallow history: ${String(e.message).split('\n')[0]}`); }
 }
 
 function backgroundCatchUp({ repoDir, expectHead = null, execFn = execFileSync, sleepFn = null, attempts = BG_ATTEMPTS,
@@ -517,11 +550,12 @@ function backgroundCatchUp({ repoDir, expectHead = null, execFn = execFileSync, 
   let head;
   try { head = git(['rev-parse', 'HEAD']); } catch (e) { return no(`could not read HEAD: ${String(e.message).split('\n')[0]}`); }
   if (expectHead && head !== expectHead) return no('HEAD moved since startup (the session is working in this checkout)');
+  joinShallowHistory(repoDir, git, log, fetchTimeoutMs);
   const { behind, ahead } = getBehindAheadCounts(repoDir, REMOTE_MAIN, execFn);
   if (!(behind > 0)) return no('already current');
   // Share the foreground proof and safety checks; never back up or clear
   // uncommitted edits on a diverged branch before deciding it already landed.
-  if (ahead > 0) return trySyncCodeCheckout({ repoDir, behind, ahead, execFn, env, syncTimeoutMs });
+  if (ahead > 0) return trySyncCodeCheckout({ repoDir, behind, ahead, execFn, env, syncTimeoutMs, startBackground: () => null });
   // Data files are handled by the backup below; any other dirty tracked file must be explained by origin/main or it refuses.
   const healedBg = reconcileInterruptedFastForward({ repoDir, execFn, timeoutMs: syncTimeoutMs, ignore: (p) => p.startsWith('data/') });
   const healedBgCount = (healedBg.reverted || 0) + (healedBg.removed || 0);
@@ -599,7 +633,7 @@ function startBackgroundSync(repoDir, { spawnFn = null, expectHead = null } = {}
   } catch { return null; }
 }
 
-/** Process entry for `--bg-sync <repoDir> [expectHead]`: one job per checkout (mkdir lock, heartbeat, stale after 90 min without a heartbeat). */
+/** Process entry for `--bg-sync <repoDir> [expectHead]`: one job per checkout (mkdir lock, heartbeat, stale after 30 min without a heartbeat). */
 function runBackgroundSyncMain(argv) {
   const fs = require('fs');
   const logPath = bgPath('CODE_CHECKOUT_BG_LOG', '/tmp/code-checkout-bg-sync.log');

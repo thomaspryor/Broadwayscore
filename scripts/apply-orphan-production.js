@@ -28,10 +28,12 @@ const { orphanSpecIdProblem } = require('./lib/show-id-market-suffix');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
+const { restoreBodyAfterMove } = require('./lib/quarantine-body');
+const { computeFingerprint } = require('./lib/fingerprint-memo');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const L = require('./lib/orphan-production-clusters');
-const { sanitizeVenueForWrite } = require('./lib/venue-classification');
-const { setSynopsis } = require('./lib/synopsis-source');
+// BRO-9657: entryFrom moved to a lib so its fields are tested by requiring the real function.
+const { entryFrom } = require('./lib/orphan-production-entry');
 
 const ARGV = process.argv.slice(2);
 const specPath = ARGV.find((a) => !a.startsWith('--'));
@@ -43,43 +45,6 @@ const DRY = ARGV.includes('--dry-run');
 const specs = JSON.parse(fs.readFileSync(specPath, 'utf8'));
 const SHOWS_FILE = process.env.SHOWS_FILE || path.join(os.homedir(), 'broadway-scorecard-data', 'shows.json');
 const guard = createShowsWriteGuard(SHOWS_FILE);
-
-function entryFrom(s, takenSlugs = new Set()) {
-  const west = s.market === 'west-end';
-  return {
-    id: s.id,
-    title: s.title,
-    // BRO-7959: a sibling run can already own the year-stripped slug (alice-in-wonderland-west-end); validate-data fails on dupes.
-    slug: takenSlugs.has(s.id.replace(/-\d{4}$/, '')) ? s.id : s.id.replace(/-\d{4}$/, ''),
-    venue: sanitizeVenueForWrite(s.venue),
-    openingDate: s.openingDate,
-    closingDate: s.closingDate || null,
-    status: s.closingDate && s.closingDate < new Date().toISOString().slice(0, 10) ? 'closed' : 'open',
-    type: s.type,
-    isRevival: !!s.isRevival,
-    runtime: null,
-    intermissions: null,
-    images: { thumbnail: null, poster: null, hero: null },
-    ...setSynopsis({}, s.synopsis || null, 'manual'),
-    ageRecommendation: null,
-    previewsStartDate: s.previewsStartDate || null,
-    tags: s.isRevival ? ['revival'] : [],
-    theaterAddress: null,
-    ticketLinks: [],
-    cast: [],
-    creativeTeam: [],
-    category: west ? (s.category || 'off-west-end') : (s.category || 'off-broadway'),
-    market: west ? 'west-end' : 'broadway',
-    season: s.season || null,
-    openingDateSource: s.openingDateSource || 'orphan-cluster-bro-7929',
-    discoverySource: 'orphan-cluster-bro-7929',
-    discoveredAt: new Date().toISOString(),
-    evidenceUrls: s.evidenceUrls || [],
-    provisional: true,
-    // BRO-7959: a transfer of the same title (new venue, later dates) trips the duplicate-row guard; name the sibling run.
-    ...(s.distinctFrom && s.distinctFrom.length ? { distinctFrom: s.distinctFrom } : {}),
-  };
-}
 
 if (ARGV.includes('--add')) {
   const data = guard.loadShows();
@@ -121,9 +86,10 @@ if (ARGV.includes('--rehome')) {
   // BRO-7959: a flagged copy whose URL is already live (unflagged) on another show is a duplicate, not a hidden review;
   // moving it would create two live copies of one review.
   const liveUrls = new Set();
+  const liveTexts = new Set();
   for (const host of listShowDirs(dir, { silent: true, skipHolding: true })) {
     for (const f of fs.readdirSync(path.join(dir, host)).filter((x) => x.endsWith('.json'))) {
-      try { const j = JSON.parse(fs.readFileSync(path.join(dir, host, f), 'utf8')); if (j.url && !j.wrongProduction && !j.wrongShow && !j.duplicateOf) liveUrls.add(L.urlKey(j.url)); } catch { /* unreadable file: not live */ }
+      try { const j = JSON.parse(fs.readFileSync(path.join(dir, host, f), 'utf8')); if (!L.heldAsOtherProduction(j) && !j.wrongShow && !j.duplicateOf) { if (j.url) liveUrls.add(L.urlKey(j.url)); if (j.fullText) liveTexts.add(computeFingerprint(j.fullText)); } } catch { /* unreadable file: not live */ }
     }
   }
   for (const s of specs) {
@@ -146,7 +112,7 @@ if (ARGV.includes('--rehome')) {
       for (const f of fs.readdirSync(path.join(dir, host)).filter((x) => x.endsWith('.json'))) {
         const p = path.join(dir, host, f);
         let j; try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { continue; }
-        if (!j.wrongProduction || j.wrongShow || j.duplicateOf) continue;
+        if (!L.heldAsOtherProduction(j) || j.wrongShow || j.duplicateOf) continue;
         const ms = L.reviewDateMs(j);
         if (!ms || ms < lo || ms > hi) continue;
         if (L.isCrossMarketNote(j)) continue; // tour / fringe / cross-market: not this run
@@ -174,6 +140,8 @@ if (ARGV.includes('--rehome')) {
         d.reroutedAt = new Date().toISOString();
         d.showId = s.id;
         d.showTitle = s.title;
+        const parked = d.wrongFullText ? computeFingerprint(d.wrongFullText) : null;
+        if (!liveTexts.has(parked) && restoreBodyAfterMove(d, d.reroutedAt)) liveTexts.add(parked); // a second copy of a live text would drop one of the two
         if (!DRY) {
           fs.writeFileSync(dest, JSON.stringify(d, null, 2) + '\n');
           fs.unlinkSync(p);
@@ -183,5 +151,7 @@ if (ARGV.includes('--rehome')) {
     }
     report[s.id] = { moved, dupeLeft, rejected, heldLeft };
     console.log(`${DRY ? 'DRY ' : ''}${s.id}: moved=${moved} duplicatesLeftOnHosts=${dupeLeft} rejected(market/venue)=${rejected} heldApprovedFix=${heldLeft}`);
+    // BRO-9657: one machine-readable line per spec for scripts/auto-draft-orphan-productions.js.
+    console.log(`REHOME_RESULT ${JSON.stringify({ id: s.id, moved, dupeLeft, rejected, heldLeft, dry: DRY })}`);
   }
 }

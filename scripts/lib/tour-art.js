@@ -20,8 +20,10 @@
  * Pure: no I/O.
  */
 
-const { matchTourTickets } = require('./todaytix-tour-tickets');
+const { matchTourTickets, stopLocations } = require('./todaytix-tour-tickets');
 const { parseDateRange, FOOTNOTE_MARKS } = require('./tour-schedule');
+const { SAME_PRODUCTION_YEARS, isTourShow } = require('./tour-family');
+const { normalizeMezzTitle, mezzDateMs, sourceBase } = require('./image-source-match');
 
 // TodayTix fills a listing it has no art for with a "Coming soon" card. All
 // three file names below are that card (checked 2026-10-05: NORAM_480x720.jpg
@@ -197,6 +199,58 @@ function cropAllowed(tour) {
   return !(tour.images || {}).thumbnail;
 }
 
+const hasAnyArt = tour => ['poster', 'thumbnail', 'hero'].some(k => Boolean((tour.images || {})[k]));
+
+/**
+ * Does the daily run look for this tour's art? Every running or upcoming tour,
+ * and a closed one that shows no art at all: tours are also created after they
+ * closed (create-tour-entries.js), and the page audit's poster-missing asks
+ * for art whatever the status (BRO-10009). A closed tour that already shows
+ * something is left alone.
+ */
+function wantsArtSearch(tour) {
+  return tour.status !== 'closed' || !hasAnyArt(tour);
+}
+
+/** The tours one run looks at: those wantsArtSearch picks (or just `only`) with a role still open. */
+function artSearchTours(shows, { only = null, fileExists } = {}) {
+  return (shows || []).filter(s => isTourShow(s) && (only ? s.id === only : wantsArtSearch(s)) && rolesNeeded(s, fileExists).length);
+}
+
+/**
+ * Was there enough to search that finding nothing is a real answer? A running
+ * tour with no stops yet is asked again when its schedule arrives; a closed
+ * one gets no more stops, so it takes the fallbacks and the backoff now.
+ */
+function searchIsConclusive(tour, stops) {
+  return (stops || []).length > 0 || tour.status === 'closed';
+}
+
+/**
+ * Last resort for a tour showing no art whose own engagements and parent gave
+ * none (BRO-10009): the poster of its title's Broadway run from the Mezzanine
+ * cache, for a Broadway run we do not track. Only a run that opened within
+ * SAME_PRODUCTION_YEARS before the tour launched, so an older production of
+ * the title never lends its art; an undated run proves nothing and is skipped.
+ * Closed tours only: the file is archived as the tour's own, which would end
+ * the search for a running tour whose presenters have yet to post its art.
+ * @param {Array<{name, artUrl, isBroadway, openedAt}>} records data/mezzanine-image-cache.json records
+ * @returns {Array<{url, ref}>} nearest run first
+ */
+function broadwayRunArt(tour, records) {
+  const launch = Date.parse(tour.openingDate || '');
+  // noParentArtFallback: another performer is on the road (tour-family.js tourFallbackArt).
+  if (tour.status !== 'closed' || hasAnyArt(tour) || Number.isNaN(launch) || tour.noParentArtFallback === true) return [];
+  const title = normalizeMezzTitle(String(tour.title || ''));
+  const refused = new Set((tour.rejectedImageUrls || []).map(sourceBase));
+  return (records || [])
+    .filter(r => r && r.name && r.artUrl && r.isBroadway === true && normalizeMezzTitle(r.name) === title && !refused.has(sourceBase(r.artUrl)))
+    .map(r => ({ r, opened: mezzDateMs(r.openedAt) }))
+    .filter(({ opened }) => opened != null && opened <= launch && launch - opened <= SAME_PRODUCTION_YEARS * 365 * 86400000)
+    .sort((a, b) => b.opened - a.opened)
+    .map(({ r, opened }) => ({ url: r.artUrl, ref: `mezzanine: ${r.theater || 'Broadway'} ${new Date(opened).toISOString().slice(0, 10)}` }));
+}
+
 const RETRY_DAYS = 7;
 
 /** A tour whose last search found nothing is searched again after RETRY_DAYS. */
@@ -209,13 +263,71 @@ function retryDue(attempt, now = new Date()) {
 /**
  * What a finished search does to a tour's backoff record: 'clear' when every
  * needed role was written, 'keep' (try again next run) when nothing was really
- * searched or Gemini errored, else 'backoff' for RETRY_DAYS. Partial, refused
+ * searched or an outage may have hidden art, else 'backoff' for RETRY_DAYS. Partial, refused
  * and placeholder-only outcomes back off too: each search is ~30 Gemini calls.
  */
 function attemptAction({ need, written = [], searched, transient }) {
   if (need.length && need.every(r => written.includes(r))) return 'clear';
   if (transient || !searched) return 'keep';
   return 'backoff';
+}
+
+/**
+ * An outage, not an answer: no HTTP status at all (timeout, network), 429 or
+ * 5xx. A 403 or 404 is the answer, and so is a domain that does not exist, a
+ * bad certificate or a malformed URL (fetch puts those in `cause.code`): asking
+ * daily would spend the search's Gemini calls on it forever. A DNS server that
+ * did not answer (EAI_AGAIN) is an outage.
+ */
+const DEAD_ADDRESS = /^(ENOTFOUND|ERR_INVALID_URL)$|CERT|UNABLE_TO_VERIFY_LEAF_SIGNATURE/;
+function isTemporaryFetchError(e) {
+  if ([e && e.code, e && e.cause && e.cause.code].some(c => DEAD_ADDRESS.test(String(c || '')))) return false;
+  const m = /^HTTP (\d{3})/.exec(String((e && e.message) || ''));
+  return !m || m[1] === '429' || m[1][0] === '5';
+}
+
+/**
+ * One slow or throttled host among several says nothing about the rest: only
+ * when every request of a search failed temporarily is it our outage.
+ * @param {Array<Error|null>} outcomes one per request, null when it worked
+ */
+function allTemporarilyDown(outcomes) {
+  return outcomes.length > 0 && outcomes.every(e => e !== null && isTemporaryFetchError(e));
+}
+
+/** Could a TodayTix metro that did not answer have listed this tour's art? */
+function outageCouldHideArt(stops, failedLocations) {
+  return stopLocations(stops).some(id => (failedLocations || []).map(Number).includes(id));
+}
+
+/**
+ * Did the last search end with nothing usable? 'refused' and 'placeholder' are
+ * a search that found only art we may not show, the same dead end as 'none'
+ * for the page audit (BRO-7118). 'partial' found something.
+ */
+function searchCameUpEmpty(attempt) {
+  return ['none', 'refused', 'placeholder'].includes((attempt || {}).result);
+}
+
+// Runs in a row an outage may stand in the way before the search counts as
+// done anyway: one host that always answers 500 would otherwise keep a tour
+// searching daily and reported as poster-missing for good (BRO-7118).
+const MAX_OUTAGE_RUNS = 3;
+
+/**
+ * A tour's record in data/tour-art-attempts.json after a search, or null for
+ * none. An outage changes nothing but its count until MAX_OUTAGE_RUNS in a
+ * row; from then on it backs off like any finished search, weekly, until a
+ * search runs clean. Pure.
+ */
+function nextAttempt(prev, { need, written, searched, transient, result, now = new Date() }) {
+  const action = attemptAction({ need, written, searched, transient });
+  if (action === 'clear') return null;
+  const done = { triedAt: now.toISOString(), result };
+  if (action === 'backoff') return done;
+  if (!transient || !searched) return prev || null;
+  const outageRuns = Math.min(((prev && prev.outageRuns) || 0) + 1, MAX_OUTAGE_RUNS);
+  return outageRuns >= MAX_OUTAGE_RUNS ? { ...done, outageRuns } : { ...prev, outageRuns };
 }
 
 const ownPath = (tour, v) => typeof v === 'string' && v.startsWith(`/images/shows/${tour.id}/`);
@@ -250,6 +362,10 @@ function archivedUnreferenced(tour, fileExists, sourceEntry) {
 }
 
 module.exports = {
+  wantsArtSearch,
+  artSearchTours,
+  searchIsConclusive,
+  broadwayRunArt,
   archivedUnreferenced,
   isPlaceholderUrl,
   todaytixArt,
@@ -258,7 +374,13 @@ module.exports = {
   rolesForSize,
   rolesNeeded,
   attemptAction,
+  nextAttempt,
+  MAX_OUTAGE_RUNS,
   retryDue,
+  searchCameUpEmpty,
+  isTemporaryFetchError,
+  allTemporarilyDown,
+  outageCouldHideArt,
   RETRY_DAYS,
   landscapeCroppable,
   cropAllowed,

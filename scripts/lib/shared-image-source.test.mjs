@@ -244,6 +244,8 @@ test('isShoppingSource: shops match on the bare domain as well as the URL (BRO-5
   assert.equal(isShoppingSource('https://i.pinimg.com/736x/a/b.jpg'), true);
   assert.equal(isShoppingSource('redbubble.com', 'https://www.redbubble.com/i/poster/x'), true);
   // IMDb's image CDN and ordinary theatre pages are not shops.
+  // A photo agency sells the picture too: the page can be Alamy's while Google serves the thumbnail.
+  assert.equal(isShoppingSource('www.alamy.com', 'https://www.alamy.com/x.html', 'https://encrypted-tbn0.gstatic.com/images?q=1'), true);
   assert.equal(isShoppingSource('https://m.media-amazon.com/images/M/x.jpg'), false);
   assert.equal(isShoppingSource('https://www.oldvictheatre.com/whats-on/2019/noises-off'), false);
   assert.equal(isShoppingSource('playbill.com', 'https://playbill.com/article/amazon-review'), false);

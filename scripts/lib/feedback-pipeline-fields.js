@@ -216,7 +216,8 @@ function buildShowSnapshot(show) {
 
 // BRO-7252: closingExtensions value check. An array (oldest first) of
 // {announcedAt: YYYY-MM-DD|null, from: YYYY-MM-DD|null, to: YYYY-MM-DD, source: string|null};
-// each `to` is later than its `from` and than the previous entry's `to`.
+// each `to` is later than its `from` and than the previous entry's `to`, unless the run was cut
+// short in between (`from` is before that previous `to`) and then extended again (BRO-9963).
 function closingExtensionsValueProblem(v) {
   if (!Array.isArray(v)) return 'closingExtensions: newValue must be an array';
   const iso = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -229,7 +230,7 @@ function closingExtensionsValueProblem(v) {
     if (e.from != null && !iso(e.from)) return `closingExtensions[${i}].from: must be YYYY-MM-DD or null`;
     if (!iso(e.to)) return `closingExtensions[${i}].to: must be YYYY-MM-DD`;
     if (e.from != null && e.to <= e.from) return `closingExtensions[${i}]: to (${e.to}) must be later than from (${e.from})`;
-    if (prevTo && e.to <= prevTo) return `closingExtensions[${i}]: to (${e.to}) must be later than the previous entry's to (${prevTo})`;
+    if (prevTo && e.to <= prevTo && !(e.from != null && e.from < prevTo)) return `closingExtensions[${i}]: to (${e.to}) must be later than the previous entry's to (${prevTo})`;
     if (e.source != null && typeof e.source !== 'string') return `closingExtensions[${i}].source: must be a string or null`;
     prevTo = e.to;
   }
@@ -440,7 +441,33 @@ function isIsoDay(v) {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
 
+/**
+ * Why the unattended auto-fix may not write `next` over `current`, or null. The value comes from a
+ * model that read a stranger's message, so it must keep the field's type and cannot bring in markup,
+ * a web address or control characters the current value does not have.
+ */
+function unsafeNewValue(next, current) {
+  if (next === null || next === undefined || typeof next === 'object') return 'a new value must be plain text, a number or true/false';
+  if (current !== null && current !== undefined && typeof next !== typeof current) return `the new value is a ${typeof next}, the current one a ${typeof current}`;
+  if (typeof next !== 'string') return null;
+  const had = typeof current === 'string' ? current : '';
+  if (/[<>]/.test(next) && !/[<>]/.test(had)) return 'the new value contains markup';
+  if (/(?:(?:java|vb)script:|data:\S)/i.test(next)) return 'the new value contains a script address';
+  if (/(?:https?:|www\.)/i.test(next) && !/(?:https?:|www\.)/i.test(had)) return 'the new value contains a web address';
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(next)) return 'the new value contains control characters';
+  if (next.length > Math.max(3000, had.length * 2)) return 'the new value is far longer than the field';
+  return null;
+}
+
+/** Why a string cannot be a person's name in awards data, or null. */
+function personNameProblem(name) {
+  return typeof name === 'string' && /^\p{L}[\p{L}\p{M} .,'’()&-]{1,79}$/u.test(name) ? null : 'not a person name';
+}
+
 module.exports = {
+  unsafeNewValue,
+  personNameProblem,
   FEEDBACK_EDITABLE_FIELDS,
   AUTO_FIX_EDITABLE_FIELDS,
   SHOW_IDENTITY_FIELDS,

@@ -1,14 +1,14 @@
 {
   "_meta": {
     "source": "Wikipedia",
-    "scrapedAt": "2026-12-15T13:19:48.401Z",
+    "scrapedAt": "2026-12-28T09:27:51.758Z",
     "sourcePages": [
       "68th_Drama_Desk_Awards",
       "69th_Drama_Desk_Awards",
       "70th_Drama_Desk_Awards"
     ],
     "mergeMode": "union-nominees-per-year",
-    "addedAt": "2026-12-15T13:19:48.397Z"
+    "addedAt": "2026-12-28T09:27:51.754Z"
   },
   "data": {
     "Outstanding Musical": [
@@ -163,7 +163,9 @@
         "nominees": [
           "The Will Rogers Follies",
           "Assassins",
-          "The Secret Garden"
+          "The Secret Garden",
+          "Marsha Norman",
+          "Lucy Simon"
         ]
       },
       {
@@ -489,9 +491,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -1113,9 +1113,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -1449,9 +1447,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -1845,9 +1841,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -2378,7 +2372,7 @@
       },
       {
         "year": 2016,
-        "winner": "John Doyle",
+        "winner": "The Color Purple",
         "nominees": [
           "John Doyle",
           "The Color Purple",
@@ -2387,11 +2381,22 @@
           "Spring Awakening",
           "American Psycho",
           "The Golden Bride"
+        ],
+        "winnerPersonName": "John Doyle",
+        "winnerEntries": [
+          {
+            "person": "John Doyle",
+            "show": "The Color Purple"
+          },
+          {
+            "person": "Bartlett Sher",
+            "show": "Fiddler on the Roof"
+          }
         ]
       },
       {
         "year": 2017,
-        "winner": "Rachel Chavkin",
+        "winner": "Natasha, Pierre & The Great Comet of 1812",
         "nominees": [
           "Rachel Chavkin",
           "Natasha, Pierre & The Great Comet of 1812",
@@ -2400,6 +2405,17 @@
           "Come from Away",
           "Sweeney Todd: The Demon Barber of Fleet Street",
           "Hello, Dolly!"
+        ],
+        "winnerPersonName": "Rachel Chavkin",
+        "winnerEntries": [
+          {
+            "person": "Rachel Chavkin",
+            "show": "Natasha, Pierre & The Great Comet of 1812"
+          },
+          {
+            "person": "David Cromer",
+            "show": "The Band's Visit"
+          }
         ]
       },
       {
@@ -2441,9 +2457,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -2541,7 +2555,7 @@
       },
       {
         "year": 1977,
-        "winner": "Mike Nichols",
+        "winner": "Comedians",
         "nominees": [
           "Mike Nichols",
           "Comedians",
@@ -2551,6 +2565,17 @@
           "G.R. Point",
           "American Buffalo",
           "For Colored Girls Who Have Considered Suicide When the Rainbow Is Enuf"
+        ],
+        "winnerPersonName": "Mike Nichols",
+        "winnerEntries": [
+          {
+            "person": "Mike Nichols",
+            "show": "Comedians"
+          },
+          {
+            "person": "Alan Schneider",
+            "show": "A Texas Trilogy"
+          }
         ]
       },
       {
@@ -3105,9 +3130,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -3178,6 +3201,72 @@
       }
     ],
     "Outstanding Choreography": [
+      {
+        "year": 1970,
+        "winner": "Ron Field",
+        "nominees": [
+          "Ron Field",
+          "Applause"
+        ]
+      },
+      {
+        "year": 1971,
+        "winner": "Follies",
+        "nominees": [
+          "Michael Bennett",
+          "Follies",
+          "Donald Saddler",
+          "No, No, Nanette"
+        ],
+        "winnerPersonName": "Michael Bennett",
+        "winnerEntries": [
+          {
+            "person": "Michael Bennett",
+            "show": "Follies"
+          },
+          {
+            "person": "Donald Saddler",
+            "show": "No, No, Nanette"
+          }
+        ]
+      },
+      {
+        "year": 1972,
+        "winner": "Grease",
+        "nominees": [
+          "Patricia Birch",
+          "Grease",
+          "Jean Erdman",
+          "Two Gentlemen of Verona"
+        ],
+        "winnerPersonName": "Patricia Birch",
+        "winnerEntries": [
+          {
+            "person": "Patricia Birch",
+            "show": "Grease"
+          },
+          {
+            "person": "Jean Erdman",
+            "show": "Two Gentlemen of Verona"
+          }
+        ]
+      },
+      {
+        "year": 1973,
+        "winner": "Bob Fosse",
+        "nominees": [
+          "Bob Fosse",
+          "Pippin"
+        ]
+      },
+      {
+        "year": 1974,
+        "winner": "Patricia Birch",
+        "nominees": [
+          "Patricia Birch",
+          "Candide"
+        ]
+      },
       {
         "year": 1975,
         "winner": "George Faison",
@@ -3667,9 +3756,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -3724,19 +3811,82 @@
         "year": 2026,
         "winner": "Schmigadoon!",
         "nominees": [
+          "Christopher Gattelli",
           "Schmigadoon!",
+          "Omari Wiles and Arturo Lyons",
+          "Cats: The Jellicle Ball",
           "Lights Out: Nat “King” Cole",
           "Blood/Love",
           "Try/Step/Trip",
-          "The Lost Boys",
-          "Christopher Gattelli",
-          "Omari Wiles and Arturo Lyons",
-          "Cats: The Jellicle Ball"
+          "The Lost Boys"
         ],
-        "winnerPersonName": "Christopher Gattelli"
+        "winnerPersonName": "Christopher Gattelli",
+        "winnerEntries": [
+          {
+            "person": "Christopher Gattelli",
+            "show": "Schmigadoon!"
+          },
+          {
+            "person": "Omari Wiles and Arturo Lyons",
+            "show": "Cats: The Jellicle Ball"
+          }
+        ]
       }
     ],
     "Outstanding Music": [
+      {
+        "year": 1970,
+        "winner": "Company",
+        "nominees": [
+          "Stephen Sondheim",
+          "Company",
+          "Kurt Weill",
+          "Mahagonny"
+        ],
+        "winnerPersonName": "Stephen Sondheim",
+        "winnerEntries": [
+          {
+            "person": "Stephen Sondheim",
+            "show": "Company"
+          },
+          {
+            "person": "Kurt Weill",
+            "show": "Mahagonny"
+          }
+        ]
+      },
+      {
+        "year": 1971,
+        "winner": "Stephen Sondheim",
+        "nominees": [
+          "Stephen Sondheim",
+          "Follies"
+        ]
+      },
+      {
+        "year": 1972,
+        "winner": "Galt MacDermot",
+        "nominees": [
+          "Galt MacDermot",
+          "Two Gentlemen of Verona"
+        ]
+      },
+      {
+        "year": 1973,
+        "winner": "Stephen Sondheim",
+        "nominees": [
+          "Stephen Sondheim",
+          "A Little Night Music"
+        ]
+      },
+      {
+        "year": 1974,
+        "winner": "Al Carmines",
+        "nominees": [
+          "Al Carmines",
+          "The Faggot"
+        ]
+      },
       {
         "year": 1975,
         "winner": "Charlie Smalls",
@@ -3772,13 +3922,24 @@
       },
       {
         "year": 1978,
-        "winner": "Cy Coleman",
+        "winner": "On the Twentieth Century",
         "nominees": [
           "Cy Coleman",
           "On the Twentieth Century",
           "Carol Hall",
           "The Best Little Whorehouse in Texas",
           "Runaways"
+        ],
+        "winnerPersonName": "Cy Coleman",
+        "winnerEntries": [
+          {
+            "person": "Cy Coleman",
+            "show": "On the Twentieth Century"
+          },
+          {
+            "person": "Carol Hall",
+            "show": "The Best Little Whorehouse in Texas"
+          }
         ]
       },
       {
@@ -3864,7 +4025,7 @@
       },
       {
         "year": 1987,
-        "winner": "Noel Gay",
+        "winner": "Me and My Girl",
         "nominees": [
           "Noel Gay",
           "Me and My Girl",
@@ -3873,6 +4034,17 @@
           "The Knife",
           "Rags",
           "Starlight Express"
+        ],
+        "winnerPersonName": "Noel Gay",
+        "winnerEntries": [
+          {
+            "person": "Noel Gay",
+            "show": "Me and My Girl"
+          },
+          {
+            "person": "Claude-Michel Schönberg",
+            "show": "Les Misérables"
+          }
         ]
       },
       {
@@ -4264,9 +4436,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -4333,6 +4503,59 @@
     ],
     "Outstanding Lyrics": [
       {
+        "year": 1970,
+        "winner": "Company",
+        "nominees": [
+          "Stephen Sondheim",
+          "Company",
+          "Bertolt Brecht",
+          "Mahagonny"
+        ],
+        "winnerPersonName": "Stephen Sondheim",
+        "winnerEntries": [
+          {
+            "person": "Stephen Sondheim",
+            "show": "Company"
+          },
+          {
+            "person": "Bertolt Brecht",
+            "show": "Mahagonny"
+          }
+        ]
+      },
+      {
+        "year": 1971,
+        "winner": "Stephen Sondheim",
+        "nominees": [
+          "Stephen Sondheim",
+          "Follies"
+        ]
+      },
+      {
+        "year": 1972,
+        "winner": "John Guare",
+        "nominees": [
+          "John Guare",
+          "Two Gentlemen of Verona"
+        ]
+      },
+      {
+        "year": 1973,
+        "winner": "Stephen Sondheim",
+        "nominees": [
+          "Stephen Sondheim",
+          "A Little Night Music"
+        ]
+      },
+      {
+        "year": 1974,
+        "winner": "Al Carmines",
+        "nominees": [
+          "Al Carmines",
+          "The Faggot"
+        ]
+      },
+      {
         "year": 1975,
         "winner": "Charlie Smalls",
         "nominees": [
@@ -4397,7 +4620,7 @@
       },
       {
         "year": 1982,
-        "winner": "Stephen Sondheim",
+        "winner": "Merrily We Roll Along",
         "nominees": [
           "Stephen Sondheim",
           "Merrily We Roll Along",
@@ -4405,6 +4628,17 @@
           "Nine",
           "Dreamgirls",
           "Pump Boys and Dinettes"
+        ],
+        "winnerPersonName": "Stephen Sondheim",
+        "winnerEntries": [
+          {
+            "person": "Stephen Sondheim",
+            "show": "Merrily We Roll Along"
+          },
+          {
+            "person": "Maury Yeston",
+            "show": "Nine"
+          }
         ]
       },
       {
@@ -4822,9 +5056,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -4893,6 +5125,46 @@
       }
     ],
     "Outstanding Book of a Musical": [
+      {
+        "year": 1970,
+        "winner": "George Furth",
+        "nominees": [
+          "George Furth",
+          "Company"
+        ]
+      },
+      {
+        "year": 1971,
+        "winner": "Burt Shevelove",
+        "nominees": [
+          "Burt Shevelove",
+          "No, No, Nanette"
+        ]
+      },
+      {
+        "year": 1972,
+        "winner": "John Guare and Mel Shapiro",
+        "nominees": [
+          "John Guare and Mel Shapiro",
+          "Two Gentlemen of Verona"
+        ]
+      },
+      {
+        "year": 1973,
+        "winner": "Hugh Wheeler",
+        "nominees": [
+          "Hugh Wheeler",
+          "A Little Night Music"
+        ]
+      },
+      {
+        "year": 1974,
+        "winner": "Hugh Wheeler",
+        "nominees": [
+          "Hugh Wheeler",
+          "Candide"
+        ]
+      },
       {
         "year": 1975,
         "winner": null,
@@ -5312,9 +5584,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -5382,12 +5652,23 @@
     "Outstanding Orchestrations": [
       {
         "year": 1983,
-        "winner": "Michael Gibson",
+        "winner": "My One and Only",
         "nominees": [
           "Michael Gibson",
           "My One and Only",
           "Hans Spialek",
           "On Your Toes"
+        ],
+        "winnerPersonName": "Michael Gibson",
+        "winnerEntries": [
+          {
+            "person": "Michael Gibson",
+            "show": "My One and Only"
+          },
+          {
+            "person": "Hans Spialek",
+            "show": "On Your Toes"
+          }
         ]
       },
       {
@@ -5636,9 +5917,9 @@
       },
       {
         "year": 2007,
-        "winner": "Mary Mitchell Campbell",
+        "winner": "Company",
         "nominees": [
-          "Mary Mitchell Campbell",
+          "Mary-Mitchell Campbell",
           "Company",
           "Jonathan Tunick",
           "LoveMusik",
@@ -5646,6 +5927,17 @@
           "In the Heights",
           "Spring Awakening",
           "The Apple Tree"
+        ],
+        "winnerPersonName": "Mary-Mitchell Campbell",
+        "winnerEntries": [
+          {
+            "person": "Mary-Mitchell Campbell",
+            "show": "Company"
+          },
+          {
+            "person": "Jonathan Tunick",
+            "show": "LoveMusik"
+          }
         ]
       },
       {
@@ -5815,9 +6107,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -5886,7 +6176,7 @@
     "Outstanding Lead Performance in a Musical": [
       {
         "year": 2023,
-        "winner": "Annaleigh Ashford",
+        "winner": "Sweeney Todd: The Demon Barber of Fleet Street",
         "nominees": [
           "Annaleigh Ashford",
           "Sweeney Todd: The Demon Barber of Fleet Street",
@@ -5901,11 +6191,22 @@
           "Merrily We Roll Along",
           "Dreaming Zenzile",
           "New York, New York"
+        ],
+        "winnerPersonName": "Annaleigh Ashford",
+        "winnerEntries": [
+          {
+            "person": "Annaleigh Ashford",
+            "show": "Sweeney Todd: The Demon Barber of Fleet Street"
+          },
+          {
+            "person": "J. Harrison Ghee",
+            "show": "Some Like It Hot"
+          }
         ]
       },
       {
         "year": 2024,
-        "winner": "Brian d'Arcy James",
+        "winner": "Days of Wine and Roses",
         "nominees": [
           "Brian d'Arcy James",
           "Days of Wine and Roses",
@@ -5919,13 +6220,31 @@
           "Cabaret",
           "The Connector",
           "Illinoise"
+        ],
+        "winnerPersonName": "Brian d'Arcy James",
+        "winnerEntries": [
+          {
+            "person": "Brian d'Arcy James",
+            "show": "Days of Wine and Roses"
+          },
+          {
+            "person": "Maleah Joi Moon",
+            "show": "Hell's Kitchen"
+          },
+          {
+            "person": "Kelli O'Hara",
+            "show": "Days of Wine and Roses"
+          }
         ]
       },
       {
         "year": 2025,
         "winner": "Gypsy",
         "nominees": [
+          "Audra McDonald",
           "Gypsy",
+          "Jasmine Amy Rogers",
+          "Boop! The Musical",
           "Real Women Have Curves",
           "Maybe Happy Ending",
           "Once Upon a Mattress",
@@ -5933,12 +6252,19 @@
           "Just in Time",
           "Elf",
           "Floyd Collins",
-          "Audra McDonald",
-          "Jasmine Amy Rogers",
-          "Boop! The Musical",
           "Death Becomes Her"
         ],
-        "winnerPersonName": "Audra McDonald"
+        "winnerPersonName": "Audra McDonald",
+        "winnerEntries": [
+          {
+            "person": "Audra McDonald",
+            "show": "Gypsy"
+          },
+          {
+            "person": "Jasmine Amy Rogers",
+            "show": "Boop! The Musical"
+          }
+        ]
       },
       {
         "year": 2026,
@@ -5972,7 +6298,7 @@
     "Outstanding Lead Performance in a Play": [
       {
         "year": 2023,
-        "winner": "Sean Hayes",
+        "winner": "Good Night, Oscar",
         "nominees": [
           "Sean Hayes",
           "Good Night, Oscar",
@@ -5986,11 +6312,22 @@
           "Ohio State Murders",
           "Endgame",
           "Twelfth Night"
+        ],
+        "winnerPersonName": "Sean Hayes",
+        "winnerEntries": [
+          {
+            "person": "Sean Hayes",
+            "show": "Good Night, Oscar"
+          },
+          {
+            "person": "Jessica Chastain",
+            "show": "A Doll's House"
+          }
         ]
       },
       {
         "year": 2024,
-        "winner": "Jessica Lange",
+        "winner": "Mother Play",
         "nominees": [
           "Jessica Lange",
           "Mother Play",
@@ -6004,13 +6341,27 @@
           "Philadelphia, Here I Come!",
           "The Doctor",
           "Patriots"
+        ],
+        "winnerPersonName": "Jessica Lange",
+        "winnerEntries": [
+          {
+            "person": "Jessica Lange",
+            "show": "Mother Play"
+          },
+          {
+            "person": "Sarah Paulson",
+            "show": "Appropriate"
+          }
         ]
       },
       {
         "year": 2025,
         "winner": "The Hills of California",
         "nominees": [
+          "Laura Donnelly",
           "The Hills of California",
+          "Sarah Snook",
+          "The Picture of Dorian Gray",
           "The Ask",
           "A Streetcar Named Desire",
           "All of Me",
@@ -6019,31 +6370,38 @@
           "Stranger Things: The First Shadow",
           "Ghosts",
           "Henry IV",
-          "Laura Donnelly",
-          "Sarah Snook",
-          "The Picture of Dorian Gray",
           "Grangeville",
           "Wine in the Wilderness"
         ],
-        "winnerPersonName": "Laura Donnelly"
+        "winnerPersonName": "Laura Donnelly",
+        "winnerEntries": [
+          {
+            "person": "Laura Donnelly",
+            "show": "The Hills of California"
+          },
+          {
+            "person": "Sarah Snook",
+            "show": "The Picture of Dorian Gray"
+          }
+        ]
       },
       {
         "year": 2026,
         "winner": "Giant",
         "nominees": [
+          "John Lithgow",
           "Giant",
-          "Well, I'll Let You Go",
+          "Lesley Manville",
+          "Oedipus",
           "The Reservoir",
           "Pygmalion",
           "Angry Alan",
           "Death of a Salesman",
+          "Well, I'll Let You Go",
           "The Monsters",
           "Titus Andronicus",
           "The Balusters",
-          "Gruesome Playground Injuries",
-          "John Lithgow",
-          "Lesley Manville",
-          "Oedipus"
+          "Gruesome Playground Injuries"
         ],
         "winnerPersonName": "John Lithgow",
         "winnerEntries": [
@@ -6063,46 +6421,67 @@
         "year": 2023,
         "winner": "The Sign in Sidney Brustein's Window",
         "nominees": [
-          "A Doll's House",
-          "Cost of Living",
-          "Downstate",
-          "Good Night, Oscar",
+          "Miriam Silverman",
+          "The Sign in Sidney Brustein's Window",
+          "Brandon Uranowitz",
           "Leopoldstadt",
-          "Love",
+          "Good Night, Oscar",
           "The Piano Lesson",
-          "The Sign in Sidney Brustein's Window",
-          "Wolf Play"
+          "Love",
+          "Downstate",
+          "A Doll's House",
+          "Wolf Play",
+          "Cost of Living"
         ],
-        "winners": [
-          "The Sign in Sidney Brustein's Window",
-          "Leopoldstadt"
+        "winnerPersonName": "Miriam Silverman",
+        "winnerEntries": [
+          {
+            "person": "Miriam Silverman",
+            "show": "The Sign in Sidney Brustein's Window"
+          },
+          {
+            "person": "Brandon Uranowitz",
+            "show": "Leopoldstadt"
+          }
         ]
       },
       {
         "year": 2024,
         "winner": "Mother Play",
         "nominees": [
-          "Appropriate",
-          "Infinite Life",
-          "Jaja's African Hair Braiding",
-          "Manahatta",
+          "Celia Keenan-Bolger",
           "Mother Play",
-          "Oh, Mary!",
-          "Patriots",
+          "Kara Young",
           "Purlie Victorious",
-          "Swing State",
-          "Uncle Vanya"
+          "Jaja's African Hair Braiding",
+          "Infinite Life",
+          "Appropriate",
+          "Uncle Vanya",
+          "Patriots",
+          "Oh, Mary!",
+          "Manahatta",
+          "Swing State"
         ],
-        "winners": [
-          "Mother Play",
-          "Purlie Victorious"
+        "winnerPersonName": "Celia Keenan-Bolger",
+        "winnerEntries": [
+          {
+            "person": "Celia Keenan-Bolger",
+            "show": "Mother Play"
+          },
+          {
+            "person": "Kara Young",
+            "show": "Purlie Victorious"
+          }
         ]
       },
       {
         "year": 2025,
         "winner": "John Proctor is the Villain",
         "nominees": [
+          "Amalia Yoo",
           "John Proctor is the Villain",
+          "Kara Young",
+          "Purpose",
           "Pre-Existing Condition",
           "All Nighter",
           "The Blood Quilt",
@@ -6114,15 +6493,28 @@
           "A Streetcar Named Desire",
           "Hold On to Me Darling"
         ],
-        "winnerPersonName": "Amalia Yoo"
+        "winnerPersonName": "Amalia Yoo",
+        "winnerEntries": [
+          {
+            "person": "Amalia Yoo",
+            "show": "John Proctor is the Villain"
+          },
+          {
+            "person": "Kara Young",
+            "show": "Purpose"
+          }
+        ]
       },
       {
         "year": 2026,
         "winner": "Becky Shaw",
         "nominees": [
+          "Alden Ehrenreich",
           "Becky Shaw",
+          "Ruben Santiago-Hudson",
+          "Joe Turner's Come and Gone",
           "The Reservoir",
-          "Are the Bennet Girls Ok?",
+          "Are the Bennett Girls OK?",
           "The Balusters",
           "(un)conditional",
           "Well, I'll Let You Go",
@@ -6139,7 +6531,7 @@
           },
           {
             "person": "Ruben Santiago-Hudson",
-            "show": "Joe Turner’s Come and Gone"
+            "show": "Joe Turner's Come and Gone"
           }
         ]
       }
@@ -6149,61 +6541,105 @@
         "year": 2023,
         "winner": "Some Like It Hot",
         "nominees": [
+          "Kevin Del Aguila",
+          "Some Like It Hot",
+          "Alex Newell",
+          "Shucked",
           "A Beautiful Noise",
-          "A Man of No Importance",
+          "White Girl in Danger",
           "Into the Woods",
           "Merrily We Roll Along",
-          "Shucked",
-          "Some Like It Hot",
-          "White Girl in Danger"
+          "A Man of No Importance"
         ],
-        "winners": [
-          "Some Like It Hot",
-          "Shucked"
+        "winnerPersonName": "Kevin Del Aguila",
+        "winnerEntries": [
+          {
+            "person": "Kevin Del Aguila",
+            "show": "Some Like It Hot"
+          },
+          {
+            "person": "Alex Newell",
+            "show": "Shucked"
+          }
         ]
       },
       {
         "year": 2024,
         "winner": "Hell's Kitchen",
         "nominees": [
+          "Kecia Lewis",
+          "Hell's Kitchen",
+          "Bebe Neuwirth",
+          "Cabaret",
           "Buena Vista Social Club",
-          "Cabaret at the Kit Kat Club",
-          "Dead Outlaw",
-          "Hell's Kitchen",
-          "Monty Python's Spamalot",
-          "Suffs",
+          "The Notebook",
+          "Spamalot",
           "Teeth",
-          "The Notebook"
+          "Dead Outlaw",
+          "Suffs"
         ],
-        "winners": [
-          "Hell's Kitchen",
-          "Cabaret at the Kit Kat Club"
+        "winnerPersonName": "Kecia Lewis",
+        "winnerEntries": [
+          {
+            "person": "Kecia Lewis",
+            "show": "Hell's Kitchen"
+          },
+          {
+            "person": "Bebe Neuwirth",
+            "show": "Cabaret"
+          }
         ]
       },
       {
         "year": 2025,
         "winner": "Smash",
-        "winnerPersonName": "Brooks Ashmanskas",
         "nominees": [
+          "Brooks Ashmanskas",
           "Smash",
+          "Jak Malone",
+          "Operation Mincemeat",
+          "Michael Urie",
+          "Once Upon a Mattress",
           "Pirates! The Penzance Musical",
-          "Cats: “The Jellicle Ball”",
+          "Cats: \"The Jellicle Ball\"",
           "We Live in Cairo",
           "Floyd Collins",
-          "Just in Time"
+          "Just in Time",
+          "Gypsy",
+          "See What I Wanna See",
+          "Forbidden Broadway: Merrily We Stole a Song",
+          "The Big Gay Jamboree"
+        ],
+        "winnerPersonName": "Brooks Ashmanskas",
+        "winnerEntries": [
+          {
+            "person": "Brooks Ashmanskas",
+            "show": "Smash"
+          },
+          {
+            "person": "Jak Malone",
+            "show": "Operation Mincemeat"
+          },
+          {
+            "person": "Michael Urie",
+            "show": "Once Upon a Mattress"
+          }
         ]
       },
       {
         "year": 2026,
         "winner": "The Baker's Wife",
         "nominees": [
+          "Judy Kuhn",
           "The Baker's Wife",
+          "Ben Levi Ross",
+          "Ragtime",
           "Beau the Musical",
           "Schmigadoon!",
           "The 25th Annual Putnam County Spelling Bee",
           "The Rocky Horror Show",
           "The Seat of Our Pants",
-          "Heathers the Musical",
+          "Heathers: The Musical",
           "Saturday Church",
           "Titanique"
         ],
@@ -6222,26 +6658,300 @@
     ],
     "Outstanding Music in a Play": [
       {
-        "year": 2023,
-        "winner": "Plays for the Plague Year",
+        "year": 1980,
+        "winner": "Norman L. Berman",
         "nominees": [
-          "Letters from Max",
-          "Montag",
+          "Norman L. Berman",
+          "Strider",
+          "Teibele and Her Demon",
+          "Bent"
+        ]
+      },
+      {
+        "year": 1981,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1990,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1992,
+        "winner": "Jan A.P. Kaczmarek",
+        "nominees": [
+          "Jan A.P. Kaczmarek",
+          "'Tis Pity She's a Whore",
+          "Akin"
+        ]
+      },
+      {
+        "year": 1993,
+        "winner": "Ladysmith Black Mambazo",
+        "nominees": [
+          "Ladysmith Black Mambazo",
+          "The Song of Jacob Zulu"
+        ]
+      },
+      {
+        "year": 1994,
+        "winner": "Stephen Warbeck",
+        "nominees": [
+          "Stephen Warbeck",
+          "An Inspector Calls",
+          "Medea",
+          "Timon of Athens"
+        ]
+      },
+      {
+        "year": 1995,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1999,
+        "winner": "Jeanine Tesori",
+        "nominees": [
+          "Jeanine Tesori",
+          "Twelfth Night",
+          "Not About Nightingales",
+          "Corpus Christi",
+          "The Turn of the Screw",
+          "Death of a Salesman"
+        ]
+      },
+      {
+        "year": 2000,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2002,
+        "winner": "Willy Schwarz",
+        "nominees": [
+          "Willy Schwarz",
+          "Metamorphoses",
+          "True Love",
+          "Blue",
+          "Cymbeline"
+        ]
+      },
+      {
+        "year": 2003,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2007,
+        "winner": "Mark Bennett",
+        "nominees": [
+          "Mark Bennett",
+          "The Coast of Utopia",
+          "Frost/Nixon",
+          "Oliver Twist",
+          "The Taming of the Shrew",
+          "Essential Self-Defense",
+          "Inherit the Wind"
+        ]
+      },
+      {
+        "year": 2008,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2009,
+        "winner": "Dominic Kanza",
+        "nominees": [
+          "Dominic Kanza",
+          "Ruined",
+          "The Cherry Orchard",
+          "The Winter's Tale",
+          "Rafta, Rafta...",
+          "Desire Under the Elms",
+          "The Norman Conquests"
+        ]
+      },
+      {
+        "year": 2010,
+        "winner": "Branford Marsalis",
+        "nominees": [
+          "Branford Marsalis",
+          "Fences",
+          "A Play on War",
+          "Red",
+          "A Lie of the Mind",
+          "The Bacchae",
+          "Twelfth Night"
+        ]
+      },
+      {
+        "year": 2011,
+        "winner": "Wayne Barker",
+        "nominees": [
+          "Wayne Barker",
+          "Peter and the Starcatcher",
+          "Bengal Tiger at the Baghdad Zoo",
+          "Baby Universe",
+          "The Diary of a Madman",
+          "The Winter's Tale",
+          "The Merchant of Venice"
+        ]
+      },
+      {
+        "year": 2012,
+        "winner": "Grant Olding",
+        "nominees": [
+          "Grant Olding",
+          "One Man, Two Guvnors",
+          "An Iliad",
+          "Richard III",
+          "All's Well That Ends Well",
+          "Septimus and Clarissa",
+          "Carson McCullers Talks About Love"
+        ]
+      },
+      {
+        "year": 2013,
+        "winner": "Glen Kelly",
+        "nominees": [
+          "Glen Kelly",
+          "The Nance",
+          "The Good Person of Szechwan",
+          "Act Before You Speak: The Tragical History of Hamlet, Prince of Denmark",
+          "The Man Who Laughs",
+          "As You Like It",
+          "Strange Tales of Liaozhai"
+        ]
+      },
+      {
+        "year": 2014,
+        "winner": "Nico Muhly",
+        "nominees": [
+          "Nico Muhly",
+          "The Glass Menagerie",
+          "The Tribute Artist",
+          "A Midsummer Night's Dream",
+          "The Life and Sort of Death of Eric Argyle",
+          "Almost, Maine",
+          "A Man's a Man"
+        ]
+      },
+      {
+        "year": 2015,
+        "winner": "Arthur Solari & Jane Shaw",
+        "nominees": [
+          "Arthur Solari & Jane Shaw",
+          "Tamburlaine the Great",
+          "An Octoroon",
+          "Deliverance",
+          "Kill Me Like You Mean It",
+          "Generations",
+          "The Pigeoning"
+        ]
+      },
+      {
+        "year": 2016,
+        "winner": "Philip Glass",
+        "nominees": [
+          "Philip Glass",
+          "The Crucible",
+          "These Paper Bullets!",
+          "Please Excuse My Dear Aunt Sally",
+          "Pericles",
+          "Cymbeline"
+        ]
+      },
+      {
+        "year": 2017,
+        "winner": "Bill Sims Jr.",
+        "nominees": [
+          "Bill Sims Jr.",
+          "Jitney",
+          "Alligator",
+          "Notes from the Field"
+        ]
+      },
+      {
+        "year": 2018,
+        "winner": "Imogen Heap",
+        "nominees": [
+          "Imogen Heap",
+          "Harry Potter and the Cursed Child",
+          "Mlima's Tale",
+          "The Homecoming Queen",
+          "A Midsummer Night's Dream",
+          "Angels in America"
+        ]
+      },
+      {
+        "year": 2019,
+        "winner": "Jason Michael Webb and Fitz Patton",
+        "nominees": [
+          "Jason Michael Webb and Fitz Patton",
+          "Choir Boy",
+          "Wild Goose Dreams",
+          "Mrs. Murray's Menagerie",
+          "The House That Will Not Stand",
+          "The Lehman Trilogy"
+        ]
+      },
+      {
+        "year": 2020,
+        "winner": "Martha Redbone",
+        "nominees": [
+          "Martha Redbone",
+          "for colored girls who have considered suicide/when the rainbow is enuf",
+          "Coal Country",
+          "Square Go",
+          "Feral",
+          "Original Sound"
+        ]
+      },
+      {
+        "year": 2021,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2022,
+        "winner": "Bill Sims Jr.",
+        "nominees": [
+          "Bill Sims Jr.",
+          "Lackawanna Blues",
+          "Thoughts of a Colored Man",
+          "Merry Wives"
+        ]
+      },
+      {
+        "year": 2023,
+        "winner": "Suzan-Lori Parks",
+        "nominees": [
+          "Suzan-Lori Parks",
           "Plays for the Plague Year",
+          "Letters from Max, a ritual",
+          "the bandaged place",
           "Wuthering Heights",
-          "the bandaged place"
+          "Montag"
         ]
       },
       {
         "year": 2024,
-        "winner": "Stereophonic",
+        "winner": "Will Butler",
         "nominees": [
-          "(pray)",
-          "Pericles",
+          "Will Butler",
           "Stereophonic",
           "The Effect",
-          "The Harriet Holland Social Club presentation"
+          "(pray)",
+          "The Harriet Holland Social Club Presents The 84th Annual Star-Burst Cotillion in the Grand Ballroom of the Renaissance Hotel",
+          "Pericles"
         ]
+      },
+      {
+        "year": 2025,
+        "winner": null,
+        "nominees": []
       },
       {
         "year": 2026,
@@ -6252,7 +6962,10 @@
           "The Brothers Size",
           "The Imaginary Invalid",
           "Cold War Choir Practice",
-          "The Wild Duck"
+          "The Wild Duck",
+          "John Patrick Elliot",
+          "Oh, Happy Day!",
+          "The Imaginary Invalid (Molière in the Park)"
         ],
         "winnerPersonName": "John Patrick Elliott"
       }
@@ -6508,9 +7221,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -6812,9 +7523,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -6944,9 +7653,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -7081,9 +7788,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -7236,13 +7941,11 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
-        "winner": "Christopher Akerlind",
+        "winner": "Clyde's",
         "nominees": [
           "Christopher Akerlind",
           "Clyde's",
@@ -7251,6 +7954,17 @@
           "English",
           "Sanctuary City",
           "Cullud Wattah"
+        ],
+        "winnerPersonName": "Christopher Akerlind",
+        "winnerEntries": [
+          {
+            "person": "Christopher Akerlind",
+            "show": "Clyde's"
+          },
+          {
+            "person": "Amith Chandrashaker",
+            "show": "Prayer for the French Republic"
+          }
         ]
       },
       {
@@ -7389,13 +8103,11 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
-        "winner": "Natasha Katz",
+        "winner": "MJ",
         "nominees": [
           "Natasha Katz",
           "MJ",
@@ -7403,6 +8115,17 @@
           "Flying Over Sunset",
           "Diana",
           "Intimate Apparel"
+        ],
+        "winnerPersonName": "Natasha Katz",
+        "winnerEntries": [
+          {
+            "person": "Natasha Katz",
+            "show": "MJ"
+          },
+          {
+            "person": "Bradley King",
+            "show": "Flying Over Sunset"
+          }
         ]
       },
       {
@@ -7599,9 +8322,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -7710,7 +8431,7 @@
       },
       {
         "year": 2013,
-        "winner": "Steve Canyon Kennedy",
+        "winner": "Hands on a Hardbody",
         "nominees": [
           "Steve Canyon Kennedy",
           "Hands on a Hardbody",
@@ -7721,6 +8442,21 @@
           "Bring It On: The Musical",
           "Giant",
           "Passion"
+        ],
+        "winnerPersonName": "Steve Canyon Kennedy",
+        "winnerEntries": [
+          {
+            "person": "Steve Canyon Kennedy",
+            "show": "Hands on a Hardbody"
+          },
+          {
+            "person": "Scott Lehrer and Drew Levy",
+            "show": "Chaplin: The Musical"
+          },
+          {
+            "person": "Tony Meola",
+            "show": "The Mystery of Edwin Drood"
+          }
         ]
       },
       {
@@ -7813,9 +8549,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -7842,7 +8576,7 @@
       },
       {
         "year": 2024,
-        "winner": "Nick Lidster for Autograph",
+        "winner": "Cabaret at the Kit Kat Club",
         "nominees": [
           "Nick Lidster for Autograph",
           "Cabaret at the Kit Kat Club",
@@ -7852,6 +8586,21 @@
           "Water for Elephants",
           "Suffs",
           "Dead Outlaw"
+        ],
+        "winnerPersonName": "Nick Lidster for Autograph",
+        "winnerEntries": [
+          {
+            "person": "Nick Lidster for Autograph",
+            "show": "Cabaret at the Kit Kat Club"
+          },
+          {
+            "person": "Cody Spencer",
+            "show": "The Outsiders"
+          },
+          {
+            "person": "Walter Trarbach",
+            "show": "Water for Elephants"
+          }
         ]
       },
       {
@@ -8008,9 +8757,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -8503,9 +9250,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -8746,13 +9491,24 @@
       },
       {
         "year": 1992,
-        "winner": "Gregory Hines",
+        "winner": "Jelly's Last Jam",
         "nominees": [
           "Gregory Hines",
           "Jelly's Last Jam",
           "Nathan Lane",
           "Guys and Dolls",
           "The Most Happy Fella"
+        ],
+        "winnerPersonName": "Gregory Hines",
+        "winnerEntries": [
+          {
+            "person": "Gregory Hines",
+            "show": "Jelly's Last Jam"
+          },
+          {
+            "person": "Nathan Lane",
+            "show": "Guys and Dolls"
+          }
         ]
       },
       {
@@ -8873,7 +9629,7 @@
       },
       {
         "year": 2003,
-        "winner": "Antonio Banderas",
+        "winner": "Nine",
         "nominees": [
           "Antonio Banderas",
           "Nine",
@@ -8883,6 +9639,17 @@
           "Hank Williams: Lost Highway",
           "Movin' Out",
           "Man of La Mancha"
+        ],
+        "winnerPersonName": "Antonio Banderas",
+        "winnerEntries": [
+          {
+            "person": "Antonio Banderas",
+            "show": "Nine"
+          },
+          {
+            "person": "Harvey Fierstein",
+            "show": "Hairspray"
+          }
         ]
       },
       {
@@ -9014,7 +9781,7 @@
       },
       {
         "year": 2014,
-        "winner": "Neil Patrick Harris",
+        "winner": "Hedwig and the Angry Inch",
         "nominees": [
           "Neil Patrick Harris",
           "Hedwig and the Angry Inch",
@@ -9023,6 +9790,17 @@
           "Aladdin",
           "Rocky the Musical",
           "The Bridges of Madison County"
+        ],
+        "winnerPersonName": "Neil Patrick Harris",
+        "winnerEntries": [
+          {
+            "person": "Neil Patrick Harris",
+            "show": "Hedwig and the Angry Inch"
+          },
+          {
+            "person": "Jefferson Mays",
+            "show": "A Gentleman's Guide to Love and Murder"
+          }
         ]
       },
       {
@@ -9101,9 +9879,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -9120,6 +9896,91 @@
     ],
     "Outstanding Actress in a Musical": [
       {
+        "year": 1970,
+        "winner": "Applause",
+        "nominees": [
+          "Lauren Bacall",
+          "Applause",
+          "Sandy Duncan",
+          "The Boyfriend",
+          "Ethel Merman",
+          "Hello Dolly"
+        ],
+        "winnerPersonName": "Lauren Bacall",
+        "winnerEntries": [
+          {
+            "person": "Lauren Bacall",
+            "show": "Applause"
+          },
+          {
+            "person": "Sandy Duncan",
+            "show": "The Boyfriend"
+          },
+          {
+            "person": "Ethel Merman",
+            "show": "Hello Dolly"
+          }
+        ]
+      },
+      {
+        "year": 1971,
+        "winner": "No, No, Nanette",
+        "nominees": [
+          "Helen Gallagher",
+          "No, No, Nanette",
+          "Alexis Smith",
+          "Follies"
+        ],
+        "winnerPersonName": "Helen Gallagher",
+        "winnerEntries": [
+          {
+            "person": "Helen Gallagher",
+            "show": "No, No, Nanette"
+          },
+          {
+            "person": "Alexis Smith",
+            "show": "Follies"
+          }
+        ]
+      },
+      {
+        "year": 1972,
+        "winner": "Jonelle Allen",
+        "nominees": [
+          "Jonelle Allen",
+          "The Two Gentlemen of Verona"
+        ]
+      },
+      {
+        "year": 1973,
+        "winner": "A Little Night Music",
+        "nominees": [
+          "Glynis Johns",
+          "A Little Night Music",
+          "Michele Lee",
+          "Seesaw"
+        ],
+        "winnerPersonName": "Glynis Johns",
+        "winnerEntries": [
+          {
+            "person": "Glynis Johns",
+            "show": "A Little Night Music"
+          },
+          {
+            "person": "Michele Lee",
+            "show": "Seesaw"
+          }
+        ]
+      },
+      {
+        "year": 1974,
+        "winner": "Ruby Lynn Reyner",
+        "nominees": [
+          "Ruby Lynn Reyner",
+          "La Bohemia"
+        ]
+      },
+      {
         "year": 1975,
         "winner": "Angela Lansbury",
         "nominees": [
@@ -9133,7 +9994,7 @@
       },
       {
         "year": 1976,
-        "winner": "Kelly Bishop",
+        "winner": "A Chorus Line",
         "nominees": [
           "Kelly Bishop",
           "A Chorus Line",
@@ -9142,6 +10003,17 @@
           "The Robber Bridegroom",
           "Very Good Eddie",
           "The Threepenny Opera"
+        ],
+        "winnerPersonName": "Kelly Bishop",
+        "winnerEntries": [
+          {
+            "person": "Kelly Bishop",
+            "show": "A Chorus Line"
+          },
+          {
+            "person": "Donna McKechnie",
+            "show": "A Chorus Line"
+          }
         ]
       },
       {
@@ -9379,13 +10251,24 @@
       },
       {
         "year": 1999,
-        "winner": "Carolee Carmello",
+        "winner": "Parade",
         "nominees": [
           "Carolee Carmello",
           "Parade",
           "Bernadette Peters",
           "Annie Get Your Gun",
           "Marlene"
+        ],
+        "winnerPersonName": "Carolee Carmello",
+        "winnerEntries": [
+          {
+            "person": "Carolee Carmello",
+            "show": "Parade"
+          },
+          {
+            "person": "Bernadette Peters",
+            "show": "Annie Get Your Gun"
+          }
         ]
       },
       {
@@ -9477,7 +10360,7 @@
       },
       {
         "year": 2007,
-        "winner": "Audra McDonald",
+        "winner": "110 in the Shade",
         "nominees": [
           "Audra McDonald",
           "110 in the Shade",
@@ -9487,6 +10370,17 @@
           "Mary Poppins",
           "The Apple Tree",
           "Spring Awakening"
+        ],
+        "winnerPersonName": "Audra McDonald",
+        "winnerEntries": [
+          {
+            "person": "Audra McDonald",
+            "show": "110 in the Shade"
+          },
+          {
+            "person": "Donna Murphy",
+            "show": "Lovemusik"
+          }
         ]
       },
       {
@@ -9515,7 +10409,7 @@
       },
       {
         "year": 2010,
-        "winner": "Montego Glover",
+        "winner": "Memphis",
         "nominees": [
           "Montego Glover",
           "Memphis",
@@ -9525,6 +10419,17 @@
           "Coraline",
           "Ragtime",
           "Everyday Rapture"
+        ],
+        "winnerPersonName": "Montego Glover",
+        "winnerEntries": [
+          {
+            "person": "Montego Glover",
+            "show": "Memphis"
+          },
+          {
+            "person": "Catherine Zeta-Jones",
+            "show": "A Little Night Music"
+          }
         ]
       },
       {
@@ -9653,9 +10558,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -9958,7 +10861,7 @@
       },
       {
         "year": 1997,
-        "winner": "David Morse",
+        "winner": "How I Learned to Drive",
         "nominees": [
           "David Morse",
           "How I Learned to Drive",
@@ -9968,6 +10871,17 @@
           "Present Laughter",
           "Taking Sides",
           "The Steward of Christendom"
+        ],
+        "winnerPersonName": "David Morse",
+        "winnerEntries": [
+          {
+            "person": "David Morse",
+            "show": "How I Learned to Drive"
+          },
+          {
+            "person": "Christopher Plummer",
+            "show": "Barrymore"
+          }
         ]
       },
       {
@@ -10271,9 +11185,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -10347,7 +11259,7 @@
       },
       {
         "year": 1979,
-        "winner": "Constance Cummings",
+        "winner": "Wings",
         "nominees": [
           "Constance Cummings",
           "Wings",
@@ -10356,6 +11268,17 @@
           "Bosoms and Neglect",
           "On Golden Pond",
           "The Price of Genius"
+        ],
+        "winnerPersonName": "Constance Cummings",
+        "winnerEntries": [
+          {
+            "person": "Constance Cummings",
+            "show": "Wings"
+          },
+          {
+            "person": "Carole Shelley",
+            "show": "The Elephant Man"
+          }
         ]
       },
       {
@@ -10659,7 +11582,7 @@
       },
       {
         "year": 2004,
-        "winner": "Viola Davis",
+        "winner": "Intimate Apparel",
         "nominees": [
           "Viola Davis",
           "Intimate Apparel",
@@ -10669,6 +11592,17 @@
           "Bug",
           "The Trojan Women",
           "Sarah, Sarah"
+        ],
+        "winnerPersonName": "Viola Davis",
+        "winnerEntries": [
+          {
+            "person": "Viola Davis",
+            "show": "Intimate Apparel"
+          },
+          {
+            "person": "Phylicia Rashad",
+            "show": "A Raisin in the Sun"
+          }
         ]
       },
       {
@@ -10878,9 +11812,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -11426,9 +12358,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -11480,13 +12410,24 @@
       },
       {
         "year": 1978,
-        "winner": "Swoosie Kurtz",
+        "winner": "A History of the American Film",
         "nominees": [
           "Swoosie Kurtz",
           "A History of the American Film",
           "Bobo Lewis",
           "Working",
           "The Best Little Whorehouse in Texas"
+        ],
+        "winnerPersonName": "Swoosie Kurtz",
+        "winnerEntries": [
+          {
+            "person": "Swoosie Kurtz",
+            "show": "A History of the American Film"
+          },
+          {
+            "person": "Bobo Lewis",
+            "show": "Working"
+          }
         ]
       },
       {
@@ -11546,7 +12487,7 @@
       },
       {
         "year": 1984,
-        "winner": "Catherine Cox",
+        "winner": "Baby",
         "nominees": [
           "Catherine Cox",
           "Baby",
@@ -11555,6 +12496,17 @@
           "Doonesbury",
           "The Human Comedy",
           "Taking My Turn"
+        ],
+        "winnerPersonName": "Catherine Cox",
+        "winnerEntries": [
+          {
+            "person": "Catherine Cox",
+            "show": "Baby"
+          },
+          {
+            "person": "Lila Kedrova",
+            "show": "Zorba"
+          }
         ]
       },
       {
@@ -11894,7 +12846,7 @@
       },
       {
         "year": 2014,
-        "winner": "Anika Larsen",
+        "winner": "Beautiful: The Carole King Musical",
         "nominees": [
           "Anika Larsen",
           "Beautiful: The Carole King Musical",
@@ -11905,6 +12857,17 @@
           "Fun Home",
           "The Threepenny Opera",
           "Disaster!"
+        ],
+        "winnerPersonName": "Anika Larsen",
+        "winnerEntries": [
+          {
+            "person": "Anika Larsen",
+            "show": "Beautiful: The Carole King Musical"
+          },
+          {
+            "person": "Lauren Worsham",
+            "show": "A Gentleman's Guide to Love and Murder"
+          }
         ]
       },
       {
@@ -11982,9 +12945,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -12086,7 +13047,7 @@
       },
       {
         "year": 1982,
-        "winner": "Adolph Caesar",
+        "winner": "A Soldier's Play",
         "nominees": [
           "Adolph Caesar",
           "A Soldier's Play",
@@ -12095,6 +13056,17 @@
           "Torch Song Trilogy",
           "Potsdam Quartet",
           "Henry IV"
+        ],
+        "winnerPersonName": "Adolph Caesar",
+        "winnerEntries": [
+          {
+            "person": "Adolph Caesar",
+            "show": "A Soldier's Play"
+          },
+          {
+            "person": "Željko Ivanek",
+            "show": "Cloud Nine"
+          }
         ]
       },
       {
@@ -12123,7 +13095,7 @@
       },
       {
         "year": 1985,
-        "winner": "Charles S. Dutton",
+        "winner": "Ma Rainey's Black Bottom",
         "nominees": [
           "Charles S. Dutton",
           "Ma Rainey's Black Bottom",
@@ -12132,6 +13104,17 @@
           "As Is",
           "Strange Interlude",
           "Requiem for a Heavyweight"
+        ],
+        "winnerPersonName": "Charles S. Dutton",
+        "winnerEntries": [
+          {
+            "person": "Charles S. Dutton",
+            "show": "Ma Rainey's Black Bottom"
+          },
+          {
+            "person": "Barry Miller",
+            "show": "Biloxi Blues"
+          }
         ]
       },
       {
@@ -12575,9 +13558,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -13170,9 +14151,7 @@
       {
         "year": 2021,
         "winner": null,
-        "nominees": [
-          "No awards: New York theatres shuttered, March 2020 to September 2021, due to the COVID-19 pandemic in New York City"
-        ]
+        "nominees": []
       },
       {
         "year": 2022,
@@ -13190,13 +14169,115 @@
     ],
     "Outstanding Wig and Hair": [
       {
+        "year": 2016,
+        "winner": "Mia M. Neal",
+        "nominees": [
+          "Mia M. Neal",
+          "Shuffle Along",
+          "She Loves Me",
+          "The Legend of Georgia McBride",
+          "Women Without Men",
+          "The School for Scandal"
+        ]
+      },
+      {
+        "year": 2017,
+        "winner": "David Brian Brown",
+        "nominees": [
+          "David Brian Brown",
+          "War Paint",
+          "Hello, Dolly!",
+          "Yours Unfaithfully",
+          "The View UpStairs",
+          "Present Laughter",
+          "The Little Foxes"
+        ]
+      },
+      {
+        "year": 2018,
+        "winner": "Charles G. LaPointe",
+        "nominees": [
+          "Charles G. LaPointe",
+          "SpongeBob SquarePants",
+          "Harry Potter and the Cursed Child",
+          "Farinelli and the King",
+          "School Girls; or, The African Mean Girls Play",
+          "Mean Girls"
+        ]
+      },
+      {
+        "year": 2019,
+        "winner": "Charles G. LaPointe",
+        "nominees": [
+          "Charles G. LaPointe",
+          "The Cher Show",
+          "Gary: A Sequel to Titus Andronicus",
+          "Eddie and Dave",
+          "Tootsie",
+          "Beetlejuice"
+        ]
+      },
+      {
+        "year": 2020,
+        "winner": "Campbell Young Associates",
+        "nominees": [
+          "Campbell Young Associates",
+          "Tina: The Tina Turner Musical",
+          "Fefu and Her Friends",
+          "STEW",
+          "The Great Society",
+          "Emojiland"
+        ]
+      },
+      {
+        "year": 2021,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2022,
+        "winner": "David Brian Brown",
+        "nominees": [
+          "David Brian Brown",
+          "Mrs. Doubtfire",
+          "Paradise Square",
+          "Diana",
+          "MJ the Musical"
+        ]
+      },
+      {
+        "year": 2023,
+        "winner": "Mia M. Neal",
+        "nominees": [
+          "Mia M. Neal",
+          "Ain't No Mo'",
+          "Almost Famous",
+          "August Wilson's The Piano Lesson",
+          "Twelfth Night",
+          "Chushingura 47 Ronin",
+          "A Beautiful Noise, the Neil Diamond Musical"
+        ]
+      },
+      {
+        "year": 2024,
+        "winner": "Nikiya Mathis",
+        "nominees": [
+          "Nikiya Mathis",
+          "Jaja's African Hair Braiding",
+          "Sally & Tom",
+          "Suffs",
+          "The Harriet Holland Social Club presents The 84th Annual Star-Burst Cotillion in the Grand Ballroom of the Renaissance Hotel",
+          "Stereophonic"
+        ]
+      },
+      {
         "year": 2025,
         "winner": "Death Becomes Her",
         "nominees": [
           "Death Becomes Her",
           "SUMO",
           "Boop! The Musical",
-          "Cats: “The Jellicle Ball”",
+          "Cats: The Jellicle Ball",
           "Liberation"
         ]
       },
@@ -13209,7 +14290,8 @@
           "The Rocky Horror Show",
           "The Lost Boys",
           "Fallen Angels",
-          "Tartuffe"
+          "Tartuffe",
+          "Nikiya Mathis"
         ]
       }
     ],
@@ -13238,11 +14320,100 @@
     ],
     "Outstanding Puppetry": [
       {
-        "year": 2025,
-        "winner": "Becoming Eve",
+        "year": 1998,
+        "winner": "Julie Taymor and Michael Curry",
         "nominees": [
+          "Julie Taymor and Michael Curry",
+          "The Lion King",
+          "Jackie: An American Life",
+          "Ballad of Yachiyo",
+          "Tell-Tale"
+        ]
+      },
+      {
+        "year": 2017,
+        "winner": "Basil Twist",
+        "nominees": [
+          "Basil Twist",
+          "Charlie and the Chocolate Factory",
+          "946: The Amazing Story of Adolphus Tips"
+        ]
+      },
+      {
+        "year": 2018,
+        "winner": "Michael Curry",
+        "nominees": [
+          "Michael Curry",
+          "Frozen",
+          "Angels in America",
+          "A Hunger Artist",
+          "The Artificial Jungle"
+        ]
+      },
+      {
+        "year": 2019,
+        "winner": "Sonny Tilders",
+        "nominees": [
+          "Sonny Tilders",
+          "King Kong",
+          "Beetlejuice",
+          "Daddy"
+        ]
+      },
+      {
+        "year": 2020,
+        "winner": "Raphael Mishler",
+        "nominees": [
+          "Raphael Mishler",
+          "Tumacho",
+          "Paddington Gets in a Jam",
+          "Is This a Room"
+        ]
+      },
+      {
+        "year": 2021,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2022,
+        "winner": "James Ortiz",
+        "nominees": [
+          "James Ortiz",
+          "The Skin of Our Teeth",
+          "Wolf Play",
+          "Winnie the Pooh"
+        ]
+      },
+      {
+        "year": 2023,
+        "winner": "Nick Barnes & Finn Caldwell",
+        "nominees": [
+          "Nick Barnes & Finn Caldwell",
+          "Life of Pi",
+          "Wuthering Heights",
+          "Into the Woods",
+          "The Immortal Jellyfish Girl"
+        ]
+      },
+      {
+        "year": 2024,
+        "winner": "Ray Wetmore, JR Goodman, and Camille Labarre",
+        "nominees": [
+          "Ray Wetmore, JR Goodman, and Camille Labarre",
+          "Water for Elephants",
+          "Hotel Happy",
+          "Life & Times of Michael K",
+          "Poor Yella Rednecks"
+        ]
+      },
+      {
+        "year": 2025,
+        "winner": "Amanda Villalobos",
+        "nominees": [
+          "Amanda Villalobos",
           "Becoming Eve",
-          "Bill’s 44th",
+          "Bill's 44th",
           "See What I Wanna See",
           "Small Acts of Daring Invention",
           "Dead as a Dodo"
@@ -13250,9 +14421,11 @@
       },
       {
         "year": 2026,
-        "winner": "Amaze",
+        "winner": "Axtell Expressions",
         "nominees": [
+          "Axtell Expressions",
           "Amaze",
+          "Cumulo",
           "Goddess",
           "The Burning Cauldron of Fiery Fire"
         ]
@@ -13308,6 +14481,185 @@
     ],
     "Outstanding Revue": [
       {
+        "year": 1991,
+        "winner": "And the World Goes 'Round",
+        "nominees": [
+          "And the World Goes 'Round",
+          "Forever Plaid",
+          "Smoke on the Mountain",
+          "Those Were the Days"
+        ]
+      },
+      {
+        "year": 1992,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1994,
+        "winner": "Whoop-Dee-Doo!",
+        "nominees": [
+          "Whoop-Dee-Doo!",
+          "Amphigorey",
+          "A Grand Night for Singing"
+        ]
+      },
+      {
+        "year": 1995,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1997,
+        "winner": "When Pigs Fly",
+        "nominees": [
+          "When Pigs Fly",
+          "Forbidden Broadway Strikes Back",
+          "I Love You, You're Perfect, Now Change"
+        ]
+      },
+      {
+        "year": 1998,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1999,
+        "winner": "Fosse",
+        "nominees": [
+          "Fosse",
+          "Forbidden Broadway Cleans Up Its Act",
+          "It Ain't Nothin' But the Blues",
+          "Woody Guthrie's American Song"
+        ]
+      },
+      {
+        "year": 2000,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2001,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2002,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2005,
+        "winner": "Forbidden Broadway: Special Victims Unit",
+        "nominees": [
+          "Forbidden Broadway: Special Victims Unit",
+          "Absolutely Fascinating",
+          "Newsical"
+        ]
+      },
+      {
+        "year": 2006,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2008,
+        "winner": "Forbidden Broadway: Rude Awakening",
+        "nominees": [
+          "Forbidden Broadway: Rude Awakening",
+          "Fugitive Songs",
+          "Make Me a Song"
+        ]
+      },
+      {
+        "year": 2009,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2010,
+        "winner": "Sondheim on Sondheim",
+        "nominees": [
+          "Sondheim on Sondheim",
+          "Fascinating Aïda Absolutely Miraculous!",
+          "Million Dollar Quartet",
+          "Newsical",
+          "Simon Green: Traveling Light"
+        ]
+      },
+      {
+        "year": 2011,
+        "winner": "RAIN – A Tribute to the Beatles",
+        "nominees": [
+          "RAIN – A Tribute to the Beatles",
+          "Fyvush Finkel Live!",
+          "Newsical the Musical: Full Spin Ahead"
+        ]
+      },
+      {
+        "year": 2012,
+        "winner": "The Best is Yet to Come: The Music of Cy Coleman",
+        "nominees": [
+          "The Best is Yet to Come: The Music of Cy Coleman",
+          "Newsical the Musical: End of the World Edition"
+        ]
+      },
+      {
+        "year": 2013,
+        "winner": "Old Hats",
+        "nominees": [
+          "Old Hats",
+          "Forbidden Broadway: Alive and Kicking!",
+          "Old Jews Telling Jokes"
+        ]
+      },
+      {
+        "year": 2014,
+        "winner": "After Midnight",
+        "nominees": [
+          "After Midnight",
+          "I'm a Stranger Here Myself: Musik from the Weimar and Beyond",
+          "Le Jazz Hot: How the French Saved Jazz",
+          "Til Divorce Do Us Part",
+          "What's It All About? Bacharach Reimagined"
+        ]
+      },
+      {
+        "year": 2015,
+        "winner": "Just Jim Dale",
+        "nominees": [
+          "Just Jim Dale",
+          "Forbidden Broadway Comes Out Swinging!",
+          "Lennon: Through a Glass Onion",
+          "Lonesome Traveler"
+        ]
+      },
+      {
+        "year": 2016,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2017,
+        "winner": "Life is for Living: Conversations with Coward",
+        "nominees": [
+          "Life is for Living: Conversations with Coward",
+          "Hello Dillie!"
+        ]
+      },
+      {
+        "year": 2018,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2024,
+        "winner": "Amid Falling Walls",
+        "nominees": [
+          "Amid Falling Walls"
+        ]
+      },
+      {
         "year": 2025,
         "winner": "Forbidden Broadway: Merrily We Stole a Song",
         "nominees": [
@@ -13324,6 +14676,2784 @@
           "About Time",
           "Baile Cangrejero",
           "I Wish My Life Were Like a Musical"
+        ]
+      }
+    ],
+    "Unique Theatrical Experience": [
+      {
+        "year": 1975,
+        "winner": "London Assurance",
+        "nominees": [
+          "London Assurance",
+          "A Letter for Queen Victoria",
+          "Bette Midler's Clams on the Half Shell Revue",
+          "Flowers",
+          "Saturday Sunday Monday",
+          "The Charles Pierce Show",
+          "The Rocky Horror Show",
+          "Women Behind Bars"
+        ]
+      },
+      {
+        "year": 1976,
+        "winner": "The Norman Conquests",
+        "nominees": [
+          "The Norman Conquests",
+          "The Belle of Amherst",
+          "Me and Bessie",
+          "The Robber Bridegroom",
+          "The Threepenny Opera",
+          "Yentl"
+        ]
+      },
+      {
+        "year": 1977,
+        "winner": "No Man's Land",
+        "nominees": [
+          "No Man's Land",
+          "The Club",
+          "Dylan Thomas Growing Up",
+          "For Colored Girls Who Have Considered Suicide When the Rainbow Is Enuf",
+          "Hold Me!",
+          "Mummenschanz",
+          "Nightclub Cantata",
+          "Side by Side by Sondheim"
+        ]
+      },
+      {
+        "year": 1978,
+        "winner": "Miss Margarida's Way",
+        "nominees": [
+          "Miss Margarida's Way",
+          "The 2nd Greatest Entertainer",
+          "Housewife Superstar",
+          "Molière in Spite of Himself"
+        ]
+      },
+      {
+        "year": 1979,
+        "winner": "An Evening with Quentin Crisp",
+        "nominees": [
+          "An Evening with Quentin Crisp",
+          "Bleacher Bums",
+          "Streetsongs"
+        ]
+      },
+      {
+        "year": 1980,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1981,
+        "winner": "Request Concert",
+        "nominees": [
+          "Request Concert",
+          "Aaah Oui Genty!",
+          "The Amazin' Casey Stengel",
+          "Blackstone!",
+          "Pericles",
+          "Texts"
+        ]
+      },
+      {
+        "year": 1982,
+        "winner": "Whistler",
+        "nominees": [
+          "Whistler",
+          "Shiro"
+        ]
+      },
+      {
+        "year": 1983,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1984,
+        "winner": "La Tragedie de Carmen",
+        "nominees": [
+          "La Tragedie de Carmen",
+          "The Gospel at Colonus",
+          "Hey, Ma...Kaye Ballard",
+          "Orgasmo Adulto Escapes from the Zoo",
+          "Rockaby",
+          "Secret Honor"
+        ]
+      },
+      {
+        "year": 1985,
+        "winner": "The Garden of Earthly Delights",
+        "nominees": [
+          "The Garden of Earthly Delights",
+          "The Golden Land",
+          "The Normal Heart"
+        ]
+      },
+      {
+        "year": 1986,
+        "winner": "The Search for Signs of Intelligent Life in the Universe",
+        "nominees": [
+          "The Search for Signs of Intelligent Life in the Universe",
+          "Tango Argentino"
+        ]
+      },
+      {
+        "year": 1987,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1989,
+        "winner": "Largely New York",
+        "nominees": [
+          "Largely New York",
+          "I'll Go On",
+          "Saved from Obscurity"
+        ]
+      },
+      {
+        "year": 1990,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1991,
+        "winner": "Cirque du Soleil: Nouvelle Expérience",
+        "nominees": [
+          "Cirque du Soleil: Nouvelle Expérience"
+        ]
+      },
+      {
+        "year": 1992,
+        "winner": "Blue Man Group: Tubes",
+        "nominees": [
+          "Blue Man Group: Tubes",
+          "Lypsinka! A Day in the Life",
+          "Pageant"
+        ]
+      },
+      {
+        "year": 1993,
+        "winner": "Fool Moon",
+        "nominees": [
+          "Fool Moon",
+          "Les Atrides"
+        ]
+      },
+      {
+        "year": 1994,
+        "winner": "Stomp",
+        "nominees": [
+          "Stomp",
+          "Ricky Jay and His 52 Assistants"
+        ]
+      },
+      {
+        "year": 1995,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1997,
+        "winner": "The Waste Land",
+        "nominees": [
+          "The Waste Land",
+          "The Beckett Plays",
+          "Chimere",
+          "The Three Lives of Lucie Cabrol",
+          "yousaywhatimeanbutwhatyoumeanisnotwhatisaid"
+        ]
+      },
+      {
+        "year": 1998,
+        "winner": "Quidam",
+        "nominees": [
+          "Quidam",
+          "The Number 14",
+          "Paul McKenna's Hypnotic World"
+        ]
+      },
+      {
+        "year": 1999,
+        "winner": "Swan Lake",
+        "nominees": [
+          "Swan Lake",
+          "De La Guarda",
+          "Ennio",
+          "Symphonie Fantastique",
+          "The Umbilical Brothers - Thwack!"
+        ]
+      },
+      {
+        "year": 2000,
+        "winner": "Charlie Victor Romeo",
+        "nominees": [
+          "Charlie Victor Romeo",
+          "Do You Come Here Often?",
+          "Shockheaded Peter"
+        ]
+      },
+      {
+        "year": 2001,
+        "winner": "Mnemonic",
+        "nominees": [
+          "Mnemonic",
+          "And God Created Great Whales",
+          "The Laramie Project"
+        ]
+      },
+      {
+        "year": 2002,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2003,
+        "winner": "The Exonerated",
+        "nominees": [
+          "The Exonerated",
+          "The Play What I Wrote",
+          "Russell Simmons Def Poetry Jam on Broadway",
+          "Varekai"
+        ]
+      },
+      {
+        "year": 2004,
+        "winner": "Loud Mouth",
+        "nominees": [
+          "Loud Mouth",
+          "Carnival Knowledge",
+          "Ramayana 2K3"
+        ]
+      },
+      {
+        "year": 2005,
+        "winner": "Slava's Snowshow",
+        "nominees": [
+          "Slava's Snowshow",
+          "all wear bowlers",
+          "Belle Epoque",
+          "The Mysteries",
+          "Play Without Words",
+          "Typo"
+        ]
+      },
+      {
+        "year": 2006,
+        "winner": "Christine Jorgensen Reveals",
+        "nominees": [
+          "Christine Jorgensen Reveals",
+          "The Frog Bride",
+          "Golden Dragon Acrobats",
+          "Peer Gynt",
+          "Rain",
+          "The Stones"
+        ]
+      },
+      {
+        "year": 2007,
+        "winner": "Edward Scissorhands",
+        "nominees": [
+          "Edward Scissorhands",
+          "Absinthe",
+          "Amajuba: Like Doves We Rise",
+          "Be",
+          "Brundibér/But the Giraffe",
+          "Hell House"
+        ]
+      },
+      {
+        "year": 2008,
+        "winner": "The 39 Steps",
+        "nominees": [
+          "The 39 Steps",
+          "Between the Devil and the Deep Blue Sea",
+          "Cut to the Chase",
+          "Fabrik: The Legend of M. Rabinowitz",
+          "Traces"
+        ]
+      },
+      {
+        "year": 2009,
+        "winner": "Celebrity Autobiography: In Their Own Words",
+        "nominees": [
+          "Celebrity Autobiography: In Their Own Words",
+          "Absinthe",
+          "Arias with a Twist",
+          "Désir",
+          "Soul of Shaolin",
+          "Surrender"
+        ]
+      },
+      {
+        "year": 2010,
+        "winner": "Love, Loss, and What I Wore",
+        "nominees": [
+          "Love, Loss, and What I Wore",
+          "Fêtes de la Nuit",
+          "Hansel and Gretel",
+          "John Tartaglia's ImaginOcean",
+          "The Provenance of Beauty",
+          "Stuffed and Unstrung"
+        ]
+      },
+      {
+        "year": 2011,
+        "winner": "Sleep No More",
+        "nominees": [
+          "Sleep No More",
+          "Being Harold Pinter",
+          "Circus Incognitus",
+          "Gatz",
+          "Play Dead",
+          "Room 17B"
+        ]
+      },
+      {
+        "year": 2012,
+        "winner": "Gob Squad's Kitchen (You've Never Had It So Good)",
+        "nominees": [
+          "Gob Squad's Kitchen (You've Never Had It So Good)",
+          "The Complete & Condensed Stage Directions of Eugene O'Neill, Vol. 1: Early Plays/Lost Plays",
+          "Give Me Your Hand",
+          "Noctu"
+        ]
+      },
+      {
+        "year": 2013,
+        "winner": "Cirque Du Soleil: Totem",
+        "nominees": [
+          "Cirque Du Soleil: Totem",
+          "Bello Mania",
+          "Chris March's The Butt-Cracker Suite! A Trailer Park Ballet",
+          "The Fazzino Ride",
+          "The Man Who Laughs",
+          "That Play: A Solo Macbeth"
+        ]
+      },
+      {
+        "year": 2014,
+        "winner": "Cirkopolis",
+        "nominees": [
+          "Cirkopolis",
+          "Charlatan",
+          "The Complete & Condensed Stage Directions of Eugene O'Neill Vol. 2",
+          "Mother Africa",
+          "Nothing to Hide",
+          "Nutcracker Rouge"
+        ]
+      },
+      {
+        "year": 2015,
+        "winner": "Queen of the Night",
+        "nominees": [
+          "Queen of the Night",
+          "Catch Me!",
+          "Everybody Gets Cake",
+          "The Human Symphony",
+          "Rap Guide to Religion"
+        ]
+      },
+      {
+        "year": 2016,
+        "winner": "That Physics Show",
+        "nominees": [
+          "That Physics Show",
+          "ADA/AVA",
+          "Antigona",
+          "Antigone",
+          "The Very Hungry Caterpillar Show",
+          "YOUARENOWHERE"
+        ]
+      },
+      {
+        "year": 2017,
+        "winner": "The Strange Undoing of Prudencia Hart",
+        "nominees": [
+          "The Strange Undoing of Prudencia Hart",
+          "CasablancaBox",
+          "The Ephemera Trilogy",
+          "The Paper Hat Game"
+        ]
+      },
+      {
+        "year": 2018,
+        "winner": "Derren Brown: Secret",
+        "nominees": [
+          "Derren Brown: Secret",
+          "Master",
+          "Say Something Bunny!"
+        ]
+      },
+      {
+        "year": 2019,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2020,
+        "winner": "Is This A Room",
+        "nominees": [
+          "Is This A Room",
+          "Beyond Babel",
+          "Feral",
+          "Midsummer: A Banquet"
+        ]
+      },
+      {
+        "year": 2021,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2022,
+        "winner": "Seven Deadly Sins",
+        "nominees": [
+          "Seven Deadly Sins"
+        ]
+      },
+      {
+        "year": 2023,
+        "winner": "Peter Pan Goes Wrong",
+        "nominees": [
+          "Peter Pan Goes Wrong",
+          "Asi Wind's Inner Circle",
+          "Plays for the Plague Year",
+          "Zephyr"
+        ]
+      },
+      {
+        "year": 2024,
+        "winner": "Grenfell: in the words of survivors",
+        "nominees": [
+          "Grenfell: in the words of survivors",
+          "A Eulogy for Roman",
+          "A Simulacrum",
+          "ADRIFT: A Medieval Wayward Folly",
+          "I Love You So Much I Could Die"
+        ]
+      },
+      {
+        "year": 2025,
+        "winner": "The Picture of Dorian Gray",
+        "nominees": [
+          "The Picture of Dorian Gray",
+          "Odd Man Out",
+          "The 7th Voyage of Egon Tichy [redux]",
+          "The Voices in Your Head",
+          "The Wind and the Rain: A story about Sunny’s Bar"
+        ]
+      },
+      {
+        "year": 2026,
+        "winner": "Burnout Paradise",
+        "nominees": [
+          "Burnout Paradise",
+          "Amaze",
+          "Color Theories",
+          "ha ha ha ha ha ha ha",
+          "Rheology",
+          "Slanted Floors"
+        ]
+      }
+    ],
+    "Outstanding Director": [
+      {
+        "year": 1970,
+        "winner": "The Apocalypse",
+        "nominees": [
+          "Jerzy Grotowski",
+          "The Apocalypse",
+          "Alan Arkin",
+          "The White House Murder Case",
+          "Ron Field",
+          "Applause",
+          "Joseph Hardy",
+          "Child's Play",
+          "Harold Prince",
+          "Company"
+        ],
+        "winnerPersonName": "Jerzy Grotowski",
+        "winnerEntries": [
+          {
+            "person": "Jerzy Grotowski",
+            "show": "The Apocalypse"
+          },
+          {
+            "person": "Alan Arkin",
+            "show": "The White House Murder Case"
+          },
+          {
+            "person": "Ron Field",
+            "show": "Applause"
+          },
+          {
+            "person": "Joseph Hardy",
+            "show": "Child's Play"
+          },
+          {
+            "person": "Harold Prince",
+            "show": "Company"
+          }
+        ]
+      },
+      {
+        "year": 1971,
+        "winner": "Deafman Glance",
+        "nominees": [
+          "Robert Wilson",
+          "Deafman Glance",
+          "Andre Gregory",
+          "Alice in Wonderland",
+          "Peter Brook",
+          "A Midsummer Night's Dream",
+          "Michael Bennett and Harold Prince",
+          "Follies",
+          "Tom O'Horgan",
+          "Lenny",
+          "Paul Sills",
+          "Ovid's Metamorphoses",
+          "Paul Sills' Story Theatre"
+        ],
+        "winnerPersonName": "Robert Wilson",
+        "winnerEntries": [
+          {
+            "person": "Robert Wilson",
+            "show": "Deafman Glance"
+          },
+          {
+            "person": "Andre Gregory",
+            "show": "Alice in Wonderland"
+          },
+          {
+            "person": "Peter Brook",
+            "show": "A Midsummer Night's Dream"
+          },
+          {
+            "person": "Michael Bennett and Harold Prince",
+            "show": "Follies"
+          },
+          {
+            "person": "Tom O'Horgan",
+            "show": "Lenny"
+          },
+          {
+            "person": "Paul Sills",
+            "show": "Ovid's Metamorphoses"
+          },
+          {
+            "person": "Paul Sills",
+            "show": "Paul Sills' Story Theatre"
+          }
+        ]
+      },
+      {
+        "year": 1972,
+        "winner": "Older People",
+        "nominees": [
+          "Mel Shapiro",
+          "Older People",
+          "Andrei Șerban",
+          "Medea",
+          "Peter Hall",
+          "Old Times",
+          "Jeff Bleckner",
+          "Sticks and Bones",
+          "A. J. Antoon",
+          "That Championship Season",
+          "Two Gentlemen of Verona"
+        ],
+        "winnerPersonName": "Mel Shapiro",
+        "winnerEntries": [
+          {
+            "person": "Mel Shapiro",
+            "show": "Older People"
+          },
+          {
+            "person": "Andrei Șerban",
+            "show": "Medea"
+          },
+          {
+            "person": "Peter Hall",
+            "show": "Old Times"
+          },
+          {
+            "person": "Jeff Bleckner",
+            "show": "Sticks and Bones"
+          },
+          {
+            "person": "A. J. Antoon",
+            "show": "That Championship Season"
+          },
+          {
+            "person": "Mel Shapiro",
+            "show": "Two Gentlemen of Verona"
+          }
+        ]
+      },
+      {
+        "year": 1973,
+        "winner": "Yerma",
+        "nominees": [
+          "Victor Garcia",
+          "Yerma",
+          "Joseph Chaikin and Roberta Sklar",
+          "The Mutation Show",
+          "Harold Prince",
+          "A Little Night Music",
+          "Bob Fosse",
+          "Pippin",
+          "Michael Rudman",
+          "The Changing Room",
+          "The Great God Brown"
+        ],
+        "winnerPersonName": "Victor Garcia",
+        "winnerEntries": [
+          {
+            "person": "Victor Garcia",
+            "show": "Yerma"
+          },
+          {
+            "person": "Joseph Chaikin and Roberta Sklar",
+            "show": "The Mutation Show"
+          },
+          {
+            "person": "Harold Prince",
+            "show": "A Little Night Music"
+          },
+          {
+            "person": "Bob Fosse",
+            "show": "Pippin"
+          },
+          {
+            "person": "Michael Rudman",
+            "show": "The Changing Room"
+          },
+          {
+            "person": "Harold Prince",
+            "show": "The Great God Brown"
+          }
+        ]
+      },
+      {
+        "year": 1974,
+        "winner": "A Moon for the Misbegotten",
+        "nominees": [
+          "José Quintero",
+          "A Moon for the Misbegotten",
+          "Harold Prince",
+          "Candide",
+          "The Visit",
+          "Frank Dunlop",
+          "[[Scapino (play}|]]",
+          "Marvin Felix Camillo",
+          "Short Eyes"
+        ],
+        "winnerPersonName": "José Quintero",
+        "winnerEntries": [
+          {
+            "person": "José Quintero",
+            "show": "A Moon for the Misbegotten"
+          },
+          {
+            "person": "Harold Prince",
+            "show": "Candide"
+          },
+          {
+            "person": "Frank Dunlop",
+            "show": "[[Scapino (play}|]]"
+          },
+          {
+            "person": "Marvin Felix Camillo",
+            "show": "Short Eyes"
+          }
+        ]
+      }
+    ],
+    "Outstanding Revival": [
+      {
+        "year": 1976,
+        "winner": "The Royal Family",
+        "nominees": [
+          "The Royal Family",
+          "What Every Woman Knows",
+          "A Memory of Two Mondays / 27 Wagons Full of Cotton",
+          "They Knew What They Wanted",
+          "Trelawny of the 'Wells'",
+          "Very Good Eddie",
+          "Who's Afraid of Virginia Woolf?"
+        ]
+      },
+      {
+        "year": 1977,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1981,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1982,
+        "winner": "Entertaining Mr. Sloane",
+        "nominees": [
+          "Entertaining Mr. Sloane",
+          "The Chalk Garden",
+          "Misalliance"
+        ]
+      },
+      {
+        "year": 1983,
+        "winner": "On Your Toes",
+        "nominees": [
+          "On Your Toes",
+          "The Cradle Will Rock",
+          "All's Well That Ends Well",
+          "Present Laughter",
+          "The Caine Mutiny Court-Martial"
+        ]
+      },
+      {
+        "year": 1984,
+        "winner": "Death of a Salesman",
+        "nominees": [
+          "Death of a Salesman",
+          "The Philanthropist",
+          "Serenading Louie",
+          "Heartbreak House"
+        ]
+      },
+      {
+        "year": 1985,
+        "winner": "A Day in the Death of Joe Egg",
+        "nominees": [
+          "A Day in the Death of Joe Egg",
+          "On Approval",
+          "Balm in Gilead",
+          "Pacific Overtures",
+          "Aren't We All?"
+        ]
+      },
+      {
+        "year": 1986,
+        "winner": "The House of Blue Leaves",
+        "nominees": [
+          "The House of Blue Leaves",
+          "Lemon Sky",
+          "Long Day's Journey Into Night",
+          "Loot",
+          "The Iceman Cometh"
+        ]
+      },
+      {
+        "year": 1987,
+        "winner": "Anything Goes",
+        "nominees": [
+          "Anything Goes",
+          "Flora the Red Menace",
+          "Lost in the Stars",
+          "Dreamgirls",
+          "Cabaret"
+        ]
+      },
+      {
+        "year": 1988,
+        "winner": "Our Town",
+        "nominees": [
+          "Our Town",
+          "Long Day's Journey Into Night",
+          "Juno and the Paycock",
+          "Sweeney Todd: The Demon Barber of Fleet Street"
+        ]
+      },
+      {
+        "year": 1989,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1990,
+        "winner": "Gypsy",
+        "nominees": [
+          "Gypsy",
+          "The Sound of Music",
+          "Cat on a Hot Tin Roof",
+          "The Merchant of Venice"
+        ]
+      },
+      {
+        "year": 1991,
+        "winner": "A Little Night Music",
+        "nominees": [
+          "A Little Night Music",
+          "Camille",
+          "Hamlet",
+          "Machinal"
+        ]
+      },
+      {
+        "year": 1992,
+        "winner": "Guys and Dolls",
+        "nominees": [
+          "Guys and Dolls",
+          "The Most Happy Fella",
+          "'Tis Pity She's a Whore",
+          "Falsettos"
+        ]
+      }
+    ],
+    "Outstanding Set Design": [
+      {
+        "year": 1970,
+        "winner": "Company",
+        "nominees": [
+          "Boris Aronson",
+          "Company",
+          "Jo Mielziner",
+          "Child's Play",
+          "Fred Voelpe",
+          "The Memory Bank"
+        ],
+        "winnerPersonName": "Boris Aronson",
+        "winnerEntries": [
+          {
+            "person": "Boris Aronson",
+            "show": "Company"
+          },
+          {
+            "person": "Jo Mielziner",
+            "show": "Child's Play"
+          },
+          {
+            "person": "Fred Voelpe",
+            "show": "The Memory Bank"
+          }
+        ]
+      },
+      {
+        "year": 1971,
+        "winner": "Follies",
+        "nominees": [
+          "Boris Aronson",
+          "Follies",
+          "Sally Jacobs",
+          "A Midsummer Night's Dream",
+          "Robin Wagner",
+          "Lenny"
+        ],
+        "winnerPersonName": "Boris Aronson",
+        "winnerEntries": [
+          {
+            "person": "Boris Aronson",
+            "show": "Follies"
+          },
+          {
+            "person": "Sally Jacobs",
+            "show": "A Midsummer Night's Dream"
+          },
+          {
+            "person": "Robin Wagner",
+            "show": "Lenny"
+          }
+        ]
+      },
+      {
+        "year": 1972,
+        "winner": "Sticks and Bones",
+        "nominees": [
+          "Santo Loquasto",
+          "Sticks and Bones",
+          "That Championship Season",
+          "Kert Lundell",
+          "Ain't Supposed to Die a Natural Death",
+          "Robert U. Taylor",
+          "The Beggar's Opera"
+        ],
+        "winnerPersonName": "Santo Loquasto",
+        "winnerEntries": [
+          {
+            "person": "Santo Loquasto",
+            "show": "Sticks and Bones"
+          },
+          {
+            "person": "Kert Lundell",
+            "show": "Ain't Supposed to Die a Natural Death"
+          },
+          {
+            "person": "Robert U. Taylor",
+            "show": "The Beggar's Opera"
+          }
+        ]
+      },
+      {
+        "year": 1973,
+        "winner": "Yerma",
+        "nominees": [
+          "Victor Garcia and Fabian Puigserver",
+          "Yerma",
+          "David Jenkins",
+          "The Changing Room",
+          "Tony Walton",
+          "Pippin",
+          "Shelter"
+        ],
+        "winnerPersonName": "Victor Garcia and Fabian Puigserver",
+        "winnerEntries": [
+          {
+            "person": "Victor Garcia and Fabian Puigserver",
+            "show": "Yerma"
+          },
+          {
+            "person": "David Jenkins",
+            "show": "The Changing Room"
+          },
+          {
+            "person": "Tony Walton",
+            "show": "Pippin"
+          }
+        ]
+      },
+      {
+        "year": 1974,
+        "winner": "Candide",
+        "nominees": [
+          "Franne Lee and Eugene Lee",
+          "Candide",
+          "David Mitchell",
+          "Short Eyes",
+          "Douglas W. Schmidt",
+          "Over Here!",
+          "Veronica's Room"
+        ],
+        "winnerPersonName": "Franne Lee and Eugene Lee",
+        "winnerEntries": [
+          {
+            "person": "Franne Lee and Eugene Lee",
+            "show": "Candide"
+          },
+          {
+            "person": "David Mitchell",
+            "show": "Short Eyes"
+          },
+          {
+            "person": "Douglas W. Schmidt",
+            "show": "Over Here!"
+          }
+        ]
+      },
+      {
+        "year": 1975,
+        "winner": "Carl Toms",
+        "nominees": [
+          "Carl Toms",
+          "Sherlock Holmes",
+          "Cat on a Hot Tin Roof",
+          "The Wiz",
+          "Dance with Me",
+          "Equus",
+          "Brief Lives",
+          "God's Favorite",
+          "Saturday Sunday Monday"
+        ]
+      },
+      {
+        "year": 1976,
+        "winner": "Boris Aronson",
+        "nominees": [
+          "Boris Aronson",
+          "Pacific Overtures",
+          "Knock Knock",
+          "Kennedy's Children",
+          "Legend",
+          "Lamppost Reunion",
+          "A Memory of Two Mondays / 27 Wagons Full of Cotton",
+          "They Knew What They Wanted"
+        ]
+      },
+      {
+        "year": 1977,
+        "winner": "Santo Loquasto",
+        "nominees": [
+          "Santo Loquasto",
+          "American Buffalo",
+          "The Cherry Orchard",
+          "The Innocents",
+          "Hagar's Children",
+          "Sly Fox",
+          "Porgy and Bess",
+          "The Crazy Locomotive",
+          "The Robber Bridegroom"
+        ]
+      },
+      {
+        "year": 1978,
+        "winner": "Robin Wagner",
+        "nominees": [
+          "Robin Wagner",
+          "On the Twentieth Century",
+          "Dracula",
+          "P.S. Your Cat Is Dead",
+          "The Play's the Thing",
+          "The Gin Game",
+          "Deathtrap"
+        ]
+      },
+      {
+        "year": 1979,
+        "winner": "John Wulp",
+        "nominees": [
+          "John Wulp",
+          "The Crucifer of Blood",
+          "All's Well That Ends Well",
+          "Sweeney Todd: The Demon Barber of Fleet Street",
+          "King of Hearts",
+          "On Golden Pond"
+        ]
+      },
+      {
+        "year": 1980,
+        "winner": "John Lee Beatty",
+        "nominees": [
+          "John Lee Beatty",
+          "Talley's Folly",
+          "The Art of Dining",
+          "I Ought to Be in Pictures",
+          "Barnum",
+          "Morning's at Seven",
+          "Sidewalkin'"
+        ]
+      },
+      {
+        "year": 1981,
+        "winner": "John Lee Beatty",
+        "nominees": [
+          "John Lee Beatty",
+          "Fifth of July",
+          "Amadeus",
+          "The Pirates of Penzance",
+          "Frankenstein"
+        ]
+      },
+      {
+        "year": 1982,
+        "winner": "Robin Wagner",
+        "nominees": [
+          "Robin Wagner",
+          "Dreamgirls",
+          "The First",
+          "The Dresser",
+          "The Hothouse",
+          "Crossing Niagara",
+          "Gardenia",
+          "Henry IV"
+        ]
+      },
+      {
+        "year": 1983,
+        "winner": "Ming Cho Lee",
+        "nominees": [
+          "Ming Cho Lee",
+          "K2",
+          "All's Well That Ends Well",
+          "Geniuses",
+          "Whodunnit",
+          "Extremities",
+          "Present Laughter",
+          "Steaming",
+          "Johnny Got His Gun",
+          "Death of Von Richthofen Witnessed from Earth"
+        ]
+      },
+      {
+        "year": 1984,
+        "winner": "Tony Straiges",
+        "nominees": [
+          "Tony Straiges",
+          "Sunday in the Park with George",
+          "Noises Off",
+          "The Rink",
+          "Full Hookup",
+          "Spookhouse",
+          "The Real Thing"
+        ]
+      },
+      {
+        "year": 1985,
+        "winner": "Heidi Ettinger",
+        "nominees": [
+          "Heidi Ettinger",
+          "Big River",
+          "The Octette Bridge Club",
+          "Grind",
+          "Digby",
+          "Requiem for a Heavyweight",
+          "Much Ado About Nothing",
+          "Balm in Gilead"
+        ]
+      },
+      {
+        "year": 1986,
+        "winner": "Tony Walton",
+        "nominees": [
+          "Tony Walton",
+          "Social Security",
+          "The House of Blue Leaves",
+          "Goblin Market",
+          "Execution of Justice",
+          "Little Footsteps",
+          "Hamlet",
+          "The Mystery of Edwin Drood"
+        ]
+      },
+      {
+        "year": 1987,
+        "winner": "John Napier",
+        "nominees": [
+          "John Napier",
+          "Les Misérables",
+          "Starlight Express",
+          "Les Liaisons Dangereuses",
+          "North Shore Fish",
+          "Wild Honey",
+          "Me and My Girl",
+          "The Front Page"
+        ]
+      },
+      {
+        "year": 1988,
+        "winner": "Maria Björnson",
+        "nominees": [
+          "Maria Björnson",
+          "The Phantom of the Opera",
+          "Joe Turner's Come and Gone",
+          "M. Butterfly",
+          "Into the Woods",
+          "Anything Goes"
+        ]
+      },
+      {
+        "year": 1989,
+        "winner": "Santo Loquasto",
+        "nominees": [
+          "Santo Loquasto",
+          "Italian American Reconciliation",
+          "Café Crown",
+          "Reckless",
+          "Aristocrats",
+          "The Heidi Chronicles",
+          "Sweeney Todd: The Demon Barber of Fleet Street",
+          "Lend Me a Tenor"
+        ]
+      },
+      {
+        "year": 1990,
+        "winner": "Robin Wagner",
+        "nominees": [
+          "Robin Wagner",
+          "City of Angels",
+          "The Widow's Blind Date",
+          "The Grapes of Wrath",
+          "Grand Hotel"
+        ]
+      },
+      {
+        "year": 1991,
+        "winner": "Heidi Ettinger",
+        "nominees": [
+          "Heidi Ettinger",
+          "The Secret Garden",
+          "Machinal",
+          "La Bête",
+          "Road to Nirvana"
+        ]
+      },
+      {
+        "year": 1992,
+        "winner": "Tony Walton",
+        "nominees": [
+          "Tony Walton",
+          "Guys and Dolls",
+          "'Tis Pity She's a Whore",
+          "Dancing at Lughnasa",
+          "Crazy for You",
+          "Bella, Belle of Byelorussia"
+        ]
+      },
+      {
+        "year": 1993,
+        "winner": "John Arnone",
+        "nominees": [
+          "John Arnone",
+          "Wendall K. Harrington",
+          "The Who's Tommy",
+          "Brother Truckers",
+          "One Shoe Off",
+          "Les Atrides",
+          "Kiss of the Spider Woman"
+        ]
+      },
+      {
+        "year": 1994,
+        "winner": "Ian MacNeil",
+        "nominees": [
+          "Ian MacNeil",
+          "An Inspector Calls",
+          "Carousel",
+          "Medea",
+          "The Lights",
+          "Passion",
+          "In the Summer House"
+        ]
+      },
+      {
+        "year": 1995,
+        "winner": "Eugene Lee",
+        "nominees": [
+          "Eugene Lee",
+          "Show Boat",
+          "Hapgood",
+          "Indiscretions",
+          "A Month in the Country",
+          "Arcadia",
+          "The Petrified Prince"
+        ]
+      },
+      {
+        "year": 2010,
+        "winner": "Phelim McDermott, Julian Crouch and Basil Twist",
+        "nominees": [
+          "Phelim McDermott, Julian Crouch and Basil Twist",
+          "The Addams Family",
+          "The Boys in the Band",
+          "Ragtime",
+          "Red",
+          "Underground",
+          "Hansel and Gretel"
+        ]
+      },
+      {
+        "year": 2011,
+        "winner": "Derek McLane",
+        "nominees": [
+          "Derek McLane",
+          "Anything Goes",
+          "Orange, Hat & Grace",
+          "Lombardi",
+          "Bengal Tiger at the Baghdad Zoo",
+          "Treasure Island",
+          "The Merchant of Venice"
+        ]
+      },
+      {
+        "year": 2012,
+        "winner": "Jon Driscoll, Rob Howell and Paul Kieve",
+        "nominees": [
+          "Jon Driscoll, Rob Howell and Paul Kieve",
+          "Ghost the Musical",
+          "The Mountaintop",
+          "A Little Journey",
+          "Assistance",
+          "Chinglish",
+          "Follies"
+        ]
+      },
+      {
+        "year": 2013,
+        "winner": "Rob Howell",
+        "nominees": [
+          "Rob Howell",
+          "Matilda the Musical",
+          "The Whale",
+          "The Assembled Parties",
+          "The Mystery of Edwin Drood",
+          "Golden Boy",
+          "The Flick"
+        ]
+      },
+      {
+        "year": 2014,
+        "winner": "Christopher Barreca",
+        "nominees": [
+          "Christopher Barreca",
+          "Rocky the Musical",
+          "A Gentleman's Guide to Love and Murder",
+          "Small Engine Repair",
+          "Bullets Over Broadway",
+          "A Doll's House",
+          "The Explorers Club"
+        ]
+      },
+      {
+        "year": 2015,
+        "winner": "Bob Crowley",
+        "nominees": [
+          "Bob Crowley",
+          "An American in Paris",
+          "Let the Right One In",
+          "Hamilton",
+          "An Octoroon",
+          "The Visit",
+          "Fashions for Men"
+        ]
+      }
+    ],
+    "Outstanding Costume Design": [
+      {
+        "year": 1970,
+        "winner": "Peer Gynt",
+        "nominees": [
+          "Theoni V. Aldredge",
+          "Peer Gynt",
+          "Willa Kim",
+          "Promenade",
+          "Operation Sidewinder",
+          "Freddy Wittop",
+          "A Patriot for Me"
+        ],
+        "winnerPersonName": "Theoni V. Aldredge",
+        "winnerEntries": [
+          {
+            "person": "Theoni V. Aldredge",
+            "show": "Peer Gynt"
+          },
+          {
+            "person": "Willa Kim",
+            "show": "Promenade"
+          },
+          {
+            "person": "Freddy Wittop",
+            "show": "A Patriot for Me"
+          }
+        ]
+      },
+      {
+        "year": 1971,
+        "winner": "Follies",
+        "nominees": [
+          "Florence Klotz",
+          "Follies",
+          "Raoul Pene Du Bois",
+          "No, No, Nanette"
+        ],
+        "winnerPersonName": "Florence Klotz",
+        "winnerEntries": [
+          {
+            "person": "Florence Klotz",
+            "show": "Follies"
+          },
+          {
+            "person": "Raoul Pene Du Bois",
+            "show": "No, No, Nanette"
+          }
+        ]
+      },
+      {
+        "year": 1972,
+        "winner": "Two Gentlemen of Verona",
+        "nominees": [
+          "Theoni V. Aldredge",
+          "Two Gentlemen of Verona",
+          "Willa Kim",
+          "The Screens"
+        ],
+        "winnerPersonName": "Theoni V. Aldredge",
+        "winnerEntries": [
+          {
+            "person": "Theoni V. Aldredge",
+            "show": "Two Gentlemen of Verona"
+          },
+          {
+            "person": "Willa Kim",
+            "show": "The Screens"
+          }
+        ]
+      },
+      {
+        "year": 1973,
+        "winner": "Much Ado About Nothing",
+        "nominees": [
+          "Theoni V. Aldredge",
+          "Much Ado About Nothing",
+          "Patricia Zipprodt",
+          "Pippin"
+        ],
+        "winnerPersonName": "Theoni V. Aldredge",
+        "winnerEntries": [
+          {
+            "person": "Theoni V. Aldredge",
+            "show": "Much Ado About Nothing"
+          },
+          {
+            "person": "Patricia Zipprodt",
+            "show": "Pippin"
+          }
+        ]
+      },
+      {
+        "year": 1974,
+        "winner": "Candide",
+        "nominees": [
+          "Franne Lee",
+          "Candide",
+          "Carrie Robbins",
+          "Over Here!",
+          "The Iceman Cometh"
+        ],
+        "winnerPersonName": "Franne Lee",
+        "winnerEntries": [
+          {
+            "person": "Franne Lee",
+            "show": "Candide"
+          },
+          {
+            "person": "Carrie Robbins",
+            "show": "Over Here!"
+          }
+        ]
+      },
+      {
+        "year": 1975,
+        "winner": "Geoffrey Holder",
+        "nominees": [
+          "Geoffrey Holder",
+          "The Wiz",
+          "Goodtime Charley",
+          "Equus",
+          "Sherlock Holmes",
+          "Seascape"
+        ]
+      },
+      {
+        "year": 1976,
+        "winner": "Florence Klotz",
+        "nominees": [
+          "Florence Klotz",
+          "Pacific Overtures",
+          "Trelawny of the 'Wells'",
+          "Bubbling Brown Sugar",
+          "The Royal Family",
+          "A Memory of Two Mondays / 27 Wagons Full of Cotton",
+          "They Knew What They Wanted"
+        ]
+      },
+      {
+        "year": 1977,
+        "winner": "Theoni V. Aldredge",
+        "nominees": [
+          "Theoni V. Aldredge",
+          "Annie",
+          "Comedians",
+          "The Crazy Locomotive",
+          "Porgy and Bess",
+          "Sly Fox"
+        ]
+      },
+      {
+        "year": 1978,
+        "winner": "Florence Klotz",
+        "nominees": [
+          "Florence Klotz",
+          "On the Twentieth Century",
+          "Saint Joan",
+          "Tartuffe",
+          "Dracula",
+          "Timbuktu!"
+        ]
+      },
+      {
+        "year": 1979,
+        "winner": "Patricia Zipprodt",
+        "nominees": [
+          "Patricia Zipprodt",
+          "King of Hearts",
+          "Ballroom",
+          "Sweeney Todd: The Demon Barber of Fleet Street",
+          "On Golden Pond",
+          "The Elephant Man"
+        ]
+      },
+      {
+        "year": 1980,
+        "winner": "Pierre Balmain",
+        "nominees": [
+          "Pierre Balmain",
+          "Happy New Year",
+          "Heartaches of a Pussycat",
+          "Evita",
+          "Morning's at Seven",
+          "The 1940's Radio Hour"
+        ]
+      },
+      {
+        "year": 1981,
+        "winner": "42nd Street",
+        "nominees": [
+          "Theoni V. Aldredge",
+          "42nd Street",
+          "Patricia McGourty",
+          "The Pirates of Penzance",
+          "Onward Victoria",
+          "Amadeus",
+          "Fools"
+        ],
+        "winnerPersonName": "Theoni V. Aldredge",
+        "winnerEntries": [
+          {
+            "person": "Theoni V. Aldredge",
+            "show": "42nd Street"
+          },
+          {
+            "person": "Patricia McGourty",
+            "show": "The Pirates of Penzance"
+          }
+        ]
+      },
+      {
+        "year": 1982,
+        "winner": "William Ivey Long",
+        "nominees": [
+          "William Ivey Long",
+          "Nine",
+          "Dreamgirls",
+          "Othello"
+        ]
+      },
+      {
+        "year": 1983,
+        "winner": "John Napier",
+        "nominees": [
+          "John Napier",
+          "Cats",
+          "On Your Toes",
+          "Death of Von Richthofen Witnessed from Earth",
+          "My One and Only",
+          "Alice in Wonderland"
+        ]
+      },
+      {
+        "year": 1984,
+        "winner": "Theoni V. Aldredge",
+        "nominees": [
+          "Theoni V. Aldredge",
+          "La Cage aux Folles",
+          "The Golden Age",
+          "Sunday in the Park with George",
+          "Ah, Wilderness!"
+        ]
+      },
+      {
+        "year": 1985,
+        "winner": "Alexander Reid",
+        "nominees": [
+          "Alexander Reid",
+          "Much Ado About Nothing",
+          "Big River",
+          "The Loves of Anatol",
+          "The Octette Bridge Club",
+          "Design for Living",
+          "Digby"
+        ]
+      },
+      {
+        "year": 1986,
+        "winner": "Lindsay W. Davis",
+        "nominees": [
+          "Lindsay W. Davis",
+          "The Mystery of Edwin Drood",
+          "Precious Sons",
+          "The Iceman Cometh"
+        ]
+      },
+      {
+        "year": 1987,
+        "winner": "John Napier",
+        "nominees": [
+          "John Napier",
+          "Starlight Express",
+          "Les Liaisons Dangereuses",
+          "Me and My Girl",
+          "Smile"
+        ]
+      },
+      {
+        "year": 1988,
+        "winner": "Maria Björnson",
+        "nominees": [
+          "Maria Björnson",
+          "The Phantom of the Opera",
+          "Into the Woods",
+          "M. Butterfly",
+          "Anything Goes"
+        ]
+      },
+      {
+        "year": 1989,
+        "winner": "William Ivey Long",
+        "nominees": [
+          "William Ivey Long",
+          "Lend Me a Tenor",
+          "Rumors",
+          "Legs Diamond"
+        ]
+      },
+      {
+        "year": 1990,
+        "winner": "Santo Loquasto",
+        "nominees": [
+          "Santo Loquasto",
+          "Grand Hotel",
+          "When She Danced",
+          "City of Angels",
+          "The Lady in Question"
+        ]
+      },
+      {
+        "year": 1991,
+        "winner": "Patricia Zipprodt",
+        "nominees": [
+          "Patricia Zipprodt",
+          "Shogun: The Musical",
+          "La Bête",
+          "Caucasian Chalk Circle",
+          "Lost in Yonkers"
+        ]
+      },
+      {
+        "year": 1992,
+        "winner": "William Ivey Long",
+        "nominees": [
+          "William Ivey Long",
+          "Guys and Dolls",
+          "'Tis Pity She's a Whore",
+          "Jelly's Last Jam",
+          "Crazy for You"
+        ]
+      },
+      {
+        "year": 1993,
+        "winner": "Florence Klotz",
+        "nominees": [
+          "Florence Klotz",
+          "Kiss of the Spider Woman",
+          "Les Atrides",
+          "Brother Truckers",
+          "As You Like It"
+        ]
+      },
+      {
+        "year": 1994,
+        "winner": "Howard Crabtree",
+        "nominees": [
+          "Howard Crabtree",
+          "Whoop-Dee-Doo!",
+          "Passion",
+          "The Best Little Whorehouse Goes Public",
+          "My Fair Lady"
+        ]
+      },
+      {
+        "year": 1995,
+        "winner": "Florence Klotz",
+        "nominees": [
+          "Florence Klotz",
+          "Show Boat",
+          "The Petrified Prince",
+          "Love! Valour! Compassion!",
+          "The Heiress",
+          "Indiscretions",
+          "A Christmas Carol"
+        ]
+      },
+      {
+        "year": 1996,
+        "winner": "Roger Kirk",
+        "nominees": [
+          "Roger Kirk",
+          "The King and I",
+          "Sylvia",
+          "The Green Bird",
+          "The Tempest",
+          "Entertaining Mr Sloane",
+          "Rent"
+        ]
+      },
+      {
+        "year": 1997,
+        "winner": "Howard Crabtree",
+        "nominees": [
+          "Howard Crabtree",
+          "When Pigs Fly",
+          "The Skriker",
+          "The Rehearsal",
+          "Juan Darién: A Carnival Mass",
+          "The Life",
+          "Present Laughter"
+        ]
+      },
+      {
+        "year": 1998,
+        "winner": "Julie Taymor",
+        "nominees": [
+          "Julie Taymor",
+          "The Lion King",
+          "Forever Tango",
+          "Cabaret",
+          "Ragtime",
+          "Ivanov",
+          "Triumph of Love"
+        ]
+      },
+      {
+        "year": 1999,
+        "winner": "Lez Brotherston",
+        "nominees": [
+          "Lez Brotherston",
+          "Matthew Bourne's Swan Lake",
+          "Forbidden Broadway Cleans Up Its Act",
+          "The Mineola Twins",
+          "The Mystery of Irma Vep",
+          "Ring Round the Moon",
+          "Twelfth Night"
+        ]
+      },
+      {
+        "year": 2000,
+        "winner": "Martin Pakledinaz",
+        "nominees": [
+          "Martin Pakledinaz",
+          "Kiss Me, Kate",
+          "The Country Club",
+          "The Big Bang",
+          "The Music Man",
+          "The Wild Party",
+          "Shockheaded Peter"
+        ]
+      },
+      {
+        "year": 2001,
+        "winner": "William Ivey Long",
+        "nominees": [
+          "William Ivey Long",
+          "The Producers",
+          "Princess Turandot",
+          "42nd Street",
+          "Pete 'n' Keely",
+          "Christmas with the Crawfords",
+          "The Adventures of Tom Sawyer"
+        ]
+      },
+      {
+        "year": 2002,
+        "winner": "Isaac Mizrahi",
+        "nominees": [
+          "Isaac Mizrahi",
+          "The Women",
+          "Private Lives",
+          "Sweet Smell of Success",
+          "Into the Woods",
+          "Reefer Madness",
+          "Thoroughly Modern Millie"
+        ]
+      },
+      {
+        "year": 2003,
+        "winner": "William Ivey Long",
+        "nominees": [
+          "William Ivey Long",
+          "Hairspray",
+          "Shanghai Moon",
+          "Enchanted April",
+          "Cirque du Soleil: Varekai",
+          "La Bohème",
+          "Dinner at Eight"
+        ]
+      },
+      {
+        "year": 2004,
+        "winner": "Susan Hilferty",
+        "nominees": [
+          "Susan Hilferty",
+          "Wicked",
+          "Henry IV",
+          "Animal Farm",
+          "Ramayana 2K3",
+          "Bombay Dreams",
+          "Intimate Apparel"
+        ]
+      },
+      {
+        "year": 2005,
+        "winner": "Tim Hatley",
+        "nominees": [
+          "Tim Hatley",
+          "Monty Python's Spamalot",
+          "Play Without Words",
+          "La Cage aux Folles",
+          "Hurlyburly",
+          "Chitty Chitty Bang Bang",
+          "The Light in the Piazza"
+        ]
+      },
+      {
+        "year": 2006,
+        "winner": "Gregg Barnes",
+        "nominees": [
+          "Gregg Barnes",
+          "The Drowsy Chaperone",
+          "Abigail's Party",
+          "The Wedding Singer",
+          "Grey Gardens",
+          "Peer Gynt",
+          "The Wooden Breeks"
+        ]
+      },
+      {
+        "year": 2007,
+        "winner": "Catherine Zuber",
+        "nominees": [
+          "Catherine Zuber",
+          "The Coast of Utopia",
+          "Lookingglass Alice",
+          "LoveMusik",
+          "Curtains",
+          "Suddenly, Last Summer",
+          "Dr. Seuss' How the Grinch Stole Christmas!"
+        ]
+      },
+      {
+        "year": 2008,
+        "winner": "Katrina Lindsay",
+        "nominees": [
+          "Katrina Lindsay",
+          "Les Liaisons Dangereuses",
+          "The Glorious Ones",
+          "Die, Mommie, Die!",
+          "A Catered Affair",
+          "August: Osage County",
+          "Young Frankenstein"
+        ]
+      },
+      {
+        "year": 2009,
+        "winner": "Tim Hatley",
+        "nominees": [
+          "Tim Hatley",
+          "Shrek the Musical",
+          "The Norman Conquests",
+          "9 to 5",
+          "Hair",
+          "Blithe Spirit",
+          "Irving Berlin's White Christmas"
+        ]
+      },
+      {
+        "year": 2010,
+        "winner": "Matthew Wright",
+        "nominees": [
+          "Matthew Wright",
+          "La Cage aux Folles",
+          "The Emperor Jones",
+          "So Help Me God!",
+          "Lizzie Borden",
+          "In the Next Room"
+        ]
+      },
+      {
+        "year": 2011,
+        "winner": "Priscilla, Queen of the Desert",
+        "nominees": [
+          "Tim Chappel and Lizzy Gardiner",
+          "Priscilla, Queen of the Desert",
+          "Desmond Heeley",
+          "The Importance of Being Earnest",
+          "A Free Man of Color",
+          "Anything Goes",
+          "The Book of Mormon",
+          "Peter and the Starcatcher"
+        ],
+        "winnerPersonName": "Tim Chappel and Lizzy Gardiner",
+        "winnerEntries": [
+          {
+            "person": "Tim Chappel and Lizzy Gardiner",
+            "show": "Priscilla, Queen of the Desert"
+          },
+          {
+            "person": "Desmond Heeley",
+            "show": "The Importance of Being Earnest"
+          }
+        ]
+      },
+      {
+        "year": 2012,
+        "winner": "Gregg Barnes",
+        "nominees": [
+          "Gregg Barnes",
+          "Follies",
+          "By the Way, Meet Vera Stark",
+          "Lucky Guy",
+          "She Kills Monsters",
+          "Nice Work If You Can Get It",
+          "Death Takes a Holiday"
+        ]
+      },
+      {
+        "year": 2013,
+        "winner": "William Ivey Long",
+        "nominees": [
+          "William Ivey Long",
+          "Rodgers + Hammerstein's Cinderella",
+          "Chaplin",
+          "Pippin",
+          "Chris March's The Butt-Cracker Suite! A Trailer Park Ballet",
+          "Restoration Comedy",
+          "Natasha, Pierre and the Great Comet of 1812"
+        ]
+      },
+      {
+        "year": 2014,
+        "winner": "William Ivey Long",
+        "nominees": [
+          "William Ivey Long",
+          "Bullets Over Broadway",
+          "A Midsummer Night's Dream",
+          "Nutcracker Rouge",
+          "The Mysteries",
+          "Twelfth Night",
+          "The Heir Apparent"
+        ]
+      },
+      {
+        "year": 2015,
+        "winner": "Catherine Zuber",
+        "nominees": [
+          "Catherine Zuber",
+          "Gigi",
+          "An American in Paris",
+          "The Audience",
+          "Wolf Hall Parts One & Two",
+          "Hamilton",
+          "The Fatal Weakness"
+        ]
+      }
+    ],
+    "Outstanding Lighting Design": [
+      {
+        "year": 1975,
+        "winner": "Neil Peter Jampolis",
+        "nominees": [
+          "Neil Peter Jampolis",
+          "Sherlock Holmes",
+          "Goodtime Charley",
+          "Saturday Sunday Monday",
+          "Brief Lives",
+          "Equus"
+        ]
+      },
+      {
+        "year": 1976,
+        "winner": "Jules Fisher",
+        "nominees": [
+          "Jules Fisher",
+          "Chicago",
+          "Trelawny of the 'Wells'",
+          "Angel Street",
+          "Travesties",
+          "Legend",
+          "A Memory of Two Mondays / 27 Wagons Full of Cotton",
+          "They Knew What They Wanted"
+        ]
+      },
+      {
+        "year": 1977,
+        "winner": "Jennifer Tipton",
+        "nominees": [
+          "Jennifer Tipton",
+          "The Cherry Orchard",
+          "For Colored Girls Who Have Considered Suicide / When the Rainbow Is Enuf",
+          "No Man's Land",
+          "The Crazy Locomotive",
+          "Porgy and Bess",
+          "Comedians"
+        ]
+      },
+      {
+        "year": 1978,
+        "winner": "Jules Fisher",
+        "nominees": [
+          "Jules Fisher",
+          "Dancin'",
+          "The Mighty Gents",
+          "Dracula",
+          "The Gin Game",
+          "Deathtrap"
+        ]
+      },
+      {
+        "year": 1979,
+        "winner": "Roger Morgan",
+        "nominees": [
+          "Roger Morgan",
+          "The Crucifer of Blood",
+          "Sweeney Todd: The Demon Barber of Fleet Street",
+          "The Elephant Man",
+          "Ballroom",
+          "They're Playing Our Song"
+        ]
+      },
+      {
+        "year": 1980,
+        "winner": "Dennis Parichy",
+        "nominees": [
+          "Dennis Parichy",
+          "Talley's Folly",
+          "Evita",
+          "Émigrés",
+          "Children of a Lesser God",
+          "Morning's at Seven",
+          "Teibele and Her Demon"
+        ]
+      },
+      {
+        "year": 1981,
+        "winner": "Jules Fisher and Robby Monk",
+        "nominees": [
+          "Jules Fisher and Robby Monk",
+          "Frankenstein",
+          "Amadeus",
+          "Penguin Touquet",
+          "Fifth of July",
+          "Lena Horne: The Lady and Her Music",
+          "Lunch Hour"
+        ]
+      },
+      {
+        "year": 1982,
+        "winner": "Nine",
+        "nominees": [
+          "Marcia Madeira",
+          "Nine",
+          "Tharon Musser",
+          "Dreamgirls",
+          "The Dresser",
+          "The Hothouse"
+        ],
+        "winnerPersonName": "Marcia Madeira",
+        "winnerEntries": [
+          {
+            "person": "Marcia Madeira",
+            "show": "Nine"
+          },
+          {
+            "person": "Tharon Musser",
+            "show": "Dreamgirls"
+          }
+        ]
+      },
+      {
+        "year": 1983,
+        "winner": "David Hersey",
+        "nominees": [
+          "David Hersey",
+          "Cats",
+          "Foxfire",
+          "K2",
+          "Death of Von Richthofen Witnessed from Earth",
+          "Johnny Got His Gun"
+        ]
+      },
+      {
+        "year": 1984,
+        "winner": "Richard Nelson",
+        "nominees": [
+          "Richard Nelson",
+          "Sunday in the Park with George",
+          "Painting Churches",
+          "La Cage aux Folles",
+          "Sound and Beauty",
+          "The Real Thing",
+          "The Rink"
+        ]
+      },
+      {
+        "year": 1985,
+        "winner": "Richard Riddell",
+        "nominees": [
+          "Richard Riddell",
+          "Big River",
+          "Grind",
+          "Balm in Gilead",
+          "Whoopi Goldberg",
+          "Requiem for a Heavyweight",
+          "Tracers"
+        ]
+      },
+      {
+        "year": 1986,
+        "winner": "Pat Collins",
+        "nominees": [
+          "Pat Collins",
+          "Execution of Justice",
+          "The Mystery of Edwin Drood",
+          "Goblin Market",
+          "The Shawl",
+          "Hamlet"
+        ]
+      },
+      {
+        "year": 1987,
+        "winner": "Chris Parry",
+        "nominees": [
+          "Chris Parry",
+          "Les Liaisons Dangereuses",
+          "Wild Honey",
+          "Les Misérables",
+          "Coastal Disturbances",
+          "Worstward Ho"
+        ]
+      },
+      {
+        "year": 1988,
+        "winner": "Andrew Bridge",
+        "nominees": [
+          "Andrew Bridge",
+          "The Phantom of the Opera",
+          "Woman in Mind",
+          "Wenceslas Square",
+          "Anything Goes",
+          "Chess",
+          "Into the Woods"
+        ]
+      },
+      {
+        "year": 1989,
+        "winner": "Jennifer Tipton",
+        "nominees": [
+          "Jennifer Tipton",
+          "Waiting for Godot",
+          "Jerome Robbins' Broadway",
+          "Long Day's Journey into Night",
+          "Sweeney Todd: The Demon Barber of Fleet Street",
+          "Miracolo D'Amore",
+          "Lend Me a Tenor",
+          "Black and Blue",
+          "Our Town"
+        ]
+      },
+      {
+        "year": 1990,
+        "winner": "Jules Fisher",
+        "nominees": [
+          "Jules Fisher",
+          "Grand Hotel",
+          "Aspects of Love",
+          "City of Angels",
+          "Artist Descending a Staircase",
+          "The Grapes of Wrath"
+        ]
+      },
+      {
+        "year": 1991,
+        "winner": "David Hersey",
+        "nominees": [
+          "David Hersey",
+          "Miss Saigon",
+          "Hamlet",
+          "Caucasian Chalk Circle",
+          "The Secret Garden",
+          "Machinal"
+        ]
+      },
+      {
+        "year": 1992,
+        "winner": "Jelly's Last Jam",
+        "nominees": [
+          "Jules Fisher",
+          "Jelly's Last Jam",
+          "Paul Gallo",
+          "Guys and Dolls",
+          "Mad Forest",
+          "Dancing at Lughnasa",
+          "'Tis Pity She's a Whore"
+        ],
+        "winnerPersonName": "Jules Fisher",
+        "winnerEntries": [
+          {
+            "person": "Jules Fisher",
+            "show": "Jelly's Last Jam"
+          },
+          {
+            "person": "Paul Gallo",
+            "show": "Guys and Dolls"
+          }
+        ]
+      },
+      {
+        "year": 1993,
+        "winner": "Chris Parry",
+        "nominees": [
+          "Chris Parry",
+          "The Who's Tommy",
+          "Wings",
+          "Angels in America: Millennium Approaches",
+          "Three Hotels",
+          "Woyzeck"
+        ]
+      },
+      {
+        "year": 1994,
+        "winner": "Rick Fisher",
+        "nominees": [
+          "Rick Fisher",
+          "An Inspector Calls",
+          "The Lights",
+          "Passion",
+          "Carousel",
+          "All's Well That Ends Well"
+        ]
+      },
+      {
+        "year": 1995,
+        "winner": "Richard Pilbrow",
+        "nominees": [
+          "Richard Pilbrow",
+          "Show Boat",
+          "The Heiress",
+          "Blade to the Heart",
+          "Indiscretions",
+          "Love! Valour! Compassion!"
+        ]
+      },
+      {
+        "year": 1996,
+        "winner": "Peggy Eisenhauer and Jules Fisher",
+        "nominees": [
+          "Peggy Eisenhauer and Jules Fisher",
+          "Bring in 'Da Noise, Bring in 'Da Funk",
+          "Chronicle of a Death Foretold",
+          "The King and I",
+          "A Midsummer Night's Dream"
+        ]
+      },
+      {
+        "year": 1997,
+        "winner": "Ken Billington",
+        "nominees": [
+          "Ken Billington",
+          "Chicago",
+          "Henry VI",
+          "Juan Darien",
+          "The Waste Land",
+          "The Life"
+        ]
+      },
+      {
+        "year": 1998,
+        "winner": "Donald Holder",
+        "nominees": [
+          "Donald Holder",
+          "The Lion King",
+          "The Chairs",
+          "Cabaret",
+          "Ragtime",
+          "Ballad of Yachiyo",
+          "Pride's Crossing",
+          "A View from the Bridge"
+        ]
+      },
+      {
+        "year": 1999,
+        "winner": "Chris Parry",
+        "nominees": [
+          "Chris Parry",
+          "Not About Nightingales",
+          "Parade",
+          "Wit",
+          "The Civil War",
+          "Twelfth Night",
+          "Bob"
+        ]
+      },
+      {
+        "year": 2000,
+        "winner": "Peter Kaczorowski",
+        "nominees": [
+          "Peter Kaczorowski",
+          "Contact",
+          "Dirty Blonde",
+          "An Experiment with an Air Pump",
+          "The Water Engine",
+          "The Wild Party",
+          "Space"
+        ]
+      },
+      {
+        "year": 2001,
+        "winner": "Paul Anderson",
+        "nominees": [
+          "Paul Anderson",
+          "Mnemonic",
+          "The Full Monty",
+          "The Producers",
+          "The Invention of Love",
+          "The Adventures of Tom Sawyer",
+          "The Unexpected Man"
+        ]
+      },
+      {
+        "year": 2002,
+        "winner": "T.J. Gerckens",
+        "nominees": [
+          "T.J. Gerckens",
+          "Metamorphoses",
+          "Psych",
+          "Oklahoma!",
+          "Sweet Smell of Success",
+          "Private Lives",
+          "Monster"
+        ]
+      },
+      {
+        "year": 2003,
+        "winner": "Nigel Levings",
+        "nominees": [
+          "Nigel Levings",
+          "La Bohème",
+          "Take Me Out",
+          "Yellowman",
+          "Observe the Sons of Ulster Marching Towards the Somme",
+          "Movin' Out",
+          "Vincent in Brixton"
+        ]
+      },
+      {
+        "year": 2004,
+        "winner": "Peggy Eisenhauer and Jules Fisher",
+        "nominees": [
+          "Peggy Eisenhauer and Jules Fisher",
+          "Assassins",
+          "The Notebooks of Leonardo da Vinci",
+          "The Violet Hour",
+          "I Am My Own Wife",
+          "Henry IV",
+          "Wicked"
+        ]
+      },
+      {
+        "year": 2005,
+        "winner": "Christopher Akerlind",
+        "nominees": [
+          "Christopher Akerlind",
+          "The Light in the Piazza",
+          "Belle Époque",
+          "Chitty Chitty Bang Bang",
+          "Gem of the Ocean",
+          "Frankenstein"
+        ]
+      },
+      {
+        "year": 2006,
+        "winner": "Richard G. Jones",
+        "nominees": [
+          "Richard G. Jones",
+          "Sweeney Todd: The Demon Barber of Fleet Street",
+          "Awake and Sing!",
+          "The Asphalt Kiss",
+          "Rain",
+          "The Trip to Bountiful",
+          "Peer Gynt"
+        ]
+      },
+      {
+        "year": 2007,
+        "winner": "Brian MacDevitt, Kenneth Posner and Natasha Katz",
+        "nominees": [
+          "Brian MacDevitt, Kenneth Posner and Natasha Katz",
+          "The Coast of Utopia",
+          "LoveMusik",
+          "Blackbird",
+          "Prometheus Bound",
+          "Jack Goes Boating"
+        ]
+      },
+      {
+        "year": 2008,
+        "winner": "Kevin Adams",
+        "nominees": [
+          "Kevin Adams",
+          "The 39 Steps",
+          "Sunday in the Park with George",
+          "Slaughterhouse-Five",
+          "South Pacific",
+          "The Little Mermaid",
+          "Adding Machine"
+        ]
+      },
+      {
+        "year": 2009,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 2010,
+        "winner": "Neil Austin",
+        "nominees": [
+          "Neil Austin",
+          "Red",
+          "Hamlet",
+          "Lizzie Borden",
+          "John Ball's In the Heat of the Night",
+          "The Addams Family",
+          "The Boys in the Band"
+        ]
+      },
+      {
+        "year": 2011,
+        "winner": "David Lander",
+        "nominees": [
+          "David Lander",
+          "Bengal Tiger at the Baghdad Zoo",
+          "John Gabriel Borkman",
+          "See Rock City & Other Destinations",
+          "Spy Garbo",
+          "The Whipping Man",
+          "A Small Fire"
+        ]
+      },
+      {
+        "year": 2012,
+        "winner": "Brian MacDevitt",
+        "nominees": [
+          "Brian MacDevitt",
+          "Death of a Salesman",
+          "Carrie",
+          "Evita",
+          "One Arm",
+          "Death Takes a Holiday",
+          "Richard III"
+        ]
+      },
+      {
+        "year": 2013,
+        "winner": "Here Lies Love",
+        "nominees": [
+          "Justin Townsend",
+          "Here Lies Love",
+          "Daniel Winters",
+          "The Man Who Laughs",
+          "Chaplin: The Musical",
+          "Passion",
+          "Pippin",
+          "A Civil War Christmas"
+        ],
+        "winnerPersonName": "Justin Townsend",
+        "winnerEntries": [
+          {
+            "person": "Justin Townsend",
+            "show": "Here Lies Love"
+          },
+          {
+            "person": "Daniel Winters",
+            "show": "The Man Who Laughs"
+          }
+        ]
+      },
+      {
+        "year": 2014,
+        "winner": "Christopher Akerlind",
+        "nominees": [
+          "Christopher Akerlind",
+          "Rocky the Musical",
+          "Machinal",
+          "The Civil War",
+          "King Lear",
+          "Tamar of the River",
+          "Macbeth"
+        ]
+      },
+      {
+        "year": 2015,
+        "winner": "Paule Constable",
+        "nominees": [
+          "Paule Constable",
+          "The Curious Incident of the Dog in the Night-Time",
+          "Hamilton",
+          "Wolf Hall Parts One & Two",
+          "Deliverance",
+          "The Iceman Cometh",
+          "Our Lady of Kibeho"
+        ]
+      }
+    ],
+    "Outstanding Sound Design": [
+      {
+        "year": 1980,
+        "winner": "Norman L. Berman",
+        "nominees": [
+          "Norman L. Berman",
+          "Strider",
+          "Teibele and Her Demon",
+          "Bent"
+        ]
+      },
+      {
+        "year": 1981,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1985,
+        "winner": "Tracers",
+        "nominees": [
+          "John DiFusco",
+          "Tracers",
+          "Nigel Hess",
+          "Cyrano de Bergerac",
+          "Much Ado About Nothing",
+          "Balm in Gilead"
+        ],
+        "winnerPersonName": "John DiFusco",
+        "winnerEntries": [
+          {
+            "person": "John DiFusco",
+            "show": "Tracers"
+          },
+          {
+            "person": "Nigel Hess",
+            "show": "Cyrano de Bergerac"
+          }
+        ]
+      },
+      {
+        "year": 1986,
+        "winner": "Otts Munderloh",
+        "nominees": [
+          "Otts Munderloh",
+          "The Search for Signs of Intelligent Life in the Universe",
+          "Execution of Justice",
+          "A Lie of the Mind"
+        ]
+      },
+      {
+        "year": 1991,
+        "winner": "Aural Fixation",
+        "nominees": [
+          "Aural Fixation",
+          "Red Scare on Sunset",
+          "Let Me Live",
+          "Machinal",
+          "The Good Times Are Killing Me"
+        ]
+      },
+      {
+        "year": 1992,
+        "winner": "Paul Arditti",
+        "nominees": [
+          "Paul Arditti",
+          "Four Baboons Adoring the Sun",
+          "Lypsinka! A Day in the Life",
+          "Lips Together, Teeth Apart"
+        ]
+      },
+      {
+        "year": 1993,
+        "winner": "Steve Canyon Kennedy",
+        "nominees": [
+          "Steve Canyon Kennedy",
+          "The Who's Tommy",
+          "Les Atrides",
+          "Spic-O-Rama",
+          "Wings"
+        ]
+      },
+      {
+        "year": 1994,
+        "winner": "John A. Leonard",
+        "nominees": [
+          "John A. Leonard",
+          "Medea",
+          "The Lights",
+          "Beauty and the Beast",
+          "Twilight: Los Angeles, 1992"
+        ]
+      },
+      {
+        "year": 1995,
+        "winner": null,
+        "nominees": []
+      },
+      {
+        "year": 1996,
+        "winner": "Dan Moses Schreier",
+        "nominees": [
+          "Dan Moses Schreier",
+          "Floyd Collins",
+          "The Grey Zone"
+        ]
+      },
+      {
+        "year": 1997,
+        "winner": "John Gromada",
+        "nominees": [
+          "John Gromada",
+          "The Skriker",
+          "God's Heart",
+          "A Huey P. Newton Story"
+        ]
+      },
+      {
+        "year": 1998,
+        "winner": "Tony Meola",
+        "nominees": [
+          "Tony Meola",
+          "The Lion King",
+          "The Chairs",
+          "A View from the Bridge",
+          "Mamba's Daughters",
+          "Thérèse Raquin",
+          "Scotland Road"
+        ]
+      },
+      {
+        "year": 1999,
+        "winner": "Christopher Shutt",
+        "nominees": [
+          "Christopher Shutt",
+          "Not About Nightingales",
+          "House/Lights",
+          "Parade",
+          "Electra",
+          "Stop Kiss",
+          "Bob"
+        ]
+      },
+      {
+        "year": 2000,
+        "winner": "Jamie Mereness",
+        "nominees": [
+          "Jamie Mereness",
+          "Charlie Victor Romeo",
+          "Coyote on a Fence",
+          "Space",
+          "Chesapeake",
+          "Y2K"
+        ]
+      },
+      {
+        "year": 2001,
+        "winner": "Christopher Shutt",
+        "nominees": [
+          "Christopher Shutt",
+          "Mnemonic",
+          "Dogeaters",
+          "Comic Potential",
+          "Lypsinka the Boxed Set",
+          "The Unexpected Man",
+          "Up Against the Wind"
+        ]
+      },
+      {
+        "year": 2002,
+        "winner": "Dan Moses Schreier",
+        "nominees": [
+          "Dan Moses Schreier",
+          "Into the Woods",
+          "To You, the Birdie!",
+          "Cressida Among the Greeks",
+          "Franny's Way",
+          "36 Views",
+          "The Glory of Living"
+        ]
+      },
+      {
+        "year": 2003,
+        "winner": "Acme Sound Partners",
+        "nominees": [
+          "Acme Sound Partners",
+          "La Bohème",
+          "Julius Caesar",
+          "Golda's Balcony",
+          "Cirque du Soleil: Varekai",
+          "Take Me Out",
+          "Medea"
+        ]
+      },
+      {
+        "year": 2004,
+        "winner": "Dan Moses Schreier",
+        "nominees": [
+          "Dan Moses Schreier",
+          "Assassins",
+          "Henry IV",
+          "Ramayana 2K3",
+          "Bug",
+          "The Stendhal Syndrome"
+        ]
+      },
+      {
+        "year": 2005,
+        "winner": "Paul Arditti",
+        "nominees": [
+          "Paul Arditti",
+          "The Pillowman",
+          "The Light in the Piazza",
+          "Miss Julie",
+          "Spatter Pattern",
+          "Frankenstein",
+          "Hot 'n' Throbbing"
+        ]
+      },
+      {
+        "year": 2006,
+        "winner": "Steve Canyon Kennedy",
+        "nominees": [
+          "Steve Canyon Kennedy",
+          "Jersey Boys",
+          "See What I Wanna See",
+          "The Drowsy Chaperone",
+          "Grey Gardens",
+          "The Pajama Game",
+          "Sweeney Todd: The Demon Barber of Fleet Street"
+        ]
+      },
+      {
+        "year": 2007,
+        "winner": "Gregory Clarke",
+        "nominees": [
+          "Gregory Clarke",
+          "Journey's End",
+          "In the Heights",
+          "The Coast of Utopia",
+          "LoveMusik",
+          "Dai (enough)",
+          "Talk Radio"
+        ]
+      },
+      {
+        "year": 2008,
+        "winner": "Scott Lehrer",
+        "nominees": [
+          "Scott Lehrer",
+          "South Pacific",
+          "Macbeth",
+          "Opus",
+          "The Conversation",
+          "The 39 Steps",
+          "Adding Machine"
+        ]
+      },
+      {
+        "year": 2009,
+        "winner": "Paul Arditti",
+        "nominees": [
+          "Paul Arditti",
+          "Billy Elliot the Musical",
+          "Irving Berlin's White Christmas",
+          "Equus",
+          "Shipwrecked! An Entertainment, The Amazing Adventures of Louis de Rougemont",
+          "33 Variations",
+          "9 to 5"
         ]
       }
     ]

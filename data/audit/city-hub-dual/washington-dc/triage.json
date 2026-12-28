@@ -784,13 +784,31 @@
    "verdict": "false-positive",
    "status": "",
    "item": "review:othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
-   "reason": "Metro Weekly page JSON-LD author and byline are Kate Wingfield (checked 2026-12-19); the models' \"André Hereford\" does not appear in the page. Our byline is right. BRO-9438."
+   "reason": "Metro Weekly page JSON-LD author and byline are Kate Wingfield (checked 2026-12-19); the models' \"Andr\u00e9 Hereford\" does not appear in the page. Our byline is right. BRO-9438."
   },
   "review:an-irish-carol-regional-2026|https://www.houstonchronicle.com/entertainment/theater/article/main-street-theater-irish-carol-22545281.php|doni wilson": {
    "verdict": "confirmed",
    "status": "fixed",
    "item": "review:an-irish-carol-regional-2026|https://www.houstonchronicle.com/entertainment/theater/article/main-street-theater-irish-carol-22545281.php|doni wilson",
    "reason": "Review of Main Street Theater's Houston production, not Keegan Theatre DC. Review file deleted via fix plan bro-9438. BRO-9438."
+  },
+  "show:entre-dos-sombras-regional-2026:opening-date": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "show:entre-dos-sombras-regional-2026:opening-date",
+   "reason": "Run is Nov 13-15 per GALA page (dual-model); our first-review-date opening (11-16) fell after the real closing. Dates corrected via fix plan bro-9764. BRO-9764."
+  },
+  "show:entre-dos-sombras-regional-2026:closing-date": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "show:entre-dos-sombras-regional-2026:closing-date",
+   "reason": "11-22 was the Fuego Flamenco Festival end, not this production; GALA page says Nov 13-15. Corrected via fix plan bro-9764. BRO-9764."
+  },
+  "review:a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "review:a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|",
+   "reason": "Review of The Ruth (Orem, Utah) production, not Olney Theatre Center. Review file deleted via fix plan bro-9764. BRO-9764."
   }
  }
 }

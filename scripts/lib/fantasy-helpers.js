@@ -188,10 +188,10 @@ function nominationCount(rec) {
 /**
  * Fetch fantasy entries from Supabase REST API.
  *
- * Reads via the public view `fantasy_entries_public` using the anon key —
- * emails are server-side masked (display_email) and tiebreakers not exposed.
- * For admin scripts that need raw email / tiebreakers, set
- * SUPABASE_SERVICE_ROLE_KEY (falls back to anon→view if not set).
+ * Needs SUPABASE_SERVICE_ROLE_KEY: the league tables are closed to the public
+ * key (20261224c_fantasy_server_only.sql). Reads the masked view
+ * `fantasy_entries_public` (display_email, no tiebreakers) unless the caller
+ * asks for the base table with `admin` or `email`.
  *
  * @param {object} opts
  * @param {string} [opts.league]   — Filter by league_name
@@ -202,21 +202,14 @@ function nominationCount(rec) {
  */
 async function fetchFantasyEntries(opts = {}) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!supabaseUrl || !anonKey) {
-    throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY');
+  if (!supabaseUrl || !serviceKey) {
+    throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
   }
 
-  const wantsAdmin = opts.admin || opts.email;
-  const useAdmin = wantsAdmin && !!serviceKey;
+  const useAdmin = !!(opts.admin || opts.email);
   const table = useAdmin ? 'fantasy_entries' : 'fantasy_entries_public';
-  const key = useAdmin ? serviceKey : anonKey;
-
-  if (wantsAdmin && !serviceKey) {
-    console.warn('fetchFantasyEntries: admin/email filter requested but SUPABASE_SERVICE_ROLE_KEY not set — falling back to public view (masked emails, no tiebreakers).');
-  }
 
   // PostgREST caps a response at 1000 rows: page until a short page, with id
   // as the tie-breaker so offset paging never skips or repeats a row.
@@ -229,7 +222,7 @@ async function fetchFantasyEntries(opts = {}) {
     params.append('season', `eq.${opts.season || seasonConfig.season}`);
     if (opts.league) params.append('league_name', `eq.${opts.league}`);
     if (opts.email && useAdmin) params.append('email', `eq.${opts.email}`);
-    const rows = await fetchEntriesPage(`${supabaseUrl}/rest/v1/${table}?${params}`, key, useAdmin);
+    const rows = await fetchEntriesPage(`${supabaseUrl}/rest/v1/${table}?${params}`, serviceKey, useAdmin);
     all.push(...rows);
     if (rows.length < PAGE) return all;
   }

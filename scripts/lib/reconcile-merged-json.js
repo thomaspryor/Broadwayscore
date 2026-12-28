@@ -125,7 +125,8 @@ const API_FALLBACK_SAFE = apiFallbackSafeEntriesFor('public-repo').map((e) => ({
 const API_FALLBACK_MERGE = apiFallbackMergeEntriesFor('public-repo').map((e) => ({
   file: `data/${e.file}`,
   merge: e.merge,
-  ...(e.format === 'jsonl' ? { format: 'jsonl' } : { newline: e.newline }),
+  ...(e.format === 'jsonl' || e.format === 'text' ? { format: e.format } : { newline: e.newline }),
+  ...(e.serialize ? { serialize: e.serialize } : {}),
 }));
 
 /** Pure: pick the merger for a path (exported so the test does not shell out). */
@@ -151,11 +152,13 @@ function apiFallbackMergerFor(file) {
  * (bare basename, no `data/` prefix) the same way MANAGED does above. */
 function explicitMergerFor(file) {
   const entry = findEntry(file, 'public-repo');
-  if (!entry || !entry.merge) return null;
+  // format 'text' (BRO-9916) is for the API fallback's byte merge only; these
+  // JSON callers keep treating such a file as having no merger.
+  if (!entry || !entry.merge || entry.format === 'text') return null;
   const merge = entry.localReconcile && entry.localReconcile.mode === 'additions-only'
     ? additionsOnly(entry.localReconcile.under)
     : entry.merge;
-  return { file, merge, ...(entry.format === 'jsonl' ? { format: 'jsonl' } : { newline: entry.newline }) };
+  return { file, merge, ...(entry.format === 'jsonl' ? { format: 'jsonl' } : { newline: entry.newline }), ...(entry.serialize ? { serialize: entry.serialize } : {}) };
 }
 
 /**
@@ -259,7 +262,7 @@ function envBase() {
   const sha = (process.env.PUSH_RECONCILE_BASE || '').trim();
   if (!/^[0-9a-f]{7,64}$/i.test(sha)) return null;
   try {
-    execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
+    execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
     return sha;
   } catch {
     return null;
@@ -328,7 +331,7 @@ function main() {
       const result = t.merge.length >= 3
         ? t.merge(ours, remote, readBase(ref, t.file, t.format, { requiresTrueBase: t.merge.requiresTrueBase === true }))
         : t.merge(ours, remote);
-      const after = t.format === 'jsonl'
+      const after = t.serialize ? t.serialize(result.merged) : t.format === 'jsonl'
         ? result.merged.map((e) => JSON.stringify(e)).join('\n') + (result.merged.length ? '\n' : '')
         : JSON.stringify(result.merged, null, 2) + (t.newline ? '\n' : '');
       if (after === before) continue;

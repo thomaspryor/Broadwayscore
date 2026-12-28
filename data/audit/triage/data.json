@@ -1,7 +1,7 @@
 {
   "system": "data",
-  "status": "error",
-  "lastChecked": "2026-12-21T08:57:25.601Z",
+  "status": "warn",
+  "lastChecked": "2026-12-28T10:00:03.950Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -49,7 +49,7 @@
     {
       "name": "Data: Tours To You pages not checked",
       "status": "pass",
-      "message": "All 224 Tours To You show pages read within 4 days"
+      "message": "All 225 Tours To You show pages read within 4 days"
     },
     {
       "name": "Data: national tours added automatically",
@@ -68,8 +68,13 @@
     },
     {
       "name": "Data: live show with zero critic reviews on site",
-      "status": "error",
-      "message": "1 live show(s) have discovered review URL(s) but NOTHING collected. First: fly-you-fools-off-broadway-2026"
+      "status": "pass",
+      "message": "No live show is missing every discovered critic review"
+    },
+    {
+      "name": "Data: uncollected live review strands",
+      "status": "pass",
+      "message": "Every discovered review URL for live shows was fetched"
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -79,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "9 of 314 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9523 iOS app: register signed_in:false for signed-out users (analytics parity with site)"
+      "message": "2 of 291 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9411 Social: switch on Opera Scorecard Buffer channels once the owner connects all five"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-20"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-27"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 10 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 25 with a blocked URL (0 published on the site), across 894 current shows"
+      "message": "Unexplained: 2 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 11 with a blocked URL (0 published on the site), across 897 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
-      "status": "pass",
-      "message": "No published review score contradicts the critic's rating (55596 checked)"
+      "status": "warn",
+      "message": "3 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 64035 checked"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "9 early publish date(s) awaiting recheck (limit 40); 279 already attempted and not yet confirmed"
+      "message": "26 early publish date(s) awaiting recheck (limit 40); 288 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
-      "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 7512 files with approvals"
+      "status": "warn",
+      "message": "2 unexplained approved-fix drift(s) across 8227 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -114,7 +119,7 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 602 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 416 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",

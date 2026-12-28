@@ -202,11 +202,10 @@ function checkEntry(entry, workflowTexts) {
 const WRITE_CALL = /\b(?:writeFileSync|writeJsonAtomic|atomicWrite\w*|writeJson\w*|safeWrite\w*|renameSync)\s*\(/;
 const USES_PUSH_CORE_DATA = /uses:\s*\.\/\.github\/actions\/push-core-data\b/;
 
-function sourceWritesBasename(file, basename, readFile, seen = new Set(), depth = 0) {
-  if (seen.has(file) || depth > 2) return false;
-  seen.add(file);
-  const src = readFile(file);
-  if (!src) return false;
+function writesDirectly(src, basename) {
+  // Both literal and bound writes require the exact basename somewhere.
+  // This shortcut never skips the scan for imports.
+  if (!src.includes(basename)) return false;
   const lit = new RegExp(`['"\`/]${escapeRegExp(basename)}['"\`]`);
   const lines = src.split('\n');
   const bound = new Set();
@@ -222,13 +221,30 @@ function sourceWritesBasename(file, basename, readFile, seen = new Set(), depth 
     if (lit.test(line)) return true;
     for (const name of bound) if (new RegExp(`\\b${escapeRegExp(name)}\\b`).test(line)) return true;
   }
+  return false;
+}
+
+// The same helper can be a direct entry point in one workflow and at
+// the depth limit in another. Reuse only facts about the file itself.
+function analyzeSource(file, src, basename) {
+  const directHit = writesDirectly(src, basename);
+  const requires = [];
+  if (directHit) return { directHit, requires };
   const dir = file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '.';
   for (const m of src.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) {
     let rel = normalizePath(`${dir}/${m[1]}`);
     if (!/\.(?:(?:c|m)?js|ts)$/.test(rel)) rel += '.js';
-    if (sourceWritesBasename(rel, basename, readFile, seen, depth + 1)) return true;
+    requires.push(rel);
   }
-  return false;
+  return { directHit, requires };
+}
+
+function sourceWritesBasename(file, analyze, seen = new Set(), depth = 0) {
+  if (seen.has(file) || depth > 2) return false;
+  seen.add(file);
+  const facts = analyze(file);
+  if (!facts) return false;
+  return facts.directHit || facts.requires.some(rel => sourceWritesBasename(rel, analyze, seen, depth + 1));
 }
 
 function normalizePath(p) {
@@ -248,11 +264,22 @@ function normalizePath(p) {
  * @returns {Record<string,string[]>} workflow -> the scripts that write it
  */
 function findCoreDataWriters(basename, workflowTexts, readFile) {
+  // One basename and one checkout per invocation. Never cache a failed read.
+  const files = new Map();
+  function analyze(file) {
+    if (files.has(file)) return files.get(file);
+    const src = readFile(file);
+    if (!src) return null;
+    const facts = analyzeSource(file, src, basename);
+    files.set(file, facts);
+    return facts;
+  }
+
   const out = {};
   for (const [wf, text] of Object.entries(workflowTexts || {})) {
     if (!USES_PUSH_CORE_DATA.test(text)) continue;
     const scripts = [...new Set([...String(text).matchAll(/\bscripts\/[\w./-]+\.(?:(?:c|m)?js|ts)\b/g)].map((m) => m[0]))];
-    const hits = scripts.filter((sp) => sourceWritesBasename(sp, basename, readFile));
+    const hits = scripts.filter((sp) => sourceWritesBasename(sp, analyze));
     if (hits.length) out[wf] = hits;
   }
   return out;

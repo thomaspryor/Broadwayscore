@@ -33,7 +33,7 @@ function nowNext(stops, today) {
   };
 }
 
-const { TOUR_PARENT_LABELS, productionsOfTitle, allowedTourArtIds, tourParentCategory } = require('./tour-family');
+const { TOUR_PARENT_LABELS, productionsOfTitle, allowedTourArtIds, tourParentCategory, tourFallbackArt } = require('./tour-family');
 
 const PARENT_LINK_RE = /See the (.+?) production/i;
 
@@ -248,10 +248,13 @@ function checkTourData({ show, parent, schedule, tickets = [], others = {}, toda
 
   const imgs = show.images || {};
   if (!imgs.poster && !imgs.thumbnail && !imgs.hero) {
-    // A standalone tour has no parent art to fall back on; once
-    // fetch-tour-images.js searched its stops and found none (it retries
-    // weekly), or it has no stops to search, the gap is the world's, not a pipeline fault (BRO-5491).
-    const unfindable = !parent && artSearchedNone;
+    // Once fetch-tour-images.js searched the stops and found none (it retries
+    // weekly), or there are none to search, the only art left is the parent's.
+    // A tour that cannot borrow it (standalone, or its parent has none, or
+    // another performer is on the road: noParentArtFallback) has a gap in the
+    // world, not a pipeline fault (BRO-5491, BRO-7118). One that could borrow
+    // it and did not is a fault: an error.
+    const unfindable = artSearchedNone && !tourFallbackArt(show, parent);
     out.push(finding(unfindable ? 'warn' : 'error', unfindable ? 'poster-unfindable' : 'poster-missing', w, unfindable ? 'no poster found on any TodayTix listing or stop page; retried weekly' : 'no poster, thumbnail or hero image'));
   }
   const artIds = new Set(allowedTourArtIds(show, shows || (parent ? [parent] : [])));
@@ -435,7 +438,8 @@ function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays
     } else if (page.next) {
       const ok = expect.some(e => !e.now && e.next && e.next.city.startsWith(page.next.city.replace(/,.*$/, '')));
       if (!ok) err('next-stale', `page says "Next: ${page.next.city}, ${page.next.date}", schedule says ${expect[0].now ? `now in ${expect[0].now.city}` : expect[0].next ? `next ${expect[0].next.city} ${expect[0].next.start}` : 'no stops ahead'}`);
-    } else if (expect.some(e => e.now || e.next)) {
+    } else if (expect.every(e => e.now || e.next)) {
+      // every, not some: the day after the last stop, today's build has nothing to name (BRO-7118).
       err('now-next-missing', `schedule has ${expect[0].now ? `a stop playing now (${expect[0].now.city})` : `a next stop (${expect[0].next.city})`} but the hero shows "${page.venueLine}"`);
     }
   } else if (page.now || page.next) {
@@ -530,7 +534,8 @@ function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays
     for (const se of subs) {
       const s = stops.find(x => x.start === se.startDate && x.end === se.endDate && x.venue === (se.location && se.location.name));
       if (!s) err('ld-subevent-unknown', `subEvent ${se.name} ${se.startDate}..${se.endDate} matches no schedule stop`);
-      else if (s.end < todays[todays.length - 1]) err('ld-subevent-past', `subEvent ${se.name} ended ${s.end}`);
+      // todays[0]: yesterday's build rightly lists a stop that ended yesterday (BRO-7118).
+      else if (s.end < todays[0]) err('ld-subevent-past', `subEvent ${se.name} ended ${s.end}`);
       if (se.offers && se.offers.url) {
         const t = tickets.find(x => x.url === unwrapTicketUrl(se.offers.url));
         if (!t || (s && (t.city !== s.city || t.start !== s.start))) err('ld-offer-wrong-stop', `subEvent ${se.name} offer ${se.offers.url} belongs to ${t ? `${t.city} ${t.start}` : 'no ticket row'}`);
@@ -696,7 +701,7 @@ function checkCityPage({ url, page, expected, tours, schedules, tickets, todays,
   for (const b of page.jsonLd) if (b.error) err('ld-parse', `JSON-LD block does not parse: ${b.error}`);
   eventsIn(page.jsonLd).forEach((e, i) => {
     out.push(...validateEvent(e, `${url} ld[${i}]`));
-    if (e.endDate && e.endDate < today) err('ld-city-past-event', `${e.name} ended ${e.endDate}`);
+    if (e.endDate && e.endDate < todays[0]) err('ld-city-past-event', `${e.name} ended ${e.endDate}`);
   });
   return out;
 }
@@ -727,7 +732,10 @@ async function runAlerts({ findings, router, runContext = {}, previousCodes = nu
   }
   const keys = new Set([...byCode.keys()].map(c => CONDITION_PREFIX + c));
   const ledger = loadLedger();
-  for (const [key, c] of Object.entries((ledger && ledger.conditions) || {})) {
+  // A page that did not load had none of its content checks run, so a code missing from this run proves
+  // nothing, and a resolved condition is what lets the card close (BRO-9661).
+  if (byCode.has('page-status')) log('[alert] a page did not load: no open condition is closed this run');
+  else for (const [key, c] of Object.entries((ledger && ledger.conditions) || {})) {
     if (key.startsWith(CONDITION_PREFIX) && c.status === 'open' && !keys.has(key)) {
       resolveCondition(key, { reason: 'audit-tour-pages: no longer reported' });
     }
@@ -755,7 +763,7 @@ async function runAlerts({ findings, router, runContext = {}, previousCodes = nu
         disposition: 'auto',
         cardAction: 'Fix',
         dispatchAtFiling,
-        verify: { line: 'VERIFY: node scripts/audit-tour-pages.js --summary', note: 'crawls the live tour pages; exits 0 only when no error remains' },
+        // No verify: the router's ledger check is used. A crawl needs the network, which the Done gate refuses (BRO-9661).
       });
       const failed = result.dispatchOk === false || (['auto', 'silent'].includes(result.action) && !result.linearIdentifier);
       if (failed) { alertDispatchFailed = true; log(`[alert] dispatch failed for ${key}: ${result.dispatchError || 'no tracker identifier returned'}`); }

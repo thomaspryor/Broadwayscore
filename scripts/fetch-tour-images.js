@@ -10,7 +10,8 @@
  * Tours To You schedule. Each image must pass Gemini (this title, real key
  * art, not a placeholder or a photo) before it is archived as WebP under
  * public/images/shows/<tour-id>/ and written to shows.json, replacing any
- * inherited Broadway file. A role the tour already holds its own file for is
+ * inherited Broadway file. A tour still showing nothing gets its parent's art,
+ * or its recent Broadway run's poster from the Mezzanine cache. A role the tour already holds its own file for is
  * left alone, so art does not churn between runs.
  *
  * Run daily by .github/workflows/fetch-tour-schedules.yml, right after it
@@ -18,7 +19,7 @@
  * again after RETRY_DAYS (data/tour-art-attempts.json); --show ignores that.
  *
  * Usage:
- *   node scripts/fetch-tour-images.js              all running and upcoming tours
+ *   node scripts/fetch-tour-images.js              all running and upcoming tours, and closed ones with no art
  *   node scripts/fetch-tour-images.js --show=ID    one tour (closed ones too)
  *   node scripts/fetch-tour-images.js --dry-run    verify and report, write nothing
  *     [--preview=DIR]                              with --dry-run: save the chosen images to DIR
@@ -31,7 +32,7 @@ const { IMAGE_WIDTH_CAPS } = require('./lib/show-image-caps');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { isTourShow, tourImageProblems, tourFallbackArt } = require('./lib/tour-family');
 const { TOUR_LOCATIONS } = require('./lib/todaytix-tour-tickets');
-const { todaytixArt, stopEventPages, pageImageUrls, rolesForSize, rolesNeeded, archivedUnreferenced, attemptAction, landscapeCroppable, cropAllowed, descriptionNamesTitle, retryDue, RETRY_DAYS } = require('./lib/tour-art');
+const { todaytixArt, stopEventPages, pageImageUrls, rolesForSize, rolesNeeded, archivedUnreferenced, nextAttempt, landscapeCroppable, cropAllowed, descriptionNamesTitle, artSearchTours, searchIsConclusive, broadwayRunArt, retryDue, RETRY_DAYS, allTemporarilyDown, outageCouldHideArt } = require('./lib/tour-art');
 const { fetchSchedule } = require('./lib/tours-to-you');
 const { isPlaceholderFile } = require('./lib/show-images');
 const { sharedArtRefusal } = require('./lib/duplicate-images');
@@ -39,6 +40,7 @@ const { sharedArtRefusal } = require('./lib/duplicate-images');
 const ROOT = path.join(__dirname, '..');
 const SCHEDULES_PATH = path.join(ROOT, 'data', 'tour-schedules.json');
 const { loadImageSources, saveImageSources } = require('./lib/image-sources-store');
+const MEZZ_CACHE_PATH = path.join(ROOT, 'data', 'mezzanine-image-cache.json');
 // Tours searched with nothing found, so the next search waits RETRY_DAYS.
 const ATTEMPTS_PATH = path.join(ROOT, 'data', 'tour-art-attempts.json');
 const OUTPUT_DIR = path.join(ROOT, 'public', 'images', 'shows');
@@ -51,6 +53,12 @@ async function fetchBuffer(url, accept = '*/*') {
   const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: accept }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return Buffer.from(await res.arrayBuffer());
+}
+
+let mezz = null;
+function mezzRecords() {
+  if (!mezz) mezz = fs.existsSync(MEZZ_CACHE_PATH) ? JSON.parse(fs.readFileSync(MEZZ_CACHE_PATH, 'utf8')).records || [] : [];
+  return mezz;
 }
 
 async function fetchListings() {
@@ -76,7 +84,7 @@ async function fetchListings() {
 async function vet(url, tour, wantRoles, ctx, label) {
   const mayCrop = cropAllowed(tour);
   let buffer;
-  try { buffer = await fetchBuffer(url, 'image/*'); } catch (e) { console.log(`    ${label}: download failed (${e.message})`); return null; }
+  try { buffer = await fetchBuffer(url, 'image/*'); ctx.downloads.push(null); } catch (e) { ctx.downloads.push(e); console.log(`    ${label}: download failed (${e.message})`); return null; }
   let meta;
   try { meta = await ctx.sharp(buffer).metadata(); } catch { console.log(`    ${label}: not an image`); return null; }
   let roles = rolesForSize(meta.width, meta.height).filter(r => wantRoles.includes(r));
@@ -150,8 +158,7 @@ async function main() {
   ctx.shows = shows; // sharedArtRefusal compares against this run's rows (BRO-7390)
   const schedules = fs.existsSync(SCHEDULES_PATH) ? JSON.parse(fs.readFileSync(SCHEDULES_PATH, 'utf8')).tours || {} : {};
   const exists = p => fs.existsSync(path.join(PUBLIC_DIR, p));
-  const open = shows.filter(s => isTourShow(s) && (only ? s.id === only : s.status !== 'closed'))
-    .filter(t => rolesNeeded(t, exists).length);
+  const open = artSearchTours(shows, { only, fileExists: exists });
   const sources = loadImageSources();
   // Point shows.json at own files an earlier run archived but failed to
   // record, before any search (and before backoff can skip the tour).
@@ -193,12 +200,11 @@ async function main() {
   const attempts = fs.existsSync(ATTEMPTS_PATH) ? JSON.parse(fs.readFileSync(ATTEMPTS_PATH, 'utf8')) : {};
   // Written after every tour, so a killed run keeps the backoff records it made.
   const saveAttempts = () => { if (!dryRun) fs.writeFileSync(ATTEMPTS_PATH, JSON.stringify(attempts, null, 2) + '\n'); };
-  // Backoff record after each tour's search (attemptAction has the rules).
+  // Backoff record after each tour's search (nextAttempt has the rules).
   const settle = (id, { need, written, searched, result }) => {
-    const action = attemptAction({ need, written, searched, transient: ctx.transient });
-    if (action === 'clear') delete attempts[id];
-    else if (action === 'backoff') attempts[id] = { triedAt: now.toISOString(), result };
-    else if (ctx.transient) console.log(`    ${id}: Gemini errors this run, no backoff`);
+    const next = nextAttempt(attempts[id], { need, written, searched, transient: ctx.transient, result, now });
+    if (ctx.transient && next) console.log(`    ${id}: Gemini or fetch errors, run ${next.outageRuns || 0} in a row${retryDue(next, now) ? '; next run tries again' : '; backing off'}`);
+    if (next) attempts[id] = next; else delete attempts[id];
     saveAttempts();
   };
   // Last resort for a tour whose search found nothing: the parent's archived key art.
@@ -220,7 +226,9 @@ async function main() {
       if (applyParentArt(tour)) { report.push({ id: tour.id, result: 'parent-art', why: `backoff; using ${tour.tourOf} key art` }); changed++; continue; }
       report.push({ id: tour.id, result: 'backoff', why: `no art found ${attempts[tour.id].triedAt.slice(0, 10)}; next try after ${RETRY_DAYS} days` }); continue; }
     const need = rolesNeeded(tour, exists);
-    ctx.transient = false;
+    // A TodayTix metro this tour plays did not answer: finding nothing is no answer either (BRO-7118).
+    ctx.transient = outageCouldHideArt(schedules[tour.id]?.stops, failed);
+    ctx.downloads = []; // one outcome per image download, for allTemporarilyDown
     console.log(`\n${tour.id}: needs ${need.join('+')}`);
     const got = {};
     const tryUrl = async (url, roles, label) => {
@@ -238,25 +246,38 @@ async function main() {
     }
     const stops = schedules[tour.id]?.stops || [];
     if (!need.every(r => got[r]) && stops.length) {
-      const { html } = await fetchSchedule(tour);
+      const { url: scheduleUrl, html } = await fetchSchedule(tour);
+      // The stops came from this page, so not reading it is an outage, not an empty search.
+      if (!scheduleUrl) ctx.transient = true;
       const pages = stopEventPages(html, stops).slice(0, MAX_EVENT_PAGES);
+      const pageReads = [];
       for (const p of pages) {
         if (need.every(r => got[r])) break;
         let pageHtml;
-        try { pageHtml = (await fetchBuffer(p.url, 'text/html')).toString('utf8'); } catch (e) { console.log(`    ${p.url}: ${e.message}`); continue; }
+        try { pageHtml = (await fetchBuffer(p.url, 'text/html')).toString('utf8'); pageReads.push(null); } catch (e) { pageReads.push(e); console.log(`    ${p.url}: ${e.message}`); continue; }
         for (const img of pageImageUrls(pageHtml, p.url).slice(0, 3)) {
           await tryUrl(img, ['poster', 'thumbnail'], `${p.city} ${new URL(p.url).hostname}`);
         }
       }
+      if (allTemporarilyDown(pageReads)) ctx.transient = true;
     }
+    const conclusive = searchIsConclusive(tour, stops);
+    // A closed tour with nothing from its own stops and no parent art to borrow (BRO-10009).
+    if (!Object.keys(got).length && !tourFallbackArt(tour, shows.find(s => s.id === tour.tourOf))) {
+      for (const c of broadwayRunArt(tour, mezzRecords())) {
+        await tryUrl(c.url, ['poster', 'thumbnail'], c.ref);
+        if (Object.keys(got).length) break; // one run's art, never a mix of two
+      }
+    }
+    if (allTemporarilyDown(ctx.downloads)) ctx.transient = true;
     const roles = Object.keys(got);
     if (!roles.length) {
       // Back off only after a real search: a tour with no stops yet is tried
       // again the day its schedule arrives (the new tours from 2026-10-06).
-      settle(tour.id, { need, searched: stops.length > 0, result: 'none' });
+      settle(tour.id, { need, searched: conclusive, result: 'none' });
       // A real search found nothing: borrow the parent's key art rather than
       // leave the tour page imageless (BRO-4877, tour-page-audit poster-missing).
-      if (stops.length > 0 && applyParentArt(tour)) {
+      if (conclusive && applyParentArt(tour)) {
         report.push({ id: tour.id, result: 'parent-art', why: `no verified own art; using ${tour.tourOf} key art` });
         changed++;
         continue;

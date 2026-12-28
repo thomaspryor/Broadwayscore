@@ -50,7 +50,7 @@ const { createLinearIssue } = require('./lib/linear-issue-create');
 const lsr = require('./lib/linear-session-reporting');
 const { checkReportSummary } = require('./lib/report-summary-guard');
 const chg = require('./lib/claim-holder-guard');
-const { checkHiddenOwnerQuestion, promotedDecisionDescription } = require('./lib/report-owner-question-guard');
+const { checkHiddenOwnerQuestion, checkReportAskJudged, promotedDecisionDescription } = require('./lib/report-owner-question-guard');
 const { classifyPauseReport, ADVISORY_MARKER: PAUSE_GUARD_MARKER } = require('./lib/pause-report-guard');
 const { checkLinearDoneTransition } = require('./lib/linear-done-gate');
 const rootCauseClose = require('./lib/root-cause-close.js');
@@ -93,6 +93,8 @@ const USAGE = `Usage:
   device, classifier, missing access, third party>", and a RECHECK date at most a day after "FIRST-REAL: YYYY-MM-DD"
   (BRO-9002). Advisory now; PROVE_NOW_GATE_MODE=block refuses (exit 10). PROVE_NOW_GATE_DISABLED=1 turns it off.
 
+  report that names a new landed fix on a root-cause card (root-cause-class marker) is REFUSED (exit 12, nothing
+  posted) from 2026-12-29 without "CASES-COVERED: N of M" (plus REMAINING: when N < M) or "ALARM-ONLY: <reason>".
   report --status=done is REFUSED (exit 5) unless the issue carries
   done-evidence: a "PR-EVIDENCE: merged deployed checked (<url>)" line, or a
   safe-form verification command in an "## Acceptance criteria" section /
@@ -210,6 +212,7 @@ async function cmdClaim(args) {
       description: newAnyway ? `${plan.description || ''}\n\nFiled with --new-anyway: ${newAnyway}`.trim() : plan.description,
       dispatch: true,
       source: 'session',
+      claimed: true,
       priority,
       projectId,
       newAnyway: newAnyway || undefined,
@@ -373,9 +376,13 @@ async function cmdReport(args, deps = {}) {
 
   // BRO-6402: refuse BEFORE the comment posts, so a retry with the block doesn't double-post.
   // deps.skipOwnerQuestionGuard: in-process machine callers (dispatch-watchdog safety net) must never exit here.
-  const hidden = deps.skipOwnerQuestionGuard ? { hidden: false } : checkHiddenOwnerQuestion({
+  let hidden = deps.skipOwnerQuestionGuard ? { hidden: false } : checkHiddenOwnerQuestion({
     status: args.status, summary: args.summary, verification: args.verification, description: issue.description,
   });
+  // BRO-9896: a new question the rules let through is read by two models before it can reach the owner.
+  if (!deps.skipOwnerQuestionGuard && !hidden.hidden && !hidden.advisory) {
+    hidden = await (deps.checkReportAskJudged || checkReportAskJudged)({ status: args.status, summary: args.summary, verification: args.verification, description: issue.description });
+  }
   if (hidden.advisory) console.error(`\n⚠️  ${hidden.advisory}\n`);
   if (hidden.hidden) {
     console.error(`\n❌ REFUSED (hidden-owner-question) — ${issue.identifier}: nothing was posted.\n\n${hidden.reason}\n`);
@@ -427,6 +434,20 @@ async function cmdReport(args, deps = {}) {
       process.exit(9);
     }
     if (vac.reason) console.error(`\n⚠️  vacuous-verify (advisory) — ${issue.identifier}:\n${vac.reason}\n`);
+  }
+  // BRO-9728: a new fix on a root-cause card must say it covers every past case, not only the newest.
+  if (!deps.skipOwnerQuestionGuard) {
+    const cc = require('./lib/root-cause-cases-covered.js');
+    const owed = cc.checkCasesCovered({ description: issue.description, comments: sortedCommentBodies(issue), report: body });
+    if (owed) {
+      const blocking = cc.casesCoveredBlocking();
+      const text = `${owed.reason}\n${cc.CASES_COVERED_BRIEF}`;
+      if (blocking) {
+        console.error(`\n❌ REFUSED (cases-covered) — ${issue.identifier}: nothing was posted.\n\n${text}\nRollback: ROOT_CAUSE_CASES_GATE=advisory.\n`);
+        process.exit(12);
+      }
+      console.error(`\n⚠️  cases-covered (advisory, refused from ${cc.CASES_COVERED_BLOCKING_FROM}) — ${issue.identifier}:\n${text}\n`);
+    }
   }
   // BRO-7622: a RECHECK-AFTER stamp names the command the nightly recheck will
   // really run (advisory; a preview failure never blocks the report).

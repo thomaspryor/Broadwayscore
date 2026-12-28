@@ -63,6 +63,7 @@ function parse(text, format) {
 }
 
 function serialize(value, t) {
+  if (t.serialize) return t.serialize(value);
   if (t.format === 'jsonl') return value.map((e) => JSON.stringify(e)).join('\n') + (value.length ? '\n' : '');
   return JSON.stringify(value, null, 2) + (t.newline ? '\n' : '');
 }

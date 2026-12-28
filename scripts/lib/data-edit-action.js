@@ -41,6 +41,9 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-6400: transfer links (a regional tryout, or a Broadway <-> West End
   // transfer). A plan sets both ends; validate-data checks they reciprocate.
   'transferOf', 'transferredTo',
+  // BRO-9843: performance type (dance, magic, ...), so a mislabelled page can be fixed without waiting for the next
+  // validate-data pass. Plan-only, value-checked below.
+  'genre',
   // BRO-9171: announced as a limited engagement (and played one, under a year). Set by plans from a
   // two-model web check; the money email's show groups and the site's Limited badge read it.
   'limitedRun',
@@ -322,6 +325,14 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
       return { ok: false, reason: 'humanCorrectedOpeningDate: plans may only clear it (null); set openingDate to pin a date' };
     }
 
+    if (field === 'genre') {
+      const { NON_THEATRICAL_GENRES, settledLondonGenre } = require('./genre-classification.js');
+      if (newValue !== null && !NON_THEATRICAL_GENRES.includes(newValue)) return { ok: false, reason: `genre: must be one of ${NON_THEATRICAL_GENRES.join(', ')} or null, got ${JSON.stringify(newValue)}` };
+      // validate-data tags an untagged London dance title straight back, so refuse a clear that would not stick.
+      const retag = newValue === null ? settledLondonGenre({ ...shows[idx], genre: null }) : null;
+      if (retag) return { ok: false, reason: `genre: clearing ${showId} would not stick, validate-data tags it "${retag}" again; fix scripts/lib/genre-classification.js instead` };
+    }
+
     if (field === 'noReliableArt') {
       const { validateNoReliableArtValue } = require('./no-reliable-art.js');
       const problem = validateNoReliableArtValue(newValue, shows[idx]);
@@ -355,7 +366,11 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
     // An approved plan is a person's correction: pin it so the date enrichers
     // cannot put the old value back (BRO-4911; closingDate cousin).
     if (field === 'openingDate') require('./opening-date-guard.js').stampHumanCorrectedOpeningDate(shows[idx], newValue);
-    if (field === 'closingDate' && newValue) shows[idx].humanCorrectedClosingDate = true;
+    // The stamp says when the date was checked: only a story newer than it may extend the run (BRO-9936).
+    if (field === 'closingDate' && newValue) {
+      shows[idx].humanCorrectedClosingDate = true;
+      shows[idx].closingDateUpdatedAt = today;
+    }
     // The site also reads tags:'revival', so the flag alone can't clear it (BRO-4436).
     if (field === 'isRevival') require('./revival-tags.js').syncRevivalTags(shows[idx]);
     // A person's "not a revival" must outlive the save: shows-write-guard

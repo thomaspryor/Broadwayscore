@@ -55,6 +55,7 @@ function fixtureDir({ bigList = false, dropList = false, dropGoldIndex = false }
   w('awards/index.json', { v: 1, sections: [] });
   w('critics-index/index.json', { v: 1, c: [] });
   w('cast-changes/index.json', { v: 1, sections: [] });
+  w('whats-playing/index.json', { v: 1, indexes: {} });
   w('browse/index.json', { v: 1, lists: [{ slug: 'small' }, { slug: 'big' }] });
   w('browse/small.json', { v: 1, rows: [] });
   // Random hex barely compresses, so 80 KB of it is well over 30 KB gzipped.
@@ -73,7 +74,7 @@ function fixtureDir({ bigList = false, dropList = false, dropGoldIndex = false }
 test('collect: one screen per list and per gold type, each = index + its file', () => {
   const dir = fixtureDir();
   const screens = collectMobileScreens(dir);
-  assert.deepEqual(screens.map((s) => s.screen), ['box-office', 'audience-buzz', 'biz', 'awards', 'critics-index', 'cast-changes', 'collection:small', 'collection:big', 'gold:critical-gold', 'theater:b-majestic', 'tour-city:boston-ma', 'people:director']);
+  assert.deepEqual(screens.map((s) => s.screen), ['box-office', 'audience-buzz', 'biz', 'awards', 'critics-index', 'cast-changes', 'whats-playing', 'collection:small', 'collection:big', 'gold:critical-gold', 'theater:b-majestic', 'tour-city:boston-ma', 'people:director']);
   const big = screens.find((s) => s.screen === 'collection:big');
   assert.equal(big.files.length, 2);
   const indexGz = zlib.gzipSync(fs.readFileSync(path.join(dir, 'browse/index.json')), { level: 9 }).length;

@@ -110,6 +110,12 @@ on:
         description: 'New opening paragraph, used exactly as written (kept on later refreshes). "(clear)" = back to the generated one. Needs a single edition.'
         required: false
         default: ''
+      # BRO-9686: set only by this workflow's image-retry job. Empty = a normal
+      # run. Digits only (the planner refuses anything else). String, never boolean.
+      retryAttempt:
+        description: 'Internal: retry number after a missing-poster hard fail. Leave empty.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -279,9 +285,23 @@ jobs:
           node scripts/newsletter/generate.mjs "${{ steps.week.outputs.weekStart }}"
 
       - name: Pre-send check (HTML invariants, UTMs, subject, lede)
+        id: presend
         if: steps.status.outputs.status == 'draft'
         run: |
           node scripts/newsletter/pre-send-check.mjs "${{ steps.week.outputs.weekStart }}"
+
+      # BRO-9686: pre-send writes A-<weekStart>.pre-send.json; on a featured
+      # missing poster it carries an imageRetry request. Hand it to the
+      # image-retry job below (Dec 20: Cirque Alice had no poster yet and the
+      # draft sat stale because nothing retried).
+      - name: Upload pre-send report for the image retry
+        if: failure() && steps.presend.outcome == 'failure'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: pre-send-${{ matrix.edition }}
+          path: data/newsletter-drafts/A-${{ steps.week.outputs.weekStart }}.pre-send.json
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Mobile overflow gate
         if: steps.status.outputs.status == 'draft'
@@ -325,8 +345,9 @@ jobs:
       # behind this job rather than racing it. The subjectPrefix flags it as a recovered
       # send so the owner can tell it didn't arrive on the normal Saturday
       # schedule.
+      # Never on an image retry: a draft gone by then was deleted on purpose.
       - name: Dispatch full creation pipeline (recovery — no draft exists yet)
-        if: steps.status.outputs.status == 'none'
+        if: steps.status.outputs.status == 'none' && github.event.inputs.retryAttempt == ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -433,3 +454,118 @@ jobs:
         uses: ./.github/actions/commit-scraper-spend-ledger
         with:
           workflow-name: newsletter-draft-refresh
+
+  # BRO-9686: after a pre-send hard fail on a featured opening with no poster,
+  # fetch the missing posters and refresh again, instead of leaving the draft
+  # stale for the rest of Sunday. Plan: scripts/lib/newsletter-image-retry-plan.js
+  # (at most 4 retries, never past 23:00 New York time Sunday). The refresh it
+  # dispatches re-checks the live Resend status first, so a draft sent in the
+  # meantime is left alone. Never sends anything to readers.
+  image-retry:
+    needs: refresh
+    if: always() && needs.refresh.result == 'failure'
+    runs-on: ubuntu-latest
+    # Two editions are handled one after the other, up to an hour each.
+    timeout-minutes: 130
+    concurrency:
+      group: newsletter-image-retry
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download pre-send reports
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        continue-on-error: true
+        with:
+          pattern: pre-send-*
+          path: ${{ runner.temp }}/pre-send
+
+      - name: Plan the retry
+        id: plan
+        env:
+          ATTEMPT: ${{ github.event.inputs.retryAttempt }}
+          REPORT_DIR: ${{ runner.temp }}/pre-send
+        run: |
+          shopt -s nullglob globstar
+          files=("$REPORT_DIR"/**/*.pre-send.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No missing-poster report: the failure was something else, nothing to retry."
+            exit 0
+          fi
+          node scripts/lib/newsletter-image-retry-plan.js "$ATTEMPT" "${files[@]}" > "$RUNNER_TEMP/plans.jsonl"
+          cat "$RUNNER_TEMP/plans.jsonl"
+          [ -s "$RUNNER_TEMP/plans.jsonl" ] && echo "has_plan=1" >> "$GITHUB_OUTPUT" || echo "Nothing to retry (attempt cap, Sunday deadline, or no poster gap)."
+
+      - name: Fetch missing posters, then refresh the draft again
+        if: steps.plan.outputs.has_plan == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SENDPREVIEW: ${{ github.event.inputs.sendPreview }}
+          ALLOW_GAPS: ${{ github.event.inputs.allowGaps }}
+          # A wording run's words live only on its failed runner; carry them.
+          OWNER_WORDING_SUBJECT: ${{ github.event.inputs.subject }}
+          OWNER_WORDING_PREHEADER: ${{ github.event.inputs.preheader }}
+          OWNER_WORDING_LEDE: ${{ github.event.inputs.lede }}
+        run: |
+          # Preview: a preview run's retry keeps sendPreview=1. A cron run's
+          # retry sends one only when no "(preview)" run of any status started
+          # in the last 12h (the cron fallback only fires on schedule, and the
+          # 9am run's own retry chain already carries the preview).
+          SEND_PREVIEW=""
+          if [ "${INPUT_SENDPREVIEW}" = "1" ]; then
+            SEND_PREVIEW=1
+          elif [ "${EVENT_NAME}" = "schedule" ]; then
+            cutoff=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            recent=$(gh run list --workflow=newsletter-draft-refresh.yml --limit 30 --json displayTitle,createdAt \
+              --jq "[.[] | select(.displayTitle | endswith(\"(preview)\")) | select(.createdAt > \"${cutoff}\")] | length" || echo 0)
+            [ "${recent}" = "0" ] && SEND_PREVIEW=1
+          fi
+          while IFS= read -r plan; do
+            edition=$(jq -r .edition <<<"$plan")
+            week=$(jq -r .weekStart <<<"$plan")
+            ids=$(jq -r .showIds <<<"$plan")
+            next=$(jq -r .nextAttempt <<<"$plan")
+            stop_epoch=$(date -u -d "$(jq -r .stopBefore <<<"$plan")" +%s)
+            # The first edition's wait can use up the Sunday window.
+            if [ "$(date -u +%s)" -ge "$stop_epoch" ]; then echo "Past the Sunday deadline: no retry for ${edition}."; continue; fi
+            # 30s early so runner/API clock skew cannot hide the new run.
+            since=$(date -u -d '30 seconds ago' +%Y-%m-%dT%H:%M:%SZ)
+            # Up to an hour from THIS dispatch, never past the Sunday deadline.
+            wait_epoch=$(( $(date -u +%s) + 3600 ))
+            [ "$wait_epoch" -lt "$stop_epoch" ] || wait_epoch=$stop_epoch
+            echo "Fetching posters for ${ids} (${edition} ${week}, retry ${next})"
+            gh workflow run fetch-all-image-formats.yml --ref main -f show_id="$ids" -f only_missing=true
+            # Wait for that image run (earliest dispatch on main since now) to
+            # finish, at most until wait_epoch. A timeout still refreshes: the
+            # refresh is cheap and the attempt cap stops a loop.
+            run_id=""
+            while [ "$(date -u +%s)" -lt "$wait_epoch" ]; do
+              sleep 60
+              if [ -z "$run_id" ]; then
+                run_id=$(gh run list --workflow=fetch-all-image-formats.yml --event workflow_dispatch --branch main \
+                  --created ">=${since}" --limit 20 --json databaseId,createdAt \
+                  --jq 'sort_by(.createdAt) | .[0].databaseId // empty' || true)
+                continue
+              fi
+              status=$(gh run view "$run_id" --json status --jq .status || echo unknown)
+              if [ "$status" = "completed" ]; then echo "Image run ${run_id} finished."; break; fi
+            done
+            [ -n "$run_id" ] || echo "::warning::Could not find the image run; refreshing anyway."
+            gh workflow run newsletter-draft-refresh.yml --ref main \
+              -f weekStart="$week" -f edition="$edition" -f retryAttempt="$next" \
+              -f sendPreview="$SEND_PREVIEW" -f allowGaps="$ALLOW_GAPS" \
+              -f subject="$OWNER_WORDING_SUBJECT" -f preheader="$OWNER_WORDING_PREHEADER" -f lede="$OWNER_WORDING_LEDE"
+            echo "### Missing poster retry ${next}: ${edition} ${week} (${ids})" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/plans.jsonl"
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Newsletter Draft Refresh image retry failed'
+          severity: 'warning'

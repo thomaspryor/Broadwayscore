@@ -129,7 +129,7 @@ const OVERDUE_CHECK_LIMIT = 10;
  * check, or handed off and stuck since) drives the verdict. Must agree with decideHandoff; a test pins it.
  * -> { waiting, overdue, parkedPastDate, handedOffPastDate, waitingAddedInWindow }
  */
-function summarizeAwaitingCheck(issues, { now = new Date(), days = DAYS, lastRecheckStatusById = null } = {}) {
+function summarizeAwaitingCheck(issues, { now = new Date(), days = DAYS, lastRecheckStatusById = null, earlyHeldIds = null } = {}) {
   const { mapIssueToCard } = require('./linear-recheck-source.js');
   const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
   const { pastDateHold } = require('./recheck-past-date.js');
@@ -147,6 +147,7 @@ function summarizeAwaitingCheck(issues, { now = new Date(), days = DAYS, lastRec
       if (hold === 'parked') out.parkedPastDate++;
       else if (hold === 'handed-off') out.handedOffPastDate++;
       else if (lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) === 'pass' && require('./board-categories.js').quietWindowHold(issue, nowMs)) out.waiting++; // BRO-9560: passed, inside the class quiet window
+      else if (earlyHeldIds && earlyHeldIds.has(issue.identifier)) out.waiting++; // BRO-8611: failed, but its quiet window is not over (decideHandoff held it)
       else out.overdue++;
       continue;
     }
@@ -170,12 +171,15 @@ async function fetchAwaitingCheck({ graphql, now = new Date(), days = DAYS, team
     const conn = data && data.issues;
     if (!conn || !Array.isArray(conn.nodes)) throw new Error('Linear returned no issues connection for the awaiting-check count');
     issues.push(...conn.nodes);
-    if (!conn.pageInfo || !conn.pageInfo.hasNextPage) return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses() }), truncated: false };
+    if (!conn.pageInfo || !conn.pageInfo.hasNextPage) return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses(), earlyHeldIds: require('./board-categories.js').readEarlyHeldCardIds(null, now.getTime()) }), truncated: false };
     after = conn.pageInfo.endCursor;
   }
-  return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses() }), truncated: true };
+  return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses(), earlyHeldIds: require('./board-categories.js').readEarlyHeldCardIds(null, now.getTime()) }), truncated: true };
 }
 
+// BRO-9895: fewer than this many cards net a day is a pile that is not moving (board-health-summary.js
+// FLAT_PER_DAY). The email said a green "Keeping up" while 251 cards left and 251 arrived.
+const FLAT_PER_DAY = 2;
 const sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -207,7 +211,8 @@ function boardVerdict(m, daily, { partial = false } = {}) {
     : `, so the open pile is about ${Math.abs(net)} ${net < 0 ? 'smaller' : 'bigger'}`;
   const sentence = `Over the last 7 days ${closedText} and ${added} were added${pile}${open === null ? '' : ` (${open} open now)`}.`;
   if (partial) return { tone: null, headline: 'Partial numbers today', sentence: `${sentence} Linear did not return every card, so these are minimums.` };
-  if (net <= 0) return { tone: 'good', headline: 'Keeping up', sentence };
+  if (net <= -FLAT_PER_DAY * DAYS) return { tone: 'good', headline: 'The pile is shrinking', sentence };
+  if (net <= 0) return { tone: 'steady', headline: net < 0 ? 'Barely shrinking' : 'Holding steady, not shrinking', sentence };
   // BRO-7595: name the shipped-but-unproven fixes so the owner can tell them from real backlog.
   const a = m.awaitingCheck && !m.awaitingCheck.truncated ? m.awaitingCheck : null;
   if (!a) return { tone: 'warn', headline: 'Falling behind', sentence };
@@ -295,17 +300,107 @@ function tilesFor(m, { startedIdle = null, compact = false } = {}) {
     Number.isFinite(startedIdle)
       // BRO-9301: the compact note used to say "(the attached report lists them)", which the owner
       // could not place. Say what the number is.
-      ? ['Stuck', plural(startedIdle, 'card'), compact
+      ? ['Went quiet', plural(startedIdle, 'card'), compact
         ? 'cards a worker started, then went quiet on for 2+ days'
         : 'started, no update for 2+ days (the "Started, but no update" row below)']
-      : ['Stuck', m.stuckCards === null ? 'n/a' : `${m.stuckCards}${m.stuckCardsFloor ? '+' : ''} card${m.stuckCards === 1 && !m.stuckCardsFloor ? '' : 's'}`,
+      : ['Went quiet', m.stuckCards === null ? 'n/a' : `${m.stuckCards}${m.stuckCardsFloor ? '+' : ''} card${m.stuckCards === 1 && !m.stuckCardsFloor ? '' : 's'}`,
         'started, no progress in 2+ days'],
     ['Spent this week', costBig, costNote],
   ];
 }
 
+// BRO-9895: the owner asked (2026-12-25) for the email to say where every open card is, because most
+// statuses are fine to sit in. Every CATEGORIES key sits in exactly one row (a test pins it), so the
+// rows add up to the open total. `ok` rows need nothing; the others are cards that should be moving.
+const PLACES = [
+  { ok: true, title: 'Waiting for a check date', note: 'Mostly fixes already live. Each one is tested around its date and closed if it passes.', keys: ['dated-future', 'dated-past'] },
+  { ok: true, title: 'With a worker, or in line for one', note: 'Being worked on now, or queued. Some wait a few days for their turn.', keys: ['being-worked', 'ready', 'cooling-off', 'scheduled', 'codex-bounced'] },
+  { ok: true, title: 'Automatic alerts and logs', note: 'Most close once the problem clears.', keys: ['parked-automatic'] },
+  { ok: true, title: 'On hold on purpose', note: 'Parked or paused, for example behind another card or until the Mac Studio is free.', keys: ['paused', 'parked-other', 'mac-lane'] },
+  { ok: true, title: 'Waiting on your answer', note: 'Asked at the top of this email.', keys: ['waiting-owner'] },
+  // BRO-10028: filled per card from report.stranded (card-next-step.js), which takes those cards out of the rows they sit in.
+  { ok: false, title: 'Nothing lined up to move them', note: 'A check every 4 hours gives each one a next step.', keys: [], stranded: true },
+  { ok: false, title: 'Went quiet', note: 'A worker started, then nothing for 2+ days. A daily sweep closes these or sends them back.', keys: ['started-idle'] },
+  { ok: false, title: 'Failed the test on its date', note: 'The fix needs another look.', keys: ['dated-past-failed'] },
+  { ok: false, title: 'Needs an account, a password or money', note: 'Parked until it is available.', keys: ['parked-real-block'] },
+  { ok: false, title: 'Not ready for a worker', note: 'Missing a test, a reason or a clear question. Cleanup jobs work through these slowly.', keys: ['needs-safe-check', 'parked-no-reason', 'parked-prose-wait', 'parked-owner-wording', 'owner-question-unclear', 'owner-gated-no-question', 'other'] },
+];
+
+/** PURE. Categorized board -> [{ ok, title, note, count }], empty rows dropped; unknown categories get their own row. */
+function cardPlaces(report) {
+  const left = new Map(((report && report.categories) || []).map((c) => [c.key, c.exclusive || 0]));
+  let moved = 0;
+  for (const c of (report && report.stranded) || []) {
+    if (!(left.get(c.category) > 0)) continue;
+    left.set(c.category, left.get(c.category) - 1);
+    moved++;
+  }
+  const rows = PLACES.map(({ keys, stranded, ...p }) => ({ ...p, count: stranded ? moved : keys.reduce((a, k) => { const n = left.get(k) || 0; left.delete(k); return a + n; }, 0) }));
+  const lost = [...left.values()].reduce((a, n) => a + n, 0);
+  if (lost) rows.push({ ok: false, title: 'Not sorted yet', note: 'A new kind of card with no place here.', count: lost });
+  return rows.filter((r) => r.count > 0);
+}
+
+/** "Where the 318 open cards are": what is fine to leave, then what should be moving. '' without a board. */
+function renderCardPlacesHtml(report, esc = (s) => String(s)) {
+  const rows = cardPlaces(report);
+  if (!rows.length) return '';
+  const part = (ok, title, bg) => {
+    const mine = rows.filter((r) => r.ok === ok);
+    if (!mine.length) return '';
+    const cell = `background-color:${bg};padding:7px 12px;font-size:13px;font-weight:700;color:${INK};`;
+    return `<tr><td style="${cell}">${title}</td><td style="${cell}text-align:right;">${sum(mine, 'count')}</td></tr>`
+      + mine.map((r) => `<tr><td style="padding:7px 8px 7px 12px;border-bottom:1px solid #ecece7;"><div style="font-size:13px;color:${INK};">${esc(r.title)}</div><div style="font-size:12px;color:${MUTED};line-height:1.35;">${esc(r.note)}</div></td>`
+        + `<td style="width:44px;padding:7px 12px 7px 0;font-size:15px;font-weight:700;color:${INK};text-align:right;vertical-align:top;white-space:nowrap;border-bottom:1px solid #ecece7;">${r.count}</td></tr>`).join('');
+  };
+  return `<p style="font-size:14px;font-weight:700;color:${INK};margin:16px 0 6px;">Where the ${sum(rows, 'count')} open cards are</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${part(true, 'Where they should be', '#e8f6e8')}${part(false, 'Not moving', '#fdf3dc')}</table>`;
+}
+
+/**
+ * BRO-10028. The one number the owner judges the stuck-card fix by, with a bar per day: green up to
+ * GOOD_DAY_MAX, red above it, grey for a night that was not measured. `trend` is idle-cards.js
+ * idleTrend(); '' until the first reading.
+ */
+function renderIdleHtml(trend, esc = (s) => String(s), { now = new Date(), days = 21 } = {}) {
+  const { GOOD_DAY_MAX, IDLE_DAYS, AGED_DAYS, MAX_DATE_AHEAD_DAYS } = require('./idle-cards.js');
+  const measured = (trend || []).filter((t) => Number.isFinite(t.count));
+  if (!(trend || []).length) return '';
+  const last = measured[measured.length - 1] || { count: null };
+  const DAY = 86_400_000;
+  const newest = trend[trend.length - 1];
+  const end = Date.parse(`${newest.date}T00:00:00Z`);
+  // A failed count is never a good day, and neither is a number from days ago.
+  const stale = newest !== last || now.getTime() - end > 2 * DAY;
+  const good = !stale && last.count <= GOOD_DAY_MAX;
+  const RED = '#c0392b';
+  const GREEN = '#0ca30c';
+  const byDate = new Map(measured.map((t) => [t.date, t]));
+  const start = Math.max(Date.parse(`${trend[0].date}T00:00:00Z`), end - (days - 1) * DAY);
+  const cells = [];
+  const max = Math.max(GOOD_DAY_MAX, ...measured.map((t) => t.count));
+  for (let d = start; d <= end; d += DAY) {
+    const t = byDate.get(new Date(d).toISOString().slice(0, 10));
+    const h = t ? Math.max(3, Math.round((t.count / max) * 44)) : 3;
+    cells.push(`<td style="width:14px;padding:0 2px 0 0;vertical-align:bottom;font-size:10px;line-height:12px;text-align:center;color:${MUTED};">${t ? t.count : '?'}<div style="height:${h}px;line-height:${h}px;font-size:0;background-color:${t ? (t.count <= GOOD_DAY_MAX ? GREEN : RED) : '#c9c9c3'};">&nbsp;</div></td>`);
+  }
+  const short = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const verdict = last.count == null ? 'The count failed, so this is unknown.' : stale ? `Not measured since ${short(Date.parse(`${last.date}T00:00:00Z`))}.` : good ? `Good day (${GOOD_DAY_MAX} or fewer).` : `Bad day. It should be ${GOOD_DAY_MAX} or fewer.`;
+  const extra = [
+    last.count ? `Longest quiet: ${last.oldestDays} days.` : '',
+    last.aged ? `${last.aged} of them were touched this week but have been open ${AGED_DAYS}+ days.` : '',
+    last.dated ? `${last.dated} more have a check date${last.far ? `, ${last.far} of them over ${MAX_DATE_AHEAD_DAYS} days away` : ''}.` : '',
+  ].filter(Boolean).join(' ');
+  return `<p style="font-size:14px;font-weight:700;color:${INK};margin:16px 0 6px;">Stuck: quiet for ${IDLE_DAYS} days or open for ${AGED_DAYS}, nothing scheduled</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>
+<td style="width:64px;vertical-align:top;font-size:32px;line-height:36px;font-weight:700;color:${good ? GREEN : RED};">${last.count == null ? '?' : last.count}</td>
+<td style="vertical-align:top;"><div style="font-size:13px;font-weight:700;color:${good ? INK : RED};">${esc(verdict)}</div><div style="font-size:12px;color:${MUTED};line-height:1.35;">${esc(extra)}</div></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:8px 0 0;"><tr>${cells.join('')}</tr></table>
+<p style="font-size:11px;color:${MUTED};margin:2px 0 0;">${start === end ? `First measured ${short(end)}.` : `One bar a day, ${short(start)} to ${short(end)}. Red is above ${GOOD_DAY_MAX}.`}</p>`;
+}
+
 /** The owner-facing block. `daily` is fetchDailyFlow's days or null. */
-function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Date(), partial = false, startedIdle = null, compact = false } = {}) {
+function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Date(), partial = false, startedIdle = null, compact = false, report = null, idleTrend = null } = {}) {
   const v = boardVerdict(m, daily, { partial });
   const tone = v.tone === 'good'
     ? { bg: '#e8f6e8', dot: '#0ca30c', icon: '&#10003;' }
@@ -322,6 +417,7 @@ function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Da
 <div style="font-size:13px;color:${INK};margin-top:4px;">${esc(v.sentence)}</div></div>
 ${!compact && Array.isArray(daily) && daily.length ? renderChart(daily, esc, { now }) : ''}
 ${tiles}
+${compact ? renderIdleHtml(idleTrend, esc, { now }) + renderCardPlacesHtml(report, esc) : ''}
 </div>`;
 }
 
@@ -380,5 +476,5 @@ ${rows}
 }
 
 module.exports = {
-  DAILY_FLOW_QUERY, localDay, dayKeys, bucketDailyFlow, fetchDailyFlow, summarizeAwaitingCheck, fetchAwaitingCheck, AWAITING_CHECK_QUERY, OVERDUE_CHECK_LIMIT, boardVerdict, tilesFor, renderBoardSummaryHtml, renderBoardCategoriesHtml,
+  DAILY_FLOW_QUERY, localDay, dayKeys, bucketDailyFlow, fetchDailyFlow, summarizeAwaitingCheck, fetchAwaitingCheck, AWAITING_CHECK_QUERY, OVERDUE_CHECK_LIMIT, boardVerdict, tilesFor, PLACES, cardPlaces, renderCardPlacesHtml, renderIdleHtml, renderBoardSummaryHtml, renderBoardCategoriesHtml,
 };

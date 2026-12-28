@@ -77,7 +77,8 @@ module.exports = { auditCacheEntries, keyPrefix, DEFAULTS, LIMIT_BYTES };
 // the cap between looks and the SERP-eviction probe went red again (BRO-6322,
 // BRO-6826, BRO-6993). This is the self-heal half. ALLOW-list, not deny-list:
 // only families GitHub rebuilds on its own may be evicted; anything else
-// (bd-serp-cache-*, digest-*, money-monthly-baseline-* ...) is never touched.
+// (bd-serp-cache-*, digest-*, money-monthly-baseline-* ...) is never touched here
+// (search caches past their 24h lifetime go through selectDeadSearchCaches below).
 const HEAL_TARGET_BYTES = 6 * GIB;
 const EVICTABLE_PREFIXES = ['nextjs-cache-', 'node-cache-', 'playwright-'];
 const MAX_EVICTIONS_PER_RUN = 50;
@@ -91,7 +92,7 @@ function selectEntriesToEvict(
   const rows = Array.isArray(entries) ? entries : [];
   const size = (e) => Number(e.sizeInBytes) || 0;
   // Pass the authoritative total (actions/cache/usage) when known: the listing
-  // is capped at 1000 rows and can undercount.
+  // can undercount.
   let total = Number.isFinite(totalBytes) ? totalBytes : rows.reduce((n, e) => n + size(e), 0);
   if (total <= targetBytes) return [];
   const ts = (e) => new Date(e.lastAccessedAt || e.createdAt || 0).getTime() || 0;
@@ -123,5 +124,50 @@ function selectEntriesToEvict(
 }
 
 module.exports.selectEntriesToEvict = selectEntriesToEvict;
+
+// BRO-8432 (Dec 28 2026): the never-touched search caches were the ones filling the repo. 434
+// gather shards alone held 2.06 GiB, so the heal above evicted a live Next.js build cache on every
+// run and still ended at 8.15 GiB. serp-cache.js ignores a file older than 24 hours, and an entry
+// holds nothing newer than its own save, so past that age it can answer no search. The newest
+// entry per family and ref stays whatever its age. The poller's other memos in these entries
+// live 24 hours or less too.
+const SEARCH_CACHE_RE = /^(bd-serp-cache|serp-cache)-/;
+const SEARCH_CACHE_DEAD_HOURS = 26; // the 24h lifetime plus slack for a slow save
+const MAX_DEAD_PER_RUN = 100; // the hourly step has 240s; one delete takes about a second
+
+function selectDeadSearchCaches(entries, { now = Date.now(), max = MAX_DEAD_PER_RUN } = {}) {
+  const created = (e) => new Date(e.createdAt || NaN).getTime();
+  const rows = (Array.isArray(entries) ? entries : []).filter((e) => SEARCH_CACHE_RE.test(String(e.key || '')) && Number.isFinite(created(e)));
+  const family = (e) => `${e.ref}|${keyPrefix(e.key)}`;
+  const newest = new Map();
+  for (const e of rows) if (!newest.has(family(e)) || created(e) > created(newest.get(family(e)))) newest.set(family(e), e);
+  return rows
+    .filter((e) => newest.get(family(e)) !== e && now - created(e) > SEARCH_CACHE_DEAD_HOURS * 3600e3)
+    .sort((a, b) => (Number(b.sizeInBytes) || 0) - (Number(a.sizeInBytes) || 0))
+    .slice(0, max);
+}
+
+module.exports.selectDeadSearchCaches = selectDeadSearchCaches;
 module.exports.HEAL_TARGET_BYTES = HEAL_TARGET_BYTES;
 module.exports.EVICTABLE_PREFIXES = EVICTABLE_PREFIXES;
+
+// BRO-10050: gather-reviews' merge-serp-cache job is continue-on-error, so when it
+// broke (2026-12-26) every run stayed green while later runs restored one shard's
+// searches and bought the rest again. A run saves its shards at most ~75 min
+// before its merge, so a shard saved since the last merge and still waiting after
+// this long means merging stopped (measured from the shard, not from the last
+// merge, so a quiet night before a healthy run is not an alarm).
+const MERGE_WAIT_HOURS = 3;
+
+/** @returns {string|null} what is wrong, or null when merging keeps up (or no gather ran). */
+function serpMergeLag(entries, now = Date.now()) {
+  if (!Array.isArray(entries)) return 'the cache listing came back without entries, so merging could not be checked';
+  const times = (re) =>
+    entries.filter((e) => re.test(String(e.key || ''))).map((e) => new Date(e.created_at || e.createdAt || 0).getTime() || 0);
+  const merged = Math.max(0, ...times(/^bd-serp-cache-\d+-merged-/));
+  const waiting = times(/^bd-serp-cache-\d+-gather-/).filter((t) => t > merged);
+  if (!waiting.length || now - Math.min(...waiting) <= MERGE_WAIT_HOURS * 3600e3) return null;
+  return `gather-reviews saved a search-cache shard at ${new Date(Math.min(...waiting)).toISOString()} that was never merged (last merge: ${merged ? new Date(merged).toISOString() : 'none'}): read the merge-serp-cache job log of a recent Gather Review Data run`;
+}
+
+module.exports.serpMergeLag = serpMergeLag;

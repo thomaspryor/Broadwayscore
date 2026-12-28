@@ -1,22 +1,22 @@
 {
   "outletId": "deadline",
   "market": "nyc",
-  "generatedAt": "2026-12-20T01:33:08.188Z",
+  "generatedAt": "2026-12-27T09:44:03.904Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1916,
-    "inWindow": 1916,
+    "enumerated": 1920,
+    "inWindow": 1920,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1804,
+      "not-review": 1808,
       "held": 99,
       "ambiguous": 1,
       "out-of-window": 2,
@@ -34,7 +34,7 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 169,
+      "not-review": 173,
       "held": 12
     },
     "2025-26": {
@@ -75,9 +75,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 383,
+    "rowsInWindow": 386,
     "heldExcludedRows": 0,
-    "notEnumerated": 61,
+    "notEnumerated": 62,
     "noUrl": 3,
     "samples": [
       {
@@ -267,6 +267,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "melissa-etheridge-my-window-2023",
+        "url": "https://deadline.com/2023/09/melissa-etheridge-broadway-review-1235557590/",
+        "publishDate": "2023-09-28",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "mike-birbiglia-the-old-man-and-the-pool-2022",
         "url": "https://deadline.com/2022/11/mike-birbiglia-broadway-review-the-old-man-and-the-pool-1235171207/",
         "publishDate": "2022-11-13",
@@ -312,12 +318,6 @@
         "showId": "paradise-square-2022",
         "url": "https://deadline.com/2022/04/paradise-square-broadway-review-garth-drabinsky-1234993076/",
         "publishDate": "2022-04-03",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "peter-pan-goes-wrong-2023",
-        "url": "https://deadline.com/2023/04/peter-pan-goes-wrong-broadway-review-deadline-neil-patrick-harris-1235330328/",
-        "publishDate": "2023-04-19",
         "why": "not-enumerated"
       }
     ]

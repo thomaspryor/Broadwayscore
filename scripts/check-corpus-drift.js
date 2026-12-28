@@ -532,6 +532,27 @@ const AUDITS = [
     crashCodes: [2],           // 0 under baseline / 1 = new or grown cluster / 2 = corpus missing
   },
   {
+    name: 'missing-earlier-runs',
+    healPathRequired: true, // BRO-10035
+    label: 'held reviews of an earlier or London run that has no page (any year, no baseline)',
+    // Heal path: add the run (add-show action) + scripts/rehome-listed-reviews.js in one fix plan, or record why not
+    // in data/audit/earlier-run-verdicts.json. The gate above sees two years and skips cross-market notes.
+    script: 'cluster-orphan-productions.js',
+    args: ['--earlier-runs', '--gate'],
+    crashCodes: [2],           // 0 all settled / 1 = a run nobody has settled / 2 = corpus missing
+  },
+  {
+    name: 'parked-review-text',
+    healPathRequired: true, // BRO-10035
+    healExempt: 'the parked text must be read as this review before it goes back; an approved-fix plan runs the restore.',
+    label: 'reviews cleared or moved to their own run whose text is still set aside, so they cannot be scored',
+    // Heal path: approved-fix run-script restore-released-quarantined-body.js --moved --apply --max=N, or --file=... once read.
+    script: 'restore-released-quarantined-body.js',
+    // max 1: Matilda's 2019 Edinburgh tour review, parked rightly on the London page (its human clear blocks a flag).
+    args: ['--scan', '--empty', '--max=1'],
+    crashCodes: [2, 3],        // 0 at most one / 1 = more / 2, 3 = usage or corpus missing
+  },
+  {
     name: 'duplicate-shows',
     healPathRequired: true, // BRO-3535: moved from test.yml's blocking gate
     label: 'duplicate SHOW entries in shows.json (baseline-diff)',
@@ -693,6 +714,17 @@ const AUDITS = [
     // Deliberately NOT a crash code: a GitHub API blip is one drift line,
     // never a job-level exit 3 that reds the other ~30 audits (plan-review
     // pre-mortem, BRO-4434).
+    crashCodes: [],
+  },
+  {
+    // BRO-10106: Drama Desk's Unique Theatrical Experience award was never
+    // collected and nothing noticed until a reader wrote in.
+    name: 'award-category-coverage',
+    healPathRequired: true,
+    label: 'award category we do not collect or score, or an award article that could not be read',
+    script: 'audit-award-category-coverage.js',
+    args: [],
+    healExempt: 'a new category needs a page added to its scraper and a scoring tier, or a written reason to skip it; no mechanical fix.',
     crashCodes: [],
   },
   {

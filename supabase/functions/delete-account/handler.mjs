@@ -204,6 +204,16 @@ export async function handleDeleteAccount(req, { env, fetch = globalThis.fetch, 
     await deleteRows(fetch, base, auth, 'unmatched_imports', 'user_id', userId);
     await deleteRows(fetch, base, auth, 'import_fetch_log', 'user_id', userId);
     await deleteRows(fetch, base, auth, 'mezzanine_search_log', 'user_id', userId);
+    // This one is also the site-wide daily counter for paid calls, so rows from
+    // the last day keep counting with the person taken off them. They hold only
+    // an image count and a time.
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const anonRes = await fetch(`${base}/rest/v1/theatr_screenshot_log?user_id=eq.${userId}&created_at=gte.${cutoff}`, {
+      method: 'PATCH',
+      headers: { ...auth, Prefer: 'return=minimal' },
+      body: JSON.stringify({ user_id: '00000000-0000-0000-0000-000000000000' }),
+    });
+    if (!anonRes.ok && anonRes.status !== 404) throw new Error(`anonymize theatr_screenshot_log failed: ${anonRes.status}`);
     await deleteRows(fetch, base, auth, 'theatr_screenshot_log', 'user_id', userId);
     // Critic page claims: profile photos live in the critic-photos bucket under <slug>/, so
     // remove the files while the profile rows still say where they are.

@@ -3,6 +3,8 @@
  * (CLAUDE.md rule 15) so they can be tested against real pdftotext output.
  */
 
+const { isTrByline, theatreRecordOverlap } = require('./tr-review-identity');
+
 // ─── PDF review parser ───
 // Parses reviews from pdftotext output. Reviews follow pattern:
 // OUTLET NAME (ALL CAPS) → date line → critic name → review text
@@ -168,7 +170,17 @@ function cutAtProductionHeader(textLines, showTitle) {
 // pdftotext ends each page with a form feed glued to the next page's first line
 // ("...last words\fTHE WINTER'S TALE"), which hid a page-top production caption
 // from every caps-line check (BRO-6287). Treat the form feed as a line break.
-const splitPdfLines = (text) => String(text).split(/\n|\f/);
+//
+// BRO-9484: two mastheads print in mixed case ("MAIL on SUNDAY", OCR "MAILon
+// SUNDAY"; "iNEWS.CO.UK"). Every header check wants a caps line, so the review
+// above one ran on into it and the masthead's own review was lost. Rewrite a
+// line that is only that masthead to caps here, once for all three modes.
+const MIXED_CASE_MASTHEADS = [
+  [/^(\s*)MA[Ii]L\s*on\s*SUNDAY(?=\s*(?:\([^)]*\)\s*)?$)/, '$1MAIL ON SUNDAY'],
+  [/^(\s*)iNEWS\.CO\.UK(?=\s*$)/, '$1INEWS.CO.UK'],
+];
+const capsMasthead = (line) => MIXED_CASE_MASTHEADS.reduce((l, [re, to]) => l.replace(re, to), line);
+const splitPdfLines = (text) => String(text).split(/\n|\f/).map(capsMasthead);
 
 const normTitleLine = (line) => stripIndexSuffix(line.trim()).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -186,7 +198,7 @@ const KNOWN_OUTLETS_UPPER = new Set([
     'BROADWAYWORLD', 'MUSICAL THEATRE REVIEW', 'THEATRE WEEKLY',
     'THE ARTS DESK', 'THE SCOTSMAN', 'THE LIST', 'RADIO TIMES',
     'DIGITAL SPY', 'THE SUN', 'THE MIRROR', 'THE EXPRESS', 'CULTURE WHISPER',
-    'THE I', 'I NEWS', 'LONDONIST', 'CITY A.M.',
+    'THE I', 'I NEWS', 'LONDONIST', 'CITY A.M.', 'INEWS.CO.UK',
 ]);
 
 // 2017-18 issues print the bare masthead ("GUARDIAN", "INDEPENDENT", "METRO
@@ -325,7 +337,7 @@ function parsePdfReviews(text, showTitle, stats) {
     // Method A: Indented ALL CAPS title (works for -layout mode)
     if (raw.match(/^\s{20,}/) && trimmed.length > 3 && trimmed === trimmed.toUpperCase() &&
         /^[A-Z]/.test(trimmed) && trimmed !== 'Reviews' && trimmed !== 'Index' &&
-        !trimmed.includes(titleUpper)) {
+        !trimmed.includes(titleUpper) && !isKnownOutletLine(trimmed)) {
       reviewsEnd = j;
       break;
     }
@@ -365,10 +377,11 @@ function parsePdfReviews(text, showTitle, stats) {
       if (isDateLine(nextLine)) {
         const outlet = line;
         const date = nextLine;
-        const critic = (lines[i + 2] || '').trim();
+        const candidate = (lines[i + 2] || '').trim();
+        const critic = isTrByline(candidate, showTitle) ? candidate : null;
         if (stats) stats.headers++;
         const foreignCaption = captionOwnedBy(lines, i, showTitle) === false;
-        i += 3;
+        i += critic ? 3 : 2;
 
         // Skip blank line after critic name
         while (i < reviewsEnd && lines[i].trim() === '') i++;
@@ -444,11 +457,12 @@ function parseRawPdfReviews(text, showTitle, venue) {
       if (isDateLine(nextLine)) {
         const outlet = line;
         const date = nextLine;
-        const critic = (lines[i + 2] || '').trim();
+        const candidate = (lines[i + 2] || '').trim();
+        const critic = isTrByline(candidate, showTitle) ? candidate : null;
         const headerLine = i;
         const historicalOwner = sectionOwnedBy(historicalRuns, i, showTitle, lines);
         const owned = historicalOwner === false || sectionOwnedBy(runs, i, showTitle, lines) === false || venueOwnedBy(lines, i, venue, showTitle) === false || captionForeign(lines, i, showTitle, sectionOwnedBy(runs, i, showTitle, lines), venueOwnedBy(lines, i, venue, showTitle)) ? false : null;
-        i += 3;
+        i += critic ? 3 : 2;
         while (i < lines.length && lines[i].trim() === '') i++;
 
         const textStart = i;
@@ -679,19 +693,6 @@ function finishPdfReviews(cleaned) {
 const DEFAULT_DATE_WINDOW = 8;
 const DEFAULT_CRITIC_WINDOW = 10;
 const DEFAULT_MAX_CHARS = 8000;
-const CRITIC_PARTICLES = new Set(['van', 'von', 'de', 'der', 'den', 'di', 'da', 'del', 'du', 'le', 'la', 'bin', 'al', 'ap', 'ten', 'ter']);
-// Venue and heading words that fit the name shape ("Theatre Royal Haymarket").
-const NOT_A_NAME = new Set(['theatre', 'theater', 'royal', 'playhouse', 'duke', 'palace', 'hall', 'studio', 'studios', 'arts',
-  'centre', 'center', 'street', 'road', 'park', 'garden', 'gardens', 'opera', 'house', 'square', 'court', 'globe', 'stage',
-  'london', 'hotel', 'club', 'room', 'vic', 'bridge', 'wharf', 'lane', 'online', 'review', 'reviews', 'index', 'cast',
-  'creative', 'previews', 'press', 'night', 'closes', 'opens', 'running', 'time', 'performed', 'musical', 'play', 'revival']);
-const NAME_TOKEN = /^[A-Z][A-Za-z'’.-]+$/;
-const isCriticLine = (l) => {
-  const t = l.split(' ');
-  if (t.length < 2 || t.length > 5 || l === l.toUpperCase()) return false;
-  if (!NAME_TOKEN.test(t[0]) || !NAME_TOKEN.test(t[t.length - 1])) return false;
-  return t.every(w => (NAME_TOKEN.test(w) || CRITIC_PARTICLES.has(w)) && !NOT_A_NAME.has(w.toLowerCase()));
-};
 // A short caps or unpunctuated line right before another review's date is that
 // review's headline or caption, not this review's prose.
 const isHeadlineish = (l) => l.length <= 60 && !/[.!?"”]$/.test(l);
@@ -797,7 +798,7 @@ function parseDefaultPdfReviews(text, showTitle, venue) {
     let critic = '';
     let criticIdx = -1;
     for (let k = m.dateIdx + 1; k < Math.min(m.dateIdx + 1 + DEFAULT_CRITIC_WINDOW, end); k++) {
-      if (isCriticLine(lines[k])) { critic = lines[k]; criticIdx = k; break; }
+      if (isTrByline(lines[k], showTitle)) { critic = lines[k]; criticIdx = k; break; }
     }
     const bodyAt = lines.slice(m.start + 1, end)
       .map((l, off) => ({ l, abs: m.start + 1 + off }))
@@ -824,15 +825,22 @@ const dateKey = (d) => {
 const lastName = (c) => String(c || '').trim().split(/\s+/).pop().toLowerCase();
 
 // Add default-mode reviews to the layout/raw ones. Same outlet + day is the
-// same review when either side lacks a critic or the surnames agree; two named
-// critics from one outlet on one day are both kept.
+// same review when the named critics agree or the bodies overlap. A missing
+// byline alone does not identify a review; keep independent same-day articles.
 function mergeDefaultReviews(existing, incoming) {
   const out = existing.slice();
   for (const r of incoming) {
     const k = dateKey(r.date);
-    const dup = out.some(e => e.outlet === r.outlet && dateKey(e.date) === k
-      && (!e.critic || !r.critic || lastName(e.critic) === lastName(r.critic)));
-    if (!dup) out.push(r);
+    const dup = out.findIndex(e => e.outlet === r.outlet && dateKey(e.date) === k
+      && ((e.critic && r.critic && lastName(e.critic) === lastName(r.critic))
+        || theatreRecordOverlap(e.fullText, r.fullText) >= 0.6));
+    if (dup === -1) out.push(r);
+    else if (!isTrByline(out[dup].critic) && isTrByline(r.critic)
+        && theatreRecordOverlap(out[dup].fullText, r.fullText) >= 0.6) {
+      // Another extraction mode can recover the byline rejected above.
+      // Keep the first mode's body, without mutating the caller's record.
+      out[dup] = { ...out[dup], critic: r.critic };
+    }
   }
   return out;
 }

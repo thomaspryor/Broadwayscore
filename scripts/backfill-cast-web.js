@@ -20,6 +20,7 @@
  * Requires: a scraping provider key, ANTHROPIC_API_KEY (or GEMINI_API_KEY)
  */
 
+require('./lib/cli-help').exitOnHelp(module); // --help used to start a real run (BRO-9791)
 require('./lib/llm-usage-install'); // LLM spend meter: before any client is built (BRO-5043)
 const fs = require('fs');
 const path = require('path');
@@ -522,6 +523,13 @@ async function main() {
   if (rotateArg !== undefined && rotateArg !== null && rotateArg !== '') {
     // Shows on stage now take the window first (BRO-7381, Dec 2026); the rest rotate behind them.
     shows = require('./lib/rotate-show-window').prioritizeOnStage(shows, limit, parseInt(rotateArg, 10));
+    // BRO-9826: a show whose app cast never reached its page is retried every week, in every
+    // category this job covers. --rotate moves once per 3-week category cycle, so step by week here.
+    if (!force && !showFilter) {
+      const { gapShowsFirst } = require('./lib/cast-page-gaps');
+      const eligible = showsData.shows.filter(s => !castWebSkipReason(s));
+      shows = gapShowsFirst(shows, eligible, readCastFile, { step: Math.floor(Date.now() / 604800000), ...(limit > 0 && limit < 30 ? { slots: Math.ceil(limit / 2) } : {}) });
+    }
   }
   if (limit > 0) shows = shows.slice(0, limit);
 

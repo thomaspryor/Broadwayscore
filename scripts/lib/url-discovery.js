@@ -35,6 +35,8 @@ const { resolveSerpLink, dropUnresolvableSerpResults } = require('./unresolvable
 const { recordBdCall, recordSdCall, recordSbCall } = require('./bd-telemetry');
 const { serpQueryHash } = require('./provider-telemetry');
 const { sdBilledCredits, withSpendFallback, withSpendShow, withSpendOutlet, currentSpendShowId } = require('./provider-telemetry');
+const { showIdInPressWindow } = require('./serp-press-window-empty'); // BRO-9733
+const { nonReviewTerm } = require('./serp-non-review-terms');
 const { sbSerpMarketSkips } = require('./sb-market-gate');
 const { consultBrightData } = require('./brightdata-caps');
 const { consultScrapingdog, pressNightCapStatus } = require('./scrapingdog-caps');
@@ -460,6 +462,21 @@ function scrapingdogSerpFailureDetail(error, q, geo, page, dated) {
   };
 }
 
+// BRO-9840: from GitHub's servers Google answers the click tokens with its JavaScript page, so
+// most results are dropped there. The site each one is on is still readable in its breadcrumb. A
+// caller that can read a site itself passes `hiddenSites: []` and gets those front pages added.
+// The 24h cache keeps them with the answer.
+function noteHiddenSite(list, displayedLink) {
+  const m = list && String(displayedLink || '').match(/^(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?=$|[\s/›])/i);
+  if (m) list.push(`https://${m[1].toLowerCase()}/`);
+}
+// BRO-8829: the same dropped rows, whole (title, snippet, breadcrumb), for a caller that can recognise a page
+// it already knows from them (census-hidden-match.js). Passed as `hiddenRows: []`; never holds a URL.
+function noteHidden(attempt, r) {
+  noteHiddenSite(attempt.hiddenSites, r.displayed_link);
+  if (attempt.hiddenRows) attempt.hiddenRows.push({ title: r.title || '', snippet: r.description || r.snippet || '', displayed_link: r.displayed_link || '' });
+}
+
 // `attempt.ran` is set once a request is actually sent, so a caller can tell
 // "Scrapingdog missed" from "Scrapingdog was skipped" (breaker, quota, cap).
 async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page = 0, attempt = {}) {
@@ -553,7 +570,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
         if (!resolved) {
           const token = r.link || r.url || r.redirect_link || '';
           if (callAttempt.resolveOpaque && token) rows.push({ ...base, url: token, displayed_link: r.displayed_link || '', _token: true });
-          else callAttempt.opaque = (callAttempt.opaque || 0) + 1;
+          else { callAttempt.opaque = (callAttempt.opaque || 0) + 1; noteHidden(callAttempt, r); }
           continue;
         }
         if (resolved.url !== (r.link || r.url)) callAttempt.recovered = (callAttempt.recovered || 0) + 1;
@@ -568,7 +585,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
       }
       const out = [];
       for (const x of rows) {
-        if (x._token && !x.tokenResolved) { callAttempt.opaque = (callAttempt.opaque || 0) + 1; continue; }
+        if (x._token && !x.tokenResolved) { callAttempt.opaque = (callAttempt.opaque || 0) + 1; noteHidden(callAttempt, x); continue; }
         const { _token, displayed_link, ...row } = x; // eslint-disable-line no-unused-vars
         out.push(row);
       }
@@ -1000,7 +1017,66 @@ let _serpQueryCapLogged = false;
 function getSerpQueryCount() { return _serpQueryCount; }
 function _resetSerpQueryCountForTests() { _serpQueryCount = 0; _serpQueryCapLogged = false; }
 
+// BRO-9733: same-run duplicate searches. The scraper-spend ledger (Dec 19-21) showed ~1,300 Scrapingdog searches a
+// day repeating the exact same query inside the same process within 60 seconds (2,826 of them from gather-reviews,
+// e.g. the alternate-title retry rebuilding the original query). Nothing new can appear on Google in that minute, so
+// identical calls inside RUN_MEMO_TTL_MS share one answer (in-flight calls share the promise). This never spans runs
+// or ticks, so press-window freshness (the poller's per-tick re-asks, gather's opening-night mode) is untouched.
+// Failures (null results) and EMPTY answers are never memoized: an empty can turn into a hit within the minute when a
+// review is indexed, and press-window callers deliberately re-ask (ship-check review, Dec 21). Off switch: SERP_RUN_MEMO_DISABLED=1. Under node --test the memo is
+// off unless a test sets globalThis.__SERP_RUN_MEMO_TEST__ (mocked chains expect each call to reach the provider).
+const RUN_MEMO_TTL_MS = 60 * 1000;
+const _runMemo = new Map();
+function _runMemoActive() {
+  if (process.env.SERP_RUN_MEMO_DISABLED === '1') return false;
+  if (process.env.NODE_TEST_CONTEXT && !globalThis.__SERP_RUN_MEMO_TEST__) return false;
+  return true;
+}
+const _storeIds = new WeakMap(); let _storeSeq = 0;
+function _storeId(store) {
+  if (!store || (typeof store !== 'object' && typeof store !== 'function')) return store ? String(store) : null;
+  if (!_storeIds.has(store)) _storeIds.set(store, ++_storeSeq);
+  return _storeIds.get(store);
+}
+function _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts) {
+  const d = (x) => (x instanceof Date ? x.toISOString() : x || '');
+  return JSON.stringify([query, dateRange ? [d(dateRange.dateMin), d(dateRange.dateMax)] : null, !!preferSpeed, geoOverride || '',
+    skipProviders && typeof skipProviders === 'object' && typeof skipProviders[Symbol.iterator] === 'function' ? [...skipProviders].map(String).sort() : skipProviders || null, emptyAuthoritative !== false,
+    negativeCacheTtlMs || null, page || 0, chainOpts && chainOpts.secondOpinion === false ? 0 : 1,
+    // Every chainOpts field that changes the answer must be in the key (resolveOpaque returns more rows; the negative
+    // store picks gather vs poller). A new chainOpts field needs adding here too.
+    !!(chainOpts && chainOpts.resolveOpaque), !!(chainOpts && chainOpts.hiddenSites), !!(chainOpts && chainOpts.hiddenRows), _storeId(chainOpts && chainOpts.negativeCacheStore),
+    // The live chain reads the spend-tagged show (market gates, press-window guard), so answers never cross shows.
+    currentSpendShowId() || null]);
+}
 async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative = true, negativeCacheTtlMs = null, page = 0, chainOpts = {}) {
+  const run = () => _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
+  // hiddenSites / hiddenRows are filled as a side effect, which a replayed answer cannot do.
+  if (!_runMemoActive() || (chainOpts && (chainOpts.hiddenSites || chainOpts.hiddenRows))) return run();
+  const key = _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
+  const now = Date.now();
+  for (const [k, v] of _runMemo) if (now - v.at > RUN_MEMO_TTL_MS) _runMemo.delete(k);
+  const hit = _runMemo.get(key);
+  const copy = (r) => (r && Array.isArray(r.results) ? { ...r, results: r.results.map((x) => (x && typeof x === 'object' ? { ...x } : x)) } : r);
+  const reusable = (r) => r && Array.isArray(r.results) && r.results.length > 0;
+  if (hit) {
+    let r = null;
+    try { r = await hit.promise; } catch (_) { r = null; } // the first caller's failure is its own; ask live below
+    if (reusable(r)) {
+      (log || console.log)('    ↺ Same search ran under a minute ago in this run: reusing its answer (BRO-9733)');
+      return copy(r);
+    }
+  }
+  const promise = run();
+  _runMemo.set(key, { at: now, promise });
+  let r;
+  try { r = await promise; } catch (e) { if (_runMemo.get(key) && _runMemo.get(key).promise === promise) _runMemo.delete(key); throw e; }
+  if (!reusable(r)) { if (_runMemo.get(key) && _runMemo.get(key).promise === promise) _runMemo.delete(key); }
+  return copy(r);
+}
+function _resetSerpRunMemoForTests() { _runMemo.clear(); }
+
+async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative = true, negativeCacheTtlMs = null, page = 0, chainOpts = {}) {
   const _skips = _effectiveSerpSkips(skipProviders);
   // BRO-7531: false = a clean Scrapingdog empty stands for this tick (still never
   // cached 24h). Only meaningful with emptyAuthoritative:false. See
@@ -1040,6 +1116,8 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
     ...(_marketSkips.size ? { nosb: '1' } : {}),
     // BRO-8721: answers with resolved tokens hold more results; keep them apart.
     ...(_resolveOpaque ? { ro: '1' } : {}),
+    // BRO-8829: an entry written without hidden rows must not answer a caller that counts them.
+    ...(chainOpts && chainOpts.hiddenRows ? { hr: '1' } : {}),
     dateMin: dateRange ? dateRange.dateMin.toISOString().split('T')[0] : '',
     dateMax: dateRange ? _weeklyBucket(dateRange.dateMax) : '',
     // Page MUST be part of the key or page 2/3 of a paginated sweep returns
@@ -1050,7 +1128,9 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   const cached = _serpCache.get(query, cacheOpts);
   // emptyAuthoritative:false (press night): a cached EMPTY answer written before
   // the reviews were indexed must not win (BRO-5914), so fall through to live.
-  const _cachedEmptyStale = !emptyAuthoritative && cached && Array.isArray(cached.results) && cached.results.length === 0;
+  // BRO-9733: same for emptyAuthoritative callers when the spend-tagged show is inside its press-night window.
+  const _pressWindowEmptyGuard = emptyAuthoritative && showIdInPressWindow(currentSpendShowId());
+  const _cachedEmptyStale = (!emptyAuthoritative || _pressWindowEmptyGuard) && cached && Array.isArray(cached.results) && cached.results.length === 0;
   // BRO-7171 Stage 2b: entries cached before opaque-token filtering may hold
   // google /url?q=CAES... or /goto tokens. Serve the readable rest; an entry that
   // was ALL tokens is a miss (asking live beats serving 24h of nothing).
@@ -1059,6 +1139,8 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   const _cachedOffDomainStale = !!cached && _offDomainOnly(cached.results);
   if (cached && !_cachedEmptyStale && !_cachedAllOpaque && !_cachedOffDomainStale) {
     log(`    📦 SERP cache hit: "${query.slice(0, 60)}..."`);
+    if (chainOpts && chainOpts.hiddenSites) chainOpts.hiddenSites.push(...(cached.hiddenSites || []));
+    if (chainOpts && chainOpts.hiddenRows) chainOpts.hiddenRows.push(...(cached.hiddenRows || []));
     return { results: _cachedClean ? _cachedClean.results : cached.results, provider: `${cached.provider}-cached` };
   }
 
@@ -1119,8 +1201,10 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   let _sdClean = false;
   // BRO-6867: Scrapingdog's request went out and came back (any readable shape).
   let _sdAnswered = false;
+  const _hiddenRows = (chainOpts && chainOpts.hiddenRows) || null;
   if (USE_SCRAPINGDOG && SCRAPINGDOG_API_KEY && !_skips.has('scrapingdog')) {
-    let sdAttempt = { resolveOpaque: _resolveOpaque };
+    const _hiddenSites = (chainOpts && chainOpts.hiddenSites) || null;
+    let sdAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites, hiddenRows: _hiddenRows ? [] : null };
     let sdResults = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, sdAttempt);
     // BRO-7531: one same-vendor re-ask (5 credits, same yield as a first ask) in
     // two cases. (1) Scrapingdog ignored the site: filter (roughly 1 ask in 3)
@@ -1133,7 +1217,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
     const _reaskEmpty = !_reaskIgnored && shouldReaskEmptyWithoutSecondOpinion(sdResults, emptyAuthoritative, secondOpinion, sdAttempt.opaque);
     if (_reaskIgnored || _reaskEmpty) {
       const why = _reaskIgnored ? 'site: filter was ignored (all results off-domain)' : '0 results and no second opinion for this market';
-      const reAttempt = { resolveOpaque: _resolveOpaque };
+      const reAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites, hiddenRows: _hiddenRows ? [] : null };
       const again = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, reAttempt);
       if (preferReaskAnswer(query, again, domainMatchesExpected)) {
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask returned ${_reaskIgnored ? 'on-domain ' : ''}results`);
@@ -1144,12 +1228,14 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask ${again === null ? 'failed' : again.length === 0 ? 'came back empty' : 'was off-domain again'}, keeping the first answer`);
       }
     }
+    // Only the kept answer's hidden rows, so a re-ask is not counted twice.
+    if (_hiddenRows) _hiddenRows.push(...sdAttempt.hiddenRows);
     // Relevant results Scrapingdog hid behind unresolved tokens: the chain's
     // answer is incomplete whichever provider ends up answering (no cache).
     _unresolvedWorth += sdAttempt.unresolvedWorth || 0;
     if (sdResults && sdResults.length > 0) {
       if (!_offDomainOnly(sdResults)) {
-        if (!(sdAttempt.unresolvedWorth > 0)) _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog' });
+        if (!(sdAttempt.unresolvedWorth > 0)) _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog', ...(_hiddenSites && _hiddenSites.length ? { hiddenSites: _hiddenSites } : {}), ...(_hiddenRows && _hiddenRows.length ? { hiddenRows: _hiddenRows } : {}) });
         return { results: sdResults, provider: 'scrapingdog' };
       }
       if (!shouldEscalateOffDomainAnswer(true, emptyAuthoritative, secondOpinion)) {
@@ -1174,7 +1260,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
     // answer. NOT gated on preferSpeed — see shouldAcceptEmptyScrapingdogSerp.
     if (shouldAcceptEmptyScrapingdogSerp(sdResults, emptyAuthoritative, sdAttempt.opaque)) {
       log('    ✓ Scrapingdog SERP: 0 organic results — accepting as authoritative, skipping BD/SB');
-      _serpCache.set(query, cacheOpts, { results: [], provider: 'scrapingdog-empty' });
+      if (!_pressWindowEmptyGuard) _serpCache.set(query, cacheOpts, { results: [], provider: 'scrapingdog-empty' }); // BRO-9733
       return { results: [], provider: 'scrapingdog-empty' };
     }
     // BRO-7531: markets that opted out of the second opinion (OB / off-West-End
@@ -1296,9 +1382,10 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
     && !_resultsOffDomainOnly
     && !(_tokensDropped > 0 && results.length === 0)
     && !(emptyAuthoritative === false && results.length === 0)
+    && !(_pressWindowEmptyGuard && results.length === 0) // BRO-9733
     && !(_chainTruncated && results.length === 0);
   if (shouldCache) {
-    _serpCache.set(query, cacheOpts, { results, provider });
+    _serpCache.set(query, cacheOpts, { results, provider, ...(_hiddenRows && _hiddenRows.length ? { hiddenRows: _hiddenRows } : {}) });
   } else if (
     negativeCacheTtlMs
     && results !== null
@@ -1730,18 +1817,8 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     const urlHasReview = reviewTerms.some(t => urlLower.includes(t));
 
     // Reject non-review content: interviews, box office reports, ticket/cast announcements, photos
-    const nonReviewTerms = ['interview', 'box-office', 'box office', 'grosses', 'gross-', 'begins-previews',
-      'begins-performances', 'begins performances',
-      'first-look', 'first look', 'cast-announced', 'cast announced', 'full-cast', 'meet-the-cast',
-      'photos:', 'photo-gallery', 'tickets-on-sale', 'lottery', 'rush-policy', 'all-that-chat',
-      'allthatchat', '/forum/', 'business-news',
-      // Obituaries — high-signal stem ('obituar' → obituary/obituaries), never appears in a
-      // review slug or headline. Matters most for slugless outlets (FT /content/{uuid}): the
-      // bypass below skips urlLooksLikeReview's URL-path /obituar reject, so this TITLE check
-      // is what still catches FT obituaries. (Deliberately NOT adding broader tribute tokens
-      // like 'appreciation' — they collide with legitimate review headlines.)
-      'obituar'];
-    const isNonReview = nonReviewTerms.some(t => title.includes(t) || urlLower.includes(t));
+    // (names that merely contain such a word, like London Box Office, do not count: BRO-9879)
+    const isNonReview = !!nonReviewTerm({ title, url: urlLower, showTitle: showInfo.title });
     if (isNonReview) {
       log(`    ✗ Skipping non-review: ${url.substring(0, 80)}...`);
       continue;
@@ -1777,7 +1854,7 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     // robust to "Show, Venue — review" headlines where word-boundary matching breaks
     // on the comma). The remaining guards that keep wrong FT /content/ articles out:
     //   - the domain-restricted, date-bounded SERP query (site:ft.com "title" review ${year})
-    //   - the nonReviewTerms TITLE filter above (now includes obituaries/tributes),
+    //   - the nonReviewTerm TITLE filter above (now includes obituaries/tributes),
     //     which is the content-type defense the URL-path /obituar reject can't give a
     //     slugless URL
     //   - the titleHasReview requirement above
@@ -2146,6 +2223,7 @@ function hasSerpProvider(opts = {}) {
  * @param {boolean} [options.emptyAuthoritative] - Default true. Set false when "no results yet" may mean "not published yet" (see shouldAcceptEmptyScrapingdogSerp).
  * @param {number|null} [options.negativeCacheTtlMs] - Opt-in short negative-result cache for emptyAuthoritative:false callers (T11 — see scripts/lib/serp-negative-cache-policy.js). Default null (no negative caching, existing behavior).
  * @param {boolean} [options.secondOpinion] - Default true. Set false (with emptyAuthoritative:false) to accept a clean Scrapingdog empty for this call without re-asking ScrapingBee/Bright Data; the empty is still never written to the 24h cache. Policy: scripts/lib/serp-second-opinion-policy.js (BRO-7531).
+ * @param {Array} [options.hiddenRows] - BRO-8829: caller's array, filled with {title, snippet, displayed_link} for each result whose link the provider hid.
  * @returns {Array<{url: string, title: string}>|null} organic results, or null if all providers unavailable
  */
 async function serpQuery(query, options = {}) {
@@ -2175,7 +2253,7 @@ async function serpQuery(query, options = {}) {
     return null;
   }
 
-  const { results } = await _serpWithChain(query, sbKey, bdKey, log, dateRange, preferSpeed, geo, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, { secondOpinion: options.secondOpinion !== false });
+  const { results } = await _serpWithChain(query, sbKey, bdKey, log, dateRange, preferSpeed, geo, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, { secondOpinion: options.secondOpinion !== false, resolveOpaque: options.resolveOpaque === true, hiddenSites: Array.isArray(options.hiddenSites) ? options.hiddenSites : null, hiddenRows: Array.isArray(options.hiddenRows) ? options.hiddenRows : null });
   if (!results) return null;
 
   return results.slice(0, nbResults);
@@ -2402,6 +2480,8 @@ async function serpImagesQuery(query, options = {}) {
 module.exports = {
   hasSerpProvider,
   _serpWithChainForTests: _serpWithChain,
+  _resetSerpRunMemoForTests,
+  RUN_MEMO_TTL_MS,
   getSerpQueryCount,
   _resetSerpQueryCountForTests,
   OUTLET_DOMAINS,

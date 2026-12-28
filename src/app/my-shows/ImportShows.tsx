@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useMemo, useRef } from 'react';
 import type Fuse from 'fuse.js';
-import { supabaseRestInsert, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { supabaseRestInsert, supabaseRestSelect, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { buildReviewKeySet, claimReviewKey, fetchAllPages, reviewDedupeKey, type ReviewKeyRow } from '@/lib/import-dedupe';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { Modal, ModalCloseButton } from '@/components/show-cards';
 import {
@@ -27,6 +28,7 @@ import {
   type MezzanineCandidate,
 } from '@/lib/mezzanine-search';
 import { IMPORT_SOURCES, importSourceNames } from '@/lib/import-sources';
+import { hintsOf, matchCatalogShow, normTitle } from '@/lib/import-match';
 import { getMarketLabel } from '@/lib/market-utils';
 import { marketLabel as diaryMarketLabel } from '@/lib/diary-show-types';
 import TicketGlyph from '@/components/TicketGlyph';
@@ -51,6 +53,8 @@ interface SearchShow {
   year?: string;
   /** City for diary-catalog regional/international productions. */
   city?: string;
+  /** Audience ratings count (diary catalog). */
+  rc?: number;
 }
 
 /** Short market label for a matched production — Broadway is the unlabeled
@@ -66,7 +70,7 @@ function marketLabel(s: SearchShow): string {
     case 'off-west-end':
       return getMarketLabel(s.category);
     default:
-      return s.city || diaryMarketLabel(s.category ?? null);
+      return s.city || diaryMarketLabel(s.category ?? null, s.venue);
   }
 }
 
@@ -127,6 +131,20 @@ type FindItCandidate =
 type LiveResolveState = { status: 'searching' } | { status: 'results'; candidates: FindItCandidate[] } | { status: 'empty' } | { status: 'error'; message: string };
 
 export type ImportSourceId = 'mezzanine' | 'show-score' | 'theatr';
+/** Every (show_id, date_seen) already in the account, read from the database
+ *  (the page's own list can be stale after edits in another tab). An empty set
+ *  when the read fails: the in-file check still runs. */
+async function loadExistingReviewKeys(userId: string): Promise<Set<string>> {
+  const rows = await fetchAllPages<ReviewKeyRow>(async (offset, limit) => {
+    const { data, error } = await supabaseRestSelect<ReviewKeyRow>(
+      'reviews',
+      `user_id=eq.${encodeURIComponent(userId)}&select=show_id,date_seen,rating,review_text&order=id.asc&limit=${limit}&offset=${offset}`,
+    );
+    return error || !Array.isArray(data) ? null : data;
+  }).catch(() => null);
+  return rows ? buildReviewKeySet(rows) : new Set<string>();
+}
+
 type ImportStep = 'closed' | 'source' | 'matching' | 'preview' | 'importing' | 'done';
 
 interface ImportShowsProps {
@@ -217,129 +235,6 @@ export default function ImportShows({
     });
   }, []);
 
-  /** Downgrade a match whose production can't have been running when the
-   *  user saw it. History Boys logged in 2025 must not attach to the 2006
-   *  Broadway run (Mezzanine import mismatches, 2026-07-14): a demoted match
-   *  falls below the 0.7 bar and surfaces as "Not on Broadway Scorecard"
-   *  instead of silently writing the wrong show. 90-day grace on both ends
-   *  covers previews and lingering post-closing dates; shows without a
-   *  closing date (open/unknown) are never demoted on the tail end. */
-  const dateSanity = (candidate: SearchShow, dateSeen?: string | null): number => {
-    if (!dateSeen) return 1;
-    const seen = Date.parse(dateSeen);
-    if (Number.isNaN(seen)) return 1;
-    const GRACE = 90 * 24 * 3600 * 1000;
-    if (candidate.od && seen < Date.parse(candidate.od) - GRACE) return 0.4;
-    if (candidate.cd && seen > Date.parse(candidate.cd) + GRACE) return 0.4;
-    return 1;
-  };
-
-  /** Normalize a title for comparison: fancy quotes/dashes → plain, & → and,
-   *  accents folded, strip punctuation, collapse whitespace. Show Score
-   *  renders titles with curly quotes and ampersands ('CATS: \u201cThe
-   *  Jellicle Ball\u201d', 'Guys & Dolls') that broke both the exact-match
-   *  and containment checks against our plain-ASCII catalog titles (owner
-   *  import, 2026-07-14). Accents must fold BEFORE the [^a-z0-9]+ strip, or
-   *  'La Boh\u00e8me' becomes 'la boh me' and matches nothing (owner import,
-   *  2026-07-21) — mirrors normalizeQuery in
-   *  supabase/functions/mezzanine-search/classify.mjs, kept in sync manually. */
-  const normTitle = (t: string) =>
-    t.toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[\u2018\u2019\u201a\u2032']/g, '')
-      .replace(/[\u201c\u201d\u201e\u2033"]/g, '')
-      .replace(/&/g, ' and ')
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim();
-
-  const matchShow = useCallback((name: string, venue?: string, dateSeen?: string | null): { match: SearchShow | null; score: number; dateSuspect: boolean } => {
-    if (!fuseRef.current) return { match: null, score: 0, dateSuspect: false };
-    const nameNorm = normTitle(name);
-    const withSanity = (match: SearchShow, raw: number) => {
-      const sane = dateSanity(match, dateSeen);
-      return { match, score: raw * sane, dateSuspect: sane < 1 && raw > 0.7 };
-    };
-    // Same title, multiple productions (revivals/transfers): pick the run the
-    // user's date falls inside, else the one that opened closest to it. The
-    // old exactAll[0] grabbed whichever production happened to be first in
-    // the file — the root cause of the 2026-03-05 Mezzanine mismatches
-    // (History Boys 2006, Prince of Broadway 2017, ...).
-    const closestRun = (candidates: SearchShow[]): SearchShow => {
-      if (!dateSeen || candidates.length < 2) return candidates[0];
-      const seen = Date.parse(dateSeen);
-      const distance = (s: SearchShow) => {
-        if (!s.od) return 10 * 365 * 24 * 3600 * 1000; // undated: beats absurdly-far runs, loses to plausible ones
-        const od = Date.parse(s.od);
-        const cd = s.cd ? Date.parse(s.cd) : Number.POSITIVE_INFINITY;
-        if (seen >= od && seen <= cd) return 0; // inside the run
-        return Math.min(Math.abs(seen - od), Number.isFinite(cd) ? Math.abs(seen - cd) : Number.MAX_SAFE_INTEGER);
-      };
-      return [...candidates].sort((a, b) => distance(a) - distance(b))[0];
-    };
-
-    // Tier 1: exact normalized title. Tier 2: one title is a prefix of the
-    // other ('Sweeney Todd' vs 'Sweeney Todd: The Demon Barber of Fleet
-    // Street') — near-exact, still date/venue-disambiguated.
-    let exactAll = showsRef.current.filter(s => normTitle(s.title) === nameNorm);
-    let tierScore = 1;
-    if (exactAll.length === 0 && nameNorm.length >= 8) {
-      exactAll = showsRef.current.filter(s => {
-        const c = normTitle(s.title);
-        if (c.length < 8) return false;
-        return c.startsWith(nameNorm + ' ') || nameNorm.startsWith(c + ' ');
-      });
-      tierScore = 0.85;
-    }
-    if (exactAll.length > 0) {
-      if (venue) {
-        // Leading 'the' stripped on both sides: 'The Metropolitan Opera'
-        // must match venue 'Metropolitan Opera House'.
-        const vnorm = (v: string) => v.toLowerCase().replace(/theatre|theater/gi, '').replace(/^the\s+/, '').trim();
-        const venueNorm = vnorm(venue);
-        // Short normalized names must match exactly — substring matching let
-        // 'The Duke' (→'duke') claim "Duke of York's" (review finding).
-        const venueMatch = exactAll.find(s => {
-          if (!s.venue) return false;
-          const cand = vnorm(s.venue);
-          return venueNorm.length < 5 || cand.length < 5 ? cand === venueNorm : cand.includes(venueNorm);
-        });
-        if (venueMatch) return withSanity(venueMatch, tierScore);
-        // No venue agreement — the date is the next-best disambiguator among
-        // same-title productions (falling through to Fuse here re-picked
-        // whatever fuzzy ranked first, defeating the run selection).
-        return withSanity(closestRun(exactAll), tierScore * 0.95);
-      }
-      return withSanity(closestRun(exactAll), tierScore);
-    }
-
-    // Fuzzy match
-    const results = fuseRef.current.search(name, { limit: 5 });
-    if (results.length === 0) {
-      // Fall back to first exact match if Fuse found nothing
-      if (exactAll.length > 0) return withSanity(exactAll[0], 1);
-      return { match: null, score: 0, dateSuspect: false };
-    }
-
-    // If venue provided, prefer matches with same venue
-    if (venue) {
-      const venueNorm = venue.toLowerCase().replace(/theatre|theater/gi, '').trim();
-      const venueMatch = results.find(r =>
-        r.item.venue && r.item.venue.toLowerCase().replace(/theatre|theater/gi, '').trim().includes(venueNorm)
-      );
-      if (venueMatch) return withSanity(venueMatch.item, 1 - (venueMatch.score || 0));
-    }
-
-    const best = results[0];
-    const score = 1 - (best.score || 0);
-    // Penalize matches where titles don't share a containment relationship
-    // e.g. "High Spirits" ≠ "Blithe Spirit" even though both contain "Spirit"
-    const nameL = nameNorm;
-    const matchL = normTitle(best.item.title);
-    const contained = nameL.includes(matchL) || matchL.includes(nameL);
-    return withSanity(best.item, contained ? score : score * 0.6);
-  }, []);
-
   /** Match raw source entries against our catalog and apply selection
    *  defaults (auto-select confident matches not already in the account). */
   const matchAndPreview = useCallback(async (acquired: ImportAcquireResult, sourceId: ImportSourceId) => {
@@ -353,7 +248,7 @@ export default function ImportShows({
     const unmatchedRows: { raw: RawImportEntry; matchScore: number; dateSuspect: boolean }[] = [];
 
     for (const raw of acquired.entries.filter(e => e.kind === 'diary')) {
-      const { match, score, dateSuspect } = matchShow(raw.title, raw.venue || undefined, raw.date);
+      const { match, score, dateSuspect } = matchCatalogShow(showsRef.current, fuseRef.current, raw.title, raw.venue || undefined, hintsOf(raw));
       const showId = match?.id || '';
       const alreadyReviewed = showId ? existingReviewShowIds.has(showId) : false;
       matched.push({
@@ -377,7 +272,7 @@ export default function ImportShows({
     }
 
     for (const raw of acquired.entries.filter(e => e.kind === 'watchlist')) {
-      const { match, score, dateSuspect } = matchShow(raw.title, raw.venue || undefined, raw.date);
+      const { match, score, dateSuspect } = matchCatalogShow(showsRef.current, fuseRef.current, raw.title, raw.venue || undefined, hintsOf(raw));
       const showId = match?.id || '';
       const alreadyWatchlisted = showId ? existingWatchlistShowIds.has(showId) : false;
       const alreadyReviewed = showId ? existingReviewShowIds.has(showId) : false;
@@ -431,7 +326,7 @@ export default function ImportShows({
         // INSERT-only RLS (no SELECT policy): the default RETURNING read is refused with 42501 (BRO-5565).
       }, { returning: 'minimal' }).catch(() => {}); // best-effort logging — an insert failure must never surface to the user
     }
-  }, [ensureSearchData, matchShow, existingReviewShowIds, existingWatchlistShowIds, userId, context, reactionRatings]);
+  }, [ensureSearchData, existingReviewShowIds, existingWatchlistShowIds, userId, context, reactionRatings]);
 
   const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -634,6 +529,14 @@ export default function ImportShows({
     let skipped = 0;
     let errors = 0;
 
+    // reviews has no unique key, so the database never refuses a repeat. Skip an
+    // exact copy (show, date seen, rating, note) the account already has or that
+    // appears twice in the file (BRO-9790). If the account read fails, only the
+    // in-file check runs.
+    const reviewKeys = selectedDiary.some(e => e.match && e.sourceRating && e.sourceRating > 0)
+      ? await loadExistingReviewKeys(userId)
+      : new Set<string>();
+
     // Import diary entries (reviews) — only entries with a rating
     // Unrated entries become watchlist items (handled below)
     const unratedDiary: typeof selectedDiary = [];
@@ -642,6 +545,10 @@ export default function ImportShows({
       if (!entry.sourceRating || entry.sourceRating <= 0) {
         // No rating — add to watchlist with planned_date instead
         unratedDiary.push(entry);
+        continue;
+      }
+      if (claimReviewKey(reviewKeys, entry.match.id, entry.sourceDate, entry.sourceRating, entry.sourceReview)) {
+        skipped++;
         continue;
       }
       try {
@@ -653,6 +560,8 @@ export default function ImportShows({
           date_seen: entry.sourceDate || null,
         });
         if (insertErr) {
+          // A failed row gives its key back so an identical row later in the file can still land.
+          reviewKeys.delete(reviewDedupeKey(entry.match.id, entry.sourceDate, entry.sourceRating, entry.sourceReview));
           if (insertErr.code === '23505') { // unique constraint violation
             skipped++;
           } else {
@@ -662,6 +571,7 @@ export default function ImportShows({
           imported++;
         }
       } catch {
+        reviewKeys.delete(reviewDedupeKey(entry.match.id, entry.sourceDate, entry.sourceRating, entry.sourceReview));
         errors++;
       }
     }

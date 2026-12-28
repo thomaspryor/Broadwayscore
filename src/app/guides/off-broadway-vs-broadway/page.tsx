@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { getBroadwayShows, getOffBroadwayShows } from '@/lib/data-core';
 import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const currentYear = new Date().getFullYear();
 
@@ -75,7 +76,7 @@ export default function OffBroadwayVsBroadwayGuide() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, faqSchema]) }}
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">

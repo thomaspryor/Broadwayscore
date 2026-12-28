@@ -127,6 +127,46 @@ test('Affluenza Want to See and poster bookmark visibly toggle the same local sa
   assert.equal(localStorage.getItem(LIST_KEY), null);
 });
 
+test('a closed limited run offers "Wish I’d seen it" and drops the Limited Run pill (BRO-9795)', async t => {
+  const closed = { ...show, status: 'closed', limitedRun: true, openingDate: '2026-03-23', closingDate: '2026-06-28', ticketLinks: [] };
+  const doc = await mount(t, React.createElement(Hero, {
+    show: closed, consensusText: null, audienceGrade: null, audienceCount: 0,
+    hasAudience: false, hasEnoughCriticReviews: false,
+    sortedTicketLinks: [], lotteryRush: null,
+    isWestEnd: true, isOffBroadway: false, ranks: null,
+  }));
+  const labels = [...doc.querySelectorAll('button')].map(b => b.textContent);
+  assert.ok(labels.includes('Wish I’d seen it'), labels.join(' | '));
+  assert.ok(!labels.includes('Want to See'));
+  const pills = doc.querySelector('[data-testid="hero-pill-row"]').textContent;
+  assert.match(pills, /CLOSED/);
+  assert.doesNotMatch(pills, /LIMITED RUN/);
+  // The date line still reads "A · B · C" to a screen reader or a copy-paste.
+  assert.match(doc.querySelector('[data-testid="show-meta-line"]').textContent, /Opened Mar 23, 2026 · Closed Jun 28, 2026 · Ran for 3 months/);
+});
+
+test('a closed show: rated has no watchlist button, unless it is still saved (BRO-9795)', async t => {
+  const { saveLocalRating, removeLocalRating } = require('../../src/lib/local-ratings');
+  const { addLocalShow, removeLocalShow } = require('../../src/lib/local-watchlist');
+  const doc = await mount(t, React.createElement(Hero, {
+    show: { ...show, status: 'closed', ticketLinks: [] }, consensusText: null, audienceGrade: null, audienceCount: 0,
+    hasAudience: false, hasEnoughCriticReviews: false,
+    sortedTicketLinks: [], lotteryRush: null,
+    isWestEnd: true, isOffBroadway: false, ranks: null,
+  }));
+  const watchlist = () => [...doc.querySelectorAll('button')].map(b => b.textContent)
+    .filter(l => /^(Want to See|Wish I’d seen it|See it again|On your list)$/.test(l));
+  assert.deepEqual(watchlist(), ['Wish I’d seen it']);
+  await act(async () => saveLocalRating({ showId: show.id, rating: 4 }));
+  assert.deepEqual(watchlist(), []);
+  await act(async () => addLocalShow(show.id));
+  assert.deepEqual(watchlist(), ['On your list']);
+  await act(async () => removeLocalShow(show.id));
+  assert.deepEqual(watchlist(), []);
+  await act(async () => removeLocalRating(show.id));
+  assert.deepEqual(watchlist(), ['Wish I’d seen it']);
+});
+
 test('Affluenza Rate it opens the real rating editor and Cancel closes it', async t => {
   const doc = await mount(t, React.createElement(Hero, {
     show, consensusText: null, audienceGrade: null, audienceCount: 0,
@@ -189,7 +229,11 @@ test('Off-West End tickets keep the London destination, GBP price and affiliate 
   assert.match(link.textContent, /Get Tickets from £25/);
   assert.equal(link.target, '_blank');
   assert.match(link.rel, /sponsored/);
+  assert.equal(link.getAttribute('href'), show.ticketLinks[0].url);
+  require('../../src/lib/affiliate-arm').installAffiliateArming(document);
+  await act(async () => link.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true })));
   const url = new URL(link.href);
   assert.equal(url.protocol, 'https:');
   assert.equal(url.searchParams.get('u'), show.ticketLinks[0].url);
+  assert.equal(url.searchParams.get('subId2'), 'flag:ticket-single-button,platform:fallback,buttons:single');
 });

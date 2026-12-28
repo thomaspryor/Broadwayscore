@@ -19,6 +19,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { planShowEvents } = require('./lib/show-change-diff');
+const { loadOldShowIds } = require('./lib/show-renames');
 
 const PAGE = 1000;
 const FETCH_TIMEOUT_MS = 30_000;
@@ -86,14 +87,15 @@ async function main() {
   const db = rest(base, key);
   const shows = loadFeedShows(feedPath);
   const existing = await db.existing();
-  const plan = planShowEvents({ shows, existing });
+  const plan = planShowEvents({ shows, existing, oldIds: loadOldShowIds({ feedFile: feedPath }) });
 
   if (plan.abort) throw new Error(`refusing to write: ${plan.abort}`);
 
-  const announced = plan.events.filter(e => e.type === 'closing-announced').length;
-  const moved = plan.events.length - announced;
+  const carried = plan.events.filter(e => e.seeded).length;
+  const announced = plan.events.filter(e => !e.seeded && e.type === 'closing-announced').length;
+  const moved = plan.events.length - announced - carried;
   const line = `show_events: ${shows.length} shows read, ${existing.length} events on file, ` +
-    `${plan.events.length} new (${announced} announced, ${moved} moved)` +
+    `${plan.events.length} new (${announced} announced, ${moved} moved, ${carried} silent)` +
     `${plan.seededRun ? ', first run: all seeded (no alerts)' : ''}${plan.capped ? ', CAPPED: recorded silently' : ''}` +
     `${dryRun ? ' [dry run, nothing written]' : ''}`;
   console.log(line);

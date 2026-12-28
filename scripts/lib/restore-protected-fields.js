@@ -77,6 +77,7 @@ const MANUAL_FIELDS = [
   'coverageHoleSettlement',
   'heldOutSettlement',
   'liveWrongProductionSettlement', // BRO-9286: live wrong-production settler verdicts, same reason
+  'junkPageSettlement', 'junkPageSetAside', // BRO-10085: junk-page settler verdicts and what they cleared
   'showMentionSettlement', // BRO-9409: unnamed-show settler verdicts, same reason
   'wrongProductionManualClear',
   'wrongArticleManualClear',
@@ -237,7 +238,9 @@ const CONTENT_FIELDS = [
 // local body is (or becomes) the same body those scores were computed on.
 // contentVerification / flaggedForReview / flagReason are deliberately NOT
 // here: restoring the whole CV object wholesale would bypass the
-// intentional-clear guard in the nested CV block below — a remote
+// intentional-clear guard in the nested CV block below (BRO-7894: that block
+// now also carries the verdict's context fields, never isValid, when local had
+// no verdict and no clear fired; see restoreCvContext) — a remote
 // cv.wrongProduction:true copied onto a human-cleared local gets re-promoted
 // to top-level by the rebuild pre-pass and silently re-excludes the review
 // (ship-check 2026-07-23, Claude reviewer). The nested block restores CV
@@ -507,6 +510,13 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
   // fallback as the top-level MANUAL_FIELDS loop above (#1916 cousin): a
   // tie-break that discards our whole commit for a file drops a freshly-set
   // nested CV flag too, and remote alone can't see it if remote never had it.
+  // BRO-7894: did local carry no verdict at all before this loop? Then the flags restored below
+  // would land as a bare {wrongProduction, wrongArticle, isFilmTv} with no confidence, reasoning,
+  // verifiedAt or contentHash (555 such verdicts in the corpus; one re-fired the daily
+  // cv-wrongproduction lifetime-sweep row on 2026-12-21). See restoreCvContext below.
+  const localHadNoCv = !local.contentVerification || typeof local.contentVerification !== 'object';
+  const restoredFrom = new Map(); // key -> source record whose CV supplied it
+  let cvClearFired = false;
   for (const key of MANUAL_CV_FIELDS) {
     const localVal = local.contentVerification && local.contentVerification[key];
     if (localVal !== undefined && localVal !== null) continue;
@@ -523,15 +533,53 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
     // governing top-level field was deliberately cleared, do NOT resurrect
     // the nested CV flag — the rebuild pre-pass would re-promote it and
     // silently re-exclude the review.
-    if (isIntentionalClear(CV_FIELD_TO_TOPLEVEL[key], local, cvSource === remote.contentVerification ? remote : ours)) continue;
+    const cvRecord = cvSource === remote.contentVerification ? remote : ours;
+    // BRO-10085: a junk page set aside takes the whole verdict on that page with it.
+    if (isIntentionalClear(CV_FIELD_TO_TOPLEVEL[key], local, cvRecord)
+      || (localHadNoCv && isIntentionalClear('contentVerification', local, cvRecord))) { cvClearFired = true; continue; }
 
     if (!local.contentVerification) local.contentVerification = {};
     local.contentVerification[key] = cvSource[key];
+    restoredFrom.set(key, cvSource === remote.contentVerification ? remote : ours);
     modified = true;
     notes.push(`Restored contentVerification.${key}${cvSource === (ours && ours.contentVerification) ? ' (from pre-rebase HEAD)' : ''}`);
   }
+  if (localHadNoCv && !cvClearFired && restoredFrom.size > 0) {
+    const ctx = restoreCvContext(local, [...restoredFrom.values()]);
+    if (ctx) notes.push(ctx);
+  }
 
   return { modified, notes };
+}
+
+// BRO-7894: the rest of the verdict, carried with the flags when local had no verdict: every
+// field EXCEPT isValid (recovered-text-rules.judgedWrongPage reads it and would let a stale
+// verdict unlock a text downgrade, second-opinion 2026-12-22). The whole remainder, not a pick
+// list: confidence without articleType/truncated would arm rebuild promotions while dropping the
+// safeguards that read those fields (Codex ship-check 2026-12-22). contentHash + verifiedAt let
+// computeCvIsStale call the verdict stale against a different local body.
+const CV_CONTEXT_SKIP = new Set(['isValid', ...MANUAL_CV_FIELDS]);
+
+/**
+ * Copy the source verdict's fields (all but CV_CONTEXT_SKIP) onto local.contentVerification from the one source that supplied every
+ * restored flag, only when that source is about the same url and its flags equal the restored
+ * ones (so the context explains these exact flags). Mutates local; returns a note or null.
+ */
+function restoreCvContext(local, sources) {
+  const src = sources[0];
+  if (!src || sources.some((s) => s !== src)) return null; // flags from two sources: no single verdict to explain them
+  const cv = src.contentVerification;
+  if (!cv || typeof cv !== 'object' || (!cv.verifiedAt && !cv.contentHash)) return null;
+  if (!local.url || src.url !== local.url) return null;
+  const lcv = local.contentVerification;
+  if (MANUAL_CV_FIELDS.some((k) => lcv[k] !== undefined && lcv[k] !== cv[k])) return null;
+  const copied = [];
+  for (const f of Object.keys(cv)) {
+    if (CV_CONTEXT_SKIP.has(f) || cv[f] === undefined || lcv[f] !== undefined) continue;
+    lcv[f] = JSON.parse(JSON.stringify(cv[f]));
+    copied.push(f);
+  }
+  return copied.length ? `Restored contentVerification context (${copied.join(', ')}) with its flags` : null;
 }
 
 // Fields within data/outlet-registry.json's `outlets[id]` objects that are

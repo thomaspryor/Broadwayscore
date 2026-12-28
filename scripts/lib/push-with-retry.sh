@@ -550,7 +550,9 @@ git_push_traced() {
         # receive-pack traffic existed earlier in the SAME file. A `git push`
         # produces receive-pack exchanges and nothing else (verified locally
         # from both a full and a depth-1 shallow clone of this repo), so a
-        # non-zero upload-pack count here is the anomaly to chase.
+        # non-zero upload-pack count here is the anomaly to chase. Exception:
+        # where setup-local-data.sh ran, push.negotiate (BRO-10071) starts each
+        # push with a short `git fetch --negotiate-only`, which is upload-pack.
         local _census_raw
         _census_raw=$(node "$SCRIPT_DIR/../push-diagnostics-cli.js" census "$trace_file" 2>/dev/null || true)
         [ -n "$_census_raw" ] && printf '%s\n' "$_census_raw" | sed 's/^/    trace-census: /'
@@ -1494,7 +1496,9 @@ refine_entry_base_from_remote_tip() {
   [ "$_LAST_NET_TIMEOUT" -lt "$ls_timeout" ] && ls_timeout="$_LAST_NET_TIMEOUT"
   tip="$(_timeout "$ls_timeout" git -c http.lowSpeedLimit=1000 -c "http.lowSpeedTime=${GIT_LOW_SPEED_TIME}" \
     ls-remote origin "refs/heads/$PULL_BRANCH" 2>/dev/null | awk 'NR==1{print $1}')" || tip=""
-  [ -n "$tip" ] && git cat-file -e "${tip}^{commit}" 2>/dev/null || return 0
+  # GIT_NO_LAZY_FETCH=1 (BRO-4688): in a blob:none CI clone a bare probe of an
+  # unknown tip re-downloads the whole history (~52s), losing attempt 1's race.
+  [ -n "$tip" ] && GIT_NO_LAZY_FETCH=1 git cat-file -e "${tip}^{commit}" 2>/dev/null || return 0
   refine_entry_base "$tip"
 }
 
@@ -3450,7 +3454,7 @@ if [ "$_api_fallback_ok" = "true" ]; then
   # last attempt) before its next retry — kept small relative to this
   # comment's ~3 * GIT_NET_TIMEOUT_SEC per-attempt cost model rather than
   # invalidating it. Since BRO-4688 a roomy budget gets more attempts
-  # (api_fallback_max_retries: one per op-timeout left, 6-20), but the
+  # (api_fallback_max_retries: one per 5s left, 2-20), but the
   # fallback stops at the PUSH_API_DEADLINE_SEC handed to it below, so the
   # extra attempts only run inside time the caller already granted.
   _api_remaining_sec=$(( PUSH_DEADLINE_SEC - SECONDS ))

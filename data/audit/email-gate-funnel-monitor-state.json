@@ -1,58 +1,72 @@
 {
   "everReachedFloor": true,
-  "lastRunAt": "2026-12-15T10:40:32.232Z",
+  "lastRunAt": "2026-12-21T21:34:02.900Z",
   "lastSummary": {
     "days": 7,
-    "impressions": 438,
-    "impressionEvents": 458,
-    "dismissed": 313,
-    "dismissRatePct": 71.46,
-    "captured": 11,
-    "capturedEvents": 11,
-    "convRatePct": 2.51,
-    "capturesPerWeek": 11,
-    "inlineCaptures": 5,
-    "signIns": 77,
-    "signInsNew": 66,
-    "formspreeAuthJoins": 112,
+    "impressions": 366,
+    "impressionEvents": 383,
+    "dismissed": 252,
+    "dismissRatePct": 68.85,
+    "captured": 4,
+    "capturedEvents": 4,
+    "convRatePct": 1.09,
+    "capturesPerWeek": 4,
+    "inlineCaptures": 3,
+    "signIns": 66,
+    "signInsNew": 52,
+    "formspreeAuthJoins": 78,
     "formspreeAuthJoinsStatus": "ok",
-    "totalJoins": 92,
-    "totalJoinsPerWeek": 92,
-    "mobileBouncePct": 56.38,
+    "totalJoins": 72,
+    "totalJoinsPerWeek": 72,
+    "mobileBouncePct": 55.52,
     "byTrigger": {
       "exit_intent": {
-        "n": 218,
-        "people": 208
+        "n": 203,
+        "people": 191
       },
       "scroll_depth": {
-        "n": 165,
-        "people": 164
+        "n": 117,
+        "people": 117
       },
       "return_visitor": {
-        "n": 75,
-        "people": 72
+        "n": 63,
+        "people": 62
       }
     },
     "byCopyVersion": {
       "v4-2026-10-08": {
         "shown": {
-          "n": 458,
-          "people": 438
+          "n": 383,
+          "people": 366
         },
         "dismissed": {
-          "n": 314,
-          "people": 313
+          "n": 253,
+          "people": 252
         },
         "captured": {
-          "n": 11,
-          "people": 11
+          "n": 4,
+          "people": 4
         },
-        "dismissRatePct": 71.46,
-        "convRatePct": 2.51
+        "dismissRatePct": 68.85,
+        "convRatePct": 1.09
+      }
+    },
+    "byAskVariant": {
+      "account": {
+        "shownPeople": 53,
+        "joinedPeople": 2,
+        "signedInPeople": 2,
+        "joinRatePct": 3.77
+      },
+      "email": {
+        "shownPeople": 46,
+        "joinedPeople": 1,
+        "signedInPeople": 0,
+        "joinRatePct": 2.17
       }
     },
     "pageViewGuardrail": {
-      "checkedEvents": 458,
+      "checkedEvents": 440,
       "belowMinimumEvents": 0,
       "unknownPageViewEvents": 0,
       "exemptEvents": 0,
@@ -61,8 +75,8 @@
   },
   "lastCollapseAlertAt": 1793041530004,
   "recentJoins": [
-    45,
     84,
-    92
+    92,
+    72
   ]
 }

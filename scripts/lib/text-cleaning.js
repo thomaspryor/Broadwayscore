@@ -217,6 +217,7 @@ const TRAILING_JUNK_PATTERNS = [
   /\s*div\.WordSection\d+\s*\{.*$/is,
 
   // === Talkin' Broadway: site navigation ===
+  /\s*<p\s+class\s*=\s*(["'])social-title\1\s*$/i,
   /\s*Broadway show merchandise.*$/is,
   /\s*Off-Broadway Reviews.*Share:?\s*$/is,
 

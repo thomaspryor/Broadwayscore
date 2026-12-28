@@ -180,11 +180,19 @@ function normalizeForCompare(title) {
  * add any nominees the new scrape found.
  */
 function mergeYearEntry(stored, scraped) {
+  // An explicit "no award" year is a finding, not a lost winner (NYDCC's 2026 musical).
+  if (!stored || scraped.noAward) return scraped;
   const hasPerson = (e) => !!(e && (e.winnerPersonName || (e.winnerEntries && e.winnerEntries.length)));
-  if (!stored || !hasPerson(stored) || hasPerson(scraped)) return scraped;
+  // A page that stopped marking its winners must not erase one we already hold
+  // (Drama League's Best Play page lost 18 winners on a 1975 re-scrape).
+  const lostWinner = !!stored.winner && !scraped.winner;
+  const lostPerson = !!stored.winnerPersonName && !scraped.winnerPersonName;
+  if (!lostWinner && !lostPerson && (!hasPerson(stored) || hasPerson(scraped))) return scraped;
   const nominees = [...(stored.nominees || [])];
   for (const n of scraped.nominees || []) if (!nominees.includes(n)) nominees.push(n);
-  return { ...stored, nominees };
+  const merged = { ...stored, nominees };
+  if (!lostWinner && !merged.winnerEntries && scraped.winnerEntries) merged.winnerEntries = scraped.winnerEntries;
+  return merged;
 }
 
 function writePrecursorJson(name, data, opts = {}) {
@@ -227,7 +235,10 @@ function writePrecursorJson(name, data, opts = {}) {
           // Year-level merge: new entries override, old entries outside the
           // scraped window are preserved (prevents MIN_YEAR from wiping history).
           const newYears = new Set(entries.map((e) => e.year));
-          const preserved = existing.data[cat].filter((e) => !newYears.has(e.year));
+          // replaceFromYear: the page is the full record from that year on, so a
+          // stored year it no longer lists was wrong, not merely unscraped.
+          const replaceFrom = opts.replaceFromYear && entries.length > 0 ? opts.replaceFromYear : Infinity;
+          const preserved = existing.data[cat].filter((e) => !newYears.has(e.year) && e.year < replaceFrom);
           const merged = entries.map((e) => mergeYearEntry(existing.data[cat].find((o) => o.year === e.year), e));
           mergedData[cat] = [...merged, ...preserved].sort((a, b) => (a.year || 0) - (b.year || 0));
         } else {
@@ -236,6 +247,9 @@ function writePrecursorJson(name, data, opts = {}) {
       }
     }
   }
+
+  // Second names for a category that is now stored under one name.
+  for (const cat of opts.dropCategories || []) delete mergedData[cat];
 
   const newCount = countEntries(mergedData);
   const shrink = oldCount > 0 ? (oldCount - newCount) / oldCount : 0;

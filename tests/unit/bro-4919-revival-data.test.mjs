@@ -39,6 +39,24 @@ test('BRO-4919 unverified Variety article remains excluded', { skip }, () => {
   const record = JSON.parse(fs.readFileSync(path.join(texts, file)));
   const raw = JSON.parse(fs.readFileSync(showsFile));
   const show = (raw.shows || raw).find(s => s.id === 'death-of-a-salesman-2012');
-  assert.equal(record.wrongShow, true);
-  assert.ok(explainExclusion(record, show, path.join(texts, file)));
+  assert.ok(show, '2012 production missing');
+  if (explainExclusion(record, show, path.join(texts, file))) return;
+
+  // BRO-9616: applied plan bro-4919-d replaced the unrelated documentary on
+  // 2026-12-16. A filename is not an article identity. Keep this test's name
+  // stable for alert resolution, but allow the verified replacement through.
+  // Clearing a flag alone must not make the old, unverified content eligible.
+  assert.equal(record.showId, show.id);
+  assert.equal(record.outletId, 'variety');
+  assert.equal(record.criticName, 'Marilyn Stasio');
+  assert.equal(record.publishDate, '2012-03-15');
+  assert.equal(record.ingestSource, 'execute-approved-fix');
+  assert.ok(record._recreatedAfterDelete?.fixId, 'replacement must have approved-fix provenance');
+  assert.equal(record.contentTier, 'complete');
+  const text = record.fullText || '';
+  for (const evidence of [/Death of a Salesman/i, /Mike Nichols/i, /Philip Seymour Hoffman/i, /Andrew Garfield/i, /Linda Emond/i]) {
+    // Assert a boolean so failed CI checks never print private review text.
+    assert.ok(evidence.test(text), `replacement missing production evidence: ${evidence}`);
+  }
+  assert.ok(!/Werner Herzog|Death Row/i.test(text), 'unrelated documentary content returned');
 });

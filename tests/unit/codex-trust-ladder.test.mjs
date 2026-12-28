@@ -165,7 +165,9 @@ test('gitRegressions: reverts and forward fixes of Codex landings; a shallow rea
 test('isProtectedPath covers the ladder files and its grading inputs, and nothing else', () => {
   for (const p of ['data/audit/codex-trust-ladder.json', 'data/audit/codex-trust-ladder-owner.json', 'scripts/lib/codex-trust-ladder.js', 'scripts/codex-trust-ladder.js',
     // BRO-6303: the summary format/parser, the summary reader and the lane-health breaches
-    'scripts/lib/codex-runner-grading.js', 'scripts/codex-lane-alarm.js', 'scripts/lib/codex-lane-health.js']) assert.equal(L.isProtectedPath(p), true, p);
+    'scripts/lib/codex-runner-grading.js', 'scripts/codex-lane-alarm.js', 'scripts/lib/codex-lane-health.js',
+    // BRO-9942: the list of automation files Codex may edit as a held change
+    'scripts/lib/codex-automation-hold.js']) assert.equal(L.isProtectedPath(p), true, p);
   // Codex legitimately lands runner fixes (BRO-5694), so the runner itself stays editable.
   for (const p of ['data/audit/codex-lane-health.json', 'scripts/lib/codex-runner.js', 'scripts/codex/daily-runner.js', 'src/app/page.tsx', '', null]) assert.equal(L.isProtectedPath(p), false, String(p));
   // What the ladder grades on really lives in the protected file, not a copy elsewhere.

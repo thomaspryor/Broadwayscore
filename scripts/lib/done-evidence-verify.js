@@ -63,6 +63,7 @@ const SIBLING_REPOS = [
   'thomaspryor/broadway-scorecard-data',
   'thomaspryor/broadway-review-texts',
   'thomaspryor/broadwayscorecard-app',
+  'thomaspryor/tech-scorecard', // BRO-9870: PRs closing its cards are not in this checkout
 ];
 
 function normalizeRepo(s) {
@@ -88,6 +89,7 @@ function extractEvidenceRefs(body, { originRepo = null } = {}) {
   const prs = [];
   const foreign = [];
   const siblings = [];
+  const siblingPrs = [];
   const push = (arr, v) => { if (!arr.includes(v)) arr.push(v); };
 
   for (const m of s.matchAll(COMMIT_URL_RE)) {
@@ -102,7 +104,11 @@ function extractEvidenceRefs(body, { originRepo = null } = {}) {
   }
   for (const m of s.matchAll(PR_URL_RE)) {
     if (want && normalizeRepo(m[1]) === want) push(prs, Number(m[2]));
-    else push(foreign, m[0]);
+    else {
+      push(foreign, m[0]);
+      const repo = normalizeRepo(m[1]);
+      if (SIBLING_REPOS.includes(repo) && !siblingPrs.some(x => x.repo === repo && x.n === Number(m[2]))) siblingPrs.push({ repo, n: Number(m[2]) });
+    }
   }
   // Strip every URL, then every UUID, before scanning for bare SHAs: a
   // Linear/Vercel/GitHub path segment must never read as a commit, and a
@@ -113,7 +119,7 @@ function extractEvidenceRefs(body, { originRepo = null } = {}) {
     .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, ' ');
   for (const m of stripped.matchAll(BARE_SHA_RE)) push(commits, m[0].toLowerCase());
 
-  return { commits, prs, foreign, siblings };
+  return { commits, prs, foreign, siblings, siblingPrs };
 }
 
 /**
@@ -128,7 +134,7 @@ function extractEvidenceRefs(body, { originRepo = null } = {}) {
  *   verified:false — every cited ref was definitively NOT on origin/main.
  *   verified:null  — nothing could be confirmed (no refs, foreign repo, lookup error, shallow clone).
  */
-function evaluateEvidence(refs, { isCommitOnMain, getPrMergeCommit, mentionsIssue, issueIdentifier, siblingCommit }) {
+function evaluateEvidence(refs, { isCommitOnMain, getPrMergeCommit, mentionsIssue, issueIdentifier, siblingCommit, siblingPull }) {
   const checked = [];
   const commits = (refs && refs.commits) || [];
   const prs = (refs && refs.prs) || [];
@@ -184,6 +190,30 @@ function evaluateEvidence(refs, { isCommitOnMain, getPrMergeCommit, mentionsIssu
       } else {
         checked.push({ kind: 'sibling', ref: `${repo}@${sha}`, onMain: null, detail: (rc && rc.status ? `compare says ${rc.status}` : ((siblingCommit && siblingCommit.lastError) || 'lookup failed')) });
       }
+    }
+  }
+  // Sibling repo PRs (BRO-9870): the PR must be merged, its merge commit must be on
+  // that repo's main (compare API), and its title/body must name the issue. Any API
+  // error, open/closed-unmerged PR or unreadable text stays unknown or refused.
+  const siblingPrs = (refs && refs.siblingPrs) || [];
+  // No issue id means attribution cannot be checked: a sibling PR is then never accepted (fail closed).
+  if (typeof siblingPull === 'function' && typeof siblingCommit === 'function' && issueIdentifier) {
+    for (const { repo, n } of siblingPrs) {
+      const ref = `${repo}#${n}`;
+      const pr = siblingPull(repo, n);
+      if (!pr) { checked.push({ kind: 'sibling-pr', ref, onMain: null, detail: siblingPull.lastError || 'lookup failed' }); continue; }
+      if (!pr.mergeSha) { checked.push({ kind: 'sibling-pr', ref, onMain: false, detail: `state ${pr.state || 'unknown'}, no merge commit` }); continue; }
+      const rc = siblingCommit(repo, pr.mergeSha);
+      if (!rc || rc.onMain !== true) { checked.push({ kind: 'sibling-pr', ref, onMain: null, detail: rc && rc.status ? `merge commit: compare says ${rc.status}` : ((siblingCommit && siblingCommit.lastError) || 'lookup failed') }); continue; }
+      const re = issueIdentifier ? new RegExp(`(^|[^A-Za-z0-9])${String(issueIdentifier).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![0-9])`, 'i') : null;
+      // The PR text or the merge commit's own message may carry the id (squash merges keep it in the title).
+      const texts = [pr.text, rc.message].filter(t => typeof t === 'string');
+      const named = !re ? true : (texts.some(t => re.test(t)) ? true : (texts.length ? false : null));
+      if (named === true) {
+        checked.push({ kind: 'sibling-pr', ref, onMain: true });
+        return { verified: true, reason: `PR ${ref} is merged and its merge commit ${pr.mergeSha} is on ${repo} main`, checked };
+      }
+      checked.push({ kind: 'sibling-pr', ref, onMain: true, attributed: named, detail: named === false ? `does not mention ${issueIdentifier}` : 'attribution unreadable' });
     }
   }
   // Foreign URLs are deliberately NOT in `checked`: they are neither confirmed
@@ -307,11 +337,14 @@ function makeRemoteLookup({ originRepo = null, httpGetJson = defaultHttpGetJson,
       if (!r) errors.set(key, lastHttpError);
       return r;
     },
-    pull(n) {
+    pull(n) { return self.pullIn(originRepo, n); },
+    // `repo` is "owner/name": the origin repo or a known sibling (BRO-9870).
+    pullIn(repo, n) {
       self.lastError = null;
-      if (!base || !n) return null;
-      if (pulls.has(n)) return pulls.get(n);
-      const j = httpGetJson(`${base}/pulls/${Number(n)}`);
+      if (!repo || !n) return null;
+      const pkey = `${repo}#${Number(n)}`;
+      if (pulls.has(pkey)) { const c = pulls.get(pkey); if (!c) self.lastError = errors.get(pkey) || null; return c; }
+      const j = httpGetJson(`https://api.github.com/repos/${repo}/pulls/${Number(n)}`);
       let r = null;
       if (j && typeof j.merged === 'boolean') {
         r = {
@@ -324,7 +357,8 @@ function makeRemoteLookup({ originRepo = null, httpGetJson = defaultHttpGetJson,
         self.lastError = lastHttpError;
         log(`[done-evidence-verify] GitHub pulls/${n}: no answer${lastHttpError ? ` (${lastHttpError})` : ''}`);
       }
-      pulls.set(n, r);
+      pulls.set(pkey, r);
+      if (!r) errors.set(pkey, lastHttpError);
       return r;
     },
   };
@@ -425,7 +459,7 @@ function makeIsCommitOnMain({ cwd = process.cwd(), log = () => {}, remote = null
 function makeLocalIsCommitOnMain({ cwd = process.cwd(), log = () => {} } = {}) {
   const { isAncestor, isShallowRepo } = require('./landing-verify.js');
   const { fetchOriginMain } = require('./card-premises-auditor.js');
-  const git = (args, timeout = 15000) => gitGuard.runGitOrThrow(args, { cwd, encoding: 'utf8', stdio: 'pipe', timeout }).trim();
+  const git = (args, timeout = 15000, extra = {}) => gitGuard.runGitOrThrow(args, { cwd, encoding: 'utf8', stdio: 'pipe', timeout, ...extra }).trim();
   // Decided ONCE per factory: a shallow clone can neither confirm nor deny
   // ancestry (merge-base is fooled by the graft — landing-verify.js header),
   // and unshallowing is a multi-GB fetch that has no place inside a CLI gate.
@@ -453,7 +487,7 @@ function makeLocalIsCommitOnMain({ cwd = process.cwd(), log = () => {} } = {}) {
     // A SHA git cannot resolve (never fetched, or an AMBIGUOUS short prefix)
     // is unknown, never an accusation — the object may simply live in a
     // branch this clone never fetched.
-    try { git(['cat-file', '-e', `${sha}^{commit}`]); } catch { return null; }
+    try { git(['cat-file', '-e', `${sha}^{commit}`], 15000, { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }); } catch { return null; }
     if (landed === null) return null;
     // The commit exists and is definitively not an ancestor. Rebased? For a
     // NON-merge commit, ask git cherry whether that one patch is already
@@ -521,9 +555,16 @@ function makeVerifyEvidence({ cwd = process.cwd(), issueIdentifier = null, log =
     return r;
   };
   siblingCommit.lastError = null;
+  const siblingPull = (repo, n) => {
+    siblingPull.lastError = null;
+    const r = remote.pullIn(repo, n);
+    if (!r) siblingPull.lastError = remote.lastError;
+    return r;
+  };
+  siblingPull.lastError = null;
   return function verifyEvidence(prRef) {
     const refs = extractEvidenceRefs(prRef && prRef.body, { originRepo });
-    return evaluateEvidence(refs, { isCommitOnMain, getPrMergeCommit, mentionsIssue, issueIdentifier, siblingCommit });
+    return evaluateEvidence(refs, { isCommitOnMain, getPrMergeCommit, mentionsIssue, issueIdentifier, siblingCommit, siblingPull });
   };
 }
 

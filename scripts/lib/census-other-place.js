@@ -193,6 +193,14 @@ const NY_HOUSE_GROUPS = [
 ];
 const NY_OTHER_HOUSES = NY_HOUSE_GROUPS.flat();
 
+// A company that staged its season in someone else's theater until it opened its own.
+// MCC played the Lucille Lortel until its own building opened in January 2019, so
+// "Charm at MCC Theater" (2017) is the Lortel run's own review (BRO-10098). The two stay
+// separate groups because later Lortel shows are not MCC's.
+const FORMER_HOMES = [{ company: 'mcc-theater', venue: 'lucille-lortel', before: '2019-01-01' }];
+const playedAsResident = (group, venueToks, show) => FORMER_HOMES.some((f) => group.includes(f.company)
+  && hasRun(venueToks, f.venue) && Boolean(show.openingDate) && String(show.openingDate) < f.before);
+
 /**
  * BRO-7621: the URL slug reads "<title> at <another New York house>", so it reviews
  * an earlier New York staging (pure). New York shows only. Vetoed when the URL also
@@ -225,6 +233,7 @@ function urlNamesOtherNyHouse(url, show) {
   for (const group of NY_HOUSE_GROUPS) {
     // The show plays at this house or company's own stage (any of its names).
     if (group.some((h) => hasRun(venueToks, h.replace(/^the-/, '')))) continue;
+    if (playedAsResident(group, venueToks, show)) continue;
     for (const house of group) {
       const want = house.split('-');
       const at = after[0] === 'the' && want[0] !== 'the' ? 1 : 0;

@@ -39,6 +39,7 @@ const { execSync, execFileSync } = require('child_process');
 const { getTodayJsonlPath } = require('./lib/exclusion-logger');
 const { classifyHealthCheck } = require('./lib/digest-audience');
 const { updateFirstSeen } = require('./lib/health-first-seen');
+const { updateRowHistory, historyOf } = require('./lib/health-row-history');
 const { computeCommercialModelDriftStatus } = require('./lib/commercial-model-drift');
 const { checkBizOgCoverage, RENDER_HINT: BIZ_OG_RENDER_HINT } = require('./lib/audit-biz-og-coverage');
 const { fitCheckStatus: waltzFitCheckStatus } = require('./lib/waltz-model-fit');
@@ -338,14 +339,14 @@ const AUTO_FIX_PLAYBOOK = [
   { match: /^Sync: review-texts vs reviews\.json$/, urgency: 'fix-now', workflow: 'rebuild-reviews.yml',
     humanFallback: 'Review database is out of sync with source files.' },
   { match: /^Sync: cast coverage$/, urgency: 'this-week',
-    ownerText: "Some open Broadway shows are missing their cast lists. Nothing is needed from you.",
-    workerInstruction: "Run `node scripts/backfill-cast.js` to repopulate cast data for open shows, then confirm the Sync: cast coverage row clears." },
+    ownerText: "Some open shows are missing their cast lists. Nothing is needed from you.",
+    workerInstruction: "Broadway shows: run `node scripts/backfill-cast.js`. Shows with a cast in the app but none on the page: read the cast on the show's official or venue page and write data/cast/<id>.json (source manual-verified, sourceUrl); never copy the shows.json cast unchecked, it is often stale or from another production, and correct it with a fix plan when it differs (BRO-9826). Then confirm the Sync: cast coverage row clears." },
   { match: /^Sync: open show coverage$/, urgency: 'this-week',
     ownerText: "Some open shows are missing reviews or box office numbers. Nothing is needed from you.",
     workerInstruction: "Find which open shows are missing reviews or grosses data and collect reviews for them." },
   { match: /^Sync: baseline drift$/, urgency: 'this-week',
     ownerText: "The overall data counts have moved away from the last known good snapshot. Nothing is needed from you.",
-    workerInstruction: "Run `node scripts/validate-data.js`, confirm the drift is legitimate, and update the validation baseline." },
+    workerInstruction: "Run `node scripts/validate-data.js`, confirm the drift is legitimate, and update the validation baseline. For a show that lost many of its reviews, find what removed them (the rebuild regression report) and restore any that were real." },
 
   // Pipeline — warn-only, no auto-fix needed (they run on schedule)
   { match: /^Pipeline:/, urgency: 'low',
@@ -1045,15 +1046,23 @@ function checkSync() {
       else if (state === 'exhausted') empty.push(show.title);
     }
 
-    const total = missing.length + empty.length;
+    // BRO-9826: any market. The app has a cast (shows.json) and the show page does not (data/cast).
+    const { overdueCastPageGaps } = require('./lib/cast-page-gaps');
+    const broadwayIds = new Set(activeShows.map(s => s.id));
+    const pageGaps = overdueCastPageGaps(showList.filter(s => !broadwayIds.has(s.id)), (id) => {
+      try { return readJSON(path.join(castDir, `${id}.json`)); } catch { return null; }
+    });
+
+    const total = missing.length + empty.length + pageGaps.length;
     if (total === 0) {
-      return { name: 'Sync: cast coverage', status: 'pass', message: `${activeShows.length} active Broadway shows all have cast data` };
+      return { name: 'Sync: cast coverage', status: 'pass', message: `${activeShows.length} active Broadway shows all have cast data; no other open show has an app cast missing from its page` };
     }
     const parts = [];
     if (missing.length) parts.push(`${missing.length} missing file${missing.length > 1 ? 's' : ''}: ${missing.slice(0, 3).join(', ')}`);
     if (empty.length) parts.push(`${empty.length} empty cast: ${empty.slice(0, 3).join(', ')}`);
+    if (pageGaps.length) parts.push(`${pageGaps.length} open show${pageGaps.length > 1 ? 's' : ''} with a cast in the app but none on the page: ${pageGaps.slice(0, 3).map(s => s.id).join(', ')}`);
     const status = total > 3 ? 'error' : 'warn';
-    return { name: 'Sync: cast coverage', status, message: parts.join('; '), hint: 'Run: node scripts/backfill-cast.js to repopulate' };
+    return { name: 'Sync: cast coverage', status, message: parts.join('; '), hint: 'Broadway: node scripts/backfill-cast.js. Others: check the cast on the official page, then write data/cast/<id>.json (source manual-verified)' };
   }));
 
   // B5: Baseline drift
@@ -1115,15 +1124,19 @@ function checkSync() {
       worstStatus = 'warn';
       issues.push(`Open shows dropped by ${openDrop} beyond ${scheduledClosings} scheduled closing(s): ${currentOpen} vs baseline ${baseline.openShows}`);
     }
-    if (currentReviews < baseline.totalReviews) {
-      // Never downgrade an 'error' already set by the open-show drop above.
-      if (worstStatus === 'pass') worstStatus = 'warn';
-      issues.push(`Reviews dropped: ${currentReviews} vs baseline ${baseline.totalReviews}`);
+    // BRO-9840: per show, not the bare total (a few merged reviews a day are normal; a show that lost half is not).
+    const { reviewLosses } = require('./lib/baseline-review-drops');
+    const losses = reviewLosses(showList, reviews.reviews, baseline);
+    // Never downgrade an 'error' already set by the open-show drop above.
+    if ((losses.shows.length || losses.total) && worstStatus === 'pass') worstStatus = 'warn';
+    if (losses.total) issues.push(`Reviews dropped: ${losses.total.now} vs baseline ${losses.total.was}`);
+    if (losses.shows.length) {
+      issues.push(`${losses.shows.length} show(s) lost many of their reviews: ${losses.shows.slice(0, 5).map(s => `${s.id} ${s.was} to ${s.now}`).join(', ')}${losses.shows.length > 5 ? ` and ${losses.shows.length - 5} more` : ''}`);
     }
 
     if (retiredReadError && issues.length > 0) issues.push(`retired-show-ids.json unreadable, retirements not excused (${retiredReadError})`);
     if (issues.length === 0) {
-      return { name: 'Sync: baseline drift', status: 'pass', message: `${currentTotal} shows, ${currentOpen} open, ${currentReviews} reviews (all at or above baseline${scheduledClosings ? `; ${scheduledClosings} scheduled closing(s) since the baseline` : ''})` };
+      return { name: 'Sync: baseline drift', status: 'pass', message: `${currentTotal} shows, ${currentOpen} open, ${currentReviews} reviews (no loss against the baseline${scheduledClosings ? `; ${scheduledClosings} scheduled closing(s) since the baseline` : ''})` };
     }
     return { name: 'Sync: baseline drift', status: worstStatus, message: issues.join('; '), hint: 'Run validate-data.js to update baseline' };
   }));
@@ -1359,7 +1372,7 @@ function checkQuality() {
     // scored-review-percentage drop, which is not what this measures).
     runCheck('Quality: opening date vs review dates', () => {
       const name = 'Quality: opening date vs review dates';
-      const { scanOpeningDateContradictions, scanOpeningDateTooEarly, loadAcks } = require('./lib/opening-date-contradiction');
+      const { scanOpeningDateContradictions, scanOpeningDateTooEarly, scanReviewsBeforeOpening, loadAcks } = require('./lib/opening-date-contradiction');
       const rtDir = path.join(DATA_DIR, 'review-texts');
       const rtSkip = reviewTextsSkipReason();
       if (rtSkip) {
@@ -1368,15 +1381,20 @@ function checkQuality() {
       const showsData = readJSON(path.join(DATA_DIR, 'shows.json'));
       const shows = Array.isArray(showsData) ? showsData : (showsData?.shows || []);
       const acks = loadAcks();
-      const { flagged, acked } = scanOpeningDateContradictions(shows, rtDir, acks);
+      // BRO-7895: findings under 5 days old wait for the daily reconcile and the Mon/Thu model check; older ones warn.
+      const { flagged, acked, settling } = scanOpeningDateContradictions(shows, rtDir, acks, { splitSettling: true });
+      const settlingNote = settling.length ? `; ${settling.length} new one(s) waiting for the automatic correction: ${settling.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, reviews ${f.pressNight})`).join('; ')}` : '';
       // BRO-8955: too-EARLY mirror, advisory only (rule 19): named in the message, never the status yet.
       const early = scanOpeningDateTooEarly(shows, rtDir, acks).flagged;
-      const earlyNote = early.length ? `; advisory, ${early.length} stored date(s) look too early: ${early.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.firstReview})`).join('; ')}` : '';
+      // BRO-10089: 2+ critics at the venue wrote before the stored opening. Advisory; settle-opening-dates.js works through them.
+      const before = scanReviewsBeforeOpening(shows, rtDir, acks).flagged;
+      const beforeNote = before.length ? `; advisory, ${before.length} show(s) reviewed 3+ days before the stored opening: ${before.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.pressNight})`).join('; ')}` : '';
+      const earlyNote = beforeNote + (early.length ? `; advisory, ${early.length} stored date(s) look too early: ${early.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.firstReview})`).join('; ')}` : '');
       if (flagged.length > 0) {
         const sample = flagged.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, reviews ${f.pressNight})`).join('; ');
-        return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
+        return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${settlingNote}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
       }
-      return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${earlyNote}` };
+      return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${settlingNote}${earlyNote}` };
     }),
 
     runCheck('Quality: star-vs-score mismatch', () => {
@@ -1620,15 +1638,18 @@ function checkQuality() {
         return { name, status: 'pass', message: 'Skipped (shows, show-score-urls or audience-buzz not present)' };
       }
       const { findShowScoreGaps } = require('./lib/showscore-gap-detector');
-      let shows, urls, buzz;
+      let shows, urls, buzz, pageRows;
       try {
         shows = readJSON(files[0])?.shows;
         urls = readJSON(files[1])?.shows;
         buzz = readJSON(files[2])?.shows;
+        const pagePath = path.join(DATA_DIR, 'show-score.json');
+        pageRows = fs.existsSync(pagePath) ? readJSON(pagePath)?.shows : {};
       } catch (parseErr) {
         return { name, status: 'warn', message: `Could not parse data: ${parseErr.message}`, hint: 'Likely a mid-write file, should clear on the next run' };
       }
-      const gaps = findShowScoreGaps(shows, urls, buzz);
+      const gaps = findShowScoreGaps(shows, urls, buzz, Date.now(), pageRows);
+      const refused = gaps.filter((g) => g.scoreOnPage != null).map((g) => `${g.id} (${g.scoreOnPage}%)`);
       if (gaps.length === 0) {
         return { name, status: 'pass', message: 'Every opened Broadway/off-Broadway show with a cached Show Score URL has a Show Score audience score' };
       }
@@ -1637,7 +1658,8 @@ function checkQuality() {
         name,
         status: 'warn',
         message: `${gaps.length} opened show(s) have a cached Show Score URL but no Show Score audience score (${ids}${gaps.length > 5 ? ', ...' : ''})`,
-        hint: 'No Show Score audience source despite a cached URL: the URL may be dead, the page may have no ratings yet, or the show shares a page with a sibling production. Check the page, then re-run update-show-score for the show (the scraper self-heals dead URLs, BRO-4358) and check data/show-score-urls.json.',
+        hint: (refused.length ? `The page HAS ratings and our page checks refuse it (a code bug, re-running will not help): ${refused.join(', ')}. Run scrape-show-score-audience.js --show=ID --dry-run and read the SKIP reason. ` : '')
+          + 'No Show Score audience source despite a cached URL: the URL may be dead, the page may have no ratings yet, or the show shares a page with a sibling production. Check the page, then re-run update-show-score for the show (the scraper self-heals dead URLs, BRO-4358) and check data/show-score-urls.json.',
       };
     }),
 
@@ -1795,15 +1817,10 @@ function checkQuality() {
         return { name: 'Revenue: affiliate health', status: 'error', message: `Affiliate monitor snapshot is ${formatAge(age)} old (>48h) — the revenue-stream monitor itself is dead`, hint: 'Check the "Affiliate health monitor" step in data-health-check.yml' };
       }
       const checks = Array.isArray(snap?.checks) ? snap.checks : [];
-      const criticals = checks.filter(c => c.verdict === 'critical');
-      const warns = checks.filter(c => c.verdict === 'warn');
+      // A timed-out monitor can leave yesterday's detailed snapshot in place.
+      const incident = require('./check-affiliate-health').sharedIncident(checks, snap.shadow);
+      if (incident) return { name: 'Revenue: affiliate health', ...incident };
       const shadowTag = snap.shadow ? ' [shadow burn-in]' : '';
-      if (criticals.length > 0) {
-        return { name: 'Revenue: affiliate health', status: 'error', message: `${criticals.length} critical: ${criticals.map(c => c.label).join(', ')}${shadowTag}`, hint: criticals[0].reason };
-      }
-      if (warns.length > 0) {
-        return { name: 'Revenue: affiliate health', status: 'warn', message: `${warns.length} anomaly: ${warns.map(c => c.label).join(', ')}${shadowTag}`, hint: warns[0].reason };
-      }
       return { name: 'Revenue: affiliate health', status: 'pass', message: `${checks.length} checks healthy (${formatAge(age)} ago)${shadowTag}` };
     }),
 
@@ -2122,7 +2139,8 @@ function censusRecallResult(data, opts = {}) {
         : 'Needs more weekly runs on record before a drop can be detected.',
     };
   }
-  const dipNote = (data.dips || []).length ? `; one-week dip (not confirmed by overall recall): ${(data.dips || []).map(d => SEARCH_METHOD_LABELS[d.arm] || d.arm).join(', ')}` : '';
+  const familyDips = (data.dips || []).filter(d => d.level !== 'arms');
+  const dipNote = familyDips.length ? `; one-week dip (not confirmed by overall recall): ${familyDips.map(d => SEARCH_METHOD_LABELS[d.arm] || d.arm).join(', ')}` : '';
   return {
     name, status: 'pass',
     message: `${summary || 'no search methods recorded'} — ${scope}; ${data.comparedArms ?? 0} search method(s) steady vs recent weeks (${formatAge(age)} ago)${dipNote}`,
@@ -2800,7 +2818,7 @@ function checkExemptCronLiveness() {
  * (check-seo-health.yml: 9 Sundays). One aggregated row for every non-paged scheduled
  * workflow whose last 3 finished scheduled runs all failed. Reuses the liveness sweep's
  * cached run lookups. CI only. Advisory (warn, not paged). A job that times out every
- * run reads as cancelled and forms no streak here; liveness catches it once it goes stale.
+ * run reads as cancelled; neverFinishesVerdict counts those (BRO-9840).
  */
 function checkScheduledFailureStreak() {
   const NAME = 'Cron: failing every scheduled run';
@@ -2811,7 +2829,7 @@ function checkScheduledFailureStreak() {
     return [{ name: NAME, status: 'warn', message: 'Skipped: GitHub API headroom low' }];
   }
   return [runCheck(NAME, () => {
-    const { isScheduledWorkflow, parseExemptEntries, classifyAlertPaths, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, extractCrons, partitionDisabledWorkflows } = require('./lib/cron-coverage');
+    const { isScheduledWorkflow, parseExemptEntries, classifyAlertPaths, consecutiveFailureVerdict, neverFinishesVerdict, recoveredSince, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, extractCrons, partitionDisabledWorkflows } = require('./lib/cron-coverage');
     const wfDir = path.join(__dirname, '..', '.github', 'workflows');
     const exemptFile = path.join(__dirname, '..', '.cron-health-exempt.txt');
     const paging = new Set([...fs.readFileSync(path.join(wfDir, 'check-cron-health.yml'), 'utf8')
@@ -2824,6 +2842,7 @@ function checkScheduledFailureStreak() {
     const failing = [], errors = [];
     let checked = 0;
     const suppressed = [];
+    const repaired = [];
     for (const [wf, p] of paths) {
       // 'none' (liveness opt-out) still counts: a red job is not a quiet one.
       // 'digest' workflows already surface a red run as `Cron failed:` (fix-now).
@@ -2832,7 +2851,13 @@ function checkScheduledFailureStreak() {
         const raw = cachedShell(runCacheKey(`liveness:${wf}`), ghRunsQuery(wf, { limit: 5, event: 'schedule' }));
         // BRO-8269: weekly crons go dead after 2 red runs, not 3 weeks of them.
         const n = failureStreakThreshold(extractCrons(fs.readFileSync(path.join(wfDir, wf), 'utf8')));
-        const v = consecutiveFailureVerdict(raw ? JSON.parse(raw) : [], n, n === 2 ? WEEKLY_MIN_SPAN_HOURS : 0);
+        const runs = raw ? JSON.parse(raw) : [];
+        let v = consecutiveFailureVerdict(runs, n, n === 2 ? WEEKLY_MIN_SPAN_HOURS : 0);
+        // BRO-9840: a job that runs out of time every time reads as cancelled, not failed.
+        // A busy queue also cancels waiting runs, so a frequent job needs all 5 fetched runs unfinished.
+        const unfinished = neverFinishesVerdict(runs, n === 2 ? 3 : 5);
+        const cutOff = !v.failing && unfinished.failing;
+        if (cutOff) v = unfinished;
         checked++;
         if (v.failing) {
           // BRO-8432: a workflow switched off on purpose stops producing runs, so its old red streak never clears.
@@ -2840,14 +2865,18 @@ function checkScheduledFailureStreak() {
           const { disabled } = partitionDisabledWorkflows([wf], (w) => cachedShell(
             runCacheKey(`wfstate:${w}`), `gh api "repos/${GH_REPO_PLACEHOLDER}/actions/workflows/${w}" --jq .state`));
           if (disabled.length) { suppressed.push(wf); continue; }
+          // BRO-9840: fixed and re-run since its last scheduled failure (a failed lookup keeps it listed).
+          const dispatched = () => cachedShell(runCacheKey(`dispatched:${wf}`), ghRunsQuery(wf, { limit: 5, branch: 'main', event: 'workflow_dispatch' }));
+          if (recoveredSince(dispatched, v.lastFailureAt)) { repaired.push(wf); continue; }
         }
-        if (v.failing) failing.push(`${wf} (${v.streak}+ in a row, last ${v.lastFailureAt ? v.lastFailureAt.slice(0, 10) : '?'})`);
+        if (v.failing) failing.push(`${wf} (${v.streak}+ in a row${cutOff ? ' without finishing' : ''}, last ${v.lastFailureAt ? v.lastFailureAt.slice(0, 10) : '?'})`);
       } catch (err) {
         errors.push(`${wf}: ${String(err.message).substring(0, 60)}`);
       }
     }
     const off = suppressed.length ? ` ${suppressed.length} disabled on purpose, skipped: ${suppressed.slice(0, 5).join(', ')}.` : '';
-    const lookups = off + (errors.length ? ` ${errors.length} lookup(s) failed: ${errors.slice(0, 3).join('; ')}.` : '');
+    const fixed = repaired.length ? ` ${repaired.length} passed when re-run since the last scheduled failure: ${repaired.slice(0, 5).join(', ')}.` : '';
+    const lookups = off + fixed + (errors.length ? ` ${errors.length} lookup(s) failed: ${errors.slice(0, 3).join('; ')}.` : '');
     if (failing.length) {
       return { name: NAME, status: 'warn', message: `${failing.length} of ${checked} scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): ${failing.slice(0, 10).join('; ')}${failing.length > 10 ? `; +${failing.length - 10} more` : ''}.${lookups}`,
         hint: 'Fix the root cause, or remove its schedule and say why in the workflow header. A job that is red on every run is dead, not flaky.' };
@@ -3015,15 +3044,17 @@ async function checkAlertRouterDeadman(isCI) {
 // Rules live in scripts/lib/codex-runner.js runnerHealth (unit-tested); this is the I/O.
 async function checkCodexRunner() {
   const NAME = 'Codex runner: landing cards';
+  // The health history and Actions console are both public (BRO-9992).
+  const shared = Boolean(process.env.GITHUB_ACTIONS || process.env.CI);
   if (!process.env.LINEAR_API_KEY) return [{ name: NAME, status: 'warn', message: 'Skipped: no LINEAR_API_KEY to read the runner summaries' }];
   try {
     // BRO-9058: the runner's log card rotates (Linear caps a card at 2000 comments), so read by title, windowed, never one fixed card.
     const { graphql } = require('./lib/linear-client.js');
     const comments = await require('./lib/codex-runner-card.js').readRunnerComments(graphql, { sinceIso: new Date(Date.now() - 3 * 86400_000).toISOString() });
-    const row = require('./lib/codex-runner.js').runnerHealth(comments, Date.now());
+    const row = require('./lib/codex-runner.js').runnerHealth(comments, Date.now(), { shared });
     return [{ name: NAME, ...row, ...(row.status !== 'pass' && { hint: 'Read the newest "## Codex runner" summaries on the newest "Codex runner log" card (a post that failed is in the run log: "RUN SUMMARY NOT POSTED") and the run log in that firing\'s Board workers session (the lock body names it: node scripts/codex/daily-runner.js --lock-status).' }) }];
   } catch (err) {
-    return [{ name: NAME, status: 'warn', message: `Could not read the runner summaries: ${err.message}` }];
+    return [{ name: NAME, status: 'warn', message: shared ? 'Could not read the runner summaries.' : `Could not read the runner summaries: ${err.message}` }];
   }
 }
 
@@ -4112,9 +4143,22 @@ function checkDeployFreshness() {
 
 // --- Category J: API Credits ---
 
-function checkAPICredits() {
+function checkAPICredits({ shared = false } = {}) {
   const apiKey = process.env.SCRAPINGBEE_API_KEY;
   const results = [];
+
+  // These rows reach public logs and history, even on failures. A curl error
+  // can include the full command with credentials. Keep runCheck's severity
+  // without its exception text, and never copy provider payloads into a row.
+  function runCreditCheck(name, fn) {
+    try {
+      return fn();
+    } catch {
+      return { name, status: 'error', message: 'Could not evaluate usage. Check the provider dashboard.' };
+    }
+  }
+  const requestFailed = 'API check failed. Check the provider dashboard.';
+  const invalidUsage = 'Unexpected usage response. Check the provider dashboard.';
 
   // No early return on a missing SB key — the SD/BD/BB checks below must
   // still run (each provider is monitored independently).
@@ -4122,7 +4166,7 @@ function checkAPICredits() {
     results.push({ name: 'Credits: ScrapingBee', status: 'pass', message: require('./lib/sb-switch').offStatusLine() });
   } else if (!apiKey) {
     results.push({ name: 'Credits: ScrapingBee', status: 'warn', message: 'Skipped — no SCRAPINGBEE_API_KEY available' });
-  } else results.push(runCheck('Credits: ScrapingBee', () => {
+  } else results.push(runCreditCheck('Credits: ScrapingBee', () => {
     try {
       const result = execSync(
         `curl -s "https://app.scrapingbee.com/api/v1/usage?api_key=${apiKey}"`,
@@ -4131,12 +4175,16 @@ function checkAPICredits() {
       // Field names live in provider-billing.sbUsageFields (BRO-3010); values
       // pass through untouched, so this check's maths are unchanged.
       const usage = sbUsageFields(JSON.parse(result));
+      if (!Number.isFinite(usage.max) || usage.max <= 0 || !Number.isFinite(usage.used) || usage.used < 0) {
+        return { name: 'Credits: ScrapingBee', status: 'warn', message: invalidUsage };
+      }
       const remaining = usage.max - usage.used;
       const pctUsed = Math.round((usage.used / usage.max) * 100);
       const pctRemaining = 100 - pctUsed;
       const remainingK = Math.round(remaining / 1000);
 
       // Project exhaustion date from burn rate
+      let projected = false;
       let exhaustionMsg = '';
       if (usage.renewalAt && usage.used > 0) {
         const renewalDate = new Date(usage.renewalAt);
@@ -4157,6 +4205,7 @@ function checkAPICredits() {
           const daysUntilExhaustion = remaining / dailyBurnRate;
           exhaustionMsg = ` · ${Math.round(dailyBurnRate / 1000)}k/day burn · `;
           if (daysUntilExhaustion < daysUntilRenewal) {
+            projected = true;
             exhaustionMsg += `exhausts in ~${Math.round(daysUntilExhaustion)}d (renews ${renewalStr})`;
           } else {
             exhaustionMsg += `lasts until renewal ${renewalStr}`;
@@ -4164,26 +4213,30 @@ function checkAPICredits() {
         }
       }
 
+      const usageMessage = shared
+        ? remaining <= 0 ? 'Credits exhausted.' : projected ? 'Credits may run out before renewal.'
+          : pctRemaining <= 15 ? 'Credits low.' : 'Credit check passed.'
+        : `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}`;
       // BRO-7568: under the ride-out policy a low or empty pack is an acknowledged
       // warning, never "upgrade plan" (digest-autofix skips acknowledged rows).
       if (pctRemaining <= 15 && isScrapingBeeRideOut()) {
-        return { name: 'Credits: ScrapingBee', status: 'warn', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg} — acknowledged: ScrapingBee is a fallback; ride out until renewal (owner rule 2026-08-03) [${scrapingBeeAckTag()}]` };
+        return { name: 'Credits: ScrapingBee', status: 'warn', message: `${usageMessage} — acknowledged: ${shared ? 'Fallback until renewal' : 'ScrapingBee is a fallback; ride out until renewal (owner rule 2026-08-03)'} [${scrapingBeeAckTag()}]` };
       }
       if (pctRemaining <= 5) {
         if (remaining <= 0) {
           const ack = SCRAPINGBEE_ACKNOWLEDGED_EXHAUSTION;
           if (isScrapingBeeExhaustionAcknowledged()) {
-            return { name: 'Credits: ScrapingBee', status: 'warn', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg} — acknowledged: ${ack.reason} [${scrapingBeeAckTag()}]` };
+            return { name: 'Credits: ScrapingBee', status: 'warn', message: `${usageMessage} — acknowledged: ${shared ? 'Awaiting renewal' : ack.reason} [${scrapingBeeAckTag()}]` };
           }
         }
-        return { name: 'Credits: ScrapingBee', status: 'error', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}`, hint: 'Upgrade plan or reduce scraping.' };
+        return { name: 'Credits: ScrapingBee', status: 'error', message: usageMessage, hint: 'Upgrade plan or reduce scraping.' };
       }
       if (pctRemaining <= 15) {
-        return { name: 'Credits: ScrapingBee', status: 'warn', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}`, hint: 'Monitor usage — may run out before renewal.' };
+        return { name: 'Credits: ScrapingBee', status: 'warn', message: usageMessage, hint: 'Monitor usage — may run out before renewal.' };
       }
-      return { name: 'Credits: ScrapingBee', status: 'pass', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}` };
-    } catch (err) {
-      return { name: 'Credits: ScrapingBee', status: 'warn', message: `API check failed: ${err.message.substring(0, 80)}` };
+      return { name: 'Credits: ScrapingBee', status: 'pass', message: usageMessage };
+    } catch {
+      return { name: 'Credits: ScrapingBee', status: 'warn', message: requestFailed };
     }
   }));
 
@@ -4197,9 +4250,9 @@ function checkAPICredits() {
   // reason inline. Exhausted/near-dry/<3d-out balances always stay 'error'.
   const sdKey = process.env.SCRAPINGDOG_API_KEY;
   if (sdKey) {
-    results.push(runCheck('Credits: ScrapingDog', () => {
+    results.push(runCreditCheck('Credits: ScrapingDog', () => {
       // Internal try/catch: a transient curl timeout / non-JSON response must
-      // report 'warn', not 'error' — runCheck's catch would emit an emailing
+      // report 'warn', not 'error' — runCreditCheck's catch would emit an emailing
       // 'error' for pure infra noise. 'error' is reserved for a successfully
       // parsed low/exhausted balance (same pattern as the SB check above).
       let acct;
@@ -4209,26 +4262,28 @@ function checkAPICredits() {
           { encoding: 'utf8', timeout: 15000, stdio: ['pipe', 'pipe', 'pipe'] }
         ).trim();
         acct = JSON.parse(result);
-      } catch (err) {
-        return { name: 'Credits: ScrapingDog', status: 'warn', message: `API check failed: ${err.message.substring(0, 80)}` };
+      } catch {
+        return { name: 'Credits: ScrapingDog', status: 'warn', message: requestFailed };
       }
-      if (!acct || !acct.requestLimit) {
-        return { name: 'Credits: ScrapingDog', status: 'warn', message: `Unexpected account response: ${JSON.stringify(acct ?? null).slice(0, 80)}` };
+      // Match the helper's contract here. Its malformed-input diagnostic
+      // includes the account body, which must stay out of public logs.
+      if (!acct || !Number.isFinite(acct.requestLimit) || acct.requestLimit <= 0
+          || !Number.isFinite(acct.requestUsed) || acct.requestUsed < 0) {
+        return { name: 'Credits: ScrapingDog', status: 'warn', message: 'Unexpected account response. Check the provider dashboard.' };
       }
       // Pure decision lives in scripts/lib/scrapingdog-ack.js (§15 extraction)
       // so the ack downgrade is unit-testable; this call site only fetches.
-      const { status, message: msg } = evaluateScrapingdogCredits(acct);
+      const { status, message: msg } = evaluateScrapingdogCredits(acct, undefined, { shared });
       return { name: 'Credits: ScrapingDog', status, message: msg, hint: status !== 'pass' ? 'If SD runs dry, all traffic silently falls back to BD/SB. Upgrade plan or reduce scraping.' : undefined };
     }));
   } else {
     results.push({ name: 'Credits: ScrapingDog', status: 'warn', message: 'Skipped — no SCRAPINGDOG_API_KEY available' });
   }
 
-  // Bright Data — month-to-date spend (serp + unlocker zones), balance shown
-  // for context only. Alerting rationale in the comment inside the check.
+  // Bright Data — use monthly spend for alerting. Keep billing figures private.
   const bdToken = process.env.BRIGHTDATA_TOKEN;
   if (bdToken) {
-    results.push(runCheck('Credits: Bright Data', () => {
+    results.push(runCreditCheck('Credits: Bright Data', () => {
       // Internal try/catch: infra failure → 'warn' (see ScrapingDog note above).
       let bal;
       try {
@@ -4237,8 +4292,8 @@ function checkAPICredits() {
           { encoding: 'utf8', timeout: 15000, stdio: ['pipe', 'pipe', 'pipe'] }
         ).trim();
         bal = JSON.parse(balRaw);
-      } catch (err) {
-        return { name: 'Credits: Bright Data', status: 'warn', message: `API check failed: ${err.message.substring(0, 80)}` };
+      } catch {
+        return { name: 'Credits: Bright Data', status: 'warn', message: requestFailed };
       }
       const monthStart = new Date();
       monthStart.setDate(1);
@@ -4265,16 +4320,16 @@ function checkAPICredits() {
       // $0 balance. So low balance is normal and must not alert; the real
       // signal is month-to-date spend (runaway SERP demand). Baseline ~$225/mo
       // pace July 2026.
-      const balance = typeof bal.balance === 'number' ? bal.balance : null;
-      const pending = typeof bal.pending_costs === 'number' ? bal.pending_costs : 0;
-      let msg = `balance $${balance !== null ? balance.toFixed(2) : '?'} · pending invoice $${pending.toFixed(2)} · month-to-date $${monthCost.toFixed(2)} (serp+unlocker)`;
+      if (bal === null) {
+        return { name: 'Credits: Bright Data', status: 'error', message: 'Missing account response. Check the provider dashboard.' };
+      }
       if (monthCost > 400) {
-        return { name: 'Credits: Bright Data', status: 'error', message: msg, hint: 'BD spend above $400/mo pace — runaway SERP/unlocker demand, investigate now (cost report attributes by workflow).' };
+        return { name: 'Credits: Bright Data', status: 'error', message: 'Monthly spending exceeded the critical threshold.', hint: 'Investigate SERP and unlocker demand now in the provider dashboard and cost report.' };
       }
       if (monthCost > 250) {
-        return { name: 'Credits: Bright Data', status: 'warn', message: msg, hint: 'BD spend above $250/mo pace — check SERP demand.' };
+        return { name: 'Credits: Bright Data', status: 'warn', message: 'Monthly spending exceeded the warning threshold.', hint: 'Check SERP and unlocker demand in the provider dashboard.' };
       }
-      return { name: 'Credits: Bright Data', status: 'pass', message: msg };
+      return { name: 'Credits: Bright Data', status: 'pass', message: 'No spending alert from available zone reports.' };
     }));
   }
 
@@ -4282,7 +4337,7 @@ function checkAPICredits() {
   const bbKey = process.env.BROWSERBASE_API_KEY;
   const bbProject = process.env.BROWSERBASE_PROJECT_ID;
   if (bbKey && bbProject) {
-    results.push(runCheck('Credits: Browserbase', () => {
+    results.push(runCreditCheck('Credits: Browserbase', () => {
       let usage;
       try {
         const raw = execSync(
@@ -4290,13 +4345,13 @@ function checkAPICredits() {
           { encoding: 'utf8', timeout: 15000, stdio: ['pipe', 'pipe', 'pipe'] }
         ).trim();
         usage = JSON.parse(raw);
-      } catch (err) {
-        return { name: 'Credits: Browserbase', status: 'warn', message: `API check failed: ${err.message.substring(0, 80)}` };
+      } catch {
+        return { name: 'Credits: Browserbase', status: 'warn', message: requestFailed };
       }
-      if (!usage || typeof usage.browserMinutes !== 'number') {
-        return { name: 'Credits: Browserbase', status: 'warn', message: `Unexpected usage response: ${JSON.stringify(usage ?? null).slice(0, 80)}` };
+      if (!usage || !Number.isFinite(usage.browserMinutes)) {
+        return { name: 'Credits: Browserbase', status: 'warn', message: invalidUsage };
       }
-      return { name: 'Credits: Browserbase', status: 'pass', message: `${usage.browserMinutes} browser minutes used (cumulative)` };
+      return { name: 'Credits: Browserbase', status: 'pass', message: shared ? 'Browser usage checked.' : `${usage.browserMinutes} browser minutes used (cumulative)` };
     }));
   }
 
@@ -4477,6 +4532,44 @@ async function getOpenFeedbackReviewIssues() {
   }
 }
 
+// BRO-10023: reader reports sat open for months because nothing counted them.
+// One row when any is open more than 24h, whatever label it carries.
+const READER_REPORT_LABELS = ['bug-diagnosis', 'feedback-digest', 'needs-review'];
+async function getOpenReaderReports() {
+  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+  if (!token) return { skipped: true, issues: [] };
+  try {
+    const byNumber = new Map();
+    for (const label of READER_REPORT_LABELS) {
+      const url = `https://api.github.com/repos/thomaspryor/Broadwayscore/issues?labels=${label}&state=open&sort=created&direction=desc&per_page=100`;
+      const response = await cachedFetch(`reader-reports-${label}`,
+        () => fetchGitHubJSON(url, { token, caller: 'health-check.js', headers: { 'User-Agent': 'bsc-health-check' } }));
+      if (!Array.isArray(response)) return { skipped: true, issues: [] };
+      for (const i of response) if (!i.pull_request) byNumber.set(i.number, { number: i.number, title: i.title, createdAt: i.created_at });
+    }
+    return { skipped: false, issues: [...byNumber.values()] };
+  } catch (err) {
+    console.error(`[Reader reports] API error: ${err.message}`);
+    return { skipped: true, issues: [] };
+  }
+}
+
+function readerReportBacklogResults(summary, now = new Date()) {
+  if (!summary || summary.skipped || !Array.isArray(summary.issues)) return [];
+  const name = 'Feedback: reader reports still open';
+  const stale = summary.issues
+    .filter((i) => !/^Feedback Digest\b/i.test(i.title || '') && now - new Date(i.createdAt) > 24 * 3600000)
+    .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  if (stale.length === 0) return [{ name, status: 'pass', message: 'No reader report has been open longer than a day' }];
+  const days = Math.floor((now - new Date(stale[0].createdAt)) / 86400000);
+  return [{
+    name,
+    status: 'warn',
+    message: `${stale.length} reader report(s) open longer than a day (oldest ${days}d): ${stale.slice(0, 5).map((i) => `#${i.number}`).join(', ')}`,
+    hint: 'Each should have a worker card (label carded). Finish the oldest first and close the issue with what changed; node scripts/card-parked-feedback.js files any missing card.',
+  }];
+}
+
 // Promote the needs-manual-review backlog into a first-class check result so it
 // drives the digest subject line like every other warning. Pure (no IO) —
 // unit-tested in tests/unit/health-check-repeat-failures.test.mjs.
@@ -4511,7 +4604,7 @@ async function checkFeedbackBacklog() {
   if (!feedbackSummary.skipped) {
     console.log(`[Feedback issues] ${feedbackSummary.issues.length} open needs-manual-review issue(s)`);
   }
-  return feedbackBacklogResults(feedbackSummary);
+  return [...feedbackBacklogResults(feedbackSummary), ...readerReportBacklogResults(await getOpenReaderReports())];
 }
 
 // Never-run workflow coverage (data/audit/workflow-run-coverage.json, written
@@ -5444,14 +5537,14 @@ function checkStarBandDrift() {
 // is an upper bound on press night; a review dated before it means the date is late.
 function checkUkRegionalOpeningDates() {
   try {
-    const { reconcileOpeningDate } = require('./lib/uk-regional-opening-date');
+    const { reconcileOpeningDate, SEEDED_SOURCES } = require('./lib/uk-regional-opening-date');
     const { isUkRegionalVenue } = require('./lib/market-label');
     const raw = require('../data/shows.json');
     const all = Array.isArray(raw) ? raw : raw.shows;
     const byShow = {};
     for (const r of require('../data/reviews.json').reviews) (byShow[r.showId] = byShow[r.showId] || []).push(r.publishDate);
     const late = all.filter((s) => s.category === 'regional' && isUkRegionalVenue(s.venue)
-      && reconcileOpeningDate(s, byShow[s.id]).action !== 'none' && ['guardian-review', 'census-review', 'first-review-date'].includes(s.openingDateSource));
+      && reconcileOpeningDate(s, byShow[s.id]).action !== 'none' && SEEDED_SOURCES.has(s.openingDateSource));
     if (!late.length) return [{ name: 'Data: UK regional opening dates', status: 'pass', message: 'No UK regional opening date sits after its earliest review' }];
     return [{
       name: 'Data: UK regional opening dates',
@@ -6342,6 +6435,7 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
     // BRO-7040: rows that left the list since the last run, for the digest's
     // single "Cleared since yesterday" line. {name: {at, firstSeen, status}}
     cleared: history.cleared || {},
+    rowHistory: history.rowHistory || undefined, // BRO-9840
     // owner-alert-router's disposition='digest' queue (ship-check finding,
     // card #364): whatever it held only ever reaches the owner if it's
     // carried here. Losing it would silently reintroduce the exact bug card
@@ -6633,7 +6727,8 @@ async function computeCoreHealthResults(isCI, { dryRun = false } = {}) {
     ...checkCiGreenRate(isCI),
     ...checkCiMidSetupCancels(),
     ...checkSecretsHealth(),
-    ...checkAPICredits(),
+    // CI='false' still means a shared job. Keep the public form even in a dry-run.
+    ...checkAPICredits({ shared: Boolean(process.env.CI || process.env.GITHUB_ACTIONS) }),
     ...checkDeployFreshness(),
     ...(await checkAlertRouterDeadman(isCI)),
     ...(await checkCodexRunner()),
@@ -6817,6 +6912,8 @@ async function main() {
     history.firstSeen = fs2.firstSeen;
     history.cleared = fs2.cleared;
     history.openStatus = fs2.openStatus;
+    // BRO-9840: every appearance of every row, so a problem that comes back is never read as fixed.
+    history.rowHistory = updateRowHistory(historyOf(history), allResults, history.lastRun);
   }
   saveHistory(history);
 
@@ -6884,4 +6981,5 @@ if (require.main === module) {
   });
 }
 
-module.exports = { backlogForecastResults, checkBacklogForecast, checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };
+module.exports = { backlogForecastResults, checkBacklogForecast, checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, readerReportBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };
+module.exports.checkCodexRunner = checkCodexRunner;

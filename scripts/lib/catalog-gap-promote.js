@@ -125,6 +125,12 @@ function alreadyHeld(phrase, firstReview, held) {
   return false;
 }
 
+// Prefer an exact decision, then allow a trailing headline article.
+function findDisposition(dispositions, phrase) {
+  const get = (key) => dispositions instanceof Map ? dispositions.get(key) : (Object.hasOwn(dispositions, key) ? dispositions[key] : undefined);
+  return get(phrase) || (/ the$/.test(phrase) ? get(phrase.slice(0, -4)) : undefined);
+}
+
 /**
  * @param {Array<{outletId: string, catalogGaps: Array<{url, headline, publishDate}>}>} reports census reports
  * @param {Array<{title, venue?, openingDate?, closingDate?}>} shows shows.json rows (what we already carry)
@@ -188,7 +194,7 @@ function proposeCatalogGapShows(reports, shows, options = {}) {
     if (outlets.length < o.minOutlets) continue;
     if (venues.has(phrase)) { skipped.push({ ...row, reason: 'phrase is a venue name' }); continue; }
     if (alreadyHeld(phrase, row.firstReview, held)) { skipped.push({ ...row, reason: 'already in shows.json for this run' }); continue; }
-    const d = dispositions.get(phrase);
+    const d = findDisposition(dispositions, phrase);
     if (d) { skipped.push({ ...row, reason: `already decided: ${d.decision || d}` }); continue; }
     candidates.push(row);
   }
@@ -222,4 +228,4 @@ function gapHealthVerdict({ reportsRead, reportsExpected, newestReportAgeDays, c
   return { ok: problems.length === 0, problems };
 }
 
-module.exports = { proposeCatalogGapShows, gapHealthVerdict, itemTokens, longestCommonRun, runIsTitleLike, NON_PRODUCTION_RE };
+module.exports = { findDisposition, proposeCatalogGapShows, gapHealthVerdict, itemTokens, longestCommonRun, runIsTitleLike, NON_PRODUCTION_RE };

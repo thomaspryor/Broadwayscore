@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { DAILY_TOTALS_KEEP_DAYS, mergeDailyTotals, serializeDailyTotals } = require('./daily-totals-core.js');
 
 const AUDIT_DIR = process.env.REBUILD_EXCLUSION_AUDIT_DIR
   || path.join(__dirname, '../../data/audit');
@@ -74,7 +75,6 @@ function writeShowExclusionsFile(showId, records, auditDir) {
 // file can be committed; rebuild-fast/rebuild-reviews already stage
 // data/audit/*.json.
 const DAILY_TOTALS_FILE = 'exclusion-daily-totals.json';
-const DAILY_TOTALS_KEEP_DAYS = 15;
 const TOP_SHOWS_PER_REASON = 3;
 
 function dailyTotalsPath(auditDir) {
@@ -106,21 +106,6 @@ function buildExclusionTotals(byShow) {
     };
   }
   return out;
-}
-
-// Latest run of a day wins; days older than keepDays are pruned — pure.
-function mergeDailyTotals(existing, day, totals, keepDays = DAILY_TOTALS_KEEP_DAYS) {
-  const days = { ...((existing && existing.days) || {}), [day]: totals };
-  const kept = Object.keys(days).sort().slice(-keepDays);
-  return { days: Object.fromEntries(kept.map((d) => [d, days[d]])) };
-}
-
-// One day per line: small diffs, and two bots touching different days never
-// share a hunk when push-with-retry rebases.
-function serializeDailyTotals(doc) {
-  const days = Object.keys(doc.days).sort();
-  const lines = days.map((d, i) => `    ${JSON.stringify(d)}: ${JSON.stringify(doc.days[d])}${i < days.length - 1 ? ',' : ''}`);
-  return `{\n  "days": {\n${lines.join('\n')}${lines.length ? '\n' : ''}  }\n}\n`;
 }
 
 function readDailyTotals(auditDir) {

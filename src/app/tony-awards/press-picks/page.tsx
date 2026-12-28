@@ -5,6 +5,7 @@ import { getTonySeasonWindowFor } from '@/lib/data-tony-predictions';
 import { getNomineesByCategory } from '@/lib/data-tony-nominees';
 import { PressPicksBoard, type BoardCategory, type BoardSource } from './PressPicksBoard';
 import criticPicksData from '../../../../data/tony-critic-picks.json';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // Pin the page to the ceremony the picks data was actually collected for, NOT the
 // current season. tony-critic-picks.json is a hand-curated snapshot stamped with its
@@ -60,7 +61,7 @@ export default function TonyPressPicksPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }} />
       <main className="min-h-screen bg-surface">
         <div className="max-w-3xl mx-auto px-4 py-8 sm:py-10">
           <header>

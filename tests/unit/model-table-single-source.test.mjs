@@ -86,12 +86,12 @@ describe('models.js is the single Claude model table', () => {
   // Ship-check 2026-10-01: the 5.5 generation rejects `temperature` and returns a
   // thinking block first, which breaks ~38 direct-API callers that read
   // content[0].text. The general aliases stay on 4.x until those callers are
-  // migrated; only the headless `claude` CLI dispatch moves to 5.5.
-  test('direct-API aliases stay on the 4.x generation; CLI dispatch aliases are 5.5', () => {
+  // migrated; only the headless `claude` CLI dispatch runs the current generation.
+  test('direct-API aliases stay on the 4.x generation; CLI dispatch aliases are 5.6', () => {
     assert.equal(models.CLAUDE_SONNET, 'claude-sonnet-4-6');
     assert.equal(models.CLAUDE_OPUS, 'claude-opus-4-7');
-    assert.equal(models.DISPATCH_SONNET, 'claude-sonnet-5-5');
-    assert.equal(models.DISPATCH_OPUS, 'claude-opus-5-5');
+    assert.equal(models.DISPATCH_SONNET, 'claude-sonnet-5-6');
+    assert.equal(models.DISPATCH_OPUS, 'claude-opus-5-6');
   });
 
   test('every SHORT_ALIAS key is an id defined in models.js', () => {
@@ -111,6 +111,18 @@ describe('models.js is the single Claude model table', () => {
     for (const id of claudeIds) {
       assert.ok(budget.estimateUSD(id, 1_000_000, 0) > 0, `${id} is unpriced`);
     }
+  });
+
+  // BRO-9792: bumping a pin without a price row silently billed it at the family fallback, which
+  // overstates spend 25-50% (budget ledger) or ~4x (killed-session estimate) and trips spend guards early.
+  test('dispatch pins hit their own price row, not the family fallback', () => {
+    const { estimateCostUSD } = require('../../scripts/lib/claude-cli.js');
+    const own = { DISPATCH_SONNET: [2, 10], DISPATCH_OPUS: [4, 20] };
+    for (const [name, [inUSD, outUSD]] of Object.entries(own)) {
+      assert.equal(budget.estimateUSD(models[name], 1_000_000, 1_000_000), inUSD + outUSD, name);
+    }
+    const usage = { input_tokens: 1_000_000, output_tokens: 1_000_000 };
+    for (const id of [models.DISPATCH_OPUS, 'opus', 'claude-opus-5-5']) assert.equal(estimateCostUSD(usage, id), 24, id);
   });
 
   for (const rel of SCORING_JS) {

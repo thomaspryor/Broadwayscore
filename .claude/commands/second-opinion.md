@@ -1,3 +1,7 @@
+---
+description: "Use before a medium change (1 to 4 files) and before the first edit to shared infrastructure such as workflows, hooks, spend guards or review gates. One independent reviewer checks the plan."
+---
+
 Quick sanity check from an independent reviewer. 30 seconds, no API calls. For when `/plan-review` is overkill.
 
 ## When to use
@@ -6,7 +10,7 @@ Quick sanity check from an independent reviewer. 30 seconds, no API calls. For w
 - When you want a quick sanity check without the full `/plan-review` multi-model treatment
 - After drafting a plan but before committing to it
 
-**Workflow:** Plan → **`/second-opinion`** → Refine → Implement → `/build-check` → Commit
+**Workflow:** Plan → **`/second-opinion`** → Refine → Implement → CLAUDE.md §12 checks → Commit
 
 For large or risky plans (5+ files, architectural changes), use `/plan-review` instead.
 
@@ -21,7 +25,7 @@ Identify what to review. This is either:
 
 Write the plan + relevant codebase context to a private per-run temp file — never a shared fixed path like `/tmp/check-plan.txt`. This machine routinely runs many parallel Claude Code sessions, and a shared path lets one session's write clobber another's mid-review (confirmed live 2026-09-08: a BRO-2699 session's plan file was overwritten mid-flight by an unrelated BRO-2817 session using the same path, corrupting the review until caught and corrected by hand). Use `mktemp /tmp/check-plan.XXXXXX` (portable form — no suffix after the X's, since BSD `mktemp` on macOS silently ignores a non-X-terminated template and returns the literal path instead of erroring) and use that path for the rest of this run. Include in the file:
 - The plan itself
-- Tech stack context (Next.js 14, TypeScript, Tailwind, static export)
+- Tech stack context (Next.js 16 App Router with API routes, TypeScript, Tailwind, Vercel)
 - Key constraints (CLAUDE.md rules that apply)
 - List of files that will be modified
 
@@ -159,4 +163,4 @@ This reports the plan; it does not ask for approval. A technical plan is yours t
 - **2-4 sessions:** "Recommend `/plan-tasks` to break into atomic tasks."
 - **5+ sessions:** "`/plan-tasks` essential — task ordering matters at this scale."
 
-Do NOT re-run the agent after fixes — that's what `/build-check` is for after implementation.
+Do NOT re-run the agent after fixes — the CLAUDE.md §12 checks cover that after implementation.

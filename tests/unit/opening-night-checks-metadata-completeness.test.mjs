@@ -59,10 +59,10 @@ describe('placeholder-synopsis check', () => {
     const result = placeholderSynopsisCheck.run(show, makeContext());
     assert.equal(result.ok, false);
     assert.equal(result.severity, 'warning');
-    // BRO-219: self-declared alert remediation — see opening-night-remediation.js
-    assert.equal(result.details.remediation.kind, 'alert');
+    // BRO-9542: the fixer runs first; the alert is only for a row it could not fix.
+    assert.equal(result.details.remediation.kind, 'workflow');
     assert.equal(result.details.remediation.key, `placeholder-synopsis:${show.id}`);
-    assert.equal(result.details.remediation.description, result.message);
+    assert.equal(result.details.remediation.exhaustedAlert.description, result.message);
   });
 
   it('real synopsis over min length → ok', () => {

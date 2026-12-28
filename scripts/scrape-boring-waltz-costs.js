@@ -12,8 +12,8 @@
  * no key; draft-reddit-opening-posts.js reads it too). Reddit refuses CI
  * runners' unauthenticated requests, so the plain fetch this used before
  * failed every week from 2026-04 on, and the proxies in scripts/lib/reddit-api.js
- * are capped or refused. Reddit through reddit-api.js stays as the fallback
- * for when the archive is down.
+ * are capped or refused. While Reddit is retired an archive outage skips
+ * this import with a warning. The separate model refresh can still run.
  *
  * Usage:
  *   node scripts/scrape-boring-waltz-costs.js [--dry-run]
@@ -34,6 +34,7 @@ const { hasHelpFlag } = require('./lib/cli-help');
 const { waltzAnchor, appendWaltzAnchors, waltzJumpFlags, castEventsFor, shouldAlertNoAnchors } = require('./lib/waltz-cost-history');
 const { buildFitRows, summarizeFit, recordFit } = require('./lib/waltz-model-fit');
 const { applyAnalystRecoupEstimates, runsNear, newestFigureInRun } = require('./lib/waltz-recoup-estimates');
+const { archiveStatus, saveHistory } = require('./lib/waltz-observations');
 
 // Commercial-specific aliases (same as update-commercial-data.js)
 const COMMERCIAL_ALIASES = {
@@ -88,7 +89,8 @@ The newest "Estimated percentage recouped" per show is stored on the record
   --dry-run         print the changes, write nothing
   --backfill        history preview only: it never changes a current
                     weeklyRunningCost (every run reads his whole archive)
-  --record-history  write costHistory anchors (shadow rollout, BRO-4989)`;
+  --record-history  write costHistory anchors. The live weekly workflow also
+                    saves dated recoupment estimates in private research history.`;
 
 // ---------------------------------------------------------------------------
 // Data Paths
@@ -129,15 +131,25 @@ async function fetchArchivePage(params) {
     try {
       const res = await fetch(url, {
         headers: { 'User-Agent': 'broadwayscorecard-waltz-costs/1.0' },
+        redirect: 'error',
         signal: AbortSignal.timeout(60_000),
       });
       const body = await res.json().catch(() => null);
-      if (res.ok && Array.isArray(body?.data)) return body.data;
-      why = `HTTP ${res.status}${body?.error ? `: ${body.error}` : ''}`;
-    } catch (e) {
-      why = e.message;
+      // HTTP 206 is "ok" to fetch. A partial body or an explicit provider
+      // error can still contain a plausible data array. Retry the whole page.
+      if (res.status === 200 && !res.headers.has('content-range') && Array.isArray(body?.data) &&
+          !body.error && (!body.errors || (Array.isArray(body.errors) && !body.errors.length)) &&
+          !body.partial && body.success !== false) return body.data;
+      // The archive's error body and network exception may contain arbitrary
+      // text. Only local diagnostics belong in the public Actions log.
+      why = !res.ok && Number.isInteger(res.status) ? `HTTP ${res.status}` : 'invalid response';
+    } catch {
+      why = 'request failed';
     }
-    if (attempt >= 3) throw new Error(`archive ${why}`);
+    if (attempt >= 3) {
+      console.warn(`  archive ${why}; attempts exhausted`);
+      throw new Error('Archive page unavailable');
+    }
     const wait = 15_000 * attempt;
     console.warn(`  archive ${why}; retrying in ${wait / 1000}s`);
     await new Promise(r => setTimeout(r, wait));
@@ -146,17 +158,40 @@ async function fetchArchivePage(params) {
 
 async function fetchFromArchive() {
   const posts = [];
+  const seen = new Set();
   let before = null;
   for (let page = 1; page <= ARCHIVE_MAX_PAGES; page++) {
     const params = { author: REDDIT_USER, subreddit: 'Broadway', limit: '100', sort: 'desc' };
     if (before) params.before = String(before);
     const batch = await fetchArchivePage(params);
+    // 'before' is exclusive. Reject the entire import if an older page is
+    // incomplete or repeated. No partial history reaches the model.
+    if (batch.length > 100) throw new Error('Oversized archive page');
+    for (const p of batch) {
+      if (!p || typeof p.id !== 'string' || !/^[a-z0-9]{4,16}$/.test(p.id) || seen.has(p.id) ||
+          typeof p.title !== 'string' || (p.selftext != null && typeof p.selftext !== 'string') ||
+          typeof p.author !== 'string' || p.author.toLowerCase() !== REDDIT_USER.toLowerCase() ||
+          typeof p.subreddit !== 'string' || p.subreddit.toLowerCase() !== 'broadway' ||
+          !Number.isSafeInteger(p.created_utc) || p.created_utc <= 0 || p.created_utc * 1000 > Date.now() ||
+          (before !== null && p.created_utc >= before)) throw new Error('Invalid archive page');
+      // A reference to a different post must not overwrite this show's
+      // attribution or cause the history to miss a correction.
+      if (isRelevantPost(p)) {
+        const ref = p.permalink ?? (typeof p.url === 'string' && p.url.startsWith('https://www.reddit.com/')
+          ? p.url.slice('https://www.reddit.com'.length) : null);
+        if (typeof ref !== 'string' ||
+            /^\/r\/broadway\/comments\/([a-z0-9]{4,16})(?:\/[^/?#\\\s]*)?\/?$/i.exec(ref)?.[1] !== p.id) {
+          throw new Error('Invalid archive attribution');
+        }
+      }
+      seen.add(p.id);
+    }
     console.log(`  Archive page ${page}: ${batch.length} posts`);
     posts.push(...batch);
-    if (batch.length < 100) break;
+    if (batch.length < 100) return posts;
     before = Math.min(...batch.map(p => p.created_utc));
   }
-  return posts;
+  throw new Error('Incomplete archive at page limit');
 }
 
 async function fetchJSON(url) {
@@ -176,18 +211,18 @@ async function fetchAllPosts() {
       posts.sort((a, b) => b.created_utc - a.created_utc);
       const newest = new Date(posts[0].created_utc * 1000).toISOString().slice(0, 10);
       console.log(`Total posts fetched: ${posts.length} (newest ${newest})`);
-      return posts;
+      return { source: 'archive', posts };
     }
-    console.warn('  Archive returned no posts; trying Reddit');
-  } catch (e) {
-    console.warn(`  Archive unavailable (${e.message}); trying Reddit`);
+    console.log('  Archive returned no posts.');
+    if (require('./lib/reddit-status').isRedditRetired()) return { source: 'empty', posts: [] };
+  } catch {
+    if (require('./lib/reddit-status').isRedditRetired()) {
+      console.warn('::warning::Weekly analyst archive unavailable. Import skipped. Existing estimates retained.');
+      return { source: 'unavailable', posts: [] };
+    }
   }
-  // BRO-7337: Reddit is retired. The archive is the only source now; empty is a clean result.
-  if (require('./lib/reddit-status').isRedditRetired()) {
-    console.warn('  Reddit is retired; no live fallback. Returning no posts.');
-    return [];
-  }
-  return fetchFromReddit();
+  console.log('  Using the enabled fallback.');
+  return { source: 'fallback', posts: await fetchFromReddit() };
 }
 
 async function fetchFromReddit() {
@@ -283,8 +318,8 @@ function writeModelFit(relevantPosts, lookup) {
       history,
     }, null, 2) + '\n');
     console.log(`${line}\n`);
-  } catch (err) {
-    console.warn(`Model fit skipped: ${err.message}`);
+  } catch {
+    console.warn('Weekly model fit skipped.');
   }
 }
 
@@ -309,10 +344,34 @@ async function main() {
   const lookup = buildShowLookup(shows);
 
   // Fetch posts
-  const posts = await fetchAllPosts();
+  const { source, posts } = await fetchAllPosts();
   const relevantPosts = posts.filter(isRelevantPost);
   console.log(`Relevant posts (Grosses/Post-Mortem): ${relevantPosts.length}\n`);
 
+  const matchCache = new Map();
+  const match = name => {
+    if (!matchCache.has(name)) matchCache.set(name, matchShowName(name, lookup));
+    const show = matchCache.get(name);
+    return show && isBroadwayShow(show) ? show : null;
+  };
+  if (source !== 'fallback') {
+    const now = new Date().toISOString();
+    if (archiveStatus(source, relevantPosts, now) === 'stale') {
+      console.warn('::warning::Weekly analyst archive is stale. Last relevant publication is over 16 days old.');
+    }
+    // Capture the prior estimate before the importer replaces it. This is
+    // advisory research in the private clone, never a commercial write.
+    if (WRITE_HISTORY && process.env.GITHUB_ACTIONS === 'true' &&
+        process.env.GITHUB_REPOSITORY?.toLowerCase() === 'thomaspryor/broadwayscore' &&
+        process.env.GITHUB_WORKFLOW === 'Scrape Waltz Weekly Costs') {
+      try {
+        saveHistory('/tmp/core-data-checkout', { source, now, posts: relevantPosts, records: commercial.shows, match });
+      } catch {
+        console.warn('::warning::Weekly analyst history could not be verified. Check the private checkout.');
+      }
+    }
+  }
+  if (source === 'unavailable') return;
   if (relevantPosts.length === 0) {
     console.log('No relevant posts found. Exiting.');
     process.exit(0);
@@ -333,7 +392,7 @@ async function main() {
     for (const entry of entries) {
       // A misread figure must not hide his older, valid one for the show.
       if (!isPlausibleWeeklyCost(entry.cost)) {
-        console.log(`  Ignored implausible $${entry.cost.toLocaleString()} for "${entry.showName}" in "${post.title}"`);
+        console.log('  Ignored an implausible weekly cost.');
         continue;
       }
       historyByName.push({ showName: entry.showName, post, cost: entry.cost });
@@ -352,7 +411,6 @@ async function main() {
   // Match and update
   const stats = { matched: 0, updated: 0, added: 0, skipped: 0, unmatched: 0 };
   const changes = [];
-  const unmatched = [];
   const skippedOther = []; // every other skip, with its reason
   const seenSlugs = new Set();
 
@@ -360,7 +418,6 @@ async function main() {
     const show = matchShowName(showName, lookup);
 
     if (!show) {
-      unmatched.push(showName);
       stats.unmatched++;
       continue;
     }
@@ -423,13 +480,10 @@ async function main() {
   }
 
   // --- costHistory: every figure he posted, as a dated anchor ---
-  const matchCache = new Map();
   const historyItems = [];
-  const historyUnmatched = new Set();
   for (const { showName, post, cost } of historyByName) {
-    if (!matchCache.has(showName)) matchCache.set(showName, matchShowName(showName, lookup));
-    const show = matchCache.get(showName);
-    if (!show || !isBroadwayShow(show)) { if (!show) historyUnmatched.add(showName); continue; }
+    const show = match(showName);
+    if (!show) continue;
     if (post.created_utc && !runsNear(show, new Date(post.created_utc * 1000).toISOString().slice(0, 10))) continue;
     historyItems.push({ slug: show.slug || show.id, anchor: waltzAnchor(post, cost) });
   }
@@ -444,11 +498,7 @@ async function main() {
   if (history.noRecord.length) console.log(`  No commercial record (anchors not stored): ${history.noRecord.join(', ')}`);
 
   // --- The analyst's "Estimated percentage recouped", newest per show (BRO-5502) ---
-  const recoup = applyAnalystRecoupEstimates(commercial.shows, relevantPosts, (name) => {
-    if (!matchCache.has(name)) matchCache.set(name, matchShowName(name, lookup));
-    const show = matchCache.get(name);
-    return show && isBroadwayShow(show) ? show : null;
-  }, { apply: !DRY_RUN });
+  const recoup = applyAnalystRecoupEstimates(commercial.shows, relevantPosts, match, { apply: !DRY_RUN });
   console.log('\n=== Estimated % recouped (analyst figure, newest per show) ===');
   console.log(`${DRY_RUN ? 'Would update' : 'Updated'}: ${recoup.updated.length} | no commercial record: ${recoup.noRecord.length}`);
   for (const u of recoup.updated) console.log(`  ${u.slug}: ${u.from ? u.from.join('-') : 'none'} -> ${u.to.join('-')}% (${u.asOf})`);
@@ -522,13 +572,6 @@ async function main() {
     }
   }
 
-  if (unmatched.length > 0) {
-    console.log('\n--- Unmatched Shows ---');
-    for (const name of unmatched) {
-      console.log(`  ? ${name}`);
-    }
-  }
-
   // Write
   const costWrites = BACKFILL ? 0 : changes.length;
   if (!DRY_RUN && (costWrites > 0 || (WRITE_HISTORY && history.added > 0) || recoup.updated.length > 0)) {
@@ -551,7 +594,7 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('Fatal error:', err);
+main().catch(() => {
+  console.error('Weekly analyst import failed. Check the input and the commercial record guards.');
   process.exit(1);
 });

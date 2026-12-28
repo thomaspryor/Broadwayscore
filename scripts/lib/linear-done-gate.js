@@ -155,7 +155,8 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
   // elsewhere on a web card must not send its web VERIFY to the app clone (ship-check finding).
   if (typeof verifyCmdEvidence === 'function' && APP_REPO_EVIDENCE_RE.test(commentText || '')) {
     const runVerifyCmd = verifyCmdEvidence;
-    verifyCmdEvidence = (cmd) => runVerifyCmd(cmd, { repo: 'app' });
+    // BRO-9883: the parity check is a web script that reads the app repo itself.
+    verifyCmdEvidence = (cmd) => runVerifyCmd(cmd, WEB_SIDE_APP_CHECK_RE.test(cmd) ? undefined : { repo: 'app' });
   }
   const checks = [
     { re: /^node scripts\/lib\/ux-walkthrough-resolution\.js --key=([a-f0-9]{32})$/, name: 'ux',
@@ -278,7 +279,8 @@ function rootCauseCloseCheck({ identifier, title, description = '', commentText 
     const rcc = require('./root-cause-close.js');
     const texts = [description, ...(Array.isArray(existingComments) ? existingComments : []), commentText];
     const r = rcc.checkRootCauseClose({ title, texts, landedFiles });
-    const blocking = rcc.rootCauseCloseBlocking(nowMs, process.env, r);
+    // BRO-9895: a closer that only re-runs the card's check warns, never strands the card open.
+    const blocking = rcc.rootCauseCloseBlocking(nowMs, process.env, r) && !require('./red-cause-tag.js').isCheckOnlyClose(commentText);
     const message = rcc.rootCauseCloseMessage(identifier, r, blocking);
     return message ? { message, blocking, summary: rcc.rootCauseCloseSummary(identifier, r, blocking), missing: r.missing } : null;
   } catch {
@@ -316,6 +318,7 @@ function addWarning(result, w) {
 // rolls that back. Fails open: no verifier wired, a git error or no recorded check means no finding.
 const CHECK_ON_MAIN_BLOCKING_FROM = '2026-11-25';
 
+const WEB_SIDE_APP_CHECK_RE = /^node scripts\/check-app-parity-resolved\.js(?:\s|$)/;
 const APP_REPO_EVIDENCE_RE = /PR-EVIDENCE:[^\n]*github\.com\/thomaspryor\/broadwayscorecard-app\/commit\/[0-9a-f]{7,40}/i;
 
 function recordedCheckCloseCheck({ description = '', commentText = '', existingComments = [], pathsOnMain, nowMs = Date.now(), env = process.env } = {}) {
@@ -488,6 +491,13 @@ function checkLinearDoneTransition(args = {}) {
     result = de.blocking && result.allowed !== false
       ? { ...result, gated: true, allowed: false, verdict: de.verdict, reason: de.message }
       : addWarning(result, de.message);
+  }
+  // BRO-8774: a rolling alert card that already came back waits out 48 quiet hours.
+  const flap = require('./alert-flap-close.js').flapCloseCheck(args);
+  if (flap) {
+    result = flap.blocking && result.allowed !== false
+      ? { ...result, gated: true, allowed: false, verdict: require('./alert-flap-close.js').VERDICT, reason: flap.message }
+      : addWarning(result, flap.message);
   }
   const rw = recurrenceWarning(args);
   if (rw) {

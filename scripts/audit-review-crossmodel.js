@@ -30,6 +30,7 @@ require('./lib/llm-usage-install'); // LLM spend meter: before any client is bui
 const fs = require('fs');
 const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
+const { buildVenueContext } = require('./lib/venue-aliases');
 const crypto = require('crypto');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 
@@ -221,7 +222,7 @@ const OUTLETS = {
 function completenessPrompt(show) {
   const wePrefix = show.market === 'west-end';
   const where = wePrefix ? 'London (West End / off-West End)' : 'New York';
-  return `Use web search. Find the professional critic reviews of this specific production: "${show.title}", ${show.venue ? `at ${show.venue}, ` : ''}${where}${show.openingDate ? `, opened ${show.openingDate}` : ''}${show.season ? `, season ${show.season}` : ''}.
+  return `Use web search. Find the professional critic reviews of this specific production: "${show.title}", ${show.venue ? `at ${buildVenueContext(show.venue, show.market)}, ` : ''}${where}${show.openingDate ? `, opened ${show.openingDate}` : ''}${show.season ? `, season ${show.season}` : ''}.
 Only reviews of THIS production and run (not a different production or revival of the same title). Look at these outlets first: ${wePrefix ? OUTLETS['west-end'] : OUTLETS.broadway}; also include any review roundup page (Broadway World review roundup, Playbill Verdict, Show-Score, Did He Like It, London Theatre Direct) and any other major outlet you find.
 Return ONLY JSON: {"reviews":[{"outlet":"...","critic":"...","url":"https://...","date":"YYYY-MM-DD or null"}],"roundups":[{"name":"...","url":"https://..."}],"note":"..."}. Include a review only if you found its real URL. Do not invent reviews; an empty list is a valid answer.`;
 }
@@ -276,7 +277,7 @@ async function cmdCompleteness() {
 // ---------- page metadata + belongs-to-production ----------
 function pagePrompt(show, page, url) {
   return `You are auditing a theatre-review database. ${page ? 'Read this web page' : `Open and read this web page: ${url}`} and answer from the page only.
-Production we believe it reviews: "${show.title}"${show.venue ? ` at ${show.venue}` : ''}${show.openingDate ? `, opened ${show.openingDate}` : ''}${show.market === 'west-end' ? ' (London)' : COHORT_FILTERS['uk-regional'](show) ? ' (UK theatre outside London)' : ' (New York)'}.
+Production we believe it reviews: "${show.title}"${show.venue ? ` at ${buildVenueContext(show.venue, show.market)}` : ''}${show.openingDate ? `, opened ${show.openingDate}` : ''}${show.market === 'west-end' ? ' (London)' : COHORT_FILTERS['uk-regional'](show) ? ' (UK theatre outside London)' : ' (New York)'}.
 ${page ? `Page metadata:
 ${page.meta.slice(0, 2500)}
 Page text (truncated):

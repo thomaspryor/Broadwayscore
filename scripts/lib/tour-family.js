@@ -224,9 +224,13 @@ function applyTourInheritance(shows) {
     const parent = byId.get(tour.tourOf);
     // Last resort: a tour the dated rule refuses (or one fetch-tour-images.js
     // never visits, like a closed tour) still shows its parent's key art
-    // rather than none (BRO-5491).
-    const patch = tourInheritance(tour, parent, shows) || (() => { const fb = tourFallbackArt(tour, parent); return fb ? { images: fb } : null; })();
-    if (!patch) continue;
+    // rather than none (BRO-5491). Tried whenever the dated rule gave no art,
+    // also when it gave a synopsis or runtime: a new tour otherwise waited for
+    // the next run, long enough for the audit to report it (BRO-7118).
+    const patch = { ...tourInheritance(tour, parent, shows) };
+    const fallback = patch.images ? null : tourFallbackArt(tour, parent);
+    if (fallback) patch.images = fallback;
+    if (!Object.keys(patch).length) continue;
     Object.assign(tour, patch);
     changed.push(tour.id);
   }
@@ -332,6 +336,7 @@ function nycTheatreTargets(shows) {
 }
 
 module.exports = {
+  SAME_PRODUCTION_YEARS,
   tourFallbackArt,
   TOUR_PARENT_CATEGORIES,
   AUTO_TOUR_PARENT_CATEGORIES,

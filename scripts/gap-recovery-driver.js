@@ -197,6 +197,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       hasAnyAdapter: !!require('./lib/browser-outlet-adapters').adapterFor(review.outletId),
       freeTierOk: !review.url || require('./lib/scraper').freeTiersForUrl(review.url).length > 0,
       paidTierOk: !review.url || require('./lib/scraper').paidTierAvailable(review.url),
+      paidTierHostSkipped: !!review.url && require('./lib/scraper').paidTierSkipReason(review.url) === 'host_skipped', // BRO-8949
       // An unknown show date counts as 'recent' for ordering, but such shows
       // are often old: do not take ARCHIVE away from them.
       recency: row.dateKnown === false ? null : row.recency,
@@ -993,6 +994,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       const r = await recoverReviewTextVerified({
         filePath: c.filePath, rawText: got.rawText, url: got.url, expectUrl: c.url || null,
         headline: require('./lib/gap-acceptance').pageHeadline(got.html), pageDate: require('./lib/gap-acceptance').pagePublishDate(got.html, got.url || c.url), pageByline: require('./lib/gap-acceptance').pageByline(got.html, c.outletId),
+        via: got.via || null, pageHtml: got.html || null,
         labels, tracker, ctxOpts: { reviewTextsDir: dir }, show: c.show,
       });
       if (!r.ok) {

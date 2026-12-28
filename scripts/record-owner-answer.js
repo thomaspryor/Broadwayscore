@@ -27,6 +27,8 @@ const link = require('../src/lib/owner-decision-link.js');
 const USAGE = 'Usage: node scripts/record-owner-answer.js BRO-N --choice A|B|approve|reject|own|void --text "..." [--via "a chat with Claude"] [--check]';
 const WORKFLOW = 'record-owner-answer.yml';
 const MAX_VIA = 80;
+// BRO-10105: git's words when a blobless checkout cannot download a file a proof needs.
+const BLOB_FETCH_FAILED_RE = /promisor|could not fetch|unable to access|could not read from remote/i;
 
 const ISSUE_QUERY = `query($id: String!) { issue(id: $id) {
   identifier title description url createdAt labels { nodes { name } } comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } } }`;
@@ -113,11 +115,10 @@ function resolveDecision(issue, requested, facts = {}) {
   // facts.holdSettled comes from git in main(): false = the hold still differs from main. Unknown (CI) is not refused.
   if (choice === 'void' && visual && facts.holdSettled === false) {
     const hold = visual.hold || 'visual-hold/<card>';
-    const capNote = facts.windowCapped ? ' (This check only searches the last 16 hours of main, and this ask is older: if it shipped before that, confirm it by hand with git log on main and tell the owner it is closed.)' : '';
     if (facts.holdGone) return { error: `the owner's words read as a yes, but the held change on ${hold} is gone and nothing for ${issue.identifier} is on main since the ask, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: rebuild the change on a branch and land it yourself (land/${issue.identifier.toLowerCase()}-<slug>, follow the Land run to prod), then re-run with --choice void. Do not ask the owner again.` };
     return { error: facts.affirmative
-      ? `the owner's words read as a yes, but the held change on ${hold} is not on main yet, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: ship it yourself (git fetch origin ${hold} && git push origin FETCH_HEAD:refs/heads/land/${issue.identifier.toLowerCase()}-visual, follow the Land run to prod), then re-run with --choice void. Never record a yes as Void before it lands.${capNote}`
-      : `the held change on ${hold} is not on main, so Void ("shipped another way") would be false. Land it first, or if it truly shipped as a different commit, delete the obsolete hold (git push origin :refs/heads/${hold}) and re-run.${capNote}` };
+      ? `the owner's words read as a yes, but the held change on ${hold} is not on main yet, so Void ("shipped another way") would be false. Their yes in THIS chat is the approval: ship it yourself (git fetch origin ${hold} && git push origin FETCH_HEAD:refs/heads/land/${issue.identifier.toLowerCase()}-visual, follow the Land run to prod), then re-run with --choice void. Never record a yes as Void before it lands.`
+      : `the held change on ${hold} is not on main, so Void ("shipped another way") would be false. Land it first, or if it truly shipped as a different commit, delete the obsolete hold (git push origin :refs/heads/${hold}) and re-run.` };
   }
   if (visual && choice !== 'void') {
     return { error: 'this card holds a visual change on visual-hold/<card>. If the owner said yes/Approved in THIS chat, that is the approval: ship the held change yourself (git fetch origin visual-hold/<card> && git push origin FETCH_HEAD:refs/heads/land/<card>, follow the Land run), then re-run with --choice void. Never tell the owner to tap anything. No owner in the chat: wait for their tap on the email.' };
@@ -168,7 +169,7 @@ async function voidFacts(issue, text, deps = {}) {
   // fetch can neither hang the Void for 25+ minutes nor leave an orphan holding .git/shallow.lock. A test's git stub
   // (deps.git) stands in for the network calls too.
   const netGit = deps.netGit || (deps.git ? async (a) => deps.git(a) : (a) => require('./lib/bounded-git.js').gitBounded(a, {
-    timeoutMs: /^ls-remote$/.test(a[0]) ? 30 * 1000 : 110 * 1000, // ls-remote + 2 fetches stay inside the CI job's 5-minute limit
+    timeoutMs: /^ls-remote$/.test(a[0]) ? 30 * 1000 : 110 * 1000, // ls-remote + fetches + the fallback stay inside the CI job's 10-minute limit
     timeoutMessage: `the git fetch for the hold (asked ${askedOn}) is too slow to check locally; nothing was recorded. Check it on GitHub (compare main...${hold}) by hand`,
   }));
   // A depth-1 CI checkout has no history to search or merge-base with: deepen to 6 hours before the ask (request
@@ -179,7 +180,28 @@ async function voidFacts(issue, text, deps = {}) {
   try { shallow = git(['rev-parse', '--is-shallow-repository']) === 'true'; } catch { /* not a repo: the fetch below fails closed */ }
   // BRO-8863: an ask older than two days is never deepened by date (25+ minutes on main): GitHub answers instead.
   const old = shallow && stale.isStaleAsk(since);
-  const deepen = shallow && !old ? ['--no-tags', `--shallow-since=${new Date(va.shallowWindowStart(since) * 1000).toISOString()}`] : [];
+  // BRO-10105: blobless. The by-date deepen spent 107 s of its 110 s bound downloading file contents (4 s without them);
+  // the local proofs below lazy-fetch the few blobs they read.
+  const deepen = shallow && !old ? ['--no-tags', '--filter=blob:none', `--shallow-since=${new Date(va.shallowWindowStart(since) * 1000).toISOString()}`] : [];
+  // BRO-10105: the GitHub answer for a hold this checkout cannot read. Only a yes is usable: a later edit hides a landed
+  // change from it, so a no must never turn into "ship the hold again".
+  const cannotConfirm = () => ({ error: `GitHub's compare cannot confirm ${hold} is on main (a later edit can hide a landed change); check main by hand before doing anything with the hold` });
+  const viaGithub = async () => {
+    let settled;
+    if (!deps.forceAffirmative) settled = await stale.staleHoldSettled(hold, { githubApi, netGit, git });
+    else {
+      // BRO-9473: an approve is never judged by the unbound compare; it takes the signed-patch-bound read.
+      await netGit(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+      settled = await stale.approveHoldNoBase(hold, visual.patch, { githubApi, netGit, git, patchIdOfDiff: deps.patchIdOfDiff || va.patchIdOfDiff });
+    }
+    return settled;
+  };
+  // A deepen that still times out in a shallow checkout is answered by GitHub instead. Anything else rethrows.
+  const timedOutShallow = (e) => {
+    if (!(e && e.timedOut && deepen.length)) return false;
+    console.error(`[record-owner-answer] ${first(e)}; asking GitHub instead`);
+    return true;
+  };
   try {
     // Gone from origin = nothing left to ship (the lander's holdSettled reads it the same way). But after an owner
     // yes (BRO-8451: the hold was deleted by a wrong cleanup) a Void would hide that the yes went nowhere: then
@@ -191,26 +213,31 @@ async function voidFacts(issue, text, deps = {}) {
       let onMain;
       if (old) onMain = await stale.cardOnMainSince(issue.identifier, since, { githubApi });
       else {
-        await netGit(['fetch', '--quiet', ...deepen, 'origin', 'main']);
-        const named = new RegExp(`\\b${issue.identifier}(?![0-9])`, 'i');
-        onMain = named.test(git(['log', 'origin/main', `--since=@${since}`, '--format=%s%n%b']));
+        try {
+          await netGit(['fetch', '--quiet', ...deepen, 'origin', 'main']);
+          const named = new RegExp(`\\b${issue.identifier}(?![0-9])`, 'i');
+          onMain = named.test(git(['log', 'origin/main', `--since=@${since}`, '--format=%s%n%b']));
+        } catch (e) {
+          if (!timedOutShallow(e)) throw e;
+          onMain = await stale.cardOnMainSince(issue.identifier, since, { githubApi });
+        }
       }
       return { holdSettled: onMain, holdGone: !onMain, affirmative };
     }
     // BRO-8863: old ask on a shallow clone: GitHub's compare says whether the hold still differs from main.
     if (old && !deps.forceAffirmative) return { holdSettled: await stale.staleHoldSettled(hold, { githubApi, netGit, git }), affirmative };
-    // BRO-9473: an approve is never judged by the unbound compare; it takes the signed-patch-bound read.
-    if (old) {
-      await netGit(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
-      return { holdSettled: await stale.approveHoldNoBase(hold, visual.patch, { githubApi, netGit, git, patchIdOfDiff: deps.patchIdOfDiff || va.patchIdOfDiff }), affirmative };
-    }
-    // BRO-8849: never fetch the hold WITH --shallow-since. A hold forked before the window drags its whole side of
-    // history in (probed: main + hold at 16 hours ran past 280 s; the hold alone at depth 2 takes 16 s), which is what
-    // cancelled three CI runs at the job's 5-minute limit. Main gets the window; the hold gets one parent (depth 2),
-    // enough for changeOnMain to read the hold's own change when it shares no history with main.
+    if (old) return { holdSettled: await viaGithub(), affirmative };
+    // BRO-8849: never fetch the hold WITH --shallow-since: a hold forked before the window drags its whole side of
+    // history in. Main gets the window; the hold gets 20 commits, so a hold of several commits still reaches its branch
+    // point (BRO-10105: at depth 2 the 3-commit BRO-9241 hold had no merge base and read as "not on main").
     if (deepen.length) {
-      await netGit(['fetch', '--quiet', ...deepen, 'origin', 'main']);
-      await netGit(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+      try {
+        await netGit(['fetch', '--quiet', ...deepen, 'origin', 'main']);
+        await netGit(['fetch', '--quiet', '--no-tags', '--filter=blob:none', '--depth=20', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+      } catch (e) {
+        if (!timedOutShallow(e)) throw e;
+        return (await viaGithub()) ? { holdSettled: true, affirmative } : cannotConfirm();
+      }
     } else {
       await netGit(['fetch', '--quiet', 'origin', 'main', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
     }
@@ -227,11 +254,12 @@ async function voidFacts(issue, text, deps = {}) {
     // BRO-9061: this second proof is bound to the card's signed patch. When the whole range is readable, the hold must still
     // BE the signed change (a hold re-pushed with other edits is not what the owner was asked about); when it is not (no merge
     // base), landedSameChange accepts only a tip that is itself the signed patch.
+    let unread = null; // a proof that could not be read (a lazy blob fetch failed), as opposed to one that said no
     if (!settled) {
       try {
         const bound = holdBoundToSignedPatch(`origin/${hold}`, visual.patch, deps);
         if (bound !== false) settled = landedSameChange(`origin/${hold}`, issue.identifier, since, undefined, undefined, { signedPatch: visual.patch || null });
-      } catch { /* a second proof only: its failure leaves the Void refused, as before */ }
+      } catch (e) { if (BLOB_FETCH_FAILED_RE.test(`${e && e.stderr} ${e && e.message}`) || (e && e.code === 'ETIMEDOUT')) unread = e; }
     }
     // BRO-9085: a hold forked before the shallow window shares no merge base with the deepened main, so every local proof
     // above fails closed and says "not on main" for a change that is. Without a merge base, GitHub's compare decides.
@@ -244,9 +272,8 @@ async function voidFacts(issue, text, deps = {}) {
         if (settled) return { holdSettled: true, affirmative };
       }
     }
-    // windowCapped: the search of main was cut at the CI window, so "not found" may only mean "older than the window".
-    const windowCapped = !settled && deepen.length > 0 && va.shallowWindowStart(since) > since - 6 * 3600;
-    return windowCapped ? { holdSettled: settled, affirmative, windowCapped } : { holdSettled: settled, affirmative };
+    if (!settled && unread) return { error: `a proof could not be read (${first(unread)})` };
+    return { holdSettled: settled, affirmative };
   } catch (e) { return { error: first(e) }; }
 }
 

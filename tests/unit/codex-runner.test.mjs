@@ -572,12 +572,14 @@ test('runner pushes of land/codex-* refs skip the session pre-push hook (BRO-528
   for (const p of pushes) assert.ok(p.includes("'--no-verify'"), p);
 });
 
-test('a card the hard stop leaves unjudged goes back without the bounce marker or the REJECT streak (BRO-5287)', () => {
+test('a card the hard stop leaves unjudged goes back outside the REJECT streak, with the note R.outOfTimeBody writes (BRO-5287, BRO-9921)', () => {
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../scripts/codex/daily-runner.js'), 'utf8');
   const start = src.indexOf('if (outOfTime) {');
   assert.ok(start > 0, 'out-of-time path exists');
   const block = src.slice(start, src.indexOf('\n    }\n', start));
-  assert.ok(!block.includes('BOUNCED_MARKER'), 'no 14-day Codex ban for a card nobody judged');
+  // The runner adds no marker of its own: a carry is no bounce, and the plain note is an out-of-time bounce, which
+  // starts no 14-day wait and only counts toward BOUNCE_CAP (codex-throughput-guards.test.mjs).
+  assert.ok(!block.includes('BOUNCED_MARKER') && block.includes('R.outOfTimeBody('), 'no 14-day Codex ban for a card nobody judged');
   assert.ok(block.includes("return 'done'") && start < src.indexOf('stats.rejectStreak ='), 'returns before the REJECT streak update');
 });
 
@@ -992,7 +994,8 @@ test('checkModel: Sonnet only for a small diff outside risky and shared-infrastr
   assert.equal(m([]), 'opus');
   assert.equal(m([{ path: '{scripts/lib => data}/x.json', changed: 2 }]), 'opus', 'a rename hides the real path');
   const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
-  assert.match(src, /'-p', '--model', model,/, 'the check runs on the chosen model');
+  assert.match(src, /'-p', '--model', modelId,/, 'the check runs on the chosen model');
+  assert.match(src, /const modelId = checkModelId\(model\);/, 'as the exact id, never the CLI alias (BRO-9938)');
 });
 
 test('leaveToCodex: the Claude worker leaves fit cards to a live Codex runner, never Urgent, START-NOW or bounced ones', () => {
@@ -1307,13 +1310,22 @@ test('Codex PR lander: unknown authors are told, errors do not count as a verdic
   assert.match(src, /if \(cmd === 'git'\) args = \['-c', 'core\.hooksPath=\/dev\/null', \.\.\.args\]/);
 });
 
-test('AGENTS.md tells Codex cloud tasks to edit in place, not in a side worktree (BRO-5646)', () => {
-  // A cloud task that followed CLAUDE.md's worktree rule showed "no diff", so no Create PR button.
-  const agents = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8');
-  assert.match(agents, /## Codex cloud tasks[^\n]*edit in place/);
-  assert.match(agents, /do not create a git worktree/);
-  // PR #1119: a task that opened its own PR named the branch fix/..., which the lander never sees.
-  assert.match(agents, /name the branch `codex\/<short-slug>`/);
+test('interactive Codex owns authorized releases through verification (BRO-5646, BRO-9929)', () => {
+  const guide = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.doesNotMatch(guide, /Create PR|[“"]Create pull request|name the branch `codex\/|only for Claude sessions|are for Claude sessions/i);
+  assert.match(guide, /assigned checkout/);
+  assert.match(guide, /do not ship read-only/i);
+  assert.match(guide, /only reviewed changes/);
+  assert.match(guide, /worktree/);
+  assert.match(guide, /never open or merge a PR or ask the owner to create, review or merge a PR/i);
+  assert.match(guide, /git push origin HEAD:refs\/heads\/land\/bro-N-<slug>/);
+  assert.match(guide, /never push (?:to )?`?main/i);
+  assert.match(guide, /ship-check/);
+  assert.match(guide, /visual-qa/);
+  assert.match(guide, /follow Land to its verdict/i);
+  assert.match(guide, /failed check, missing permission or access/);
+  assert.match(guide, /verify production/i);
+  assert.match(guide, /unattended/i);
 });
 
 test('Codex PR lander: started comment, verdict detection, typical time, title, site paths (BRO-5646)', async () => {
@@ -1531,8 +1543,10 @@ test('neverLandBlock: the runner lands nothing under .github/ (workflows, shared
   for (const names of [[], null, ['scripts/lib/codex-runner.js', 'src/app/page.tsx'], ['docs/.github/x.md'], ['scripts/github/actions.js'], ['.githubx/workflows/a.yml']]) assert.equal(r.neverLandBlock(names), null, JSON.stringify(names));
   // The runner uses the helper, not its own prefix test, and the prompts tell Codex and its reviewer the same rule.
   const runner = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
-  assert.match(runner, /const barred = R\.neverLandBlock\(names\);/);
-  assert.match(runner, /if \(barred\) return \{ hasDiff: true, blocked: barred \};/);
+  // BRO-9942: commitAttempt asks the automation-hold validator, which keeps neverLandBlock's answer for every path off its list
+  // (tests/unit/codex-automation-hold.test.mjs pins the list, the wording and the off switch).
+  assert.match(runner, /const auto = AH\.automationHoldDecision\(\{ names, patch: [^\n]*files: HOLD_FILES \}\);\n  if \(auto\.kind === 'block'\) return \{ hasDiff: true, blocked: auto\.reason \};/);
+  assert.equal(require('../../scripts/lib/codex-automation-hold.js').automationHoldDecision({ names: ['scripts/a.js', '.github/actions/x/action.yml'] }).reason, r.neverLandBlock(['.github/actions/x/action.yml']));
   assert.doesNotMatch(runner, /startsWith\('\.github\/workflows\/'\)/);
   assert.match(readFileSync(join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8'), /edit anything under \.github\//);
   assert.match(readFileSync(join(ROOT, 'scripts/codex/check-prompt.md'), 'utf8'), /anything under \.github\//);
@@ -1658,7 +1672,9 @@ test('land-check mutex wait: giving up via onWait leaves the held lock alone; th
   assert.throws(() => r.withFileMutex(p, () => {}, { pollMs: 10, onWait: () => { throw new Timeout('x'); } }), Timeout);
   assert.equal(readFileSync(p, 'utf8'), String(process.pid));
   const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
-  assert.match(src, /fitsBeforeHardStop\(landChecksMs\)\) throw new LandWaitTimeout/);
+  // BRO-9921: the wait gives up on what the waiter needs. The land checks by default; the site build passes its own fit.
+  assert.match(src, /const withLandMutex = \(fn, fits = \(\) => fitsBeforeHardStop\(landChecksMs\)\) => \{/);
+  assert.match(src, /if \(!fits\(\)\) throw new LandWaitTimeout/);
   assert.equal((src.match(/instanceof LandWaitTimeout\) \{ outOfTime = 'the land checks'; break; \}/g) || []).length, 3); // BRO-7636: the build-retry path re-runs the land checks too
 });
 
@@ -2025,6 +2041,29 @@ test('blockedParkNote: Codex\'s verdict line is the reason and a later date beco
   assert.equal(parseRecheckAfter(body), Date.parse('2026-11-09T00:00:00Z'), 'the pick\'s recheck-pending hold reads the stamp');
 });
 
+test('ownerStepCardArgs: plain Mac shell steps go to the Mac lane, owner hands stay parked (BRO-9691)', () => {
+  const plain = ['On the Mac, run `node scripts/validate-data.js --strict` to confirm it passes on launchd', 'On the Mac, run node scripts/validate-data.js --strict again, check launchd'];
+  const a = r.ownerStepCardArgs('BRO-9690', 'Worktree gc', plain);
+  assert.ok(a.includes('--dispatch') && a.includes('--mac-only') && !a.includes('--park'));
+  // The Mac lane refuses a card with no safe VERIFY line, so the notes carry one the real gate accepts.
+  assert.ok(require('../../scripts/lib/verify-gate.js').evaluateVerifiability(a[a.indexOf('--notes') + 1], []).cmd);
+  assert.equal(r.splitOwnerSteps(plain).owner.length, 2);
+  for (const keep of ['On the Mac, run node scripts/validate-data.js --strict', 'On the Mac, enter the one-time code, run node scripts/validate-data.js --strict', 'On the Mac, run node scripts/validate-data.js --strict and decide whether to publish', 'On the Mac, run node scripts/validate-data.js --strict then eas submit', 'On the Mac, run the gc script', 'On the Mac, sign in to Xcode', 'On the Mac, log in to App Store Connect', 'Visual approval on the Mac', 'On the Mac, paste the API key', 'On the Mac, enter your password']) {
+    assert.equal(r.isPlainMacStep(keep), false, keep);
+    assert.ok(r.ownerStepCardArgs('BRO-1', 't', [keep]).includes('--park'), keep);
+  }
+  // Two different commands share one VERIFY, so they stay parked; a step naming nothing Mac-only is cloud-fit and no lane would take it.
+  assert.ok(r.ownerStepCardArgs('BRO-1', 't', ['On the Mac, run node scripts/validate-data.js on launchd', 'On the Mac, run node scripts/validate-data.js --strict on launchd']).includes('--park'));
+  assert.equal(r.isPlainMacStep('On the Mac, run node scripts/validate-data.js on launchd'), true);
+  assert.equal(r.isPlainMacStep('On the Mac, run node scripts/validate-data.js --strict on launchd'), true);
+  // The Mac-only word survives the reason truncation, or the Mac drain would call the card cloud-fit.
+  const long = 'On the Mac, run node scripts/validate-data.js ' + 'on the '.repeat(30) + 'launchd';
+  const la = r.ownerStepCardArgs('BRO-1', 't', [long]);
+  if (la.includes('--mac-only')) assert.match(la[la.indexOf('--mac-only') + 1], /launchd/);
+  // One real owner item among Mac items keeps the whole card parked.
+  assert.ok(r.ownerStepCardArgs('BRO-1', 't', [plain[0], 'Visual approval on the Mac']).includes('--park'));
+});
+
 test('splitOwnerSteps: owner/Mac items split to their own parked card, code items stay (BRO-7133)', () => {
   const s = r.splitOwnerSteps(['On the owner\'s Mac, run node --test scripts/lib/x.test.mjs', 'Approve the money-card visuals', 'Add the missing unit test for parseFoo', 'Needs an owner decision on the threshold', 'On the owner\'s Mac, run the smoke test and implement the missing error handling']);
   assert.deepEqual(s.owner, ['On the owner\'s Mac, run node --test scripts/lib/x.test.mjs', 'Approve the money-card visuals']);
@@ -2059,7 +2098,7 @@ test('daily-runner parks a no-change bounce and splits owner steps off a partial
   const src = fs.readFileSync(new URL('../../scripts/codex/daily-runner.js', import.meta.url), 'utf8');
   assert.match(src, /lastHasDiff = c\.hasDiff;/);
   assert.match(src, /if \(R\.parkOnNoChange\(\{ hasDiff: lastHasDiff, landBlocked, refusedClose, bounceClass,[\s\S]{0,700}moveCard\(id, 'Paused', note\)[\s\S]{0,120}moveCard\(id, 'Backlog', note\)/);
-  assert.match(src, /R\.splitOwnerSteps\(remaining\)[\s\S]{0,500}sh\('node', \['scripts\/linear-brain\.js', \.\.\.R\.ownerStepCardArgs\(/);
+  assert.match(src, /R\.splitOwnerSteps\(remaining\)[\s\S]{0,500}R\.ownerStepCardPlans\([\s\S]{0,600}sh\('node', \['scripts\/linear-brain\.js', \.\.\.plan\.args/);
 });
 
 // BRO-7356: "Codex runner: landing cards" came back 3 times in 30 days. Each time the cloud lane's

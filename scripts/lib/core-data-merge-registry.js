@@ -60,7 +60,7 @@ const { mergeOutletRegistry } = require('./merge-outlet-registry');
 const { mergeFeedbackLedger } = require('./merge-feedback-ledger');
 const { mergeBwwRoundupLedger } = require('./merge-bww-roundup-ledger');
 const { mergeCrossShowUrlLedger } = require('./merge-cross-show-url-ledger');
-const { mergeScraperSpendLedger } = require('./merge-scraper-spend-ledger');
+const { mergeScraperSpendLedger, mergeScraperSpendLedgerCapped } = require('./merge-scraper-spend-ledger');
 const { mergeLlmScoringRuns } = require('./merge-llm-scoring-runs');
 const { mergeOwnerEmailLog } = require('./merge-owner-email-log');
 const { mergeCensusRecallTrend } = require('./merge-census-recall-trend');
@@ -77,11 +77,18 @@ const { mergeObVenueCandidates } = require('./merge-ob-venue-candidates');
 const { mergeAlertLedger } = require('./merge-alert-ledger');
 const { mergeAlertDigestQueue } = require('./merge-alert-digest-queue');
 const { mergeAlertRouterAttempts } = require('./merge-alert-router-attempts');
+const { mergeDailyTotalsFile, serializeDailyTotals } = require('./daily-totals-core');
+const {
+  mergeRecoverRatingsState, mergeVerifyAllScoredState, mergeScorePublicSince, mergePruneCandidates,
+  mergeOrphanMarker, mergeGeneratedAt, mergeTimestamped, mergeRunReport,
+  mergeStampText, mergeAppendOnlyLog, mergeRotatingLog,
+} = require('./merge-state-files');
 const { mergeGuardEscalationState } = require('./merge-guard-escalation-state');
 const { mergeBreakerTransitions } = require('./merge-breaker-transitions');
 const { mergeRetiredRecords } = require('./merge-retired-ids');
 const { mergeNewsletterState } = require('./merge-newsletter-state');
 const { mergeTriageItem } = require('./merge-triage-item');
+const { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger, mergeNytCriticsPicks } = require('./merge-newest-stamp');
 const { registryPathMatches } = require('./registry-path-match');
 
 const CORE_DATA_MERGE_REGISTRY = [
@@ -223,10 +230,8 @@ const CORE_DATA_MERGE_REGISTRY = [
   // state" step (same shape as commercial-pending-review.json/BRO-2795,
   // census-recall-trend.jsonl/BRO-2296, and coverage-adversarial-probe-
   // trend.jsonl above). Same merge fn opts into both paths, no new
-  // reconciliation logic needed. (audit/serp-burst-ledger.json and
-  // audit/serp-session-ledger.json, staged in the same step, remain
-  // genuinely unregistered — see the "NOT added, deliberately" block above —
-  // so this alone does not yet make that whole step fallback-eligible.)
+  // reconciliation logic needed. (The SERP ledgers staged in the same step were
+  // registered later, BRO-9712.)
   { file: 'audit/bww-roundup-miss-ledger.jsonl', surface: 'public-repo', status: 'active', merge: mergeBwwRoundupLedger, format: 'jsonl', apiFallbackMerge: true },
   // BRO-6910: every review URL gather-reviews' cross-show URL guard dropped.
   // Multi-writer (parallel gather shards and per-show dispatches all append via
@@ -276,6 +281,57 @@ const CORE_DATA_MERGE_REGISTRY = [
     localReconcile: { mode: 'additions-only', under: 'shows' },
     apiFallbackMerge: true,
   },
+
+  // BRO-9712: multi-writer snapshot state that disqualified the Git Data API
+  // fallback (4 of 8 such push failures, Dec 14-21). Writers: the opening-night
+  // poller (per-show concurrency groups) for the first two, every
+  // rebuild-all-reviews.js caller for the collisions report. Newest stamp wins.
+  // The two SERP ledgers ride the poller's "Commit poller backoff state" step
+  // and stranded the same way; same-day counts take the higher value.
+  // optInReconcile:false: the local rebase path already keeps the run's own copy.
+  ...[
+    ['audit/nyt-spotlight-check.json', mergeNytSpotlightCheck],
+    ['audit/poller-backoff/*.json', mergePollerBackoff],
+    ['audit/cross-show-fingerprint-collisions.json', mergeFingerprintCollisions],
+    ['audit/serp-burst-ledger.json', mergeSerpLedger],
+    ['audit/serp-session-ledger.json', mergeSerpLedger],
+  ].map(([file, merge]) => ({
+    file, surface: 'public-repo', status: 'active', merge, format: 'json',
+    newline: file.endsWith('collisions.json') || file.endsWith('check.json'),
+    optInReconcile: false, apiFallbackMerge: true,
+  })),
+
+  // BRO-9916: the rest of the multi-writer audit state that disqualified the
+  // fallback, plus the files that ride in the same commits. Writers:
+  // exclusion totals / mirror summary / verify-all-scored / orphan markers /
+  // score-public-since / prune candidates / show drift / tour sweep: rebuild-fast
+  // and rebuild-reviews (plus other rebuild callers); recover-ratings state and
+  // report: recover-explicit-ratings.yml and review-refresh.yml; landings:
+  // parallel land.yml runs; last-success: parallel runs of one workflow;
+  // stage-latency: every collector and scorer (still committed apart from data,
+  // see unstage-api-fallback-disqualifiers.js, BRO-9632).
+  // optInReconcile:false: the local rebase path (.gitattributes) is unchanged.
+  ...[
+    ['audit/exclusion-daily-totals.json', mergeDailyTotalsFile, { serialize: serializeDailyTotals }],
+    ['audit/exclusion-mirror-summary.json', mergeGeneratedAt],
+    ['audit/verify-all-scored-state.json', mergeVerifyAllScoredState],
+    ['audit/orphan-unscored-*.json', mergeOrphanMarker],
+    ['audit/score-public-since.json', mergeScorePublicSince],
+    ['audit/mobile-detail-prune-candidates.json', mergePruneCandidates],
+    ['audit/rebuild-show-drift.json', mergeTimestamped],
+    ['audit/tour-sweep.json', mergeGeneratedAt],
+    ['audit/recover-ratings-state.json', mergeRecoverRatingsState, { newline: false }],
+    ['audit/recover-ratings-report.json', mergeRunReport, { newline: false }],
+    ['audit/landings.jsonl', mergeAppendOnlyLog, { format: 'text' }],
+    ['audit/stage-latency.jsonl', mergeRotatingLog, { format: 'text' }],
+    ['audit/pipeline-health/*.last-success', mergeStampText, { format: 'text' }],
+  ].map(([file, merge, extra]) => ({
+    file, surface: 'public-repo', status: 'active', merge, format: 'json', newline: true,
+    optInReconcile: false, apiFallbackMerge: true, ...extra,
+  })),
+
+  // Committed beside nyt-spotlight-check.json by the poller (BRO-9712).
+  { file: 'nyt-critics-picks.json', surface: 'public-repo', status: 'active', merge: mergeNytCriticsPicks, format: 'json', newline: true, optInReconcile: false, apiFallbackMerge: true },
 
   // ── public-repo, apiFallbackSafe entries (task: data-health-check.yml
   // push-race hardening, session 2026-08-22, incident run 32559247279) ──────
@@ -341,6 +397,14 @@ const CORE_DATA_MERGE_REGISTRY = [
   // BRO-3348 widened that from apiFallbackSafe-only: this sentence used to
   // say "only apiFallbackSafe", which had silently stopped matching the
   // runtime disqualifier when BRO-2413 taught it to accept apiFallbackMerge.
+  {
+    file: 'audit/outlet-ground-truth.json',
+    surface: 'public-repo',
+    status: 'single-writer',
+    apiFallbackSafe: true,
+    concurrencyGroup: 'audit-aggregator-gap',
+    verifiedBy: 'BRO-9916: scripts/audit-outlet-ground-truth.js writes this regenerated report; audit-aggregator-gap.yml invokes and stages it and serializes its runs in audit-aggregator-gap.',
+  },
   {
     file: 'audit/health-digest-snapshot.json',
     surface: 'public-repo',
@@ -726,7 +790,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'data-health-check',
-    verifiedBy: '2026-10-04: new file, written only by data-health-check.yml "wrong-article LLM adjudication" step, committed by its "Commit lifetime sweep snapshots" step, group data-health-check.',
+    verifiedBy: '2026-10-04: new file, written only by data-health-check.yml "wrong-article LLM adjudication" step, committed by its "Commit health check audit snapshots" step (BRO-9783: moved from the lifetime-sweep commit), group data-health-check.',
   },
   {
     file: 'audit/missed-broadcasts.json',
@@ -1133,13 +1197,8 @@ const CORE_DATA_MERGE_REGISTRY = [
   // coverage.json (update-mezzanine.yml uses a per-run_id concurrency group
   // BY DESIGN — see that workflow's own comment; a real serializing group
   // would reintroduce the Cats 2026-04-07 dropped-dispatch incident, so this
-  // file stays genuinely concurrent and unregistered) and audit/serp-burst-
-  // ledger.json + audit/serp-session-ledger.json (opening-night-poller.yml's
-  // concurrency group is scoped per-show/market, not global, and the file
-  // itself is a single GLOBAL ledger — scripts/opening-night-poller.js's own
-  // header comment already documents this as an accepted, bounded race
-  // between concurrently-polling shows, not something this registry's
-  // per-workflow-group bar can truthfully claim safe).
+  // file stays genuinely concurrent and unregistered). The two SERP ledgers,
+  // also multi-writer, carry an apiFallbackMerge entry above (BRO-9712).
   {
     file: 'audit/broadway-source-coverage-gaps.json',
     surface: 'public-repo',
@@ -2181,7 +2240,8 @@ const CORE_DATA_MERGE_REGISTRY = [
   // multi-writer (5+ workflows per its own header) — apiFallbackMerge does
   // real per-entry union reconciliation, unlike apiFallbackSafe's fail-closed
   // whole-file overwrite, so multi-writer is not a disqualifier here.
-  { file: 'audit/scraper-spend-ledger.jsonl', surface: 'public-repo', status: 'active', merge: mergeScraperSpendLedger, format: 'jsonl', apiFallbackMerge: true },
+  // BRO-10088: the capped union, so a merge cannot grow the file past GitHub's push limit.
+  { file: 'audit/scraper-spend-ledger.jsonl', surface: 'public-repo', status: 'active', merge: mergeScraperSpendLedgerCapped, format: 'jsonl', apiFallbackMerge: true },
   // BRO-5043 (2026-11-09): the LLM spend meter ledger. Every Gemini/OpenAI
   // caller now writes it, and the jobs that run them stage it inside their
   // existing commit steps, so it must not disqualify those steps' Git Data API

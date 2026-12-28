@@ -1,7 +1,7 @@
 {
   "outletId": "amny",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:38:19.999Z",
+  "generatedAt": "2026-12-27T09:45:48.373Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,11 +16,11 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 123,
-      "not-review": 303,
+      "held": 126,
+      "not-review": 302,
       "held-unmatched": 15,
       "held-alt-url": 3,
-      "gap": 5,
+      "gap": 3,
       "out-of-window": 15,
       "catalog-gap": 6
     },
@@ -29,8 +29,8 @@
       "gap": 1,
       "held": 12
     },
-    "recall": 0.962,
-    "recallWithCatalog": 0.92
+    "recall": 0.977,
+    "recallWithCatalog": 0.935
   },
   "seasons": {
     "2026-27": {
@@ -40,8 +40,8 @@
       "held-alt-url": 1
     },
     "2025-26": {
-      "not-review": 44,
-      "held": 29,
+      "not-review": 43,
+      "held": 30,
       "gap": 2,
       "held-unmatched": 2,
       "out-of-window": 1,
@@ -49,10 +49,9 @@
     },
     "2024-25": {
       "not-review": 59,
-      "held": 25,
+      "held": 26,
       "held-unmatched": 3,
       "catalog-gap": 1,
-      "gap": 1,
       "out-of-window": 2,
       "held-alt-url": 1
     },
@@ -65,9 +64,8 @@
     },
     "2022-23": {
       "not-review": 48,
-      "held": 25,
+      "held": 26,
       "out-of-window": 4,
-      "gap": 1,
       "catalog-gap": 2,
       "held-unmatched": 1,
       "held-alt-url": 1
@@ -86,15 +84,21 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 477,
+    "rowsInWindow": 488,
     "heldExcludedRows": 0,
-    "notEnumerated": 46,
-    "noUrl": 3,
+    "notEnumerated": 52,
+    "noUrl": 5,
     "samples": [
       {
         "showId": "a-dolls-house-2023",
         "url": "https://www.amny.com/entertainment/broadway/jessica-chastain-leads-fresh-bare-broadway-revival-a-dolls-house/",
         "publishDate": "2023-03-09",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-man-for-all-seasons-2008",
+        "url": "http://www.amny.com/entertainment/am-man1008,0,7431943.story",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -104,14 +108,20 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "a-tale-of-two-cities-2008",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
+      },
+      {
         "showId": "a-time-to-kill-2013",
         "url": "https://www.amny.com/urbanite-1.812039/theater-review-a-time-to-kill-2-1-2-stars-1.6288014",
         "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "an-act-of-god-2016",
-        "url": "http://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.10484615",
+        "showId": "an-act-of-god-2015",
+        "url": "https://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.10484615",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -140,6 +150,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "bye-bye-birdie-2009",
+        "url": "http://www.onoffbroadway.com/2009/10/bye-bye-birdie.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "caroline-or-change-2021",
         "url": "https://www.amny.com/entertainment/broadway/review-caroline-or-change-makes-timely-return-to-broadway/",
         "publishDate": "2021-10-27",
@@ -161,6 +177,12 @@
         "showId": "death-of-a-salesman-2026",
         "url": "https://www.amny.com/entertainment/nathan-lane-electrifies-in-death-of-a-salesman/",
         "publishDate": "2026-04-09",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "desire-under-the-elms-2009",
+        "url": "https://weblogs.amny.com/entertainment/stage/blog/2009/04/theater_review_of_desire_under_1.html",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -266,6 +288,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "next-to-normal-2009",
+        "url": "http://weblogs.amny.com/entertainment/stage/blog/2009/04/theater_review_of_next_to_norm.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "oh-mary-2024",
         "url": "https://www.amny.com/entertainment/broadway/oh-mary-broadway-cole-escola/",
         "publishDate": "2024-12-08",
@@ -284,6 +312,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "pal-joey-2008",
+        "url": "https://weblogs.amny.com/entertainment/stage/blog/2008/12/theater_review_of_pal_joey.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "parade-2023",
         "url": "https://www.amny.com/entertainment/broadway/parade-triumphs-in-broadway-revival/",
         "publishDate": "2023-03-16",
@@ -293,42 +327,6 @@
         "showId": "paranormal-activity-2026",
         "url": "https://www.amny.com/entertainment/broadway/review-paranormal-activity/",
         "publishDate": "2026-08-25",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "pirates-the-penzance-musical-2025",
-        "url": "https://www.amny.com/entertainment/broadway/review-pirates-the-penzance-musical/",
-        "publishDate": "2025-04-25",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "rain-2010",
-        "url": "https://www.amny.com/urbanite-1.812039/rain-not-such-a-fab-four-1.2404286",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "runaways-1978",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
-        "showId": "schmigadoon-2026",
-        "url": "https://www.amny.com/entertainment/review-schmigadoon-broadway-joke-wears-thin/",
-        "publishDate": "2026-04-20",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "soul-doctor-2013",
-        "url": "https://www.amny.com/urbanite-1.812039/theater-review-soul-doctor-2-stars-1.5901028",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-gershwins-porgy-and-bess-2012",
-        "url": "https://www.amny.com/urbanite-1.812039/theater-review-the-gershwins-porgy-and-bess-4-stars-1.3448772",
-        "publishDate": null,
         "why": "not-enumerated"
       }
     ]
@@ -359,30 +357,6 @@
       ]
     },
     {
-      "url": "https://www.amny.com/entertainment/theater/review-urinetown-city-center-encores/",
-      "headline": "Review | ‘Urinetown’ revival at City Center springs a leak",
-      "publishDate": "2025-02-09",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "urinetown-off-broadway-2025"
-      ],
-      "outOfWindow": [
-        "urinetown-2001"
-      ]
-    },
-    {
-      "url": "https://www.amny.com/entertainment/theater/new-york-new-york-goes-round-and-round/",
-      "headline": "Review | ‘New York, New York’ goes round and round",
-      "publishDate": "2023-04-26",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "new-york-new-york-2023"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.amny.com/entertainment/broadway/review-macbeth-hits-broadway-with-daniel-craig-and-weird-direction/",
       "headline": "Review | ‘Macbeth’ hits Broadway with Daniel Craig and weird direction",
       "publishDate": "2022-04-29",
@@ -399,7 +373,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     }
   ],

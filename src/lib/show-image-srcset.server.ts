@@ -14,13 +14,14 @@ export function getServerImageSrcSet(url: string | undefined | null): string {
   if (cdn) return cdn;
   // Card data carries ?v=<hash> (BRO-6197); the variant regexes want the bare path.
   const bare = url.split('?')[0];
-  const variant = getShowImageVariantUrl(bare);
+  const variant = getShowImageVariantUrl(bare).split('?')[0];
   if (!variant || !siteImageExists(variant)) return '';
   return getShowImageSrcSet(bare)
     .split(', ')
     .map(part => {
       const [u, w] = part.split(' ');
-      return `${versionedImagePath(u)} ${w}`;
+      // The manifest is keyed by bare path and adds each file's own ?v=.
+      return `${versionedImagePath(u.split('?')[0])} ${w}`;
     })
     .join(', ');
 }

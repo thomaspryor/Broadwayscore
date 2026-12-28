@@ -9,6 +9,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture: showsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+process.on('exit', showsFixture([])); // BRO-8107: never the live show list; each test passes its own shows
 const ow = require('../../scripts/lib/outlet-opening-window.js');
 const poller = require('../../scripts/outlet-listing-poller.js');
 const { pageConfirmsShow } = require('../../scripts/lib/outlet-listing-helpers.js');
@@ -80,4 +82,30 @@ test('the daily run keeps reading the census for Everything Theatre (closed runs
 test('a same-house rival with a compound venue ("/Main Stage") does not void an unnamed venue', () => {
   const r = { ...tartuffe, venue: 'Marylebone Theatre/Main Stage' };
   assert.equal(pageConfirmsShow(page('Speculations, a new play at the Marylebone Theatre.'), speculations, { otherShows: [speculations, r] }), true);
+});
+
+// Two real reviews the page check refused without a word (found replaying the outlet's 97 posts of Nov-Dec 2026): the page
+// names no credit on file and writes the house short. The headline names show and house, so the title on the page is enough.
+const { decideFiling } = require('../../scripts/lib/outlet-item-filing.js');
+const filedFromHeadline = async (show, headline, publishDate, others = []) => {
+  const seen = [];
+  await decideFiling({ url: 'https://everything-theatre.co.uk/2026/12/review-x/', headline, publishDate }, {
+    outletId: 'everything-theatre', outletCfg: poller.WP_API_CONFIG['everything-theatre'], win: true, activeShows: [show, ...others], feedPool: [show, ...others], liveShows: [show, ...others], allShows: [show, ...others],
+    now: Date.parse(publishDate) + 86400000, log() {}, confirm: async (u, c, s, o) => { seen.push([c.map((x) => x.show.id), (o || s).titleOnly]); return []; },
+  });
+  return seen;
+};
+const orlando = { id: 'orlando-off-west-end-2026', title: 'Orlando: A Pornobiography', venue: 'New Diorama Theatre', category: 'off-west-end', previewsStartDate: '2026-11-10', openingDate: '2026-11-10', closingDate: '2026-12-12', status: 'open' };
+const nutcracker = { id: 'nutcracker-west-end-2026', title: 'Nutcracker', venue: 'London Coliseum', category: 'west-end', previewsStartDate: '2026-12-17', openingDate: null, closingDate: '2027-01-10', status: 'open', cast: [{ name: 'Someone Unnamed' }] };
+
+test('a "Review: <Title>, <House>" headline needs only the title on the page (Orlando, Nutcracker)', async () => {
+  for (const [show, headline, date] of [[orlando, 'Review: Orlando: A Pornobiography, New Diorama', '2026-11-20'], [nutcracker, 'Review: Nutcracker, London Coliseum', '2026-12-24']]) {
+    const [[ids, titleOnly]] = await filedFromHeadline(show, headline, date);
+    assert.deepEqual(ids, [show.id]);
+    assert.equal(titleOnly(show), true, headline);
+  }
+});
+
+test('another house keeps the full page check (Stick Man and Cinderella in Sheffield)', async () => {
+  for (const [, titleOnly] of await filedFromHeadline(nutcracker, 'Review: Nutcracker, Sheffield Lyceum', '2026-12-24')) assert.ok(!titleOnly || !titleOnly(nutcracker));
 });

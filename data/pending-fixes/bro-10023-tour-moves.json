@@ -1,0 +1,311 @@
+{
+  "issueNumber": "bro-10023-tour-moves",
+  "planId": "fb9f4c38-00f3-4196-99d6-08051cae77d6",
+  "status": "partial",
+  "createdAt": "2026-12-27T23:05:34.802Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Move reviews of UK tour stops from five London pages to their tour pages",
+    "steps": [
+      "Reviewed 2026-06-25 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Second copy of the same British Theatre Guide review; travels with it so it cannot resurface on the London page",
+      "Reviewed 2026-06-17 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-06-17 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-06-24 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-06-24 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-23 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-15 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-06-24 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-08 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page",
+      "Second copy of the same Reviews Hub URL (already marked duplicateOf the copy that moves); left behind it would count again for London",
+      "Review of the tour at Richmond Theatre, 2026-05-20",
+      "Review of the tour at the Theatre Royal, Glasgow, 2026-11-11",
+      "Review of the tour at Birmingham Hippodrome, 2026-05-14",
+      "Review of the tour at Bristol Old Vic, 2024-01-12"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/a-youngish-perspective--steffan-eldridge.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/a-youngish-perspective--steffan-eldridge.json",
+        "description": "Reviewed 2026-06-25 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/all-that-dazzles-uk--sam-admin.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/all-that-dazzles-uk--sam-admin.json",
+        "description": "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/british-theatre--velda-harris.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/british-theatre--velda-harris.json",
+        "description": "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/british-theatre-guide--velda-harris.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/british-theatre-guide--velda-harris.json",
+        "description": "Second copy of the same British Theatre Guide review; travels with it so it cannot resurface on the London page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/cheeky-little-matinee--cheekylittlematinee.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/cheeky-little-matinee--cheekylittlematinee.json",
+        "description": "Reviewed 2026-06-17 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/east-midlands-theatre--unknown.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/east-midlands-theatre--unknown.json",
+        "description": "Reviewed 2026-06-17 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/fairypoweredproductions--sal-e-marino.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/fairypoweredproductions--sal-e-marino.json",
+        "description": "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/harry-theatre-life--harry-brogan.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/harry-theatre-life--harry-brogan.json",
+        "description": "Reviewed 2026-06-24 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/jadar--jay-darcy.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/jadar--jay-darcy.json",
+        "description": "Reviewed 2026-06-24 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/north-west-end--natalia-prucnal.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/north-west-end--natalia-prucnal.json",
+        "description": "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/nowthenmagazine--unknown.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/nowthenmagazine--unknown.json",
+        "description": "Reviewed 2026-07-23 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/on-magazine--clare-jenkins.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/on-magazine--clare-jenkins.json",
+        "description": "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/pinkprincetheatre--neill-kovacic-clarke.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/pinkprincetheatre--neill-kovacic-clarke.json",
+        "description": "Reviewed 2026-07-15 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/quays-life--carmel-thomason.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/quays-life--carmel-thomason.json",
+        "description": "Reviewed 2026-06-24 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/the-bucks-herald--shahnaz-shiny-hussain.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/the-bucks-herald--shahnaz-shiny-hussain.json",
+        "description": "Reviewed 2026-07-08 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-car-man-off-west-end-2026/thereviewshub--the-reviews-hub-london.json",
+        "destPath": "the-car-man-uk-tour-regional-2026/thereviewshub--the-reviews-hub-london.json",
+        "description": "Reviewed 2026-07-22 on the 2026 tour, before the Sadler's Wells stop opened on 2026-07-28: belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-car-man-off-west-end-2026/thereviewshub--the-reviews-hub.json",
+        "description": "Second copy of the same Reviews Hub URL (already marked duplicateOf the copy that moves); left behind it would count again for London"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-spy-who-came-in-from-the-cold-west-end-2025/loureviews--louise-penn.json",
+        "destPath": "the-spy-who-came-in-from-the-cold-uk-tour-regional-2026/loureviews--louise-penn.json",
+        "description": "Review of the tour at Richmond Theatre, 2026-05-20"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "operation-mincemeat-west-end-2024/thereviewshub--lauren-humphreys.json",
+        "destPath": "operation-mincemeat-uk-tour-regional-2026/thereviewshub--lauren-humphreys.json",
+        "description": "Review of the tour at the Theatre Royal, Glasgow, 2026-11-11"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mamma-mia-west-end-2021/thereviewshub--kirstie-e.json",
+        "destPath": "mamma-mia-uk-tour-regional-2025/thereviewshub--kirstie-e.json",
+        "description": "Review of the tour at Birmingham Hippodrome, 2026-05-14"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "metamorphosis-off-west-end-2024/british-theatre--joan-phillips.json",
+        "destPath": "metamorphosis-uk-tour-regional-2023/british-theatre--joan-phillips.json",
+        "description": "Review of the tour at Bristol Old Vic, 2024-01-12"
+      }
+    ]
+  },
+  "executedAt": "2026-12-28T00:12:13.756Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/a-youngish-perspective--steffan-eldridge.json → the-car-man-uk-tour-regional-2026/a-youngish-perspective--steffan-eldridge.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/all-that-dazzles-uk--sam-admin.json → the-car-man-uk-tour-regional-2026/all-that-dazzles-uk--sam-admin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/british-theatre--velda-harris.json → the-car-man-uk-tour-regional-2026/british-theatre--velda-harris.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/british-theatre-guide--velda-harris.json → the-car-man-uk-tour-regional-2026/british-theatre-guide--velda-harris.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/cheeky-little-matinee--cheekylittlematinee.json → the-car-man-uk-tour-regional-2026/cheeky-little-matinee--cheekylittlematinee.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": false,
+      "reason": "Source not found: the-car-man-off-west-end-2026/east-midlands-theatre--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/fairypoweredproductions--sal-e-marino.json → the-car-man-uk-tour-regional-2026/fairypoweredproductions--sal-e-marino.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/harry-theatre-life--harry-brogan.json → the-car-man-uk-tour-regional-2026/harry-theatre-life--harry-brogan.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/jadar--jay-darcy.json → the-car-man-uk-tour-regional-2026/jadar--jay-darcy.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/north-west-end--natalia-prucnal.json → the-car-man-uk-tour-regional-2026/north-west-end--natalia-prucnal.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/nowthenmagazine--unknown.json → the-car-man-uk-tour-regional-2026/nowthenmagazine--unknown.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/on-magazine--clare-jenkins.json → the-car-man-uk-tour-regional-2026/on-magazine--clare-jenkins.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/pinkprincetheatre--neill-kovacic-clarke.json → the-car-man-uk-tour-regional-2026/pinkprincetheatre--neill-kovacic-clarke.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/quays-life--carmel-thomason.json → the-car-man-uk-tour-regional-2026/quays-life--carmel-thomason.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/the-bucks-herald--shahnaz-shiny-hussain.json → the-car-man-uk-tour-regional-2026/the-bucks-herald--shahnaz-shiny-hussain.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/thereviewshub--the-reviews-hub-london.json → the-car-man-uk-tour-regional-2026/thereviewshub--the-reviews-hub-london.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-car-man-off-west-end-2026/thereviewshub--the-reviews-hub.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-spy-who-came-in-from-the-cold-west-end-2025/loureviews--louise-penn.json → the-spy-who-came-in-from-the-cold-uk-tour-regional-2026/loureviews--louise-penn.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": false,
+      "reason": "Source not found: operation-mincemeat-west-end-2024/thereviewshub--lauren-humphreys.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": false,
+      "reason": "Source not found: mamma-mia-west-end-2021/thereviewshub--kirstie-e.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved metamorphosis-off-west-end-2024/british-theatre--joan-phillips.json → metamorphosis-uk-tour-regional-2023/british-theatre--joan-phillips.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

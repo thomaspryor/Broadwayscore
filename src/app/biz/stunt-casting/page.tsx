@@ -20,6 +20,7 @@ import { BASE_URL, generateBreadcrumbSchema } from '@/lib/seo';
 import { bizOgImage } from '@/lib/biz-og';
 import BizHeader from '@/components/biz/BizHeader';
 import { seasonStartIso } from '../../../../scripts/lib/broadway-season-start';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 type Fame = 'screen' | 'music' | 'other' | 'stage' | 'none';
 type Headliner = { name: string; fame: Fame; knownFor: string };
@@ -258,7 +259,7 @@ export default function StuntCastingPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }} />
       <div className="min-h-screen bg-surface">
         <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
           <Link href={parent.href} className="inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4">

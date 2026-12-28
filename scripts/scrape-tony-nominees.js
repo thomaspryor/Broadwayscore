@@ -15,6 +15,7 @@
  *   --show=ID    Process a single show by ID (ignores checkpoint)
  *   --year=YYYY  Only process shows from a specific Tony season year
  */
+require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');
 const path = require('path');

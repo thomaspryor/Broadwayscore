@@ -134,3 +134,62 @@ test('the same URL flagged on two different-title hosts (a roundup) stays two or
   const j = { wrongProduction: true, publishDate: '2025-10-30', outletId: 'o', url: 'https://a.com/fall-roundup' };
   assert.equal(L.findOrphans([[a.id, 'o--x.json', j], [b.id, 'o--x.json', j]], [a, b], {}, nowG).length, 2);
 });
+
+// BRO-10035: a London run whose reviews are parked on a later Broadway page, years back.
+const hostE = { id: 'act-2016', title: 'Act of Mercy', category: 'broadway', previewsStartDate: '2016-05-01', openingDate: '2016-06-01', closingDate: '2016-09-01' };
+const outletsE = Object.fromEntries(['guardian', 'telegraph', 'thestage', 'times-uk'].map((o) => [o, { region: 'uk' }]));
+const parkedE = (n = 4, extra = {}) => ['guardian', 'telegraph', 'thestage', 'times-uk'].slice(0, n).map((o, i) => [hostE.id, `${o}--c${i}.json`,
+  { wrongProduction: true, outletId: o, publishDate: `2013-10-1${i}`, wrongProductionNote: `Cross-market: London outlet "${o}" reviewing broadway show`, url: `https://${o}.co.uk/2013-${i}`, ...extra }]);
+const nowE = Date.parse('2026-12-27');
+const openE = (recs, shows, verdicts = []) => L.unsettledEarlierRuns(L.findEarlierRunOrphans(recs, shows, outletsE, nowE), verdicts);
+
+test('BRO-10035: a 2013 run with no page is raised by the all-years pass and missed by the two-year gate', () => {
+  assert.equal(L.findOrphans(parkedE(), [hostE], outletsE, nowE).length, 0, 'the old gate cannot see it');
+  const open = openE(parkedE(), [hostE]);
+  assert.equal(open.length, 1);
+  assert.equal(open[0].count, 4);
+  assert.equal(openE(parkedE(3), [hostE]).length, 0, 'three outlets stay quiet');
+});
+
+test('BRO-10035: a page, a shared earlier run or a verdict settles it; an unshared earlier run does not', () => {
+  const page = { id: 'act-we-2013', title: 'Act of Mercy', category: 'west-end', openingDate: '2013-10-09', closingDate: '2013-12-01' };
+  assert.equal(openE(parkedE(), [hostE, page]).length, 0);
+  const run = { openingDate: '2013-10-09', closingDate: '2013-12-01', venue: 'Donmar Warehouse' };
+  assert.equal(openE(parkedE(), [{ ...hostE, priorRuns: [run] }]).length, 0);
+  assert.equal(openE(parkedE(), [{ ...hostE, priorRuns: [{ ...run, inheritReviews: false }] }]).length, 1);
+  const key = openE(parkedE(), [hostE])[0].key;
+  assert.equal(openE(parkedE(), [hostE], [{ key, from: '2013-10-01', to: '2013-10-20', verdict: 'tour', reason: 'x' }]).length, 0);
+  assert.equal(openE(parkedE(), [hostE], [{ key, from: '2010-10-01', to: '2010-10-20', verdict: 'tour', reason: 'x' }]).length, 1, 'a verdict on another year does not hide it');
+});
+
+test('BRO-10035: tour, fringe and pre-2010 London notes are not raised', () => {
+  assert.equal(openE(parkedE(4, { wrongProductionNote: 'UK tour review' }), [hostE]).length, 0);
+  assert.equal(openE(parkedE().map(([a, f, j], i) => [a, f, { ...j, publishDate: `2008-10-1${i}` }]), [hostE]).length, 0);
+});
+
+test('BRO-10035: "2:22 - A Ghost Story" keeps its whole title as the key', () => {
+  assert.equal(L.normTitle('2:22 - A Ghost Story'), '222aghoststory');
+  assert.equal(L.normTitle('Oliver! - The Musical'), 'oliver');
+});
+
+test('BRO-10035: a malformed verdict row is reported, a good one is not', () => {
+  const good = { key: 'act|west-end', from: '2013-10-01', to: '2013-10-20', verdict: 'covered', reason: 'x' };
+  assert.deepEqual(L.verdictProblems([good]), []);
+  for (const bad of [{ ...good, key: 'Act|west-end' }, { ...good, from: '2014-01-01' }, { ...good, to: 'soon' }, { ...good, reason: '' }]) assert.equal(L.verdictProblems([good, bad]).length, 1);
+  assert.equal(L.verdictProblems(undefined).length, 1);
+});
+
+test('BRO-10035: a Broadway run on at the same time does not hide a London one', () => {
+  const bway = { id: 'act-bway-2013', title: 'Act of Mercy', category: 'broadway', openingDate: '2013-10-09', closingDate: '2013-12-01' };
+  assert.equal(openE(parkedE(), [hostE, bway]).length, 1);
+  assert.equal(openE(parkedE(), [hostE, { ...bway, category: 'west-end' }]).length, 0);
+});
+
+test('BRO-10035: a run whose reviews were only rejected by the scorer, never flagged, is raised too', () => {
+  const rejected = parkedE().map(([a, f, j]) => [a, f, { ...j, wrongProduction: undefined, wrongProductionNote: undefined, rejectionReason: 'wrong_production', rejectedAt: '2026-02-05T01:29:07.264Z', fullText: 'A real review. '.repeat(60) }]);
+  assert.equal(openE(rejected, [hostE]).length, 1);
+  assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, rejectionReason: 'not_a_review' }]), [hostE]).length, 0);
+  assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, rejectionReasoning: 'claude: this is the UK tour, not the run on this page' }]), [hostE]).length, 0, 'a tour named only in the rejection');
+  assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, rejectionReasoning: 'claude: a tour de force at the Donmar, not this page' }]), [hostE]).length, 1);
+  assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, wrongProductionOverride: true }]), [hostE]).length, 0, 'a cleared verdict means the review is live here');
+});

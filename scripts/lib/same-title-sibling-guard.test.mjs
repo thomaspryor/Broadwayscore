@@ -77,3 +77,16 @@ test('BRO-9342 review: short venue, own cast, one-off place and prior-run link d
   assert.equal(findSameTitleSiblingMismatch(pad("Matthew Bourne's Cinderella at Sadler's Wells."), LYRIC, [LYRIC, transfer]), null, 'sibling declares the return');
 });
 
+
+// 2026-12-27: the Telegraph's French & Saunders review ("at the Palladium", never "London Palladium")
+// went live under the Lyric Hammersmith panto and moved its score.
+test('a sibling venue named without its city still counts ("the Palladium")', () => {
+  const t = pad('On the strength of their turns as the Ugly Sisters at the Palladium, they still have their old charm.');
+  const r = findSameTitleSiblingMismatch(t, LYRIC, [LYRIC, PALLADIUM]);
+  assert.equal(r && r.routeTo, 'cinderella-palladium');
+  // The Palladium show itself is never flagged by its own short name.
+  assert.equal(findSameTitleSiblingMismatch(t, PALLADIUM, [LYRIC, PALLADIUM]), null);
+  // "London Theatre" minus the city is a common noun, not evidence.
+  const generic = { ...PALLADIUM, id: 'generic', venue: 'London Theatre' };
+  assert.equal(findSameTitleSiblingMismatch(pad('A lively evening at the theatre for all the family.'), LYRIC, [LYRIC, generic]), null);
+});

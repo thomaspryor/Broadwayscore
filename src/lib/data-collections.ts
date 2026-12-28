@@ -31,6 +31,8 @@ export interface CollectionList {
   addedAt?: string;
   /** Found and added by the daily discover-collection-lists job. */
   autoAdded?: boolean;
+  /** One outlet's team list, each pick from a different staff member; counts half (owner 2026-12-22). */
+  staff?: boolean;
   entries: CollectionEntry[];
 }
 
@@ -53,6 +55,8 @@ export interface CollectionTallyRow {
   /** Saved art for a row with no show page (public/images/collections/, BRO-9357). */
   image: string | null;
   count: number;
+  criticCount: number;
+  staffCount: number;
   /** List points: ranked No. 1 = 10 down to 1, unranked pick = 5.5 (scripts/lib/collection-tally.js). */
   points: number;
   listIds: string[];
@@ -67,6 +71,8 @@ export interface CollectionTally {
   /** Rows sharing the top count (1 = a clear No. 1). */
   tiedAtTop: number;
   listCount: number;
+  criticListCount: number;
+  staffListCount: number;
   outletCount: number;
   showCount: number;
 }

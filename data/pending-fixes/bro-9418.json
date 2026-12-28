@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-9418",
+  "planId": "a07c2824-ef42-4667-8682-bfc78e7aef48",
+  "status": "applied",
+  "createdAt": "2026-12-28T01:09:12.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9418: cut leaked <img> markup (srcset, data-attachment-id) from about 327 stored review texts, in place",
+    "steps": [
+      "Run strip-leaked-img-markup.js over the review texts. Only image tag markup leaves; scores, flags and every other field stay and no rescore is queued. No review text in this plan."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Cut leaked <img> markup from stored texts (327 rows on 2026-12-28; refuses above 345). Undo: revert the private-repo commit.",
+        "script": "strip-leaked-img-markup.js",
+        "args": "--apply --max=345"
+      }
+    ]
+  },
+  "executedAt": "2026-12-28T02:47:47.559Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-leaked-img-markup.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}

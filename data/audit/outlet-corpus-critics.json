@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-21T09:01:05.063Z",
+ "generatedAt": "2026-12-28T10:04:03.379Z",
  "_comment": "BRO-6947: written by scripts/audit-printed-byline-conflicts.js --cache-out. Critics the review corpus files at each outlet (3+ files, 2+ shows). Read by collect-review-texts.js step 1B-v. Names only.",
  "outlets": {
   "12thnight": [
@@ -17,15 +17,25 @@
    "Helen Shaw"
   ],
   "a-younger-theatre": [
-   "Dan Rubins"
+   "Gabriel Wilding",
+   "Jessica Handscomb",
+   "Dan Rubins",
+   "Farah Najib",
+   "Grace Patrick",
+   "Sebastian Calver",
+   "Andrew Houghton",
+   "Madeline Lee"
   ],
   "a-youngish-perspective": [
-   "Lucy Holz",
    "Mark Lloyd",
+   "Lucy Holz",
    "Ke Meng",
    "Antonia Constantin",
    "Ben Breen",
+   "Alex Ansdell",
    "Beatriz Do",
+   "Chen X",
+   "Lucy Boardman",
    "Steffan Eldridge",
    "Tabitha James"
   ],
@@ -53,7 +63,10 @@
   "afridiziak-theatre-news": [
    "Mark Arbouine",
    "Althyr Pivatto",
-   "Christina Nicole"
+   "Christina Nicole",
+   "Mike Scott-Harding",
+   "Nicole V Sylvester",
+   "Sophia Jackson"
   ],
   "age": [
    "Thuy On"
@@ -71,22 +84,27 @@
    "Katherine Kiessling"
   ],
   "all-that-dazzles-uk": [
-   "All That Dazzles",
    "Daz Gale",
    "Sam Waite",
-   "Seth Wilby",
-   "Ruth Sealey",
-   "Sam Woodward",
-   "Raphael Kohn",
-   "Hywel Farrow-Wilton",
-   "Jack McCabe",
-   "Phil McCullough",
-   "Harry Bower",
-   "Cat Wiltshire",
+   "All That Dazzles",
    "Rosie Holmes",
-   "Dan Sinclair",
+   "Raphael Kohn",
+   "Ruth Sealey",
+   "Harry Bower",
+   "Sam Woodward",
+   "Seth Wilby",
+   "Phil McCullough",
+   "Dan Ghigeanu",
+   "Hywel Farrow-Wilton",
+   "Cat Wiltshire",
+   "Jack McCabe",
+   "Sophie Wilby",
+   "Clancy Haynes",
    "Lily Melhuish",
    "Molly Gulvin",
+   "Dan Sinclair",
+   "Izzy Tierney",
+   "Matthew Plampton",
    "Stephen Gilchrist"
   ],
   "allabouttheatreuk": [
@@ -99,6 +117,9 @@
    "Allie Bugajski",
    "Alexis Bugajski"
   ],
+  "allthingstheatre": [
+   "Tom Hollins"
+  ],
   "america-magazine": [
    "Rob Weinert-Kendt"
   ],
@@ -107,6 +128,9 @@
   ],
   "amny": [
    "Matt Windman"
+  ],
+  "amsterdamnews": [
+   "Linda Armstrong"
   ],
   "andrew-j-stillman": [
    "Andrew J. Stillman"
@@ -118,7 +142,8 @@
    "Mark Kennedy",
    "Michael Kuchwara",
    "Jennifer Farrar",
-   "Jocelyn Noveck"
+   "Jocelyn Noveck",
+   "Peter Santilli"
   ],
   "arbuturian": [
    "Rebecca Buchanan"
@@ -130,6 +155,7 @@
    "Frank Meccia",
    "Alan Bresloff",
    "Jacob Davis",
+   "Paul Lisnek",
    "Wayne Mell"
   ],
   "arts-knoxville": [
@@ -141,23 +167,27 @@
   ],
   "artsdesk": [
    "Aleks Sierz",
+   "Gary Naylor",
    "Helen Hawkins",
    "Matt Wolf",
-   "Gary Naylor",
    "Rachel Halliburton",
-   "Demetrios Matheou",
    "Marianka Swain",
-   "Heather Neill",
+   "Demetrios Matheou",
    "David Nice",
-   "Mert Dilek",
+   "Heather Neill",
    "Tom Birchenough",
-   "Laura De Lisle",
    "Veronica Lee",
+   "Mert Dilek",
+   "Laura De Lisle",
+   "Jenny Gilbert",
    "Jane Edwardes",
-   "Adam Sweeting",
-   "David Benedict",
    "Ismene Brown",
-   "Jenny Gilbert"
+   "Sam Marlowe",
+   "David Benedict",
+   "Saskia Baron",
+   "Adam Sweeting",
+   "David Kettle",
+   "Tom Teodorczuk"
   ],
   "artsfuse": [
    "Christopher Caggiano",
@@ -193,14 +223,16 @@
   ],
   "bachtrack": [
    "Susan Stempleski",
+   "David Karlin",
+   "Graham Watts",
    "Robert Levine",
-   "David Karlin"
+   "Mark Pullinger"
   ],
   "backstage": [
    "Erik Haagensen",
    "David Sheward",
-   "Casey Mink",
-   "Suzy Evans"
+   "Suzy Evans",
+   "Casey Mink"
   ],
   "backstage-barbie": [
    "BackStage Barbie"
@@ -222,8 +254,8 @@
    "Phil Willmott"
   ],
   "blogcritics": [
-   "Carole Di Tosti",
-   "Jon Sobel"
+   "Jon Sobel",
+   "Carole Di Tosti"
   ],
   "bloomberg": [
    "Jeremy Gerard",
@@ -239,8 +271,9 @@
   ],
   "boston-globe": [
    "Don Aucoin",
-   "Garrett M. Graff",
-   "Joanne Chang"
+   "Alyssa Vaughn",
+   "Chris Vognar",
+   "Terry Byrne"
   ],
   "boston-herald": [
    "Jed Gottlieb",
@@ -251,43 +284,54 @@
   ],
   "british-theatre": [
    "Howard Loxton",
-   "Keith Mckenna",
    "Philip Fisher",
+   "Keith Mckenna",
    "Vera Liber",
    "David Chadderton",
+   "Sandra Giorgetti",
    "Donald C Stewart",
    "Rebecca Clifton",
-   "Sandra Giorgetti",
-   "Robert Tanitch",
    "Rachel Nouchi",
-   "Andrew Cowie",
    "Amy Yorston",
+   "Robert Tanitch",
+   "Andrew Cowie",
    "Colin Davison",
    "Mark Love-Smith",
-   "David Cunningham",
-   "Sheila Connor",
+   "Mary Beer",
    "Shiroma Silva",
+   "Tim Fox",
+   "David Cunningham",
+   "James Ballands",
    "Velda Harris",
+   "Anna Ambelez",
+   "Karen Bussell",
+   "Sheila Connor",
    "Zia Trench",
    "Anita-Marguerite Butler",
    "Graeme Strachan",
-   "James Ballands",
-   "Mary Beer",
-   "Tim Fox",
-   "Chris Holmes"
+   "Rachael Birtwistle",
+   "Simon Sladen",
+   "Anita Butler",
+   "Chris Holmes",
+   "David Woodward",
+   "Joan Phillips",
+   "Steve Orme"
   ],
   "britishtheatrecom": [
    "Paul T Davies",
    "Stephen Collins",
    "Douglas Mayo",
    "Mark Ludmon",
-   "Susan Novak",
    "Julian Eaves",
+   "Susan Novak",
    "Tim Hochstrasser",
-   "Matthew Lunn",
    "Libby Purves",
-   "Paul T. Davies",
-   "Sophie Adnitt"
+   "Sophie Adnitt",
+   "Matthew Lunn",
+   "Danny Coleman-Cooke",
+   "Ray Rackham",
+   "Helena Payne",
+   "Paul T. Davies"
   ],
   "broadway-and-me": [
    "Janice C. Simpson"
@@ -323,49 +367,56 @@
   ],
   "broadwayworld": [
    "Michael Dale",
-   "Rachel Weinberg",
    "Cindy Marcolina",
    "Aliya Al-Hassan",
+   "Rachel Weinberg",
    "Alexander Cohen",
    "Gary Naylor",
    "Clementine Scott",
+   "Franco Milazzo",
    "ErinMarie Reiter",
    "Tina St. Angelo Wetzel",
-   "Franco Milazzo",
-   "Angela Lin",
-   "R. Scott Reedy",
-   "Zac Thriffiley",
    "Debbie Gilpin",
+   "R. Scott Reedy",
+   "Angela Lin",
+   "Katie Kirkpatrick",
+   "Zac Thriffiley",
+   "Marianka Swain",
+   "Natalie O'Donoghue",
    "Richard Sasanow",
    "Jared Fessler",
-   "Natalie O'Donoghue",
-   "Emily Werner",
    "Steve Murray",
-   "Evan Henerson",
+   "Emily Werner",
+   "Charlie Wilks",
    "Cheryl Markosky",
+   "Evan Henerson",
    "Tina St. Angelo",
    "Michael Quintos",
-   "Christiana Rose",
    "David Friscic",
    "Harker Jones",
+   "Louise Penn",
+   "Christiana Rose",
    "Linda Hodges",
-   "Marianka Swain",
+   "Mica Blackwell",
    "Roger Catlin",
    "Taylor Clemons",
    "Theresa Bertram",
    "Tyler Hinton",
-   "Katie Kirkpatrick",
+   "Abbie Grundy",
+   "Kat Mokrynski",
+   "Mary Lincer",
    "Chloe Rabinowitz",
    "DC Felton",
+   "Laura Jones",
+   "Anthony Walker-Cook",
+   "Caroline Cronin",
    "Courtney Castelino",
    "Jarrod Michael",
-   "Mary Lincer",
    "Rob Levy",
    "Stephi Wild",
-   "Abbie Grundy",
+   "Alan Portner",
    "Albert Gutierrez",
    "Deborah Bostock-Kelley",
-   "Louise Penn",
    "Michael Rabice",
    "Paul Batterson",
    "Aidan O'Connor",
@@ -377,19 +428,20 @@
    "Jeffrey Kare",
    "Jonathan Netek",
    "Krista Garver",
-   "Alan Portner",
+   "Marina Kennedy",
+   "Andrew Child",
    "Edmund Whelan",
    "Elizabeth Cortes",
+   "Emma Watkins",
    "Greg Kerestan",
    "Jake Bridges",
-   "Laura Jones",
-   "Misha Davenport",
    "Perry Tannenbaum",
    "Peter Rouleau",
    "Roy Berko",
    "Samantha Wu",
    "A.A. Cristi",
-   "Andrew Child",
+   "Alice Cope",
+   "April Sigler",
    "Armando Urdiales",
    "Audrey Cahak",
    "Catherine Burford",
@@ -399,20 +451,17 @@
    "Itai Yasur",
    "Jackson Malmgren",
    "Joni Lorraine",
-   "Kat Mokrynski",
+   "Josh Maughan",
    "Lucía Serrano",
-   "Marina Kennedy",
-   "Mica Blackwell",
+   "Misha Davenport",
    "Scott Rawson",
    "Timoth David Copney",
    "Andria Tieman",
-   "April Sigler",
    "Christopher Verleger",
    "Courtney Symes",
    "Emily Schenk",
    "Jade Kops",
    "Jon Bee",
-   "Josh Maughan",
    "Kathleen Anwar",
    "Pamela Roberts",
    "Sarah Dussome",
@@ -420,11 +469,11 @@
    "Amanda Barnum",
    "Brian Bochicchio",
    "Cade Lott",
-   "Caroline Cronin",
    "Jacob Ruscoe",
    "Joseph Harrison",
    "Joshua Wright",
    "Marc Savitt",
+   "Nicole Ackman",
    "R Scott Reedy",
    "Sabrina Wallace",
    "Shari Barrett",
@@ -474,7 +523,10 @@
   "camdennewjournal": [
    "Lucy Popescu",
    "Catherine Usher",
-   "Sipora Levy"
+   "Howard Loxton",
+   "Sipora Levy",
+   "Clair Chapwell",
+   "Angela Cobbinah"
   ],
   "cape-cod-times": [
    "Kathi Scrizzi Driscoll"
@@ -506,8 +558,8 @@
    "Michael Musto"
   ],
   "chi-mt": [
-   "Barry Reszel",
    "Patrick O'Brien",
+   "Barry Reszel",
    "Quinn Rigg"
   ],
   "chicago-reader": [
@@ -606,6 +658,7 @@
   "city-am": [
    "Adam Bloodworth",
    "Steve Dinneen",
+   "Simon Thomson",
    "Anna Moloney"
   ],
   "city-cabaret": [
@@ -628,8 +681,8 @@
   ],
   "clevescene": [
    "Gwendolyn Kochur",
-   "Christine Howey",
-   "Gwendolyn Kocher"
+   "Gwendolyn Kocher",
+   "Christine Howey"
   ],
   "click-on-detroit": [
    "Carmichael Cruz"
@@ -655,6 +708,9 @@
   "critics-at-large": [
    "Steve Vineberg"
   ],
+  "cultural-capital": [
+   "Maryam Philpott"
+  ],
   "cultural-weekly": [
    "David Sheward"
   ],
@@ -672,8 +728,8 @@
    "Simon Saltzman",
    "Charles Wright",
    "Deirdre Donovan",
-   "Dan Rubins",
    "Jacob Horn",
+   "Dan Rubins",
    "Elizabeth Ahlfors"
   ],
   "daily-herald": [
@@ -689,9 +745,9 @@
    "Luke Jones",
    "Libby Purves",
    "Holly Williams",
+   "Veronica Lee",
    "EMMA POWELL",
-   "Joanna Crawley",
-   "Veronica Lee"
+   "Joanna Crawley"
   ],
   "dailybeast": [
    "Tim Teeman",
@@ -711,9 +767,9 @@
    "John Stoltenberg",
    "Bob Ashby",
    "Constance Beulah",
+   "Daniella Ignacio",
    "Zoe Winsky",
    "Celia Wren",
-   "Daniella Ignacio",
    "Eric Colchamiro",
    "Isabella Artino"
   ],
@@ -770,6 +826,9 @@
   "elementaltheatre": [
    "Thomas Levi"
   ],
+  "empire": [
+   "William Thomas"
+  ],
   "entertainingchicago": [
    "Alli Doubek"
   ],
@@ -786,7 +845,8 @@
    "Scott Klavan"
   ],
   "essentialsurrey": [
-   "Sophie Farrah"
+   "Sophie Farrah",
+   "Amanda Hodges"
   ],
   "ethankanfer": [
    "Ethan Kanfer"
@@ -799,39 +859,53 @@
   "everything-theatre": [
    "Mary Pollard",
    "Joanne Thornewell",
-   "Dave B",
    "Lily Middleton",
+   "Dave B",
    "Sara West",
-   "Gabriel Wilding",
-   "Mike Carter",
    "Irene Lloyd",
-   "Alan Fitter",
+   "Mike Carter",
+   "Nathan Blue",
+   "Gabriel Wilding",
+   "Amelia Braddick",
+   "Dave B.",
+   "Simon Finn",
+   "Xi Ye",
+   "Harriet Ruggiano",
+   "Dean Wood",
    "Paul Hegarty",
    "Rob Warren",
-   "Simon Finn",
-   "Annie Sutton",
-   "Harriet Ruggiano",
-   "Lucy Carter",
-   "Owen Thomas James",
-   "Sheilina Somani",
-   "Xi Ye",
-   "Alastair Ball",
+   "Alan Fitter",
    "Alex Finch",
-   "Alice Grahame",
-   "Chris Elwell",
-   "Jake Michael Watson",
-   "Matilda Beaumont",
-   "Clare Runacres",
-   "Daisy Hills",
-   "Dean Wood",
-   "Dylan Oates",
-   "Grace Ward",
-   "Harry Conway",
+   "Alex Steele",
+   "Annie Sutton",
    "Lucy Boardman",
-   "Neil Johnson",
-   "Rosie Wood",
+   "Owen Thomas James",
+   "Alastair Ball",
+   "Brian Penn",
+   "Lucy Carter",
+   "Sheilina Somani",
    "Steve Caplin",
-   "Wendy Fisher"
+   "Alice Grahame",
+   "Bryony Rae Taylor",
+   "Chris Elwell",
+   "Clare Runacres",
+   "Estelle Warner",
+   "Gary Martin",
+   "Grace Ward",
+   "Jake Michael Watson",
+   "M Jacob",
+   "Matilda Beaumont",
+   "Simone Green",
+   "Tate Miller",
+   "Wendy Fisher",
+   "Daisy Hills",
+   "Dylan Oates",
+   "Faye Elder",
+   "Harry Conway",
+   "Jane Gian",
+   "Lucy Vail",
+   "Neil Johnson",
+   "Rosie Wood"
   ],
   "ew": [
    "Thom Geier",
@@ -842,62 +916,64 @@
    "Shania Russell",
    "Lisa Schwarzbaum",
    "Jessica Derschowitz",
+   "Jason Clark",
    "Allison Adato",
    "Christian Holub",
    "Isabella Biedenharn",
    "Lester Fabian Brathwaite",
    "Breanne L. Heldman",
-   "Jason Clark",
    "Clark Collis",
+   "Tanner Stransky",
    "Jesse Oxfeld",
    "Marc Snetiker",
-   "Tanner Stransky",
    "Chris Nashawaty",
    "Dave Quinn",
+   "Jeff Labrecque",
+   "Jessica Shaw",
    "Kristen Baldwin",
    "Stephan Lee",
    "Elysa Gardner",
-   "Jeff Labrecque",
-   "Jessica Shaw",
    "Keith Staskiewicz",
    "Maya Stanton",
+   "Ruth Kinane",
    "Adam Markovitz",
    "Caitlin Brody",
+   "Maureen Lee Lenker",
    "Melissa Maerz",
-   "Ruth Kinane",
    "Andrea Towers",
    "David Canfield",
    "Joe McGovern",
    "Kelly Connolly",
-   "Maureen Lee Lenker",
    "Scott Brown"
   ],
   "exeunt-magazine": [
    "Loren Noveck",
    "Lane Williamson",
    "Nicole Serratore",
-   "Cameron Kelsall",
    "Lorin Wertheimer",
-   "Juliet Hindell",
+   "Cameron Kelsall",
    "Patrick Maley",
+   "Juliet Hindell",
    "Richard Patterson",
    "Carol Rocamora",
    "Kev Berry",
    "Molly Grogan",
    "Jordan G. Teicher",
    "Alison Walls",
+   "Tom Wicker",
    "Catherine Sawoski",
-   "Daniel Krane"
+   "Daniel Krane",
+   "Gabe Cohn"
   ],
   "express-uk": [
    "Neil Norman",
    "Stefan Kyriazis",
    "Julie Carpenter",
    "Simon Edge",
-   "Paul Callan",
-   "George Simpson",
+   "Mark Shenton",
    "Michael Arditti",
-   "Mark Shenton"
+   "Paul Callan",
+   "George Simpson"
   ],
   "fairypoweredproductions": [
    "Claire Roderick",
@@ -905,6 +981,7 @@
    "Phil Brown",
    "Dawn Bennett",
    "Amarjeet Singh",
+   "Mike Linane",
    "Nadia Dodd"
   ],
   "fanbolt": [
@@ -922,14 +999,16 @@
   "financialtimes": [
    "Sarah Hemming",
    "Ian Shuttleworth",
-   "Brendan Lemon",
    "Max McGuinness",
+   "Brendan Lemon",
    "Tim Bano",
    "Alice Saville",
+   "Richard Fairman",
    "Suzi Feay",
    "Alexander Gilmour",
-   "Richard Fairman",
    "Andrew Farach-Colton",
+   "Harriet Fitch Little",
+   "Louise Levene",
    "Tim Auld"
   ],
   "firstnightmagazine": [
@@ -945,7 +1024,9 @@
    "Bill Hirschman"
   ],
   "forbes": [
-   "Hal Rubenstein"
+   "Hal Rubenstein",
+   "Darryn King",
+   "Lee Seymour"
   ],
   "fordham-observer": [
    "Michael Appler"
@@ -969,10 +1050,10 @@
   "front-row-center": [
    "Tulis McCall",
    "David Walters",
-   "Holli Harms",
    "Stanford Friedman",
-   "Kendra Jones",
+   "Holli Harms",
    "Sarah Downs",
+   "Kendra Jones",
    "Brittany Crowell",
    "Kathleen Campion",
    "Donna Herman",
@@ -984,20 +1065,24 @@
    "Vahni Kurra",
    "Betsyann Faiella",
    "Cameron Hughes",
+   "Massimo Iacoboni",
    "Victoria Dammer",
    "Yuval Jonas",
+   "Edward Kliszus",
    "Elizabeth Ann Foster",
    "Ilaria Cutolo",
    "Katarina La Poll",
-   "Massimo Iacoboni",
+   "Austin Yang",
    "Carmin Caterina",
    "Chloe Boccara",
-   "Daniel Dunlow",
-   "Edward Kliszus"
+   "Daniel Dunlow"
   ],
   "frontmezzjunkies": [
    "Steven Ross",
    "Ross It"
+  ],
+  "gauravnijjer": [
+   "Gaurav Singh Nijjer"
   ],
   "gay-city-news": [
    "David Kennerley",
@@ -1016,7 +1101,8 @@
    "Ethan Alter"
   ],
   "gramilano": [
-   "Graham Watts"
+   "Graham Watts",
+   "Matthew Paluch"
   ],
   "grandgoldman": [
    "Claire Hodges"
@@ -1030,38 +1116,39 @@
    "Alexis Soloski",
    "Mark Fisher",
    "Mark Lawson",
-   "Adrian Horton",
    "Kate Wyver",
    "Chris Wiegand",
    "Lyn Gardner",
    "David Jays",
-   "Catherine Love",
+   "Adrian Horton",
+   "Miriam Gillinson",
    "Emma John",
+   "Anya Ryan",
+   "Brian Logan",
+   "Ryan Gilbey",
+   "Catherine Love",
+   "Lyndsey Winship",
    "Jesse Hassenger",
    "Gloria Oladipo",
-   "Lyndsey Winship",
-   "Brian Logan",
    "Jesse Green",
-   "Anya Ryan",
-   "Miriam Gillinson",
    "Nick Ahad",
-   "Ryan Gilbey",
-   "Richard Lawson",
    "Susannah Clapp",
+   "Richard Lawson",
+   "Claire Armitstead",
    "Ammar Kalia",
+   "Gareth Llŷr Evans",
    "Lauren Mechling",
    "Charles Isherwood",
-   "Claire Armitstead",
    "Emma Brockes",
    "Holly O'Mahony",
    "Juan A Ramírez",
    "Juan A. Ramirez",
+   "Sanjoy Roy",
    "Alexis Petridis",
    "Benjamin Lee",
    "Flora Willson",
-   "Gareth Llŷr Evans",
    "Jesse Dorris",
-   "Sanjoy Roy"
+   "Lucinda Everett"
   ],
   "gulf-coast": [
    "Dave Elias"
@@ -1071,8 +1158,10 @@
   ],
   "hampstead-highgate-express": [
    "Bridget Galton",
+   "Caroline David",
    "David Winskill",
-   "Caroline David"
+   "Greg Wetherall",
+   "Marianka Swain"
   ],
   "harry-theatre-life": [
    "Harry Brogan"
@@ -1096,10 +1185,11 @@
    "Frank Scheck",
    "Angie Han",
    "Demetrios Matheou",
-   "Lovia Gyarkye",
    "Caitlin Huston",
+   "Lovia Gyarkye",
    "Anita Gates",
    "Stephen Dalton",
+   "Abbey White",
    "Leslie Felperin"
   ],
   "hollywood-soapbox": [
@@ -1115,30 +1205,36 @@
    "Doni Wilson"
   ],
   "houston-press": [
-   "Margaret Downing",
-   "D. L. Groover"
+   "D. L. Groover",
+   "Margaret Downing"
   ],
   "huffpost": [
    "Steven Suskin",
    "David Finkle",
    "Michael Giltz",
    "Michael Glitz",
-   "Christian Lewis",
    "Mark Kennedy",
+   "Christian Lewis",
    "Fern Siegel",
-   "Danny Groner",
    "Wilborn Hampton",
+   "Danny Groner",
    "Curtis M. Wong",
+   "Alexandra Villarreal",
    "Regina Weinreich"
   ],
   "i-paper": [
    "Fiona Mountford",
    "Sam Marlowe",
+   "Alice Jones",
+   "Kate Maltby",
+   "Matt Wolf",
+   "Aleks Sierz",
    "Anya Ryan",
+   "Gwendolyn Smith",
+   "Alice Saville",
    "Holly Williams",
    "Isobel Lewis",
-   "Marianka Swain",
-   "Matt Wolf"
+   "Marianka Swain"
   ],
   "ikonlondonmagazine": [
    "Elena Leo"
@@ -1153,16 +1249,17 @@
    "Paul Taylor",
    "Alice Saville",
    "Isobel Lewis",
-   "Michael Coveney",
    "Jessie Thompson",
    "Tim Bano",
    "Holly Williams",
-   "Louis Chilton",
+   "Michael Coveney",
    "Ava Wong Davies",
-   "Tom Teodorczuk",
-   "Caitlin Hornik",
-   "Alexandra Pollard",
+   "Louis Chilton",
    "Annabel Nugent",
+   "Nicole Vassell",
+   "Tom Teodorczuk",
+   "Alexandra Pollard",
+   "Caitlin Hornik",
    "David Lister",
    "Ella Duggan",
    "Anya Ryan",
@@ -1174,8 +1271,14 @@
   "indianapolisrecorder": [
    "CHLOE McGOWAN"
   ],
+  "indiependent": [
+   "Lucy Carter"
+  ],
   "indiewire": [
    "Erin Strecker"
+  ],
+  "indy-east-end": [
+   "Isa Goldberg"
   ],
   "intermissionblog": [
    "Morgan Politzer"
@@ -1187,18 +1290,25 @@
    "Walter Murphy"
   ],
   "islington-gazette": [
-   "Bridget Galton"
+   "Caroline David",
+   "David Winskill",
+   "Bridget Galton",
+   "Greg Wetherall"
   ],
   "islingtontribune": [
    "Lucy Popescu",
    "Catherine Usher",
-   "Howard Loxton"
+   "Howard Loxton",
+   "Sipora Levy",
+   "Clair Chapwell",
+   "Julie Tomlin"
   ],
   "jackstage": [
-   "Eddie Slattery",
    "Emma Knott",
+   "Eddie Slattery",
    "Jack Davey",
-   "Tom Homer"
+   "Tom Homer",
+   "Georgina Coram"
   ],
   "jacktheladmag": [
    "Simon Webb"
@@ -1207,7 +1317,8 @@
    "Jay Darcy"
   ],
   "jewishnews": [
-   "Brigit Grant"
+   "Brigit Grant",
+   "Poppy Shulman"
   ],
   "jhpentertainment": [
    "Jonathan Pinkerton"
@@ -1217,6 +1328,9 @@
   ],
   "jks-theatre-scene": [
    "Jeff Kyler"
+  ],
+  "jolienstheatrediary": [
+   "Claudia Vinatea"
   ],
   "jonathan-baz": [
    "Jonathan Baz"
@@ -1244,8 +1358,8 @@
    "Imaan Jalali"
   ],
   "la-voce-di-new-york": [
-   "JK Clarke",
-   "Elise Nussbaum"
+   "Elise Nussbaum",
+   "JK Clarke"
   ],
   "labor-press": [
    "Leonard Golubchick"
@@ -1313,28 +1427,33 @@
   "live-theatre-uk": [
    "Stephen Collins"
   ],
+  "localnewsmatters": [
+   "Jean Schiffman",
+   "Leslie Katz"
+  ],
   "london-box-office": [
    "Stuart King",
    "Phil Willmott",
    "Shehrazade Zafar-Arif",
    "Miriam Gibson",
+   "Nastazja Domaradzka",
    "Daniel Perks",
    "Eve Jawara",
-   "Nastazja Domaradzka",
    "John Yap",
    "Davor Golub",
    "Camille Leadbeater",
    "Emmie Newitt",
    "Hugh Wooldridge",
+   "Stacey Tyler",
    "Andrew Bewley",
+   "Christian Durham",
    "David Scotland",
    "Francesca Shaw",
-   "Justin Murray",
-   "Stacey Tyler",
-   "Christian Durham",
    "Josephine Balfour-Oatts",
+   "Justin Murray",
    "Kit Benjamin",
    "Monty Leigh",
+   "Nicky Allpress",
    "Oliver Mitford"
   ],
   "london-theatre": [
@@ -1346,16 +1465,20 @@
    "Anya Ryan",
    "Aliya Al-Hassan",
    "Holly O'Mahony",
-   "Suzy Evans",
-   "Theo Bosanquet",
-   "Sophie Thomas",
    "Will Longman",
+   "Suzy Evans",
+   "Sophie Thomas",
+   "Theo Bosanquet",
    "Dom O'Hanlon",
+   "Lizzie Akita",
+   "Sam Marlowe",
    "Cheryl Markosky",
+   "Chris Omaweng",
    "Emily Godwin",
    "Georgina Varley",
-   "Lisa Martland",
-   "Lizzie Akita"
+   "Hailey Bachrach",
+   "Isaac Ouro-Gnao",
+   "Lisa Martland"
   ],
   "london-theatre-reviews": [
    "Stuart James",
@@ -1377,36 +1500,53 @@
    "Barbara Lewis"
   ],
   "londonist": [
+   "Franco Milazzo",
    "Will Noble"
   ],
   "londonlivinglarge": [
    "London Living Large"
   ],
+  "londonmumsmagazine": [
+   "Monica Costa"
+  ],
   "londonpubtheatres": [
    "Nilgün Yusuf",
    "Paul Maidment",
-   "David Weir"
+   "David Weir",
+   "Mariam Mathew",
+   "Albertine Sins",
+   "Francis Beckett",
+   "Heather Jeffery",
+   "Susan Elkin"
   ],
   "londontheatre1": [
    "Chris Omaweng",
-   "John Groves",
-   "Terry Eastham",
-   "Alan Fitter",
    "Mary Beer",
+   "Terry Eastham",
+   "John Groves",
+   "Alan Fitter",
    "Fiona Gilbert",
    "Peter Yates",
    "Tom Carter",
-   "Louis Mazzini",
-   "Bernadette Lintunen",
-   "Cal Frankie",
-   "Jonathan Marshall",
-   "Joseph Dunitz",
    "Loretta Monaco",
-   "Sascha Cooper",
+   "Louis Mazzini",
+   "Alan Franks",
+   "Bernadette Lintunen",
+   "John OBrien",
    "Ben Ross",
+   "Joseph Dunitz",
    "Christina Carè",
+   "Faye Stockley",
+   "Sascha Cooper",
+   "Cal Frankie",
    "Harvey Steven",
-   "Marian Kennedy"
+   "John O'Brien",
+   "Jonathan Marshall",
+   "Marian Kennedy",
+   "Amy Stow",
+   "Emily Gami",
+   "Genni Trickett",
+   "Roz Wyllie"
   ],
   "londontheatredirect": [
    "Hay Brunsdon",
@@ -1416,9 +1556,15 @@
   ],
   "lost-in-theatreland": [
    "Amy Rye",
-   "Jill Johnson",
+   "George Rennie",
+   "Maili Ni Ghormain",
    "Anne Reimers",
-   "George Rennie"
+   "Jill Johnson",
+   "Jenny Skuse",
+   "Barbara Martins"
+  ],
+  "louder-than-war": [
+   "Phil Ross"
   ],
   "loureviews": [
    "Louise Penn"
@@ -1434,10 +1580,13 @@
    "ROBERT GORE-LANGTON",
    "Mark Cook",
    "Patrick Marmion",
-   "Neil Armstrong",
    "Holly Williams",
+   "Neil Armstrong",
+   "Georgina Brown",
    "CHRIS HASTINGS",
-   "PATRICK MARMION"
+   "PATRICK MARMION",
+   "Quentin Letts",
+   "Robert Gore-langton"
   ],
   "makaylahoppe": [
    "Makayla Hoppe"
@@ -1455,6 +1604,7 @@
    "Anne Valentino",
    "Aidan O'Connor",
    "Herb Merrick",
+   "Jeannette Mulherin",
    "Peter Orvetti",
    "Teniola Ayoola"
   ],
@@ -1472,7 +1622,8 @@
    "Dan Lybarger"
   ],
   "medium": [
-   "Christian Lewis"
+   "Christian Lewis",
+   "Janet Hitchen"
   ],
   "melindas-malarky": [
    "Melinda Pressler"
@@ -1487,8 +1638,10 @@
    "Robert Shore",
    "Brooke Ivey Johnson",
    "Adam Bloodworth",
+   "Maxie Szalwinska",
    "Arwa Haider",
-   "Maxie Szalwinska"
+   "Sam Marlowe",
+   "Warwick Thompson"
   ],
   "metro-weekly": [
    "André Hereford",
@@ -1499,14 +1652,14 @@
    "Tim Brandon"
   ],
   "minneapolis-star-tribune": [
-   "Rohan Preston",
-   "Mark Kennedy"
+   "Rohan Preston"
   ],
   "minnesota-monthly": [
    "Jerrod Sumner"
   ],
   "monstagigz": [
-   "Neil Durham"
+   "Neil Durham",
+   "Aline Mahrud"
   ],
   "more-than-the-play-blog": [
    "Domenick Danza"
@@ -1520,6 +1673,9 @@
   "mrcarlwoodward": [
    "Carl Woodward"
   ],
+  "muddystilettos": [
+   "Muddy Stilettos"
+  ],
   "music-city-review": [
    "Grace Krenz"
   ],
@@ -1528,21 +1684,29 @@
   ],
   "musical-theatre-review": [
    "Ron Cohen",
-   "Angela Thomas",
-   "Ian Bowkett",
    "Scott Matthewman",
-   "Lisa Martland",
+   "Ian Bowkett",
+   "Angela Thomas",
    "Jeremy Chapman",
+   "Lisa Martland",
+   "Craig Glenday",
+   "Derek Smith",
+   "Susan Elkin",
+   "Adrian Edwards",
    "Billy Nicholles",
    "Rob Bartley",
+   "Sorcha Exworthy",
    "Tom Martland"
+  ],
+  "musicalmanda": [
+   "Musical Manda"
   ],
   "musicaltheatremusings": [
    "Sarah McPartlan"
   ],
   "musicomh": [
-   "Keith McDonnell",
-   "Sam Smith"
+   "Sam Smith",
+   "Keith McDonnell"
   ],
   "nashvilleparent": [
    "Susan Swindell Day"
@@ -1581,7 +1745,8 @@
   "new-york-classical-review": [
    "George Grella",
    "Rick Perdian",
-   "David Wright"
+   "David Wright",
+   "Eric C. Simpson"
   ],
   "new-york-irish-arts": [
    "Gwen Orel"
@@ -1613,11 +1778,13 @@
    "Hilton Als",
    "Helen Shaw",
    "Vinson Cunningham",
-   "Naomi Fry",
    "Emily Nussbaum",
+   "Naomi Fry",
    "John Lahr",
    "Michael Schulman",
-   "Alexandra Schwartz"
+   "Alexandra Schwartz",
+   "Dan Stahl",
+   "Rollo Romig"
   ],
   "nitelifeexchange-com": [
    "NiteLife Exchange",
@@ -1638,14 +1805,23 @@
   ],
   "north-west-end": [
    "Michelle Knight",
-   "Prateek Sonny",
+   "Zain Russell",
    "Alan Stuart Malin",
-   "Charlotte Mansfield",
    "Olivia Cox",
+   "Prateek Sonny",
+   "Gaurav Singh Nijjer",
+   "Paul Ackroyd",
    "Phil Meikle",
+   "Alice Rose",
    "Carole Gordon",
-   "Savitha Venugopal",
-   "Zain Russell"
+   "Charlotte Mansfield",
+   "Maani Way",
+   "Gemma Prince",
+   "Jo Tillotson",
+   "Kira Daniels",
+   "Paul Wilcox",
+   "Samantha Collett",
+   "Savitha Venugopal"
   ],
   "northjerseycom": [
    "Robert Feldberg",
@@ -1703,26 +1879,30 @@
   "nytg": [
    "Joe Dziemianowicz",
    "Gillian Russo",
-   "Amelia Merrill",
    "Kyle Turner",
+   "Amelia Merrill",
    "Austin Fimmano",
    "Caroline Cao",
    "Allison Considine",
    "Tulis McCall",
    "Christian Lewis",
+   "Kathleen Campion",
    "Diep Tran",
    "Juan Michael Porter II",
-   "Kathleen Campion",
-   "Mark Shenton",
-   "Naveen Kumar",
-   "Ayanna Prescod",
-   "Marc Miller",
    "Stanford Friedman",
+   "Mark Shenton",
    "Donna Herman",
-   "Beatrice Onions",
-   "Jane Dentinger",
+   "Marc Miller",
+   "Ayanna Prescod",
    "Jeff Myhre",
-   "Megan Lohne"
+   "Naveen Kumar",
+   "Jane Dentinger",
+   "Beatrice Onions",
+   "Diandra Rivera",
+   "Jacquelyn Claire",
+   "Megan Lohne",
+   "Sarah Downs",
+   "Tommy Partl"
   ],
   "nytheatre": [
    "Martin Denton"
@@ -1733,32 +1913,33 @@
    "Charles Isherwood",
    "Laura Collins-Hughes",
    "Elisabeth Vincentelli",
-   "Helen Shaw",
    "Matt Wolf",
+   "Helen Shaw",
    "Maya Phillips",
    "Alexis Soloski",
    "Houman Barekat",
    "Naveen Kumar",
-   "Frank Rich",
-   "Joshua Barone",
-   "Brittani Samuel",
-   "Juan A. Ramírez",
    "Bruce Weber",
-   "Clive Barnes",
+   "Frank Rich",
+   "Brittani Samuel",
+   "Joshua Barone",
+   "Juan A. Ramírez",
    "Tim Teeman",
-   "Rhoda Feng",
+   "Clive Barnes",
    "Jason Zinoman",
    "Juan A. Ramirez",
+   "Rhoda Feng",
    "Alex Marshall",
    "Michael Paulson",
-   "Erik Piepenburg",
-   "Laura Collins Hughes",
-   "Richard Eder",
    "Roslyn Sulcas",
    "Anita Gates",
+   "Erik Piepenburg",
+   "Laura Collins Hughes",
+   "Patrick Healy",
+   "Richard Eder",
+   "Anthony Tommasini",
    "Gia Kourlas",
    "Jesse McKinley",
-   "Patrick Healy",
    "Rachel Sherman",
    "Robin Pogrebin",
    "Vincent Canby",
@@ -1766,8 +1947,8 @@
   ],
   "observer": [
    "Susannah Clapp",
-   "Rex Reed",
    "David Cote",
+   "Rex Reed",
    "Kate Kellaway",
    "Clare Brennan",
    "Katherine Cowles",
@@ -1776,9 +1957,12 @@
    "Jesse Green",
    "Laura Barnett",
    "Matt Barton",
+   "Claire Armitstead",
    "Euan Ferguson",
+   "James Jorden",
    "Rhoda Feng",
-   "Sarah Crompton"
+   "Sarah Crompton",
+   "Susan Sheahan"
   ],
   "oc-register": [
    "Christopher Smith"
@@ -1791,13 +1975,13 @@
    "Stanford Friedman",
    "Marc Miller",
    "Charles Wright",
+   "Rachel S. Kovacs",
    "Nicole Colbert",
    "Walter Murphy",
    "James Wilson",
-   "Rachel S. Kovacs",
    "Yani Perez",
-   "Rachel Kovacs",
-   "Curtis Russell"
+   "Curtis Russell",
+   "Rachel Kovacs"
   ],
   "off-script-with-dan-dwyer": [
    "Dan Dwyer"
@@ -1807,6 +1991,9 @@
   ],
   "on-off-broadway": [
    "Matt Windman"
+  ],
+  "on-the-reels": [
+   "R.C. Samo"
   ],
   "onandoffbroadwaytheaterreviews": [
    "Richard Seff"
@@ -1823,7 +2010,8 @@
    "Ryan Leeds",
    "Jude Cramer",
    "Billy McEntee",
-   "Lauren Emily Whalen"
+   "Lauren Emily Whalen",
+   "Teniola Ayoola"
   ],
   "onin": [
    "Caitlin Neal"
@@ -1841,8 +2029,13 @@
    "Jessica Neu",
    "Sharon Eberson"
   ],
+  "open-letters-review": [
+   "Christopher Day"
+  ],
   "openingnight": [
-   "Tulis McCall"
+   "Tulis McCall",
+   "Edward A Kliszus",
+   "Holli Harms"
   ],
   "operationlivetheatre": [
    "Xi Ye"
@@ -1929,6 +2122,9 @@
    "Anthony Neri",
    "Susan Lieberman"
   ],
+  "piedmontexedra": [
+   "Leslie Katz"
+  ],
   "pinkprincetheatre": [
    "Neill Kovacic-Clarke"
   ],
@@ -1950,36 +2146,39 @@
    "Mary Aalgaard"
   ],
   "plays-international": [
-   "Maryam Philpott",
    "Jeremy Malies",
+   "Maryam Philpott",
    "Neil Dowden",
    "David Wootton",
    "Franco Milazzo",
    "Simon Thomas",
+   "Mark Shenton",
    "Jane Edwardes",
    "Louise Penn",
-   "Mark Shenton",
    "Tom Bolton",
    "Mark Brown"
   ],
   "plays-to-see": [
    "Tim Hochstrasser",
+   "Richard Voyce",
    "Olivia Hurton",
    "Wilder Gutterson",
-   "Richard Voyce",
    "Jad Adams",
    "Ben Reiss",
    "Paul Meltzer",
+   "Rivka Jacobson",
    "Sonya Tarkhanova",
    "Lara Inglis-Jones",
-   "Rebecca Coates",
-   "Rivka Jacobson"
+   "Rebecca Coates"
   ],
   "pop-dust": [
    "Thomas Burns Scully"
   ],
   "popbytes": [
    "Alex Nagorski"
+  ],
+  "portsmouth-news": [
+   "James George"
   ],
   "post-crescent": [
    "Faith Huey",
@@ -2067,12 +2266,18 @@
    "Lily Janiak"
   ],
   "san-jose-mercury-news": [
-   "David John Chávez",
    "Jim Harrington",
-   "Charles Lewis III"
+   "David John Chávez"
+  ],
+  "santa-barbara-independent": [
+   "Leslie Dinaberg"
+  ],
+  "sarasota-herald-tribune": [
+   "Matt Wolf"
   ],
   "says-me-says-mom": [
-   "Jeryl Marcus"
+   "Jeryl Marcus",
+   "Jeryl M."
   ],
   "scene-on-stage": [
    "Philip Dorian"
@@ -2154,8 +2359,8 @@
    "Glenn Sumi"
   ],
   "socal-thrills": [
-   "Russell Tom",
-   "Cori Graham"
+   "Cori Graham",
+   "Russell Tom"
   ],
   "south-florida-sun-sentinel": [
    "Rod Stafford Hagwood"
@@ -2179,8 +2384,8 @@
    "Jessie Bond",
    "Jennifer Lunz",
    "Emily Werner",
-   "Mitchell Oldham",
    "Elaine Mura",
+   "Mitchell Oldham",
    "Barbara Keer",
    "Fran Zell",
    "Michael Antman",
@@ -2210,21 +2415,21 @@
    "Michael M. Landman-Karny",
    "Alex Simmons",
    "Tony Frankel",
-   "Carol Rocamora",
    "Kevin Vavasseur",
+   "Paulanne Simmons",
+   "Carol Rocamora",
    "Milo Shapiro",
    "Mitchell Oldham",
-   "Paulanne Simmons",
    "Lynne Weiss",
    "Stephen Best",
-   "Dan Zeff",
-   "Ernest Kearney",
+   "Dmitry Zvonkov",
    "Rob Lester",
    "Barbara Papendorp",
-   "Dmitry Zvonkov",
+   "Dan Zeff",
+   "Ernest Kearney",
+   "Chuck Louden",
    "Harvey Perr",
    "Thomas Antoinne",
-   "Chuck Louden",
    "Jason Mannino",
    "Jonas Schwartz",
    "Emily Brenner",
@@ -2236,8 +2441,10 @@
    "Emily Gawlak",
    "Tami Shaloum",
    "Erin Kahn",
-   "Auriane Desombre",
    "Bill Crouch",
+   "Ariana Rudes",
+   "Ariana Starr",
+   "Auriane Desombre",
    "K Krombie",
    "Mark Dundas Wood"
   ],
@@ -2257,11 +2464,13 @@
    "Fiona Mountford",
    "Jessie Thompson",
    "Tim Bano",
-   "Bruce Dessau",
-   "Martin Robinson",
    "Farah Najib",
+   "Bruce Dessau",
+   "Alice Saville",
+   "Martin Robinson",
+   "Robert Dex",
    "India Block",
-   "Robert Dex"
+   "Nick Clark"
   ],
   "stephenkearley": [
    "Stephen Kearley"
@@ -2283,18 +2492,24 @@
   ],
   "sunday-telegraph": [
    "Tim Walker",
-   "Tim Auld"
+   "Tim Auld",
+   "Dominic Cavendish"
   ],
   "sunday-times": [
    "Quentin Letts",
    "Christopher Hart",
-   "David Jays",
    "Dominic Maxwell",
-   "Maxie Szalwinska",
-   "Jane Edwardes",
-   "Patricia Nicol",
    "Clive Davis",
-   "Victoria Segal"
+   "David Jays",
+   "Jane Edwardes",
+   "Maxie Szalwinska",
+   "Ann Treneman",
+   "Patricia Nicol",
+   "Sam Marlowe",
+   "Donald Hutera",
+   "Rachel Halliburton",
+   "Victoria Segal",
+   "Thomas W Hodgkinson"
   ],
   "susanelkin": [
    "Susan Elkin"
@@ -2312,8 +2527,8 @@
    "James Wilson",
    "Marc Miller",
    "Christine Malcom",
-   "Kimberly Ramirez",
    "Michael Dale",
+   "Kimberly Ramirez",
    "David Hurst",
    "Moshe A. Bloxenheim",
    "Christine M. Malcom",
@@ -2328,23 +2543,30 @@
    "Charles Spencer",
    "Claire Allfree",
    "Marianka Swain",
+   "Dzifa Benson",
    "Diane Snyder",
    "Fiona Mountford",
-   "Dzifa Benson",
    "Jane Shilling",
    "Matt Wolf",
    "Ben Lawrence",
-   "Tim Walker",
    "Tim Robey",
    "Kirsten Grant",
    "Nick Ferris",
-   "Serena Davies",
+   "Tim Walker",
    "Tim Auld",
-   "Hermione Hoby",
-   "Laura Thompson",
    "Lindsay Johns",
+   "Mark Brown",
+   "Serena Davies",
+   "Hermione Hoby",
+   "Holly Williams",
+   "Laura Thompson",
    "Nicholas Kenyon",
-   "Tom Wicker"
+   "Tom Wicker",
+   "Rupert Christiansen"
+  ],
+  "the-100-word-review": [
+   "Adam Z. Horvath",
+   "Justin McCallum"
   ],
   "the-blurb-au": [
    "Alex First"
@@ -2415,7 +2637,8 @@
    "Gary Graff"
   ],
   "the-queer-review": [
-   "James Kleinmann"
+   "James Kleinmann",
+   "Chad Armstrong"
   ],
   "the-rapidian": [
    "John Kissane"
@@ -2426,7 +2649,11 @@
    "Carl Sullivan",
    "Arlene Getz",
    "Erik Gunther",
-   "Nicola Berry"
+   "Nicola Berry",
+   "Steve Coats-Dennis"
+  ],
+  "the-rendition": [
+   "Shore Delano"
   ],
   "the-saratogian": [
    "Bob Goepfert"
@@ -2443,9 +2670,12 @@
   "the-spy-in-the-stalls": [
    "Jonathan Evans",
    "Hannah Bothelton",
+   "Dominica Plummer",
    "Giles Broadbent",
+   "Louise Sibley",
+   "Miriam Sallon",
    "Elizabeth Botsford",
-   "Robert West"
+   "Auriol Reddaway"
   ],
   "the-theatre-times": [
    "Aleks Sierz",
@@ -2473,9 +2703,10 @@
    "Patrick Christiano",
    "Alix Cohen",
    "Ellis Nassour",
-   "Lauren Yarger",
    "Iris Wiener",
-   "Bernard Carragher"
+   "Lauren Yarger",
+   "Bernard Carragher",
+   "Eric March"
   ],
   "theater-mirror": [
    "Shelley A. Sackett",
@@ -2486,8 +2717,8 @@
   "theater-news-online": [
    "Jeremy Gerard",
    "Brian Scott Lipton",
-   "Joe Dziemianowicz",
    "David Cote",
+   "Joe Dziemianowicz",
    "Robert Cashill"
   ],
   "theater-pizzazz": [
@@ -2498,13 +2729,16 @@
    "Alix Cohen",
    "Ron Fassler",
    "Brian Scott Lipton",
-   "Carole Di Tosti",
    "JK Clarke",
+   "Carole Di Tosti",
    "Stuart Miller",
    "Marilyn Lester",
    "Adam Cohen",
+   "Marcina Zaccaria",
    "Walter Murphy",
-   "Marcina Zaccaria"
+   "Joel Benjamin",
+   "Michall Jeffers",
+   "Myra Chanin"
   ],
   "theater-reviews-from-my-seat": [
    "Joe Lombardi"
@@ -2521,17 +2755,18 @@
    "Samuel L. Leiter",
    "Ron Cohen",
    "Eugene Paul",
-   "Julia Polinsky",
    "Marc Miller",
+   "Julia Polinsky",
    "Fern Siegel",
    "Scotty Bennett",
+   "Carol Rocamora",
    "Christopher Caz Caswell",
    "David Schultz",
    "Matthew Roland",
-   "Carol Rocamora",
+   "Simon Saltzman",
    "Jack Quinn",
-   "Lydia Rose",
-   "Simon Saltzman"
+   "Lydia Keidel",
+   "Lydia Rose"
   ],
   "theater-time": [
    "Joseph Cervelli"
@@ -2540,8 +2775,8 @@
    "Zachary Stewart",
    "David Gordon",
    "Pete Hempstead",
-   "Kenji Fujishima",
    "Hayley Levitt",
+   "Kenji Fujishima",
    "Jesse Green",
    "David Finkle",
    "Rachel Graham",
@@ -2550,14 +2785,15 @@
    "Charles Isherwood",
    "Jonas Schwartz",
    "Andy Propst",
-   "Christian Lewis",
    "Brian Scott Lipton",
+   "Christian Lewis",
    "Dan Bacalzo",
    "Meg Masseron",
    "David Rooney",
    "Francisco Mendoza",
-   "Sandy MacDonald",
    "Linda Buchwald",
+   "Sandy MacDonald",
+   "Keith Loria",
    "Rosemary Maggiore"
   ],
   "theatre-arts-daily": [
@@ -2567,7 +2803,10 @@
    "Dan Dinero",
    "Brett Aresco",
    "Maria Paz Alegre",
-   "Regina Robbins"
+   "Regina Robbins",
+   "Dan Rubins",
+   "Keith Paul Medelis",
+   "Shoshana Roberts"
   ],
   "theatre-reviews-by-john-clum": [
    "John Clum"
@@ -2587,21 +2826,29 @@
   ],
   "theatre-weekly": [
    "Greg Stewart",
-   "Ke Meng",
    "Oliver Valentine",
+   "Ke Meng",
+   "Nicola Barrett",
    "Jake Wiafe",
    "Maggie O'Shea",
-   "Benedict Pignatelli",
    "Elizaveta Kolesnikova",
-   "Pely Carney",
-   "Stephen Gilchrist",
    "Katie Shaw",
+   "Stephen Gilchrist",
+   "Benedict Pignatelli",
+   "Lisamarie Lamb",
+   "Pely Carney",
+   "Alexander Cohen",
+   "Magdalena Pulit",
+   "Rory Howes",
+   "Ian Kirkland",
+   "Jonathan Marshall",
    "Matthew Plampton"
   ],
   "theatreandtonic": [
    "Emmie Newitt",
    "Penny Walshe",
    "Eleanor Bywater",
+   "Franco Milazzo",
    "Stephen Gilchrist"
   ],
   "theatrebloom": [
@@ -2663,68 +2910,84 @@
    "Jane Darcy",
    "Sonny Waheed",
    "Christine Stanton",
-   "Ron Simpson",
    "Phoebe Taplin",
+   "Ron Simpson",
+   "Dan English",
    "Chris Lilly",
    "Daniel Spicer-Cusack",
-   "Dan English",
+   "James Garrington",
+   "Selwyn Knight",
    "Fiona Paterson",
    "Harry Mayes",
+   "Kieran McMath",
    "Nilgün Yusuf",
-   "A. Tran Ngoc",
    "Andrew Houghton",
+   "Lauren Humphreys",
+   "A. Tran Ngoc",
    "Clare Doyle",
-   "Monica Cox",
-   "Patrick Shorrock",
-   "Benedict Pignatelli",
-   "Charlie Ellis",
    "David Cunningham",
    "Jo Beggs",
    "Karl O'Doherty",
+   "Louise Burns",
+   "Monica Cox",
+   "Patrick Shorrock",
+   "Susan Elkin",
+   "Charlie Ellis",
+   "Jennie Eyres",
    "Katherine Gannon",
-   "Rebecca Clifton",
-   "Susan Elkin"
+   "Lindsay Jackson",
+   "Mark Clegg",
+   "Rebecca Clifton"
   ],
   "thestage": [
    "Dave Fargnoli",
    "Sam Marlowe",
-   "Mark Shenton",
-   "Natasha Tripney",
-   "Holly O'Mahony",
-   "Tim Bano",
    "Paul Vale",
+   "Natasha Tripney",
+   "Mark Shenton",
+   "Tim Bano",
+   "Holly O'Mahony",
    "Fergus Morgan",
    "Nicole Serratore",
    "Tom Wicker",
    "Lane Williamson",
+   "Rosemary Waugh",
+   "Anya Ryan",
    "Matt Barton",
    "Neil Norman",
    "Siobhan Murphy",
+   "JN Benjamin",
+   "Julia Rank",
    "Holly Williams",
    "John Murphy",
-   "David Pollock",
-   "Anya Ryan",
    "Oliver Jones",
-   "Rosemary Waugh",
-   "Chris Bartlett",
-   "Arusa Qureshi",
-   "Ben Kulvichit",
    "David Benedict",
-   "Laurie Yule",
+   "David Pollock",
    "Ava Wong Davies",
-   "JN Benjamin",
+   "Chris Bartlett",
+   "Matthew Hemley",
+   "Ben Kulvichit",
+   "Laurie Yule",
+   "Arusa Qureshi",
+   "Frey Kwa Hawking",
+   "Farah Najib",
+   "Theo Bosanquet",
    "Alexandra Coghlan",
+   "Emily Jupp",
    "George Hall",
+   "Ben Dowell",
+   "Francesca Peschier",
    "Holly O’Mahony",
-   "Julia Rank",
+   "Katie Chambers",
    "Michael Coveney",
    "Naveen Kumar",
-   "Frey Kwa Hawking",
+   "Thom Dibdin",
+   "Angelo Irving",
+   "Georgia Luckhurst",
+   "Giverny Masso",
+   "Heather Neill",
    "Jonathan Mandell",
-   "Katie Chambers",
-   "Lisa Martland",
-   "Matthew Hemley",
-   "Thom Dibdin"
+   "Lisa Martland"
   ],
   "thestagesofmn": [
    "Rob Dunkelberger"
@@ -2734,19 +2997,21 @@
   ],
   "theupcoming": [
    "Michael Higgs",
-   "Thomas Messner",
-   "Cristiana Ferrauti",
-   "Jim Compton-Hall",
    "Jonathan Marshall",
-   "Antonia Georgiou",
+   "Thomas Messner",
+   "Jim Compton-Hall",
+   "Cristiana Ferrauti",
    "Connor Campbell",
-   "Emilia Gould",
    "James Humphrey",
+   "Antonia Georgiou",
    "Maggie O'Shea",
    "Sophia Moss",
+   "Emilia Gould",
+   "Francis Nash",
    "Gem Hurley",
    "Mersa Auda",
-   "Natallia Pearmain"
+   "Natallia Pearmain",
+   "Selina Begum"
   ],
   "thewrap": [
    "Robert Hofler",
@@ -2776,9 +3041,15 @@
   "thisbroadsway": [
    "Sandra McFarland"
   ],
+  "tim-talks-theatre-uk": [
+   "Tim Todd"
+  ],
   "time": [
    "Richard Zoglin",
    "William A. Henry III"
+  ],
+  "timeandleisure": [
+   "Dominika Fleszar"
   ],
   "timeout": [
    "Adam Feldman",
@@ -2795,21 +3066,24 @@
   "timeout-london": [
    "Andrzej Lukowski",
    "Alice Saville",
-   "Caroline McGinn",
    "Tom Wicker",
+   "Caroline McGinn",
    "Tim Bano",
    "Anya Ryan",
-   "Isobel Lewis",
    "Holly Williams",
    "Rosemary Waugh",
-   "Holly O’Mahony",
+   "Isobel Lewis",
    "Nina Culley",
-   "Sam Marlowe",
-   "Daisy Bowie-Sell",
    "Dave Calhoun",
+   "Daisy Bowie-Sell",
+   "Holly O’Mahony",
+   "Sam Marlowe",
+   "Fergus Morgan",
    "Miriam Gillinson",
    "Stewart Pringle",
    "Andrjez Lukowski",
+   "India Lawrence",
+   "Ka Bradley",
    "Laura Barnett",
    "Nina Caplan",
    "Rachel Halliburton"
@@ -2823,18 +3097,21 @@
    "Dominic Maxwell",
    "Ann Treneman",
    "Libby Purves",
-   "Rachel Halliburton",
    "Sam Marlowe",
-   "Allan Radcliffe",
+   "Rachel Halliburton",
    "Donald Hutera",
-   "Kate Bassett",
-   "Kate Maltby",
+   "Allan Radcliffe",
    "Anya Ryan",
-   "Ben Dowell",
+   "Kate Bassett",
    "Chris Bennion",
-   "Holly Williams",
+   "Kate Maltby",
    "Susie Goldsbrough",
+   "Thomas W Hodgkinson",
+   "Ben Dowell",
    "Debra Craine",
+   "Holly Williams",
+   "Alice Jones",
+   "David Sanderson",
    "Kevin Ng",
    "Patrick Kidd"
   ],
@@ -2845,8 +3122,8 @@
    "Tim Teeman"
   ],
   "toronto-star": [
-   "Richard Ouzounian",
-   "Joshua Chong"
+   "Joshua Chong",
+   "Richard Ouzounian"
   ],
   "totaltheater1": [
    "David Sheward"
@@ -2892,8 +3169,8 @@
   "variety": [
    "Marilyn Stasio",
    "David Rooney",
-   "Frank Rizzo",
    "David Benedict",
+   "Frank Rizzo",
    "Charles Isherwood",
    "Steven Suskin",
    "Matt Trueman",
@@ -2901,21 +3178,24 @@
    "Aramide Tinubu",
    "Christian Lewis",
    "Peter Marks",
-   "Daniel D'Addario",
    "Trish Deitch",
+   "Daniel D'Addario",
    "A.D. Amorosi",
    "Jeremy Gerard",
    "Greg Evans",
    "Aramide Timubu",
    "Ayanna Prescod",
+   "Gordon Cox",
    "Peter Debruge",
    "Brent Lang",
-   "Gordon Cox",
    "Chris Willman",
    "Daniel D’Addario",
    "Ellise Shafer",
+   "Jem Aswad",
+   "Naman Ramachandran",
    "Andrew Hampp",
-   "Rebecca Rubin"
+   "Rebecca Rubin",
+   "Sam Thielman"
   ],
   "viewfromthegods": [
    "Simon Jenner"
@@ -2926,7 +3206,8 @@
    "Miriam Felton-Dansky",
    "David Cote",
    "Michael Sommers",
-   "Jacob Gallagher-Ross"
+   "Jacob Gallagher-Ross",
+   "Joseph Cermatori"
   ],
   "virginian-pilot": [
    "Page Laws"
@@ -2938,19 +3219,21 @@
    "Moni Fernandez"
   ],
   "vox": [
-   "Constance Grady",
-   "Aja Romano"
+   "Aja Romano",
+   "Constance Grady"
   ],
   "vulture": [
    "Sara Holdren",
    "Jesse Green",
    "Jackson McHenry",
-   "Helen Shaw",
    "Scott Brown",
+   "Helen Shaw",
    "Justin Davidson",
    "Christopher Bonanos",
+   "Stephanie Zacharek",
    "John Simon",
    "Jason P. Frank",
+   "Jeremy McCarter",
    "Kathryn VanArendonk"
   ],
   "walterthinnes": [
@@ -3008,34 +3291,49 @@
   ],
   "west-end-best-friend": [
    "Nick Wayne",
+   "Sophie Luck",
    "Chris Abbott",
    "Jacob Bush",
-   "Sophie Luck",
-   "Stephanie Osztreicher",
-   "Alexandra Tullah",
-   "Jeff Mostyn",
-   "Lisamarie Lamb",
-   "Lorna Murray",
-   "Phil Meikle",
+   "Alanna Boden",
    "Livvy Perrett",
-   "Oli Burgin",
-   "Brian Penn",
+   "Lisamarie Lamb",
+   "Sophie Eaton",
+   "Tom Ambrose",
+   "Alexandra Tullah",
    "Callum Wallace",
    "Cara Brazier",
    "James Edge",
-   "Tom Ambrose",
-   "Anna Nichols",
-   "Heidi Downing",
-   "Jess Dalloway",
-   "Beatriz Ferreira",
-   "James Springthorpe",
-   "Alanna Boden",
+   "Lorna Murray",
+   "Stephanie Osztreicher",
+   "Jeff Mostyn",
    "Jenny Ell",
+   "Oli Burgin",
+   "Phil Meikle",
+   "Brian Penn",
+   "Heidi Downing",
+   "Anna Nichols",
+   "Emma Rooney",
+   "Jess Dalloway",
+   "Laura Lott",
+   "Rachel Louise Martin",
+   "Ryan Bishop",
+   "Sarah Brown",
+   "Harley Keasey",
+   "James Springthorpe",
    "Jordan Potts",
+   "Tara Whenray",
+   "Beatriz Ferreira",
+   "Diana Feng",
+   "Emma Littler",
+   "Laura Harris",
+   "Megan O'Neill",
+   "Claire Baker",
+   "Duncan Burt",
+   "Frances Tate",
    "Kate Soper",
    "Lauren Wilson",
-   "Sarah Brown",
-   "Tara Whenray"
+   "Scott Edwards",
+   "Victoria Willetts"
   ],
   "west-end-wilma": [
    "West End Wilma"
@@ -3044,6 +3342,9 @@
    "Ghenet Pinderhughes Randall",
    "Julianna Barnaby",
    "Paul Raven"
+  ],
+  "westminsterextra": [
+   "Lucy Popescu"
   ],
   "what-should-we-do": [
    "David Cote"
@@ -3060,43 +3361,52 @@
   ],
   "whatsonstage": [
    "Sarah Crompton",
-   "Michael Coveney",
    "Alun Hood",
    "Alex Wood",
+   "Michael Coveney",
    "Theo Bosanquet",
    "Miriam Sallon",
    "Daisy Bowie-Sell",
-   "Matt Trueman",
    "Gareth Carr",
    "Lucinda Everett",
+   "Matt Trueman",
    "Simon Thompson",
-   "Kris Hallett",
    "Julia Rank",
+   "Kris Hallett",
+   "Daniella Harrison",
+   "Matt Barton",
    "Rachel Agyekum",
    "Ron Simpson",
-   "Holly Williams",
-   "Maygan Forbes",
    "Aliya Al-Hassan",
    "Amanda Dunlop",
-   "Sonny Waheed",
-   "Tom Millward",
-   "Matt Barton",
-   "Ben Hewis",
-   "Jim Keaveney",
-   "Mark Valencia",
-   "Michael Davies",
-   "Diane Parkes",
-   "Jane Kemp",
-   "Sophia A Jackson",
-   "Zachary Stewart",
-   "Daniel Perks",
-   "Daniella Harrison",
    "Frey Kwa Hawking",
    "James FitzGerald",
+   "Maygan Forbes",
+   "Tom Millward",
+   "Holly Williams",
+   "Sonny Waheed",
+   "Oliver Ainley",
+   "Diane Parkes",
+   "Michael Davies",
+   "Tanyel Gumushan",
+   "Sophia A Jackson",
+   "Mickey- Jo Boucher",
+   "Nicole Acquah",
+   "Ben Hewis",
+   "Charlotte Vickers",
+   "Jane Kemp",
+   "Jim Keaveney",
+   "Mark Valencia",
+   "Daniel Perks",
+   "Zachary Stewart",
+   "Alison Brinkworth",
+   "Amarjeet Singh",
+   "Anne Cox",
    "David Gordon",
    "Hang Yuen",
+   "Jo Caird",
    "Mickey-Jo Boucher",
-   "Tanyel Gumushan"
+   "Verity Healey"
   ],
   "wheeliegoodshow": [
    "Wheelie Good Show"
@@ -3138,8 +3448,9 @@
   "zeal-nyc": [
    "Jil Picariello",
    "Chris Caggiano",
+   "Sheila Kogan",
    "Mark McLaren",
-   "Sheila Kogan"
+   "Megan Wrappe"
   ],
   "zebra": [
    "Jordan Wright"

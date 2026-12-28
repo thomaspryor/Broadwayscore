@@ -9,12 +9,15 @@
 //  - lockAgeH: age of the cloud lane's lock holder in hours; when null it is read from the newest
 //    cloud "lock-held" stand-down note in summaries (BRO-6139: the note carries the holder's start)
 //  - login: the stored login's public stamps on BRO-4799 (parseAuthMeta), { lastRefreshMs, savedMs, accessExpiresMs }
+//  - handBacks: the runner's hand-back notes with the check failures each one names (BRO-10027),
+//    { ms, card, names }[]; optional and advisory: null (unreadable) is a fact, never "unknown"
 // summaries also carry the runner's stand-down notes ("## Codex runner did not start ... (reason X)"),
 // so a lane that exits without working says why (BRO-6139 stage 2).
 // A source passed as null is "health unknown", never a breach and never a crash.
 // The summary parser and lane attribution come from the protected grading file itself (BRO-6303).
 const { runnerSummaryFacts, parseSummaryHeading, laneOfSummary } = require('./codex-runner-grading.js');
 const { landedPerLane, parseStandDownNote, DISK_STOP_RE } = require('./codex-runner.js');
+const { foldDiacritics } = require('./url-slug');
 
 const HOUR = 3600_000;
 
@@ -40,6 +43,16 @@ const FLOORS = Object.freeze({
   loginLifeH: 240,
   // A gha run stands aside when the login expires within its run (hard stop 290 min) plus 30 min margin.
   ghaRefreshWindowH: 5.5,
+  // BRO-10027: one named check turning back 3+ different cards in a day is the check (or a rule
+  // Codex was never told), not the cards. Dec 5-26 2026, 333 real notes: true on Dec 23 and Dec 26
+  // only (a test that failed only in the runner's own worktree; an undeclared live-data test rule).
+  repeatRejectWindowH: 24,
+  repeatRejectMinCards: 3,
+  repeatRejectFreshH: 6,      // the newest such note must be this recent, so the alarm clears after a fix
+  repeatRejectMaxOpenCards: 3, // the alarm keeps at most this many cards of this class open at once, most cards first
+  // Before this time it is reported as a fact only: the two checks behind BRO-10027 were fixed in
+  // the same change, and their last pre-fix notes must age out before the alarm may file a card.
+  repeatRejectLiveFromMs: Date.parse('2026-12-28T00:00:00Z'),
 });
 
 // "Stopped early" reasons that mean the lane cannot work (lock, disk, Done gate, REJECT streak, crash, limit).
@@ -51,6 +64,82 @@ const BLOCKING_STOP = /\block\b|disk|Done gate refused|REJECTs? in a row|Codex e
 // Stand-down classes that are not a fault: another run is working (lock-held) or the lane steps
 // aside on purpose while the login may refresh (login-refresh). Every other class blocks the lane.
 const BENIGN_STAND_DOWN = new Set(['lock-held', 'login-refresh']);
+
+/** A stable, short key for a check name: readable start plus a hash of the whole name. */
+const REPEAT_REJECTION = 'repeat-rejection:';
+const isRepeatRejection = (b) => String(b && b.cls).startsWith(REPEAT_REJECTION);
+
+/**
+ * PURE. Which confirmed breaches the alarm may card this run. Every other class: all of them. A
+ * repeat rejection whose card is already open is always kept (routeAlert refreshes it). A new one
+ * is filed only while fewer than `max` cards of this class are open (openCount: every open one in
+ * the ledger, confirmed this hour or not), most cards first (the order codexLaneHealth emits). So
+ * a runner-wide breakage that fails dozens of checks at once files three cards, not dozens, and
+ * the rest get theirs as those close.
+ */
+function repeatRejectionCardCap(confirmed, isOpen, openCount = 0, max = FLOORS.repeatRejectMaxOpenCards) {
+  let slots = Math.max(0, max - openCount);
+  return confirmed.filter((b) => !isRepeatRejection(b) || isOpen(b) || slots-- > 0);
+}
+
+/**
+ * PURE. May the alarm close an open card for this ledger key now? Only when the source that raised
+ * it was readable (and, the caller checks, clean). A repeat-rejection card has one source, the
+ * hand-back notes: it closes on them alone, since an open one holds a slot a new check may need.
+ */
+function conditionSourceReadable(key, { unknown = [], handBacksReadable = false } = {}) {
+  return String(key).includes(`:${REPEAT_REJECTION}`) ? !!handBacksReadable : unknown.length === 0;
+}
+
+/**
+ * PURE. The alarm's exit under --strict (the cards' VERIFY): 1 for a confirmed breach, for an
+ * unreadable source unless --unknown-ok excuses it (a shallow checkout's git), and for unreadable
+ * hand-back notes whatever the flag: a repeat-rejection card must not verify on notes nobody read.
+ */
+function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false } = {}) {
+  return confirmed.length || !handBacksReadable || (unknown.length && !unknownOk) ? 1 : 0;
+}
+
+/**
+ * PURE. What the trust ladder reads from the alarm's saved report: null (unknown, not clean) when
+ * the report is missing or a source was unreadable, else the confirmed breaches that restart its
+ * clean clock. A repeat rejection is left out: one land check keeps refusing cards while the lane
+ * runs (a broken check, or a rule Codex was not told). It has its own card and is no verdict on
+ * Codex's work.
+ */
+function breachesForTrustLadder(report) {
+  if (!report || (report.unknown && report.unknown.length)) return null;
+  return (report.confirmed || []).filter((b) => !isRepeatRejection(b));
+}
+
+function checkSlug(name) {
+  // Accents are folded first (a test named after "Café" slugs as cafe, not caf), the repo rule for
+  // any name-to-slug strip (tests/unit/sibling-matchers-diacritics.test.mjs).
+  const head = foldDiacritics(String(name)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '');
+  return `${head}-${require('crypto').createHash('sha1').update(String(name)).digest('hex').slice(0, 8)}`;
+}
+
+/**
+ * BRO-10027. PURE. Checks that turned back several different cards inside the window, newest note
+ * recent enough. handBacks: [{ ms, card, names }] (names from codex-runner.js landFailureNames).
+ * -> [{ name, slug, cards: [ids], newestMs }], most cards first. Every one is a breach: the cap on
+ * cards is the alarm's (repeatRejectionCardCap), so a filed card is never closed by a busier check.
+ */
+function repeatRejections({ nowMs, handBacks, floors = FLOORS }) {
+  const by = new Map();
+  for (const h of handBacks || []) {
+    if (!h || !Number.isFinite(h.ms) || h.ms > nowMs || nowMs - h.ms > floors.repeatRejectWindowH * HOUR) continue;
+    for (const name of new Set(h.names || [])) {
+      const e = by.get(name) || { name, cards: new Set(), newestMs: -Infinity };
+      e.cards.add(h.card); e.newestMs = Math.max(e.newestMs, h.ms);
+      by.set(name, e);
+    }
+  }
+  return [...by.values()]
+    .filter((e) => e.cards.size >= floors.repeatRejectMinCards && nowMs - e.newestMs <= floors.repeatRejectFreshH * HOUR)
+    .sort((a, b) => b.cards.size - a.cards.size || b.newestMs - a.newestMs || (a.name < b.name ? -1 : 1))
+    .map((e) => ({ name: e.name, slug: checkSlug(e.name), cards: [...e.cards].sort(), newestMs: e.newestMs }));
+}
 
 /** Codex-runner landings from `git log` text in LANDED_LOG_FORMAT prefixed with the commit time: "<ms>\t<log line>". */
 function codexLandedEvents(logLines) {
@@ -69,7 +158,7 @@ function codexLandedEvents(logLines) {
  * `unknown` lists unreadable sources; status is 'unknown' only when nothing was breached and a
  * source was unreadable.
  */
-function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null, lockAgeH = null, login = undefined, floors = FLOORS } = {}) {
+function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null, lockAgeH = null, login = undefined, handBacks = undefined, floors = FLOORS } = {}) {
   const breaches = []; const unknown = []; const facts = {}; const stand = {};
   const breach = (lane, cls, why) => breaches.push({ lane, cls, why });
 
@@ -195,6 +284,19 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
     }
   }
 
+  // Advisory source: not passed (the backtest) is skipped, unreadable is a fact. It never makes
+  // health "unknown", because that would stop every other condition from resolving.
+  if (handBacks === null) facts.repeatRejections = 'hand-back notes unreadable';
+  else if (handBacks !== undefined) {
+    const repeats = repeatRejections({ nowMs, handBacks, floors });
+    facts.repeatRejections = repeats.slice(0, 10).map((r) => `${r.cards.length} cards: ${r.name.slice(0, 100)}`);
+    if (nowMs >= floors.repeatRejectLiveFromMs) {
+      for (const r of repeats) {
+        breach('codex', `${REPEAT_REJECTION}${r.slug}`, `${r.cards.length} different cards in the last ${floors.repeatRejectWindowH}h were turned back by the same check, ${r.name} (cards ${r.cards.slice(0, 8).join(', ')}; newest ${((nowMs - r.newestMs) / HOUR).toFixed(1)}h ago)`);
+      }
+    }
+  }
+
   if (lockAgeH !== null && Number.isFinite(lockAgeH)) {
     facts.lockAgeH = lockAgeH;
     if (lockAgeH > floors.lockStaleH) breach('cloud', 'lock-stale', `the runner lock stamp is ${lockAgeH.toFixed(1)}h old (a run ends within ~5h)`);
@@ -216,4 +318,4 @@ function confirmedBreaches(inputs, { consecutive = 2 } = {}) {
   return { now, prev, confirmed };
 }
 
-module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches };
+module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode };

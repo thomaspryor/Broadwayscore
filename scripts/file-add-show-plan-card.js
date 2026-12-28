@@ -45,7 +45,8 @@ function buildCard({ action, requestTitle, runUrl, actionsFile }) {
     `2. node scripts/new-fix-plan.js --id=bro-N --summary=${shq(summary)} --actions=<that file>`,
     '3. Land the plan, then dispatch execute-approved-fix.yml (CLOUD.md approved-fix plans).',
     `Done when ${id} is in data/shows.json on main.`,
-    `VERIFY: node scripts/validate-show-venue.js --show=${id}`,
+    // Not validate-show-venue.js: it reads Playbill, which the Done gate's sandbox refuses (BRO-9661).
+    `VERIFY: node scripts/lib/verify-data-backfill.js --show=${id}`,
     '',
     '## Plan action',
     FENCE + 'json',

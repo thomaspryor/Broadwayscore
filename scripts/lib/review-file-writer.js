@@ -36,10 +36,10 @@ const {
 } = require('./review-normalization');
 // Lazy: scripts/lib is copied flat into fixtures and sparse checkouts that carry no subdirectory, so a top-level require would break them.
 const laneBypasses = (...args) => require('./opening-night-lane/trust-model').laneBypasses(...args);
-const { findSiblingUrlOwner } = require('./review-url-collision');
+const { findSiblingUrlOwner, currentUrlOfMovedReview } = require('./review-url-collision');
 const { siblingUrlHolder } = require('./sibling-same-url');
 const { findMergedDuplicateOwner } = require('./merged-duplicate-urls');
-const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy } = require('./review-slot-guards');
+const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy, isNonReviewPieceSlot } = require('./review-slot-guards');
 const { isSameArticleBodyUpgrade } = require('./stale-merge-check');
 const { isShowDirHiddenBySparseCheckout } = require('./sparse-checkout-guard');
 const { validateUrlDomain } = require('./url-discovery');
@@ -52,14 +52,16 @@ const { clearFailureFlags } = require('./clear-failure-flags');
 const { pickRerouteTarget, shouldSkipRoundupAudit, isRoundupPageAsReview, isRoundupUrl, isLikelyTourReview, getWrongProductionReasonForUnknownCritic, getWrongProductionReasonForBww, isWrongShowUnknownLocked } = require('./review-guards');
 const { findSiblingProductionCastMismatch } = require('./sibling-production-cast');
 const { findSameTitleSiblingMismatch } = require('./same-title-sibling-guard'); // BRO-9342
+const { findAdultsVariantMismatch } = require('./adults-variant-guard'); // BRO-9780
 const { printedBylineOverride } = require('./byline-from-text');
 const { isStaleScoreInput, markRescoreNeeded } = require('./rescore-flagging');
-const { capturePublishedStar } = require('./published-star-capture');
+const { captureStarFromTextOrPage, capturePublishedStar } = require('./published-star-capture');
 const { isHumanClearedWrongProduction: _isHumanClearedWrongProduction, neutralizeStaleFlagsOnBodyReplacement } = require('./stale-flag-neutralization');
 const { detectRoundupDigest, detectPullQuoteCompilation } = require('./roundup-digest');
 const { isBroadwayUrl, isLondonMarket } = require('./venue-classification');
 const { resolveWriteTarget, buildSiblingIndex, tourDecision } = require('./market-routing');
 const { sanitizeCriticName } = require('./byline-normalization');
+const { stripOutletFromByline } = require('./critic-display-name');
 const { evaluateCreditedPersonAsCritic } = require('./creative-as-critic');
 
 // One-shot latch for the Guard F2 inert warning (see its call site).
@@ -456,6 +458,15 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // post is (see wordpressAttachmentParentUrl). Rewrite before every url guard.
   const attachmentParent = input && input.url ? require('./non-review-url-patterns').wordpressAttachmentParentUrl(input.url) : null;
   if (attachmentParent) input = { ...input, url: attachmentParent };
+  // BRO-9840: an aggregator can keep citing an address the outlet has since redirected.
+  // Use the address our own file moved to, or the same review is filed and counted twice.
+  const moved = input && input.url
+    ? currentUrlOfMovedReview({ showDir: path.join(reviewTextsDir, showId), url: input.url, outlet: input.outletId || input.outlet })
+    : null;
+  if (moved) {
+    console.log(`    ↪ ${input.url} moved to ${moved.url} (already held by ${moved.filename})`);
+    input = { ...input, url: moved.url };
+  }
   let fields = input.fields || {};
   // A top-level input.publishDate drives the guards below but was never written:
   // only fields are spread into the file, so every ingest-urls review landed
@@ -467,7 +478,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // truly dateless pages stay undated. Works on a copy: the caller's `fields` is not mutated.
   if (!fields.publishDate && !input.publishDate) {
     const r = require('./html-publish-date').resolveMissingPublishDate({
-      html: input.html || fields.html, fullText: fields.fullText || input.fullText, url: input.url,
+      html: input.html || fields.html, fullText: fields.fullText || input.fullText, url: input.url, show: _getShowById(showId),
     });
     if (r) {
       input = { ...input, _publishDateResolved: true };
@@ -867,6 +878,16 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     console.warn(`  ⚠️  Unvalidated domain for ${showId}/${outletId}: ${domainCheck.reason}`);
   }
 
+  // --- Guard N: adults-only review offered to the family twin (BRO-9780) ---
+  // Reroute before any lookup or merge, so no family-row record is touched.
+  if (input.source !== 'manual-entry') {
+    const variant = findAdultsVariantMismatch(input.url, _getShowById(showId), _getAllShows());
+    if (variant) {
+      console.warn(`  ⚠️  Adults-variant reroute: ${showId} → ${variant.routeTo} (${variant.reason})`);
+      return createOrMergeReviewFile(variant.routeTo, input, options);
+    }
+  }
+
   // --- Guard A: Cross-market sibling reroute (+ Guard H URL rejection) ---
   // Delegated to scripts/lib/market-routing.js so gather-reviews.js and this
   // writer share one decision function. Thresholds preserved: sibling ≤30d,
@@ -1044,7 +1065,8 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // personal name or 'Unknown' BEFORE filename/dedup/guards run, so a URL can
   // never be persisted as criticName. Save-time mirror of validate-data's
   // [headline-critic]/[url-critic] gate. See byline-normalization.js.
-  let criticName = sanitizeCriticName(input.criticName) || 'Unknown';
+  // BRO-9034: then drop a publication run onto the name ("Scott L. Miley For The Herald Bulletin").
+  let criticName = stripOutletFromByline(sanitizeCriticName(input.criticName) || 'Unknown', outletId);
   // BRO-5499: where the article prints its own byline line (TheaterScene.net "Posted on <date> by X in"),
   // that line beats a scraped / aggregator-supplied name (the site editor is credited on other critics' pages).
   const printedByline = printedBylineOverride(outletId, input.fullText || fields.fullText, input.url, criticName === 'Unknown' ? null : criticName);
@@ -1126,7 +1148,10 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     const registry = _getCriticRegistry();
     const entry = registry[criticSlug];
     const knownOutlets = entry?.knownOutlets || [];
-    if (entry && !entry.isFreelancer && knownOutlets.length > 0 && !knownOutlets.includes(outletId)) {
+    // Until the registry is regenerated, this critic's history can sit under the long byline's key (BRO-9034).
+    const knownAsLongByline = () => Object.values(registry).some((e) => e && e !== entry && (e.knownOutlets || []).includes(outletId)
+      && normalizeCritic(stripOutletFromByline(e.displayName, outletId)) === criticSlug);
+    if (entry && !entry.isFreelancer && knownOutlets.length > 0 && !knownOutlets.includes(outletId) && !knownAsLongByline()) {
       _misattributionDetected = true;
       _misattributionReason = `critic "${entry.displayName}" has primaryOutlet="${entry.primaryOutlet}" (${entry.totalReviews} reviews); found at "${outletId}" which is not in knownOutlets`;
       console.warn(`  ⚠️  Misattribution guard: ${entry.displayName} at ${outletId} (primary: ${entry.primaryOutlet}) for ${showId}`);
@@ -1372,6 +1397,13 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // Use the refined outletId (not input.outlet) so URL-based disambiguation is respected —
   // e.g. after refinement, outletId='timeout-london' not 'timeout' for timeout.com/london URLs.
   let existing = findExistingReviewFile(showDir, outletId, criticName !== 'Unknown' ? criticName : null, input.url);
+  // BRO-9034: a flagged file under the long byline is found only by its own filename, so the
+  // stripped name must not mint a clean twin beside it.
+  const rawName = sanitizeCriticName(input.criticName) || 'Unknown';
+  if (!existing && rawName !== criticName && !fs.existsSync(filepath)) {
+    const rawPath = path.join(showDir, generateReviewFilename(outletId, rawName));
+    if (fs.existsSync(rawPath)) { filename = path.basename(rawPath); filepath = rawPath; }
+  }
 
   // --- BRO-6747: junk body parked under the WRONG outlet slot ---
   // An explicit-url ingest of a clean article whose url is already held by a
@@ -1518,8 +1550,11 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
         && (flaggedSlotSupersededBy(_target.data, _incoming, _supShow) || priorRunSlotSupersededBy(_target.data, _incoming, _supShow))) {
       if (dryRun) return { action: 'would-supersede', filepath: _target.path, supersededUrl: _target.data.url || null };
       const grave = _retireSupersededSlot(reviewTextsDir, showId, _target, input.url,
-        flaggedSlotSupersededBy(_target.data, _incoming, _supShow) ? undefined
-          : 'prior-run-slot-superseded: unflagged review of an earlier run (url dated long before previews) held the outlet+critic slot of this run\'s review (BRO-8504)');
+        !flaggedSlotSupersededBy(_target.data, _incoming, _supShow)
+          ? 'prior-run-slot-superseded: unflagged review of an earlier run (url dated long before previews) held the outlet+critic slot of this run\'s review (BRO-8504)'
+          : (isNonReviewPieceSlot(_target.data)
+            ? 'non-review-slot-superseded: an earlier piece rejected as not_a_review (preview, interview) held the outlet+critic slot of the same critic\'s review at a different url (BRO-8830)'
+            : undefined));
       let res;
       try {
         res = createOrMergeReviewFile(showId, input, { ...options, _supersedeRetired: true });
@@ -1821,8 +1856,8 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     newReview.contentTier = tierResult.contentTier;
   }
 
-  // BRO-4486: a star printed in the text anchors the first scoring.
-  capturePublishedStar(newReview, { show: _getShowById(showId) || undefined, filePath: filepath });
+  // BRO-4486: a star printed in the text anchors the first scoring. BRO-10032: or on the page itself.
+  captureStarFromTextOrPage(newReview, input.html, { show: _getShowById(showId) || undefined, filePath: filepath, sectionOfPage: input.sectionOfPage === true });
 
   // Immutable creation clock — stamped here so it lands in the written JSON.
   stampFirstSeen(newReview);
@@ -1886,7 +1921,9 @@ function _retireSupersededSlot(reviewTextsDir, showId, target, byUrl, why) {
 
 /** Undo _retireSupersededSlot when the replacing write was refused. */
 function _restoreSupersededSlot(graveyardPath, target) {
-  if (!fs.existsSync(target.path)) fs.writeFileSync(target.path, JSON.stringify(target.data, null, 2) + '\n');
+  // Another writer recreated the path meanwhile: keep the graveyard copy, it is the only one left (BRO-8830 ship-check).
+  if (fs.existsSync(target.path)) { console.warn(`  ↩ Replacing write refused and ${path.basename(target.path)} was recreated meanwhile; the retired copy stays at ${graveyardPath}`); return; }
+  fs.writeFileSync(target.path, JSON.stringify(target.data, null, 2) + '\n');
   try { fs.unlinkSync(graveyardPath); } catch { /* already gone */ }
   console.warn(`  ↩ Replacing write refused; restored ${path.basename(target.path)}`);
 }
@@ -1907,12 +1944,22 @@ function _compactName(n) {
 // chicagotribune). These are real bylines wherever they appear: Sierz writes
 // for The Arts Desk, Teeman for the Daily Beast, Cote for Time Out (BRO-5572).
 let _knownPersonSet = null;
-let _ownCritics = null; // outletId -> compacted defaultCritic
+let _ownCritics = null; // outletId -> compacted own critic
 function _loadOutletNameSets() {
   if (!_outletNameSet) {
     _outletNameSet = new Set();
-    _knownPersonSet = new Set();
-    _ownCritics = new Map();
+    // Page-confirmed people at self-named outlets that also publish guests.
+    // This only admits a supplied byline; defaultCritic would auto-credit unread
+    // or unsigned posts in other callers (BRO-10011).
+    _ownCritics = new Map([
+      ['jonathan-baz', 'Jonathan Baz'],
+      // RULE21 cousins: printed or previously page-extracted names, not defaults.
+      ['andrew-j-stillman', 'Andrew J. Stillman'],
+      ['colin-thomas', 'Colin Thomas'],
+      ['ashleyhajimirsadeghi', 'Ashley Hajimirsadeghi'],
+      ['gauravnijjer', 'Gaurav Singh Nijjer'],
+    ].map(([outlet, name]) => [outlet, _compactName(name)]));
+    _knownPersonSet = new Set(_ownCritics.values());
     try {
       const reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'outlet-registry.json'), 'utf8'));
       const outlets = reg.outlets || reg;
@@ -2033,7 +2080,7 @@ function pageBylineRefusal(filepath, existing, ctx) {
       const d = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8'));
       if (!d || normalizeOutlet(d.outletId || f.split('--')[0]) !== outletId) continue;
       if (d.url && canonicalReviewUrl(d.url) === canon) return 'sibling-same-url';
-      if (d.criticName && normalizeCritic(d.criticName) === wanted) return 'sibling-same-critic';
+      if (d.criticName && normalizeCritic(stripOutletFromByline(d.criticName, outletId)) === wanted) return 'sibling-same-critic';
     } catch { /* unreadable sibling: not evidence either way */ }
   }
   return null;
@@ -2045,7 +2092,9 @@ function pageBylineRefusal(filepath, existing, ctx) {
  * hold the file (backfill-unknown-critics.js) rather than an incoming write.
  * @returns {{ applied: boolean, reason?: string, newPath?: string }}
  */
-function applyPageByline(filepath, existing, { showId, criticName, source, pageText = null, dryRun = false, placeholderNamed = false }) {
+function applyPageByline(filepath, existing, { showId, criticName: rawName, source, pageText = null, dryRun = false, placeholderNamed = false }) {
+  // A page byline can carry the outlet run onto the name, as an incoming write can (BRO-9034).
+  const criticName = stripOutletFromByline(rawName, normalizeOutlet((existing && existing.outletId) || path.basename(filepath).split('--')[0]));
   const reason = pageBylineRefusal(filepath, existing, { showId, criticName, pageText, placeholderNamed });
   if (reason) return { applied: false, reason };
   const named = path.join(path.dirname(filepath), generateReviewFilename(normalizeOutlet(existing.outletId || path.basename(filepath).split('--')[0]), criticName));
@@ -2602,6 +2651,11 @@ function _mergeIntoExisting(filepath, existing, ctx) {
       changed = true;
     }
   }
+
+  // BRO-10032: the caller's page can print the star only as images, which no text read sees. Outside the
+  // body-changed block above: a same-text refetch still brings the page. Only this record's own page counts.
+  if (input.html && _sameUrl()
+      && captureStarFromTextOrPage(existing, input.html, { show: _getShowById(showId) || undefined, filePath: filepath, sectionOfPage: input.sectionOfPage === true })) changed = true;
 
   // A same-body refetch still needs to persist newly observed wall evidence.
   if (require('./paywall-detector').stampSubscriberPaywall(existing, input.html, input.url, fields.fullText)) changed = true;

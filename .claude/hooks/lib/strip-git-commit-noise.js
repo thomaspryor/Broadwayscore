@@ -56,11 +56,26 @@ function stripHeredocBodies(command) {
   return out.join('\n');
 }
 
-// Same wrapper-prefix shape gh-poll-block.sh's own anchors use (BRO-2635):
-// timeout/env/nohup/nice/command ahead of the real `git commit`. `m` flag so
-// `^` matches at the start of any line — `echo "$command" | grep` in the bash
-// caller already treats a multi-line command this way (grep tests each line).
-const GIT_COMMIT_RE = /(^|;|&&|\|\|)\s*(?:cd [^;&]+\s*(?:;|&&)\s*)?(?:timeout\s+\S+\s+|env(?:\s+[A-Za-z_][A-Za-z0-9_]*=\S+)*\s+|nohup\s+|nice\s+(?:-n\s*\S+\s+)?|command\s+)*git commit/m;
+// Wrapper-prefix group (timeout/env/nohup/nice/time/stdbuf/command ahead of the
+// real `git commit`, BRO-2635) is read from the ONE shared source the bash hooks
+// source, ./wrapper-prefix-regex.sh (BRO-2640), translating its POSIX classes
+// to JS. Unreadable lib => '' (bare `git commit` still matches), same degrade
+// as the bash hooks. `m` flag so `^` matches at the start of any line —
+// `echo "$command" | grep` in the bash caller treats multi-line input this way.
+const GIT_COMMIT_HEAD = String.raw`(^|;|&&|\|\|)\s*(?:cd [^;&]+\s*(?:;|&&)\s*)?`;
+function buildGitCommitRe() {
+  try {
+    const sh = require('fs').readFileSync(require('path').join(__dirname, 'wrapper-prefix-regex.sh'), 'utf8');
+    const m = sh.match(/^WRAPPER_PREFIX_ERE='([^']*)'[ \t]*(?:#.*)?$/m);
+    if (!m) throw new Error("no single-line WRAPPER_PREFIX_ERE='…' assignment");
+    const src = m[1].replace(/\[\^\[:space:\]\]/g, '\\S').replace(/\[\[:space:\]\]/g, '\\s');
+    return new RegExp(GIT_COMMIT_HEAD + src + 'git commit', 'm');
+  } catch (e) {
+    process.stderr.write(`strip-git-commit-noise: wrapper-prefix-regex.sh unusable (${e.message}); wrapper prefixes not recognised\n`);
+    return new RegExp(GIT_COMMIT_HEAD + 'git commit', 'm');
+  }
+}
+const GIT_COMMIT_RE = buildGitCommitRe();
 
 function hasGitCommitInvocation(command) {
   return GIT_COMMIT_RE.test(String(command || ''));

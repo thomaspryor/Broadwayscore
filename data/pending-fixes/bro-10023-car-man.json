@@ -1,0 +1,129 @@
+{
+  "issueNumber": "bro-10023-car-man",
+  "planId": "0115c52f-69e5-4205-a2e1-4a42769c18af",
+  "status": "applied",
+  "createdAt": "2026-12-27T21:56:11.194Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the 2026 UK tour of The Car Man (found by the weekly UK tour check)",
+    "steps": [
+      "add-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-car-man-uk-tour-regional-2026",
+          "slug": "the-car-man-uk-tour-regional-2026",
+          "title": "The Car Man",
+          "venue": "Curve, Leicester (UK Tour)",
+          "openingDate": "2026-06-15",
+          "closingDate": "2026-11-21",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "regional",
+            "uk-tour",
+            "dance"
+          ],
+          "city": "leicester-uk",
+          "synopsis": "Matthew Bourne's dance thriller, loosely based on Bizet's Carmen, moves the story to a 1950s garage and diner in the American Midwest, where a handsome stranger upends a small town. The 2026 New Adventures tour opened at Curve in Leicester, went on to cities including Salford, Plymouth, Sheffield, Norwich, Bradford and Edinburgh, and ended its UK run in Eastbourne.",
+          "cast": [
+            {
+              "name": "Will Bozier",
+              "role": "Luca"
+            },
+            {
+              "name": "Harrison Dowzell",
+              "role": "Luca"
+            },
+            {
+              "name": "Cordelia Braithwaite",
+              "role": "Lana"
+            },
+            {
+              "name": "Ashley Shaw",
+              "role": "Lana"
+            },
+            {
+              "name": "Leonardo McCorkindale",
+              "role": "Angelo"
+            },
+            {
+              "name": "Harry Ondrak-Wright",
+              "role": "Angelo"
+            },
+            {
+              "name": "Anna Maria de Freitas",
+              "role": "Rita"
+            },
+            {
+              "name": "Kurumi Kamayachi",
+              "role": "Rita"
+            },
+            {
+              "name": "Danny Reubens",
+              "role": "Dino"
+            },
+            {
+              "name": "Alan Vincent",
+              "role": "Dino"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Matthew Bourne",
+              "role": "Director"
+            },
+            {
+              "name": "Matthew Bourne",
+              "role": "Choreographer"
+            },
+            {
+              "name": "Terry Davies",
+              "role": "Composer"
+            },
+            {
+              "name": "Lez Brotherston",
+              "role": "Scenic Design"
+            },
+            {
+              "name": "Chris Davey",
+              "role": "Lighting Design"
+            },
+            {
+              "name": "Paul Groothuis",
+              "role": "Sound Design"
+            }
+          ],
+          "discoverySource": "manual-user-request",
+          "provisional": true,
+          "openingDateSource": "two-source:web",
+          "closingDateSource": "two-source:web",
+          "evidenceUrls": [
+            "https://fairypoweredproductions.com/?p=67687",
+            "https://www.new-adventures.net/the-car-man",
+            "https://theatreweekly.com/matthew-bournes-the-car-man-returns-for-2026-uk-tour-and-sadlers-wells-summer-season/"
+          ],
+          "statusSource": "First performance 2026-06-15 at Curve, Leicester; final UK performance 2026-11-21 at Congress Theatre, Eastbourne (tour listings and the company's own dates, BRO-10023)"
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T22:55:14.613Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-car-man-uk-tour-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -7,7 +7,7 @@ const cjsRequire = createRequire(import.meta.url);
 const reauth = cjsRequire('../../../../../../scripts/lib/gmail-reauth') as {
   COOKIE_NAME: string;
   START_PATH: string;
-  parseCookieValue: (v: string | undefined) => { state: string; verifier: string } | null;
+  parseCookieValue: (v: string | undefined, secret: string | undefined) => { state: string; verifier: string } | null;
   statesMatch: (a: string | null, b: string) => boolean;
   grantedScopeOk: (scope: string | null) => boolean;
   sealGrant: (g: { code: string; verifier: string }, secret: string) => string;
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (process.env.GMAIL_REAUTH_DISABLED === 'true') return new Response(null, { status: 404 });
 
   const sp = req.nextUrl.searchParams;
-  const pending = reauth.parseCookieValue(req.cookies.get(reauth.COOKIE_NAME)?.value);
+  const pending = reauth.parseCookieValue(req.cookies.get(reauth.COOKIE_NAME)?.value, process.env.APPROVAL_HMAC_SECRET);
   if (!pending || !reauth.statesMatch(sp.get('state'), pending.state)) {
     return clearCookie(reauthPage('Could Not Verify', 'This approval could not be matched to your renewal link. Nothing was changed. Tap the link again.', 400));
   }

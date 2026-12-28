@@ -1,5 +1,6 @@
 'use strict';
 
+const { isBroadwayCategory } = require('../venue-classification');
 const { editionGroupKey } = require('../review-normalization');
 
 const name = 't1-outlets-scored';
@@ -7,10 +8,12 @@ const description = 'Core T1 outlets are missing reviews or have unscored review
 
 /**
  * Core T1 outlets expected to review Broadway shows.
- * Not every T1 reviews every show, but if compositeScore exists and all three
- * are absent, something went wrong in discovery.
+ * Not every T1 reviews every show, but if compositeScore exists and all of them
+ * are absent on a Broadway or West End show, something went wrong in discovery.
  */
 const BROADWAY_CORE_T1 = ['nytimes', 'vulture', 'variety'];
+// Variety reviewed 1 of the 252 Off-Broadway shows opened in the year to 2026-12-23, NYT 117, Vulture 86 (BRO-9822).
+const OFF_BROADWAY_CORE_T1 = ['nytimes', 'vulture'];
 const WEST_END_CORE_T1 = ['guardian', 'telegraph', 'times-uk'];
 
 /**
@@ -24,7 +27,19 @@ function coreT1ForShow(show) {
   const market = show.market || (show.category === 'west-end' ? 'west-end' : 'broadway');
   // UK fringe/regional runs are not covered by the nationals; a regional show tagged to the broadway market keeps its list.
   if (show.category === 'off-west-end' || (show.category === 'regional' && market !== 'broadway')) return [];
-  return market === 'west-end' ? WEST_END_CORE_T1 : BROADWAY_CORE_T1;
+  if (market === 'west-end') return WEST_END_CORE_T1;
+  return show.category === 'off-broadway' ? OFF_BROADWAY_CORE_T1 : BROADWAY_CORE_T1;
+}
+
+/**
+ * Is finding none of the core T1s a sign our pipeline failed (BRO-9822)?
+ * On Broadway (1 of 34 shows) and in the West End (11 of 87) it is rare. Off-Broadway
+ * 115 of 252 shows have none, and a regional run or a tour is not the nationals' beat,
+ * so there absence is normal: keep searching, but never report it as a failure.
+ */
+function absenceIsAbnormal(show, missing, coreT1) {
+  return coreT1.length > 0 && missing.length === coreT1.length
+    && (isBroadwayCategory(show) || show.category === 'west-end');
 }
 
 // An edition split (The Sunday Times out of times-uk, BRO-5137) fills its
@@ -68,7 +83,8 @@ function run(show, context) {
   const presentOutlets = new Set(reviews.map(r => coreSlot(r.outletId)));
   const missing = coreT1.filter(id => !presentOutlets.has(id));
   // No expectation (off-west-end/regional UK) still flags T1 reviews that exist but are unscored.
-  const watchT1 = coreT1.length === 0 ? WEST_END_CORE_T1 : coreT1;
+  // Off-Broadway expects no Variety review, but one that exists must still be scored.
+  const watchT1 = coreT1.length === 0 ? WEST_END_CORE_T1 : coreT1 === OFF_BROADWAY_CORE_T1 ? BROADWAY_CORE_T1 : coreT1;
 
   // Find T1 reviews that exist but have no valid score
   const unscoredT1 = reviews.filter(r => {
@@ -89,6 +105,7 @@ function run(show, context) {
     };
   }
 
+  const allMissing = absenceIsAbnormal(show, missing, coreT1);
   const problems = [];
   const remediation = [];
   if (missing.length > 0) {
@@ -102,6 +119,9 @@ function run(show, context) {
       workflow: 'gather-reviews.yml',
       inputs: { shows: show.id },
       reason: `missing T1 outlets: ${missing.join(', ')}`,
+      // One or two outlets skipping a show is normal in every market; the search
+      // still retries, but spending its attempts is not a problem to report.
+      quietWhenExhausted: !allMissing,
     });
   }
   if (unscoredT1.length > 0) {
@@ -116,8 +136,8 @@ function run(show, context) {
     });
   }
 
-  // Missing all 3 core T1s with a compositeScore is likely a pipeline failure — error
-  const severity = coreT1.length > 0 && missing.length === coreT1.length ? 'error' : 'warning';
+  // Missing every core T1 where that is rare is likely a pipeline failure — error
+  const severity = allMissing ? 'error' : 'warning';
 
   return {
     ok: false,
@@ -131,4 +151,4 @@ function run(show, context) {
   };
 }
 
-module.exports = { name, description, run, coreT1ForShow, BROADWAY_CORE_T1, WEST_END_CORE_T1 };
+module.exports = { name, description, run, coreT1ForShow, absenceIsAbnormal, BROADWAY_CORE_T1, OFF_BROADWAY_CORE_T1, WEST_END_CORE_T1 };

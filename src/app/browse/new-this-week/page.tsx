@@ -7,6 +7,7 @@ import { displaysCriticScore } from '@/lib/critic-score-display';
 import { generateBreadcrumbSchema, generateItemListSchema, BASE_URL } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
 import { ShowListCard, DateTile } from '@/components/show-cards';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // "New This Week" (BRO-9645). Static route like /browse/whats-playing, so it is
 // not a BROWSE_PAGES entry. New York only (Broadway + Off-Broadway), the same
@@ -82,8 +83,8 @@ export default function NewThisWeekPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(itemListSchema) }} />
       <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-8 sm:py-8">
         <Breadcrumb className="mb-3 sm:mb-6" items={[{ label: 'Home', href: '/' }, { label: 'New This Week' }]} />
         <h1 className="text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3">New This Week</h1>

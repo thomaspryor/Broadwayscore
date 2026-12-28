@@ -22,9 +22,10 @@ test('phrases resolve to a day: tonight, today, tomorrow, weekdays, dates', () =
   assert.equal(W.parseDay('  DEC   26 ', TODAY).day, '2026-12-26');
 });
 
-test('a month and day already passed roll to next year, if within the index horizon', () => {
+test('a month and day already passed roll to next year, if within the pick horizon', () => {
   assert.equal(W.parseDay('jan 2', TODAY).day, '2027-01-02');
-  assert.equal(W.parseDay('dec 18', TODAY), null, 'next year is past the horizon');
+  assert.equal(W.parseDay('dec 18', TODAY).day, '2027-12-18', 'next year is within the two-year pick horizon (BRO-9793)');
+  assert.equal(W.parseDay(W.addDays(TODAY, W.PICK_HORIZON_DAYS + 1), TODAY, { allowIso: true }), null, 'past the pick horizon');
 });
 
 test('leap day: feb 29 rolls to the next leap year when it is within the horizon', () => {

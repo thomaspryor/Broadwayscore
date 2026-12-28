@@ -280,6 +280,10 @@ function _sameTitle(a, b) {
 // Confirmed production chains whose historical rows lack id-based priorRuns.
 // Keep this evidence explicit: title and recency alone cannot identify a staging.
 const LONDON_PRODUCTION_CHAINS = [
+  // The Public's American premiere follows the Olivier-winning Ambassadors run.
+  // https://www.todaytix.com/nyc/shows/46894-the-curious-case-of-benjamin-button
+  // https://nystagereview.com/2026/10/21/the-curious-case-of-benjamin-button-new-musical-pushes-button/
+  ['the-curious-case-of-benjamin-button-off-broadway-2026', 'the-curious-case-of-benjamin-button-west-end-2024'],
   // https://shubert.nyc/press/rosamund-pike-to-make-broadway-debut-in-inter-alia-this-fall/
   ['inter-alia-2026', 'inter-alia-west-end-2026', 'inter-alia-west-end-2025'],
   // https://shubert.nyc/press/the-olivier-award-winning-smash-hit-play-giant-by-mark-rosenblatt-will-open-on-broadway-in-march-2026/

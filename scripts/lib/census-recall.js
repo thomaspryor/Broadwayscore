@@ -124,14 +124,46 @@ const REGRESSION_DEFAULTS = {
    * each was fixed by tuning one threshold. A family-level dip now needs the
    * pooled recall to fall too: it is reported as a dip, not 'regressed', while
    * combinedRecall holds above combinedFloor and within combinedDropThreshold
-   * of its own prior median. A dead arm (absent, or collapsed to <=
-   * collapseRecall) always fires: a broken query slot must never hide behind
-   * the other arms.
+   * of its own prior median, unless the previous run was down too. A dead
+   * family (absent, or collapsed to <= collapseRecall) fires at once; a single
+   * query slot fires on its second low run, so a broken slot cannot hide behind
+   * the other arms for more than a week.
    */
   combinedFloor: 0.7,
   combinedDropThreshold: 0.15,
   collapseRecall: 0.02,
+  /**
+   * A query slot at <= collapseRecall for this many runs in a row is dead even
+   * when its baseline is too low for the drop rules (which need 0.15 to fall).
+   * silentMinBaseline: what it had to find before, to have anything to lose.
+   */
+  silentRuns: 3,
+  silentMinBaseline: 0.05,
 };
+
+/**
+ * How recall is counted (BRO-8829). 2 = one review per article identity, stored
+ * files flagged as another show excluded, hidden results matched to known
+ * reviews (census-hidden-match.js). Numbers from different methods are not
+ * comparable, so the detector only judges a run against runs of its own method.
+ * Bump this, and replay the ledger (replay-census-recall-ledger.js), whenever
+ * the counting changes.
+ */
+const RECALL_METHOD = 2;
+const methodOf = (e) => (e && Number(e.method)) || 1;
+
+/**
+ * Did the provider hand back links, or hide most of them? (BRO-8829.) A hidden
+ * result counts only when it is recognised, so a search arm reads lower while
+ * links are hidden (from 2026-11-16: about 0.45 -> 0.2 for the plain search)
+ * with nothing wrong in our searches. Search arms are therefore judged only
+ * against runs of the same kind; a switch starts a new baseline by itself.
+ * Observed shares are ~0 or ~0.6, so the cut point is not delicate.
+ */
+function linksHidden(e) {
+  const h = (e && e.hiddenResults) || {};
+  return h.raw > 0 && h.hidden / h.raw >= 0.25;
+}
 
 /**
  * Arm family for an arm label. Individual arms are labelled with their slot
@@ -313,6 +345,7 @@ function summarizeRun(report, opts = {}) {
   return {
     date: opts.date || (generatedAt ? String(generatedAt).slice(0, 10) : null),
     generatedAt,
+    method: RECALL_METHOD,
     naivePages: (report && report.naivePages) !== undefined ? report.naivePages : null,
     shows: agg.shows,
     // Measured shows that contributed any ground truth. A show nothing could
@@ -322,6 +355,9 @@ function summarizeRun(report, opts = {}) {
     truthUrls: agg.truthUrls,
     onDiskUrls: measured.reduce((n, r) => n + ((r.counts && r.counts.onDisk) || 0), 0),
     newFromNaive: measured.reduce((n, r) => n + ((r.newFromNaive || []).length), 0),
+    offShowOnDisk: measured.reduce((n, r) => n + ((r.counts && r.counts.offShowOnDisk) || 0), 0),
+    // How much of the provider's answer had no link, and how much of that was still recognised.
+    hiddenResults: hiddenTally(measured),
     families: mapValues(agg.families, v => v.recall),
     arms: mapValues(agg.arms, v => v.recall),
     // Absolute yield per measured show, the denominator-free companion to
@@ -332,6 +368,12 @@ function summarizeRun(report, opts = {}) {
     familyYield: mapValues(agg.families, v => (agg.shows ? round3(v.found / agg.shows) : null)),
     armYield: mapValues(agg.arms, v => (agg.shows ? round3(v.found / agg.shows) : null)),
     armsFailed: mapValues(agg.arms, v => v.failed),
+    armQueries: mapValues(agg.arms, v => v.queries),
+    // Measured shows whose record could support each optional query slot.
+    slotSupport: {
+      'scoped-q1': measured.filter(r => r.supports && (r.supports.hasVenue || r.supports.hasPeople)).length,
+      'scoped-q2': measured.filter(r => r.supports && r.supports.hasVenue && r.supports.hasPeople).length,
+    },
     // Arms whose input was unavailable this run (e.g. review-texts not checked
     // out, so `onDisk` is 0 for infrastructure reasons). These are skipped by
     // the detector rather than read as a collapse.
@@ -343,6 +385,19 @@ function summarizeRun(report, opts = {}) {
     })),
     sampleIds: measured.map(r => r.showId),
   };
+}
+
+/** {raw, hidden, matched, unknown} over every SERP arm of the given rows. */
+function hiddenTally(rows) {
+  const t = { raw: 0, hidden: 0, matched: 0, unknown: 0 };
+  for (const rec of rows.flatMap(r => r.arms || [])) {
+    if (rec.arm === 'onDisk') continue;
+    t.raw += Number(rec.raw) || 0;
+    t.hidden += Array.isArray(rec.hidden) ? rec.hidden.length : 0;
+    t.matched += Number(rec.hiddenMatched) || 0;
+    t.unknown += Number(rec.hiddenUnknown) || 0;
+  }
+  return t;
 }
 
 /**
@@ -369,7 +424,7 @@ function detectRecallRegression(entries, opts = {}) {
   // A run too thin to be judged is also too thin to judge others by
   // (BRO-2296): the 1-show 2026-10-05 row would otherwise sit in the next
   // four baselines. Rows without a `shows` count predate the field and stay.
-  const history = list.slice(0, -1).filter(e => isJudgeableEntry(e, cfg));
+  const history = list.slice(0, -1).filter(e => methodOf(e) === methodOf(latest) && isJudgeableEntry(e, cfg));
   const prior = history.slice(-cfg.baselineRuns);
 
   if (!latest) {
@@ -405,6 +460,7 @@ function detectRecallRegression(entries, opts = {}) {
   // than the threshold and would otherwise report a clean pass.
   const unavailable = new Set(latest.unavailableArms || []);
   const regressions = [];
+  const silent = [];
   let comparedArms = 0;
   const skipped = [];
 
@@ -418,14 +474,48 @@ function detectRecallRegression(entries, opts = {}) {
         skipped.push(`${arm} (input unavailable this run)`);
         continue;
       }
-      const samples = prior
-        .map(e => (e[level] || {})[arm])
-        .filter(v => typeof v === 'number' && Number.isFinite(v));
-      if (samples.length < cfg.minBaselineRuns) continue;
+      // The arm's own last measured runs: a run that could not measure this arm
+      // (value null) must not push its real baseline out of the window.
+      const measuredEver = history.filter(e => Number.isFinite((e[level] || {})[arm]) && !(e.unavailableArms || []).includes(arm));
+      const measuredBy = armFamily(arm) === 'onDisk' ? measuredEver : measuredEver.filter(e => linksHidden(e) === linksHidden(latest));
+      const armPrior = measuredBy.slice(-cfg.baselineRuns);
+      const samples = armPrior.map(e => e[level][arm]);
+      if (samples.length < cfg.minBaselineRuns) {
+        if (measuredEver.length >= cfg.minBaselineRuns) skipped.push(`${arm} (provider ${linksHidden(latest) ? 'now hides most links' : 'returns links again'}: new baseline, ${samples.length} of ${cfg.minBaselineRuns} runs)`);
+        continue;
+      }
+      const current = latestLevel[arm];
+      const unbroken = measuredEver.slice(1 - cfg.silentRuns).every(e => measuredBy.includes(e)); // no other-kind run in between
+      if (level === 'arms' && unbroken && silentFor(measuredBy, arm, latest, cfg)) {
+        silent.push({
+          level, arm, baseline: round3(silentBaseline(measuredBy, arm, cfg)), current: round3(current),
+          drop: round3(silentBaseline(measuredBy, arm, cfg) - current), rule: 'silent-slot',
+          reason: `found almost nothing for ${cfg.silentRuns} runs in a row (median recall ${round3(silentBaseline(measuredBy, arm, cfg))} before that)`,
+        });
+        continue;
+      }
       const baseline = median(samples);
       if (baseline < cfg.minBaselineRecall) continue;
-      const current = latestLevel[arm];
 
+      if (level === 'arms' && !(arm in latestLevel) && /^scoped-q[1-9]/.test(arm)) {
+        // Asked only for a show with a distinctive venue or a known creative name
+        // (q2 needs both). Not a dead slot, unless enough sampled shows had them.
+        const able = latest.slotSupport ? latest.slotSupport[arm] || 0 : 0;
+        if (able >= cfg.minShows) {
+          silent.push({
+            level, arm, baseline: round3(baseline), current: null, drop: round3(baseline), rule: 'not-asked',
+            reason: `never asked this run although ${able} sampled show(s) have the venue or names it uses`,
+          });
+          continue;
+        }
+        skipped.push(`${arm} (no sampled show supports this query)`);
+        continue;
+      }
+      if (current === null) {
+        // Recorded as null: this run could not measure the arm (see replay-census-recall-ledger.js).
+        skipped.push(`${arm} (not measured this run)`);
+        continue;
+      }
       if (typeof current !== 'number' || !Number.isFinite(current)) {
         // An arm that used to report and no longer appears is the dead-arm
         // shape — silence read as health is the failure this whole cadence
@@ -440,7 +530,7 @@ function detectRecallRegression(entries, opts = {}) {
 
       // Corroboration: absolute per-show yield must have fallen too, else the
       // recall drop is denominator growth (a good week elsewhere), not decay.
-      const yieldSamples = prior
+      const yieldSamples = armPrior
         .map(e => (e[yieldKey] || {})[arm])
         .filter(v => typeof v === 'number' && Number.isFinite(v));
       const baseYield = yieldSamples.length ? median(yieldSamples) : null;
@@ -453,7 +543,7 @@ function detectRecallRegression(entries, opts = {}) {
       // Only the part of the yield drop beyond the drop in ground-truth
       // density counts.
       const density = e => (e && e.shows > 0 && e.truthUrls > 0 ? e.truthUrls / e.shows : null);
-      const baseDensitySamples = prior.map(density).filter(v => v !== null);
+      const baseDensitySamples = armPrior.map(density).filter(v => v !== null);
       const baseDensity = baseDensitySamples.length ? median(baseDensitySamples) : null;
       const curDensity = density(latest);
       const densityDrop = baseDensity && curDensity !== null ? Math.max(0, (baseDensity - curDensity) / baseDensity) : 0;
@@ -462,7 +552,7 @@ function detectRecallRegression(entries, opts = {}) {
 
       const drop = baseline - current;
       // Runs where this arm's input was unavailable recorded a fake 0; they are not noise.
-      const noiseSamples = history.slice(-cfg.noiseLookbackRuns)
+      const noiseSamples = measuredBy.slice(-cfg.noiseLookbackRuns)
         .filter(e => !(e.unavailableArms || []).includes(arm))
         .map(e => (e[level] || {})[arm])
         .filter(v => typeof v === 'number' && Number.isFinite(v));
@@ -483,7 +573,7 @@ function detectRecallRegression(entries, opts = {}) {
       }
 
       // Slow drift: compare against runs OLDER than the sliding baseline window.
-      const older = history.slice(0, Math.max(0, history.length - cfg.baselineRuns)).slice(-cfg.driftLookbackRuns);
+      const older = measuredBy.slice(0, Math.max(0, measuredBy.length - cfg.baselineRuns)).slice(-cfg.driftLookbackRuns);
       const olderSamples = older
         .map(e => (e[level] || {})[arm])
         .filter(v => typeof v === 'number' && Number.isFinite(v));
@@ -494,7 +584,7 @@ function detectRecallRegression(entries, opts = {}) {
         // provider pages) after 0.286 and fired slow-drift on a single point
         // while on-disk/combined recall were 0.93/0.96. Drift must hold on the
         // mean of the latest two runs; a real decay persists and fires next week.
-        const prevRun = history[history.length - 1];
+        const prevRun = measuredBy[measuredBy.length - 1];
         const prevVal = prevRun && !(prevRun.unavailableArms || []).includes(arm) ? (prevRun[level] || {})[arm] : undefined;
         const driftCurrent = typeof prevVal === 'number' && Number.isFinite(prevVal) ? (current + prevVal) / 2 : current;
         const driftDrop = anchor - driftCurrent;
@@ -519,21 +609,33 @@ function detectRecallRegression(entries, opts = {}) {
     if (combinedHolds) {
       for (const r of regressions.splice(0)) {
         const raw = (latest[r.level] || {})[r.arm];
-        const dead = r.current === null || typeof raw !== 'number' || raw <= cfg.collapseRecall;
-        // Persistence: a family already below its baseline on the previous run too is
+        // One query slot sees ~20 reviews over 5 shows and reads 0 by chance: resampling
+        // 25 shows re-measured on 2026-12-25 with nothing broken, single-slot dips made
+        // 11% of runs warn. So only a whole family collapsing fires at once; a slot has
+        // to stay down for a second run, like any other dip.
+        const dead = r.current === null || typeof raw !== 'number' || (r.level === 'families' && raw <= cfg.collapseRecall);
+        // Persistence: an arm already below its baseline on the previous run too is
         // a trend, not one noisy 5-show sample, so it warns even if pooled recall holds.
-        const prevRun = history[history.length - 1];
-        const prevVal = prevRun && !(prevRun.unavailableArms || []).includes(r.arm) ? (prevRun[r.level] || {})[r.arm] : undefined;
-        const persisted = typeof prevVal === 'number' && r.baseline - prevVal >= cfg.dropThreshold;
-        (dead || persisted || r.level !== 'families' ? regressions : dips).push(r);
+        // Either of the previous two runs: a fault that hits one market comes and goes
+        // with the sample, so asking for two in a row would never report it.
+        const persisted = history.slice(-2).filter(e => armFamily(r.arm) === 'onDisk' || linksHidden(e) === linksHidden(latest)).some((e) => {
+          const v = (e.unavailableArms || []).includes(r.arm) ? undefined : (e[r.level] || {})[r.arm];
+          return typeof v === 'number' && r.baseline - v >= cfg.dropThreshold;
+        });
+        (dead || persisted ? regressions : dips).push(r);
       }
     }
   }
 
+  regressions.push(...silent); // three runs are their own confirmation
+
   if (regressions.length) {
     return {
       verdict: 'regressed',
-      reason: regressions.map(r => `${r.arm}: ${r.reason}`).join('; '),
+      reason: regressions.map(r => `${r.arm}: ${r.reason}`).join('; ')
+        + (latest.hiddenResults && latest.hiddenResults.hidden
+          ? `; provider returned ${latest.hiddenResults.hidden} of ${latest.hiddenResults.raw} results without their address, ${latest.hiddenResults.matched} recognised and ${latest.hiddenResults.unknown} reading as reviews we do not hold: check whether that share or the breadcrumb format changed first`
+          : ''),
       regressions, dips, latest, comparedArms, skipped,
     };
   }
@@ -549,6 +651,25 @@ function detectRecallRegression(entries, opts = {}) {
     reason: `${comparedArms} search method(s) within their noise-adjusted threshold (floor ${cfg.dropThreshold}) of their ${prior.length}-run median${dips.length ? ` (uncorroborated dip, combined recall ${latest.combinedRecall} steady: ${dips.map(d => d.arm).join(', ')})` : ''}${skipped.length ? ` (skipped: ${skipped.join(', ')})` : ''}`,
     regressions: [], dips, latest, comparedArms, skipped,
   };
+}
+
+/** Median recall of the arm over the baseline runs before its silent streak. */
+function silentBaseline(measuredBy, arm, cfg) {
+  const before = measuredBy.slice(0, measuredBy.length - (cfg.silentRuns - 1)).slice(-cfg.baselineRuns).map(e => e.arms[arm]);
+  return before.length >= cfg.minBaselineRuns ? median(before) : 0;
+}
+
+/**
+ * Has this query slot found (almost) nothing for cfg.silentRuns runs, latest
+ * included? A run that asked it for fewer than minShows shows proves nothing
+ * (the people query runs only for shows with known creative names).
+ */
+function silentFor(measuredBy, arm, latest, cfg) {
+  const streak = [...measuredBy.slice(-(cfg.silentRuns - 1)), latest];
+  return streak.length === cfg.silentRuns
+    && streak.every(e => Number.isFinite((e.arms || {})[arm]) && e.arms[arm] <= cfg.collapseRecall
+      && ((e.armQueries || {})[arm] ?? cfg.minShows) >= cfg.minShows)
+    && silentBaseline(measuredBy, arm, cfg) >= cfg.silentMinBaseline;
 }
 
 /** Shows that carried ground truth; falls back to `shows` for older entries, null if neither. */
@@ -575,8 +696,10 @@ function isJudgeableEntry(e, opts = {}) {
   return true;
 }
 
-/** Does `candidate` outrank `incumbent` for the same date? Judgeable first, then ground truth. */
+/** Does `candidate` outrank `incumbent` for the same date? Newer method first, then judgeable, then ground truth. */
 function outranksSameDayEntry(candidate, incumbent) {
+  // Newer counting method first (BRO-8829): the detector ignores older-method rows.
+  if (methodOf(candidate) !== methodOf(incumbent)) return methodOf(candidate) > methodOf(incumbent);
   const a = isJudgeableEntry(candidate);
   const b = isJudgeableEntry(incumbent);
   if (a !== b) return a;
@@ -656,6 +779,7 @@ function mapValues(obj, fn) {
 }
 
 module.exports = {
+  RECALL_METHOD,
   REGRESSION_DEFAULTS,
   SETTLING_HOURS,
   armFamily,

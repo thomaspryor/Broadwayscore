@@ -1,3 +1,7 @@
+# Added shows still waiting for their first gather (data/audit/owed-gathers/, BRO-10035)
+# go first, one sweep at a time; the list below resumes when none are owed. To clear the
+# list faster, dispatch this workflow again once the last sweep has finished.
+#
 # Daily historical review backfill (BRO-4146): dispatches the next slice of
 # scripts/backfill-batches.json (1,182 older shows) to gather-reviews.yml.
 #
@@ -67,6 +71,12 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           sparse: 'true'
 
+      # BRO-10035: shows whose gather succeeded leave the owed list; those whose run failed are owed again.
+      - name: Settle owed gathers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/owed-gathers.js --settle
+
       - name: Pick next slice
         id: pick
         env:
@@ -90,13 +100,15 @@ jobs:
           # BRO-6532: through the bulk-workflow cap, with no wait (a waiting
           # runner is itself one of the ~40). Deferred: the cursor stays put and
           # tomorrow's run re-sends this slice.
+          # BRO-10035: an owed show has never been gathered, so it gets the full sweep a new show gets
+          # (scripts/lib/gather-or-owe.sh), without the pruning and spend tag of a repeat visit.
+          FLAGS=(-f max_tier=2 -f no_sb_serp=true -f spend_purpose=historical-backfill)
+          if [ "${{ steps.pick.outputs.owed }}" = "true" ]; then FLAGS=(-f max_tier=3); fi
           set +e
           node scripts/capped-workflow-dispatch.js --workflow=gather-reviews.yml \
             -f shows="${{ steps.pick.outputs.shows }}" \
             -f parallel_jobs=10 \
-            -f max_tier=2 \
-            -f no_sb_serp=true \
-            -f spend_purpose=historical-backfill
+            "${FLAGS[@]}"
           RC=$?
           set -e
           if [ "$RC" = "3" ]; then
@@ -122,10 +134,10 @@ jobs:
         run: |
           for i in $(seq 1 100); do
             STATE=$(gh api "repos/${{ github.repository }}/actions/workflows/gather-reviews.yml/runs?event=workflow_dispatch&per_page=20&created=>=$SINCE" \
-              --jq "[.workflow_runs[] | select(.display_title | contains(\"$FIRST\"))][0] | (.status + \" \" + (.conclusion // \"\"))" 2>/dev/null || true)
+              --jq "[.workflow_runs[] | select(.display_title | contains(\"$FIRST\"))][0] | select(. != null) | (.status + \" \" + (.conclusion // \"\") + \" run=\" + (.id | tostring))" 2>/dev/null || true)
             echo "attempt $i: ${STATE:-not found yet}"
             case "$STATE" in
-              in_progress*|"completed success"*|"completed failure"*) echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+              in_progress*|"completed success"*|"completed failure"*) { echo "ok=true"; echo "run=${STATE##*run=}"; } >> "$GITHUB_OUTPUT"; exit 0 ;;
               "completed cancelled"*|"completed skipped"*) echo "::warning::gather run cancelled while queued; cursor not advanced, slice retried tomorrow"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
             esac
             sleep 60
@@ -133,20 +145,34 @@ jobs:
           echo "::warning::gather run did not start within 100 min; cursor not advanced"
           echo "ok=false" >> "$GITHUB_OUTPUT"
 
-      - name: Commit cursor
-        if: steps.started.outputs.ok == 'true'
+      - name: Commit cursor and owed gathers
         env:
           PUSH_DEADLINE_SEC: '420'
+          STARTED: ${{ steps.started.outputs.ok }}
+          OWED: ${{ steps.pick.outputs.owed }}
+          SHOWS: ${{ steps.pick.outputs.shows }}
+          RUN: ${{ steps.started.outputs.run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/audit/historical-backfill-cursor.json
+          if [ "$STARTED" = "true" ] && [ "$OWED" = "true" ]; then
+            node scripts/owed-gathers.js --sent="$SHOWS" --run="$RUN"
+          elif [ "$STARTED" = "true" ]; then
+            git add data/audit/historical-backfill-cursor.json
+          else
+            git checkout -- data/audit/historical-backfill-cursor.json
+          fi
+          git add data/audit/owed-gathers
           if git diff --staged --quiet; then
             echo "Cursor unchanged"
           else
-            git commit -m "data: advance historical backfill cursor [skip ci]"
+            git commit -m "data: advance historical backfill cursor and owed gathers [skip ci]"
             bash scripts/lib/push-with-retry.sh 3 main
           fi
+
+      # BRO-10035: 24 to 48 owed shows are sent a day, so a show waiting 45 days means this stopped working.
+      - name: Check that owed gathers are catching up
+        run: node scripts/owed-gathers.js --check-age=45
 
       - name: Notify on failure
         if: failure()

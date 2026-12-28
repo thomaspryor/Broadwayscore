@@ -1,23 +1,23 @@
 {
   "outletId": "talkinbroadway-unmatched",
   "market": "nyc",
-  "generatedAt": "2026-12-20T07:10:04.620Z",
+  "generatedAt": "2026-12-27T10:05:16.366Z",
   "since": "2021-06-01",
   "source": {
     "kind": "committed-file",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 20,
-    "inWindow": 20,
+    "enumerated": 19,
+    "inWindow": 19,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "catalog-gap": 12,
-      "held": 4,
+      "held": 10,
+      "catalog-gap": 5,
       "out-of-window": 3,
       "gap": 1
     },
@@ -25,17 +25,16 @@
       "held": 4,
       "gap": 1
     },
-    "recall": 0.8,
-    "recallWithCatalog": 0.235
+    "recall": 0.909,
+    "recallWithCatalog": 0.625
   },
   "seasons": {
     "2026-27": {
-      "catalog-gap": 2,
-      "held": 2
+      "held": 4
     },
     "2025-26": {
-      "catalog-gap": 10,
-      "held": 2,
+      "catalog-gap": 5,
+      "held": 6,
       "out-of-window": 3,
       "gap": 1
     }
@@ -66,24 +65,6 @@
   "ambiguous": [],
   "catalogGaps": [
     {
-      "url": "https://www.talkinbroadway.com/page/ob/12_15_26.html",
-      "headline": "Christmas Eve in Dikanka",
-      "publishDate": "2026-12-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.talkinbroadway.com/page/ob/11_01_26.html",
-      "headline": "Show Trial",
-      "publishDate": "2026-11-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.talkinbroadway.com/page/ob/07_20_26.html",
       "headline": "What A World! What A World!",
       "publishDate": "2026-07-20",
@@ -93,44 +74,8 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.talkinbroadway.com/page/ob/06_12_26.html",
-      "headline": "Blooming in Dry Season",
-      "publishDate": "2026-06-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.talkinbroadway.com/page/ob/06_04_26.html",
-      "headline": "I Wanttt a Unicorn Frappe!!!",
-      "publishDate": "2026-06-04",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.talkinbroadway.com/page/ob/04_12_26.html",
-      "headline": "The Approach",
-      "publishDate": "2026-04-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.talkinbroadway.com/page/ob/02_05_26.html",
       "headline": "Dirt",
-      "publishDate": "2026-02-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.talkinbroadway.com/page/ob/02_05_26b.html",
-      "headline": "High Spirits",
       "publishDate": "2026-02-05",
       "via": null,
       "held": [],
@@ -163,15 +108,6 @@
       "held": [],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.talkinbroadway.com/page/ob/11_18_25.html",
-      "headline": "Practice",
-      "publishDate": "2025-11-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
     }
   ],
   "otherMarketReviews": [],
@@ -200,14 +136,14 @@
       ]
     },
     {
-      "url": "https://www.talkinbroadway.com/page/ob/11_17_25.html",
-      "headline": "Orlando: A Rhapsody",
-      "publishDate": "2025-11-17",
+      "url": "https://www.talkinbroadway.com/page/ob/12_03_25.html",
+      "headline": "Gotta Dance!",
+      "publishDate": "2025-12-03",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "orlando-off-broadway-2026"
+        "gotta-dance-off-broadway-2026"
       ]
     }
   ],

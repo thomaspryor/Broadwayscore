@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { parseArgs, evaluate, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO } = require('./check-workflow-run-status.js');
+const { parseArgs, evaluate, evaluateJob, MAX_JOB_LOOKUPS, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO } = require('./check-workflow-run-status.js');
 const { isSafeCheckCommand } = require('./lib/autonomous-triage-core.js');
 
 const r = (c) => ({ conclusion: c, status: 'completed', url: 'u' });
@@ -297,4 +297,33 @@ test('BRO-8748: resolveCheckPaths refuses arming a VERIFY on another repo\'s wor
   assert.equal(resolveCheckPaths("node scripts/check-workflow-run-status.js --workflow='eas-build.yml' --expect=success").ok, false);
   assert.equal(resolveCheckPaths('node scripts/check-workflow-run-status.js --workflow=test.yml --expect=success').ok, true);
   assert.equal(resolveCheckPaths('node scripts/check-workflow-run-status.js --workflow="Deploy to Vercel" --expect=success').ok, true);
+});
+
+// BRO-10054: vercel-deploy.yml ends green on ticks whose deploy job was skipped.
+test('--job judges the newest run in which that job really ran', async () => {
+  const runs = (...jobs) => jobs.map((c, i) => ({ id: i + 1, conclusion: 'success', url: `u${i + 1}`, deploy: c }));
+  const check = (list, expect = 'success') => evaluateJob(list, { expect, job: 'deploy' }, async (p) => {
+    const run = list.find((x) => p.includes(`/runs/${x.id}/jobs`));
+    return { jobs: [{ name: 'should-deploy', conclusion: 'success' }, ...(run.deploy ? [{ name: 'deploy', conclusion: run.deploy, steps: [{ status: 'completed' }] }] : [])] };
+  });
+  assert.equal((await check(runs('skipped', null, 'failure', 'success'))).ok, false, 'green gate-only runs over a failed deploy are not success');
+  assert.equal((await check(runs('skipped', 'cancelled', 'success', 'failure'))).ok, true);
+  assert.equal((await check(runs('cancelled', 'success'))).ok, true, 'a pre-warm deploy that cancelled itself is stepped past');
+  assert.equal((await check(runs('skipped', 'skipped'))).ok, false, 'never ran is not proof');
+  assert.equal((await check([])).ok, false);
+  assert.equal((await check(runs(...Array(MAX_JOB_LOOKUPS).fill('skipped'), 'success'))).ok, false, 'bounded');
+  const going = [{ id: 2, conclusion: '', status: 'in_progress', url: 'u', deploy: 'failure' }, ...runs('success')];
+  assert.equal((await check(going)).ok, false, 'a deploy that failed in a run still finishing counts');
+  const old = [{ id: 1, conclusion: 'success', url: 'u', createdAt: '2026-12-27T03:00:00Z' }];
+  const api = async () => ({ jobs: [{ name: 'deploy', conclusion: 'success' }] });
+  assert.equal((await evaluateJob(old, { expect: 'success', job: 'deploy', since: '2026-12-27T05:00:00.000Z' }, api)).ok, false, 'the last good deploy is the stale one');
+  assert.equal((await evaluateJob(old, { expect: 'success', job: 'deploy', since: '2026-12-27T02:00:00.000Z' }, api)).ok, true);
+  await assert.rejects(evaluateJob(runs('success'), { expect: 'success', job: 'deploy' }, async () => { throw new Error('down'); }));
+});
+
+test('--job is a safe card check, never combined with --limit', () => {
+  const base = 'node scripts/check-workflow-run-status.js --workflow=vercel-deploy.yml --branch=main --expect=success';
+  assert.equal(isSafeCheckCommand(`${base} --job=deploy`), true);
+  assert.equal(isSafeCheckCommand(`${base} --job=deploy --since=2026-12-27T05:00:00.000Z`), true);
+  assert.equal(isSafeCheckCommand(`${base} --job=deploy --limit=3 --min-match=3`), false);
 });

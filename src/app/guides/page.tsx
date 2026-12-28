@@ -4,6 +4,7 @@ import { GUIDE_PAGES } from '@/config/guide-pages';
 import { getGuideList } from '@/lib/data-guides';
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Broadway Guides - Expert-Curated Show Recommendations',
@@ -41,7 +42,7 @@ export default function GuidesIndexPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema]) }}
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">

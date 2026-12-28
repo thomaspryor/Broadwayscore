@@ -370,9 +370,9 @@
       "businessPct": 100,
       "match": {
         "stripeAcct": "acct_1PQa3RGhInAdn3Jb",
-        "subjectContains": "Your receipt from"
+        "subjectContainsAny": ["Your receipt from", "Your refund from"]
       },
-      "note": "Stripe-fronted cmux receipts. The austin@cmux.com refund-request thread is not a receipt and stays in review."
+      "note": "Stripe-fronted cmux receipts and refunds (the Nov 17 2026 cancel refund was missed when this matched receipts only). The austin@cmux.com refund-request thread is not a receipt and stays in review."
     },
     {
       "key": "brightdata",

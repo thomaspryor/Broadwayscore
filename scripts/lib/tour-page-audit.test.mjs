@@ -119,14 +119,18 @@ test('schedule-city checks tolerate a one-day build lag', () => {
   assert.deepEqual(run(on, null, null), ['schedule-city-unlinked'], 'no prev set keeps the old single-day rule');
 });
 
-test('poster-missing: parentless tour whose art search found nothing warns, anything else errors (BRO-5491)', async () => {
+test('poster-missing: a searched tour with no art it could borrow warns, anything else errors (BRO-5491, BRO-7118)', async () => {
   const { checkTourData } = (await import('node:module')).createRequire(import.meta.url)('./tour-page-audit.js');
   const show = { id: 'x-tour-2026', title: 'X', category: 'tour', images: { hero: null, thumbnail: null, poster: null } };
   const f = o => checkTourData({ show, today: '2026-10-18', ...o }).filter(x => /^poster-/.test(x.code || x.check || ''));
   const level = o => { const r = f(o); return r.length ? [r[0].level || r[0].severity, r[0].code || r[0].check] : null; };
   assert.deepEqual(level({}), ['error', 'poster-missing']);
   assert.deepEqual(level({ artSearchedNone: true }), ['warn', 'poster-unfindable']);
-  assert.deepEqual(level({ artSearchedNone: true, parent: { id: 'x-2020', title: 'X', category: 'broadway' } }), ['error', 'poster-missing']);
+  const parent = { id: 'x-2020', title: 'X', category: 'broadway', images: { poster: '/images/shows/x-2020/poster.webp' } };
+  assert.deepEqual(level({ artSearchedNone: true, parent }), ['error', 'poster-missing'], 'the parent has art the tour should be wearing');
+  assert.deepEqual(level({ artSearchedNone: true, parent: { ...parent, images: {} } }), ['warn', 'poster-unfindable'], 'the parent has none either');
+  assert.deepEqual(level({ artSearchedNone: true, parent, show: { ...show, noParentArtFallback: true } }), ['warn', 'poster-unfindable'], 'barred from the parent art');
+  assert.deepEqual(level({ parent: { ...parent, images: {} } }), ['error', 'poster-missing'], 'not searched yet');
 });
 
 // BRO-6728: city hubs (BRO-6517) list the metro's own productions under the

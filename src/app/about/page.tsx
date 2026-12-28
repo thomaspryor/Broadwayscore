@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BASE_URL, generateAuthorPersonSchema } from '@/lib/seo';
 import { AUTHOR } from '@/config/author';
 import { BuyMeACoffeeWidget } from '@/components/BuyMeACoffeeWidget';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -31,7 +32,7 @@ export default function AboutPage() {
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(personSchema) }}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Header */}

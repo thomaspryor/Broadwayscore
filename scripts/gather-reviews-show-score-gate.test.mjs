@@ -102,6 +102,6 @@ test('partition gates the raw Show Score link when the url was nulled (urlOf)', 
 test('gather-reviews gates the raw link and skips slug guessing for an older production', () => {
   const src = fs.readFileSync(path.join(here, 'gather-reviews.js'), 'utf8');
   assert.match(src, /partitionShowScoreReviews\(reviews, show, \{ urlOf \}\)/);
-  assert.strictEqual((src.match(/\[SS_RAW_URL\]: /g) || []).length, 3, 'every extractShowScoreReviews push keeps the raw link');
+  assert.strictEqual((src.match(/\[SS_RAW_URL\]: /g) || []).length, 4, 'every extractShowScoreReviews push keeps the raw link');
   assert.match(src, /showScoreSlugGuessBlockReason\(show, url, urlMap, allShowsForSlugs, year\)/);
 });

@@ -149,14 +149,15 @@ function startNowAnchorMs(issue) {
 // tap, src/lib/linear-dispatch-issue.js buildFeedbackFixIssue) has no filer still
 // writing, so it skips the START_NOW_MIN_AGE_MS grace and the wake the site fires
 // right after filing can pick it.
-// Only on the site's own card (its anchor), so another filer can't copy the line to skip the grace.
+// Only on a card with one of these filers' anchors, so another filer can't copy the line to skip the grace.
 const START_NOW_READY_RE = /^\s*START-NOW-READY\s*:/im;
-const SITE_FILED_ANCHOR = 'conditionKey:reader-feedback-fix-';
+// The app watcher (BRO-9837) and the repeat-failure watcher (BRO-10054) file and wake the same way.
+const FILED_WHOLE_ANCHORS = ['conditionKey:reader-feedback-fix-', 'inbox-review-key: inbox-review:issue:app-watch-', 'alert-condition: `repeat-failure:'];
 function isStartNow(issue, nowMs) {
   if (!hasStartNowLine(issue) || !issue.state || issue.state.type !== 'unstarted') return false;
   const age = nowMs - startNowAnchorMs(issue);
   const desc = issue.description || '';
-  const minAge = START_NOW_READY_RE.test(desc) && desc.includes(SITE_FILED_ANCHOR) ? 0 : START_NOW_MIN_AGE_MS;
+  const minAge = START_NOW_READY_RE.test(desc) && FILED_WHOLE_ANCHORS.some((a) => desc.includes(a)) ? 0 : START_NOW_MIN_AGE_MS;
   return Number.isFinite(age) && age >= minAge && age < START_NOW_MAX_AGE_MS;
 }
 // BRO-6654: the owner tapped Done on a Mac-only task emailed from this card
@@ -235,8 +236,10 @@ const CLOUD_UNRUNNABLE_VERIFY_RE = /^node\s+scripts\/run-unit-tests\.js\s*$/;
 // (2026-12-05, choice A): the Claude worker lane takes them, attaching that repo
 // with push access (pick.appRepo); Codex, unpark and resume still leave them
 // (headlessUnfitReason's default), and leaveToCodex keeps them in the Claude lane.
-// "iOS Safari ..." is a web bug, not an app card.
-const IOS_APP_CARD_RE = /^\W*iOS\b(?!\s+Safari)/i;
+// "iOS Safari ..." is a web bug, not an app card. BRO-9883: app-parity.js cardTitle()
+// ("App parity (KEY): bring ... to the iPhone app") and hand-filed "App: ..." cards are
+// app cards too; unmatched, their work stranded on an app branch (BRO-9636).
+const IOS_APP_CARD_RE = /^\W*(?:From the inbox:\s*)?(?:iOS\b(?!\s+Safari)|App parity \([^)]*\): bring\b.*\bto the iPhone app\b|App:\s)/i;
 // A paused report that names the owner's call as the blocker.
 // Comments automation posts on its own: dispatch receipts (linear-dispatch.js
 // buildDispatchComment, with or without a correlation id), auto-corrections,
@@ -246,9 +249,10 @@ const IOS_APP_CARD_RE = /^\W*iOS\b(?!\s+Safari)/i;
 // Also the reclaim sweep's note (linear-reclaim-abandoned.js RECLAIM_MARKER) and
 // the Codex runner's hand-backs (scripts/codex/daily-runner.js), BRO-5360, and the
 // claim trace linear-session.js claim posts (buildClaimComment), BRO-6092, and the
-// "Filed again on" note a repeat filing leaves on its open twin (BRO-8158).
+// "Filed again on" note a repeat filing leaves on its open twin (BRO-8158), and the
+// stuck-card closer's notes (BRO-9895: its bounce read as a person and lifted holds).
 const { isFilerRefreshComment } = require('./filer-refresh-marker.js');
-const MACHINE_COMMENT_RE = /^(?:Dispatched (?:[0-9a-f]+ )?to |Claimed by |Auto-corrected |Auto-reset |\*\*Re-arm \(auto\b|RECLAIMED-ABANDONED:|STALL-NUDGE:|SILENT-DISPATCH:|LAND-FAILED-UNSEEN:|Headless worker ended without its own session report|<!-- codex-runner|## Codex runner\b|Filed again on |recurrence-detector-status:)/i;
+const MACHINE_COMMENT_RE = /^(?:Dispatched (?:[0-9a-f]+ )?to |Claimed by |Auto-corrected |Auto-reset |\*\*Re-arm \(auto\b|RECLAIMED-ABANDONED:|STALL-NUDGE:|SILENT-DISPATCH:|LAND-FAILED-UNSEEN:|Headless worker ended without its own session report|<!-- codex-runner|## Codex runner\b|Filed again on |recurrence-detector-status:|(?:BOUNCED|AUTO-CLOSED) by stuck-card-closer|closer-sweep-refused\b)/i;
 // The reclaim sweep's note when it sends a card to Backlog, not Todo, after
 // MAX_RECLAIMS: "Someone should read the history before it is retried."
 const RECLAIM_TO_BACKLOG_RE = /^RECLAIMED-ABANDONED:[\s\S]*goes to Backlog instead of Todo/;
@@ -340,6 +344,8 @@ function ownerJudgmentMarked(issue) {
   return !!evaluateVerifiability(issue.description || '', sortedCommentBodies(issue)).ownerJudgment;
 }
 
+const DISPATCH_PROBE_TITLE_RE = /^\W*CANARY:/i;
+
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
 function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRecheckStamps = false, nowMs = Date.now(), appRepo = false } = {}) {
   const hd = require('./headless-dispatchability.js');
@@ -347,6 +353,10 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRech
   // BRO-6080: filed for the Mac ('mac-only' label or a MAC-ONLY: line). The Mac's
   // parked drain takes it; every cloud lane (pick, resume, Codex, unpark) leaves it.
   if (require('./mac-only-marker.js').isMacOnlyCard(issue)) return 'mac-only';
+  // BRO-10017: the digest's "CANARY:" card tests the Mac dispatch pipeline
+  // (autofix-canary.js). A cloud worker closing it would do the test's job.
+  // Codex already skips it (codex-runner.js CODEX_PROBE_TITLE_RE, BRO-8798).
+  if (DISPATCH_PROBE_TITLE_RE.test(String(issue.title || ''))) return 'dispatch-probe';
   // appRepo: the caller is the Claude worker lane, which can attach the app repo (BRO-8796).
   if (!appRepo && IOS_APP_CARD_RE.test(String(issue.title || ''))) return 'ios-app-repo';
   // BRO-2204: a card marked "NO-DISPATCH:" must not be launched by any
@@ -377,6 +387,7 @@ const START_NOW_FIX_HINTS = {
   'no-dispatch-marker': 'drop NO-DISPATCH or drop START-NOW',
   'ios-app-repo': 'iPhone-app cards are taken by the Claude worker lane only',
   'mac-only': 'the Mac drain takes mac-only cards, not the cloud worker; drop START-NOW',
+  'dispatch-probe': 'CANARY cards test the Mac dispatch pipeline; drop START-NOW',
 };
 
 /**

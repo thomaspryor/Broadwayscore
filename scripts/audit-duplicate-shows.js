@@ -47,7 +47,7 @@ const fs = require('fs');
 const path = require('path');
 const { normalizeTitle } = require('./lib/deduplication');
 const { findTitleFragmentDupes, findSharedTicketIdentityDupes, findSameRunLeadingTitleDupes, auditVenueTokens: venueTokens, sameMarketPair, stubIsUnplacedDupe } = require('./lib/show-duplicate-detection');
-const { pairKey, baselineKeySet, computeNewViolators, dedupeClustersByPair } = require('./lib/duplicate-shows-baseline');
+const { pairKey, baselineKeySet, computeNewViolators, dedupeClustersByPair, dropDeclaredDistinct } = require('./lib/duplicate-shows-baseline');
 const { computeStaleBaselineKeys, reportStaleBaseline, pruneStaleEntries, runStaleModes } = require('./lib/stale-baseline');
 const { assertCorpusScanned, CorpusNotScannedError, CORPUS_NOT_SCANNED_EXIT_CODE } = require('./lib/corpus-scan-guard');
 
@@ -298,7 +298,7 @@ function main() {
   fs.writeFileSync(JSON_OUT, JSON.stringify({ generatedFor: 'duplicate-shows', clusters }, null, 2) + '\n');
 
   const baselineSet = baselineKeySet(baselineDoc.pairs);
-  const newClusters = computeNewViolators(clusters, baselineSet);
+  const newClusters = dropDeclaredDistinct(computeNewViolators(clusters, baselineSet), shows);
   const totalPairs = clusters.reduce((sum, c) => sum + c.pairs.length, 0);
   const newPairs = newClusters.reduce((sum, c) => sum + c.pairs.length, 0);
 

@@ -263,6 +263,68 @@ test('reports are the emails about the business; drafts, previews and the review
   assert.equal(R.isReport({ subject: 'Inbox check: 2 problems being fixed', body: 'x', at }), false);
 });
 
+// BRO-10072. A heading can be copied to a public job log. A private task
+// description and the dispatcher's identity marker have different consumers.
+test('tracker headings use only a fixed action and a reference to the exact issue key', () => {
+  const { findNearDuplicate } = require('./card-dedupe');
+  const email = { subject: 'Broadway tracker updated: sample', at: 0 };
+  const key = R.issueKey('alpha first discrepancy');
+  const found = { email, key, title: 'Private heading', issue: 'Private fallback', quote: 'Private quote' };
+  const first = R.issueCardFor(found);
+  assert.equal(first.title, 'From the inbox: Check the private tracker report (ref 235f5c8d2d070e4321e0)');
+  assert.equal(first.notes.split('\n')[0], 'inbox-review-key: ' + key);
+  assert.match(first.notes, /Problem: Private fallback/);
+  assert.match(first.notes, /VERIFY: node scripts\/lib\/inbox-review-resolution\.js --key=alpha-first-discrepancy$/);
+  assert.doesNotMatch(first.notes, /Private quote|Private heading|tracker updated: sample/);
+  const prior = { title: first.title, identifier: 'BRO-1', description: first.notes, state: { type: 'unstarted' } };
+  const again = R.issueCardFor({ ...found, title: '', issue: 'Other private text' }, { cameBack: 'BRO-1' });
+  assert.equal(again.title, first.title);
+  assert.match(again.notes, /came back after BRO-1/);
+  assert.equal(findNearDuplicate(again.title, [prior]).card, prior);
+  assert.equal(R.filingDecision([prior], key).why, 'open');
+  assert.equal(R.cardsForKey([prior], R.conditionKey('private-tracker', 'test')).length, 0);
+
+  const other = R.issueCardFor({ ...found, key: R.issueKey('alpha second discrepancy') });
+  assert.match(other.title, /^From the inbox: Check the private tracker report \(ref [a-f0-9]{20}\)$/);
+  assert.notEqual(other.title, first.title);
+  assert.equal(findNearDuplicate(other.title, [prior]), null, 'a constant heading silently folds unrelated problems');
+});
+
+test('tracker headings stay private even when there is no usable key or title', () => {
+  for (const key of [undefined, null, '', 20, 'wrong', R.ISSUE_PREFIX, R.ISSUE_PREFIX + 'unnamed',
+    R.ISSUE_PREFIX + 'contact\ninjected', R.ISSUE_PREFIX + 'Not-a-topic', R.ISSUE_PREFIX + 'x'.repeat(161)]) {
+    const card = R.issueCardFor({
+      email: { subject: 'Broadway tracker updated' }, key, issue: 'Private fallback',
+      get title() { throw new Error('private heading must not be read'); },
+    });
+    assert.equal(card.title, 'From the inbox: Check the private tracker report (reference unavailable)');
+    assert.doesNotMatch(card.notes, /^VERIFY:/m);
+    assert.match(card.notes, /Fix location: the private tracker/);
+  }
+});
+
+test('only the tracker matcher unwraps repeated forwards, preserving ordinary and reader routing', () => {
+  const subject = 'Broadway tracker updated';
+  const found = { key: R.issueKey('alpha first discrepancy'), title: 'Free text', issue: 'Private finding', quote: 'Private quote' };
+  const direct = R.issueCardFor({ ...found, email: { subject } });
+  for (const prefix of ['  ', 'Fw: ', ' re: FWD: fw: ', 'Ｆｗ：', 'Re\t:\n FWD：\u00a0', 'Fw: '.repeat(5000)]) {
+    const email = { subject: prefix + subject };
+    assert.equal(R.generatorFor(email).key, 'private-tracker');
+    assert.deepEqual(R.issueCardFor({ ...found, email }), direct);
+    assert.equal(R.generatorFor({ ...email, kind: 'reader-draft' }).key, 'reader-reply-draft');
+  }
+  for (const mail of [subject, 'Fw: Re: ' + subject]) {
+    const email = { subject: mail + ': Daily Digest: synthetic' };
+    assert.deepEqual(R.issueCardFor({ ...found, email }), direct, 'the tracker prefix wins over an embedded digest label');
+  }
+  assert.equal(R.generatorFor({ subject: 'Daily Digest: Broadway tracker updated' }).key, 'daily-digest');
+  for (const other of ['Money Scorecard, December 2026', 'Affiliate Report', 'Fw: Something else', 'Broadway tracker updatedness']) {
+    const card = R.issueCardFor({ ...found, email: { subject: other } });
+    assert.equal(card.title, 'From the inbox: Free text');
+    assert.doesNotMatch(card.notes, /Fix location: the private tracker/);
+  }
+});
+
 test('tracker reports route problems to the private tracker without hiding discrepancies', () => {
   const email = { subject: 'Broadway tracker updated', body: 'The reported figures disagree.', at: 0 };
   assert.equal(R.isReport(email), true);
@@ -351,6 +413,9 @@ test('card titles are scrubbed and topics round-trip to the same key', () => {
   assert.deepEqual(topics, ['affiliate commission drop']);
   assert.equal(R.issueKey(topics[0]), `${R.ISSUE_PREFIX}affiliate-commission-drop`);
   assert.match(R.buildVerifyPrompt({ issue: 'x' }, { knownTopics: topics }), /"affiliate commission drop"/);
+  // BRO-9980: a revoked login was filed under "opening night automation failure" because it stopped that job.
+  assert.match(R.buildVerifyPrompt({ issue: 'x' }, { knownTopics: topics }), /only when its words name that same broken thing/);
+  assert.match(R.buildVerifyPrompt({ issue: 'x' }), /thing that actually broke[^\n]*not the job or area it stops/);
 });
 
 test('the note only says a fix started when a card was filed', () => {
@@ -394,4 +459,27 @@ test('BRO-9642: a six-long-word key still gets an armed VERIFY line', async () =
   const key = R.issueKey('extraordinarily overcomplicated recoupment reconciliation discrepancies everywhere');
   const card = R.issueCardFor({ issue: 'x', title: 't', key, email: { at: Date.UTC(2026, 11, 19), subject: 's' } });
   assert.equal(evaluateVerifiability(card.notes, []).cmd, `node scripts/lib/inbox-review-resolution.js --key=${key.slice(R.ISSUE_PREFIX.length)}`);
+});
+
+// BRO-9705: Hamilton shows 100.6% capacity (10,655 attendance / 10,592 seats offered, 8 perfs).
+// Standing room makes that normal (53 of Hamilton's last 60 weeks are over 100%), so the reviewer
+// must carry the rule into both stages that decide whether a report becomes a card.
+test('BRO-9705: both reviewer stages know capacity above 100% is standing room, not an error', () => {
+  const email = { at: now, subject: 'Weekly box office', body: 'Hamilton: 100.6% capacity (10,655 attendees, 10,592 seats offered)' };
+  const issuePrompt = R.buildIssuePrompt(email);
+  const verifyPrompt = R.buildVerifyPrompt({ issue: 'Hamilton at 100.6% capacity', quote: '100.6% capacity', email }, {});
+  for (const p of [issuePrompt, verifyPrompt]) {
+    assert.match(p, /attendance can exceed the number of seats offered because of standing room/);
+    assert.match(p, /Capacity above 100% alone is not evidence of an error/);
+  }
+});
+
+// BRO-9705 follow-up: the market and audience evidence rules reach both reviewer stages too.
+test('market and audience evidence rules are in both reviewer prompts', () => {
+  const email = { at: now, subject: 'Opening digest', body: 'Creation Story: no audience grade yet' };
+  const prompts = [R.buildIssuePrompt(email), R.buildVerifyPrompt({ issue: 'x', quote: 'y', email }, {})];
+  for (const p of prompts) {
+    assert.match(p, /Never infer show metadata \(market, category, title or dates\) from URLs or slugs/);
+    assert.match(p, /Critic review counts are independent of audience ratings/);
+  }
 });

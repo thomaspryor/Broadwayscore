@@ -68,17 +68,17 @@ test('a recently closed show yields to a running show of the same title (transfe
 });
 
 test('outlet-listing-poller wires the daily feed pool and the closed-show check', () => {
-  const src = fs.readFileSync(path.join(here, '..', 'outlet-listing-poller.js'), 'utf8');
+  const src = [path.join(here, '..', 'outlet-listing-poller.js'), path.join(here, 'outlet-item-filing.js')].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   assert.match(src, /const feedPool = win \? activeShows : ow\.dailyFeedPool\(/);
-  assert.match(src, /win \? ow\.poolForOutlet\(outletId, activeShows, lateShows\) : feedPool\)/);
+  assert.match(src, /win \? ow\.poolForOutlet\(outletId, activeShows, lateShows, now\) : feedPool\)/);
   assert.match(src, /const censusOk = \(show\) => closedOk\(show\) &&/);
   assert.match(src, /const closedOk = \(show\) => ow\.closedShowMatchOk\(/, 'guard applies in window mode too');
   assert.match(src, /rivalShows: rivalPool,/);
   // A title match on a closed show is page-confirmed, never filed on the title alone (3 of 4 such matches on
   // 2026-11-26's feeds were other productions: Dublin "Good Girls" -> Girls, Bay Street To Kill a Mockingbird).
-  assert.match(src, /const matchedShows = confirmAll \? \[\] : feedMatched\.filter\(show => show\.status !== 'closed'\);/);
+  assert.match(src, /const matchedShows = confirmAll \? \[\] : feedMatched\.filter\(show => show\.status !== 'closed' && !lateOnly\.has\(show\.id\)\);/);
   // BRO-7470: the page-confirm list is built by feedMatchCandidates (closed shows + confirmAll; undated → needsPageDate).
-  assert.match(src, /\.\.\.feedMatchCandidates\(feedMatched, \{ confirmAll, publishDate \}\)/);
+  assert.match(src, /\.\.\.feedMatchCandidates\(feedMatched, \{ confirmAll, publishDate, needsPage: /);
   const { feedMatchCandidates } = require('./outlet-listing-helpers');
   const open = { id: 'open-show', status: 'open' };
   assert.deepEqual(feedMatchCandidates([wuthering, open], { confirmAll: false, publishDate: '2026-11-24' }).map((c) => c.show.id), [wuthering.id], 'closed show goes to the page check, open one is filed on the title');

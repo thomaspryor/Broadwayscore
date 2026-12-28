@@ -1,31 +1,31 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:44:32.446Z",
+  "generatedAt": "2026-12-27T09:53:24.002Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1096,
-    "inWindow": 1013,
+    "enumerated": 1089,
+    "inWindow": 1006,
     "undated": 0,
     "meta": {
-      "fetched": 1096,
+      "fetched": 1089,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 689,
-      "catalog-gap": 122,
+      "not-review": 683,
+      "catalog-gap": 121,
       "held": 151,
       "ambiguous": 1,
-      "held-unmatched": 9,
+      "held-unmatched": 8,
       "held-alt-url": 8,
-      "out-of-window": 30,
+      "out-of-window": 31,
       "gap": 3
     },
     "viaTitleVariant": {
@@ -33,7 +33,7 @@
       "held": 10
     },
     "recall": 0.981,
-    "recallWithCatalog": 0.56
+    "recallWithCatalog": 0.562
   },
   "seasons": {
     "2026-27": {
@@ -62,17 +62,17 @@
       "held-alt-url": 1
     },
     "2024-25": {
-      "not-review": 329,
+      "not-review": 323,
       "held-alt-url": 3,
       "held": 44,
-      "catalog-gap": 15,
+      "catalog-gap": 14,
       "out-of-window": 5
     },
     "2021-22": {
-      "held-unmatched": 4,
+      "held-unmatched": 3,
       "catalog-gap": 53,
       "not-review": 43,
-      "out-of-window": 15,
+      "out-of-window": 16,
       "held": 10
     },
     "2022-23": {
@@ -89,10 +89,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 682,
+    "rowsInWindow": 702,
     "heldExcludedRows": 0,
-    "notEnumerated": 141,
-    "noUrl": 2,
+    "notEnumerated": 158,
+    "noUrl": 3,
     "samples": [
       {
         "showId": "1776-2022",
@@ -111,6 +111,12 @@
         "url": "https://www.timeout.com/newyork/theater/bright-new-boise-review-signature",
         "publishDate": "2023-03-06",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "a-christmas-carol-2022",
+        "url": null,
+        "publishDate": "2022-11-22",
+        "why": "no-url"
       },
       {
         "showId": "a-dolls-house-2023",
@@ -155,8 +161,8 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "arcadia-2011",
-        "url": "http://newyork.timeout.com/arts-culture/theater/1029135/review-arcadia#ixzz1GyP9B2R7",
+        "showId": "anything-goes-2011",
+        "url": "https://newyork.timeout.com/arts-culture/theater/1151081/review-anything-goes",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -191,6 +197,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "bloody-bloody-andrew-jackson-2010",
+        "url": "https://newyork.timeout.com/articles/theater/89922/bloody-bloody-andrew-jackson-at-bernard-b-jacobs-theatre-theater-review",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "bonnie-and-clyde-2011",
         "url": "http://newyork.timeout.com/arts-culture/theater/2287835/review-bonnie-clyde",
         "publishDate": null,
@@ -221,12 +233,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "catch-me-if-you-can-2011",
-        "url": "http://newyork.timeout.com/arts-culture/theater/1170709/review-catch-me-if-you-can",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "chicken-and-biscuits-2021",
         "url": "https://www.timeout.com/newyork/theater/chicken-and-biscuits-broadway-review-comedy",
         "publishDate": "2021-10-11",
@@ -236,6 +242,18 @@
         "showId": "clydes-2021",
         "url": "https://www.timeout.com/newyork/theater/clydes-broadway-review-lynn-nottage-uzo-aduba?cid=%7Enewyork%7Enatsoc%7Etwitter%7Eechobox&utm_medium=Social&utm_source=Twitter",
         "publishDate": "2021-11-23",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "collected-stories-2010",
+        "url": "https://newyork.timeout.com/articles/theater/85231/collected-stories-at-samuel-j-friedman-theatre-theater-review",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "come-fly-away-2010",
+        "url": "https://newyork.timeout.com/articles/theater/84157/come-fly-away-at-marquis-theatre-theater-review",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -314,24 +332,6 @@
         "showId": "fat-ham-2023",
         "url": "https://www.timeout.com/newyork/theater/fat-ham-broadway-review",
         "publishDate": "2023-04-13",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "fences-2010",
-        "url": "http://newyork.timeout.com/articles/theater/85208/fences-at-cort-theatre-theater-review",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "flying-over-sunset-2021",
-        "url": "https://www.timeout.com/newyork/theater/flying-over-sunset-broadway-review-lsd-musical",
-        "publishDate": "2021-12-13",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
-        "url": "https://www.timeout.com/newyork/theater/for-colored-girls-who-have-considered-suicide-review-broadway-revival-2022",
-        "publishDate": "2022-04-20",
         "why": "not-enumerated"
       }
     ]
@@ -536,19 +536,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.timeout.com/newyork/theater/twilight-los-angeles-1992-review-revival-signature-theatre-anna-deavere-smith",
-      "headline": "Review: Twilight: Los Angeles, 1992 shines at the Signature",
-      "publishDate": "2021-11-01",
-      "via": null,
-      "held": [
-        "twilight-los-angeles-1992-1994"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "twilight-los-angeles-1992-1994"
-      ]
-    },
-    {
       "url": "https://www.timeout.com/newyork/theater/six-broadway-review-musical",
       "headline": "Six English queens have their day in a flashy Broadway musical",
       "publishDate": "2021-10-03",
@@ -699,15 +686,6 @@
       "url": "https://www.timeout.com/newyork/theater/eros-unbound-erotic-readings-confessions",
       "headline": "Eros Unbound: Erotic Readings + Confessions | Theater in New York",
       "publishDate": "2025-08-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/jeff-ross-take-a-banana-for-the-ride-review-broadway-comedy",
-      "headline": "Broadway review: Jeff Ross's Take a Banana for the Ride (★★★)",
-      "publishDate": "2025-08-18",
       "via": null,
       "held": [],
       "matched": [],
@@ -1892,6 +1870,17 @@
       "matched": [],
       "outOfWindow": [
         "peer-gynt-off-broadway-2016"
+      ]
+    },
+    {
+      "url": "https://www.timeout.com/newyork/theater/twilight-los-angeles-1992-review-revival-signature-theatre-anna-deavere-smith",
+      "headline": "Review: Twilight: Los Angeles, 1992 shines at the Signature",
+      "publishDate": "2021-11-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "twilight-los-angeles-1992-1994"
       ]
     },
     {

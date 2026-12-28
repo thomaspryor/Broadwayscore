@@ -156,6 +156,8 @@ function retriesInLast24h(entries) {
 // timed-out jobs in two weeks were left for the owner to discover.
 const jobContinuation = require('./lib/job-continuation.js');
 const { freeJobSlots } = require('./lib/mac-job-limit.js');
+const { saveUnlandedWork, jobsToSave } = require('./lib/unlanded-backup.js');
+const { MARKER: HEADLESS_END_MARKER } = require('./lib/headless-end-report.js');
 const CONTINUATION_NOTES_PATH = path.join(REPO, 'data', 'audit', 'job-continuation-notes.json');
 const CONTINUATION_NOTE_EVERY_MS = 6 * 3600 * 1000;
 
@@ -163,6 +165,7 @@ const CONTINUATION_NOTE_EVERY_MS = 6 * 3600 * 1000;
 // machine-wide storage budget), so a continuation is only handed out when the
 // resume child would actually be admitted. Refused here = no job-retried row,
 // so nothing is used up and the next tick tries again.
+const { checkLoginAdmission } = require('./lib/login-outage.js');
 function diskAdmitsContinuation() {
   const runner = require('./lib/bsc-runner.js');
   const { shouldRefuseDispatch } = require('./lib/worktree-gc-reclaim.js');
@@ -227,6 +230,31 @@ function writeNotes(p, notes) {
 }
 
 /**
+ * BRO-7464: push the commits of one ended job that never landed, and name the branch on its card. One job per
+ * tick, retried hourly, so a slow or missing network cannot hold the sweep.
+ */
+async function saveEndedWork({ deps = {}, nowMs = Date.now() } = {}) {
+  const {
+    readEntriesFn = ledger.readEntries, saveWorkFn = saveUnlandedWork, commentFn = postCardComment, cardClosedFn = linearCardClosed,
+    readLeaseFn = readLease, leaseLiveFn = leaseLooksLive, notesPath = CONTINUATION_NOTES_PATH,
+  } = deps;
+  const notes = readNotes(notesPath);
+  for (const job of jobsToSave([...ledger.foldJobs(readEntriesFn()).values()], notes, nowMs)) {
+    if (leaseLiveFn(readLeaseFn(job.taskId))) continue; // resumed: its next ending is handled
+    const key = `${job.jobId}|save-work`;
+    const r = saveWorkFn(job.cwd);
+    let done = r.saved || !r.note; // saved, or nothing to save
+    if (r.saved && !r.already && await cardClosedFn(job.taskId) === false) {
+      done = await commentFn(job.taskId, `${HEADLESS_END_MARKER} (work saved later).\nJob: ${job.jobId}\n${r.note}`) !== false;
+    }
+    notes[key] = done ? 'done' : nowMs;
+    writeNotes(notesPath, notes);
+    if (r.note) return { jobId: job.jobId, ...r };
+  }
+  return null;
+}
+
+/**
  * One pass: plan, then act on each decision. Deps injectable for tests.
  * Draws from the SAME 24h retry budget as the orphan path in main().
  */
@@ -237,6 +265,7 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
     spawnResumeFn = spawnDetachedResume,
     reportFn = report,
     diskAdmitsFn = diskAdmitsContinuation,
+    loginAdmitsFn = checkLoginAdmission,
     freeJobSlotsFn = freeJobSlots,
     cardClosedFn = linearCardClosed,
     commentFn = postCardComment,
@@ -260,6 +289,7 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
   };
   let budget = Math.min(MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY - retriesInLast24h(entries));
   let disk = null;
+  let login = null;
   let jobSlots = freeJobSlotsFn(); // BRO-9649: Mac-wide job limit
   const acted = [];
   for (const d of decisions) {
@@ -286,6 +316,9 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
     if (jobSlots <= 0) { say('continuation-deferred-slot', `Mac job limit reached; ${d.kind} job for task #${d.taskId} waits for the running job to end`); continue; }
     if (!disk) disk = diskAdmitsFn();
     if (!disk.ok) { say('continuation-deferred-disk', `${disk.detail}; ${d.kind} job for task #${d.taskId} waits for disk to free`); continue; }
+    // BRO-9199: checked before job-retried is written, so a login outage uses up no continuation.
+    if (!login) login = loginAdmitsFn();
+    if (!login.ok) { say('continuation-deferred-login', `${login.detail}; ${d.kind} job for task #${d.taskId} waits for the login`); continue; }
     budget--;
     jobSlots--;
     // job-retried BEFORE spawn (terminal for the old jobId): a concurrent sweep
@@ -1693,6 +1726,7 @@ async function main() {
       // logging a doomed "resuming" line (ship-check Codex finding).
       if (alreadyRetried || !sessionId || !job.cwd || !fs.existsSync(job.cwd)) continue;
       if (freeJobSlots() <= 0) break; // BRO-9649: next tick, without using up a retry
+      if (!checkLoginAdmission().ok) break; // BRO-9199: same
       budget--;
       ledger.appendEntry({ event: ledger.JOB_EVENTS.RETRIED, taskId: job.taskId, jobId: job.jobId, sessionId });
       report({ kind: 'retry', taskId: job.taskId, jobId: job.jobId, detail: `resuming session ${sessionId} for task #${job.taskId}` });
@@ -1719,6 +1753,13 @@ async function main() {
       const { acted } = await continueEndedJobs();
       if (acted.length) console.log(`[bsc-reconcile] continuation decisions acted on: ${acted.length}`);
     } catch (e) { console.error(`[bsc-reconcile] continuation pass crashed (non-fatal): ${e.message}`); }
+  }
+
+  if (!DRY) {
+    try {
+      const r = await saveEndedWork();
+      if (r) console.log(`[bsc-reconcile] ${r.jobId}: ${r.note}`);
+    } catch (e) { console.error(`[bsc-reconcile] saving ended work crashed (non-fatal): ${e.message}`); }
   }
 
   // Sweep stale lease dirs (task has no open job → nothing should hold it).
@@ -1805,6 +1846,20 @@ async function main() {
     console.error(`[bsc-reconcile] card-drift sweep crashed (non-fatal): ${e.message}`);
   }
 
+  // BRO-9725: the daily autofix canary waits for a free Mac job slot instead
+  // of being refused by the one-job limit (BRO-9649). Last on purpose: real
+  // work above claims a freed slot first. One ledger read when nothing waits.
+  // Lazy require: autofix-canary pulls in digest-autofix.
+  if (!DRY) {
+    try {
+      const { retryWaitingCanary } = require('./lib/autofix-canary.js');
+      const r = retryWaitingCanary({ log: (m) => console.log(m) });
+      if (r.acted) console.log(`[bsc-reconcile] autofix canary ${r.redispatch ? 're-dispatched after a job-limit refusal' : `filed${r.dispatched ? ' + dispatched' : ''}`} (${r.taskId || 'no id'})`);
+    } catch (e) {
+      console.error(`[bsc-reconcile] canary slot-retry crashed (non-fatal): ${e.message}`);
+    }
+  }
+
   await escalateCmuxAuthFailures();
 }
 
@@ -1873,4 +1928,4 @@ if (require.main === module) {
   main().catch(err => { console.error('bsc-reconcile crashed:', err); process.exit(1); });
 }
 
-module.exports = { strandedBranchLanded, workspaceRecoverable, main, runRedFirstPassBounded, RED_FIRST_TIMEOUT_MS, retriesInLast24h, reconcileTaskSessions, reconcileStalledTasks, reconcileFlaglessSessions, reconcileCardDrift, redispatchArgv, stallRedispatchArgv, STALL_EVENT, STALL_COOLDOWN_MS, MAX_STALL_ATTEMPTS_PER_TASK, USAGE, REPORT_PATH, MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY, MAX_REDISPATCH_PER_TICK, MAX_REVIVE_PER_TICK, continueEndedJobs, sweepUntrackedInProgress, UNTRACKED_SWEEP_STATE_PATH, stripOwnParkNote, UNTRACKED_MARKER, OUTCOME_PARK_MARKER, sweepOrphanedJobs, GRACE_MS, sweepLinearStartedZombies, sweepOrphanedLinearInFlight, LINEAR_ZOMBIE_SWEEP_STATE_PATH, LINEAR_ZOMBIE_LEDGER_PATH, LINEAR_ZOMBIE_MAX_RESETS_PER_DAY, LINEAR_ZOMBIE_MAX_DONES_PER_DAY, readLinearZombieLedger };
+module.exports = { strandedBranchLanded, workspaceRecoverable, main, runRedFirstPassBounded, RED_FIRST_TIMEOUT_MS, retriesInLast24h, reconcileTaskSessions, reconcileStalledTasks, reconcileFlaglessSessions, reconcileCardDrift, redispatchArgv, stallRedispatchArgv, STALL_EVENT, STALL_COOLDOWN_MS, MAX_STALL_ATTEMPTS_PER_TASK, USAGE, REPORT_PATH, MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY, MAX_REDISPATCH_PER_TICK, MAX_REVIVE_PER_TICK, continueEndedJobs, saveEndedWork, sweepUntrackedInProgress, UNTRACKED_SWEEP_STATE_PATH, stripOwnParkNote, UNTRACKED_MARKER, OUTCOME_PARK_MARKER, sweepOrphanedJobs, GRACE_MS, sweepLinearStartedZombies, sweepOrphanedLinearInFlight, LINEAR_ZOMBIE_SWEEP_STATE_PATH, LINEAR_ZOMBIE_LEDGER_PATH, LINEAR_ZOMBIE_MAX_RESETS_PER_DAY, LINEAR_ZOMBIE_MAX_DONES_PER_DAY, readLinearZombieLedger };

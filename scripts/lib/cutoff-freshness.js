@@ -10,6 +10,14 @@
 
 const FRESHNESS_WINDOW_DAYS = 60;
 const STALE_THRESHOLD_DAYS = 60;
+// A placeholder end date (cutoffProvisional: true) is looked at sooner and more often: stamping one
+// 51 days out silenced the check until after the cutoff had passed (BRO-9923).
+const PROVISIONAL_WINDOW_DAYS = 120;
+const PROVISIONAL_STALE_DAYS = 30;
+// In its last 30 days, and after it, a placeholder alarms on every weekly run until it is confirmed.
+const PROVISIONAL_FINAL_STALE_DAYS = 6;
+// The check runs on Mondays, so a missing next season is reported the week before it is needed.
+const NEXT_SEASON_LEAD_DAYS = 7;
 
 function daysBetween(isoA, isoB) {
   return Math.round((new Date(isoB) - new Date(isoA)) / 86400000);
@@ -30,17 +38,28 @@ function findMissingLastVerified(records, today) {
 
 /**
  * Stale records: `end` is 0..FRESHNESS_WINDOW_DAYS away and lastVerified is
- * more than STALE_THRESHOLD_DAYS old. Returns [{ record, daysToEnd, daysStale }].
+ * more than STALE_THRESHOLD_DAYS old. A cutoffProvisional record uses 120 and 30
+ * days, then 6 days from 30 days before its end until it is confirmed. Returns [{ record, daysToEnd, daysStale }].
  */
 function findStaleCutoffs(records, today) {
   const stale = [];
   for (const r of records) {
     const daysToEnd = daysBetween(today, r.end);
-    if (daysToEnd < 0 || daysToEnd > FRESHNESS_WINDOW_DAYS) continue;
+    if (r.cutoffProvisional ? daysToEnd > PROVISIONAL_WINDOW_DAYS : daysToEnd < 0 || daysToEnd > FRESHNESS_WINDOW_DAYS) continue;
     const daysStale = daysBetween(r.lastVerified || '1970-01-01', today);
-    if (daysStale > STALE_THRESHOLD_DAYS) stale.push({ record: r, daysToEnd, daysStale });
+    const limit = !r.cutoffProvisional ? STALE_THRESHOLD_DAYS : daysToEnd <= 30 ? PROVISIONAL_FINAL_STALE_DAYS : PROVISIONAL_STALE_DAYS;
+    if (daysStale > limit) stale.push({ record: r, daysToEnd, daysStale });
   }
   return stale;
 }
 
-module.exports = { FRESHNESS_WINDOW_DAYS, STALE_THRESHOLD_DAYS, daysBetween, findMissingLastVerified, findStaleCutoffs };
+/**
+ * True when no record's window holds the day a week after `today`: the next season was never added,
+ * so new openings would drop out of the "this season" ranking (BRO-9923).
+ */
+function isUncovered(records, today) {
+  const day = new Date(Date.parse(`${today}T00:00:00Z`) + NEXT_SEASON_LEAD_DAYS * 86400000).toISOString().slice(0, 10);
+  return !records.some((r) => r.start <= day && day <= r.end);
+}
+
+module.exports = { FRESHNESS_WINDOW_DAYS, STALE_THRESHOLD_DAYS, daysBetween, findMissingLastVerified, findStaleCutoffs, isUncovered };

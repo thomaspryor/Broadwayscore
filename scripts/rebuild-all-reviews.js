@@ -28,6 +28,7 @@
 
 // BRO-8503: per-show row cache, off unless REBUILD_ROW_CACHE=on|write (scripts/lib/rebuild-row-cache.js).
 // Read tracking starts before every other require so their load-time data reads are in the cache's input manifest.
+const { hasLoggedExclusion, hasErrorExclusion } = require('./lib/rebuild-drop-explain');
 const rowCacheLib = require('./lib/rebuild-row-cache');
 const rowCacheTracker = process.argv.some(a => a.startsWith('--show=') || a === '--help' || a === '-h')
   ? rowCacheLib.startReadTracking({ env: {} })
@@ -78,6 +79,7 @@ const {
   isClippedAggregatorBlurb, startsAsFragment, stripLeadingParenAside, stripCaptionChrome, PAREN_ASIDE_START_RE,
   combinedColumnQuoteLacksOwnShow, quoteFromOtherShowPassage, hasBodyFurniture,
   extendThroughPayoff, isSetupSentence, stopsMidSentence, MAX_QUOTE_LENGTH,
+  REVIEW_SENTENCE_SPLIT_RE, repairAbbreviationCut,
 } = require('./lib/pull-quote-guards');
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
 const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
@@ -99,7 +101,7 @@ const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion'); // BRO-7894
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isSoft404Body } = require('./lib/soft-404-body');
-const { shouldFillDefaultCritic } = require('./lib/critic-fill-rules');
+const { shouldFillDefaultCritic, needsDefaultCriticFill } = require('./lib/critic-fill-rules');
 const { extractBylineFromText, otherNamedCriticAtOutlet, printedBylineOverride } = require('./lib/byline-from-text');
 const { isPlaceholderByline } = require('./lib/placeholder-byline');
 const { isBylineAttestedInText } = require('./lib/byline-attestation');
@@ -109,7 +111,7 @@ const { normalizeCriticName } = require('./lib/byline-normalization');
 const { recoverDisplayBylinesForShow, resolveCriticName, nameFromPlaceholderSlug } = require('./lib/byline-recovery');
 const { canonicalReviewUrl } = require('./lib/review-url-clusters'); // BRO-9049
 const { displayCriticName, isPlaceholderCritic } = require('./lib/critic-display-name');
-const { mergeManualEntries, loadManualEntryBaseline } = require('./lib/manual-entry-merge');
+const { mergeManualEntries, loadManualEntryBaseline, manualEntryKey } = require('./lib/manual-entry-merge');
 const { isStaleScoreInput, markRescoreNeeded, queueRescoreForCvPartialWindow } = require('./lib/rescore-flagging');
 const { isLondonMarket, isUkOutletUrl, isBroadwayCategory } = require('./lib/venue-classification');
 const { isValidBroadwayCopy, shouldClearStaleObTransfer } = require('./lib/ob-transfer-guard');
@@ -160,6 +162,7 @@ const { isAwaitingUrlCorrectionRefetch, shouldWithholdStaleExclusionFlag } = req
 const { safeWriteReview, writeReviewOrThrow, invalidateWrongProductionAutoClear, invalidateWrongShowAutoClear, retractScriptWrongProductionClear } = require('./lib/review-write-guard');
 const { KNOWN_SYNDICATION_PAIRS, getSyndicationPrimaries, getSyndicationPrimariesInDir, isBylinelessPortalOutlet, bylinelessPortalPrimaryFiles, hasLiveBylinelessPortalPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, isSyndicatedDuplicateActive } = require('./lib/syndication-pairs');
 const { checkExcerptDuplicate } = require('./lib/excerpt-fingerprint-dedup');
+const { isTrByline, checkTheatreRecordDuplicate } = require('./lib/tr-review-identity');
 const { createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, syndicationShieldDecision, shadowShieldDecision } = require('./lib/dedup-survivor');
 const { logExclusion: _sharedLogExclusion } = require('./lib/exclusion-logger');
 const { writeShowExclusionsFile, writeDailyExclusionTotals } = require('./lib/rebuild-exclusion-audit');
@@ -612,9 +615,7 @@ function extractExcerptFromFullText(fullText, showTitle) {
   text = text.replace(/googletag\.cmd\.push\([^)]*\);?\s*/g, '');
 
   // Split into sentences
-  // Not before a , ; or : — "Schmigadoon! , director ..." is one sentence
-  // whose title ends in "!" (Slant, The Fantasticks 2026-11-16).
-  const sentences = text.split(/(?<=[.!?])\s+(?![,;:])/);
+  const sentences = text.split(REVIEW_SENTENCE_SPLIT_RE);
 
   // Filter to substantive sentences only (skip bylines, photo credits, metadata, junk)
   const substantive = [];
@@ -764,6 +765,10 @@ function extractExcerptFromFullText(fullText, showTitle) {
     excerpt = truncateAtSentenceBoundary(excerpt, 350) || excerpt;
   }
 
+  // "...as author J.K." / "Eliot musical is moving": finish the broken sentence.
+  excerpt = repairAbbreviationCut(excerpt, text);
+  if (!excerpt) return null;
+
   return excerpt.length > 50 ? excerpt : null;
 }
 
@@ -886,7 +891,7 @@ function selectBestExcerpt(data, showTitle) {
    * (pull-quote-guards.EXCERPT_SOURCE_RANK). Soft rejects are recorded at that
    * rank in `deferred`; hard rejects drop the candidate entirely.
    */
-  function validateExcerpt(excerpt, source, rank) {
+  function validateExcerpt(excerpt, source, rank, abbreviationChecked = false) {
     if (!excerpt) return null;
     if (rank == null) rank = EXCERPT_SOURCE_RANK[source];
     if (rank == null) rank = EXCERPT_SOURCE_RANK.fullText;
@@ -952,8 +957,23 @@ function selectBestExcerpt(data, showTitle) {
       return null;
     }
 
-    excerpt = trimToCompleteSentence(stripLeadingParenAside(stripCaptionChrome(excerpt)));
+    excerpt = stripLeadingParenAside(stripCaptionChrome(excerpt));
+    if (!abbreviationChecked) excerpt = trimToCompleteSentence(excerpt); // a finished "...and T.R. Knight" would be cut back
     if (!excerpt) return null; // a caption-only candidate has nothing left to quote
+    // BRO-10025: every source, not only the body extractor. The 350-character trim and some stored excerpts also stop
+    // at "...as author J.K.". Finish the sentence from a text that shows it going on; a cut nothing can finish is
+    // dropped so the next source wins. The added words are screened from the top, once.
+    if (!abbreviationChecked) {
+      const bare = decodeHtmlEntities(excerpt).trim().replace(/^["“]([^"“”]*)["”]$/, '$1');
+      const tries = (contiguitySource ? [contiguitySource, ...sourceTexts] : sourceTexts).map((src) => repairAbbreviationCut(bare, src));
+      const repaired = tries.find((r) => r && r !== bare);
+      if (repaired) return validateExcerpt(repaired, source, rank, true);
+      if (tries.includes(null)) {
+        // An aggregator excerpt joined with "..." keeps the passages before the cut one.
+        const kept = /^(.{50,}\w\.\.\.)/s.exec(bare);
+        return kept ? validateExcerpt(kept[1], source, rank, true) : null;
+      }
+    }
     if (PAREN_ASIDE_START_RE.test(excerpt)) {
       deferred.push({ rank, excerpt: hardCutExcerpt(excerpt), reason: 'parenthetical-aside', source });
       return null;
@@ -1042,7 +1062,7 @@ function selectBestExcerpt(data, showTitle) {
     let pendingDeferral = null;
     if (contiguitySource && !isContiguousInSource(excerpt, contiguitySource)) {
       // BRO-7675: the snapped source sentence can carry a photo credit/aside the candidate skipped.
-      const snapped = stripLeadingParenAside(stripCaptionChrome(snapToSourceSpan(excerpt, contiguitySource)));
+      const snapped = stripLeadingParenAside(stripCaptionChrome(repairAbbreviationCut(snapToSourceSpan(excerpt, contiguitySource), contiguitySource)));
       if (snapped && !startsAsFragment(snapped) && !startsWithPageChrome(snapped)
           && !hasCopyrightChrome(snapped) && !isPromoTeaser(snapped) && !hasListingChrome(snapped)) {
         stats.nonContiguousExcerptsSnapped = (stats.nonContiguousExcerptsSnapped || 0) + 1;
@@ -2410,10 +2430,11 @@ const crossShowFingerprints = new Map();
           const ca = isClassAContaminated.classify(d, showRecord);
           // isIncludableForRebuild last (costly, and only reached for class-A files): an already
           // excluded file is shown to no one, same rule as the audit's class-A count.
-          if (shouldFlagClassALeak(d, { classA: ca.isClassA, laneHeld: laneHolds(d, 'wrongProduction'), humanCleared: humanClearsWrongProduction(d), dateUnreliable: shouldWithholdStaleExclusionFlag(d) })
+          if (shouldFlagClassALeak(d, { classA: ca.isClassA, laneHeld: laneHolds(d, 'wrongProduction'), humanCleared: humanClearsWrongProduction(d), dateUnreliable: shouldWithholdStaleExclusionFlag(d), declaredRunHasPage: ca.declaredRunHasPage })
               && isIncludableForRebuild(d, showRecord, fp)) {
             const note = `Class-A sibling-run guard: review ${d.publishDate} is ${Math.round(ca.thisDiff)}d from this production's opening but ${Math.round(ca.sibDiff)}d from ${ca.sibId}'s — that run's review`;
             console.log(`  [CLASS-A-SIBLING-RUN] ${sid}/${f}: ${note}`);
+            retractScriptWrongProductionClear(d); // BRO-9676: a prior-run clear is superseded; no-op without one
             d.wrongProduction = true;
             invalidateWrongProductionAutoClear(d);
             d.wrongProductionReason = CLASS_A_FLAG_REASON;
@@ -3246,6 +3267,7 @@ const processShowBody = (showId) => {
       // person-bylined files and the placeholder-twin dedup below sees the
       // named copy first.
       if (isPlaceholderBylineFor(d.criticName, d.outletId || d.outlet)) meta.isUnknown = 1;
+      if (d.theatreRecordUrl && !isTrByline(d.criticName, showById[showId]?.title)) meta.isUnknown = 1;
       meta.isVerified = d.contentVerification?.isValid ? 0 : 1;
       meta.hasEnsemble = d.ensembleData ? 0 : 1;
       meta.isBylineUnattested = isBylineAttestedInText(d.criticName, d.fullText) ? 0 : 1; // BRO-4911
@@ -3362,6 +3384,7 @@ const processShowBody = (showId) => {
   const seenFingerprintsGlobal = new Map();
   // Same-outlet aggregator-excerpt claims for records with no usable fullText (BRO-6628 item 4)
   const seenExcerptFingerprints = new Map();
+  const seenTheatreRecordPages = new Map();
   // Kept named-critic output entries per outlet (with their source fullText),
   // so the unknown-critic dedup below can hand a dropped Unknown twin's URL
   // to the URL-less named copy of the SAME review (decideUnknownTwinUrlCarry).
@@ -4351,7 +4374,7 @@ const processShowBody = (showId) => {
       // BRO-4890: a production cancelled before it ever opened has no reviews
       // (whos-afraid-of-virginia-woolf-2020 carried a counted 2005 review), and a
       // row known only from a search hit with no url and no stored text has
-      // nothing to check. Same predicates as explainExclusion(); runs after the wrongProduction auto-clear branches above, so only the reason label differs, never the include decision. Rows added after this loop (inheritPriorRunReviews, lease carry-over, manualEntry) skip it (BRO-4890 known limit).
+      // nothing to check. Same predicates as explainExclusion(); runs after the wrongProduction auto-clear branches above, so only the reason label differs, never the include decision. Rows added after this loop get the same gates from admitPostLoopRows (BRO-4919).
       // BRO-2453: one shared decision (review-guards decideEarlyFileExclusion) for the four
       // early gates above; literal logExclusion keys kept so scoring-delta's site detector sees them.
       const earlyExclusion = decideEarlyFileExclusion(data, showById[showId]);
@@ -5697,7 +5720,8 @@ const processShowBody = (showId) => {
       {
         const oid = normalizeOutletCanonical(data.outletId || data.outlet);
         const crit = (data.criticName || '').trim().toLowerCase();
-        if (!crit || crit === 'unknown' || crit === 'unnamed') {
+        // BRO-9989: the site's own name is no critic either ("Interested Bystander" on 69 live reviews).
+        if (needsDefaultCriticFill(crit, isPlaceholderBylineFor(data.criticName, oid))) {
           const outletEntry = outletRegistry.outlets[oid];
           // Same outlet-split guard as the text-byline fill above (BRO-3919
           // ship-check cousin): never name an Unknown file into a second critic
@@ -6056,6 +6080,18 @@ const processShowBody = (showId) => {
           console.log(`  [EXCERPT FINGERPRINT DEDUP] ${showId}/${file}: same aggregator excerpt as ${excerptDup.duplicateOf} at ${data.outletId || data.outlet} (keeping ${excerptDup.duplicateOf})`);
           logExclusion("skippedExcerptFingerprintDedup", showId, file, data);
           stats.skippedExcerptFingerprintDedup = (stats.skippedExcerptFingerprintDedup || 0) + 1;
+          return;
+        }
+      }
+
+      // BRO-10092: OCR modes can disagree on the byline and text prefix of
+      // the same review. Compare the body within the same outlet/page.
+      {
+        const duplicate = checkTheatreRecordDuplicate({ ...data, showId }, outletKey, file, seenTheatreRecordPages,
+          (m, k, v) => ledger.setClaim(m, k, v));
+        if (duplicate.duplicateOf) {
+          logExclusion('skippedTheatreRecordDuplicate', showId, file, data, { duplicateOf: duplicate.duplicateOf });
+          stats.skippedTheatreRecordDuplicate = (stats.skippedTheatreRecordDuplicate || 0) + 1;
           return;
         }
       }
@@ -6520,6 +6556,42 @@ for (const [excludedShowId, showStats] of Object.entries(stats.byShow)) {
   }
 }
 
+// BRO-4919: rows added from here on (inherited, lease carry-over, lane floor, url-wipe hold, hand rows)
+// never went through the per-file loop, so they get its early and other-production-url gates here.
+const { screenPostLoopRows, OTHER_PRODUCTION_STAT_KEY } = require('./lib/post-loop-row-guard');
+function screenRows(rows) {
+  return screenPostLoopRows(rows, {
+    showById,
+    canonicalizeUrl: (u) => canonicalizeUrlForDedup(u) || u,
+    urlGuardApplies: (sid) => preOpeningPassScope(showDateMap[sid], showLongRunWE.has(sid)).guards,
+    loadRecords: (sid) => {
+      const dir = path.join(reviewTextsDir, sid);
+      if (!fs.existsSync(dir)) return [];
+      const records = [];
+      for (const f of fs.readdirSync(dir).filter(x => isReviewTextFile(x))) {
+        try { records.push(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))); } catch { /* unreadable file: no clear to read */ }
+      }
+      return records;
+    },
+  });
+}
+function admitPostLoopRows(rows, label) {
+  const { kept, refused } = screenRows(rows);
+  for (const { row, statKey, detail } of refused) {
+    console.log(`  [POST-LOOP GATE] ${label}: not adding ${row.showId} ${row.outletId} (${row.criticName || 'unknown'}): ${detail} | ${row.url}`);
+    // Literal key so the reason-class and scoring-delta site checks see it; the early gates reuse the loop's keys.
+    if (statKey === OTHER_PRODUCTION_STAT_KEY) logExclusion("skippedPostLoopOtherProductionUrl", row.showId, '-', row, { addedBy: label, detail });
+    else logExclusion(statKey, row.showId, '-', row, { addedBy: label, detail });
+    stats[statKey] = (stats[statKey] || 0) + 1;
+  }
+  // The per-show audit files were flushed above, so re-flush the shows refused here.
+  for (const sid of new Set(refused.map(x => x.row.showId))) {
+    const showStats = stats.byShow[sid];
+    if (showStats && showStats.exclusions && showStats.exclusions.length > 0) writeShowExclusionsFile(sid, showStats.exclusions);
+  }
+  return { kept, refused: refused.map(x => x.row) };
+}
+
 // BRO-4759: a returning production declares its earlier run on priorRuns. When that
 // earlier run has its own show entry, carry its in-window reviews onto this entry —
 // the majors reviewed the first run and do not re-review a return, so without this the
@@ -6531,17 +6603,19 @@ for (const [excludedShowId, showStats] of Object.entries(stats.byShow)) {
     : [];
   const { inherited, links } = inheritPriorRunReviews(allReviews, showsData.shows, {
     canonicalizeUrl: canonicalizeUrlForDedup,
-    leasedReviews,
+    // A leased row the carry-over below will refuse must not reach a returning entry by inheritance.
+    leasedReviews: screenRows(leasedReviews).kept,
   });
-  for (const r of inherited) allReviews.push(r);
-  stats.priorRunInherited = inherited.length;
+  const admitted = admitPostLoopRows(inherited, 'prior-run inherit').kept;
+  for (const r of admitted) allReviews.push(r);
+  stats.priorRunInherited = admitted.length;
   for (const l of links) {
     console.log(`  [PRIOR-RUN INHERIT] ${l.newerId} <- ${l.olderId}: ${l.count} review(s)`);
   }
 }
 
 if (leasedShowIds.size && !SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
-  const carried = (JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8')).reviews || []).filter(r => leasedShowIds.has(r.showId));
+  const { kept: carried } = admitPostLoopRows((JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8')).reviews || []).filter(r => leasedShowIds.has(r.showId)), 'lease carry-over');
   // BRO-8679: a lane copy whose original is among the carried rows is not carried (the Opening Night Express and poller
   // rebuilds write lane rows through here; the lane's merge refuses the same copy at write time).
   const { presentPrimaryOf } = require('./lib/opening-night-lane/lane-copy-guard');
@@ -6560,7 +6634,7 @@ if (leasedShowIds.size && !SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
 if (!SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
   const { laneRowsToKeep } = require('./lib/opening-night-lane/lane-row-floor');
   const existing = JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8'));
-  const kept = laneRowsToKeep(Array.isArray(existing) ? existing : (existing.reviews || []), allReviews, {
+  const floorRows = laneRowsToKeep(Array.isArray(existing) ? existing : (existing.reviews || []), allReviews, {
     shows: showsData.shows,
     leasedShowIds,
     canonicalUrl: (u) => canonicalizeUrlForDedup(u) || u,
@@ -6574,6 +6648,7 @@ if (!SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
       return files;
     },
   });
+  const { kept } = admitPostLoopRows(floorRows, 'lane row floor');
   // BRO-8679: same invariant as the lease carry-over: a kept lane copy never sits beside its original.
   const { presentPrimaryOf: floorPrimaryOf } = require('./lib/opening-night-lane/lane-copy-guard');
   const floorShow = new Map((showsData.shows || []).map(s => [s.id, s]));
@@ -6640,7 +6715,7 @@ if (fs.existsSync(reviewsJsonPath) && process.env.URL_WIPE_HOLD_DISABLED !== 'tr
   try {
     const { findUrlWipeHolds } = require('./lib/url-wipe-hold');
     const prevRows = JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8')).reviews || [];
-    const { held, heldDetails, skipped } = findUrlWipeHolds({
+    const { held: holdable, heldDetails: holdableDetails, skipped } = findUrlWipeHolds({
       previousRows: prevRows,
       newRows: allReviews,
       reviewTextsDir,
@@ -6652,6 +6727,8 @@ if (fs.existsSync(reviewsJsonPath) && process.env.URL_WIPE_HOLD_DISABLED !== 'tr
         return ex.length > 0 && ex.every(e => e.reason === 'skippedNoScore');
       },
     });
+    const { kept: held } = admitPostLoopRows(holdable, 'url-wipe hold');
+    const heldDetails = holdableDetails.filter((_, i) => held.includes(holdable[i])); // one detail per holdable row, same order
     const soon = heldDetails.filter(d => d.expiringSoon);
     if (soon.length) console.warn(`  ::warning::[URL-WIPE HOLD] ${soon.length} held review(s) expire within 24h and are still unscored; they will leave the site (${soon.slice(0, 5).map(d => d.showId + '/' + d.outletId).join(', ')})`);
     if (held.length) {
@@ -6800,10 +6877,13 @@ if (fs.existsSync(reviewsJsonPath)) {
                   || d.incompleteReason === 'wrong_content' || d.contentTier === 'invalid') {
                 scoredFlagged++;
               } else {
+                // BRO-9666: this run already logged why it skipped each file (syndicated,
+                // pre-opening, non-review, cross-outlet dupe, unverifiable row...). A file with
+                // a logged exclusion is explained; only predict the ones that left no record.
+                let wouldBeExcluded = hasLoggedExclusion(stats.byShow, showId, f);
                 // Predict inline guard exclusions that don't persist flags to disk:
                 // 1. Reverse cross-market: London outlet on Broadway/off-Broadway show
-                let wouldBeExcluded = false;
-                if ((sCat === 'broadway' || sCat === 'off-broadway') && !d.allowCrossMarket) {
+                if (!wouldBeExcluded && (sCat === 'broadway' || sCat === 'off-broadway') && !d.allowCrossMarket) {
                   const outlet = normalizeOutletCanonical(d.outletId || d.outlet || '');
                   if (!DUAL_MARKET_OUTLETS.has(outlet)) {
                     const region = outletRegionMap[outlet];
@@ -6844,6 +6924,8 @@ if (fs.existsSync(reviewsJsonPath)) {
                   const prims = getSyndicationPrimariesInDir(criticLc, outletLc, () => fs.readdirSync(showDir), normalizeOutletCanonical, { show: showById[showId] });
                   if (prims.length && hasIncludableSyndicationPrimary(d, showById[showId], path.join(showDir, f), { primaries: prims })) wouldBeExcluded = true;
                 }
+                // Error-driven losses (crash, vanished score) are never explained away by a prediction.
+                if (hasErrorExclusion(stats.byShow, showId, f)) wouldBeExcluded = false;
                 if (wouldBeExcluded) {
                   inlineGuardWouldExclude++;
                 } else {
@@ -7225,7 +7307,7 @@ let heldManualEntries = [];
     if (fs.existsSync(currentReviewsPath)) {
       const currentData = JSON.parse(fs.readFileSync(currentReviewsPath, 'utf8'));
       // BRO-7192: a manual row of a show that is no longer in shows.json (retired) is not carried forward.
-      const manualEntries = (currentData.reviews || []).filter(r => r.manualEntry === true && (validShowIds.size === 0 || validShowIds.has(r.showId)));
+      const manualLive = (currentData.reviews || []).filter(r => r.manualEntry === true && (validShowIds.size === 0 || validShowIds.has(r.showId)));
       // Matching lives in scripts/lib/manual-entry-merge.js. This merge runs after
       // every dedup pass, so a missed match appends a permanent phantom duplicate —
       // the helper matches punctuation-insensitively and falls back to the URL.
@@ -7233,9 +7315,14 @@ let heldManualEntries = [];
       const baseline = loadManualEntryBaseline(); // null when absent: legacy behaviour
       const priorHeld = ((currentData._meta || {}).heldManualEntries || []).filter(r => validShowIds.size === 0 || validShowIds.has(r.showId));
       heldManualEntries = priorHeld; // until the merge below succeeds
+      // BRO-4919: a refused hand row is not published but stays in heldManualEntries, so it is re-judged every rebuild and never lost.
+      const manualGate = admitPostLoopRows(manualLive, 'hand row');
+      const manualEntries = manualGate.kept;
+      const liveManualKeys = new Set(manualLive.map(manualEntryKey)); // a live row supersedes its held copy, refused or not
+      const heldGate = admitPostLoopRows(priorHeld.filter(r => r && !liveManualKeys.has(manualEntryKey(r))), 'held hand row');
       const { preserved, appended, matchedByUrl, refusedRoundup = [], unprovenanced = [], held = [] } =
-        mergeManualEntries(allReviews, manualEntries, normalizeUrlForDedup, { baseline, priorHeld });
-      heldManualEntries = held;
+        mergeManualEntries(allReviews, manualEntries, normalizeUrlForDedup, { baseline, priorHeld: heldGate.kept });
+      heldManualEntries = [...held, ...manualGate.refused, ...heldGate.refused];
       if (held.length) console.warn(`⚠️  ${held.length} hand row(s) held in reviews.json _meta.heldManualEntries (pipeline row stands; re-enter with --reason to restore).`);
       for (const key of unprovenanced) {
         console.warn(`⚠️  Manual entry without a recorded reason (not grandfathered): ${key}. Re-enter it with manual-review-direct.js --reason=...`);
@@ -8180,7 +8267,7 @@ if (stats.suspectedLateReviews && stats.suspectedLateReviews.length > 0) {
         domain: hintDomain,
       });
       // BRO-5732: never store the slug-derived name; decideOutletAutoRegistration stages it below.
-      const candidateEntry = { displayName, tier: require('./lib/regular-poster').newOutletTier(hintDomain), aliases: [outletId] };
+      const candidateEntry = { displayName, tier: require('./lib/regular-poster').newOutletTier(hintDomain), aliases: [outletId], autoRegistered: true };
       // A new outlet whose id/displayName (raw or "the "-stripped) lands on
       // an already-registered outlet's identity is a silent semantic
       // duplicate (the-la-times/latimes, task #1838/#1843) — it would

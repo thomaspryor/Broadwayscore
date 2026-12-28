@@ -29,6 +29,11 @@ const COOKIE_PROBES = {
     // challenge, maintenance page, redesign), so the probe is 'error' and
     // renew-cookies.js will not log in on it.
     gateMarker: /utm_source=Reggate/i,
+    // BRO-9840: from about 2026-12-22 the site answered every article request that carried the
+    // saved login with an account page: 200, no article, canonical = the home page, the
+    // reader's name in <title>. No review could be read, and as an "unrecognised page" it only
+    // warned. Never a reason to log in by itself (2-device limit): it fails the health check.
+    accountMarker: /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']https:\/\/www\.thestage\.co\.uk\/?["']/i,
   },
   // BRO-7171: browser-only. Akamai answers a plain fetch (and headless
   // Chrome) with its "Access Issue Help" block page (HTTP 402, TollBit), so
@@ -174,6 +179,24 @@ function classifyWalledProbe({ withCookies, withoutCookies, minBody, wallMarker,
   return recognisedGate(withCookies) ? 'logged-out' : 'error';
 }
 
+// The only words describeAccountPage may repeat. A list of allowed words, because no filter can be
+// sure to catch every form of a reader's name (BRO-9840 review).
+const ACCOUNT_WORDS = /\b(?:devices?|sessions?|limit|maximum|too many|sign out|log ?out|sign in|log ?in|remove|verify|confirm|update|complete|expired?|cancell?ed|renew|subscriptions?|subscribe|payment|billing|card|password|reset|terms|consent|preferences|newsletters?|registration|register|account|profile|details|email|address|postcode|occupation|job title|continue|save|error|captcha)\b/gi;
+
+/** What an account page asks for, safe for a public log: only words on ACCOUNT_WORDS, never other page text. */
+function describeAccountPage(html, finalUrl = '') {
+  const s = String(html || '').replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ');
+  const listed = (x) => [...new Set((x.match(ACCOUNT_WORDS) || []).map((w) => w.toLowerCase()))].join(' ');
+  const seen = new Set();
+  for (const m of s.matchAll(/<(h[1-4]|button|label|legend)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const t = listed(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+    if (t) seen.add(t);
+  }
+  let where = 'unknown';
+  try { where = new URL(finalUrl).pathname.split('/').map((p) => p && (listed(p.replace(/[-_]/g, ' ')) || '*')).join('/'); } catch { /* no final address */ }
+  return `path ${where}; page mentions: ${[...seen].slice(0, 14).join(' | ') || 'nothing recognised'}`;
+}
+
 // Anti-bot interstitials (DataDome, Cloudflare, The Times' "Verifying
 // Device"). A page like this says nothing about the login: re-logging in
 // cannot clear it, so callers must not report it as logged-out (2026-10-18:
@@ -207,4 +230,4 @@ function isBotChallenge(html) {
   return BOT_CHALLENGE_RE.test(s) || isRobotBlockPage(s);
 }
 
-module.exports = { COOKIE_PROBES, classifyWalledProbe, isBotChallenge, isRobotBlockPage };
+module.exports = { COOKIE_PROBES, classifyWalledProbe, describeAccountPage, isBotChallenge, isRobotBlockPage };

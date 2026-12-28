@@ -31,6 +31,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const { serpMergeLag } = createRequire(import.meta.url)('../../scripts/lib/actions-cache-budget.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LEDGER = path.join(ROOT, 'data', 'audit', 'scraper-spend-ledger.jsonl');
@@ -113,6 +116,19 @@ test('BRO-3887: repo Actions cache stays below the size that evicts the SERP cac
       'entry, including the KB-sized bd-serp-cache-* that gather-reviews.js relies on, and SERP spend jumps ' +
       '(BRO-3887, BRO-4146). Find the biggest keys: `gh cache list --sort size_in_bytes --limit 20`; scripts/prune-github-actions-cache.js prunes by key prefix.',
   );
+});
+
+test('gather-reviews keeps merging its shards into one search cache (BRO-10050)', (t) => {
+  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+  if (!token) {
+    t.skip('no GH_TOKEN/GITHUB_TOKEN (check-corpus-drift.yml passes one)');
+    return;
+  }
+  const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
+  const list = JSON.parse(
+    execFileSync('gh', ['api', `repos/${repo}/actions/caches?key=bd-serp-cache-&per_page=100&sort=created_at&direction=desc`], { encoding: 'utf8', env: { ...process.env, GH_TOKEN: token } }),
+  );
+  assert.equal(serpMergeLag(list.actions_caches), null);
 });
 
 test('BRO-3887: no core-data actions/cache step has been reintroduced', () => {

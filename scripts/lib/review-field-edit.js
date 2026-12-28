@@ -536,6 +536,13 @@ function applyReviewFieldEdit(record, action, stamp, ctx = {}) {
   if (!matches) {
     return { ok: false, reason: `${field}: current value doesn't match expected (data changed since plan was created)` };
   }
+  // Approved values survive the write guard, including a cycle that would
+  // exclude both copies. Require the plan to clear the keeper's back-pointer
+  // first. Use the shared walk, including duplicateTextOf and longer chains.
+  if (field === 'duplicateOf' && newValue && ctx.readSibling
+      && require('./duplicate-cycle').wouldFormDuplicateCycle(ctx.file, newValue, ctx.readSibling, 2 * ctx.fileCount + 1)) {
+    return { ok: false, reason: 'duplicateOf: would create or enter a duplicate cycle; clear the retained review pointer first' };
+  }
   if (field === 'duplicateOf' && newValue === null && !record.duplicateClearReason) {
     return { ok: false, reason: 'clearing duplicateOf needs a duplicateClearReason edit first (else the write guard restores it)' };
   }
@@ -694,8 +701,8 @@ function resolveReviewPath(reviewTextsDir, rel) {
 }
 
 // BRO-8409: a heal can rename the file after a plan is authored. Follow only
-// an explicit rename of this path within the show, keeping the critic suffix
-// and article URL. A same-critic sibling alone is never identity evidence.
+// an explicit rename of this path within the show, with the same article URL,
+// keeping the critic suffix or (BRO-10108) naming a byline that was "unknown". A same-critic sibling alone is never identity evidence.
 function resolveRenamedReviewPath(reviewTextsDir, rel) {
   const fs = require('fs');
   const path = require('path');
@@ -709,7 +716,10 @@ function resolveRenamedReviewPath(reviewTextsDir, rel) {
   for (const entry of entries) {
     if (!entry.isFile() || !isReviewTextFile(entry.name)) continue;
     const target = /^([a-z0-9-]+)--(.+\.json)$/.exec(entry.name);
-    if (!target || target[1] === source[1] || target[2] !== source[2]) continue;
+    if (!target) continue;
+    const outletMoved = target[1] !== source[1] && target[2] === source[2];
+    const bylineLearned = target[1] === source[1] && source[2] === 'unknown.json' && target[2] !== 'unknown.json';
+    if (!outletMoved && !bylineLearned) continue;
     let record;
     try { record = JSON.parse(fs.readFileSync(path.join(dir, entry.name), 'utf8')); } catch { continue; }
     if (record?._renamedFrom?.file !== rel || typeof record.url !== 'string' || !record.url) continue;
@@ -905,6 +915,14 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   // url edits (BRO-4430) may repair a url that a sibling file holds for a
   // different named critic; that needs the show dir, so it is computed here.
   const ctx = { folder: path.basename(path.dirname(abs)), file: path.basename(abs), reviewTextsDir };
+  if (action.field === 'duplicateOf' && action.newValue) {
+    const dir = path.dirname(abs);
+    ctx.fileCount = fs.readdirSync(dir).length;
+    ctx.readSibling = (name) => {
+      if (typeof name !== 'string' || path.basename(name) !== name || !name.endsWith('.json')) return null;
+      try { return JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')); } catch { return null; }
+    };
+  }
   if (action.field === 'url' && record.url) {
     const { urlOwnedByOtherCritic } = require('./review-slot-guards');
     ctx.currentUrlOwnedByOtherCritic = !!urlOwnedByOtherCritic({
@@ -989,4 +1007,5 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
 }
 
 module.exports = {
+  resolveRenamedReviewPath,
   retierAfterFlagClear, REVIEW_TEXT_EDITABLE_FIELDS, FIELD_VALUE_CHECKS, applyReviewFieldEdit, resolveReviewPath, unexpectedChanges, executeReviewFieldEditIn, hasApprovedFlag, isSelfSyndicationPointer, syndicationPrimacyFlipApplies };

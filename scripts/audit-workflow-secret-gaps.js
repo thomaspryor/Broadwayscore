@@ -61,7 +61,7 @@ const {
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_WORKFLOW_DIR = path.join(ROOT, '.github', 'workflows');
 
-function findGaps(workflowDir, { repoRoot = ROOT, scriptsDir = path.join(repoRoot, 'scripts') } = {}) {
+function findGaps(workflowDir, { repoRoot = ROOT, scriptsDir = path.join(repoRoot, 'scripts'), truncations = null, maxFiles } = {}) {
   const files = fs
     .readdirSync(workflowDir)
     .filter((f) => f.endsWith('.yml') || f.endsWith('.yaml'))
@@ -77,7 +77,11 @@ function findGaps(workflowDir, { repoRoot = ROOT, scriptsDir = path.join(repoRoo
   const secretReadsCache = new Map();
   function secretReadsForScript(scriptAbsPath) {
     if (secretReadsCache.has(scriptAbsPath)) return secretReadsCache.get(scriptAbsPath);
-    const source = collectTransitiveSource(scriptAbsPath, { requirerCounts });
+    const report = {};
+    const source = collectTransitiveSource(scriptAbsPath, { requirerCounts, report, ...(maxFiles ? { maxFiles } : {}) });
+    if (report.truncated && truncations) {
+      truncations.push({ script: path.relative(repoRoot, scriptAbsPath), unvisited: report.unvisited.length });
+    }
     // A read with a hard-coded fallback (`process.env.X || 'default'`) works
     // without the secret, so it is not a gap (BRO-3602: ~130 BRIGHTDATA_*_ZONE hits).
     const reads = extractRequiredEnvReads(source);
@@ -132,10 +136,15 @@ function main() {
     const dirArg = args.find((a) => a.startsWith('--dir='));
     const workflowDir = dirArg ? path.resolve(ROOT, dirArg.slice('--dir='.length)) : DEFAULT_WORKFLOW_DIR;
 
-    const gaps = findGaps(workflowDir);
+    const truncations = [];
+    const gaps = findGaps(workflowDir, { truncations });
+    // Loud, not silent: a capped trace may have missed the file that reads the key (BRO-9759).
+    for (const t of truncations) {
+      console.error(`::warning::audit-workflow-secret-gaps: trace of ${t.script} hit the file cap with ${t.unvisited} file(s) unvisited — a secret read there would go unchecked. Move/merge files or raise maxFiles.`);
+    }
 
     if (asJson) {
-      console.log(JSON.stringify({ gaps }, null, 2));
+      console.log(JSON.stringify({ gaps, truncated: truncations }, null, 2));
     } else if (gaps.length === 0) {
       console.log('audit-workflow-secret-gaps: no gaps found — every secret a workflow-invoked script reads is provided somewhere in that step\'s env chain.');
     } else {

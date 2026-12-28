@@ -201,7 +201,7 @@ async function main() {
         fetchMethod: 'wapo-subscriber-browser-session',
         sourceMethod: 'wapo-subscriber-recovery-login',
         contentTierReasonFallback: 'Recovered via authenticated WaPo browser session (task #876)',
-      });
+      }, { html: result.html });
       if (outcome.ok) {
         stats.recovered++;
         console.log(`  ✓ RECOVERED (${outcome.newLen} chars)`);

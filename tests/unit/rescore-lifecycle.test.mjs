@@ -372,3 +372,16 @@ test('BRO-9129: a success then re-flag with a resurrected stale count is a new e
   applyScoringFailureMemory(f, ERR, '2026-12-25T12:00:00.000Z');
   assert.equal(f.hallucinationRefusal.count, 1, 'one refusal after a re-flag never parks');
 });
+
+test('BRO-9452: a stale text-gate stamp gets one retry, then holds again', () => {
+  const NAV = 'input_validation_failed:nav_chrome_majority';
+  const SHORT = 'input_validation_failed:body_too_short';
+  const later = '2027-01-05T00:00:00.000Z';
+  const blocked = (reason, at, extra = {}) => stampTerminalScoringFailure({ fullText: 'x'.repeat(5986), ...extra }, reason, at);
+  for (const reason of [NAV, SHORT]) {
+    const old = blocked(reason, '2026-11-21T07:09:56.170Z');
+    assert.equal(isBlockedFromRescore(old), false, `${reason}: long text gets a retry`);
+    assert.equal(isBlockedFromRescore(stampTerminalScoringFailure(old, reason, later)), true, 'still fails: holds');
+    assert.equal(isBlockedFromRescore(blocked(reason, '2026-11-21T07:09:56.170Z', { fullText: 'x'.repeat(960) })), true, 'short page: holds');
+  }
+});

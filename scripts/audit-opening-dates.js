@@ -105,10 +105,10 @@ async function notifyLinear(flagged, todayStr) {
   const brain = path.join(__dirname, 'linear-brain.js');
 
   // Dedup: skip create if a prior opening-date audit issue is already OPEN.
-  // linear-brain.js's `find` searches title+body over open (non-completed,
-  // non-canceled) issues only — the same "not Done" scope the old
-  // multi-status Notion search covered with three separate calls.
-  const dedup = spawnSync('node', [brain, 'find', 'Opening-date audit'], { encoding: 'utf8', timeout: 60_000 });
+  // --title-prefix, not a body search: the root-cause card BRO-7275 quotes this
+  // title, so every finding from 2026-11-12 to 12-10 was dropped as "already open"
+  // (Inter Alia's moved first preview, right in press and wrong on the site).
+  const dedup = spawnSync('node', [brain, 'find', 'Opening-date audit:', '--title-prefix'], { encoding: 'utf8', timeout: 60_000 });
   if (dedup.status !== 0) {
     throw new Error(`notifyLinear: dedup search failed (exit ${dedup.status}): ${(dedup.stderr || dedup.stdout || '').slice(0, 500)}`);
   }

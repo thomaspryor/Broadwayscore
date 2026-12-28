@@ -39,6 +39,14 @@ test('Village Voice: the paragraph on The Price is rejected on Come From Away', 
   assert.equal(r && r.rule, 'other-show');
 });
 
+test('a later fragment alone cannot establish which show an ellipsis quote belongs to', () => {
+  for (const first of ['Too short', 'The missing introductory words']) {
+    assert.equal(quoteInOtherShowPassage(first + ' ... ' + QUOTE_PRICE, vv, cfa, index), null);
+  }
+  const folded = QUOTE_PRICE.replaceAll("'", '’').replace('feisty, ', 'feisty,\n');
+  assert.equal(quoteInOtherShowPassage(folded, vv, cfa, index)?.rule, 'other-show');
+});
+
 test('Village Voice: a Come From Away sentence from the same column is kept', () => {
   assert.equal(quoteInOtherShowPassage("Ashley's cast moves like a single organism, and Jenn Colella is superb.", vv, cfa, index), null);
 });
@@ -163,6 +171,50 @@ const column = {
     + 'Spring Awakening **** Sept. 27-Jan. 24. Brooks Atkinson Theatre, NYC. Photos: Joan Marcus\n\n'
     + 'Daddy Long Legs **Opened Sept. 28 for an open run. Davenport Theatre, NYC.',
 };
+
+test('the 150-day window includes both endpoints, and more distant shows need no title scan', () => {
+  const { WINDOW_DAYS } = require('./pull-quote-other-show.js');
+  const { toDateMs } = require('./date-utils.js');
+  const [other] = buildEvidenceIndex([price]);
+  let outsideReads = 0;
+  for (const direction of [-1, 1]) {
+    const edge = toDateMs(vv.publishDate) + direction * WINDOW_DAYS * 864e5;
+    const near = { ...other, opening: edge };
+    const far = { ...other, opening: edge + direction * 864e5, get titleLower() {
+      outsideReads++;
+      return other.titleLower;
+    } };
+    assert.equal(quoteInOtherShowPassage(QUOTE_PRICE, { ...vv }, cfa, [near])?.rule, 'other-show');
+    assert.equal(quoteInOtherShowPassage(QUOTE_PRICE, { ...vv }, cfa, [far]), null);
+  }
+  assert.equal(outsideReads, 0);
+});
+
+test('columns without two possible ratings skip the footer pattern altogether', () => {
+  const { listedShows } = require('./pull-quote-other-show.js');
+  const input = [filler(60), filler(60) + ' *Opened Sept. 28'];
+  const exec = RegExp.prototype.exec;
+  let scans = 0;
+  RegExp.prototype.exec = function (s) {
+    if (input.includes(s)) scans++;
+    return exec.call(this, s);
+  };
+  try {
+    for (const text of input) assert.equal(listedShows(text), null);
+  } finally {
+    RegExp.prototype.exec = exec;
+  }
+  assert.equal(scans, 0);
+});
+
+test('two one-star ratings still identify the other show, including after Unicode folding', () => {
+  for (const star of ['*', '＊']) {
+    const fullText = column.fullText.replace(/\*+/g, star);
+    const data = { ...column, fullText };
+    assert.equal(quoteInOtherShowPassage(QUOTE_DLL, data, sa, buildEvidenceIndex([sa]))?.rule, 'listed-other-show');
+    assert.equal(quoteInOtherShowPassage(QUOTE_SA, data, sa, buildEvidenceIndex([sa])), null);
+  }
+});
 
 test('BRO-9268: a quote from the other listed show of a footer-listed column is rejected, with no shows.json evidence', () => {
   const r = quoteInOtherShowPassage(QUOTE_DLL, column, sa, buildEvidenceIndex([sa]));

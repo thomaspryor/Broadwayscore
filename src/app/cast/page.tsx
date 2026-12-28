@@ -3,6 +3,7 @@ import { getAllActorProfiles } from '@/lib/data-actors';
 import { generateBreadcrumbSchema, generateItemListSchema, BASE_URL } from '@/lib/seo';
 import { CAST_DEFAULT_MIN_SCORED, getCastIndexProfiles, splitCastIndex } from '@/lib/cast-index';
 import CreativeIndexClient from '@/components/creative/CreativeIndexClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Broadway Cast Members',
@@ -41,7 +42,7 @@ export default function CastIndexPage() {
     <div className="min-h-screen bg-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, itemListSchema]) }}
       />
       <CreativeIndexClient
         profiles={summaries}

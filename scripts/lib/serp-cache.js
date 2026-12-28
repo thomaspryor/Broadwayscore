@@ -46,6 +46,8 @@ function _normOpts(opts = {}) {
     ...(opts.nosb ? { nosb: '1' } : {}),
     // BRO-8721: answers whose opaque Google tokens were resolved (URL_FIND).
     ...(opts.ro ? { ro: '1' } : {}),
+    // BRO-8829: entries that carry the hidden rows a hiddenRows caller asked for.
+    ...(opts.hr ? { hr: '1' } : {}),
   };
 }
 

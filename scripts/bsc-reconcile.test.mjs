@@ -567,6 +567,7 @@ function contHarness(entries, over = {}) {
     spawnResumeFn: (d) => { h.spawned.push(d); return '/tmp/log'; },
     reportFn: (r) => { h.reports.push(r); },
     diskAdmitsFn: () => ({ ok: true }),
+    loginAdmitsFn: () => ({ ok: true }),
     cardClosedFn: async () => false,
     commentFn: async (t, b) => { h.comments.push(b); },
     readLeaseFn: () => null, leaseLiveFn: () => false,
@@ -593,6 +594,13 @@ test('continueEndedJobs: low disk defers WITHOUT writing job-retried (BRO-8455 n
   assert.equal(h.appended.length, 0);
   assert.equal(h.spawned.length, 0);
   assert.ok(h.reports.some((r) => r.kind === 'continuation-deferred-disk'), JSON.stringify(h.reports));
+});
+
+test('continueEndedJobs: a broken Claude login defers WITHOUT writing job-retried (BRO-9199)', async () => {
+  const h = contHarness([spawned(7, 'j1'), timedOut(7, 'j1')], { loginAdmitsFn: () => ({ ok: false, detail: 'token revoked' }) });
+  await h.run();
+  assert.equal(h.appended.length + h.spawned.length, 0);
+  assert.ok(h.reports.some((r) => r.kind === 'continuation-deferred-login'), JSON.stringify(h.reports));
 });
 
 test('continueEndedJobs: the Mac job limit defers WITHOUT writing job-retried, and hands out one per slot (BRO-9649)', async () => {

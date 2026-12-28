@@ -45,6 +45,7 @@ require('./lib/load-env').loadEnv();
 const { extractScore, OUTLET_EXTRACTORS, EXTRACTOR_VERSION, OUTLET_VERIFIED_SOURCES } = require('./lib/score-extractors');
 const { showTitleForId } = require('./lib/known-show-titles');
 const { fetchPage: fetchPageScraper, cleanup: cleanupScraper } = require('./lib/scraper');
+const { pageIsAnotherCriticsReview } = require('./lib/page-critic-mismatch');
 const { setExtractedScore, isScoreClearSupersededBy } = require('./lib/score-routing');
 const { isTier15OverrideActive } = require('./lib/rebuild-helpers');
 const { AGGREGATOR_DOMAINS } = require('./lib/aggregator-domains');
@@ -372,6 +373,12 @@ async function main() {
             console.log(`  Playwright retry failed: ${e.message}`);
           }
         }
+      }
+
+      // BRO-10066: the url can be the sister paper's review by another critic; that star is theirs.
+      if (result && pageIsAnotherCriticsReview(t.data, html)) {
+        console.log(`  FOUND ${result.originalScore}, but the page is another critic's review: ignored`);
+        result = null;
       }
 
       // A cleared star comes back only from the page structure: a text match is

@@ -69,6 +69,11 @@ jobs:
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
 
+      # BRO-7976: what was already wrong before this job touched anything, so one
+      # bad row elsewhere cannot throw away this job's edits (validate-core-push.js).
+      - name: Record data errors that were there before this run
+        run: node scripts/validate-core-push.js --baseline
+
       - name: Backfill synopsis + creative team
         id: backfill
         env:
@@ -92,7 +97,7 @@ jobs:
 
       - name: Validate data
         id: validate
-        run: node scripts/validate-data.js
+        run: node scripts/validate-core-push.js
 
       - name: Check for changes
         id: changes

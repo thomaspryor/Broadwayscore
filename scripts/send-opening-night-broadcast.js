@@ -40,6 +40,7 @@ function buildBroadcastOpeningNightHtml(shows, sendTo, market) {
 }
 const { checkPreviewDedup } = require('./lib/preview-dedup');
 const { draftUpdateSubject, numbersFromEmailRows, isUnsentDraft, unsentDraftUpdatePlan, stampDraftUpdate, unsentDraftShowsForUpdate } = require('./lib/broadcast-refresh');
+const { shortDate } = require('./lib/closing-line');
 const { getShowConsensusText } = require('./lib/critic-consensus-lookup');
 const { acquireSendLock, releaseSendLock } = require('./lib/send-lock');
 const { upsertBroadcastDraft, makeResendRequest, RESEND_BROADCASTS_URL } = require('./lib/resend-draft-upsert');
@@ -642,6 +643,10 @@ async function main() {
       consensusText,
       showType: resolveShowFormatForShow(show).title,
       venue: show.venue,
+      category: show.category,
+      closingDate: show.closingDate || null,
+      closingExtensions: show.closingExtensions,
+      closingExtensionCount: show.closingExtensionCount,
       showUrl: `https://broadwayscorecard.com/show/${show.slug || showId}`,
       imageUrl,
       showId,
@@ -1054,7 +1059,7 @@ ${ownerDraftNoticeHtml({ showsForEmail, marketDisplay, subject, draftUrl, intro:
 }
 
 const escHtml = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const numbersText = n => (n ? `${n.score != null ? `${n.score}/100` : 'no score yet'}, ${n.reviewCount} reviews` : 'unknown');
+const numbersText = n => (n ? `${n.score != null ? `${n.score}/100` : 'no score yet'}, ${n.reviewCount} reviews${n.closingDate ? `, closes ${shortDate(n.closingDate.slice(0, 10))}` : ''}` : 'unknown');
 
 /**
  * Owner notice body for a new or updated draft (BRO-6634): one row per show

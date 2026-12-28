@@ -213,8 +213,10 @@ test('live corpus: --gate\'s strict-hit count matches --json\'s own countStrictH
   const parsed = JSON.parse(jsonRun.out);
   const expectedStrict = countStrictHits(parsed.hits);
 
-  assert.equal(gate.strict, expectedStrict, '--gate\'s printed strict-hit count must match countStrictHits() over the same scan — single source of truth (BRO-65)');
-  assert.equal(gate.leaks, parsed.hits.A_cross_market.length);
+  // BRO-8229: --gate leaves out class-A files that are not in reviews.json yet and prints how many.
+  const pending = Number((gateRun.out.match(/GATE: (\d+) class-A file\(s\) not in reviews\.json yet/) || [])[1] || 0);
+  assert.equal(gate.strict + pending, expectedStrict, '--gate\'s printed strict-hit count must match countStrictHits() over the same scan — single source of truth (BRO-65)');
+  assert.equal(gate.leaks + pending, parsed.hits.A_cross_market.length);
 });
 
 // BRO-74 regression: the C2 detector must never report a URL-collision pair

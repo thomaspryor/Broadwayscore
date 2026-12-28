@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "lastUpdated": "2026-12-20",
+    "lastUpdated": "2026-12-27",
     "source": "westendtheatre.com via SERP (scripts/lib/westend-slug-discovery.js)",
-    "matchedShows": 61
+    "matchedShows": 65
   },
   "shows": {
     "avenue-q-west-end-2026": {
@@ -224,10 +224,15 @@
       "discoveredAt": "2026-12-10"
     },
     "potted-panto-west-end-2026": {
-      "notFoundAt": "2026-12-10"
+      "notFoundAt": "2026-12-24",
+      "onlyMatchRejected": "https://www.westendtheatre.com/68510/shows/potted-panto-tickets/",
+      "rejectedUrls": {
+        "https://www.westendtheatre.com/68510/shows/potted-panto-tickets/": "2026-12-24"
+      }
     },
     "the-rise-and-fall-of-little-voice-west-end-2026": {
-      "notFoundAt": "2026-12-11"
+      "url": "https://www.westendtheatre.com/333772/shows/the-rise-and-fall-of-little-voice-tickets/",
+      "discoveredAt": "2026-12-25"
     },
     "monument-upstairs-west-end-2026": {
       "notFoundAt": "2026-12-13",
@@ -238,12 +243,30 @@
       "notFoundAt": "2026-12-18"
     },
     "nutcracker-west-end-2026": {
-      "url": "https://www.westendtheatre.com/14329/shows/matthew-bournes-nutcracker-tickets/",
-      "discoveredAt": "2026-12-18"
+      "notFoundAt": "2026-12-23",
+      "onlyMatchRejected": "https://www.westendtheatre.com/188544/shows/nutcracker-tickets-the-mconie-company/",
+      "rejectedUrls": {
+        "https://www.westendtheatre.com/14329/shows/matthew-bournes-nutcracker-tickets/": "2026-12-22",
+        "https://www.westendtheatre.com/188544/shows/nutcracker-tickets-the-mconie-company/": "2026-12-22",
+        "https://www.westendtheatre.com/203558/shows/the-nutcracker-a-very-adult-pantomime-tickets/": "2026-12-23"
+      }
     },
     "peppa-pigs-big-family-show-off-west-end-2026": {
       "url": "https://www.westendtheatre.com/50183/shows/peppa-pig-tickets/",
       "discoveredAt": "2026-12-20"
+    },
+    "bill-bailey-vaudevillean-off-west-end-2026": {
+      "url": "https://www.westendtheatre.com/342291/shows/bill-bailey-vaudevillean-tickets/",
+      "discoveredAt": "2026-12-22"
+    },
+    "derren-brown-only-human-off-west-end-2026": {
+      "notFoundAt": "2026-12-22"
+    },
+    "christmas-carol-goes-wrong-west-end-2026": {
+      "notFoundAt": "2026-12-24"
+    },
+    "the-smartest-giant-in-town-west-end-2026": {
+      "notFoundAt": "2026-12-27"
     }
   }
 }

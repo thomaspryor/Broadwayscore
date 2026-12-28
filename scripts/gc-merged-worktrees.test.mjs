@@ -61,6 +61,23 @@ test('isSafeCacheTarget: allowlisted caches only; never credentials, cookies, pr
     assert.equal(tiers.isSafeCacheTarget(path.join(h, bad), h), false, bad);
   }
   assert.equal(tiers.isSafeCacheTarget('/Users/other/Library/Caches/CocoaPods', h), false, 'outside home');
+  // BRO-9646: Chrome's HTTP/JS cache leaves for a scraper profile are safe; the logins
+  // (Application Support profile) and every other browser-profiles path are not.
+  for (const ok of ['Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cache',
+    'Library/Caches/BroadwayScorecard/browser-profiles/thetimes/Default/Code Cache',
+    'Library/Caches/BroadwayScorecard/browser-profiles/ft/Profile 1/GPUCache']) assert.equal(tiers.isSafeCacheTarget(path.join(h, ok), h), true, ok);
+  for (const bad of ['Library/Application Support/BroadwayScorecard/browser-profiles/nyt/Default/Cache',
+    'Library/Caches/BroadwayScorecard/browser-profiles/nyt', 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default',
+    'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cookies', 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Local Storage',
+    'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Cache', 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cache/x',
+    'Library/Caches/BroadwayScorecard/browser-profiles/../../Keychains/x/Cache', 'Library/Caches/BroadwayScorecard/browser-profiles/Cookies/Default/Cache',
+    'Library/Caches/Other/browser-profiles/nyt/Default/Cache']) {
+    assert.equal(tiers.isSafeCacheTarget(path.join(h, bad), h), false, bad);
+  }
+  assert.equal(tiers.isSafeCacheTarget(`${h}/Library/Caches/BroadwayScorecard/browser-profiles/../../../.ssh/Default/Cache`, h), false, 'raw .. path');
+  assert.equal(tiers.argsBusy('scraper-chrome', ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/Users/u/Library/Application Support/BroadwayScorecard/browser-profiles/nyt']), true);
+  assert.equal(tiers.argsBusy('scraper-chrome', ['/Applications/Brave Browser.app/Contents/MacOS/Brave Browser']), false);
+  assert.equal(tiers.argsBusy('scraper-chrome', ['tail -f /Users/u/Library/Caches/BroadwayScorecard/browser-profiles/nyt/x.log']), false, 'a tail/editor on the path does not pin the tier');
   for (const t of tiers.defaultTiers(h)) for (const p of t.targets || []) assert.equal(tiers.isSafeCacheTarget(p, h), true, `default target ${p} allowlisted`);
 });
 
@@ -93,17 +110,24 @@ test('run(): real deletes in a temp home, re-measures per tier, spares unlisted,
     mk('.npm/_cacache', 2); mk('Library/Caches/CocoaPods', 1); mk('Library/Caches/com.openai.codex', 1);
     mk('Library/Caches/ms-playwright/chromium-1', 1);
     mk('Library/Caches/BroadwayScorecard/browser-profiles', 1);
+    mk('Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cache', 1);
+    mk('Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Code Cache', 1);
+    mk('Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cookies', 1);
+    mk('Library/Application Support/BroadwayScorecard/browser-profiles/nyt/Default/Cache', 1);
     mk('victim', 1, outside);
     fs.symlinkSync(path.join(outside, 'victim'), path.join(home, 'Library/Caches/Yarn'));
     const lines = [];
     // Floor 1GB above a faked 0GB start: 2MB+1MB never reach it, so every tier runs.
     const r = tiers.run({ floorGb: 1, freeGbOverride: 0, home, log: (l) => lines.push(l), isRunning: () => false });
-    assert.deepEqual(r.picked, ['package-caches', 'codex-caches']);
-    for (const gone of ['.npm/_cacache', 'Library/Caches/CocoaPods', 'Library/Caches/com.openai.codex']) assert.ok(!fs.existsSync(path.join(home, gone)), gone);
+    assert.deepEqual(r.picked, ['package-caches', 'codex-caches', 'scraper-browser-caches']);
+    for (const gone of ['.npm/_cacache', 'Library/Caches/CocoaPods', 'Library/Caches/com.openai.codex',
+      'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cache', 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Code Cache']) assert.ok(!fs.existsSync(path.join(home, gone)), gone);
+    assert.ok(fs.existsSync(path.join(home, 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cookies/blob')), 'non-cache profile dirs kept');
+    assert.ok(fs.existsSync(path.join(home, 'Library/Application Support/BroadwayScorecard/browser-profiles/nyt/Default/Cache/blob')), 'login profile untouched');
     assert.ok(fs.existsSync(path.join(home, 'Library/Caches/ms-playwright/chromium-1/blob')), 'playwright browsers are not a tier');
     assert.ok(fs.existsSync(path.join(home, 'Library/Caches/BroadwayScorecard/browser-profiles/blob')), 'scraper profiles kept');
     assert.ok(fs.existsSync(path.join(outside, 'victim/blob')), 'symlinked cache target not followed');
-    assert.ok(lines.some((l) => /^ESCALATE  headroom floor 1GB: tiers=package-caches,codex-caches freed /.test(l)), lines.join('\n'));
+    assert.ok(lines.some((l) => /^ESCALATE  headroom floor 1GB: tiers=package-caches,codex-caches,scraper-browser-caches freed /.test(l)), lines.join('\n'));
     assert.equal(r.below, 1);
     // Above the floor: nothing runs, nothing is deleted.
     mk('.npm/_cacache', 1);
@@ -359,5 +383,70 @@ test('gc-merged-worktrees.sh: under disk pressure an idle unpinned kept worktree
     ageHours(5); fs.writeFileSync(path.join(wt, '.next/fresh'), 'x');
     assert.doesNotMatch(run({ WORKTREE_GC_HEADROOM_FREE_GB: '10' }), strip);
     assert.ok(fs.existsSync(path.join(wt, '.next/blob')), 'fresh worktree keeps .next');
+  } finally { if (sleeper) sleeper.kill(); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('gc-merged-worktrees.sh (BRO-9646): a landed worktree kept for local inputs still loses .next under disk pressure; a possible live lease or a non-job detached HEAD keeps it', async () => {
+  let sleeper;
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-kept-inputs-')));
+  try {
+    const { repo, g } = fixtureRepo(tmp);
+    fs.writeFileSync(path.join(repo, '.gitignore'), '.next/\nnode_modules/\ndata/private/\n');
+    fs.mkdirSync(path.join(repo, 'data')); fs.writeFileSync(path.join(repo, 'data/tracked.json'), '{}'); // so git names data/private/, not data/
+    g('add', '-A'); g('commit', '-qm', 'ignore'); g('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    const names = ['job-kept-inputs', 'job-kept-detached', 'mine-detached'];
+    const wts = Object.fromEntries(names.map((n) => [n, path.join(repo, '.claude/worktrees', n)]));
+    const old = new Date(Date.now() - 5 * 3600e3);
+    for (const n of names) {
+      if (n.endsWith('detached')) g('worktree', 'add', '-q', '--detach', wts[n], 'main');
+      else g('worktree', 'add', '-q', '-b', `job/${n}`, wts[n], 'main');
+      for (const d of ['.next', 'node_modules', 'data/private']) {
+        fs.mkdirSync(path.join(wts[n], d), { recursive: true });
+        fs.writeFileSync(path.join(wts[n], d, 'blob'), Buffer.alloc(64 * 1024));
+      }
+      const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name === '.git') continue; const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else fs.utimesSync(f, old, old); } };
+      walk(wts[n]);
+    }
+    const has = (n, d) => fs.existsSync(path.join(wts[n], d, 'blob'));
+    const leases = path.join(tmp, 'leases'); fs.mkdirSync(leases);
+    const env = { ...process.env, WORKTREE_GC_LOG: path.join(tmp, 'gc.log'), WORKTREE_GC_LOCK_DIR: path.join(tmp, 'gc.lock'),
+      WORKTREE_GC_REPOS_JSON: JSON.stringify([{ name: 'fx', path: repo, worktreeDir: '.claude/worktrees', buildArtifactDirs: [] }]),
+      WORKTREE_GC_DISK_FLOOR_GB: '0', WORKTREE_GC_HEADROOM_FLOOR_GB: '40', WORKTREE_GC_HEADROOM_FREE_GB: '10', BSC_JOB_LEASE_ROOT: leases };
+    const script = fileURLToPath(new URL('./gc-merged-worktrees.sh', import.meta.url));
+    const run = (args = []) => execFileSync('bash', [script, ...args], { env, encoding: 'utf8', timeout: 180000 });
+    const dry = run(['--dry-run']);
+    assert.match(dry, /KEEP .*job-kept-inputs — local inputs \(keeps: data\/private\/\)/);
+    for (const n of names.slice(0, 2)) { assert.match(dry, new RegExp(`WOULD-STRIP  ${n}/\\.next`)); assert.ok(has(n, '.next'), 'dry run deletes nothing'); }
+    // A half-written lease could be anyone's: it reads as live, nothing is stripped.
+    const lease = path.join(leases, 'x', 'lease.json');
+    fs.mkdirSync(path.dirname(lease)); fs.writeFileSync(lease, '{');
+    run();
+    for (const n of names) assert.ok(has(n, '.next'), `${n} keeps .next while a lease may be live`);
+    fs.rmSync(path.dirname(lease), { recursive: true });
+    // A session sitting in the detached one, no file touched for 9 days:
+    // the 3-day rule applies, and a live process must stop it.
+    const aged = new Date(Date.now() - 9 * 86400e3);
+    const ageAll = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name === '.git') continue; const f = path.join(d, e.name); if (e.isDirectory()) ageAll(f); else fs.utimesSync(f, aged, aged); } };
+    ageAll(wts['mine-detached']);
+    const { cwdPinStatus } = require('./lib/gc-worktree-liveness.js');
+    sleeper = spawn('sleep', ['60'], { cwd: wts['job-kept-detached'], stdio: 'ignore' });
+    const waitPin = async (pinned) => { for (let i = 0; i < 50; i++) { if ((cwdPinStatus(wts['job-kept-detached']).pin !== 'none') === pinned) return; await new Promise((r) => setTimeout(r, 100)); } assert.fail(`pinned never became ${pinned}`); };
+    await waitPin(true);
+    ageAll(wts['job-kept-detached']);
+    run();
+    for (const d of ['.next', 'node_modules']) assert.ok(has('job-kept-detached', d), `a live process keeps ${d}`);
+    await new Promise((r) => { sleeper.once('exit', r); sleeper.kill(); }); sleeper = null;
+    await waitPin(false);
+    // Same age, nobody there: the 3-day rule takes .next but never the install.
+    assert.match(run(), /STRIP  job-kept-detached\/\.next — freed .*untouched >/);
+    assert.ok(has('job-kept-detached', 'node_modules'), 'installs stay under the 3-day rule too');
+    fs.mkdirSync(path.join(wts['job-kept-detached'], '.next')); fs.writeFileSync(path.join(wts['job-kept-detached'], '.next/blob'), 'x');
+    for (const d of ['.next', 'node_modules', 'data/private']) fs.utimesSync(path.join(wts['job-kept-detached'], d, 'blob'), old, old);
+    fs.utimesSync(path.join(wts['job-kept-detached'], 'a.js'), old, old);
+    fs.mkdirSync(path.join(wts['job-kept-inputs'], '.next'), { recursive: true }); fs.writeFileSync(path.join(wts['job-kept-inputs'], '.next/blob'), 'x'); fs.utimesSync(path.join(wts['job-kept-inputs'], '.next/blob'), old, old);
+    const out = run();
+    for (const n of names.slice(0, 2)) { assert.match(out, new RegExp(`STRIP  ${n}/\\.next — freed .*disk pressure`)); assert.ok(!has(n, '.next')); }
+    assert.ok(has('mine-detached', '.next'), 'a detached worktree that is not a job is left alone');
+    for (const n of names) for (const d of ['node_modules', 'data/private']) assert.ok(has(n, d), `${n}/${d} kept`);
   } finally { if (sleeper) sleeper.kill(); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });

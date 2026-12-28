@@ -1,30 +1,30 @@
 {
  "city": "washington-dc",
- "today": "2026-12-16",
+ "today": "2026-12-22",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 61,
+  "shows": 63,
   "images": 61,
-  "publishedReviews": 266,
-  "excludedFiles": 21,
-  "reviewsWithoutText": 22,
+  "publishedReviews": 278,
+  "excludedFiles": 20,
+  "reviewsWithoutText": 25,
   "tourStops": 12,
-  "coverageShows": 41,
-  "totalShows": 82,
-  "totalPublished": 290
+  "coverageShows": 44,
+  "totalShows": 84,
+  "totalPublished": 302
  },
- "flaggedByGemini": 84,
- "flaggedByOpenAI": 73,
- "flaggedLocalChecks": 13,
- "flaggedAny": 115,
- "flaggedByBoth": 53,
- "triagedItems": 130,
- "confirmed": 42,
- "falsePositives": 88,
- "fixed": 30,
+ "flaggedByGemini": 90,
+ "flaggedByOpenAI": 79,
+ "flaggedLocalChecks": 11,
+ "flaggedAny": 121,
+ "flaggedByBoth": 58,
+ "triagedItems": 132,
+ "confirmed": 43,
+ "falsePositives": 89,
+ "fixed": 31,
  "remaining": [
   {
    "item": "coverage:the-score-regional-2026",
@@ -75,7 +75,7 @@
    "reason": "Official tour page lists the National Theatre stop Nov 24 to Dec 6; ours ends Nov 29. tour-schedules.json is rewritten by fetch-tour-schedules.js so a manual edit would not hold. Remaining item: needs a tour-stop override layer."
   }
  ],
- "untriaged": 37,
+ "untriaged": 42,
  "flags": [
   {
    "kind": "show",
@@ -535,14 +535,6 @@
   },
   {
    "kind": "show",
-   "id": "all-the-worlds-a-stage-regional-2026",
-   "label": "All The World's A Stage",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "some-like-it-hot-regional-2026",
    "label": "Some Like It Hot",
    "model": "gemini",
@@ -703,6 +695,54 @@
   },
   {
    "kind": "show",
+   "id": "entre-dos-sombras-regional-2026",
+   "label": "Entre Dos Sombras",
+   "model": "gemini",
+   "code": "opening-date",
+   "detail": "ours 2026-11-16 / page 2026-11-13"
+  },
+  {
+   "kind": "show",
+   "id": "entre-dos-sombras-regional-2026",
+   "label": "Entre Dos Sombras",
+   "model": "gemini",
+   "code": "closing-date",
+   "detail": "ours 2026-11-22 / page 2026-11-15"
+  },
+  {
+   "kind": "show",
+   "id": "entre-dos-sombras-regional-2026",
+   "label": "Entre Dos Sombras",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2026-11-16 / page 2026-11-13"
+  },
+  {
+   "kind": "show",
+   "id": "entre-dos-sombras-regional-2026",
+   "label": "Entre Dos Sombras",
+   "model": "openai",
+   "code": "closing-date",
+   "detail": "ours 2026-11-22 / page 2026-11-15"
+  },
+  {
+   "kind": "show",
+   "id": "takes-all-kinds-regional-2026",
+   "label": "Takes All Kinds",
+   "model": "gemini",
+   "code": "category",
+   "detail": "page says touring production"
+  },
+  {
+   "kind": "show",
+   "id": "takes-all-kinds-regional-2026",
+   "label": "Takes All Kinds",
+   "model": "openai",
+   "code": "category",
+   "detail": "page says touring production"
+  },
+  {
+   "kind": "show",
    "id": "a-christmas-carol-regional-2026-olney-theatre-center",
    "label": "A Christmas Carol",
    "model": "local",
@@ -713,14 +753,6 @@
    "kind": "show",
    "id": "an-irish-carol-regional-2026",
    "label": "An Irish Carol",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "the-tall-girls-regional-2026",
-   "label": "The Tall Girls",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -742,20 +774,44 @@
    "detail": "closingDateSource missing"
   },
   {
-   "kind": "review",
-   "id": "an-irish-carol-regional-2026|https://www.houstonchronicle.com/entertainment/theater/article/main-street-theater-irish-carol-22545281.php|doni wilson",
-   "label": "An Irish Carol | Houston Chronicle / Doni Wilson",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "Main Street Theater’s excellent production of Irish playwright Matthew J. Keenan’s “An Irish Carol”"
+   "kind": "show",
+   "id": "the-secret-garden-regional-2026",
+   "label": "The Secret Garden",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
   },
   {
    "kind": "review",
-   "id": "an-irish-carol-regional-2026|https://www.houstonchronicle.com/entertainment/theater/article/main-street-theater-irish-carol-22545281.php|doni wilson",
-   "label": "An Irish Carol | Houston Chronicle / Doni Wilson",
+   "id": "a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|",
+   "label": "A Christmas Carol | Rachel Reviews Theatre / null",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "This production of A Christmas Carol is put on in their Lindsay Legacy Theater"
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|",
+   "label": "A Christmas Carol | Rachel Reviews Theatre / null",
    "model": "openai",
    "code": "wrong-production",
-   "detail": "Main Street Theater’s excellent production of Irish playwright Matthew J. Keenan’s “An Irish Carol”"
+   "detail": "“the good folks over at The Ruth”"
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|",
+   "label": "A Christmas Carol | Rachel Reviews Theatre / null",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads rave, score 80"
+  },
+  {
+   "kind": "review",
+   "id": "an-irish-carol-regional-2026|https://www.broadwayworld.com/washington-dc/article/review-an-irish-carol-at-keegan-theatre-20261208|jake bridges",
+   "label": "An Irish Carol | BroadwayWorld / Jake Bridges",
+   "model": "gemini",
+   "code": "score-vs-text",
+   "detail": "text reads positive, score 60"
   },
   {
    "kind": "review",
@@ -954,40 +1010,8 @@
    "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
    "label": "Othello | Metro Weekly / Kate Wingfield",
    "model": "gemini",
-   "code": "byline",
-   "detail": "ours \"Kate Wingfield\" / article \"André Hereford\""
-  },
-  {
-   "kind": "review",
-   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
-   "label": "Othello | Metro Weekly / Kate Wingfield",
-   "model": "gemini",
-   "code": "publish-date",
-   "detail": "ours 2026-06-07 / article 2026-10-24"
-  },
-  {
-   "kind": "review",
-   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
-   "label": "Othello | Metro Weekly / Kate Wingfield",
-   "model": "gemini",
    "code": "star-band",
-   "detail": "article prints ★★★☆☆ should score 51-70, scored 71"
-  },
-  {
-   "kind": "review",
-   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
-   "label": "Othello | Metro Weekly / Kate Wingfield",
-   "model": "openai",
-   "code": "byline",
-   "detail": "ours \"Kate Wingfield\" / article \"André Hereford\""
-  },
-  {
-   "kind": "review",
-   "id": "othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
-   "label": "Othello | Metro Weekly / Kate Wingfield",
-   "model": "openai",
-   "code": "publish-date",
-   "detail": "ours 2026-06-07 / article 2026-10-24"
+   "detail": "article prints ★★★☆☆ should score 51-70, scored 72"
   },
   {
    "kind": "review",
@@ -995,7 +1019,15 @@
    "label": "Othello | Metro Weekly / Kate Wingfield",
    "model": "openai",
    "code": "star-band",
-   "detail": "article prints ★★★☆☆ should score 51-70, scored 71"
+   "detail": "article prints ★★★☆☆ should score 51-70, scored 72"
+  },
+  {
+   "kind": "review",
+   "id": "othello-regional-2026|https://washingtoncitypaper.com/article/786843/a-magnificent-wendell-pierce-anchors-a-thoughtful-restrained-othello|douglas corzine",
+   "label": "Othello | Washington City Paper / Douglas Corzine",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads rave, score 79"
   },
   {
    "kind": "review",
@@ -1172,14 +1204,6 @@
    "model": "openai",
    "code": "excluded-looks-valid",
    "detail": "“Directed by Robert McNamara and staged by Scena Theatre, it proceeds over a brisk 90 minutes at the DC Arts Center” | flags on file: "
-  },
-  {
-   "kind": "show",
-   "id": "wilderness-generation-regional-2026",
-   "label": "Wilderness Generation",
-   "model": "local",
-   "code": "review-text-later-closing-unconfirmed",
-   "detail": "ours 2027-01-03 / one site says review text \"through 2027-01-10\" (https://mdtheatreguide.com/2026/12/theatre-review-wilderness-generation-at-studio-theatre/ ; https://stageandcinema.com/2026/12/13/wilderness-generation-studio-theatre-dc-review/) (the writer needs a second host or the theatre listing)"
   },
   {
    "kind": "tour",
@@ -2396,6 +2420,94 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "Maryland Theatre Guide / Che Flory 2026-09-29 https://mdtheatreguide.com/2026/09/theatre-review-the-second-best-school-shooting-at-nextstop-theatre/"
+  },
+  {
+   "kind": "coverage",
+   "id": "hakawatis-women-of-the-arabian-nights-regional-2026",
+   "label": "Hakawatis: Women of the Arabian Nights",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Metro Weekly / André Hereford 2026-10-08 https://www.metroweekly.com/2026/10/hakawatis-review-women-tell-tales-to-survive/"
+  },
+  {
+   "kind": "coverage",
+   "id": "hakawatis-women-of-the-arabian-nights-regional-2026",
+   "label": "Hakawatis: Women of the Arabian Nights",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / Gregory Ford 2026-10-08 https://dctheaterarts.org/2026/10/08/captive-women-spin-life-saving-stories-in-hakawatis-at-spooky-action-theater/"
+  },
+  {
+   "kind": "coverage",
+   "id": "hakawatis-women-of-the-arabian-nights-regional-2026",
+   "label": "Hakawatis: Women of the Arabian Nights",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Metro Weekly / André Hereford 2026-10-08 https://www.metroweekly.com/2026/10/hakawatis-review-spooky-action-theater/"
+  },
+  {
+   "kind": "coverage",
+   "id": "hakawatis-women-of-the-arabian-nights-regional-2026",
+   "label": "Hakawatis: Women of the Arabian Nights",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / Gregory Ford 2026-10-08 https://dctheaterarts.org/2026/10/08/captive-women-spin-life-saving-stories-in-hakawatis-at-spooky-action-theater/"
+  },
+  {
+   "kind": "coverage",
+   "id": "hakawatis-women-of-the-arabian-nights-regional-2026",
+   "label": "Hakawatis: Women of the Arabian Nights",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Hill Rag / Matthew McClure 2026-10-16 https://www.hillrag.com/2026/10/16/theater-night-powerful-women-drive-the-drama-on-two-dc-stages/"
+  },
+  {
+   "kind": "coverage",
+   "id": "handle-with-care-regional-2026",
+   "label": "Handle With Care",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / John Stoltenberg 2026-10-20 https://dctheaterarts.org/2026/10/20/handle-with-care-and-oedipus-in-seattle-two-post-pandemic-delights/"
+  },
+  {
+   "kind": "coverage",
+   "id": "handle-with-care-regional-2026",
+   "label": "Handle With Care",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / John Stoltenberg 2026-10-20 https://dctheaterarts.org/2026/10/20/handle-with-care-and-oedipus-in-seattle-two-post-pandemic-delights/"
+  },
+  {
+   "kind": "coverage",
+   "id": "sparked-the-vanishing-at-buzzard-point-regional-2026",
+   "label": "Sparked: The Vanishing at Buzzard Point",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / Deb Hansen 2026-10-27 https://dctheaterarts.org/2026/10/27/rorschach-theatres-eerie-sparked-is-an-intriguing-puzzler/"
+  },
+  {
+   "kind": "coverage",
+   "id": "sparked-the-vanishing-at-buzzard-point-regional-2026",
+   "label": "Sparked: The Vanishing at Buzzard Point",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Metro Weekly / André Hereford 2026-10-31 https://www.metroweekly.com/2026/10/sparked-brings-an-immersive-mystery-to-buzzard-point/"
+  },
+  {
+   "kind": "coverage",
+   "id": "sparked-the-vanishing-at-buzzard-point-regional-2026",
+   "label": "Sparked: The Vanishing at Buzzard Point",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / Deb Hansen 2026-10-27 https://dctheaterarts.org/2026/10/27/rorschach-theatres-eerie-sparked-is-an-intriguing-puzzler/"
+  },
+  {
+   "kind": "coverage",
+   "id": "sparked-the-vanishing-at-buzzard-point-regional-2026",
+   "label": "Sparked: The Vanishing at Buzzard Point",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Hill Rag / Matthew McClure 2026-11-08 https://www.hillrag.com/2026/11/08/theater-night-11/"
   }
  ]
 }

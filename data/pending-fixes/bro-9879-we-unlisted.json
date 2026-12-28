@@ -1,0 +1,426 @@
+{
+  "issueNumber": "bro-9879-we-unlisted",
+  "planId": "dbeee077-fbcb-4dcb-909a-5a4776c7d052",
+  "status": "applied",
+  "createdAt": "2026-12-24T22:05:00.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 13 much-logged London runs that the WhatsOnStage listings never carried (BRO-9879).",
+    "steps": [
+      "Add the shows"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Heathers The Musical at The Other Palace, 2021-11-25 to 2023-09-03; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "heathers-the-musical-off-west-end-2021",
+          "title": "Heathers The Musical",
+          "slug": "heathers-the-musical-off-west-end-2021",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2021-11-25",
+          "openingDate": null,
+          "closingDate": "2023-09-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://playbill.com/article/heathers-the-musical-closes-in-london-september-3",
+            "https://www.britishtheatre.com/posts/heathers-the-musical-returns-to-the-other-palace"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Heathers The Musical at @sohoplace, 2024-05-22 to 2024-07-06; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "heathers-the-musical-west-end-2024",
+          "title": "Heathers The Musical",
+          "slug": "heathers-the-musical-west-end-2024",
+          "venue": "@sohoplace",
+          "previewsStartDate": "2024-05-22",
+          "openingDate": null,
+          "closingDate": "2024-07-06",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://uktw.co.uk/archive/London/sohoplace/Musical/Heathers-The-Musical/L0648535942",
+            "https://www.londontheatre.co.uk/reviews/heathers-review-the-cult-classic-triumphantly-returns-to-the-west-end"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Everybody's Talking About Jamie at Apollo Theatre, 2017-11-06 to 2021-09-26; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "everybodys-talking-about-jamie-west-end-2017",
+          "title": "Everybody's Talking About Jamie",
+          "slug": "everybodys-talking-about-jamie-west-end-2017",
+          "venue": "Apollo Theatre",
+          "previewsStartDate": "2017-11-06",
+          "openingDate": "2017-11-22",
+          "closingDate": "2021-09-26",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://uktw.co.uk/archive/London/Apollo-Theatre/Musical/Everybodys-Talking-About-Jamie/L1637458441",
+            "https://www.timeout.com/london/theatre/everybodys-talking-about-jamie-review"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: The Lightning Thief: The Percy Jackson Musical at The Other Palace, 2024-11-22 to 2025-06-15; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "the-lightning-thief-the-percy-jackson-musical-off-west-end-2024",
+          "title": "The Lightning Thief: The Percy Jackson Musical",
+          "slug": "the-lightning-thief-the-percy-jackson-musical-off-west-end-2024",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2024-11-22",
+          "openingDate": "2024-11-28",
+          "closingDate": "2025-06-15",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://playbill.com/article/u-k-the-lightning-thief-sets-final-performance-in-june",
+            "https://www.londontheatre.co.uk/reviews/the-lightning-thief-the-percy-jackson-musical-review-the-other-palace"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Cruel Intentions: The '90s Musical at The Other Palace, 2024-01-11 to 2024-05-19; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "cruel-intentions-the-90s-musical-off-west-end-2024",
+          "title": "Cruel Intentions: The '90s Musical",
+          "slug": "cruel-intentions-the-90s-musical-off-west-end-2024",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2024-01-11",
+          "openingDate": null,
+          "closingDate": "2024-05-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.londonboxoffice.co.uk/news/post/cruel-intentions-musical-london-premiere",
+            "https://londonboxoffice.co.uk/news/post/cruel-intentions-musical-extends"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Babies at The Other Palace, 2024-05-31 to 2024-07-14; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "babies-off-west-end-2024",
+          "title": "Babies",
+          "slug": "babies-off-west-end-2024",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2024-05-31",
+          "openingDate": null,
+          "closingDate": "2024-07-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://uktw.co.uk/archive/London/The-Other-Palace/Musical/Babies-The-Musical/L0664426272",
+            "https://www.londontheatre.co.uk/reviews/babies-review-the-other-palace"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Company at Gielgud Theatre, 2018-09-26 to 2019-03-30; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "company-west-end-2018",
+          "title": "Company",
+          "slug": "company-west-end-2018",
+          "venue": "Gielgud Theatre",
+          "previewsStartDate": "2018-09-26",
+          "openingDate": "2018-10-17",
+          "closingDate": "2019-03-30",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://uktw.co.uk/archive/London/Gielgud-Theatre/Musical/Company/L2058662801",
+            "https://playbill.com/article/read-reviews-of-marianne-elliotts-reimagined-revival-of-sondheims-company-in-the-west-end"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Sister Act at Eventim Apollo, 2022-07-19 to 2022-08-28; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "sister-act-off-west-end-2022",
+          "title": "Sister Act",
+          "slug": "sister-act-off-west-end-2022",
+          "venue": "Eventim Apollo",
+          "previewsStartDate": "2022-07-19",
+          "openingDate": null,
+          "closingDate": "2022-08-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://playbill.com/article/reviews-what-are-critics-saying-about-londons-new-sister-act-starring-beverley-knight-jennifer-saunders-and-keala-settle",
+            "https://www.westendtheatre.com/125829/news/reviews/sister-act-reviews-eventim-apollo-london-2022-%e2%98%85%e2%98%85%e2%98%85/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: A Chorus Line at Sadler's Wells Theatre, 2024-07-31 to 2024-08-25; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "a-chorus-line-off-west-end-2024",
+          "title": "A Chorus Line",
+          "slug": "a-chorus-line-off-west-end-2024",
+          "venue": "Sadler's Wells Theatre",
+          "previewsStartDate": "2024-07-31",
+          "openingDate": null,
+          "closingDate": "2024-08-25",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.westendtheatre.com/247307/news/reviews/a-chorus-line-reviews-london/",
+            "https://www.whatsonstage.com/news/a-chorus-line-at-sadlers-wells-review_1619730/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: The SpongeBob Musical at Queen Elizabeth Hall, 2023-07-26 to 2023-08-27; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "the-spongebob-musical-off-west-end-2023",
+          "title": "The SpongeBob Musical",
+          "slug": "the-spongebob-musical-off-west-end-2023",
+          "venue": "Queen Elizabeth Hall",
+          "previewsStartDate": "2023-07-26",
+          "openingDate": null,
+          "closingDate": "2023-08-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.londontheatre.co.uk/show/26758-the-spongebob-musical",
+            "https://www.westendtheatre.com/166858/news/reviews/the-spongebob-musical-reviews/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Shrek The Musical at Eventim Apollo, 2024-07-19 to 2024-08-31; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "shrek-the-musical-off-west-end-2024",
+          "title": "Shrek The Musical",
+          "slug": "shrek-the-musical-off-west-end-2024",
+          "venue": "Eventim Apollo",
+          "previewsStartDate": "2024-07-19",
+          "openingDate": null,
+          "closingDate": "2024-08-31",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.londontheatre.co.uk/theatre-news/news/shrek-the-musical-to-play-eventim-apollo-in-2024",
+            "https://www.londontheatre.co.uk/reviews/shrek-the-musical-review-eventim-apollo"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Bring It On The Musical at Queen Elizabeth Hall, 2021-12-08 to 2022-01-22; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "bring-it-on-the-musical-off-west-end-2021",
+          "title": "Bring It On The Musical",
+          "slug": "bring-it-on-the-musical-off-west-end-2021",
+          "venue": "Queen Elizabeth Hall",
+          "previewsStartDate": "2021-12-08",
+          "openingDate": null,
+          "closingDate": "2022-01-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.londontheatre.co.uk/show/21514-bring-it-on",
+            "https://www.londontheatre.co.uk/reviews/bring-it-on-review-queen-elizabeth-hall"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Chicago at Phoenix Theatre, 2018-03-26 to 2019-01-05; missing from the WhatsOnStage listings.",
+        "show": {
+          "id": "chicago-west-end-2018",
+          "title": "Chicago",
+          "slug": "chicago-west-end-2018",
+          "venue": "Phoenix Theatre",
+          "previewsStartDate": "2018-03-26",
+          "openingDate": "2018-04-11",
+          "closingDate": "2019-01-05",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://uktw.co.uk/archive/London/Phoenix-Theatre/Musical/Chicago/L329295538",
+            "https://playbill.com/article/what-do-critics-think-of-the-west-end-revival-of-chicago"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-24T23:10:11.453Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-the-musical-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-the-musical-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added everybodys-talking-about-jamie-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-lightning-thief-the-percy-jackson-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cruel-intentions-the-90s-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added babies-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added company-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sister-act-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-chorus-line-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-spongebob-musical-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added shrek-the-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bring-it-on-the-musical-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added chicago-west-end-2018"
+    }
+  ],
+  "executedIn": "ci"
+}

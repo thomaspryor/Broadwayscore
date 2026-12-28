@@ -239,3 +239,71 @@ test('BRO-9125: sourced date with a tight 4+ outlet cluster 5+ days later is fla
   // too-late never fires on the same sourced input (BRO-8955 disjointness)
   assert.equal(findOpeningDateContradiction(show, files, { now }), null);
 });
+
+// ---- BRO-7895: a contradiction is corrected, or given its turn, before it is reported ----
+const { strongOpeningCorrection, isSettling, scanOpeningDateContradictions: scanLate, addAck: ackRow, PLACEHOLDER_SOURCES, PLACEHOLDER_GRACE_DAYS, SETTLING_DAYS } = require('./opening-date-contradiction.js');
+const at = (d) => Date.parse(`${d}T09:00:00Z`);
+// Da Vinci's Laundry (Riverside Studios): the WhatsOnStage listing said 10-15; ten of ten outlets reviewed 10-08 to 10-10.
+const DA_VINCI = { id: 'da-vincis-laundry-off-west-end-2025', title: "Da Vinci's Laundry", venue: 'Riverside Studios', category: 'off-west-end', previewsStartDate: '2025-10-06', openingDate: '2025-10-15', openingDateSource: 'whatsonstage', discoveredAt: '2026-12-24T21:51:49.477Z' };
+const DA_VINCI_DAYS = ['2025-10-08', '2025-10-09', '2025-10-09', '2025-10-09', '2025-10-09', '2025-10-09', '2025-10-09', '2025-10-10', '2025-10-10', '2025-10-10'];
+const daVinciReviews = (extra = {}) => DA_VINCI_DAYS.map((d, i) => review(`outlet-${i}`, d, extra));
+
+test('BRO-7895: a date with a trusted label is corrected when the reviews disprove it', () => {
+  assert.deepEqual(strongOpeningCorrection(DA_VINCI, daVinciReviews(), { now: at('2026-12-26') }), { openingDate: '2025-10-09', gapDays: 6 });
+});
+
+test('BRO-7895: no correction for a pin, an ack, a model-confirmed date, or weak or foreign reviews', () => {
+  const now = at('2026-12-26');
+  const fix = (show, rows = daVinciReviews(), opts = {}) => strongOpeningCorrection({ ...DA_VINCI, ...show }, rows, { now, ...opts });
+  assert.equal(fix({ humanCorrectedOpeningDate: '2025-10-15' }), null);
+  assert.equal(fix({}, daVinciReviews(), { acks: ackRow([], { id: DA_VINCI.id, openingDate: '2025-10-15' }, 'right', 'x') }), null);
+  assert.equal(fix({ openingDateCheck: { value: '2025-10-15', result: 'confirmed', done: true } }), null);
+  assert.equal(fix({ openingDateCheck: { value: '2025-10-15', result: 'moved', done: true } }), null, 'moved here by the model check: never moved back');
+  assert.ok(fix({ openingDateCheck: { value: '2025-10-15', result: 'refused: would look like a duplicate row', done: true } }), 'a refusal confirms nothing');
+  // Without a real previews date the early reviews may be a transfer's or a tour leg's (Mr Foote's Other Leg 2015).
+  assert.equal(fix({ previewsStartDate: null }), null);
+  assert.equal(fix({ previewsStartDate: '2025-10-15' }), null);
+  assert.equal(fix({ previewsStartDate: '2025-10-14' }), null, 'too close to the opening to fence anything off');
+  // Silver Manhattan: critics came during previews, 3 of 5 early, and the date was right.
+  const silver = ['2026-02-20', '2026-02-20', '2026-02-21', '2026-03-05', '2026-03-06'].map((d, i) => review(`s${i}`, d));
+  assert.equal(strongOpeningCorrection({ id: 's', previewsStartDate: '2026-02-18', openingDate: '2026-03-04', openingDateSource: 'tdf' }, silver, { now }), null);
+});
+
+test('BRO-7895: a stored first performance is not judged until its press night has had time to happen', () => {
+  // Matthew Bourne's Cinderella: stored 12-01, tour-leg reviews from 11-25, London critics 12-10.
+  const leg = ['2026-11-24', '2026-11-25', '2026-11-25', '2026-11-25', '2026-11-26'].map((d, i) => review(`c${i}`, d));
+  const show = { id: 'c', previewsStartDate: '2026-12-01', openingDate: '2026-12-01', openingDateSource: 'previews-fallback' };
+  assert.equal(findOpeningDateContradiction(show, leg, { now: at('2026-12-09') }), null);
+  assert.ok(findOpeningDateContradiction({ ...show, openingDateSource: 'playbill' }, leg, { now: at('2026-12-09') }), 'other labels keep the 7-day wait');
+  assert.ok(findOpeningDateContradiction(show, leg, { now: at('2026-12-01') + PLACEHOLDER_GRACE_DAYS * 864e5 }), 'judged once the wait is over');
+  assert.ok(PLACEHOLDER_SOURCES.has('previews-fallback'));
+});
+
+test('BRO-7895: the health row reports a contradiction only after the corrections had their turn', async (t) => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opening-settling-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, DA_VINCI.id));
+  daVinciReviews({ firstSeenAt: '2026-12-25T04:00:00Z' }).forEach((r, i) => fs.writeFileSync(path.join(dir, DA_VINCI.id, `${i}.json`), JSON.stringify(r)));
+  const scan = (now, show = DA_VINCI, splitSettling = true) => scanLate([show], dir, [], { now: at(now), splitSettling });
+  assert.deepEqual([scan('2026-12-26').flagged.length, scan('2026-12-26').settling.length], [0, 1]);
+  assert.deepEqual([scan('2026-12-31').flagged.length, scan('2026-12-31').settling.length], [1, 0], 'still there after 5 days: the corrector is not working');
+  assert.equal(scan('2026-12-26', DA_VINCI, false).flagged.length, 1, 'the audit command shows it at once');
+  const confirmed = { ...DA_VINCI, openingDateCheck: { value: DA_VINCI.openingDate, result: 'confirmed', done: true } };
+  assert.equal(scan('2026-12-31', confirmed).acked.length, 1);
+  const check = fs.readFileSync(new URL('../health-check.js', import.meta.url), 'utf8');
+  assert.match(check, /scanOpeningDateContradictions\(shows, rtDir, acks, \{ splitSettling: true \}\)/);
+});
+
+test('BRO-7895: settling covers new reviews, a new show and a date just come due; no timestamp means old', () => {
+  const old = { ...DA_VINCI, discoveredAt: '2025-09-01T00:00:00Z' };
+  const now = at('2026-12-26');
+  assert.ok(!isSettling(old, daVinciReviews(), { now }), 'missing firstSeenAt counts as old');
+  assert.ok(!isSettling({ ...old, discoveredAt: undefined }, daVinciReviews({ firstSeenAt: 'bad' }), { now }));
+  assert.ok(isSettling(old, daVinciReviews({ firstSeenAt: '2026-12-25T00:00:00Z' }), { now }));
+  assert.ok(isSettling(DA_VINCI, daVinciReviews(), { now }), 'the show itself is 2 days old');
+  assert.ok(isSettling(old, daVinciReviews(), { now: at('2025-10-23') }), 'judged for the first time yesterday');
+  assert.ok(!isSettling(old, daVinciReviews(), { now: at('2025-10-23') + SETTLING_DAYS * 864e5 }));
+});

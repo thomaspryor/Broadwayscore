@@ -29,9 +29,8 @@ const HELPER = path.join(REPO_ROOT, 'scripts', 'lib', 'gh-runs-query.sh');
 // the acceptance VERIFY proved nothing about the file it was written for. Adding a
 // caller here is the one step that arms the guards for it.
 //
-// vercel-deploy.yml is deliberately ABSENT: its check-streak job has no checkout, so it
-// carries an inlined copy of the query instead of sourcing. That copy has its own
-// equivalence test at the bottom of this file.
+// vercel-deploy.yml is ABSENT: its check-streak job runs scripts/repeat-failure-watch.js
+// (BRO-10054), which sorts the runs itself (scripts/lib/repeat-failure-watch.test.mjs).
 const SOURCING_CALLERS = [
   '.github/workflows/check-cron-health.yml',
   '.github/workflows/scraper-cost-report.yml',
@@ -315,34 +314,6 @@ test('scraper-cost-report has no live `gh run list` left (BRO-2780, BRO-2792)', 
       `${rel} no longer reads ${wf} through gh_runs_query`,
     );
   }
-});
-
-test("vercel-deploy's inlined copy stays equivalent to the helper", () => {
-  // check-streak has no actions/checkout, so it cannot source the helper. The
-  // things that make the helper correct must still be present inline.
-  const src = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/vercel-deploy.yml'), 'utf8');
-  const step = src.split('check-streak:')[1] || '';
-  assert.ok(step.includes('/actions/workflows/vercel-deploy.yml/runs?per_page=20'), 'must use the REST runs endpoint');
-  assert.ok(step.includes('.workflow_runs[]'), 'must read .workflow_runs');
-  assert.ok(step.includes('gh-runs-query.sh'), 'must point at the helper it is duplicating');
-
-  // Assert the SAME sort the helper uses, not merely "some sort_by". The earlier
-  // form of this assertion matched a bare `sort_by(.createdAt) | reverse`, which is
-  // precisely the shape the helper's invariant #3 exists to prevent — so it locked
-  // the divergence in rather than catching it. jq orders null before strings, so a
-  // run with created_at: null lands at the HEAD after reverse; the streak `reduce`
-  // then sets done:true on that first non-failure element and returns 0, silently
-  // suppressing the escalation during a real outage.
-  const helperSort = fs.readFileSync(HELPER, 'utf8').match(/sort_by\((if[\s\S]*?)\)\s*\|\s*reverse/);
-  assert.ok(helperSort, 'could not find the guarded sort in the helper — it may have regressed to a bare sort_by');
-  assert.ok(
-    step.includes(helperSort[1]),
-    'the inline copy must use the helper\'s null-safe sort expression verbatim, not a bare sort_by(.createdAt)',
-  );
-  assert.ok(
-    !/sort_by\(\.createdAt\)\s*\|\s*reverse/.test(step),
-    'the inline copy still contains a bare sort_by(.createdAt) | reverse',
-  );
 });
 
 // BRO-8812: the deploy-duration step in check-cron-health.yml reported ~24 min "deploys" because it

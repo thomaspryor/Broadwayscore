@@ -33,6 +33,6 @@ test('discovery script and poller gate on hasSerpProvider, not on SB/BD keys alo
 
 test('recall census arm records a null serpQuery result as a failed arm (source guard)', () => {
   const src = read('scripts/audit-serp-census-recall.js');
-  assert.match(src, /results === null\) return \{ urls, raw: 0, ok: false, error: 'serp-provider-unavailable'/);
+  assert.match(src, /results === null && !hidden\.length\) return \{ urls, hidden, raw: 0, ok: false, error: 'serp-provider-unavailable'/);
   assert.doesNotMatch(src, /serpQuery\(query, \{ dateRange, preferSpeed: false, page, geo \}\) \|\| \[\]/);
 });

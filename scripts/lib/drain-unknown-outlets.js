@@ -55,6 +55,7 @@ function urlPathYear(url) {
   } catch { return null; }
 }
 
+const { isUkTourVenue } = require('./market-label');
 const NON_REVIEW_PATH_RE = /\/(shows?|products?|shop|tickets?|events?|tours?|press-releases?)\/|world-premiere|press-release/i;
 const TOUR_PATH_RE = /(^|[\/_-])(tour|touring|on-tour)([\/_.-]|$)/i;
 
@@ -74,7 +75,8 @@ function productionMismatch(url, show) {
   const closeYear = show && show.closingDate ? Number(String(show.closingDate).slice(0, 4)) : null;
   if (year && openYear && year < openYear) return 'predates-production';
   if (year && closeYear && year > closeYear) return 'after-closing';
-  if (show && show.market !== 'west-end' && TOUR_PATH_RE.test(pathname)) return 'tour-stop';
+  // A UK tour's own reviews say "uk-tour" in the address (BRO-10023).
+  if (show && show.market !== 'west-end' && !isUkTourVenue(show.venue) && TOUR_PATH_RE.test(pathname)) return 'tour-stop';
   if (show && show.market === 'west-end') {
     const host = hostOf(url) || '';
     if (!/\.uk$/i.test(host)) return 'non-uk-outlet-for-west-end';

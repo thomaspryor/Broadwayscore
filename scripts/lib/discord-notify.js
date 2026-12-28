@@ -163,7 +163,9 @@ async function sendEmailAlert({ title, description, severity = 'error', fields =
       return true;
     }
     if (outcome !== 'in-flight') {
-      console.error(`[Email] Failed to send: ${res.statusCode} ${res.body}`);
+      // The mail service may echo private content. Classify before discarding it.
+      const detail = process.env.GITHUB_ACTIONS || process.env.CI ? '' : ` ${res.body}`;
+      console.error(`[Email] Failed to send: ${res.statusCode}${detail}`);
       return false;
     }
     await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
@@ -211,10 +213,19 @@ function defaultIdempotencyKey(content, nowMs) {
 //   409 invalid_idempotent_request      -> different body, first send completed
 //   409 concurrent_idempotent_requests  -> first send still in flight
 function classifyResendResponse(statusCode, body) {
-  if (statusCode >= 200 && statusCode < 300) return 'sent';
-  const b = String(body || '');
-  if (statusCode === 409 && /concurrent_idempotent_requests/.test(b)) return 'in-flight';
-  if (statusCode === 409 && /invalid_idempotent_request/.test(b)) return 'duplicate';
+  // This file is also checked out on its own in the backup workflows.
+  // Validate the receipt here without pulling in the full mail stack.
+  let receipt;
+  try { receipt = JSON.parse(body); } catch { return 'failed'; }
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) return 'failed';
+  if (statusCode >= 200 && statusCode < 300) {
+    return typeof receipt.id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(receipt.id) && receipt.error == null &&
+      (receipt.statusCode == null || (['number', 'string'].includes(typeof receipt.statusCode)
+        && /^2\d\d$/.test(String(receipt.statusCode)))) ? 'sent' : 'failed';
+  }
+  if (statusCode !== 409 || (receipt.statusCode != null && receipt.statusCode !== 409)) return 'failed';
+  if (receipt.name === 'concurrent_idempotent_requests') return 'in-flight';
+  if (receipt.name === 'invalid_idempotent_request') return 'duplicate';
   return 'failed';
 }
 

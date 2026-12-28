@@ -58,6 +58,11 @@ function planShapeProblems(name, plan) {
   // 'partial' (BRO-5843).
   const stamped = new Map(); // `${showId}|${sourceField}` -> stamped value
   for (const a of actions) {
+    if (a && a.type === 'data-edit') {
+      const { dataEditAllowProblem } = require('./data-edit-action.js');
+      const notAllowed = dataEditAllowProblem(a);
+      if (notAllowed) problems.push(`${name}: data-edit ${notAllowed}`);
+    }
     // The executor refuses a run-script it does not allowlist by bare name; a
     // "scripts/x.js" name landed and was refused only at apply time (BRO-6744).
     if (a && a.type === 'run-script') {
@@ -108,9 +113,59 @@ function planWordingProblems(name, plan) {
   return problems;
 }
 
+const ID_FILLER = new Set(['the', 'a', 'an', 'and', 'of', 'in', 'at', 'on', 'to', 'off', 'west', 'end', 'broadway', 'regional', 'tour', 'musical', 'play']);
+
+/**
+ * BRO-8432: a plan's synopsis that validate-data.js errors on lands and applies, then every data job that
+ * validates before committing is refused. Runs the same shared checks. An edit carries no title, so
+ * there the opening passes when it holds any word of the show id; validate-data.js, with the title, still catches it.
+ */
+function planSynopsisProblems(name, plan) {
+  const actions = isPending(plan) && plan.plan && plan.plan.actions;
+  if (!Array.isArray(actions)) return [];
+  const { ledeTitleMismatch, synopsisTextProblems } = require('./synopsis-fact-check.js');
+  const problems = [];
+  for (const a of actions) {
+    const isEdit = a && a.type === 'data-edit' && a.file === 'shows.json' && a.field === 'synopsis';
+    const show = a && a.type === 'add-show' && a.show ? a.show : null;
+    const id = isEdit ? a.showId : show && show.id;
+    const synopsis = isEdit ? a.newValue : show && show.synopsis;
+    if (!id || typeof synopsis !== 'string' || !synopsis) continue;
+    for (const problem of synopsisTextProblems(synopsis)) problems.push(`${name}: ${id} synopsis ${problem}`);
+    const known = show && show.title;
+    const words = String(id).split('-').filter((w, i) => w && !(i && /^\d{4}$/.test(w)) && !ID_FILLER.has(w));
+    const subject = ledeTitleMismatch({ id, title: known || words.join(' '), synopsis });
+    const inconclusive = !known && subject
+      && subject.toLowerCase().split(/[^\p{L}\p{N}]+/u).some((w) => words.includes(w));
+    if (subject && !inconclusive) problems.push(`${name}: ${id} synopsis is about "${subject.slice(0, 60)}", not this show`);
+  }
+  return problems;
+}
+
+/**
+ * BRO-10073: orphan-cluster plans added resident shows at Hope Mill and Chichester with no `city`, so they were
+ * missing from their city hub and scripts/uk-regional-coverage.test.mjs went red hours later. Refuse the plan
+ * instead. A UK tour has no single town, so it may omit city.
+ */
+function planCityProblems(name, plan) {
+  const actions = isPending(plan) && plan.plan && plan.plan.actions;
+  if (!Array.isArray(actions)) return [];
+  const { isUkRegionalVenue, isUkTourVenue } = require('./market-label');
+  const { resolveMetro } = require('./venue-metro');
+  const problems = [];
+  for (const a of actions) {
+    const show = a && a.type === 'add-show' && a.show;
+    if (!show || show.city || show.category !== 'regional') continue;
+    if (!isUkRegionalVenue(show.venue) || isUkTourVenue(show.venue)) continue;
+    const slug = resolveMetro(show.venue);
+    problems.push(`${name}: ${show.id} is at a UK regional house but has no city${slug ? ` (use "${slug}")` : ''}`);
+  }
+  return problems;
+}
+
 /** Every problem that would stop a pending plan applying. */
 function pendingPlanProblems(name, plan) {
-  return [...planShapeProblems(name, plan), ...planWordingProblems(name, plan)];
+  return [...planShapeProblems(name, plan), ...planWordingProblems(name, plan), ...planSynopsisProblems(name, plan), ...planCityProblems(name, plan)];
 }
 
 /**
@@ -159,4 +214,4 @@ function localRunProblems(name, plan) {
   return [`${name}: status "${plan.status}" was written by a local execute-approved-fix run (executedIn: local), so the CI apply would skip it as done; set status back to "pending" and drop executedAt, results, rejectedAt and executedIn`];
 }
 
-module.exports = { handoffPlanProblems, pendingPlanProblems, planShapeProblems, planWordingProblems, planStatusWarning, finishedOnBranchProblems, localRunProblems };
+module.exports = { handoffPlanProblems, pendingPlanProblems, planShapeProblems, planWordingProblems, planSynopsisProblems, planStatusWarning, finishedOnBranchProblems, localRunProblems };

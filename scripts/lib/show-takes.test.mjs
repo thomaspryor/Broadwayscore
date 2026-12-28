@@ -164,3 +164,110 @@ test('a review cut in the middle of an emoji still makes a valid request (Beetle
   const body = JSON.stringify({ input: T.wellFormed(cut) });
   assert.ok(!/\\ud[89ab]/i.test(body));
 });
+
+// Only successfully cleaned and still intact named results can be reused.
+const auditInput = { showId: 'demo', title: 'A Show', good: true, total: 41, policy: 'test-rule-1',
+  names: ['Rosé', 'Stage Manager'], items: items.map((it, i) => ({ ...it, head: '(4)', source: 'theatr', id: 'r' + i, sourceRef: 'show-1' })) };
+const auditResult = { loved: [{ phrase: 'Lead performance', count: 6 }], gripes: [],
+  generatedAt: '2026-12-16T03:00:00Z', reviewCount: 40, totalReviews: 41,
+  model: 'provider-id', rulesVersion: T.RULES_VERSION, good: true, minSupport: 5 };
+const sig = (input = auditInput, row = auditResult) => T.reuseDigest('audience', input, 'provider-id', row);
+
+test('catalog validation stops missing and broken loads before pruning saved lists', () => {
+  const row = { id: 'alpha', title: 'A Show', status: 'open' };
+  assert.ok(T.validCatalog([row, { ...row, id: 'beta', status: 'closed' }]));
+  for (const bad of [null, [], {}, [null, row], [row, row], [{ ...row, id: '../other' }],
+    [{ ...row, status: 'closed' }], [row, { id: 'beta' }]]) assert.equal(T.validCatalog(bad), false);
+});
+
+test('saved lists allow missing metadata and extra fields but reject partial or damaged entries', () => {
+  const entry = audience => ({ shows: { demo: { audience, extra: 1 } } });
+  assert.ok(T.validLists(entry(auditResult)));
+  assert.ok(T.validLists({ _meta: {}, shows: {} }));
+  for (const bad of [null, [], {}, { shows: [] }, { shows: { demo: {} } },
+    { ...entry(auditResult), _meta: 5 }, entry(null), entry({ loved: [] }),
+    entry({ ...auditResult, generatedAt: 'today' }), entry({ ...auditResult, loved: [null] }),
+    entry({ ...auditResult, gripes: [{ phrase: 'A point', count: -5 }] }),
+    entry({ ...auditResult, totalReviews: 1 })]) assert.equal(T.validLists(bad), false);
+});
+
+test('named reuse stores a digest without review text and checks the actual saved result', () => {
+  const d = sig();
+  assert.match(d, /^[a-f0-9]{64}$/);
+  const stamped = { ...auditResult, reuseDigest: d };
+  assert.equal(T.reusable('audience', auditInput, 'provider-id', JSON.parse(JSON.stringify(stamped)), new Date(auditResult.generatedAt)), true);
+  assert.equal(T.reusable('audience', auditInput, 'provider-id', auditResult), false);
+  assert.equal(T.reusable('audience', auditInput, 'provider-id', null), false);
+  assert.equal(T.reusable('audience', auditInput, 'different', stamped), false);
+  assert.equal(T.reusable('critic', auditInput, 'provider-id', stamped), false);
+  for (const change of [{ loved: [] }, { loved: [{}] }, { gripes: null }, { gripes: [{ phrase: 'Long second act' }] },
+    { generatedAt: 'broken' }, { loved: [{ phrase: 'Changed phrase', count: 6 }] }, { rulesVersion: 0 }]) {
+    assert.equal(T.reusable('audience', auditInput, 'provider-id', { ...stamped, ...change }, new Date(auditResult.generatedAt)), false);
+  }
+});
+
+test('same volume still detects edits, reordered reviews, ratings, sources, names and rules', () => {
+  const d = sig();
+  for (const change of [{ showId: 'other' }, { title: 'New Name' }, { good: false }, { total: 42 },
+    { names: ['Rose'] }, { names: [...auditInput.names].reverse() }, { items: [...auditInput.items].reverse() },
+    ...['text', 'source', 'head'].map(k => ({ items: auditInput.items.map((it, i) => i ? it : { ...it, [k]: 'replacement' }) }))]) {
+    assert.notEqual(sig({ ...auditInput, ...change }), d);
+  }
+  assert.equal(sig({ ...auditInput, ignored: 'unrelated' }), d);
+  assert.equal(sig(auditInput, { ...auditResult, loved: [] }), null);
+  assert.equal(sig(auditInput, { ...auditResult, rulesVersion: 0 }), null);
+});
+
+test('critics check outlet and file identifiers as well as text', () => {
+  const c = items.map((x, i) => ({ key: 'file' + i, head: '(Outlet ' + i + ')', outlet: 'Outlet ' + i, text: x.text }));
+  const record = { ...auditResult, minSupport: 4, split: [], loved: [{ phrase: 'Lead performance', outlets: c.slice(0, 4).map(x => x.outlet) }],
+    inputKey: c.map(v => v.key).join('|') };
+  const digest = values => T.reuseDigest('critic', { ...auditInput, items: values }, record.model, record);
+  assert.match(digest(c), /^[a-f0-9]{64}$/);
+  for (const k of ['key', 'head', 'outlet', 'text', 'sourceRecord']) {
+    assert.notEqual(digest(c.map((x, i) => i ? x : { ...x, [k]: 'changed' })), digest(c));
+  }
+  assert.equal(digest(c.map((x, i) => i ? x : { ...x, key: c[1].key })), null);
+  assert.equal(digest(c.map((x, i) => i ? x : { ...x, key: '' })), null);
+});
+
+test('cleanup verdicts must be complete and unambiguous to permit reuse', () => {
+  const res = { loved: [{ phrase: 'Quiet second act', who: [0,1,2] }], gripes: [], split: [{ topic: 'Closing song', praised: [1,2], panned: [3,4] }] };
+  const one = { n: 1, verdict: 'keep' }, two = { n: 2, verdict: 'rewrite', phrase: 'Closing number' };
+  const check = lines => T.completeCleanup(res, { lines });
+  assert.equal(check([two, one]), true);
+  assert.equal(check([one, { n: 2, verdict: 'drop' }]), true);
+  for (const lines of [null, [], [one], [one, one], [one, null], [one, one, two],
+    [one, { n: 3, verdict: 'keep' }], [one, { n: 2, verdict: 'rewrite' }],
+    [one, { n: 2, verdict: 'rewrite', phrase: 'Stunning!' }], [one, { n: 2, verdict: 'unknown' }]]) {
+    assert.equal(check(lines), false);
+  }
+});
+
+test('reuse needs an exact source, rule bytes and a current date', () => {
+  const saved = { ...auditResult, reuseDigest: sig() };
+  const today = new Date(auditResult.generatedAt);
+  const check = (change = {}, days = 0) => T.reusable('audience', { ...auditInput, ...change }, saved.model, saved, new Date(+today + days * 86400000));
+  assert.equal(check(), true);
+  assert.equal(check({ policy: 'rule-changed' }), false);
+  assert.equal(check({ policy: null }), false);
+  for (const k of ['sourceRef', 'id']) {
+    for (const v of ['changed', null]) {
+      assert.equal(check({ items: auditInput.items.map((x, i) => i ? x : { ...x, [k]: v }) }), false);
+    }
+  }
+  assert.equal(check({}, -1), false);
+  assert.equal(check({}, 27), true);
+  assert.equal(check({}, 28), false);
+});
+
+test('do not endorse incomplete or cross-source model citations', () => {
+  const check = (ids, split = []) => T.completeDraft('critic', { loved: [{ phrase: 'The lighting', ids }], gripes: [], split }, 8);
+  assert.ok(check(['R1', 'R2', 'R3']));
+  for (const refs of [['R1','R2','R3','R9'], ['R1','R2','R2'], ['A1','A2','A3'], ['R3x'], [3], []]) {
+    assert.equal(check(refs), false);
+  }
+  assert.equal(check(['R1'], [{ topic: 'The lights', praised: ['R1'], panned: ['R1'] }]), false);
+  assert.equal(T.completeDraft('audience', { loved: [] }, 35), false);
+  assert.equal(T.completeDraft('audience', { loved: [], gripes: [] }, 35), false);
+});

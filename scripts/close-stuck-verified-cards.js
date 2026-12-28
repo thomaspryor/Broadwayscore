@@ -35,6 +35,7 @@ const {
   planBacklogCandidates, decideBacklogClosure, buildBacklogClosureComment, MAX_BACKLOG_CLOSES_PER_RUN,
   childFailureReason,
 } = require('./lib/stuck-card-closer.js');
+const { isFlapRefusal } = require('./lib/alert-flap-close.js');
 
 const REPO = path.join(__dirname, '..');
 const AUDIT = path.join(REPO, 'data', 'audit', 'done-evidence-audit.json');
@@ -246,6 +247,10 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       console.log(`closed ${candidate.id} (commit ${decision.sha.slice(0, 9)})`);
       out.rows.push({ id: candidate.id, state: candidate.state, action: 'closed', sha: decision.sha });
       write(); // a killed step must not lose the record of a close that already happened
+    } else if (isFlapRefusal(r.stderr)) {
+      // BRO-8774: a wait, not a disagreement with the gate: no refusal breaker.
+      count('alert-came-back');
+      out.rows.push({ id: candidate.id, state: candidate.state, action: 'leave', reason: 'alert-came-back' });
     } else {
       const why = r.status === 5 ? 'gate-refused' : 'close-failed';
       refused++;
@@ -316,6 +321,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           const tail = childFailureReason(r);
           console.error(`sweep close-failed for ${id}: ${tail}`);
           out.rows.push({ id, state: 'In Review', action: 'sweep-close-failed', reason: tail });
+          continue;
+        }
+        if (isFlapRefusal(r.stderr)) {
+          // BRO-8774: left in place until the alert has been quiet; no bounce, no breaker.
+          count('sweep:alert-came-back');
+          out.rows.push({ id, state: 'In Review', action: 'sweep-leave', reason: 'alert-came-back' });
           continue;
         }
         sweepRefusals++;
@@ -419,6 +430,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           count('backlog:closed');
           console.log(`closed ${candidate.id} (backlog sweep, commit ${decision.sha.slice(0, 9)})`);
           out.rows.push({ id: candidate.id, state, action: 'backlog-closed', sha: decision.sha });
+        } else if (isFlapRefusal(r.stderr)) {
+          count('backlog:alert-came-back');
+          out.rows.push({ id: candidate.id, state, action: 'leave', reason: 'alert-came-back' });
         } else {
           const why = r.status === 5 ? 'gate-refused' : 'close-failed';
           refused++;

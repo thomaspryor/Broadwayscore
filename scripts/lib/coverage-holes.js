@@ -258,6 +258,20 @@ function titleNamesCore(htmlTitle, showTitle) {
   return core.length >= 3 && ` ${norm(htmlTitle)} `.includes(` ${core} `);
 }
 
+/**
+ * True when `url` is the same article as `publishedUrl`: equal once a trailing .html is dropped (Vulture serves a 404
+ * without it), or one path step below it (WordPress photo pages, /amp, /comments, /2). The parent must end in an
+ * article slug (3+ hyphens), so a section or date index never claims the articles under it.
+ */
+function sameArticle(url, publishedUrl) {
+  const strip = (u) => normA(u).replace(/\.html?$/, '');
+  const a = strip(url);
+  const b = strip(publishedUrl);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  return a.startsWith(`${b}/`) && !a.slice(b.length + 1).includes('/') && (b.split('/').pop().match(/-/g) || []).length >= 3;
+}
+
 /** The URL changed since the failure: the file was renamed from another URL, or its failed-fetch entry is for another URL. */
 function urlChanged(d, fetchFailure) {
   if (d._renamedFrom && d._renamedFrom.url && normA(d._renamedFrom.url) !== normA(d.url)) return true;
@@ -278,7 +292,7 @@ function recoveredSinceFailure(d, fetchFailure) {
  * a session wrote a ledger line by hand, so nine passes cleared the backlog and it refilled within days. This gives an
  * A row the verdict its OWN stored record already proves, so only a real stall stays on the health row:
  *   - retry-scheduled  not abandoned, the next retry (fetchRetryAfter) is in the future, found under 30 days ago;
- *   - outlet-counted   abandoned, and the show already publishes THIS review: same URL, or same named critic at the
+ *   - outlet-counted   abandoned, and the show already publishes THIS review: same article (sameArticle), or same named critic at the
  *                      same outlet (a second critic at a counted outlet is new coverage and stays a hole);
  *   - url-dead         abandoned, and the URL answered 404/410 (or url_dead), the URL has not changed since, and no
  *                      URL-recovery pass ran after the last failure;
@@ -310,7 +324,7 @@ function terminalA(d, show, { published = [], fetchFailure = null, bucket = null
   const recheckAfter = new Date(last + TERMINAL_A_RECHECK_DAYS * 864e5).toISOString();
   const named = !UNNAMED_CRITIC_RE.test(String(d.criticName || '').trim());
   const same = d.outletId && (published || []).find((r) => r && r.outletId && r.outletId === d.outletId
-    && ((d.url && r.url && normA(r.url) === normA(d.url)) || (named && sameCritic(r.criticName, d.criticName))));
+    && ((d.url && r.url && sameArticle(d.url, r.url)) || (named && sameCritic(r.criticName, d.criticName))));
   if (same) return { verdict: 'outlet-counted', reason: 'fetch abandoned, but the show already publishes this critic\'s review from this outlet', recheckAfter };
   const status = Number(d.httpStatus);
   if ((status === 404 || status === 410 || d.incompleteReason === 'url_dead') && !urlChanged(d, fetchFailure) && !recoveredSinceFailure(d, fetchFailure)) {
@@ -329,4 +343,4 @@ function terminalA(d, show, { published = [], fetchFailure = null, bucket = null
   return null;
 }
 
-module.exports = { terminalA, RETRY_SCHEDULED_MAX_DAYS, TERMINAL_A_RECHECK_DAYS, inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
+module.exports = { terminalA, sameArticle, RETRY_SCHEDULED_MAX_DAYS, TERMINAL_A_RECHECK_DAYS, inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };

@@ -29,6 +29,12 @@
  *                     job never checks out review-texts and never pushes core
  *                     data, so running the recovery scripts in-process would
  *                     write files that die with the runner.
+ *                     Optional: `batchInput` names a comma-list input, so specs
+ *                     due in one run share one dispatch; `exhaustedAlert`
+ *                     ({conditionKey, title, description}) replaces the generic
+ *                     "gave up" alert once the attempts are spent (BRO-9542);
+ *                     `quietWhenExhausted: true` skips that alert, for a retry worth
+ *                     making whose failure is a normal outcome (BRO-9822).
  *   kind:'alert'    — tell the owner, mutate nothing. For verdicts a heuristic
  *                     should not write into the scored corpus.
  *
@@ -39,6 +45,7 @@
  */
 
 const { decideRequeueAction } = require('./orphan-rescore-requeue');
+const { windowClosesAt } = require('./opening-night-target');
 
 // 6h: long enough that an in-flight recover-explicit-ratings run (weekly job,
 // 100-min budget, single global concurrency group) finishes or is visibly
@@ -142,7 +149,7 @@ function collectRemediations(showResults, opts = {}) {
         }
         if (seen.has(spec.key)) continue;
         seen.add(spec.key);
-        out.push({ ...spec, showId, checkName: result.name || null });
+        out.push({ ...spec, showId, checkName: result.name || null, ...(spec.exhaustedAlert ? { windowClosesAt: windowClosesAt(entry.show) } : {}) });
       }
     }
   }
@@ -216,6 +223,38 @@ function readGiveUps(lines) {
   return out;
 }
 
+// The longest gap between two checklist passes in the last 300 runs was 6.9h
+// (GitHub drops hourly crons), so "one more pass will come" needs this much room.
+const LAST_PASS_MARGIN_MS = 8 * 60 * 60 * 1000;
+// Attempts are counted over the whole ±2-day window, not 24h: with passes hours
+// apart the first attempt would age out before the second one's cooldown ends,
+// and the row would be re-dispatched up to the lifetime ceiling and never alert.
+const ALERT_ATTEMPT_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
+
+/**
+ * Plan a spec that owns its alert (`exhaustedAlert`, BRO-9542). Two rules on
+ * top of the attempt budget:
+ *  - the alert waits out the cooldown after the LAST attempt, so the second run
+ *    gets the same time to work as the first;
+ *  - `alertNow` marks a row whose next decision would fall too close to (or
+ *    after) the moment the checklist stops looking at the show. It alerts on
+ *    this pass, alongside any attempt, instead of being dropped in silence.
+ * A window already closed (a --show run by hand) sets no deadline.
+ */
+function planBeforeAlert(remediation, decision, { nowMs, cooldownMs }) {
+  const recent = decision.recentAttempts;
+  let { action, waitMs } = decision;
+  if (action === 'alert') {
+    const left = cooldownMs - (nowMs - new Date(recent[recent.length - 1].at).getTime());
+    if (left > 0) { action = 'wait'; waitMs = left; } else action = 'escalate';
+  }
+  const closesAt = remediation.windowClosesAt;
+  const nextDecisionAt = nowMs + (action === 'wait' ? waitMs : cooldownMs);
+  const alertNow = action !== 'escalate' && closesAt != null && closesAt > nowMs
+    && closesAt - nextDecisionAt < LAST_PASS_MARGIN_MS;
+  return { remediation, action, ...(waitMs != null ? { waitMs } : {}), attempts: recent.length, ...(alertNow ? { alertNow } : {}) };
+}
+
 /**
  * Decide what to do with each collected remediation.
  *
@@ -282,6 +321,10 @@ function planRemediations(remediations, attemptsByKey, now, opts = {}) {
       return { remediation, action: 'give-up', attempts: reachedTarget };
     }
 
+    if (remediation.exhaustedAlert) {
+      const wide = decideRequeueAction(attempts, now, { cooldownMs, maxAttempts, windowMs: Math.max(windowMs, ALERT_ATTEMPT_WINDOW_MS) });
+      return planBeforeAlert(remediation, wide, { nowMs, cooldownMs });
+    }
     const decision = decideRequeueAction(attempts, now, { cooldownMs, maxAttempts, windowMs });
     return {
       remediation,
@@ -291,8 +334,51 @@ function planRemediations(remediations, attemptsByKey, now, opts = {}) {
       action: decision.action === 'alert' ? 'escalate' : decision.action,
       ...(decision.waitMs != null ? { waitMs: decision.waitMs } : {}),
       attempts: decision.recentAttempts.length,
+      ...(remediation.quietWhenExhausted ? { reached: decision.recentAttempts.filter(a => a.ok).length } : {}),
     };
   });
+}
+
+/**
+ * Group due workflow remediations that can share one run (BRO-9542): same
+ * workflow, same `batchInput`, same other inputs. Without this, three shows
+ * flagged together make three dispatches, and a target workflow with a
+ * concurrency group cancels all but the running and the newest one.
+ *
+ * At most MAX_BATCH_SIZE specs share a run, so one run stays well inside the
+ * target's time limit; the rest are not attempted and stay due for the next pass.
+ *
+ * @param {Array<Object>} planned - from planRemediations()
+ * @returns {Map<Object, {inputs: Object}|{skip: 'waited'|'failed', why: string}>}
+ *   members of one batch share the same `inputs` object. Unbatched specs are absent.
+ */
+const MAX_BATCH_SIZE = 8;
+function batchDispatchInputs(planned) {
+  const groups = new Map();
+  const out = new Map();
+  for (const { remediation: r, action } of planned || []) {
+    if (action !== 'dispatch' || r.kind !== 'workflow' || !r.batchInput) continue;
+    const { [r.batchInput]: raw, ...rest } = r.inputs || {};
+    const value = String(raw ?? '').trim();
+    if (!value) {
+      out.set(r, { skip: 'failed', why: `batch input "${r.batchInput}" is empty` });
+      continue;
+    }
+    const groupKey = JSON.stringify([r.workflow, r.batchInput, rest]);
+    if (!groups.has(groupKey)) groups.set(groupKey, { rest, batchInput: r.batchInput, values: [], members: [] });
+    const g = groups.get(groupKey);
+    if (g.members.length >= MAX_BATCH_SIZE) {
+      out.set(r, { skip: 'waited', why: `batch full (${MAX_BATCH_SIZE}), left for the next pass` });
+      continue;
+    }
+    g.values.push(value);
+    g.members.push(r);
+  }
+  for (const g of groups.values()) {
+    const inputs = { ...g.rest, [g.batchInput]: g.values.join(',') };
+    for (const r of g.members) out.set(r, { inputs });
+  }
+  return out;
 }
 
 /**
@@ -318,8 +404,53 @@ async function executeRemediations(planned, deps) {
   // scanned nothing.
   const stats = { considered: 0, dispatched: 0, waited: 0, escalated: 0, alerted: 0, suppressed: 0, failed: 0, killed: 0, gaveUp: 0, retired: 0 };
   const at = (now || new Date()).toISOString();
+  const batchInputs = batchDispatchInputs(planned);
+  const batchResults = new Map(); // merged inputs object -> dispatch result
 
-  for (const { remediation, action, waitMs, attempts } of planned || []) {
+  // Tell the owner ONCE (routeAlert dedups on conditionKey) that auto-
+  // remediation did not fix this, rather than silently retrying forever or
+  // silently stopping — the "write-only" failure mode of #689/#690.
+  const escalate = async (remediation, base, attempts, reached = attempts) => {
+    // Quiet only once a retry really ran: attempts that all failed to dispatch are our fault, so they still alert.
+    if (remediation.quietWhenExhausted && reached > 0) {
+      stats.suppressed++;
+      appendLedger({ ...base, action: 'suppressed', why: 'quietWhenExhausted: this check can fail normally, nothing to report', attempts });
+      return;
+    }
+    let routed = null;
+    try {
+      routed = await routeAlert({
+        // A quiet spec only gets here when no retry could start. That is a different condition with its own key:
+        // check-alert-condition-absent.js replays the exhausted key and would call this one fixed.
+        conditionKey: `opening-night-remediation-${remediation.quietWhenExhausted ? 'undispatched' : 'exhausted'}-${remediation.key}`,
+        title: `Auto-remediation gave up on ${remediation.showId}`,
+        description: `${remediation.checkName || 'check'} keeps failing after ${attempts} automatic attempt(s) in 24h. Remaining fix: ${remediation.workflow || remediation.kind} ${JSON.stringify(remediation.inputs || {})}`,
+        severity: 'warning',
+        ...(remediation.exhaustedAlert || {}),
+        disposition: 'digest',
+      });
+    } catch (err) {
+      appendLedger({ ...base, action: 'failed', why: `escalation alert threw: ${err?.message || String(err)}` });
+      stats.failed++;
+      return;
+    }
+    // Same distinction the kind:'alert' branch below makes, for the same
+    // reason: routeAlert returns {action:'silent'} when its own conditionKey
+    // cooldown suppressed the notification, and an hourly cron will hit that
+    // branch every hour for a single incident. Counting those as 'escalated'
+    // made the stat read "the owner was told 23 times" when the owner was
+    // told once (task #389, observed on
+    // critic-consensus:death-note-the-musical-west-end-2026).
+    if (routed?.action === 'silent') {
+      stats.suppressed++;
+      appendLedger({ ...base, action: 'suppressed', why: 'escalation alert-router cooldown', attempts });
+    } else {
+      stats.escalated++;
+      appendLedger({ ...base, action: 'escalated', attempts, routed: routed?.action || null });
+    }
+  };
+
+  for (const { remediation, action, waitMs, attempts, reached, alertNow } of planned || []) {
     stats.considered++;
     const base = {
       at,
@@ -364,41 +495,12 @@ async function executeRemediations(planned, deps) {
     if (action === 'wait') {
       stats.waited++;
       appendLedger({ ...base, action: 'waited', waitMs, attempts });
+      if (alertNow) await escalate(remediation, base, attempts);
       continue;
     }
 
     if (action === 'escalate') {
-      // Budget spent. Tell the owner ONCE (routeAlert dedups on conditionKey)
-      // that auto-remediation gave up, rather than silently retrying forever
-      // or silently stopping — the "write-only" failure mode of #689/#690.
-      let routed = null;
-      try {
-        routed = await routeAlert({
-          conditionKey: `opening-night-remediation-exhausted-${remediation.key}`,
-          title: `Auto-remediation gave up on ${remediation.showId}`,
-          description: `${remediation.checkName || 'check'} keeps failing after ${attempts} automatic attempt(s) in 24h. Remaining fix: ${remediation.workflow || remediation.kind} ${JSON.stringify(remediation.inputs || {})}`,
-          severity: 'warning',
-          disposition: 'digest',
-        });
-      } catch (err) {
-        appendLedger({ ...base, action: 'failed', why: `escalation alert threw: ${err?.message || String(err)}` });
-        stats.failed++;
-        continue;
-      }
-      // Same distinction the kind:'alert' branch below makes, for the same
-      // reason: routeAlert returns {action:'silent'} when its own conditionKey
-      // cooldown suppressed the notification, and an hourly cron will hit that
-      // branch every hour for a single incident. Counting those as 'escalated'
-      // made the stat read "the owner was told 23 times" when the owner was
-      // told once (task #389, observed on
-      // critic-consensus:death-note-the-musical-west-end-2026).
-      if (routed?.action === 'silent') {
-        stats.suppressed++;
-        appendLedger({ ...base, action: 'suppressed', why: 'escalation alert-router cooldown', attempts });
-      } else {
-        stats.escalated++;
-        appendLedger({ ...base, action: 'escalated', attempts, routed: routed?.action || null });
-      }
+      await escalate(remediation, base, attempts, reached);
       continue;
     }
 
@@ -437,19 +539,31 @@ async function executeRemediations(planned, deps) {
     }
 
     // kind === 'workflow'
-    let result;
-    try {
-      result = await dispatchWorkflow(remediation.workflow, remediation.inputs || {});
-    } catch (err) {
-      result = { ok: false, error: err?.message || String(err) };
+    // A batch dispatches once; every member gets its own ledger line.
+    const batch = batchInputs.get(remediation);
+    if (batch?.skip) {
+      stats[batch.skip]++;
+      appendLedger({ ...base, action: batch.skip, workflow: remediation.workflow, why: batch.why, attempts });
+      if (alertNow) await escalate(remediation, base, attempts);
+      continue;
+    }
+    const inputs = batch?.inputs || remediation.inputs || {};
+    let result = batchResults.get(inputs);
+    if (!batchResults.has(inputs)) {
+      try {
+        result = await dispatchWorkflow(remediation.workflow, inputs);
+      } catch (err) {
+        result = { ok: false, error: err?.message || String(err) };
+      }
+      batchResults.set(inputs, result);
     }
     if (result && result.ok) {
       stats.dispatched++;
-      appendLedger({ ...base, action: 'dispatched', workflow: remediation.workflow, inputs: remediation.inputs || {} });
+      appendLedger({ ...base, action: 'dispatched', workflow: remediation.workflow, inputs });
     } else {
       stats.failed++;
       const why = result?.error || 'unknown dispatch failure';
-      appendLedger({ ...base, action: 'failed', workflow: remediation.workflow, inputs: remediation.inputs || {}, why });
+      appendLedger({ ...base, action: 'failed', workflow: remediation.workflow, inputs, why });
       // Surface in the Actions log. 'no-token' means the whole self-healing
       // layer is inert while detection keeps reporting normally (the
       // vacuous-gate shape, BRO-2872), so it is an ::error:: annotation; any
@@ -458,6 +572,7 @@ async function executeRemediations(planned, deps) {
       const level = why === 'no-token' ? 'error' : 'warning';
       console.error(`::${level}::opening-night remediation failed to dispatch ${remediation.workflow} for ${remediation.showId}: ${why}`);
     }
+    if (alertNow) await escalate(remediation, base, attempts);
   }
 
   return stats;
@@ -579,6 +694,8 @@ module.exports = {
   readAttempts,
   readGiveUps,
   planRemediations,
+  batchDispatchInputs,
+  MAX_BATCH_SIZE,
   executeRemediations,
   findAbandonedRemediations,
   dispatchWorkflow,

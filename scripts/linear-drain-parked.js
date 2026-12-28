@@ -509,6 +509,8 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   }
 
   const alreadyAttempted = recentlyAttempted(effectiveLedgerEntries);
+  // BRO-10086: the lane now runs from the watchdog too; read comments only for cards it can take.
+  if (macLane) issues = issues.filter((iss) => iss && require('./lib/mac-only-marker.js').isMacOnlyCard(iss));
   issues = await fetchDrainIssuesWithComments(issues, {
     getIssue: deps.getIssue, alreadyAttempted, log,
   });
@@ -616,6 +618,10 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     if (dryRun) {
       log(`[linear-drain-parked] DRY RUN would dispatch ${issue.identifier}: ${issue.title}`);
       continue;
+    }
+    if (deps.isCancelled && deps.isCancelled()) { // BRO-10086: the watchdog stopped waiting for this run
+      log('[linear-drain-parked] the caller gave up on this run, nothing more is dispatched');
+      break;
     }
     if (budget <= 0) {
       log(`[linear-drain-parked] dispatch budget exhausted this run — ${issue.identifier} stays queued for a future run`);

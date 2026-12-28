@@ -55,12 +55,10 @@ jobs:
     name: Find tests that pass today and fail by calendar
     if: ${{ vars.TIME_BOMB_AUDIT_DISABLED != 'true' }}
     runs-on: ubuntu-latest
-    # Each of the 3 manifests test.yml's own "Unit Tests" job runs once (~4-6
-    # min job-level budget, see test.yml:3169) runs TWICE here (baseline +
-    # shifted clock) — call it ~15 min of test time plus checkout/install/
-    # core-data overhead. 30 gives real headroom without masking a genuine
-    # hang as a false pass.
-    timeout-minutes: 30
+    # Each of the 3 manifests runs TWICE here (baseline + shifted clock), unsharded.
+    # The unit manifest alone took 17 min per pass on 2026-12-21 (3,326 files), so
+    # the old 30-minute limit cut off every run for a month (BRO-9840).
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

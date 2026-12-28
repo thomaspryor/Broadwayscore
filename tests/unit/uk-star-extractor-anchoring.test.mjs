@@ -89,3 +89,23 @@ describe('The Recs: self-confirming verdict line beats a headline star run', () 
     assert.equal(extractUKStarRating('', 'Article ★★★★ body. Related: Other Show ★★ 2 stars', 'X').originalScore, '4/5 stars');
   });
 });
+
+test('BRO-10032: a Stage review with no star of its own does not read the first "More Reviews" card', () => {
+  const star = (n) => '<img src="/19stageStar.svg" />'.repeat(n) + '<img src="/19stageNoStar.svg" />'.repeat(5 - n);
+  const card = `<h2 class="aos-ArticleTitle"><a href="/reviews/panto">A Christmas Carol: The Panto review</a></h2><div class="aos-ArticleMetaData"><span class="aos-ArticleLocation aos-NM">Watford Palace Theatre</span></div><div class="aos-StarRating aos-FL">${star(2)}</div>`;
+  const noVenue = card.replace(/<span class="aos-ArticleLocation[\s\S]*?<\/span>/, '');
+  assert.equal(extractScore(`<h1 class="aos-ArticleTitle">Old Times</h1><p>Body</p>${noVenue}`, '', 'thestage', 'Old Times'), null);
+  const own = `<h1 class="aos-ArticleTitle">Old Times</h1><span class="aos-ArticleLocation">Harold Pinter Theatre</span><div class="aos-StarRating aos-FL100">${star(4)}</div>`;
+  assert.equal(extractScore(`<h1 class="aos-ArticleTitle">Old Times</h1><p>Body</p><h3>More Reviews</h3>${card}`, '', 'thestage', 'Old Times'), null);
+  assert.equal(extractScore(`${own}<p>Body</p><h3>More Reviews</h3>${card}`, '', 'thestage', 'Old Times').originalScore, '4/5 stars');
+});
+
+test('BRO-10032: All That Dazzles reads its printed one star, never a related post in the page data', () => {
+  const related = '<script>{"excerpt":"⭐️⭐️⭐️⭐️⭐️ A wonderful evening"}</script>';
+  assert.equal(extractScore(`<p>Review by Daz Gale</p><p><span>⭐️</span></p>${related}`, '', 'all-that-dazzles-uk', 'Opening Night').originalScore, '1/5');
+  assert.equal(extractScore('<p><span>⭐️</span></p><aside>Other show ⭐️⭐️⭐️⭐️⭐️</aside>', '', 'all-that-dazzles-uk', 'Opening Night').originalScore, '1/5');
+  for (const html of ['<p><span>★</span><span>★</span><span>★</span></p>', '<p>Text</p><a href="/fav">★</a>']) {
+    assert.equal(extractScore(html, '', 'all-that-dazzles-uk', 'Opening Night'), null);
+  }
+  assert.equal(extractScore(`<p>No verdict here</p>${related}`, '', 'all-that-dazzles-uk', 'Opening Night'), null);
+});

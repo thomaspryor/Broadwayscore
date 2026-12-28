@@ -91,7 +91,10 @@ function mayShortCircuitCollected(data, { isTruncated, hasGarbageText, datelessD
       : false;
   }
   if (completeSkip && !isTruncated && !hasGarbageText && !datelessDateRetry) return true;
-  if (scoredSkip && !isTruncated) return true;
+  // BRO-10005: a score can come from an excerpt while fullText holds a wall.
+  // Honour the caller's garbage detection just as the complete-text branch does;
+  // the normal failure ledger still decides whether a new fetch is allowed.
+  if (scoredSkip && !isTruncated && !hasGarbageText) return true;
   return false;
 }
 

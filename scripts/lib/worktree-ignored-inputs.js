@@ -24,6 +24,9 @@
  *     reported back by name so the GC log records what was discarded. A copy a
  *     session edited later (e.g. append-season-payback-history.ts) keeps it,
  *   - a regular file byte-identical to the same path in the main checkout,
+ *   - an .env / .env.local whose every line is still in the main checkout's
+ *     copy (BRO-9646: main had gained lines since, so 13 merged app worktrees
+ *     were kept from Aug to Dec over settings that existed in main),
  *   - a directory whose whole tree is only directories and symlinks, and a
  *     top-level data/*.json whose exact bytes are committed on origin/main of
  *     the core-data clone (BRO-9627; both probed only for entries nothing
@@ -37,7 +40,7 @@
  *     No semantic matching (URLs, "empty stub"): a stub can carry ratings or
  *     protected-field edits that its upstream twin lacks.
  * Anything else (data/finances/, a non-empty data/review-texts/ copy that may
- * hold unpushed review edits, a differing .env, a nested repo) keeps the
+ * hold unpushed review edits, an .env line main lacks, a nested repo) keeps the
  * worktree.
  *
  * Built from a census of every ignored entry in all 92 worktrees on the Mac
@@ -67,11 +70,16 @@ const DISPOSABLE_PATTERNS = [
   /^\.expo\/$/,
   /^dist\/$/,
   /^(test-results|playwright-report)\/$/,
-  /^\.claude\/visual-qa\/$/,
+  // Prefix, not the bare folder: once a screenshot in it is tracked, git lists
+  // the ignored files there one by one (last-satisfied pinned BRO-9137, BRO-9646).
+  /^\.claude\/visual-qa\//,
   /(^|\/)\.cache\/$/,
   /(^|\/)__pycache__\/$/,
   /^(tsconfig\.tsbuildinfo|next-env\.d\.ts|expo-env\.d\.ts)$/,
   /^data\/site-image-versions\.json$/, // rewritten by next.config.js on every build/dev start
+  // BRO-9646: minified copies runtime-json/index.js rewrites on every build;
+  // they pinned the landed BRO-9872 worktree (6 GB) on 2026-12-24.
+  /^data\/runtime\/$/,
   /^data\/audit\/[^/].*[^/]$/, // ignored audit ledgers/logs (same class is_safe_dirty allows)
   // BRO-9156: Linear API usage diagnostics. linear-usage-ledger.js now writes
   // only to the MAIN checkout; worktree copies are pre-anchoring leftovers.
@@ -97,6 +105,7 @@ const PREBUILD_OUTPUTS = {
   'data/cast-manifest.json': 'scripts/build-cast-manifest.js',
   'data/coverage-floor-snapshot.json': 'scripts/build-coverage-floor-snapshot.js',
   'data/show-refresh-manifest.json': 'scripts/run-show-refresh-manifest.js',
+  'data/site-shell-snapshot.json': 'scripts/lib/site-shell/run-site-shell-snapshot.js',
   'public/data/show-lookup.json': 'scripts/generate-show-lookup.js',
   'public/data/diary-lookup.json': 'scripts/generate-diary-data.js',
   'public/data/related-shows-mobile.json': 'scripts/generate-related-shows-mobile.js',
@@ -107,12 +116,14 @@ const PREBUILD_OUTPUTS = {
   'public/data/gold/': 'scripts/generate-mobile-collections.js',
   'public/data/theaters/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 1
   'public/data/follow-membership.json': 'scripts/generate-follow-membership.js', // BRO-9678
+  'public/data/follow-people/': 'scripts/generate-follow-membership.js', // BRO-9678
   'public/data/tours/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 1
   'public/data/biz/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
   'public/data/people-index/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
   'public/data/awards/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
   'public/data/critics-index/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
   'public/data/cast-changes/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
+  'public/data/whats-playing/': 'scripts/generate-mobile-collections.js', // BRO-9637
   'public/data/stats-shows.json': 'scripts/generate-stats-shows.js',
   // Overwritten whole from the TRACKED data/show-schedules*.json; nothing else writes them.
   'public/data/show-schedules.json': 'scripts/generate-show-schedules-mobile.js',
@@ -133,8 +144,8 @@ const PREBUILD_OUTPUTS = {
 /**
  * Pure verdict for one entry.
  * @param {string} entry path as printed by `git ls-files --others --ignored --directory`
- * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, untouchedSinceSetup?:boolean, holdsNoFiles?:boolean, committedUpstream?:boolean, heldElsewhere?:boolean}} facts
- * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|'holds-no-files'|'committed-upstream'|'held-elsewhere'|null} null = must keep
+ * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, envLinesInMain?:boolean, untouchedSinceSetup?:boolean, holdsNoFiles?:boolean, committedUpstream?:boolean, heldElsewhere?:boolean}} facts
+ * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|'env-lines-in-main'|'holds-no-files'|'committed-upstream'|'held-elsewhere'|null} null = must keep
  */
 function classifyIgnoredEntry(entry, facts = {}) {
   const e = String(entry || '');
@@ -146,11 +157,14 @@ function classifyIgnoredEntry(entry, facts = {}) {
   const m = /^data\/([^/]+)$/.exec(e);
   if (m && SETUP_COPIED_DATA_FILES.has(m[1]) && (facts.identicalToMain || facts.untouchedSinceSetup)) return 'setup-copy';
   if (facts.identicalToMain) return 'identical-to-main';
+  if (facts.envLinesInMain && ENV_FILE_RE.test(e)) return 'env-lines-in-main';
   if (facts.holdsNoFiles) return 'holds-no-files';
   if (facts.committedUpstream && CORE_DATA_FILE_RE.test(e)) return 'committed-upstream';
   if (facts.heldElsewhere) return 'held-elsewhere';
   return null;
 }
+
+const ENV_FILE_RE = /^\.env(?:\.local)?$/;
 
 // Top-level core data only: never data/finances/, data/review-texts/ etc.
 const CORE_DATA_FILE_RE = /^data\/[^/]+\.json$/;
@@ -191,6 +205,25 @@ function sameBytes(a, b) {
   } catch { return false; }
 }
 
+// One whole setting (or comment) on one line. Anything that could continue onto
+// the next line (a stray or escaped quote, any backslash) is refused, because
+// comparing such a file line by line would prove nothing.
+const PLAIN = '[^"\'`\\\\]*';
+const WHOLE_ENV_LINE_RE = new RegExp(`^(?:\\s*#.*|(?:export )?[A-Za-z_]\\w*=(?:${PLAIN}|"${PLAIN}"${PLAIN}|'${PLAIN}'${PLAIN}))$`);
+const isWholeEnvLine = (line) => WHOLE_ENV_LINE_RE.test(line);
+
+/** I/O: true iff env file `a` is only one-line settings and `b` has each line verbatim. Values are never logged. */
+function linesHeldIn(a, b) {
+  try {
+    const lines = (f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => l !== '');
+    const mine = lines(a);
+    const theirs = lines(b);
+    if (![...mine, ...theirs].every(isWholeEnvLine)) return false;
+    const held = new Set(theirs);
+    return mine.every((l) => held.has(l));
+  } catch { return false; }
+}
+
 /** I/O: gather facts for each ignored entry of worktree `wt`. */
 function gatherIgnoredInputs(wt, mainCheckout) {
   let setupDoneMs = null;
@@ -213,6 +246,7 @@ function gatherIgnoredInputs(wt, mainCheckout) {
       try { facts.isEmptyDir = fs.readdirSync(abs).length === 0; } catch { facts.isEmptyDir = false; }
     } else if (st.isFile() && mainCheckout) {
       facts.identicalToMain = sameBytes(abs, path.join(mainCheckout, entry));
+      if (!facts.identicalToMain && ENV_FILE_RE.test(entry)) facts.envLinesInMain = linesHeldIn(abs, path.join(mainCheckout, entry));
     }
     if (st.isFile() && setupDoneMs !== null) {
       facts.untouchedSinceSetup = st.mtimeMs <= setupDoneMs + SETUP_SLACK_MS && st.mtimeMs >= setupDoneMs - SETUP_RUN_WINDOW_MS;

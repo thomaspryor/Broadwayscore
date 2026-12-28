@@ -39,6 +39,7 @@ const { MONTHLY_RESEARCH_CAP_USD } = require('./lib/research-cost');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
 const { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts, skipCompletedThisBatch, markCompletedThisBatch } = require('./lib/commercial-gap-targets');
 const nowIso = () => new Date().toISOString();
+const { liveRests, completedRest, resting, parseSweepProgress, writeSweepJson } = require('./lib/commercial-sweep-rest');
 const { researchGapGemini, mergeSecondResearcher, needsSecondResearcher } = require('./lib/commercial-gemini-gap-research');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
 const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim, markSelfReferenced } = require('./lib/commercial-apply-gate');
@@ -575,6 +576,21 @@ async function main() {
     commercial = { shows: {} };
   }
   const commShows = commercial.shows || {};
+  // The 48h batch and a 30-day rest have separate clocks. Only a finished
+  // last attempt can leave a rest, never an invoice or pending row alone.
+  let progress;
+  try {
+    progress = parseSweepProgress(fs.readFileSync(PROGRESS_PATH, 'utf8'));
+  } catch (e) {
+    // A missing checkpoint means a fresh run. Refuse a damaged checkpoint
+    // before clearing the queue or paying for work it may already record.
+    // --out is independent of the shared batch and never updates its state.
+    if (!OUT_PATH && e.code !== 'ENOENT') throw e;
+    progress = { completed: [], startedAt: new Date().toISOString() };
+  }
+  const rests = liveRests(progress, nowIso());
+  // Keep the validated 30-day receipts even when the 48-hour batch resets.
+  progress.backlogRests = rests;
 
   // Determine which shows to research
   let targetSlugs = [];
@@ -762,18 +778,25 @@ async function main() {
     return false;
   });
 
+  // Do not spend a slot on a completed third try whose private push failed.
+  // Never use this fallback for a named, manual, lifecycle or gap request.
+  const backlog = slug => process.env.GITHUB_EVENT_NAME === 'schedule'
+    && ALL_TBD && !GAPS && !SHOW_LIST && !FORCE && !HOLD_ALL && !OUT_PATH
+    && !queuedSlugs.includes(slug) && !sixMonthSlugs.includes(slug) && !backfillSlugSet.has(slug);
+  if (rests.length) {
+    targetSlugs = targetSlugs.filter(slug => !backlog(slug)
+      || !resting(showBySlug[slug], commShows[slug], rests, monthCostLog, nowIso()));
+  }
+
   // Limit to max shows. Queued shows cut by the limit go back on the queue (it was cleared above), so a small
   // daily run (--gaps --queue --max-shows=1) does not drop the rest of a queue burst.
   // Shows finished earlier in this 48h batch are skipped in the loop below; drop them first in --gaps mode so
   // they do not take the run's only slot (same expiry rule as the progress load below).
   if (GAPS && !OUT_PATH) {
-    try {
-      const p = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
-      const anchor = p.startedAt || p.lastRunAt;
-      if (anchor && Date.now() - new Date(anchor).getTime() <= 48 * 3_600_000 && Array.isArray(p.completed)) {
-        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !skipCompletedThisBatch(s, p, { named: namedSlugSet.has(s), force: FORCE }));
-      }
-    } catch (e) { /* no progress file: nothing done this batch */ }
+    const anchor = progress.startedAt || progress.lastRunAt;
+    if (anchor && Date.now() - new Date(anchor).getTime() <= 48 * 3_600_000 && Array.isArray(progress.completed)) {
+      targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !skipCompletedThisBatch(s, progress, { named: namedSlugSet.has(s), force: FORCE }));
+    }
   }
   const cutQueued = targetSlugs.slice(MAX_SHOWS).filter(s => queuedSlugs.includes(s));
   targetSlugs = targetSlugs.slice(0, MAX_SHOWS);
@@ -812,7 +835,7 @@ async function main() {
   const flushCostLog = () => {
     if (DRY_RUN || costLog.length <= costLogFlushed) return;
     const existingLog = readCostLog(COST_LOG_PATH);
-    fs.writeFileSync(COST_LOG_PATH, JSON.stringify([...existingLog, ...costLog.slice(costLogFlushed)], null, 2) + '\n');
+    writeSweepJson(COST_LOG_PATH, [...existingLog, ...costLog.slice(costLogFlushed)]);
     costLogFlushed = costLog.length;
   };
   let totalCost = 0;
@@ -820,13 +843,6 @@ async function main() {
   let weeklySpend = currentWeeklySpend;
   let researchedCount = 0;
 
-  // Load progress for resume capability
-  let progress;
-  try {
-    progress = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
-  } catch (e) {
-    progress = { completed: [], startedAt: new Date().toISOString() };
-  }
   // progress.completed is a within-batch resume checkpoint, not a permanent
   // done-list. A "batch" = one Saturday run plus any timed-out retries in the
   // following 48h. Without this expiry the list accumulates forever (89 slugs
@@ -842,7 +858,7 @@ async function main() {
   const batchAnchor = progress.startedAt || progress.lastRunAt;
   if (batchAnchor && Date.now() - new Date(batchAnchor).getTime() > 48 * 3_600_000) {
     console.log(`Resetting batch progress (batch started ${batchAnchor}, >48h old, ${(progress.completed || []).length} completed slugs cleared)`);
-    progress = { completed: [], startedAt: new Date().toISOString() };
+    progress = { completed: [], startedAt: new Date().toISOString(), backlogRests: rests };
   }
   if (!Array.isArray(progress.completed)) progress.completed = [];
   if (!progress.startedAt) progress.startedAt = new Date().toISOString();
@@ -901,7 +917,7 @@ async function main() {
         pending.shows[slug] = carryHumanReviewHold(pending.shows[slug], row);
         pending.generatedAt = row.researchedAt;
         if (!DRY_RUN) {
-          fs.writeFileSync(PENDING_PATH, JSON.stringify(pending, null, 2) + '\n');
+          writeSweepJson(PENDING_PATH, pending);
           // Complete only after the pending write succeeds. Deferred/failed
           // requests remain queued even when the legacy queue is consumed.
           const queue = JSON.parse(fs.readFileSync(QUEUE_PATH, 'utf8'));
@@ -976,7 +992,7 @@ async function main() {
       weeklySpend = recordSpend(cost);
       researchedCount++;
 
-      costLog.push({
+      const primaryCharge = {
         slug,
         model: MODEL,
         cost,
@@ -985,7 +1001,8 @@ async function main() {
         searches: searchCount,
         status,
         timestamp: new Date().toISOString(),
-      });
+      };
+      costLog.push(primaryCharge);
 
       console.log(`    ${searchCount} web searches, $${cost.toFixed(4)}, status: ${status}`);
 
@@ -1044,7 +1061,7 @@ async function main() {
             notes: 'Backfill research found no usable commercial data. Delete this row to allow another research pass.',
           }, priorPending, { reset: FORCE });
           pending.generatedAt = new Date().toISOString();
-          if (!DRY_RUN) fs.writeFileSync(PENDING_PATH, JSON.stringify(pending, null, 2) + '\n');
+          if (!DRY_RUN) writeSweepJson(PENDING_PATH, pending);
           console.log(`    Backfill: no data, recorded on the pending row (attempt ${pending.shows[slug].researchAttempts}) so the weekly sweep skips it`);
         }
         continue;
@@ -1166,8 +1183,10 @@ async function main() {
       // Update research tracking in commercial.json AFTER successful write
       // Only increment after confirmed file write (per plan: increment after success AND confirmed write)
       if (!DRY_RUN) {
-        fs.writeFileSync(PENDING_PATH, JSON.stringify(pending, null, 2) + '\n');
+        writeSweepJson(PENDING_PATH, pending);
       }
+      const before = existingEntry && { designation: existingEntry.designation,
+        researchAttempts: existingEntry.researchAttempts, lastResearchedAt: existingEntry.lastResearchedAt };
       if (!DRY_RUN && !isBackfill) {
         // Now increment attempt counter in commercial.json — mutate the SAME
         // `commercial` object loaded via loadCommercial() above (not a fresh
@@ -1190,7 +1209,11 @@ async function main() {
       // Checkpoint progress
       markCompletedThisBatch(progress, slug);
       if (!DRY_RUN) {
-        fs.writeFileSync(PROGRESS_PATH, JSON.stringify(progress, null, 2) + '\n');
+        const rest = backlog(slug) && !isBackfill && completedRest(show, before, commercial.shows[slug],
+          pending.shows[slug], primaryCharge, progress.completedAt[slug]);
+        if (rest) progress.backlogRests = [...progress.backlogRests.filter(r => r.slug !== slug), rest];
+        writeSweepJson(PROGRESS_PATH, progress);
+        if (rest) primaryCharge.backlogSavedAt = rest.at;
       }
 
     } catch (e) {
@@ -1214,13 +1237,14 @@ async function main() {
   // Dropping it (the prior bug) made expiry fall back to lastRunAt, which this
   // very write refreshes every run, so the batch never expired.
   if (!DRY_RUN && researchedCount > 0) {
-    fs.writeFileSync(PROGRESS_PATH, JSON.stringify({
+    writeSweepJson(PROGRESS_PATH, {
       completed: progress.completed,
       completedAt: progress.completedAt || {},
+      backlogRests: progress.backlogRests,
       startedAt: progress.startedAt,
       lastRunAt: new Date().toISOString(),
       lastRunShows: researchedCount,
-    }, null, 2) + '\n');
+    });
   }
 
   // Summary

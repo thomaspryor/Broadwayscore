@@ -39,7 +39,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { getMarketSearchKeyword } = require('./lib/market-label');
 const { todaytixMarket, todaytixSearchUrl, extractTodaytixShowLink, todaytixSerpQuery, todaytixShowUrl } = require('./lib/todaytix-market');
 const { unconfirmedArtReason } = require('./lib/unconfirmed-art-policy');
-const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
+const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, clearStockPhotos, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
 const { findContentOwner } = require('./lib/duplicate-images');
 const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('./lib/no-reliable-art');
 const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
@@ -3405,6 +3405,10 @@ async function main() {
   });
   const results = await processShowsConcurrently(shows, apiLookup, todayTixIds, badImagesOnly, concurrency, verifyCtx, saveShowsData, maxRuntimeMin);
 
+  // Before the thumbnail fallback below, so a cleared thumbnail is remade from the show's real poster.
+  const stockCleared = dryRunMode ? [] : clearStockPhotos(shows, imageSourcesForApply || {});
+  for (const r of stockCleared) console.log(`   ✗ Cleared ${r.id}.${r.format}: stock-photo preview (${r.source.slice(0, 90)})`);
+
   // Post-fetch duplicate image audit: byte-identical files on unrelated,
   // unlinked shows (scripts/lib/duplicate-images.js, BRO-4393; validate-data
   // warns on the same groups). NEVER null images here: a wrong image is better
@@ -3473,7 +3477,7 @@ async function main() {
 
   // Final save (skip in dry-run mode)
   // BRO-5022: noReliableArt markers are written even when no show got art.
-  if ((results.success.length > 0 || verifyCtx?.noArtChanged > 0) && !dryRunMode) {
+  if ((results.success.length > 0 || verifyCtx?.noArtChanged > 0 || stockCleared.length > 0) && !dryRunMode) {
     saveShowsData();
   }
 

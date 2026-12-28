@@ -110,6 +110,17 @@ function skeleton(ts, sf, env = process.env) {
   // the normal shape when the callee just became async (BRO-8056 p2), and the visual-qa verdict still has to pass.
   const CLS_ATTR = /^(className|class|style)$/;
   const upParens = (x) => { while (x.parent && ts.isParenthesizedExpression(x.parent)) x = x.parent; return x; };
+  // An extra boolean identifier on an existing disabled OR condition is a control guard.
+  // Mark only the OR wrapper and its added identifier insertable: the original condition,
+  // attribute and element must still match, and calls or changes to other props stay design.
+  const disabledGuardPart = (n) => {
+    let b = ts.isBinaryExpression(n) ? n : n.parent;
+    if (!b || !ts.isBinaryExpression(b) || b.operatorToken.kind !== K.BarBarToken || !ts.isIdentifier(b.right)) return false;
+    if (n !== b && n !== b.operatorToken && n !== b.right) return false;
+    let x = b;
+    while (x.parent && (ts.isParenthesizedExpression(x.parent) || (ts.isBinaryExpression(x.parent) && x.parent.operatorToken.kind === K.BarBarToken && x.parent.left === x))) x = x.parent;
+    return !!(x.parent && ts.isJsxExpression(x.parent) && x.parent.parent && ts.isJsxAttribute(x.parent.parent) && x.parent.parent.name.getText(sf) === 'disabled');
+  };
   const decidesDrawing = (x) => {
     const e = upParens(x), p = e.parent;
     if (!p) return false;
@@ -201,13 +212,19 @@ function skeleton(ts, sf, env = process.env) {
   // href/to on a plain <a> or next/link's Link only (a custom component may derive an active class from href).
   const safeHrefAttr = (a) => /^(href|to)$/.test(a.name.getText(sf)) && (() => { const t = a.parent.parent.tagName.getText(sf); return t === 'a' || linkNames.has(t); })();
   const strip = (e) => { while (e && ts.isParenthesizedExpression(e)) e = e.expression; return e; };
-  // A typeof comparison's literal is a type name, not visible copy. Limit this to quiet code;
-  // state calls, DOM writes and JSX still record their enclosing expressions in full.
-  const typeofComparisonLiteral = (n) => {
-    const operand = upParens(n), p = operand.parent;
-    return !!(p && ts.isBinaryExpression(p)
-      && [K.EqualsEqualsToken, K.EqualsEqualsEqualsToken, K.ExclamationEqualsToken, K.ExclamationEqualsEqualsToken].includes(p.operatorToken.kind)
-      && ts.isTypeOfExpression(strip(p.left === operand ? p.right : p.left)));
+  // BRO-9620: the 'undefined' in exactly `typeof X === 'undefined' ? null : new X(...)` is a crash guard, not copy. Nothing
+  // wider: quiet code records no conditions, so any other exempted literal can hide a change in what shows.
+  const crashGuardLiteral = (n) => {
+    const cmp = n.parent;
+    if (n.text !== 'undefined' || !cmp || !ts.isBinaryExpression(cmp) || cmp.right !== n
+      || cmp.operatorToken.kind !== K.EqualsEqualsEqualsToken || !ts.isTypeOfExpression(cmp.left) || !ts.isIdentifier(cmp.left.expression)) return false;
+    const c = cmp.parent;
+    if (!c || !ts.isConditionalExpression(c) || c.condition !== cmp) return false;
+    // Inside `try`, the old throw may have driven a catch fallback the guard now skips.
+    for (let a = c.parent; a; a = a.parent) if (ts.isTryStatement(a)) return false;
+    const off = c.whenTrue, on = c.whenFalse;
+    return (off.kind === K.NullKeyword || (ts.isIdentifier(off) && off.text === 'undefined'))
+      && ts.isNewExpression(on) && ts.isIdentifier(on.expression) && on.expression.text === cmp.left.expression.text;
   };
   // Joined literal text of a string/template/`+` chain, `${}` for an interpolation; null when a piece is not a literal.
   const flatText = (e0) => { const e = strip(e0); if (!e) return null; if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return e.text; if (ts.isTemplateExpression(e)) return e.head.text + e.templateSpans.map((sp) => '${}' + sp.literal.text).join(''); if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.PlusToken) { const l = flatText(e.left), r = flatText(e.right); return l === null || r === null ? null : l + r; } return '${}'; };
@@ -396,7 +413,7 @@ function skeleton(ts, sf, env = process.env) {
       if (ts.isExpressionStatement(n) && DOM_WRITE.test(domText(n.getText(sf)))) { out.push(`dom ${norm(n.getText(sf))}`); return; }
       if (ts.isCallExpression(n) && STATE_CALL.test(n.expression.getText(sf))) { out.push(`call ${norm(n.getText(sf))}`); return; }
       // BRO-8177: a string inside a URL builder, or one that lands in a URL/log/analytics position, draws nothing.
-      const silent = (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && typeofComparisonLiteral(n)
+      const silent = (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && crashGuardLiteral(n)
         || logicOn && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) && (urlQuiet > 0 || urlishString(n));
       if (silent) { /* not recorded; the template's ${} expressions are still visited below */ }
       else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) out.push(`"${norm(n.text)}"`);
@@ -411,11 +428,11 @@ function skeleton(ts, sf, env = process.env) {
       ts.forEachChild(n, visit);
       return;
     }
-    const insertable = insertableAwait(n) || (ts.isParenthesizedExpression(n) && insertableAwait(n.expression)) || insertableAsync(n);
-    if (insertable && awaitExemptOn) insertableIdx.add(out.length);
+    const insertable = (logicOn && disabledGuardPart(n)) || (awaitExemptOn && (insertableAwait(n) || (ts.isParenthesizedExpression(n) && insertableAwait(n.expression)) || insertableAsync(n)));
+    if (insertable) insertableIdx.add(out.length);
     out.push(K[n.kind]);
     if (ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) out.push(`op${n.operator}`);
-    if (ts.isIdentifier(n) || ts.isPrivateIdentifier(n)) out.push(n.text);
+    if (ts.isIdentifier(n) || ts.isPrivateIdentifier(n)) { if (insertable) insertableIdx.add(out.length); out.push(n.text); }
     else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) out.push(norm(n.text));
     else if (ts.isNumericLiteral(n) || ts.isBigIntLiteral(n) || ts.isRegularExpressionLiteral(n)) out.push(n.text);
     else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) out.push(norm(n.text));

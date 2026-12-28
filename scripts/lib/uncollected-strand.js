@@ -3,6 +3,17 @@
 const { datesFromDiscoveredReviews } = require('./opening-signal');
 const { toDateMs } = require('./date-utils');
 const { isUncollectableOutlet } = require('./uncollectable-outlets');
+const { isStrictlyUkUrl } = require('./market-routing');
+const { inheritingPriorRuns } = require('./cross-market-guard');
+const { findMatchingPriorRun } = require('./wrong-production-autoclear');
+const { evaluateCurrentRunCorroboration } = require('./wrong-production-corroboration');
+
+/** A flagged file published this many days before the run's first performance reviews another run (BRO-9665). */
+const OTHER_RUN_MIN_DAYS = 90;
+/** BRO-9180: a date-gate flagged file dated this many days before the first preview predates every performance. */
+const PRE_PREVIEW_MIN_DAYS = 2;
+/** ...and only when previews begin at least this many days before the opening (a recorded preview period). */
+const MIN_PREVIEW_PERIOD_DAYS = 3;
 
 /**
  * Date-independent detection of review URLs we discovered and then never fetched.
@@ -107,6 +118,16 @@ function normUrl(u) {
   return String(u || '').trim().toLowerCase().replace(/#.*$/, '').replace(/\/+$/, '');
 }
 
+// BRO-9778: the same article reached as http/https, with or without www., or with tracking
+// params (utm_*, fbclid, gclid) is one URL. Other query params stay: WordPress ?p=123 names an article.
+function looseUrlKey(u) {
+  const base = normUrl(u);
+  const m = base.match(/^(?:https?:\/\/)?(?:www\.)?([^?]*)(?:\?(.*))?$/);
+  if (!m) return base;
+  const kept = (m[2] || '').split('&').filter(p => p && !/^(?:utm_[^=]*|fbclid|gclid)(?:=|$)/.test(p));
+  return (m[1].replace(/\/+$/, '')) + (kept.length ? `?${kept.sort().join('&')}` : '');
+}
+
 /**
  * BRO-7901: a never-attempted stub whose URL is already held by ANOTHER file in
  * the same show folder that WAS attempted (fetched, judged, quarantined) is a
@@ -157,7 +178,7 @@ function duplicateHasCanonical(review, siblings) {
  * BRO-5077: a touring production (All the Devils Are Here, tour 2024) inherits
  * every Broadway-aggregator URL for the earlier NYC run; all were rejected as
  * wrongProduction (correctly) and the alarm paged for 0 usable of 5 discovered.
- * Three cases are safe to discount; the LLM-only verdict on a non-tour is NOT
+ * These cases are safe to discount; the LLM-only verdict on a non-tour is NOT
  * (it is fallible, and a wrongly flagged real review set is exactly the
  * blackout this alarm exists to catch):
  *  - the deterministic date guards (pre-window / URL date before the show's
@@ -167,6 +188,15 @@ function duplicateHasCanonical(review, siblings) {
  *    wrongProduction flag is NOT enough: real local tour reviews get that
  *    flag too and must still page when they are all that was discovered, and
  *  - on a tour only, a file the tour-integrity pass flagged uk-on-tour (BRO-7825).
+ *  - on any show, a file flagged by a date gate (never an LLM) whose own
+ *    publishDate is 90+ days before the first performance and outside every
+ *    declared prior run (BRO-9665: a 2016 review on a December 2026 return run), and
+ *  - off Broadway, the rebuild's London-outlet cross-market flag on a UK-hosted
+ *    URL. The UK host is required because a US outlet mis-stamped region
+ *    'london' gets the same note (BRO-133). Broadway is excluded: UK critics do
+ *    travel to its openings, so that flag can sit on a real review of this run.
+ *    The Guardian is excluded too: its US critics review New York under /stage.
+ *    So is a show with a declared prior run, whose UK reviews may be inherited.
  *
  * @param {object} show
  * @param {object} review
@@ -177,6 +207,10 @@ function isOtherProductionEvidence(show, review) {
   const note = [review.wrongProductionNote, review.incompleteDetail, review.contentTierReason]
     .filter(Boolean).join(' ');
   if (/pre-window date|URL date .* days before show earliest date/i.test(note)) return true;
+  if (show && show.category === 'off-broadway' && !(inheritingPriorRuns(show.priorRuns) || []).length
+    && /^Cross-market: London outlet/.test(review.wrongProductionNote || '')
+    && isStrictlyUkUrl(review.url) && !/theguardian\.com/i.test(review.url)) return true;
+  if (publishedLongBeforeRun(show, review)) return true;
   if (!show || (show.market !== 'tour' && show.category !== 'tour')) return false;
   // BRO-7825: the tour-integrity pass flags 'uk-on-tour' on a London/.uk
   // outlet, an overseas host, or UK text naming no stop of this tour, never on
@@ -193,6 +227,44 @@ function isOtherProductionEvidence(show, review) {
   if (!Number.isNaN(pub) && !Number.isNaN(open) && pub < open - 60 * 86400000) return true;
   return /\b(original|earlier|prior|previous|off-)?\s*(Broadway|Off-Broadway|New York|NYC)\b[^.]{0,40}\b(production|run)\b/i.test(note)
     && /original|earlier|prior|previous|ran\b/i.test(note);
+}
+
+/** A date gate flagged the file, its publishDate is OTHER_RUN_MIN_DAYS+ before the run began, and no declared prior run covers it. */
+function publishedLongBeforeRun(show, review) {
+  if (review.wrongProductionReason !== 'anticipatory_pre_opening_post'
+    && !/^Pre-opening guard:/.test(review.wrongProductionNote || '')) return false;
+  const pub = toDateMs(review.publishDate);
+  const starts = [show && show.previewsStartDate, show && show.openingDate].map(toDateMs).filter(Number.isFinite);
+  if (!Number.isFinite(pub) || !starts.length) return false;
+  // BRO-9180: with a known first preview, a post dated 2+ days before it can't review this run
+  // (no performance yet: The Fantasticks' 2026-10-16 interview, first preview 10-22).
+  // Without previewsStartDate the gap stays 90 days: openingDate alone can't tell a preview-week review from a pre-run post.
+  // Only a real preview period is trusted: previews collapsed onto (or near) the opening are
+  // often the same wrong date (Mother Russia OB 2026, both stored 03-03, reviews from 02-23;
+  // opening-date-contradiction.js distrusts that shape too).
+  const previewsMs = toDateMs(show && show.previewsStartDate);
+  const openingMs = toDateMs(show && show.openingDate);
+  const realPreviews = Number.isFinite(previewsMs) && Number.isFinite(openingMs)
+    && previewsMs <= openingMs - MIN_PREVIEW_PERIOD_DAYS * 86400000;
+  const minDays = realPreviews ? PRE_PREVIEW_MIN_DAYS : OTHER_RUN_MIN_DAYS;
+  if (pub > Math.min(...starts) - minDays * 86400000) return false;
+  // A misread date on a real review leaves other current-run evidence (Care, 2026-07-11).
+  if (evaluateCurrentRunCorroboration({ review, show }).strength) return false;
+  return !findMatchingPriorRun(new Date(pub), inheritingPriorRuns(show.priorRuns));
+}
+
+/**
+ * BRO-9180: a URL the collector has not tried yet: no text, never fetched, no
+ * verdict. Wider than isNeverAttempted on purpose: a freshly seeded file can
+ * carry no incompleteReason at all (Downstate's nytg file, 3h old, 2026-11-12).
+ * Any fetch attempt, quarantined text or flag means it was looked at.
+ */
+function isAwaitingFirstFetch(review) {
+  if (!review || !review.url || (review.fullText || '').length > 0) return false;
+  if (review.wrongProduction || review.wrongShow || review.wrongFullText) return false;
+  if (Array.isArray(review.fetchAttempts) && review.fetchAttempts.length > 0) return false;
+  if (review.textFetchedAt || review.archivePath) return false;
+  return !review.incompleteReason || review.incompleteReason === 'not_attempted';
 }
 
 /**
@@ -270,7 +342,6 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
 
   const stranded = [];
   let usable = 0;
-  let discovered = 0;
   // Evidence the show's press night has actually happened: at least one clean
   // discovered review carrying a real date on/after previews began.
   //
@@ -285,8 +356,24 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
   const today = new Date(nowMs).toISOString().slice(0, 10);
   const siblings = new Map((files || []).map(f => [f.file, f.review]));
 
+  // BRO-9180: distinct URLs, not files. A writer re-seeding `outlet--unknown.json` beside
+  // `outlet--critic.json` made one Fantasticks interview count as two discovered reviews.
+  const discoveredUrls = new Set();
+  // BRO-9180: counted URLs the collector has not had its turn at yet (dated, < maxAgeHours, never tried).
+  let pendingCollection = 0;
+  // Age of the show's oldest counted file; undated counts as old. Caps the grace per show, not per file.
+  let oldestCountedAge = 0;
   for (const { file, review } of files || []) {
-    if (review && review.url && !isOtherProductionEvidence(show, review)) discovered++;
+    if (review && review.url && !isOtherProductionEvidence(show, review)) {
+      discoveredUrls.add(looseUrlKey(review.url));
+      const age = strandAgeHours(review, nowMs);
+      oldestCountedAge = Math.max(oldestCountedAge, age === null || age < 0 ? Infinity : age);
+      // Only a file the collector WILL fetch is pending: duplicates, sibling-fetched URLs and
+      // print-only outlets are skipped by design and would otherwise buy 12h of silence.
+      if (isAwaitingFirstFetch(review) && age !== null && age >= 0 && age < maxAgeHours
+        && !review.duplicateOf && !hasTerminalVerdict(review, siblings)
+        && !urlAlreadyHandledBySibling(review, siblings) && !isUncollectableOutlet(review)) pendingCollection++;
+    }
     if (review && (review.fullText || '').length > 200) usable++;
     if (!isNeverAttempted(review)) continue;
     // BRO-7901: print-only/defunct outlets are skipped by the collector by design; never fetched is the correct end state.
@@ -305,6 +392,7 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
   // site renders). `siteCount` (optional, from loadSiteReviewCounts) lets the
   // audit (a) refuse to page a blackout while the site already shows critics
   // and (b) surface the opposite gap: text on disk, nothing on site.
+  const discovered = discoveredUrls.size;
   const siteKnown = Number.isFinite(siteCount);
   const opened = hasOpened(show, openedDates, today);
   const siteHasCritics = siteKnown && siteCount > 0;
@@ -335,7 +423,17 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
     //     over-correction shipped briefly the same day and hid a real blackout.
     // A monitor that cries wolf on unopened shows gets ignored; a monitor that
     // never fires is worse. Both are the failure that produced this incident.
-    totalBlackout: usable === 0 && discovered >= 2 && opened && !siteHasCritics,
+    pendingCollection,
+    //
+    // BRO-9180: and not while the collector is still on its first pass. Every one of the
+    // 14 first fires Aug-Dec 2026 had zero strands; Theater of the Mind and Dear Evan
+    // Hansen (LA) paged 20-30 minutes after their URLs were discovered and cleared
+    // within 5 hours once the hourly collector fetched them. The grace only holds
+    // while EVERY counted file is younger than maxAgeHours, so fresh stubs trickling
+    // in cannot extend it: a real blackout pages at most maxAgeHours after the
+    // show's first counted URL (an undated or future-dated file gives no grace).
+    totalBlackout: usable === 0 && discovered >= 2 && opened && !siteHasCritics
+      && !(pendingCollection > 0 && oldestCountedAge < maxAgeHours),
   };
 }
 
@@ -419,6 +517,7 @@ function staleBlackoutKeys(conditions, blackoutShowIds) {
 
 module.exports = {
   loadSiteReviewCounts,
+  looseUrlKey,
   findAgedStubs,
   AGED_STUB_MAX_AGE_HOURS,
   staleBlackoutKeys,
@@ -428,5 +527,6 @@ module.exports = {
   hasTerminalVerdict,
   isOtherProductionEvidence,
   strandAgeHours,
+  isAwaitingFirstFetch,
   assessShow,
 };

@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-20T20:49:45.177Z",
+    "lastUpdated": "2026-12-27T22:16:13.063Z",
     "version": "2.1.0",
     "lastChange": "BRO-9223: added brooklyn-rail (BRO-9589: The Brooklyn Rail (arts and culture monthly) published a review of Mano A Mano (La MaMa, Feb 2026); outlet was)"
   },
@@ -6061,6 +6061,8 @@
       ],
       "accessModel": "free",
       "defaultCritic": "Brittani Samuel",
+      "multiAuthor": true,
+      "multiAuthorNote": "Bylines include Brittani Samuel, Citlali Pizarro and Naveen Kumar; do not assign unnamed reviews to one critic.",
       "domain": "3viewstheater.com"
     },
     "diandra-reviews-it-all": {
@@ -6725,6 +6727,7 @@
         "stagescenela"
       ],
       "accessModel": "free",
+      "defaultCritic": "Steven Stanley",
       "domain": "stagescenela.com"
     },
     "the-show-report": {
@@ -9279,7 +9282,9 @@
       ],
       "domain": "newyorkcitytheatre.com",
       "accessModel": "free",
-      "defaultCritic": "Nicola Quinn"
+      "defaultCritic": "Nicola Quinn",
+      "multiAuthor": true,
+      "multiAuthorNote": "Review bylines include Nicola Quinn and Nadia M; do not assign unnamed reviews to one critic."
     },
     "the-morning-star": {
       "displayName": "The Morning Star",
@@ -14728,6 +14733,17 @@
       "domain": "colinthomas.ca",
       "accessModel": "free"
     },
+    "thetheatrediaries": {
+      "displayName": "The Theatre Diaries",
+      "tier": 4,
+      "aliases": [
+        "thetheatrediaries",
+        "the theatre diaries"
+      ],
+      "domain": "thetheatrediaries.substack.com",
+      "accessModel": "free",
+      "region": "london"
+    },
     "london-now": {
       "displayName": "London Now",
       "tier": 4,
@@ -16785,6 +16801,58 @@
         "the-middletown-press"
       ],
       "domain": "middletownpress.com"
+    },
+    "clevelandtheaterreviews": {
+      "displayName": "Cleveland Theater Reviews",
+      "tier": 4,
+      "aliases": [
+        "clevelandtheaterreviews"
+      ],
+      "domain": "clevelandtheaterreviews.blogspot.com"
+    },
+    "wisemusicclassical": {
+      "displayName": "Wise Music Classical",
+      "tier": 3,
+      "aliases": [
+        "wisemusicclassical"
+      ],
+      "domain": "wisemusicclassical.com"
+    },
+    "golden-gate-xpress": {
+      "displayName": "Golden Gate Xpress",
+      "tier": 3,
+      "aliases": [
+        "golden-gate-xpress"
+      ],
+      "autoRegistered": true,
+      "domain": "goldengatexpress.org"
+    },
+    "tahoe-onstage": {
+      "displayName": "Tahoe Onstage",
+      "tier": 3,
+      "aliases": [
+        "tahoe-onstage"
+      ],
+      "autoRegistered": true,
+      "domain": "tahoeonstage.com"
+    },
+    "queer-guru": {
+      "displayName": "Queer Guru",
+      "tier": 3,
+      "aliases": [
+        "queer-guru"
+      ],
+      "autoRegistered": true,
+      "domain": "queerguru.com"
+    },
+    "2urbangirls": {
+      "displayName": "2 Urban Girls",
+      "tier": 3,
+      "aliases": [
+        "2urbangirls"
+      ],
+      "autoRegistered": true,
+      "domain": "2urbangirls.com"
     }
   },
   "_aliasIndex": {

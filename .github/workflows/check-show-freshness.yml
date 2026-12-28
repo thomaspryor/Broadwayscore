@@ -77,6 +77,11 @@ jobs:
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
 
+      # BRO-7976: what was already wrong before this job touched anything, so one
+      # bad row elsewhere cannot throw away this job's edits (validate-core-push.js).
+      - name: Record data errors that were there before this run
+        run: node scripts/validate-core-push.js --baseline
+
       # Step 1: Update show statuses (open/closed based on dates)
       - name: Update show statuses
         run: node scripts/check-show-freshness.js
@@ -137,7 +142,7 @@ jobs:
           # blanket-sweep-audit-ok: data/audit/same-url-duplicate-baseline.json multi-writer diagnostic file, so it cannot be registered apiFallbackSafe; this step accepts losing only the last-resort Git Data API push fallback for its commit (BRO-4751)
           # blanket-sweep-audit-ok: data/audit/tony-coverage-gaps.json multi-writer diagnostic file, so it cannot be registered apiFallbackSafe; this step accepts losing only the last-resort Git Data API push fallback for its commit (BRO-4751)
           # blanket-sweep-audit-ok: data/audit/london-only-nyc-accumulation.json multi-writer diagnostic file, so it cannot be registered apiFallbackSafe; this step accepts losing only the last-resort Git Data API push fallback for its commit (BRO-4751)
-          node scripts/validate-data.js
+          node scripts/validate-core-push.js
 
       - name: Build site (verify no breaking changes)
         if: always() && steps.changes.outputs.has_changes == 'true'

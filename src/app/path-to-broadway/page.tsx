@@ -28,6 +28,7 @@ import {
 
 import OriginMixTable from '@/components/biz/OriginMixTable';
 import OriginRecoupTable, { SOLID_SAMPLE } from '@/components/biz/OriginRecoupTable';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Path to Broadway: Where New Broadway Shows Come From',
@@ -143,7 +144,7 @@ export default function PathToBroadwayPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }} />
       <div className="min-h-screen bg-surface">
         <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
           <header className="mb-8">

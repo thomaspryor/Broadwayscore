@@ -101,4 +101,25 @@ async function fetchGoogleNewsFeed(url, opts = {}) {
   } catch { return null; }
 }
 
-module.exports = { decodeGoogleNewsLink, fetchGoogleNewsFeed, wrapperId, parseDecodeParams, parseBatchResponse };
+const MISS_STREAK_STOP = 2; // as in google-news-rss.js: two failed decodes before any success mean Google changed or is blocking
+const MAX_MISSES = 6; // once links do decode, a dead one is skipped, or it would hide every item after it on every run
+/**
+ * Swap the Google wrapper links of one outlet's feed items for the publisher's own URLs (BRO-8126). Items `wanted` refuses
+ * are dropped without a request; a link that does not decode, or decodes to a URL `accept` refuses, is dropped too and
+ * read again on the next run.
+ * @returns {Promise<{items: Array, wanted: number, decoded: number, stopped: boolean}>} stopped: gave up before the last item
+ */
+async function resolveNewsItems(items, { wanted = () => true, accept = () => true, decodeImpl = decodeGoogleNewsLink } = {}) {
+  const todo = items.filter(wanted);
+  const out = []; let decoded = 0; let misses = 0; let stopped = false;
+  for (const item of todo) {
+    if (misses >= (decoded ? MAX_MISSES : MISS_STREAK_STOP)) { stopped = true; break; }
+    const url = await decodeImpl(item.url);
+    if (!url) { misses++; continue; }
+    decoded++;
+    if (accept(url)) out.push({ ...item, url });
+  }
+  return { items: out, wanted: todo.length, decoded, stopped };
+}
+
+module.exports = { resolveNewsItems, decodeGoogleNewsLink, fetchGoogleNewsFeed, wrapperId, parseDecodeParams, parseBatchResponse };

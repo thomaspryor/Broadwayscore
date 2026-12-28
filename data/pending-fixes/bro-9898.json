@@ -1,0 +1,342 @@
+{
+  "issueNumber": "bro-9898",
+  "planId": "bf80d68d-9a2a-4bc2-bca8-ead2cff5b794",
+  "status": "applied",
+  "createdAt": "2026-12-26T17:01:05.439Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add six New York productions that two or more tracked outlets reviewed and shows.json does not carry (weekly catalogue-gap list 2026-W52)",
+    "steps": [
+      "add-show",
+      "add-show",
+      "add-show",
+      "add-show",
+      "add-show",
+      "add-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "blooming-in-dry-season-off-broadway-2026",
+          "slug": "blooming-in-dry-season-off-broadway-2026",
+          "title": "Blooming in Dry Season",
+          "venue": "WP Theater",
+          "openingDate": "2026-05-30",
+          "previewsStartDate": "2026-05-28",
+          "closingDate": "2026-06-28",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "synopsis": "Eljon Wardally's family drama, set in the Caribbean, follows parents who clash over their teenage daughter's chance to leave school and pursue music, reopening the dreams each of them gave up. A New Federal Theatre and North Carolina Black Repertory Company production.",
+          "openingDateSource": "two-source:tdf+broadwayworld",
+          "discoverySource": "manual-user-request",
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Melanie Matthews",
+              "role": "Performer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Eljon Wardally",
+              "role": "Playwright"
+            }
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-approach-off-broadway-2026",
+          "slug": "the-approach-off-broadway-2026",
+          "title": "The Approach",
+          "venue": "Irish Repertory Studio Theatre",
+          "openingDate": "2026-04-12",
+          "previewsStartDate": "2026-04-03",
+          "closingDate": "2026-05-10",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "synopsis": "In Mark O'Rowe's play, three Irish women who have known each other for decades meet two at a time over coffee, and their differing accounts of the past slowly diverge. The New York stage premiere, at Irish Repertory Theatre.",
+          "openingDateSource": "two-source:producer+playbill",
+          "discoverySource": "manual-user-request",
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Carmen M. Herlihy",
+              "role": "Performer"
+            },
+            {
+              "name": "Kate MacCluggage",
+              "role": "Performer"
+            },
+            {
+              "name": "Danielle Ryan",
+              "role": "Performer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Mark O'Rowe",
+              "role": "Playwright"
+            },
+            {
+              "name": "Conor Bagley",
+              "role": "Director"
+            }
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "christmas-eve-in-dikanka-off-broadway-2026",
+          "slug": "christmas-eve-in-dikanka-off-broadway-2026",
+          "title": "Christmas Eve in Dikanka",
+          "venue": "Theater 154",
+          "openingDate": "2026-12-16",
+          "previewsStartDate": "2026-12-11",
+          "closingDate": "2026-12-29",
+          "status": "open",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "synopsis": "A musical comedy adapted from Gogol's short story: on Christmas Eve in a Ukrainian village, a blacksmith races to find shoes fit for the Tsarina to win back the woman he loves, while the Devil and his witch mother add to the chaos.",
+          "openingDateSource": "two-source:tdf+venue",
+          "discoverySource": "manual-user-request",
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Maggie Bera",
+              "role": "Performer"
+            },
+            {
+              "name": "Weller Dorff",
+              "role": "Performer"
+            },
+            {
+              "name": "Carlos Guillermo",
+              "role": "Performer"
+            },
+            {
+              "name": "Ryan Hunt",
+              "role": "Performer"
+            },
+            {
+              "name": "Chrysten Peddie",
+              "role": "Performer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Kit Goldstein Grant",
+              "role": "Book, Music & Lyrics"
+            },
+            {
+              "name": "Ilana Ransom Toeplitz",
+              "role": "Director"
+            }
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "i-wanttt-a-unicorn-frappe-off-broadway-2026",
+          "slug": "i-wanttt-a-unicorn-frappe-off-broadway-2026",
+          "title": "I Wanttt a Unicorn Frappe!!!",
+          "venue": "The Tank",
+          "openingDate": "2026-05-30",
+          "previewsStartDate": "2026-05-28",
+          "closingDate": "2026-06-21",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "synopsis": "Catherine Weingarten's satire of the wedding industry, in which a newly engaged woman's craving for a limited-edition Starbucks drink pulls her into a fairy-tale fantasy.",
+          "openingDateSource": "two-source:tdf+venue",
+          "discoverySource": "manual-user-request",
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Rachel Lin",
+              "role": "Performer"
+            },
+            {
+              "name": "Meg MacCary",
+              "role": "Performer"
+            },
+            {
+              "name": "Sabina Friedman-Seitz",
+              "role": "Performer"
+            },
+            {
+              "name": "Lindsley Howard",
+              "role": "Performer"
+            },
+            {
+              "name": "Fernando Gonzalez",
+              "role": "Performer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Catherine Weingarten",
+              "role": "Playwright"
+            },
+            {
+              "name": "Alex Tobey",
+              "role": "Director"
+            }
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-bad-daters-off-broadway-2026",
+          "slug": "the-bad-daters-off-broadway-2026",
+          "title": "The Bad Daters",
+          "venue": "Paradise Factory Theater",
+          "openingDate": "2026-04-23",
+          "closingDate": "2026-05-17",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "synopsis": "Derek Murphy's darkly comic two-hander pairs Wendy and Liam on a blind date neither of them wants, and deals with grief, loneliness and starting over. The U.S. premiere.",
+          "openingDateSource": "two-source:tdf+broadwayworld:no-previews",
+          "discoverySource": "manual-user-request",
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Kate Arrington",
+              "role": "Performer"
+            },
+            {
+              "name": "Shane McNaughton",
+              "role": "Performer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Derek Murphy",
+              "role": "Playwright"
+            },
+            {
+              "name": "Colm Summers",
+              "role": "Director"
+            }
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-door-slams-a-glass-trembles-off-broadway-2026",
+          "slug": "the-door-slams-a-glass-trembles-off-broadway-2026",
+          "title": "The Door Slams, A Glass Trembles",
+          "venue": "La MaMa / The Downstairs",
+          "openingDate": "2026-04-24",
+          "closingDate": "2026-05-10",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "synopsis": "Talking Band's elliptical ensemble piece, loosely inspired by Thomas Mann's The Magic Mountain, finds two scientists retreating to their country home as their research funding disappears, and moves between that visit and a sanatorium.",
+          "openingDateSource": "two-source:lamama+broadwayworld:no-previews",
+          "discoverySource": "manual-user-request",
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Patrick Dunning",
+              "role": "Performer"
+            },
+            {
+              "name": "Amara Granderson",
+              "role": "Performer"
+            },
+            {
+              "name": "Ellen Maddow",
+              "role": "Performer"
+            },
+            {
+              "name": "Lizzie Olesker",
+              "role": "Performer"
+            },
+            {
+              "name": "Steven Rattazzi",
+              "role": "Performer"
+            },
+            {
+              "name": "Tina Shepard",
+              "role": "Performer"
+            },
+            {
+              "name": "Jack Wetherall",
+              "role": "Performer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Paul Zimet",
+              "role": "Writer & Director"
+            },
+            {
+              "name": "Ellen Maddow",
+              "role": "Composer"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T18:47:54.046Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blooming-in-dry-season-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-approach-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added christmas-eve-in-dikanka-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added i-wanttt-a-unicorn-frappe-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-bad-daters-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-door-slams-a-glass-trembles-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

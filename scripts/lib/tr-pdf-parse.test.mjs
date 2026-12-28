@@ -299,12 +299,12 @@ test('BRO-6097: dates reduce to one ISO key whatever the format', () => {
 });
 
 test('BRO-6097: default merge drops the same review but keeps a second named critic', () => {
-  const have = [{ outlet: 'The Times', date: '14 October 2016', critic: 'Ann Thompson', fullText: 'a' }];
-  const same = { outlet: 'The Times', date: '14.10.16', critic: '', fullText: 'b' };
+  const have = [{ outlet: 'The Times', date: '14 October 2016', critic: 'Ann Thompson', fullText: 'Shared review body.' }];
+  const same = { outlet: 'The Times', date: '14.10.16', critic: '', fullText: 'Shared review body.' };
   const other = { outlet: 'The Times', date: '14.10.16', critic: 'Libby Purves', fullText: 'c' };
   const twin = { outlet: 'The Times', date: '14.10.16', critic: 'A. Thompson', fullText: 'd' };
-  assert.deepEqual(mergeDefaultReviews(have, [same, twin]).map(r => r.fullText), ['a']);
-  assert.deepEqual(mergeDefaultReviews(have, [other]).map(r => r.fullText), ['a', 'c']);
+  assert.deepEqual(mergeDefaultReviews(have, [same, twin]).map(r => r.fullText), ['Shared review body.']);
+  assert.deepEqual(mergeDefaultReviews(have, [other]).map(r => r.fullText), ['Shared review body.', 'c']);
 });
 
 // BRO-6097: real masked pdftotext skeletons from the CI probe. Default mode

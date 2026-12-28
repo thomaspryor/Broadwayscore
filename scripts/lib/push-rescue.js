@@ -372,7 +372,7 @@ function cliRescue([base, head], { what = 'review-texts push failed' } = {}) {
     const r = git(['push', 'origin', `${headSha}:refs/heads/${ref}`], { timeout: netTimeoutMs() });
     const list = adds.slice(0, 20).join(', ') + (adds.length > 20 ? ` (+${adds.length - 20} more)` : '');
     if (r.status === 0) {
-      console.log(`::error title=${what}; new reviews rescued::${annotate(`${adds.length} new review file(s) did not reach main. Saved to branch ${ref}; replay-push-rescue.yml restores them through the ownership gate within the hour: ${list}`)}`);
+      console.log(`::error title=${what}; new reviews rescued::${annotate(`${adds.length} new review file(s) did not reach main. Saved to branch ${ref}. The hourly replay checks file validity and ownership. Files it cannot restore stay on the branch for review. ${list}`)}`);
     } else {
       console.log(`::error title=${what}; rescue ALSO failed::${annotate(`${adds.length} new review file(s) are lost with this runner (rescue push to ${ref} failed: ${(r.stderr || r.error || '').toString().trim().slice(0, 300)}): ${list}`)}`);
     }
@@ -402,12 +402,19 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
   // drained or moved is seen as touched instead of absent.
   retryFetch(['--no-tags', `--shallow-since=${new Date((baseTime - 3600) * 1000).toISOString()}`, 'origin', '+refs/heads/main:refs/remotes/origin/main'], { timeout: netTimeoutMs() * 3 });
   const rows = parseNameStatusZ(gitOk(['diff', '--name-status', '-z', '--no-renames', info.base, sha]));
-  const adds = recoverableAdds(rows);
+  // Validate original modes and bytes before comparing versions or
+  // auto-settling. Decoding a bad byte as U+FFFD can produce valid, changed
+  // JSON, and copying the contents of a symlink would turn it into a file.
+  const { changedJson, invalidFiles } = require('./outgoing-review-json');
+  const candidates = new Set(recoverableAdds(rows));
+  const files = changedJson(info.base, sha).filter(r => r.added && candidates.has(r.name));
+  if (files.length !== candidates.size) throw new Error('cannot verify all rescue additions');
+  const held = new Set(invalidFiles(files).map(r => r.name));
+  const adds = [...candidates].filter(p => !held.has(p));
   const modified = rows.filter((r) => !(r.status === 'A' && isRecoverablePath(r.path))).map((r) => r.path);
   const mainBlob = new Map();
-  const rescueBlob = new Map();
+  const rescueBlob = new Map(files.map(({ name, id }) => [name, id]));
   for (const p of adds) {
-    rescueBlob.set(p, blobAt(sha, p));
     const m = blobAt('origin/main', p);
     if (m) mainBlob.set(p, m);
   }
@@ -428,11 +435,56 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
   };
   const autoMain = (p) => autoOn && verdictFor(p).decision === 'main';
   const plan = replayPlan({ adds, mainBlob, touchedOnMain: touched, rescueBlob, claimed, superseded, mainWins: mainWins || autoMain });
-  for (const p of plan.restore) {
-    fs.mkdirSync(path.dirname(p), { recursive: true });
-    fs.writeFileSync(p, gitOk(['show', `${sha}:${p}`]));
-    claimed.set(p, rescueBlob.get(p));
+  for (const p of held) {
+    plan.conflicts.push({ path: p, why: 'invalid review JSON or mode; repair the saved copy before replay' });
+    plan.keepForHuman = true;
   }
+  // A failed branch must not leave half its additions in another branch's
+  // push. Create only new paths and register claims only after all succeed.
+  const created = new Map();
+  try {
+    for (const p of plan.restore) {
+      const blob = git(['--no-replace-objects', 'cat-file', 'blob', rescueBlob.get(p)],
+        { encoding: 'buffer', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
+      if (blob.status !== 0) throw new Error('could not read validated rescue blob');
+      // A directory on the saved base may now be a symlink in the checkout.
+      // Do not follow it or write through an existing file at the leaf.
+      if (!path.resolve(p).startsWith(process.cwd() + path.sep)) throw new Error('invalid rescue path');
+      let dir = '.';
+      for (const part of p.split('/').slice(0, -1)) {
+        if (!part || part === '.' || part === '..') throw new Error('invalid rescue path');
+        dir = path.join(dir, part);
+        const entry = fs.lstatSync(dir, { throwIfNoEntry: false });
+        if (!entry) fs.mkdirSync(dir);
+        else if (!entry.isDirectory()) throw new Error('rescue directory is not a directory');
+      }
+      const fd = fs.openSync(p, 'wx');
+      try {
+        created.set(p, null);
+        created.set(p, fs.fstatSync(fd, { bigint: true }));
+        fs.writeFileSync(fd, blob.stdout);
+      } finally { fs.closeSync(fd); }
+    }
+  } catch (e) {
+    for (const [p, original] of created) {
+      try {
+        // One runner owns this checkout. Still refuse to remove a different
+        // file if the path changed after it was created.
+        const now = fs.lstatSync(p, { bigint: true, throwIfNoEntry: false });
+        if (!now) continue;
+        if (!original || now.dev !== original.dev || now.ino !== original.ino) {
+          throw new Error('rescue destination changed during rollback');
+        }
+        fs.unlinkSync(p);
+      } catch (cleanup) {
+        // Never publish a different branch's batch from an uncertain tree.
+        cleanup.rollbackFailed = true;
+        throw cleanup;
+      }
+    }
+    throw e;
+  }
+  for (const p of plan.restore) claimed.set(p, rescueBlob.get(p));
   console.log(`push-rescue: ${ref}: restoring ${plan.restore.length}, skipping ${plan.skipped.length}, conflicts ${plan.conflicts.length}${modified.length ? `, ${modified.length} modified/deleted path(s) not replayed` : ''}`);
   for (const x of [...plan.skipped, ...plan.conflicts]) console.log(`  ${plan.conflicts.includes(x) ? 'CONFLICT' : 'skip'} ${x.path}: ${x.why}${x.rescueBlob ? ` (rescue blob ${x.rescueBlob}, main blob ${x.mainBlob}; branch tip ${sha})` : ''}`);
   for (const x of plan.skipped.filter((y) => y.why === AUTO_MAIN_WHY)) {
@@ -465,6 +517,7 @@ function cliReplay(args) {
     try {
       manifest.refs.push(replayOne(entry, claimed, mw.apply.has(entry.ref)));
     } catch (e) {
+      if (e?.rollbackFailed) throw e;
       // One bad branch must not block the others; the job fails at the end.
       manifest.failed.push(entry.ref);
       console.log(`::error::push-rescue: could not replay ${entry.ref}: ${annotate(String(e && e.message || e).slice(0, 400))}`);

@@ -28,6 +28,7 @@
 const fs = require('fs');
 const path = require('path');
 const { decodeHtmlEntities } = require('./text-cleaning');
+const { EXCERPT_FIELDS } = require('./excerpt-fields');
 const { buildShowTitleVariants, textMentionsShowTitle } = require('./show-title-variants');
 const SHOW_MENTION_SWAP_MIN_CHARS = 600;
 const { isUrlProvenanceWrongProduction } = require('./wrongproduction-provenance');
@@ -1154,6 +1155,7 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   // `existing`, so a fresh incoming excerpt still lands when the URL-change
   // invariant above just cleared a stale old-URL excerpt (identical behavior
   // to checking `existing` on every other path).
+  const excerptsBefore = EXCERPT_FIELDS.filter((f) => merged[f]).length;
   if (incoming.dtliExcerpt && !merged.dtliExcerpt) {
     merged.dtliExcerpt = decodeHtmlEntities(incoming.dtliExcerpt);
   }
@@ -1166,6 +1168,8 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   if (incoming.nycTheatreExcerpt && !merged.nycTheatreExcerpt) {
     merged.nycTheatreExcerpt = decodeHtmlEntities(incoming.nycTheatreExcerpt);
   }
+  // BRO-7505: stamp the addition, so a file changed after the rebuild's scan reads as lag and not as a wiring gap.
+  if (EXCERPT_FIELDS.filter((f) => merged[f]).length > excerptsBefore) merged.excerptAddedAt = new Date().toISOString();
 
   // Keep thumb data
   if (incoming.dtliThumb && !existing.dtliThumb) {
@@ -2163,15 +2167,24 @@ function criticIsCompatibleMergeTarget(incomingCritic, fileCritic) {
     areCriticsSimilar(incomingCritic, fileCritic.replace(/-/g, ' '));
 }
 
+// BRO-9034: the writer stores "Scott L. Miley" for "Scott L. Miley For The Herald Bulletin", while files written before
+// that keep the long form. Critic matching drops the outlet on BOTH sides, or a re-scrape mints a second file.
+// Required lazily: critic-display-name.js loads this module.
+function bareCriticName(name, outletId) {
+  if (typeof name !== 'string' || !name) return name;
+  return require('./critic-display-name').stripOutletFromByline(name, outletId);
+}
+
 // True when BOTH the incoming critic and the file's STORED criticName name a
 // real person and they are not the same person (normalized / known alias).
 // Used to revalidate filename-slug matches in findExistingReviewFile, whose
 // slug can lag the stored byline (an "--unknown" file whose byline was filled).
 function storedCriticConflicts(incomingCritic, data) {
-  const stored = data && typeof data.criticName === 'string' ? data.criticName.trim() : '';
+  const outletId = data && data.outletId;
+  const stored = data && typeof data.criticName === 'string' ? bareCriticName(data.criticName.trim(), outletId) : '';
   const isUnk = (n) => !n || /^(unknown|unnamed)$/i.test(String(n).trim());
   if (isUnk(incomingCritic) || isUnk(stored)) return false;
-  return !criticIsCompatibleMergeTarget(incomingCritic, stored);
+  return !criticIsCompatibleMergeTarget(bareCriticName(incomingCritic, outletId), stored);
 }
 
 // True only when BOTH sides name a real, specific critic and they actually
@@ -2259,6 +2272,7 @@ function findExistingReviewFile(showDir, outletName, criticName, url = null) {
   if (!fs.existsSync(showDir)) return null;
 
   const normalizedOutlet = normalizeOutlet(outletName);
+  criticName = bareCriticName(criticName, normalizedOutlet); // BRO-9034; stored names get the same strip below
   const files = fs.readdirSync(showDir).filter(f => f.endsWith('.json'));
 
   // Pass 0: match by canonical URL WITHIN THE SAME OUTLET. A review URL uniquely
@@ -2421,7 +2435,7 @@ function findExistingReviewFile(showDir, outletName, criticName, url = null) {
     const parts = file.replace('.json', '').split('--');
     const filenameCritic = parts.length === 2 ? parts[1] : null;
     // BRO-2938: this stored-byline fallback also covers legacy URL critic slugs.
-    const fileCriticForMatch = data.criticName || filenameCritic;
+    const fileCriticForMatch = bareCriticName(data.criticName, normalizedOutlet) || filenameCritic;
 
     // BRO-3182: same asymmetric-unknown check as pass 1 — an unresolved
     // incoming critic must not claim a file that already names someone.

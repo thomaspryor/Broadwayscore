@@ -15,7 +15,6 @@ src/app/__tests__/sitemap-shard-id.test.mjs
 src/app/api/__tests__/gmail-reauth-route.test.mjs
 src/app/api/__tests__/mezzanine-token-route.test.mjs
 src/app/api/__tests__/money-welcome-kick-route.test.mjs
-src/app/api/__tests__/money-welcome-wake-route.test.mjs
 src/app/api/__tests__/submit-review-pii-route.test.mjs
 src/sanity/__tests__/sanity-fetch.test.mjs
 tests/unit/HoverRateStars.test.mjs
@@ -89,8 +88,10 @@ tests/unit/data-reviews-inherited.test.ts
 tests/unit/data-staleness-banner.test.mjs
 tests/unit/date-night.test.mjs
 tests/unit/deferred-auth-signin-cleanup.test.mjs
+tests/unit/dev-show-states-render.test.ts
 tests/unit/device-saved-shows.test.ts
 tests/unit/diary-show-stubs.test.ts
+tests/unit/diary-tour-pickers.test.mjs
 tests/unit/diary-upcoming.test.ts
 tests/unit/e2e-ad-block-fixture.test.ts
 tests/unit/e2e-sentry-isolation.test.ts
@@ -126,6 +127,7 @@ tests/unit/hub-menu-count.test.ts
 tests/unit/hub-pill.test.ts
 tests/unit/hub-show-images.test.ts
 tests/unit/img-early-error.test.ts
+tests/unit/import-match.test.mjs
 tests/unit/investment-topics.test.ts
 tests/unit/lane-comparative-parity.test.mjs
 tests/unit/leave-by-document.test.ts
@@ -150,6 +152,7 @@ tests/unit/mobile-browse-collections.test.js
 tests/unit/mobile-bucket.test.ts
 tests/unit/mobile-cast-changes.test.ts
 tests/unit/mobile-collections-live.test.js
+tests/unit/mobile-collections-upcoming-note.test.mjs
 tests/unit/mobile-collections.test.js
 tests/unit/mobile-critics.test.ts
 tests/unit/mobile-feed-website-parity.test.ts
@@ -189,9 +192,11 @@ tests/unit/recoup-weeks-estimate.test.ts
 tests/unit/recoupment-progress-label.test.mjs
 tests/unit/regional-city-title.test.mjs
 tests/unit/related-shows-fallback.test.ts
+tests/unit/request-limit.test.ts
 tests/unit/review-arrival.test.ts
 tests/unit/review-expectation.test.ts
 tests/unit/review-photos.test.ts
+tests/unit/review-save.test.mjs
 tests/unit/review-showtime.test.ts
 tests/unit/reviews-more-button.test.ts
 tests/unit/reviews-more.test.ts
@@ -199,6 +204,7 @@ tests/unit/robots-api-disallow.test.ts
 tests/unit/robots-meta-nonprod.test.ts
 tests/unit/row-click.test.ts
 tests/unit/run-age-label.test.mjs
+tests/unit/run-choice.test.mjs
 tests/unit/safe-replace-state.test.mjs
 tests/unit/same-title-shows.test.mjs
 tests/unit/score-breakdown-tier.test.ts
@@ -220,6 +226,7 @@ tests/unit/sentry-7835186801.test.mjs
 tests/unit/sentry-7835186822.test.mjs
 tests/unit/sentry-7870466408.test.mjs
 tests/unit/sentry-7870466412.test.mjs
+tests/unit/sentry-7917580598.test.mjs
 tests/unit/seo-cast-composers-itemlist.test.mjs
 tests/unit/seo-opera-house-faq.test.mjs
 tests/unit/seo-regional-country.test.mjs
@@ -227,6 +234,7 @@ tests/unit/seo-review-snippet-policy.test.mjs
 tests/unit/seo-show-no-venue.test.mjs
 tests/unit/seo-show-schema-uk-address.test.mjs
 tests/unit/seo-venue-theater-schema.test.mjs
+tests/unit/server-image-srcset.test.mjs
 tests/unit/share-link.test.ts
 tests/unit/share-og-card.test.ts
 tests/unit/shared-diary-load.test.ts
@@ -243,6 +251,7 @@ tests/unit/show-filter-predicates.test.ts
 tests/unit/show-market.test.ts
 tests/unit/show-origins.test.ts
 tests/unit/show-page-provisional-state.test.ts
+tests/unit/show-page-status-wording.test.mjs
 tests/unit/show-refresh-list-live.test.ts
 tests/unit/show-refresh-list.test.ts
 tests/unit/show-refresh-manifest-route.test.ts
@@ -250,9 +259,12 @@ tests/unit/show-refresh-reader.test.ts
 tests/unit/show-refresh-revalidate.test.ts
 tests/unit/show-refresh-wiring.test.ts
 tests/unit/show-render-slice-parity.test.ts
+tests/unit/show-schedule-api.test.ts
 tests/unit/show-score-tbd.test.ts
 tests/unit/show-slug-aliases.test.ts
+tests/unit/show-status-label-helper.test.ts
 tests/unit/show-takes-view.test.ts
+tests/unit/show-title-from-label.test.mjs
 tests/unit/showtime-history-lookup.test.ts
 tests/unit/showtime-picker.test.ts
 tests/unit/signin-intent.test.ts
@@ -280,8 +292,11 @@ tests/unit/theatr-import.test.ts
 tests/unit/ticket-click-tracking.test.ts
 tests/unit/ticket-links-hidden-fallback.test.ts
 tests/unit/tier-config-consistency.test.ts
+tests/unit/tony-category-rulings-live.test.ts
+tests/unit/tony-category-rulings.test.ts
 tests/unit/tony-season-groups.test.ts
 tests/unit/tour-audit-oracle-parity.test.ts
+tests/unit/tour-audit-real-pages.test.ts
 tests/unit/tour-cities.test.ts
 tests/unit/tour-display.test.ts
 tests/unit/tour-hub.test.ts
@@ -289,13 +304,16 @@ tests/unit/tour-links.test.ts
 tests/unit/tour-listing.test.ts
 tests/unit/tour-schedule-now-next.test.ts
 tests/unit/tour-seo.test.ts
+tests/unit/trim-short-section.test.mjs
 tests/unit/truncated-chunk-error.test.ts
 tests/unit/ugc-analytics.test.ts
 tests/unit/ugc-soft-launch-flags.test.mjs
 tests/unit/uk-hubs.test.ts
 tests/unit/uk-regional-placement.test.mjs
 tests/unit/uk-regional-surfacing.test.mjs
+tests/unit/uk-tour-wording.test.ts
 tests/unit/unrated-ratings.test.ts
+tests/unit/untrusted-input-guards.test.mjs
 tests/unit/venue-box-sections.test.mjs
 tests/unit/venue-classification-comma-parity.test.ts
 tests/unit/want-to-see-button.test.mjs

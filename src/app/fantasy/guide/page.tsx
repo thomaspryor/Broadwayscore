@@ -167,7 +167,7 @@ export default function FantasyGuidePage() {
         <div className="text-center">
           <a
             href={isDraftClosed(new Date()) ? '/fantasy/leaderboard' : '/fantasy/draft'}
-            className="inline-block px-8 py-3 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+            className="inline-flex items-center px-8 py-3 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
           >
             {isDraftClosed(new Date()) ? 'See the Leaderboard' : 'Start Your Draft'}
           </a>

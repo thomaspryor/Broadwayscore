@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { hasSameMarketTitleMatch, isTourShow, countRevivalMentions } = require('../opening-night-completeness.js');
+const { titleMatchStanding } = require('../revival-title-gap.js');
 const { isIncludableForRebuild } = require('../review-guards');
 
 const name = 'revival-unverified';
@@ -38,7 +39,11 @@ function run(show, context) {
   }
 
   const shows = context.shows || [];
-  const titleMatch = hasSameMarketTitleMatch(show, shows);
+  // A bare title match is not enough: BRO-9248 (Goodman's yearly Christmas
+  // Carol) and Degenerates (BRO-7080's own return run) were carded after the
+  // shared rules had already ruled them returns of an original (BRO-7354).
+  const standing = hasSameMarketTitleMatch(show, shows) ? titleMatchStanding(show, shows) : 'settled';
+  let titleMatch = standing === 'open';
 
   let mentionCount = 0;
   if (!titleMatch) {
@@ -80,12 +85,16 @@ function run(show, context) {
     }
   }
 
+  // A recent original run plus reviews that call this one a revival: two
+  // independent signals, so it is evidence.
+  if (standing === 'recent-run' && mentionCount >= REVIVAL_MENTION_THRESHOLD) titleMatch = true;
+
   if (!titleMatch && mentionCount < REVIVAL_MENTION_THRESHOLD) {
     return { ok: true, severity: 'ok', message: `No revival signal for ${show.id}` };
   }
 
   const signal = titleMatch
-    ? `shares canonical title with another show in the same market`
+    ? `shares canonical title with another show in the same market${mentionCount ? ` and its reviews mention "revival" ${mentionCount}x` : ''}`
     : `review text mentions "revival" ${mentionCount}x`;
 
   const message = `${show.id} ${signal} but isRevival is not true — verify and set isRevival if this is a revival`;
@@ -124,8 +133,9 @@ function extractViolations(result) {
 }
 
 /**
- * Only a same-market earlier production with the same canonical title is
- * evidence of a revival. A review-text "revival" count alone is a heuristic:
+ * Only an UNSETTLED same-market earlier production with the same canonical
+ * title is evidence of a revival (titleMatchStanding: a return run or a recent
+ * original's transfer is not, BRO-9248). A review-text "revival" count alone is a heuristic:
  * reviews name other shows' revivals, Tony categories, "revival" of interest
  * (SIX, Wicked trip it). Mention-only hits stay in the sweep snapshot as
  * backlog but must not trip the daily digest row: that row filed a card per

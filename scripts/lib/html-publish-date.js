@@ -168,19 +168,29 @@ function fromOutletDateline(html) {
 }
 
 /** Elements whose dates are never the article's: comment threads, related-post teasers, sidebars. ("widget" is not here: Blogger wraps the post itself in class="widget Blog".) */
-const NON_ARTICLE_BLOCK = /\b(?:class|id)=["'][^"']*(?:comment|related|recommend|teaser|more-stories|read-next|sidebar)[^"']*["']/i;
+const NON_ARTICLE_NAME = /(?:comment|related|recommend|teaser|more-stories|read-next|sidebar|(?:recent|latest|popular)[-_]?(?:post|entr|article|stor|news|review)|widget_(?:recent|rpwe))/i;
+/** "category-latest-news", "tag-recent-reviews": the post's own taxonomy (WordPress), not what the element is. */
+const TAXONOMY_TOKEN = /^(?:category|tag)-/i;
+function isNonArticleBlock(attrs) {
+  return [...attrs.matchAll(/\b(?:class|id)=["']([^"']*)["']/gi)]
+    .some((m) => m[1].split(/\s+/).some((t) => !TAXONOMY_TOKEN.test(t) && NON_ARTICLE_NAME.test(t)));
+}
 /** A site header (its "today" date is the fetch date). An article's own <header class="entry-header"> is kept. */
 const SITE_HEADER = /<header\b(?=[^>]*(?:role=["']banner["']|(?:class|id)=["'][^"']*(?:site|masthead|global|top-?bar|navbar|page-header)[^"']*["']))[^>]*>[\s\S]*?<\/header>/gi;
 
-/** Remove every element (and its content) whose opening-tag attributes match attrRe. Balanced on the tag name. */
-function stripBlocks(html, attrRe) {
+/** Remove every isNonArticleBlock element (and its content). Balanced on the tag name. */
+function stripBlocks(html) {
+  const firstArticle = html.search(/<article\b/i);
   const open = /<([a-z][a-z0-9]*)\b([^>]*)>/gi;
   let out = '';
   let pos = 0;
   let m;
   while ((m = open.exec(html)) !== null) {
-    if (!attrRe.test(m[2] || '')) continue;
+    if (!isNonArticleBlock(m[2] || '')) continue;
     const tag = m[1].toLowerCase();
+    // <body class="... one-sidebar"> describes the layout; removing it emptied the whole page (Drupal, BRO-9312).
+    // Same for <main> and the page's first <article>; a later <article class="related-post"> is a teaser card.
+    if (tag === 'html' || tag === 'body' || tag === 'main' || m.index === firstArticle) continue;
     if (/\/\s*$/.test(m[2] || '')) continue; // self-closing
     const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
     re.lastIndex = m.index + m[0].length;
@@ -205,9 +215,10 @@ function articleHtml(html) {
   let h = html
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<(nav|footer|aside)\b[\s\S]*?<\/\1>/gi, ' ')
+    // Drupal prints the post's own dateline in a <footer><p class="submitted"> (BRO-9312).
+    .replace(/<(nav|footer|aside)\b[\s\S]*?<\/\1>/gi, (b) => (/^<footer\b[^>]*>\s*<p\s+class=["']submitted["']/i.test(b) ? b : ' '))
     .replace(SITE_HEADER, ' ');
-  h = stripBlocks(h, NON_ARTICLE_BLOCK);
+  h = stripBlocks(h);
   // A page without <article> keeps everything left, minus a leading top-level
   // <header> (Webflow/static sites put the site banner there).
   const start = h.search(/<article\b/i);
@@ -231,13 +242,17 @@ function stripTags(s) {
 
 // class / id / itemprop values that mark a dateline element.
 const DATELINE_ATTR = /\b(?:class|id|itemprop)=["']([^"']*)["']/gi;
-const DATELINE_NAME = /(publish|pub-?date|post-?date|posted|entry-date|article-date|date-published|datepublished|dateline|byline|post-meta|entry-meta|article-meta|meta-date|(?:^|[\s_-])date(?:$|[\s_-]))/i;
+const DATELINE_NAME = /(publish|submitted|pub-?date|post-?date|posted|entry-date|article-date|date-published|datepublished|dateline|byline|post-meta|entry-meta|article-meta|meta-date|(?:^|[\s_-])date(?:$|[\s_-]))/i;
 // Named date elements that are not the publish date (fetch date, show dates, edits, print edition).
 const NOT_PUBLISH_NAME = /(current|today|clock|update|modif|edited|print|comment|event|show-?date|opening|closing|preview|performance|(?:^|[\s_-])run|schedule|booking)/i;
 // A date preceded by one of these words is not the publish date.
 const NOT_PUBLISH_PREFIX = /\b(updated|modified|edited|revised|print|opening|opens|opened|closing|closes|closed|previews?|through|until|runs?|playing|performances?|comments?|replied)\b(?:\W+[a-z]{1,10}){0,3}\W*$/i;
 
 const ANY_DATE = new RegExp(`(?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4}`, 'gi');
+
+const LSA_URL = /^https?:\/\/(?:www\.)?lightingandsoundamerica\.com\//i;
+const RUN_WORD_AGAINST = /\b(?:until|through|from|runs?|opens?|closes?)\s*:?\s*$/i;
+const BLOCK_TAG = /<\/?(?:p|div|td|tr|table|li|ul|ol|h[1-6]|hr|section|article|main|blockquote)\b[^>]*>/i;
 
 /** First written date in text whose preceding words do not mark it as an edit/print/show date. */
 function firstPublishDateIn(text) {
@@ -274,7 +289,9 @@ function fromVisibleDateline(html, pageUrl) {
     const close = after.search(new RegExp(`</${m[1]}>`, 'i'));
     const inner = stripTags(close >= 0 ? after.slice(0, close) : after.slice(0, 200));
     if (inner.length > 160) continue; // a container, not a dateline
-    const d = firstPublishDateIn(inner);
+    // Drupal's <p class="submitted">Mon, 10/26/2026 - 5:50pm by X</p> (Spotlight on Lake, BRO-9312).
+    const stamp = require('./printed-dateline').printedDateline(inner);
+    const d = (stamp && stamp.date) || firstPublishDateIn(inner);
     if (d) return { date: d, method: 'html-dateline-element' };
   }
 
@@ -301,8 +318,8 @@ function fromVisibleDateline(html, pageUrl) {
     const d = parseWrittenDate(by[1]);
     if (d) return { date: d, method: 'html-dateline-byline' };
   }
-  // 5d. "Published October 19, 2026" / "Posted on October 19, 2026".
-  const label = new RegExp(`\\b(?:Published|Posted)(?:\\s+on)?:?\\s+((?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4})`, 'i');
+  // 5d. "Published October 19, 2026" / "Posted on October 19, 2026" / "Review date: 18 Dec 2026" (Chortle).
+  const label = new RegExp(`\\b(?:Published|Posted|Review date)(?:\\s+on)?:?\\s+((?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4})`, 'i');
   const lab = text.match(label);
   if (lab) {
     const d = parseWrittenDate(lab[1]);
@@ -315,6 +332,18 @@ function fromVisibleDateline(html, pageUrl) {
   if (signs.length === 1) {
     const d = parseWrittenDate(signs[0]);
     if (d) return { date: d, method: 'html-dateline-signoff' };
+  }
+  // 5f. An element whose whole text is "(8 June 2026)": the same LSA stamp when the critic's
+  // name sits in another element (BRO-9312). Only when the page has exactly one.
+  const alone = new RegExp(`>\\s*\\(((?:${MONTH_RE})\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}\\s+(?:${MONTH_RE}),?\\s+\\d{4})\\)\\s*<`, 'gi');
+  // Lighting & Sound America only: elsewhere a lone "(8 June 2027)" is as likely an extension or run date.
+  const stamps = LSA_URL.test(String(pageUrl || '')) ? [...body.matchAll(alone)] : [];
+  // "Until <b>(8 June 2026)</b>" is a run date, not the stamp: only a run word directly against it in the same
+  // block. LSA's stamp follows the review's last paragraph, which often ends on "performance" or "runs".
+  const lead = stamps.length === 1 ? body.slice(Math.max(0, stamps[0].index - 300), stamps[0].index + 1).split(BLOCK_TAG).pop() : '';
+  if (stamps.length === 1 && !RUN_WORD_AGAINST.test(stripTags(lead))) {
+    const d = parseWrittenDate(stamps[0][1]);
+    if (d) return { date: d, method: 'html-dateline-parenthesised' };
   }
   return null;
 }
@@ -369,6 +398,19 @@ function extractPublishDateDetailed(html, pageUrl) {
   return fromVisibleDateline(html, pageUrl);
 }
 
+/**
+ * BRO-9312: the page date for a caller that can also ask the site's WordPress record. Metadata wins; a date only
+ * READ OFF the visible page yields to the post's own record, because a page without <article> can offer a
+ * recent-posts date first. No record: the visible date stands.
+ * @param {() => Promise<string|null>} wpDate  wpRestPublishDate for this page (null for an archived copy)
+ */
+async function pageDatePreferringRecord(html, pageUrl, wpDate) {
+  const r = extractPublishDateDetailed(html, pageUrl);
+  if (r && !r.method.startsWith('html-dateline')) return r.date;
+  const record = wpDate ? await Promise.resolve().then(wpDate).catch(() => null) : null;
+  return record || (r ? r.date : null);
+}
+
 /** YYYY-MM-DD read from the article page, or null. */
 function extractPublishDateFromHtml(html, pageUrl) {
   const r = extractPublishDateDetailed(html, pageUrl);
@@ -382,17 +424,22 @@ function extractPublishDateFromHtml(html, pageUrl) {
  * source every date guard already treats as a body-derived date). Never a URL.
  * @returns {{date: string, dateSource: string}|null}
  */
-function resolveMissingPublishDate({ html, fullText, url, now = new Date() } = {}) {
+function resolveMissingPublishDate({ html, fullText, url, show = null, now = new Date() } = {}) {
   const ok = (d) => d && d >= '2000-01-01' && d <= now.toISOString().slice(0, 10);
   const fromHtml = extractPublishDateDetailed(html, url);
   if (fromHtml && ok(fromHtml.date)) return { date: fromHtml.date, dateSource: 'html-page' };
-  const d = require('./body-date-mismatch').extractDateFromText(fullText);
-  if (ok(d)) return { date: d, dateSource: 'text-regex' };
+  // BRO-9312: a posted stamp or a yearless "Thursday, 17th December — By X" dateline, then the full-date byline.
+  const printed = require('./printed-dateline').printedDateline(fullText, { show, now });
+  const d = printed ? printed.date : require('./body-date-mismatch').extractDateFromText(fullText);
+  // A disagreeing URL date vetoes a body date, as in every other writer (BRO-5351).
+  const body = require('./publish-date-provenance').bodyPublishDateFallback({ textDate: d, urlDate: url ? require('./url-date').extractDateFromUrl(url) : null });
+  if (ok(body.publishDate)) return { date: body.publishDate, dateSource: body.dateSource };
   return null;
 }
 
 module.exports = {
   resolveMissingPublishDate,
+  pageDatePreferringRecord,
   extractPublishDateFromHtml,
   extractPublishDateDetailed,
   fromVisibleDateline,

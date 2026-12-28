@@ -420,7 +420,10 @@ function maskOptionalReads(src) {
   return out;
 }
 
-function collectTransitiveSource(entryAbsPath, { maxFiles = 60, requirerCounts = null } = {}) {
+// `report` (optional out-param object) gets `truncated=true` + `unvisited` when
+// the maxFiles cap stops the breadth-first walk with files still queued: the
+// key reader may be among them, so a real gap could pass silently (BRO-9759).
+function collectTransitiveSource(entryAbsPath, { maxFiles = 400, requirerCounts = null, report = null } = {}) {
   const visited = new Set();
   const queue = [entryAbsPath];
   const chunks = [];
@@ -442,6 +445,11 @@ function collectTransitiveSource(entryAbsPath, { maxFiles = 60, requirerCounts =
     for (const dep of extractLocalDeps(src, cur)) {
       if (!visited.has(dep)) queue.push(dep);
     }
+  }
+  if (report) {
+    const unvisited = queue.filter((f) => !visited.has(f));
+    report.truncated = unvisited.length > 0;
+    report.unvisited = [...new Set(unvisited)];
   }
   return chunks.join('\n');
 }

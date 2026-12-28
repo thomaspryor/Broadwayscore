@@ -55,7 +55,9 @@ test('a card with no options or fields still parses its question; no marker retu
 
 test('digest section carries the parsed card, and every row renders a visible link and button', () => {
   const issues = [
-    { identifier: 'BRO-6111', title: 'DECISION NEEDED: Cut over', url: 'https://linear.app/x/issue/BRO-6111', description: BRO_6111, createdAt: '2026-10-20T00:00:00Z' },
+    { identifier: 'BRO-6111', title: 'DECISION NEEDED: Cut over', url: 'https://linear.app/x/issue/BRO-6111', description: BRO_6111, createdAt: '2026-10-01T00:00:00Z',
+      // BRO-9896: the age shown is the question's (this comment), not the card's.
+      comments: { nodes: [{ id: 'c1', createdAt: '2026-10-20T00:00:00Z', body: BRO_6111 }] } },
     { identifier: 'BRO-6112', title: 'DECISION NEEDED: Add secrets', url: 'https://linear.app/x/issue/BRO-6112', description: BRO_6112, createdAt: '2026-10-24T00:00:00Z' },
   ];
   // BRO-9349: pass the signing secret explicitly. Read from process.env, it made this test pass or fail
@@ -247,7 +249,7 @@ for (const [label, nowIso, minLinks] of [
 
 // ── final-commit review (BRO-6131): which URL in a question becomes the button ──
 test('button link: only /api/admin/ links on this site count, cleaned of wrappers, read from the uncapped question', () => {
-  const mk = (n, text) => ({ identifier: `BRO-${n}`, title: `t${n}`, url: `https://linear.app/x/BRO-${n}`, createdAt: new Date().toISOString(), description: `DECISION NEEDED: ${text}` });
+  const mk = (n, text) => ({ identifier: `BRO-${n}`, title: `t${n}`, url: `https://linear.app/x/BRO-${n}`, createdAt: new Date(Date.now() - 86400000).toISOString(), description: `DECISION NEEDED: ${text}` });
   const link = 'https://broadwayscorecard.com/api/admin/gmail-reauth?e=1793000000&s=0123456789abcdef0123456789abcdef';
   const cases = [
     ['trailing period', `Tap ${link}.`, link],

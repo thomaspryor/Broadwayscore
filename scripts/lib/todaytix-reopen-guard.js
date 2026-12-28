@@ -75,7 +75,7 @@ function unrecognizedBookabilityFields(ttShow) {
  * GitHub outputs instead of only a console.log (BRO-4524).
  * @param {object} closedShow - our shows.json entry
  * @param {object} ttShow - TodayTix feed show
- * @param {'no-bookable-evidence'|'human-corrected-closing-date'} reason
+ * @param {'no-bookable-evidence'|'human-corrected-closing-date'|'separate-return-run'} reason
  */
 function buildBlockedReopenRecord(closedShow, ttShow, reason) {
   return {

@@ -92,23 +92,9 @@ function deriveShowTitle(showId) {
     .replace(/-/g, ' ');
 }
 
-/**
- * A record whose stored text is deliberately ONE show's section of a multi-show page: a split parent/child
- * (BRO-8292) or a critic-column section (contentVerification.columnSectionIsolated, BRO-6880). Its short text is
- * not a gap; any recovery that refetches the page would put every show's text back (BRO-8641: WaPo browser
- * recovery did that to The Imaginary Invalid). Every fullText recovery writer must refuse these.
- * @returns {'multi_show_split'|'column_section'|'trimmed_section'|null}
- */
-function sectionRecordKind(record) {
-  if (!record) return null;
-  if (record.multiShowSplitParent === true || record.multiShowSplitChild === true) return 'multi_show_split';
-  if (record.contentVerification && record.contentVerification.columnSectionIsolated === true) return 'column_section';
-  // The other section markers deliberateTrimMarker (gap-reopen-cause.js) knows. NOT its generic fullTextTrimmed
-  // (page-furniture cleanup, ~4k records incl. ~700 invalid ones that recovery must still reach).
-  if (record.multiShowSectionIsolatedAt || record.multiShowTrim
-      || (record.textRecoveryProvenance && record.textRecoveryProvenance.columnSectionIsolated)) return 'trimmed_section';
-  return null;
-}
+// Its own file so a light caller (published-star-capture, which the opening-night lane hash covers) does not
+// load this module's graph (BRO-10032).
+const { sectionRecordKind } = require('./section-record-kind');
 
 /** cleanText + trailer strip + multi-show isolation. */
 function cleanCandidateText(rawText, { url, showId }) {
@@ -121,7 +107,7 @@ function cleanCandidateText(rawText, { url, showId }) {
   // creditsSection: the text is one item of a wrap whose items each name a critic,
   // so criticName (null = Unknown) replaces the page byline for this text.
   const { creditsSection, criticName } = sectionCriticFor(url || '', iso, null);
-  return { refused: false, text, creditsSection, criticName };
+  return { refused: false, text, creditsSection, criticName, isolated: iso.action === 'isolated' };
 }
 
 /** The byline identity proof should test: the section's own for an isolated Nine item, else the page's. */
@@ -912,7 +898,93 @@ function fabricatedFlagClearDecision({ filePath, preDiscovery, fetchedText, url,
 // Stamps recoverReviewText writes that describe the recovered text or the url move (BRO-9269).
 const RECOVERY_META_FIELDS = Object.freeze(['textRecoveryProvenance', 'previousUrl', 'urlDiscoveredAt', 'urlDiscoveryMethod', 'urlCorrectedFrom']);
 
-function recoverReviewText({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, beforeWrite }) {
+/**
+ * BRO-9312: may this date be written to an undated record? The one check every date writer shares (gap recovery,
+ * fillPublishDateFromHtml, both backfills): not in the future (one day of timezone slack) and plausible for this
+ * production. @returns {string|null} why not, or null
+ */
+function dateWriteRefusal(date, data, show, { now = new Date() } = {}) {
+  if (date > new Date(now.getTime() + 86400000).toISOString().slice(0, 10)) return `page dated ${date}, in the future`;
+  return pageDateRefusal(date, data, show);
+}
+
+/** shows.json record for a show id, for callers of the check above that hold none. */
+function showById(showId) {
+  return getShowById(showId, defaultShowsPath());
+}
+
+/**
+ * Why a page date the backfill fetched must not be stored, or null. A page that confirms the stored date
+ * (within the 7-day rule) is always allowed: it says where the date came from, not a new claim.
+ */
+function backfillDateRefusal(pageDate, data, show, opts) {
+  const refusal = dateWriteRefusal(pageDate, data, show, opts);
+  if (!refusal || / in the future$/.test(refusal)) return refusal;
+  const held = require('./publish-date-provenance').resolvePageDateReplacement({ storedDate: data.publishDate || null, pageDate });
+  if (held.replace && held.divergentDays !== null) return null; // null days: nothing readable stored, so nothing confirmed
+  return refusal;
+}
+
+/**
+ * May the backfill date this stored record from the dateline its text prints? Same vetoes as every other
+ * writer: a disagreeing URL date (BRO-5351) and a date implausible for this production.
+ * @param {(text: string) => string|null} [opts.readDate]  a second reader, asked only when the text prints no
+ *   dateline (never after a refused one) and held to the same vetoes
+ * @returns {{date: string, method: string}|{skip: string}|null}  null when the text prints no date
+ */
+function storedTextDateline(data, { show = null, now = new Date(), readDate = null } = {}) {
+  const PD = require('./printed-dateline');
+  const fetchedAt = data.textFetchedAt || data.firstSeenAt || null;
+  const printed = PD.printedDateline(data.fullText, { show, fetchedAt, now });
+  const read = printed || !readDate || !data.fullText ? null : readDate(data.fullText);
+  if (!printed && !read) return null;
+  const r = printed ? PD.bodyTextPublishDate(data.fullText, { url: data.url, show, fetchedAt, now })
+    : require('./publish-date-provenance').bodyPublishDateFallback({ textDate: read, urlDate: data.url ? require('./url-date').extractDateFromUrl(data.url) : null });
+  if (!r.publishDate) return { skip: `${printed ? printed.date : read} not stored: ${r.reason}` };
+  const refusal = dateWriteRefusal(r.publishDate, data, show, { now });
+  return refusal ? { skip: `not stored: ${refusal}` } : { date: r.publishDate, method: printed ? printed.method : 'text-regex' };
+}
+
+/**
+ * BRO-9312: the date fields a recovered text brings with it. The driver read the page's date for the
+ * production check above and then dropped it, so 30% of gap-recovered reviews stayed undated; and a
+ * url move clears the old article's date (url-change-invariant), so a found review LOST its date.
+ *   - page date (JSON-LD, meta, dateline) first, then the date printed in the text itself;
+ *   - fills an undated or provisional record; on a url move it is the new article's date;
+ *   - never over a real stored date at the same url;
+ *   - a page date that is implausible for this production (pageDateRefusal; the gate itself only checks it on a
+ *     url move) or more than 7 days from the provisional date it would replace (BRO-5674) is not stored: it goes
+ *     to pageDateCandidate. Stored, it got the record flagged wrongProduction. needsDateRecheck only when a
+ *     date is stored: the recheck sweep has nothing to hold an undated record's candidate against.
+ * Pure. @returns {object|null} fields to assign: publishDate + dateSource, or the candidate fields
+ */
+function recoveredDateFields(data, { pageDate = null, rawText = '', url = null, movedUrl = false, show = null, via = '', now = new Date() } = {}) {
+  const P = require('./publish-date-provenance');
+  if (data.publishDate && !movedUrl && !P.isProvisionalPublishDate(data)) return null;
+  let candidate = null;
+  if (typeof pageDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pageDate)) {
+    const src = P.htmlDateSourceFor(via);
+    const plausible = !dateWriteRefusal(pageDate, data, show, { now });
+    if (!plausible || !P.resolvePageDateReplacement({ storedDate: movedUrl ? null : data.publishDate, pageDate }).replace) {
+      candidate = { pageDateCandidate: pageDate, pageDateCandidateSource: src, ...(data.publishDate && !movedUrl ? { needsDateRecheck: true } : {}) }; // a move clears the old date
+    }
+    // null, not delete: a merge-mode safeWriteReview copies a deleted field back from disk.
+    const settled = data.pageDateCandidate ? { pageDateCandidate: null, pageDateCandidateSource: null, needsDateRecheck: null } : {};
+    if (!candidate) return { publishDate: pageDate, dateSource: src, ...settled };
+  }
+  // A provisional date is not replaced by a body-text match (collect-review-texts.js, BRO-5090).
+  if (data.publishDate && !movedUrl) return candidate;
+  const t = require('./printed-dateline').bodyTextPublishDate(rawText, { url, show, now });
+  if (!t.publishDate || dateWriteRefusal(t.publishDate, data, show, { now })) return candidate;
+  return { publishDate: t.publishDate, dateSource: t.dateSource, ...candidate };
+}
+
+/**
+ * @param {string} [pageHtml] the page rawText was read from: its printed star is stored with the text (BRO-10032).
+ * @param {string} [via] how the page was fetched ('direct', 'archive:<ts>', ...): an archived copy's date
+ *   is stored as 'html-archive', which a live page may still replace.
+ */
+function recoverReviewText({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, pageHtml = null, via = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, beforeWrite }) {
   const { withReviewTextsLock } = require('./review-texts-lock');
   const run = () => {
     const { readReviewForUpdate, persistReviewViaSafeWrite } = require('./persist-review-snapshot');
@@ -947,7 +1019,11 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const at = new Date().toISOString();
     const text = decision.cleanedText;
     // BRO-9269: what this run stamps, as it was, so a rolled-back write can put it back.
-    const priorRecoveryMeta = Object.fromEntries(RECOVERY_META_FIELDS.map((k) => [k, Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null]));
+    const dated = recoveredDateFields(data, { pageDate, rawText, url: url || data.url || null, movedUrl: moveUrl, show: ctx.show, via: `${labels.fetchMethod || ''} ${String(via || '').replace(/^url-find:[^:]*:/, '')}` }); // "url-find:WAYBACK_CDX:direct" is a live page
+    const { captureStarFromTextOrPage, STAR_CAPTURE_FIELDS } = require('./published-star-capture');
+    // A star read at an unchanged url is this review's own, so it stays even when the text does not land.
+    const metaFields = [...RECOVERY_META_FIELDS, ...(moveUrl ? STAR_CAPTURE_FIELDS : []), ...Object.keys(dated || {})];
+    const priorRecoveryMeta = Object.fromEntries(metaFields.map((k) => [k, Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null]));
     data.textRecoveryProvenance = {
       priorFullTextHash: data.fullText ? sha256(data.fullText) : null,
       priorTextLength: (data.fullText || '').length,
@@ -980,6 +1056,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     data.textWordCount = countWords(text);
     data.textFetchedAt = at;
     data.fetchMethod = labels.fetchMethod;
+    if (dated) Object.assign(data, dated);
     data.sourceMethod = labels.sourceMethod;
     data.contentTier = decision.newTier;
     data.contentTierReason = decision.newTierReason || labels.contentTierReasonFallback || null;
@@ -998,6 +1075,10 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     // Accepted on the page's own headline (body never prints the title): persist that
     // evidence so evaluateShowMentionGuard does not re-flag the body as wrong-show.
     if (decision.identityHeadline) data.showIdentityHeadline = decision.identityHeadline;
+    captureStarFromTextOrPage(data, pageHtml, {
+      show: ctx.show || undefined, filePath,
+      sectionOfPage: !!pageHtml && cleanCandidateText(rawText, { url: url || data.url, showId: path.basename(path.dirname(filePath)) }).isolated === true,
+    });
     if (beforeWrite) beforeWrite(data, decision);
     if (data.llmScore && data.llmScore.score) {
       require('./rescore-flagging').markRescoreNeeded(data, `fullText recovered via ${labels.sourceMethod}`, undefined, { requeue: true });
@@ -1007,7 +1088,9 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const storedUrl = (moveUrl || repairUrl) ? url : (data.url || null);
     const write = persistReviewViaSafeWrite(
       { filePath, data, trailingNewline: true },
-      moveUrl ? { preserveUrlDerivedFields: require('./rediscovery-candidate').AGGREGATOR_FIELDS } : {},
+      // `dated` was read from the NEW page; without the exemption a new page that confirms the old day
+      // reads as a carried-over date and is cleared (BRO-9312).
+      moveUrl ? { preserveUrlDerivedFields: [...require('./rediscovery-candidate').AGGREGATOR_FIELDS, ...(dated && dated.publishDate ? ['publishDate'] : [])] } : {},
     );
     if (tracker && write.wrote) tracker.add(path.resolve(filePath));
     if (!write.wrote) {
@@ -1034,7 +1117,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
         restore = true;
       }
       if (landed.fullText !== text && landed.textRecoveryProvenance && landed.textRecoveryProvenance.at === at) {
-        for (const k of RECOVERY_META_FIELDS) fix[k] = priorRecoveryMeta[k];
+        for (const k of metaFields) fix[k] = priorRecoveryMeta[k];
         restore = true;
       }
       let restoreNote = '';
@@ -1114,8 +1197,8 @@ function noNewProseRefusal(filePath, cleanedText) {
  * @param {(decision:object) => Promise<((data:object)=>void)|null>} [a.prepareWrite]
  * @returns {Promise<{ok:boolean, code:string, reason:string, newLen?:number, decision?:object, llmAsked?:boolean}>}
  */
-async function recoverReviewTextVerified({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, show = null, prepareWrite, log = console.log }) {
-  const base = { filePath, rawText, url, headline, pageDate, pageByline, expectUrl, labels, ctxOpts };
+async function recoverReviewTextVerified({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, pageHtml = null, via = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, show = null, prepareWrite, log = console.log }) {
+  const base = { filePath, rawText, url, headline, pageDate, pageByline, pageHtml, via, expectUrl, labels, ctxOpts };
   let pre = recoverReviewText({ ...base, dryRun: true });
   let llmAsked = false;
   // identity_unproven is the one refusal an LLM verdict can overturn, and only
@@ -1166,6 +1249,11 @@ module.exports = {
   pageHeadline,
   HEADLINE_IDENTITY_OUTLETS,
   recoverReviewText,
+  recoveredDateFields,
+  backfillDateRefusal,
+  dateWriteRefusal,
+  showById,
+  storedTextDateline,
   recoverReviewTextVerified,
   verifyMovedReview,
   noNewProseRefusal,

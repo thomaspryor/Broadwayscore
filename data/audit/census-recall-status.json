@@ -1,57 +1,53 @@
 {
-  "generatedAt": "2026-12-20T06:24:56.197Z",
-  "verdict": "regressed",
-  "reason": "naive: recall 0.065 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.27 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
-  "regressions": [
-    {
-      "level": "families",
-      "arm": "naive",
-      "baseline": 0.335,
-      "current": 0.065,
-      "drop": 0.27,
-      "rule": "slow-drift",
-      "reason": "recall 0.065 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.27 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
-    }
-  ],
+  "generatedAt": "2026-12-27T09:29:03.593Z",
+  "verdict": "ok",
+  "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+  "regressions": [],
   "dips": [],
-  "comparedArms": 2,
-  "trendEntries": 20,
+  "comparedArms": 3,
+  "trendEntries": 23,
   "latest": {
-    "date": "2026-12-20",
-    "generatedAt": "2026-12-20T06:24:56.197Z",
+    "date": "2026-12-27",
+    "generatedAt": "2026-12-27T09:29:03.593Z",
+    "method": 2,
     "naivePages": 2,
     "shows": 5,
-    "informativeShows": 4,
-    "excluded": {
-      "settling": 1
+    "informativeShows": 3,
+    "excluded": {},
+    "truthUrls": 11,
+    "onDiskUrls": 9,
+    "newFromNaive": 2,
+    "offShowOnDisk": 3,
+    "hiddenResults": {
+      "raw": 148,
+      "hidden": 83,
+      "matched": 0,
+      "unknown": 9
     },
-    "truthUrls": 104,
-    "onDiskUrls": 97,
-    "newFromNaive": 3,
     "families": {
-      "naive": 0.087,
-      "onDisk": 0.933,
-      "scoped": 0.077
+      "naive": 0.182,
+      "onDisk": 0.818,
+      "scoped": 0.182
     },
     "arms": {
-      "naive-p0": 0.067,
-      "naive-p1": 0.019,
-      "onDisk": 0.933,
-      "scoped-q0": 0.019,
-      "scoped-q1": 0.058
+      "naive-p0": 0,
+      "naive-p1": 0.182,
+      "onDisk": 0.818,
+      "scoped-q0": 0,
+      "scoped-q1": 0.182
     },
-    "combinedRecall": 0.971,
+    "combinedRecall": 0.818,
     "familyYield": {
-      "naive": 1.8,
-      "onDisk": 19.4,
-      "scoped": 1.6
+      "naive": 0.4,
+      "onDisk": 1.8,
+      "scoped": 0.4
     },
     "armYield": {
-      "naive-p0": 1.4,
+      "naive-p0": 0,
       "naive-p1": 0.4,
-      "onDisk": 19.4,
-      "scoped-q0": 0.4,
-      "scoped-q1": 1.2
+      "onDisk": 1.8,
+      "scoped-q0": 0,
+      "scoped-q1": 0.4
     },
     "armsFailed": {
       "naive-p0": 0,
@@ -60,51 +56,53 @@
       "scoped-q0": 0,
       "scoped-q1": 0
     },
+    "armQueries": {
+      "naive-p0": 5,
+      "naive-p1": 5,
+      "onDisk": 5,
+      "scoped-q0": 5,
+      "scoped-q1": 4
+    },
+    "slotSupport": {
+      "scoped-q1": 5,
+      "scoped-q2": 0
+    },
     "unavailableArms": [],
     "byCategory": {
       "off-broadway": {
-        "shows": 1,
-        "truthUrls": 2,
+        "shows": 2,
+        "truthUrls": 8,
         "families": {
-          "naive": 0,
-          "onDisk": 1,
-          "scoped": 0.5
+          "naive": 0.25,
+          "onDisk": 0.75,
+          "scoped": 0
         }
       },
       "off-west-end": {
         "shows": 2,
-        "truthUrls": 35,
+        "truthUrls": 2,
         "families": {
-          "naive": 0.2,
-          "onDisk": 0.857,
-          "scoped": 0.143
+          "naive": 0,
+          "onDisk": 1,
+          "scoped": 1
         }
       },
       "regional": {
         "shows": 1,
-        "truthUrls": 0,
+        "truthUrls": 1,
         "families": {
-          "naive": null,
-          "onDisk": null,
-          "scoped": null
-        }
-      },
-      "west-end": {
-        "shows": 1,
-        "truthUrls": 67,
-        "families": {
-          "naive": 0.03,
-          "onDisk": 0.97,
-          "scoped": 0.03
+          "naive": 0,
+          "onDisk": 1,
+          "scoped": 0
         }
       }
     },
     "sampleIds": [
-      "taylor-mac-holiday-sauce-off-west-end-2026",
-      "private-jones-off-west-end-2026",
-      "jacob-mosley-one-night-off-broadway-2026",
-      "cinderella-west-end-2026",
-      "how-to-write-a-holiday-regional-2026"
+      "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+      "tim-and-scrooge-off-broadway-2026",
+      "odyssey-regional-2026",
+      "west-end-does-christmas-2026-off-west-end-2026",
+      "that-math-show-return-off-broadway-2026"
     ]
   }
 }

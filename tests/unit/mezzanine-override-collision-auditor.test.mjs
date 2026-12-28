@@ -7,7 +7,7 @@ import assert from 'node:assert';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { MEZZANINE_OVERRIDES, normalize, matchProductions } = require('../../scripts/scrape-mezzanine-audience.js');
+const { MEZZANINE_OVERRIDES, normalize, matchProductions, findStaleMezzanineShowIds } = require('../../scripts/scrape-mezzanine-audience.js');
 const { shows } = require('../../data/shows.json');
 
 // BRO-86: card #313 fixed 2 title-drift Mezzanine coverage gaps
@@ -136,6 +136,85 @@ describe('Mezzanine override collision auditor', () => {
     assert.strictEqual(matches.length, 1);
     assert.deepStrictEqual(matches[0].prodIds, ['palace-uk'], `expected only the Palace production, got ${JSON.stringify(matches[0].prodIds)} (Broadway leak if lyric-broadway is included)`);
     assert.strictEqual(matches[0].ratingsCount, 40, `expected 40 ratings (Palace only), got ${matches[0].ratingsCount} (merge bug if 100)`);
+  });
+
+  test('Hot Mess keeps only the matching venue even when one production or its dates disappear', () => {
+    const palace = { id: 'hot-mess-a-new-musical-off-west-end-2026', title: 'Hot Mess: A New Musical', venue: 'The Other Palace - Main Theatre', openingDate: '2026-06-24' };
+    const southwark = { id: 'hot-mess-off-west-end-2025', title: 'Hot Mess', venue: 'Southwark Playhouse Elephant', openingDate: '2025-10-22' };
+    const houses = ['The Other Palace', 'Southwark Playhouse Elephant', 'Pleasance Courtyard'];
+    const rows = [palace, southwark];
+    // Missing dates need the name override. Nearby dates also trigger the
+    // prefix fallback, which must respect the venue even on a partial feed.
+    const previous = Object.fromEntries(rows.map(s => [s.id, { sources: { mezzanine: { reviewCount: 10 } } }]));
+    for (const flat of [false, true]) for (const dated of [false, true]) {
+      const sources = houses.map((name, i) => ({
+        objectId: String(i), show: { name: 'Hot Mess' }, ratingsCount: 10 + i, averageRating: 3 + i,
+        ...(flat ? { theaterName: name } : { theater: { name } }),
+        ...(dated ? { opened: i === 0 ? '2026-06-24' : '2025-10-22' } : {}),
+      }));
+      for (let mask = 0; mask < 8; mask++) {
+        const feed = sources.filter((_, i) => mask & (1 << i));
+        // Three rotations and their reversals cover every order of three.
+        const orders = feed.length < 3 ? [feed] : [feed, [feed[1], feed[2], feed[0]], [feed[2], feed[0], feed[1]]];
+        for (const shows of [rows, [palace], [southwark]]) {
+          const expected = shows.filter(s => mask & (1 << rows.indexOf(s))).map(s => [s.id, [String(rows.indexOf(s))]]);
+          for (const order of orders.flatMap(seq => [seq, [...seq].reverse()])) {
+            const actual = matchProductions(order, shows).map(m => [m.showId, m.prodIds]);
+            assert.deepStrictEqual(actual.sort(), expected.sort(), JSON.stringify({ flat, dated, mask }));
+            const missing = shows.filter(s => !(mask & (1 << rows.indexOf(s)))).map(s => s.id);
+            assert.deepStrictEqual(findStaleMezzanineShowIds(shows, new Set(actual.map(([id]) => id)), previous), missing);
+          }
+        }
+      }
+    }
+    for (const theaterName of [null, undefined, {}, 'The Other Palace - Studio', 'Southwark Playhouse Borough']) {
+      const stray = { objectId: 'wrong', showName: 'Hot Mess', theaterName, ratingsCount: 10, averageRating: 4, opened: '2026-06-24' };
+      assert.deepStrictEqual(matchProductions([stray], rows), []);
+    }
+    const dual = { objectId: 'dual', showName: 'Hot Mess', theater: { name: 'Other Palace' }, ratingsCount: 11, averageRating: 4 };
+    // Mezzanine uses a short Palace label with a date matching first preview.
+    const run = { ...palace, previewsStartDate: '2026-06-13', closingDate: '2026-09-06' };
+    const original = { ...dual, theater: { name: 'The Other Palace' }, opened: { iso: run.previewsStartDate } };
+    assert.deepStrictEqual(matchProductions([original], [run]).map(m => m.prodIds), [['dual']]);
+    for (const other of [
+      { opened: '2023-06-13' }, { firstPreview: '2028-06-13' },
+      { closed: '2026-02-10' }, { opened: '2026-12-05' },
+      { closed: { iso: '2029-02-02' } }, { opened: '2026-06-24', firstPreview: '2022-06-01' },
+    ]) {
+      const revival = { ...dual, ...other, objectId: 'revival' };
+      assert.deepStrictEqual(matchProductions([revival], [run]), []);
+      assert.deepStrictEqual(matchProductions([original, revival], [run]).map(m => m.prodIds), [['dual']]);
+    }
+    const compatible = { ...dual, theaterName: palace.venue };
+    assert.deepStrictEqual(matchProductions([compatible], rows).map(m => m.showId), [palace.id]);
+    // Even when the catalogue uses a shortened name, the full pin must
+    // protect against the other auditorium in either provider shape.
+    for (const showName of ['Hot Mess', palace.title]) {
+      for (const source of [{ theater: { name: 'The Other Palace - Studio' } }, { theaterName: 'Other Palace - Studio' }]) {
+        const studio = { objectId: 'studio', showName, ratingsCount: 12, averageRating: 3, ...source };
+        assert.deepStrictEqual(matchProductions([studio], [{ ...palace, venue: 'The Other Palace' }]), []);
+      }
+    }
+    assert.deepStrictEqual(matchProductions([{ ...dual, theaterName: southwark.venue }], rows), []);
+    assert.deepStrictEqual(matchProductions([{ ...dual, theaterName: 'Other Palace - Studio' }], rows), []);
+    for (const [row, venue, name] of [
+      [palace, 'The Other Palace - Studio', 'The Other Palace - Studio'],
+      [southwark, 'Southwark Playhouse Borough', 'Southwark Playhouse'],
+    ]) {
+      const moved = { ...row, venue };
+      assert.deepStrictEqual(matchProductions([{ ...dual, theater: { name } }], [moved]), []);
+    }
+    // A feed can switch to the full title. A venue pin must not turn off
+    // exact matching here and cause the stale-data pass to erase a valid run.
+    for (const opened of [null, '2026-06-24']) {
+      for (const theaterName of ['The Other Palace', palace.venue, 'The Other Palace - Studio', southwark.venue, null]) {
+        const full = { objectId: 'full', showName: palace.title, theaterName, ratingsCount: 22, averageRating: 4, opened };
+        const valid = theaterName === 'The Other Palace' || theaterName === palace.venue;
+        const matches = matchProductions([full], [palace]);
+        assert.deepStrictEqual(matches.map(m => [m.showId, m.score]), valid ? [[palace.id, 80]] : []);
+        assert.deepStrictEqual(matchProductions([full], [{ ...palace, venue: southwark.venue }]), []);
+      }
+    }
   });
 
   // BRO-5070: Mezzanine lists Coriolanus at 11 venues; the bare 'Coriolanus'

@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "description": "Tony Awards Administration Committee CATEGORY rulings (new vs revival, play vs musical) per season, used before nominations so the predictions page files a show where the Tonys put it instead of where shows.json's type/isRevival guess. Keyed by season (awards.json short label) then show id. category: new-musical | new-play | revival-musical | revival-play. uncertain: true = the committee reviewed the show but named no category (listed, not ranked). Once nominations are out, awards.json nominatedFor decides the nominee categories; these rulings still file non-nominated shows. Add each committee meeting's rulings as they are announced (BRO-9735)."
+  },
+  "seasons": {
+    "2026-27": {
+      "downstate-2026": { "category": "revival-play", "ruledOn": "2026-12-10", "source": "https://www.broadwaynews.com/tony-awards-administration-committee-announces-first-round-of-eligibility-rulings-for-2026-2027-season/" },
+      "its-a-wonderful-life-a-live-radio-play-2026": { "category": "revival-play", "ruledOn": "2026-12-10", "source": "https://www.broadwaynews.com/tony-awards-administration-committee-announces-first-round-of-eligibility-rulings-for-2026-2027-season/" },
+      "school-girls-or-the-african-mean-girls-play-2026": { "category": "revival-play", "ruledOn": "2026-12-10", "source": "https://www.broadwaynews.com/tony-awards-administration-committee-announces-first-round-of-eligibility-rulings-for-2026-2027-season/" },
+      "the-imaginary-invalid-2026": { "category": "revival-play", "ruledOn": "2026-12-10", "source": "https://www.broadwaynews.com/tony-awards-administration-committee-announces-first-round-of-eligibility-rulings-for-2026-2027-season/" },
+      "the-fantasticks-2026": { "category": "revival-musical", "ruledOn": "2026-12-10", "source": "https://www.broadwaynews.com/tony-awards-administration-committee-announces-first-round-of-eligibility-rulings-for-2026-2027-season/" },
+      "billy-crystal-860-2026": { "uncertain": true, "ruledOn": "2026-12-10", "note": "The Tonys looked at it on Dec 10 but didn't say which category it competes in. Solo star shows sometimes get a special award instead of competing as a play.", "source": "https://www.broadway.com/buzz/208096/the-tony-awards-committee-determines-eligibility-for-other-desert-cities-wanted-downstate-and-more/" }
+    }
+  }
+}

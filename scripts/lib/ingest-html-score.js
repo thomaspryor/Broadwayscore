@@ -28,6 +28,12 @@ function recoverScoreFromHtml(html, text, outletId, showTitle) {
   // they disagree the first is not necessarily this review's (BRO-6900).
   if ((outletId === 'daily-mail' || outletId === 'dailymail' || outletId === 'mail-on-sunday')
     && require('./article-extractor').dailyMailVerdictValues(html).length > 1) return null;
+  // Judge a multi-review column (FT) by the page, not by the text handed in: a stored excerpt of one review
+  // looks like a single review, and the page's first star was then taken for it (BRO-10032).
+  const { decodeHtmlEntities } = require('./text-cleaning');
+  const pageText = decodeHtmlEntities(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  const section = require('./multi-verdict-sections').multiVerdictScore(pageText, outletId, showTitle);
+  if (section !== undefined) return section ? { ...section, outlet: outletId } : null;
   return extractScore(html, text || '', outletId, showTitle) || null;
 }
 

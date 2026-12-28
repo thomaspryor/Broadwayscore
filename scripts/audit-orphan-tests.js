@@ -74,6 +74,7 @@ const ROOT = path.resolve(__dirname, '..');
 // that as "decay" would turn a success into a red main. Keep this map tiny and
 // only for tests whose correct home is a scheduled recheck, not the test suite.
 const EXEMPT_NEVER_CI = {
+  'scripts/verify-bro-10020-recheck.test.mjs': 'BRO-10020',
   // BRO-9558 acceptance shim imports the already-run scripts/lib suite.
   'scripts/inbox-review.test.mjs': 'BRO-9558',
   // BRO-9244 RECHECK-AFTER probe: newest scheduled gap-recovery nightly's ARCHIVE busy share < 20%; red until
@@ -140,7 +141,7 @@ const EXEMPT_NEVER_CI = {
   'scripts/verify-provider-spend-streak.test.mjs': '3ae637c5-416f-81bb',
   // BRO-8497 RECHECK-AFTER probe: live Linear, red until a post-landing out-of-time hand-back carried the patch; never CI.
   'scripts/verify-handback-carry.test.mjs': 'BRO-8497',
-  // BRO-7285 RECHECK-AFTER probe: live provider-spend ledger, red until full days after the shadow Bright Data cap stay under the ceiling; never CI.
+  // BRO-7285 acceptance probe: live breaker ledger, red when the Bright Data breaker trips on more than 5 of 14 days or its check stops; never CI.
   'scripts/verify-bd-shadow-cap.test.mjs': 'BRO-7285',
   // BRO-8330 RECHECK-AFTER probe: live provider-spend ledger, red if the ScrapingBee meter shows >=100 credits/day after the fail-closed fix; never CI.
   'scripts/verify-sb-off-streak.test.mjs': 'BRO-8330',

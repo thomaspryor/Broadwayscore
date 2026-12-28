@@ -1,0 +1,382 @@
+{
+  "issueNumber": "bro-9879-totoro",
+  "planId": "088bceb6-8359-474c-8258-826ad6866ffa",
+  "status": "applied",
+  "createdAt": "2026-12-26T04:47:08.724Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9879: move My Neighbour Totoro's Barbican reviews from the Gillian Lynne page onto the Barbican pages (part 1 of 2)",
+    "steps": [
+      "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page",
+      "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page",
+      "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page",
+      "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page",
+      "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page",
+      "BRO-9879: reviews the Barbican run, which now has its own page"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/telegraph--dominic-cavendish.json",
+        "description": "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/financialtimes--unknown.json",
+        "description": "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/guardian--unknown.json",
+        "description": "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/london-theatre--unknown.json",
+        "description": "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/broadwayworld--unknown.json",
+        "description": "BRO-9879: duplicate copy of a Barbican review that is moving to the Barbican page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/all-that-dazzles-uk--daz-gale.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/all-that-dazzles-uk--daz-gale.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/artsdesk--saskia-baron.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/artsdesk--saskia-baron.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/express-uk--neil-norman.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/express-uk--neil-norman.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/guardian--arifa-akbar.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/guardian--arifa-akbar.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/i-paper--fiona-mountford.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/i-paper--fiona-mountford.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/london-box-office--miriam-gibson.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/london-box-office--miriam-gibson.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/london-box-office--stuart-king.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/london-box-office--stuart-king.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/london-theatre--marianka-swain.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/london-theatre--marianka-swain.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/nytimes--unknown.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/nytimes--unknown.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/observer--susannah-clapp.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/observer--susannah-clapp.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/standard--nick-curtis.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/standard--nick-curtis.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/sunday-times--quentin-letts.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/sunday-times--quentin-letts.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/telegraph--unknown.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/telegraph--unknown.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/thereviewshub--the-reviews-hub-london.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/thereviewshub--the-reviews-hub-london.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/thestage--sam-marlowe.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/thestage--sam-marlowe.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/times-uk--clive-davis.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/times-uk--clive-davis.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/whatsonstage--theo-bosanquet.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/whatsonstage--theo-bosanquet.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/broadwayworld--gary-naylor.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/broadwayworld--gary-naylor.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/financialtimes--sarah-hemming.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/financialtimes--sarah-hemming.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "my-neighbour-totoro-west-end-2025/hackneycitizen--gabriel-wilding.json",
+        "destPath": "my-neighbour-totoro-off-west-end-2022/hackneycitizen--gabriel-wilding.json",
+        "description": "BRO-9879: reviews the Barbican run, which now has its own page",
+        "overwrite": true
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T06:04:48.754Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-west-end-2025/telegraph--dominic-cavendish.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-west-end-2025/financialtimes--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-west-end-2025/guardian--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-west-end-2025/london-theatre--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-west-end-2025/broadwayworld--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/all-that-dazzles-uk--daz-gale.json → my-neighbour-totoro-off-west-end-2022/all-that-dazzles-uk--daz-gale.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/artsdesk--saskia-baron.json → my-neighbour-totoro-off-west-end-2022/artsdesk--saskia-baron.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/express-uk--neil-norman.json → my-neighbour-totoro-off-west-end-2022/express-uk--neil-norman.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/guardian--arifa-akbar.json → my-neighbour-totoro-off-west-end-2022/guardian--arifa-akbar.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/i-paper--fiona-mountford.json → my-neighbour-totoro-off-west-end-2022/i-paper--fiona-mountford.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/london-box-office--miriam-gibson.json → my-neighbour-totoro-off-west-end-2022/london-box-office--miriam-gibson.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/london-box-office--stuart-king.json → my-neighbour-totoro-off-west-end-2022/london-box-office--stuart-king.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/london-theatre--marianka-swain.json → my-neighbour-totoro-off-west-end-2022/london-theatre--marianka-swain.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/nytimes--unknown.json → my-neighbour-totoro-off-west-end-2022/nytimes--unknown.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/observer--susannah-clapp.json → my-neighbour-totoro-off-west-end-2022/observer--susannah-clapp.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/standard--nick-curtis.json → my-neighbour-totoro-off-west-end-2022/standard--nick-curtis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/sunday-times--quentin-letts.json → my-neighbour-totoro-off-west-end-2022/sunday-times--quentin-letts.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/telegraph--unknown.json → my-neighbour-totoro-off-west-end-2022/telegraph--unknown.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/thereviewshub--the-reviews-hub-london.json → my-neighbour-totoro-off-west-end-2022/thereviewshub--the-reviews-hub-london.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/thestage--sam-marlowe.json → my-neighbour-totoro-off-west-end-2022/thestage--sam-marlowe.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/times-uk--clive-davis.json → my-neighbour-totoro-off-west-end-2022/times-uk--clive-davis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/whatsonstage--theo-bosanquet.json → my-neighbour-totoro-off-west-end-2022/whatsonstage--theo-bosanquet.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/broadwayworld--gary-naylor.json → my-neighbour-totoro-off-west-end-2022/broadwayworld--gary-naylor.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/financialtimes--sarah-hemming.json → my-neighbour-totoro-off-west-end-2022/financialtimes--sarah-hemming.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved my-neighbour-totoro-west-end-2025/hackneycitizen--gabriel-wilding.json → my-neighbour-totoro-off-west-end-2022/hackneycitizen--gabriel-wilding.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

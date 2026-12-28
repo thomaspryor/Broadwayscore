@@ -1,0 +1,232 @@
+{
+  "issueNumber": "bro-9777",
+  "planId": "6f3fc55e-5872-47b3-a986-f6f594775788",
+  "status": "applied",
+  "createdAt": "2026-12-22T14:28:19.147Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Flag 15 revival reviews counted on long-closed original productions",
+    "steps": [
+      "Reviews the 2024 Sadlers Wells revival, not this production",
+      "Reviews the 2025 off-Broadway revival, not this production",
+      "Reviews the later UK revival, not this production",
+      "Reviews the 2015 Southwark Playhouse revival, not this production",
+      "Reviews the Buxton Gilbert and Sullivan Festival staging, not this production",
+      "Reviews the English National Opera revival, not this production",
+      "Reviews the 2012 Encores revival, not this production",
+      "Reviews the 2014 New Group revival, not this production",
+      "Reviews the later London revival, not this production",
+      "Reviews the 2024 Marylebone Theatre revival, not this production",
+      "Reviews the 2016 Roundabout revival, not this production",
+      "Reviews the 2015 Encores Lippa version, not this production",
+      "Reviews the 2015 Encores revival, not this production",
+      "Reviews the 2016 Broadway revival, not this production",
+      "Reviews the 2011 Broadway revival, not this production"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-chorus-line-1975/financialtimes--suzi-feay.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2024 Sadlers Wells revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anna-christie-1977/nysr--new-york-notebook-sandy-macdonald.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2025 off-Broadway revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "barnum-1980/thestage--paul-vale.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the later UK revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "grand-hotel-1989/financialtimes--sarah-hemming.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2015 Southwark Playhouse revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hms-pinafore-1976/bachtrack--andrew-h-king.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the Buxton Gilbert and Sullivan Festival staging, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hms-pinafore-1976/times-uk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the English National Opera revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "merrily-we-roll-along-1981/nydailynews--joe-dzieminaowicz.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2012 Encores revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sticks-and-bones-1972/newyorker--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2014 New Group revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "stones-in-his-pockets-2001/plays-to-see--mel-cooper.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the later London revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-government-inspector-1994/times-uk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2024 Marylebone Theatre revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-robber-bridegroom-1976/nbcny--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2016 Roundabout revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wild-party-2000/nydailynews--joe-dziemianowicz.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2015 Encores Lippa version, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "zorba-1983/nydailynews--joe-dziemianowicz.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2015 Encores revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "falsettos-1992/ap--jennifer-farrar.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2016 Broadway revival, not this production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anything-goes-2002/northjerseycom--robert-feldberg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the 2011 Broadway revival, not this production"
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T14:42:21.936Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-chorus-line-1975/financialtimes--suzi-feay.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anna-christie-1977/nysr--new-york-notebook-sandy-macdonald.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "barnum-1980/thestage--paul-vale.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "grand-hotel-1989/financialtimes--sarah-hemming.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hms-pinafore-1976/bachtrack--andrew-h-king.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hms-pinafore-1976/times-uk--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "merrily-we-roll-along-1981/nydailynews--joe-dzieminaowicz.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sticks-and-bones-1972/newyorker--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stones-in-his-pockets-2001/plays-to-see--mel-cooper.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-government-inspector-1994/times-uk--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/nbcny--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-wild-party-2000/nydailynews--joe-dziemianowicz.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "zorba-1983/nydailynews--joe-dziemianowicz.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "falsettos-1992/ap--jennifer-farrar.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anything-goes-2002/northjerseycom--robert-feldberg.json wrongProduction: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

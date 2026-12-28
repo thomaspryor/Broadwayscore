@@ -356,7 +356,7 @@ async function fetchBwwReviewsPage(show, showId, options = {}) {
       const html = await fetchHtml(url);
       if (html && html.includes('feedbacks')) {
         // Validate page is actually about this show
-        const validation = await validatePageMatchesShow(html, show.title, {
+        const validation = await validatePageMatchesShow(html, show.title, { targetShow: show,
           openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null,
           pageUrl: url,
         });
@@ -510,7 +510,7 @@ async function discoverBwwRoundup(show, showId, options = {}) {
       }
       const searchTitleForVal = show.title
         .replace(/\s+at\s+the\s+.+$/i, '').replace(/:\s+.+$/, '').replace(/\s+[–—]\s+.+$/, '');
-      const validation = await validatePageMatchesShow(html, searchTitleForVal, {
+      const validation = await validatePageMatchesShow(html, searchTitleForVal, { targetShow: show,
         openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null,
         pageUrl: options.forceRoundupUrl,
         productionType: show.type,
@@ -669,7 +669,7 @@ async function discoverBwwRoundup(show, showId, options = {}) {
       );
       if (looksValid) {
         // Validate page actually matches show (LLM tiebreaker for edge cases)
-        const validation = await validatePageMatchesShow(html, searchTitle, {
+        const validation = await validatePageMatchesShow(html, searchTitle, { targetShow: show,
           openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null,
           pageUrl: url,
           productionType: show.type,

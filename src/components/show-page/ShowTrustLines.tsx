@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getShowById, getTourStops } from '@/lib/data-core';
 import type { ComputedShow } from '@/lib/data-core';
 import { featureFlags } from '@/config/feature-flags';
-import { hasReachedStage, isAuRegionalShow, isLondonMarket, isUkRegionalShow, isUsRegionalShow } from '@/lib/market-utils';
+import { hasReachedStage, isAuRegionalShow, isLondonMarket, isUkRegionalShow, isUkTour, isUsRegionalShow } from '@/lib/market-utils';
 import { getTourParentLabel } from '@/lib/tour-display';
 
 /**
@@ -64,7 +64,7 @@ export default function ShowTrustLines({ show }: { show: ComputedShow }) {
           : 'Broadway';
         return (
           <p className="text-xs sm:text-sm mb-1 leading-relaxed text-emerald-300/90" data-testid="regional-trust-line">
-            <span className="font-semibold">UK regional production</span>
+            <span className="font-semibold">{isUkTour(show) ? 'UK tour' : 'UK regional production'}</span>
             {transfer ? (
               <span className="text-gray-400">
                 {hasReachedStage(transfer.status) ? `: this production transferred to ${where}. ` : `: this production is transferring to ${where}. `}
@@ -73,7 +73,7 @@ export default function ShowTrustLines({ show }: { show: ComputedShow }) {
                 </Link>
               </span>
             ) : (
-              <span className="text-gray-400">: a major house outside London, tracked alongside the West End.</span>
+              <span className="text-gray-400">{isUkTour(show) ? ': a touring production, tracked alongside the West End.' : ': a major house outside London, tracked alongside the West End.'}</span>
             )}
           </p>
         );

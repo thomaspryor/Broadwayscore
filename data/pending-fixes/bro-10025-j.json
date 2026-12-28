@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-10025-j",
+  "planId": "8e9ab77e-d8a4-46ab-9397-6fe208be10b3",
+  "status": "applied",
+  "createdAt": "2026-12-27T02:34:42.747Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct one line in the Cats description",
+    "steps": [
+      "shows.json: cats-off-west-end-2026.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cats-off-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "A tribe of cats called the Jellicles gather every year for the Jellicle Ball, where they make the \"Jellicle choice\" and decide which cat will ascend to the Heaviside Layer and come back to a new life. One by one, the cats step forward to introduce themselves in song and dance. The musical is by Andrew Lloyd Webber, based on poems by T. S. Eliot.",
+        "newValue": "A tribe of cats called the Jellicles gather every year for the Jellicle Ball, where they make the \"Jellicle choice\" and decide which cat will ascend to the Heaviside Layer and come back to a new life. One by one, the contenders are introduced in song and dance. The musical is by Andrew Lloyd Webber, based on poems by T. S. Eliot.",
+        "description": "shows.json: cats-off-west-end-2026.synopsis"
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T03:04:51.524Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for cats-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

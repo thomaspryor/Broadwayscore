@@ -17,7 +17,7 @@ test('land.yml measures bundle size before landing', () => {
   const land = read('.github/workflows/land.yml');
   const i = land.indexOf('name: Check bundle size before landing');
   assert.ok(i > 0, 'land.yml lost its pre-land bundle-size step');
-  const block = land.slice(i, i + 2500);
+  const block = land.slice(i, Math.min(land.indexOf('\n      - name:', i + 10), land.indexOf('\n  land:\n')));
   assert.match(block, /check-bundle-size\.js --ci/);
   assert.match(block, /bundle-size-relevant-paths\.js --base/);
   assert.ok(i > land.indexOf('name: Run the gauntlet on the rebased branch'));
@@ -31,6 +31,42 @@ test('land.yml measures bundle size before landing', () => {
   assert.ok(i > land.indexOf('name: Keep the E2E report'), 'bundle-size step must run after the E2E steps');
   assert.equal(land.split('name: Check bundle size before landing').length, 2, 'exactly one bundle-size step');
   assert.match(block, /HEAD is not the rebased tip/);
+  // A branch whose E2E is red still gets measured: the tip is restored, not skipped.
+  assert.match(block, /git checkout --force --detach "\$TIP"/);
+  assert.doesNotMatch(block, /HEAD is not the rebased tip[^\n]*skipping/);
+  // Main already red (its alert ledger at the base) relaxes to big jumps only.
+  assert.match(block, /git show "\$BASE:data\/audit\/alert-ledger\.json"/);
+  // BRO-9137 armed: the step reports a verdict the Land job acts on.
+  assert.match(block, /--report-json "\$REPORT"/);
+  assert.match(block, /bundle-size-preland-verdict\.js --report "\$REPORT" --ledger "\$RUNNER_TEMP\/main-alert-ledger\.json" \| tee -a "\$GITHUB_OUTPUT" \|\|/);
+});
+
+test('Land job refuses a bundle-size breach (armed, BRO-9137)', () => {
+  const land = read('.github/workflows/land.yml');
+  const e2e = land.indexOf('\n  e2e-local:\n');
+  const outputs = land.slice(e2e, land.indexOf('needs: dispatch-guard', e2e));
+  assert.match(outputs, /bundle_verdict: \$\{\{ steps\.bundle_size\.outputs\.verdict \}\}/);
+  assert.match(outputs, /bundle_reason: \$\{\{ steps\.bundle_size\.outputs\.reason \}\}/);
+  const landJob = land.indexOf('\n  land:\n');
+  const i = land.indexOf('name: Refuse on bundle-size breach (BRO-9137)');
+  assert.ok(i > landJob, 'Land job lost its bundle-size refusal step');
+  const step = land.slice(i, land.indexOf('\n      - name:', i + 10));
+  assert.match(step, /id: bundle_gate/);
+  // Only an explicit refuse blocks (empty/allow lands: fail open).
+  assert.match(step, /needs\.e2e-local\.outputs\.bundle_verdict == 'refuse'/);
+  assert.match(step, /vars\.LAND_BUNDLE_SIZE_BLOCKING_DISABLED != 'true'/);
+  assert.match(step, /failed_check=bundle-size/);
+  assert.match(step, /\/tmp\/land\.log/);
+  assert.match(step, /exit 1/);
+  // Before the landing mutex, like the E2E refusal; never continue-on-error.
+  assert.ok(i > land.indexOf('name: Refuse on new E2E failures') && i < land.indexOf('name: Wait for the landing mutex'));
+  assert.doesNotMatch(step, /continue-on-error/);
+  // Routed as a refusal (land-alert), not as a generic job failure.
+  const alert = land.slice(land.indexOf('name: Alert — landing refused'), land.indexOf('name: Alert — landing refused') + 600);
+  assert.match(alert, /steps\.bundle_gate\.outcome == 'failure'/);
+  assert.match(alert, /steps\.bundle_gate\.outputs\.failed_check/);
+  const notifyAt = land.lastIndexOf("title: 'Land workflow failed'");
+  assert.match(land.slice(notifyAt - 600, notifyAt), /steps\.bundle_gate\.outcome != 'failure'/);
 });
 
 test('check-performance.yml paths: equals the shared relevance list', () => {

@@ -23,7 +23,10 @@ test('push-review-texts exposes a pushed output from an id-ed step', () => {
   const step = action.runs.steps.find(s => s.id === 'push');
   assert.ok(step, 'composite step with id: push');
   // Every successful git push path records pushed=true before exiting.
-  const pushes = (step.run.match(/if git(?:_net \d+)? push origin main/g) || []).length; // git_net: BRO-5261
+  const pushes = (step.run.match(/if git(?:_net \d+)? push origin /g) || []).length;
+  // Only the non-force, verified refspec, with a fresh check on both paths.
+  const pinned = step.run.match(/if ! verify_outgoing; then\s+rm -f "\$STDERR_FILE"\s+break\s+fi\s+if git_net 120 push origin "\$VERIFIED_TIP:refs\/heads\/main"/g);
+  assert.equal(pinned?.length, pushes);
   const marks = (step.run.match(/echo "pushed=true" >> "\$GITHUB_OUTPUT"/g) || []).length;
   assert.ok(pushes >= 2);
   assert.equal(marks, pushes);

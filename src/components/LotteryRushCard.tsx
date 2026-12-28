@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from 'react';
 
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { ensureHttps } from '@/lib/url-utils';
-import { buildAffiliateUrl, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
+import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 import { getCurrencySymbol } from '@/lib/market-utils';
 
 interface LotteryRushCardProps {
@@ -71,7 +71,7 @@ const TONES = {
   gray: { box: 'bg-gray-500/15 border-white/10', title: 'text-gray-300', link: 'text-gray-300 hover:text-white' },
 } as const;
 
-interface OptionLink { href: string; rel: string; label: string; onClick: () => void }
+interface OptionLink { href: string; rel: string; marker?: string; label: string; onClick: () => void }
 
 function DiscountOption({ tone, icon, title, price, time, location, instructions, link }: {
   tone: keyof typeof TONES; icon: ReactNode; title: string; price: string;
@@ -125,7 +125,7 @@ function DiscountOption({ tone, icon, title, price, time, location, instructions
       {(link || (toggle && !toggleOnTimeLine)) && (
         <div className="flex items-center justify-between gap-3 text-sm -mb-2">
           {link ? (
-            <a href={link.href} target="_blank" rel={link.rel} onClick={link.onClick}
+            <a href={link.href} target="_blank" rel={link.rel} data-affiliate-platform={link.marker} onClick={link.onClick}
               className={`inline-flex items-center gap-1.5 font-medium transition-colors ${t.link}`}>
               {link.label}
               <ExternalLinkIcon />
@@ -152,8 +152,8 @@ export default function LotteryRushCard({ data, showId, showName, showStatus, sh
 
   const linkFor = (rawUrl: string | undefined | null, platform: string | undefined | null, pageType: 'lottery' | 'rush', label: string): OptionLink | null => {
     if (!rawUrl) return null;
-    const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(rawUrl)!, platform || '', pageType);
-    return { href: url, rel: affiliateRel(isAffiliate), label, onClick: () => trackTicketClick({ showId, showName, platform: platform || '', pageType, showStatus, isAffiliate }) };
+    const { url, isAffiliate, marker } = affiliateLink(ensureHttps(rawUrl)!, platform || '', pageType);
+    return { href: url, rel: affiliateRel(isAffiliate), marker, label, onClick: () => trackTicketClick({ showId, showName, platform: platform || '', pageType, showStatus, isAffiliate }) };
   };
 
   return (

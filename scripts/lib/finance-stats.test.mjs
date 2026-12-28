@@ -72,3 +72,18 @@ test('excluded rows are skipped everywhere and surfaced in the excluded rollup',
   assert.equal(s.excluded.totalUsd, 400);
   assert.equal(base.excluded.count, 0);
 });
+
+test('excludeOverage leaves Anthropic overage out but keeps the Claude Max plan (owner, Dec 22)', () => {
+  const { computeFinanceStats } = require('./finance-stats.js');
+  const expenses = [
+    { date: '2026-11-03', vendorKey: 'anthropic', vendor: 'Anthropic (Claude API)', category: 'llm', kind: 'usage-recharge', amountUsd: 1500, businessPct: 100, amountBusiness: 1500 },
+    { date: '2026-11-05', vendorKey: 'anthropic-max', vendor: 'Anthropic (Claude Max)', category: 'llm', kind: 'subscription', amountUsd: 206, businessPct: 50, amountBusiness: 103 },
+    { date: '2026-11-06', vendorKey: 'vercel', vendor: 'Vercel', category: 'hosting', kind: 'subscription', amountUsd: 20, businessPct: 100, amountBusiness: 20 },
+  ];
+  const all = computeFinanceStats({ expenses, revenue: [], asOfMonth: '2026-11', monthsBack: 1 });
+  const lean = computeFinanceStats({ expenses, revenue: [], asOfMonth: '2026-11', monthsBack: 1, excludeOverage: true });
+  assert.equal(all.current.expense, 1623);
+  assert.equal(lean.current.expense, 123);
+  assert.deepEqual(lean.overageExcluded, { count: 1, totalUsd: 1500 });
+  assert.equal(all.overageExcluded, null);
+});

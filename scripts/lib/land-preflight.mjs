@@ -732,17 +732,28 @@ export function checkToplevelPushPaths({ base, tip, cwd, landedTip = null, gapsF
 // apply. The module loads only when a plan changed, and a load failure or a
 // throw inside it is a SKIP, so the other checks never depend on it.
 export const PENDING_PLAN_RE = /^data\/pending-fixes\/bro-[^/]+\.json$/;
-const loadPlanChecks = () => require('./pending-fix-plan-checks.js');
+// The checker and its dependencies must come from the same tree as the plan.
+// Otherwise a branch adding an allowed script is refused by the hook's older
+// allowlist (BRO-10044, incident BRO-10039). Include the checker's data tables.
+const PENDING_PLAN_DATA = [
+  'data/venue-metros.json', 'data/uk-regional-venues.json',
+  'data/au-regional-venues.json', 'data/awards.json',
+];
 
 /** -> { status: 'clean' | 'pass' | 'fail' | 'skip', problems?, warnings?, reason? } */
-export function checkPendingPlans({ base, tip, cwd, landedTip = null, load = loadPlanChecks }) {
+export function checkPendingPlans({ base, tip, cwd, landedTip = null, load = null }) {
   // quotePath off: a non-ASCII name would otherwise print quoted and miss PENDING_PLAN_RE.
   const diff = git(cwd, ['-c', 'core.quotePath=false', 'diff', '--name-only', '--no-renames', '--diff-filter=AM', `${base}...${tip}`, '--', 'data/pending-fixes']);
   if (!ok(diff)) return { status: 'skip', reason: 'diff vs base failed' };
   const files = out(diff).split('\n').filter((f) => PENDING_PLAN_RE.test(f));
   if (files.length === 0) return { status: 'clean', reason: 'no bro-* plans changed' };
+  let judgeRoot;
   try {
-    const checks = load();
+    if (!load) {
+      judgeRoot = materializeTree(cwd, landedTip || tip, PENDING_PLAN_DATA);
+      if (!judgeRoot) return { status: 'skip', reason: 'could not materialize the pending plan tree' };
+    }
+    const checks = load ? load() : requireFrom(judgeRoot, 'scripts/lib/pending-fix-plan-checks.js');
     const problems = [];
     const warnings = [];
     for (const f of files) {
@@ -772,6 +783,8 @@ export function checkPendingPlans({ base, tip, cwd, landedTip = null, load = loa
     return problems.length ? { status: 'fail', problems, warnings } : { status: 'pass', warnings };
   } catch (e) {
     return { status: 'skip', reason: `pending plan checks failed: ${String(e && e.message).slice(0, 120)}` };
+  } finally {
+    if (judgeRoot) fs.rmSync(judgeRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }
 

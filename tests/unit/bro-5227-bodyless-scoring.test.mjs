@@ -204,3 +204,20 @@ describe('stale TO_BE_CALCULATED marker (gap 3)', () => {
     assert.equal(textOnly.scoreStatus, 'TO_BE_CALCULATED');
   });
 });
+
+describe('BRO-9452: New Yorker listing capsules', () => {
+  const capsule = (o = {}) => ({ outletId: 'newyorker', contentTier: 'complete', fullText: 'x'.repeat(993),
+    url: 'https://www.newyorker.com/goings-on-about-town/theatre/hundred-days-2',
+    rescoreBlockedReason: 'input_validation_failed:body_too_short', rescoreBlockedAt: '2026-10-28T21:22:51.097Z',
+    rescoreBlockedTextLength: 993, rescoreBlockedHadExcerpt: false, ...o });
+  test('a complete 300-999 char capsule skips the length gate and its old block', () => {
+    assert.equal(isExemptFromBodyLengthGate(capsule()), true);
+    assert.equal(isBlockedFromRescore(capsule()), false);
+  });
+  test('other pages, other outlets, fragments and flagged files keep the gate', () => {
+    for (const o of [{ url: 'https://www.newyorker.com/magazine/2018/x' }, { url: null }, { outletId: 'timeout' },
+      { contentTier: 'stub' }, { fullText: 'x'.repeat(200) }, { isNonReview: true }, { wrongShow: true }]) {
+      assert.equal(isExemptFromBodyLengthGate(capsule(o)), false, JSON.stringify(o).slice(0, 60));
+    }
+  });
+});

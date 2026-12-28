@@ -148,6 +148,11 @@ const PAGE_WORTHY_CONDITION_KEYS = new Set([
   // so any remaining route of the key is never demoted to the digest.
   'owner-decisions:new',
 
+  // BRO-9871: 3+ different people crash in the iPhone app within a day (app-health-watch.js reads this
+  // list and sends the email itself; its workflow cannot push the router's ledger). Every other app
+  // alert goes to the morning digest. 30-day replay on Dec 24 2026: it would have fired 0 times.
+  'app:crashing-now',
+
   // Production feature down for real users (BRO-4603): signed-in users cannot
   // sign in or save ratings, or can see data that is not theirs, and the
   // self-heal did not fix it. test-ugc-roundtrip.yml routes this only when an
@@ -321,6 +326,7 @@ const OWNER_ACTIONS = {
   'mac:checkin-heartbeat-dead': 'Check the Mac is on, awake and signed in.',
   'social:buffer-plan-limit': 'Renew or upgrade the Buffer plan (a billing decision only you can make).',
   'owner-decisions:new': 'Answer the decision.',
+  'app:crashing-now': 'Nothing is needed from you. The email says whether Claude has started on it.',
   // BRO-5542: test-ugc-roundtrip.yml starts a START-NOW fix card first and the
   // email says whether it did; the owner has nothing to do either way.
   'ugc-roundtrip:users-affected': 'Nothing is needed from you. The email says whether a fix was started automatically; signed-in users may be affected until it lands.',

@@ -263,7 +263,7 @@ async function main() {
         continue;
       }
 
-      const outcome = processRecoveredText(c, result.text, WSJ_LABELS);
+      const outcome = processRecoveredText(c, result.text, WSJ_LABELS, { html: result.html });
       if (outcome.ok) {
         stats.recovered++;
         console.log(`  ✓ RECOVERED (${outcome.newLen} chars)`);

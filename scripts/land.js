@@ -88,9 +88,9 @@ function cwdRepo() {
  * that commit is an ancestor of a freshly fetched origin/main.
  */
 function trainMarkerVerdict({ tip, repoDir, remote = 'origin', git = null }) {
-  const run = git || ((args) => {
+  const run = git || ((args, extra = {}) => {
     try {
-      return gitGuard.runGitOrThrow(args, { cwd: repoDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 90000 }).trim();
+      return gitGuard.runGitOrThrow(args, { cwd: repoDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 90000, ...extra }).trim();
     } catch { return null; }
   });
   const ls = run(['ls-remote', remote, markerRef(tip)]);
@@ -98,7 +98,7 @@ function trainMarkerVerdict({ tip, repoDir, remote = 'origin', git = null }) {
   const markerSha = parseMarkers(ls)[tip] || null;
   if (!markerSha) return decideFollower({ markerSha: null });
   run(['fetch', remote, 'main']);
-  if (run(['cat-file', '-e', `${markerSha}^{commit}`]) === null) run(['fetch', remote, markerSha]);
+  if (run(['cat-file', '-e', `${markerSha}^{commit}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }) === null) run(['fetch', remote, markerSha]);
   const anc = run(['merge-base', '--is-ancestor', markerSha, `${remote}/main`]);
   return { ...decideFollower({ markerSha, ancestor: anc !== null ? true : null }), markerSha };
 }

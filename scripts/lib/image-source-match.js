@@ -16,6 +16,9 @@
 
 const { todaytixMarket } = require('./todaytix-market');
 const { findOtherSameTitleProduction } = require('./canon-poster-art');
+const { isStockPhotoSource } = require('./stock-photo-source');
+
+const STOCK_PHOTO_REASON = 'watermarked stock-photo agency preview';
 
 const DAY = 86400000;
 const MAX_DATE_GAP_DAYS = 730;
@@ -163,8 +166,9 @@ function theatrEligible(show, candidate, allShows) {
 const sourceBase = (u) => String(u || '').split('?')[0]
   .replace(/^https?:\/\/(?:d4ov6iqsvotvt|dalyklerwhmui)\.cloudfront\.net\/uploads\/show\//i, 'showscore:/uploads/show/');
 
-/** Image source URLs a person rejected for this show (show.rejectedImageUrls). */
+/** Image source URLs a person rejected for this show (show.rejectedImageUrls), or a stock-photo agency's, refused for every show. */
 function isRejectedImage(images, show) {
+  if (images && isStockPhotoSource(images.thumbnail, images.poster, images.hero)) return true;
   const rejected = show && Array.isArray(show.rejectedImageUrls) ? show.rejectedImageUrls : [];
   if (rejected.length === 0 || !images) return false;
   const set = new Set(rejected.map(sourceBase));
@@ -294,6 +298,7 @@ function wrongEraTodayTixReason(show, source) {
  */
 function refusedSourceReason(show, source, owner = null) {
   if (!show || typeof source !== 'string' || !source) return null;
+  if (isStockPhotoSource(source)) return STOCK_PHOTO_REASON;
   if (isRejectedImage({ hero: source }, show)) return 'recorded from rejected';
   return wrongEraTodayTixReason(show, source)
     || (owner && owner !== show ? wrongEraTodayTixReason(owner, source) : null);
@@ -361,6 +366,22 @@ function findRejectedSourcesInUse(shows, sources) {
     }
   }
   return out;
+}
+
+/**
+ * Clear every field still serving a stock-photo agency's preview. Run after a
+ * fetch: one that found nothing never reaches applyImages, so the watermark
+ * stayed on the page. Returns [{ id, format, source }].
+ */
+function clearStockPhotos(shows, sources) {
+  const rows = findRejectedSourcesInUse(shows, sources).filter((r) => r.why === STOCK_PHOTO_REASON);
+  // A field can also hold the agency's own URL, before the archiver saves a copy.
+  for (const s of shows) for (const [format, u] of Object.entries((s && s.images) || {})) {
+    if (isStockPhotoSource(u)) rows.push({ id: s.id, format, source: u });
+  }
+  const byId = new Map(shows.filter(Boolean).map((s) => [s.id, s]));
+  for (const r of rows) byId.get(r.id).images[r.format] = null;
+  return rows;
 }
 
 /**
@@ -449,8 +470,10 @@ function pinnedListingConflict(show, matchedId, theater) {
 }
 
 module.exports = {
+  mezzDateMs,
   pinnedListingConflict,
   freshSourceFor,
+  clearStockPhotos,
   normalizeMezzTitle,
   buildMezzIndex,
   sourceBase,

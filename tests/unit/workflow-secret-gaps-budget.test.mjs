@@ -16,7 +16,10 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { findGaps } = require(path.join(ROOT, 'scripts', 'audit-workflow-secret-gaps.js'));
 
-const GAP_BUDGET = 153;
+// 153 -> 161 (BRO-9759): raising the trace cap 60 -> 400 made 10 gaps visible that the
+// capped trace silently dropped (opening-night-lane-live, rebuild-reviews, test.yml,
+// opening-night-express/poller via llm-scoring). They are real; wire them down from here.
+const GAP_BUDGET = 161;
 
 test(`workflow secret gaps stay within budget (${GAP_BUDGET})`, () => {
   const gaps = findGaps(path.join(ROOT, '.github', 'workflows'));

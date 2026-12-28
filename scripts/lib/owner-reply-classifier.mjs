@@ -52,12 +52,14 @@ const ASK_AGAIN_IDIOM_RE = /\b(?:don'?t|do not|dont)\s+(?:ever\s+)?ask\s+me\s+(?
 // BRO-9170: "make them go live" is a yes, not a change request. Rewritten per clause, before every check, so
 // the change verb "make" does not fire; "go live" itself is not a yes word ("can we go live" is a question).
 const GO_LIVE_IDIOM_RE = /\b(?:make|let)\s+(?:it|them|this|these|those|the\s+pages?|the\s+site)\s+go\s+live\b/gi;
+// BRO-9818: this exact card label is a shipping instruction, not a request to change the design.
+const MAKE_IT_LIVE_RE = /^make\s+it\s+live$/i;
 const ACTION_RE = /^(?:ship|push|deploy|land|merge|send|publish|release|it|this|that|them|yet|do)$/i;
 
 function splitClauses(text) {
   return String(text)
     .split(/[\n\r.!?;,]+|\b(?:but|however|then)\b/i)
-    .map(c => c.replace(/^[\s"'“”()-]+|[\s"'“”()-]+$/g, '').replace(GO_LIVE_IDIOM_RE, 'go live'))
+    .map(c => c.replace(/^[\s"'“”()-]+|[\s"'“”()-]+$/g, '').replace(GO_LIVE_IDIOM_RE, 'go live').replace(MAKE_IT_LIVE_RE, 'ship it'))
     .filter(Boolean);
 }
 
@@ -208,6 +210,30 @@ export function isAskOnlyComplaint(text) {
   const rest = norm.replace(PROCESS_FIX_RE, ' ').replace(ASK_PHRASE_RE, ' ').replace(/\bbefore\b(?=\s*(?:[,.;!?]|$))/g, ' ');
   const words = rest.split(/[^a-z0-9']+/).filter(Boolean);
   return words.every((w) => COMPLAINT_FILLER_WORDS.has(w) || /^\d+$/.test(w));
+}
+
+// BRO-9739: a whole message that only asks where things stand ("Can I send the email yet?"). A short list of WHOLE
+// phrasings, not a word list: a word list also spelled doubts ("Does this have to go live now?", "Is this ready?", "Are you
+// going to push this?"), and skipping one of those would push against the owner's wish. Anything else stays a barrier.
+// "ready", "done", "already", "should" and asking permission to push are left out on purpose.
+const IT = '(?:it|this|that)';
+const WENT_OUT = '(?:live|deployed|pushed|landed|shipped|published)';
+const STATUS_QUESTION_RES = [
+  '(?:can|could|may) (?:i|we) (?:now )?send (?:out )?(?:the |my |this )?(?:e-?mails?|newsletter)(?: out)?(?: now| yet| today)*',
+  `is ${IT} ${WENT_OUT}(?: yet| now)?`,
+  `has ${IT} (?:been ${WENT_OUT}|${WENT_OUT}|gone live)(?: yet)?`,
+  `did ${IT} (?:deploy|land|go live|go through)(?: yet)?`,
+  `when (?:will|does) ${IT} (?:be|go) live`,
+  `how long (?:will|does) ${IT} take(?: to (?:deploy|land|go live))?`,
+  `why (?:isn't|hasn't) ${IT} (?:been )?${WENT_OUT} yet`,
+].map((p) => new RegExp(`^(?:(?:ok|okay|thanks),? )?${p}$`));
+/** True for a whole message that is only status questions: neither a yes nor a no to an earlier ask. */
+export function isStatusQuestionOnly(text) {
+  if (typeof text !== 'string') return false;
+  const norm = text.replace(/[\u2018\u2019\u02BC]/g, "'").toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!norm.endsWith('?')) return false;
+  const questions = norm.split('?').map((q) => q.trim()).filter(Boolean);
+  return questions.length > 0 && questions.every((q) => STATUS_QUESTION_RES.some((re) => re.test(q)));
 }
 
 export const _STOP_WORD_LISTS = { HARD_STOP_WORDS, SOFT_STOP_WORDS };

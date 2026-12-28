@@ -20,9 +20,10 @@
 
 const { stripQuotedSpans, stripBoilerplate, normalizeForShingles, isCastListLike } = require('./aggregator-outlet-byline-audit');
 const { isExclusionFlagged } = require('./merge-review-fields');
-const { criticIsCompatibleMergeTarget } = require('./review-normalization');
+const { criticIsCompatibleMergeTarget, storedCriticConflicts } = require('./review-normalization');
 const { hasProductionHeaderBleed } = require('./tr-pdf-parse');
 const { markRescoreNeeded } = require('./rescore-flagging');
+const { urlDeadActive, isRetiredPageUrl } = require('./review-url-dead');
 
 const SHINGLE_WORDS = 16;
 const MIN_SHARED_WINDOWS = 3;
@@ -115,7 +116,7 @@ function namedCriticsDiffer(a, b) {
 function resolveTheatreRecordWriteTarget({ exactPath, exactExists, exactData = null, variant, incomingCritic, incomingText }) {
   if (exactExists) {
     const stored = exactData ? exactData.criticName : null;
-    if (exactData && namedCriticsDiffer(incomingCritic, stored)) {
+    if (exactData && storedCriticConflicts(incomingCritic, exactData)) {
       return { action: 'skip', path: exactPath, fillCritic: false, reason: 'exact-filename-different-stored-critic' };
     }
     if (exactData && isUnknownCritic(incomingCritic) && !isUnknownCritic(stored)
@@ -138,7 +139,7 @@ function resolveTheatreRecordWriteTarget({ exactPath, exactExists, exactData = n
   if (!variantUnknown && !incomingUnknown) {
     // Same named critic under a variant slug (accent/alias) — confirmed on the
     // STORED byline, never on the filename match alone.
-    if (namedCriticsDiffer(incomingCritic, data.criticName)) {
+    if (storedCriticConflicts(incomingCritic, data)) {
       return { action: 'create', path: exactPath, fillCritic: false, reason: 'variant-different-stored-critic' };
     }
     return { action: 'merge', path: variant.path, fillCritic: false, reason: 'same-critic-variant' };
@@ -309,6 +310,7 @@ function urlCarryPreconditions(dropped) {
   if (isExclusionFlagged(dropped.data)) return 'dropped-exclusion-flagged';
   if (!dropped.urlOwnedByOutlet) return 'url-not-outlet-domain';
   if (dropped.urlAlreadyKept) return 'url-already-kept';
+  if (urlDeadActive(dropped.data) || isRetiredPageUrl(dropped.url)) return 'url-dead'; // BRO-10115: a page marked gone is not a link to hand on
   return null;
 }
 

@@ -20,10 +20,10 @@ import {
 import type { Director, Theater, TheaterStructuredTips, TheaterVenueScores, TheaterAccessibility, TheaterExternalLinks, BestOfCategory, BestOfList, BrowseList } from './data-types';
 import { getShowGrosses } from './data-grosses';
 import { getAudienceBuzz } from './data-audience';
-import { isOperaShow } from './show-market';
+import { getEffectiveMarket, isOperaShow, type EffectiveMarket } from './show-market';
 import { isUkRegionalShow, isAuRegionalShow, isUsRegionalShow, getRegionalTitleCity } from './market-utils';
 import { categoryToCityBucket } from './city-bucket';
-import { belongsOnWestEndListing, belongsOnOffWestEndHub } from './genre';
+import { belongsOnWestEndListing, belongsOnOffWestEndHub, belongsInLondonEvents } from './genre';
 import { isCategoryEnabled } from './markets';
 import { isTourScored, isTourBrowsable, isTourIndexable } from './tour-listing';
 import { getTourSchedule } from './data-tour-schedule';
@@ -242,9 +242,8 @@ export function getBroadwayShows(): ComputedShow[] {
  *
  * Non-theatrical genres (dance, magic, comedy, cabaret, concert, circus) are
  * EXCLUDED here even when their venue-derived category is west-end — they keep
- * their critic scores but belong on the Off-West End hub, not the West End
- * plays/musicals listing (they'd otherwise rank next to plays and musicals with
- * a category-error score). They surface via getOffWestEndShows() instead.
+ * their critic scores but would otherwise rank next to plays and musicals with
+ * a category-error score. They surface via getLondonEventShows() instead.
  * Routing by genre is reversion-proof: it holds regardless of what the
  * venue-based category classifier sets. See src/lib/genre.ts.
  */
@@ -429,19 +428,20 @@ export function getOperaShowByTitleSlug(titleSlug: string): ComputedShow | undef
 }
 
 /**
- * Get Off-West End shows (excludes West End proper) PLUS any London show with a
- * non-theatrical genre (dance/magic/comedy/cabaret/concert/circus), which lives
- * on this hub regardless of its venue-derived category. This is the mirror of
- * the exclusion in getWestEndShows() — together they guarantee every London show
- * appears on at least one hub, a non-theatrical show is never on the West End
- * listing but always here, and a dance show stuck at a West-End-listed venue
- * still lands here. (An OWE *theatrical* show is on both hubs by design — the
- * /west-end page shows WE + OWE via a toggle.) Predicates + invariants tested in
- * tests/unit/london-hub-routing.test.ts. See src/lib/genre.ts.
+ * Get Off-West End shows, any genre (opera has its own hub). The venue decides
+ * the market, so a comedy or dance run in a West End theatre is not here.
+ * Predicates tested in tests/unit/london-hub-routing.test.ts.
  */
 export function getOffWestEndShows(): ComputedShow[] {
   return getAllShows().filter(show =>
     belongsOnOffWestEndHub(show) && !HIDDEN_LONDON_IDS.has(show.id)
+  );
+}
+
+/** London comedy, dance, magic, cabaret, concerts and circus, West End and Off-West End. */
+export function getLondonEventShows(): ComputedShow[] {
+  return getAllShows().filter(show =>
+    belongsInLondonEvents(show) && !HIDDEN_LONDON_IDS.has(show.id)
   );
 }
 
@@ -461,13 +461,9 @@ export function getAllLondonShows(): ComputedShow[] {
   );
 }
 
-/**
- * Get market stats for the header market picker
- */
 /** Market-menu counts for one city hub. Same phase rule as the hub page, so "playing now" cannot disagree with it. */
-function hubMarketStats(metro: string): { shows: number; openShows: number } {
+function hubMarketStats(metro: string, today: string): { shows: number; openShows: number } {
   const local = getAllShows().filter(s => s.city === metro && isUsRegionalShow(s) || s.city === metro && isUkRegionalShow(s));
-  const today = new Date().toISOString().slice(0, 10);
   // "N playing now" in the market menu must match the hub's Now Playing list, which
   // shows tour stops beside local productions (src/app/tours/[city]/page.tsx split()).
   // getTourCity is only called here, at request time, so the data-tour-cities <->
@@ -476,7 +472,11 @@ function hubMarketStats(metro: string): { shows: number; openShows: number } {
   return { shows: local.length, openShows: local.filter(s => hubPhase(s, today) === 'now').length + touring };
 }
 
-export function getMarketStats() {
+/**
+ * Market stats for the header market picker. Pages read these through
+ * site-shell.ts, which serves the copy worked out at build time (BRO-9809).
+ */
+export function getMarketStats(today = todayISO()) {
   const bwShows = getBroadwayShows();
   const weShows = getWestEndShows();
   const obShows = getOffBroadwayShows();
@@ -516,7 +516,7 @@ export function getMarketStats() {
     // City hubs (/tours/<slug>, BRO-6498, BRO-6771): regional productions in the metro.
     // openShows counts tour stops playing now too, like the hub's Now Playing list.
     // One entry per launched registry city (data/city-hubs.json); a new city needs no edit here (BRO-6833).
-    hubs: Object.fromEntries(Object.keys(HUB_CITIES).map(slug => [slug, hubMarketStats(slug)])),
+    hubs: Object.fromEntries(Object.keys(HUB_CITIES).map(slug => [slug, hubMarketStats(slug, today)])),
   };
 }
 
@@ -828,6 +828,21 @@ export function getDataStats() {
     totalAudiencePlatforms: audience.length,
     totalBuzzThreads: buzz.length,
   };
+}
+
+/**
+ * Menu market by slug, only for the small set of shows whose venue changes it
+ * (every page ships this to the browser). Read through site-shell.ts.
+ */
+export function getNavShowMarkets(): Record<string, EffectiveMarket | 'au-regional'> {
+  return Object.fromEntries([
+    ...getUkRegionalShows().map(show => [show.slug, getEffectiveMarket(show)] as const),
+    // Australian productions mark the Australia menu row, not Pre-Broadway (BRO-8411).
+    ...getAuRegionalShows().map(show => [show.slug, 'au-regional'] as const),
+    // West End shows whose older address still says off-west-end (BRO-9731).
+    ...getAllLondonShows().filter(show => show.category === 'west-end' && show.slug.includes('-off-west-end'))
+      .map(show => [show.slug, 'west-end'] as const),
+  ]);
 }
 
 /**
@@ -1468,6 +1483,7 @@ export function getBrowseList(slug: string): BrowseList | undefined {
     // unscored downtown runs stay findable in search and behind the /off-broadway pill.
     : config.source === 'off-broadway' ? getOffBroadwayShows().filter(show => !show.offOffBroadway || displaysCriticScore(show))
     : config.source === 'off-west-end' ? getOffWestEndShows()
+    : config.source === 'london-events' ? getLondonEventShows()
     : config.source === 'regional' ? (config.regionalScope === 'uk' ? getUkRegionalShows() : config.regionalScope === 'au' ? getAuRegionalShows() : getRegionalShows())
     : config.source === 'tour' ? getTourBrowseShows()
     : getBroadwayShows();
@@ -1486,8 +1502,9 @@ export function getBrowseList(slug: string): BrowseList | undefined {
     filteredShows = config.customSort(filteredShows, ctx);
   } else if (config.sort === 'score') {
     filteredShows = filteredShows.sort((a, b) => {
-      const aScore = a.criticScore?.score;
-      const bScore = b.criticScore?.score;
+      // A score the badge hides (too few reviews) must not outrank one it shows, as in BrowseListClient.
+      const aScore = displaysCriticScore(a) ? a.criticScore?.score : null;
+      const bScore = displaysCriticScore(b) ? b.criticScore?.score : null;
       if (aScore != null && bScore == null) return -1;
       if (aScore == null && bScore != null) return 1;
       if (aScore == null && bScore == null) return 0;

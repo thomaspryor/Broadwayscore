@@ -1,24 +1,24 @@
 {
   "outletId": "usatoday",
   "market": "nyc",
-  "generatedAt": "2026-12-20T01:49:33.363Z",
+  "generatedAt": "2026-12-27T10:05:15.940Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 314,
-    "inWindow": 314,
+    "enumerated": 318,
+    "inWindow": 318,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 21,
-      "not-review": 287,
+      "not-review": 291,
       "held-unmatched": 4,
+      "held": 21,
       "out-of-window": 2
     },
     "viaTitleVariant": {},
@@ -27,8 +27,8 @@
   },
   "seasons": {
     "2026-27": {
-      "held": 5,
-      "not-review": 19
+      "not-review": 23,
+      "held": 5
     },
     "2025-26": {
       "not-review": 70,
@@ -36,9 +36,9 @@
       "held-unmatched": 2
     },
     "2024-25": {
-      "held": 8,
+      "held-unmatched": 1,
       "not-review": 47,
-      "held-unmatched": 1
+      "held": 8
     },
     "2022-23": {
       "not-review": 34,
@@ -59,11 +59,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 235,
+    "rowsInWindow": 254,
     "heldExcludedRows": 0,
     "notEnumerated": 12,
-    "noUrl": 0,
+    "noUrl": 2,
     "samples": [
+      {
+        "showId": "a-tale-of-two-cities-2008",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
+      },
       {
         "showId": "angry-alan-off-broadway-2025",
         "url": "https://www.usatoday.com/story/entertainment/music/2025/06/11/angry-alan-john-krasinski-review/84099189007/",
@@ -131,6 +137,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-seagull-2008",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
+      },
+      {
         "showId": "uncle-vanya-2024",
         "url": "https://www.usatoday.com/story/entertainment/music/2024/04/24/uncle-vanya-review-steve-carell/73412565007/",
         "publishDate": "2024-04-24",
@@ -143,18 +155,6 @@
   "misfiles": [],
   "heldUnmatched": [
     {
-      "url": "https://www.usatoday.com/story/entertainment/music/2026/04/07/cats-jellicle-ball-broadway-review/89488390007/",
-      "headline": "89488390007",
-      "publishDate": "2026-04-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "cats-the-jellicle-ball-2026"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.usatoday.com/story/entertainment/music/2025/03/27/picture-dorian-gray-review-broadway/82633789007/",
       "headline": "82633789007",
       "publishDate": "2025-03-01",
@@ -162,6 +162,18 @@
       "via": null,
       "held": [
         "the-picture-of-dorian-gray-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.usatoday.com/story/entertainment/music/2026/04/07/cats-jellicle-ball-broadway-review/89488390007/",
+      "headline": "89488390007",
+      "publishDate": "2026-04-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "cats-the-jellicle-ball-2026"
       ],
       "matched": [],
       "outOfWindow": []

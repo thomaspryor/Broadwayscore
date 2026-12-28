@@ -40,6 +40,14 @@ export interface TonySeasonRecord {
    *  populated for seasons we have confirmed (or scheduled) dates for. Used
    *  for the "X days to Tony ceremony" countdown on the Awards Scorecard. */
   ceremonyDate?: string;
+  /** Ceremony date the Tonys have ANNOUNCED but that is not yet in
+   *  data/tony-ceremony-dates.json. Display only (predictions page key dates).
+   *  Kept separate because ceremonyDate switches on the homepage and Beat the
+   *  Critics promos, whose 2027 rollover isn't done yet (BRO-4337). Move it
+   *  into tony-ceremony-dates.json as part of that rollover. BRO-9735. */
+  announcedCeremonyDate?: string;
+  /** True while `end` is our projection, not the committee's announced cutoff. */
+  cutoffProvisional?: boolean;
   /** Optional explanation when the window deviates from the standard April→April pattern */
   notes?: string;
   /** Citation for verifiability — URL or short description */
@@ -47,9 +55,9 @@ export interface TonySeasonRecord {
   /** ISO date this window was last checked against `source` (BRO-3040).
    *  scripts/check-cutoff-freshness.js fails (exit 1) when a season's `end`
    *  is within 60 days and this is more than 60 days old, and on a record
-   *  without it or with a future date. Re-stamp only after actually re-checking the source; a
-   *  provisional record keeps its old date so the check fires before its
-   *  placeholder cutoff arrives. */
+   *  without it or with a future date. Re-stamp only after actually re-checking the source. A
+   *  cutoffProvisional record alarms from 120 days before `end`, monthly, then
+   *  weekly from 30 days before until it is confirmed (BRO-9923). */
   lastVerified: string;
 }
 
@@ -168,7 +176,10 @@ export const TONY_CUTOFFS: TonySeasonRecord[] = [
     end: '2027-04-25',
     notes: 'PROVISIONAL — Tony Awards Administration Committee has not yet announced the 80th cutoff. Start is the day after the 79th cutoff. End is a placeholder using the recent ~Apr 25 trend; update when announced (typically released summer/fall of the season-start year).',
     source: 'projected — pending official 80th announcement',
-    lastVerified: '2026-04-28',
+    lastVerified: '2026-12-27',
+    cutoffProvisional: true,
+    // Announced 2026-11-04: https://www.broadwaynews.com/tony-awards-announces-2027-ceremony-date-extends-broadcast-deal-with-cbs/
+    announcedCeremonyDate: '2027-06-13',
   },
 ];
 

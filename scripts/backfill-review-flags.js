@@ -41,7 +41,7 @@ const REVIEW_TEXTS_DIR = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '.
 // Load shows.json for title lookup
 let showsData = {};
 try {
-  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
+  const raw = JSON.parse(fs.readFileSync(process.env.SHOWS_JSON_PATH || path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
   const shows = raw.shows || raw;
   shows.forEach(s => { showsData[s.id] = s; });
 } catch (e) {
@@ -129,7 +129,8 @@ for (const showId of showDirs) {
         // --rule=flag, 52 clears) found other-production reviews it would admit
         // (a 2025 Barbican Seagull under the 2026 Globe show, 2011 London
         // Clybourne Park under the 2012 Broadway show, a Just for One Day
-        // review under One Day the Musical).
+        // review under One Day the Musical). A reader-model verdict on this text is
+        // honoured inside the guard, as the collector does (BRO-10023).
         const showCheck = validateShowMentioned(fullText, showTitle, showId);
         const guard = evaluateShowMentionGuard(data, fullText, fullTextWordCount, showCheck, show);
 

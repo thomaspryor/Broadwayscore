@@ -142,6 +142,7 @@ function extractCriticFromFullText(outletId, fullText, opts = {}) {
 }
 
 module.exports = {
+  HEAD_READER_OUTLETS: Object.keys(OUTLET_HEAD_EXTRACTORS),
   isJunkBylineValue,
   needsCriticBackfill,
   extractCriticFromFullText,

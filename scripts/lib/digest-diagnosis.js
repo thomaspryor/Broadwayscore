@@ -65,6 +65,9 @@ function diagnoseShow({ row, backoff, silentGaps, backoffAvailable, now = new Da
   if (h === null || h > STALE_CHECK_HOURS) {
     return { state: 'stuck', reason: `review checker last ran ${h === null ? 'at an unknown time' : ago(h)}` };
   }
+  // RULE21 BRO-9815: unknown/stale gap evidence is not a clean audit.
+  // Keep the threshold alert unless both the checker and gap audit are known.
+  if (!Array.isArray(silentGaps)) return null;
   const short = row.qualifyGap ? ` (short: ${row.qualifyGap})` : '';
   return { state: 'waiting', reason: `waiting on critics, checked ${ago(h)}${short}` };
 }

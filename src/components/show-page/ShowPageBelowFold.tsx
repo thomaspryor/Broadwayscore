@@ -6,10 +6,11 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { featureFlags } from '@/config/feature-flags';
 import { dependsOnDate, hasLocalDateArrived } from '@/lib/show-rateability';
-import { getMarketLabel, isUsRegionalShow } from '@/lib/market-utils';
+import { getMarketLabel, isUkTour, isUsRegionalShow } from '@/lib/market-utils';
 import { getBroadwayDuration, getRunLength } from '@/lib/date-utils';
-import { formatShowDate as formatDate } from '@/lib/show-date-line';
+import { formatShowDate as formatDate, formatOpeningNight } from '@/lib/show-date-line';
 import { hasEnoughReviews } from '@/config/score-buckets';
+import { showStatusLabel } from '@/lib/show-status-label';
 import { hasEnoughAudienceReviews } from '@/lib/audience-grade-utils';
 import VideoReviewsShelf from '@/components/VideoReviewsShelf';
 import AudienceBuzzCard from '@/components/AudienceBuzzCard';
@@ -286,7 +287,7 @@ export default function ShowPageBelowFold({
                   ? `${openYear}–${String(closeYear).slice(-2)}`
                   : String(openYear)
                 : null;
-              const market = getMarketLabel(prod.category ?? 'broadway');
+              const market = getMarketLabel(prod.category ?? 'broadway', prod.venue);
               const subtitle = [market, yearRange].filter(Boolean).join(' · ');
               const subtitleColor = prod.status === 'open' || prod.status === 'previews' ? 'text-emerald-400' : 'text-gray-400';
               return (
@@ -478,16 +479,20 @@ export default function ShowPageBelowFold({
               <dd className="text-white mt-0.5 font-semibold">{Math.round(score)}/100 <span className="font-normal text-gray-400">({show.criticScore.reviewCount} {show.criticScore.reviewCount === 1 ? 'review' : 'reviews'})</span></dd>
             </div>
           )}
-          <div>
-            <dt className="text-fg-muted">Status</dt>
-            <dd className="text-white mt-0.5">
-              {show.status === 'open' ? 'Now Playing' : show.status === 'previews' ? 'In Previews' : show.status === 'upcoming' ? 'Upcoming' : 'Closed'}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-fg-muted">{show.status === 'previews' || show.status === 'upcoming' ? 'Opens' : 'Opened'}</dt>
-            <dd className="text-white mt-0.5">{formatDate(show.openingDate)}</dd>
-          </div>
+          {showStatusLabel(show.status) && (
+            <div>
+              <dt className="text-fg-muted">Status</dt>
+              <dd className="text-white mt-0.5">
+                {showStatusLabel(show.status)}
+              </dd>
+            </div>
+          )}
+          {formatDate(show.openingDate) && (
+            <div>
+              <dt className="text-fg-muted">{show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced' ? 'Opens' : 'Opened'}</dt>
+              <dd className="text-white mt-0.5">{formatOpeningNight(show)}</dd>
+            </div>
+          )}
           {show.previewsStartDate && (show.status === 'previews' || show.status === 'upcoming') && (
             <div>
               <dt className="text-fg-muted">Previews Start</dt>
@@ -510,7 +515,7 @@ export default function ShowPageBelowFold({
             ) : null;
           })()}
           {show.status === 'open' && (() => {
-            const durationSuffix = isOpera ? getOperaHouseSuffix(show) : isOffWestEnd ? 'Off-West End' : isWestEnd ? 'in the West End' : isOffBroadway ? 'Off-Broadway' : isRegional ? 'in its regional run' : isTour ? 'on tour' : 'on Broadway';
+            const durationSuffix = isOpera ? getOperaHouseSuffix(show) : isOffWestEnd ? 'Off-West End' : isWestEnd ? 'in the West End' : isOffBroadway ? 'Off-Broadway' : isRegional && !isUkTour(show) ? 'in its regional run' : isTour || isUkTour(show) ? 'on tour' : 'on Broadway';
             const dur = getBroadwayDuration(show.openingDate, durationSuffix);
             return dur ? (
               <div>
@@ -540,7 +545,7 @@ export default function ShowPageBelowFold({
             </div>
           )}
           <div className="sm:col-span-2">
-            <dt className="text-fg-muted">{isTour ? 'Where' : isWestEnd ? 'Theatre' : 'Theater'}</dt>
+            <dt className="text-fg-muted">{isTour ? 'Where' : isWestEnd ? 'Theatre' : isUkTour(show) ? (isPreOpeningStatus(show.status) ? 'Opens at' : 'Opened at') : 'Theater'}</dt>
             <dd className="text-white mt-0.5">
               {/* A tour has no house: its venue is the current stop (or a placeholder), never a /theater page.
                   An announced show may have no theater yet (BRO-5814): no /theater/null link. */}

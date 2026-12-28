@@ -562,7 +562,10 @@ if (!show) {
   // Same show-title check the no-body path applies, since the extractors read
   // the whole page (related-post widgets, sidebar star images).
   let recoveredFromHtmlWithBody = false;
-  if (hasBody && !recoveredScore && pageMentionsShowTitle(html, show.title)) {
+  // One section of a multi-show page: its other stars belong to other shows (BRO-10032). The Mail extractors
+  // pick the block headed with this show themselves.
+  const pageStarIsOurs = iso.action !== 'isolated' || ['daily-mail', 'dailymail', 'mail-on-sunday'].includes(outletId);
+  if (hasBody && !recoveredScore && pageStarIsOurs && pageMentionsShowTitle(html, show.title)) {
     recoveredScore = recoverScoreFromHtml(html, text, outletId, show.title);
     recoveredFromHtmlWithBody = !!recoveredScore;
   }
@@ -601,6 +604,7 @@ if (!show) {
     showTitle: show && show.title,
     showVenue: show && show.venue,
     otherVenues: otherProductionVenues(show),
+    show,
   });
   let publishDate = resolvedDate.publishDate;
   let fallbackDateSource = null;
@@ -834,6 +838,7 @@ if (!show) {
     url,
     source: 'submit-review-form',
     html,
+    sectionOfPage: iso.action === 'isolated',
     fields,
     // BRO-4431: this is one explicit url, so a longer copy of the same
     // article may replace a truncated stored body (issue 908).
@@ -947,10 +952,8 @@ if (!show) {
     }
   }
 
-  if (result.action === 'new') {
-    console.log(`✅ Created: ${result.filepath}`);
-  } else if (result.action === 'updated') {
-    console.log(`✅ Updated: ${result.filepath}`);
+  if (result.action === 'new' || result.action === 'updated') {
+    console.log(require('./lib/ingest-result-line').ingestResultLine(result.action, result.filepath, dryRun));
   } else {
     console.log(`⚠️  Skipped: ${result.reason || result.action}`);
     // BRO-3182: 'no-changes'/'onMerge-aborted' are genuine no-ops (nothing

@@ -3,13 +3,37 @@
 //   pick <weekly|daily> <listing-file>   print the newest complete set's R2 prefix
 //   supabase <unpacked-dir> [outer-manifest]   recount the export against its manifest
 'use strict';
+
+// Only inspect the drill's own unpacked archive. Keep paths, records and
+// parser errors out of logs, even if this command is run without redirection.
+const argv = process.argv.slice(2);
+if (argv[0] === 'plan') {
+  let accepted = false;
+  try {
+    const path = require('node:path');
+    const realpath = require('node:fs').realpathSync;
+    const temp = process.env.RUNNER_TEMP;
+    if (argv.length === 1 && temp && path.isAbsolute(temp)) {
+      const dir = path.join(realpath(temp), 'drill', 'supabase', 'data');
+      if (realpath(dir) === dir) {
+        const { prepareRestore } = require('./lib/supabase-restore-plan');
+        const plan = prepareRestore({ dir, includeAuth: true, skipConfig: false });
+        accepted = plan.external.size === 0;
+      }
+    }
+  } catch {
+    // Unreadable data and unsupported exports both need follow-up.
+  }
+  if (!accepted) console.error('Offline import plan unconfirmed.');
+  process.exit(accepted ? 0 : 1);
+}
+
 const fs = require('fs');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const drill = require('./lib/backup-drill');
 
-const argv = process.argv.slice(2);
 if (hasHelpFlag(argv) || !argv.length) {
-  console.log('Usage: node scripts/backup-restore-drill.js pick <weekly|daily> <listing-file>\n       node scripts/backup-restore-drill.js supabase <dir> [outer-manifest]');
+  console.log('Usage: node scripts/backup-restore-drill.js pick <weekly|daily> <listing-file>\n       node scripts/backup-restore-drill.js supabase <dir> [outer-manifest]\n       node scripts/backup-restore-drill.js plan   (offline advisory for RUNNER_TEMP/drill/supabase/data)');
   process.exit(hasHelpFlag(argv) ? 0 : 2);
 }
 

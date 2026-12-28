@@ -19,6 +19,7 @@ import {
   getGoldDerbyComparison,
   hasNominationsBeenAnnounced,
 } from '@/lib/data-tony-predictions';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const currentSeason = getTonySeasonWindow();
 
@@ -136,7 +137,7 @@ export default function TonyPredictionsOverviewPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([faqSchema, breadcrumbSchema]) }}
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -188,7 +189,7 @@ export default function TonyPredictionsOverviewPage() {
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-brand uppercase tracking-wider mb-1">
-                    {nominationsAnnounced ? 'Live · Winner Predictions' : 'In progress · Eligible shows'}
+                    {nominationsAnnounced ? 'Live · Winner Predictions' : 'Early contenders'}
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">
                     {currentSeason.label} Tony Awards
@@ -209,7 +210,7 @@ export default function TonyPredictionsOverviewPage() {
                         none. See tony-nominees-premature, 2026-08-11. */}
                     {nominationsAnnounced
                       ? <>See our picks for all 4 categories &rarr;</>
-                      : <>See which shows have opened so far &rarr;</>}
+                      : <>See the early contenders in all 4 categories &rarr;</>}
                   </p>
                 </div>
                 <svg className="w-8 h-8 text-brand flex-shrink-0 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

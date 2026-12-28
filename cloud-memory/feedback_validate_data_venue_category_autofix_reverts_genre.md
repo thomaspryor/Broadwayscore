@@ -7,6 +7,8 @@ metadata:
   originSessionId: 2350e148-6bc6-4805-9a87-dddfea2ac7b9
 ---
 
+**Superseded 2026-12-21 (BRO-9731, owner):** genre no longer changes a London show's market. The theatre decides West End / Off-West End; comedy, dance, magic etc. are listed under Comedy, Dance & Events (`belongsInLondonEvents`, src/lib/genre.ts).
+
 If a West End show's `category` won't stay `off-west-end` — you set it, it reverts within hours — the culprit is **`scripts/validate-data.js`'s venue/category cross-check** (the `Cross-checking venue against category` block, ~line 700). It auto-fixes:
 
 - `category === 'off-west-end' && isWestEndVenue(venue)` → `west-end`

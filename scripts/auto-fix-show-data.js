@@ -151,12 +151,12 @@ async function fetchUrl(url) {
 // including the LLM-refusal guard that caught the Graham100 incident).
 
 // Extract synopsis from TodayTix page HTML
-function extractSynopsisFromHtml(html) {
+function extractSynopsisFromHtml(html, title) {
   // Try to find synopsis in meta description
   const metaMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i);
   if (metaMatch && metaMatch[1].length > 50) {
     const candidate = metaMatch[1].trim();
-    if (isValidSynopsis(candidate)) return candidate;
+    if (isValidSynopsis(candidate, { title })) return candidate;
   }
 
   // Try to find in JSON-LD
@@ -166,7 +166,7 @@ function extractSynopsisFromHtml(html) {
       const jsonLd = JSON.parse(jsonLdMatch[1]);
       if (jsonLd.description && jsonLd.description.length > 50) {
         const candidate = jsonLd.description.trim();
-        if (isValidSynopsis(candidate)) return candidate;
+        if (isValidSynopsis(candidate, { title })) return candidate;
       }
     } catch {}
   }
@@ -175,7 +175,7 @@ function extractSynopsisFromHtml(html) {
   const aboutMatch = html.match(/about[^>]*>[\s\S]*?<p[^>]*>([^<]{100,500})/i);
   if (aboutMatch) {
     const candidate = aboutMatch[1].trim();
-    if (isValidSynopsis(candidate)) return candidate;
+    if (isValidSynopsis(candidate, { title })) return candidate;
   }
 
   return null;
@@ -258,7 +258,7 @@ async function fetchSynopsisFromTodayTix(show, todayTixInfo) {
     // The meta/JSON-LD description is the same producer copy as product.about
     // (pull quotes, "currently playing at", cut mid-sentence), so it goes
     // through the same story-sentence filter; '' means fall back to the LLM.
-    return { text: cleanTodaytixAbout(extractSynopsisFromHtml(html), show.title) || null, trusted: false };
+    return { text: cleanTodaytixAbout(extractSynopsisFromHtml(html, show.title), show.title) || null, trusted: false };
   } catch {
     return { text: null, trusted: false };
   }
@@ -334,9 +334,9 @@ async function fetchHtmlForSynopsis(url) {
   return result && result.content ? result.content : null;
 }
 
-async function generateSynopsisWithLLM(show, { fetchHtml = fetchHtmlForSynopsis, loadReviews = s => loadReviewEvidence(s.id, { title: s.title }), copies = (t, s) => copiesReviewText(t, s.id, { title: s.title }) } = {}) {
+async function generateSynopsisWithLLM(show, { foundPage = null, fetchHtml = fetchHtmlForSynopsis, loadReviews = s => loadReviewEvidence(s.id, { title: s.title }), copies = (t, s) => copiesReviewText(t, s.id, { title: s.title }) } = {}) {
   if (!ANTHROPIC_API_KEY) return null;
-  const page = await fetchProductionPageText(show, fetchHtml);
+  const page = await fetchProductionPageText(show, fetchHtml) || foundPage; // foundPage: from the venue-page search (BRO-9542)
   if (page) console.log(`    Using production page text (${page.text.length} chars) from ${page.url}`);
   // BRO-9414: the show's own reviews describe the plot when no listing page or SERP does (closed regional runs).
   const reviews = loadReviews(show);
@@ -347,18 +347,18 @@ async function generateSynopsisWithLLM(show, { fetchHtml = fetchHtmlForSynopsis,
   // after a bare "Generating via Claude..." with no reason (BRO-4884).
   const usable = (t, model) => {
     let why = null;
-    if (reviews.length && copies(cutToLastSentence((t || '').trim()), show)) {
+    if (reviews.length && copies(cutToLastSentence((t || '').trim(), show.title), show)) {
       console.log(`    · ${model}: dropped, repeats review wording`);
       return null;
     }
     // UNKNOWN has no sentence end, so test it before the cut (run 37868803406
     // logged bare UNKNOWN replies as "no text returned").
     const raw = (t || '').trim();
-    t = cutToLastSentence(raw);
+    t = cutToLastSentence(raw, show.title);
     if (!raw) why = 'no text returned';
     else if (/^UNKNOWN\.?$/i.test(raw)) why = 'replied UNKNOWN';
     else if (!t) why = `no complete sentence: "${raw.slice(0, 120)}"`;
-    else if (!isValidSynopsis(t)) why = `fails isValidSynopsis: "${t.trim().slice(0, 120)}"`;
+    else if (!isValidSynopsis(t, { title: show.title })) why = `fails isValidSynopsis: "${t.trim().slice(0, 120)}"`;
     if (why) console.log(`    · ${model}: ${why}`);
     return why ? null : t;
   };
@@ -494,26 +494,37 @@ function needsSynopsis(show) {
 async function fetchSynopsisFromVenuePage(show, { fetchHtml = fetchUrl, search = serpQuery, canVerify = true } = {}) {
   // Untrusted text is discarded without a verifier (accept() in fixSynopsis), so do not pay to fetch it.
   if (!canVerify) return { text: null, trusted: false };
-  const { venuePageUrls, extractVenueSynopsis, siteWideDescriptions, isOwnPageUrl, productionPageQuery } = require('./lib/venue-page-synopsis');
+  const { venuePageUrls, extractVenueSynopsis, extractVenueEvidence, siteWideDescriptions, isOwnPageUrl, productionPageQuery } = require('./lib/venue-page-synopsis');
   const homes = new Map();
   const homeDescriptions = async (origin) => {
     if (!homes.has(origin)) homes.set(origin, fetchHtml(`${origin}/`).then(siteWideDescriptions, () => null));
     return homes.get(origin);
   };
   // Up to 2 distinct candidates, so a bad first meta description cannot hide a good later page: the caller verifies each.
+  // BRO-9542: what the show's own pages say beyond the declared description, for the writer when no candidate is
+  // accepted (one-line descriptions fail the 120-char floor). Two pages at most: the first can be all venue notices.
+  const evidence = [];
+  const seen = new Set(); // a search hit often repeats a page already read from ticketLinks
   const tryUrls = async (urls, texts) => {
     for (const url of urls) {
       if (texts.length >= 2) return;
+      const pageKey = url.replace(/#.*$/, '').replace(/\/+$/, '');
+      if (seen.has(pageKey)) continue;
+      seen.add(pageKey);
       try {
         const html = await fetchHtml(url); // one fetch per page: the text checked is the text kept
         let text = extractVenueSynopsis(html, show);
-        if (!text) continue;
+        let own = extractVenueEvidence(html, show, { url });
+        if (!text && !own) continue;
         // A description the venue's home page repeats is site boilerplate, not this show's story.
         const origin = new URL(url).origin;
         if (url.replace(/\/+$/, '') !== origin) {
           const exclude = await homeDescriptions(origin); // home page unreadable: keep the candidate
           if (exclude) text = extractVenueSynopsis(html, show, { exclude });
+          // Evidence is not kept then: nothing could tell the venue's own boilerplate from the story.
+          own = exclude ? extractVenueEvidence(html, show, { url, exclude }) : null;
         }
+        if (own && evidence.length < 2) evidence.push({ url, text: own });
         if (text && !texts.includes(text)) texts.push(text);
       } catch { /* next url */ }
     }
@@ -529,7 +540,8 @@ async function fetchSynopsisFromVenuePage(show, { fetchHtml = fetchUrl, search =
       await tryUrls(results.map(r => r && r.url).filter(isOwnPageUrl).slice(0, 3), texts);
     } catch { /* no search provider: leave the field empty */ }
   }
-  return { text: texts[0] || null, texts, trusted: false };
+  const page = evidence.length ? { url: evidence.map(e => e.url).join(' + '), text: evidence.map(e => e.text).join('\n') } : null;
+  return { text: texts[0] || null, texts, trusted: false, ...(page ? { page } : {}) };
 }
 
 async function fixSynopsis(show, todayTixIds, { fetchTodayTix = fetchSynopsisFromTodayTix, fetchVenue = fetchSynopsisFromVenuePage, generate = generateSynopsisWithLLM, venuePages = false } = {}) {
@@ -555,7 +567,7 @@ async function fixSynopsis(show, todayTixIds, { fetchTodayTix = fetchSynopsisFro
   // leaves the field null in keyless local runs. The cron always has the key.
   const verifier = ANTHROPIC_API_KEY ? (p => callClaudeAPI(p, 200, CLAUDE_OPUS)) : null;
   const accept = async (text, source, { trusted = false } = {}) => {
-    if (!text || !isValidSynopsis(text)) return false;
+    if (!text || !isValidSynopsis(text, { title: show.title })) return false;
     // Same badness test that selected this row (stale future tense etc.), so a
     // saved candidate is not flagged bad again on the next run.
     if (needsSynopsis({ ...show, synopsis: text })) {
@@ -609,7 +621,7 @@ async function fixSynopsis(show, todayTixIds, { fetchTodayTix = fetchSynopsisFro
   // Try LLM generation
   if (ANTHROPIC_API_KEY) {
     console.log(`    Generating via Claude...`);
-    if (await accept(await generate(show), 'LLM')) {
+    if (await accept(await generate(show, { foundPage: venue.page || null }), 'LLM')) {
       return `Generated synopsis via Claude for ${show.title}`;
     }
   }
@@ -862,13 +874,19 @@ function isOpeningSoon(s, now = Date.now()) {
   return Number.isFinite(t) && t - now <= SYNOPSIS_LOOKAHEAD_DAYS * 86400000 && now - t <= 3 * 86400000;
 }
 
+// BRO-10073: the tour-schedule job (BRO-4262) also adds past tours, already closed. Excluding every closed tour
+// left those with no synopsis path at all, so tour-runtime-coverage.test.mjs stayed red until a person wrote one.
+function isScheduleAddedClosedTour(s) {
+  return isTourShow(s) && s.status === 'closed' && /^tour-schedule:/.test(String(s.discoverySource || ''));
+}
+
 function selectDailyTargets(shows, now = Date.now()) {
   const byId = new Map((shows || []).map(s => [s.id, s]));
   const cannotInherit = s => !s.tourOf || !byId.has(s.tourOf) || needsSynopsis(byId.get(s.tourOf));
   return (shows || []).filter(s =>
     isOpenOrPreviews(s) ||
     (isOpeningSoon(s, now) && needsSynopsis(s)) ||
-    (isTourShow(s) && s.status !== 'closed' && needsSynopsis(s) && cannotInherit(s)));
+    (isTourShow(s) && (s.status !== 'closed' || isScheduleAddedClosedTour(s)) && needsSynopsis(s) && cannotInherit(s)));
 }
 
 /**
@@ -903,12 +921,28 @@ function prioritizeDailyTargets(targets) {
 }
 
 /**
- * A not-yet-open tour gets only the synopsis step, in every mode (daily and
+ * A not-yet-open tour (or a past tour the schedule job added) gets only the synopsis step, in every mode (daily and
  * --show): tours have their own art pipeline, and the LLM creative-team path
  * would credit a tour with another production's director.
  */
-function isSynopsisOnlyTarget(show) {
-  return (isTourShow(show) || isOpeningSoon(show)) && !isOpenOrPreviews(show) && show.status !== 'closed';
+function isSynopsisOnlyTarget(show, now = Date.now()) {
+  return (isTourShow(show) || isOpeningSoon(show, now)) && !isOpenOrPreviews(show)
+    && (show.status !== 'closed' || isScheduleAddedClosedTour(show));
+}
+
+/** Ids of a --show= list. Empty entries ("a,,b") are dropped; an all-empty list targets nothing, never everything. */
+function parseShowIds(list) {
+  return new Set(String(list || '').split(',').map(s => s.trim()).filter(Boolean));
+}
+
+/**
+ * Venue/producer pages cost up to 7 rendered fetches per show, so the bulk
+ * historical drain skips them. A run aimed at named shows uses them: that is
+ * how the opening-night checklist asks for one missing synopsis, and venue
+ * pages are what fills most of those rows (BRO-9542).
+ */
+function readsVenuePages({ backfillHistorical, showIds }) {
+  return !backfillHistorical || !!(showIds && showIds.size);
 }
 
 async function main() {
@@ -920,7 +954,7 @@ async function main() {
   const limitArg = args.find(a => a.startsWith('--limit='));
   const limit = limitArg ? parseInt(limitArg.split('=')[1], 10) : 0;
   const showArg = args.find(a => a.startsWith('--show='));
-  const showIds = showArg ? new Set(showArg.split('=')[1].split(',').map(s => s.trim())) : null;
+  const showIds = showArg ? parseShowIds(showArg.split('=')[1]) : null;
 
   // BRO-7976: without the review texts every regional synopsis comes back
   // UNKNOWN (BRO-9414 evidence is empty), silently, every day. Say so.
@@ -1013,7 +1047,7 @@ async function main() {
     }
 
     // 1. Fix synopsis
-    const synopsisFix = await fixSynopsis(show, todayTixIds, { venuePages: !backfillHistorical });
+    const synopsisFix = await fixSynopsis(show, todayTixIds, { venuePages: readsVenuePages({ backfillHistorical, showIds }) });
     if (backfillHistorical && !showIds && synopsisFix) delete show.synopsisBackfillAttemptAt;
     else if (backfillHistorical && !showIds && ANTHROPIC_API_KEY) { show.synopsisBackfillAttemptAt = new Date().toISOString(); changesMade = true; }
     if (synopsisFix) {
@@ -1167,6 +1201,8 @@ module.exports = {
   dailyFixBudget,
   DAILY_FIX_BUDGET,
   isSynopsisOnlyTarget,
+  readsVenuePages,
+  parseShowIds,
   isOpeningSoon,
   SYNOPSIS_LOOKAHEAD_DAYS,
   checkDailyStability,

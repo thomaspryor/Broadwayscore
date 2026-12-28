@@ -9,6 +9,7 @@ import * as kick from '@/lib/money-welcome-kick';
 // workflow's welcomed_at claim keeps the send once-only; the hourly cron stays as the backstop.
 const w = wake as unknown as {
   hasQueuedRun: (...json: unknown[]) => boolean;
+  isQuotaRefusal: (status: number) => boolean;
   kickOwnerNotify: (o: { repo: string; headers: Record<string, string> }) => Promise<string>;
 };
 const k = kick as unknown as { isAuthorized: (provided: unknown, expected: unknown) => boolean };
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
       cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) { lastActAt = prevActAt; console.error('[money-welcome-kick] dispatch failed', res.status); return ok({ ok: false, reason: `github-${res.status}`, notify: await notifyP }, 502); }
+    if (!res.ok) { if (!w.isQuotaRefusal(res.status)) lastActAt = prevActAt; console.error('[money-welcome-kick] dispatch failed', res.status); return ok({ ok: false, reason: `github-${res.status}`, notify: await notifyP }, 502); }
     return ok({ ok: true, acted: true, notify: await notifyP });
   } catch (e) {
     lastActAt = prevActAt;

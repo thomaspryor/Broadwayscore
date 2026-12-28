@@ -9,7 +9,40 @@ const PREFIX = 'land-preexisting:';
 function testFileOfKey(key) {
   if (typeof key !== 'string' || !key.startsWith(PREFIX)) return null;
   const file = key.slice(PREFIX.length).split('::')[0].trim();
-  return /^[A-Za-z0-9][A-Za-z0-9_./-]*\.test\.mjs$/.test(file) && !file.includes('..') ? file : null;
+  // .test.ts too (unit-tests-tsx keys, e.g. tests/unit/box-office-status.test.ts): the
+  // runner retries those under tsx via needsTsx.
+  return /^[A-Za-z0-9][A-Za-z0-9_./-]*\.test\.(?:mjs|ts)$/.test(file) && !file.includes('..') ? file : null;
+}
+
+// BRO-9069 (lint-committed-pii, 2026-12-21): a lint-workflows::<label> key was never
+// resolved either, so a fixed audit left its alert open for good. Only labels the
+// gauntlet runs as a bare `node scripts/<label>.js` (its `for s in ... do lwgate "$s"`
+// list) are re-runnable here; anything else (actionlint, gitleaks, decayed-exemptions,
+// flagged audits) stays open, as before.
+
+/** The labels land-gauntlet.sh's lint_workflows() runs as bare `node scripts/<s>.js`. */
+function bareLintLabels(gauntletText) {
+  const m = /\n\s*for s in \\\n([\s\S]*?); do\n\s*lwgate "\$s" node "scripts\/\$s\.js"\n/.exec(String(gauntletText || ''));
+  if (!m) return new Set();
+  return new Set(m[1].split(/[\s\\]+/).filter(x => /^[a-z][a-z0-9-]*$/.test(x)));
+}
+
+/** The bare lint label inside a land-preexisting:lint-workflows::<label> key, or null. */
+function lintLabelOfKey(key, bareLabels) {
+  if (typeof key !== 'string' || !key.startsWith(`${PREFIX}lint-workflows::`)) return null;
+  const label = key.slice(`${PREFIX}lint-workflows::`.length).trim();
+  return /^[a-z][a-z0-9-]*$/.test(label) && bareLabels && bareLabels.has(label) ? label : null;
+}
+
+/** Open lint-workflows keys grouped by bare label: { label: [key,...] }. */
+function openKeysByLintLabel(conditions, bareLabels) {
+  const out = {};
+  for (const [key, c] of Object.entries(conditions || {})) {
+    if (!c || c.status !== 'open') continue;
+    const label = lintLabelOfKey(key, bareLabels);
+    if (label) (out[label] = out[label] || []).push(key);
+  }
+  return out;
 }
 
 /** Open land-preexisting keys grouped by test file: { file: [key,...] }. */
@@ -31,4 +64,4 @@ function needsTsx(output) {
     || /Cannot find module '[^']+\.ts'/.test(o);
 }
 
-module.exports = { PREFIX, testFileOfKey, openKeysByFile, needsTsx };
+module.exports = { PREFIX, testFileOfKey, openKeysByFile, needsTsx, bareLintLabels, lintLabelOfKey, openKeysByLintLabel };

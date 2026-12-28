@@ -1,0 +1,218 @@
+{
+  "issueNumber": "bro-9826-2",
+  "planId": "eb5fdf3e-7d6a-49a6-bc03-08027352feb6",
+  "status": "applied",
+  "createdAt": "2026-12-23T16:47:40.334Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Clear another show's cast from three closed shows in the app data: I'm Almost There had Dance a Little Closer's 1983 cast, Les Liaisons Dangereuses (1987) had Heathen!'s, The Listening had The Reservoir's (BRO-9826).",
+    "steps": [
+      "shows.json: im-almost-there-off-broadway-2026.cast",
+      "shows.json: les-liaisons-dangereuses-1987.cast",
+      "shows.json: the-listening-off-broadway-2026.cast"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "im-almost-there-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Len Cariou",
+            "role": "Harry Aikens"
+          },
+          {
+            "name": "Liz Robertson",
+            "role": "Cynthia Brookfield-Bailey"
+          },
+          {
+            "name": "George Rose",
+            "role": "Dr. Josef Winkler"
+          },
+          {
+            "name": "Colleen Ashton",
+            "role": "Ice Skater"
+          },
+          {
+            "name": "Brent Barrett",
+            "role": "Charles Castleton"
+          },
+          {
+            "name": "Don Chastain",
+            "role": "Roger Butterfield"
+          },
+          {
+            "name": "Candy Cook",
+            "role": "Omaha Person"
+          },
+          {
+            "name": "Noel Craig",
+            "role": "Captain Mueller"
+          },
+          {
+            "name": "Mary Dale",
+            "role": "Hotel Guest"
+          },
+          {
+            "name": "James Fatta",
+            "role": "Rink Attendant"
+          },
+          {
+            "name": "I. M. Hobson",
+            "role": "Reverend Oliver Boyle"
+          },
+          {
+            "name": "Cheryl Howard",
+            "role": "Bebe"
+          },
+          {
+            "name": "Elizabeth Hubbard",
+            "role": "Contessa Carla Pirianno"
+          },
+          {
+            "name": "Jeff Keller",
+            "role": "Edward Dunlop"
+          },
+          {
+            "name": "Joseph Kolinski",
+            "role": "Heinrich Halloway"
+          }
+        ],
+        "newValue": [],
+        "description": "shows.json: im-almost-there-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-liaisons-dangereuses-1987",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Yolande Bavan",
+            "role": "Kalialani"
+          },
+          {
+            "name": "Mokihana",
+            "role": "Alika"
+          },
+          {
+            "name": "Edward Rambeau",
+            "role": "Mano'ula"
+          },
+          {
+            "name": "Russ Thacker",
+            "role": "Reverend Jonathan Beacon"
+          },
+          {
+            "name": "Christopher Barrett",
+            "role": "Policeman"
+          },
+          {
+            "name": "Nancy Dafgek",
+            "role": "One of the Girls and Boys of Past and Present"
+          },
+          {
+            "name": "Dennis Dennehy",
+            "role": "Kaha Kai"
+          },
+          {
+            "name": "Randy Di Grazio",
+            "role": "One of the Girls and Boys of Past and Present"
+          },
+          {
+            "name": "Quitman Fludd III",
+            "role": "Church Elder"
+          },
+          {
+            "name": "Charles Goeddertz",
+            "role": "Hawaiian Boy"
+          },
+          {
+            "name": "Ann Hodges",
+            "role": "Hepsibah Burnham"
+          },
+          {
+            "name": "Karen Kristin",
+            "role": "One of the Girls and Boys of Past and Present"
+          },
+          {
+            "name": "Dan Merriman",
+            "role": "Reverend Hiram Burnham"
+          },
+          {
+            "name": "Sal Pernice",
+            "role": "Mugger"
+          },
+          {
+            "name": "Honey Sanders",
+            "role": "Pueo"
+          }
+        ],
+        "newValue": [],
+        "description": "shows.json: les-liaisons-dangereuses-1987.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-listening-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Noah Galvin",
+            "role": "Josh"
+          },
+          {
+            "name": "Caroline Aaron",
+            "role": "Beverly"
+          },
+          {
+            "name": "Heidi Armbruster",
+            "role": "Patricia"
+          },
+          {
+            "name": "Peter Maloney",
+            "role": "Hank"
+          },
+          {
+            "name": "Mary Beth Peil",
+            "role": "Irene"
+          },
+          {
+            "name": "Matthew Saldivar",
+            "role": "Hugo"
+          },
+          {
+            "name": "Chip Zien",
+            "role": "Shrimpy"
+          }
+        ],
+        "newValue": [],
+        "description": "shows.json: the-listening-off-broadway-2026.cast"
+      }
+    ]
+  },
+  "executedAt": "2026-12-23T17:00:46.139Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for im-almost-there-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for les-liaisons-dangereuses-1987"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-listening-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

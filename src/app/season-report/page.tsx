@@ -21,6 +21,7 @@ import SeasonComparisonTable from '@/components/biz/SeasonComparisonTable';
 import SeasonHistoryTable from '@/components/biz/SeasonHistoryTable';
 import WhoRecoupsCard from '@/components/biz/WhoRecoupsCard';
 import MixCard, { type MixColumn } from '@/components/biz/MixCard';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Broadway Season Report: Openings, Revivals and Who Recoups',
@@ -188,7 +189,7 @@ export default function SeasonReportPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }} />
       <div className="min-h-screen bg-surface">
         <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
           <header className="mb-8">

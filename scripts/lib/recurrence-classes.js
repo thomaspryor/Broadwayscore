@@ -370,6 +370,13 @@ function mergeByFiles(classes, filesById, { pinned = new Set() } = {}) {
 const SELF_TEST_TITLE_RE = /^\s*LIVE-API TEST \(ignore, auto-closes\)/i;
 const isSelfTestCard = (card) => SELF_TEST_TITLE_RE.test(String((card && card.title) || ''));
 
+// BRO-9754: app-parity-watch (BRO-9475) files one "App parity (BRO-N): bring ... to the iPhone app" card per
+// website change to a screen the app copies. That is the watch working as designed, so four of them in 30
+// days is four web changes, not a problem coming back. Each carries an APP-PARITY-WEB marker.
+const APP_PARITY_MARKER_RE = /APP-PARITY-WEB\s+\S+/;
+const APP_PARITY_TITLE_RE = /^\s*App parity \(/i;
+const isAppParityPortCard = (card) => APP_PARITY_TITLE_RE.test(String((card && card.title) || '')) && APP_PARITY_MARKER_RE.test(String((card && card.description) || ''));
+
 function detectClasses(cards, ledger, opts = {}) {
   const now = opts.now != null ? opts.now : Date.now();
   const windowDays = opts.windowDays || 30;
@@ -382,6 +389,7 @@ function detectClasses(cards, ledger, opts = {}) {
   for (const card of cards) {
     if (!card || !card.title || ms(card.createdAt) > now) continue;
     if (isSelfTestCard(card)) continue; // a test card is never a case, nor a root card
+    if (isAppParityPortCard(card)) { byId.set(card.identifier, card); continue; } // one port task per web change is the design, not a recurrence
     byId.set(card.identifier, card);
     const marker = rootCauseMarker(card.description);
     if (marker) {
@@ -407,7 +415,7 @@ function detectClasses(cards, ledger, opts = {}) {
     const at = ms(r.reopenedAt);
     if (!(at >= since && at <= now)) continue;
     const card = r.card && byId.get(r.card);
-    const key = card && !rootCauseMarker(card.description) ? cardClassKey(card, { subjects: opts.subjects }) : null;
+    const key = card && !isAppParityPortCard(card) && !rootCauseMarker(card.description) ? cardClassKey(card, { subjects: opts.subjects }) : null;
     if (key && classes.has(key)) classes.get(key).reopens.push(r);
   }
 
@@ -661,12 +669,16 @@ const FIX_HELD_MIN_SAMPLE = 10;
 function fixHeldLine(snap, nowMs = Date.now()) {
   const fo = snap && snap.fixOutcomes;
   if (!fo || !Number.isFinite(fo.judged)) return null;
+  // BRO-9728: a reading from before method 2 undercounts fixes that held; wait for tonight's run.
+  if (!(fo.method >= 2)) return { text: 'Fixes that held: being recounted, the old number was wrong. Next reading tomorrow.', tone: 'neutral' };
   const atMs = Date.parse(fo.at);
   if (fo.stale || (Number.isFinite(atMs) && nowMs - atMs > 3 * 864e5)) {
     return { text: `Fixes that held: not measured this morning (last measured ${Number.isFinite(atMs) ? new Date(atMs).toISOString().slice(0, 10) : 'earlier'}).`, tone: 'neutral' };
   }
-  if (fo.judged === 0) return { text: `Fixes that held: none old enough to judge yet (${fo.tooEarly || 0} still inside their 3 to 4 week wait).`, tone: 'neutral' };
-  const parts = [`Fixes that held: ${fo.held} of ${fo.judged} fixes old enough to judge (3 to 4 weeks since they landed). ${fo.cameBack} came back.`];
+  if (fo.judged === 0) return { text: `Fixes that held: none old enough to judge yet (${(fo.tooEarly || 0) + (fo.cameBackEarly || 0)} still inside their 3 to 4 week wait).`, tone: 'neutral' };
+  const parts = [`Fixes that held: ${fo.held} of ${fo.judged} fixes old enough to judge (at least 3 to 4 weeks since they landed). ${fo.cameBack} came back.`];
+  // Young failures are said, never mixed into the share: young successes are not in it either.
+  if (fo.cameBackEarly) parts.push(`${fo.cameBackEarly} newer fixes have already come back too.`);
   // Last week's point by date, not position: a skipped week must not pass for last week.
   const weekOf = (ms) => { const d = new Date(ms); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - 7)).toISOString().slice(0, 10); };
   const hist = Array.isArray(snap.fixOutcomesHistory) ? snap.fixOutcomesHistory : [];
@@ -674,7 +686,7 @@ function fixHeldLine(snap, nowMs = Date.now()) {
   if (prev && prev.judged) parts.push(`Last week: ${prev.held} of ${prev.judged}.`);
   else parts.push('No reading from last week yet.');
   if (fo.judged < FIX_HELD_MIN_SAMPLE) parts.push('Small sample, read loosely.');
-  if (fo.tooEarly) parts.push(`${fo.tooEarly} more are too new to judge.`);
+  if (fo.tooEarly) parts.push(`${fo.tooEarly} more are quiet so far but too new to judge.`);
   const share = fo.held / fo.judged;
   return { text: parts.join(' '), tone: share >= 0.75 ? 'good' : share < 0.5 ? 'warn' : 'neutral' };
 }
@@ -776,6 +788,7 @@ function missClasses(misses, cards = [], opts = {}) {
 
 module.exports = {
   isSelfTestCard,
+  isAppParityPortCard,
   ALL_MARKETS,
   ALL_MARKETS_WINDOW_DAYS,
   MISS_KEY_RE,

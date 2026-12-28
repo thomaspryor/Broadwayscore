@@ -50,7 +50,6 @@ test('the registry covers more than the original 7 workflows, including the 4% c
 const LITERAL_CRON_OK = {
   'opening-night-stage-alert.yml': 'landed 14 of 14 (2026-12-04..18); opening-night-checklist.yml (redispatched, 3h) covers the window',
   'refresh-show-score-opening-night.yml': 'landed 14 of 14 (2026-12-04..18); in CRITICAL_CRONS at 50h',
-  'collect-outlet-reviews.yml': 'landed 12 of 16 (2026-12-04..18), at the 0.75 floor; the weekly Monday sweep re-collects',
   'collect-we-ob-reviews.yml': 'landed 14 of 14 (2026-12-04..18); in CRITICAL_CRONS at 50h',
   'outlet-listing-poller.yml': 'landed 14 of 14 (2026-12-04..18); outlet-listing-poller-window.yml (redispatched, 1h) covers opening windows',
 };
@@ -82,7 +81,7 @@ test('BRO-9507/9508: the dropped daily discovery crons are redispatch-covered', 
   const entries = parseCriticalCronEntries(fs.readFileSync(path.join(WF_DIR, 'check-cron-health.yml'), 'utf8'));
   const { ALWAYS_FREEZABLE_CRITICAL } = require('./automation-freeze.js');
   for (const f of ['poll-loureviews.yml', 'promote-we-aggregator.yml', 'collect-talkinbroadway-index.yml',
-    'discover-tour-stop-reviews.yml', 'historical-backfill.yml', 'scrape-new-aggregators.yml']) {
+    'discover-tour-stop-reviews.yml', 'historical-backfill.yml', 'scrape-new-aggregators.yml', 'collect-outlet-reviews.yml']) {
     const yml = fs.readFileSync(path.join(WF_DIR, f), 'utf8');
     const entry = entries.find((e) => e.workflow === f);
     assert.ok(entry, `${f} missing from CRITICAL_CRONS`);

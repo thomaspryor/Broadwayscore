@@ -27,8 +27,10 @@
 # Installed via launchd: ~/Library/LaunchAgents/com.broadwayscore.worktree-gc.plist
 #
 # Build-artifact stripping (untouched >STALE_DAYS) never touches worktrees
-# with recent file activity, and never touches action-*/detached worktrees —
-# same owner-managed exclusions as the merge-removal path. Each repo declares
+# with recent file activity, and never touches action-* worktrees or detached
+# ones that are not job-* — same owner-managed exclusions as the merge-removal
+# path. A landed worktree kept for local inputs loses build output only, never
+# its installs (BRO-9646). Each repo declares
 # its own reclaimable dirs (web: node_modules/.next; iOS: ios/build,
 # ios/Pods) — re-running `npm install` / `pod install` / an Xcode build in a
 # stripped worktree is the recovery path.
@@ -48,7 +50,7 @@
 #   WORKTREE_GC_RETIRE_STALE_JOBS=0 # turn that off
 #   WORKTREE_GC_DISK_FLOOR_GB=20    # emergency cleanup trigger
 #   WORKTREE_GC_HEADROOM_FLOOR_GB=45 # above the 41 an app test needs beside two web workers (BRO-9649); after the worktree pass, clear regenerable caches tier by tier until free >= this (BRO-8526; 0 = off)
-#   WORKTREE_GC_DISK_REPORT_FLOOR_GB=40 # mac/disk reports LOW DISK (unthrottled) below this; separate so turning cleanup off keeps the alarm
+#   WORKTREE_GC_DISK_REPORT_FLOOR_GB=41 # = readyThresholdGiB() (mac-storage-budget.js, BRO-9649): mac/disk reports LOW DISK (unthrottled) below this; separate so turning cleanup off keeps the alarm
 #   WORKTREE_GC_SCRATCHPAD_STALE_DAYS=3
 #   WORKTREE_GC_REPOS_JSON='[...]'  # override the repo set (scripts/lib/worktree-gc-repos.js)
 #
@@ -523,6 +525,62 @@ maybe_strip() {
   return 0
 }
 
+# BRO-9646: a landed worktree kept only because an ignored file might be real
+# still loses its build output, by maybe_strip's rules. Without this, each new
+# unrecognised ignored path pinned a whole .next (3.8GB, four recurrences). The
+# lease and cwd pin are checked fresh here: the inputs probe before it can take a
+# minute, and the detached arm never probed a pin. Installs (node_modules, Pods)
+# always stay, whichever rule applies: if a job resumes in the seconds between
+# these checks and the delete, it loses only output the next build rewrites.
+strip_kept_landed() {
+  local pin
+  local STRIP_KEEP_NODE_MODULES=1 # dynamic scope, read by strip_build_artifacts
+  idle_lease_clear "$1" || return 0
+  pin=$(gc_pin "$1") || return 0
+  [ "$pin" = "none" ] && maybe_strip "$1" "$pin"
+  return 0
+}
+
+# BRO-9654: swap a kept worktree's tracked public/ + data/ files for APFS
+# clones of the main checkout's byte-identical copies (~1.5 GiB per full
+# worktree). Contents never change, so nothing can be lost; the helper itself
+# skips locked, leased, cwd-pinned and recently touched worktrees, and only
+# acts under <main>/.claude/worktrees. Web repo, macOS only. Runs inside the GC
+# lock; a timeout kill leaves only temp clones in the worktree's git dir,
+# which the next run sweeps. State is checkpointed, so later runs only stat.
+CLONE_DEDUPE_IDLE_MIN="${WORKTREE_GC_CLONE_IDLE_MIN:-60}"
+CLONE_DEDUPE_BUDGET_MIN="${WORKTREE_GC_CLONE_BUDGET_MIN:-10}"
+clone_dedupe_mib=0
+dedupe_worktree_clones() {
+  [ "$CURRENT_REPO_NAME" = "web" ] || return 0
+  [ "${WORKTREE_GC_CLONE_DEDUPE:-1}" = "1" ] || return 0
+  [ "${BSC_CLONE_DEDUPE_DISABLED:-0}" = "1" ] && return 0
+  [ "$(uname -s)" = "Darwin" ] || return 0
+  command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" ] || return 0
+  # 10# so a value like 08 is not read as bad octal.
+  if [[ "$CLONE_DEDUPE_IDLE_MIN" =~ ^[0-9]{1,5}$ ]] && [ "$((10#$CLONE_DEDUPE_IDLE_MIN))" -gt 0 ]; then CLONE_DEDUPE_IDLE_MIN=$((10#$CLONE_DEDUPE_IDLE_MIN)); else CLONE_DEDUPE_IDLE_MIN=60; fi
+  if [[ "$CLONE_DEDUPE_BUDGET_MIN" =~ ^[0-9]{1,4}$ ]] && [ "$((10#$CLONE_DEDUPE_BUDGET_MIN))" -gt 0 ]; then CLONE_DEDUPE_BUDGET_MIN=$((10#$CLONE_DEDUPE_BUDGET_MIN)); else CLONE_DEDUPE_BUDGET_MIN=10; fi
+  local args=(--gc --main="$REPO" --idle-min="$CLONE_DEDUPE_IDLE_MIN" --budget-min="$CLONE_DEDUPE_BUDGET_MIN")
+  [ "$DRY_RUN" = "1" ] && args+=(--dry-run)
+  local out rc=0 line mib err_file
+  err_file="$(mktemp "${TMPDIR:-/tmp}/gc-clone-dedupe-err.XXXXXX")" || err_file=/dev/null
+  if [ -n "$TIMEOUT_BIN" ]; then
+    out=$("$TIMEOUT_BIN" "$((CLONE_DEDUPE_BUDGET_MIN * 60 + 180))s" node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" ${args[@]+"${args[@]}"} 2>"$err_file") || rc=$?
+  else
+    out=$(node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" ${args[@]+"${args[@]}"} 2>"$err_file") || rc=$?
+  fi
+  if [ "$rc" != "0" ]; then
+    log "WARN  [$CURRENT_REPO_NAME] clone dedupe exited $rc (timeout or error; next run resumes from its checkpoint): $(tail -c 300 "$err_file" 2>/dev/null | tr '\n' ' ')"
+  fi
+  [ "$err_file" = /dev/null ] || rm -f "$err_file"
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    log "CLONE-DEDUPE  [$CURRENT_REPO_NAME] $line"
+    if [[ "$line" =~ \"clonedMiB\":([0-9]+) ]]; then mib="${BASH_REMATCH[1]}"; clone_dedupe_mib=$((clone_dedupe_mib + mib)); fi
+  done <<< "$out"
+  return 0
+}
+
 # Sets LAST_CLEAN_DD_FREED_KB / LAST_SCRATCHPAD_FREED_KB (global, not a
 # subshell return) — same reason as LAST_STRIP_FREED_KB above: log()'s tee'd
 # stdout would otherwise get captured alongside the numeric return by any
@@ -960,6 +1018,7 @@ flush() {
       path="" branch=""; return
     fi
     log "SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — detached HEAD, leaving alone"
+    case "$(basename "$path")" in job-*) [ "$is_locked" = "1" ] || [ "${WORKTREE_GC_DETACHED_JOBS:-1}" = "0" ] || strip_kept_landed "$path" ;; esac
     skipped=$((skipped+1)); path="" branch=""; return
   fi
   # Leave worktrees owned by notion-action-poll.js alone. It creates
@@ -1189,6 +1248,7 @@ flush() {
   fi
   if ! worktree_inputs_safe "$path"; then
     log "KEEP  [$CURRENT_REPO_NAME] $(basename "$path") — local inputs ${LAST_INPUTS_REASON:-or probe unavailable}"
+    strip_kept_landed "$path"
     kept=$((kept+1)); path="" branch=""; return
   fi
   if [ "$DRY_RUN" = "1" ]; then
@@ -1455,6 +1515,10 @@ gc_one_repo() {
     done < <(gc_probe 15 find "$worktrees_root" -maxdepth 1 -mindepth 1 -type d 2>/dev/null)
   fi
 
+  # After removals and the orphan sweep: never spend the budget on worktrees
+  # this same pass deletes, and never delay the removals that free most.
+  dedupe_worktree_clones
+
   if [ "${#stale_unmerged[@]}" -gt 0 ]; then
     log "DIGEST[$repo_name]: ${#stale_unmerged[@]} unmerged worktree(s) untouched >${STALE_DAYS}d holding stranded work: ${stale_unmerged[*]:-}"
   else
@@ -1528,6 +1592,10 @@ run_headroom_tiers
 
 total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb + headroom_freed_kb))
 log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total_freed_kb") (dry_run=$DRY_RUN)"
+if [ "$clone_dedupe_mib" -gt 0 ]; then
+  if [ "$DRY_RUN" = "1" ]; then log "CLONE-DEDUPE  total ${clone_dedupe_mib}MiB of worktree files would be cloned from the main checkout (dry_run=1)"
+  else log "CLONE-DEDUPE  total ${clone_dedupe_mib}MiB of worktree files now share blocks with the main checkout (dry_run=0)"; fi
+fi
 
 # BRO-8178: publish free disk, worktree count and top consumers for the
 # GitHub-sent morning digest (mac/disk commit status, throttled to 6h inside
@@ -1536,9 +1604,9 @@ log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total
 if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_POST_DISK:-1}" != "0" ] \
     && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/mac-disk-digest.js" ]; then
   if [ -n "$TIMEOUT_BIN" ]; then
-    disk_post=$("$TIMEOUT_BIN" 300s node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="${WORKTREE_GC_DISK_REPORT_FLOOR_GB:-40}" 2>&1)
+    disk_post=$("$TIMEOUT_BIN" 300s node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="${WORKTREE_GC_DISK_REPORT_FLOOR_GB:-41}" 2>&1)
   else
-    disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="${WORKTREE_GC_DISK_REPORT_FLOOR_GB:-40}" 2>&1)
+    disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="${WORKTREE_GC_DISK_REPORT_FLOOR_GB:-41}" 2>&1)
   fi
   log "DISK  ${disk_post:-mac/disk post produced no output}"
 fi
@@ -1553,11 +1621,12 @@ if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE
   [ -n "$copies_answer" ] && log "NOTE  $copies_answer"
 fi
 
-# BRO-9627: still under ~30GB after everything above = file a Linear card
+# BRO-9627: still under the app-test bar with two web workers (readyThresholdGiB(),
+# 41; BRO-9649) after everything above = file a Linear card
 # (still low 45+ minutes on, one open card, at most daily). Same real-run guard as the
 # mac/disk post. Off: WORKTREE_GC_LOW_DISK_CARD=0.
 if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_LOW_DISK_CARD:-1}" != "0" ] \
     && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/low-disk-card.js" ]; then
-  low_disk=$(${TIMEOUT_BIN:+"$TIMEOUT_BIN" 300s} node "$SCRIPT_DIR/lib/low-disk-card.js" --repo="$PRIMARY_REPO" --state="$PRIMARY_REPO/.git/mac-low-disk.json" --floor-gb="${WORKTREE_GC_LOW_DISK_CARD_GB:-30}" 2>&1)
+  low_disk=$(${TIMEOUT_BIN:+"$TIMEOUT_BIN" 300s} node "$SCRIPT_DIR/lib/low-disk-card.js" --repo="$PRIMARY_REPO" --state="$PRIMARY_REPO/.git/mac-low-disk.json" ${WORKTREE_GC_LOW_DISK_CARD_GB:+--floor-gb="$WORKTREE_GC_LOW_DISK_CARD_GB"} 2>&1)
   log "DISK  ${low_disk:-low-disk card check produced no output}"
 fi

@@ -7,6 +7,7 @@ import { useShowSearch } from '@/hooks/useShowSearch';
 import { searchPillMarket } from '../../scripts/lib/market-badge';
 import ShowImage from '@/components/ShowImage';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { showStatusLabel } from '@/lib/show-status-label';
 
 interface SearchShow {
   id: string;
@@ -81,13 +82,15 @@ function ShowInput({
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-white truncate">{show.title}</div>
                   <div className="text-[10px] text-fg-muted flex items-center gap-1.5">
-                    <span className={`px-1 py-0.5 rounded font-medium ${
-                      show.status === 'open' ? 'bg-green-500/20 text-green-400' :
-                      show.status === 'previews' ? 'bg-yellow-500/20 text-yellow-400' :
-                      'bg-gray-500/20 text-gray-400'
-                    }`}>
-                      {show.status === 'open' ? 'Now Playing' : show.status === 'previews' ? 'Previews' : 'Closed'}
-                    </span>
+                    {showStatusLabel(show.status) && (
+                      <span className={`px-1 py-0.5 rounded font-medium ${
+                        show.status === 'open' ? 'bg-green-500/20 text-green-400' :
+                        show.status === 'previews' ? 'bg-yellow-500/20 text-yellow-400' :
+                        'bg-gray-500/20 text-gray-400'
+                      }`}>
+                        {showStatusLabel(show.status)}
+                      </span>
+                    )}
                     <span className={`px-1 py-0.5 rounded font-medium ${
                       market === 'opera' ? 'bg-indigo-500/20 text-indigo-400' :
                       market === 'west-end' ? 'bg-purple-500/20 text-purple-400' :

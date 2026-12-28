@@ -86,6 +86,8 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       - uses: ./.github/actions/setup-node
+        env:
+          NPM_CONFIG_AUDIT: 'false'
 
       - name: Skip if rebuild in progress (race avoidance)
         id: rebuild_check

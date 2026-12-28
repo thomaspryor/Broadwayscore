@@ -1,0 +1,327 @@
+{
+  "issueNumber": "bro-9879-we-1920-b",
+  "planId": "bc6989f1-2c86-4ae7-8ad3-049fe71947b1",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:29.971Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 9 closed West End production(s) for 2019-2020 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append the-haystack-off-west-end-2020 (Hampstead Theatre, 2020-01-31 to 2020-03-12)",
+      "Append albion-off-west-end-2020 (Almeida Theatre, 2020-02-03 to 2020-02-29)",
+      "Append far-away-off-west-end-2020 (Donmar Warehouse, 2020-02-06 to 2020-03-17)",
+      "Append the-high-table-off-west-end-2020 (Bush Theatre, 2020-02-08 to 2020-03-17)",
+      "Append la-cage-aux-folles-the-play-off-west-end-2020 (Park Theatre, 2020-02-12 to 2020-03-16)",
+      "Append the-cutting-edge-off-west-end-2020 (Arcola Theatre, 2020-02-13 to 2020-03-14)",
+      "Append pass-over-off-west-end-2020 (Kiln Theatre, 2020-02-13 to 2020-03-17)",
+      "Append a-number-off-west-end-2020 (Bridge Theatre, 2020-02-14 to 2020-03-14)",
+      "Append the-last-five-years-off-west-end-2020 (Southwark Playhouse Borough, 2020-02-28 to 2020-03-17)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-haystack-off-west-end-2020",
+          "title": "The Haystack",
+          "slug": "the-haystack-off-west-end-2020",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2020-01-31",
+          "openingDate": "2020-01-31",
+          "closingDate": "2020-03-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.417Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-haystack_205796/",
+            "https://www.whatsonstage.com/news/review-the-haystack-hampstead-theatre_50879/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "albion-off-west-end-2020",
+          "title": "Albion",
+          "slug": "albion-off-west-end-2020",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2020-02-03",
+          "openingDate": "2020-02-03",
+          "closingDate": "2020-02-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.465Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/albion_212795/",
+            "https://www.whatsonstage.com/news/review-albion-almeida-theatre_50858/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "far-away-off-west-end-2020",
+          "title": "Far Away",
+          "slug": "far-away-off-west-end-2020",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2020-02-06",
+          "openingDate": "2020-02-06",
+          "closingDate": "2020-03-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.521Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/far-away_195026/",
+            "https://www.whatsonstage.com/news/review-far-away-donmar-warehouse_50925/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-high-table-off-west-end-2020",
+          "title": "The High Table",
+          "slug": "the-high-table-off-west-end-2020",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2020-02-08",
+          "openingDate": "2020-02-08",
+          "closingDate": "2020-03-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.572Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-high-table_202291/",
+            "https://www.whatsonstage.com/news/review-the-high-table-bush-theatre_50961/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "la-cage-aux-folles-the-play-off-west-end-2020",
+          "title": "La Cage aux Folles [The Play]",
+          "slug": "la-cage-aux-folles-the-play-off-west-end-2020",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2020-02-12",
+          "openingDate": "2020-02-12",
+          "closingDate": "2020-03-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.627Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/la-cage-aux-folles-the-play_211894/",
+            "https://www.whatsonstage.com/news/review-la-cage-aux-folles-the-play-park-theatre_50992/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-cutting-edge-off-west-end-2020",
+          "title": "The Cutting Edge",
+          "slug": "the-cutting-edge-off-west-end-2020",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2020-02-13",
+          "openingDate": "2020-02-13",
+          "closingDate": "2020-03-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.707Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-cutting-edge_219197/",
+            "https://www.whatsonstage.com/news/review-the-cutting-edge-arcola-theatre_50985/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "pass-over-off-west-end-2020",
+          "title": "Pass Over",
+          "slug": "pass-over-off-west-end-2020",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2020-02-13",
+          "openingDate": "2020-02-13",
+          "closingDate": "2020-03-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.761Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/pass-over_226049/",
+            "https://www.whatsonstage.com/news/review-pass-over-kiln-theatre_51008/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-number-off-west-end-2020",
+          "title": "A Number",
+          "slug": "a-number-off-west-end-2020",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2020-02-14",
+          "openingDate": "2020-02-14",
+          "closingDate": "2020-03-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.815Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-number_213087/",
+            "https://www.whatsonstage.com/news/review-a-number-bridge-theatre_50991/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-last-five-years-off-west-end-2020",
+          "title": "The Last Five Years",
+          "slug": "the-last-five-years-off-west-end-2020",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2020-02-28",
+          "openingDate": "2020-02-28",
+          "closingDate": "2020-03-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2019-2020",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:29.869Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-last-five-years_226039/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T07:48:12.458Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-haystack-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added albion-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added far-away-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-high-table-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added la-cage-aux-folles-the-play-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-cutting-edge-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pass-over-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-number-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-last-five-years-off-west-end-2020"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1238,6 +1238,16 @@ test('BRO-3924 (R3): already-passing cards count toward needsYou and render in t
   assert.match(core.renderNarrative(plan), /already passes its own acceptance command/);
 });
 
+test('the watchdog shows only identifiers and a fixed outcome even for earlier, verbose sweeps', () => {
+  const rows = [{ id: 'BRO-9001', name: 'PRIVATE-name', verifyCmd: 'PRIVATE-command' },
+    { id: 'BRO-2' }, { id: 'BRO-123 PRIVATE-id' }];
+  const plan = core.planSweep([], new Map(), { now: NOW, liveTitles: LIVE, alreadyPasses: rows });
+  const text = core.renderNarrative(plan);
+  assert.doesNotMatch(text, /PRIVATE|undefined/);
+  assert.match(text, /BRO-9001.*already passes its own acceptance command/);
+  assert.match(text, /BRO-2.*already passes its own acceptance command/);
+});
+
 test('BRO-3924 (R3): omitting alreadyPasses entirely is backward compatible (defaults to none)', () => {
   const plan = core.planSweep([], new Map(), { now: NOW, liveTitles: LIVE });
   assert.deepEqual(plan.alreadyPasses, []);

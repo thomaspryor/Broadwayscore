@@ -342,7 +342,7 @@ export interface PulitzerPrize {
   year?: number;
 }
 
-/** Obie Award (Village Voice Off-Broadway Theater Award, 1956–2019).
+/** Obie Award (Off-Broadway theater award, since 1956).
  *  Covers Off-Broadway and Off-Off-Broadway productions. */
 export interface ObieAwards {
   season?: string;

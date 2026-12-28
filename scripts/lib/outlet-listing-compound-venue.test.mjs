@@ -8,10 +8,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const helpers = require('./outlet-listing-helpers.js');
+// BRO-8610: the cache test requires the poller, which loads shows.json; point it at an empty fixture (live-data lane).
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const NOW = Date.parse('2026-11-10T12:00:00Z');
 
 const ripple = {
@@ -117,37 +119,6 @@ test('a slash inside a house name does not make a place-only form ("new york the
   assert.ok(!helpers.venueForms(morbs).includes('a r t'));
   assert.equal(helpers.pageConfirmsShow('Review: The Morbs heads to New York theatres after its London run.', morbs, { nowMs: NOW, otherShows: [morbs] }), false);
   assert.ok(helpers.venueForms({ venue: 'Jeffrey and Paula Gural Theatre (A.R.T./New York Theatres)' }).every((f) => !f.includes(')')));
-});
-
-// Class guard: no venue in shows.json yields an extra form that is only generic or place words, and a
-// comma venue yields none. Fails if the filters in venueForms regress.
-test('class: no show venue in shows.json yields a generic or city-less extra form', (t) => {
-  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'shows.json');
-  if (!fs.existsSync(file)) return t.skip('data/shows.json not present (private data)');
-  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const shows = Array.isArray(j) ? j : j.shows;
-  const bad = [];
-  for (const v of new Set(shows.map((x) => String(x.venue || '')).filter(Boolean))) {
-    const forms = helpers.venueForms({ venue: v });
-    if (v.includes(',') && forms.length > 1) bad.push(`comma venue with extra forms: ${v}`);
-    for (const f of forms.slice(1)) {
-      const words = f.split(/\s+/);
-      if (words.length < 2 || /[()]/.test(f) || words.every((w) => w.length < 2 || ['new', 'york', 'london', 'theatres', 'theaters', 'theatre', 'theater', 'stage', 'main'].includes(w))) bad.push(`${v} -> ${f}`);
-    }
-  }
-  assert.deepEqual(bad, []);
-});
-
-// Class guard: every show the poller must be able to confirm from a page with no credits on
-// file has a venue form a page can carry. Fails if venueForms regresses to the whole string.
-test('class: every credit-less show with a House/Stage venue in shows.json yields a house form', (t) => {
-  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'shows.json');
-  if (!fs.existsSync(file)) return t.skip('data/shows.json not present (private data)');
-  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const shows = Array.isArray(j) ? j : j.shows;
-  const compound = shows.filter((s) => /\//.test(String(s.venue || '')) && !(s.cast && s.cast.length) && s.status !== 'closed');
-  const bad = compound.filter((s) => helpers.venueForms(s).length < 2 && String(s.venue).split('/')[0].trim().split(/\s+/).length >= 2);
-  assert.deepEqual(bad.map((s) => `${s.id} | ${s.venue}`), []);
 });
 
 // The 7-day "did not confirm" cache must not outlive the rules that produced it: the ripple

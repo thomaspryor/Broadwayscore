@@ -109,4 +109,22 @@ function fireRateVerdict(a) {
   return { workflow: a.workflow, expected, actual, ratio, cancelled, shortfall, cancelAlert, status };
 }
 
-module.exports = { parseCron, expectedFireTimes, fireRateVerdict, DELIBERATELY_PREEMPTED };
+/**
+ * BRO-9755: a rolling 14-day count cannot clear for days after a fix lands: the old low days must age out.
+ * process-feedback.yml's redispatch (BRO-9481) restored ~18 runs a day on Dec 17, yet the 14-day row read 2%,
+ * then 31%, then 42%, and each new percent in the title filed a new card (BRO-8360, BRO-8513, BRO-9716).
+ * For a redispatch-covered workflow, when the trailing window (default 3 days) already meets the same ratio
+ * of its band, the long window is only catching up: not a shortfall. A stalled sweep fails the recent test too.
+ * @param {{expectedPerDay:number, recentActual:number|null, recentDays:number, minRatio:number}} a
+ */
+function recoveringWindow(a) {
+  if (a.recentActual == null || !(a.expectedPerDay > 0) || !(a.recentDays > 0)) return false;
+  // The long window must be longer than the trailing one, or the trailing runs reach outside what is being judged.
+  if (a.days != null && !(a.days > a.recentDays)) return false;
+  // Volume over 3 days is not enough: a sweep that ran 1.5 days and then died must not read as recovering, so the
+  // last day alone has to meet the ratio too (REVIEW 2026-12-22: Codex, Gemini, Claude all flagged these).
+  if (a.lastDayActual !== undefined && (a.lastDayActual == null || a.lastDayActual < a.expectedPerDay * a.minRatio)) return false;
+  return a.recentActual >= a.expectedPerDay * a.recentDays * a.minRatio;
+}
+
+module.exports = { parseCron, expectedFireTimes, fireRateVerdict, recoveringWindow, DELIBERATELY_PREEMPTED };

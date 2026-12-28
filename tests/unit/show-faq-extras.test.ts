@@ -137,3 +137,14 @@ test('runtime answer only claims "no intermission" when the count is 0', () => {
   assert.equal(ans({ runtime: '2h 30m', intermissions: 1 }), 'Example Show has a runtime of 2 hours and 30 minutes, including 1 intermission.');
   assert.equal(ans({ runtime: '3h', intermissions: 2 }), 'Example Show has a runtime of 3 hours, including 2 intermissions.');
 });
+
+// BRO-9845: links are recognised by platform name, so a mislabelled one earned nothing.
+test('a TodayTix lottery scraped under another name is still a TodayTix link', async () => {
+  const { nameTodayTixOptions } = await import('../../src/lib/data-lottery');
+  const out = nameTodayTixOptions({
+    lottery: { platform: 'show website', url: 'https://www.todaytix.com/london/shows/40713', price: 25 },
+    rush: { platform: 'Telecharge', url: 'https://rush.telecharge.com/', price: 40 },
+  } as never);
+  assert.equal(out.lottery!.platform, 'TodayTix');
+  assert.equal(out.rush!.platform, 'Telecharge');
+});

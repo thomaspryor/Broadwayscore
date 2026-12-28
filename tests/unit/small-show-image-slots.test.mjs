@@ -55,6 +55,9 @@ test('video shelf uses responsive show images while leaving video thumbnails unc
   const video = renderedImage(VideoReviewsShelf, { reviews: [{ ...review, thumbnail: url }] });
   assert.equal(video.src, url);
   assert.equal(video.srcset, undefined);
+  // The slot-sized copy wins when one exists (BRO-9800).
+  const cover = '/images/video-reviews/sm/tyvid5-11-to-midnight-off-broadway-2026.0a1b2c3da.webp';
+  assert.equal(renderedImage(VideoReviewsShelf, { reviews: [{ ...review, thumbnail: url, cover }] }).src, cover);
 });
 
 test('Poster retries the original after a variant error, then shows its placeholder and resets for a new URL', async () => {

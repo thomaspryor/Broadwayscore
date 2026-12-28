@@ -60,14 +60,19 @@ async function gget(token, url) {
 // and that hid signatures and made every email look like a wall of prose (dry run, Dec 14).
 const { normalizeGmailMessage } = require('./read-theater-newsletters');
 const HANDOFF = require('./lib/inbox-check-handoff');
+const APP_WATCH = require('./lib/app-watch-digest');
+// The digest's own sections about problems already being handled: this reviewer's findings and the
+// iPhone app alerts (BRO-9871). Both the marker cut and the text cut run, in case markers are lost.
+const stripHandledHtml = (h) => APP_WATCH.stripOwnSection(HANDOFF.stripOwnSection(h));
+const stripHandledText = (t) => APP_WATCH.stripOwnText(HANDOFF.stripOwnText(t));
 const bodyOf = (m) => {
   const n = normalizeGmailMessage(m);
   // BRO-9530: the morning digest carries this reviewer's own "Inbox check" section; cut it out so
   // yesterday's findings are never re-read as a new problem in the digest.
-  if (n.html && n.html.includes(HANDOFF.START)) return HANDOFF.stripOwnText(R.htmlToLines(HANDOFF.stripOwnSection(n.html)));
+  if (n.html && (n.html.includes(HANDOFF.START) || n.html.includes(APP_WATCH.START))) return stripHandledText(R.htmlToLines(stripHandledHtml(n.html)));
   const body = n.html && !/\n/.test(n.text || '') ? R.htmlToLines(n.html) : n.text;
   // Markers lost (a forward, a client rewrite): the text cut, for the digest only.
-  return /^(?:(?:Re|Fwd?):\s*)*Morning digest\b/i.test(header(m, 'Subject') || '') ? HANDOFF.stripOwnText(body) : body;
+  return /^(?:(?:Re|Fwd?):\s*)*Morning digest\b/i.test(header(m, 'Subject') || '') ? stripHandledText(body) : body;
 };
 
 const header = (m, name) => {

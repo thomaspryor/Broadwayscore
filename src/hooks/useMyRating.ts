@@ -83,3 +83,32 @@ export function useMyRating(userId: string | null, showId: string): number | nul
 
   return rating;
 }
+
+/**
+ * The whole show_id → rating map for the signed-in user (shares the one fetch
+ * above), or null while loading / signed out. Every key is a show the user has
+ * marked seen, rated or not (BRO-7628). 'failed' when the fetch failed. Used by "How many have you seen?" on
+ * the critics' list tally (owner 2026-12-22).
+ */
+export function useMyRatingsMap(userId: string | null): Map<string, number> | null | 'failed' {
+  const [state, setState] = useState<{ userId: string | null; map: Map<string, number> | null | 'failed' }>({ userId: null, map: null });
+
+  useEffect(() => {
+    // A new user starts blank: never show the previous account's map (ship-check).
+    setState({ userId, map: null });
+    if (!userId) return;
+    let alive = true;
+    let generation = 0;
+    const load = () => {
+      const mine = ++generation;
+      getRatingsMap(userId)
+        .then(m => { if (alive && mine === generation) setState({ userId, map: m }); })
+        .catch(() => { if (alive && mine === generation) setState({ userId, map: 'failed' }); });
+    };
+    load();
+    document.addEventListener(RATINGS_SYNC_EVENT, load);
+    return () => { alive = false; document.removeEventListener(RATINGS_SYNC_EVENT, load); };
+  }, [userId]);
+
+  return state.userId === userId ? state.map : null;
+}

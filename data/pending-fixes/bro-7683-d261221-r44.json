@@ -1,0 +1,57 @@
+{
+  "issueNumber": "bro-7683-d261221-r44",
+  "planId": "42958b36-6d43-4d00-8c99-417358c396d0",
+  "status": "applied",
+  "createdAt": "2026-12-21T22:14:49.816Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7683: 1 hub productions reviewed on BroadwayWorld",
+    "steps": [
+      "add odyssey-regional-2026 (BroadwayWorld review 2026-12-20)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add odyssey-regional-2026 (BroadwayWorld review 2026-12-20)",
+        "show": {
+          "id": "odyssey-regional-2026",
+          "title": "Odyssey",
+          "slug": "odyssey-regional-2026",
+          "venue": "Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC",
+          "status": "closed",
+          "type": "opera",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-20",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-12-20",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "washington-dc",
+          "discoveredAt": "2026-12-21",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/washington-dc/article/Review-ODYSSEY-at-Washington-National-Opera-at-Arenas-Kreeger-20261220"
+          ],
+          "images": {
+            "poster": "/images/shows/odyssey-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/odyssey-regional-2026/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T22:21:19.004Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added odyssey-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -10,6 +10,7 @@ import AuthorCard from '@/components/reviews/AuthorCard';
 import { AUTHOR } from '@/config/author';
 import { BASE_URL, toAbsoluteUrl, generateBreadcrumbSchema, generateAuthorPersonSchema } from '@/lib/seo';
 import { getDataStats } from '@/lib/data-core';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 3600;
 
@@ -121,7 +122,7 @@ export default async function ReviewPage(props: { params: Promise<{ slug: string
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([reviewSchema, breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([reviewSchema, breadcrumbSchema]) }}
       />
 
       <Breadcrumb items={[

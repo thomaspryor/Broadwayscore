@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-20T19:02:15.776Z",
+  "generatedAt": "2026-12-27T19:26:07.847Z",
   "counts": {
-    "router": 258,
+    "router": 259,
     "digest": 1,
     "direct": 0,
     "humanCallerIgnoresDigest": 0
@@ -16,28 +16,28 @@
     },
     {
       "file": ".github/workflows/check-cron-health.yml",
-      "line": 878,
+      "line": 886,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": ".github/workflows/check-cron-health.yml",
-      "line": 914,
+      "line": 922,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
     },
     {
       "file": ".github/workflows/check-cron-health.yml",
-      "line": 963,
+      "line": 971,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
     },
     {
       "file": ".github/workflows/check-cron-health.yml",
-      "line": 1012,
+      "line": 1020,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
@@ -58,21 +58,21 @@
     },
     {
       "file": ".github/workflows/opening-night-broadcast.yml",
-      "line": 1131,
+      "line": 1133,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
     },
     {
       "file": ".github/workflows/opening-night-broadcast.yml",
-      "line": 1385,
+      "line": 1387,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
     },
     {
       "file": ".github/workflows/process-feedback.yml",
-      "line": 658,
+      "line": 670,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -107,14 +107,14 @@
     },
     {
       "file": ".github/workflows/test.yml",
-      "line": 4748,
+      "line": 4779,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": ".github/workflows/test.yml",
-      "line": 4757,
+      "line": 4788,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -149,7 +149,7 @@
     },
     {
       "file": ".github/workflows/update-show-status.yml",
-      "line": 2179,
+      "line": 2196,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
@@ -163,7 +163,7 @@
     },
     {
       "file": "scripts/account-metrics.js",
-      "line": 169,
+      "line": 172,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
@@ -205,7 +205,7 @@
     },
     {
       "file": "scripts/audit-coverage-holes.js",
-      "line": 243,
+      "line": 289,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
@@ -261,7 +261,14 @@
     },
     {
       "file": "scripts/audit-geo-bots.js",
-      "line": 178,
+      "line": 159,
+      "kind": "routeAlert",
+      "classification": "router",
+      "disposition": "unknown"
+    },
+    {
+      "file": "scripts/audit-geo-bots.js",
+      "line": 183,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -317,42 +324,42 @@
     },
     {
       "file": "scripts/audit-show-review-gap.js",
-      "line": 3373,
+      "line": 3379,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
     },
     {
       "file": "scripts/audit-show-review-gap.js",
-      "line": 3398,
+      "line": 3404,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
     },
     {
       "file": "scripts/audit-show-review-gap.js",
-      "line": 3421,
+      "line": 3427,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
     },
     {
       "file": "scripts/audit-show-review-gap.js",
-      "line": 3685,
+      "line": 3696,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
     },
     {
       "file": "scripts/audit-show-review-gap.js",
-      "line": 3813,
+      "line": 3824,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/audit-show-review-gap.js",
-      "line": 3907,
+      "line": 3918,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -387,7 +394,7 @@
     },
     {
       "file": "scripts/audit-time-bomb-tests.js",
-      "line": 555,
+      "line": 568,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
@@ -422,7 +429,7 @@
     },
     {
       "file": "scripts/bsc-reconcile.js",
-      "line": 1831,
+      "line": 1852,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
@@ -443,7 +450,7 @@
     },
     {
       "file": "scripts/check-affiliate-health.js",
-      "line": 343,
+      "line": 410,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -520,35 +527,35 @@
     },
     {
       "file": "scripts/check-corpus-drift.js",
-      "line": 827,
+      "line": 837,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/check-corpus-drift.js",
-      "line": 971,
+      "line": 981,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/check-cron-fire-rate.js",
-      "line": 168,
+      "line": 183,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/check-cron-fire-rate.js",
-      "line": 179,
+      "line": 196,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/check-direct-push-to-main.js",
-      "line": 132,
+      "line": 133,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -779,14 +786,14 @@
     },
     {
       "file": "scripts/codex-lane-alarm.js",
-      "line": 121,
+      "line": 161,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
     },
     {
       "file": "scripts/codex-trust-ladder.js",
-      "line": 93,
+      "line": 92,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
@@ -821,91 +828,91 @@
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 431,
+      "line": 433,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 476,
+      "line": 478,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 596,
+      "line": 611,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 603,
+      "line": 618,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 620,
+      "line": 635,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 664,
+      "line": 679,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 685,
+      "line": 700,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 714,
+      "line": 731,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 728,
+      "line": 745,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 739,
+      "line": 756,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 1226,
+      "line": 1243,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 1457,
+      "line": 1478,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/dispatch-watchdog.js",
-      "line": 1475,
+      "line": 1501,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -1010,42 +1017,42 @@
     },
     {
       "file": "scripts/health-check.js",
-      "line": 2986,
+      "line": 3013,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/health-check.js",
-      "line": 3149,
+      "line": 3178,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/health-check.js",
-      "line": 6031,
+      "line": 6113,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
     },
     {
       "file": "scripts/health-check.js",
-      "line": 6066,
+      "line": 6148,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
     },
     {
       "file": "scripts/health-check.js",
-      "line": 6534,
+      "line": 6617,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
     },
     {
       "file": "scripts/health-check.js",
-      "line": 6535,
+      "line": 6618,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
@@ -1192,14 +1199,14 @@
     },
     {
       "file": "scripts/lib/bsc-runner.js",
-      "line": 311,
+      "line": 324,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/lib/bsc-runner.js",
-      "line": 451,
+      "line": 464,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -1234,21 +1241,21 @@
     },
     {
       "file": "scripts/lib/cookie-expiry-alert.js",
-      "line": 82,
+      "line": 97,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/lib/cookie-expiry-alert.js",
-      "line": 126,
+      "line": 156,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/lib/core-data-merge-registry.js",
-      "line": 2082,
+      "line": 2142,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
@@ -1318,14 +1325,14 @@
     },
     {
       "file": "scripts/lib/opening-night-remediation.js",
-      "line": 376,
+      "line": 422,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/lib/opening-night-remediation.js",
-      "line": 409,
+      "line": 511,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
@@ -1360,7 +1367,7 @@
     },
     {
       "file": "scripts/lib/owner-alert-router.js",
-      "line": 1407,
+      "line": 1412,
       "kind": "sendAlert-direct",
       "classification": "digest",
       "severity": null
@@ -1409,7 +1416,7 @@
     },
     {
       "file": "scripts/lib/tour-page-audit.js",
-      "line": 749,
+      "line": 757,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "auto"
@@ -1465,7 +1472,7 @@
     },
     {
       "file": "scripts/notify-feedback-outcomes.js",
-      "line": 279,
+      "line": 281,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
@@ -1626,35 +1633,35 @@
     },
     {
       "file": "scripts/route-workflow-alerts.js",
-      "line": 49,
+      "line": 51,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/route-workflow-alerts.js",
-      "line": 151,
+      "line": 166,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/route-workflow-alerts.js",
-      "line": 155,
+      "line": 170,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/send-opening-night-broadcast.js",
-      "line": 1002,
+      "line": 1016,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
     },
     {
       "file": "scripts/send-opening-night-broadcast.js",
-      "line": 1031,
+      "line": 1045,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"
@@ -1787,21 +1794,21 @@
     },
     {
       "file": "scripts/verify-affiliate-links.js",
-      "line": 283,
+      "line": 294,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "digest"
     },
     {
       "file": "scripts/verify-feedback-requests-live.js",
-      "line": 67,
+      "line": 68,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "unknown"
     },
     {
       "file": "scripts/verify-feedback-requests-live.js",
-      "line": 586,
+      "line": 636,
       "kind": "routeAlert",
       "classification": "router",
       "disposition": "human"

@@ -59,6 +59,7 @@ const INVARIANT_TESTS = [
   'scripts/lib/exit-flushed.test.mjs', // scans all of scripts/, 0.3s; refused BRO-7351 31 min in (land run 42969447339)
   'scripts/lib/hook-replay.test.mjs', // 0.6s; caps the hook import graph, refused BRO-9640's land twice (a changed hook lib was not picked as a related test)
   'scripts/lib/is-main-module.test.mjs', // scans all of scripts/; refused BRO-7351's second land (run 42974325499)
+  'scripts/lib/linear-state-types.test.mjs', // refused 3 lands in the 7 days to 2026-12-25 (land-timing-report --check-invariants)
   'scripts/lib/prod-held-flags-guard.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'scripts/lib/review-text-sidecars.test.mjs',
   'scripts/lib/review-write-safety.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
@@ -76,10 +77,12 @@ const INVARIANT_TESTS = [
   'tests/unit/audit-orphaned-audit-writes.test.mjs',
   'tests/unit/audit-push-retry-budgets-residual.test.mjs',
   'tests/unit/audit-script-wiring.test.mjs',
+  'tests/unit/audit-stale-baseline-exceptions.test.mjs', // 0.2s; scans every tracked *exception/baseline*.json, refused BRO-9875's land 22 min in
   'tests/unit/audit-writer.test.mjs',
   'tests/unit/codex-parity.test.mjs', // 2s; refused 5 lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'tests/unit/count-plurals.test.mjs',
   'tests/unit/gemini-thinking-budget-guard.test.mjs',
+  'tests/unit/guidance-refs.test.mjs', // 0.14s, refused BRO-9948 after 28 min (run 51885430634)
   'tests/unit/morning-digest-quiet.test.mjs',
   'tests/unit/opening-night-lane-flaggers.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'tests/unit/sanitize-venue-guard.test.mjs',
@@ -162,8 +165,9 @@ function matchTier(changedFile, testFile, text) {
   if (text.includes(changedFile)) return { tier: 1, why: `names ${changedFile}` };
   // Tests that read .github through fs never name the changed workflow: they build the path on one line
   // (path.join(root, '.github', 'workflows')) and readdir/walk it on another. The quoted-dir rule below sees
-  // only the exact dir string (BRO-7814 cousins), and tier 2-3 would cap such a test at MAX_TARGETED.
-  if (changedFile.startsWith('.github/') && /['"`]\.github['"`/]/.test(text) && /\b(?:readdir(?:Sync)?|walk|glob(?:Sync)?)\(/.test(text)) return { tier: 1, why: 'reads .github/ through fs' };
+  // only the exact dir string (BRO-7814 cousins). loadWorkflows() (workflow-dependency-graph.js) does the
+  // readdir for its caller; missing it cost BRO-9823 a refused land after a CLEAN local check. Tier 1, because tier 2-3 would cap such a test at MAX_TARGETED.
+  if (changedFile.startsWith('.github/') && /['"`]\.github['"`/]/.test(text) && /\b(?:readdir(?:Sync)?|walk|glob(?:Sync)?|loadWorkflows)\(/.test(text)) return { tier: 1, why: 'reads .github/ through fs' };
   const bn = path.basename(changedFile);
   if (bn.length >= 6 && text.includes(bn)) return { tier: 2, why: `names ${bn}` };
   const stem = bn.replace(/\.[^.]+$/, '').replace(/\.test$/, '');
@@ -258,11 +262,12 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
     if (strong ? have.filter((p) => !p.near).length >= maxStrong : have.filter((p) => p.tier > 1 && !p.near).length >= maxTargeted) { overCap++; if (t.graph) graphCut++; continue; }
     picked.set(t.file, t);
   }
-  return { files: [...picked.values()].map(({ file, gate, why }) => ({ file, gate, why })), skipped: { slow: slowSkipped, overCap, graphCut, wideDiff: wide ? changed.length : 0 } };
+  const e2e = universe.e2eSet ? selectFastTests({ changed, universe: { nodeSet: universe.e2eSet, tsxSet: new Set(), libFiles: [] }, readText, invariants: [], maxTargeted, maxStrong, slow, skip, maxChanged, graph, maxGraphDist, maxGraphNear }).files.map((f) => ({ ...f, gate: 'unit-tests-e2e' })) : [];
+  return { files: [...picked.values()].map(({ file, gate, why }) => ({ file, gate, why })).concat(e2e), skipped: { slow: slowSkipped, overCap, graphCut, wideDiff: wide ? changed.length : 0 } };
 }
 
 /** The tree's own test universe (the collector it ships, its tsx manifest, scripts/lib/*.test.mjs). */
-function universeFor(root) {
+function universeFor(root, { includeE2e = false } = {}) {
   let nodeList = [];
   try {
     const C = require(path.join(root, 'scripts/lib/unit-test-collection.js'));
@@ -274,7 +279,9 @@ function universeFor(root) {
     : [];
   const libDir = path.join(root, 'scripts/lib');
   const libFiles = fs.existsSync(libDir) ? fs.readdirSync(libDir).filter((f) => f.endsWith('.test.mjs')).map((f) => `scripts/lib/${f}`) : [];
-  return { nodeSet: new Set(nodeList), tsxSet: new Set(tsx), libFiles };
+  const e2ePath = path.join(root, 'tests/e2e-unit-test-manifest.txt');
+  const e2eSet = includeE2e ? new Set(fs.readFileSync(e2ePath, 'utf8').split('\n').map((l) => l.trim().replace(/^\.\//, '')).filter((l) => l && !l.startsWith('#'))) : undefined;
+  return { nodeSet: new Set(nodeList), tsxSet: new Set(tsx), libFiles, e2eSet };
 }
 
 function git(cwd, args) {
@@ -294,10 +301,10 @@ function changedFiles(cwd, base, tip) {
 }
 
 /** Select for <root> at base...tip. -> selection (see selectFastTests) or null when the diff fails. */
-function selectForTree(root, base, tip, { profile = 'ci', extra = [], useGraph = process.env.LAND_IMPORT_GRAPH_DISABLE !== '1' } = {}) {
+function selectForTree(root, base, tip, { profile = 'ci', extra = [], includeE2e = false, useGraph = process.env.LAND_IMPORT_GRAPH_DISABLE !== '1' } = {}) {
   const changed = changedFiles(root, base, tip);
   if (!changed) return null;
-  const universe = universeFor(root);
+  const universe = universeFor(root, { includeE2e });
   const skip = profile === 'local' ? LOCAL_SKIP : new Set();
   // Local (pre-push) only: in land.yml the Land job's own colocated-tests check already runs these,
   // and a scoped CI gate must not grow files its full gauntlet never runs.

@@ -1,0 +1,64 @@
+{
+  "issueNumber": "bro-9775",
+  "planId": "b16f2d1b-0553-4dfd-9887-415ae7d27e5b",
+  "status": "applied",
+  "createdAt": "2026-12-22T13:37:02.436Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Flag a 2018 off-Broadway revival review counted on Smokey Joe's Cafe 1995; name the critic Time Out prints on Race 2009",
+    "steps": [
+      "smokey-joes-cafe-1995/timeout--raven-snook.json: wrongProduction",
+      "smokey-joes-cafe-1995/timeout--raven-snook.json: wrongProductionReason",
+      "race-2009/timeout--unknown.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "smokey-joes-cafe-1995/timeout--raven-snook.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "smokey-joes-cafe-1995/timeout--raven-snook.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "smokey-joes-cafe-1995/timeout--raven-snook.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "different-production-2018-stage-42-revival",
+        "description": "smokey-joes-cafe-1995/timeout--raven-snook.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "race-2009/timeout--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Adam Feldman",
+        "description": "race-2009/timeout--unknown.json: criticName"
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T14:25:12.624Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "smokey-joes-cafe-1995/timeout--raven-snook.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "smokey-joes-cafe-1995/timeout--raven-snook.json wrongProductionReason: null -> \"different-production-2018-stage-42-revival\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "race-2009/timeout--unknown.json criticName: \"Unknown\" -> \"Adam Feldman\""
+    }
+  ],
+  "executedIn": "ci"
+}

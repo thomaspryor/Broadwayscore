@@ -5,6 +5,8 @@ const path = require('path');
 
 const { buildMentionRegex } = require('./slug-mismatch.check.js');
 const { classifyUnmatchedReview } = require('./fulltext-mention-triage.js');
+const { shippedByAnotherFile } = require('../sweep-shipped-source.js');
+const { explainExclusion, textsConfirmedDifferent } = require('../review-guards');
 const { settledAsThisShow } = require('../unnamed-show-settlement');
 
 const name = 'fulltext-mentions-show';
@@ -41,14 +43,19 @@ function run(show, context) {
 
   const violations = [];
   const shortWarnings = [];
+  const saved = [];
   for (const filename of files) {
-    let data;
+    const filePath = path.join(showDir, filename);
     try {
-      data = JSON.parse(fs.readFileSync(path.join(showDir, filename), 'utf8'));
-    } catch {
-      continue;
-    }
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (data) saved.push({ filename, filePath, data });
+    } catch { /* unreadable file: skipped */ }
+  }
+  for (const file of saved) {
+    const { filename, filePath, data } = file;
     if (!data.url || !shippedByUrl.has(data.url)) continue;
+    // BRO-8697: an excluded copy that shares the live review's URL did not ship.
+    if (shippedByAnotherFile(file, saved, show, context.reviewsDoc[show.id] || [])) continue;
 
     // Concatenate signals that could carry a title mention
     const haystack = [
@@ -79,7 +86,7 @@ function run(show, context) {
         outletId: data.outletId,
         criticName: data.criticName,
         haystackLength: haystack ? haystack.length : 0,
-        triage: classifyUnmatchedReview(data, haystack.length),
+        triage: classifyUnmatchedReview(data, haystack.length, { show, filePath }),
       });
       continue;
     }
@@ -108,7 +115,12 @@ function run(show, context) {
 
     // BRO-9409: a cross-model vote (scripts/settle-unnamed-show-reviews.js) already ruled this body covers this show
     // (or kept it live as the safe default). The check no longer asks a person about it.
-    if (settledAsThisShow(data)
+    // BRO-9768: a duplicateOf copy of the settled file, same article URL, asks nothing new (its scrape can differ by a
+    // few characters, so the vote's body binding never matches it).
+    const original = typeof data.duplicateOf === 'string'
+      && saved.find((s) => s.filename === data.duplicateOf && s.filename !== filename && s.data.url === data.url
+        && !textsConfirmedDifferent(s.data.fullText, data.fullText) && explainExclusion(s.data, show, s.filePath) === null);
+    if ((settledAsThisShow(data) || (original && settledAsThisShow(original.data)))
         && data.wrongShow !== true && data.wrongProduction !== true
         && data.isRoundupArticle !== true
         && cv.wrongShow !== true && cv.wrongProduction !== true
@@ -125,7 +137,7 @@ function run(show, context) {
       criticName: data.criticName,
       haystackLength: haystack.length,
       textIssuesFlag: hasTitleMissingFlag,
-      triage: classifyUnmatchedReview(data, haystack.length),
+      triage: classifyUnmatchedReview(data, haystack.length, { show, filePath }),
     });
   }
 

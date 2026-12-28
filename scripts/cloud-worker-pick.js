@@ -391,6 +391,7 @@ const APP_REPO_INSTRUCTIONS = (id) => [
   'This is an iPhone-app card: steps 3 to 5 happen in the app repo, never in Broadwayscore (claim and closing stay).',
   'The worker session has it attached with push access: its checkout is /home/user/BroadwayScorecard-app (ls /home/user if the case differs). Do not call add_repo; if no checkout exists, pause the card saying the app repo is not attached.',
   "Run the card's VERIFY and the already-fixed check of step 3 inside that checkout (a check like npx tsc passes in Broadwayscore and proves nothing about the app).",
+  'One exception: "node scripts/check-app-parity-resolved.js" is a Broadwayscore script that passes only once the app commit is on main. For the already-fixed check, look for the card\'s APP-PARITY-WEB marker in the app repo\'s git log instead. After landing, skip step 6\'s re-run of that command (it needs gh): confirm the marker is on the app repo\'s origin/main with git log and close with PR-EVIDENCE as below.',
   "Then read the app repo's CLAUDE.md and follow it: main branch only, its four test steps before every commit (typecheck, lint + lint:design, npm test, expo export), push main, wait for its ci.yml run, then ship as its rule 1b says.",
   `Put ${id} in the app commit message (the Done gate checks the commit names the card).`,
   `Close with: node scripts/linear-brain.js update ${id} --state Done --comment "<Outcome>\n\nPR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/<sha>)\n\nFOLLOW-UPS: none" (or FOLLOW-UPS: BRO-123 naming the card filed for each leftover). Skip step 6's Codex cross-check (it reads only Broadwayscore).`,
@@ -403,6 +404,10 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
   const { model, reason: modelReason } = modelOf(pick);
   // BRO-7639: Codex's change was held for visual approval; start from its ref (docs/cloud-routines/board-workers.md step 2.1).
   const uiHold = require('./lib/codex-ui-hold.js').uiHoldFromComments(pick.comments && pick.comments.nodes);
+  // BRO-9942: Codex drafted the whole change, an automation file included, and nothing landed. The draft itself stays
+  // on the card (read it with scripts/codex/held-automation-patch.js); the pick carries only what to do with it.
+  const held = require('./lib/codex-automation-hold.js').automationHoldFromComments(pick.comments && pick.comments.nodes, { nowMs, card: pick.identifier });
+  const automationHold = held && { files: held.files, base: held.base, ui: held.ui, sha: held.sha, heldAt: held.heldAt, stale: held.stale, hasPatch: !!held.patch, instructions: held.instructions };
   return {
     identifier: pick.identifier,
     title: pick.title,
@@ -416,6 +421,7 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
     // START-NOW is not applied to the P2/P3 tiers (the lib's skipReason), so never report it there.
     startNow: tier === require('./lib/cloud-worker-pick.js').TIER_P0P1 && isStartNow(pick, nowMs),
     ...(uiHold && { uiHold }),
+    ...(automationHold && { automationHold }),
     // BRO-8796: an iPhone-app card is fixed in the app repo, not a Broadwayscore worktree.
     ...(require('./lib/cloud-worker-pick.js').IOS_APP_CARD_RE.test(String(pick.title || '')) && {
       appRepo: { repo: 'thomaspryor/BroadwayScorecard-app', instructions: APP_REPO_INSTRUCTIONS(pick.identifier) },

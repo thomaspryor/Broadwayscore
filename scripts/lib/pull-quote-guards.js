@@ -336,10 +336,10 @@ function startsMidClause(quote, fullText) {
 // ", director Christopher Gattelli spread large-scale charm..." after the
 // split at "In Death Becomes Her and Schmigadoon!". Leading wrapping quotes,
 // parens and whitespace are skipped first.
-const FRAGMENT_START_RE = /^[\s"'\u201c\u2018\u00ab(\[]*(?:[a-z]|[,;:])/;
+const FRAGMENT_START_RE = /^[\s"'\u201c\u2018\u00ab(\[]*(?:[a-z]|[.\u2026]*[,;:])/;
 // Only the stray-punctuation half: a shipped or LLM quote opening this way
 // is never the critic's sentence start (audit + extractor hard reject).
-const PUNCT_FRAGMENT_START_RE = /^[\s"'\u201c\u2018\u00ab(\[]*[,;:]/;
+const PUNCT_FRAGMENT_START_RE = /^[\s"'\u201c\u2018\u00ab(\[]*[.\u2026]*[,;:]/;
 // A candidate that opens on a parenthetical aside or a photo credit: Slant on
 // The Fantasticks (2026-11-16) shipped "(Lewis's existence also happens to save
 // the show...", Piedmont Exedra shipped "(Courtesy Matthew Murphy/...) The stage
@@ -1001,7 +1001,15 @@ const SOURCE_SENTENCE_SPLIT_RE = /(?<=[.!?]["'”’)\]]*)(?<!(?:^|[\s(])[A-Z]\.
 
 function sourceSentences(views) {
   if (views.sentences) return views.sentences;
-  const raws = views.raw.split(SOURCE_SENTENCE_SPLIT_RE).map(x => (x || '').trim()).filter(Boolean);
+  // The regex knows "J. Hanke" but not "J.K. Rowling" or "T.J. Anderson" (BRO-10025): rejoin what it broke there, within a line.
+  const raws = views.raw.split(/\s*\n\s*/).flatMap((line) => {
+    const out = [];
+    for (const piece of line.split(SOURCE_SENTENCE_SPLIT_RE).map(x => (x || '').trim()).filter(Boolean)) {
+      if (out.length && /[.!?]["'”’)\]]*$/.test(piece) && !AMBIGUOUS_END_RE.test(out[out.length - 1]) && brokenAtAbbreviation(out[out.length - 1], piece)) out[out.length - 1] += ` ${piece}`;
+      else out.push(piece);
+    }
+    return out;
+  });
   const list = [];
   let joined = '';
   for (const raw of raws) {
@@ -1725,7 +1733,89 @@ const FALLBACK_ONLY_REASONS = new Set(['setup-sentence', 'lowercase-fragment', '
 // 'parenthetical-aside' (BRO-7675) ranks last: an aside is never the verdict.
 const DEFERRAL_REASON_TIER = { overlong: 1, 'non-contiguous': 2, 'source-truncated': 2.5, 'sentiment-mismatch': 3, 'page-chrome': 4, 'parenthetical-aside': 5, 'setup-sentence': 6 };
 
+// Not split before a , ; or : ("Schmigadoon! , director ..." is one sentence
+// whose title ends in "!"; Slant, The Fantasticks 2026-11-16).
+const REVIEW_SENTENCE_SPLIT_RE = /(?<=[.!?])\s+(?![,;:])/;
+
+const TITLE_END_RE = /(?:^|[\s("“‘])(?:Mr|Mrs|Ms|Dr|Prof|Capt|Gen|Lt|Col|Maj|Sgt|Cpl|Rev|Gov|Sen|Mt)\.$/;
+const VERSUS_END_RE = /\svs\.$/i;
+// Saint, not Street: "at St." but not "235 W 44th St." or "Elm St.".
+const SAINT_END_RE = /(?:^|[\s(][a-z,]+ )St\.$/;
+const INITIALS_END_RE = /(?:^|[\s("“‘–—]|(?<![A-Z])-)(?:(?:[A-Z]\.\s?)+[A-Z]|[A-HJ-Z])\.$/;
+// A letter that is itself the last word: "with a capital E.", "The Divine Miss M.", "Gen Z.", "either M or W.".
+const LETTER_WORD_END_RE = /\b(?:capital|letter|Miss|Gen|Act|Part|Plan|Class|Malcolm|Avenue|War|[A-Z] or|[A-Z] and) ["“‘]?[A-Z]\.$/;
+// A capitalised word that opens a sentence rather than finishing a name:
+// "It tours the U.S. The cast shines." ends at "U.S."; "J.K. Rowling" does not.
+const SENTENCE_OPENER_RE = /^(?:The|This|That|These|Those|There|It|Its|But|And|Or|Nor|So|Yet|Still|In|On|At|As|If|Is|Are|Was|He|She|They|We|You|I|A|An|What|When|While|With|Without|For|From|To|By|Of|Not|No|Although|Though|Even|Every|Each|All|Any|My|Our|Your|His|Her|Their|After|Before|Now|Here|Then|How|Who|Why|Where|One|Two|Some|Both|Most|Many|Once|Perhaps|Despite|Like|Under|Over|Just|Only|Also|Too|More|Much|Directed|Written|Photo|Read|Through|During|Until|Since|Because|Unlike|Meanwhile|However|Instead|Indeed)(?![\w.])/;
+
+/** Did the splitter break one sentence in two here, at a title or an initial? */
+function brokenAtAbbreviation(prev, next) {
+  if (VERSUS_END_RE.test(prev)) return true;
+  if (TITLE_END_RE.test(prev) || SAINT_END_RE.test(prev)) return /^[A-Z]/.test(next);
+  if (!INITIALS_END_RE.test(prev) || LETTER_WORD_END_RE.test(prev)) return false;
+  return /^[a-z]/.test(next) || (/^[A-Z]/.test(next) && !SENTENCE_OPENER_RE.test(next));
+}
+
+// Initials that often do end a sentence ("toured the U.S.", "Henry V.", "an A.").
+const AMBIGUOUS_END_RE = /(?:\b(?:U\.S|U\.K|U\.S\.A|D\.C|L\.A|N\.Y)|(?:^|[\s("“‘])[AVX])\.$/;
+
+// Text that must not be pulled in along with the rest of a sentence.
+const BYLINE_RE = /^By [A-Z][a-z]+ [A-Z]/;
+const STRAY_CLOSING_QUOTE_RE = /^[^“”]*”/;
+const FURNITURE_RE = /\bphoto|\bshare\b|copy link|\bupdated\b|published|min read|\bminutes?\b|\btickets?\b|\breviews?\b|\$\d|\||https?:|\d:\d\d|[\w.]@\w|read more|<\/?\w/i;
+const isFurniture = (x) => BYLINE_RE.test(x) || STRAY_CLOSING_QUOTE_RE.test(x) || FURNITURE_RE.test(x);
+
+/**
+ * Repair a quote the sentence splitter cut at an abbreviation: "...as author
+ * J.K." or "Eliot musical is moving..." (BRO-10025). The broken sentence is
+ * completed from `text`; when that is too long or would pull in page
+ * furniture, it is dropped instead, and null comes back when nothing is left.
+ * After initials that may be a real ending ("the U.S.") the quote is only ever
+ * extended, never shortened. Any other quote is returned unchanged.
+ */
+function repairAbbreviationCut(quote, text, maxLength = 350, minLength = 50) {
+  const norm = (x) => String(x || '').replace(/\s+/g, ' ').trim();
+  const q = norm(quote);
+  const src = norm(text);
+  const at = q ? src.indexOf(q) : -1;
+  if (at === -1) return quote;
+
+  const starts = []; // sentence starts in src
+  const breaks = new Set(); // where the splitter broke a sentence in two
+  let pos = 0;
+  let prev = null;
+  for (const piece of src.split(REVIEW_SENTENCE_SPLIT_RE)) {
+    if (prev !== null && brokenAtAbbreviation(prev, piece)) breaks.add(pos);
+    else starts.push(pos);
+    prev = piece;
+    pos += piece.length + 1;
+  }
+  const end = at + q.length;
+  const startCut = breaks.has(at);
+  const endCut = breaks.has(end + 1);
+  if (!startCut && !endCut) return quote;
+
+  const nextStart = (i) => starts.find((s) => s > i) ?? src.length + 1;
+  const lastStart = (i) => starts.filter((s) => s <= i).pop() ?? 0;
+  const before = src.slice(0, Math.max(0, at - 1));
+  const sureStart = startCut && (/^[a-z]/.test(q) || !AMBIGUOUS_END_RE.test(before));
+  const sureEnd = endCut && (!AMBIGUOUS_END_RE.test(q) || /^[a-z]/.test(src.slice(end + 1))); // "a ragged U.S. flag"
+  const froms = startCut ? [lastStart(at), sureStart ? nextStart(at) : at] : [at];
+  const tos = endCut ? [nextStart(end) - 1, sureEnd ? lastStart(end) - 1 : end] : [end];
+  for (const from of froms) {
+    if (from < at && isFurniture(src.slice(from, at))) continue;
+    for (const to of tos) {
+      if (to > end && isFurniture(src.slice(end + 1, to))) continue;
+      const len = to - from;
+      if (len > minLength && len <= maxLength) return src.slice(from, to).trim();
+    }
+  }
+  return sureStart || sureEnd ? null : quote;
+}
+
 module.exports = {
+  REVIEW_SENTENCE_SPLIT_RE,
+  repairAbbreviationCut,
   combinedColumnQuoteLacksOwnShow,
   isContextDependentQuote,
   CONTEXT_DEPENDENT_PATTERNS,

@@ -8,6 +8,7 @@
 // serverless function, breaking Vercel's 300MB limit. Replacing the dynamic
 // read with a single static-required manifest cuts the bundle dramatically.
 // See memory/feedback_vercel_nft_dynamic_paths.md.
+require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');
 const path = require('path');

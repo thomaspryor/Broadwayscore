@@ -63,7 +63,7 @@ function isFragment(s) {
 // A run of initials ("P.T. Barnum") counts too: the sentence matcher below
 // skips any text whose end punctuation is not followed by a space, so "P."
 // lost The Greatest Showman's opening sentence (BRO-5063).
-const ABBREV_DOT_RE = /\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Capt|Gen|Lt|[A-Z])\.(?=\s|[A-Z]\.)/g;
+const ABBREV_DOT_RE = /\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Capt|Gen|Lt|Col|Maj|Sgt|Cpl|Rev|Gov|Sen|Mt|vs|[A-Z])\.(?=\s|[A-Z]\.)/g;
 // After a dropped sentence, a sentence leaning on it ("That meant a sudden
 // influx of 7,000 visitors") has lost what it refers to.
 const ANAPHORIC_OPENER_RE = /^(That|This|These|Those|It|They)\b/;

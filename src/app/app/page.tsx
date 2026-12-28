@@ -3,6 +3,7 @@ import Link from 'next/link';
 import AppStoreBadge from '@/components/AppStoreBadge';
 import { APP_STORE_URL } from '@/config/app-store';
 import { BASE_URL } from '@/lib/seo';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const TITLE = 'Broadway Scorecard for iPhone';
 const DESCRIPTION = 'Log every show you see, rate it, plan what is next, and check the critic score before you buy tickets. Free on the App Store for iPhone.';
@@ -45,7 +46,7 @@ export default function AppPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(appSchema) }} />
       <div className="text-center mb-8">
         <h1 className="text-3xl sm:text-5xl font-extrabold text-white mb-3">Broadway Scorecard for iPhone</h1>
         <p className="text-gray-300 text-lg max-w-xl mx-auto">

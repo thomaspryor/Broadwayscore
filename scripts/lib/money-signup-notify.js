@@ -1,6 +1,7 @@
 'use strict';
 
-// BRO-6763: one owner-only email per new Profitability Scorecard sign-up.
+// BRO-6763, changed by BRO-9871: an owner-only email about a BURST of Profitability Scorecard sign-ups.
+// Ordinary sign-ups (`single` below) are not emailed: the morning digest has one line about them.
 // Pure decision logic; scripts/money-signup-notify.js does the I/O.
 //
 // Stateless on purpose: no cursor to commit every 15 minutes. A row is "new"
@@ -30,9 +31,9 @@ function rowKey(row, secret) {
 
 /**
  * rows: every table row (email, created_at, role, first_page, signup_count).
- * Returns { send, digest, total }. Fresh rows get one email each (deduped by key).
+ * Returns { single, digest, total }. `single` rows are left to the morning digest.
  * Rows with more than `cap` real rows within `burstMs` of them (a burst, likely
- * abuse) go in one digest instead; every other fresh row still goes one each.
+ * abuse) go in one email, `digest`.
  * digestKey changes only when the set of burst rows changes, so a repeat run
  * over the same set is deduped. (Stateless code cannot tell which
  * rows an earlier run sent, so "first N now, rest later" would resend the
@@ -61,28 +62,13 @@ function planNotifications(rows, { now = new Date(), seed = SEED, windowMs = WIN
     inBurst[i] = hi - lo + 1 > cap;
   }
   const burst = fresh.filter(f => inBurst[f.ordinal - 1]);
-  if (burst.length === 0) return { send: fresh, digest: null, total: real.length };
+  if (burst.length === 0) return { single: fresh, digest: null, total: real.length };
   const digestKey = 'money-signup-digest:' + crypto.createHash('sha256').update(burst.map(f => f.key).join('|')).digest('hex').slice(0, 24);
-  return { send: fresh.filter(f => !burst.includes(f)), digest: { items: burst, key: digestKey }, total: real.length };
+  return { single: fresh.filter(f => !burst.includes(f)), digest: { items: burst, key: digestKey }, total: real.length };
 }
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-// BRO-9481: one number only. The old "Running total: 133 (135 now)" showed two totals when a run
-// caught up on several sign-ups, and read as a count that could not be trusted.
-function buildSignupEmail({ row, ordinal }) {
-  const subject = `New Profitability Scorecard sign-up #${ordinal}`;
-  const lines = [
-    ['Email', row.email], ['Role', row.role || 'not given'],
-    ['Sign-up count', row.signup_count == null ? 1 : row.signup_count], ['Signed up', row.created_at],
-    ['Total sign-ups', ordinal],
-  ];
-  const html = `<div style="font-family:system-ui,sans-serif;max-width:600px"><h2>${esc(subject)}</h2><ul>${
-    lines.map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join('')}</ul>` +
-    '<p style="color:#999;font-size:12px">Owner-only notification. This person was not emailed.</p></div>';
-  return { subject, html };
 }
 
 function buildDigestEmail({ items }, total) {
@@ -93,4 +79,4 @@ function buildDigestEmail({ items }, total) {
   return { subject, html };
 }
 
-module.exports = { buildDigestEmail, SEED, WINDOW_MS, MAX_PER_RUN, BURST_MS, rowKey, planNotifications, buildSignupEmail };
+module.exports = { buildDigestEmail, SEED, WINDOW_MS, MAX_PER_RUN, BURST_MS, rowKey, planNotifications };

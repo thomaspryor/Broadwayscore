@@ -255,6 +255,10 @@ const VENUE_DOMAINS = new Set([
   // URLs are on this host. Venue SHOW discovery (venue-listing-discover.js)
   // does not read this list, so St. Ann's listings are still crawled.
   'stannswarehouse.org',
+  // BRO-5823: Fox Cities Performing Arts Center's own site. Its "Opening Night
+  // Patron Review: Maybe Happy Ending" is a guest write-up on the presenter's
+  // marketing pages, not criticism; it sat as an undecided provisional outlet.
+  'foxcitiespac.com',
 ]);
 
 // Theatre PR firms AND institutional press offices — announcements, not
@@ -513,9 +517,36 @@ function isOwnerApprovedBlockedUrl(url) {
   } catch { return false; }
 }
 
+/**
+ * True for a news agency's own article as hosted by Google (google.com/hostednews/ap/article/<id>, 2007 to about 2013;
+ * also AFP, the Canadian Press and the Press Association). google.com is blocked because a search or profile page is
+ * never a review, but these pages were the agency's published copy: the block hid five scored AP Broadway reviews
+ * (Fences, Lend Me a Tenor, Collected Stories, BRO-10115). Google has since removed every one of them, so
+ * review-url-dead.js publishes the review without the link.
+ */
+function isGoogleHostedWireArticle(url) {
+  try {
+    const u = new URL(url);
+    return /^(?:www\.)?google\.com$/i.test(u.hostname) && /^\/hostednews\/(?:ap|afp|canadianpress|ukpress)\/article\/[^/]+\/?$/i.test(u.pathname);
+  } catch { return false; }
+}
+
+/**
+ * newyorkcitytheatre.com sells tickets, but /reviews/NNNN is one named critic's review (Nicola Quinn on Burn This 2019).
+ * The submission gate already kept those while the scorer's block hid them (BRO-10128). Everything else on the host,
+ * its /news/reviews/ round-ups included, stays blocked.
+ */
+const NYC_THEATRE_REVIEW_PATH_RE = /^\/reviews\/\d+\/?$/;
+function isNycTheatreReviewUrl(url) {
+  try {
+    const u = new URL(url);
+    return /^(?:www\.)?newyorkcitytheatre\.com$/i.test(u.hostname) && NYC_THEATRE_REVIEW_PATH_RE.test(u.pathname);
+  } catch { return false; }
+}
+
 function isBlockedReviewUrl(url, opts) {
   try {
-    if (isOwnerApprovedBlockedUrl(url)) return false;
+    if (isOwnerApprovedBlockedUrl(url) || isGoogleHostedWireArticle(url) || isNycTheatreReviewUrl(url)) return false;
     const parsed = new URL(url);
     const hostname = parsed.hostname;
     if (isBlockedSocialHost(hostname, declaredHostsOpt(opts))
@@ -636,6 +667,8 @@ function isOverseasHost(url) {
 }
 
 module.exports = {
+  isGoogleHostedWireArticle,
+  isNycTheatreReviewUrl,
   OWNER_APPROVED_BLOCKED_URLS,
   isOwnerApprovedBlockedUrl,
   pathNamesReview,

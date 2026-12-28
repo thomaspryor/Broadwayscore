@@ -204,7 +204,7 @@ async function main() {
         fetchMethod: 'newyorker-subscriber-browser-session',
         sourceMethod: 'newyorker-subscriber-recovery-otp-login',
         contentTierReasonFallback: 'Recovered via authenticated New Yorker browser session (task #831)',
-      });
+      }, { html: result.html });
       if (outcome.ok) {
         stats.recovered++;
         console.log(`  ✓ RECOVERED (${outcome.newLen} chars)`);

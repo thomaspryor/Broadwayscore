@@ -28,9 +28,17 @@ const JUNK_LINE_RE = [
  */
 const { foldDiacritics } = require('./title-match');
 
+// BRO-9452: some pages are stored as ONE line, so a review opening "Categories: Arts ..."
+// or "Also on Broadway: ..." was judged a single junk line and lost whole. A long line
+// that runs to several sentences is prose; a flattened menu or tag list has none.
+const PROSE_LINE_CHARS = 1000;
+const PROSE_LINE_SENTENCES = 5;
+const isProseLine = (t) => t.length >= PROSE_LINE_CHARS && (t.match(/[a-z]{2}[.!?]["'”’)]*\s/g) || []).length >= PROSE_LINE_SENTENCES;
+
 function isJunkLine(line) {
   const t = line.trim();
   if (!t) return false;
+  if (isProseLine(t)) return false;
   // Very short lines: punctuation, single letters, icon labels
   if (t.length <= 3) return true;
   // Breadcrumb heuristic: words separated by > | » ›, line under 120 chars

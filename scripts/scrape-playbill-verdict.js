@@ -333,7 +333,7 @@ async function processShowViaGoogle(show, showId, shows) {
       console.log(`  [CACHE] ${showId}: archived page has no review links; re-fetching (BRO-8447)`);
       fs.unlinkSync(effectiveArchive);
     } else {
-    const cacheValidation = await validatePageMatchesShow(html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, category: show.category });
+    const cacheValidation = await validatePageMatchesShow(html, show.title, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, category: show.category });
     const catCheck = checkArchiveCategory(html, show, siblingCategoriesByShowId()[showId]);
     if (!cacheValidation.valid || !catCheck.ok) {
       const reason = !cacheValidation.valid ? cacheValidation.reason : catCheck.reason;
@@ -430,7 +430,7 @@ async function processShowViaGoogle(show, showId, shows) {
         }
 
         // Validate article matches target show (LLM tiebreaker for edge cases)
-        const articleValidation = await validatePageMatchesShow(html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, category: show.category });
+        const articleValidation = await validatePageMatchesShow(html, show.title, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, category: show.category });
         if (!articleValidation.valid) {
           console.log(`    [SKIP] Article doesn't match show "${show.title}": ${articleValidation.reason}`);
           continue;

@@ -21,6 +21,17 @@ test('a closing mark typed as an opener is repaired', () => {
   assert.equal(repairStrayOpeningQuotes(`(${C}Rent${C})`), `(${O}Rent${C})`);
 });
 
+test('BRO-9879: a closing mark typed as an opener before a leading ellipsis is repaired', () => {
+  // Cold War 2023, Guardian, as Show Score cut it.
+  const fixed = repairStrayOpeningQuotes(`${C}... it really is a lovely show, and appreciably different to the film.${C}`);
+  assert.equal(fixed, `${O}... it really is a lovely show, and appreciably different to the film.${C}`);
+  assert.equal(startsInsideQuotationShipped(fixed), false);
+  assert.equal(repairStrayOpeningQuotes(`${C}\u2026it works`), `${O}\u2026it works`);
+  // Mid-text it may be a real closer, so it is left alone.
+  const mid = `She asked ${O}why${C} ${C}... and left`;
+  assert.equal(repairStrayOpeningQuotes(mid), mid);
+});
+
 test('real closing marks are left alone', () => {
   const ok = `He said ${O}hi${C} and left.`;
   assert.equal(repairStrayOpeningQuotes(ok), ok);

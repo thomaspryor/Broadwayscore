@@ -24,6 +24,8 @@ name: Run Script (cloud sessions)
 # - Keys are the read/analysis set only. Deliberately absent: RESEND (email,
 #   CLAUDE.md §17), VERCEL_TOKEN and SUPABASE_ACCESS_TOKEN/SERVICE_ROLE (can
 #   change production), outlet logins and cookies, backup keys, PATs.
+#   One exception: GOOGLE_INDEXING_KEY (BRO-9736) is there for Search Console reads;
+#   its service account could also submit URLs, so only that one script gets it.
 on:
   workflow_dispatch:
     inputs:
@@ -141,6 +143,9 @@ jobs:
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          # BRO-9736: Search Console reads (scripts/gsc-search-context.js). The same service account can
+          # also submit to the Indexing API; so it is passed only to that one readonly script.
+          GOOGLE_INDEXING_KEY: ${{ inputs.script == 'scripts/gsc-search-context.js' && secrets.GOOGLE_INDEXING_KEY || '' }}
           PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}

@@ -1,18 +1,31 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-21T14:38:56.192Z",
-    "totalFlagged": 23,
+    "generatedAt": "2026-12-28T12:46:02.409Z",
+    "totalFlagged": 39,
     "reasons": {
-      "originalScore-llm-conflict": 7,
-      "venue-url-mismatch": 9,
-      "aggregatorStars-excerpt-mismatch": 2,
-      "possible-tour-fulltext": 1,
+      "originalScore-llm-conflict": 9,
+      "aggregator-thumb-contradicts-llm": 7,
+      "venue-url-mismatch": 15,
+      "possible-tour-fulltext": 6,
       "borderline-rave": 1,
-      "aggregator-thumb-contradicts-llm": 2,
-      "both-thumbs-disagree-with-llm": 1
+      "aggregatorStars-excerpt-mismatch": 1
     }
   },
   "reviews": [
+    {
+      "showId": "a-mirror-off-west-end-2023",
+      "outletId": "standard",
+      "criticName": "Nick Curtis",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 66 (bucket=mixed, conf=medium) [HIGH-reliability: json-ld — kept]",
+      "llmScore": 66,
+      "llmBucket": "Mixed",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:38:08.611Z"
+    },
     {
       "showId": "a-night-with-janis-joplin-2013",
       "outletId": "timeout",
@@ -25,7 +38,35 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:30:04.556Z"
+      "flaggedAt": "2026-12-28T12:38:09.422Z"
+    },
+    {
+      "showId": "after-miss-julie-2009",
+      "outletId": "ew",
+      "criticName": "Jeff Labrecque",
+      "reason": "aggregator-thumb-contradicts-llm",
+      "detail": "llm-v6 verdict 64 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
+      "llmScore": 64,
+      "llmBucket": "Mixed",
+      "llmConfidence": "low",
+      "dtliThumb": "Down",
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:38:16.561Z"
+    },
+    {
+      "showId": "all-of-us-west-end-2022",
+      "outletId": "i-paper",
+      "criticName": "Fiona Mountford",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 73 (bucket=positive, conf=medium) [HIGH-reliability: manual-verified — kept]",
+      "llmScore": 73,
+      "llmBucket": "Negative",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:38:20.473Z"
     },
     {
       "showId": "blackbird-2016",
@@ -39,7 +80,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:31:04.228Z"
+      "flaggedAt": "2026-12-28T12:38:52.901Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -53,21 +94,49 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-21T14:31:24.178Z"
+      "flaggedAt": "2026-12-28T12:39:08.495Z"
     },
     {
-      "showId": "catch-me-if-you-can-2011",
-      "outletId": "timeout",
-      "criticName": "David Cote",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"4/5\" (=80, bucket=positive) vs LLM 44 (bucket=mixed, conf=high) [HIGH-reliability: timeout-svg-stars — kept]",
-      "llmScore": 44,
-      "llmBucket": "Negative",
-      "llmConfidence": "high",
+      "showId": "cleansed-west-end-2016",
+      "outletId": "city-am",
+      "criticName": "Steve Dinneen",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Young Vic but show venue is Dorfman",
+      "llmScore": 61,
+      "llmBucket": "Mixed",
+      "llmConfidence": "low",
       "dtliThumb": null,
       "bwwThumb": null,
-      "bwwScore": 6,
-      "flaggedAt": "2026-12-21T14:31:24.264Z"
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:39:15.860Z"
+    },
+    {
+      "showId": "cymbeline-off-broadway-2015",
+      "outletId": "nytimes",
+      "criticName": "Charles Isherwood",
+      "reason": "aggregator-thumb-contradicts-llm",
+      "detail": "llmScore verdict 62 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
+      "llmScore": 62,
+      "llmBucket": "Mixed",
+      "llmConfidence": "high",
+      "dtliThumb": "Down",
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:39:25.267Z"
+    },
+    {
+      "showId": "dinner-at-eight-2002",
+      "outletId": "nytimes",
+      "criticName": "Ben Brantley",
+      "reason": "aggregator-thumb-contradicts-llm",
+      "detail": "llm-v6 verdict 65 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
+      "llmScore": 65,
+      "llmBucket": "Mixed",
+      "llmConfidence": "low",
+      "dtliThumb": "Down",
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:39:36.433Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -81,7 +150,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:32:04.379Z"
+      "flaggedAt": "2026-12-28T12:39:41.319Z"
     },
     {
       "showId": "east-is-east-west-end-2021",
@@ -95,21 +164,105 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:32:06.074Z"
+      "flaggedAt": "2026-12-28T12:39:42.851Z"
     },
     {
-      "showId": "les-miserables-west-end-2021",
+      "showId": "ghosts-west-end-2013",
+      "outletId": "a-younger-theatre",
+      "criticName": "Jake Orr",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Almeida Theatre but show venue is Trafalgar Theatre",
+      "llmScore": 80,
+      "llmBucket": "Positive",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:40:07.856Z"
+    },
+    {
+      "showId": "hand-to-god-west-end-2016",
       "outletId": "standard",
-      "criticName": "Nick Curtis",
-      "reason": "aggregatorStars-excerpt-mismatch",
-      "detail": "aggregatorStars \"4/5 stars\" ignored — its excerpt field doesn't overlap with fullText (likely cross-attributed from a different show's aggregator roundup row)",
-      "llmScore": 81,
+      "criticName": "Fiona Mountford",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 72 (bucket=positive, conf=medium) [HIGH-reliability: manual-verified — kept]",
+      "llmScore": 72,
+      "llmBucket": "Mixed",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:40:22.884Z"
+    },
+    {
+      "showId": "marjorie-prime-off-west-end-2023",
+      "outletId": "observer",
+      "criticName": "Susannah Clapp",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Bridge Theatre but show venue is Menier Chocolate Factory",
+      "llmScore": 62,
+      "llmBucket": "Mixed",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:41:30.644Z"
+    },
+    {
+      "showId": "measure-for-measure-off-west-end-2021",
+      "outletId": "thestage",
+      "criticName": "Natasha Tripney",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Donmar Warehouse but show venue is Sam Wanamaker Playhouse",
+      "llmScore": 74,
       "llmBucket": "Positive",
       "llmConfidence": "high",
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:33:58.088Z"
+      "flaggedAt": "2026-12-28T12:41:35.982Z"
+    },
+    {
+      "showId": "metamorphosis-off-west-end-2024",
+      "outletId": "standard",
+      "criticName": "Nick Curtis",
+      "reason": "possible-tour-fulltext",
+      "detail": "Tour signal in fullText intro: \\btouring company\\b",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:41:39.249Z"
+    },
+    {
+      "showId": "noises-off-off-west-end-2019",
+      "outletId": "london-theatre",
+      "criticName": "Will Longman",
+      "reason": "possible-tour-fulltext",
+      "detail": "Tour signal in fullText intro: \\btouring production\\b",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:42:01.080Z"
+    },
+    {
+      "showId": "noises-off-theatre-royal-haymarket-west-end-2023",
+      "outletId": "telegraph",
+      "criticName": "Marianka Swain",
+      "reason": "possible-tour-fulltext",
+      "detail": "Tour signal in fullText intro: \\bnational tour\\b",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:42:01.198Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -123,7 +276,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:34:48.686Z"
+      "flaggedAt": "2026-12-28T12:42:01.457Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -137,7 +290,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:34:51.918Z"
+      "flaggedAt": "2026-12-28T12:42:04.698Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -151,7 +304,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:35:25.253Z"
+      "flaggedAt": "2026-12-28T12:42:36.057Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -165,7 +318,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:35:25.264Z"
+      "flaggedAt": "2026-12-28T12:42:36.071Z"
     },
     {
       "showId": "romeo-juliet-2024",
@@ -179,7 +332,7 @@
       "dtliThumb": "Up",
       "bwwThumb": "Up",
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:35:37.452Z"
+      "flaggedAt": "2026-12-28T12:42:49.073Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -193,7 +346,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:35:38.390Z"
+      "flaggedAt": "2026-12-28T12:42:50.067Z"
     },
     {
       "showId": "skylight-west-end-2014",
@@ -207,7 +360,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:35:54.247Z"
+      "flaggedAt": "2026-12-28T12:43:04.370Z"
     },
     {
       "showId": "something-rotten-2015",
@@ -221,21 +374,35 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:35:58.474Z"
+      "flaggedAt": "2026-12-28T12:43:08.461Z"
     },
     {
-      "showId": "sting-off-west-end-2026",
-      "outletId": "artsdesk",
-      "criticName": "Aleks Sierz",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Young Vic but show venue is The Maria Theatre",
-      "llmScore": 59,
-      "llmBucket": "Mixed",
-      "llmConfidence": "low",
+      "showId": "south-pacific-off-west-end-2011",
+      "outletId": "independent",
+      "criticName": "Paul Taylor",
+      "reason": "possible-tour-fulltext",
+      "detail": "Tour signal in fullText intro: \\bnational tour\\b",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:36:07.496Z"
+      "flaggedAt": "2026-12-28T12:43:10.000Z"
+    },
+    {
+      "showId": "south-pacific-off-west-end-2022",
+      "outletId": "guardian",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Chichester Festival Theatre but show venue is Sadler's Wells",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:43:10.091Z"
     },
     {
       "showId": "sweat-2017",
@@ -249,7 +416,21 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:36:15.320Z"
+      "flaggedAt": "2026-12-28T12:43:23.415Z"
+    },
+    {
+      "showId": "the-addams-family-2010",
+      "outletId": "ap",
+      "criticName": "Michael Kuchwara",
+      "reason": "aggregator-thumb-contradicts-llm",
+      "detail": "llmScore verdict 63 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
+      "llmScore": 63,
+      "llmBucket": "Mixed",
+      "llmConfidence": "medium",
+      "dtliThumb": "Down",
+      "bwwThumb": null,
+      "bwwScore": 6,
+      "flaggedAt": "2026-12-28T12:43:30.663Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -263,7 +444,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:36:43.953Z"
+      "flaggedAt": "2026-12-28T12:43:50.600Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -277,7 +458,35 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-21T14:36:58.638Z"
+      "flaggedAt": "2026-12-28T12:44:04.548Z"
+    },
+    {
+      "showId": "the-look-of-love-2003",
+      "outletId": "nytimes",
+      "criticName": "Bruce Weber",
+      "reason": "aggregator-thumb-contradicts-llm",
+      "detail": "llm-v6 verdict 60 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
+      "llmScore": 60,
+      "llmBucket": "Mixed",
+      "llmConfidence": "low",
+      "dtliThumb": "Down",
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:44:20.284Z"
+    },
+    {
+      "showId": "the-one-off-west-end-2018",
+      "outletId": "times-uk",
+      "criticName": "Ann Treneman",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Royal Court but show venue is Soho Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:44:29.897Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -291,7 +500,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:37:29.500Z"
+      "flaggedAt": "2026-12-28T12:44:31.097Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -305,7 +514,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:37:32.975Z"
+      "flaggedAt": "2026-12-28T12:44:34.019Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -319,21 +528,35 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T14:37:39.326Z"
+      "flaggedAt": "2026-12-28T12:44:39.114Z"
     },
     {
-      "showId": "wit-2012",
-      "outletId": "timeout",
-      "criticName": "David Cote",
-      "reason": "both-thumbs-disagree-with-llm",
-      "detail": "LLM=61 (Mixed), thumbs=Up/-",
-      "llmScore": 61,
-      "llmBucket": "Mixed",
-      "llmConfidence": "low",
-      "dtliThumb": "Up",
+      "showId": "the-rocky-horror-show-west-end-2024",
+      "outletId": "hampstead-highgate-express",
+      "criticName": "Bridget Galton",
+      "reason": "possible-tour-fulltext",
+      "detail": "Tour signal in fullText intro: \\bon tour(?! with)\\b",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
       "bwwThumb": null,
-      "bwwScore": 9,
-      "flaggedAt": "2026-12-21T14:38:44.379Z"
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:44:43.869Z"
+    },
+    {
+      "showId": "this-house-west-end-2016",
+      "outletId": "guardian",
+      "criticName": "Michael Billington",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions National Theatre but show venue is Garrick Theatre",
+      "llmScore": 93,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:45:06.962Z"
     }
   ]
 }

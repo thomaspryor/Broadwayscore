@@ -5,7 +5,7 @@
  * Tries multiple scraping services with smart ordering:
  * - Public sites (IBDB, Broadway.com): Playwright first (free), then BD/SB
  * - BroadwayWorld: Playwright first (complex JS rendering)
- * - DTLI show pages: direct fetch (free), then the provider chain on failure
+ * - DTLI homepage and show pages: direct fetch (free), then the provider chain on failure
  * - All other sites: Scrapingdog → Bright Data → ScrapingBee → Playwright
  *
  * Usage:
@@ -156,7 +156,7 @@ const PLAYWRIGHT_FIRST_DOMAINS = new Set([
   // Playwright (headless, even with stealth) cannot solve it. BrightData goes first.
   'stagebuddy.com',     // WordPress blog — free Playwright works reliably
   'londontheatre.co.uk', // React SPA (Material-UI) — BD returns empty, Playwright renders JS
-  'bachtrack.com',      // review body (.pcm-walled-full) renders only in a real browser; BD/SB (even render_js) get a shell with meta description only. Verified Playwright renders full body 2026-07-13 (Met opera backfill)
+  'bachtrack.com',      // review body (.pcm-walled-full) renders only in a real browser; BD/SB (even render_js) get a shell with meta description only. Verified Playwright renders full body 2026-07-13 (Met opera backfill). From GitHub (403) Scrapingdog renders it with a wait: scrapingdog-render-plan.js
   'sfchronicle.com',    // F5 "Client Challenge" wall answers SD/BD/SB with a 3KB JS page (BRO-9103); Playwright renders the full review (verified 2026-12-13)
   'todaytix.com',       // Public server-rendered show pages (run time, metadata) — no anti-bot; keeps bulk runtime audits off BD/SB credits
 ]);
@@ -285,6 +285,7 @@ function isTollbitGate(content) {
 // isRobotBlockPage (WAF / Akamai "Access Denied", BRO-5133, BRO-716) lives in cookie-probes.js
 // so the bot-check detector there (isBotChallenge) and this chain share one definition (BRO-7962).
 const { isRobotBlockPage } = require('./cookie-probes');
+const { sdRenderPlan } = require('./scrapingdog-render-plan');
 
 function _isJsRequiredDomain(url) {
   try {
@@ -792,6 +793,8 @@ async function fetchWithScrapingdog(url, options = {}) {
     return null;
   }
 
+  // BRO-8696: a page whose body loads after the page does (Bachtrack reviews) needs a rendered fetch that waits.
+  options = { ...options, ...sdRenderPlan(url, options) };
   const renderJs = options.renderJs === true ? true :
                    options.renderJs === false ? false :
                    _isJsRequiredDomain(url);
@@ -831,7 +834,9 @@ async function fetchWithScrapingdog(url, options = {}) {
   // often clear on a second attempt. 4xx (e.g. DTLI's structural "URL does not
   // exist") is NOT transient — retrying just adds latency; domain-tier-skip
   // handles those domains instead (task #213 A2).
-  const MAX_ATTEMPTS = 2;
+  // options.sdMaxAttempts: 1 for a caller with a hard per-fetch deadline that must leave time for the next tier
+  // (StubHub, BRO-9801: two 45s attempts would spend its whole 90s window before Bright Data could start).
+  const MAX_ATTEMPTS = options.sdMaxAttempts === 1 ? 1 : 2;
   let lastError = null;
   let attemptsMade = 0;
   const callStartedAt = Date.now(); // elapsed_ms is end-to-end across retries, matching credits
@@ -887,6 +892,19 @@ async function fetchWithScrapingdog(url, options = {}) {
   }
 
   const hostname = (() => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'unknown'; } })();
+  // BRO-9801: a GUESSED theatre.reviews round-up slug that does not exist is an answer, not a failure: return it like
+  // ScrapingBee's transparent 404 (below) so the chain stops instead of paying Bright Data for the same 404. Opt-in
+  // (options.trGuessedSlug, set only by tr-roundup-discover's slug guesses): a confirmed or stored round-up URL keeps
+  // its paid fallback in case Scrapingdog's 404 is wrong. TR_SD_404_PAID=1 turns this off.
+  if (options.trGuessedSlug === true && process.env.TR_SD_404_PAID !== '1') {
+    let sdPath = '';
+    try { sdPath = new URL(url).pathname; } catch { /* malformed: no special case */ }
+    if (require('./free-first-fetch').scrapingdogRoundupNotFound(hostname, sdPath, lastError && lastError.message)) {
+      recordSdCall({ host: hostname, fn: sdMode, success: true, status: 404, credits: sdBilledCredits(false, creditCost * attemptsMade), fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - callStartedAt });
+      console.log(`  ℹ️  theatre.reviews has no round-up at this slug (Scrapingdog 404), paid fallback skipped`);
+      return { content: '', status: 404, notFound: true, format: 'html', source: 'scrapingdog' };
+    }
+  }
   // SD bills only successful requests (A0 billing probe; BRO-3325).
   recordSdCall({ host: hostname, fn: sdMode, success: false, status: lastError.message?.slice(0, 80) || 'error', credits: sdBilledCredits(false, creditCost * attemptsMade), fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - callStartedAt });
   console.error(`⚠️  Scrapingdog failed (dynamic=${renderJs}${premium ? ', premium' : ''}${stealthMode ? ', stealth_mode' : ''}, domain=${hostname}): ${lastError.message}`);
@@ -909,7 +927,8 @@ async function fetchWithScrapingdog(url, options = {}) {
   // ~40 credits on one URL instead of the intended ~11. Returning null lets
   // fetchJSON's `if (raw && raw.content)` fall through without a throw, so
   // its manual escalation never redundantly re-fires.
-  if (!stealthMode && !premium && /stealth_mode\s*=\s*true/i.test(lastError.message || '')) {
+  // sdMaxAttempts: 1 (BRO-9801) means one Scrapingdog request in total, so no stealth retry either.
+  if (!stealthMode && !premium && options.sdMaxAttempts !== 1 && /stealth_mode\s*=\s*true/i.test(lastError.message || '')) {
     return fetchWithScrapingdog(url, { ...options, stealthMode: true, throwOn400: false });
   }
   // Reactive quota latch (mirrors _scrapingBeePageExhausted): the /account
@@ -1641,6 +1660,15 @@ function freeTiersForUrl(url) {
   return cfManaged ? [] : chain.filter((t) => FREE.has(t));
 }
 
+/** BRO-8949: why the paid tier is off for this url: 'no_token' (credential outage, waits), 'host_skipped' (domain config, permanent while it holds), 'error' (url did not parse, waits), null = available. */
+function paidTierSkipReason(url) {
+  if (!BRIGHTDATA_TOKEN) return 'no_token';
+  try {
+    const u = require('./review-url-entity-decode').decodeUrlEntities(unwrapRedirectUrl(url));
+    return _getDomainSkips(u).has('brightdata') ? 'host_skipped' : null;
+  } catch { return 'error'; } // never a settled skip
+}
+
 /**
  * Can fetchPage(url, {tiers:['brightdata']}) issue a request at all? False with
  * no token or a domain-tier-skip on brightdata for the host (broadway.news,
@@ -1754,22 +1782,28 @@ async function fetchPage(url, options = {}) {
     return null;
   }
 
-  // BRO-4244: DTLI serves complete review HTML without a proxy. Keep this
-  // narrow: listings, sitemaps, and other hosts retain their existing routes.
+  // BRO-4244, BRO-8920: DTLI serves its homepage and complete review HTML
+  // without a proxy. Other listings, sitemaps and hosts keep their routes.
   // Cloudflare can still block runner IPs, so a failed or incomplete direct
   // response must fall through to the normal provider chain.
   if (!preferPlaywright && requestedUrl && requestedUrl.protocol === 'https:' &&
       ['didtheylikeit.com', 'www.didtheylikeit.com'].includes(requestedUrl.hostname) &&
-      /^\/shows\/[^/]+\/?$/.test(requestedUrl.pathname)) {
+      (requestedUrl.pathname === '/' || /^\/shows\/[^/]+\/?$/.test(requestedUrl.pathname))) {
     console.log('  → Trying direct DTLI fetch...');
     try {
       const response = await fetch(url, { headers: { 'User-Agent': DIRECT_USER_AGENT }, signal: AbortSignal.timeout(10000) });
       const content = response.status === 200 || response.status === 404 ? await response.text() : '';
+      // Homepage URL verification is normally skipped. A redirect to a login
+      // page or another host must not suppress the paid fallback.
+      const finalUrl = new URL(response.url || url);
+      const homepageRedirectOk = requestedUrl.pathname !== '/' ||
+        (finalUrl.protocol === 'https:' && finalUrl.pathname === '/' &&
+          ['didtheylikeit.com', 'www.didtheylikeit.com'].includes(finalUrl.hostname));
       // BRO-7532: a genuine DTLI "Page not found" (show page not created yet) is
       // the same document the paid chain would return as a success; answer with
       // it instead of paying. Every other non-page answer still falls through.
-      const outcome = _isChallengeOrGarbage(content) ? 'fallback'
-        : require('./free-first-fetch').dtliDirectOutcome(response.status, content);
+      const outcome = !homepageRedirectOk || _isChallengeOrGarbage(content) ? 'fallback'
+        : require('./free-first-fetch').dtliDirectOutcome(response.status, content, requestedUrl.pathname);
       if (outcome === 'page' || (outcome === 'not-found' && process.env.DTLI_DIRECT_404_PAID !== '1')) {
         if (outcome === 'not-found') console.log('  ℹ️  DTLI has no page for this show yet (direct 404), paid chain skipped');
         const checked = _checkAndReturn({ content, format: 'html', source: 'direct' }, 'Direct');
@@ -1800,6 +1834,11 @@ async function fetchPage(url, options = {}) {
           require('./free-first-fetch').theatreReviewsDirectAcceptable(requestedUrl.pathname, response.status, content)) {
         const checked = _checkAndReturn({ content, format: 'html', source: 'direct' }, 'Direct');
         if (checked) return checked;
+      } else if (finalOk && process.env.TR_DIRECT_404_PAID !== '1' &&
+          require('./free-first-fetch').theatreReviewsDirectNotFound(requestedUrl.pathname, response.status, content)) {
+        // BRO-9801: the site's own 404 for a guessed slug is the answer; the paid chain returned the same page.
+        console.log('  ℹ️  theatre.reviews has no round-up at this slug (direct 404), paid chain skipped');
+        return { content, status: 404, notFound: true, format: 'html', source: 'direct' };
       } else {
         console.log(`  ⚠️  Direct theatre.reviews fetch not usable (HTTP ${response.status}), trying provider chain...`);
       }
@@ -1951,6 +1990,7 @@ async function fetchPage(url, options = {}) {
       }
       console.log('  → Trying Scrapingdog...');
       const raw = await fetchWithScrapingdog(url, { ...options, fallbackFrom, onSkip });
+      if (raw && raw.notFound) return raw; // BRO-9801: genuine theatre.reviews round-up 404, no paid fallback
       if (raw && raw.content && raw.content.length > 0) {
         if (challengeSeen(raw.content)) {
           console.log(`  ⚠️  Scrapingdog returned challenge/garbage (${raw.content.length} bytes), trying next provider...`);
@@ -2120,6 +2160,7 @@ function __setChromiumForTest(fake) {
  * @param {string} url - The JSON API URL to fetch
  * @param {object} [options]
  * @param {object} [options.headers] - Additional headers (e.g. Accept: application/json)
+ * @param {boolean} [options.skipDirect] - the caller has just seen the direct request refused
  * @returns {Promise<any>} Parsed JSON response
  */
 async function fetchJSON(url, options = {}) {
@@ -2157,6 +2198,7 @@ async function fetchJSON(url, options = {}) {
   // hang would delay every single call, not just the rare one that fell
   // through past ScrapingBee.
   try {
+    if (options.skipDirect) throw new Error('skipped by caller');
     const proto = url.startsWith('https') ? https : require('http');
     const DIRECT_TIMEOUT_MS = 15000;
     const response = await new Promise((resolve, reject) => {
@@ -2497,6 +2539,16 @@ function verifyFetchedUrl(html, expectedUrl) {
     }
   }
 
+  // BRO-7756: every Newsquest masthead serves every group article and names the
+  // originating paper as canonical (london-now.co.uk -> hamhigh.co.uk). Same article
+  // only when the article id matches. Not a DOMAIN_ALIAS_GROUPS entry: SERP host
+  // checks read those, and would file an Argus review as the Daily Echo's.
+  {
+    const { newsquestArticleId } = require('./syndication-canonical');
+    const id = newsquestArticleId(expectedUrl);
+    if (id && id === newsquestArticleId(actualUrl)) return { verified: true, reason: 'newsquest_sister_site' };
+  }
+
   // Allow if actual is a subdomain/alias of expected (e.g., amp. prefix) but only
   // when the domains actually differ — same-domain path differences are still mismatches.
   try {
@@ -2670,6 +2722,7 @@ module.exports = {
   freeTiersForUrl,
   CF_MANAGED_HOSTS,
   paidTierAvailable,
+  paidTierSkipReason,
   _providerPassthroughParams,
   fetchJSON,
   fetchWithCookiesPlain,

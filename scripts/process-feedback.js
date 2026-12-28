@@ -22,10 +22,12 @@ const { CLAUDE_SONNET } = require('./lib/models');
 const { loadPendingDiagnoses, mergePendingDiagnoses } = require('./lib/pending-diagnoses.js');
 const { buildCategorizationPrompt, parseCategorizedResponse } = require('./lib/feedback-categorize.js');
 const { planContentRequestActions } = require('./lib/content-request-routing.js');
+const { countRecentEntries, capFeedbackDispatches } = require('./lib/feedback-run-report.js');
 const { buildEntry: buildLedgerEntry, mergeEntries: mergeLedgerEntries } = require('./lib/feedback-request-ledger.js');
 const { listShowIdsWithImages } = require('./lib/show-images.js');
 const { mergeCorrectionSubmissions } = require('./lib/feedback-digest-correction-merge.js');
 const { shouldSendThankYouNow } = require('./lib/feedback-thank-you-gate.js');
+const { settleItems, workPath, roomToday, takeForRun } = require('./lib/feedback-needs-work.js');
 const { maskEmail, redactEmails } = require('./lib/pii-scan.js');
 const submitterStore = require('./lib/feedback-submitter-store.js');
 const { settleSpamFlagged } = require('./lib/feedback-spam-rescue.js');
@@ -93,19 +95,21 @@ function loadTracking() {
 }
 
 /**
- * Save dedup tracking data (keep last 500 IDs)
+ * Save dedup tracking data. The cap must outlast the 7-day fetch window even in a
+ * flood, or an evicted message is processed twice.
  */
 function saveTracking(data) {
   data.lastChecked = new Date().toISOString();
-  if (data.processedIds.length > 500) {
-    data.processedIds = data.processedIds.slice(-500);
+  if (data.processedIds.length > 5000) {
+    data.processedIds = data.processedIds.slice(-5000);
   }
   fs.mkdirSync(path.dirname(TRACKING_FILE), { recursive: true });
   fs.writeFileSync(TRACKING_FILE, JSON.stringify(data, null, 2) + '\n');
 }
 
 /**
- * Fetch submissions from Formspree (last 48 hours with overlap for safety).
+ * Fetch submissions from Formspree (last 7 days, so an outage or a held flood
+ * loses nothing; processedIds stops repeats).
  * Pulls both the main inbox and the Formshield spam folder — Formshield
  * false-flags legit submissions (partnership pitches, URLs, phone numbers),
  * and if we only read the inbox, real messages are silently lost.
@@ -120,7 +124,7 @@ async function fetchFormspreeSubmissions() {
   }
 
   const since = new Date();
-  since.setHours(since.getHours() - 48);
+  since.setDate(since.getDate() - 7);
   const sinceParam = since.toISOString();
 
   async function fetchBucket(isSpam) {
@@ -201,7 +205,8 @@ async function categorizeFeedback(submissions) {
     messages: [{ role: 'user', content: prompt }]
   });
 
-  return parseCategorizedResponse(message.content[0].text);
+  // One item per submission, each saying whether it starts work (BRO-10023).
+  return settleItems(parseCategorizedResponse(message.content[0].text), submissions);
 }
 
 /**
@@ -215,14 +220,9 @@ async function sendThankYouEmail(email, name, category, showName, { kind, messag
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey || !email) return false;
 
-  // Map AI category to email type
-  const typeMap = {
-    'Praise': 'praise',
-    'Feature Request': 'feature',
-    'Content Request': 'content',
-    'Other': 'acknowledged',
-  };
-  const emailType = typeMap[category] || 'acknowledged';
+  // Only messages with nothing to do get a reply now; the rest hear back when
+  // the work closes, so a receipt never promises any.
+  const emailType = category === 'Praise' ? 'praise' : 'acknowledged';
 
   try {
     const res = await sendReplyOrDraft({
@@ -275,8 +275,8 @@ function generateSummary(submissions, categorized, bugDiagnoses = []) {
     'Praise': [], 'Other': []
   };
 
-  categorized.forEach((cat, idx) => {
-    const submission = submissions[idx];
+  categorized.forEach((cat) => {
+    const submission = submissions[cat.submissionNumber - 1];
     if (!byCategory[cat.category]) byCategory[cat.category] = [];
     byCategory[cat.category].push({ ...cat, submission });
   });
@@ -356,7 +356,9 @@ async function main() {
     // Spam-flagged items (Formshield) are settled by a model (BRO-9550): a confident "real" joins the
     // normal pipeline below, the rest are spam and marked processed, and an unanswered one waits for the
     // next run. None goes to a person (they used to fill a digest issue asking for a hand rescue).
-    const spamSettled = await settleSpamFlagged(newFiltered.filter(s => s._isSpam), async (prompt) => {
+    // With no room left today they wait unread, or every held run would pay to judge them again.
+    const room = roomToday(submitterStore.loadStore());
+    const spamSettled = await settleSpamFlagged(room > 0 ? newFiltered.filter(s => s._isSpam) : [], async (prompt) => {
       const reply = await anthropic.messages.create({ model: CLAUDE_SONNET, max_tokens: 200, messages: [{ role: 'user', content: prompt }] });
       return reply.content && reply.content[0] ? reply.content[0].text : '';
     });
@@ -405,7 +407,9 @@ async function main() {
     }
 
     // Spam cap
-    const submissions = newSubmissions.slice(0, MAX_SUBMISSIONS_PER_RUN);
+    // Past the daily limit the rest stay unprocessed for a later run, and the owner is told.
+    const { taken: submissions, heldForFlood } = takeForRun(newSubmissions, { room, perRun: MAX_SUBMISSIONS_PER_RUN });
+    if (heldForFlood > 0) console.log(`::warning::${heldForFlood} reader message(s) held: today's limit on started work is reached`);
     if (newSubmissions.length > MAX_SUBMISSIONS_PER_RUN) {
       console.log(`WARNING: ${newSubmissions.length} submissions exceed cap of ${MAX_SUBMISSIONS_PER_RUN}. Processing first ${MAX_SUBMISSIONS_PER_RUN} only.`);
     }
@@ -424,17 +428,12 @@ async function main() {
       const sub = submissions[cat.submissionNumber - 1];
       if (!sub) continue;
 
-      // shouldSendThankYouNow (scripts/lib/feedback-thank-you-gate.js) decides
-      // this from classification alone, so the submitter is acknowledged
-      // regardless of whether the downstream add-requested-show.yml run later
-      // accepts or rejects a content request (BRO-129). Bug/Content Error
-      // reports that are NOT content-addition requests are the one exception:
-      // their reply comes after resolution, not now.
+      // Only a message with nothing to do gets a reply now. Everything else
+      // becomes an issue and gets its reply when the issue closes.
       if (!shouldSendThankYouNow(cat)) continue;
 
       if (sub.email) {
-        const emailCategory = cat.contentRequest ? 'Content Request' : cat.category;
-        pendingReplies.push({ cat, sub, emailCategory });
+        pendingReplies.push({ cat, sub, emailCategory: cat.category });
       }
     }
 
@@ -444,6 +443,8 @@ async function main() {
     // bug in the batch into silent oblivion).
     const bugDiagnoses = [];
     const newLedgerEntries = [];
+    let dispatchesToday = 0;
+    try { dispatchesToday = countRecentEntries(JSON.parse(fs.readFileSync(REQUEST_LEDGER_FILE, 'utf8'))); } catch { /* no ledger yet */ }
     let diagnosisAttempts = 0;
 
     // Catalog + on-disk image evidence for content-request routing. Loaded
@@ -511,12 +512,13 @@ async function main() {
     }
 
     for (const item of categorized) {
-      if (item.category !== 'Bug' && item.category !== 'Content Error') continue;
-
       const sub = submissions[item.submissionNumber - 1];
       if (!sub) continue;
+      if (sub._rescuedFromSpam || (sub._mergedSubmissionIds || []).some((id) => rescuedIds.has(id))) item.spamRescued = true;
+      const route = workPath(item, { diagnosisAttempts, maxDiagnoses: MAX_DIAGNOSES });
+      if (route === 'none') continue;
 
-      if (item.contentRequest) {
+      if (route === 'content') {
         // Content-addition requests aren't code bugs — diagnoseBug would
         // hallucinate file-level diagnoses, so they still carry a null
         // diagnosis and skip auto-fix.
@@ -556,7 +558,7 @@ async function main() {
           contentActions = picked.actions;
           // A message the spam filter flagged and a model rescued never spends credits on its own say-so:
           // its text could be written to talk the model round. It goes to the automatic proposal run instead.
-          if (sub._rescuedFromSpam || (sub._mergedSubmissionIds || []).some((id) => rescuedIds.has(id))) {
+          if (item.spamRescued) {
             contentActions = contentActions.map((a) => (a.workflow
               ? { kind: 'unroutable', reason: `${a.kind} ask from a message the spam filter flagged; not auto-dispatched` }
               : a));
@@ -566,6 +568,8 @@ async function main() {
           console.error(`  Routing failed, parking instead: ${err.message}`);
           contentActions = [{ kind: 'unroutable', reason: `router error: ${err.message}` }];
         }
+        // The form is anonymous and each action starts a paid run (BRO-9799).
+        contentActions = capFeedbackDispatches(contentActions, { startedToday: dispatchesToday + newLedgerEntries.length });
         const dispatchable = contentActions.filter((a) => a.workflow);
         // The workflow step in process-feedback.yml drains `contentActions`
         // from data/audit/pending-bug-diagnoses.json and calls
@@ -599,7 +603,14 @@ async function main() {
         continue;
       }
 
-      if (diagnosisAttempts >= MAX_DIAGNOSES) continue;
+      // Ideas, questions, reports the model tried to relabel and anything past
+      // the diagnosis cap go straight to a worker: a null diagnosis becomes a
+      // needs-review issue and then a worker card.
+      if (route === 'worker') {
+        console.log(`Straight to a worker: ${submitterStore.scrubPublicText(item.summary, sub)}`);
+        bugDiagnoses.push({ item, submission: sub, diagnosis: null });
+        continue;
+      }
       diagnosisAttempts++;
 
       console.log(`Diagnosing: ${submitterStore.scrubPublicText(item.summary, sub)}`);
@@ -613,18 +624,15 @@ async function main() {
       }
     }
 
-    // Flush the replies collected above, now that every content request has a
-    // routing kind. Draft-to-owner by default (BRO-7693).
+    // Flush the replies collected above. Draft-to-owner by default (BRO-7693).
     let emailsSent = 0;
     for (const { cat, sub, emailCategory } of pendingReplies) {
-      const routed = bugDiagnoses.find((d) => d.item === cat);
-      const action = routed && (routed.contentActions || []).find((a) => a.kind && a.kind !== 'unroutable');
       const sent = await sendThankYouEmail(sub.email, sub.name, emailCategory, sub.show, {
-        kind: action ? action.kind : null,
+        kind: null,
         message: sub.message,
         submittedAt: sub._date || sub.createdAt || null,
       });
-      if (sent) emailsSent++;
+      if (sent) { emailsSent++; cat.replyPrepared = true; }
     }
     if (emailsSent > 0) {
       console.log(`Prepared ${emailsSent} reader repl${emailsSent === 1 ? 'y' : 'ies'} (drafts go to the owner)\n`);
@@ -692,6 +700,9 @@ async function main() {
         message: sub.message || null,
         category: cat.category || null,
         contentRequest: cat.contentRequest === true,
+        needsWork: cat.needsWork === true,
+        nothingToDo: cat.nothingToDo || null,
+        replyPrepared: cat.replyPrepared === true,
         priority: cat.priority || null,
         summary: cat.summary || null,
         plannedActions: planned?.contentActions || [],
@@ -706,6 +717,7 @@ async function main() {
       generatedAt: new Date().toISOString(),
       inboxCount: submissions.length,
       spamFlaggedCount: spamFlagged.length,
+      heldForFlood,
       items: runReport,
     }, null, 2) + '\n');
     if (process.env.GITHUB_OUTPUT) {

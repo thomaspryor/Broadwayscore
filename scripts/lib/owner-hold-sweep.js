@@ -28,7 +28,7 @@ const { cardTraits, CATEGORIES } = require('./board-categories.js');
 const hd = require('./headless-dispatchability.js');
 const { findOwnerDecisions } = require('./owner-decision-notify.js');
 const { unparkDescription } = require('./linear-drain-parked.js');
-const { answerDeferral } = require('./card-not-before.js');
+const { answerDeferral, parseNotBeforeMs } = require('./card-not-before.js');
 
 const SWEEP_TAG = 'BRO-6852 owner-hold sweep';
 const DEFAULT_RELEASE_CAP = 25;
@@ -109,8 +109,10 @@ function newestOwnerAnswerDeferral(issue) {
     const clean = String(t).replace(/\\([\\`*_{}[\]()#+\-.!<>~|:])/g, '$1');
     return ANSWERED_RE.test(clean) || OWNER_ANSWER_LINE_RE.test(clean);
   };
-  const answers = [String(issue.description || ''), ...commentBodies(issue).map((c) => String(c.body || ''))].filter(isAnswer);
-  return answers.length ? answerDeferral(answers[answers.length - 1]) : null;
+  const answers = [{ body: issue.description, createdAt: issue.createdAt }, ...commentBodies(issue)]
+    .filter((c) => isAnswer(c.body));
+  const latest = answers[answers.length - 1];
+  return latest ? answerDeferral(latest.body, { now: latest.createdAt }) : null;
 }
 
 /**
@@ -119,14 +121,13 @@ function newestOwnerAnswerDeferral(issue) {
 function classifyHold(issue, { now = new Date(), secret = null } = {}) {
   const reasons = parkReasons(issue.description).map((r) => hd.neutralizeParkReason ? hd.neutralizeParkReason(r, now) : r);
   const text = reasons.join(' ; ');
-  // BRO-9669: the newest owner answer DEFERS ("not now, ask again in January"). That is the owner
-  // keeping the call: never a release to a worker and never a new question from here, before or
-  // after the date (re-asking is the asking thread's job). BRO-6915 was released and re-asked the
-  // next day. Checked first: a card released once already (BRO-6915) must not fall to 're-held'.
+  // A deferral keeps workers off. Once its date arrives, only a new owner question
+  // can resume it; a supplied question must never bypass an active or undated hold.
   const deferral = newestOwnerAnswerDeferral(issue);
   if (deferral) {
-    const until = deferral.untilMs ? new Date(deferral.untilMs).toISOString().slice(0, 10) : 'no date';
-    return { action: 'leave', why: `owner-deferred (${until})` };
+    const untilMs = Math.max(deferral.untilMs || 0, parseNotBeforeMs(issue.description) || 0);
+    const until = untilMs ? new Date(untilMs).toISOString().slice(0, 10) : 'no date';
+    return { action: untilMs && untilMs <= now.getTime() ? 'owner-question' : 'leave', why: `owner-deferred (${until})` };
   }
   // Released before and held again: a person or session put the hold back on purpose.
   if (commentBodies(issue).some((c) => SWEPT_COMMENT_RE.test(String(c.body || '')))) {
@@ -173,8 +174,8 @@ function planSweep(issues, { now = new Date(), secret = null, releaseCap = DEFAU
     const id = h.issue.identifier;
     const row = { identifier: id, title: h.issue.title, priority: h.issue.priority, state: h.issue.state && h.issue.state.name, why: h.why };
     const q = questions[id];
-    // A question someone wrote by hand for this card wins over the classifier: the writer read the card.
-    if (q && h.action !== 'owner-question') {
+    // A supplied question can replace a release, but cannot override a hold.
+    if (q && h.action === 'release') {
       if (!validQuestion(id, q)) plan.needsQuestion.push({ ...row, why: `${row.why}; supplied question is not a valid DECISION NEEDED block` });
       else if (plan.questions.length >= questionCap) plan.deferred.push({ ...row, why: 'question-cap' });
       else plan.questions.push({ ...row, why: 'question supplied', question: String(q).trim() });
@@ -301,7 +302,8 @@ function planRealBlockQuestions(issues, { now = new Date(), secret = null, cap =
     const comments = commentBodies(issue);
     const claim = comments.filter((c) => CLAIM_RE.test(String(c.body || ''))).pop();
     let why = null;
-    if (issue.state && issue.state.type === 'started') why = 'started';
+    if (newestOwnerAnswerDeferral(issue) && classifyHold(issue, { now, secret }).action === 'leave') why = 'owner-deferred';
+    else if (issue.state && issue.state.type === 'started') why = 'started';
     else if (comments.length >= 100) why = 'comments-capped';
     else if (claim && nowMs - (Date.parse(claim.createdAt) || 0) < CLAIM_FRESH_MS) why = 'claimed-recently';
     else if (comments.some((c) => String(c.body || '').includes(REAL_BLOCK_TAG))) why = 'asked-before';

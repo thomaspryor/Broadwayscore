@@ -26,7 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { segmentTourRows, pickSegment, currentSegment, parseTourSchedule, duplicateScheduleOf, singleCompanyPath, pruneOrphanSchedules, trimStopsAfterClose, unparsedForTour } = require('./lib/tour-schedule');
+const { segmentTourRows, pickSegment, currentSegment, parseTourSchedule, duplicateScheduleOf, singleCompanyPath, pruneOrphanSchedules, settleSavedStops, scheduleFetchTargets, unparsedForTour } = require('./lib/tour-schedule');
 const { fetchSchedule } = require('./lib/tours-to-you');
 const { createRunBudget } = require('./lib/run-budget');
 
@@ -123,6 +123,30 @@ function tourStops(tour, html, now = new Date(), opts = {}) {
   return rows.length ? rows.map(r => ({ city: r.city, venue: r.venue, start: iso(r.start), end: iso(r.end) })) : null;
 }
 
+/**
+ * A fetched tour's stops with the hand fixes and the end-of-run rules applied,
+ * so the compare with the saved stops sees what will be saved: a stop the
+ * rules drop every day must not read as a change every day. Pure.
+ */
+function fetchedStops(tour, raw, overrides, { report, onDrop = () => {} } = {}) {
+  if (!raw) return null;
+  const one = { [tour.id]: { stops: applyStopOverrides(tour.id, raw, overrides, report) } };
+  settleSavedStops(one, [tour]).dropped.forEach(onDrop);
+  return one[tour.id].stops;
+}
+
+/**
+ * The end of a run, over every saved schedule: tours fetched today and tours
+ * kept from a previous run (fetch failed / not reached / closed) alike.
+ * Mutates `tours`; returns the number of changes.
+ */
+function finishSchedules(tours, shows, overrides, { report, onDrop = () => {} } = {}) {
+  const fixed = applyAllOverrides(tours, overrides, report);
+  const { dropped, sorted } = settleSavedStops(tours, shows);
+  dropped.forEach(onDrop);
+  return fixed.length + dropped.length + sorted.length;
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) { console.log('fetch-tour-schedules.js [--show=ID]'); return; }
@@ -144,15 +168,11 @@ async function main() {
     if (status !== 'applied' && !warned.has(k)) { warned.add(k); console.log(`::warning::tour-stop override ${o.tourId} ${o.start} is ${status} (upstream differs from \`was\`); delete or update it in data/tour-stop-overrides.json`); }
   };
   for (const id of pruneOrphanSchedules(out.tours, shows)) {
-    console.log(`::warning::${id}: not in shows.json; saved schedule dropped`);
+    console.log(`::warning::${id}: not a tour in shows.json; saved schedule dropped`);
     changed++;
   }
-  for (const d of trimStopsAfterClose(out.tours, shows)) {
-    console.log(`::warning::${d.id}: dropped stop ${d.city} ${d.start} (after closingDate)`);
-    changed++;
-  }
-  const targets = shows.filter(s => s.category === 'tour'
-    && (only ? s.id === only : (s.status !== 'closed' || !(out.tours[s.id] && out.tours[s.id].stops && out.tours[s.id].stops.length))));
+  const targets = scheduleFetchTargets(shows, out.tours, only);
+  const warnDropped = d => console.log(`::warning::${d.id}: dropped stop ${d.city} ${d.start} (${d.why})`);
 
   let failed = 0;
   // The job's timeout is 30 min; 429 backoffs (tours-to-you.js) stop waiting
@@ -163,7 +183,7 @@ async function main() {
     if (i > 0) await sleep(PAUSE_MS);
     const { url, html } = await fetchSchedule(tour, null, { budget });
     const raw = url ? tourStops(tour, html, new Date(), { maxLayoffDays: layoffFor(overrides.layoffAllowances, tour.id), latestEra: (overrides.latestEraTours || []).some(x => x.tourId === tour.id) }) : null;
-    const stops = raw && applyStopOverrides(tour.id, raw, overrides.overrides, reportOverride);
+    const stops = fetchedStops(tour, raw, overrides.overrides, { report: reportOverride, onDrop: warnDropped });
     if (!stops) { failed++; console.log(`${tour.id}: no schedule (kept ${out.tours[tour.id] ? 'previous' : 'none'})`); continue; }
     // Another show's table on this page (BRO-4601: Come From Away's page showed
     // Operation Mincemeat's tour) must not become this tour's schedule.
@@ -189,8 +209,7 @@ async function main() {
     changed++;
     console.log(`${tour.id}: ${stops.length} stops, ${stops[0].city} ${stops[0].start} .. ${stops[stops.length - 1].city} ${stops[stops.length - 1].end}`);
   }
-  // Tours kept from a previous run (fetch failed / not reached) also get the fixes.
-  changed += applyAllOverrides(out.tours, overrides.overrides, reportOverride).length;
+  changed += finishSchedules(out.tours, shows, overrides.overrides, { report: reportOverride, onDrop: warnDropped });
   if (changed) fs.writeFileSync(OUT_PATH, JSON.stringify(out, null, 2) + '\n');
   console.log(`${changed} changed, ${failed} failed of ${targets.length}`);
   if (targets.length && failed / targets.length > 0.5) {
@@ -201,4 +220,4 @@ async function main() {
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
 
-module.exports = { tourStops, opensWith, rowsFromLaunch, latestEraSegment, layoffFor };
+module.exports = { fetchedStops, finishSchedules, tourStops, opensWith, rowsFromLaunch, latestEraSegment, layoffFor };

@@ -119,8 +119,13 @@ function isCorroboratedTemporalOverride(data, show) {
  *   purpose. Before this class, every new own-cast-evidence review re-fired the
  *   daily digest row (BRO-5437/6459/6523/7836).
  *
- * Only the lifetime sweep sets these aside (context.setAsideHandled); the
- * opening-night checklist's ±2-day run still reports every one for a human.
+ * - 'awaiting-live-vote' / 'awaiting-rebuild' (BRO-7894): under AWAITING_VOTE_GRACE_HOURS old
+ *   and queued for the 6-hourly live wrong-production vote, or excluded by the rebuild's own
+ *   promotion gate on its next run (awaitingSettlement). Past the window it alarms again.
+ *
+ * The lifetime sweep sets all of these aside (context.setAsideHandled). The
+ * opening-night checklist's ±2-day run sets aside only the two that leave nothing to decide
+ * (settledForChecklist, BRO-9768) and still reports every other class.
  */
 /**
  * BRO-9511: a current live-vote verdict (bound to this url + body, before its recheck date) where every model that
@@ -136,6 +141,16 @@ function unanimousLiveKeep(data) {
   return keys.length === 1 && keys[0] === s.verdict && Number(votes[s.verdict]) >= 2;
 }
 
+/**
+ * BRO-9768: a hit the opening-night checklist must not raise either. The models already ruled unanimously that this
+ * is a review of this production, or the file is excluded and the live row is another file's. All 4 checklist alerts
+ * open on 2026-12-24 were only these two, each asking a person about a question the vote had answered hours before.
+ */
+function settledForChecklist(data, show, filePath, opts = {}) {
+  if (unanimousLiveKeep(data)) return 'live-vote-kept';
+  return handledReason(data, show, filePath, opts) === 'not-shipped' ? 'not-shipped' : null;
+}
+
 function handledReason(data, show, filePath, opts = {}) {
   const cv = data.contentVerification || {};
   const mc = data.wrongProductionManualClear;
@@ -145,6 +160,9 @@ function handledReason(data, show, filePath, opts = {}) {
   // BRO-9511: the live wrong-production vote (settle-live-wrong-production.js, BRO-9286) already ruled on this body.
   // Every answering model (2+) said it is a review of this production, so the rebuild keeps it live on purpose.
   if (unanimousLiveKeep(data)) return 'live-vote-kept';
+  // BRO-10082: a first check's doubt is stored for the vote alone, never for the rebuild, so any live vote on it is the
+  // ruling: a split keeps the review live by design and is asked again on its recheck date.
+  if (cv.firstCheck && typeof cv.firstCheck === 'object' && require('../live-wrong-production-settlement').liveSettlement(data, opts.now)) return 'first-check-voted';
   // BRO-9094: ANY rebuild exclusion counts, not only 'wrongProduction'. A same-url twin
   // flagged wrongProduction + isPreviewPlaceholder reports 'previewPlaceholder' first,
   // yet the shipped row it matched is its sibling's all the same.
@@ -195,7 +213,62 @@ function handledReason(data, show, filePath, opts = {}) {
     if (reason === 'own-cast-evidence' && cv.wrongArticle === true) return null;
     if (handledSet.has(reason)) return `rebuild-declined:${reason}`;
   }
+  const pending = awaitingSettlement(data, show, opts.now);
+  if (pending) return pending;
   return null;
+}
+
+// BRO-7894: hours a fresh row may wait for the live wrong-production vote (enrich-reviews.yml,
+// every 6h, 90 rows a run) before the sweep calls it unhandled. Every daily-row card from
+// 2026-12-10 to 2026-12-21 was a review the sweep caught 1-12h before that vote (or the rebuild
+// after it) settled it; the vote ruled on each within this window.
+const AWAITING_VOTE_GRACE_HOURS = 36;
+
+/**
+ * BRO-7894: the pipeline is still settling this review and its verdict is under
+ * AWAITING_VOTE_GRACE_HOURS old (cv.verifiedAt; firstSeenAt for a verdict with no stamp):
+ * - 'awaiting-rebuild': the rebuild's own promotion gate (cvWrongProductionPromotion) excludes it
+ *   on its next run; the reviews.json the sweep read predates the verdict.
+ * - 'awaiting-live-vote': it is in the live vote's queue right now (the settler's own rowInScope
+ *   and whyNotRow, so a carve-out added there is honored here).
+ * Past the window, or once the vote keeps failing on it (whyNotRow 'settler-failing'), it is a
+ * violation again, so a stalled vote or rebuild still alarms. Returns the class or null.
+ */
+function awaitingSettlement(data, show, now = Date.now()) {
+  if (!show) return null;
+  const cv = data.contentVerification || {};
+  // A stale verdict (text changed since it was checked: the url-swap path that reintroduced
+  // juan-a-ramirez) is never set aside. The age is the VERDICT's (cv.verifiedAt; firstSeenAt
+  // only for a verdict with no stamp), never textFetchedAt, which many scripts rewrite and would
+  // keep resetting the window (ship-check 2026-12-22).
+  if (computeCvIsStale(data)) return null;
+  const verdictAt = Date.parse(cv.verifiedAt || data.firstSeenAt || '');
+  if (!Number.isFinite(verdictAt)) return null;
+  const ageMs = now - verdictAt;
+  if (ageMs < 0 || ageMs > AWAITING_VOTE_GRACE_HOURS * 3600000) return null;
+  const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
+  let laneHolds = false;
+  let promotion = null;
+  try {
+    laneHolds = laneBypasses(data, 'wrongProduction', show);
+    promotion = cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds });
+  } catch { return null; }
+  // The rebuild's own confidence gate (rebuild-all-reviews.js CV pre-pass): it acts only on a
+  // high/medium verdict or a low one with strong different-show evidence.
+  const rebuildActs = cv.confidence === 'high' || cv.confidence === 'medium' || cvLowButStrong;
+  if (rebuildActs && promotion && promotion.promote === true) return 'awaiting-rebuild';
+  const S = require('../live-wrong-production-settlement');
+  if (!S.rowInScope(show, data, { now })) return null;
+  // live: true — the sweep only reaches here for a row that shipped in reviews.json. Same
+  // effective promotion the settler's collectRows hands whyNotRow.
+  const effective = S.rebuildEffectivePromotion(data, promotion, cvLowButStrong);
+  if (S.whyNotRow(data, { live: true, promotion: effective, laneHolds, now }) !== null) return null;
+  return 'awaiting-live-vote';
+}
+
+/** Back-compat boolean for the live-vote half (tests). */
+function awaitingLiveVote(data, show, now = Date.now()) {
+  return awaitingSettlement(data, show, now) === 'awaiting-live-vote';
 }
 
 function run(show, context) {
@@ -236,16 +309,14 @@ function run(show, context) {
   // shipped by that file, even when its critic name differs (a byline re-credit
   // pending): the outlet+critic fallback must not pin it on this flagged file.
   const siblingUrls = new Set();
-  if (context.setAsideHandled) {
-    for (const f of files) {
-      try {
-        const d = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8'));
-        if (d.wrongProduction !== true) {
-          siblingKeys.add(`${d.url}::${d.outletId}::${d.criticName}`);
-          if (d.url) siblingUrls.add(`${d.url}::${d.outletId}`);
-        }
-      } catch { /* unreadable file: cannot vouch for a row */ }
-    }
+  for (const f of files) {
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8'));
+      if (d.wrongProduction !== true) {
+        siblingKeys.add(`${d.url}::${d.outletId}::${d.criticName}`);
+        if (d.url) siblingUrls.add(`${d.url}::${d.outletId}`);
+      }
+    } catch { /* unreadable file: cannot vouch for a row */ }
   }
   for (const filename of files) {
     let data;
@@ -282,9 +353,8 @@ function run(show, context) {
       warnings.push({ filename, url: data.url || '(no url on file)', outletId: data.outletId, criticName: data.criticName, cvConfidence: cv.confidence });
       continue;
     }
-    const handled = context.setAsideHandled
-      ? handledReason(data, show, path.join(showDir, filename), { exactShipped })
-      : null;
+    const handled = (context.setAsideHandled ? handledReason : settledForChecklist)(
+      data, show, path.join(showDir, filename), { exactShipped, now: context.now == null ? undefined : Number(context.now) });
     if (handled) {
       handledCounts[handled] = (handledCounts[handled] || 0) + 1;
       continue;
@@ -353,4 +423,4 @@ function run(show, context) {
   };
 }
 
-module.exports = { name, description, run, handledReason, isCorroboratedTemporalOverride, unanimousLiveKeep, CLEAR_FLAGS };
+module.exports = { name, description, run, handledReason, settledForChecklist, awaitingSettlement, awaitingLiveVote, AWAITING_VOTE_GRACE_HOURS, isCorroboratedTemporalOverride, unanimousLiveKeep, CLEAR_FLAGS };

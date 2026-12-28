@@ -61,14 +61,14 @@ const POINTS: Record<CeremonyKey, Partial<Record<CategoryTier, TierPoints>>> = {
   dramaLeague:  { S: { win: 35,  nom: 5 },  A: { win: 22, nom: 3 } },
   dramaDesk:    { S: { win: 28,  nom: 4 },  A: { win: 18, nom: 2 },  B: { win: 12, nom: 2 }, C: { win: 8,  nom: 1 } },
   // Off-Broadway and UK critics' awards — lower weight than Broadway ceremony equivalents.
-  // Obie: wins only (Wikipedia has no nominee lists), S-tier per category matching.
+  // Obie: wins only (the Obies announce no nominees), S-tier per category matching.
   // Lortel: full nom tracking, Off-Broadway prestige tier below OCC.
   // criticsCircle: UK Critics' Circle Theatre Awards; primarily West End-relevant.
   obie:         { S: { win: 18,  nom: 0 },  A: { win: 12, nom: 0 },  B: { win: 8,  nom: 0 }, C: { win: 5,  nom: 0 } },
   lortel:       { S: { win: 20,  nom: 3 },  A: { win: 12, nom: 2 },  B: { win: 8,  nom: 1 }, C: { win: 5,  nom: 1 } },
   // Off Broadway Alliance Awards (industry-voted alliance, 2011-present, annual).
   // Slotted BELOW Lortel — OBA is industry-voted, Lortel is critic-voted. Above
-  // Obie in S because Obie is wins-only (no noms) and on hiatus since 2019.
+  // Obie in S because the Obies are wins-only (no nominees announced).
   oba:          { S: { win: 12,  nom: 2 },  A: { win: 8,  nom: 1 },  B: { win: 5,  nom: 1 }, C: { win: 3,  nom: 0 } },
   criticsCircle:{ S: { win: 30,  nom: 0 },  A: { win: 18, nom: 0 },  B: { win: 10, nom: 0 }, C: { win: 6,  nom: 0 } },
   // Evening Standard Theatre Awards (UK, 1955–present). Second-most prestigious
@@ -97,12 +97,12 @@ export function classifyCategory(category: string): { tier: CategoryTier; reviva
   if (/revival of a musical|musical revival/.test(c)) return { tier: 'S', revival: true };
   if (/revival of a play|play revival/.test(c)) return { tier: 'S', revival: true };
   // Lortel "Outstanding Revival" — combined musical+play revival category (no type distinction)
-  if (/^outstanding revival$/.test(c)) return { tier: 'S', revival: true };
-  if (/best musical$|outstanding musical$|outstanding new (broadway|off-broadway) musical|outstanding production of a (broadway or off-broadway )?musical/.test(c)) return { tier: 'S', revival: false };
-  if (/best play$|outstanding play$|outstanding new (broadway|off-broadway) play|outstanding production of a play/.test(c)) return { tier: 'S', revival: false };
+  if (/^(outstanding revival|distinguished production of a revival)$/.test(c)) return { tier: 'S', revival: true };
+  if (/best musical$|outstanding musical$|outstanding (new )?(broadway|off-broadway) musical|(outstanding|distinguished) production of a (broadway or off-broadway )?musical/.test(c)) return { tier: 'S', revival: false };
+  if (/best play$|outstanding play$|outstanding (new )?(broadway|off-broadway) play|(outstanding|distinguished) production of a play/.test(c)) return { tier: 'S', revival: false };
   // Olivier "Best New Play" and "Best Revival"
   if (/best new play/.test(c)) return { tier: 'S', revival: false };
-  if (/^best revival$/.test(c)) return { tier: 'S', revival: true };
+  if (/^best revival( of the year)?$/.test(c)) return { tier: 'S', revival: true };
   if (/^drama$/.test(c)) return { tier: 'S', revival: false };
   if (/best (original )?score|outstanding (new )?score|outstanding music\b|outstanding lyrics|outstanding music in a play/.test(c)) return { tier: 'A+', revival: false };
   if (/best book|outstanding book/.test(c)) return { tier: 'A+', revival: false };
@@ -111,6 +111,13 @@ export function classifyCategory(category: string): { tier: CategoryTier; reviva
   if (/best (actor|actress) in a (play|musical)|outstanding (actor|actress) in a (play|musical)/.test(c)) return { tier: 'A', revival: false };
   // Olivier "Best Actor" / "Best Actress" — Olivier play acting awards have no "in a play" qualifier
   if (/^best (actor|actress)$/.test(c)) return { tier: 'A', revival: false };
+  // Olivier names from before 1985, and its awards outside the usual acting and craft lists (BRO-10106)
+  if (/^(actor|actress) of the year in a (new play|revival)$/.test(c)) return { tier: 'A', revival: false };
+  if (/^(best (comedy|company) performance|best entertainment or comedy play|supporting artist of the year)$/.test(c)) return { tier: 'B', revival: false };
+  if (/^outstanding (achievement in a musical|achievement in an affiliate theatre|musical contribution)$/.test(c)) return { tier: 'B', revival: false };
+  if (/^(best newcomer in a play|most promising performer)$/.test(c)) return { tier: 'C', revival: false };
+  // Evening Standard's one award for a musical lead (2013 on)
+  if (/^best musical performance$/.test(c)) return { tier: 'A', revival: false };
   // Lead Performance (DD 70th+) / Lead Performer (OCC) / Lead Actor|Actress (Lortel) in a [Broadway|Off-Broadway] [play|musical]
   if (/outstanding lead (performance|performer|actor|actress) in an? (broadway |off-broadway )?(play|musical)/.test(c)) return { tier: 'A', revival: false };
   // WhatsOnStage acting categories — "Performer" (modern, 2020+) and gender-neutral
@@ -131,7 +138,7 @@ export function classifyCategory(category: string): { tier: CategoryTier; reviva
   if (/choreograph/.test(c)) return { tier: 'B', revival: false };
   if (/orchestration/.test(c)) return { tier: 'B', revival: false };
   if (/ensemble/.test(c)) return { tier: 'B', revival: false };
-  if (/scenic|set design|^best design$/.test(c)) return { tier: 'C', revival: false };
+  if (/scenic|set design|^best design(er)?$/.test(c)) return { tier: 'C', revival: false };
   if (/costume/.test(c)) return { tier: 'C', revival: false };
   if (/lighting/.test(c)) return { tier: 'C', revival: false };
   if (/sound/.test(c)) return { tier: 'C', revival: false };
@@ -139,15 +146,21 @@ export function classifyCategory(category: string): { tier: CategoryTier; reviva
   if (/solo performance|solo show/.test(c)) return { tier: 'B', revival: false };
   if (/john gassner award|most promising playwright/.test(c)) return { tier: 'C', revival: false };
   // NYDCC Best Foreign Play — S-tier like Best Play; foreign-authored Broadway productions
-  if (/best foreign play/.test(c)) return { tier: 'S', revival: false };
-  // Obie Award categories (Village Voice Off-Broadway, 1956–2019)
+  if (/best (foreign|american) play/.test(c)) return { tier: 'S', revival: false };
+  // Obie Award categories (Village Voice Off-Broadway, since 1956)
   if (/best new american play|outstanding new american play/.test(c)) return { tier: 'S', revival: false };
   if (/best new musical/.test(c)) return { tier: 'S', revival: false };
   if (/\bbest performance\b/.test(c)) return { tier: 'B', revival: false };
+  // Obie craft honors: the playwright's sits with the director's, music and dance with choreography.
+  if (/^best playwriting$/.test(c)) return { tier: 'A', revival: false };
+  if (/^best music$/.test(c)) return { tier: 'B', revival: false };
   // Off Broadway Alliance Awards categories (since 2011).
-  // Family Show and Unique Theatrical Experience are niche categories — C tier.
+  // Family Show is a niche category — C tier.
   if (/best family show/.test(c)) return { tier: 'C', revival: false };
-  if (/best unique theatrical experience/.test(c)) return { tier: 'C', revival: false };
+  // Niche production and craft categories — C tier, wherever they are given. Drama
+  // Desk's is named without "Outstanding"/"Best" (BRO-10106, reader report).
+  if (/unique theatrical experience|special theatrical event|alternative theat(er|re) experience/.test(c)) return { tier: 'C', revival: false };
+  if (/^outstanding (revue|adaptation|puppetry|puppet design|wig and hair( design)?)$/.test(c)) return { tier: 'C', revival: false };
   // Special/honorary career awards — recognized but intentionally worth 0 points; not a typo.
   if (/special achievement|body of work/.test(c)) return null;
   return null;

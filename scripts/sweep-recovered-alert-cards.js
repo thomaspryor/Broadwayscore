@@ -21,6 +21,7 @@ const { AUTOMATED_CLOSE_LINE: AUTO_FU } = require('./lib/follow-ups-line.js'); /
 
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { isFlapRefusal } = require('./lib/alert-flap-close.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const bc = require('./lib/board-closer.js');
 
@@ -55,13 +56,55 @@ function readLandings() {
   return r.rows;
 }
 
+const SNAPSHOT = path.join(REPO, 'data/audit/health-digest-snapshot.json');
+const SNAPSHOT_MAX_AGE_MS = 48 * 3600000;
+function comment(identifier, body) {
+  const r = spawnSync('node', [path.join(__dirname, 'linear-brain.js'), 'update', identifier, '--comment', body], { cwd: REPO, encoding: 'utf8', timeout: 180000, env: CHILD_ENV });
+  return r.status === 0;
+}
+
 const CHILD_ENV = { ...process.env }; // snapshot before releaseTracker sets ALERT_LEDGER_PATH
 
 function close(identifier, comment) {
   const r = spawnSync('node', [path.join(__dirname, 'linear-brain.js'), 'update', identifier, '--state', 'Done', '--comment', comment + AUTO_FU],
     { cwd: REPO, encoding: 'utf8', timeout: 180000, env: CHILD_ENV });
+  if (r.status === 5 && isFlapRefusal(r.stderr)) return 'held'; // BRO-8774: a wait, not a failure
   if (r.status !== 0) console.error(`close failed for ${identifier}: ${(r.stderr || r.stdout || '').trim().split('\n').pop()}`);
   return r.status === 0;
+}
+
+/** BRO-9840: Paused health-row cards: back to a worker when the row returned, new date when it is too early. */
+async function tendWaitingCards({ open, linear, apply, bump, deps }) {
+  const { decideWaitingCard, rowOfCard } = require('./lib/health-row-waiting-cards.js');
+  const { historyOf } = require('./lib/health-row-history.js');
+  let snapshot; let comments;
+  const paused = open.filter((i) => i.state && i.state.name === 'Paused' && rowOfCard(i.description));
+  if (!paused.length) return;
+  try {
+    snapshot = deps.snapshot || JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
+    if (!(Date.now() - Date.parse(snapshot.generatedAt) < SNAPSHOT_MAX_AGE_MS)) throw new Error('health snapshot is stale');
+    comments = await linear.listIssueComments(paused.map((i) => i.identifier));
+  } catch (err) { console.error(`[sweep-recovered-alert-cards] waiting cards skipped: ${err.message}`); bump('waiting:skipped'); return; }
+  const history = historyOf(snapshot);
+  let writes = 0;
+  for (const issue of paused) {
+    const d = decideWaitingCard({ issue, comments: comments.get(issue.identifier), snapshot, history });
+    if (!d) { bump('waiting:ok'); continue; }
+    if (!apply) { console.log(`would ${d.action} ${issue.identifier} (${d.row}): ${d.why || d.comment.split('\n')[0]}`); bump(`waiting:${d.action}`); continue; }
+    if (writes >= MAX_PER_RUN) { bump('waiting:over-run-cap'); continue; }
+    writes++;
+    if (d.action === 'restamp') {
+      // Someone may have started or re-dated the card since the list was read (handoffCard re-reads on its own).
+      const fresh = { ...issue, ...(await linear.getIssue(issue.identifier)) };
+      const now = decideWaitingCard({ issue: { ...fresh, description: issue.description }, comments: (await linear.listIssueComments([issue.identifier])).get(issue.identifier), snapshot, history });
+      if (!now || now.action !== 'restamp') { bump('waiting:changed'); continue; }
+    }
+    const ok = d.action === 'handoff'
+      ? (await (deps.handoffCard || require('./lib/recheck-handoff.js').handoffCard)({ identifier: issue.identifier, by: 'the daily health check (BRO-9840)', why: d.why, ask: 'Worker: say first why the last fix missed this return, then fix the cause for every date it appeared.' })).handedOff
+      : (deps.comment || comment)(issue.identifier, d.comment);
+    console.log(`${d.action} ${issue.identifier} (${d.row}): ${ok ? 'done' : 'failed'}`);
+    bump(ok ? `waiting:${d.action}` : 'waiting:failed');
+  }
 }
 
 async function main(argv = process.argv.slice(2), deps = {}) {
@@ -109,13 +152,18 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     if (!apply) { console.log(`would close ${c.issue.identifier} (${c.row})`); bump('recovered'); continue; }
     if (attempts >= MAX_PER_RUN) { bump('over-run-cap'); continue; }
     attempts++;
-    if ((deps.close || close)(c.issue.identifier, bc.recoveredComment(c.row))) {
+    const out = (deps.close || close)(c.issue.identifier, bc.recoveredComment(c.row));
+    // A held card must not use up the run's cap for cards behind it.
+    if (out === 'held') { attempts--; bump('alert-came-back'); }
+    else if (out) {
       closed++; bump('closed');
       const released = releaseTracker(c.conditionKey, c.issue.identifier);
       console.log(`closed ${c.issue.identifier} (${c.row})${released ? ' — tracker released' : ''}`);
     }
     else bump('close-failed');
   }
+
+  await tendWaitingCards({ open, linear, apply, bump, deps });
 
   if (landed) {
     let rows;
@@ -136,7 +184,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       if (!apply) { console.log(`would close ${issue.identifier} (${branch} live at ${d.sha.slice(0, 10)})`); bump('landed:eligible'); continue; }
       if (attempts >= MAX_PER_RUN) { bump('over-run-cap'); continue; }
     attempts++;
-      if ((deps.close || close)(issue.identifier, bc.landedComment(branch, d.sha))) { closed++; console.log(`closed ${issue.identifier} (${branch})`); bump('landed:closed'); }
+      const out = (deps.close || close)(issue.identifier, bc.landedComment(branch, d.sha));
+      if (out === 'held') { attempts--; bump('landed:alert-came-back'); }
+      else if (out) { closed++; console.log(`closed ${issue.identifier} (${branch})`); bump('landed:closed'); }
       else bump('close-failed');
     }
   }

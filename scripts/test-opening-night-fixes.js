@@ -646,8 +646,9 @@ assert(
   'url-discovery.js: slugless exemption still requires show title in SERP result title (titleHasShow)'
 );
 assert(
-  urlDiscSluglessSrc.includes("'obituar'"),
-  'url-discovery.js: nonReviewTerms rejects obituaries (content-type guard for slugless FT)'
+  urlDiscSluglessSrc.includes('nonReviewTerm({ title') &&
+  require('./lib/serp-non-review-terms').nonReviewTerm({ title: 'Jane Doe obituary', url: 'https://www.ft.com/content/abc' }) === 'obituar',
+  'url-discovery.js: nonReviewTerm rejects obituaries (content-type guard for slugless FT)'
 );
 
 // ============================================================

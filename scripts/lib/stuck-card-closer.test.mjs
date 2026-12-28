@@ -269,7 +269,8 @@ test('decideBounce sends an idle failing card back, and gives up after MAX_BOUNC
   assert.equal(d({ description: `RECHECK-AFTER: 2026-10-09\n${'## Acceptance criteria\n`node --test scripts/lib/x.test.mjs` passes'}` }).reason, 'recheck-after-pending');
   // Only cards an automatic worker would pick up from Todo go back.
   assert.deepEqual(d({ priority: 2 }), { bounce: true, priorBounces: 0 });
-  assert.equal(d({ priority: 3 }).reason, 'no-auto-worker');
+  // BRO-9895: the cloud worker takes P2/P3 too, so a failing P2/P3 card must not sit In Review for good.
+  assert.deepEqual([3, 4].map((priority) => d({ priority }).bounce), [true, true]);
   assert.equal(d({ priority: 0 }).reason, 'no-auto-worker');
   assert.deepEqual(d({ description: `needs /visual-qa\n${'## Acceptance criteria\n`node --test scripts/lib/x.test.mjs` passes'}` }), { bounce: true, priorBounces: 0 }); // BRO-6241: a UI card is dispatchable
   const old = (n) => Array.from({ length: n }, () => ({ body: `${BOUNCE_MARKER} (1 of 2).`, createdAt: iso(NOW - 5 * DAY) }));

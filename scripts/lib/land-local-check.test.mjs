@@ -275,6 +275,7 @@ test('base comparison runs the staged gauntlet in a throwaway worktree, never ch
       }
     }
     if (cmd === 'bash' && args[0] === 'scripts/lib/land-gauntlet.sh') {
+      assert.equal(opts.env.LAND_E2E_UNIT_BLOCKING, process.env.LAND_E2E_UNIT_BLOCKING);
       assert.ok(opts.env.GAUNTLET_SCOPE_DIR, 'default branch execution must use the related-test scope');
       assert.equal(fs.readFileSync(join(opts.env.GAUNTLET_SCOPE_DIR, 'unit-tests-tsx.files'), 'utf8').trim(), '',
         'an empty tsx selection must not fall back to the full batch');
@@ -289,6 +290,7 @@ test('base comparison runs the staged gauntlet in a throwaway worktree, never ch
       return result();
     }
     if (cmd === 'bash') {
+      assert.equal(opts.env.LAND_E2E_UNIT_BLOCKING, process.env.LAND_E2E_UNIT_BLOCKING);
       compared = true;
       messages.push('base run started');
       assert.equal(args.length, 2, 'no --checkout/--return-to: the tree under test is already the base');
@@ -302,7 +304,10 @@ test('base comparison runs the staged gauntlet in a throwaway worktree, never ch
     }
     if (cmd === 'node' && args[1] === '--red-gates') return result('tsc,unit-tests-node');
     if (cmd === 'node' && args[1] === '--rerun-scope') return spawnSync(cmd, args, opts);
-    if (cmd === 'node' && args[1] === '--base-dir') return result('no new failures');
+    if (cmd === 'node' && args[1] === '--base-dir') {
+      assert.equal(opts.env.LAND_E2E_UNIT_BLOCKING, '1');
+      return result('no new failures');
+    }
     assert.fail(`unexpected command: ${cmd} ${args.join(' ')}`);
   });
   assert.equal(checker.main(['--gates', 'tsc,unit-tests-node']), 0);

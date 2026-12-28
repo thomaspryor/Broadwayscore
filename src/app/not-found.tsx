@@ -20,13 +20,13 @@ export default function NotFound() {
       <div className="flex gap-4">
         <Link
           href="/"
-          className="px-6 py-3 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+          className="inline-flex items-center px-6 py-3 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
         >
           View All Shows
         </Link>
         <Link
           href="/methodology"
-          className="px-6 py-3 border border-white/20 text-gray-300 font-semibold rounded-lg hover:border-white/30 hover:text-white transition-colors"
+          className="inline-flex items-center px-6 py-3 border border-white/20 text-gray-300 font-semibold rounded-lg hover:border-white/30 hover:text-white transition-colors"
         >
           How It Works
         </Link>

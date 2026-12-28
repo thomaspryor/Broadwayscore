@@ -42,6 +42,7 @@ const {
   openTaskWorkspaceLaunches, dispatchCapDecision, parkedTasks,
   detectLauncherOutage, detectLauncherFailureRate, FAILURE_RATE_LOOKBACK_MS,
 } = require('./dispatch-ledger.js');
+const { isMachineRefusal } = require('./login-outage.js');
 const { isExcludedCategory } = require('./autonomous-eligibility.js');
 const { isLiveBoardTaskId } = require('./task-id-namespace.js');
 // R5 (BRO-3924): the repo's ONE spend circuit breaker (already reused by
@@ -784,12 +785,12 @@ const ABANDONED_BACKOFF_MS = 30 * 60 * 1000;
 // BRO-8846: the per-card backoff alone still lets a sweep rotate through
 // the next queued P1s, each refused in turn (129 of the last 132 launches on
 // 2026-12-07 were 'job-abandoned'). When the newest REFUSAL_STREAK_N launch
-// outcomes are all machine-wide (disk/memory) refusals and the newest is inside the backoff window, hold
+// outcomes are all machine-wide (disk/memory/login) refusals and the newest is inside the backoff window, hold
 // the whole sweep: one probe launch per window, not one per card per sweep.
 const REFUSAL_STREAK_N = 3;
 // Not the Mac job limit (BRO-9649): that is a short queue, and this hold pages
 // the owner to free disk.
-const MACHINE_REFUSAL_RE = /^(disk-pressure|memory-pressure):(?! Mac job limit)/;
+const isStreakRefusal = (reason) => isMachineRefusal(reason) && !/^disk-pressure: Mac job limit/.test(String(reason));
 
 /** PURE. {reason, ts} when the last n launch outcomes were all refusals inside the window, else null. */
 function launchRefusalStreak(entries, { now = Date.now(), n = REFUSAL_STREAK_N, windowMs = ABANDONED_BACKOFF_MS } = {}) {
@@ -799,10 +800,10 @@ function launchRefusalStreak(entries, { now = Date.now(), n = REFUSAL_STREAK_N, 
     const e = list[i];
     if (!e || (e.event !== 'job-abandoned' && e.event !== 'job-spawned')) continue;
     if (e.event !== 'job-abandoned') return null;
-    // Only machine-wide refusals (bsc-runner's disk/memory admission) say the
+    // Only machine-wide refusals (bsc-runner's disk/memory/login admission) say the
     // NEXT card would be refused too. A lease conflict ("held by ...") is
     // about one card, which recentAbandonment already backs off (review).
-    if (!MACHINE_REFUSAL_RE.test(String(e.reason || ''))) return null;
+    if (!isStreakRefusal(e.reason)) return null;
     seen.push(e);
   }
   if (seen.length < n) return null;
@@ -952,7 +953,7 @@ function hasNoFurtherDispatchWork(taskId, entries) {
  *     cmux was unobservable (degraded mode: report-only, never dispatch)
  *   - recheckFailures: [{taskSubject, notionId, ts}] recent verifyCmd
  *     failures from the nightly acceptance-recheck ledger (surfaced, not run)
- *   - alreadyPasses: [{id, name, verifyCmd, detail}] BRO-3551's open-backlog
+ *   - alreadyPasses: [{id}] BRO-3551's open-backlog
  *     sweep report — Linear cards whose OWN acceptance command already
  *     passes on main (BRO-3924, R3). Surfaced under needsYou/renderNarrative
  *     only; the exclusion from the dispatch queue itself already happened
@@ -1120,6 +1121,7 @@ function planSweep(entries, tasks, opts) {
       taskId: id, subject: task.subject,
       deaths: cap.reason === 'infra' ? cap.infra.length : cap.substantive.length,
       reason: cap.reason,
+      priority: taskPriority(task), // BRO-10086: a P0 retry goes ahead of the Mac lane
     };
     if (cap.blocked) toPark.push(item);
     else retryable.push(item);
@@ -1511,10 +1513,11 @@ function renderNarrative(plan) {
     for (const u of plan.unlandedDone) lines.push(`  • #${u.taskId} "${(u.subject || '').slice(0, 60)}" — session reported done but its work never reached origin/main (job ${u.jobId}, ${u.cwd}); check git log there and land it, or bsc-next.js --id ${u.taskId} --force to redispatch`);
     for (const r of plan.recheckFailures.slice(0, 8)) lines.push(`  • acceptance recheck FAILED: "${(r.taskSubject || r.notionId || '').slice(0, 60)}"`);
     for (const c of plan.crownSessionTabs) lines.push(`  • crowned session tab ${c.ref} ("${String(c.title).slice(0, 50)}") — check it's still alive`);
-    // BRO-3924 (R3): BRO-3551's sweep already re-ran each card's own
-    // acceptance command against main — a human can close these straight
-    // from the report, no re-verification needed.
-    for (const a of plan.alreadyPasses.slice(0, 8)) lines.push(`  • ${a.id} "${(a.name || '').slice(0, 56)}" — already passes its own acceptance command (\`${a.verifyCmd}\`); see data/audit/open-backlog-acceptance-sweep.json`);
+    // Read older sweep reports safely too. Titles and commands belong in the private task.
+    for (const row of plan.alreadyPasses.slice(0, 8)) {
+      if (typeof row?.id !== 'string' || !/^BRO-[0-9]{1,10}$/.test(row.id)) continue;
+      lines.push('  • ' + row.id + ' already passes its own acceptance command. Check the task before closing.');
+    }
   }
   lines.push('');
   lines.push(`Budget: ${plan.budgets.usedToday}/${plan.budgets.caps.perDay} dispatches today · ${plan.budgets.usedThisHour}/${plan.budgets.caps.perHour} this hour · ${plan.budgets.liveNow}/${plan.budgets.caps.watchdogConcurrent} watchdog sessions live`);

@@ -53,8 +53,10 @@ test('key is stable across inert churn, changes on code or data/*.json', () => {
   assert.equal(r.key(inert), r.key(base), 'inert-only churn must not change the key');
   const json = r.commit({ 'data/shows.json': '[1]' });
   assert.notEqual(r.key(json), r.key(inert), 'a top-level data JSON reshape must change the key');
+  const typed = r.commit({ 'data/shows.d.json.ts': 'export default 1;\n' });
+  assert.notEqual(r.key(typed), r.key(json), 'a hand-written data type must change the key (BRO-10018)');
   const code = r.commit({ 'src/a.ts': 'export const a = 2;\n' });
-  assert.notEqual(r.key(code), r.key(json), 'a code change must change the key');
+  assert.notEqual(r.key(code), r.key(typed), 'a code change must change the key');
 });
 
 test('CLI: record then check skips; fails open outside CI and on a different tree', () => {

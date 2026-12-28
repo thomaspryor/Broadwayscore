@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerSupabaseClient } from '@/lib/supabase-server';
+import { getServiceSupabaseClient } from '@/lib/supabase-server';
 import { FANTASY_SEASON } from '@/config/fantasy';
 import { isValidLeaderboardEntry } from '@/lib/data-fantasy';
 import { rostersPublic } from '@/lib/fantasy-roster-privacy';
@@ -24,7 +24,7 @@ export async function GET() {
   // "% picked" tells late drafters what the crowd chose; it waits for the draft to close.
   if (!rostersPublic()) return NextResponse.json(empty);
   try {
-    const supabase = getServerSupabaseClient({ fetch: noStoreFetch });
+    const supabase = getServiceSupabaseClient({ fetch: noStoreFetch });
     if (!supabase) return NextResponse.json(empty);
 
     // PostgREST caps a response at 1000 rows, so page through every roster;

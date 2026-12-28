@@ -23,6 +23,11 @@ runs:
       shell: bash
       env:
         PUSH_RECONCILE_MERGED_JSON: '1'
+        # BRO-10088: batch runs start ~14s apart and race each other here. Every
+        # file this step stages has an apiFallbackMerge, so after one lost local
+        # attempt (~25s each) go straight to the Git Data API fallback (~10s each)
+        # while most of the 240s deadline is left.
+        PUSH_API_FALLBACK_AFTER_ATTEMPTS: '1'
         INPUT_WORKFLOW_NAME: ${{ inputs.workflow-name }}
         INPUT_PUSH_RETRY_ARGS: ${{ inputs.push-retry-args }}
       run: |

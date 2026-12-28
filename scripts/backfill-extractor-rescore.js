@@ -234,7 +234,8 @@ outer: for (const showId of showDirs) {
 
     examined++;
 
-    const archiveHtml = loadArchiveHtml(data.archivePath);
+    let archiveHtml = loadArchiveHtml(data.archivePath);
+    if (archiveHtml && require('./lib/page-critic-mismatch').pageIsAnotherCriticsReview(data, archiveHtml)) archiveHtml = ''; // BRO-10066
     const result = extractScore(archiveHtml || '', data.fullText, outletId, require('./lib/known-show-titles').showTitleForId(data.showId || path.basename(dir)));
 
     if (!result || result.normalizedScore == null) {

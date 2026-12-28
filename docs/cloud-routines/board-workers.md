@@ -110,7 +110,7 @@ or the limit type is not `seven_day`, skip it: the default 4/24h cap applies.
 For each card:
 
 1. `node scripts/cloud-worker-pick.js` (background it if slow). Non-zero exit or
-   a null `pick`: stop this lane. A `pick.resume`: follow its instructions. A `pick.appRepo` (an iPhone-app card, owner decision BRO-8796): follow `pick.appRepo.instructions` for steps 3 to 5 (the app repo is attached to this routine's sessions with push access: run the card's checks there, follow its CLAUDE.md, push its main, close with the app commit's PR-EVIDENCE). A `pick.uiHold` (BRO-7639): Codex's UI change is on that ref; follow `pick.uiHold.instructions` (fetch the ref, /visual-qa, `visual-approval.js request`) instead of redoing it.
+   a null `pick`: stop this lane. A `pick.resume`: follow its instructions. A `pick.appRepo` (an iPhone-app card, owner decision BRO-8796): follow `pick.appRepo.instructions` for steps 3 to 5 (the app repo is attached to this routine's sessions with push access: run the card's checks there, follow its CLAUDE.md, push its main, close with the app commit's PR-EVIDENCE). A `pick.uiHold` (BRO-7639): Codex's UI change is on that ref; follow `pick.uiHold.instructions` (fetch the ref, /visual-qa, `visual-approval.js request`) instead of redoing it. A `pick.automationHold` (BRO-9942): Codex drafted the card's whole change, an automation file included, and nothing from it has landed; follow `pick.automationHold.instructions` (read the draft with `scripts/codex/held-automation-patch.js <card> --show`, treat it as an unreviewed first draft, run /second-opinion and record the plan verdict, then `--out <file>` and `git apply`, the card's checks, /ship-check, land).
    While a Codex runner is live the pick leaves to it the cards one Codex
    firing will take (up to 9, listed in `leftToCodex`; owner 2026-10-15, BRO-5384: Codex carries the
    load, this lane is the fallback for what Codex cannot do, Urgent and
@@ -156,8 +156,10 @@ For each card:
    time left before its hard stop; an apply it cannot wait for is deferred and
    applied on a later reconcile. You (the Claude lane) still keep route cards
    when your picker gives you one.
-   A card that genuinely needs an owner decision: write the one-sentence
-   question on the card and pause it; do not build it.
+   A card that genuinely needs an owner decision: add
+   `DECISION NEEDED: <one plain sentence>`, the options and your recommendation to
+   its description (a comment alone is never seen) and pause it; do not build it. The hourly sweep posts
+   it to the owner as a one-tap question in the project chat.
 5. Land: a commit holding ONLY your files on a branch from current origin/main
    (never `git reset --soft` over a failed merge). Before the push, run
    `node scripts/lib/land-local-check.js | tail -15` in the background
@@ -212,6 +214,12 @@ create sessions or dispatch other workers; skip anything irreversible,
 expensive (bulk rescoring, large dispatches) or needing an owner decision and
 record it on the card; never edit or push the private data repos directly;
 never read credentials; never send email broadcasts.
+
+Never send the owner to Linear (BRO-10056, owner 2026-12-27: "I don't want to have to
+interact with cards myself"): no "approve or reject on the card", no "reply on the
+card", no Linear link as the place to answer. If a card needs their decision, write
+"One question is coming in the project chat: <the question>." and nothing more; no
+DECISION NEEDED block in the reply. A Stop check refuses the other wording.
 
 Final reply, plain English, at most 6 lines, no em dashes: what changed for
 the owner, "Nothing needed from you." unless something truly is, then one line

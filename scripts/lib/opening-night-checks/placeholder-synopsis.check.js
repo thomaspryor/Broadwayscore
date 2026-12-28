@@ -38,15 +38,27 @@ function run(show, context) {
       showId: show.id,
       synopsis: show.synopsis || null,
       reason,
-      // Self-declared remediation (task #389 pattern, extended for BRO-219).
+      // BRO-9542: run the synopsis fixer first, alert only if it could not fix
+      // the row. This used to alert at once, so a show added days before (or
+      // after) its opening filed a card before the daily fixer ever saw it
+      // (Cirque Alice: added 15:53, alerted 16:53, fixed by the next daily run
+      // on its first try). batchInput: shows flagged together share one run, as
+      // the target workflow's concurrency group keeps only one run waiting.
       remediation: {
-        kind: 'alert',
+        kind: 'workflow',
         key: `placeholder-synopsis:${show.id}`,
-        conditionKey: `opening-night-placeholder-synopsis-${show.id}`,
-        title: `Placeholder synopsis on ${show.title || show.id}`,
-        description: message,
-        severity: 'warning',
+        workflow: 'backfill-historical-metadata.yml',
+        inputs: { shows: show.id },
+        batchInput: 'shows',
         reason: `synopsis is ${reason}`,
+        // Attempts spent: the same row name and condition key as before, so
+        // the digest, the recurrence detector and
+        // check-alert-condition-absent.js still recognise it.
+        exhaustedAlert: {
+          conditionKey: `opening-night-placeholder-synopsis-${show.id}`,
+          title: `Placeholder synopsis on ${show.title || show.id}`,
+          description: message,
+        },
       },
     },
   };

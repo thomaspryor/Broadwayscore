@@ -1,0 +1,326 @@
+{
+  "issueNumber": "bro-9615",
+  "planId": "3d572cc7-d1d1-4d79-ae12-da09c032523f",
+  "status": "applied",
+  "createdAt": "2026-12-25T17:11:04.477Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9615: add the 2026 Jacob Marley's Christmas Carol (Lifeline) and It's a Wonderful Life radio play (Oil Lamp) productions and move their reviews off the 2025 rows",
+    "steps": [
+      "BRO-9615: add the 2026 Lifeline Theatre remount (lifelinetheatre.com: previews Nov 28, opening Nov 29, through Dec 20, 2026)",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run",
+      "BRO-9615: add the 2026 Oil Lamp Theater season (oillamptheater.org: Nov 20 to Dec 27, 2026)",
+      "BRO-9615: published 2026-11-23, reviews the 2026 Oil Lamp season",
+      "BRO-9615: published 2026-11-23, reviews the 2026 Oil Lamp season",
+      "BRO-9615: the 2025 run closed Dec 28, 2025 (buzznews/aroundthetown reviews); 2026-12-27 is the next season",
+      "BRO-9615: 2025 season is over",
+      "BRO-9615: \"third year\" describes the 2026 remount, not the 2025 run"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-9615: add the 2026 Lifeline Theatre remount (lifelinetheatre.com: previews Nov 28, opening Nov 29, through Dec 20, 2026)",
+        "distinctFrom": [
+          "jacob-marleys-christmas-carol-regional-2025"
+        ],
+        "show": {
+          "id": "jacob-marleys-christmas-carol-regional-2026",
+          "slug": "jacob-marleys-christmas-carol-regional-2026",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "city": "chicago-il",
+          "localOnly": true,
+          "openingDateSource": "venue-listing",
+          "discoverySource": "theatreinchicago",
+          "discoveredAt": "2026-12-25",
+          "tags": [],
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "title": "Jacob Marley's Christmas Carol",
+          "venue": "Lifeline Theatre, Chicago, IL",
+          "openingDate": "2026-11-29",
+          "previewsStartDate": "2026-11-28",
+          "closingDate": "2026-12-20",
+          "evidenceUrls": [
+            "https://www.theatreinchicago.com/jacob-marleys-christmas-carol/12759/",
+            "https://lifelinetheatre.com/performances/2026-2027/jacob-marleys-christmas-carol-2026/"
+          ],
+          "synopsis": "In Charles Dickens' A Christmas Carol, Scrooge gets a chance to amend his ways, but what happened to his partner Jacob Marley? Find out in Lifeline Theatre's production of Jacob Marley's Christmas Carol, back by popular demand for a third year! Written by Goodman Theatre's own Scrooge, Tom Mula, featuring a Jeff-nominated performance by longtime Chicago actor and Lifeline ensemble member, Phil Timberlake.",
+          "creativeTeam": [
+            {
+              "name": "Tom Mula",
+              "role": "Playwright"
+            }
+          ],
+          "cast": [
+            {
+              "name": "Phil Timberlake",
+              "role": "Performer"
+            }
+          ],
+          "images": {
+            "poster": "/images/shows/jacob-marleys-christmas-carol-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/jacob-marleys-christmas-carol-regional-2026/thumbnail.webp",
+            "hero": "/images/shows/jacob-marleys-christmas-carol-regional-2026/hero.webp"
+          }
+        }
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json",
+        "destPath": "jacob-marleys-christmas-carol-regional-2026/chicago-reader--kelly-kleiman.json",
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json",
+        "destPath": "jacob-marleys-christmas-carol-regional-2026/chicago-theatre-review--colin-douglas.json",
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json",
+        "destPath": "jacob-marleys-christmas-carol-regional-2026/third-coast-review--emily-werner.json",
+        "description": "BRO-9615: reviews the 2026 Lifeline remount, not the 2025 run"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9615: add the 2026 Oil Lamp Theater season (oillamptheater.org: Nov 20 to Dec 27, 2026)",
+        "distinctFrom": [
+          "its-a-wonderful-life-a-live-radio-play-regional-2025"
+        ],
+        "show": {
+          "id": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater",
+          "slug": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "city": "chicago-il",
+          "localOnly": true,
+          "openingDateSource": "venue-listing",
+          "discoverySource": "theatreinchicago",
+          "discoveredAt": "2026-12-25",
+          "tags": [],
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "title": "It's a Wonderful Life - A Live Radio Play",
+          "venue": "Oil Lamp Theater, Glenview, IL",
+          "openingDate": "2026-11-20",
+          "closingDate": "2026-12-27",
+          "evidenceUrls": [
+            "https://www.theatreinchicago.com/its-a-wonderful-life-a-live-radio-play/11488/",
+            "https://www.oillamptheater.org/mainstage-productions/it%27s-a-wonderful-life%3A-a-live-radio-play"
+          ],
+          "synopsis": "George Bailey faces a crisis of faith on Christmas Eve in the small town of Bedford Falls. When his financial troubles threaten to destroy him, an angel is sent to show George what life would have been like had he never been born. Through this supernatural intervention, George discovers his profound impact on those around him and finds renewed hope and gratitude for his existence.",
+          "creativeTeam": [
+            {
+              "name": "Joe Landry",
+              "role": "Playwright"
+            }
+          ],
+          "images": {
+            "thumbnail": "/images/shows/its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater/thumbnail.jpg"
+          }
+        }
+      },
+      {
+        "type": "review-field-edit",
+        "file": "its-a-wonderful-life-a-live-radio-play-regional-2025/benkayewords--ben-kaye.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: published 2026-11-23, reviews the 2026 Oil Lamp season"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "its-a-wonderful-life-a-live-radio-play-regional-2025/benkayewords--ben-kaye.json",
+        "destPath": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater/benkayewords--ben-kaye.json",
+        "description": "BRO-9615: published 2026-11-23, reviews the 2026 Oil Lamp season"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "its-a-wonderful-life-a-live-radio-play-regional-2025",
+        "field": "closingDate",
+        "oldValue": "2026-12-27",
+        "newValue": "2025-12-28",
+        "description": "BRO-9615: the 2025 run closed Dec 28, 2025 (buzznews/aroundthetown reviews); 2026-12-27 is the next season"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "its-a-wonderful-life-a-live-radio-play-regional-2025",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "BRO-9615: 2025 season is over"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jacob-marleys-christmas-carol-regional-2025",
+        "field": "synopsis",
+        "oldValue": "In Charles Dickens' A Christmas Carol, Scrooge gets a chance to amend his ways, but what happened to his partner Jacob Marley? Find out in Lifeline Theatre's production of Jacob Marley's Christmas Carol, back by popular demand for a third year! Written by Goodman Theatre's own Scrooge, Tom Mula, featuring a Jeff-nominated performance by longtime Chicago actor and Lifeline ensemble member, Phil Timberlake.",
+        "newValue": "In Charles Dickens' A Christmas Carol, Scrooge gets a chance to amend his ways, but what happened to his partner Jacob Marley? Find out in Lifeline Theatre's production of Jacob Marley's Christmas Carol! Written by Goodman Theatre's own Scrooge, Tom Mula, featuring a Jeff-nominated performance by longtime Chicago actor and Lifeline ensemble member, Phil Timberlake.",
+        "description": "BRO-9615: \"third year\" describes the 2026 remount, not the 2025 run"
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T19:40:02.339Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jacob-marleys-christmas-carol-regional-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json → jacob-marleys-christmas-carol-regional-2026/chicago-reader--kelly-kleiman.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json → jacob-marleys-christmas-carol-regional-2026/chicago-theatre-review--colin-douglas.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json → jacob-marleys-christmas-carol-regional-2026/third-coast-review--emily-werner.json",
+      "cleared": []
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "its-a-wonderful-life-a-live-radio-play-regional-2025/benkayewords--ben-kaye.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved its-a-wonderful-life-a-live-radio-play-regional-2025/benkayewords--ben-kaye.json → its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater/benkayewords--ben-kaye.json",
+      "cleared": []
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for its-a-wonderful-life-a-live-radio-play-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for its-a-wonderful-life-a-live-radio-play-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for jacob-marleys-christmas-carol-regional-2025"
+    }
+  ],
+  "executedIn": "ci"
+}

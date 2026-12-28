@@ -18,12 +18,17 @@
  */
 const { cleanText, stripTrailingJunk } = require('./text-cleaning');
 const { stripExemptedChrome } = require('./content-quality');
+const { stripLeakedImgMarkup } = require('./leaked-img-markup');
+const { cleanStoredText } = require('./leaked-html-tags');
 const { isolateMultiShowSection } = require('./multi-show-section-extract');
 
-/** Entity decode, whitespace and banner chrome: the save path's first step. */
+/** Leaked <img> markup (BRO-9418), entity decode, whitespace and banner chrome: the save path's first step. */
 function preCleanForStorage(raw) {
   if (typeof raw !== 'string' || !raw) return raw;
-  return stripExemptedChrome(cleanText(raw) || raw);
+  raw = stripLeakedImgMarkup(raw) || raw;
+  const text = stripExemptedChrome(cleanText(raw) || raw);
+  const clean = stripLeakedImgMarkup(text) || text; // cleanText decodes entities: &lt;img ...&gt; is a tag only now
+  return cleanStoredText(clean) || clean; // BRO-10109/10127
 }
 
 /**

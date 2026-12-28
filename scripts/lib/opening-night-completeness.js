@@ -2,6 +2,7 @@
 
 const { isRecentlyLive } = require('./show-liveness');
 const { foldDiacritics } = require('./title-match');
+const { startOf } = require('./revival-cross-reference');
 
 /**
  * Pure predicates for the opening-night metadata completeness gate (card #189).
@@ -153,7 +154,6 @@ function sameMarketTitleSiblings(show, shows) {
 }
 
 function hasSameMarketTitleMatch(show, shows) {
-  const startOf = x => x.openingDate || x.previewsStartDate || null;
   return sameMarketTitleSiblings(show, shows).some(s => {
     // Only an EARLIER production makes `show` a revival. A later sibling
     // (e.g. sacrilegious-2027 flagged isRevival, BRO-5439) is the revival;

@@ -112,6 +112,11 @@ const ALIAS_STOP = new Set(['The', 'And', 'From', 'With', 'Into', 'Over', 'When'
  * Returns { shows: [{ title, names, words }], footerAt } or null when under two shows.
  */
 function listedShows(text) {
+  // Each of the two required footer entries consumes at least one literal star.
+  if (typeof text === 'string') {
+    const first = text.indexOf('*');
+    if (first < 0 || text.indexOf('*', first + 1) < 0) return null;
+  }
   const entries = [];
   FOOTER_ENTRY_RE.lastIndex = 0;
   let m;
@@ -224,9 +229,9 @@ function articleContext(data, show, index, ownKey) {
   if (Number.isFinite(reviewDate)) {
     for (const o of index || loadDefaultIndex()) {
       if (o.id === showId || o.opening === null) continue; // no date evidence: not a "same time" show
+      if (Math.abs(o.opening - reviewDate) > WINDOW_DAYS * 864e5) continue;
       const ok = o.titleLower;
       if (sameOrNestedTitle(ok, ownTitleLower)) continue;
-      if (Math.abs(o.opening - reviewDate) > WINDOW_DAYS * 864e5) continue;
       if (!positionsOf(text, o.titleKey, true).length) continue;
       others.push(o);
     }
@@ -261,16 +266,17 @@ function quoteInOtherShowPassage(quote, data, show, index) {
   // one-word title ("Caroline") is also a character, a song, a first name.
   const titleNamedInQuote = (o) => o.titleKey.includes(' ') && !ownTitleLower.includes(o.titleLower)
     && !o.titleLower.includes(ownTitleLower) && positionsOf(q, o.titleKey, true).length > 0;
+  // Every rule needs a located quote without an explicit mention of this show.
+  const qStart = locateQuote(text, q);
+  if (qStart < 0 || qLower.includes(ownBare) || [...ownNames].some((n) => positionsOf(q, n, true).length)) return null;
+
   const ownPositions = new Set();
   for (const n of [ownTitleLower, ownBare]) for (const p of positionsOf(text, n, false)) ownPositions.add(p);
   for (const n of ownNames) for (const p of positionsOf(text, n, true)) ownPositions.add(p);
   const own = [...ownPositions].sort((a, b) => a - b);
 
-  const qStart = locateQuote(text, q);
-  const quoteHasOwn = qLower.includes(ownBare) || [...ownNames].some((n) => positionsOf(q, n, true).length);
-
   // --- Test 1: another show that opened at the same time is named in this column.
-  if (others.length && !quoteHasOwn) {
+  if (others.length) {
     for (const o of others) {
       // A performer of the other show, or its title ("the best rendition of The Price since 1979").
       // The title counts only through the heading test below, so a comparison in a review of this show stays.
@@ -279,9 +285,6 @@ function quoteInOtherShowPassage(quote, data, show, index) {
       if (!named) continue;
       // The other show's title must lead into the quote: a performer's name in a
       // review of this show can be a comparison, a title heading cannot.
-      // A quote we cannot place in the article has no position, so a performer's
-      // name alone (a comparison, say) is not enough to reject it.
-      if (qStart < 0) continue;
       const heads = positionsOf(text, o.titleKey, true).filter((p) => p < qStart && qStart - p <= SECTION_CHARS);
       if (!heads.length) continue;
       const lead = Math.max(...heads);
@@ -294,8 +297,8 @@ function quoteInOtherShowPassage(quote, data, show, index) {
   // "Fortunately, Megan McGinnis and Paul Alexander Nolan endow the two roles with wit..."
   // from its Daddy Long Legs paragraphs; Test 1 never saw it because that show is not
   // in shows.json. Needs no show index: the footer says which shows the column covers.
-  const listed = qStart >= 0 ? listedShows(textBreaks) : null;
-  if (listed && qStart < listed.footerAt && !quoteHasOwn) {
+  const listed = listedShows(textBreaks);
+  if (listed && qStart < listed.footerAt) {
     const ownHead = ownTitleLower.split(':')[0].trim();
     const isOwn = (t) => {
       const l = t.toLowerCase().replace(/^(?:the|a|an) /, '');
@@ -339,7 +342,7 @@ function quoteInOtherShowPassage(quote, data, show, index) {
   }
 
   // --- Test 2: a news column or profile, quote far ahead of this show.
-  if (data.isNonReview === true && qStart >= 0 && own.length && !quoteHasOwn) {
+  if (data.isNonReview === true && own.length) {
     const firstOwn = own[0];
     if (qStart + q.length < firstOwn && firstOwn - qStart > FAR_BEFORE_CHARS) {
       return { rule: 'before-show', detail: `quote ends ${firstOwn - (qStart + q.length)} chars before the first mention of ${title}` };

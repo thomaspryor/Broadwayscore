@@ -72,6 +72,14 @@ function isAutomatedClose(commentText) {
   return AUTOMATED_CLOSER_MARKERS.some((re) => re.test(t));
 }
 
+/**
+ * PURE (BRO-9895). Was this close written by a closer that only re-runs the card's own check? It did
+ * not do the fix, so it cannot write the root-cause lines. The Codex runner did the work, so it still owes them.
+ */
+function isCheckOnlyClose(commentText) {
+  return isAutomatedClose(commentText) && !/^## Codex runner:/.test(String(commentText || '').trimStart());
+}
+
 /** PURE. Does a missing tag refuse the close? Never for an automated closer. */
 function redCauseCloseBlocking({ nowMs = Date.now(), env = process.env, commentText = '' } = {}) {
   const mode = String(env.RED_CAUSE_CLOSE_GATE || '').toLowerCase();
@@ -144,4 +152,4 @@ async function causeMixFromLinear(days, lc = require('./linear-client.js')) {
   return causeMix([...withTexts, ...canceled]);
 }
 
-module.exports = { CAUSES, RED_CAUSE_BLOCKING_FROM, AUTOMATED_CLOSER_MARKERS, isRedCard, parseCauseTag, isAutomatedClose, redCauseCloseBlocking, checkRedCauseClose, causeMix, formatCauseMix, causeMixFromLinear };
+module.exports = { CAUSES, RED_CAUSE_BLOCKING_FROM, AUTOMATED_CLOSER_MARKERS, isRedCard, parseCauseTag, isAutomatedClose, isCheckOnlyClose, redCauseCloseBlocking, checkRedCauseClose, causeMix, formatCauseMix, causeMixFromLinear };

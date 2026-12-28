@@ -6,8 +6,8 @@
  * between the two files.
  *
  * Genre is a show's PERFORMANCE TYPE beyond play/musical/special: dance, magic,
- * comedy (stand-up), cabaret, concert, circus. These keep critic scores but live
- * on the Off-West End hub, not the West End plays/musicals listing.
+ * comedy (stand-up), cabaret, concert, circus. These keep critic scores and are
+ * listed under Comedy, Dance & Events, not the West End plays/musicals listing.
  *
  * classifyGenre() is intentionally CONSERVATIVE — it only returns a genre when a
  * venue or a high-confidence title/description signal makes it unambiguous, and
@@ -24,16 +24,9 @@ function isNonTheatricalGenre(genre) {
   return !!genre && NON_THEATRICAL_SET.has(genre);
 }
 
-/**
- * Genre overrides venue for category too: a non-theatrical show (dance/magic/
- * comedy/cabaret/concert/circus) belongs on the Off-West End hub even when it
- * plays a West End venue (e.g. dance at Sadler's Wells) — see src/lib/genre.ts.
- * Single source of truth for both discover-new-shows.js (apply at intake) and
- * validate-data.js's validateVenueCategory (CI backstop) so the two can't
- * drift — the "§6 category reverts" bug this fixes was exactly that drift.
- */
-function applyGenreCategoryOverride(category, genre) {
-  return (isNonTheatricalGenre(genre) && category === 'west-end') ? 'off-west-end' : category;
+/** Listed under Comedy, Dance & Events: twin of isEventShow in src/lib/genre.ts. */
+function isEventShow(show) {
+  return !!show && show.type !== 'opera' && (isNonTheatricalGenre(show.genre) || show.type === 'special');
 }
 
 // Venues that are unambiguously dance houses — anything programmed here is dance
@@ -70,6 +63,8 @@ const GENRE_PATTERNS = [
 // musicals / gig-theatre — e.g. "...The Chaka Khan Musical" at the Peacock).
 const NOT_DANCE_DESPITE_VENUE = /\b(musical|in concert|the concert|gig theatre)\b/i;
 
+const BALLET_TITLES = /\b(?:nutcracker|swan lake|giselle|copp[eé]lia|sleeping beauty|la bayad[eè]re|le corsaire)\b/i;
+
 /**
  * Infer a show's genre, or null when no high-confidence signal exists.
  * @param {object} show - needs at least { title, venue, description }.
@@ -78,6 +73,7 @@ const NOT_DANCE_DESPITE_VENUE = /\b(musical|in concert|the concert|gig theatre)\
 function classifyGenre(show) {
   if (!show) return null;
   if (show.genre) return show.genre; // manual genre is authoritative
+  if (/^ballet shoes\b/i.test(show.title || '')) return null; // the Streatfeild play
 
   // The ROH producer brand appears on opera and ballet alike. It is not a
   // dance signal; actual ballet wording elsewhere in the copy still counts.
@@ -91,15 +87,41 @@ function classifyGenre(show) {
   }
 
   const venue = (show.venue || '').trim().toLowerCase();
+  // The Coliseum programmes opera and musicals too, so the venue alone says
+  // nothing, but a repertory ballet title there is the ballet (English National
+  // Ballet's Nutcracker sat on the site as a play, BRO-9727).
+  if (/^london coliseum\b/.test(venue) && BALLET_TITLES.test(show.title || '') && !NOT_DANCE_DESPITE_VENUE.test(hay)) return 'dance';
   if (DANCE_VENUES.has(venue) && !NOT_DANCE_DESPITE_VENUE.test(hay)) return 'dance';
 
   return null;
 }
 
+const DANCE_COPY = /\b(?:choreograph\w*|dance (?:work|piece|comedy|company|production)|dancers)\b/i;
+
+/**
+ * The genre validate-data.js gives a London row that has none, or null. Intake classifies once, often before the row
+ * has a synopsis or from a feed that skips it, so Nutcracker, Cirque Alice and six more sat on the site as plays
+ * (BRO-9731). This runs on every validate pass over existing rows, so it is stricter than classifyGenre(): only a
+ * title signal, a ballet title at the Coliseum, or a dance house whose synopsis says dance. A venue alone is not
+ * enough here (musicals and plays tour through Sadler's Wells and the Peacock).
+ */
+function settledLondonGenre(show) {
+  if (!show || show.genre || !/^(off-)?west-end$/.test(show.category || '')) return null;
+  if (show.type === 'musical' || show.type === 'opera') return null;
+  const venue = (show.venue || '').trim();
+  if (/^ballet shoes\b/i.test(show.title || '')) return null; // the Streatfeild play
+  // venue-write-guard-ok: reads the venue to classify, never writes one
+  const coliseum = /^london coliseum\b/i.test(venue) ? venue : '';
+  const fromTitle = classifyGenre({ title: show.title, venue: coliseum });
+  if (fromTitle) return fromTitle;
+  return DANCE_VENUES.has(venue.toLowerCase()) && DANCE_COPY.test(show.synopsis || '') ? 'dance' : null;
+}
+
 module.exports = {
+  settledLondonGenre,
   NON_THEATRICAL_GENRES,
   isNonTheatricalGenre,
-  applyGenreCategoryOverride,
+  isEventShow,
   classifyGenre,
   DANCE_VENUES,
 };

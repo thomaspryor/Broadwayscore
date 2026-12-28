@@ -2,6 +2,11 @@
 import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -180,7 +185,7 @@ test('BRO-7505: changedSinceRebuildScan sees a post-scan rewrite whatever field 
   assert.equal(changedSinceRebuildScan(meteor, '2026-11-25T07:00:00Z', now), true);
   assert.equal(changedSinceRebuildScan({ contentVerification: { someFutureWriterAt: '2026-11-25T07:02:59Z' } }, '2026-11-25T07:00:00Z', now), true);
   // Unchanged since the scan: still a real gap.
-  assert.equal(changedSinceRebuildScan(mermaid, '2026-11-24T21:00:00Z', now), false);
+  assert.equal(changedSinceRebuildScan(mermaid, '2026-11-25T03:00:00Z', now), false);
   // A date-only value (publishDate) is not a change stamp.
   assert.equal(changedSinceRebuildScan({ publishDate: '2026-11-30' }, '2026-11-24T21:00:00Z', now), false);
   // A stamp in the future (a scheduled retry) cannot hold the exemption open.
@@ -194,6 +199,61 @@ test('BRO-7505: changedSinceRebuildScan sees a post-scan rewrite whatever field 
   assert.equal(changedSinceRebuildScan({ wrongShowRetryAt: '2026-11-25T12:00:00Z', serpRetryAfter: '2026-11-25T12:00:00Z' }, scan, now), false);
   // Text that merely starts with a datetime inside fullText-like prose does not match mid-string.
   assert.equal(changedSinceRebuildScan({ fullText: 'Reviewed 2026-11-25T08:00:00Z by ...' }, '2026-11-25T07:00:00Z', now), false);
+});
+
+// 2026-12-26 falsettos-off-west-end-2019/times-uk--dominic-maxwell.json: stamped 03:24, pushed 03:37, and a roundup
+// merge pushed a usable excerpt at 03:48 with no new stamp. No stamp was later than the scan, so the lag read as a gap.
+test('BRO-7505: a file stamped just before the scan is push lag, an older one is a real gap', () => {
+  const { changedSinceRebuildScan } = require('../../scripts/backfill-missing-pullquotes.js');
+  const now = Date.parse('2026-12-26T04:34:00Z');
+  const falsettos = { firstSeenAt: '2026-12-26T03:24:00.578Z', bwwExcerpt: 'x', sources: ['show-score-playwright', 'bww-roundup'] };
+  assert.equal(changedSinceRebuildScan(falsettos, '2026-12-26T03:57:43.644Z', now), true);
+  // The window closes: a gap that is still there two hours on turns the check red.
+  assert.equal(changedSinceRebuildScan(falsettos, '2026-12-26T05:24:00Z', now), false);
+});
+
+// Rewriting an existing file is invisible to the check above unless the writer stamps it.
+test('BRO-7505: both roundup merges in gather-reviews stamp the file they rewrite', () => {
+  const src = fs.readFileSync(new URL('../../scripts/gather-reviews.js', import.meta.url), 'utf8');
+  assert.match(src, /data\.bwwExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
+  assert.match(src, /data\.lboRoundupExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
+  assert.match(src, /stub\.excerptAddedAt = new Date[^\n]+\n\s*safeWriteReview\(filePath, preserveFlaggedFields\(filePath, stub\)\)/);
+  // A duplicate folded into another file must carry the stamp along with the excerpt.
+  assert.equal(require('../../scripts/lib/merge-review-fields.js').isTransferableField('excerptAddedAt'), true);
+});
+
+test('BRO-7505: the London roundup sweep stamps an added excerpt once, not on every sweep', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sweep-stamp-'));
+  const code = `
+    const fs = require('fs'), path = require('path');
+    const { writeReview } = require('./scripts/sweep-we-aggregators.js');
+    const id = 'falsettos-off-west-end-2019', dir = path.join(process.env.REVIEW_TEXTS_DIR, id);
+    const row = { source: 'stagedoor', outlet: 'The Stage', outletId: 'thestage', critic: 'David Benedict', excerpt: 'Placeholder words.', url: 'https://www.thestage.co.uk/reviews/x' };
+    const read = () => { const f = path.join(dir, fs.readdirSync(dir)[0]); return [f, JSON.parse(fs.readFileSync(f, 'utf8'))]; };
+    writeReview(row, id);
+    const [f, first] = read();
+    fs.writeFileSync(f, JSON.stringify({ ...first, excerptAddedAt: '2020-01-01T00:00:00.000Z' }));
+    writeReview(row, id);
+    console.log('RESULT ' + JSON.stringify([first.excerptAddedAt, read()[1].excerptAddedAt]));`;
+  try {
+    const r = spawnSync('node', ['-e', code], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', timeout: 60000, env: { ...process.env, REVIEW_TEXTS_DIR: dir } });
+    const m = r.stdout.match(/RESULT (.*)/);
+    assert.ok(m, r.stderr);
+    const [added, repeated] = JSON.parse(m[1]);
+    assert.ok(Date.parse(added) > Date.parse('2026-01-01'), 'a new excerpt is stamped');
+    assert.equal(repeated, '2020-01-01T00:00:00.000Z', 'the same excerpt again keeps the old stamp');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('BRO-7505: mergeReviews stamps a file only when it adds an excerpt', () => {
+  const { mergeReviews } = require('../../scripts/lib/review-normalization.js');
+  const existing = { outletId: 'nytimes', criticName: 'A B', url: 'https://example.com/a', firstSeenAt: '2026-01-01T00:00:00Z' };
+  for (const f of ['dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'nycTheatreExcerpt']) {
+    assert.ok(Date.parse(mergeReviews({ ...existing }, { [f]: 'A fresh excerpt.' }).excerptAddedAt) > 0, f);
+    assert.equal(mergeReviews({ ...existing, [f]: 'Old.' }, { [f]: 'A fresh excerpt.' }).excerptAddedAt, undefined, `${f}: nothing added`);
+  }
 });
 
 // BRO-7127: garbageFullText quarantined as another show's article is never recovered into fullText.
@@ -441,4 +501,32 @@ test('extractExcerptFromFullText never splices across a dropped sentence or star
   const norm = (t) => t.replace(/\s+/g, ' ').trim();
   assert.ok(norm(text).includes(norm(ex)), `excerpt must be a contiguous passage: ${ex}`);
   assert.ok(!/^[^“”]*”/.test(ex), `excerpt must not open inside a quotation: ${ex}`);
+});
+
+// BRO-10025: the splitter broke at every full stop, so quotes shipped ending "...as author J.K." or opening
+// "Eliot musical is moving". Synthetic text, no review prose.
+test('extractExcerptFromFullText never cuts a quote at an initial or a title', () => {
+  const { extractExcerptFromFullText } = require('../../scripts/rebuild-all-reviews.js');
+  const filler = 'People sit in rows and the lights go down at eight on most nights of the week here. ';
+  const pick = (s) => extractExcerptFromFullText(filler.repeat(3) + s + ' ' + filler.repeat(3), 'Test Show');
+  const end = 'Ultimately this is a brilliant and compelling evening from the superb author J.K.';
+  assert.ok(!/J\.K\.$/.test(pick(`${end} Tester at the top of a long career.`)));
+  const start = pick('The new T.S. Tester musical is a brilliant &amp; compelling evening, ultimately the best of the superb season.');
+  assert.ok(/^(?!Tester)/.test(start) && /T\.S\. Tester musical/.test(start), start);
+});
+
+test('every quote source is repaired, not only the body extractor (BRO-10025)', () => {
+  const { selectBestExcerpt } = require('../../scripts/rebuild-all-reviews.js');
+  const whole = 'This is a brilliant and compelling evening from the superb author J.K. Tester and a fine cast.';
+  const out = selectBestExcerpt({
+    showId: 'test-show', fullText: `The lights go down at eight. ${whole} ${'People sit in rows most nights. '.repeat(30)}`,
+    showScoreExcerpt: 'This is a brilliant and compelling evening from the superb author J.K.',
+  }, 'Test Show');
+  assert.equal(out, whole);
+  // Nothing can finish it within the limit: the cut quote is not shipped, not even as a last resort.
+  const none = selectBestExcerpt({
+    showId: 'test-show', textStatus: 'truncated', fullText: `The lights go down. This is a brilliant and compelling evening from the superb author J.K. Tester ${'and so on '.repeat(60)}now.`,
+    showScoreExcerpt: '“This is a brilliant and compelling evening from the superb author J.K.”',
+  }, 'Test Show');
+  assert.ok(!/J\.K\./.test(none || ''), none);
 });

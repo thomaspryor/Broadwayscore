@@ -94,6 +94,7 @@ runs:
         #    stash side (this workflow's writes; stage 3 = stash in a pop
         #    conflict). The protected-field restore below then re-adds any
         #    richer content the fresh HEAD has.
+        PRE_STAGE_TIP=$(git rev-parse HEAD)  # BRO-10081: see repair_broken_renames
         # keep-run-ok: rebases the separate review-texts repo, which has no autostash=regenerated paths (BRO-5552)
         if ! git_net 300 pull --rebase --autostash origin main -q 2>/dev/null; then
           echo "::warning::push-review-texts: pre-stage pull hit a rebase conflict — aborted; baseline stale, push-loop resolves content-aware"
@@ -431,8 +432,43 @@ runs:
         if [ -n "${RUNNER_TEMP:-}" ]; then
           git log --format= --name-only origin/main..HEAD >> "${RUNNER_TEMP}/review-texts-pushed-files.txt" 2>/dev/null || true
         fi
+        # BRO-10060: conflict resolution happens after the staged check.
+        # Pin this attempt to the exact validated commit. An empty refspec
+        # source would mean deletion, so check both exit status and shape.
+        PUBLICATION_ERROR="Failed to push review-texts"
+        # BRO-10081: when main renamed a review file that this run edited and
+        # this run already holds an identical copy at the new path, git writes
+        # conflict markers into that copy and reports a clean merge. Redo that
+        # merge by field: main's copy plus this run's edits. PRE_STAGE_TIP covers checkpoint commits
+        # replayed by the pre-stage pull. True only when something was repaired;
+        # any other bad file still holds the push.
+        repair_broken_renames() {
+          local tip out repaired=1
+          for tip in "$PRE_TIP" "$PRE_STAGE_TIP"; do
+            out=$(node "$GITHUB_WORKSPACE/scripts/lib/rename-crosswire.js" repair --broken-json --ours "$tip" --remote origin/main) || continue
+            printf '%s\n' "$out"
+            grep -q '^REPAIRED=[1-9]' <<<"$out" || continue
+            bash "$GITHUB_WORKSPACE/scripts/lib/commit-or-amend.sh" origin/main "${COMMIT_MSG:-data: reconcile after concurrent push}" >/dev/null 2>&1 || return 1
+            echo "::warning::push-review-texts: git left conflict markers in $(sed -n 's/^REPAIRED=//p' <<<"$out") renamed review file(s); rebuilt from main's copy plus this run's edits"
+            repaired=0
+          done
+          return "$repaired"
+        }
+        read_verified_tip() {
+          if ! VERIFIED_TIP=$(node "$GITHUB_WORKSPACE/scripts/lib/outgoing-review-json.js"); then return 1; fi
+          [[ "$VERIFIED_TIP" =~ ^[0-9a-f]{40}$ ]]
+        }
+        verify_outgoing() {
+          if read_verified_tip; then return 0; fi
+          if repair_broken_renames && read_verified_tip; then return 0; fi
+          PUBLICATION_ERROR="Review-texts publication blocked by outgoing JSON verification"
+          echo "::error::Could not verify outgoing review JSON. Holding this update for repair."
+          return 1
+        }
+
         for i in 1 2 3 4 5; do
           STDERR_FILE=$(mktemp)
+          PRE_TIP=$(git rev-parse HEAD)
           # Try fast path first: if no conflicts, rebase + push succeeds immediately
           # keep-run-ok: rebases the separate review-texts repo, which has no autostash=regenerated paths (BRO-5552)
           if git_net 300 pull --rebase origin main 2>"$STDERR_FILE"; then
@@ -451,7 +487,11 @@ runs:
             # Fail-open: a validator crash must never block a data push.
             node ../../scripts/validate-added-review-ownership.js --base=origin/main \
               || echo "::warning::validate-added-review-ownership crashed (non-blocking)"
-            if git_net 120 push origin main 2>"$STDERR_FILE"; then
+            if ! verify_outgoing; then
+              rm -f "$STDERR_FILE"
+              break
+            fi
+            if git_net 120 push origin "$VERIFIED_TIP:refs/heads/main" 2>"$STDERR_FILE"; then
               cat "$STDERR_FILE" >&2
               echo "Review-texts pushed successfully (attempt $i)"
               RESCUE_DONE=1
@@ -665,7 +705,11 @@ runs:
             node ../../scripts/validate-added-review-ownership.js --base=origin/main \
               || echo "::warning::validate-added-review-ownership crashed (non-blocking)"
 
-            if git_net 120 push origin main 2>"$STDERR_FILE"; then
+            if ! verify_outgoing; then
+              rm -f "$STDERR_FILE"
+              break
+            fi
+            if git_net 120 push origin "$VERIFIED_TIP:refs/heads/main" 2>"$STDERR_FILE"; then
               cat "$STDERR_FILE" >&2
               echo "Review-texts pushed successfully after content-aware merge (attempt $i)"
               RESCUE_DONE=1
@@ -716,7 +760,7 @@ runs:
           esac
         done
 
-        echo "WARNING: Failed to push review-texts after 5 attempts"
+        echo "WARNING: $PUBLICATION_ERROR on attempt $i"
         # BRO-6615: save new review files to a push-rescue/* branch so they
         # outlive this runner; replay-push-rescue.yml restores them. Fail-open.
         RESCUE_DONE=1  # BRO-8664: the EXIT trap must not rescue a second time

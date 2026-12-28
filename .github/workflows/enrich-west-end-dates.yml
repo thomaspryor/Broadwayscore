@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Mode: enrich (fill missing), verify (compare only), force (overwrite all), fix-unconfirmed (correct todaytix/showscore dates)'
+        description: 'Mode: enrich (fill missing), verify (compare only), force (overwrite all), fix-unconfirmed (correct todaytix/showscore dates), settle-openings (only the estimated-opening-date check, big batch)'
         required: true
         default: 'enrich'
         type: choice
@@ -24,6 +24,12 @@ on:
           - verify
           - force
           - fix-unconfirmed
+          - settle-openings
+      settle_limit:
+        description: 'settle-openings only: how many shows to check (default 300, about 25 minutes)'
+        required: false
+        default: '300'
+        type: string
       show:
         description: 'Optional: specific show slug to process'
         required: false
@@ -43,12 +49,13 @@ concurrency:
 jobs:
   enrich-dates:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 75
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
+          fetch-depth: 300 # the ledger commit rebases over churn on main
 
       - name: Checkout core data
         uses: ./.github/actions/checkout-core-data
@@ -61,10 +68,13 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
+        id: deps
         run: npm ci || npm install
 
       - name: Run West End date enrichment
         id: enrich
+        if: ${{ inputs.mode != 'settle-openings' }}
+        timeout-minutes: 18
         env:
           INPUT_SHOW: ${{ inputs.show }}
         run: |
@@ -106,6 +116,52 @@ jobs:
 
           echo "Running: node scripts/enrich-west-end-dates.js $FLAGS"
           node scripts/enrich-west-end-dates.js $FLAGS
+
+      # BRO-10089: regional and Off-West End importers can only store a first review's date (or a first
+      # performance) as the opening. This reads the write-ups we hold, then the web, and stores the real
+      # opening night when every model names the same one and a quote states it. Saves every 10 shows.
+      - name: Checkout review texts
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && (inputs.mode == 'settle-openings' || (!inputs.show && inputs.mode != 'verify')) }}
+        timeout-minutes: 8
+        # lint-allow-swallow: the settler refuses to run without the texts, and says so
+        continue-on-error: true
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Settle estimated opening dates by model check
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && (inputs.mode == 'settle-openings' || (!inputs.show && inputs.mode != 'verify')) }}
+        timeout-minutes: ${{ inputs.mode == 'settle-openings' && 45 || 12 }}
+        # lint-allow-swallow: optional on the schedule; a backlog dispatch must show its failure
+        continue-on-error: ${{ inputs.mode != 'settle-openings' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          BRIGHTDATA_SERP_ZONE: ${{ secrets.BRIGHTDATA_SERP_ZONE }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          SETTLE_MODE: ${{ inputs.mode }}
+          SETTLE_LIMIT: ${{ inputs.settle_limit }}
+          SETTLE_SHOW: ${{ inputs.show }}
+          OPENING_DATE_SETTLER_DISABLED: ${{ vars.OPENING_DATE_SETTLER_DISABLED }}
+        run: |
+          if [ "$SETTLE_MODE" = "settle-openings" ]; then
+            node scripts/settle-opening-dates.js --apply --show="$SETTLE_SHOW" --limit="${SETTLE_LIMIT:-300}" --max-usd=5 --time-budget-min=38
+          else
+            node scripts/settle-opening-dates.js --apply --limit=80 --max-usd=1 --time-budget-min=9
+          fi
+
+      # BRO-7521: keep this job's model and scraper spend rows.
+      - name: Commit spend ledgers
+        if: always()
+        # lint-allow-swallow: spend log only; must not hold back the date push below
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: enrich-west-end-dates
 
       # Audit trail (BRO-3651): same file and schema as enrich-off-broadway-dates.yml.
       # push-core-data does not carry it, so it is staged and committed explicitly.

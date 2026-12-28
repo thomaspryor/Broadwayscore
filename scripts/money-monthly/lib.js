@@ -512,6 +512,7 @@ function recoupedAsOf(date, asOf, closedBy) {
   return !!closedBy;
 }
 const { nextLivesOf } = require('../lib/next-lives');
+const { getClosingExtensionCount } = require('../../src/lib/closing-extensions');
 // What a show closing soon is expected to end as (owner Dec 16: "add expected outcomes to the shows that are
 // closing soon"). Read from the same figure the row shows, so the outcome never disagrees with it: a
 // reported figure when the row shows one, else our model's middle (the "~5% our est." range), else the
@@ -953,7 +954,7 @@ function upcomingClose(show, asOf) {
 // The site keeps a run extended twice or more in At Risk (src/lib/closing-watch.ts splitStruggling):
 // its date is the latest extension, so the row says "Extended to", never "Closes".
 function extendedTwice(show) {
-  return !!show && Math.max(Array.isArray(show.closingExtensions) ? show.closingExtensions.length : 0, Number(show.closingExtensionCount) || 0) >= 2;
+  return getClosingExtensionCount(show) >= 2;
 }
 
 // The /biz sections, as the page lists them (src/app/biz/page.tsx): Closing Watch, Closing Before

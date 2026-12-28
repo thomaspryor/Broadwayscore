@@ -439,6 +439,38 @@ function parseRequestedTitles(raw) {
   return out.length ? out : [{ title: field, market: null }];
 }
 
+// BRO-10016, BRO-10023 (#1254): "Hamilton (UK Tour)" matched every Hamilton and
+// was parked as ambiguous. It is an ask to add the UK tour, which a worker does.
+const UK_TOUR = String.raw`u\.?k\.?(?:\s*(?:and|&|\+)\s*ireland)?[-\s]+tour(?:ing)?(?:\s+(?:production|company|20\d\d(?:\s*[-–/]\s*(?:20)?\d\d)?))*`;
+const UK_TOUR_SUFFIX_RE = new RegExp(String.raw`^(.+?)(?:\s*[(\[]\s*(?:national\s+)?${UK_TOUR}\s*[)\]]|\s*[-–—:]?\s+${UK_TOUR})$`, 'i');
+const UK_TOUR_PREFIX_RE = new RegExp(String.raw`^${UK_TOUR}\s*(?::|[-–—]|\bof\b)\s*(.+)$`, 'i');
+// Wording that may carry a second ask. Any of it leaves the issue to a worker.
+const SECOND_ASK_RE = /\b(also|as well|another|cast|correct(?:ion|ed)?|fix|update)\b/i;
+
+/**
+ * The title, when the WHOLE submission is an ask about a UK tour, else null.
+ * Strict on purpose: the issue gets closed on this, so anything unclear (a
+ * second title, market or ask) keeps the normal routing. PURE.
+ */
+function ukTourOnlyTitle(show, message, shows) {
+  const field = String(show || '').trim();
+  const m = UK_TOUR_SUFFIX_RE.exec(field) || UK_TOUR_PREFIX_RE.exec(field);
+  if (!m) return null;
+  const title = m[1].trim();
+  if (/[()\[\],;/]|\btour\b/i.test(title) || new RegExp(MARKET_TOKEN_RE.source, 'i').test(title)) return null;
+  const matches = resolveShowMatches(title, shows);
+  if (matches.length === 0 && /\s(?:and|&)\s/i.test(title)) return null;
+  // A show of ours that records a UK tour leg may have reviews we do carry.
+  const hasUkLeg = (s) => [...((s && s.priorRuns) || []), ...((s && s.tourLegs) || [])]
+    .some((r) => r && /\buk\b.*\btour\b/i.test(r.venue || ''));
+  if (matches.some(hasUkLeg)) return null;
+  const msg = String(message || '');
+  if (SECOND_ASK_RE.test(msg) || marketsIn(msg).some((x) => x !== 'tour')) return null;
+  const named = extractShowTitlesFromText(msg, shows);
+  if (named.some((t) => t.toLowerCase() !== title.toLowerCase())) return null;
+  return title;
+}
+
 /**
  * Resolve a title to one show WITHIN an optional market, or flag ambiguity
  * instead of guessing a winner.
@@ -664,6 +696,14 @@ function planContentRequestActions({
       },
     };
   };
+
+  const ukTitle = ukTourOnlyTitle(show, message, allShows);
+  if (ukTitle) {
+    return [{
+      kind: 'unroutable',
+      reason: `"${ukTitle}" (UK tour): the router cannot add a UK tour by itself, so a worker does`,
+    }];
+  }
 
   // --- Ask 1: a missing image on a show we already carry -------------------
   // Sentence-scoped so the absence phrase and the title must co-occur.

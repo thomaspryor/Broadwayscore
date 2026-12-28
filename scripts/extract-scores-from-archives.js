@@ -93,6 +93,9 @@ for (const dir of showDirs) {
       continue;
     }
 
+    // BRO-10066: an archived page can be another critic's review
+    if (require('./lib/page-critic-mismatch').pageIsAnotherCriticsReview(data, html)) { skipped++; continue; }
+
     // Try to extract score using outlet-specific extractor
     const text = data.fullText || '';
     const result = extractScore(html, text, outletId, require('./lib/known-show-titles').showTitleForId(data.showId || path.basename(showDir)));

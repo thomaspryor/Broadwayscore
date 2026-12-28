@@ -5,6 +5,7 @@ import { serializeShowForClient } from '@/lib/serialize-show';
 import { generateBreadcrumbSchema, generateItemListSchema, BASE_URL } from '@/lib/seo';
 import OperaPageClient from '@/components/OperaPageClient';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const currentYear = new Date().getFullYear();
 const operaOgImageUrl = `${BASE_URL}/og/opera.png`;
@@ -85,7 +86,7 @@ export default function OperaPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema, operaOrgSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, itemListSchema, operaOrgSchema]) }}
       />
 
       <OperaPageClient

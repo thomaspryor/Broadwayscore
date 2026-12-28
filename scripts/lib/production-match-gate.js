@@ -38,6 +38,9 @@ const SLUG_STOPWORDS = new Set([
 ]);
 
 const { foldDiacritics } = require('./title-match');
+const { isUkTourVenue, stripUkTourSuffix } = require('./market-label');
+// Another country's tour of the title is not this UK tour (BRO-10023).
+const OTHER_TOUR = /\b(national|north american|us|usa|australian?|world|international)\s+tour\b/i;
 
 function titleSlugTokens(showTitle) {
   return new Set(
@@ -63,7 +66,7 @@ function productionMatchSignals(show = {}) {
   const tokens = new Set();
 
   // Venue tokens (skip generic words).
-  const venue = typeof show.venue === 'string' ? show.venue : (show.venue && show.venue.name) || '';
+  const venue = stripUkTourSuffix(typeof show.venue === 'string' ? show.venue : (show.venue && show.venue.name) || '');
   for (const w of foldDiacritics(String(venue)).toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(/\s+/)) {
     if (w.length >= 4 && !VENUE_STOPWORDS.has(w)) tokens.add(w);
   }
@@ -123,6 +126,8 @@ function passesProductionMatch(result = {}, show = {}) {
   for (const t of tokens) {
     if (hasToken(haystack, t)) return true;
   }
+  // A review of a later stop names its own theatre, not the one the tour is filed at.
+  if (isUkTourVenue(show.venue) && /\btour(ing)?\b/.test(haystack) && !OTHER_TOUR.test(haystack)) return true;
   return false;
 }
 

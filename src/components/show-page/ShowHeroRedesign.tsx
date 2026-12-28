@@ -18,7 +18,7 @@
  *  • Multi-viewing card shows latest highlighted + "All N ratings →" footer link.
  *  • No inline trash on the rating card — delete moves into the edit panel.
  *  • Closed shows: rating card renders if rated; tickets CTA + secondary row hidden;
- *    "Want to See" still functions ("wished I'd seen" semantics).
+ *    the watchlist button reads "Wish I'd seen it", or is gone once rated (BRO-9795).
  *  • Rating a show REMOVES it from the watchlist (watchlist = unseen wants;
  *    owner rule 2026-07-12). The poster bookmark and Want to See both toggle
  *    the same watchlist.
@@ -30,11 +30,13 @@
 
 import ReviewArrivalLine, { useArrivalActive } from './ReviewArrivalStatus';
 import type { ArrivalView } from '@/lib/review-arrival';
+import { isNonTheatricalGenre } from '@/lib/genre';
 import { CallTheScoreHeroLink, PreOpeningReviewStatus } from './CallTheScore';
 import { foldVenueName } from '@/lib/venue-fold';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import LateLink from '@/components/LateLink';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { FULL_CONFIDENCE_AUDIENCE_REVIEWS } from '@/lib/audience-grade-utils';
 import { isLiveTour } from '@/lib/tour-listing';
@@ -42,6 +44,7 @@ import {
   ScoreBadge,
   ScoreBreakdownBar,
   FormatPill,
+  GenrePill,
   ProductionPill,
   ReviewsSyncingBadge,
   CategoryBadge,
@@ -78,11 +81,12 @@ import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import { saveLocalRating } from '@/lib/local-ratings';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
-import { supabaseRestInsert, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { supabaseRestUpdate } from '@/lib/supabase-rest';
+import { insertIdFor, saveNewReview } from '@/lib/review-save';
 import { newPhotoId } from '@/lib/review-photo-model';
 import { featureFlags } from '@/config/feature-flags';
 import { getOptimizedImageUrl } from '@/lib/images';
-import { getCurrencySymbol, getRegionalLabel, getTierMarket } from '@/lib/market-utils';
+import { getCurrencySymbol, getRegionalLabel, getTierMarket, isUkTour } from '@/lib/market-utils';
 import { isOperaShow, getOperaMarketLabel } from '@/lib/show-market';
 import { getBroadwayDuration } from '@/lib/date-utils';
 import { getShowDateLineSegments, getHeroDurationSuffix, formatShowDate as formatDate } from '@/lib/show-date-line';
@@ -98,6 +102,7 @@ import type { TicketLinkData } from '@/lib/ticket-utils';
 import type { UserReview, PendingAction } from '@/types/user';
 import type { ShowRanks } from '@/lib/data-show-ranks';
 import LimitedRunBadge from '@/components/show-page/LimitedRunBadge';
+import DotSeparatedLine from '@/components/show-page/DotSeparatedLine';
 import { ShowPageAddToListButton } from '@/components/user/ShowPageUserButtons';
 import { scoreGateArg } from '@/config/scoring';
 import { shouldShowReviewsSyncing } from '../../../scripts/lib/show-page-provisional-state';
@@ -301,6 +306,7 @@ function Inner({
   const criticReviewsForBar = show.criticScore?.reviews ?? [];
   const tier = score !== null ? getScoreTier(score, getTierMarket(show)) : null;
   const isClosed = show.status === 'closed';
+  const watchlistLabel = getWatchlistCtaLabel({ onWatchlist, hasRating: hasRating || (isClosed && !!localRating), isClosed });
   const isPreviews = show.status === 'previews' || show.status === 'upcoming';
   // Not opened yet and no reviews (BRO-7426). The hero puts a one-line review
   // status in the title column instead of the centered "Awaiting reviews" box,
@@ -441,7 +447,7 @@ function Inner({
         // fails on the duplicate): saved is saved.
         const saved = await getWatchlist(true).then(l => l.some(w => w.show_id === show.id), () => false);
         if (saved) already();
-        else showToast?.('Couldn’t add to To See. Tap Want to See to try again.', 'error');
+        else showToast?.('Couldn’t add to To See. Please try again.', 'error');
       }
     })();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -473,6 +479,7 @@ function Inner({
   // open with the typed note intact when this rejects. So on the authed path we
   // THROW on failure (no swallow, no close-in-finally) and let a resolved promise
   // signal success — the editor then calls onSaved to close.
+  const pendingInsertIdRef = useRef<{ key: string; id: string } | null>(null);
   const handleSaveReview = useCallback(async (data: RatingEditorSaveData): Promise<void | 'auth-gated' | 'saved-local'> => {
     if (!user) {
       if (authLoading) {
@@ -519,21 +526,29 @@ function Inner({
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
       showToast?.(<>Updated in <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
     } else {
-      const { data: inserted, error } = await supabaseRestInsert<{ id?: string }>('reviews', {
-        user_id: user.id,
-        show_id: show.id,
+      // One id per save, kept across Retry: a retry after a lost reply hits the
+      // primary key instead of adding a second copy (BRO-9790, app parity).
+      const fields = {
         rating: data.rating,
         review_text: data.reviewText || null,
         date_seen: data.dateSeen || null,
         ...data.showtimeSeat,
+      };
+      const saved = await saveNewReview({
+        userId: user.id,
+        showId: show.id,
+        insertId: insertIdFor(pendingInsertIdRef, show.id, fields),
+        fields,
       });
-      if (error) throw new Error(error.message);
+      if (saved.error) throw new Error(saved.error.message);
+      pendingInsertIdRef.current = null;
+      const inserted = { id: saved.id };
       showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
       // Photos staged on a brand-new rating (BRO-6963, app parity): the review
       // exists now, so upload them. The rating is already saved, so a failed
       // photo is a toast, never a failed save.
       if (data.photos?.length) {
-        const newReviewId = inserted?.id;
+        const savedReviewId = inserted?.id;
         let failed = 0;
         // Loaded only when a photo was staged, so the upload pipeline stays out of first-load JS (BRO-7486).
         // The review row already exists, so a failed chunk load must not throw out of the save
@@ -541,10 +556,10 @@ function Inner({
         let photos: typeof import('@/lib/review-photos') | null = null;
         try { photos = await import('@/lib/review-photos'); } catch { photos = null; }
         for (const file of data.photos) {
-          if (!newReviewId || !photos) { failed++; continue; }
-          try { await photos.uploadReviewPhoto({ userId: user.id, reviewId: newReviewId, photoId: newPhotoId(), file }); } catch { failed++; }
+          if (!savedReviewId || !photos) { failed++; continue; }
+          try { await photos.uploadReviewPhoto({ userId: user.id, reviewId: savedReviewId, photoId: newPhotoId(), file }); } catch { failed++; }
         }
-        if (newReviewId && photos) photos.emitReviewPhotosChanged(newReviewId);
+        if (savedReviewId && photos) photos.emitReviewPhotosChanged(savedReviewId);
         if (failed) showToast?.(`${failed === 1 ? 'A photo' : `${failed} photos`} didn’t upload. Add ${failed === 1 ? 'it' : 'them'} from your entry in My Ratings & Reviews.`, 'error');
       }
       // Watchlist = shows you WANT to see. Rating a show means you've seen it,
@@ -694,10 +709,10 @@ function Inner({
         </div>
         <div className={`flex-1 min-w-0 space-y-1.5`}>
           <HeroPillRow status={show.status}>
-            <FormatPill type={show.type} />
+            {isNonTheatricalGenre(show.genre) ? <GenrePill genre={show.genre} /> : <FormatPill type={show.type} />}
             {show.isRevival && <ProductionPill isRevival />}
-            {show.limitedRun && <LimitedRunBadge />}
-            {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />}
+            <LimitedRunBadge show={show} />
+            {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOperaShow(show)} ukTour={isUkTour(show)} />}
           </HeroPillRow>
           <h1 className="text-2xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
             {show.title}
@@ -710,9 +725,9 @@ function Inner({
           <div className="text-sm text-gray-400 space-y-0.5 pt-0.5" data-testid="show-meta-line">
             <p>
               {venueLink ? (
-                <Link href={venueLink} className="text-gray-300 underline underline-offset-2 decoration-white/10 hover:text-brand transition-colors">
+                <LateLink href={venueLink} className="text-gray-300 underline underline-offset-2 decoration-white/10 hover:text-brand transition-colors">
                   {show.venue}
-                </Link>
+                </LateLink>
               ) : (
                 <span className="text-gray-300">{show.venue || 'Theater to be announced'}</span>
               )}
@@ -836,23 +851,24 @@ function Inner({
         // Phones never get an auto-width column: rows are two equal columns, and "Log another
         // viewing" (too long for half a phone row at 14px) takes its own full-width row, so every
         // label fits (reviewer caught the overflow, 2026-11-10).
-        <div className={`grid gap-2 ${showRateButton
+        // A closed show they already rated has no watchlist button, so it drops that column (BRO-9795).
+        <div className={`grid gap-2 ${!watchlistLabel ? (isAuthenticated ? 'grid-cols-1 sm:grid-cols-[1fr_auto]' : 'grid-cols-1') : showRateButton
           ? (isAuthenticated
               ? 'grid-cols-2 sm:grid-cols-[1fr_1fr_auto]'
               : (showMobileStars ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'))
           : (isAuthenticated ? 'grid-cols-2 sm:grid-cols-[1fr_auto]' : 'grid-cols-1')}`}>
-          <WantToSeeButton
-            label={getWatchlistCtaLabel({ onWatchlist, hasRating, isClosed })}
+          {watchlistLabel && <WantToSeeButton
+            label={watchlistLabel}
             onWatchlist={onWatchlist}
             onClick={handleWantToSee}
             extraClass={!isAuthenticated && showRateButton && hasRating ? 'col-span-2 sm:col-span-1' : ''}
-          />
+          />}
           {showRateButton && (
           <RateItButton
             label={!hasRating ? 'Rate it' : 'Log another viewing'}
             onClick={handleRateIt}
             hideOnPhone={showMobileStars}
-            extraClass={hasRating ? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''}
+            extraClass={hasRating && watchlistLabel ? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''}
             buttonRef={rateBtnRef}
             handlers={preloadHandlers}
           />
@@ -866,7 +882,7 @@ function Inner({
             // "Seen it" (log a viewing, no stars) lives here now, not as a link on the card (owner pick "A", 2026-12-10).
             // Hidden while the rating panel is open: reopening it would drop an unsaved edit.
             seenIt={showRateButton && !ratePanelOpen ? { seen: hasRating, onClick: handleRateIt } : undefined}
-            wantToSee={{ on: onWatchlist, onClick: handleWantToSee, label: getWatchlistCtaLabel({ onWatchlist, hasRating, isClosed }) }}
+            wantToSee={watchlistLabel ? { on: onWatchlist, onClick: handleWantToSee, label: watchlistLabel } : undefined}
           /></LazyChunkBoundary>}
         </div>
       )}
@@ -874,7 +890,8 @@ function Inner({
       {/* Your plans — date + showtime for a watchlisted show, edited in a
           sheet. Replaced the caption's date link and 10px Matinee / Evening /
           Custom chips (owner, 2026-10-03: "tiny and unprofessional"). */}
-      {userFeaturesEnabled && onWatchlist && watchlistEntry && (
+      {/* A closed show never asks "When are you going?"; a date already saved still shows (BRO-9795). */}
+      {userFeaturesEnabled && onWatchlist && watchlistEntry && (!isClosed || watchlistDate) && (
         <WatchlistPlanCard
           showId={show.id}
           showTitle={show.title}
@@ -1028,15 +1045,7 @@ function DateLine({ show, tourReviewYears }: { show: ComputedShowWithReviews<Pic
   // The duration segment reads today's date ("Just opened" -> "1 month"), and the
   // cached page can be a day behind the viewer: keep the server text (BRO-5419).
   return (
-    <p className={dateClass} suppressHydrationWarning>
-      {segments.map((seg, i) => (
-        <React.Fragment key={i}>
-          {i > 0 ? ' · ' : ''}
-          {/* Each segment stays on one line so a date never splits ("Closes Jan 3," / "2027"). */}
-          <span className={`whitespace-nowrap${seg.emphasize ? ' text-amber-400' : ''}`}>{seg.text}</span>
-        </React.Fragment>
-      ))}
-    </p>
+    <DotSeparatedLine className={dateClass} parts={segments.map(seg => ({ text: seg.text, className: seg.emphasize ? 'text-amber-400' : undefined }))} />
   );
 }
 

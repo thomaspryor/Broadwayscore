@@ -27,7 +27,8 @@ const SECONDARY_FEED_HOSTS = {
   'theater-scene': ['theaterscene.com', 'theaterscene.org'], // BRO-7435: .net, .com and .org all carry reviews
   culturesauce: ['culturesauce.com'], // BRO-9595: reviews and the live wp-json are on .com (414 of 416 corpus rows); .net 301s and its API answers 429
 };
-const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return null; } };
+// A Google News feed (BRO-8126) is a search: the host that must match is the one in its site: term.
+const host = (u) => { try { const x = new URL(u); return (x.hostname === 'news.google.com' ? (/\bsite:([^/\s]+)/.exec(x.searchParams.get('q') || '') || [])[1] || x.hostname : x.hostname).replace(/^www\./, ''); } catch { return null; } };
 
 function sourceUrls() {
   const out = [];

@@ -11,6 +11,7 @@
  *
  * Requires: SCRAPINGBEE_API_KEY in environment (or .env file)
  */
+require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');
 const path = require('path');

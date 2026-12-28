@@ -159,8 +159,7 @@ test('rewrite works on raw lines: code fences and inline code survive; placehold
 test('the digest and email stop telling the owner a false thing and drop "tell Claude"', () => {
   const issues = [{ identifier: 'BRO-6111', title: 'DECISION NEEDED: Cut over?', description: B6111, priority: 3, url: 'u', createdAt: '2026-10-24T11:00:00Z' }];
   const { description } = formatEmail(planNotification(findOwnerDecisions(issues), []));
-  assert.match(description, /comment on it with just the letter/);
-  assert.match(description, /Twice a day/);
+  assert.match(description, /one-tap question in the project chat/);
   assert.doesNotMatch(description, /claude/i);
   const src = require('fs').readFileSync(new URL('../../scripts/lib/autonomous-email-render.js', import.meta.url), 'utf8');
   // BRO-9074: the digest now sends the owner to a Claude chat to answer, never to a Linear comment.
@@ -605,4 +604,12 @@ test('BRO-7876 ship-check: a lowercase pronoun or article never names an option 
   // A real option letter on an approval card still stops it, and the verdict is final (no re-judge).
   const named = reply.parseApprovalReply('sounds good, go with b', { grayVerdict: () => 'approve' });
   assert.deepEqual([named.kind, named.gray], ['unclear', undefined]);
+});
+
+test('BRO-9883: an answered iPhone-app card goes to the workers, not needs-session', async () => {
+  const { main } = require('../../scripts/linear-decision-reply-drain.js');
+  const cards = { 'BRO-6110': issue(B6110_OPEN, [c('A', '19:01')], { id: 'u1', identifier: 'BRO-6110', title: 'App parity (BRO-1): bring "x" to the iPhone app' }) };
+  const linear = { listOpenIssuesWithDescriptions: async () => Object.values(cards), getIssue: async (id) => cards[id] };
+  const dry = await main([], { linear, now: () => new Date('2026-10-24T20:00:00Z') });
+  assert.deepEqual(dry.dispatch, ['BRO-6110']);
 });

@@ -1,0 +1,898 @@
+{
+  "issueNumber": "bro-10035-f",
+  "planId": "8185fb82-032b-416d-abed-56d8a9079bf5",
+  "status": "applied",
+  "createdAt": "2026-12-27T01:49:49.125Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: add 23 earlier runs as their own pages and move the reviews already held onto them",
+    "steps": [
+      "BRO-10035: earlier run at Orange Tree Theatre, 2023-05-04 to 2023-06-17.",
+      "BRO-10035: earlier run at Shakespeare's Globe, 2023-08-30 to 2023-10-29.",
+      "BRO-10035: earlier run at Hampstead Theatre, 2023-12-12 to 2024-01-27.",
+      "BRO-10035: earlier run at Upstairs at the Gatehouse, 2023-12-15 to 2024-01-14.",
+      "BRO-10035: earlier run at Sam Wanamaker Playhouse, 2024-02-29 to 2024-04-14.",
+      "BRO-10035: earlier run at Jermyn Street Theatre, 2024-03-05 to 2024-04-06.",
+      "BRO-10035: earlier run at Park Theatre, 2024-03-14 to 2024-03-30.",
+      "BRO-10035: earlier run at Lyric Hammersmith, 2024-03-20 to 2024-04-13.",
+      "BRO-10035: earlier run at Marylebone Theatre, 2024-05-08 to 2024-06-15.",
+      "BRO-10035: earlier run at Hampstead Theatre, 2024-05-13 to 2024-06-15.",
+      "BRO-10035: earlier run at Shakespeare's Globe, 2024-05-21 to 2024-08-03.",
+      "BRO-10035: run at Riverside Studios, 2024-05-29 to 2024-06-30.",
+      "BRO-10035: earlier run at Southwark Playhouse Borough, 2024-09-11 to 2024-10-05.",
+      "BRO-10035: earlier run at Lyric Hammersmith, 2025-03-04 to 2025-03-29.",
+      "BRO-10035: earlier run at Shakespeare's Globe, 2025-05-21 to 2025-07-12.",
+      "BRO-10035: earlier run at The Coronet Theatre, 2025-06-18 to 2025-06-21.",
+      "BRO-10035: earlier run at Orange Tree Theatre, 2025-12-05 to 2026-01-24.",
+      "BRO-10035: run at Underbelly Boulevard, 2026-10-14 to 2026-11-01.",
+      "BRO-10035: earlier run at Minetta Lane Theatre, 2008-02-25 to 2008-07-20.",
+      "BRO-10035: earlier run at Delacorte Theater, 2008-06-17 to 2008-06-29.",
+      "BRO-10035: earlier run at New York City Center, 2009-03-26 to 2009-03-29.",
+      "BRO-10035: earlier run at Delacorte Theater, 2010-06-30 to 2010-08-01.",
+      "BRO-10035: earlier run at New York Theatre Workshop, 2010-09-21 to 2010-10-31.",
+      "BRO-10035: move 176 held reviews onto the 23 runs they review."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Orange Tree Theatre, 2023-05-04 to 2023-06-17.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-circle-off-west-end-2023",
+          "title": "The Circle",
+          "slug": "the-circle-off-west-end-2023",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2023-04-29",
+          "openingDate": "2023-05-04",
+          "closingDate": "2023-06-17",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2023/5/5672-the-circle",
+            "https://www.whatsonstage.com/news/the-circle-at-orange-tree-theatre-review-an-exceptional-cast-of-stage-stalwarts-in-action_58895/"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Shakespeare's Globe, 2023-08-30 to 2023-10-29.",
+        "inheritReviews": false,
+        "show": {
+          "id": "as-you-like-it-off-west-end-2023",
+          "title": "As You Like It",
+          "slug": "as-you-like-it-off-west-end-2023",
+          "venue": "Shakespeare's Globe",
+          "previewsStartDate": "2023-08-18",
+          "openingDate": "2023-08-30",
+          "closingDate": "2023-10-29",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2023/8/3913-as-you-like-it",
+            "https://www.whatsonstage.com/news/as-you-like-it-at-shakespeares-globe-review_1521637/",
+            "http://theartsdesk.com/theatre/you-it-shakespeares-globe-review-vibrant-ebullient-fun-forest-where-anything-goes"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Hampstead Theatre, 2023-12-12 to 2024-01-27.",
+        "inheritReviews": false,
+        "show": {
+          "id": "rock-n-roll-off-west-end-2023",
+          "title": "Rock 'n' Roll",
+          "slug": "rock-n-roll-off-west-end-2023",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2023-12-06",
+          "openingDate": "2023-12-12",
+          "closingDate": "2024-01-27",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2023/12/5998-rock-n-roll",
+            "https://www.whatsonstage.com/news/rock-n-roll-at-hampstead-theatre-review_1558239/",
+            "https://www.theguardian.com/stage/2023/dec/13/rocknroll-review-tom-stoppard-hampstead-theatre-london"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Upstairs at the Gatehouse, 2023-12-15 to 2024-01-14.",
+        "inheritReviews": false,
+        "show": {
+          "id": "youre-a-good-man-charlie-brown-off-west-end-2023",
+          "title": "You're a Good Man, Charlie Brown",
+          "slug": "youre-a-good-man-charlie-brown-off-west-end-2023",
+          "venue": "Upstairs at the Gatehouse",
+          "previewsStartDate": "2023-12-14",
+          "openingDate": "2023-12-15",
+          "closingDate": "2024-01-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2023/12/9212-you-re-a-good-man-charlie",
+            "https://www.whatsonstage.com/news/upstairs-at-the-gatehouse-to-stage-youre-a-good-man-charlie-brown_1527723/"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Sam Wanamaker Playhouse, 2024-02-29 to 2024-04-14.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-duchess-of-malfi-off-west-end-2024",
+          "title": "The Duchess of Malfi",
+          "slug": "the-duchess-of-malfi-off-west-end-2024",
+          "venue": "Sam Wanamaker Playhouse",
+          "openingDate": "2024-02-29",
+          "closingDate": "2024-04-14",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/news/the-duchess-of-malfi-at-the-sam-wanamaker-playhouse-at-shakespeares-globe-review_1580531/",
+            "https://www.theguardian.com/stage/2024/mar/01/the-duchess-of-malfi-review-sam-wanamaker-playhouse-london",
+            "https://www.thetimes.co.uk/article/the-duchess-of-malfi-review-thrilling-funny-and-moving-b35qj0h7r"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Jermyn Street Theatre, 2024-03-05 to 2024-04-06.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-lonely-londoners-off-west-end-2024",
+          "title": "The Lonely Londoners",
+          "slug": "the-lonely-londoners-off-west-end-2024",
+          "venue": "Jermyn Street Theatre",
+          "openingDate": "2024-03-05",
+          "closingDate": "2024-04-06",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.thetimes.co.uk/article/the-lonely-londoners-review-jermyn-street-theatre-london-sbh6kqjkx",
+            "https://www.telegraph.co.uk/theatre/what-to-see/the-lonely-londoners-jermyn-street-theatre-review/",
+            "https://www.standard.co.uk/culture/theatre/the-lonely-londoners-jermyn-street-theatre-review-roy-williams-windrush-b1143437.html",
+            "https://theartsdesk.com/theatre/lonely-londoners-jermyn-street-theatre-review-evocative-portrait-migrant-experience"
+          ],
+          "season": "2023-2024"
+        },
+        "crossLinkFrom": "the-lonely-londoners-off-west-end-2025"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Park Theatre, 2024-03-14 to 2024-03-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "hide-and-seek-off-west-end-2024",
+          "title": "Hide and Seek",
+          "slug": "hide-and-seek-off-west-end-2024",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2024-03-12",
+          "openingDate": "2024-03-14",
+          "closingDate": "2024-03-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2024/3/12160-hide-and-seek",
+            "https://www.whatsonstage.com/news/park-theatre-announces-new-season-including-celebrity-heavy-whodunnit-the-forsyte-saga-and-marilyn-monroe-drama_1542186/"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Lyric Hammersmith, 2024-03-20 to 2024-04-13.",
+        "inheritReviews": false,
+        "show": {
+          "id": "faith-healer-off-west-end-2024",
+          "title": "Faith Healer",
+          "slug": "faith-healer-off-west-end-2024",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2024-03-14",
+          "openingDate": "2024-03-20",
+          "closingDate": "2024-04-13",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/news/lyric-hammersmith-theatre-reveals-cast-of-faith-healer-revival_1563223/",
+            "https://www.theguardian.com/stage/2024/mar/21/faith-healer-review-brian-friel-lyric-hammersmith",
+            "https://www.timeout.com/london/theatre/faith-healer-2-review"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Marylebone Theatre, 2024-05-08 to 2024-06-15.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-government-inspector-off-west-end-2024",
+          "title": "The Government Inspector",
+          "slug": "the-government-inspector-off-west-end-2024",
+          "venue": "Marylebone Theatre",
+          "previewsStartDate": "2024-05-03",
+          "openingDate": "2024-05-08",
+          "closingDate": "2024-06-15",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2024/5/18406-the-government-inspector",
+            "https://www.whatsonstage.com/news/the-government-inspector-at-marylebone-theatre-review_1599088/"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Hampstead Theatre, 2024-05-13 to 2024-06-15.",
+        "inheritReviews": false,
+        "show": {
+          "id": "between-riverside-and-crazy-off-west-end-2024",
+          "title": "Between Riverside and Crazy",
+          "slug": "between-riverside-and-crazy-off-west-end-2024",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2024-05-03",
+          "openingDate": "2024-05-13",
+          "closingDate": "2024-06-15",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2024/5/13580-between-riverside-and-crazy",
+            "https://www.thetimes.co.uk/article/between-riverside-and-crazy-review-overstuffed-play-goes-for-easy-laughs-v09q7wbhq",
+            "https://www.timeout.com/london/theatre/between-riverside-and-crazy-review",
+            "https://www.telegraph.co.uk/theatre/what-to-see/between-riverside-and-crazy-hampstead-review-danny-sapani/"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Shakespeare's Globe, 2024-05-21 to 2024-08-03.",
+        "inheritReviews": false,
+        "show": {
+          "id": "richard-iii-off-west-end-2024",
+          "title": "Richard III",
+          "slug": "richard-iii-off-west-end-2024",
+          "venue": "Shakespeare's Globe",
+          "previewsStartDate": "2024-05-09",
+          "openingDate": "2024-05-21",
+          "closingDate": "2024-08-03",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theguardian.com/stage/article/2024/may/21/richard-iii-review-a-fast-paced-study-of-toxic-masculinity-with-an-almost-entirely-female-cast",
+            "https://www.thetimes.co.uk/article/richard-iii-review-michelle-terry-shakespeares-globe-theatre-london-5vvtgw98j",
+            "https://www.timeout.com/london/theatre/richard-iii-34-review",
+            "https://www.standard.co.uk/culture/theatre/richard-iii-globe-shakespeare-theatre-all-female-gender-fluid-review-b1159407.html"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: run at Riverside Studios, 2024-05-29 to 2024-06-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "hamlet-off-west-end-2024",
+          "title": "Hamlet",
+          "slug": "hamlet-off-west-end-2024",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2024-05-23",
+          "openingDate": "2024-05-29",
+          "closingDate": "2024-06-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/news/eddie-izzard-bringing-solo-hamlet-to-london-after-new-york_1587139",
+            "https://www.londonboxoffice.co.uk/news/post/eddie-izzard-hamlet-london"
+          ],
+          "season": "2023-2024"
+        },
+        "priorRunOf": "hamlet-greenwich-house-off-broadway-2024"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Southwark Playhouse Borough, 2024-09-11 to 2024-10-05.",
+        "inheritReviews": false,
+        "show": {
+          "id": "julius-caesar-off-west-end-2024",
+          "title": "Julius Caesar",
+          "slug": "julius-caesar-off-west-end-2024",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2024-09-06",
+          "openingDate": "2024-09-11",
+          "closingDate": "2024-10-05",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2024/9/19481-julius-caesar"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Lyric Hammersmith, 2025-03-04 to 2025-03-29.",
+        "inheritReviews": false,
+        "show": {
+          "id": "macbeth-off-west-end-2025",
+          "title": "Macbeth",
+          "slug": "macbeth-off-west-end-2025",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2025-02-28",
+          "openingDate": "2025-03-04",
+          "closingDate": "2025-03-29",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2025/3/19015-macbeth",
+            "https://www.whatsonstage.com/news/new-pop-musical-retelling-macbeth-to-receive-world-premiere_1668558/",
+            "https://www.whatsonstage.com/news/macbeth-with-david-tennant-and-cush-jumbo-to-stream-worldwide_1669792/"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Shakespeare's Globe, 2025-05-21 to 2025-07-12.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-crucible-off-west-end-2025",
+          "title": "The Crucible",
+          "slug": "the-crucible-off-west-end-2025",
+          "venue": "Shakespeare's Globe",
+          "previewsStartDate": "2025-05-08",
+          "openingDate": "2025-05-21",
+          "closingDate": "2025-07-12",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2025/5/34118-the-crucible",
+            "https://www.theguardian.com/stage/2025/may/22/the-crucible-review-miller-revival-shakespeare-s-globe",
+            "https://www.thetimes.com/culture/theatre-dance/article/the-crucible-review-a-stolid-no-frills-revival-at-the-globe-9j2gg9vfh",
+            "https://www.standard.co.uk/culture/theatre/the-crucible-shakespeare-s-globe-review-b1229243.html"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at The Coronet Theatre, 2025-06-18 to 2025-06-21.",
+        "inheritReviews": false,
+        "show": {
+          "id": "medea-off-west-end-2025",
+          "title": "Medea",
+          "slug": "medea-off-west-end-2025",
+          "venue": "The Coronet Theatre",
+          "openingDate": "2025-06-18",
+          "closingDate": "2025-06-21",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2025/6/36325-medea",
+            "https://theatreweekly.com/medea-uk-premiere-at-the-coronet-theatre-reimagines-euripides-through-a-japanese-lens/"
+          ],
+          "season": "2025-2026"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Orange Tree Theatre, 2025-12-05 to 2026-01-24.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-rivals-off-west-end-2025",
+          "title": "The Rivals",
+          "slug": "the-rivals-off-west-end-2025",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2025-11-29",
+          "openingDate": "2025-12-05",
+          "closingDate": "2026-01-24",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2026/1/36683-the-rivals",
+            "https://www.whatsonstage.com/news/the-rivals-at-the-orange-tree-theatre-and-on-tour-review_1707798/",
+            "https://www.whatsonstage.com/news/cast-set-for-the-rivals-revival-at-the-orange-tree-and-on-tour_1697528/"
+          ],
+          "season": "2025-2026"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: run at Underbelly Boulevard, 2026-10-14 to 2026-11-01.",
+        "inheritReviews": false,
+        "show": {
+          "id": "heated-rivalry-the-unauthorized-musical-parody-off-west-end-2026",
+          "title": "Heated Rivalry: The Unauthorized Musical Parody",
+          "slug": "heated-rivalry-the-unauthorized-musical-parody-off-west-end-2026",
+          "venue": "Underbelly Boulevard",
+          "previewsStartDate": "2026-10-07",
+          "openingDate": "2026-10-14",
+          "closingDate": "2026-11-01",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://underbelly.co.uk/heated-rivalry-the-unauthorized-musical-parody-announces-london-transfer-to-underbelly-soho/"
+          ],
+          "season": "2026-2027"
+        },
+        "priorRunOf": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Minetta Lane Theatre, 2008-02-25 to 2008-07-20.",
+        "inheritReviews": false,
+        "show": {
+          "id": "adding-machine-off-broadway-2008",
+          "title": "Adding Machine",
+          "slug": "adding-machine-off-broadway-2008",
+          "venue": "Minetta Lane Theatre",
+          "previewsStartDate": "2008-02-08",
+          "openingDate": "2008-02-25",
+          "closingDate": "2008-07-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://theater2.nytimes.com/2008/02/26/theater/reviews/26machine.html",
+            "http://www.variety.com/review/VE1117936307.html?categoryid=33&cs=1",
+            "http://www.theatermania.com/off-broadway/news/02-2008/adding-machine_12964.html",
+            "http://www.midwestside.com/stageandcinema.com/addingmachine.html",
+            "https://playbill.com/article/adding-machine-to-close-july-20-com-151287"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Delacorte Theater, 2008-06-17 to 2008-06-29.",
+        "inheritReviews": false,
+        "show": {
+          "id": "hamlet-off-broadway-2008",
+          "title": "Hamlet",
+          "slug": "hamlet-off-broadway-2008",
+          "venue": "Delacorte Theater",
+          "previewsStartDate": "2008-05-27",
+          "openingDate": "2008-06-17",
+          "closingDate": "2008-06-29",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://theater.nytimes.com/2008/06/18/theater/reviews/18hamlet.html?scp=1&sq=Whips%20and%20Scorns%20of%20Time,%20Stinging%20All%20They%20Touch&st=cse",
+            "http://www.variety.com/review/VE1117937438.html?categoryid=33&cs=1",
+            "http://nymag.com/arts/theater/reviews/47977/",
+            "http://www.talkinbroadway.com/ob/06_17_08.html",
+            "https://playbill.com/article/the-plays-the-thing-hamlet-opens-at-the-delacorte-june-17-com-138449"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center, 2009-03-26 to 2009-03-29.",
+        "inheritReviews": false,
+        "show": {
+          "id": "finians-rainbow-off-broadway-2009",
+          "title": "Finian's Rainbow",
+          "slug": "finians-rainbow-off-broadway-2009",
+          "venue": "New York City Center",
+          "openingDate": "2009-03-26",
+          "closingDate": "2009-03-29",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://theater2.nytimes.com/2009/03/28/theater/reviews/28fini.html",
+            "http://www.variety.com/review/VE1117939949.html?categoryid=33&cs=1",
+            "http://www.theatermania.com/off-broadway/reviews/03-2009/finians-rainbow_18284.html",
+            "https://www.broadwayworld.com/article/Norton-Baldwin-and-Jackson-to-Star-in-Encores-Finians-Rainbow-March-2629-20090226"
+          ]
+        },
+        "crossLinkFrom": "finians-rainbow-2009"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Delacorte Theater, 2010-06-30 to 2010-08-01.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-merchant-of-venice-off-broadway-2010",
+          "title": "The Merchant of Venice",
+          "slug": "the-merchant-of-venice-off-broadway-2010",
+          "venue": "Delacorte Theater",
+          "previewsStartDate": "2010-06-09",
+          "openingDate": "2010-06-30",
+          "closingDate": "2010-08-01",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/the-merchant-of-venice_28379/",
+            "https://www.theatermania.com/news/photo-flash-al-pacino-hamish-linklater-jesse-l-martin-lily-rabe-rehearse-merchant-of-venice_27338/",
+            "http://theater.nytimes.com/2010/07/01/theater/reviews/01merchant.html?pagewanted=1&th&emc=th",
+            "http://www.variety.com/review/VE1117943106.html?categoryId=33&ref=vertlegit&cs=1"
+          ]
+        },
+        "crossLinkFrom": "the-merchant-of-venice-2010"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York Theatre Workshop, 2010-09-21 to 2010-10-31.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-little-foxes-off-broadway-2010",
+          "title": "The Little Foxes",
+          "slug": "the-little-foxes-off-broadway-2010",
+          "venue": "New York Theatre Workshop",
+          "previewsStartDate": "2010-09-10",
+          "openingDate": "2010-09-21",
+          "closingDate": "2010-10-31",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/photo-flash-ivo-van-hove-elizabeth-marvel-christopher-evan-welch-et-al-attend-first-rehearsal-for-the-little-foxes_29575/",
+            "http://theater.nytimes.com/2010/09/22/theater/reviews/22foxes.html?ref=theater&pagewanted=1",
+            "http://www.theatermania.com/off-broadway/reviews/09-2010/the-little-foxes_30554.html"
+          ]
+        }
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10035: move 176 held reviews onto the 23 runs they review.",
+        "script": "rehome-listed-reviews.js",
+        "args": "data/orphan-production-specs/bro-10035-5.json --apply --expect=176"
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T11:08:39.501Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-circle-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added as-you-like-it-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rock-n-roll-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added youre-a-good-man-charlie-brown-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-duchess-of-malfi-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-lonely-londoners-off-west-end-2024 (priorRuns link on the-lonely-londoners-off-west-end-2025)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hide-and-seek-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added faith-healer-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-government-inspector-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added between-riverside-and-crazy-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added richard-iii-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-off-west-end-2024 (priorRuns -> hamlet-greenwich-house-off-broadway-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added julius-caesar-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added macbeth-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-crucible-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added medea-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-rivals-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heated-rivalry-the-unauthorized-musical-parody-off-west-end-2026 (priorRuns -> heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added adding-machine-off-broadway-2008"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-off-broadway-2008"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added finians-rainbow-off-broadway-2009 (priorRuns link on finians-rainbow-2009)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-merchant-of-venice-off-broadway-2010 (priorRuns link on the-merchant-of-venice-2010)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-little-foxes-off-broadway-2010"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}

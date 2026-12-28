@@ -173,7 +173,7 @@ function assessDelegations(issues, nowMs = Date.now()) {
       blocked.map((v) => v.identifier).join(', ') + ')');
   }
   const alarm = clauses.length
-    ? `Linear agents: ${clauses.join('; ')}. The board shows these as assigned. Reply in the issue thread to restart one.`
+    ? `Linear agents: ${clauses.join('; ')}. The board shows these as assigned. Ask in the project chat to restart one.`
     : null;
 
   return { verdicts, alarm };

@@ -7,6 +7,7 @@ import { toSlimAwardScore } from '@/lib/award-notable-win';
 import { SortableAwardScoreTable } from '@/components/SortableAwardScoreTable';
 import { featureFlags } from '@/config/feature-flags';
 import { generateBreadcrumbSchema, BASE_URL, TONY_OG_IMAGE } from '@/lib/seo';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // tonySeason in awards.json is stored in short format "YYYY-YY" which
 // matches the URL slug directly — no conversion needed.
@@ -88,7 +89,7 @@ export default async function AwardScoreSeasonPage(props: { params: Promise<{ se
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }}
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">

@@ -12,8 +12,7 @@ import AppPromoStrip from '@/components/AppPromoStrip';
 import { APP_STORE_META_CONTENT } from '@/config/app-store';
 import { generateOrganizationSchema, generateWebSiteSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { siteRobots } from '@/lib/indexable-deploy';
-import { getSiteStats, getMarketStats, getUkRegionalShows, getAuRegionalShows } from '@/lib/data-core';
-import { getEffectiveMarket, type EffectiveMarket } from '@/lib/show-market';
+import { getSiteStats, getMarketStats, getNavShowMarkets } from '@/lib/site-shell';
 import { ShowMarketProvider } from '@/hooks/useCurrentMarket';
 import MarketNav from '@/components/MarketNav';
 import AnalyticsWrapper from '@/components/AnalyticsWrapper';
@@ -26,6 +25,7 @@ import HeaderUserIcon from '@/components/HeaderUserIcon';
 import HeaderSecondaryMarketLink from '@/components/HeaderSecondaryMarketLink';
 import { ADSENSE_CLIENT } from '@/lib/ads';
 import { MONEY_LIST_LINK_CAPTURE_SCRIPT } from '@/lib/money-gate';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // Inter is self-hosted (see the @font-face block at the top of globals.css for
 // why next/font/google was removed). This is the one file the browser needs for
@@ -80,12 +80,7 @@ export default function RootLayout({
 }) {
   const { totalReviews } = getSiteStats();
   const marketStats = getMarketStats();
-  // Only ship the small set whose venue changes its navigation market.
-  const showMarkets: Record<string, EffectiveMarket | 'au-regional'> = Object.fromEntries([
-    ...getUkRegionalShows().map(show => [show.slug, getEffectiveMarket(show)] as const),
-    // Australian productions mark the Australia menu row, not Pre-Broadway (BRO-8411).
-    ...getAuRegionalShows().map(show => [show.slug, 'au-regional'] as const),
-  ]);
+  const showMarkets = getNavShowMarkets();
 
   return (
     // suppressHydrationWarning: the Profitability Scorecard gate's boot script sets
@@ -132,7 +127,7 @@ export default function RootLayout({
         {/* Site-wide structured data */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml([
             generateOrganizationSchema(),
             generateWebSiteSchema(),
           ]) }}

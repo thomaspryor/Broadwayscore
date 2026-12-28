@@ -6,12 +6,14 @@
  * stream (affiliate hardening plan, 2026-08-03).
  *
  * Fetches a deterministic sample of LIVE production show pages and validates
- * every rendered Impact deep link against src/config/affiliate-platforms.json
- * via scripts/lib/affiliate-link-contract.js: correct publisher/campaign/
- * program IDs, u= decodes to a todaytix.com URL whose show ID matches the
- * page's todaytixId in shows.json, and links are present/absent according to
- * show status. This validates what the TS builder actually RENDERED — the
- * only check that catches a deploy-time regression in the real output.
+ * every rendered affiliate anchor (affiliateLink() in src/lib/affiliate-utils.ts) via
+ * scripts/lib/affiliate-link-contract.js: marked with an enabled platform,
+ * pointing at a todaytix.com URL whose show ID matches the page's todaytixId
+ * in shows.json, rel=sponsored nofollow, present/absent according to show
+ * status, and with NO tracking URL in the HTML (BRO-9845). The tracking URL
+ * itself is built at click time: its publisher/campaign/program IDs are
+ * checked by tests/unit/affiliate-anchor.test.mjs, and live breakage by
+ * check-affiliate-health.js's click-to-Impact handoff check.
  *
  * ── CRITICAL SAFETY RULE (plan-review User-Impact finding) ─────────────────
  * This script must NEVER request a pxf.io / evyy.net / sjv.io tracking URL.
@@ -44,7 +46,7 @@ const { hasHelpFlag } = require('./lib/cli-help');
 // hygiene-help-flag-ok: the fetch the auditor flags is inside fetchPage()'s
 // DEFINITION (declared before main for readability) — nothing risky executes
 // at module load; main() checks hasHelpFlag first (line ~196) before any work.
-const { PLATFORMS, validateImpactLink, extractImpactLinks, parseImpactLink } = require('./lib/affiliate-link-contract');
+const { PLATFORMS, extractImpactLinks, extractAffiliateAnchors, extractUnmarkedTicketAnchors } = require('./lib/affiliate-link-contract');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const RESULT_PATH = path.join(REPO_ROOT, 'data', 'audit', 'affiliate-link-probe.json');
@@ -119,58 +121,67 @@ async function fetchPage(url) {
   return { status: res.status, finalUrl: res.url, html: res.ok ? await res.text() : '' };
 }
 
+function isTodayTixUrl(href) {
+  try {
+    return /(^|\.)todaytix\.com$/i.test(new URL(href).hostname);
+  } catch {
+    return false;
+  }
+}
+
 function checkPage(page, html) {
   const problems = [];
-  const links = extractImpactLinks(html);
-  let clientOnly = false;
-  if (page.expectLinks && links.length === 0) {
-    // The primary "Get Tickets" CTA is CLIENT-rendered (TicketButtonsAB
-    // returns null until PostHog flags load), so static HTML only carries
-    // pxf.io links when the ShowtimesCard has showtime data. A page with the
-    // raw todaytix.com URL present still builds its affiliate link in the
-    // browser — that's healthy (verified live on
-    // a-walk-on-the-moon-off-broadway, 2026-08-03). Only a page with NO
-    // TodayTix reference at all has actually lost its ticket data.
-    if (/todaytix\.com/.test(html)) {
-      clientOnly = true;
-    } else {
-      problems.push('open TodayTix-linked show renders no Impact links AND no todaytix.com reference — ticket data missing from page');
-    }
+  // Tracking URLs belong on the anchor only once a person interacts with it.
+  // One in the HTML is an open invitation to crawlers, which opened them by the
+  // hundred and swamped Impact's click count (BRO-9845).
+  const exposed = extractImpactLinks(html);
+  if (exposed.length) {
+    problems.push(`${exposed.length} tracking URL(s) exposed in the page HTML; render affiliateLink()'s plain URL (${exposed[0].slice(0, 120)})`);
   }
-  if (!page.expectLinks && links.length > 0) {
-    problems.push(`${page.status} show still renders ${links.length} Impact affiliate link(s)`);
+  const unmarked = extractUnmarkedTicketAnchors(html);
+  if (unmarked.length) {
+    problems.push(`${unmarked.length} TodayTix ticket link(s) bypass affiliateLink(), so clicks earn nothing and go uncounted (${unmarked[0].slice(0, 120)})`);
+  }
+  const anchors = extractAffiliateAnchors(html);
+  if (page.expectLinks && anchors.length === 0) {
+    // Ticket buttons are server-rendered, so none in the HTML is a real loss.
+    // Say which kind: the button, or the data behind it.
+    problems.push(/todaytix\.com/.test(html)
+      ? 'open TodayTix-linked show renders no affiliate ticket button, though its TodayTix data is on the page'
+      : 'open TodayTix-linked show renders no affiliate links AND no todaytix.com reference — ticket data missing from page');
+  }
+  if (!page.expectLinks && anchors.length > 0) {
+    problems.push(`${page.status} show still renders ${anchors.length} affiliate link(s)`);
   }
   const destinations = [];
-  for (const link of links) {
-    const parsed = parseImpactLink(link);
-    // Identify which configured platform this link claims to be, by campaign id.
-    const platformName = Object.entries(PLATFORMS).find(
-      ([, cfg]) => cfg.type === 'impact' && cfg.impactCampaignId === (parsed && parsed.campaignId)
-    )?.[0];
-    if (!platformName) {
-      problems.push(`link with unknown campaignId ${(parsed && parsed.campaignId) || '?'}: ${link.slice(0, 120)}`);
+  for (const { platform, href, rel } of anchors) {
+    if (!PLATFORMS[platform]?.enabled) {
+      problems.push(`link marked with unknown or disabled platform "${platform}": ${href.slice(0, 120)}`);
       continue;
     }
-    const check = validateImpactLink(link, platformName);
-    if (!check.ok) {
-      problems.push(`${platformName}: ${check.problems.join('; ')} (${link.slice(0, 120)})`);
+    if (!/\bsponsored\b/.test(rel) || !/\bnofollow\b/.test(rel)) {
+      problems.push(`${platform}: rel is missing sponsored/nofollow (${href.slice(0, 120)})`);
+    }
+    if (!href.startsWith('https://')) {
+      problems.push(`${platform}: destination is not https (${href.slice(0, 120)})`);
       continue;
     }
-    const dest = check.parsed.destination || '';
-    if (platformName === 'TodayTix') {
-      if (!/todaytix\.com/.test(dest)) {
-        problems.push(`TodayTix link destination is not todaytix.com: ${dest.slice(0, 120)}`);
+    if (platform === 'TodayTix') {
+      // By hostname, not substring: a tracking URL also contains todaytix.com,
+      // and anything collected below gets fetched (see the safety rule above).
+      if (!isTodayTixUrl(href)) {
+        problems.push(`TodayTix link destination is not todaytix.com: ${href.slice(0, 120)}`);
       } else if (page.todaytixId) {
         // Deep links carry the show id either as /shows/{id}-slug or ?showId={id}.
-        const idMatch = dest.match(/[?&]showId=(\d+)/) || dest.match(/\/shows\/(\d+)-/);
+        const idMatch = href.match(/[?&]showId=(\d+)/) || href.match(/\/shows\/(\d+)-/);
         if (idMatch && String(idMatch[1]) !== String(page.todaytixId)) {
-          problems.push(`TodayTix destination showId ${idMatch[1]} != shows.json todaytixId ${page.todaytixId}: ${dest.slice(0, 140)}`);
+          problems.push(`TodayTix destination showId ${idMatch[1]} != shows.json todaytixId ${page.todaytixId}: ${href.slice(0, 140)}`);
         }
-        if (idMatch) destinations.push(dest);
+        if (idMatch) destinations.push(href);
       }
     }
   }
-  return { linksFound: links.length, clientOnly, problems, destinations };
+  return { linksFound: anchors.length, problems, destinations };
 }
 
 /**

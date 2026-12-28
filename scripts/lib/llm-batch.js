@@ -75,6 +75,8 @@ function geminiReplyText(body) {
 }
 
 function claudeSamplingParams(model, temperature = 0.3) {
+  // BRO-9792: Sonnet/Opus 5.6 reject temperature, 'disabled' and 'between_tools' alike (400); thinking stays on.
+  if (/^claude-(sonnet|opus)-5-6/.test(String(model))) return {};
   if (/^claude-sonnet-5/.test(String(model))) return { thinking: { type: 'between_tools' } };
   if (/^claude-haiku-5/.test(String(model))) return { thinking: { type: 'disabled' } };
   return temperature === null ? {} : { temperature }; // null = legacy caller that never set temperature

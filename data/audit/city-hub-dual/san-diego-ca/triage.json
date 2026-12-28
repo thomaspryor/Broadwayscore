@@ -59,6 +59,12 @@
    "status": "fixed",
    "item": "review:the-cottage-regional-2026|https://12thnight.ca/2026/11/15/care-for-a-cup-of-tea-a-romantic-getaway-interrupted-with-news-the-cottage-opens-the-teatro-live-season-a-review|liz nicholls:wrong-production",
    "reason": "Teatro Live! production at the Varscona Theatre, Edmonton AB (12thNight.ca), not North Coast Repertory Theatre, Solana Beach CA. Flagged wrongProduction via data/pending-fixes/bro-9440.json; scripts/lib/bww-hub-city.js now flags country-code outlet domains (.ca/.uk/.au/.ie/.nz) on US regional shows at ingest and rebuild. BRO-9440."
+  },
+  "review:a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams:wrong-production": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "review:a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams:wrong-production",
+   "reason": "Jack Studio Theatre (London) production, not Cygnet Theatre San Diego. Flagged wrongProduction via data/pending-fixes/bro-9771.json (also north-west-end--unknown, Theatre by the Lake); bww-hub-city.js now treats a /uk-reviews/ URL path as a UK signal. BRO-9771."
   }
  }
 }

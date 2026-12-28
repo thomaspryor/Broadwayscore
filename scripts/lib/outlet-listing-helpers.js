@@ -157,7 +157,24 @@ function venueForms(show) {
   for (const f of require('./title-match').spokenVenueForms(raw)) if (f && !out.includes(f)) out.push(f);
   // A comma means "House, City, ST": the city is what tells two houses of one name apart, and
   // cutting at a bracket or dash first would drop it again. Such a venue matches whole or not at all.
-  if (raw.includes(',')) return out;
+  if (raw.includes(',')) {
+    // BRO-8610: unless the house's own name already carries that city ("Chichester Festival Theatre, Chichester"):
+    // then the house alone still names the city, and a page that writes only the house is house proof.
+    const [houseRaw, ...rest] = raw.split(',');
+    const house = hyphenSpaced(houseRaw);
+    const city = hyphenSpaced(rest[0] || '');
+    // The same generic/place filter as the House/Stage path, with the city's own words counted as place words: the form
+    // needs a word that names the house ("festival", "old vic", "rep"), so "Chicago Theatre, Chicago" yields no
+    // "chicago theatre" (generic prose), and "Leeds Playhouse, Leeds" stays whole-string only (ship-check, BRO-8610).
+    const cityWords = new Set(city.split(/\s+/));
+    const words = house.split(/\s+/);
+    // Filler that names no house ("Theatre in Leeds", "Teatro de Madrid", "Leeds Theatre Company") is not distinctive either.
+    const FILLER = new Set(['in', 'on', 'de', 'la', 'le', 'du', 'des', 'del', 'el', 'for', 'centre', 'center', 'company', 'co', 'group', 'arts', 'art', 'performing', 'teatro', 'theatre', 'théâtre']);
+    const distinctive = words.some((w) => w.length >= 2 && !GENERIC_VENUE_WORDS.has(w) && !PLACE_WORDS.has(w) && !cityWords.has(w) && !FILLER.has(w));
+    if (city && words.length >= 2 && house !== city && !GENERIC_VENUES.has(house) && distinctive
+      && ` ${house} `.includes(` ${city} `) && !out.includes(house)) out.push(house);
+    return out;
+  }
   const [houseRaw, ...stages] = raw.split('/');
   // The house: the text before the stage separator, cut at a " - Main Theatre" suffix or a bracket.
   // NOT cut at a comma: "Paramount Theatre, Aurora, IL" keeps its city, since a page about
@@ -194,6 +211,31 @@ function publishedInRunWindow(show, publishDate) {
   if (Number.isNaN(pub) || Number.isNaN(start)) return false;
   const end = Date.parse(show.openingDate || '') || start;
   return pub >= start - RUN_LEAD_DAYS * DAY_MS && pub <= Math.max(start, end) + RUN_TAIL_DAYS * DAY_MS;
+}
+
+/**
+ * The date rule for a headline that names the show and its house. With no opening date on file the window above ends 21 days
+ * after previews began, so One Day (previews 2026-11-17, press night 12-09, reviewed 12-10) fell outside it (BRO-8126).
+ * An undated show's window therefore runs to its last performance; with no closing date either, the usual window stands.
+ */
+function publishedInRun(show, publishDate) {
+  if (publishedInRunWindow(show, publishDate)) return true;
+  const pub = toDateMs(publishDate);
+  const start = Date.parse((show && show.previewsStartDate) || '');
+  const end = Date.parse((show && show.closingDate) || '');
+  return !show.openingDate && pub >= start && pub <= end;
+}
+
+/**
+ * BRO-8695: an item older than the run's lookback (kept only for an outlet with `lookbackDays`) may be an earlier
+ * production's review, so it is filed only to a show whose run had started when it is dated: no lead days before a known
+ * first preview (a return engagement can start days after the last one closed). Undated either side: no.
+ */
+function pastLookbackDateOk(show, publishDate) {
+  const pub = toDateMs(publishDate);
+  const start = Date.parse((show && (show.previewsStartDate || show.openingDate)) || '');
+  const lead = show && show.previewsStartDate ? 0 : RUN_LEAD_DAYS * DAY_MS;
+  return !Number.isNaN(pub) && !Number.isNaN(start) && pub >= start - lead;
 }
 
 // BRO-8189: some outlets serve a metered page to the fetcher, so the page check sees only the
@@ -270,7 +312,57 @@ function titleTokensLooselyEqual(a, b) {
   const stem = (w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
   return x.every((w, i) => w === y[i] || stem(w) === stem(y[i]));
 }
-function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
+// BRO-7401 / BRO-8126: `labelled` reads the "Review: <Title>, <House>" headline Everything Theatre and BroadwayWorld put on
+// every London review ("Review: Orlando: A Pornobiography, New Diorama", "Review: GOBLIN, Park Theatre"), also with
+// "Starring ..." between or instead of the house. Stricter than the dash form: the title is a whole title form and the rest is
+// exactly this show's house (a final "Theatre" or "London" may be missing or added), so "Lyceum Theatre Sheffield" and
+// another house are no proof. With no house, two or more names after "Starring" are needed, each a credit on file.
+const REVIEW_LABEL_RE = /^\s*(?:bww\s+)?(?:theat(?:re|er)\s+)?review\s*:\s*/i;
+const HEADLINE_SEP_RE = /\s*,\s+|\s+at\s+|\s+[-‐‑‒–—]\s+/gi;
+function cutsAfterSeparators(text) {
+  return [...text.matchAll(HEADLINE_SEP_RE)].map((m) => [text.slice(0, m.index), text.slice(m.index + m[0].length)]);
+}
+const HOUSE_FILLER = new Set(['the', 'of', 'at', 'and', 'london', 'west', 'end', 'new', 'old', 'royal', 'city', 'off', 'broadway']);
+// Other names BroadwayWorld gives a house as we file it: Southwark Playhouse by its two sites, the Barbican by its theatre.
+const HOUSE_SITES = { 'southwark playhouse': ['southwark playhouse elephant', 'southwark playhouse borough'], 'barbican centre': ['barbican theatre', 'barbican'] };
+// Houses a critic may name for this show: its own, the building its stage is in ("National Theatre" for the Dorfman), or a stage of its building.
+function headlineHouses(show, houses) {
+  const { parentBuildingOf, stagesOfBuilding } = require('./venue-aliases');
+  const market = show.market || show.category;
+  const parent = parentBuildingOf(show.venue, market);
+  const all = [...houses, hyphenSpaced(show.venue || ''), ...[...(parent ? parent.parentNames : []), ...stagesOfBuilding(show.venue, market)].map(hyphenSpaced)].filter(Boolean);
+  return [...new Set(all.flatMap((h) => [h, ...(HOUSE_SITES[h] || [])]))];
+}
+function sameHouseExactly(phrase, forms) {
+  const bare = (x) => oneTheatreSpelling(x).replace(/ london$/, '');
+  const short = (x) => x.replace(/ theatre$/, '');
+  const a = bare(hyphenSpaced(phrase));
+  return forms.map(bare).some((f) => {
+    if (a === f) return f.split(/\s+/).length >= 2 || (f.length >= 6 && !HOUSE_FILLER.has(f) && !GENERIC_VENUE_WORDS.has(f));
+    const s = short(a);
+    return s === short(f) && s.split(/\s+/).length >= 2 && s.split(/\s+/).some((w) => !HOUSE_FILLER.has(w) && !GENERIC_VENUE_WORDS.has(w));
+  });
+}
+function labelledHeadlineProves(headline, show, ownHouses) {
+  const text = decodeEntities(String(headline || '')).replace(RATING_GLYPHS_RE, ' ').trim();
+  if (!REVIEW_LABEL_RE.test(text)) return false;
+  const body = text.replace(REVIEW_LABEL_RE, '').trim();
+  const titles = titleForms(show);
+  const credits = creditNames(show);
+  const houses = headlineHouses(show, ownHouses);
+  return cutsAfterSeparators(body).some(([lead, rest]) => {
+    if (!titles.includes(hyphenSpaced(lead.replace(/[_/]+/g, ' '))) || HEADLINE_NEWS_TAIL_RE.test(rest)) return false;
+    if (sameHouseExactly(rest, houses)) return true;
+    if (!/^starring\b/i.test(rest)) return false;
+    if (cutsAfterSeparators(rest).some(([, tail]) => sameHouseExactly(tail, houses))) return true;
+    const names = rest.replace(/^starring\s+/i, '').split(/\s*(?:,|&|\band\b)\s*/i).filter(Boolean);
+    return names.length >= 2 && names.every((part) => credits.includes(hyphenSpaced(part)));
+  });
+}
+function headlineIsTitleAtVenue(headline, show, { loose = false, labelled = false } = {}) {
+  // BRO-8695: a recorded rename is the same house ("“Rent” at the Tom Stoppard Theatre", filed as the Duke of York's).
+  const houses = () => [...new Set([...venueForms(show), ...require('./venue-aliases').unambiguousVenueNames(show.venue, show.market || show.category).map(hyphenSpaced)])];
+  if (labelled) return labelledHeadlineProves(headline, show, houses());
   // BRO-8944: Plays International headlines a review `“Lear” at the Yard Theatre`: the title in quotes, then
   // " at <house>". No dash and no "review" word, so a 4-letter credit-less title (Lear) never matched. The
   // quotes are what mark the title as the whole title; the rest keeps the dash form's rules. Each form is
@@ -291,7 +383,7 @@ function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
     // ("extends run", "cast announced", "interview", "tickets") are not a review headline.
     if (/[:|(]/.test(m[2]) || HEADLINE_NEWS_TAIL_RE.test(m[2])) return false;
     const rest = ` ${hyphenSpaced(m[2].replace(/[_/]+/g, ' '))} `;
-    return venueForms(show).some((f) => {
+    return houses().some((f) => {
       // Short or one-word houses keep namesShowVenue's strictness: not a loose lowercase phrase.
       if (f.split(/\s+/).length < 2 && f.length < 6) return false;
       if (!rest.startsWith(` ${f} `)) return false;
@@ -318,7 +410,15 @@ function venueHeadlineMatches(headline, shows, publishDate, { allShows = shows, 
     const announced = show.status === 'announced';
     if (!headlineIsTitleAtVenue(headline, show, { loose: !announced })) return false;
     const dated = !!(show.previewsStartDate || show.openingDate);
-    if (!announced || dated) return publishedInRunWindow(show, publishDate);
+    // BRO-8695: a running show named by its exact title and own house is reviewed all through its run (Rent, 23 days
+    // after opening); only the loose title form keeps the press-weeks tail.
+    // A closed show with no closing date keeps the tail too: its run would never end.
+    if (!announced || dated) {
+      if (publishedInRunWindow(show, publishDate)) return true;
+      const closing = toDateMs(show.closingDate);
+      return !announced && headlineIsTitleAtVenue(headline, show) && pastLookbackDateOk(show, publishDate)
+        && (Number.isNaN(closing) ? show.status !== 'closed' : pub <= closing + RUN_TAIL_DAYS * DAY_MS);
+    }
     // Undated announced row: nothing pins the item to THIS production, so ask for more. The headline must
     // read as a review, the item must be recent, and no other row (any status, a closed earlier run
     // included) may carry the same title at the same house (a return engagement would take its reviews).
@@ -351,6 +451,49 @@ function preferNamedMarket(shows, headline, urlSlug) {
   if (named.length !== 1) return shows;
   const kept = shows.filter(named[0].ok);
   return kept.length ? kept : shows;
+}
+
+// BRO-8742: one item matched same-titled productions in different markets ("A View from the Bridge" at La MaMa
+// and at Chicago's Chopin Theatre) and names neither city. Keep the productions in markets the outlet reviews:
+// 3+ of its reviews, or 2%+ of its history, in that market (regional shows count per city). Outlets with under
+// minReviews reviews, a set where every or no production is home, or differing titles: unchanged.
+// counts: outletHomeMarketCounts(reviews, shows). Never drops a sole match. An item naming the city of a production
+// it would drop ("London Dispatch: ... Romeo and Juliet" from a New York outlet) keeps every match.
+function homeMarketKey(show) {
+  const m = (show && show.market) || 'unknown';
+  return m === 'regional' ? `regional:${(show && show.city) || ''}` : m;
+}
+function outletHomeMarketCounts(reviews = [], shows = []) {
+  const byId = new Map(shows.map((s) => [s.id, s]));
+  const counts = new Map();
+  for (const r of reviews) {
+    if (!r || !r.outletId) continue;
+    const key = homeMarketKey(byId.get(r.showId));
+    const c = counts.get(r.outletId) || { total: 0 };
+    c.total++;
+    c[key] = (c[key] || 0) + 1;
+    counts.set(r.outletId, c);
+  }
+  return counts;
+}
+function itemNamesPlaceOf(show, text) {
+  const m = show && show.market;
+  if (m === 'west-end') return /\b(london|west[\s-]+end)\b/i.test(text);
+  if (m === 'broadway') return /\b(new[\s-]+york|nyc|manhattan|off[\s-]+broadway|on[\s-]+broadway|broadway[\s-]+review)\b/i.test(text); // not a bare "Broadway" ("Broadway in Chicago")
+  const city = String((show && show.city) || '').replace(/-[a-z]{2}$/i, '').replace(/-/g, ' ').trim();
+  return city.length >= 3 && new RegExp(`\\b${city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text.replace(/[-_/.]+/g, ' '));
+}
+function preferOutletHomeMarket(shows, outletId, counts, { minReviews = 20, text = '' } = {}) {
+  if (!Array.isArray(shows) || shows.length < 2) return shows;
+  const titles = new Set(shows.map((s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '))));
+  if (titles.size !== 1) return shows;
+  const c = counts && counts.get(outletId);
+  if (!c || c.total < minReviews) return shows;
+  const home = (s) => { const n = c[homeMarketKey(s)] || 0; return n >= 3 || n / c.total >= 0.02; };
+  const kept = shows.filter(home);
+  if (!kept.length || kept.length === shows.length) return shows;
+  const named = decodeEntities(String(text || '')).replace(/[-_/.]+/g, ' ');
+  return shows.some((s) => !kept.includes(s) && itemNamesPlaceOf(s, named)) ? shows : kept;
 }
 
 // BRO-8640: a headline or slug that names one production's house says which production it reviews.
@@ -413,19 +556,53 @@ function venueWordsOf(show) {
 // The house an "at ..." phrase names: its words up to the last house word in the next five ("Hackney Empire",
 // "Young Vic Maria Theatre"), or "Theatre Royal <Town>". null when no house word follows.
 function atHousePhrase(rest) {
-  const words = rest.split(/\s(?:review|reviews|reviewed)(?:\s|$)/)[0].trim().split(/\s+/).filter((w) => w && w !== 'the').slice(0, 5);
+  // BRO-7821: a leading "review" word is the headline's label, not part of the house: "– review: Theatre Royal
+  // Stratford East" made the house "review theatre", whose only distinctive word ("review") vetoed the show's own house.
+  // After a stripped label the house must start the phrase (house word within four words, as in "Duke of York's
+  // Theatre", or "Theatre Royal ..."): "– review: Kelsey Grammer English National Opera" names people, not a house.
+  const unlabelled = ` ${rest}`.replace(/^(?:\s+(?:review|reviews|reviewed))+(?=\s|$)/, '');
+  const labelled = unlabelled.length !== rest.length + 1;
+  const words = unlabelled.split(/\s(?:review|reviews|reviewed)(?:\s|$)/)[0].trim().split(/\s+/).filter((w) => w && w !== 'the').slice(0, 5);
   let i = -1;
   words.forEach((w, k) => { if (AT_HOUSE_WORD_RE.test(w)) i = k; });
   // "and" joins titles in a roundup ("Taken at Midnight and The Ruling Class"), never a house name.
   if (i < 0 || words.slice(0, i + 1).includes('and')) return null;
+  if (labelled && i > 3 && !(words[0] === 'theatre' && words[1] === 'royal')) return null;
   if (words[0] === 'theatre' && words[1] === 'royal') return words.slice(0, Math.max(3, i + 1)).join(' ');
   return words.slice(0, i + 1).join(' ');
 }
-function headlineNamesOtherHouse(show, headline) {
-  if (!show || !headline || !require('./venue-classification').isLondonMarket(show.category) || !venuePhrase(show)) return false;
-  // A spaced dash separates title and house like "at" does: The Reviews Hub's "<Show> – <House>, <Town>".
-  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
+const RATING_GLYPHS_RE = /[\u2605\u2606\u2729-\u2730\u00bd\u2b50]+/g;
+// BRO-9743: The Reviews Hub uses "<Title> - <House>, <Town>" listings, including
+// houses with no theatre word (The Lowry, Social 63 Humber Street). Only trust
+// that publisher's format: other outlets use title-cased descriptive subtitles.
+// Apply it in every market, keeping the title exact and requiring named parts.
+// The looser "at <company>" rule below still applies only to London shows.
+function listingHeadlineHouse(show, headline, outletId) {
+  if (outletId !== 'thereviewshub') return '';
+  // A tour's stored venue can be its first stop, not the house this review names.
+  if (show.category === 'tour' || show.market === 'tour' || require('./market-label').isUkTourVenue(show.venue)) return '';
+  const parts = decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').split(/\s+[-\u2013\u2014]\s+/);
+  if (parts.length !== 2) return '';
+  const stripLabel = (s) => s.replace(/^\s*reviews?\s*:\s*/i, '').replace(/\s+review\s*$/i, '').trim();
+  if (!titleForms(show).includes(hyphenSpaced(stripLabel(parts[0])))) return '';
+  const places = stripLabel(parts[1]).split(',').map((s) => s.trim());
+  if (places.length < 2 || places.some((s) => !s || !s.split(/\s+/).every((w) =>
+    /^[\p{Lu}\d]/u.test(w) || /^(?:the|of|and|at|in|on|upon|under|de|la|le|du|&)$/.test(w)))) return '';
+  return hyphenSpaced(places[0]);
+}
+function headlineNamesOtherHouse(show, headline, { outletId = null } = {}) {
+  if (!show || !headline || !venuePhrase(show)) return false;
   const mine = venueWordsOf(show);
+  const listedHouse = listingHeadlineHouse(show, headline, outletId);
+  if (listedHouse) {
+    const words = listedHouse.split(/\s+/).filter((w) => w.length >= 3 && !/\d/.test(w) && !AT_KEEP_IGNORED.has(w)).map(stemWord);
+    if (words.length && !words.some((w) => mine.has(w))) return true;
+  }
+  if (!require('./venue-classification').isLondonMarket(show.category)) return false;
+  // A spaced dash separates title and house like "at" does: The Reviews Hub's "<Show> – <House>, <Town>".
+  // BRO-8820: a star rating glued between title and house ("PEMBERLEY★★★★Park Theatre", a WordPress RSS title
+  // with its markup stripped) is a word break, or the house's first word sticks to the title's last.
+  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
   for (const f of titleForms(show)) {
     const at = hay.indexOf(` ${f} `);
     if (at < 0) continue;
@@ -484,10 +661,10 @@ function slugNamesOtherHouse(show, urlSlug, allShows) {
   return rest.some((w) => houses.has(w) && !mine.has(w));
 }
 
-function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null } = {}) {
+function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null, outletId = null } = {}) {
   if (!Array.isArray(shows) || shows.length === 0) return shows;
   shows = shows.filter((s) => {
-    const other = headlineNamesOtherHouse(s, headline);
+    const other = headlineNamesOtherHouse(s, headline, { outletId });
     if (other) console.log(`  [venue-veto] ${s.id}: headline names another house, item dropped: ${String(headline).slice(0, 100)}`); // visible, so a wrong drop can be found
     return !other;
   }); // rule (3), BRO-8216
@@ -578,6 +755,82 @@ function titleFormsWithoutPossessive(title, norm) {
   return forms;
 }
 
+// BRO-7470: "<Creator>'s <Title>" with words between the creator and the title. londontheatre.co.uk headlined
+// Matthew Bourne's Cinderella "'Matthew Bourne's New Adventures – Cinderella' review" (slug
+// "matthew-bournes-new-adventures-cinderella-review-sadlers-wells"): neither the stored title nor its
+// possessive-free form is in it, so the first pass filed the review to the two panto Cinderellas instead.
+// The creator must be a full name (2+ words) or on the show's creativeTeam, so "It's a Wonderful Life" never
+// qualifies. Returns {owner, ownerPossessive, rest} (normalized) or null.
+const CREATOR_GAP_MAX_WORDS = 3;
+const creatorFormCache = new WeakMap();
+function creatorPossessiveForm(show) {
+  if (!show || typeof show !== 'object') return null;
+  const teamKey = (show.creativeTeam || []).map((p) => p && p.name).join('|');
+  const hit = creatorFormCache.get(show);
+  if (hit && hit.title === show.title && hit.teamKey === teamKey) return hit.form;
+  let form = null;
+  const raw = String(show.title || '');
+  const m = raw.match(AUTHOR_POSSESSIVE_RE);
+  if (m && !/^(?:it|he|she|that|there|here|what|who|where|how|let|when|why)$/i.test(m[1])) {
+    const owner = hyphenSpaced(m[1]);
+    const rest = hyphenSpaced(m[2].replace(/[_/]+/g, ' '));
+    const onTeam = (show.creativeTeam || []).some((p) => hyphenSpaced(p && p.name) === owner);
+    // "A Doll's House", "No Man's Land": the "owner" is part of the title, not a creator, so it needs to be on the
+    // creativeTeam or name-like (two or more words, not led by a determiner).
+    const determinerLed = /^(?:a|an|the|no|my|our|your|his|her|their|this|that|one)\s/i.test(m[1]);
+    const nameLike = owner.split(/\s+/).length >= 2 && !determinerLed;
+    // normalizeTitle folds "Bourne's" to "bournes". A bare-apostrophe owner ("Charles Dickens' A Christmas Carol")
+    // normalizes to the plain name, so its possessive cannot be told apart from "Charles Dickens adapted by ...": no form.
+    const hasS = /^['\u2019]s\s/.test(raw.slice(m[1].length));
+    if (owner && rest && hasS && (onTeam || nameLike)) form = { owner, ownerPossessive: `${owner}s`, rest };
+  }
+  creatorFormCache.set(show, { title: show.title, teamKey, form });
+  return form;
+}
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Spans [start, end) in a space-padded normalized HEADLINE where the creator form appears: the creator WITH its
+// possessive ("matthew bournes"), then up to CREATOR_GAP_MAX_WORDS other words, then the rest of the title. Headline
+// only: a show title is never inferred from URL words (REVIEW.md rule 4). The possessive is required: "August Wilson
+// before Fences" names the creator without owning the title. A gap word that joins or separates titles ("Matthew
+// Bourne's Swan Lake and Cinderella", "August Wilson's Jitney review: before Fences") ends the form.
+const CREATOR_GAP_STOP = new Set(['and', 'or', 'nor', 'but', 'plus', 'with', 'vs', 'versus', 'before', 'after', 'then', 'not', 'review', 'reviews', 'reviewed', 'at', 'in']);
+function creatorFormSpans(show, hay) {
+  const f = creatorPossessiveForm(show);
+  if (!f || !hay) return [];
+  const owners = [f.ownerPossessive, `${f.owner} s`];
+  const re = new RegExp(` (?:${owners.map(escRe).join('|')})((?: \\S+){0,${CREATOR_GAP_MAX_WORDS}}?) ${escRe(f.rest)}(?= )`, 'g');
+  const spans = [];
+  let mm;
+  while ((mm = re.exec(hay))) {
+    if (!mm[1].split(' ').some((w) => CREATOR_GAP_STOP.has(w))) spans.push([mm.index, mm.index + mm[0].length]);
+    re.lastIndex = mm.index + 1;
+  }
+  return spans;
+}
+
+// A plain title ("Cinderella") matched only inside another matched show's creator form ("Matthew Bourne's New
+// Adventures Cinderella") belongs to that show (BRO-7470). Judged on the headline alone, like the match step: the
+// plain show is dropped when every mention of its title there sits inside the creator form, so a slug shortened to
+// "cinderella-review" does not re-admit it, and a headline naming a separate panto Cinderella beside Bourne's keeps it.
+function dropTitlesInsideCreatorForm(shows, hays) {
+  if (shows.length < 2) return shows;
+  const norm = (s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '));
+  return shows.filter((show) => {
+    const n = norm(show);
+    const owners = shows.filter((o) => o !== show && creatorPossessiveForm(o) && ` ${creatorPossessiveForm(o).rest} `.includes(` ${n} `));
+    if (!owners.length) return true;
+    return !hays.some((hay) => {
+      const spans = owners.flatMap((o) => creatorFormSpans(o, hay));
+      if (!spans.length) return false;
+      let rest = '';
+      let at = 0;
+      for (const [s, e] of spans.sort((a, b) => a[0] - b[0])) { if (s > at) rest += hay.slice(at, s); rest += ' | '; at = Math.max(at, e); }
+      rest += hay.slice(at);
+      return !rest.includes(` ${n} `);
+    });
+  });
+}
+
 function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { nowMs = Date.now(), publishDate = null, rivalIndex = undefined } = {}) {
   if (!headline && !urlSlug) return [];
   if (looksLikeBookReview(headline, urlSlug)) return [];
@@ -647,6 +900,11 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
       }
       if (ok) break;
     }
+    // BRO-7470: creator form with words between ("Matthew Bourne's New Adventures – Cinderella"), headline only.
+    if (!ok) {
+      const headHay = ` ${hyphenSpaced(String(headline || '').replace(/[_/]+/g, ' '))} `;
+      ok = creatorFormSpans(show, headHay).length > 0;
+    }
     // A one-word title found only in the headline (not the URL) must be written
     // as a title there, capitalized: "this song cycle with heart" is not a
     // review of "The Heart" (NYTG, BRO-6921). Slugs are lowercase, so a slug
@@ -683,7 +941,7 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
   // own title: "Hamlet at St. Luke's Theatre ... soon" belongs to Hamlet.
   const kept = matches.filter((show) => !venueOnly.has(show)
     || !matches.some((o) => o !== show && !venueOnly.has(o) && sharesVenueForm(o, show)));
-  const longestOnly = dropTitlesInsideLongerMatch(kept, headline ? hyphenSpaced(String(headline).replace(/[_/]+/g, ' ')) : combined, urlSlug);
+  const longestOnly = dropTitlesInsideLongerMatch(dropTitlesInsideCreatorForm(kept, [` ${hyphenSpaced(String(headline || '').replace(/[_/]+/g, ' '))} `]),headline ? hyphenSpaced(String(headline).replace(/[_/]+/g, ' ')) : combined, urlSlug);
   return dropTitlesOwnedByRival(longestOnly, headline, urlSlug, rivalIndex);
 }
 
@@ -863,14 +1121,31 @@ function titleLedHeadline(headline, forms) {
  * (titleLedHeadline). Used for titleLedReviews outlets, whose feed also carries
  * news naming the same shows ("A Few Good Men Meets the Press: ...").
  */
-function itemReadsAsReview(item, show) {
+function itemReadsAsReview(item, show, { titleAtHouse = false } = {}) {
   const headline = String((item && item.headline) || '');
   let slug = '';
   try { slug = new URL(item.url).pathname; } catch { slug = String((item && item.url) || ''); }
   if (REVIEW_WORD_RE.test(`${headline} ${slug} ${(item && item.description) || ''}`)) return true;
   const forms = titleForms(show);
-  if (forms.some((f) => hyphenSpaced(decodeEntities(headline).replace(/[_/]+/g, ' ')) === f)) return true;
+  const bare = hyphenSpaced(decodeEntities(headline).replace(/[_/]+/g, ' '));
+  if (forms.some((f) => bare === f)) return true;
+  if (titleAtHouse && titleAtOwnHouse(bare, forms, show)) return true;
   return titleLedHeadline(headline, forms);
+}
+
+// BRO-9215: a headline that is exactly "<Title> at [the] <this show's own house>" and nothing else
+// ("JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE", London Born & Bred) names one production the way a
+// bare-title headline does. Opt-in per outlet (titleAtHouseReviews): on other feeds an exact "<Show> at <House>"
+// headline can be a photo essay or explainer. Multi-word house forms only ("Hackney Empire", never "Yard"); any trailing
+// words ("... extends run", "... cast announced") leave it to the other rules.
+function titleAtOwnHouse(bare, forms, show) {
+  const houses = venueForms(show).filter((v) => v.split(/\s+/).length >= 2);
+  if (!houses.length) return false;
+  if (forms.some((f) => houses.some((v) => bare === `${f} at ${v}` || bare === `${f} at the ${v}`))) return true;
+  // The full stored title, normalized as one phrase: normalizeTitle drops a trailing "The Musical" from a bare title,
+  // not mid-phrase, so "Paddington The Musical at Savoy Theatre" only equals the whole phrase normalized together.
+  const title = String((show && show.title) || '').replace(/[_/]+/g, ' ');
+  return !!title && houses.some((v) => bare === hyphenSpaced(`${title} at ${v}`) || bare === hyphenSpaced(`${title} at the ${v}`));
 }
 
 // Both markets known and different (broadway | west-end | regional | tour); an unknown market stays a rival.
@@ -976,10 +1251,14 @@ function pageText(html) {
  */
 function pageHay(text) { return ` ${hyphenSpaced(String(text || '').replace(/[_/]+/g, ' '))} `; }
 
+/** One spelling for theater/theatre, so a venue compares equal in either (BRO-8945). */
+const oneTheatreSpelling = (t) => t.replace(/\btheater(s?)\b/g, 'theatre$1');
+
 /** Does the page text carry one of the show's title forms at all? (A bot wall or paywall stub does not.) */
 function pageNamesTitle(text, show) { const hay = pageHay(text); return titleForms(show).some((f) => formInHay(f, hay)); }
 
-function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [] } = {}) {
+const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
+function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], headline = '' } = {}) {
   const hay = pageHay(text);
   if (!titleForms(show).some((f) => formInHay(f, hay))) return false;
   const credits = creditNames(show, nowMs);
@@ -994,12 +1273,46 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [] } = 
   // "Bristol Old Vic") stays ambiguous whatever the page names, so it is still dropped.
   const rivals = otherShows.filter((o) => o.id !== show.id);
   const named = (o) => titleForms(o).some((t) => formInHay(t, hay));
+  const houseForms = (o) => venueForms(o).map(oneTheatreSpelling);
   // Same house = the rival carries this exact form among its own ("Marylebone Theatre/Main Stage"
   // also yields "Marylebone Theatre"); then only a rival the page names voids it.
-  const voids = (f, o) => { const g = venueForms(o); return g.includes(f) ? named(o) : g.some((x) => formWithin(f, x)); };
-  return venueForms(show)
+  // BRO-8820: a form inside a longer house name ("Park Theatre" in "Troubadour Wembley Park Theatre") is not
+  // ambiguous when the item's own headline gives this house as the production's house (the headline's last words,
+  // or right after "at"), none of the longer name's other words are in the headline, and the page names neither the
+  // rival nor any longer piece of its house ("Wembley Park Theatre"): The Spy in the Stalls' "MISS BENNET: CHRISTMAS
+  // AT PEMBERLEY ★★★★ Park Theatre". A headline with no house, or one naming it in passing ("Old Vic star turns to
+  // horror"), keeps the old rule. Only publisher headlines are passed in (never census slugs, ship-check).
+  // BRO-8945: "Theater at St. Jean's" (our data) is "Theatre at St. Jean's" on the page; with no credits on file the
+  // spelling alone refused Kilgallen.
+  const venueHay = oneTheatreSpelling(hay);
+  const headHay = headline ? oneTheatreSpelling(pageHay(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/[.,;:!?)\]'"’”\s]+$/, ''))) : '';
+  const headlineGivesHouse = (f) => headHay.trimEnd().endsWith(` ${f}`) || headHay.includes(` at ${f} `);
+  const extraWords = (f, x) => x.split(/\s+/).filter((w) => w.length >= 3 && !f.split(/\s+/).includes(w));
+  // Every run of the longer name's words that holds ours and more ("wembley park theatre", "troubadour wembley park theatre").
+  const longerPieces = (f, x) => {
+    const w = x.split(/\s+/); const out = [];
+    for (let i = 0; i < w.length; i++) for (let j = i + 1; j <= w.length; j++) {
+      const piece = w.slice(i, j).join(' ');
+      if (piece !== f && formWithin(f, piece)) out.push(piece);
+    }
+    return out;
+  };
+  const headlineClears = (f, x) => headlineGivesHouse(f) && !extraWords(f, x).some((w) => headHay.includes(` ${w} `))
+    && !longerPieces(f, x).some((piece) => venueHay.includes(` ${piece} `));
+  const voids = (f, o) => {
+    const g = houseForms(o);
+    if (g.some((x) => x.replace(/ /g, '') === f.replace(/ /g, ''))) return named(o); // joined or spaced, one house
+    return g.some((x) => formWithin(f, x) && (named(o) || !headHay || !headlineClears(f, x)));
+  };
+  return houseForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))
-    .some((f) => hay.includes(` ${f} `));
+    // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
+    // on file has only its venue to confirm it. oneTheatreSpelling cannot reach inside a joined word, so try both.
+    .some((f) => {
+      if (venueHay.includes(` ${f} `)) return true;
+      const joined = f.replace(/ /g, '');
+      return joined.length >= JOINED_HOUSE_MIN && [joined, joined.replace('theatre', 'theater')].some((j) => venueHay.includes(` ${j} `));
+    });
 }
 
 /**
@@ -1167,7 +1480,11 @@ function parseRssFeed(xml, cutoff) {
     if (pubDate && pubDate < cutoff) continue;
     if (!url.startsWith('http')) continue;
     const author = feedText(body, ['dc:creator', 'author']) || null; // BRO-7471: read by feedItemCritic for allow-listed outlets only
-    items.push({ url, headline, publishDate: pubDate ? publishedStampToLocalDate(pubDate, url) : null, description: feedText(body, ['description']), author });
+    const categories = [...body.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)]
+      .map((m) => decodeEntities(m[1].replace(/<!\[CDATA\[|\]\]>/g, '')).trim())
+      .filter((c) => PLAY_TAG_RE.test(c) || CONTENT_TYPE_TAG_RE.test(c)); // BRO-8125: the only tags read
+    items.push({ url, headline, publishDate: pubDate ? publishedStampToLocalDate(pubDate, url) : null, description: feedText(body, ['description']), author,
+      ...(categories.length ? { categories } : {}) });
   }
 
   // Atom entries
@@ -1190,6 +1507,84 @@ function parseRssFeed(xml, cutoff) {
   }
 
   return items;
+}
+
+// BRO-8125: NYT reviews with no "review" in the headline or slug (35 of 229 since 2025-06 have none in the slug: The
+// Lives of Others, "A Vibrating Rage Runs Through 'Elektra' and 'La Distance'"). The feed's own data tells them from
+// features and news: the byline (one critic who reviews for the outlet; reporters write the closing and recoupment news)
+// and the show tags ("Spring Awakening (Play)"). A tag names the show, so the URL slug is never read for these items.
+const PLAY_TAG_RE = /^(.+?)\s+\(Play\)$/;
+const CONTENT_TYPE_TAG_RE = /^Content Type:/i; // "Personal Profile", "Service": features, never on a review
+// Critics write features too: "How Frankie Valli and 'Jersey Boys' Hit a High Note", "To Look Military Sharp, 'A Few Good Men' ...".
+const FEATURE_LEAD_RE = /^(?:how|why|what|when|where|who|meet|inside|behind|to)\b/i;
+const UNLABELED_MAX_SHOW_TAGS = 3; // a combined review; the "closing in January" lists carry a dozen
+const UNLABELED_DAYS_PAST = 10;
+const OUTLET_CRITIC_MIN_REVIEWS = 3;
+const criticKey = (n) => foldDiacritics(String(n || '')).toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+
+/** The show titles an item's feed tags name, as one match text ("Penelope (Play)" -> "Penelope"). */
+function playTagTitles(categories) {
+  return (categories || []).map((c) => (PLAY_TAG_RE.exec(c) || [])[1]).filter(Boolean);
+}
+
+/** Folded names of critics with OUTLET_CRITIC_MIN_REVIEWS+ reviews on file for the outlet. */
+function outletCritics(allReviews, outletId) {
+  const n = new Map();
+  for (const r of allReviews || []) {
+    if (!r || r.outletId !== outletId || !r.criticName) continue;
+    const k = criticKey(r.criticName);
+    n.set(k, (n.get(k) || 0) + 1);
+  }
+  return new Set([...n].filter(([k, c]) => k && k !== 'unknown' && c >= OUTLET_CRITIC_MIN_REVIEWS).map(([k]) => k));
+}
+
+/** May an item with no review word be a review at all? One critic's byline, no profile/service tag, no news or list wording. */
+function unlabeledItemMayBeReview(item, critics) {
+  if (!item || !item.author || !critics.has(criticKey(item.author))) return false;
+  const cats = item.categories || [];
+  if (cats.some((c) => CONTENT_TYPE_TAG_RE.test(c)) || playTagTitles(cats).length > UNLABELED_MAX_SHOW_TAGS) return false;
+  const { isListicleHeadline } = require('./listicle-headline');
+  const headline = String(item.headline || '').trim();
+  return !FEATURE_LEAD_RE.test(headline) && !headlineLooksLikeNews(headline) && !isListicleHeadline(headline);
+}
+
+/** "Why <Show> Is Extending": news or a feature by its headline alone. A page check cannot tell (the page names the show and
+ *  its cast), so items for shows past the normal window are refused on it. A headline that says "review" never is. */
+function headlineReadsAsFeature(headline) {
+  const t = String(headline || '').trim();
+  return !/\breview\b/i.test(t) && (FEATURE_LEAD_RE.test(t) || headlineLooksLikeNews(t));
+}
+
+/** ...and of this show: published 0-10 days after its stored opening date (features run before or long after). */
+function unlabeledReviewDateOk(publishDate, show) {
+  const d = Math.floor((toDateMs(publishDate) - toDateMs(show && show.openingDate)) / 86400000);
+  return d >= 0 && d <= UNLABELED_DAYS_PAST; // NaN (no date) is false
+}
+
+// ...and its page must read as a review: NYT reviews close with an info box ("Through Dec. 20 at the Lortel, Manhattan;
+// ... Running time: 2 hours"). Of NYT pieces since 2025-06, 189 of 201 labeled and 22 of 34 label-less reviews on the
+// site have it; 5 of 34 label-less pieces marked as non-reviews do, 4 of those by a reporter or in a list (refused earlier).
+// The "at <house>" is required: "through Dec. 20" alone turns up in any feature. No page (NYT blocks the fetch) or no box means not filed: the item is tried again
+// the next day, and the aggregator gap sweep still files what this never confirms.
+const INFO_BOX_RUN_RE = /(?:Through|Until)\s+(?:Jan|Feb|March|April|May|June|July|Aug|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:,\s+\d{4})?,?\s+at\s/;
+// An open run has no end date: "At the Shubert Theater, Manhattan; galileomusical.com . Running time: 2 hours".
+const INFO_BOX_OPEN_RUN_RE = /;\s+[\w.-]+\.[a-z]{2,}\s*\.\s+Running time:/;
+function unlabeledPageReadsAsReview(text) {
+  const t = String(text || '');
+  return INFO_BOX_RUN_RE.test(t) || INFO_BOX_OPEN_RUN_RE.test(t);
+}
+
+/** The info box names this production by title and house ("Elektra Through Dec. 13 at the Polonsky Shakespeare Center"):
+ *  proof enough when the review names none of the cast on file. */
+function infoBoxNamesShow(text, show) {
+  const t = String(text || '');
+  const houses = venueForms(show).filter((f) => f.split(/\s+/).length >= 2);
+  for (const m of t.matchAll(new RegExp(INFO_BOX_RUN_RE.source, 'g'))) {
+    const before = pageHay(t.slice(Math.max(0, m.index - 100), m.index));
+    const after = pageHay(t.slice(m.index, m.index + 160));
+    if (titleForms(show).some((f) => formInHay(f, before)) && houses.some((f) => after.includes(` ${f} `))) return true;
+  }
+  return false;
 }
 
 // BRO-7471: where a feed item names the critic. The poller filed every feed stub as critic "Unknown", so
@@ -1293,7 +1688,10 @@ function parseWpApiPosts(posts, cutoff) {
     // post.date is the site's local wall-clock stamp (no zone): its date part IS the calendar date.
     // Only the date_gmt fallback is UTC and needs converting (BRO-5499).
     const publishDate = post.date ? String(post.date).slice(0, 10) : publishedStampToLocalDate(`${String(post.date_gmt).slice(0, 19)}Z`, url);
-    items.push({ url, headline: decodeEntities(headline.replace(/<[^>]+>/g, '')).trim(), publishDate });
+    // BRO-8820: block tags become a space (anchorText, BRO-8189). The Spy in the Stalls' title.rendered is
+    // "MISS BENNET: CHRISTMAS AT PEMBERLEY</br></br><span>★★★★</span></br></br><font>Park Theatre</font>"; stripped
+    // bare it read "...PEMBERLEY★★★★Park Theatre", so the venue veto never saw "Park" and dropped the review.
+    items.push({ url, headline: anchorText(String(headline)), publishDate });
   }
   return items;
 }
@@ -1375,8 +1773,8 @@ function undateItems(items, days = null) {
  * publish date inside the show's run (needsPageDate). Census items read with ignoreLastmod
  * or bulk-touched lastmod are undated; before this they were confirmed with no date check.
  */
-function feedMatchCandidates(feedMatched, { confirmAll = false, publishDate = null } = {}) {
-  return (feedMatched || []).filter((show) => confirmAll || show.status === 'closed')
+function feedMatchCandidates(feedMatched, { confirmAll = false, publishDate = null, needsPage = () => false } = {}) {
+  return (feedMatched || []).filter((show) => confirmAll || show.status === 'closed' || needsPage(show))
     .map((show) => (publishDate ? { show, form: 'feed-match' } : { show, form: 'feed-match', needsPageDate: true }));
 }
 
@@ -1492,6 +1890,9 @@ function anchorText(html) {
   return decodeEntities(String(html || '').replace(BLOCK_TAG_RE, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 }
 
+// Anchor texts that are buttons or badges, never a story's headline (altHeadline outlets, BRO-8945).
+const LISTING_LABEL_RE = /^(?:(?:see |view )?details(?:\s*\/\s*tickets)?|buy tickets|(?:read )?more|video|trending|hot ticket)$/i;
+
 /**
  * Extract article URLs from a generic HTML listing page.
  * Looks for <a href> links on the outlet's domain with URL patterns
@@ -1534,7 +1935,12 @@ function extractListingUrls(html, domain, { altHeadline = false } = {}) {
     // BRO-8619: londontheatrereviews.co.uk wraps a whole card (title, date, summary) in one anchor; the
     // summary can name other shows, so use only the card's title element when it has one.
     const cardTitle = rawText.match(/class="post_add_link_title"[^>]*>([\s\S]*?)<\/div>/i);
-    let headline = anchorText(cardTitle ? cardTitle[1] : rawText);
+    // BRO-8945: cititour.com/NYC_News/ wraps title and preview text in one anchor; the preview can name other shows.
+    const storyTitle = altHeadline && rawText.match(/class="story-title"[^>]*>([\s\S]*?)<\/span>/i);
+    let headline = anchorText(cardTitle ? cardTitle[1] : storyTitle ? storyTitle[1] : rawText);
+    // A label ("Details", a "HOT TICKET" badge over the thumbnail) is not a headline. Kept as one, it can match no
+    // show, and it claimed the URL so the real title further down the page was skipped.
+    if (altHeadline && LISTING_LABEL_RE.test(headline)) headline = '';
     // BRO-8945: cititour.com's home page links each story only through a thumbnail whose alt text is the
     // headline ("Donna Vivino Kills It in Kilgallen"); with no text anchor, its reviews were never extracted.
     // The alt is only a fallback: a text anchor for the same URL later in the page wins (altOnly, resolved below).
@@ -1633,6 +2039,7 @@ module.exports = {
   collisionBylineRetry, itemNamesShowHouse, // BRO-7821
   headlineOnlyInCompound,
   publishedInRunWindow,
+  publishedInRun,
   titleOnlyAtOpening, titleOnlyHookFor, // BRO-8189
   OUTLET_FEED_HEALTH_REL,
   FEED_STALE_DAYS,
@@ -1644,10 +2051,12 @@ module.exports = {
   namesShowVenue,
   venueForms,
   looksLikeBookReview,
+  headlineReadsAsFeature, playTagTitles, outletCritics, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow, // BRO-8125
   findMatchingShows,
-  venueHeadlineMatches,
+  pastLookbackDateOk, venueHeadlineMatches,
   headlineIsTitleAtVenue,
   preferNamedMarket,
+  preferOutletHomeMarket, outletHomeMarketCounts, // BRO-8742
   preferNamedVenue,
   headlineNamesOtherHouse,
   slugNamesOtherHouse, // BRO-9179
@@ -1655,8 +2064,10 @@ module.exports = {
   dropShowsOutrankedByConfirmed,
   titleLedHeadline,
   itemReadsAsReview,
+  REVIEW_WORD_RE, // BRO-9215
   headlineLooksLikeNews,
   pageConfirmsShow,
+  hyphenSpaced, // BRO-8610: the compound-venue class guard normalizes a venue's city the same way
   confirmLogicFingerprint,
   pageNamesTitle,
   pageText,

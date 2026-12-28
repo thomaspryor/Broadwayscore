@@ -1,14 +1,15 @@
 name: Money Signup Notify
 
-# BRO-6763: one owner-only email per new Profitability Scorecard sign-up.
+# BRO-9871 (owner ask, 2026-12-24): ordinary sign-ups are one line in the morning digest. This workflow now
+# emails the owner only about a BURST (more than 10 within an hour, likely abuse).
 # BRO-9481: the 15-min cron really fired about twice a day, so a day's notices arrived in one clump.
-# Both sign-up wake routes (/api/money-welcome-wake, /api/money-welcome-kick) now dispatch this
+# The sign-up wake route (/api/money-welcome-kick) dispatches this
 # workflow within seconds of a sign-up (src/lib/money-welcome-wake.js kickOwnerNotify); the cron is
 # the backstop and cron-redispatch replaces a dropped tick after 1h (redispatched input below).
-# Stateless: scripts/money-signup-notify.js emails rows newer than a baked-in
+# Stateless: scripts/money-signup-notify.js checks rows newer than a baked-in
 # seed and younger than 20h; Resend's 24h Idempotency-Key stops repeats. A gap
-# in runs longer than 20h loses those rows (the BSC Daily digest still counts
-# them). More than 10 fresh rows at once go out as one digest email. Never emails the sign-ups.
+# in runs longer than 20h loses those rows (the morning digest still counts
+# them). Never emails the sign-ups.
 # No git writes. Dispatch with test_email=true to send one sample to the owner.
 on:
   schedule:
@@ -23,7 +24,7 @@ on:
         default: 'false'
         type: string
       test_email:
-        description: 'Send one sample notification to the owner instead of a real pass'
+        description: 'Send one sample burst email to the owner instead of a real pass'
         required: false
         default: false
         type: boolean
@@ -43,7 +44,7 @@ jobs:
         with:
           ref: main
       - uses: ./.github/actions/setup-node
-      - name: Email owner about new sign-ups
+      - name: Email owner about a burst of sign-ups
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

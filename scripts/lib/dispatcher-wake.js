@@ -27,16 +27,18 @@
  * or the file ~/.claude/state/dispatcher-wake-off.
  */
 
+const { isMachineRefusal } = require('./login-outage.js');
+
 // Bad outcomes. job-orphaned: SIGKILL/OOM with no exit row. dead/vanished: the cmux-tab lane's deaths.
-// job-abandoned counts only for disk pressure (the job never ran); a lease-held abandon means another
+// job-abandoned counts only for a machine refusal: disk, memory or login (the job never ran); a lease-held abandon means another
 // job for the task is running fine (see isBadRow).
 const BAD_EVENTS = new Set(['job-failed', 'job-stranded', 'job-blocked', 'job-stopped-short', 'job-orphaned', 'watchdog-park', 'dead', 'vanished', 'job-abandoned']);
 // Rows that mean the task moved on after a bad row: re-dispatched, retried, finished, closed done or landed.
 const LANDED_EVENTS = (() => { try { return [...require('./dispatch-ledger.js').LANDED_ACK_EVENTS]; } catch { return ['landed-acked', 'landed-before-dispatch', 'landed-outside-dispatch']; } })();
 const MOVED_ON_EVENTS = new Set(['launch', 'job-spawned', 'job-retried', 'job-done', 'prune-closed', ...LANDED_EVENTS]);
-const isLeaseHeldAbandon = (e) => e.event === 'job-abandoned' && !/^(?:disk|memory)-pressure/.test(String(e.reason || ''));
+const isLeaseHeldAbandon = (e) => e.event === 'job-abandoned' && !isMachineRefusal(e.reason);
 function isBadRow(e) {
-  return BAD_EVENTS.has(e.event) && !(e.event === 'job-abandoned' && !/^(?:disk|memory)-pressure/.test(String(e.reason || '')));
+  return BAD_EVENTS.has(e.event) && !(e.event === 'job-abandoned' && !isMachineRefusal(e.reason));
 }
 const MIN_AGE_MS = 10 * 60 * 1000;
 const MAX_AGE_MS = 24 * 3600 * 1000;
@@ -72,6 +74,7 @@ function nextStep(row, card) {
     if (/land(?:\.yml| run| queue)|rebase|merge conflict/i.test(reason)) return `it is stuck landing (${reason.slice(0, 140)}). Fix the land, then confirm on main`;
     return `it says it needs a decision (${reason.slice(0, 140)}). Read the card and answer or unblock it`;
   }
+  if (/^auth-rejected:/.test(reason)) return 'the Mac could not log in to Claude, so it never ran. Do not force it: the watchdog starts it once the login works';
   if (row.event === 'watchdog-park') return `the watchdog stopped retrying (${reason.slice(0, 140)}). Read the card, fix the cause, re-dispatch with node scripts/linear-next.js --id ${card} --force`;
   if (row.event === 'job-failed') return `it failed${row.stage ? ` at stage ${row.stage}` : ''}${reason ? ` (${reason.slice(0, 100)})` : ''}. Resume or re-dispatch: node scripts/linear-next.js --id ${card} --force`;
   return `it stopped without finishing${reason ? ` (${reason.slice(0, 100)})` : ''}. Re-dispatch: node scripts/linear-next.js --id ${card} --force`;

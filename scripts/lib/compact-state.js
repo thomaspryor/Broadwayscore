@@ -44,6 +44,8 @@ const MAX_PROMPT_SOURCE_CHARS = 2000;  // longer user-role texts are skill bodie
 const CMD_CHARS = 200;
 
 const EVIDENCE_RE = /^(?:[-*]\s+)?(?:\*\*)?(EXECUTED:|VERIFY:|PR-EVIDENCE:|DISPATCHED:|LANDED:|NO-VERIFY:|NO-SHIP-CHECK:|NO-CARD:|DECISION NEEDED:|PREVENTION:|RECHECK-AFTER:)/;
+// Use the same heading pattern for both precedence and deduplication.
+const PLAIN_DECISION_RE = /^DECISION NEEDED:([\s\S]*)$/;
 const EVIDENCE_SECTION_CHARS = 2500; // so status lines can never crowd out the edited-files and commands sections
 const CARD_RE = /\bBRO-\d+\b/g;
 const EDIT_TOOLS = /^(Edit|Write|MultiEdit|NotebookEdit)$/;
@@ -63,10 +65,26 @@ function parseTranscript(text) {
   const bash = [];
   const evidence = [];
   const cards = new Set();
-  const noteText = (t) => {
+  // Keep at most one earlier decision topic. It is never an approval.
+  let topic = '';
+  const noteText = (t, assistant) => {
     for (const raw of String(t).split('\n')) {
       const l = raw.trim();
       if (EVIDENCE_RE.test(l)) evidence.push(l);
+      if (assistant) {
+        const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(raw);
+        if (marker) {
+          const run = marker[1];
+          if (!assistant.fence) assistant.fence = run;
+          else if (run.startsWith(assistant.fence) && !marker[2].trim()) assistant.fence = '';
+        } else if (!assistant.fence) {
+          // BRO-10031. Codex also uses an em dash, sometimes with a bold label.
+          // Leave existing colon entries and their evidence ordering alone.
+          if (PLAIN_DECISION_RE.test(raw)) topic = '';
+          const match = /^(?:DECISION NEEDED|\*\*DECISION NEEDED\*\*) \u2014 (\S.*)$/.exec(raw.replace(/\r$/, ''));
+          if (match) topic = truncate(match[1], 215);
+        }
+      }
       for (const c of l.match(CARD_RE) || []) cards.add(c);
     }
   };
@@ -95,9 +113,10 @@ function parseTranscript(text) {
         noteText(s);
       }
     } else if (o.type === 'assistant' && Array.isArray(m.content)) {
+      const assistant = o.isMeta || o.isCompactSummary ? null : { fence: '' };
       for (const b of m.content) {
         if (!b) continue;
-        if (b.type === 'text' && typeof b.text === 'string') noteText(b.text);
+        if (b.type === 'text' && typeof b.text === 'string') noteText(b.text, assistant);
         else if (b.type === 'tool_use' && b.input) {
           if (EDIT_TOOLS.test(b.name) && b.input.file_path) edits.push(String(b.input.file_path));
           else if (b.name === 'Bash' && typeof b.input.command === 'string') bash.push(b.input.command);
@@ -105,7 +124,7 @@ function parseTranscript(text) {
       }
     }
   }
-  return { prompts, edits, bash, evidence, cards: [...cards] };
+  return { prompts, edits, bash, evidence, cards: [...cards], ...(topic ? { topic } : {}) };
 }
 
 function gitSnapshot(cwd) {
@@ -132,7 +151,7 @@ function uniqueTail(arr, n) {
 
 /**
  * Render the checkpoint as markdown, capped at MAX_CHARS. Sections are ordered
- * most-durable first (ask, cards, git, evidence) so the cap, when it bites,
+ * most-durable first (ask, topic, cards, git, evidence) so the cap, when it bites,
  * drops whole trailing lines of the least important section (commands).
  */
 function renderState(facts, git, now = new Date()) {
@@ -149,6 +168,18 @@ function renderState(facts, git, now = new Date()) {
       lines.push(`- ${tag}${truncate(p, PROMPT_CHARS)}`);
     });
   }
+  const ev = uniqueTail(facts.evidence, KEEP_EVIDENCE);
+  let used = 0;
+  if (facts.topic) {
+    // Prioritize the decision even when its duplicate falls beyond the evidence budget.
+    const same = ev.findIndex(line => PLAIN_DECISION_RE.exec(line)?.[1] === ' ' + facts.topic);
+    if (same !== -1) ev.splice(same, 1);
+    if (ev.length === KEEP_EVIDENCE) ev.shift();
+    // Count against the same cap, but place it before potentially long lists of files or cards.
+    const line = '- Earlier decision topic (check the latest owner reply before acting or asking again) — ' + facts.topic;
+    lines.push('', line);
+    used = line.length + 1;
+  }
   if (facts.cards.length) lines.push('', `## Linear cards mentioned: ${facts.cards.join(', ')}`);
   if (git && (git.branch || git.status.length || git.lastCommit)) {
     lines.push('', '## Git');
@@ -156,10 +187,8 @@ function renderState(facts, git, now = new Date()) {
     if (git.lastCommit) lines.push(`- last commit: ${git.lastCommit}`);
     if (git.status.length) lines.push(`- uncommitted: ${git.status.join(' | ')}`);
   }
-  const ev = uniqueTail(facts.evidence, KEEP_EVIDENCE);
   if (ev.length) {
     lines.push('', '## Status lines the session wrote earlier (claims, not verification)');
-    let used = 0;
     for (const e of ev) {
       const l = `- ${truncate(e, 300)}`;
       if (used + l.length > EVIDENCE_SECTION_CHARS) break;
@@ -231,11 +260,11 @@ function writeCheckpoint(input) {
   const facts = parseTranscript(transcript);
   const git = input.cwd ? gitSnapshot(input.cwd) : null;
   const md = renderState(facts, git);
-  fs.mkdirSync(STATE_DIR, { recursive: true });
+  fs.mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
   pruneStale();
   const p = statePath(input.session_id, input.transcript_path);
   const tmp = `${p}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, md);
+  fs.writeFileSync(tmp, md, { mode: 0o600, flag: 'wx' });
   fs.renameSync(tmp, p); // atomic: a concurrent restore never reads a half-written file
   return p;
 }
@@ -286,11 +315,11 @@ function readCompactLog(p) {
 
 /** Append this compaction's timestamp (ms) and return the full list. Never throws on bad input. */
 function recordCompaction(input, now = Date.now()) {
-  fs.mkdirSync(STATE_DIR, { recursive: true });
+  fs.mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
   const p = compactLogPath(input.session_id, input.transcript_path);
   const times = readCompactLog(p).concat(now).slice(-COMPACT_LOG_KEEP);
   const tmp = `${p}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(times));
+  fs.writeFileSync(tmp, JSON.stringify(times), { mode: 0o600, flag: 'wx' });
   fs.renameSync(tmp, p);
   return times;
 }
@@ -319,8 +348,8 @@ function pruneStale(now = Date.now()) {
 
 function logError(err) {
   try {
-    fs.mkdirSync(STATE_DIR, { recursive: true });
-    fs.appendFileSync(path.join(STATE_DIR, 'errors.log'), `${new Date().toISOString()} ${err && err.stack ? err.stack.split('\n')[0] : String(err)}\n`);
+    fs.mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
+    fs.appendFileSync(path.join(STATE_DIR, 'errors.log'), `${new Date().toISOString()} ${err && err.stack ? err.stack.split('\n')[0] : String(err)}\n`, { mode: 0o600 });
   } catch { /* nothing left to try */ }
 }
 

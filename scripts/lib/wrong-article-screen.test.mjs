@@ -99,3 +99,13 @@ test('screen: 3-char titles are counted as mentions', () => {
   const txt = `Six is a pop-concert history lesson. ${filler(20)} Six ends with a bang. ${filler(20)}`;
   assert.ok(screenWrongArticle(txt, six).titleMentions >= 2);
 });
+
+test('screen: a possessive apostrophe or a press title still names the show (BRO-10041)', () => {
+  const MAGIC = { ...SHOW, title: 'The Magicians Table' };
+  const text = (t) => `${t} fills the room with card tricks. ${filler(20)} ${t} sends you home happy. ${filler(20)}`;
+  assert.strictEqual(screenWrongArticle(text('The Magician’s Table'), MAGIC).suspect, false);
+  assert.strictEqual(screenWrongArticle(text("Winter's Tale"), { ...SHOW, title: 'The Winters Tale' }).titleMentions, 2);
+  // One-word titles keep the exact match: "the cat's tail" is not "Cats".
+  assert.strictEqual(screenWrongArticle(text("The cat's tail"), { ...SHOW, title: 'Cats' }).titleMentions, 0);
+  assert.strictEqual(screenWrongArticle(text('Gun & Powder'), { ...SHOW, title: 'Wanted', akaTitles: ['Gun & Powder'] }).suspect, false);
+});

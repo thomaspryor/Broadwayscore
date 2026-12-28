@@ -698,29 +698,34 @@ function tooFewStops(rows) {
 }
 
 // Schedules saved for ids no longer in shows.json (retired/deleted tours) make
-// the tour page audit report schedule-orphan (BRO-4878). Mutates `tours`,
+// the tour page audit report schedule-orphan (BRO-4878), and one whose show was
+// reclassified (a "tour" that is really a regional run) schedule-non-tour, both
+// forever: nothing else deletes a saved schedule (BRO-7118). Mutates `tours`,
 // returns the dropped ids.
 function pruneOrphanSchedules(tours, shows) {
   // A stub/empty shows list must never wipe every saved schedule.
   if (!shows.some(s => s.category === 'tour')) return [];
-  const live = new Set(shows.map(s => s.id));
+  const live = new Set(shows.filter(s => s.category === 'tour').map(s => s.id));
   const dropped = Object.keys(tours).filter(id => !live.has(id));
   for (const id of dropped) delete tours[id];
   return dropped;
 }
 
 /**
- * A closed tour keeps no stop that starts after its closingDate. Closed tours
- * with saved stops are never re-fetched, so stops saved while the tour was
- * still open (And Juliet: Kansas City 2027 after a Nov 2026 close, BRO-8575)
- * would otherwise stay on its page forever. Mutates; returns the dropped
- * [{id, city, start}]. Never empties a schedule.
+ * A tour keeps no stop that starts after its closingDate. Closed tours with
+ * saved stops are never re-fetched, so stops saved while the tour was still
+ * open (And Juliet: Kansas City 2027 after a Nov 2026 close, BRO-8575) would
+ * otherwise stay on its page forever, and an open tour whose fetch failed
+ * would keep them until the next one that works (BRO-7118). A stop that starts
+ * before the closing and ends after it is left as published: it is how
+ * tour-closure-guards.js spots a tour closed by mistake while still playing.
+ * Mutates; returns the dropped [{id, city, start}]. Never empties a schedule.
  */
 function trimStopsAfterClose(tours, shows) {
   const dropped = [];
   for (const s of shows) {
     const t = tours[s.id];
-    if (s.category !== 'tour' || s.status !== 'closed' || !s.closingDate || !t || !Array.isArray(t.stops)) continue;
+    if (s.category !== 'tour' || !s.closingDate || !t || !Array.isArray(t.stops)) continue;
     const cut = String(s.closingDate).slice(0, 10);
     const kept = t.stops.filter(x => String(x.start) <= cut);
     if (!kept.length || kept.length === t.stops.length) continue;
@@ -728,6 +733,62 @@ function trimStopsAfterClose(tours, shows) {
     t.stops = kept;
   }
   return dropped;
+}
+
+const endsBeforeLaunch = (stop, show) => Boolean(show.openingDate) && String(stop.end) < String(show.openingDate).slice(0, 10);
+
+/**
+ * The end-of-run rules for every saved schedule, whether it was fetched this
+ * run or kept from an earlier one (BRO-7118): a failed fetch keeps the old
+ * stops, so a corrected date or a hand override never reached them.
+ *   - no stop that starts after closingDate (trimStopsAfterClose);
+ *   - a running tour keeps no stop that ends before its openingDate. A closed
+ *     one is left alone: it is not read daily, so a drop here could not be
+ *     undone by a later correction. scheduleFetchTargets reads it again instead;
+ *   - in date order (a date override can move a stop past its neighbour).
+ * A stop whose house is not named yet stays: its city and dates are news to a
+ * reader. No rule empties a schedule: when it would, the dates themselves are
+ * wrong and the audit must keep saying so. Mutates.
+ * @returns {{dropped: Array<{id, city, start, why}>, sorted: string[]}}
+ */
+function settleSavedStops(tours, shows) {
+  const dropped = trimStopsAfterClose(tours, shows).map(d => ({ ...d, why: 'after closingDate' }));
+  const sorted = [];
+  for (const s of shows) {
+    const t = tours[s.id];
+    if (s.category !== 'tour' || !t || !Array.isArray(t.stops)) continue;
+    const kept = s.status === 'closed' ? t.stops : t.stops.filter(x => !endsBeforeLaunch(x, s));
+    if (kept.length && kept.length < t.stops.length) {
+      for (const x of t.stops) if (endsBeforeLaunch(x, s)) dropped.push({ id: s.id, city: x.city, start: x.start, why: 'before openingDate' });
+      t.stops = kept;
+    }
+    if (t.stops.some((x, i) => i && x.start < t.stops[i - 1].start)) {
+      t.stops = [...t.stops].sort((a, b) => a.start.localeCompare(b.start));
+      sorted.push(s.id);
+    }
+  }
+  return { dropped, sorted };
+}
+
+/**
+ * The tours one run of fetch-tour-schedules.js reads: every tour that is not
+ * closed, a closed one until it has stops (BRO-4656), and a closed one whose
+ * saved stops no longer fit its entry (BRO-7118): they came from a page other
+ * than its tourScheduleSlug, or some end before its openingDate. Both mean the
+ * entry was corrected after the stops were saved; the audit reports them
+ * (schedule-source-mismatch, stops-before-opening) until the page is read again.
+ */
+function scheduleFetchTargets(shows, saved, only = null) {
+  return shows.filter(s => {
+    if (s.category !== 'tour') return false;
+    if (only) return s.id === only;
+    if (s.status !== 'closed') return true;
+    const entry = saved[s.id];
+    if (!entry || !entry.stops || !entry.stops.length) return true;
+    if (entry.stops.some(x => endsBeforeLaunch(x, s))) return true;
+    const from = (String(entry.source || '').match(/\/shows\/([^/]+)\/?$/) || [])[1];
+    return Boolean(from && s.tourScheduleSlug && from !== s.tourScheduleSlug);
+  });
 }
 
 const NO_SEGMENT_PROBLEM = 'no schedule segment matches this tour';
@@ -760,6 +821,8 @@ module.exports = {
   unparsedForTour,
   pruneOrphanSchedules,
   trimStopsAfterClose,
+  settleSavedStops,
+  scheduleFetchTargets,
   MIN_TOUR_STOPS,
   tooFewStops,
   wikiNamesOtherLaunch,

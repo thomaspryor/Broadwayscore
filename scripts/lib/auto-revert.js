@@ -19,7 +19,8 @@ const BOT_AUTHOR_RE = /\[bot\]$|^github[- ]actions?$/i;
 // Paths bots rewrite on a schedule. A commit that only touches these is data, never code.
 // public/images/ and public/opening-night-status.json are bot-fetched images and a
 // bot status file: the 30-day replay found them behind 31 of 34 "bot edited code" holds.
-const DATA_PATH_RE = /^(?:data\/|public\/data\/|public\/images\/|public\/opening-night-status\.json$|\.claude\/review-verdicts\.jsonl$)/;
+// data/*.d.json.ts are types tsc reads, so they are code (BRO-10018).
+const DATA_PATH_RE = /^(?:data\/(?!.*\.d\.json\.ts$)|public\/data\/|public\/images\/|public\/opening-night-status\.json$|\.claude\/review-verdicts\.jsonl$)/;
 const DOCS_PATH_RE = /^(?:memory\/|cloud-memory\/|docs\/)|\.md$/;
 const REVERT_SUBJECT_RE = /^Revert\b|^revert:/i;
 const REVERT_BODY_RE = /\bThis reverts commit [0-9a-f]{7,40}\b/;

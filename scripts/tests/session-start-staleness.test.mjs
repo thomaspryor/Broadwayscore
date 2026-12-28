@@ -565,7 +565,7 @@ test('fetch timeout: cloud gets the long budget, the default stays 5s, and a fai
   assert.equal(FETCH_TIMEOUT_MS, 5000);
   assert.ok(CLOUD_FETCH_TIMEOUT_MS >= 30000, 'a cold cloud fetch of this repo needs far more than 5s');
   const seen = [];
-  const slow = (cmd, args, opts) => { seen.push(opts.timeout); if (opts.timeout < 30000) { const e = new Error('ETIMEDOUT'); e.code = 'ETIMEDOUT'; throw e; } return ''; };
+  const slow = (cmd, args, opts) => { if (!args.includes('fetch')) return ''; seen.push(opts.timeout); if (opts.timeout < 30000) { const e = new Error('ETIMEDOUT'); e.code = 'ETIMEDOUT'; throw e; } return ''; };
   assert.equal(fetchOriginMain('/x', slow), false, 'the default 5s budget fails against a slow remote');
   assert.equal(fetchOriginMain('/x', slow, CLOUD_FETCH_TIMEOUT_MS), true, 'the cloud budget succeeds');
   assert.deepEqual(seen, [5000, CLOUD_FETCH_TIMEOUT_MS]);
@@ -717,15 +717,46 @@ test('--bg-sync process: really runs detached-style, logs the outcome, and only 
     assert.equal(run().status, 0);
     assert.match(fs.readFileSync(log, 'utf8'), /another catch-up is already running/);
     assert.equal(fs.readFileSync(path.join(t.stale, 'scripts', 'a.js'), 'utf8').trim(), 'code1', 'not synced while locked');
-    // a stale lock (90+ minutes old) is taken over. Real (unshifted) clock: the
+    // a stale lock (30+ minutes old) is taken over. Real (unshifted) clock: the
     // spawned --bg-sync child reads real time, so the lock mtime must too.
-    const old = new Date(realNowMs() - 100 * 60 * 1000);
+    const old = new Date(realNowMs() - 40 * 60 * 1000);
     fs.utimesSync(lock, old, old);
     assert.equal(run().status, 0);
     assert.match(fs.readFileSync(log, 'utf8'), /synced \w+ -> \w+ \(2 commits\)/);
     assert.equal(fs.readFileSync(path.join(t.stale, 'scripts', 'a.js'), 'utf8').trim(), 'code3');
     assert.equal(fs.existsSync(lock), false, 'the lock is released');
   } finally { t.cleanup(); }
+});
+
+test('BRO-10034 backgroundCatchUp: an old shallow clone catches up without downloading old file versions', () => {
+  const { backgroundCatchUp, trySyncCodeCheckout } = require('../lib/code-checkout-staleness.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-10034-shallow-'));
+  const git = (d, ...a) => execFileSync('git', ['-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { encoding: 'utf8' }).trim();
+  const origin = path.join(dir, 'origin'); const old = path.join(dir, 'old');
+  try {
+    fs.mkdirSync(origin); git(origin, 'init', '-q', '-b', 'main'); git(origin, 'config', 'uploadpack.allowFilter', 'true'); git(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true');
+    const commit = (v) => { fs.writeFileSync(path.join(origin, 'a.js'), `${v}\n`); git(origin, 'add', '-A'); git(origin, 'commit', '-qm', v); return git(origin, 'rev-parse', 'HEAD:a.js'); };
+    commit('one'); commit('two');
+    execFileSync('git', ['clone', '-q', '--depth=1', `file://${origin}`, old]); git(old, 'checkout', '-q', '--detach');
+    const between = commit('three'); commit('four');
+    const r = backgroundCatchUp({ repoDir: old, attempts: 1 });
+    assert.equal(r.synced, true, r.reason);
+    assert.equal(fs.readFileSync(path.join(old, 'a.js'), 'utf8'), 'four\n');
+    const missing = git(old, 'rev-list', '--objects', '--missing=print', 'HEAD').split('\n').filter((l) => l.startsWith('?'));
+    assert.ok(missing.includes(`?${between}`), 'the in-between file version was not downloaded');
+    // main fetched with --depth: the old checkout and main no longer share a commit
+    const split = path.join(dir, 'split');
+    execFileSync('git', ['clone', '-q', '--depth=1', `file://${origin}`, split]); git(split, 'checkout', '-q', '--detach');
+    for (const v of ['five', 'six', 'seven']) commit(v);
+    git(split, 'fetch', '-q', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/origin/main');
+    assert.throws(() => git(split, 'merge-base', 'HEAD', 'origin/main'));
+    let started = 0;
+    const fg = trySyncCodeCheckout({ repoDir: split, behind: 1, ahead: 1, startBackground: () => { started += 1; return 7; } });
+    assert.equal(fg.synced, false); assert.equal(started, 1, 'session start hands a split clone to the background job');
+    const j = backgroundCatchUp({ repoDir: split, attempts: 1 });
+    assert.equal(j.synced, true, j.reason);
+    assert.equal(fs.readFileSync(path.join(split, 'a.js'), 'utf8'), 'seven\n');
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('runBackgroundSyncMain: the lock is per checkout, so a second repo is not skipped by the first repo\'s job', () => {

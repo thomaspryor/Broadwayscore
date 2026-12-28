@@ -4,7 +4,8 @@ import { Metadata } from 'next';
 import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
-import { getWestEndShows, getUkRegionalShows, getOperaShows, getMarketStats } from '@/lib/data-core';
+import { getWestEndShows, getLondonEventShows, getUkRegionalShows, getOperaShows } from '@/lib/data-core';
+import { getMarketStats } from '@/lib/site-shell';
 import { getOperaMarketLabel } from '@/lib/show-market';
 import { SHELF_MAX_ITEMS } from '@/lib/market-list-window';
 import { getAwardWinnerSets } from '@/lib/data-awards';
@@ -12,7 +13,7 @@ import { pickRegionalShelf } from '@/lib/regional-shelf';
 import { getUkRegionalVenueCity } from '@/lib/market-utils';
 import { createShowSerializer } from '@/lib/serialize-show';
 import { generateBreadcrumbSchema, generateItemListSchema, BASE_URL } from '@/lib/seo';
-import { getOptimizedImageUrl } from '@/lib/images';
+import PosterPreload from '@/components/PosterPreload';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import WestEndPageClient from '@/components/WestEndPageClient';
@@ -20,6 +21,8 @@ import type { WestEndShow } from '@/components/WestEndPageClient';
 import FeaturedRowServer from '@/components/FeaturedRowServer';
 import { featureFlags } from '@/config/feature-flags';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import type { ComputedShow } from '@/lib/data-types';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: {
@@ -154,6 +157,23 @@ export default function WestEndPage() {
       subtitleColor: 'text-gray-400',
     }));
 
+  // Comedy, Dance & Events (owner, 2026-12-21): not plays or musicals, so they
+  // get a section of their own, each card naming its theatre. Running first, best score first.
+  const startOf = (s: { previewsStartDate?: string | null; openingDate?: string | null }) =>
+    s.previewsStartDate || s.openingDate || '9999-12-31';
+  const shownScore = (s: ComputedShow) => (displaysCriticScore(s) ? s.criticScore?.score ?? -1 : -1);
+  const londonEventsShelf = getLondonEventShows()
+    .filter(s => s.status === 'open' || s.status === 'previews' || s.status === 'upcoming')
+    .sort((a, b) => Number(a.status === 'upcoming') - Number(b.status === 'upcoming')
+      || (a.status === 'upcoming' ? 0 : shownScore(b) - shownScore(a))
+      || startOf(a).localeCompare(startOf(b)))
+    .slice(0, SHELF_MAX_ITEMS)
+    .map(s => ({
+      ...serializeShow(s),
+      subtitle: s.venue,
+      subtitleColor: 'text-gray-400',
+    }));
+
   // WE Lottery/Rush shelves
   const lotteryShowsList = shows
     .filter(s => (s.status === 'open' || s.status === 'previews') && lrShows[s.id]?.lottery)
@@ -197,23 +217,13 @@ export default function WestEndPage() {
     .filter(s => s.type === 'musical' && s.status === 'open' && s.criticScore?.score && weHasEnoughReviews(s))
     .sort((a, b) => (b.criticScore?.score || 0) - (a.criticScore?.score || 0));
 
-  // Preload the first few posters so the LCP image starts downloading early.
-  const preloadPosterUrls = topMusicals
-    .slice(0, 4)
-    .map(s => {
-      const img = s.images?.poster || s.images?.thumbnail || s.images?.hero;
-      return img ? getOptimizedImageUrl(img, 'card') : null;
-    })
-    .filter((u): u is string => !!u);
-
   return (
     <>
-      {preloadPosterUrls.map((url, i) => (
-        <link key={`preload-${i}`} rel="preload" as="image" href={url} fetchPriority={i === 0 ? 'high' : undefined} />
-      ))}
+      {/* The first few posters, so the LCP image starts downloading early. */}
+      <PosterPreload shows={topMusicals.slice(0, 4)} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       {/* Server-rendered hero + Top Musicals shelf — LCP image appears in the
@@ -246,6 +256,7 @@ export default function WestEndPage() {
           rushShows={rushShowsList}
           beyondLondonShows={beyondLondonShelf}
           operaShows={londonOperaShelf}
+          eventShows={londonEventsShelf}
           marketOpenCounts={marketOpenCounts}
           awardWinnerSets={getAwardWinnerSets()}
           archiveHash={archiveHash}

@@ -100,6 +100,7 @@ const ld = require('./lib/linear-dispatch.js');
 const { contradictedDeadKeysForTask } = require('./lib/contradicted-dead-rows.js');
 const lsr = require('./lib/linear-session-reporting.js');
 const her = require('./lib/headless-end-report.js');
+const { saveUnlandedWork } = require('./lib/unlanded-backup.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseArgs: parseCliArgs } = require('./lib/cli-args.js');
 const { launchCmuxSession, makeSeedProcessProbe } = require('./lib/cmux-launch.js');
@@ -112,7 +113,7 @@ const { pickLinearModel } = require('./lib/bsc-next-model.js');
 // The shared guard/gate lib (task #1303 plan review item 2) — see that
 // file's header for the DispatchGuardTask shape these expect.
 const {
-  findLiveWorkspaceForTask, makeProvablyDeadFn, safeLedgerEntries, checkDeadDispatch, parkedGuard,
+  findLiveWorkspaceForTask, makeProvablyDeadFn, safeLedgerEntries, checkDeadDispatch, parkedGuard, parkAnsweredByTodo,
   evaluateVerifiability, classifyHeadlessDispatchability, remainingHeadlessBlockers, HEADLESS_BLOCKERS, isAutomationParked, isDrainableSessionParked,
   exactTitleOverlapGuard, sessionTrackingCloneGuard, dispatchClaimGuard,
   workBranchCollisionGuard, resolvePathCheck, pathVerifiabilityGuard, resolveCanonicalRepoRoot,
@@ -1037,6 +1038,11 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     } else if (commentVerdict.demotedBy === 'headless-completion') {
       console.error(`[linear-next] NOTE: the "Dispatched ..." comment on ${identifier} (${rawComment.createdAt}) is a HEADLESS dispatch comment, which is only posted after that job finished — not treating it as live.`);
     }
+    const blockedRefusal = liveLedger || priorComment ? null : ld.blockedRetryRefusal(issue, taskId, entries0);
+    if (blockedRefusal) {
+      console.error(`[linear-next] REFUSING to dispatch ${identifier}: ${blockedRefusal}`);
+      process.exit(1);
+    }
     if (priorComment || liveLedger) {
       console.error(`[linear-next] REFUSING to dispatch ${identifier}: it already looks dispatched.`);
       if (priorComment) {
@@ -1058,7 +1064,11 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   // re-dispatch, same as bsc-next.js. --force is the unpark.
   if (!args.force) {
     try {
-      const parkErr = parkedGuard(pseudoTask, entries0, args, CLI_NAME);
+      const answered = parkAnsweredByTodo(pseudoTask, issue, entries0, args);
+      if (answered) {
+        console.error(`[linear-next] NOTE: ${identifier} was parked when its tab vanished on ${String(answered.ts || '').slice(0, 10)}, but the card is back in Todo; going ahead.`);
+      }
+      const parkErr = answered ? null : parkedGuard(pseudoTask, entries0, args, CLI_NAME);
       if (parkErr) { console.error(`[linear-next] ${parkErr}`); process.exit(1); }
     } catch (e) { console.error(`[linear-next] park check failed (continuing): ${e.message}`); }
   }
@@ -1292,6 +1302,14 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       process.exitCode = 1;
       return;
     }
+    if (res.stage === 'auth-rejected' || res.failureClass === 'auth') {
+      // BRO-9199: Claude login is broken on this Mac: refused before spawn, or the
+      // worker died at login having done nothing. Same release-the-claim shape;
+      // no end-of-run comment on the card, which is not at fault.
+      console.error(`[linear-next] ${identifier} did not run: Claude login is broken on this Mac. The card stays queued.`);
+      process.exitCode = 1;
+      return;
+    }
     // Task #1898: only NOW (not before runJob() was even called) is this a
     // real dispatch — 'lease-held' above means nothing was actually spawned,
     // and the dispatch claim must release immediately in that case rather
@@ -1309,6 +1327,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     console.log(`[linear-next] headless job ${res.jobId} ${verdict.label}${verdict.detail ? ` — ${verdict.detail}` : ''}`);
     if (res.logFile) console.log(`  log: ${res.logFile}`);
     // BRO-6092: whatever the ending, the card must say so unless the worker already did.
+    // BRO-7464: save its commits off this Mac first, whether or not a note is posted.
+    if (res.keptWorktree) res.unlandedNote = saveUnlandedWork(res.cwd).note;
+    if (res.unlandedNote) console.log(`  ${res.unlandedNote}`);
     await her.postEndReportIfMissing(issue, res, jobStartMs, reportLinearFn);
     if (!res.ok) { process.exitCode = 1; return; }
     if (!verdict.success) process.exitCode = 1;

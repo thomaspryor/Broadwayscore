@@ -169,12 +169,24 @@ function publicResults(results) {
   return (results || []).filter((r) => r && r.bucket !== 'held-excluded');
 }
 
+/**
+ * True when text holds needle as a whole URL or filename. A longer slug that merely starts with it
+ * ("/review-cats" inside "/review-cats-uk-tour") is another review, and counting it stopped two outlets'
+ * London listings from being written at all (BRO-10023). A query, fragment or trailing slash still counts.
+ */
+function holdsWhole(text, needle) {
+  for (let i = text.indexOf(needle); i !== -1; i = text.indexOf(needle, i + 1)) {
+    if (!/[\w%~-]/.test(text[i + needle.length] || '')) return true;
+  }
+  return false;
+}
+
 /** Throws when a report or manifest about to be committed carries a held-excluded row. */
 function assertNoHeldExcludedRows(doc, excludedStrings) {
   // Value check: no excluded URL or filename may appear anywhere in the serialized document (nested values included).
   if (excludedStrings && excludedStrings.size) {
     const blob = JSON.stringify(doc || {});
-    for (const x of excludedStrings) if (x && blob.includes(JSON.stringify(x).slice(1, -1))) throw new Error('an excluded review URL or filename would be written: only the count is public');
+    for (const x of excludedStrings) if (x && holdsWhole(blob, JSON.stringify(x).slice(1, -1))) throw new Error('an excluded review URL or filename would be written: only the count is public');
   }
   const bad = (v) => Array.isArray(v) && v.some((r) => r && typeof r === 'object' && r.bucket === 'held-excluded');
   for (const [k, v] of Object.entries(doc || {})) {
@@ -1009,6 +1021,7 @@ function writeJsonUnlessOnlyStampChanged(file, obj, indent) {
 
 module.exports = {
   resolveSameTitleByDate, inLiveWindow, dateWouldResolve,
+  jsonLdReviewAuthor,
   writeJsonUnlessOnlyStampChanged, shouldKeepPreviousReport, partFailed, mergeCompositeParts,
   itemFromSitemapEntry,
   blindOutlets,

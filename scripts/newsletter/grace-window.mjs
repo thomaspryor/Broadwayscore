@@ -115,3 +115,9 @@ export function isWeekNewsOpening(openingDate, weekStart, weekEnd, coveredBefore
   if (openingDate >= weekStart && openingDate <= weekEnd) return true;
   return openingDate >= addDays(weekStart, -2) && openingDate < weekStart && !coveredBefore;
 }
+
+/** True when a show's run was over before `day` (YYYY-MM-DD). A run ending on `day` is still on. */
+export function runEndedBefore(show, day) {
+  if (!show) return false;
+  return show.closingDate ? show.closingDate < day : show.status === 'closed';
+}

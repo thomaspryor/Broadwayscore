@@ -79,7 +79,7 @@ jobs:
       - name: Install
         run: |
           npm ci --no-audit --no-fund
-          npm i -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.292
+          npm i -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.358
 
       - name: Git identity and push credential
         run: |

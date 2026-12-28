@@ -1,7 +1,7 @@
 {
   "outletId": "nypost",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:37:59.448Z",
+  "generatedAt": "2026-12-27T10:05:15.945Z",
   "since": "2021-06-01",
   "source": {
     "kind": "unreadable",
@@ -25,10 +25,10 @@
   },
   "seasons": {},
   "corpusSide": {
-    "rowsInWindow": 457,
+    "rowsInWindow": 465,
     "heldExcludedRows": 0,
-    "notEnumerated": 189,
-    "noUrl": 6,
+    "notEnumerated": 191,
+    "noUrl": 8,
     "samples": [
       {
         "showId": "1776-2022",
@@ -163,10 +163,10 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "bloody-bloody-andrew-jackson-2010",
-        "url": "http://www.nypost.com/p/entertainment/theater/bloody_brighter_J6qJDjLRkn6MQmaNverUmL?CMP=OTC-rss&FEEDNAME=",
+        "showId": "boeingboeing-2008",
+        "url": null,
         "publishDate": null,
-        "why": "not-enumerated"
+        "why": "no-url"
       },
       {
         "showId": "boop-2025",
@@ -184,6 +184,12 @@
         "showId": "bug-2026",
         "url": "https://nypost.com/2026/01/09/entertainment/bug-review-carrie-coon-is-terrifying-in-tense-conspiracy-theory-play-on-broadway/",
         "publishDate": "2026-01-09",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "burn-the-floor-2009",
+        "url": "http://www.nypost.com/seven/08032009/entertainment/theater/rhythm_and_shoes_182712.htm",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -262,12 +268,6 @@
         "showId": "death-becomes-her-2024",
         "url": "https://nypost.com/2024/11/21/entertainment/death-becomes-her-review-claws-are-out-in-broadway-camp-fest/?utm_campaign=nypost&utm_medium=referral",
         "publishDate": "2024-11-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "death-of-a-salesman-2022",
-        "url": "https://nypost.com/2022/10/09/death-of-a-salesman-broadway-review-so-so-revival-lacks-fire/",
-        "publishDate": "2022-10-10",
         "why": "not-enumerated"
       }
     ]

@@ -7,9 +7,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { handledReason } = require('../../scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
+const check = require('../../scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
+const { handledReason } = check;
 const S = require('../../scripts/lib/live-wrong-production-settlement.js');
 
 const SHOW = { id: 'live-vote-fixture-2026', title: 'Fixture Show', category: 'off-west-end', venue: 'Fixture Theatre', openingDate: '2026-12-10' };
@@ -62,5 +66,34 @@ describe('cv-wrongproduction-unhandled honours the live model vote (BRO-9511)', 
   });
   it('a verdict past its recheck date stays a violation', () => {
     assert.equal(reason(stamped(record(), { verdict: 'review', votes: { review: 3 }, recheckAfter: PAST })), null);
+  });
+});
+
+// BRO-9768: the opening-night checklist kept asking a person about reviews the vote had already kept.
+describe('the opening-night checklist honours the live model vote (BRO-9768)', () => {
+  const checklist = (d) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cv-checklist-'));
+    try {
+      fs.mkdirSync(path.join(root, SHOW.id));
+      fs.writeFileSync(path.join(root, SHOW.id, 'fixture.json'), JSON.stringify(d));
+      const row = { showId: SHOW.id, url: d.url, outletId: d.outletId, criticName: d.criticName };
+      return check.run(SHOW, { reviewTextsRoot: root, reviewsDoc: { [SHOW.id]: [row] } });
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  };
+  it('a unanimous keep raises no alert', () => {
+    const r = checklist(stamped(record(), { verdict: 'review', votes: { review: 3 }, recheckAfter: FUTURE }));
+    assert.equal(r.ok, true, r.message);
+    assert.deepEqual(r.details.handledCounts, { 'live-vote-kept': 1 });
+  });
+  it('unvoted, split, contrary and stale-body reviews still raise it', () => {
+    const moved = stamped(record(), { verdict: 'review', votes: { review: 3 }, recheckAfter: FUTURE });
+    moved.fullText = 'A different body fetched later.';
+    for (const d of [record(), moved,
+      stamped(record(), { verdict: 'review', votes: { review: 2, other_production: 1 }, recheckAfter: FUTURE }),
+      stamped(record(), { verdict: 'other_production', votes: { other_production: 3 } })]) {
+      const r = checklist(d);
+      assert.equal(r.ok, false);
+      assert.equal(r.details.remediation.kind, 'alert');
+    }
   });
 });

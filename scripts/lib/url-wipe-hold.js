@@ -30,11 +30,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const { stripOutletFromByline } = require('./critic-display-name');
 
 const DEFAULT_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
 
 function rowKey(r) {
-  return `${r.showId}|${String(r.outletId || r.outlet || '').toLowerCase()}|${String(r.criticName || '').toLowerCase()}`;
+  const outlet = String(r.outletId || r.outlet || '').toLowerCase();
+  // A published row drops an outlet run onto the byline; the stored file may keep it (BRO-9034).
+  return `${r.showId}|${outlet}|${String(stripOutletFromByline(r.criticName, outlet) || '').toLowerCase()}`;
 }
 
 function hasScoreSignal(d) {

@@ -53,7 +53,7 @@
 const fs = require('fs');
 const path = require('path');
 const { serpQuery, calculateDateWindow, getShowInfo } = require('./lib/url-discovery');
-const { buildNaiveCensusQuery, censusGeoFor } = require('./lib/serp-review-census');
+const { buildNaiveCensusQuery, censusGeoFor, censusSerpOptions } = require('./lib/serp-review-census');
 const { acceptSerpCensusResult, normalizeReviewUrl } = require('./audit-show-review-gap.js');
 // On-disk files are indexed by the base URL rule, not the gap-candidate gate
 // (BRO-4190): a stored Show Score star stub still identifies a covered URL.
@@ -194,7 +194,7 @@ async function probeOneShow(show, { pages, now, settlingHours }) {
   for (let page = 0; page < pages; page++) {
     let results = [];
     let ok = true;
-    try { results = await serpQuery(naiveQuery, { dateRange: null, preferSpeed: false, page, geo }) || []; }
+    try { results = await serpQuery(naiveQuery, censusSerpOptions({ dateRange: null, page, geo })) || []; }
     catch { results = []; ok = false; }
     row.queries.push({ ok, raw: results.length });
     for (const sr of results) {
@@ -220,14 +220,14 @@ async function probeOneShow(show, { pages, now, settlingHours }) {
  * cap defers or GitHub refuses leaves the gap unstamped: the row warns as
  * before and the next recheck tries again.
  */
-function autoIngestGaps(rows, { check, send, outletOf, leaseOf, now = () => new Date().toISOString(), log = console.log } = {}) {
+function autoIngestGaps(rows, { check, send, outletOf, leaseOf, reviewTextsDir = REVIEW_TEXTS_DIR, stagedHosts, now = () => new Date().toISOString(), log = console.log } = {}) {
   check = check || ((workflow) => require('./lib/workflow-queue-cap').checkCap({ workflow, log }));
   send = send || ((inputs) => require('./lib/rest-dispatch').dispatch({ workflow: 'ingest-urls.yml', inputs }));
   outletOf = outletOf || ((url) => require('./lib/review-normalization').resolveOutletFromUrl(url));
   leaseOf = leaseOf || ((showId) => require('./lib/opening-night-lane/lease-guard').leaseSkipReason(showId));
   const record = { at: now(), dispatched: [], deferred: [], failed: [], unknownOutlet: [] };
-  for (const { showId, urls, unresolved } of planGapIngests(rows, { outletOf })) {
-    for (const u of unresolved) { record.unknownOutlet.push(u); log(`  auto-ingest: no registered outlet for ${u} (left for a person: register the outlet, then ingest)`); }
+  for (const { showId, urls, unresolved } of planGapIngests(rows, { outletOf, reviewTextsDir, stagedHosts })) {
+    for (const u of unresolved) { record.unknownOutlet.push(u); log(`  auto-ingest: cannot tell which outlet ${u} belongs to (left for a person: register the outlet, then ingest)`); }
     if (!urls.length) continue;
     // ingest-urls refuses an automated caller on a show the opening-night lane holds; the lane finds its own reviews.
     let lease = null;

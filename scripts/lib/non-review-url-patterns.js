@@ -29,7 +29,7 @@
 // — see the note in classifyReviewUrl. domain-filters.js has no network deps and
 // reads data/outlet-registry.json lazily (blog-host exemptions, BRO-5273); pass
 // `declaredHosts` to isBlockedReviewUrl for fully deterministic fixtures.
-const { TICKET_DOMAINS, LOOKALIKE_CONTENT_FARM_DOMAINS, CENSUS_JUNK_DOMAINS, matchesDomainSet, isBlockedReviewUrl } = require('./domain-filters');
+const { TICKET_DOMAINS, LOOKALIKE_CONTENT_FARM_DOMAINS, CENSUS_JUNK_DOMAINS, matchesDomainSet, isBlockedReviewUrl, isNycTheatreReviewUrl } = require('./domain-filters');
 const { platformSuffixOf, multipartSuffixOf, stripCosmeticPrefixes, canonicalPublicationHost } = require('./host-suffix-lists');
 const { isNonReviewUrl } = require('./serp-non-review-url');
 
@@ -321,6 +321,7 @@ function offTopicSectionReason(url) {
 // the URL cannot tell them apart. The page can: scripts/lib/timeout-capsule.js
 // is checked by the collector after fetch.
 const NAMED_NON_REVIEW_URL_PATTERNS = [
+  // Its /reviews/NNNN pages are single named reviews: isNycTheatreReviewUrl, checked in namedNonReviewReason.
   { host: /(^|\.)newyorkcitytheatre\.com$/, reason: 'ticketing-reseller' },
   { host: /(^|\.)newbrunswicktheater\.com$/, reason: 'ticketing-reseller' },
   // BRO-5134: Midnight (off-Broadway 2026) alerted on a ticket page the SERP
@@ -624,6 +625,8 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   { host: /(^|\.)royalcourttheatre\.com$/, reason: 'venue-production-page' },
   // BRO-3719: mirror of domain-filters.js VENUE_DOMAINS' stannswarehouse.org.
   { host: /(^|\.)stannswarehouse\.org$/, reason: 'venue-production-page' },
+  // BRO-5823: mirror of domain-filters.js VENUE_DOMAINS' foxcitiespac.com.
+  { host: /(^|\.)foxcitiespac\.com$/, reason: 'venue-production-page' },
   // BRO-3515: mirror of domain-filters.js's REFERENCE_DOMAINS entry — see
   // that file for why rexfeatures.com (UK stock-photo agency) is not a
   // review source. Required by the parity test in
@@ -728,6 +731,7 @@ for (const d of CENSUS_JUNK_DOMAINS) NAMED_NON_REVIEW_URL_PATTERNS.push({ host: 
 function namedNonReviewReason(url, opts) {
   let u;
   try { u = new URL(url); } catch { return null; }
+  if (isNycTheatreReviewUrl(url)) return null;
   const host = u.hostname.replace(/^www\./, '').toLowerCase();
   for (const p of NAMED_NON_REVIEW_URL_PATTERNS) {
     if (!p.host.test(host)) continue;
@@ -1200,7 +1204,7 @@ function submissionNonReviewReason(url) {
   if (typeof url !== 'string' || !url) return null;
   let u;
   try { u = new URL(url); } catch { return null; }
-  if (/(^|\.)newyorkcitytheatre\.com$/i.test(u.hostname) && /^\/reviews\/\d+/.test(u.pathname)) return null;
+  if (isNycTheatreReviewUrl(url)) return null;
   const named = namedNonReviewReason(url);
   // BRO-5132: the critique exemption is vocal.media's alone; a Trustpilot or
   // festies.co.uk fan page has no named-critic form and is refused here too.

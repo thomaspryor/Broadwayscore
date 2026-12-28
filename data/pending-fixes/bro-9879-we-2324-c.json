@@ -1,0 +1,551 @@
+{
+  "issueNumber": "bro-9879-we-2324-c",
+  "planId": "9de87a51-469e-42cd-affa-9f1d43e123ad",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:46.819Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 16 closed West End production(s) for 2023-2024 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append kiss-me-kate-off-west-end-2024 (Barbican Centre, 2024-06-04 to 2024-09-14)",
+      "Append marie-curie-off-west-end-2024 (Charing Cross Theatre, 2024-06-01 to 2024-07-28)",
+      "Append alma-mater-off-west-end-2024 (Almeida Theatre, 2024-06-11 to 2024-07-20)",
+      "Append the-secret-garden-off-west-end-2024 (Open Air Theatre, 2024-06-15 to 2024-07-20)",
+      "Append my-fathers-fable-off-west-end-2024 (Bush Theatre, 2024-06-15 to 2024-07-27)",
+      "Append im-gonna-marry-you-tobey-maguire-off-west-end-2024 (Southwark Playhouse Borough, 2024-06-28 to 2024-08-24)",
+      "Append skeleton-crew-off-west-end-2024 (Donmar Warehouse, 2024-06-28 to 2024-08-24)",
+      "Append the-childrens-inquiry-off-west-end-2024 (Southwark Playhouse Elephant, 2024-07-05 to 2024-08-03)",
+      "Append the-bakers-wife-off-west-end-2024 (Menier Chocolate Factory, 2024-07-06 to 2024-09-14)",
+      "Append dorian-the-musical-off-west-end-2024 (Southwark Playhouse Borough, 2024-07-04 to 2024-08-10)",
+      "Append red-speedo-off-west-end-2024 (Orange Tree Theatre, 2024-07-13 to 2024-08-10)",
+      "Append fangirls-off-west-end-2024 (Lyric Hammersmith, 2024-07-13 to 2024-08-24)",
+      "Append fiddler-on-the-roof-off-west-end-2024 (Open Air Theatre, 2024-07-27 to 2024-09-28)",
+      "Append when-it-happens-to-you-off-west-end-2024 (Park Theatre, 2024-07-31 to 2024-08-31)",
+      "Append the-fabulist-off-west-end-2024 (Charing Cross Theatre, 2024-08-12 to 2024-09-22)",
+      "Append a-night-with-janis-joplin-off-west-end-2024 (Peacock Theatre, 2024-08-20 to 2024-09-28)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "kiss-me-kate-off-west-end-2024",
+          "title": "Kiss Me, Kate",
+          "slug": "kiss-me-kate-off-west-end-2024",
+          "venue": "Barbican Centre",
+          "previewsStartDate": "2024-06-04",
+          "openingDate": null,
+          "closingDate": "2024-09-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.779Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/kiss-me-kate_155620984/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "marie-curie-off-west-end-2024",
+          "title": "Marie Curie",
+          "slug": "marie-curie-off-west-end-2024",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2024-06-01",
+          "openingDate": "2024-06-07",
+          "closingDate": "2024-07-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.833Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/marie-curie_303099436/",
+            "https://www.whatsonstage.com/news/marie-curie-musical-at-charing-cross-theatre-review_1604978/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "alma-mater-off-west-end-2024",
+          "title": "Alma Mater",
+          "slug": "alma-mater-off-west-end-2024",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2024-06-11",
+          "openingDate": null,
+          "closingDate": "2024-07-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.887Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/alma-mater_1547891061/",
+            "https://www.whatsonstage.com/news/alma-mater-at-the-almeida-theatre-review_1611685/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-secret-garden-off-west-end-2024",
+          "title": "The Secret Garden",
+          "slug": "the-secret-garden-off-west-end-2024",
+          "venue": "Open Air Theatre",
+          "previewsStartDate": "2024-06-15",
+          "openingDate": null,
+          "closingDate": "2024-07-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.959Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-secret-garden_1247276164/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "my-fathers-fable-off-west-end-2024",
+          "title": "My Father's Fable",
+          "slug": "my-fathers-fable-off-west-end-2024",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2024-06-15",
+          "openingDate": "2024-06-21",
+          "closingDate": "2024-07-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.026Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/my-fathers-fable_1363527865/",
+            "https://www.whatsonstage.com/news/my-fathers-fable-at-bush-theatre-review_1608601/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "im-gonna-marry-you-tobey-maguire-off-west-end-2024",
+          "title": "I'm Gonna Marry You Tobey Maguire",
+          "slug": "im-gonna-marry-you-tobey-maguire-off-west-end-2024",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2024-06-28",
+          "openingDate": null,
+          "closingDate": "2024-08-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.100Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/im-gonna-marry-you-tobey-maguire_1307544479/",
+            "https://www.whatsonstage.com/news/im-gonna-marry-you-tobey-maguire-at-southwark-playhouse-borough-review_1611677/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "skeleton-crew-off-west-end-2024",
+          "title": "Skeleton Crew",
+          "slug": "skeleton-crew-off-west-end-2024",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2024-06-28",
+          "openingDate": null,
+          "closingDate": "2024-08-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.160Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/skeleton-crew_798829652/",
+            "https://www.whatsonstage.com/news/skeleton-crew-at-the-donmar-warehouse-review_1611975/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-childrens-inquiry-off-west-end-2024",
+          "title": "The Children's Inquiry",
+          "slug": "the-childrens-inquiry-off-west-end-2024",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2024-07-05",
+          "openingDate": null,
+          "closingDate": "2024-08-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.215Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/the-childrens-inquiry_2104441128/",
+            "https://www.whatsonstage.com/news/the-childrens-inquiry-at-southwark-playhouse-elephant-review_1613632/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-bakers-wife-off-west-end-2024",
+          "title": "The Baker's Wife",
+          "slug": "the-bakers-wife-off-west-end-2024",
+          "venue": "Menier Chocolate Factory",
+          "previewsStartDate": "2024-07-06",
+          "openingDate": null,
+          "closingDate": "2024-09-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.271Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-bakers-wife_147810368/",
+            "https://www.whatsonstage.com/news/the-bakers-wife-review-a-subtle-and-delicate-confection-for-the-london-stage_1615408/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "dorian-the-musical-off-west-end-2024",
+          "title": "Dorian: The Musical",
+          "slug": "dorian-the-musical-off-west-end-2024",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2024-07-04",
+          "openingDate": "2024-07-10",
+          "closingDate": "2024-08-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.344Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/dorian-the-musical_529405355/",
+            "https://www.whatsonstage.com/news/dorian-the-musical-at-southwark-playhouse-borough-review_1613955/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "red-speedo-off-west-end-2024",
+          "title": "Red Speedo",
+          "slug": "red-speedo-off-west-end-2024",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2024-07-13",
+          "openingDate": null,
+          "closingDate": "2024-08-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.410Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/red-speedo_1058435046/",
+            "https://www.whatsonstage.com/news/red-speedo-with-finn-cole-at-the-orange-tree-theatre-review_1616163/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "fangirls-off-west-end-2024",
+          "title": "Fangirls",
+          "slug": "fangirls-off-west-end-2024",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2024-07-13",
+          "openingDate": "2024-07-23",
+          "closingDate": "2024-08-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.462Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/fangirls_1017125506/",
+            "https://www.whatsonstage.com/news/fangirls-musical-review-an-extraordinary-heartfelt-show-that-also-embraces-the-ridiculous_1616882/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "fiddler-on-the-roof-off-west-end-2024",
+          "title": "Fiddler on the Roof",
+          "slug": "fiddler-on-the-roof-off-west-end-2024",
+          "venue": "Open Air Theatre",
+          "previewsStartDate": "2024-07-27",
+          "openingDate": null,
+          "closingDate": "2024-09-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.534Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/fiddler-on-the-roof_49266609/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "when-it-happens-to-you-off-west-end-2024",
+          "title": "When It Happens to You",
+          "slug": "when-it-happens-to-you-off-west-end-2024",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2024-07-31",
+          "openingDate": null,
+          "closingDate": "2024-08-31",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.608Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/when-it-happens-to-you_1374135391/",
+            "https://www.whatsonstage.com/news/when-it-happens-to-you-at-park-theatre-review_1620974/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-fabulist-off-west-end-2024",
+          "title": "The Fabulist",
+          "slug": "the-fabulist-off-west-end-2024",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2024-08-12",
+          "openingDate": null,
+          "closingDate": "2024-09-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.665Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/the-fabulist_847476404/",
+            "https://www.whatsonstage.com/news/the-fabulist-musical-at-charing-cross-theatre-review_1624096/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-night-with-janis-joplin-off-west-end-2024",
+          "title": "A Night with Janis Joplin",
+          "slug": "a-night-with-janis-joplin-off-west-end-2024",
+          "venue": "Peacock Theatre",
+          "previewsStartDate": "2024-08-20",
+          "openingDate": null,
+          "closingDate": "2024-09-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:46.720Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-night-with-janis-joplin_1191886290/",
+            "https://www.whatsonstage.com/news/a-night-with-janis-joplin-in-the-west-end-review_1625597/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T22:05:11.426Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added kiss-me-kate-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added marie-curie-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added alma-mater-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-secret-garden-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added my-fathers-fable-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added im-gonna-marry-you-tobey-maguire-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added skeleton-crew-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-childrens-inquiry-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-bakers-wife-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dorian-the-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added red-speedo-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fangirls-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fiddler-on-the-roof-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added when-it-happens-to-you-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-fabulist-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-night-with-janis-joplin-off-west-end-2024"
+    }
+  ],
+  "executedIn": "ci"
+}

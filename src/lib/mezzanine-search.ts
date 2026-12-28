@@ -5,6 +5,7 @@
  * the self-heal loop started by #170/#173).
  */
 import { getSupabaseClient } from '@/lib/supabase';
+import { withoutTourTown } from './diary-tour';
 import { trackUgc } from '@/lib/ugc-analytics';
 
 /** One ranked search result — already shaped to become a user_show_stubs
@@ -62,7 +63,7 @@ export async function searchMezzanineCatalog(query: string): Promise<MezzanineCa
     noteMezzanineFailure(data.error);
     throw new Error(MEZZANINE_SEARCH_ERROR_COPY[data.error || 'internal'] || MEZZANINE_SEARCH_ERROR_COPY.internal);
   }
-  return data.candidates || [];
+  return (data.candidates || []).map(withoutTourTown);
 }
 
 /** Resolve a single Mezzanine Show by its known objectId (exact match — used
@@ -80,7 +81,7 @@ export async function resolveMezzanineShow(mezzShowId: string): Promise<Mezzanin
     noteMezzanineFailure(data.error);
     throw new Error(MEZZANINE_SEARCH_ERROR_COPY[data.error || 'internal'] || MEZZANINE_SEARCH_ERROR_COPY.internal);
   }
-  return data.candidates || [];
+  return (data.candidates || []).map(withoutTourTown);
 }
 
 /** Build the user_show_stubs insert row for a selected candidate. */

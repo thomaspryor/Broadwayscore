@@ -9,6 +9,7 @@
  *   node scripts/check-bundle-size.js                    # Check against baseline
  *   node scripts/check-bundle-size.js --update-baseline  # Record new baseline
  *   node scripts/check-bundle-size.js --ci               # Strict mode (exit 1 on regression)
+ *   node scripts/check-bundle-size.js --ci --report-json /tmp/r.json  # also write {cap, capBreaches, pages} for land.yml (BRO-9137)
  *   node scripts/check-bundle-size.js --check-stale      # exit 1 on baseline pages with no src/app route (BRO-5315, no build)
  *   node scripts/check-bundle-size.js --prune-stale      # drop only those pages from the baseline (no build)
  *
@@ -27,6 +28,7 @@ const { execSync } = require('child_process');
 const BASELINE_PATH = path.join(__dirname, '../data/audit/bundle-size-baseline.json');
 const HISTORY_PATH = path.join(__dirname, '../data/audit/bundle-size-history.json');
 const { foldHistoryByDay } = require('./lib/history-fold-by-day');
+const { findCapBreaches } = require('./lib/bundle-size-preland-verdict');
 const { bundleBuildEnv } = require('./lib/bundle-build-env');
 const { computeStaleBaselineKeys, reportStaleBaseline, runStaleModes } = require('./lib/stale-baseline');
 
@@ -88,6 +90,8 @@ const PAGE_JS_ABSOLUTE_CAP = 340; // kB
 const CAP_EXEMPT_RE = /^\/(studio|admin|test|dev)(\/|$)/;
 
 const CI_MODE = process.argv.includes('--ci');
+// BRO-9137: land.yml reads this to refuse a land that breaches the cap.
+const REPORT_JSON = (() => { const i = process.argv.indexOf('--report-json'); return i > -1 ? process.argv[i + 1] : null; })();
 const UPDATE_BASELINE = process.argv.includes('--update-baseline');
 
 function parseBuildOutput() {
@@ -209,9 +213,9 @@ function compare(current, baseline) {
 
     if (!cur) continue; // Page removed — reported as stale baseline in main()
 
-    // Absolute cap
-    if (cur > PAGE_JS_ABSOLUTE_CAP && !CAP_EXEMPT_RE.test(page)) {
-      failures.push(`${page}: ${cur}kB exceeds ${PAGE_JS_ABSOLUTE_CAP}kB absolute cap`);
+    // Absolute cap: one rule, shared with the pre-land verdict (BRO-9137).
+    for (const b of findCapBreaches({ [page]: cur }, PAGE_JS_ABSOLUTE_CAP, CAP_EXEMPT_RE)) {
+      failures.push(`${b.page}: ${b.size}kB exceeds ${PAGE_JS_ABSOLUTE_CAP}kB absolute cap`);
     }
 
     if (!base) continue; // New page — no baseline to compare
@@ -258,6 +262,18 @@ async function main() {
   console.log(`\nHeaviest pages (First Load JS):`);
   for (const [page, size] of sorted.slice(0, 10)) {
     console.log(`  ${size.toString().padStart(6)} kB  ${page}`);
+  }
+
+  // Written before the baseline load and every exit, so the cap verdict
+  // never depends on a baseline being present (BRO-9137).
+  if (REPORT_JSON) {
+    fs.writeFileSync(REPORT_JSON, JSON.stringify({
+      cap: PAGE_JS_ABSOLUTE_CAP,
+      capBreaches: findCapBreaches(current.pages, PAGE_JS_ABSOLUTE_CAP, CAP_EXEMPT_RE),
+      sharedJS: current.sharedJS,
+      pages: current.pages,
+      timestamp: current.timestamp,
+    }, null, 2) + '\n');
   }
 
   // Save history regardless

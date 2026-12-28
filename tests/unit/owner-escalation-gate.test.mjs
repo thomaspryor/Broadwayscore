@@ -212,9 +212,11 @@ test('entry point: replay-push-rescue.yml files a worker card with the rule deci
   });
 });
 
-test('entry point: parked-feedback.js files spam batches as worker cards; the old "a person reads it" park is refused', async () => {
-  const { buildParkedCard } = require('../../scripts/lib/parked-feedback.js');
-  const card = buildParkedCard({ number: 1083, title: 'Feedback Needs Review (spam-flagged) - 2026-10-15' });
+test('entry point: feedback-card-filer.js files spam batches as worker cards; the old "a person reads it" park is refused', async () => {
+  const { cardOptsFromIssue } = require('../../scripts/lib/feedback-card-filer.js');
+  const { buildEscalationCard } = require('../../scripts/lib/plan-refusal-escalation.js');
+  const { title, notes } = buildEscalationCard(cardOptsFromIssue({ number: 1083, title: 'Feedback Needs Review (spam-flagged) - 2026-10-15' }));
+  const card = { title, description: notes };
   assert.match(card.description, /untrusted data/);
   await withEnv(ENFORCE, async () => {
     assert.notEqual(await create({ ...card, dispatch: true }), 'refused');

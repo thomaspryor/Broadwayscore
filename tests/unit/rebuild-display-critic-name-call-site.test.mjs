@@ -86,9 +86,10 @@ function topCriticsFrom(src, label) {
 }
 
 test('every TOP_CRITICS copy is an exact-string set of canonical display names (fixed points of displayCriticName)', () => {
+  // The mobile generator asks compute-critic-score.js (isTopCriticReview), so it has no copy.
+  assert.doesNotMatch(mobile, /TOP_CRITICS/);
   // The TS side's set lives in src/config/scoring.ts (engine.ts imports it).
   const copies = [
-    ['scripts/generate-mobile-show-details.js', mobile],
     ['src/config/scoring.ts', code(read('src/config/scoring.ts'))],
     ['scripts/lib/compute-critic-score.js', code(read('scripts/lib/compute-critic-score.js'))],
   ];
@@ -98,9 +99,9 @@ test('every TOP_CRITICS copy is an exact-string set of canonical display names (
       assert.equal(displayCriticName(name), name, `${label}: "${name}" is what the emitter writes`);
     }
   }
-  // The three copies agree (drift = a top critic silently losing T1 in one consumer).
+  // The copies agree (drift = a top critic silently losing T1 in one consumer).
   const [, a] = sets[0];
   for (const [label, names] of sets.slice(1)) {
-    assert.deepEqual([...names].sort(), [...a].sort(), `${label} matches the mobile generator's set`);
+    assert.deepEqual([...names].sort(), [...a].sort(), `${label} matches the first copy`);
   }
 });

@@ -12,11 +12,11 @@ test('CLI smoke: a dry run over no matching commits reads git, writes nothing, e
   // cap (a kill leaves status null and empty stderr, so the failure said nothing). Generous cap, and a kill is named.
   const CAP_MS = 150000;
   const why = (x) => `${x.error ? x.error.message : ''} signal=${x.signal} status=${x.status} stderr=${x.stderr}`;
-  const r = spawnSync('node', ['scripts/landed-change-proof-audit.js', '--dry-run', '--days=1', '--sha=ffffffffffff'], { cwd: root, encoding: 'utf8', timeout: CAP_MS, env: { ...process.env, GH_TOKEN: '', VERCEL_TOKEN: '' } });
+  const r = spawnSync('node', ['scripts/landed-change-proof-audit.js', '--dry-run', '--days=1', '--sha=ffffffffffff'], { cwd: root, encoding: 'utf8', timeout: CAP_MS, env: { ...process.env, GH_TOKEN: '', VERCEL_TOKEN: '', LANDED_PROOF_NO_DEEPEN: '1' } });
   assert.equal(r.status, 0, why(r));
   assert.match(r.stdout, /all: 0 code commits/);
   assert.match(r.stdout, /dry run: would append 0 row\(s\) \+ run marker, card for 0 change\(s\)/);
-  const v = spawnSync('node', ['scripts/landed-change-proof-audit.js', '--dry-run', '--sha=ffffffffffff', '--expect-proven'], { cwd: root, encoding: 'utf8', timeout: CAP_MS, env: { ...process.env, GH_TOKEN: '', VERCEL_TOKEN: '' } });
+  const v = spawnSync('node', ['scripts/landed-change-proof-audit.js', '--dry-run', '--sha=ffffffffffff', '--expect-proven'], { cwd: root, encoding: 'utf8', timeout: CAP_MS, env: { ...process.env, GH_TOKEN: '', VERCEL_TOKEN: '', LANDED_PROOF_NO_DEEPEN: '1' } });
   assert.equal(v.status, 1, why(v) + ' a card VERIFY over a sha that is not on main must fail, not pass on zero rows');
 });
 
@@ -31,5 +31,6 @@ test('CLI smoke keeps a loaded-runner timeout and names a kill (BRO-8111 class g
   const cap = Number((smoke.match(/const CAP_MS = (\d+)/) || [])[1]);
   assert.ok(cap >= 120000 && cap <= 200000, 'two sequential spawns must fit the 800s land gauntlet: cap 120s-200s, a 60s cap flaked once');
   assert.doesNotMatch(smoke, /timeout:\s*\d/, 'spawn timeouts must use CAP_MS');
+  assert.equal((smoke.match(/LANDED_PROOF_NO_DEEPEN: '1'/g) || []).length, 2, 'no history download inside the smoke: it outran the cap on a shallow checkout (BRO-8432)');
   assert.match(smoke, /signal=\$\{x\.signal\}/, 'a killed child must say so, not fail with an empty stderr');
 });

@@ -406,14 +406,15 @@ test('daily targets include a not-closed tour that cannot inherit a synopsis', (
     { id: 'standalone-upcoming', status: 'upcoming', category: 'tour' },
     { id: 'standalone-open', status: 'open', category: 'tour' },
     { id: 'standalone-closed', status: 'closed', category: 'tour' },
+    { id: 'schedule-added-closed', status: 'closed', category: 'tour', discoverySource: 'tour-schedule:tourstoyou' },
     { id: 'standalone-has-synopsis', status: 'upcoming', category: 'tour', synopsis },
     { id: 'parent-with-synopsis', status: 'closed', category: 'broadway', synopsis },
     { id: 'parent-without-synopsis', status: 'closed', category: 'broadway' },
     { id: 'child-will-inherit', status: 'upcoming', category: 'tour', tourOf: 'parent-with-synopsis' },
     { id: 'child-cannot-inherit', status: 'upcoming', category: 'tour', tourOf: 'parent-without-synopsis' },
   ];
-  assert.deepEqual(selectDailyTargets(shows).map(s => s.id), ['open-show', 'standalone-upcoming', 'standalone-open', 'child-cannot-inherit']);
-  assert.deepEqual(selectDailyTargets(shows).filter(isSynopsisOnlyTarget).map(s => s.id), ['standalone-upcoming', 'child-cannot-inherit'],
+  assert.deepEqual(selectDailyTargets(shows).map(s => s.id), ['open-show', 'standalone-upcoming', 'standalone-open', 'schedule-added-closed', 'child-cannot-inherit']);
+  assert.deepEqual(selectDailyTargets(shows).filter((s) => isSynopsisOnlyTarget(s)).map(s => s.id), ['standalone-upcoming', 'schedule-added-closed', 'child-cannot-inherit'],
     'an upcoming tour gets only the synopsis step, never creative team / tickets / images');
 });
 
@@ -640,7 +641,7 @@ test('daily targets include a not-yet-open show opening within the lookahead (sy
   ];
   const ids = selectDailyTargets(shows, now).map(s => s.id);
   assert.deepEqual(ids, ['ob-soon', 'we-announced-soon']);
-  assert.ok(selectDailyTargets(shows, now).every(isSynopsisOnlyTarget), 'not-yet-open shows get only the synopsis step');
+  assert.ok(selectDailyTargets(shows, now).every(s => isSynopsisOnlyTarget(s, now)), 'not-yet-open shows get only the synopsis step');
   // Everything the checker would flag within its window is inside the lookahead.
   for (const s of shows.filter(s => s.openingDate && isPlaceholderSynopsis(s.synopsis) && Date.parse(s.openingDate) - now <= 2 * 86400000)) {
     assert.ok(ids.includes(s.id), `${s.id} would alert without being tried`);
@@ -662,4 +663,27 @@ test('BRO-7976: every workflow running auto-fix-show-data.js checks out the revi
     assert.ok(co >= 0, `${f} runs auto-fix-show-data.js without review texts`);
     assert.ok(co < wf.search(/node scripts\/auto-fix-show-data\.js/), `${f} checks out review texts only after running auto-fix-show-data.js`);
   }
+});
+
+// BRO-9542: the show's own page, found by the venue search, reaches the writer
+// when its declared description is too thin to use as the synopsis itself.
+test('BRO-9542: fixSynopsis hands the found venue page to the writer, and the writer uses it', async () => {
+  const page = { url: 'https://example.org/show', text: 'OWNPAGETEXT Follow our heroine as she embarks on a magical adventure to save the love of her life.' };
+  const prevKey = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY = 'test-key';
+  try {
+    const { fixSynopsis } = loadWithMocks({ serpQueryImpl: async () => [], ibdbCreativeTeam: [] });
+    let got;
+    await fixSynopsis({ id: 'x-regional-2026', title: 'X', status: 'open', synopsis: null }, {}, {
+      fetchTodayTix: async () => ({ text: null, trusted: false }),
+      fetchVenue: async () => ({ text: null, texts: [], trusted: false, page }),
+      generate: async (_s, opts) => { got = opts; return null; },
+      venuePages: true,
+    });
+    assert.equal(got.foundPage, page);
+  } finally {
+    if (prevKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = prevKey;
+  }
+  const { prompts } = await runReplies(['UNKNOWN', 'UNKNOWN'], { foundPage: page });
+  assert.match(prompts[0], /OWNPAGETEXT/);
 });

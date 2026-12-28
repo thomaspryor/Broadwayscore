@@ -30,9 +30,12 @@ const RECENTLY_OPENED_DAYS = 14;
  * @param {boolean} opts.allowlisted - human-verified false positive
  * @param {string|null} [opts.openingDate] - stored YYYY-MM-DD opening, or null
  * @param {'title_mismatch'|'empty_schedule'} opts.kind
+ * @param {boolean} [opts.closedMarker] - pass for a page that is not a performance
+ *   calendar (West End): false = it matched the show but does not say booking has
+ *   ended, so a missing date is silence, not a closing (BRO-7275)
  * @returns {{action: 'POSSIBLY_CLOSED_NEEDS_REVIEW'|'ERROR', daysUntilStored: number|null, reason: string}}
  */
-function classifyMissingSchedule({ closingDate, todayStr, minDays, allowlisted, kind, openingDate }) {
+function classifyMissingSchedule({ closingDate, todayStr, minDays, allowlisted, kind, openingDate, closedMarker }) {
   const daysUntilStored = closingDate
     ? Math.round((new Date(closingDate) - new Date(todayStr)) / 86400000)
     : null;
@@ -46,6 +49,9 @@ function classifyMissingSchedule({ closingDate, todayStr, minDays, allowlisted, 
     if (sinceOpen >= -7 && sinceOpen <= RECENTLY_OPENED_DAYS) {
       return { action: 'ERROR', daysUntilStored, reason: 'broadway_com_title_mismatch_recently_opened' };
     }
+  }
+  if (kind === 'empty_schedule' && closedMarker === false) {
+    return { action: 'ERROR', daysUntilStored, reason: 'no_date_found_on_page' };
   }
   if (closingDate && daysUntilStored >= minDays && !allowlisted) {
     return { action: 'POSSIBLY_CLOSED_NEEDS_REVIEW', daysUntilStored, reason: kind };

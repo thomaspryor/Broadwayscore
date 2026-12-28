@@ -245,19 +245,21 @@ test('daily spend CLI checks repeat signatures: three alert, two stay quiet, wit
   }
 });
 
-test('retention keeps every summary since 00:00Z yesterday even when there are over 100', t => {
+test('retention keeps every summary since 00:00Z the day before yesterday even when there are over 100', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-repeat-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const runsLogPath = path.join(dir, 'runs.json');
   const runs = Array.from({ length: 120 }, (_, i) => run({ processed: i + 1 }));
   // BRO-7576: 05:00Z yesterday is older than 24h but still needed for
-  // yesterday's whole-day total; 23:59Z the day before is not.
-  runs.unshift(run({ completedAt: '2026-09-30T05:00:00Z', processed: 0 }));
-  runs.unshift(run({ completedAt: '2026-09-29T23:59:59Z', processed: -1 }));
+  // yesterday's whole-day total; so is the day before that, which the
+  // spend job re-measures (BRO-10090). 23:59Z three days back is not.
+  runs.unshift(run({ completedAt: '2026-09-29T05:00:00Z', processed: 0 }));
+  runs.unshift(run({ completedAt: '2026-09-28T23:59:59Z', processed: -1 }));
   fs.writeFileSync(runsLogPath, JSON.stringify(runs));
   const saved = appendRunSummary(run({ completedAt: now.toISOString() }), { runsLogPath });
   assert.equal(saved.length, 122);
   assert.equal(saved[0].processed, 0);
+  assert.equal(sumCostUsdForUtcDay(saved, '2026-09-29', { now: new Date('2026-10-01T23:00:00Z') }).covered, true);
   assert.equal(sumCostUsdForUtcDay(saved, '2026-09-30', { now: new Date('2026-10-01T23:00:00Z') }).covered, true);
 });
 
@@ -367,4 +369,19 @@ test('BRO-3464: reportRunCostBreach is non-fatal and skips local runs and under-
   assert.equal(await reportRunCostBreach(runs, { runId: null, thresholdUsd: 1, routeAlert: async () => { throw new Error('no'); } }), null);
   assert.equal((await reportRunCostBreach(runs, { runId: '9', thresholdUsd: 100, routeAlert: async () => { throw new Error('no'); } })).breached, false);
   assert.equal(await reportRunCostBreach(runs, { runId: '9', thresholdUsd: 1, routeAlert: async () => { throw new Error('boom'); } }), null);
+});
+
+test('BRO-10090: a per-show validation list is logged as counts, so a full log of validating runs stays under 1 MB', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'runs-size-'));
+  try {
+    const runsLogPath = path.join(dir, 'llm-scoring-runs.json');
+    const validation = Array.from({ length: 5600 }, (_, i) => ({ showId: `some-long-show-name-off-broadway-${i}`, ourDistribution: { up: 2, flat: 3, down: 0, total: 5 }, hasDisagreement: i % 13 === 0 }));
+    const summary = run({ completedAt: now.toISOString(), validation });
+    for (let i = 0; i < 100; i++) appendRunSummary(summary, { runsLogPath });
+    assert.ok(fs.statSync(runsLogPath).size < 1e6);
+    const last = JSON.parse(fs.readFileSync(runsLogPath, 'utf8')).pop();
+    assert.deepEqual(last.validationSummary, { shows: 5600, disagreements: 431 });
+    assert.equal(last.costUsd, 1.16);
+    assert.equal(summary.validation.length, 5600, 'the caller keeps its full list');
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
 });

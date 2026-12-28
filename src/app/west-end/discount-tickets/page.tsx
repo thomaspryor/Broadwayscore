@@ -6,6 +6,7 @@ import { generateBreadcrumbSchema, marketAlternates, BASE_URL, WEST_END_OG_IMAGE
 import { DiscountTicketsTable, type DiscountShowRow } from '../../discount-tickets/DiscountTicketsTable';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
 import { DataStalenessBanner } from '@/components/show-cards';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: { absolute: 'Cheap West End Tickets: Lotteries, Rush & Standing Room' },
@@ -151,7 +152,7 @@ export default function WestEndDiscountTicketsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([faqSchema, breadcrumbSchema]) }}
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">

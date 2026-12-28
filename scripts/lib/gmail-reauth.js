@@ -70,13 +70,23 @@ function makeAuthRequest() {
   return { state, verifier, challenge };
 }
 
-function cookieValue({ state, verifier }) {
-  return `${state}.${verifier}`;
+/**
+ * The cookie carries a signature only the start route can make, so a request that never came through a
+ * signed start link cannot supply its own state and cookie to the callback (BRO-9799).
+ */
+function cookieSig(state, verifier, secret) {
+  return crypto.createHmac('sha256', String(secret)).update(`gmail-reauth-cookie:${state}.${verifier}`).digest('base64url');
 }
 
-function parseCookieValue(value) {
-  const m = /^([A-Za-z0-9_-]{16,})\.([A-Za-z0-9_-]{43,128})$/.exec(String(value || ''));
-  return m ? { state: m[1], verifier: m[2] } : null;
+function cookieValue({ state, verifier }, secret) {
+  if (!secret) throw new Error('gmail-reauth cookie needs APPROVAL_HMAC_SECRET');
+  return `${state}.${verifier}.${cookieSig(state, verifier, secret)}`;
+}
+
+function parseCookieValue(value, secret) {
+  const m = /^([A-Za-z0-9_-]{16,128})\.([A-Za-z0-9_-]{43,128})\.([A-Za-z0-9_-]{43})$/.exec(String(value || ''));
+  if (!m || !secret || !statesMatch(m[3], cookieSig(m[1], m[2], secret))) return null;
+  return { state: m[1], verifier: m[2] };
 }
 
 function statesMatch(a, b) {

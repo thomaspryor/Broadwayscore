@@ -101,7 +101,7 @@ test('BRO-8643: new-hampshire hub on a San Diego show is a mismatch', () => {
 // BRO-8815: germany was first added as ['DE'], which is Delaware: a Wilmington, DE show holding a /germany/
 // review read as a match and shouldReleaseWrongCityHub would lift its flag. Class guard: no hub outside the
 // US/Canada may use a code that showRegionCodes reads as a US state or Canadian province.
-const NON_NORTH_AMERICAN_HUBS = ['westend', 'scotland', 'sydney', 'uk-regional', 'australia-melbourne', 'new-zealand', 'philippines', 'japan', 'belgium', 'austria', 'germany'];
+const NON_NORTH_AMERICAN_HUBS = ['westend', 'scotland', 'sydney', 'uk-regional', 'australia-melbourne', 'new-zealand', 'philippines', 'japan', 'belgium', 'austria', 'germany', 'singapore', 'sweden'];
 test('non-North-American hubs never use a code that a US state or Canadian province slug produces', () => {
   for (const hub of NON_NORTH_AMERICAN_HUBS) {
     assert.ok(h.HUB_REGIONS[hub], `${hub} has a row`);
@@ -146,4 +146,21 @@ test('country-code domains match their own country and stay silent elsewhere', (
   assert.equal(hubCityMatchesShow('https://12thnight.ca/x', { ...cottage, market: 'tour', category: 'tour' }).verdict, 'unknown');
   assert.equal(h.urlCountryTld('not a url'), null);
   assert.equal(hubCityMatchesShow('https://www.theamerican.co.uk/pr/ft-The-Last-Victorian-at-Washington-Stage-Guild', { market: 'regional', city: 'washington-dc', venue: 'Washington Stage Guild, Washington, DC' }).verdict, 'unknown');
+});
+
+test('BRO-9771: a /uk-reviews/ path on a .com outlet is a UK signal (Plays To See London review on a San Diego show)', () => {
+  const show = { market: 'regional', city: 'san-diego-ca', venue: 'Cygnet Theatre, San Diego, CA' };
+  assert.equal(hubCityMatchesShow('https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12/', show).verdict, 'mismatch');
+  assert.equal(hubCityMatchesShow('https://playstosee.com/reviews/a-christmas-carol-11/', show).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://example.com/uk-reviews/x', show).verdict, 'unknown', 'publisher-specific, not any host');
+  assert.equal(hubCityMatchesShow('https://www.theamerican.co.uk/uk-reviews/x', show).verdict, 'unknown', 'US-coverage exemption wins');
+});
+
+test('BRO-10073: a UK tour with no city slug is still GB, so an overseas hub reads as a mismatch', () => {
+  const show = { category: 'regional', venue: 'New Wimbledon Theatre, London (UK and Ireland Tour)' };
+  const at = (hub) => h.hubCityMatchesShow(`https://www.broadwayworld.com/${hub}/article/Review-X-20260101`, show).verdict;
+  assert.equal(at('singapore'), 'mismatch');
+  assert.equal(at('ft-myers-naples'), 'mismatch');
+  assert.equal(at('uk-regional'), 'match');
+  assert.equal(at('ireland'), 'match');
 });

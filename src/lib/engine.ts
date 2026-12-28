@@ -6,6 +6,7 @@
 // - No randomness, no time-based variations in scoring
 // - All calculations use explicit, documented formulas
 
+import { getClosingExtensionCount } from './closing-extensions';
 import {
   METHODOLOGY_VERSION,
   METHODOLOGY_DATE,
@@ -35,6 +36,7 @@ import { normalizeShowStatus, effectiveShowStatus } from '../../scripts/lib/effe
 import { getMarketDate } from './date-utils';
 import { getReviewAgeYear } from './show-date-line';
 import { toPlainProse } from './formatting';
+import { isEstimatedOpening } from '../../scripts/lib/uk-regional-opening-date';
 
 /** Per-review detail returned by scripts/lib/compute-critic-score.js scoreReviews(). */
 interface SharedScoredReview {
@@ -84,6 +86,7 @@ export interface RawShow {
   slug: string;
   venue: string;
   openingDate: string;
+  openingDateSource?: string | null;
   closingDate: string | null;
   /** BRO-7252: extension history (see closing-label.ts). */
   closingExtensions?: Array<{ announcedAt: string | null; from: string | null; to: string; source?: string | null }>;
@@ -268,6 +271,8 @@ export interface ComputedShow {
   slug: string;
   venue: string;
   openingDate: string;
+  /** openingDate is the first review's date, not a published opening night (BRO-10089). */
+  openingDateIsEstimate?: boolean;
   closingDate: string | null;
   /** BRO-7252: extension history (see closing-label.ts). */
   closingExtensions?: Array<{ announcedAt: string | null; from: string | null; to: string; source?: string | null }>;
@@ -350,6 +355,14 @@ export type ComputedShowWithReviews<R> = Omit<ComputedShow, 'criticScore'> & {
 // HELPER: GET OUTLET CONFIG
 // ===========================================
 
+// Lowercased display name -> first OUTLET_TIERS entry carrying it. Built once: the
+// loop it replaces ran for every review whose id is not a tier key (BRO-9804).
+const OUTLET_TIER_BY_NAME = new Map<string, [string, (typeof OUTLET_TIERS)[string]]>();
+for (const [id, config] of Object.entries(OUTLET_TIERS)) {
+  const key = config.name.toLowerCase();
+  if (!OUTLET_TIER_BY_NAME.has(key)) OUTLET_TIER_BY_NAME.set(key, [id, config]);
+}
+
 export function getOutletConfig(outletId?: string, outletName?: string, showCategory?: string, opts: { skipRegistry?: boolean } = {}) {
   // Per-region tier resolver: when showCategory is provided and the entry has
   // `tiers: { nyc, london }`, return the regional tier. Otherwise return the
@@ -374,11 +387,8 @@ export function getOutletConfig(outletId?: string, outletName?: string, showCate
 
   // Fallback to name lookup (rare, legacy)
   if (outletName) {
-    for (const [id, config] of Object.entries(OUTLET_TIERS)) {
-      if (config.name.toLowerCase() === outletName.toLowerCase()) {
-        return { ...config, tier: resolveTier(config), id };
-      }
-    }
+    const hit = OUTLET_TIER_BY_NAME.get(outletName.toLowerCase());
+    if (hit) return { ...hit[1], tier: resolveTier(hit[1]), id: hit[0] };
   }
 
   // Fallback to outlet-registry.json tier (covers ~775 outlets not in OUTLET_TIERS)
@@ -698,9 +708,11 @@ export function computeShowData(
     slug: show.slug,
     venue: show.venue,
     openingDate: show.openingDate,
+    openingDateIsEstimate: isEstimatedOpening(show) || undefined,
     closingDate: show.closingDate,
     closingExtensions: show.closingExtensions && show.closingExtensions.length ? show.closingExtensions : undefined,
-    closingExtensionCount: show.closingExtensionCount && show.closingExtensionCount > 0 ? show.closingExtensionCount : undefined,
+    // Counted here once, so pages that pass only the count agree with those that pass the history (BRO-9894).
+    closingExtensionCount: getClosingExtensionCount(show) || undefined,
     status: effectiveShowStatus(show, today),
     type: show.type,
     category: show.category,

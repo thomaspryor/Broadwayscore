@@ -39,10 +39,21 @@ export function mapLegacySpecial(entry: ShowLotteryRush): ShowLotteryRush {
   return entry;
 }
 
+/** A TodayTix page scraped under another name ("show website") lost its label
+ *  and its commission: links are recognised by platform name (BRO-9845). */
+export function nameTodayTixOptions(entry: ShowLotteryRush): ShowLotteryRush {
+  const out = { ...entry } as Record<string, unknown>;
+  for (const key of PRICED_OPTION_KEYS) {
+    const opt = out[key] as { url?: string; platform?: string } | null | undefined;
+    if (opt?.url && /^https?:\/\/([a-z0-9-]+\.)*todaytix\.com\//i.test(opt.url)) out[key] = { ...opt, platform: 'TodayTix' };
+  }
+  return out as unknown as ShowLotteryRush;
+}
+
 const lotteryRushRaw = lotteryRushData as unknown as LotteryRushFile;
 const lotteryRush: LotteryRushFile = {
   ...lotteryRushRaw,
-  shows: Object.fromEntries(Object.entries(lotteryRushRaw.shows).map(([id, e]) => [id, dropUnpricedOptions(mapLegacySpecial(e))])),
+  shows: Object.fromEntries(Object.entries(lotteryRushRaw.shows).map(([id, e]) => [id, nameTodayTixOptions(dropUnpricedOptions(mapLegacySpecial(e)))])),
 };
 const rawShows = partitionShowRows(showsData.shows).valid as Array<{ id: string; slug: string }>;
 

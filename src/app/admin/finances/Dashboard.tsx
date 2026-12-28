@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface TrendMonth {
   month: string;
@@ -51,6 +51,7 @@ interface Stats {
   byVendor: VendorRow[];
   recurringVsUsage: { recurring: number; usage: number };
   excluded: { count: number; totalUsd: number };
+  overageExcluded: { count: number; totalUsd: number } | null;
   rows: ExpenseRow[];
   queuePreview: QueueItem[];
   burnRate: number;
@@ -172,14 +173,21 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [openMonth, setOpenMonth] = useState<string | null>(null);
   const [vendorAsc, setVendorAsc] = useState(false);
+  // Owner's preferred view (Dec 22): costs without Anthropic overage, same as the cost emails.
+  const [withOverage, setWithOverage] = useState(false);
 
-  const load = useCallback(async (m: Months, refresh = false) => {
+  // Only the newest request may set state: a quick toggle must not show the other view's numbers.
+  const reqId = useRef(0);
+  const load = useCallback(async (m: Months, includeOverage: boolean, refresh = false) => {
+    const id = ++reqId.current;
     setLoading(true);
     setError(null);
     try {
       const params = new URLSearchParams({ months: String(m) });
       if (refresh) params.set('refresh', '1');
+      if (includeOverage) params.set('overage', 'include');
       const res = await fetch(`/api/admin/finance-stats?${params.toString()}`, { cache: 'no-store' });
+      if (id !== reqId.current) return;
       if (res.status === 404) {
         setError('Unauthorized. Your admin session has expired. Re-enter via /api/admin/login?token=…');
         setStats(null);
@@ -190,20 +198,27 @@ export default function Dashboard() {
         setError(body?.error || `HTTP ${res.status}`);
         return;
       }
-      setStats((await res.json()) as Stats);
+      const body = (await res.json()) as Stats;
+      if (id !== reqId.current) return;
+      setStats(body);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      if (id === reqId.current) setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setLoading(false);
+      if (id === reqId.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    load(months);
-  }, [months, load]);
+    load(months, withOverage);
+  }, [months, withOverage, load]);
 
   const cur = stats?.current;
-  const maxTrend = stats ? Math.max(...stats.trend.map(t => Math.max(t.expense, t.revenue)), 1) : 1;
+  // Owner (Dec 22): show earned revenue including commission not paid out yet, labelled as such.
+  const earned = (t: TrendMonth | null | undefined) => (t ? t.revenue + (t.revenuePending || 0) : 0);
+  const netEarned = (t: TrendMonth | null | undefined) => (t ? earned(t) - t.expense : 0);
+  const totalEarned = stats ? stats.trend.reduce((a, t) => a + earned(t), 0) : 0;
+  const totalNetEarned = stats ? totalEarned - stats.totals.expense : 0;
+  const maxTrend = stats ? Math.max(...stats.trend.map(t => Math.max(t.expense, earned(t))), 1) : 1;
   // First month with any tracked revenue — Impact's API only reaches back 45
   // days, so earlier months genuinely have no revenue data (not $0 earned).
   const revenueSince = stats?.trend.find(t => t.revenue > 0 || t.revenuePending > 0)?.month ?? null;
@@ -225,8 +240,21 @@ export default function Dashboard() {
             </button>
           ))}
         </div>
+        <div className="inline-flex rounded-lg border border-white/[0.06] overflow-hidden">
+          {([false, true] as const).map(v => (
+            <button
+              key={String(v)}
+              onClick={() => setWithOverage(v)}
+              className={`px-4 py-2 text-sm font-medium transition-colors ${
+                withOverage === v ? 'bg-white text-gray-900' : 'bg-transparent text-gray-400 hover:text-white'
+              }`}
+            >
+              {v ? 'All costs' : 'Without Anthropic overage'}
+            </button>
+          ))}
+        </div>
         <button
-          onClick={() => load(months, true)}
+          onClick={() => load(months, withOverage, true)}
           disabled={loading}
           className="px-3 py-2 text-sm font-medium border border-white/[0.06] rounded-lg text-gray-300 hover:bg-surface-raised disabled:opacity-50"
         >
@@ -250,14 +278,14 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <BigStat
                 label="Net"
-                value={fmtMoney(cur?.net)}
-                accent={cur == null ? null : cur.net >= 0 ? 'pos' : 'neg'}
-                sub={cur?.marginPct != null ? `${cur.marginPct.toFixed(0)}% margin` : null}
+                value={cur ? fmtMoney(netEarned(cur)) : fmtMoney(undefined)}
+                accent={cur == null ? null : netEarned(cur) >= 0 ? 'pos' : 'neg'}
+                sub={cur && cur.revenuePending > 0 ? 'counts revenue not paid yet' : cur?.marginPct != null ? `${cur.marginPct.toFixed(0)}% margin` : null}
               />
               <BigStat
                 label="Revenue"
-                value={fmtMoney(cur?.revenue)}
-                sub={cur && cur.revenuePending > 0 ? `+${fmtMoney(cur.revenuePending)} pending` : null}
+                value={cur ? fmtMoney(earned(cur)) : fmtMoney(undefined)}
+                sub={cur && cur.revenuePending > 0 ? `${fmtMoney(cur.revenuePending)} not paid yet` : null}
               />
               <BigStat
                 label="Expenses"
@@ -290,7 +318,7 @@ export default function Dashboard() {
                     >
                       <span className="text-fg-muted text-xs">{isOpen ? '▾ ' : '▸ '}{fmtMonth(t.month)}</span>
                       <div className="space-y-1">
-                        <div className="h-2 rounded-sm bg-green-400/80" style={{ width: `${Math.max((t.revenue / maxTrend) * 100, t.revenue > 0 ? 2 : 0)}%` }} />
+                        <div className="h-2 rounded-sm bg-green-400/80" style={{ width: `${Math.max((earned(t) / maxTrend) * 100, earned(t) > 0 ? 2 : 0)}%` }} />
                         <div className="flex items-center gap-1">
                           <div className="h-2 rounded-sm bg-red-400/70" style={{ width: `${Math.max((gross / maxTrend) * 100, gross > 0 ? 2 : 0)}%` }} />
                           {refunds < 0 && (
@@ -300,14 +328,14 @@ export default function Dashboard() {
                       </div>
                       <span
                         className={`text-right tabular-nums font-semibold ${
-                          t.revenue === 0 && t.expense === 0
+                          earned(t) === 0 && t.expense === 0
                             ? 'text-fg-muted'
-                            : t.net >= 0
+                            : netEarned(t) >= 0
                             ? 'text-green-400'
                             : 'text-red-400'
                         }`}
                       >
-                        {fmtMoney(t.net)}
+                        {fmtMoney(netEarned(t))}
                       </span>
                     </button>
                     {isOpen && <MonthDetail rows={monthRows} />}
@@ -316,12 +344,12 @@ export default function Dashboard() {
               })}
             </div>
             <div className="flex gap-4 flex-wrap text-[11px] text-fg-muted mt-3">
-              <span><span className="inline-block w-2 h-2 rounded-sm bg-green-400/80 mr-1" />revenue</span>
+              <span><span className="inline-block w-2 h-2 rounded-sm bg-green-400/80 mr-1" />revenue (incl. not paid yet)</span>
               <span><span className="inline-block w-2 h-2 rounded-sm bg-red-400/70 mr-1" />expenses (before refunds)</span>
               {revenueSince && <span>revenue tracked from {fmtMonth(revenueSince)}</span>}
               <span className="ml-auto">
-                {months}mo totals: {fmtMoney(stats.totals.revenue)} in · {fmtMoney(stats.totals.expense)} out ·{' '}
-                <span className={stats.totals.net >= 0 ? 'text-green-400' : 'text-red-400'}>{fmtMoney(stats.totals.net)} net</span>
+                {months}mo totals: {fmtMoney(totalEarned)} in · {fmtMoney(stats.totals.expense)} out ·{' '}
+                <span className={totalNetEarned >= 0 ? 'text-green-400' : 'text-red-400'}>{fmtMoney(totalNetEarned)} net</span>
               </span>
             </div>
           </Card>
@@ -425,10 +453,13 @@ export default function Dashboard() {
 
           <div className="text-xs text-fg-muted">
             {stats.ledgerCounts.expenses} expense rows · {stats.ledgerCounts.revenue} revenue rows · amounts USD ·
-            businessPct applied · pending revenue excluded from net.
+            businessPct applied · revenue includes commission not paid out yet.
             {stats.excluded?.count > 0 && (
               <> {stats.excluded.count} charge{stats.excluded.count === 1 ? '' : 's'} ({fmtMoney(stats.excluded.totalUsd)})
               excluded. They are not business costs (family-paid early overages, personal subscriptions).</>
+            )}
+            {stats.overageExcluded && stats.overageExcluded.count > 0 && (
+              <> Anthropic overage left out of this view: {stats.overageExcluded.count} charge{stats.overageExcluded.count === 1 ? '' : 's'} ({fmtMoney(stats.overageExcluded.totalUsd)}).</>
             )}
           </div>
         </>

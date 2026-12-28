@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { getOutletBySlug } from '@/lib/data-reviews';
 import { generateBreadcrumbSchema, generateOutletSchema, generateOutletFAQSchema, BASE_URL } from '@/lib/seo';
 import OutletDetailClient from './OutletDetailClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 43200;
 export const dynamicParams = true;
@@ -74,7 +75,7 @@ export default async function OutletDetailPage(props: { params: Promise<{ slug: 
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, outletSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, outletSchema, faqSchema]) }}
       />
       <OutletDetailClient outlet={outlet} />
     </>

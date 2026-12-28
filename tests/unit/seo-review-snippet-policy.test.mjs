@@ -5,8 +5,28 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { omitGenericListFAQ } from '../../src/config/list-faq';
 import * as seo from '../../src/lib/seo';
 import { generateShowSchema, generateItemListSchema, eventStatusField } from '../../src/lib/seo';
+
+test('generic FAQ markup is omitted on the six lists with no visible questions (BRO-9971)', () => {
+  for (const path of [
+    '/best/highest-rated',
+    '/browse/best-off-broadway-shows',
+    '/browse/best-west-end-musicals',
+    '/browse/broadway-ticket-prices',
+    '/browse/broadway-shows-for-teens',
+    '/guides/best-broadway-shows-for-teens',
+  ]) {
+    assert.equal(omitGenericListFAQ(path), true, path);
+    assert.equal(omitGenericListFAQ(path + '-2027'), false);
+  }
+  for (const path of ['/browse/highest-rated', '/best/family', '/browse/best-broadway-musicals',
+    '/guides/broadway-shows-for-teens', '/guides/upcoming-broadway-shows']) {
+    assert.equal(omitGenericListFAQ(path), false, path);
+  }
+  assert.equal(seo.generateBrowseFAQSchema('No shows', []), null);
+});
 
 test('per-critic Review generator is gone', () => {
   assert.equal(seo.generateCriticReviewsSchema, undefined);

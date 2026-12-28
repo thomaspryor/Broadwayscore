@@ -111,6 +111,51 @@ function classAApplies(show) {
 }
 
 /**
+ * BRO-9676: a class-A date clash that is a coincidence. Time Out re-reviewed the
+ * Bridge Theatre Guys and Dolls 398 days into its run, 4 days before an unrelated
+ * Illinois revival opened. Dates alone cannot tell the two apart, so this needs both:
+ * the date inside this show's own closed run, and a high-confidence content check that
+ * read this show's venue, not the sibling's, in the text. Any missing piece keeps the
+ * strict verdict (a wrong closingDate on a same-venue annual show must still trip it).
+ */
+function isVerifiedOwnRunReview(data, show, sibling, parseDate) {
+  const cv = data && data.contentVerification;
+  if (!cv || cv.isValid !== true || cv.confidence !== 'high' || cv.wrongProduction !== false
+    || cv.wrongArticle === true || !cv.reviewedVenue) return false;
+  // A clearer that overrules a verdict rewrites it to valid but keeps the old confidence and
+  // venue ("Superseded by ..."): that is not a positive check. Nor is a check of older text.
+  if (/^\s*Superseded by/i.test(String(cv.reasoning || ''))) return false;
+  if (!data.fullText || !cv.contentHash || cv.contentHash !== require('./content-verifier').contentHash(data.fullText)) return false;
+  if (!show || !show.venue || !sibling || !sibling.venue) return false;
+  const pub = toEpoch(parseDate(data.publishDate));
+  const start = toEpoch(parseDate(show.previewsStartDate || show.openingDate));
+  const end = toEpoch(parseDate(show.closingDate));
+  if (!(pub >= start && pub <= end)) return false; // NaN on either side fails closed
+  const { venuesMatch } = require('./deduplication');
+  return venuesMatch(cv.reviewedVenue, show.venue) && !venuesMatch(cv.reviewedVenue, sibling.venue);
+}
+
+/**
+ * BRO-9676: does this sibling's page cover the declared earlier run (priorRuns / tourLegs)
+ * that holds the review's date? Class A alone only says some same-title show opened nearby,
+ * which an unrelated revival also satisfies.
+ */
+function siblingCoversDeclaredRun(pubDate, show, sibling, parseDate) {
+  const pub = toEpoch(parseDate(pubDate));
+  const sibOpen = toEpoch(parseDate(sibling && sibling.openingDate));
+  if (!show || !Number.isFinite(pub) || !Number.isFinite(sibOpen)) return false;
+  const near = NEAR_SIBLING_DAYS * MS_PER_DAY;
+  return (require('./declared-runs').declaredRunsForPrompt(show) || []).some(run => {
+    const open = toEpoch(parseDate(run.openingDate));
+    const close = toEpoch(parseDate(run.closingDate));
+    return pub >= open - near && pub <= close + near && Math.abs(sibOpen - open) <= near
+      && require('./deduplication').venuesMatch(baseVenue(run.venue), baseVenue(sibling.venue));
+  });
+}
+// "Barbican Theatre" (our declared run) and "Barbican Centre" (the listing) are one building.
+const baseVenue = (v) => String(v || '').replace(/\s+(theatre|theater|centre|center)\s*$/i, '');
+
+/**
  * Build a `(reviewData, show) => boolean` class-A check for callers that decide
  * per file whether a human-approval bypass (allowCrossMarket / allowEarlyDate)
  * may strip a wrongProduction flag (BRO-8229). Sibling openings are computed
@@ -124,21 +169,26 @@ function classAApplies(show) {
 function makeClassAVeto(shows, parseDate) {
   let siblings = null;
   let siblingIds = null;
+  let byId = null;
   // Full verdict, with the sibling id the review clusters with (BRO-8229 flag
   // path names it in wrongProductionNote). Same inputs, same opt-outs as the
   // boolean veto below, so the flagger and the clear-veto can never disagree.
   function classify(data, show) {
-    const none = { isClassA: false, sibId: null, thisDiff: null, sibDiff: null };
+    const none = { isClassA: false, sibId: null, thisDiff: null, sibDiff: null, declaredRunHasPage: false };
     if (!data || !show || data._auditAllowCrossMarket || !data.publishDate || !classAApplies(show)) return none;
     if (!siblings) {
       siblings = buildSiblingOpeningsMap(shows, parseDate);
       siblingIds = buildSiblingIdsMap(shows, parseDate);
+      byId = new Map(shows.filter(s => s && s.id).map(s => [s.id, s]));
     }
     const openings = siblings.get(show.id);
     if (!openings || !openings.length) return none;
     const v = classifyClassAContamination(parseDate(data.publishDate), parseDate(show.openingDate), openings);
     const ids = siblingIds.get(show.id) || [];
-    return { isClassA: v.isClassA, sibId: v.sibIndex >= 0 ? (ids[v.sibIndex] || null) : null, thisDiff: v.thisDiff, sibDiff: v.sibDiff };
+    const sibling = byId.get(ids[v.sibIndex]);
+    if (v.isClassA && isVerifiedOwnRunReview(data, show, sibling, parseDate)) v.isClassA = false;
+    const declaredRunHasPage = v.isClassA && siblingCoversDeclaredRun(data.publishDate, show, sibling, parseDate);
+    return { isClassA: v.isClassA, sibId: v.sibIndex >= 0 ? (ids[v.sibIndex] || null) : null, thisDiff: v.thisDiff, sibDiff: v.sibDiff, declaredRunHasPage };
   }
   function isClassAContaminated(data, show) {
     return classify(data, show).isClassA;
@@ -176,6 +226,18 @@ function buildSiblingIdsMap(shows, parseDate) {
   return out;
 }
 
+function isSupersededPriorRunClear(data) {
+  // clear-stale-wrong-production-flags.js clears a review "dated inside a declared earlier
+  // run/tour leg" of this show. Once that run has a page of its own (the caller checks:
+  // classify().declaredRunHasPage) the review belongs there, so the clear no longer holds
+  // (BRO-9676), unless an approved fix or a lock has since confirmed it.
+  if (!data || data.wrongProductionOverrideSetBy !== 'clear-stale-wrong-production-flags.js') return false;
+  const { canChangeApprovedField } = require('./approved-fix-writer-guards');
+  if (!canChangeApprovedField(data, 'wrongProduction', true) || !canChangeApprovedField(data, 'wrongProductionManualClear', null)) return false;
+  return /dated inside a declared earlier run\/tour leg/.test(
+    String(data.wrongProductionOverrideReason || data.wrongProductionClearedNote || ''));
+}
+
 /**
  * BRO-8229 (flag side). Should the rebuild stamp wrongProduction on this file
  * because it is a strict class-A leak (dated next to a same-title sibling run,
@@ -193,15 +255,17 @@ function buildSiblingIdsMap(shows, parseDate) {
  * @param {object} data review file
  * @param {{classA:boolean, laneHeld?:boolean, humanCleared?:boolean}} ctx
  */
-function shouldFlagClassALeak(data, { classA, laneHeld = false, humanCleared = false, dateUnreliable = false } = {}) {
+function shouldFlagClassALeak(data, { classA, laneHeld = false, humanCleared = false, dateUnreliable = false, declaredRunHasPage = false } = {}) {
   if (!data || !classA) return false;
   // A date that may describe another article (awaiting refetch after a url swap) or
   // that a model guessed is not evidence enough to exclude a review on its own.
-  if (dateUnreliable || data.dateSource === 'llm-scoring') return false;
+  // A superseded prior-run clear was itself granted on this date, so the date is good enough.
+  const superseded = declaredRunHasPage && isSupersededPriorRunClear(data);
+  if (dateUnreliable || (data.dateSource === 'llm-scoring' && !superseded)) return false;
   if (data.wrongProduction === true || data.wrongShow === true) return false;
   if (laneHeld || humanCleared) return false;
-  if (data.wrongProductionManualClear === true || data.wrongProductionOverride === true
-    || data.wrongProductionCleared === true) return false;
+  if (data.wrongProductionCleared === true) return false;
+  if (!superseded && (data.wrongProductionManualClear === true || data.wrongProductionOverride === true)) return false;
   return true;
 }
 
@@ -223,6 +287,9 @@ const CLASS_A_FLAG_REASON = 'class-a-sibling-run';
 
 module.exports = {
   makeClassAVeto,
+  isVerifiedOwnRunReview,
+  siblingCoversDeclaredRun,
+  isSupersededPriorRunClear,
   shouldFlagClassALeak,
   shouldReleaseClassALeakFlag,
   CLASS_A_FLAG_REASON,

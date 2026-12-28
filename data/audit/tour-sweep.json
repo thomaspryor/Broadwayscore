@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T14:03:25.532Z",
+  "generatedAt": "2026-12-28T11:58:08.783Z",
   "moved": 0,
   "held": [],
   "repaired": 0,
@@ -197,7 +197,9 @@
       "held": false,
       "counts": {
         "before-broadway-opening": 1,
-        "already-routed": 1
+        "already-routed": 1,
+        "uk-production": 1,
+        "non-review": 1
       }
     },
     {
@@ -227,8 +229,8 @@
       ],
       "held": false,
       "counts": {
-        "uk-production": 1,
-        "duplicate-on-tour": 1
+        "duplicate-on-tour": 2,
+        "uk-production": 1
       }
     },
     {
@@ -237,9 +239,7 @@
         "operation-mincemeat-2025"
       ],
       "held": false,
-      "counts": {
-        "target-collision": 1
-      }
+      "counts": {}
     },
     {
       "tourId": "boop-tour-2026",
@@ -434,6 +434,7 @@
     {
       "tourId": "dr-seuss-how-the-grinch-stole-christmas-tour-2026",
       "fromIds": [
+        "dr-seuss-how-the-grinch-stole-christmas-2006",
         "dr-seuss-how-the-grinch-stole-christmas-2007"
       ],
       "held": false,
@@ -547,7 +548,7 @@
       ],
       "held": false,
       "counts": {
-        "no-tour-evidence": 3,
+        "no-tour-evidence": 4,
         "undated-perennial": 7,
         "undated-before-launch": 7,
         "wrong-show": 1
@@ -688,6 +689,27 @@
       ],
       "held": false,
       "counts": {}
+    },
+    {
+      "tourId": "stereophonic-tour-2025",
+      "fromIds": [
+        "stereophonic-2024"
+      ],
+      "held": false,
+      "counts": {
+        "already-routed": 1,
+        "duplicate-on-tour": 1
+      }
+    },
+    {
+      "tourId": "the-addams-family-tour-2025",
+      "fromIds": [
+        "the-addams-family-2010"
+      ],
+      "held": false,
+      "counts": {
+        "undated-perennial": 1
+      }
     }
   ]
 }

@@ -1,0 +1,870 @@
+{
+  "issueNumber": "bro-9879-we-2122-b",
+  "planId": "f06c6e62-e6c8-4838-98b8-e785a85f4631",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:36.708Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2021-2022 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append the-4th-country-off-west-end-2022 (Park Theatre, 2022-01-12 to 2022-02-05)",
+      "Append ava-the-secret-conversations-off-west-end-2022 (Riverside Studios, 2022-01-14 to 2022-04-16)",
+      "Append dirty-dancing-west-end-2022 (Dominion Theatre, 2022-02-02 to 2022-04-16)",
+      "Append saturday-night-fever-off-west-end-2022 (Peacock Theatre, 2022-02-04 to 2022-03-26)",
+      "Append the-forest-off-west-end-2022 (Hampstead Theatre, 2022-02-05 to 2022-03-12)",
+      "Append the-chairs-off-west-end-2022 (Almeida Theatre, 2022-02-05 to 2022-03-05)",
+      "Append two-billion-beats-off-west-end-2022 (Orange Tree Theatre, 2022-02-05 to 2022-03-05)",
+      "Append never-not-once-off-west-end-2022 (Park Theatre, 2022-02-09 to 2022-03-05)",
+      "Append broken-wings-off-west-end-2022 (Charing Cross Theatre, 2022-02-11 to 2022-03-26)",
+      "Append henry-v-off-west-end-2022 (Donmar Warehouse, 2022-02-11 to 2022-04-09)",
+      "Append red-pitch-off-west-end-2022 (Bush Theatre, 2022-02-16 to 2022-03-26)",
+      "Append but-im-a-cheerleader-the-musical-off-west-end-2022 (The Turbine Theatre, 2022-02-18 to 2022-05-08)",
+      "Append the-animal-kingdom-off-west-end-2022 (Hampstead Theatre, 2022-02-18 to 2022-04-02)",
+      "Append bloody-difficult-women-off-west-end-2022 (Riverside Studios, 2022-02-24 to 2022-04-02)",
+      "Append ghosts-of-the-titanic-off-west-end-2022 (Park Theatre, 2022-03-09 to 2022-04-02)",
+      "Append straight-line-crazy-off-west-end-2022 (Bridge Theatre, 2022-03-14 to 2022-06-18)",
+      "Append clybourne-park-off-west-end-2022 (Park Theatre, 2022-03-16 to 2022-04-23)",
+      "Append the-fever-syndrome-off-west-end-2022 (Hampstead Theatre, 2022-03-19 to 2022-04-30)",
+      "Append daddy-a-melodrama-off-west-end-2022 (Almeida Theatre, 2022-03-26 to 2022-04-30)",
+      "Append black-love-off-west-end-2022 (Kiln Theatre, 2022-03-28 to 2022-04-23)",
+      "Append anyone-can-whistle-off-west-end-2022 (Southwark Playhouse Borough, 2022-04-01 to 2022-05-07)",
+      "Append zorro-off-west-end-2022 (Charing Cross Theatre, 2022-04-02 to 2022-05-28)",
+      "Append another-america-off-west-end-2022 (Park Theatre, 2022-04-06 to 2022-04-30)",
+      "Append wolf-cub-off-west-end-2022 (Hampstead Theatre, 2022-04-08 to 2022-05-07)",
+      "Append marys-seacole-off-west-end-2022 (Donmar Warehouse, 2022-04-15 to 2022-06-04)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-4th-country-off-west-end-2022",
+          "title": "The 4th Country",
+          "slug": "the-4th-country-off-west-end-2022",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2022-01-12",
+          "openingDate": "2022-01-12",
+          "closingDate": "2022-02-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.878Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-4th-country_253843/",
+            "https://www.whatsonstage.com/news/the-4th-country-review-a-swift-engaging-production-that-features-four-exquisite-performances_55727/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ava-the-secret-conversations-off-west-end-2022",
+          "title": "Ava – The Secret Conversations",
+          "slug": "ava-the-secret-conversations-off-west-end-2022",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2022-01-14",
+          "openingDate": "2022-01-14",
+          "closingDate": "2022-04-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.963Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ava-the-secret-conversations_256641/",
+            "https://www.whatsonstage.com/news/ava-the-secret-conversations-starring-elizabeth-mcgovern-at-riverside-studios-review_55796/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "dirty-dancing-west-end-2022",
+          "title": "Dirty Dancing",
+          "slug": "dirty-dancing-west-end-2022",
+          "venue": "Dominion Theatre",
+          "previewsStartDate": "2022-02-02",
+          "openingDate": "2022-02-02",
+          "closingDate": "2022-04-16",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.018Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/dirty-dancing_260608/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "saturday-night-fever-off-west-end-2022",
+          "title": "Saturday Night Fever",
+          "slug": "saturday-night-fever-off-west-end-2022",
+          "venue": "Peacock Theatre",
+          "previewsStartDate": "2022-02-04",
+          "openingDate": "2022-02-04",
+          "closingDate": "2022-03-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.092Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/saturday-night-fever_255155/",
+            "https://www.whatsonstage.com/news/saturday-night-fever-at-the-peacock-theatre-review_55947/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-forest-off-west-end-2022",
+          "title": "The Forest",
+          "slug": "the-forest-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-02-05",
+          "openingDate": "2022-02-05",
+          "closingDate": "2022-03-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.142Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-forest_259848/",
+            "https://www.whatsonstage.com/news/the-forest-review-florian-zeller-returns-with-a-gripping-affair_55932/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-chairs-off-west-end-2022",
+          "title": "The Chairs",
+          "slug": "the-chairs-off-west-end-2022",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2022-02-05",
+          "openingDate": "2022-02-05",
+          "closingDate": "2022-03-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.190Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-chairs_260314/",
+            "https://www.whatsonstage.com/news/the-chairs-at-almeida-theatre-review_55916/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "two-billion-beats-off-west-end-2022",
+          "title": "Two Billion Beats",
+          "slug": "two-billion-beats-off-west-end-2022",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2022-02-05",
+          "openingDate": "2022-02-05",
+          "closingDate": "2022-03-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.241Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/two-billion-beats_264690/",
+            "https://www.whatsonstage.com/news/two-billion-beats-at-the-orange-tree-theatre-review_55902/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "never-not-once-off-west-end-2022",
+          "title": "Never Not Once",
+          "slug": "never-not-once-off-west-end-2022",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2022-02-09",
+          "openingDate": "2022-02-09",
+          "closingDate": "2022-03-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.289Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/never-not-once_260831/",
+            "https://www.whatsonstage.com/news/never-not-once-at-the-park-theatre-review_55938/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "broken-wings-off-west-end-2022",
+          "title": "Broken Wings",
+          "slug": "broken-wings-off-west-end-2022",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2022-02-11",
+          "openingDate": "2022-02-11",
+          "closingDate": "2022-03-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.336Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/broken-wings_257027/",
+            "https://www.whatsonstage.com/news/broken-wings-at-charing-cross-theatre-review_55936/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "henry-v-off-west-end-2022",
+          "title": "Henry V",
+          "slug": "henry-v-off-west-end-2022",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2022-02-11",
+          "openingDate": "2022-02-11",
+          "closingDate": "2022-04-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.385Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/henry-v_262278/",
+            "https://www.whatsonstage.com/news/henry-v-with-kit-harington-at-the-donmar-warehouse-review_56033/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "red-pitch-off-west-end-2022",
+          "title": "Red Pitch",
+          "slug": "red-pitch-off-west-end-2022",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2022-02-16",
+          "openingDate": "2022-02-16",
+          "closingDate": "2022-03-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.434Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/red-pitch_250431/",
+            "https://www.whatsonstage.com/news/red-pitch-at-the-bush-theatre-review_55980/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "but-im-a-cheerleader-the-musical-off-west-end-2022",
+          "title": "But I'm A Cheerleader: The Musical",
+          "slug": "but-im-a-cheerleader-the-musical-off-west-end-2022",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2022-02-18",
+          "openingDate": "2022-02-18",
+          "closingDate": "2022-05-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.482Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/but-im-a-cheerleader-the-musical_260792/",
+            "https://www.whatsonstage.com/news/but-im-a-cheerleader-the-musical-at-the-turbine-theatre-review_56002/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-animal-kingdom-off-west-end-2022",
+          "title": "The Animal Kingdom",
+          "slug": "the-animal-kingdom-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-02-18",
+          "openingDate": "2022-02-18",
+          "closingDate": "2022-04-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.540Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-animal-kingdom_262947/",
+            "https://www.whatsonstage.com/news/the-animal-kingdom-at-hampstead-theatre-review_56003/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "bloody-difficult-women-off-west-end-2022",
+          "title": "Bloody Difficult Women",
+          "slug": "bloody-difficult-women-off-west-end-2022",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2022-02-24",
+          "openingDate": "2022-02-24",
+          "closingDate": "2022-04-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.594Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/bloody-difficult-women_260032/",
+            "https://www.whatsonstage.com/news/bloody-difficult-women-at-riverside-studios-review_56027/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ghosts-of-the-titanic-off-west-end-2022",
+          "title": "Ghosts of the Titanic",
+          "slug": "ghosts-of-the-titanic-off-west-end-2022",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2022-03-09",
+          "openingDate": "2022-03-09",
+          "closingDate": "2022-04-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.648Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ghosts-of-the-titanic_260819/",
+            "https://www.whatsonstage.com/news/ghosts-of-the-titanic-at-park-theatre-review_56087/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "straight-line-crazy-off-west-end-2022",
+          "title": "Straight Line Crazy",
+          "slug": "straight-line-crazy-off-west-end-2022",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2022-03-14",
+          "openingDate": "2022-03-14",
+          "closingDate": "2022-06-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.698Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/straight-line-crazy_256642/",
+            "https://www.whatsonstage.com/news/straight-line-crazy-starring-ralph-fiennes-at-the-bridge-theatre-review_56168/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "clybourne-park-off-west-end-2022",
+          "title": "Clybourne Park",
+          "slug": "clybourne-park-off-west-end-2022",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2022-03-16",
+          "openingDate": "2022-03-16",
+          "closingDate": "2022-04-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.755Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/clybourne-park_260812/",
+            "https://www.whatsonstage.com/news/clybourne-park-at-the-park-theatre-review_56175/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-fever-syndrome-off-west-end-2022",
+          "title": "The Fever Syndrome",
+          "slug": "the-fever-syndrome-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-03-19",
+          "openingDate": "2022-03-19",
+          "closingDate": "2022-04-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.804Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-fever-syndrome_259844/",
+            "https://www.whatsonstage.com/news/the-fever-syndrome-with-robert-lindsay-at-the-hampstead-theatre-review_56258/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "daddy-a-melodrama-off-west-end-2022",
+          "title": "“Daddy” – A Melodrama",
+          "slug": "daddy-a-melodrama-off-west-end-2022",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2022-03-26",
+          "openingDate": "2022-03-26",
+          "closingDate": "2022-04-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.854Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/daddy-a-melodrama_260310/",
+            "https://www.whatsonstage.com/news/daddy-a-melodrama-at-the-almeida-review_56276/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "black-love-off-west-end-2022",
+          "title": "Black Love",
+          "slug": "black-love-off-west-end-2022",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2022-03-28",
+          "openingDate": "2022-03-28",
+          "closingDate": "2022-04-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.904Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/black-love_261343/",
+            "https://www.whatsonstage.com/news/black-love-at-the-kiln-theatre-review_56252/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "anyone-can-whistle-off-west-end-2022",
+          "title": "Anyone Can Whistle",
+          "slug": "anyone-can-whistle-off-west-end-2022",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2022-04-01",
+          "openingDate": "2022-04-01",
+          "closingDate": "2022-05-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:34.955Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/anyone-can-whistle_263052/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "zorro-off-west-end-2022",
+          "title": "Zorro",
+          "slug": "zorro-off-west-end-2022",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2022-04-02",
+          "openingDate": "2022-04-02",
+          "closingDate": "2022-05-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.006Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/zorro_258801/",
+            "https://www.whatsonstage.com/news/zorro-the-musical-at-the-charing-cross-theatre-review_56324/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "another-america-off-west-end-2022",
+          "title": "Another America",
+          "slug": "another-america-off-west-end-2022",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2022-04-06",
+          "openingDate": "2022-04-06",
+          "closingDate": "2022-04-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.054Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/another-america_260825/",
+            "https://www.whatsonstage.com/news/another-america-at-park-theatre-review_56268/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "wolf-cub-off-west-end-2022",
+          "title": "Wolf Cub",
+          "slug": "wolf-cub-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-04-08",
+          "openingDate": "2022-04-08",
+          "closingDate": "2022-05-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.102Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/wolf-cub_267142/",
+            "https://www.whatsonstage.com/news/wolf-cub-at-the-hampstead-theatre-review_56340/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "marys-seacole-off-west-end-2022",
+          "title": "Marys Seacole",
+          "slug": "marys-seacole-off-west-end-2022",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2022-04-15",
+          "openingDate": "2022-04-15",
+          "closingDate": "2022-06-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.151Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/marys-seacole_250513/",
+            "https://www.whatsonstage.com/news/marys-seacole-at-the-donmar-warehouse-review_56368/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T15:22:20.910Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-4th-country-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ava-the-secret-conversations-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dirty-dancing-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added saturday-night-fever-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-forest-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-chairs-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added two-billion-beats-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added never-not-once-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added broken-wings-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added henry-v-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added red-pitch-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added but-im-a-cheerleader-the-musical-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-animal-kingdom-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bloody-difficult-women-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ghosts-of-the-titanic-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added straight-line-crazy-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added clybourne-park-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-fever-syndrome-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added daddy-a-melodrama-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added black-love-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added anyone-can-whistle-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added zorro-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added another-america-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wolf-cub-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added marys-seacole-off-west-end-2022"
+    }
+  ],
+  "executedIn": "ci"
+}

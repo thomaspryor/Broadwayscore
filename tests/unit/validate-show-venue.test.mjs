@@ -984,3 +984,11 @@ test('scorePlaybillUrl rejects Broadway pages for a regional run of the same tit
   assert.equal(scorePlaybillUrl('https://playbill.com/production/topdog-underdog-london-ambassadors-theatre-2023', topdog), null);
   assert.notEqual(scorePlaybillUrl('https://playbill.com/production/purpose-regional-huntington-theatre-company-2026', purpose), null);
 });
+
+test('a UK tour with two sources is exempt from the Playbill check, with one it is not (BRO-10023)', () => {
+  const tour = { category: 'regional', venue: 'Palace Theatre, Manchester (UK and Ireland Tour)', discoverySource: 'manual-user-request',
+    evidenceUrls: ['https://a.example/1', 'https://b.example/2'] };
+  assert.equal(isExemptFromPlaybillCheck(tour), true);
+  assert.equal(isExemptFromPlaybillCheck({ ...tour, evidenceUrls: ['https://a.example/1', 'https://a.example/1'] }), false);
+  assert.equal(isExemptFromPlaybillCheck({ ...tour, venue: 'Palace Theatre, Manchester' }), false);
+});

@@ -31,7 +31,7 @@ test('diary page and show page both use the shared controls', () => {
 test('show page puts Seen it in the Add to list menu, not on the card', () => {
   assert.doesNotMatch(hero, /<SeenItLink\b/, 'hero no longer renders the Seen it link');
   assert.match(hero, /seenIt=\{showRateButton && !ratePanelOpen \? \{ seen: hasRating, onClick: handleRateIt \}/);
-  assert.match(hero, /wantToSee=\{\{ on: onWatchlist, onClick: handleWantToSee, label: getWatchlistCtaLabel\(/);
+  assert.match(hero, /wantToSee=\{watchlistLabel \? \{ on: onWatchlist, onClick: handleWantToSee, label: watchlistLabel \}/);
   const menu = read('src/components/user/ShowPageAddToListButton.tsx');
   assert.match(menu, /data-testid="add-to-list-seen-it"/);
   assert.match(menu, /Logs a viewing, no stars needed/);

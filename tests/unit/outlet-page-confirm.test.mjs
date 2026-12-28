@@ -128,7 +128,7 @@ describe('confirmOnPage (poller)', () => {
   const stats = () => ({ fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 });
   test('confirms from the fetched page and counts it', async () => {
     const st = stats();
-    const out = await poller.confirmOnPage('https://x.com/fish', [{ show: FISH }, { show: THE_ASK }], st, { fetcher:
+    const out = await poller.confirmOnPage('https://x.com/fish', [{ show: FISH }, { show: THE_ASK }], st, { publishDate: '2026-10-12', fetcher:
       async () => '<article><h1>Fish</h1><p>Melis Aker’s play</p></article>' });
     assert.deepEqual(ids(out), [FISH.id]);
     assert.deepEqual(st, { fetched: 1, confirmed: 1, unconfirmed: 1, overBudget: 0, failed: 0 });

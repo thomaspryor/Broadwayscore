@@ -26,7 +26,7 @@ for (const name of DOCS) {
     assert.doesNotMatch(t2, /notion|EnterWorktree/i);
     assert.doesNotMatch(t, /\/Users\//);
     assert.doesNotMatch(t, /push (straight )?to main|git push origin main/i);
-    if (/olivier/.test(name)) assert.match(t, /refs\/heads\/land\//, 'must land via land/<name>');
+    if (/olivier/.test(name)) assert.match(t, /update-precursor-awards\.yml -f ceremony=olivier/, 'the workflow collects and publishes Olivier data; the task never writes it');
   });
 
   test(`${name}.md only names repo files that exist`, () => {
@@ -49,7 +49,7 @@ for (const name of DOCS) {
       ['scripts/enrich-olivier-awards.js', '--dry-run', /olivier/],
       ['scripts/scrape-tony-nominees.js', '--missing', /tony/],
       ['scripts/scrape-tony-nominees.js', '--year', /tony/],
-      ['scripts/cloud-dispatch.js', '--wait', /tony|pulitzer|dd-occ/],
+      ['scripts/cloud-dispatch.js', '--wait', /tony|pulitzer|dd-occ|olivier/],
       ['scripts/enrich-awards-with-precursors.js', '--dry-run', /pulitzer|dd-occ/],
     ];
     for (const [file, flag, applies] of need) {

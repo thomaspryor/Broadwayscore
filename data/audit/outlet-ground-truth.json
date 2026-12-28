@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-12-21T12:14:35.843Z",
+  "generatedAt": "2026-12-28T12:37:59.633Z",
   "phase": "done",
   "days": 21,
-  "shows": 73,
+  "shows": 49,
   "sources": {
     "theatermania": {
-      "queries": 41,
-      "listed": 13,
+      "queries": 25,
+      "listed": 7,
       "errors": 0
     },
     "whatsonstage": {
-      "queries": 32,
-      "listed": 13,
+      "queries": 24,
+      "listed": 10,
       "errors": 0
     },
     "nysr": {
-      "queries": 41,
-      "listed": 20,
+      "queries": 25,
+      "listed": 10,
       "errors": 0
     },
     "newyorktheater": {
-      "queries": 41,
-      "listed": 6,
+      "queries": 25,
+      "listed": 2,
       "errors": 0
     },
     "nytimes": {
@@ -30,19 +30,14 @@
       "errors": 0
     },
     "theatre-reviews": {
-      "queries": 32,
-      "listed": 8,
+      "queries": 24,
+      "listed": 0,
       "errors": 0
     }
   },
   "listingTruncated": false,
-  "listed": 60,
+  "listed": 29,
   "ingested": [
-    {
-      "showId": "kevin-off-broadway-2026",
-      "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
-      "ok": true
-    },
     {
       "showId": "cinderella-west-end-2026",
       "url": "https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
@@ -50,13 +45,6 @@
     }
   ],
   "missing": [
-    {
-      "source": "theatermania",
-      "showId": "kevin-off-broadway-2026",
-      "outletId": "theatermania",
-      "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
-      "date": "2026-11-30"
-    },
     {
       "source": "whatsonstage",
       "showId": "cinderella-west-end-2026",

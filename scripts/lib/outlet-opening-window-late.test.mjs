@@ -23,11 +23,13 @@ test('late window includes The Visitors and polls one-minute-critic', () => {
   assert.deepEqual(ow.lateOutletsToPoll(late, strategies, {}), ['one-minute-critic']);
 });
 
-test('one-minute-critic matches The Visitors; other outlets keep the 0-3 day pool', () => {
+test('one-minute-critic matches The Visitors; other outlets get it title-match only (BRO-8125)', () => {
   const win = ow.selectWindowShows(shows, now);
   const late = ow.selectLateWindowShows(shows, now);
   assert.deepEqual(ow.poolForOutlet('one-minute-critic', win, late, now).map((s) => s.id), ['the-visitors-off-broadway-2026']);
-  assert.deepEqual(ow.poolForOutlet('variety', win, late, now), win);
+  const pool = ow.poolForOutlet('variety', win, late, now);
+  assert.deepEqual(pool.map((s) => s.id), ['the-visitors-off-broadway-2026']);
+  assert.deepEqual([...ow.lateOnlyShowIds('variety', win, pool)], ['the-visitors-off-broadway-2026']);
 });
 
 test('one-minute-critic window ends: no match 11+ days past opening', () => {
@@ -46,11 +48,11 @@ test('outlet without a window strategy is not polled', () => {
   assert.deepEqual(ow.lateOutletsToPoll([{ id: 'x' }], {}, {}), []);
 });
 
-// BRO-8035: LondonTheatre1 reviewed The Lives of Others (West End, opened 2026-10-29) on 2026-11-02,
-// day 4, past the 3-day West End window. Reverting londontheatre1 in LATE_PUBLISHER_WINDOW_DAYS fails this.
-test('londontheatre1 is matched against The Lives of Others at +4 days (BRO-8035)', () => {
+// BRO-8035: LondonTheatre1 posts late. Checked on day 8, past the 7-day West End window (3 days until BRO-8828), so
+// reverting londontheatre1 in LATE_PUBLISHER_WINDOW_DAYS fails this.
+test('londontheatre1 is matched against The Lives of Others at +8 days (BRO-8035)', () => {
   const lives = [{ id: 'the-lives-of-others-west-end-2026', category: 'west-end', openingDate: '2026-10-29' }];
-  const at = Date.parse('2026-11-02T00:20:00Z'); // minutes after LondonTheatre1 published
+  const at = Date.parse('2026-11-06T00:20:00Z');
   const win = ow.selectWindowShows(lives, at);
   const late = ow.selectLateWindowShows(lives, at);
   assert.equal(win.length, 0);
@@ -96,11 +98,11 @@ test('theater-scene is polled and matched at +6 days (BRO-7436 cousin)', () => {
   assert.deepEqual(ow.poolForOutlet('theater-scene', win, late, t).map((s) => s.id), [show.id]);
 });
 
-// BRO-9079: The Stage reviewed The Lives of Others (West End, opened 2026-10-29) on 2026-11-02, day 4, past the 3-day West End
-// window; the audit sweep found it. Reverting thestage in LATE_PUBLISHER_WINDOW_DAYS fails this.
-test('thestage is polled and matched against The Lives of Others at +4 days (BRO-9079)', () => {
+// BRO-9079: The Stage posts late. Checked on day 8, past the 7-day West End window (3 days until BRO-8828), so
+// reverting thestage in LATE_PUBLISHER_WINDOW_DAYS fails this.
+test('thestage is polled and matched against The Lives of Others at +8 days (BRO-9079)', () => {
   const lives = [{ id: 'the-lives-of-others-west-end-2026', category: 'west-end', openingDate: '2026-10-29' }];
-  const at = Date.parse('2026-11-02T09:00:00Z');
+  const at = Date.parse('2026-11-06T09:00:00Z');
   const win = ow.selectWindowShows(lives, at);
   const late = ow.selectLateWindowShows(lives, at);
   assert.equal(win.length, 0);

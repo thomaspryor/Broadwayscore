@@ -36,7 +36,8 @@ test('archive predicates exclude opera at every London category', () => {
     assert.equal(belongsOnWestEndArchive({ category, type: 'play' }), true);
   }
   assert.equal(belongsOnOffWestEndArchive({ category: 'off-west-end', type: 'musical' }), true);
-  assert.equal(belongsOnOffWestEndArchive({ category: 'west-end', type: 'special', genre: 'dance' }), true);
+  assert.equal(belongsOnOffWestEndArchive({ category: 'off-west-end', type: 'special', genre: 'dance' }), true);
+  assert.equal(belongsOnOffWestEndArchive({ category: 'west-end', type: 'special', genre: 'dance' }), false); // BRO-9727: a West End theatre is West End
   for (const f of ['generate-west-end-archive.js', 'generate-off-west-end-archive.js']) {
     const src = fs.readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8');
     assert.match(src, /belongsToMarket: belongsOn(Off)?WestEndArchive/, f);

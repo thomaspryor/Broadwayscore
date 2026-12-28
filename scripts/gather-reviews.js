@@ -70,7 +70,7 @@ const {
 const { resolveUrlEditionOutletId } = require('./lib/outlet-canonicalize');
 const { applyGuardianPublication } = require('./lib/guardian-publication');
 const { fallbackOutletIdFromHost, resolveUnlabelledShowScoreOutlet } = require('./lib/show-score-outlet-identity');
-const { findSiblingUrlOwner } = require('./lib/review-url-collision');
+const { findSiblingUrlOwner, currentUrlOfMovedReview } = require('./lib/review-url-collision');
 const { extractBwwThumbIcons, pairBwwThumbsByCritic } = require('./lib/bww-thumb-pairing');
 const { findMatchingReviewFile } = require('./lib/review-file-match');
 const { verifyProduction, quickDateCheck, getShowData, verifierCategoryFor } = require('./lib/production-verifier');
@@ -87,7 +87,7 @@ const { isWithinPriorRun, hasDeclaredPriorRuns, isWithinTourLeg, hasDeclaredTour
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isBroadwayUrl } = require('./lib/venue-classification');
 const { isAggregatorUrlMismatch, isAggregatorReviewSource, shouldSkipAggregatorUrlWrite, shouldRefuseAggregatorOutletRefinement } = require('./lib/aggregator-domains');
-const { resolveWriteTarget, buildSiblingIndex, tourDecision } = require('./lib/market-routing');
+const { resolveWriteTarget, routingFlagFields, buildSiblingIndex, tourDecision } = require('./lib/market-routing');
 const { recordMarketMisroute: _recordMarketMisroute } = require('./lib/market-misroute-ledger');
 const { isNationalTourRoundupSlug } = require('./lib/tour-roundup-candidate');
 const { isBWWRoundupContent, validateBWWRoundupUrlMatchesShow, matchBWWRoundupUrlToShow, isCloudflareChallenge } = require('./lib/bww-roundup-validator');
@@ -108,7 +108,7 @@ const { LETTER_GRADES, extractScore } = require('./lib/score-extractors');
 const { shouldTriggerRebuild } = require('./lib/gather-reviews-rebuild-trigger');
 const { discoverCorrectUrl, serpQuery, OUTLET_DOMAINS } = require('./lib/url-discovery');
 const { partitionShowScoreReviews } = require('./lib/gap-ingest-policy');
-const { showScoreSlugGuessBlockReason, showScoreLandingBlockReason } = require('./lib/show-score-discover');
+const { showScoreSlugGuessBlockReason, showScoreLandingBlockReason, extractShowScoreCriticTiles } = require('./lib/show-score-discover');
 const { withSpendShow } = require('./lib/provider-telemetry');
 const { isSerpUrlWrongProductionForOpeningNight, computeSerpShare, exceedsOpeningNightSerpBudget, parseGatherReviewsFlags } = require('./lib/opening-night-discovery');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -160,10 +160,11 @@ function saveAggregatorStub(filePath, stub) {
     console.log(`    ✗ Skipping stub ${path.basename(filePath)}: ${rejection}`);
     return false;
   }
+  if (!stub.excerptAddedAt) stub.excerptAddedAt = new Date().toISOString(); // BRO-7505: a stub carries no other stamp
   safeWriteReview(filePath, preserveFlaggedFields(filePath, stub));
   return true;
 }
-const { domainMatchesExpected, fetchPage, fetchJSON, verifyFetchedUrl } = require('./lib/scraper');
+const { domainMatchesExpected, fetchPage, fetchJSON, verifyFetchedUrl, unwrapRedirectUrl } = require('./lib/scraper');
 const { validatePageMatchesShow } = require('./lib/page-validator');
 const { showScoreValidationTitle, jsonLdShowName } = require('./lib/show-score-page-check'); // BRO-9172
 const { titleWordsMatchWithConfidence, buildSiblingCategoriesFromShows, pageTitleConfirmsShow } = require('./lib/show-matching');
@@ -178,6 +179,7 @@ const { detectIngestCollision } = require('./lib/manual-review-fields');
 const { cleanSearchTitle } = require('./lib/title-normalization');
 const { extractReviewsFromLBO } = require('./scrape-london-box-office-roundups');
 const { isLondonMarket } = require('./lib/venue-classification');
+const { isUkTourVenue, isUkRegionalVenue } = require('./lib/market-label');
 const { parseDate, parseHistoricalDate, maxPlausibleYear } = require('./lib/date-utils');
 const { isFlaggedForRoundupMerge, uniqueReviewFilename } = require('./lib/review-file-match');
 const { getFoundOutletIds, getFlaggedOnlyOutletIds } = require('./lib/found-outlet-ids');
@@ -840,6 +842,16 @@ async function searchAggregator(aggregatorName, searchUrl, maxRedirects = 3) {
  * The remaining reviews are fetched via AJAX at /shows/{slug}/paginate_critic_reviews?page=N.
  * Each page returns JSON: {"html": "<review tile HTML>"} with ~8 review tiles per page.
  */
+// Outlet of one Show Score tile: its own logo label first, then its own link.
+function showScoreTileOutlet(tile) {
+  if (tile.outlet && tile.outlet.length > 2 && !isJunkOutlet(tile.outlet)) {
+    const outletId = normalizeOutlet(tile.outlet);
+    return { outletId, outletName: getOutletDisplayName(outletId) };
+  }
+  const { outletId, displayName } = resolveUnlabelledShowScoreOutlet(tile.url);
+  return { outletId, outletName: displayName || outletId };
+}
+
 async function fetchShowScorePaginatedReviews(showPageUrl, initialHtml, showId, showTitle) {
   const additionalReviews = [];
 
@@ -881,67 +893,12 @@ async function fetchShowScorePaginatedReviews(showPageUrl, initialHtml, showId, 
 
       if (!tileHtml || tileHtml.length < 10) break; // Empty page = no more reviews
 
-      // Extract reviews from the tile HTML fragments
-      // Pattern: outlet from img alt, critic from member link, URL from "Read more" link
-      const tileRegex = /review-tile-v2 -critic[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*<\/div>/gi;
-      const tiles = tileHtml.match(tileRegex) || [];
-
-      // Simpler approach: extract each review's data from the flat HTML
-      const outletRegex = /alt="([^"]+)"/g;
-      const criticRegex = /href="\/member\/[^"]*">([^<]+)<\/a>/g;
-      const urlRegex = /href="(https?:\/\/[^"]+)"[^>]*>Read more/gi;
-      const dateRegex = /review-tile-v2__date[^>]*>\s*([^<]+)/g;
-      const excerptRegex = /&quot;([^&]+)&quot;/g;
-
-      const outlets = [];
-      const critics = [];
-      const urls = [];
-      const dates = [];
-      let m;
-
-      while ((m = outletRegex.exec(tileHtml)) !== null) {
-        // Filter out non-outlet images (avatars, pixel images, ads, etc.)
-        if (!m[1].includes('white-pixel') && !m[1].includes('user-avatar') && m[1].length > 2 && !isJunkOutlet(m[1])) {
-          outlets.push(m[1]);
-        }
-      }
-      while ((m = criticRegex.exec(tileHtml)) !== null) critics.push(m[1].trim());
-      while ((m = urlRegex.exec(tileHtml)) !== null) urls.push(m[1]);
-      while ((m = dateRegex.exec(tileHtml)) !== null) dates.push(m[1].trim());
-
-      const pageReviewCount = Math.max(outlets.length, urls.length);
-      for (let i = 0; i < pageReviewCount; i++) {
-        const outletRaw = outlets[i] || null;
-        const critic = sanitizeCriticName(critics[i]) || 'Unknown';
-        const url = urls[i] || null;
-        const date = dates[i] || null;
-
-        // Resolve outlet: try extracted name first, then URL lookup, then domain fallback
-        let outletId, outletName;
-        if (outletRaw) {
-          outletId = normalizeOutlet(outletRaw);
-          outletName = getOutletDisplayName(outletId);
-        } else if (url) {
-          // No outlet extracted from HTML - try resolving from URL
-          const resolved = resolveOutletFromUrl(url);
-          if (resolved) {
-            outletId = resolved.outletId;
-            outletName = resolved.displayName;
-          } else {
-            // Fallback: use domain base as both ID and name
-            try {
-              const hostname = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
-              outletId = fallbackOutletIdFromHost(hostname);
-              outletName = outletId;
-            } catch {
-              outletId = 'unknown';
-              outletName = 'Unknown';
-            }
-          }
-        } else {
-          outletId = 'unknown';
-          outletName = 'Unknown';
-        }
+      const tiles = extractShowScoreCriticTiles(tileHtml);
+      for (const tile of tiles) {
+        const url = tile.url;
+        const { outletId, outletName } = showScoreTileOutlet(tile);
+        const critic = sanitizeCriticName(tile.critic) || 'Unknown';
+        const date = tile.date;
 
         if (url && !additionalReviews.some(r => r.url === url)) {
           const validatedUrl = (showTitle && !urlLooksLikeReview(url, showTitle)) ? null : url;
@@ -959,7 +916,7 @@ async function fetchShowScorePaginatedReviews(showPageUrl, initialHtml, showId, 
         }
       }
 
-      if (pageReviewCount === 0) break; // No more reviews
+      if (!/review-tile-v2/.test(tileHtml)) break; // No more reviews (a page whose tiles have no usable link is not the end)
       await sleep(300); // Rate limit
     } catch (e) {
       console.log(`    Pagination page ${page} error: ${e.message}`);
@@ -1731,10 +1688,14 @@ function extractShowScoreReviews(html, showId, showTitle) {
 
   // Also try to extract from HTML structure
   // Look for review URLs with outlet context
-  const outletUrlPattern = /<a[^>]*href="(https?:\/\/[^"]+)"[^>]*>.*?Read\s*(?:more|full\s*review)/gi;
+  // A link inside a critic tile takes that tile's own outlet, critic and date; the text-window guess below is
+  // only for markup without tiles (it read "the stage" in an excerpt as the outlet The Stage, BRO-9828).
+  const tilesByUrl = new Map(extractShowScoreCriticTiles(html).map(t => [t.url, t]));
+  const outletUrlPattern = /<a[^>]*href=["'](https?:\/\/[^"']+)["'][^>]*>\s*.*?Read\s*(?:more|full\s*review)/gi;
   let match;
   while ((match = outletUrlPattern.exec(html)) !== null) {
-    const url = match[1];
+    const tile = tilesByUrl.get(unwrapRedirectUrl(match[1].replace(/&amp;/g, '&')).split('#')[0]);
+    const url = tile ? tile.url : match[1];
 
     // Skip non-review URLs (social media, ticket sites, aggregators, etc.)
     const { isBlockedReviewUrl } = require('./lib/domain-filters');
@@ -1759,6 +1720,23 @@ function extractShowScoreReviews(html, showId, showTitle) {
         continue;
       }
     } catch { /* malformed URL — let through for downstream handling */ }
+
+    if (tile) {
+      if (!reviews.some(r => r.url === url || r[SS_RAW_URL] === url)) {
+        const { outletId, outletName } = showScoreTileOutlet(tile);
+        reviews.push({
+          showId,
+          outlet: outletName,
+          outletId,
+          criticName: sanitizeCriticName(tile.critic) || 'Unknown',
+          url: validateUrl(url),
+          [SS_RAW_URL]: url,
+          publishDate: normalizePublishDate(tile.date) || null,
+          source: 'show-score'
+        });
+      }
+      continue;
+    }
 
     // Try to find outlet context nearby
     const contextStart = Math.max(0, match.index - 500);
@@ -2274,7 +2252,7 @@ async function searchBWWRoundup(show, year, options = {}) {
   // SERP finds the actual URL regardless of BWW's slug choice. Run BEFORE URL guessing.
   try {
     const titleForSearch = show.title.replace(/'/g, '');
-    const marketKeyword = isLondonMarket(show.category) ? 'west end' : (show.category === 'off-broadway') ? 'off-broadway' : (show.category === 'tour') ? 'national tour' : 'broadway';
+    const marketKeyword = isLondonMarket(show.category) ? 'west end' : (show.category === 'off-broadway') ? 'off-broadway' : (show.category === 'tour') ? 'national tour' : isUkTourVenue(show.venue) ? 'uk tour' : 'broadway';
     const searchQuery = `site:broadwayworld.com/article "Review Roundup" "${titleForSearch}" ${marketKeyword} ${year}`;
     console.log(`    Searching Google for BWW roundup...`);
     const serpResults = await serpQuery(searchQuery, { nbResults: 5 });
@@ -3290,6 +3268,23 @@ function createReviewFile(showId, reviewData, options = {}) {
   applyGuardianPublication(reviewData);
   const normalizedOutletId = reviewData.outletId;
 
+  // BRO-9840: see currentUrlOfMovedReview. After the outlet is settled (Time Out and
+  // Guardian editions are matched under their own id). With the current address, the
+  // write guard's url-collision check sees the copy we already hold.
+  const moved = reviewData.url
+    ? currentUrlOfMovedReview({ showDir, url: reviewData.url, outlet: normalizedOutletId })
+    : null;
+  if (moved) {
+    console.log(`    ↪ ${reviewData.url} moved to ${moved.url} (already held by ${moved.filename})`);
+    const blocked = findBlockedEntry(loadBlocklist(showDir), moved.url);
+    if (blocked) {
+      console.log(`    ✗ Skipping ${moved.url}: blocklisted (${blocked.reason})`);
+      return 'blocklisted';
+    }
+    // In place, like the outlet fixes above.
+    reviewData.url = moved.url;
+  }
+
   // Session 3 #14 — promote Unknown critic to the outlet's defaultCritic at gather time.
   // Without this, single-author outlets (Cote Notices / Substack criticsfeeds, newyorktheater.me,
   // etc.) whose RSS items carry no <author> tag arrive with criticName='Unknown' and get routed to
@@ -3371,7 +3366,9 @@ function createReviewFile(showId, reviewData, options = {}) {
   // For off-broadway shows, allow off-broadway content through
   const outletText = reviewData.outlet || reviewData.outletId || '';
   const allowOffBroadway = options.allowOffBroadway || false;
-  const allowWestEnd = options.allowWestEnd || false;
+  // An outlet called "London Theatre" or "West End Best Friend" reviews UK shows outside London too (BRO-10023).
+  const _uk = getShowData(showId) || {};
+  const allowWestEnd = options.allowWestEnd || (_uk.category === 'regional' && isUkRegionalVenue(_uk.venue)) || false;
   const allowOpera = options.allowOpera || false;
   // Regional tryouts: isNotBroadway() rejects any text containing "world
   // premiere" unless allowRegional, and a tryout review says exactly that.
@@ -3496,6 +3493,7 @@ function createReviewFile(showId, reviewData, options = {}) {
   // Broadway sibling directory). Replaces the older thin isBroadwayUrl-only guard —
   // that check is still applied inside classifyMarketRouting as a fallback.
   // See scripts/lib/market-routing.js and Notion 34c637c5-416f-81cf.
+  let routingFlags = null;
   {
     const visited = options._marketVisited instanceof Set ? options._marketVisited : new Set();
     const decision = resolveWriteTarget({
@@ -3522,6 +3520,9 @@ function createReviewFile(showId, reviewData, options = {}) {
       console.log(`    ⤳ Rerouting ${filename}: ${showId} → ${decision.targetShowId} (${decision.reason})`);
       return createReviewFile(decision.targetShowId, reviewData, { ...options, _marketVisited: visited });
     }
+    // Accept-with-flag. Until BRO-9345 this was dropped here (review-file-writer.js honoured it), so SERP stubs
+    // naming another production's house (Arturo Ui at the Swan) counted toward this show.
+    routingFlags = routingFlagFields(decision);
   }
 
   // PRODUCTION VERIFICATION: Check for wrong production (off-Broadway, West End, etc.)
@@ -4128,7 +4129,9 @@ function createReviewFile(showId, reviewData, options = {}) {
           // filename — renaming onto it would silently overwrite unrelated content depending
           // on readdirSync() iteration order.
           const targetPathClear = existingFile === filename || !fs.existsSync(filepath);
-          if (existingIsRoundupOnly && incomingIsVerified && !existingReview.criticNameManual
+          // !moved: a source still citing a dead address is no authority on the byline
+          // (Show Score had WAMC's Bob Goepfert review under Clive Paget, BRO-9840).
+          if (!moved && existingIsRoundupOnly && incomingIsVerified && !existingReview.criticNameManual
               && !existingBlocksCorrection && targetPathClear) {
             const corrected = mergeReviews(existingReview, {
               ...reviewData,
@@ -4280,6 +4283,15 @@ function createReviewFile(showId, reviewData, options = {}) {
         }
       }
     } catch (e) {}
+  }
+
+  // The router could not tie this review to this production and another same-title one fits it.
+  if (routingFlags && !review.wrongProduction && !laneBypasses(review, 'wrongProduction')) {
+    console.log(`    ⚠️  Ambiguous production: storing ${filename} flagged wrongProduction (${routingFlags.wrongProductionReason})`);
+    review.wrongProduction = true;
+    review.wrongProductionReason = routingFlags.wrongProductionReason;
+    if (routingFlags.ambiguousProductionSignals) review.ambiguousProductionSignals = routingFlags.ambiguousProductionSignals;
+    invalidateWrongProductionAutoClear(review);
   }
 
   // URL-path date fallback: when publishDate is null (common on Unknown-byline
@@ -4608,7 +4620,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
     }
   }
   if (dtliResult && dtliResult.html) {
-    const dtliValidation = await validatePageMatchesShow(dtliResult.html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
+    const dtliValidation = await validatePageMatchesShow(dtliResult.html, show.title, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
     // checkArchiveCategory (BRO-3610), run ALONGSIDE validatePageMatchesShow
     // (not instead of it) — year/LLM checks catch a same-title stale revival
     // that the category-aware check alone can't see, while checkArchiveCategory
@@ -4662,7 +4674,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
     // BRO-9172: a reviewed per-show Show Score alias (exact page + page name)
     // swaps only the compared title; the year and category checks still run.
     const ssTitle = showScoreValidationTitle(show, showScoreResult.url, jsonLdShowName(showScoreResult.html));
-    const ssValidation = await validatePageMatchesShow(showScoreResult.html, ssTitle, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
+    const ssValidation = await validatePageMatchesShow(showScoreResult.html, ssTitle, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
     // checkArchiveCategory (BRO-3610), run ALONGSIDE validatePageMatchesShow —
     // see the DTLI site above for why both must pass (BRO-2565 review caught
     // "replace instead of add" as a regression).
@@ -4819,7 +4831,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
   let bwwResult = await searchBWWRoundup(show, year, { openingNight: options.openingNight });
   // Validate page matches target show (prevents cross-show contamination)
   if (bwwResult && bwwResult.html) {
-    const validation = await validatePageMatchesShow(bwwResult.html, show.title, {
+    const validation = await validatePageMatchesShow(bwwResult.html, show.title, { targetShow: show,
       openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null,
       pageUrl: bwwResult.url,
     });
@@ -4866,9 +4878,10 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
          /\bat the (ahmanson|old globe|la jolla|goodman|steppenwolf|arena stage)\b/.test(roundupTitle));
     // A national tour takes only its own tour roundups; a Broadway show never does (BRO-4262).
     const isTourShow = show.category === 'tour';
+    const ukTour = isUkTourVenue(show.venue); // its own roundup says "on tour" (BRO-10023)
     const tourRoundup = isNationalTourRoundupSlug((bwwResult.url || '').split('/article/')[1] || '');
     if (isTourShow ? !tourRoundup : (isNotBroadway(roundupTitle, { allowOffBroadway: isOffBroadway, allowWestEnd: isWestEnd, allowOpera: show.type === 'opera', allowRegional: isRegional }) ||
-        /\bon tour\b/.test(roundupTitle) || /\bnational tour\b/.test(roundupTitle) ||
+        (!ukTour && /\bon tour\b/.test(roundupTitle)) || /\bnational tour\b/.test(roundupTitle) ||
         venueMarkersDisqualify)) {
       console.log(`    ✗ Skipping non-Broadway roundup: ${bwwResult.url}`);
     } else {
@@ -5385,8 +5398,17 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
               // (tr-roundup-discover.js): slug, page title and year.
               const { verifyAggregatorUrl: _tsVerify } = require('./lib/show-match-verifier');
               const tsCheck = tsHtml ? _tsVerify({ url: tsUrl, html: tsHtml, show, openingDate: show.openingDate }) : null;
+              // BRO-9865: the same page guard the archive read (above) and
+              // scrape-thestage-roundups.js apply, INCLUDING the Stage page-date vs run
+              // window check. Without it a live fetch of an earlier production's round-up
+              // (2021 Lloyd Webber Cinderella for the 2026 Palladium panto) fed its outlets
+              // in as found reviews and was written to the archive, tripping
+              // corpus-drift:aggregator-archive-integrity.
+              const tsLiveVal = tsHtml ? checkArchiveCategory(tsHtml, show, siblingCategoriesByShowId()[showId]) : { ok: true };
               if (tsCheck && !tsCheck.isValid) {
                 console.log(`    ✗ TS ${tsUrl} rejected: ${tsCheck.rejectReason} (cross-show guard)`);
+              } else if (!tsLiveVal.ok) {
+                console.log(`    ✗ TS live page rejected (${tsLiveVal.reason}) — not using, not archiving`);
               } else if (tsHtml && tsHtml.length > 5000) {
                 const { extractReviews: extractTS } = require('./scrape-thestage-roundups');
                 const tsReviews = extractTS(tsHtml, showId);
@@ -6049,7 +6071,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
         try {
           const pageResult = await fetchPage(review.url, { timeout: 15000 });
           if (pageResult && pageResult.content) {
-            const validation = await validatePageMatchesShow(pageResult.content, show.title, {
+            const validation = await validatePageMatchesShow(pageResult.content, show.title, { targetShow: show,
               openingYear: year,
             });
             health.urlValidation.checked++;
@@ -6139,6 +6161,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
 
           if (!data.bwwExcerpt) {
             data.bwwExcerpt = bwwReview.bwwExcerpt;
+            data.excerptAddedAt = new Date().toISOString(); // BRO-7505: an unstamped rewrite reads as a wiring gap
             data.bwwRoundupUrl = bwwReview.bwwRoundupUrl;
             if (bwwReview.bwwThumb) data.bwwThumb = bwwReview.bwwThumb;
             if (!data.sources) data.sources = [];
@@ -6160,7 +6183,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
       // Create stub file for unmatched BWW excerpts
       if (!matched) {
         // Non-Broadway guard for BWW stubs (tours, off-Broadway, film/TV)
-        if (isNotBroadway(bwwReview.outlet || bwwReview.outletId || '', { allowOffBroadway: isOffBroadway, allowWestEnd: isWestEnd, allowOpera: show.type === 'opera', allowRegional: show.category === 'regional', allowTour: show.category === 'tour' })) {
+        if (isNotBroadway(bwwReview.outlet || bwwReview.outletId || '', { allowOffBroadway: isOffBroadway, allowWestEnd: isWestEnd || (show.category === 'regional' && isUkRegionalVenue(show.venue)), allowOpera: show.type === 'opera', allowRegional: show.category === 'regional', allowTour: show.category === 'tour' })) {
           console.log(`    [BWW skip] Non-Broadway outlet: ${bwwReview.outlet}`);
           continue;
         }
@@ -6230,6 +6253,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
 
           if (!data.lboRoundupExcerpt) {
             data.lboRoundupExcerpt = lboReview.excerpt;
+            data.excerptAddedAt = new Date().toISOString(); // BRO-7505: an unstamped rewrite reads as a wiring gap
             if (lboReview.score !== null && lboReview.score !== undefined && !data.originalScore && !data.aggregatorStars) {
               data.aggregatorStars = lboReview.score;
               data.scoreSource = 'lbo-star-rating';
@@ -6632,6 +6656,8 @@ module.exports = {
   searchBWWRoundup,
   extractDTLIReviews,
   extractShowScoreReviews,
+  fetchShowScorePaginatedReviews,
+  showScoreTileOutlet,
   extractBWWRoundupReviews,
   sanitizeBwwJsonLd,
   validateBWWRoundupYear,

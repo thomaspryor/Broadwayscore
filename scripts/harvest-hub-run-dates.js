@@ -22,7 +22,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { laterAnnouncedRunEnd, runEndFromTheatrePage, ESTIMATED_RUN_DAYS } = require('./lib/run-end-from-text');
-const { writeClosingDate, recordClosingExtension } = require('./lib/closing-date-guard');
+const { writeClosingDate, extendPinnedClosingDate } = require('./lib/closing-date-guard');
 const { isPerennialClosingOverlap } = require('./lib/show-date-integrity');
 
 const ROOT = path.join(__dirname, '..');
@@ -86,8 +86,7 @@ function applyRunEnd(show, decision, todayStr, log = () => {}) {
     // one scraped page never beats a hand fix: the theatre page alone is reported, like plain review text (BRO-7291 ship-check)
     if (decision.kind === 'text' || decision.kind === 'theatre-page') return 'pinned';
     // An extension past a hand-fixed date: record it, move the date, keep the pin on the new value.
-    recordClosingExtension(show, decision.date, decision.source, todayStr);
-    writeClosingDate(show, decision.date, decision.source, { force: true, recordExtension: false, todayStr, log });
+    if (!extendPinnedClosingDate(show, decision.date, decision.source, { todayStr, log })) return 'unchanged';
   } else if (!writeClosingDate(show, decision.date, decision.source, {
     todayStr, log,
     // A later date announced after ours is an extension; a date read from review text that replaces an

@@ -4,12 +4,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { EventEmitter } from 'node:events';
 
 const require = createRequire(import.meta.url);
 const { alertIdempotencyKey } = require('./owner-alert-router.js');
 const { classifyResendResponse, defaultIdempotencyKey } = require('./discord-notify.js');
 
 const T = Date.parse('2026-09-23T04:01:00Z');
+
+test('failed alert replies keep the status without printing provider data in CI', async t => {
+  const { sendEmailAlert } = require('./discord-notify.js');
+  const env = { CI: 'true', RESEND_API_KEY: 'fake', OWNER_EMAIL: 'test@example.invalid' };
+  const before = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  t.after(() => {
+    for (const [k, v] of Object.entries(before)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  });
+  const log = t.mock.method(console, 'error', () => {});
+  const request = t.mock.method(require('node:https'), 'request', (_opts, callback) => {
+    const req = new EventEmitter();
+    req.setTimeout = req.write = () => {};
+    req.end = () => {
+      const res = new EventEmitter();
+      res.statusCode = 400;
+      callback(res);
+      res.emit('data', 'private-canary');
+      res.emit('end');
+    };
+    return req;
+  });
+  assert.equal(await sendEmailAlert({ title: 'Fixture', severity: 'error', description: 'Fixture' }), false);
+  assert.equal(request.mock.callCount(), 1);
+  const output = log.mock.calls.map(c => c.arguments.join(' ')).join('\n');
+  assert.match(output, /400/);
+  assert.doesNotMatch(output, /private-canary/);
+});
 
 test('runs minutes apart in one cooldown window share a key', () => {
   const k = 'test-yml:main-streak-escalation';
@@ -72,4 +104,15 @@ test('direct senders: only an identical message shares a default key', () => {
   assert.equal(k1, defaultIdempotencyKey('[CRITICAL] Image Fetch Failed<p>run 1</p>', T + 30 * 60e3));
   assert.notEqual(k1, defaultIdempotencyKey('[CRITICAL] Image Fetch Failed<p>run 2</p>', T));
   assert.notEqual(k1, defaultIdempotencyKey('[CRITICAL] Image Fetch Failed<p>run 1</p>', T + 3600e3));
+});
+
+test('a malformed or negative receipt never starts the alert cooldown', () => {
+  for (const body of ['', 'bad', '{}', '{"error":"failed"}', '{"id":12}', '{"id":" "}',
+    '{"id":"one","error":"failed"}', '{"id":"one","statusCode":429}',
+    '{"id":"<<>>"}', '{"id":"one","statusCode":[200]}', '{"id":"a/b"}']) {
+    assert.equal(classifyResendResponse(200, body), 'failed', body);
+  }
+  assert.equal(classifyResendResponse(202, '{"id":"one","statusCode":202}'), 'sent');
+  assert.equal(classifyResendResponse(409, '{"message":"invalid_idempotent_request"}'), 'failed');
+  assert.equal(classifyResendResponse(409, '{"name":"invalid_idempotent_request","statusCode":400}'), 'failed');
 });

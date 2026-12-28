@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSupabaseClient } from '@/lib/supabase-server';
+import { getServiceSupabaseClient } from '@/lib/supabase-server';
 import { canonicalFantasyEmail } from '@/config/fantasy';
+import { isEmailFormat } from '@/lib/email-format';
 
 // Per-IP cap on top of the per-email one below: the email is unverified, so
 // random addresses would otherwise create leagues without limit (BRO-5548
@@ -57,28 +58,16 @@ export async function POST(request: NextRequest) {
     }
     const cleanName = name.trim().slice(0, 60);
 
-    if (typeof created_by_email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(created_by_email.trim())) {
+    if (typeof created_by_email !== 'string' || !isEmailFormat(created_by_email.trim())) {
       return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
     }
     // Same canonical form as draft entries, so name+1@gmail.com cannot dodge
-    // the 5-a-day cap below or the database trigger (BRO-5548 audit).
+    // the database trigger's 5-a-day cap (BRO-5548 audit).
     const cleanEmail = canonicalFantasyEmail(created_by_email);
 
-    const supabase = getServerSupabaseClient();
+    const supabase = getServiceSupabaseClient();
     if (!supabase) {
       return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
-    }
-
-    // Per-email rate cap: max 5 leagues per 24h
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { data: recentLeagues } = await supabase
-      .from('fantasy_leagues')
-      .select('id')
-      .eq('created_by', cleanEmail)
-      .gte('created_at', since);
-
-    if ((recentLeagues?.length ?? 0) >= 5) {
-      return NextResponse.json({ error: 'You can create up to 5 leagues per day' }, { status: 429 });
     }
 
     // Generate a unique code (retry up to 3 times on collision)
@@ -101,6 +90,11 @@ export async function POST(request: NextRequest) {
       .insert({ code, name: cleanName, created_by: cleanEmail });
 
     if (dbError) {
+      // Per-email cap (5 per 24h) lives in the database trigger, which can read
+      // created_by; this route never does (BRO-9799).
+      if (dbError.code === '23514' && dbError.message?.includes('rate_limit_exceeded')) {
+        return NextResponse.json({ error: 'You can create up to 5 leagues per day' }, { status: 429 });
+      }
       console.error('Fantasy league create error:', dbError);
       return NextResponse.json({ error: 'Failed to create league' }, { status: 500 });
     }

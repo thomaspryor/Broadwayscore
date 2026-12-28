@@ -80,7 +80,7 @@ const { discoverLboRoundupHtml } = require('./lib/lbo-roundup-discover');
 const { discoverTrRoundupHtml } = require('./lib/tr-roundup-discover');
 const { discoverWetRoundupRows } = require('./lib/wet-roundup-discover');
 const { tryTbDirectUrl, tbFileHoldsReview } = require('./lib/tb-direct-url');
-const { shouldAttemptTb, nextTbState } = require('./lib/tb-direct-backoff'); // BRO-8920
+const { shouldAttemptTb, nextTbState, tbInOpeningWindow, tbSlowTrickle, tbObCandidatesExpired } = require('./lib/tb-direct-backoff'); // BRO-8920, BRO-9733, BRO-9801
 // Talkin' Broadway direct-discovery state for this run ({ misses, lastAttemptAt }); null until the TB step decides.
 let _tbDirectState = null;
 const { isInOpeningWindow, nextPollDelayMs } = require('./lib/opening-window-backoff');
@@ -592,7 +592,7 @@ async function runAggregators(show) {
       console.log('  Checking DTLI...');
       const dtli = await searchDTLI(show);
       if (dtli && dtli.html) {
-        const validation = await validatePageMatchesShow(dtli.html, show.title, {
+        const validation = await validatePageMatchesShow(dtli.html, show.title, { targetShow: show,
           openingYear: year,
         });
         // checkArchiveCategory (BRO-3616), run ALONGSIDE validatePageMatchesShow
@@ -633,7 +633,7 @@ async function runAggregators(show) {
       // Score pages (see page-validator.js / scrape-show-score-audience.js
       // fix) — keeps the deterministic year-mismatch + short-title guards,
       // drops only the flaky LLM step.
-      const validation = await validatePageMatchesShow(ss.html, show.title, {
+      const validation = await validatePageMatchesShow(ss.html, show.title, { targetShow: show,
         openingYear: year,
         pageType: 'audience-aggregator',
         skipLlm: true,
@@ -904,7 +904,7 @@ async function runAggregators(show) {
         // After a few clean misses, attempts are spaced out (scripts/lib/tb-direct-backoff.js). An explicit URL or
         // --force-serp always attempts.
         const priorTb = loadBackoffState(show.id).tbDirect || { misses: 0, lastAttemptAt: null };
-        const gate = shouldAttemptTb(priorTb, { inOpeningWindow: isInOpeningWindow(show), force: !!overrideUrl || FORCE_SERP });
+        const gate = shouldAttemptTb(priorTb, { inOpeningWindow: tbInOpeningWindow(show, isInOpeningWindow), slowTrickle: tbSlowTrickle(show), obCandidatesExpired: tbObCandidatesExpired(show, isOffBroadway), force: !!overrideUrl || FORCE_SERP });
         _tbDirectState = priorTb;
         const isRevival = !!show.isRevival;
         const tb = gate.attempt ? await tryTbDirectUrl({
@@ -915,7 +915,9 @@ async function runAggregators(show) {
             isRevival,
             offBroadway: isOffBroadway,
           })
-          : { found: false, skipped: true, reason: `backed off after ${priorTb.misses} misses; next attempt in ${Math.ceil(gate.waitMs / 60000)}m` };
+          : { found: false, skipped: true, reason: gate.capped
+            ? `Off-Broadway dated pages are more than a week past opening (${show.openingDate}); guessing stopped (BRO-9801)`
+            : `backed off after ${priorTb.misses} misses; next attempt in ${Math.ceil(gate.waitMs / 60000)}m` };
         if (gate.attempt) _tbDirectState = nextTbState(priorTb, tb);
         if (tb.found) {
           results.push({

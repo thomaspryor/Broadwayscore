@@ -1,5 +1,5 @@
 ---
-description: Make a one-off social post the owner asked for (brief post, BRO-6368). Preview, owner approves the exact words, then it posts on all five networks through Buffer.
+description: Use when the owner asks for a one-off social post about specific shows (BRO-6368). Preview, owner approves the exact words, then it posts on all five networks through Buffer.
 ---
 
 The owner asked for a social post about specific shows. This builds it from a template, shows it to them, and posts it only after they approve it in their own words. Templates today: `compare` (the same title reviewed in New York and London).

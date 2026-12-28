@@ -14,7 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { findMatchingReviewFile } = require('./merge-aggregator-excerpts.js');
+const { findMatchingReviewFile, extractShowScoreReviews } = require('./merge-aggregator-excerpts.js');
 
 function showDir(t, files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mae-'));
@@ -43,4 +43,12 @@ test('single file at the outlet with no critic still matches', (t) => {
   const dir = showDir(t, { 'nytimes--unknown.json': { outletId: 'nytimes' } });
   const m = findMatchingReviewFile(dir, { outletId: 'nytimes', criticName: 'Jesse Green' });
   assert.equal(path.basename(m.filePath), 'nytimes--unknown.json');
+});
+
+test('a Show Score excerpt goes to its own critic, never the previous tile that has no critic (BRO-9828)', () => {
+  const long = 'A long enough quotation from the review itself to be kept as an excerpt.';
+  const tile = (outlet, critic, url) => `<div class='review-tile-v2 -critic'><div class='review-tile-v2__header'><img alt="${outlet}">${critic ? `<a href="/member/x">${critic}</a>` : ''}</div>
+<div class='review-tile-v2__body'><p>&quot;${long}&quot; <a href="${url}">Read more</a></p></div></div>`;
+  const html = tile('Slate', '', 'https://slate.com/a') + tile('WAMC', 'Bob Goepfert', 'https://www.wamc.org/b');
+  assert.deepEqual(extractShowScoreReviews(html, 'x').map((r) => [r.outletId, r.criticName, r.excerpt]), [['wamc', 'Bob Goepfert', long]]);
 });

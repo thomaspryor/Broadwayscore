@@ -1,0 +1,116 @@
+'use strict';
+
+// BRO-8697: which saved review file is behind a live reviews.json row? Several
+// files can hold one URL, so "this file's URL is live" does not mean "this file
+// is live". The checks that compared URLs only reported excluded twins, and
+// flags the rebuild ignores, as shipped contamination.
+
+const {
+  explainExclusion, humanClearsWrongProduction, wrongShowExplicitlyCleared,
+  canonicalizeUrlForDedup, areSameCriticFuzzy, textsConfirmedDifferent, ownCvAffirmsReview,
+} = require('./review-guards');
+const { foldDiacritics } = require('./url-slug');
+
+/** The canonical exclusion verdict, with duplicate pointers read the way the rebuild reads them. */
+const exclusionReason = (file, show) => explainExclusion(file.data, show, file.filePath || '', { alignDuplicateOfWithRebuild: true });
+
+const wrongProductionCleared = (data) => !!(data.wrongProductionManualClear || data.wrongProductionOverride)
+  || humanClearsWrongProduction(data);
+
+/**
+ * The wrongProduction/wrongShow flags on this file that still count.
+ * explainExclusion decides: a file it includes had its flag cleared, freshly
+ * auto-cleared or vetoed (in-window / single classifier), so nothing stands.
+ * When it names an unrelated reason that may only be masking the flag (e.g.
+ * previewPlaceholder is checked first), the flag stands unless explicitly
+ * cleared. wrongShow is checked after wrongProduction, so that reason means
+ * the wrongProduction flag was already let through.
+ *
+ * @param {{data: object, filePath?: string}} file
+ * @param {object} [show]
+ * @returns {Array<'wrongProduction'|'wrongShow'>}
+ */
+function standingFlags(file, show) {
+  const { data } = file;
+  if (!data || (data.wrongProduction !== true && data.wrongShow !== true)) return [];
+  const reason = exclusionReason(file, show);
+  if (reason === null) return [];
+  const out = [];
+  if (data.wrongProduction === true && reason !== 'wrongShow' && !wrongProductionCleared(data)) out.push('wrongProduction');
+  if (data.wrongShow === true && !wrongShowExplicitlyCleared(data)) out.push('wrongShow');
+  return out;
+}
+
+// Verdicts that this copy's own content is unusable. Structural reasons
+// (duplicateOf, no text) are left out: the checks have their own rules there.
+const UNUSABLE_COPY_REASONS = new Set([
+  'wrongProduction', 'wrongShow', 'isRoundupArticle', 'roundupPageAsReview', 'nonReview', 'previewPlaceholder',
+  'contentTierInvalid', 'wrongContentFlagsUncleared',
+]);
+
+const criticKey = (name) => foldDiacritics(String(name || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
+const isUnnamed = (name) => ['', 'unknown', 'unnamed'].includes(criticKey(name));
+
+const sameByline = (a, b) => !isUnnamed(a) && !isUnnamed(b)
+  && (criticKey(a) === criticKey(b) || areSameCriticFuzzy(a, b));
+
+/**
+ * Both files hold real text and it is confirmed to be two different articles.
+ * Missing or short text on either side proves nothing, so it returns false.
+ * The overlap test treats a slightly different scrape as the same article.
+ */
+function holdsDifferentArticle(sibling, file) {
+  const own = [file.data.fullText, file.data.wrongFullText].filter(Boolean);
+  return own.length > 0 && own.every((text) => textsConfirmedDifferent(sibling.data.fullText, text));
+}
+
+/**
+ * Something vouches for the sibling: an explicit clear, or its own
+ * verification affirming it at high confidence. One that was never verified is
+ * accepted only when `file`'s flag is not a verdict on the article (a date
+ * guard, say). A weak or negative verification without a clear never is.
+ */
+function siblingVouchedFor(sibling, file) {
+  const own = sibling.data.contentVerification;
+  const productionCleared = wrongProductionCleared(sibling.data);
+  if (own && own.wrongProduction === true && !productionCleared) return false;
+  if (productionCleared || wrongShowExplicitlyCleared(sibling.data)) return true;
+  if (own) return ownCvAffirmsReview(sibling.data);
+  const cv = file.data.contentVerification || {};
+  return cv.wrongProduction !== true && cv.wrongShow !== true && cv.wrongArticle !== true;
+}
+
+/**
+ * Positive evidence that `sibling`, not `file`, is the live row: the row
+ * carries the sibling's byline and not this file's, and the sibling holds a
+ * different article that is vouched for. An unnamed sibling never qualifies:
+ * the my-fair-lady-regional-2026 leak (December 2026) was the flagged article
+ * live through its "unknown" copy.
+ */
+function isLiveRowOwner(sibling, file, rows) {
+  return rows.length > 0
+    && rows.every((r) => sameByline(r.criticName, sibling.data.criticName) && !sameByline(r.criticName, file.data.criticName))
+    && holdsDifferentArticle(sibling, file)
+    && siblingVouchedFor(sibling, file);
+}
+
+/**
+ * True when the rebuild leaves `file` out because of its own content and
+ * there is positive evidence that another file with the same URL, which the
+ * rebuild includes, is the live row. Any doubt returns false: the hit stays.
+ *
+ * @param {{filename: string, filePath: string, data: object}} file
+ * @param {Array<{filename: string, filePath: string, data: object}>} saved - every readable file of the show
+ * @param {object} show
+ * @param {Array<object>} shippedReviews - the show's reviews.json rows
+ */
+function shippedByAnotherFile(file, saved, show, shippedReviews) {
+  const url = canonicalizeUrlForDedup(file.data.url);
+  if (!url) return false;
+  const siblings = saved.filter((s) => s.filename !== file.filename && canonicalizeUrlForDedup(s.data.url) === url);
+  if (siblings.length === 0 || !UNUSABLE_COPY_REASONS.has(exclusionReason(file, show))) return false;
+  const rows = shippedReviews.filter((r) => canonicalizeUrlForDedup(r.url) === url);
+  return siblings.some((s) => isLiveRowOwner(s, file, rows) && exclusionReason(s, show) === null);
+}
+
+module.exports = { standingFlags, shippedByAnotherFile };

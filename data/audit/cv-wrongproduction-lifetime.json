@@ -1,41 +1,173 @@
 {
-  "updatedAt": "2026-12-21T09:10:36.368Z",
-  "scanned": 5272,
-  "showsWithViolations": 1,
-  "totalViolations": 1,
-  "newSinceLastRun": 1,
+  "updatedAt": "2026-12-28T09:47:52.503Z",
+  "scanned": 6124,
+  "showsWithViolations": 6,
+  "totalViolations": 7,
+  "newSinceLastRun": 4,
   "handled": {
-    "not-shipped": 74,
-    "temporal-override-low-confidence": 948,
-    "duplicate-not-shipped": 68,
+    "live-vote-kept": 939,
+    "not-shipped": 73,
+    "duplicate-not-shipped": 82,
     "rebuild-skip-audit": 31,
+    "temporal-override-low-confidence": 406,
     "manual-clear-reason": 11,
-    "self-healed": 77,
-    "prior-run-or-tour-leg": 49,
-    "live-vote-kept": 82,
-    "rebuild-declined:own-cast-evidence": 1
+    "rebuild-declined:own-cast-evidence": 1,
+    "self-healed": 75,
+    "first-check-voted": 36,
+    "prior-run-or-tour-leg": 54
   },
   "newViolationKeys": [
-    "the-kings-ransom-off-west-end-2026::plays-international--unknown.json"
+    "much-ado-about-nothing-globe-off-west-end-2022::london-theatre--marianka-swain.json",
+    "frank-and-percy-off-west-end-2023::maturetimes--andrew.json",
+    "mother-goose-west-end-2022::fringereview--simon-jenner.json",
+    "mother-goose-west-end-2022::sunday-times--dominic-maxwell.json"
   ],
   "violationKeys": [
-    "the-kings-ransom-off-west-end-2026::plays-international--unknown.json"
+    "the-lost-boys-2026::frontmezzjunkies--unknown.json",
+    "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026::frontmezzjunkies--unknown.json",
+    "heathers-the-musical-off-west-end-2021::cineramafilm--neil-baker.json",
+    "much-ado-about-nothing-globe-off-west-end-2022::london-theatre--marianka-swain.json",
+    "frank-and-percy-off-west-end-2023::maturetimes--andrew.json",
+    "mother-goose-west-end-2022::fringereview--simon-jenner.json",
+    "mother-goose-west-end-2022::sunday-times--dominic-maxwell.json"
   ],
   "hits": [
     {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "openingDate": "2026-12-16",
-      "message": "plays-international/Unknown (plays-international--unknown.json) SHIPPED with CV.wrongProduction=true (undefined confidence) and no clear flag; reasoning: (none) — https://playsinternational.org.uk/the-kings-ransom-donmar-warehouse/",
+      "showId": "the-lost-boys-2026",
+      "title": "The Lost Boys",
+      "openingDate": "2026-04-26",
+      "message": "frontmezzjunkies/Unknown (frontmezzjunkies--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: The scraped content is a legitimate theater review, but it evaluates 'Beaches - A New Musical' (featuring Jessica Vosk a — https://frontmezzjunkies.com/2026/05/03/80s-nostalgia-in-two-keys-beaches-and-the-lost-boys-reimagined-on-broadway/",
       "violations": [
         {
-          "filename": "plays-international--unknown.json",
-          "url": "https://playsinternational.org.uk/the-kings-ransom-donmar-warehouse/",
-          "outletId": "plays-international",
+          "filename": "frontmezzjunkies--unknown.json",
+          "url": "https://frontmezzjunkies.com/2026/05/03/80s-nostalgia-in-two-keys-beaches-and-the-lost-boys-reimagined-on-broadway/",
+          "outletId": "frontmezzjunkies",
           "criticName": "Unknown",
           "matchedBy": "url",
-          "cvReasoning": null,
-          "cvIssues": null
+          "cvConfidence": "high",
+          "cvReasoning": "The scraped content is a legitimate theater review, but it evaluates 'Beaches - A New Musical' (featuring Jessica Vosk a",
+          "cvIssues": [
+            "Review is evaluating 'Beaches - A New Musical', not 'The Lost Boys'",
+            "Text is truncated mid-sentence at 2500 character limit"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
+      "title": "Heated Rivalry: The Unauthorized Musical Parody",
+      "openingDate": "2026-05-26",
+      "message": "frontmezzjunkies/Unknown (frontmezzjunkies--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a legitimate review of 'Heated Rivalry: The Unauthorized Musical Parody' with critical assessment, but it review — https://frontmezzjunkies.com/2026/09/09/heated-rivalry-knows-exactly-why-were-here/",
+      "violations": [
+        {
+          "filename": "frontmezzjunkies--unknown.json",
+          "url": "https://frontmezzjunkies.com/2026/09/09/heated-rivalry-knows-exactly-why-were-here/",
+          "outletId": "frontmezzjunkies",
+          "criticName": "Unknown",
+          "matchedBy": "url",
+          "cvConfidence": "high",
+          "cvReasoning": "This is a legitimate review of 'Heated Rivalry: The Unauthorized Musical Parody' with critical assessment, but it review",
+          "cvIssues": [
+            "Review describes a production at 'Culture Club' in New York, not '6th Floor Theater (formerly The McKittrick Hotel)' as expected",
+            "Expected venue mismatch: scraped content explicitly states 'At New York's Culture Club, the 75-minute Off-Broadway romp'"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "heathers-the-musical-off-west-end-2021",
+      "title": "Heathers The Musical",
+      "openingDate": "2022-09-14",
+      "message": "cineramafilm/Neil Baker (cineramafilm--neil-baker.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a review of a filmed stage production (cinema/digital release), not a live Off-West End theater performance. Alt — https://cineramafilm.com/2023/01/30/heathers-the-musical/",
+      "violations": [
+        {
+          "filename": "cineramafilm--neil-baker.json",
+          "url": "https://cineramafilm.com/2023/01/30/heathers-the-musical/",
+          "outletId": "cineramafilm",
+          "criticName": "Neil Baker",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "This is a review of a filmed stage production (cinema/digital release), not a live Off-West End theater performance. Alt",
+          "cvIssues": [
+            "This is a review of a FILM/CINEMA screening, not a live Off-West End theater production. The opening sentence states: 'The award-winning West End hit Heathers: The Musical will be shown in cinemas nationwide for one night only on 28 March before a digital release later in the year.'",
+            "The review evaluates a filmed version of the stage production, not a live performance at The Other Palace or any Off-West End venue."
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "much-ado-about-nothing-globe-off-west-end-2022",
+      "title": "Much Ado About Nothing",
+      "openingDate": null,
+      "message": "london-theatre/Marianka Swain (london-theatre--marianka-swain.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: The scraped review clearly identifies the reviewed production as running at the National Theatre (Lyttleton Theatre) thr — https://www.londontheatre.co.uk/reviews/much-ado-about-nothing-review-national-theatre",
+      "violations": [
+        {
+          "filename": "london-theatre--marianka-swain.json",
+          "url": "https://www.londontheatre.co.uk/reviews/much-ado-about-nothing-review-national-theatre",
+          "outletId": "london-theatre",
+          "criticName": "Marianka Swain",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "The scraped review clearly identifies the reviewed production as running at the National Theatre (Lyttleton Theatre) thr",
+          "cvIssues": [
+            "Review is of the National Theatre production (Lyttleton Theatre), not an Off-West End production",
+            "Closing date stated as 10 September at National Theatre, not an Off-West End venue"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "frank-and-percy-off-west-end-2023",
+      "title": "Frank and Percy",
+      "openingDate": "2023-09-27",
+      "message": "maturetimes/andrew (maturetimes--andrew.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid review of Frank and Percy (the article contains the critic's assessment: 'Am I interested in Frank and P — https://www.maturetimes.co.uk/robert-tanitch-reviews-ben-weatherills-frank-and-percy-at-the-other-palace-london/",
+      "violations": [
+        {
+          "filename": "maturetimes--andrew.json",
+          "url": "https://www.maturetimes.co.uk/robert-tanitch-reviews-ben-weatherills-frank-and-percy-at-the-other-palace-london/",
+          "outletId": "maturetimes",
+          "criticName": "andrew",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "This is a valid review of Frank and Percy (the article contains the critic's assessment: 'Am I interested in Frank and P",
+          "cvIssues": [
+            "Reviewer is Robert Tanich, not 'andrew' as expected",
+            "No venue is named in the review text; The Other Palace is not mentioned"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "mother-goose-west-end-2022",
+      "title": "Mother Goose",
+      "openingDate": null,
+      "message": "fringereview/Simon Jenner (fringereview--simon-jenner.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a genuine review (critic evaluates performance, cast, staging, and direction with detailed praise for the produc — https://fringereview.co.uk/review/brighton-year-round/2022/mother-goose/\nsunday-times/Dominic Maxwell (sunday-times--dominic-maxwell.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: The scraped review clearly evaluates a production at Hackney Empire Theatre (mentioned multiple times: 'Hackney panto,'  — https://www.thetimes.com/culture/theatre-dance/article/mother-goose-review-panto-dame-clive-rowe-holds-court-in-hackney-9c3sjnzn8?eafs_enabled=false",
+      "violations": [
+        {
+          "filename": "fringereview--simon-jenner.json",
+          "url": "https://fringereview.co.uk/review/brighton-year-round/2022/mother-goose/",
+          "outletId": "fringereview",
+          "criticName": "Simon Jenner",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "This is a genuine review (critic evaluates performance, cast, staging, and direction with detailed praise for the produc",
+          "cvIssues": [
+            "No West End venue is named in the review text. The scraped content contains extensive production credits and plot description but does not identify where this production was performed.",
+            "The review mentions 'Brighton Year-Round' in the credits/metadata section, suggesting this may be a Brighton Festival or year-round production, not a West End staging."
+          ]
+        },
+        {
+          "filename": "sunday-times--dominic-maxwell.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/mother-goose-review-panto-dame-clive-rowe-holds-court-in-hackney-9c3sjnzn8?eafs_enabled=false",
+          "outletId": "sunday-times",
+          "criticName": "Dominic Maxwell",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "The scraped review clearly evaluates a production at Hackney Empire Theatre (mentioned multiple times: 'Hackney panto,' ",
+          "cvIssues": [
+            "Review is of Hackney Empire production, not West End venue (Tom Stoppard Theatre/Duke of York's Theatre)",
+            "Hackney Empire is a regional London theater, not a West End theater"
+          ]
         }
       ]
     }

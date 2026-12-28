@@ -88,3 +88,20 @@ test('this workflow can never broadcast: no /send call, no send flag', () => {
   assert.doesNotMatch(code, /send-opening-night-broadcast/);
   assert.doesNotMatch(code, /--send(\s|=|$)/m, 'no --send flag allowed');
 });
+
+// BRO-9686: a pre-send hard fail on a missing poster must lead to a poster
+// fetch and a fresh refresh, never a silent stale draft (Dec 20, Cirque Alice).
+test('image-retry job follows a failed refresh and re-dispatches it with a retry number', () => {
+  assert.match(wf, /\n  image-retry:\n    needs: refresh\n    if: always\(\) && needs\.refresh\.result == 'failure'/);
+  assert.match(stepBlock('Upload pre-send report').text, /name: pre-send-\$\{\{ matrix\.edition \}\}/);
+  const run = stepBlock('Fetch missing posters').text;
+  assert.match(run, /gh workflow run fetch-all-image-formats\.yml --ref main -f show_id="\$ids" -f only_missing=true/);
+  assert.match(run, /gh workflow run newsletter-draft-refresh\.yml --ref main/);
+  assert.match(run, /-f retryAttempt="\$next"/);
+  assert.doesNotMatch(run, /gh run watch/);
+  assert.match(stepBlock('Plan the retry').text, /newsletter-image-retry-plan\.js "\$ATTEMPT"/);
+  // A retry never recreates a draft that disappeared (deleted on purpose).
+  assert.match(stepBlock('Dispatch full creation pipeline').text, /github\.event\.inputs\.retryAttempt == ''/);
+  assert.match(wf, /\n      retryAttempt:\n(?:.*\n){0,3}\s+default: ''/);
+  assert.doesNotMatch(wf.match(/\n      retryAttempt:\n(?:.*\n){0,4}/)[0], /type: boolean/);
+});

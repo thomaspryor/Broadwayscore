@@ -39,6 +39,33 @@ const FLAGS = ['westEnd', 'offBroadway', 'regional', 'tour', 'commercial'];
 const current = (process.env.NEXT_PUBLIC_FEATURES || '').split(',').map((s) => s.trim()).filter(Boolean);
 process.env.NEXT_PUBLIC_FEATURES = Array.from(new Set([...current, ...FLAGS])).join(',');
 
+test('six list pages omit the invisible FAQ and keep their other structured data (BRO-9971)', async () => {
+  const pages = {
+    browse: (await import('../../src/app/browse/[slug]/page')).default,
+    best: (await import('../../src/app/best/[category]/page')).default,
+    guides: (await import('../../src/app/guides/[slug]/page')).default,
+  };
+  const cases = [
+    ['best', 'highest-rated'],
+    ['browse', 'best-off-broadway-shows'],
+    ['browse', 'best-west-end-musicals'],
+    ['browse', 'broadway-ticket-prices'],
+    ['browse', 'broadway-shows-for-teens'],
+    ['guides', 'best-broadway-shows-for-teens'],
+  ] as const;
+  for (const [section, slug] of cases) {
+    const page = await pages[section]({ params: Promise.resolve({ slug, category: slug }) });
+    const scripts = page.props.children.filter((child: React.ReactElement<{ type?: string }> | null) =>
+      child?.type === 'script' && child.props.type === 'application/ld+json');
+    const nodes = scripts.flatMap((script: React.ReactElement<{ dangerouslySetInnerHTML: { __html: string } }>) =>
+      JSON.parse(script.props.dangerouslySetInnerHTML.__html));
+    const types = nodes.map((node: { '@type': string }) => node['@type']);
+    assert.ok(types.includes('BreadcrumbList'), slug);
+    assert.ok(types.includes('ItemList'), slug);
+    assert.ok(!types.includes('FAQPage'), slug);
+  }
+});
+
 test('every browse page with a filter lists at least one show (BRO-9116)', async () => {
   const { BROWSE_PAGES } = await import('../../src/config/browse-pages');
   const { getAllBrowseSlugs, getBrowseList } = await import('../../src/lib/data-core');

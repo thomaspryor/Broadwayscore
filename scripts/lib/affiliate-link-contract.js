@@ -8,9 +8,9 @@
  * builder: the builder lives in src/lib/affiliate-utils.ts (TypeScript, used
  * by the site), and duplicating it here in JS would recreate the exact
  * two-copies-drift bug the shared JSON config just killed. Instead the probe
- * (scripts/verify-affiliate-links.js) validates what the TS builder actually
- * RENDERED on production pages against this contract, which closes the loop
- * on the real output rather than a parallel implementation.
+ * (scripts/verify-affiliate-links.js) validates what production pages actually
+ * RENDERED, and tests/unit/affiliate-anchor.test.mjs runs the TS builder's
+ * click-time output through validateImpactLink.
  *
  * Pure functions, no I/O — unit-tested in affiliate-link-contract.test.mjs.
  */
@@ -148,6 +148,39 @@ function extractImpactLinks(html, platforms = PLATFORMS) {
   return [...new Set(found.map((u) => u.replace(/&amp;/g, '&')))];
 }
 
+/**
+ * Every affiliate anchor in an HTML string, as affiliateLink() (src/lib/affiliate-utils.ts)
+ * renders it: plain seller href plus data-affiliate-platform. The tracking URL
+ * is never in the HTML (BRO-9845), so this marker is how a page proves a link
+ * will be tracked when a person clicks it.
+ * @returns {Array<{platform:string, href:string, rel:string}>}
+ */
+function extractAffiliateAnchors(html) {
+  const attr = (tag, name) => {
+    const m = tag.match(new RegExp(`\\s${name}="([^"]*)"`));
+    return m ? m[1].replace(/&amp;/g, '&') : '';
+  };
+  return (html.match(/<a(?=\s)[^>]*\sdata-affiliate-platform="[^>]*>/g) || []).map((tag) => ({
+    platform: attr(tag, 'data-affiliate-platform'),
+    href: attr(tag, 'href'),
+    rel: attr(tag, 'rel'),
+  }));
+}
+
+/**
+ * Links to one TodayTix show or booking page that did NOT go through
+ * affiliateLink(): a click on one earns nothing and is never counted. A bare
+ * todaytix.com homepage link is editorial and fine.
+ * @returns {string[]} hrefs
+ */
+function extractUnmarkedTicketAnchors(html) {
+  return (html.match(/<a(?=\s)[^>]*>/g) || [])
+    .filter((tag) => !/\sdata-affiliate-platform="/.test(tag))
+    .map((tag) => (tag.match(/\shref="([^"]*)"/) || [])[1] || '')
+    .filter((href) => /^https?:\/\/([a-z0-9-]+\.)*todaytix\.com\/.*(\/shows\/\d+|showId=\d+)/i.test(href))
+    .map((href) => href.replace(/&amp;/g, '&'));
+}
+
 module.exports = {
   PLATFORMS,
   RENDERING,
@@ -155,4 +188,6 @@ module.exports = {
   validateImpactLink,
   validatePlatformConfig,
   extractImpactLinks,
+  extractAffiliateAnchors,
+  extractUnmarkedTicketAnchors,
 };

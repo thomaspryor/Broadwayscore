@@ -5,6 +5,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import HowThisWorks from '@/components/HowThisWorks';
 import WhatsPlayingClient from '@/components/WhatsPlayingClient';
 import { getWhatsPlayingData } from '@/lib/whats-playing-data';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // Pick-a-date page (BRO-9584). Static route, so it is not a BROWSE_PAGES entry:
 // the list depends on a date the visitor picks in the browser (New York time),
@@ -33,7 +34,7 @@ export default function WhatsPlayingPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(schema) }} />
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
         <Breadcrumb className="mb-3 sm:mb-6" items={[{ label: 'Home', href: '/' }, { label: "What's Playing" }]} />
         {/* Phones: title, then the picker and list, then this paragraph. From sm up: title, paragraph, picker, list. */}

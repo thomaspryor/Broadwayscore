@@ -5,6 +5,9 @@ name: Update Precursor Awards Data
 # through May to catch nominees + winners as Wikipedia is updated, plus a
 # weekly catch-up the rest of the year.
 #
+# The Olivier Awards have their own job below (BRO-10106): until Dec 2026 only a
+# once-a-year task collected them, and most London shows had none.
+#
 # Each scraper is idempotent — when there's no new data the workflow exits
 # without committing.
 
@@ -43,6 +46,7 @@ on:
           - oba
           - evening-standard
           - whatsonstage
+          - olivier
       min_year:
         description: 'Earliest ceremony year to scrape (default: 2014)'
         required: false
@@ -67,6 +71,7 @@ permissions:
 # update-cast-changes.yml incident (Notion 3a5637c5-416f-812a). Queued, not
 # cancelled, so neither run's scrape is lost.
 concurrency:
+  # shows-json-writer-exempt: a 2-minute job that only touches the olivier-winner tag on a few running shows, and the next run recomputes it; as a member it would evict a sibling's single pending run daily in April and May (BRO-10106)
   group: update-precursor-awards
   cancel-in-progress: false
 
@@ -125,8 +130,7 @@ jobs:
           case "$CEREMONY" in
             drama-desk)     run_scraper scripts/scrape-drama-desk.js
                             run_year_page_scraper scripts/scrape-drama-desk-year-page.js ;;
-            outer-critics)  run_scraper scripts/scrape-outer-critics.js
-                            run_year_page_scraper scripts/scrape-occ-year-page.js ;;
+            outer-critics)  run_scraper scripts/scrape-outer-critics.js ;;
             drama-league)   run_scraper scripts/scrape-drama-league.js
                             run_year_page_scraper scripts/scrape-drama-league-year-page.js ;;
             nydcc)          run_scraper scripts/scrape-nydcc.js ;;
@@ -141,6 +145,7 @@ jobs:
                               echo "::endgroup::" ;;
             evening-standard) run_scraper scripts/scrape-evening-standard.js ;;
             whatsonstage)     run_scraper scripts/scrape-whatsonstage.js ;;
+            olivier)          echo "Olivier runs in its own job below" ;;
             all|*)
               run_scraper scripts/scrape-drama-desk.js
               run_scraper scripts/scrape-outer-critics.js
@@ -156,7 +161,6 @@ jobs:
               run_scraper scripts/scrape-evening-standard.js
               run_scraper scripts/scrape-whatsonstage.js
               # Year-page scrapers — authoritative for covered years (override per-category).
-              run_year_page_scraper scripts/scrape-occ-year-page.js
               run_year_page_scraper scripts/scrape-drama-desk-year-page.js
               run_year_page_scraper scripts/scrape-drama-league-year-page.js
               ;;
@@ -236,3 +240,75 @@ jobs:
           else
             echo "ℹ️ No changes to precursor data" >> $GITHUB_STEP_SUMMARY
           fi
+
+  olivier:
+    # Separate job, so a broken New York source never holds back London, or the reverse.
+    # Runs second: both jobs write data/awards.json.
+    needs: update-precursors
+    if: ${{ !cancelled() && contains(fromJSON('["all", "olivier"]'), inputs.ceremony || 'all') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main # the first job's commit, not the triggering one
+
+      - name: Checkout core data
+        id: core
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Collect Olivier Awards
+        id: olivier
+        env:
+          FORCE_FLAG: ${{ inputs.force == true && '--force' || '' }}
+        run: node scripts/enrich-olivier-awards.js $FORCE_FLAG
+
+      # Compared with the checkout snapshot: shows.json is gitignored, and the private
+      # awards.json laid over the public one must not count as our change. Runs after a
+      # failed collect too, because awards.json is written before the shows.json tags.
+      - name: Check what changed
+        id: changes
+        if: ${{ !cancelled() && steps.core.outcome == 'success' && steps.olivier.outcome != 'skipped' }}
+        run: |
+          changed() { if cmp -s "data/$1.json" "/tmp/core-data-snapshot/$1.json"; then echo false; else echo true; fi; }
+          echo "awards=$(changed awards)" >> "$GITHUB_OUTPUT"
+          echo "shows=$(changed shows)" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        if: ${{ !cancelled() && steps.changes.outputs.awards == 'true' }}
+        env:
+          PUSH_RECONCILE_MERGED_JSON: '1' # see the same step above
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/awards.json
+          if git diff --staged --quiet; then echo "Public copy already matches"; exit 0; fi
+          git commit -m "chore: Update Olivier Awards data"
+          bash scripts/lib/push-with-retry.sh
+
+      - name: Push core data to private repo
+        if: ${{ !cancelled() && (steps.changes.outputs.awards == 'true' || steps.changes.outputs.shows == 'true') }}
+        uses: ./.github/actions/push-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          message: 'data: Update Olivier Awards data'
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Update Olivier Awards Failed'
+          severity: 'warning'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}

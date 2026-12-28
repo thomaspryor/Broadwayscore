@@ -1,38 +1,58 @@
 {
-  "totalMissing": 5365,
-  "phase0UrlsFound": 9,
-  "phase1Recovered": 16,
-  "phase2Recovered": 5,
-  "phase3Recovered": 130,
-  "phase3Scraped": 459,
-  "phase3ScrapeFailed": 10,
+  "totalMissing": 6283,
+  "phase0UrlsFound": 66,
+  "phase1Recovered": 40,
+  "phase2Recovered": 45,
+  "phase3Recovered": 176,
+  "phase3Scraped": 405,
+  "phase3ScrapeFailed": 4,
   "byOutlet": {
-    "theater-life": {
-      "phase1": 3,
-      "phase2": 0,
-      "phase3": 0
-    },
-    "express-uk": {
-      "phase1": 6,
-      "phase2": 0,
-      "phase3": 0
-    },
     "timeout-london": {
-      "phase1": 2,
+      "phase1": 9,
       "phase2": 0,
-      "phase3": 12
+      "phase3": 13
     },
-    "telegraph": {
-      "phase1": 2,
+    "usatoday": {
+      "phase1": 7,
       "phase2": 0,
-      "phase3": 19
-    },
-    "guardian": {
-      "phase1": 1,
-      "phase2": 5,
       "phase3": 0
     },
     "times-uk": {
+      "phase1": 5,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "timeout": {
+      "phase1": 6,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "all-that-dazzles-uk": {
+      "phase1": 2,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "telegraph": {
+      "phase1": 4,
+      "phase2": 0,
+      "phase3": 19
+    },
+    "financialtimes": {
+      "phase1": 1,
+      "phase2": 0,
+      "phase3": 5
+    },
+    "theater-life": {
+      "phase1": 2,
+      "phase2": 2,
+      "phase3": 0
+    },
+    "nysr": {
+      "phase1": 2,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "nypost": {
       "phase1": 1,
       "phase2": 0,
       "phase3": 0
@@ -40,75 +60,75 @@
     "ew": {
       "phase1": 1,
       "phase2": 0,
+      "phase3": 2
+    },
+    "guardian": {
+      "phase1": 0,
+      "phase2": 43,
       "phase3": 0
     },
     "thestage": {
       "phase1": 0,
       "phase2": 0,
-      "phase3": 26
+      "phase3": 21
     },
-    "whatsonstage": {
+    "artsdesk": {
       "phase1": 0,
       "phase2": 0,
-      "phase3": 19
-    },
-    "standard": {
-      "phase1": 0,
-      "phase2": 0,
-      "phase3": 19
+      "phase3": 16
     },
     "daily-mail": {
       "phase1": 0,
       "phase2": 0,
+      "phase3": 2
+    },
+    "express-uk": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 5
+    },
+    "i-paper": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 3
+    },
+    "standard": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 15
+    },
+    "whatsonstage": {
+      "phase1": 0,
+      "phase2": 0,
       "phase3": 14
+    },
+    "broadwayworld": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 40
     },
     "independent": {
       "phase1": 0,
       "phase2": 0,
-      "phase3": 6
+      "phase3": 13
     },
     "everything-theatre": {
       "phase1": 0,
       "phase2": 0,
       "phase3": 2
     },
-    "mail-on-sunday": {
-      "phase1": 0,
-      "phase2": 0,
-      "phase3": 1
-    },
-    "artsdesk": {
+    "theatre-weekly": {
       "phase1": 0,
       "phase2": 0,
       "phase3": 2
-    },
-    "thereviewshub": {
-      "phase1": 0,
-      "phase2": 0,
-      "phase3": 1
     },
     "musical-theatre-review": {
-      "phase1": 0,
-      "phase2": 0,
-      "phase3": 2
-    },
-    "financialtimes": {
-      "phase1": 0,
-      "phase2": 0,
-      "phase3": 5
-    },
-    "broadwayworld": {
-      "phase1": 0,
-      "phase2": 0,
-      "phase3": 1
-    },
-    "all-that-dazzles-uk": {
       "phase1": 0,
       "phase2": 0,
       "phase3": 1
     }
   },
-  "errors": 13,
+  "errors": 4,
   "timeBudgetMin": 100,
   "timeBudgetExhausted": true,
   "phaseDeadlinesHit": [

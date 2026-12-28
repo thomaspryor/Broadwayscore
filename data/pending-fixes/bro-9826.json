@@ -1,0 +1,2206 @@
+{
+  "issueNumber": "bro-9826",
+  "planId": "8a9d369c-2751-4ccf-a4f3-de037550e7eb",
+  "status": "applied",
+  "createdAt": "2026-12-23T15:48:44.488Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct out-of-date or wrong-production casts in the app data for open shows, checked against each show's official page or casting announcement on Dec 23 2026 (BRO-9826). (part 1 of 2)",
+    "steps": [
+      "shows.json: hamilton-west-end-2021.cast",
+      "shows.json: the-mousetrap-west-end-2021.cast",
+      "shows.json: the-phantom-of-the-opera-west-end-1986.cast",
+      "shows.json: mamma-mia-west-end-2021.cast",
+      "shows.json: wicked-west-end-2021.cast",
+      "shows.json: matilda-the-musical-west-end-2021.cast",
+      "shows.json: les-miserables-west-end-2021.cast",
+      "shows.json: the-lion-king-west-end-2021.cast",
+      "shows.json: six-the-musical-west-end-2021.cast",
+      "shows.json: hadestown-west-end-2024.cast",
+      "shows.json: oh-mary-west-end-2025.cast",
+      "shows.json: the-devil-wears-prada-west-end-2024.cast",
+      "shows.json: moulin-rouge-the-musical-west-end-2021.cast",
+      "shows.json: the-book-of-mormon-west-end-2024.cast",
+      "shows.json: the-play-that-goes-wrong-west-end-2021.cast",
+      "shows.json: my-neighbour-totoro-west-end-2025.cast",
+      "shows.json: paddington-the-musical-west-end-2025.cast",
+      "shows.json: stranger-things-the-first-shadow-west-end-2023.cast",
+      "shows.json: operation-mincemeat-west-end-2024.cast",
+      "shows.json: little-shop-of-horrors-off-broadway-2019.cast",
+      "shows.json: black-is-the-color-of-my-voice-west-end-2026.cast",
+      "shows.json: jajas-african-hair-braiding-off-west-end-2026.cast",
+      "shows.json: magic-mike-live-off-west-end-2021.cast",
+      "shows.json: perfect-crime-off-broadway-1987.cast",
+      "shows.json: chamber-magic-off-broadway-2022.cast"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hamilton-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Declan Spaine",
+            "role": "Alexander Hamilton"
+          },
+          {
+            "name": "Ava Brennan",
+            "role": "Angelica Schuyler"
+          },
+          {
+            "name": "Simbi Akande",
+            "role": "Peggy Schuyler/Maria Reynolds"
+          },
+          {
+            "name": "Dom Hartley-Harris",
+            "role": "George Washington"
+          },
+          {
+            "name": "Lemuel Knights",
+            "role": "Marquis De Lafayette/Thomas Jefferson"
+          },
+          {
+            "name": "Simon-Anthony Rhoden",
+            "role": "Aaron Burr"
+          },
+          {
+            "name": "Shan Ako",
+            "role": "Eliza Hamilton"
+          },
+          {
+            "name": "Emile Ruddock",
+            "role": "Hercules Mulligan/James Madison"
+          },
+          {
+            "name": "Jake Halsey-Jones",
+            "role": "John Laurens/Philip Hamilton"
+          },
+          {
+            "name": "Joel Montague",
+            "role": "King George III"
+          },
+          {
+            "name": "Alex Sawyer",
+            "role": "Alexander Hamilton"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Stephenson Ardern-Sodje",
+            "role": "Alexander Hamilton"
+          },
+          {
+            "name": "Yeukayi Ushe",
+            "role": "Aaron Burr"
+          },
+          {
+            "name": "Bente Mulan",
+            "role": "Eliza Hamilton"
+          },
+          {
+            "name": "Georgina Onuorah",
+            "role": "Angelica Schuyler"
+          },
+          {
+            "name": "Akmed Junior Khemalai",
+            "role": "George Washington"
+          },
+          {
+            "name": "Ashley J. Daniels",
+            "role": "Marquis De Lafayette / Thomas Jefferson"
+          },
+          {
+            "name": "Alexander Bellinfantie",
+            "role": "Hercules Mulligan / James Madison"
+          },
+          {
+            "name": "Shak Mancel James",
+            "role": "John Laurens / Philip Hamilton"
+          },
+          {
+            "name": "Jasmine Jia Yung Shen",
+            "role": "Peggy Schuyler / Maria Reynolds"
+          },
+          {
+            "name": "Daniel Boys",
+            "role": "King George"
+          }
+        ],
+        "description": "shows.json: hamilton-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-mousetrap-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Rachel Summers",
+            "role": "Mollie Ralston"
+          },
+          {
+            "name": "Christopher Bonwell",
+            "role": "Giles Ralston"
+          },
+          {
+            "name": "Joshua Glenister",
+            "role": "Christopher Wren"
+          },
+          {
+            "name": "Gay Soper",
+            "role": "Mrs Boyle"
+          },
+          {
+            "name": "Miles Richardson",
+            "role": "Major Metcalf"
+          },
+          {
+            "name": "Jessica Temple",
+            "role": "Miss Casewell"
+          },
+          {
+            "name": "Sebastien Torkia",
+            "role": "Mr Paravicini"
+          },
+          {
+            "name": "George Hannigan",
+            "role": "Detective Sgt. Trotter"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Sarah Twomey",
+            "role": "Mollie Ralston"
+          },
+          {
+            "name": "Dan Nicholson",
+            "role": "Giles Ralston"
+          },
+          {
+            "name": "Jake Rory",
+            "role": "Christopher Wren"
+          },
+          {
+            "name": "Gay Soper",
+            "role": "Mrs Boyle"
+          },
+          {
+            "name": "Marcus Adolphy",
+            "role": "Major Metcalf"
+          },
+          {
+            "name": "Rosa Coduri-Fulford",
+            "role": "Miss Casewell"
+          },
+          {
+            "name": "Dean Graham",
+            "role": "Mr Paravicini"
+          },
+          {
+            "name": "Jonathan Cobb",
+            "role": "Detective Sergeant Trotter"
+          }
+        ],
+        "description": "shows.json: the-mousetrap-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-phantom-of-the-opera-west-end-1986",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "DEAN CHISNALL",
+            "role": "THE PHANTOM"
+          },
+          {
+            "name": "Beatrice Penny-Touré",
+            "role": "Christine Daaé"
+          },
+          {
+            "name": "Ashley Gilmour",
+            "role": "Raoul, Vicomte de Chagny"
+          },
+          {
+            "name": "COLLEEN ROSE CURRAN",
+            "role": "Christine Daaé"
+          },
+          {
+            "name": "JOANNA AMPIL",
+            "role": "CARLOTTA GIUDICELLI"
+          },
+          {
+            "name": "MARTIN BALL",
+            "role": "MONSIEUR FIRMIN"
+          },
+          {
+            "name": "AL ADAM LINSTEAD",
+            "role": "MONSIEUR ANDRÉ"
+          },
+          {
+            "name": "HELEN HOBSON",
+            "role": "MADAME GIRY"
+          },
+          {
+            "name": "Bradyn Debysingh",
+            "role": "Ubaldo Piangi"
+          },
+          {
+            "name": "MILLIE LYON",
+            "role": "MEG GIRY"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Jordan Donica",
+            "role": "The Phantom"
+          },
+          {
+            "name": "Beatrice Penny-Touré",
+            "role": "Christine Daaé"
+          },
+          {
+            "name": "Ashley Gilmour",
+            "role": "Raoul, Vicomte de Chagny"
+          },
+          {
+            "name": "Colleen Rose Curran",
+            "role": "Christine Daaé (at certain performances)"
+          },
+          {
+            "name": "Kimberly Blake",
+            "role": "Carlotta Giudicelli"
+          },
+          {
+            "name": "Ian Pirie",
+            "role": "Monsieur Firmin"
+          },
+          {
+            "name": "Luke Kempner",
+            "role": "Monsieur André"
+          },
+          {
+            "name": "Kate Graham",
+            "role": "Madame Giry"
+          },
+          {
+            "name": "Matt Bateman",
+            "role": "Ubaldo Piangi"
+          },
+          {
+            "name": "Millie Lyon",
+            "role": "Meg Giry"
+          }
+        ],
+        "description": "shows.json: the-phantom-of-the-opera-west-end-1986.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mamma-mia-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Izi Maxwell",
+            "role": "Sophie Sheridan"
+          },
+          {
+            "name": "Jessie Odeleye",
+            "role": "Ali"
+          },
+          {
+            "name": "Olivia Brooks",
+            "role": "Lisa"
+          },
+          {
+            "name": "Kate Graham",
+            "role": "Tanya"
+          },
+          {
+            "name": "Nicola-Dawn Brook",
+            "role": "Rosie"
+          },
+          {
+            "name": "Mazz Murray",
+            "role": "Donna Sheridan"
+          },
+          {
+            "name": "Ben Irish",
+            "role": "Sky"
+          },
+          {
+            "name": "Arcangelo Ciulla",
+            "role": "Pepper"
+          },
+          {
+            "name": "Chay Wills",
+            "role": "Eddie"
+          },
+          {
+            "name": "Christopher Dickins",
+            "role": "Harry Bright"
+          },
+          {
+            "name": "Stephen Beckett",
+            "role": "Bill Austin"
+          },
+          {
+            "name": "Luke Jasztal",
+            "role": "Sam Carmichael"
+          },
+          {
+            "name": "Matthew Barrow",
+            "role": "Father Alexander"
+          },
+          {
+            "name": "Lisa Stokke",
+            "role": "Sophie Sheridan"
+          },
+          {
+            "name": "Eliza Lumley",
+            "role": "Ali"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Sara Poyzer",
+            "role": "Donna Sheridan"
+          },
+          {
+            "name": "Ellie Gilbert-Grey",
+            "role": "Sophie Sheridan"
+          },
+          {
+            "name": "Vivien Carter",
+            "role": "Tanya"
+          },
+          {
+            "name": "Laura Medforth",
+            "role": "Rosie"
+          },
+          {
+            "name": "Richard Standing",
+            "role": "Sam Carmichael"
+          },
+          {
+            "name": "Daniel Crowder",
+            "role": "Harry Bright"
+          },
+          {
+            "name": "Rakesh Boury",
+            "role": "Bill Austin"
+          },
+          {
+            "name": "Kyle Cox",
+            "role": "Sky"
+          },
+          {
+            "name": "Natorii Illidge",
+            "role": "Ali"
+          },
+          {
+            "name": "Foxy Valentine",
+            "role": "Lisa"
+          },
+          {
+            "name": "Charlie Garton",
+            "role": "Pepper"
+          },
+          {
+            "name": "Edward Turner",
+            "role": "Eddie"
+          },
+          {
+            "name": "Matthew Barrow",
+            "role": "Father Alexander"
+          }
+        ],
+        "description": "shows.json: mamma-mia-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wicked-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Zizi Strallen",
+            "role": "Glinda"
+          },
+          {
+            "name": "Emma Kingston",
+            "role": "Elphaba"
+          },
+          {
+            "name": "Hannah Qureshi",
+            "role": "Nessarose"
+          },
+          {
+            "name": "Ross Carpenter",
+            "role": "Boq"
+          },
+          {
+            "name": "Sarah Ingram",
+            "role": "Madame Morrible"
+          },
+          {
+            "name": "David McKechnie",
+            "role": "Doctor Dillamond"
+          },
+          {
+            "name": "Jacob Young",
+            "role": "Fiyero"
+          },
+          {
+            "name": "Michael Matus",
+            "role": "The Wizard"
+          },
+          {
+            "name": "Helen Dallimore",
+            "role": "Glinda"
+          },
+          {
+            "name": "Idina Menzel",
+            "role": "Elphaba"
+          },
+          {
+            "name": "Katie Rowley Jones",
+            "role": "Nessarose"
+          },
+          {
+            "name": "James Gillan",
+            "role": "Boq"
+          },
+          {
+            "name": "Miriam Margolyes",
+            "role": "Madame Morrible"
+          },
+          {
+            "name": "Martin Ball",
+            "role": "Doctor Dillamond"
+          },
+          {
+            "name": "Adam Garcia",
+            "role": "Fiyero"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Emma Kingston",
+            "role": "Elphaba"
+          },
+          {
+            "name": "Zizi Strallen",
+            "role": "Glinda"
+          },
+          {
+            "name": "Jordan Litz",
+            "role": "Fiyero"
+          },
+          {
+            "name": "Claire Machin",
+            "role": "Madame Morrible"
+          },
+          {
+            "name": "Michael Matus",
+            "role": "The Wonderful Wizard of Oz"
+          },
+          {
+            "name": "Ross Carpenter",
+            "role": "Boq"
+          },
+          {
+            "name": "Yara Fabricante",
+            "role": "Nessarose"
+          }
+        ],
+        "description": "shows.json: wicked-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "matilda-the-musical-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Bertie Carvel",
+            "role": "Miss Trunchbull"
+          },
+          {
+            "name": "Paul Kaye",
+            "role": "Mr. Wormwood"
+          },
+          {
+            "name": "Josie Walker",
+            "role": "Mrs. Wormwood"
+          },
+          {
+            "name": "Lauren Ward",
+            "role": "Miss Honey"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Sithuni Gamage",
+            "role": "Matilda"
+          },
+          {
+            "name": "Scarlett Lindsey",
+            "role": "Matilda"
+          },
+          {
+            "name": "Emilia Shefford",
+            "role": "Matilda"
+          },
+          {
+            "name": "Sachie Sheridan",
+            "role": "Matilda"
+          },
+          {
+            "name": "Jon Robyns",
+            "role": "Miss Trunchbull"
+          },
+          {
+            "name": "Eve Norris",
+            "role": "Miss Honey"
+          },
+          {
+            "name": "Matt Corner",
+            "role": "Mr Wormwood"
+          },
+          {
+            "name": "Amy Ross",
+            "role": "Mrs Wormwood"
+          },
+          {
+            "name": "Tania Mathurin",
+            "role": "Mrs Phelps"
+          },
+          {
+            "name": "Leyton Holmes",
+            "role": "Rudolpho"
+          },
+          {
+            "name": "Kane Oliver Parry",
+            "role": "Sergei"
+          },
+          {
+            "name": "Will Haswell",
+            "role": "Doctor"
+          },
+          {
+            "name": "Stephanie Lindo",
+            "role": "Cook"
+          }
+        ],
+        "description": "shows.json: matilda-the-musical-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-miserables-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Lizzie Bea",
+            "role": "Madame Thénardier"
+          },
+          {
+            "name": "THIAGO PHILLIP FELIZARDO",
+            "role": "Marius"
+          },
+          {
+            "name": "Jess Folley",
+            "role": "Éponine"
+          },
+          {
+            "name": "Joe Griffiths-Brown",
+            "role": "Enjolras"
+          },
+          {
+            "name": "Harry Hepple",
+            "role": "Thénardier"
+          },
+          {
+            "name": "Lucie Jones",
+            "role": "Fantine"
+          },
+          {
+            "name": "Seán Keany",
+            "role": "Factory Foreman / Montparnasse"
+          },
+          {
+            "name": "Chris Kiely",
+            "role": "Claquesous"
+          },
+          {
+            "name": "Izzi Levine",
+            "role": "Cosette"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Ian McIntosh",
+            "role": "Jean Valjean"
+          },
+          {
+            "name": "Oliver Savile",
+            "role": "Javert"
+          },
+          {
+            "name": "Stefanie Jones",
+            "role": "Fantine"
+          },
+          {
+            "name": "Harry Hepple",
+            "role": "Thénardier"
+          },
+          {
+            "name": "Mina Anwar",
+            "role": "Madame Thénardier"
+          },
+          {
+            "name": "Jess Folley",
+            "role": "Éponine"
+          },
+          {
+            "name": "Thiago Phillip Felizardo",
+            "role": "Marius"
+          },
+          {
+            "name": "Lucia McLaughlin",
+            "role": "Cosette"
+          },
+          {
+            "name": "Joe Griffiths-Brown",
+            "role": "Enjolras"
+          }
+        ],
+        "description": "shows.json: les-miserables-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-lion-king-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Paul Baker",
+            "role": "Pumbaa"
+          },
+          {
+            "name": "Pippa Bennett-Warner",
+            "role": "Young Nala"
+          },
+          {
+            "name": "Adam Booth",
+            "role": "Pumbaa"
+          },
+          {
+            "name": "Scar",
+            "role": "Scar"
+          },
+          {
+            "name": "Josette Bushell-Mingo",
+            "role": "Rafiki"
+          },
+          {
+            "name": "Jenny Cachero",
+            "role": "Young Nala"
+          },
+          {
+            "name": "Stephanie Charles",
+            "role": "Shenzi"
+          },
+          {
+            "name": "Rob Edwards",
+            "role": "Scar"
+          },
+          {
+            "name": "Martyn Ellis",
+            "role": "Pumbaa"
+          },
+          {
+            "name": "Nathalie Emmanuel",
+            "role": "Young Nala"
+          },
+          {
+            "name": "Jade Ewen",
+            "role": "Young Nala"
+          },
+          {
+            "name": "Simon Gregor",
+            "role": "Timon"
+          },
+          {
+            "name": "Gregory Gudgeon",
+            "role": "Zazu"
+          },
+          {
+            "name": "Paulette Ivory",
+            "role": "Nala"
+          },
+          {
+            "name": "Cornell John",
+            "role": "Mufasa"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Shaun Escoffery",
+            "role": "Mufasa"
+          },
+          {
+            "name": "George Asprey",
+            "role": "Scar"
+          },
+          {
+            "name": "Thenjiwe Nofemele",
+            "role": "Rafiki"
+          },
+          {
+            "name": "Posi Morakinyo",
+            "role": "Simba"
+          },
+          {
+            "name": "Asha Parker-Wallace",
+            "role": "Nala"
+          },
+          {
+            "name": "Gary Jordan",
+            "role": "Zazu"
+          },
+          {
+            "name": "Stuart Neal",
+            "role": "Timon"
+          },
+          {
+            "name": "Pierre Van Heerden",
+            "role": "Pumbaa"
+          },
+          {
+            "name": "Sadia McEwen",
+            "role": "Shenzi"
+          },
+          {
+            "name": "Michael Jeremiah",
+            "role": "Banzai"
+          },
+          {
+            "name": "Mark Tatham",
+            "role": "Ed"
+          },
+          {
+            "name": "Simone Robinson",
+            "role": "Sarabi"
+          }
+        ],
+        "description": "shows.json: the-lion-king-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "six-the-musical-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Nia Stephen",
+            "role": "Catherine of Aragon"
+          },
+          {
+            "name": "Marisha Morgan",
+            "role": "Anne Boleyn"
+          },
+          {
+            "name": "Jessica Aubrey",
+            "role": "Jane Seymour"
+          },
+          {
+            "name": "Freya Karlettis",
+            "role": "Anna of Cleves"
+          },
+          {
+            "name": "Leesa Tulley",
+            "role": "Katherine Howard"
+          },
+          {
+            "name": "Jarnéia Richard-Noel",
+            "role": "Catherine of Aragon"
+          },
+          {
+            "name": "Millie O'Connell",
+            "role": "Anne Boleyn"
+          },
+          {
+            "name": "Natalie Paris",
+            "role": "Jane Seymour"
+          },
+          {
+            "name": "Alexia McIntosh",
+            "role": "Anna of Cleves"
+          },
+          {
+            "name": "Aimie Atkinson",
+            "role": "Katherine Howard"
+          },
+          {
+            "name": "Maiya Quansah-Breed",
+            "role": "Catherine Parr"
+          },
+          {
+            "name": "Nicole Louise Lewis",
+            "role": "Catherine of Aragon"
+          },
+          {
+            "name": "Laura Dawn Pyatt",
+            "role": "Anne Boleyn"
+          },
+          {
+            "name": "Erin Caldwell",
+            "role": "Jane Seymour"
+          },
+          {
+            "name": "Kenedy Small",
+            "role": "Anna of Cleves"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Adrianne Langley",
+            "role": "Catherine of Aragon"
+          },
+          {
+            "name": "Marisha Morgan",
+            "role": "Anne Boleyn"
+          },
+          {
+            "name": "Jessica Aubrey",
+            "role": "Jane Seymour"
+          },
+          {
+            "name": "Freya Karlettis",
+            "role": "Anna of Cleves"
+          },
+          {
+            "name": "Leesa Tulley",
+            "role": "Katherine Howard"
+          },
+          {
+            "name": "Nia Stephen",
+            "role": "Catherine Parr"
+          }
+        ],
+        "description": "shows.json: six-the-musical-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hadestown-west-end-2024",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Daniel Breaker",
+            "role": "Hermes"
+          },
+          {
+            "name": "Desmonda Cathabel",
+            "role": "Eurydice"
+          },
+          {
+            "name": "Chris Jarman",
+            "role": "Hades"
+          },
+          {
+            "name": "Joy Wielkens",
+            "role": "Persephone"
+          },
+          {
+            "name": "DYLAN WOOD",
+            "role": "Orpheus"
+          },
+          {
+            "name": "Melanie Bright",
+            "role": "Fate"
+          },
+          {
+            "name": "ALLIE DANIEL",
+            "role": "Fate"
+          },
+          {
+            "name": "Lauran Rae",
+            "role": "Fate"
+          },
+          {
+            "name": "Femi Akinfolarin",
+            "role": "Worker"
+          },
+          {
+            "name": "Michelle Andrews",
+            "role": "Worker"
+          },
+          {
+            "name": "Ollie Bingham",
+            "role": "Worker"
+          },
+          {
+            "name": "Laura Delany",
+            "role": "Worker"
+          },
+          {
+            "name": "Sebastian Lim-Seet",
+            "role": "Worker"
+          },
+          {
+            "name": "Rachel Adedeji",
+            "role": "Persephone"
+          },
+          {
+            "name": "Bethany Antonia",
+            "role": "Eurydice"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Nathan Sykes",
+            "role": "Orpheus"
+          },
+          {
+            "name": "Fayth Ifil",
+            "role": "Eurydice"
+          },
+          {
+            "name": "Shaun Dooley",
+            "role": "Hades"
+          },
+          {
+            "name": "Danielle de Niese",
+            "role": "Persephone"
+          },
+          {
+            "name": "Malinda Parris",
+            "role": "Hermes"
+          },
+          {
+            "name": "Melanie Bright",
+            "role": "Fate"
+          },
+          {
+            "name": "Spike Maxwell",
+            "role": "Fate"
+          },
+          {
+            "name": "Lauran Rae",
+            "role": "Fate"
+          },
+          {
+            "name": "Femi Akinfolarin",
+            "role": "Worker"
+          },
+          {
+            "name": "Michelle Andrews",
+            "role": "Worker"
+          },
+          {
+            "name": "Gabriela Benedetti",
+            "role": "Worker"
+          },
+          {
+            "name": "Ollie Bingham",
+            "role": "Worker"
+          },
+          {
+            "name": "Sebastian Lim-Seet",
+            "role": "Worker"
+          }
+        ],
+        "description": "shows.json: hadestown-west-end-2024.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "oh-mary-west-end-2025",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Dino Fetscher",
+            "role": "Mary’s Teacher"
+          },
+          {
+            "name": "Kate O’Donnell",
+            "role": "Mary’s Chaperone"
+          },
+          {
+            "name": "Mason Alexander Park",
+            "role": "Mary Todd Lincoln"
+          },
+          {
+            "name": "Oliver Stockley",
+            "role": "Mary’s Husband’s Assistant"
+          },
+          {
+            "name": "Giles Terera",
+            "role": "Mary’s Husband"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Jane Krakowski",
+            "role": "Mary Todd Lincoln"
+          },
+          {
+            "name": "Syrus Lowe",
+            "role": "Mary's Husband"
+          },
+          {
+            "name": "Vinnie Heaven",
+            "role": "Mary's Teacher"
+          },
+          {
+            "name": "Lucy Frederick",
+            "role": "Mary's Chaperone"
+          },
+          {
+            "name": "J.R. Ballantyne",
+            "role": "Mary's Husband's Assistant"
+          }
+        ],
+        "description": "shows.json: oh-mary-west-end-2025.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-devil-wears-prada-west-end-2024",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Vanessa Williams",
+            "role": "Miranda Priestly"
+          },
+          {
+            "name": "Stevie Doc",
+            "role": "Andy"
+          },
+          {
+            "name": "Taila Halford",
+            "role": "Emily"
+          },
+          {
+            "name": "Matt Henry",
+            "role": "Nigel"
+          },
+          {
+            "name": "James Darch",
+            "role": "Christian"
+          },
+          {
+            "name": "Keelan McAuley",
+            "role": "Nate"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Teri Hatcher",
+            "role": "Miranda Priestly"
+          },
+          {
+            "name": "Jenna Bonner",
+            "role": "Andy Sachs"
+          },
+          {
+            "name": "Taila Halford",
+            "role": "Emily"
+          },
+          {
+            "name": "Matt Henry",
+            "role": "Nigel"
+          },
+          {
+            "name": "Dominic Andersen",
+            "role": "Christian"
+          },
+          {
+            "name": "Dean Makowski-Clayton",
+            "role": "Nate"
+          }
+        ],
+        "description": "shows.json: the-devil-wears-prada-west-end-2024.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "moulin-rouge-the-musical-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Natalie Kassanga",
+            "role": "Satine"
+          },
+          {
+            "name": "Dom Simpson",
+            "role": "Christian"
+          },
+          {
+            "name": "Craig Ryder",
+            "role": "Harold Zidler"
+          },
+          {
+            "name": "Dex Lee",
+            "role": "Toulouse-Lautrec"
+          },
+          {
+            "name": "Ben Richards",
+            "role": "the Duke"
+          },
+          {
+            "name": "Liisi LaFontaine",
+            "role": "Satine"
+          },
+          {
+            "name": "Jamie Bogyo",
+            "role": "Christian"
+          },
+          {
+            "name": "Clive Carter",
+            "role": "Harold Zidler"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Karis Anderson",
+            "role": "Satine"
+          },
+          {
+            "name": "Alistair Brammer",
+            "role": "Christian"
+          },
+          {
+            "name": "James Doherty",
+            "role": "Harold Zidler"
+          },
+          {
+            "name": "Daniel Fraser",
+            "role": "The Duke"
+          },
+          {
+            "name": "Richard Lloyd King",
+            "role": "Toulouse-Lautrec"
+          },
+          {
+            "name": "Ivan De Freitas",
+            "role": "Santiago"
+          },
+          {
+            "name": "Lindsey Tierney",
+            "role": "Nini"
+          },
+          {
+            "name": "Nick Len",
+            "role": "Baby Doll"
+          },
+          {
+            "name": "Billie-Kay",
+            "role": "Arabia"
+          },
+          {
+            "name": "Athena Collins",
+            "role": "La Chocolat"
+          }
+        ],
+        "description": "shows.json: moulin-rouge-the-musical-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-book-of-mormon-west-end-2024",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Gavin Creel",
+            "role": "Elder Price"
+          },
+          {
+            "name": "Jared Gertner",
+            "role": "Elder Cunningham"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Declan Egan",
+            "role": "Elder Price"
+          },
+          {
+            "name": "Conner Peirson",
+            "role": "Elder Cunningham"
+          },
+          {
+            "name": "Regan-Bailey Walker",
+            "role": "Nabulungi"
+          },
+          {
+            "name": "Tom Bales",
+            "role": "Elder McKinley"
+          },
+          {
+            "name": "Kirk Patterson",
+            "role": "Mafala Hatimbi"
+          },
+          {
+            "name": "Will Barratt",
+            "role": "Joseph Smith / Jesus / Price's Dad / Mission President"
+          },
+          {
+            "name": "Matthew Elliot-Campbell",
+            "role": "General / Satan"
+          }
+        ],
+        "description": "shows.json: the-book-of-mormon-west-end-2024.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-play-that-goes-wrong-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Raphael Bushay"
+          },
+          {
+            "name": "Joshua Lendon",
+            "role": "Max"
+          },
+          {
+            "name": "Alex Bird"
+          },
+          {
+            "name": "Ruby Ablett"
+          },
+          {
+            "name": "Kieron Michael"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Matthew Spencer",
+            "role": "Chris"
+          },
+          {
+            "name": "Raphael Bushay",
+            "role": "Robert"
+          },
+          {
+            "name": "Luke Wilson",
+            "role": "Jonathan"
+          },
+          {
+            "name": "Lucinda Turner",
+            "role": "Sandra"
+          },
+          {
+            "name": "Alex Bird",
+            "role": "Dennis"
+          },
+          {
+            "name": "Joshua Lendon",
+            "role": "Max"
+          },
+          {
+            "name": "Ruby Ablett",
+            "role": "Annie"
+          },
+          {
+            "name": "Kieron Michael",
+            "role": "Trevor"
+          }
+        ],
+        "description": "shows.json: the-play-that-goes-wrong-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "my-neighbour-totoro-west-end-2025",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Victoria Chen",
+            "role": "Satsuki"
+          },
+          {
+            "name": "Ai Ninomiya",
+            "role": "Mei"
+          },
+          {
+            "name": "Ami Okumura Jones"
+          },
+          {
+            "name": "Dai Tabuchi"
+          },
+          {
+            "name": "Jacqueline Tate"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Helen Chong",
+            "role": "Satsuki"
+          },
+          {
+            "name": "Victoria Chen",
+            "role": "Mei"
+          },
+          {
+            "name": "Dai Tabuchi",
+            "role": "Tatsuo"
+          },
+          {
+            "name": "Jacqueline Tate",
+            "role": "Granny"
+          },
+          {
+            "name": "Ai Ninomiya",
+            "role": "Singer"
+          }
+        ],
+        "description": "shows.json: my-neighbour-totoro-west-end-2025.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "paddington-the-musical-west-end-2025",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Timi Akinyosade",
+            "role": "Tony"
+          },
+          {
+            "name": "Amy Booth-Steel",
+            "role": "Lady Sloane"
+          },
+          {
+            "name": "Tarrin Callender",
+            "role": "Grant"
+          },
+          {
+            "name": "Delilah Bennett-Cardy",
+            "role": "Judy Brown"
+          },
+          {
+            "name": "Adrian Der Gregorian",
+            "role": "Mr. Brown"
+          },
+          {
+            "name": "Tom Edden",
+            "role": "Mr. Curry"
+          },
+          {
+            "name": "Brenda Edwards",
+            "role": "Tanya"
+          },
+          {
+            "name": "Amy Ellen Richardson",
+            "role": "Mrs. Brown"
+          },
+          {
+            "name": "Victoria Hamilton-Barritt",
+            "role": "Millicent Clyde"
+          },
+          {
+            "name": "Teddy Kempner",
+            "role": "Mr. Gruber"
+          },
+          {
+            "name": "Bonnie Langford",
+            "role": "Mrs. Bird"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Abbie Purvis",
+            "role": "Paddington (on stage, alternating)"
+          },
+          {
+            "name": "Hassan Taj",
+            "role": "Paddington (on stage, alternating)"
+          },
+          {
+            "name": "Sonny Monaghan",
+            "role": "Young Man / Paddington (voice and remote puppetry)"
+          },
+          {
+            "name": "Haydn Oakley",
+            "role": "Mr Brown"
+          },
+          {
+            "name": "Charlotte Wakefield",
+            "role": "Mrs Brown"
+          },
+          {
+            "name": "Cassidy Janson",
+            "role": "Millicent Clyde"
+          },
+          {
+            "name": "Linzi Hateley",
+            "role": "Mrs Bird"
+          },
+          {
+            "name": "Marc Pickering",
+            "role": "Mr Curry"
+          },
+          {
+            "name": "Teddy Kempner",
+            "role": "Mr Gruber"
+          },
+          {
+            "name": "Samantha Bingley",
+            "role": "Lady Sloane"
+          },
+          {
+            "name": "Tarinn Callender",
+            "role": "Grant"
+          },
+          {
+            "name": "Sandra Marvin",
+            "role": "Tanya"
+          },
+          {
+            "name": "Alex Crandon",
+            "role": "Hank the Pigeon"
+          },
+          {
+            "name": "Poppy Houghton",
+            "role": "Judy Brown (alternating)"
+          },
+          {
+            "name": "Francesca Ratcliffe",
+            "role": "Judy Brown (alternating)"
+          }
+        ],
+        "description": "shows.json: paddington-the-musical-west-end-2025.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stranger-things-the-first-shadow-west-end-2023",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Jack Christou",
+            "role": "Henry Creel"
+          },
+          {
+            "name": "Stewart Clarke",
+            "role": "Dr Brenner"
+          },
+          {
+            "name": "Avril Maponga",
+            "role": "Patty Newby"
+          },
+          {
+            "name": "Max Potter",
+            "role": "Bob Newby"
+          },
+          {
+            "name": "Adam Wadsworth",
+            "role": "James Hopper Jr."
+          },
+          {
+            "name": "Edie Wright",
+            "role": "Joyce Maldonado"
+          },
+          {
+            "name": "Maximillian Graham",
+            "role": "Alan Munson"
+          },
+          {
+            "name": "Anastasia Koloko",
+            "role": "Sue Anderson"
+          },
+          {
+            "name": "Joshua McElroy",
+            "role": "Lonnie Byers"
+          },
+          {
+            "name": "Grace Alice Murray",
+            "role": "Claudia Yount"
+          },
+          {
+            "name": "Tom O’Brien",
+            "role": "Ted Wheeler"
+          },
+          {
+            "name": "Freya Taylor-Lester",
+            "role": "Karen Childress"
+          },
+          {
+            "name": "Andrew Whipp",
+            "role": "Chief Hopper"
+          },
+          {
+            "name": "Ammar Duffus",
+            "role": "Charles Sinclair"
+          },
+          {
+            "name": "Jack Gardner",
+            "role": "Walter Henderson"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Jack Christou",
+            "role": "Henry Creel"
+          },
+          {
+            "name": "Stewart Clarke",
+            "role": "Dr Brenner"
+          },
+          {
+            "name": "Avril Maponga",
+            "role": "Patty Newby"
+          },
+          {
+            "name": "Max Potter",
+            "role": "Bob Newby"
+          },
+          {
+            "name": "Adam Wadsworth",
+            "role": "James Hopper Jr"
+          },
+          {
+            "name": "Edie Wright",
+            "role": "Joyce Maldonado"
+          },
+          {
+            "name": "Andy Langtree",
+            "role": "Victor Creel"
+          },
+          {
+            "name": "Lauren O'Neil",
+            "role": "Virginia Creel"
+          },
+          {
+            "name": "Rufus Wright",
+            "role": "Principal Newby"
+          },
+          {
+            "name": "Ammar Duffus",
+            "role": "Charles Sinclair"
+          },
+          {
+            "name": "Jack Gardner",
+            "role": "Walter Henderson"
+          },
+          {
+            "name": "Maximillian Graham",
+            "role": "Alan Munson"
+          },
+          {
+            "name": "Anastasia Koloko",
+            "role": "Sue Anderson"
+          },
+          {
+            "name": "Joshua McElroy",
+            "role": "Lonnie Byers"
+          },
+          {
+            "name": "Grace Alice Murray",
+            "role": "Claudia Yount"
+          }
+        ],
+        "description": "shows.json: stranger-things-the-first-shadow-west-end-2023.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "operation-mincemeat-west-end-2024",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "David Cumming",
+            "role": "Performer"
+          },
+          {
+            "name": "Claire-Marie Hall",
+            "role": "Performer"
+          },
+          {
+            "name": "Natasha Hodgson",
+            "role": "Performer"
+          },
+          {
+            "name": "Jak Malone",
+            "role": "Performer"
+          },
+          {
+            "name": "Zoë Roberts",
+            "role": "Performer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Charlotte Fleming",
+            "role": "Jean Leslie and Others"
+          },
+          {
+            "name": "Colm Gleeson",
+            "role": "Hester Leggatt and Others"
+          },
+          {
+            "name": "Ahmed Hamad",
+            "role": "Charles Cholmondeley and Others"
+          },
+          {
+            "name": "Chlöe Hart",
+            "role": "Johnny Bevan and Others"
+          },
+          {
+            "name": "Madeleine Jackson-Smith",
+            "role": "Ewen Montague and Others"
+          }
+        ],
+        "description": "shows.json: operation-mincemeat-west-end-2024.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-shop-of-horrors-off-broadway-2019",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Jonathan Groff",
+            "role": "SEYMOUR"
+          },
+          {
+            "name": "Tammy Blanchard",
+            "role": "AUDREY"
+          },
+          {
+            "name": "Christian Borle",
+            "role": "ORIN SCRIVELLO D.D.S."
+          },
+          {
+            "name": "Tom Alan Robbins",
+            "role": "MUSHNIK"
+          },
+          {
+            "name": "Kingsley Leggs",
+            "role": "THE VOICE OF AUDREY II"
+          },
+          {
+            "name": "Ari Groover",
+            "role": "RONNETTE"
+          },
+          {
+            "name": "SALOME SMITH",
+            "role": "CRYSTAL"
+          },
+          {
+            "name": "JOY WOODS",
+            "role": "CHIFFON"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Ethan Slater",
+            "role": "Seymour"
+          },
+          {
+            "name": "Hannah Cruz",
+            "role": "Audrey"
+          },
+          {
+            "name": "Claybourne Elder",
+            "role": "Orin Scrivello, D.D.S."
+          },
+          {
+            "name": "Stephen DeRosa",
+            "role": "Mushnik"
+          },
+          {
+            "name": "Christian McQueen",
+            "role": "The Voice of Audrey II"
+          },
+          {
+            "name": "Christine Wanda",
+            "role": "Ronnette"
+          },
+          {
+            "name": "Savannah Lee Birdsong",
+            "role": "Crystal"
+          },
+          {
+            "name": "Morgan Ashley Bryant",
+            "role": "Chiffon"
+          }
+        ],
+        "description": "shows.json: little-shop-of-horrors-off-broadway-2019.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "black-is-the-color-of-my-voice-west-end-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Bruce Adler",
+            "role": "Franz"
+          },
+          {
+            "name": "Barbara Bryne",
+            "role": "Old Lady"
+          },
+          {
+            "name": "Mary D'Arcy",
+            "role": "Celeste #2"
+          },
+          {
+            "name": "Danielle Ferland",
+            "role": "Louise"
+          },
+          {
+            "name": "Dana Ivey",
+            "role": "Yvonne"
+          },
+          {
+            "name": "John Jellison",
+            "role": "Man with bicycle"
+          },
+          {
+            "name": "Jeff Keller",
+            "role": "Louis"
+          },
+          {
+            "name": "Charles Kimbrough",
+            "role": "Jules"
+          },
+          {
+            "name": "Kurt Knudson",
+            "role": "Mr."
+          },
+          {
+            "name": "Howard McGillin",
+            "role": "Soldier"
+          },
+          {
+            "name": "Judith Moore",
+            "role": "Nurse"
+          },
+          {
+            "name": "Nancy Opel",
+            "role": "Frieda"
+          },
+          {
+            "name": "William Parry",
+            "role": "Boatman"
+          },
+          {
+            "name": "Mandy Patinkin",
+            "role": "George (Act I)"
+          },
+          {
+            "name": "Bernadette Peters",
+            "role": "Dot"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Apphia Campbell",
+            "role": "Solo performer"
+          }
+        ],
+        "description": "shows.json: black-is-the-color-of-my-voice-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jajas-african-hair-braiding-off-west-end-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Bola Akeju",
+            "role": "Ndidi"
+          },
+          {
+            "name": "Renee Bailey",
+            "role": "Vanessa/Sheila/Radia"
+          },
+          {
+            "name": "babirye bukilwa",
+            "role": "Aminata"
+          },
+          {
+            "name": "Zainab Jah",
+            "role": "Jaja"
+          },
+          {
+            "name": "Demmy Ladipo",
+            "role": "James/Franklin/Olu/Eric"
+          },
+          {
+            "name": "Dani Moseley",
+            "role": "Michelle/Chrissy/Laniece"
+          },
+          {
+            "name": "Sewa Zamba",
+            "role": "Marie"
+          },
+          {
+            "name": "Jadesola Odunjo",
+            "role": "Miriam"
+          },
+          {
+            "name": "Dolapo Oni",
+            "role": "Bea"
+          },
+          {
+            "name": "Karene Peter",
+            "role": "Jennifer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Bola Akeju",
+            "role": "Ndidi"
+          },
+          {
+            "name": "Renee Bailey",
+            "role": "Vanessa / Sheila / Radia"
+          },
+          {
+            "name": "babirye bukilwa",
+            "role": "Aminata"
+          },
+          {
+            "name": "Zainab Jah",
+            "role": "Jaja"
+          },
+          {
+            "name": "Demmy Ladipo",
+            "role": "James / Franklin / Olu / Eric"
+          },
+          {
+            "name": "Dani Moseley",
+            "role": "Michelle / Chrissy / LaNiece"
+          },
+          {
+            "name": "Jadesola Odunjo",
+            "role": "Miriam"
+          },
+          {
+            "name": "Dolapo Oni",
+            "role": "Bea"
+          },
+          {
+            "name": "Karene Peter",
+            "role": "Jennifer"
+          },
+          {
+            "name": "Sewa Zamba",
+            "role": "Marie"
+          }
+        ],
+        "description": "shows.json: jajas-african-hair-braiding-off-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "magic-mike-live-off-west-end-2021",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Samantha Baines"
+          },
+          {
+            "name": "Daniel Ralph"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Taylor Diamond-Lord",
+            "role": "Performer"
+          },
+          {
+            "name": "Myles Harper",
+            "role": "Performer"
+          },
+          {
+            "name": "Jake Cocca-Brewer",
+            "role": "Performer"
+          },
+          {
+            "name": "Jack Manley",
+            "role": "Performer"
+          },
+          {
+            "name": "Kevin Vélez",
+            "role": "Performer"
+          },
+          {
+            "name": "Carles Escoms Ferrer",
+            "role": "Performer"
+          },
+          {
+            "name": "Espoir Alpha",
+            "role": "Performer"
+          },
+          {
+            "name": "Nick Brown",
+            "role": "Performer"
+          },
+          {
+            "name": "Ryan Elson",
+            "role": "Performer"
+          },
+          {
+            "name": "Reece Darlington-Delaire",
+            "role": "Performer"
+          },
+          {
+            "name": "\"Sweeney\" Todd Holdsworth",
+            "role": "Performer"
+          },
+          {
+            "name": "Charlotte Perry",
+            "role": "Performer"
+          },
+          {
+            "name": "Clare Billson",
+            "role": "Performer"
+          },
+          {
+            "name": "James Percy",
+            "role": "Performer"
+          },
+          {
+            "name": "Liam Raven",
+            "role": "Performer"
+          }
+        ],
+        "description": "shows.json: magic-mike-live-off-west-end-2021.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "perfect-crime-off-broadway-1987",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Catherine Russell",
+            "role": "Margaret Brent"
+          },
+          {
+            "name": "Randolph Curtis Rand",
+            "role": "Unknown"
+          },
+          {
+            "name": "Patrick Robustelli",
+            "role": "Unknown"
+          },
+          {
+            "name": "Drew Brock Baker",
+            "role": "Lionel McAuley"
+          },
+          {
+            "name": "David Butler",
+            "role": "W. Harrison Brent"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Catherine Russell",
+            "role": "Margaret Brent"
+          },
+          {
+            "name": "Cooper Grodin",
+            "role": "Inspector James Ascher"
+          },
+          {
+            "name": "Patrick Robustelli",
+            "role": "David Breuer"
+          },
+          {
+            "name": "Sean Edward Evans",
+            "role": "Lionel McAuley"
+          },
+          {
+            "name": "Michael Patrick Sullivan",
+            "role": "W. Harrison Brent"
+          }
+        ],
+        "description": "shows.json: perfect-crime-off-broadway-1987.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "chamber-magic-off-broadway-2022",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Dom Chambers",
+            "role": "The Showman"
+          },
+          {
+            "name": "Eric Chien",
+            "role": "The Manipulator"
+          },
+          {
+            "name": "Chris Cox",
+            "role": "The Mentalist"
+          },
+          {
+            "name": "Paul Dabek",
+            "role": "The Trickster"
+          },
+          {
+            "name": "Kevin James",
+            "role": "The Inventor"
+          },
+          {
+            "name": "Enzo Weyne",
+            "role": "The Unforgettable"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Steve Cohen",
+            "role": "Magician"
+          }
+        ],
+        "description": "shows.json: chamber-magic-off-broadway-2022.cast"
+      }
+    ]
+  },
+  "executedAt": "2026-12-23T16:52:01.916Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for hamilton-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-mousetrap-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-phantom-of-the-opera-west-end-1986"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for mamma-mia-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for wicked-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for matilda-the-musical-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for les-miserables-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-lion-king-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for six-the-musical-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for hadestown-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for oh-mary-west-end-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-devil-wears-prada-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for moulin-rouge-the-musical-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-book-of-mormon-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-play-that-goes-wrong-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for my-neighbour-totoro-west-end-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for paddington-the-musical-west-end-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for stranger-things-the-first-shadow-west-end-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for operation-mincemeat-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for little-shop-of-horrors-off-broadway-2019"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for black-is-the-color-of-my-voice-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for jajas-african-hair-braiding-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for magic-mike-live-off-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for perfect-crime-off-broadway-1987"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for chamber-magic-off-broadway-2022"
+    }
+  ],
+  "executedIn": "ci"
+}

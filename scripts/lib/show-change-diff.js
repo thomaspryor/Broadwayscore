@@ -125,6 +125,8 @@ const MAX_NEW_EVENTS = 15;
  * (show_id, type, value) is the diff, so there is no baseline file to go stale:
  *
  *   - a date already recorded for the show is never recorded again
+ *   - dates recorded under an id the show had before a rename count as its own
+ *     (oldIds, scripts/lib/show-renames.js), and are recorded again under the new id, seeded
  *   - a show with no events yet and a date  -> closing-announced
  *   - a show with earlier events and a new date -> closing-moved
  *   - the very first run (table empty) records everything as `seeded`, so the
@@ -134,9 +136,9 @@ const MAX_NEW_EVENTS = 15;
  *
  * @param {{shows: Array<{id:string,status?:string,category?:string,closingDate?:string|null}>,
  *          existing: Array<{show_id:string,type:string,value:string}>,
- *          maxNew?: number}} input
+ *          oldIds?: Map<string,string[]>, maxNew?: number}} input
  */
-function planShowEvents({ shows, existing, maxNew = MAX_NEW_EVENTS }) {
+function planShowEvents({ shows, existing, oldIds = new Map(), maxNew = MAX_NEW_EVENTS }) {
   if (!Array.isArray(shows) || shows.length < MIN_SHOWS) {
     return { abort: `only ${Array.isArray(shows) ? shows.length : 0} shows in the feed (minimum ${MIN_SHOWS})`, events: [], capped: false, seededRun: false };
   }
@@ -149,14 +151,18 @@ function planShowEvents({ shows, existing, maxNew = MAX_NEW_EVENTS }) {
   }
 
   const fresh = [];
+  const carried = [];
   for (const s of shows) {
     if (!s || !s.id || !s.closingDate || !YMD.test(s.closingDate)) continue;
     if (s.status === 'closed' || !isNycCategory(s.category)) continue;
-    const known = byShow.get(s.id);
-    if (known && known.has(s.closingDate)) continue;
+    const known = new Set([s.id, ...(oldIds.get(s.id) || [])].flatMap(id => [...(byShow.get(id) || [])]));
+    if (known.has(s.closingDate)) {
+      if (!byShow.get(s.id)?.has(s.closingDate)) carried.push({ show_id: s.id, type: 'closing-announced', value: s.closingDate, seeded: true });
+      continue;
+    }
     fresh.push({
       show_id: s.id,
-      type: known && known.size > 0 ? 'closing-moved' : 'closing-announced',
+      type: known.size > 0 ? 'closing-moved' : 'closing-announced',
       value: s.closingDate,
     });
   }
@@ -165,7 +171,7 @@ function planShowEvents({ shows, existing, maxNew = MAX_NEW_EVENTS }) {
   const seeded = firstRun || capped;
   return {
     abort: null,
-    events: fresh.map(e => ({ ...e, seeded })),
+    events: [...fresh.map(e => ({ ...e, seeded })), ...carried],
     capped,
     seededRun: firstRun,
   };

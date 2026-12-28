@@ -1,20 +1,20 @@
 {
   "system": "workflow repeat-failure",
-  "status": "error",
-  "lastChecked": "2026-12-18T08:18:53.100Z",
+  "status": "warn",
+  "lastChecked": "2026-12-28T10:00:03.957Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Publish Show Refresh / publish / Publish",
-      "status": "error",
-      "message": "Publish Show Refresh / publish / Publish failed 3 times in the last 24h — likely broken, not transient."
+      "name": "Workflow repeat-failure: Test Suite / Test Summary / Check results",
+      "status": "warn",
+      "message": "Test Suite / Test Summary / Check results failed 3 times in the last 24h — 2+ consecutive green runs since; likely self-healed, failures will age out of the window."
     },
     {
-      "name": "Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed",
+      "name": "Workflow repeat-failure: Test Suite / Unit Test Shard (4) / Run unit tests (node batch shard)",
       "status": "warn",
-      "message": "Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed failed 2 times in the last 24h — likely broken, not transient."
+      "message": "Test Suite / Unit Test Shard (4) / Run unit tests (node batch shard) failed 2 times in the last 24h — 2+ consecutive green runs since; likely self-healed, failures will age out of the window."
     }
   ]
 }

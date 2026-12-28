@@ -61,7 +61,16 @@ async function phQueryFull(hogql, opts = {}) {
 
 async function phQuery(hogql) {
   const data = await phQueryFull(hogql);
-  return data.results || [];
+  const rows = data.results || [];
+  if (looksCutOff(hogql, rows.length)) console.error(`[posthog-query] WARNING: exactly ${rows.length} rows and no LIMIT in the query, so PostHog has probably cut the answer short. Add a LIMIT.`);
+  return rows;
+}
+
+// PostHog returns at most 100 rows for a query without LIMIT and says nothing.
+// The app crash watcher missed its newest restart that way (BRO-9837).
+const DEFAULT_ROW_CAP = 100;
+function looksCutOff(hogql, rowCount) {
+  return rowCount === DEFAULT_ROW_CAP && !/\blimit\s+(\d|\$)/i.test(String(hogql));
 }
 
 // Real Users lens (memory/feedback_analytics_real_users_lens.md): drop the
@@ -77,10 +86,39 @@ async function phQuery(hogql) {
 //   HK: added 2026-09-15 (BRO-3419) — 100-741 sessions/week since Jun 29 with
 //       sessions == users every week (one page per visitor, zero repeats) while
 //       GA4 saw ~5 HK sessions/week; PostHog-only bots that GA4 filters out.
-const REAL_USERS_WHERE = `
+// Device fingerprints that are bots wherever they run (BRO-9736). A geo list
+// cannot catch a crawler that runs from US/UK/German data centres: from Dec 12
+// 2026 one desktop Chrome 152 on Linux with a 945px-wide window made ~1,660
+// visits a week from North Bergen, Slough, Santa Clara and Frankfurt, one page
+// each, zero clicks, every visit a new person. It read as "+17% visits" in the
+// Monday email. scripts/audit-geo-bots.js reports new fingerprints with the same
+// signature (lib/posthog-geo-bots.js isPosthogBotFingerprint).
+const BOT_FINGERPRINTS = [
+  { os: 'Linux', browser: 'Chrome', viewportWidth: 945, since: '2026-12-12' },
+  // Found by the same check over Nov 22-Dec 21 2026: 357 and 182 visits, all one page, all new people.
+  { os: 'Windows', browser: 'Chrome', viewportWidth: 1904, since: '2026-11' },
+  { os: 'Linux', browser: 'Chrome', viewportWidth: 1366, since: '2026-11' },
+];
+const fingerprintClause = (f) => `(JSONExtractString(properties,'$os') = '${f.os}' AND JSONExtractString(properties,'$browser') = '${f.browser}' AND JSONExtractInt(properties,'$viewport_width') = ${Number(f.viewportWidth)})`;
+/**
+ * The lens, plus any bot fingerprints a caller detected this run (the Monday
+ * email detects them each week: lib/posthog-geo-bots.js detectBotFingerprints),
+ * so a new crawler drops out without anyone editing BOT_FINGERPRINTS first.
+ */
+function realUsersWhere(extraFingerprints = []) {
+  const seen = new Set();
+  const all = [...BOT_FINGERPRINTS, ...extraFingerprints].filter((f) => {
+    const k = `${f.os}|${f.browser}|${f.viewportWidth}`;
+    if (!/^[A-Za-z0-9 ._-]+$/.test(`${f.os}${f.browser}`) || !Number.isFinite(Number(f.viewportWidth)) || seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  return `
   (JSONExtractString(properties,'$geoip_country_code') NOT IN ('SG','CN','VN','HK')
    OR JSONExtractString(properties,'$geoip_country_code') = '')
-  AND coalesce(JSONExtractString(properties,'is_owner'),'') != 'true'`;
+  AND coalesce(JSONExtractString(properties,'is_owner'),'') != 'true'
+  AND NOT (${all.map(fingerprintClause).join(' OR ')})`;
+}
+const REAL_USERS_WHERE = realUsersWhere();
 
 async function authCheck() {
   const res = await fetch(`${API_BASE}/api/projects/${PROJECT_ID}/`, {
@@ -267,6 +305,9 @@ async function getPromoClicks() {
 }
 
 module.exports = {
+  looksCutOff,
+  BOT_FINGERPRINTS,
+  realUsersWhere,
   phQuery,
   phQueryFull,
   REAL_USERS_WHERE,

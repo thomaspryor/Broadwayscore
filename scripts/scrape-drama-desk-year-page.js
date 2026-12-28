@@ -16,9 +16,9 @@
  *   node scripts/scrape-drama-desk-year-page.js --years=2024,2025,2026 --write
  */
 
-const { runYearPageScraper } = require('./lib/year-page-precursor');
+const { runYearPageScraper, yearsThroughNow } = require('./lib/year-page-precursor');
 
-const DEFAULT_YEARS = [2024, 2025, 2026];
+const DEFAULT_YEARS = yearsThroughNow(2024);
 const WRITE = process.argv.includes('--write');
 const FORCE = process.argv.includes('--force');
 const YEAR_ARG = process.argv.find((a) => a.startsWith('--year='));
@@ -48,7 +48,7 @@ runYearPageScraper({
   pageTitleFn,
   years: YEARS,
   sectionHeadings: /==\s*(?:Winners and nominees|Awards and nominations|Nominations and winners)\s*==/i,
-  categoryPrefixRe: /(?:Outstanding|Special|Ensemble|Sam Norkin)/i,
+  categoryPrefixRe: /(?:Outstanding|Unique|Special|Ensemble|Sam Norkin)/i,
   minCategoriesPerYear: 15,
   write: WRITE,
   force: FORCE,

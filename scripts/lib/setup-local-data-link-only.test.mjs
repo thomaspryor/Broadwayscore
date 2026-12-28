@@ -78,3 +78,18 @@ test('link-only refreshes a clean depth-1 (cloud-style) clone, where ff-only can
   assert.equal(git(f.clone, 'rev-parse', 'HEAD'), tip, out.stdout.slice(-500));
   assert.doesNotMatch(out.stdout, /STALE:/);
 });
+
+// BRO-10054: multi-repo cloud sessions attach the data repo beside the main checkout, not in HOME.
+test('link-only uses the attached clone beside the main checkout when HOME has none', (t) => {
+  const f = fixture(t);
+  const attached = path.join(f.tmp, 'broadway-scorecard-data');
+  fs.renameSync(f.clone, attached);
+  const proj = projectCopy(f.tmp);
+  git(proj, 'init', '-q');
+  const out = spawnSync('bash', [path.join(proj, 'scripts/setup-local-data.sh'), '--link-only'], {
+    cwd: proj, env: { ...process.env, HOME: f.home, REVIEW_TEXTS_TOKEN: '', GH_TOKEN: '' }, encoding: 'utf8', timeout: 120000,
+  });
+  assert.match(out.stdout, /using the attached clone/, out.stdout.slice(-600));
+  assert.equal(fs.realpathSync(f.clone), fs.realpathSync(attached));
+  assert.ok(fs.existsSync(path.join(proj, 'data', 'shows.json')), 'core data linked into the project');
+});

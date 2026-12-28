@@ -30,6 +30,56 @@ test('a job with a full checkout is not checked, and the marker exempts a job', 
   assert.deepEqual([...findSparseCheckoutMissingDeps(marked, ROOT)], []);
 });
 
+// BRO-9983: a full checkout on another branch cannot satisfy this one.
+const sparseIf = "inputs.wait_for_run == '' && steps.gate-files.outputs.paths == 'scripts'";
+const fullIf = "inputs.wait_for_run == '' && steps.gate-files.outputs.paths != 'scripts'";
+const variant = (condition, paths = '') =>
+  `      - ${condition ? `if: ${condition}\n        ` : ''}uses: actions/checkout@abc\n` +
+  (paths ? `        with:\n          sparse-checkout: |\n${paths.split(' ').map(p => '            ' + p).join('\n')}\n` : '');
+const audit = (...steps) => findSparseCheckoutMissingDeps(
+  'jobs:\n  gate:\n    steps:\n' + steps.join('') + '      - run: node scripts/linear-reclaim-abandoned.js\n', ROOT);
+
+test('an unconditional full root checkout keeps the exemption, even with a notification checkout', () => {
+  const hits = audit(variant('') + '        env:\n          if: nested\n', variant('failure()', '.github/actions'));
+  assert.equal(hits.sparseJobs, 0);
+  assert.equal(hits.length, 0);
+  assert.equal(audit(variant(fullIf)).sparseJobs, 0);
+});
+
+test('a conditional full checkout cannot cover an incomplete sparse branch in either order', () => {
+  const sparse = variant(sparseIf, 'scripts');
+  const full = variant(fullIf);
+  const extraSpace = full.replace('- if:', '-  name: Other branch\n         if:').replace('        uses:', '         uses:');
+  for (const pair of [[sparse, full], [full, sparse], [sparse, full.replace('- if:', "- 'if':")],
+    [sparse, full.replace('- if:', '- name: Other branch\n        "if":')], [sparse, extraSpace]]) {
+    const hits = audit(...pair);
+    assert.equal(hits.sparseJobs, 1);
+    assert.equal(hits.length, 1);
+    assert.ok(hits[0].missing.includes('src/lib/owner-decision-chat-link.js'));
+  }
+  const complete = audit(full, variant(sparseIf, 'scripts src/lib'));
+  assert.equal(complete.sparseJobs, 1);
+  assert.equal(complete.length, 0);
+});
+
+test('two sparse variants must each supply the graph, counting the job and each missing file once', () => {
+  const left = variant(sparseIf, 'scripts');
+  const right = variant(fullIf, 'src/lib');
+  for (const pair of [[left, right], [right, left]]) {
+    const hits = audit(...pair);
+    assert.equal(hits.sparseJobs, 1);
+    assert.equal(hits.length, 1);
+    assert.ok(hits[0].missing.includes('scripts/linear-reclaim-abandoned.js'));
+    assert.ok(hits[0].missing.includes('src/lib/owner-decision-chat-link.js'));
+  }
+  const shared = audit(left, variant(fullIf, 'scripts'));
+  assert.equal(shared.sparseJobs, 1);
+  assert.equal(shared[0].missing.filter(f => f === 'src/lib/owner-decision-chat-link.js').length, 1);
+  const ok = audit(variant(sparseIf, 'scripts src/lib'), variant(fullIf, 'scripts src/lib'));
+  assert.equal(ok.sparseJobs, 1);
+  assert.equal(ok.length, 0);
+});
+
 test('every sparse workflow job holds the code its scripts load', () => {
   const dir = path.join(ROOT, '.github', 'workflows');
   const offenders = [];

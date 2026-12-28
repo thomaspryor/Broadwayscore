@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const {
   isScheduledWorkflow, parseExemptList, findUncoveredScheduled, findStaleExempt,
   parseExemptEntries, findUnjustifiedExempt, findFalseDigestClaims, findDigestDrift,
-  worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
+  worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict, consecutiveFailureVerdict, recoveredSince, neverFinishesVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
 } = require('./cron-coverage.js');
 const { DIGEST_CRONS, DIGEST_ONLY } = require('./health-digest-crons.js');
 const fs = require('node:fs');
@@ -213,6 +213,42 @@ test('consecutiveFailureVerdict: 3 finished scheduled failures in a row is dead 
   assert.equal(consecutiveFailureVerdict([]).failing, false);
 });
 
+test('recoveredSince: a green re-run after the last scheduled failure clears it, until the next one (BRO-9840)', () => {
+  const r = (conclusion, at) => ({ conclusion, createdAt: at });
+  const recovered = (list, failedAt) => recoveredSince(() => JSON.stringify(list), failedAt);
+  // The Stage round-ups: scheduled failure Dec 22, two red re-runs, then green on Dec 24.
+  const runs = [r('success', '2026-12-24T03:15:34Z'), r('failure', '2026-12-24T02:52:47Z'), r('failure', '2026-12-24T01:59:33Z')];
+  assert.equal(recovered(runs, '2026-12-22T14:44:42Z'), true);
+  assert.equal(recovered(runs, '2026-12-29T07:00:00Z'), false, 'a newer scheduled failure counts again');
+  assert.equal(recovered(runs.slice(1), '2026-12-22T14:44:42Z'), false);
+  assert.equal(recovered([r('failure', '2026-12-24T04:00:00Z'), ...runs], '2026-12-22T14:44:42Z'), false, 'the newest re-run decides');
+  assert.equal(recovered([r('cancelled', '2026-12-24T05:00:00Z'), r(null, '2026-12-24T06:00:00Z'), ...runs], '2026-12-22T14:44:42Z'), true);
+  assert.equal(recovered([], '2026-12-22T14:44:42Z'), false);
+  assert.equal(recovered(runs, null), false);
+  // A lookup that throws or returns junk keeps the job listed.
+  assert.equal(recoveredSince(() => { throw new Error('HTTP 403'); }, '2026-12-22T14:44:42Z'), false);
+  assert.equal(recoveredSince(() => 'rate limited', '2026-12-22T14:44:42Z'), false);
+  assert.equal(recoveredSince(() => '', '2026-12-22T14:44:42Z'), false);
+});
+
+test('neverFinishesVerdict: a job cut off on every run is reported (BRO-9840)', () => {
+  const runs = (...c) => c.map((conclusion, i) => ({ conclusion, createdAt: `2026-12-${String(20 - i).padStart(2, '0')}T14:00:00Z` }));
+  // audit-cross-production-weekly.yml and detect-revivals-ibdb.yml as they stood on Dec 24.
+  const cross = runs('cancelled', 'cancelled', 'cancelled', 'cancelled', 'cancelled');
+  assert.equal(consecutiveFailureVerdict(cross, 2).failing, false, 'the older check cannot see it');
+  assert.deepEqual(neverFinishesVerdict(cross), { failing: true, streak: 5, lastFailureAt: '2026-12-20T14:00:00Z' });
+  assert.equal(neverFinishesVerdict(runs('failure', 'cancelled', 'cancelled')).failing, true);
+  // One success, too few runs, a kill switch, and plain failures (the older check's job) are not this.
+  assert.equal(neverFinishesVerdict(runs('cancelled', 'cancelled', 'success', 'cancelled')).failing, false);
+  assert.equal(neverFinishesVerdict(runs('cancelled', 'cancelled')).failing, false);
+  assert.equal(neverFinishesVerdict(runs('skipped', 'skipped', 'skipped', 'skipped')).failing, false);
+  assert.equal(neverFinishesVerdict(runs('failure', 'failure', 'failure')).failing, false);
+  assert.equal(neverFinishesVerdict([]).failing, false);
+  // A run still going is not a result; a frequent job (n = 5) with one success in the window is healthy.
+  assert.equal(neverFinishesVerdict([{ conclusion: null, createdAt: '2026-12-21T14:00:00Z' }, ...runs('cancelled', 'timed_out', 'cancelled')]).failing, true);
+  assert.equal(neverFinishesVerdict(runs('cancelled', 'cancelled', 'cancelled', 'cancelled', 'success'), 5).failing, false);
+});
+
 test('failureStreakThreshold: weekly crons go dead after 2 red runs, daily after 3 (BRO-8269)', () => {
   assert.equal(failureStreakThreshold(['7 14 * * 1']), 2); // Broadway Journal sweep, Mondays
   assert.equal(failureStreakThreshold(['0 12 1 * *']), 2); // monthly
@@ -264,4 +300,6 @@ test('checkScheduledFailureStreak (BRO-8432): state lookup is lazy (only for red
   assert.ok(lookup > fn.indexOf('if (v.failing) {'), 'state lookup must sit inside the failing branch, not run for every workflow');
   assert.ok(!fn.includes('[...paths.keys()]'), 'no up-front sweep over every scheduled workflow');
   assert.match(fn, /disabled on purpose, skipped/);
+  assert.ok(fn.indexOf('v = unfinished') > 0 && fn.indexOf('v = unfinished') < fn.indexOf('if (v.failing) {'), 'a job that never finishes goes through the same listing (BRO-9840)');
+  assert.ok(fn.indexOf('recoveredSince(dispatched') > lookup && fn.indexOf('recoveredSince(dispatched') < fn.indexOf('failing.push('), 'a repaired job is cleared before it is listed (BRO-9840)');
 });

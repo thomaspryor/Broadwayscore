@@ -30,10 +30,26 @@ const CEREMONY_KEYS = [
   'obie', 'lortel', 'oba', 'criticsCircle', 'eveningStandard', 'whatsOnStage', 'olivier',
 ];
 
-// ceremonyKey -> [[matcher (RegExp on the raw string), canonicalString], ...]
+/**
+ * Raise when a rule below or in tony-gaps.js changes what awards.json should hold. The
+ * enricher stamps it on the file (_meta.awardRules), and the data gates judge only a file
+ * stamped with it: a landing is tested against data the old rules made (BRO-10106).
+ */
+const AWARD_RULES_VERSION = 2;
+/** Whether awards.json was written by the current rules. */
+const madeByCurrentRules = (awardsJson) => awardsJson?._meta?.awardRules === AWARD_RULES_VERSION;
+
+// ceremonyKey -> [[matcher (RegExp on the raw string), canonicalString], ...]; $1 is the matcher's first group
 // First match wins. Matchers are anchored, case-insensitive.
+// A second name left beside the first scored the award twice: Wicked, The Lion King,
+// Hamilton, Six and Moulin Rouge! each had several (BRO-10106).
 const CANONICAL_RULES = {
+  // Wikipedia splits this award's years over two pages that overlap.
+  olivier: [[/^best set designer$/i, 'Best Set Design']],
   dramadesk: [
+    [/^outstanding set design( of a (?:play|musical))?$/i, 'Outstanding Scenic Design$1'],
+    [/^(outstanding (?:costume|lighting|scenic|sound|projection) design) (?:for|in) a (play|musical)$/i, '$1 of a $2'],
+    [/^outstanding puppet design$/i, 'Outstanding Puppetry'],
     [/^outstanding direction of a musical$/i, 'Outstanding Director of a Musical'],
     [/^outstanding direction of a play$/i, 'Outstanding Director of a Play'],
     [/^outstanding director of musical$/i, 'Outstanding Director of a Musical'],
@@ -45,10 +61,17 @@ const CANONICAL_RULES = {
     [/^outstanding director of musical$/i, 'Outstanding Director of a Musical'],
     [/^outstanding director of play$/i, 'Outstanding Director of a Play'],
     [/^outstanding book of a musical \(broadway or off-broadway\)$/i, 'Outstanding Book of a Musical'],
+    [/^outstanding set design$/i, 'Outstanding Scenic Design'],
+    [/^outstanding broadway (play|musical)$/i, 'Outstanding New Broadway $1'],
+    [/^outstanding musical revival$/i, 'Outstanding Revival of a Musical'],
+    [/^outstanding choreographer$/i, 'Outstanding Choreography'],
+    [/^outstanding score( \(broadway or off-broadway\))?$/i, 'Outstanding New Score'],
+    [/^john gassner award \(new american play\)$/i, 'John Gassner Award'],
     [/^outstanding new score \(broadway or off-broadway\)$/i, 'Outstanding New Score'],
   ],
   dramaLeague: [
     [/^distinguished performance$/i, 'Distinguished Performance Award'],
+    [/^(?:distinguished|outstanding) production of a (?:broadway or off-broadway )?(play|musical)$/i, 'Outstanding Production of a $1'],
   ],
 };
 
@@ -58,7 +81,7 @@ function canonicalizeAwardCategory(ceremonyKey, category) {
   const rules = CANONICAL_RULES[ceremonyKey];
   if (!rules) return category;
   for (const [pat, canon] of rules) {
-    if (pat.test(category)) return canon;
+    if (pat.test(category)) return category.replace(pat, canon);
   }
   return category;
 }
@@ -184,6 +207,8 @@ function findSynonymDuplicates(shows) {
 }
 
 module.exports = {
+  AWARD_RULES_VERSION,
+  madeByCurrentRules,
   CEREMONY_KEYS,
   CANONICAL_RULES,
   canonicalizeAwardCategory,

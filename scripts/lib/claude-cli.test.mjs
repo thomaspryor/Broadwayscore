@@ -84,6 +84,7 @@ test('resolvePassAuth: fails closed when stored login is down and the key is abs
 //    keys into a LOCAL object and never writes process.env.
 // ---------------------------------------------------------------------------
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { strippedEnv, resolveAuthEnv, AUTH_KEYS } from './claude-cli.js';
@@ -184,6 +185,42 @@ test('resolveAuthEnv returns only auth keys and leaves process.env alone', () =>
   const got = resolveAuthEnv();
   for (const k of Object.keys(got)) assert.ok(AUTH_KEYS.includes(k), `unexpected key ${k}`);
   assert.deepEqual(Object.keys(process.env).sort(), Object.keys(before).sort());
+});
+
+// BRO-9927: a dispatcher started before the key was replaced must not hand the
+// old one to new jobs. Booleans, not assert.equal, so a failure never prints a key.
+function withAuthVars(vars, fn) {
+  const names = ['GITHUB_ACTIONS', ...AUTH_KEYS];
+  const saved = Object.fromEntries(names.map((k) => [k, process.env[k]]));
+  try {
+    for (const k of names) { if (vars[k] === undefined) delete process.env[k]; else process.env[k] = vars[k]; }
+    return fn();
+  } finally {
+    for (const k of names) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
+  }
+}
+
+test('resolveAuthEnv: the saved OAuth key beats a stale inherited one, the API key rule is unchanged', () => {
+  const dir = tmpEnv('ANTHROPIC_API_KEY=api-saved\nCLAUDE_CODE_OAUTH_TOKEN=tok-new\n');
+  const got = withAuthVars({ CLAUDE_CODE_OAUTH_TOKEN: 'tok-old', ANTHROPIC_API_KEY: 'api-env' }, () => resolveAuthEnv(dir));
+  assert.ok(got.CLAUDE_CODE_OAUTH_TOKEN === 'tok-new', 'a replaced key must reach jobs started by an older process');
+  assert.ok(!('ANTHROPIC_API_KEY' in got), 'an inherited API key still wins');
+});
+
+test('resolveAuthEnv: an injected secret wins in GitHub Actions; no .env leaves the inherited key alone', () => {
+  const dir = tmpEnv('CLAUDE_CODE_OAUTH_TOKEN=tok-saved\n');
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-cli-noenv-'));
+  const inherited = { CLAUDE_CODE_OAUTH_TOKEN: 'tok-injected', ANTHROPIC_API_KEY: 'api-env' };
+  assert.deepEqual(Object.keys(withAuthVars({ ...inherited, GITHUB_ACTIONS: 'true' }, () => resolveAuthEnv(dir))), []);
+  assert.deepEqual(Object.keys(withAuthVars(inherited, () => resolveAuthEnv(empty))), []);
+});
+
+test('strippedEnv: a job spawned by a process holding the old key gets the saved one', () => {
+  const dir = tmpEnv('CLAUDE_CODE_OAUTH_TOKEN=tok-new\n');
+  const env = { ...process.env, BSC_REPO_ROOT: dir, CLAUDE_CODE_OAUTH_TOKEN: 'tok-old', ANTHROPIC_API_KEY: 'api-fake' };
+  delete env.GITHUB_ACTIONS;
+  const code = `process.exit(require(${JSON.stringify(_require.resolve('./claude-cli.js'))}).strippedEnv().CLAUDE_CODE_OAUTH_TOKEN === 'tok-new' ? 0 : 9)`;
+  assert.equal(spawnSync(process.execPath, ['-e', code], { env }).status, 0);
 });
 
 // ---------------------------------------------------------------------------

@@ -18,6 +18,7 @@ const { parseRuntimeMinutes } = require('./lib/parse-runtime');
 const { isPublishedShowFile } = require('./lib/markets');
 const { versionedImagePath } = require('./lib/versioned-image-path');
 const { effectiveShowStatus } = require('./lib/effective-status');
+const { getClosingExtensionCount } = require('../src/lib/closing-extensions');
 
 const dataDir = path.join(__dirname, '../data');
 const outputDir = path.join(__dirname, '../public/data');
@@ -56,7 +57,7 @@ const lookup = relevantShows.map(show => {
   if (show.openingDate) entry.od = show.openingDate;
   if (show.closingDate) entry.cd = show.closingDate;
   // BRO-7252: extension count so My Shows can read "Extended through" instead of "Closes".
-  const ceN = Math.max(Array.isArray(show.closingExtensions) ? show.closingExtensions.length : 0, Number.isInteger(show.closingExtensionCount) ? show.closingExtensionCount : 0);
+  const ceN = getClosingExtensionCount(show);
   if (ceN > 0) entry.ce = ceN;
   // Bookability signals for watchlist labels (owner, 2026-07-20): previews
   // start date + a tickets-on-sale bit for not-yet-open shows with links.

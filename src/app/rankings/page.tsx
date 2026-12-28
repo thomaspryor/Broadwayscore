@@ -5,6 +5,7 @@ import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
 import { BROWSE_PAGES } from '@/config/browse-pages';
 import { featureFlags } from '@/config/feature-flags';
 import TicketGlyph from '@/components/TicketGlyph';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Find the Best Broadway Shows - Rankings & Lists',
@@ -179,7 +180,7 @@ export default function RankingsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, faqSchema]) }}
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">

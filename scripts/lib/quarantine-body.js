@@ -72,6 +72,25 @@ const MIN_RESTORE_CHARS = 200;
 const LONGER_RATIO = 1.5;
 
 /**
+ * Was this body set aside only because it reviews another run than the page it sat on, and has the review since moved
+ * to a run's own page? Then the move released it (BRO-10035: 129 reviews arrived on the right page with their text
+ * still parked, so 12 pages stayed empty). The body must name the show, so a page that was never this review stays out.
+ */
+const PARKED_FOR_ANOTHER_REASON = new Set(['url_content_mismatch', 'wrong_content', 'wrong_page_served', 'scraper_garbage', 'non_review', 'url_dead']);
+function movedToItsOwnRun(data) {
+  if (!data || !data.reroutedFrom || !data.reroutedAt || data.tierReason !== 'Wrong production') return false;
+  if (data.wrongProduction === true || (data.contentVerification && data.contentVerification.wrongProduction === true)) return false;
+  if (PARKED_FOR_ANOTHER_REASON.has(data.incompleteReason)) return false;
+  const { foldDiacritics } = require('./url-slug');
+  // Whole words: "Act" must not match "actor". Apostrophes and dots go, so "Who's" and "Whos" agree.
+  const key = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/&/g, ' and ').replace(/['’‘.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const title = String(data.showTitle || '');
+  const short = key(title.split(/[:(]/)[0]);
+  const needle = short.length >= 3 ? short : key(title);
+  return !!needle && ` ${key(data.wrongFullText)} `.includes(` ${needle} `);
+}
+
+/**
  * Should the quarantined body go back into fullText?
  * Only after an EXPLICIT release (human clear or override; script auto-clears
  * do not count: the dateless-revival release put a 2025 London Much Ado review
@@ -87,6 +106,11 @@ function releasedBodyRestoreVerdict(data, deps) {
   const parked = typeof data.wrongFullText === 'string' ? data.wrongFullText : '';
   if (parked.trim().length < MIN_RESTORE_CHARS) return { ok: false, reason: 'no quarantined body' };
   if (data._locked === true) return { ok: false, reason: '_locked' };
+  // The junk-page vote (BRO-10085) parked a page that was never this review and scored the listing's quote instead.
+  if (data.junkPageSetAside && (!data.junkPageSetAside.textHash
+    || data.junkPageSetAside.textHash === require('./junk-page-settlement').textHash(parked))) {
+    return { ok: false, reason: 'quarantined as a junk page by model vote' };
+  }
   for (const f of ['wrongProduction', 'wrongShow', 'isNonReview', 'showNotMentioned']) {
     if (data[f] === true) return { ok: false, reason: `still excluded (${f})` };
   }
@@ -122,7 +146,8 @@ function releasedBodyRestoreVerdict(data, deps) {
   if (data.wrongArticle === true) return { ok: false, reason: 'still excluded (wrongArticle)' };
   if (data.contentVerification && data.contentVerification.wrongArticle === true && !(humanSaysReview && articleCleared)) return { ok: false, reason: 'contentVerification says wrong article' };
   const released = data.wrongProductionManualClear === true || data.wrongProductionOverride === true
-    || data.wrongShowManualClear === true || data.humanReviewedWrongProduction === false || humanSaysReview;
+    || data.wrongShowManualClear === true || data.humanReviewedWrongProduction === false || humanSaysReview
+    || movedToItsOwnRun(data);
   if (!released) return { ok: false, reason: 'no explicit human/override release' };
   if (deps.isGarbage(parked)) return { ok: false, reason: 'quarantined body is garbage' };
   const live = typeof data.fullText === 'string' ? data.fullText : '';
@@ -159,4 +184,17 @@ function restoreReleasedBody(data, classifyContentTier, nowIso) {
   return data;
 }
 
-module.exports = { countWords, quarantineBody, describeTextState, releasedBodyRestoreVerdict, restoreReleasedBody };
+/** For scripts that move a review to its own run's page: put its parked body back if the move released it. */
+function restoreBodyAfterMove(data, nowIso) {
+  if (!movedToItsOwnRun(data) || !releasedBodyRestoreVerdict(data, restoreDeps()).ok) return false;
+  restoreReleasedBody(data, require('./content-quality').classifyContentTier, nowIso);
+  return true;
+}
+
+function restoreDeps() {
+  const { isGarbageContent } = require('./content-quality');
+  const { textsShareVerbatimPassage } = require('./review-text-identity');
+  return { isGarbage: (t) => isGarbageContent(t).isGarbage, sameArticle: (a, b) => textsShareVerbatimPassage(a, b) };
+}
+
+module.exports = { countWords, quarantineBody, describeTextState, movedToItsOwnRun, releasedBodyRestoreVerdict, restoreReleasedBody, restoreBodyAfterMove, restoreDeps };

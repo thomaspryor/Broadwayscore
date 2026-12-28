@@ -59,6 +59,7 @@ const MARKET_LABELS = {
  * is stamped wrongProduction. Card #1405 (Game of Thrones: The Mad King, RSC).
  */
 const MARKET_LABEL_REGIONAL_UK = 'Regional (UK, outside London)';
+const MARKET_LABEL_UK_TOUR = 'UK Tour';
 
 /** Label for a regional production at an Australian house (BRO-8389 pilot). */
 const MARKET_LABEL_REGIONAL_AU = 'Regional (Australia, outside Broadway and the West End)';
@@ -112,6 +113,20 @@ function getRegionalCountry(venue) {
  * scripts/lib/aggregator-candidate-extract.js and src/lib/market-utils.ts read,
  * so a venue added there is picked up here with no second edit.
  */
+// "Curve, Leicester (UK Tour)" (BRO-10023): same pattern as src/lib/market-utils.ts.
+const UK_TOUR_VENUE = /\(UK(?: and Ireland)? Tour\)\s*$/i;
+/**
+ * True for a UK tour, which is filed as `regional` at the first theatre it played (BRO-10023).
+ * Its reviews come from every stop, so anything that compares a review's theatre or the word
+ * "tour" with the show must ask this first.
+ */
+function isUkTourVenue(venue) {
+  return typeof venue === 'string' && UK_TOUR_VENUE.test(venue);
+}
+/** "3Olympia Theatre, Dublin (UK and Ireland Tour)" -> "3Olympia Theatre, Dublin". */
+function stripUkTourSuffix(venue) {
+  return typeof venue === 'string' ? venue.replace(UK_TOUR_VENUE, '').trim() : venue;
+}
 let _ukRegionalVenues = null;
 let _ukRegionalVenuesWarned = false;
 function ukRegionalVenueMatches() {
@@ -163,6 +178,7 @@ function isUkRegionalVenue(venue) {
   if (typeof venue !== 'string') return false;
   const v = venue.trim().toLowerCase();
   if (!v) return false;
+  if (isUkTourVenue(v)) return true;
   return ukRegionalVenueMatches().some((m) => v.includes(m));
 }
 
@@ -193,6 +209,7 @@ const NON_METRO_MARKETS = new Set(['regional']);
 function getMarketLabel(market, venue) {
   if (market === null || market === undefined || market === '') return MARKET_LABELS.broadway;
   const key = String(market).trim().toLowerCase();
+  if (key === 'regional' && isUkTourVenue(venue)) return MARKET_LABEL_UK_TOUR;
   if (key === 'regional' && isUkRegionalVenue(venue)) return MARKET_LABEL_REGIONAL_UK;
   if (key === 'regional' && isAuRegionalVenue(venue)) return MARKET_LABEL_REGIONAL_AU;
   if (Object.prototype.hasOwnProperty.call(MARKET_LABELS, key)) return MARKET_LABELS[key];
@@ -222,6 +239,20 @@ function isNonMetroMarket(market) {
  * @returns {string}
  */
 function getRegionalPromptContext(venue) {
+  // Without this the scorer refused a New Wimbledon review of the Girl from the North Country
+  // tour because the tour is filed at its first stop, Dublin (BRO-10023).
+  if (isUkTourVenue(venue)) {
+    return [
+      'NOTE: This is a UK TOUR (UK and Ireland): one touring production playing one town after another.',
+      `It is filed under a theatre it played early on (${stripUkTourSuffix(venue) || 'not named'}), but a review`,
+      'of ANY stop (any town, any theatre in the UK or Ireland, London theatres on the tour included) IS a review of THIS production and is valid.',
+      'Mentions of an earlier West End or Broadway run, its cast or its awards are normal background, not evidence',
+      'of a mismatch. Mark wrong_production when the performance the critic saw was NOT a stop of this tour:',
+      'a West End or Broadway sit-down run (the critic saw it at its London or New York home, not on tour), a US or',
+      'other overseas production, a different UK tour of the same title (another year or another company), or a separate',
+      'regional, amateur or school staging.',
+    ].join(' ');
+  }
   const where = venue ? ` (${venue})` : '';
   // The country half of this sentence is load-bearing. Telling the model an RSC
   // Stratford-upon-Avon production is "a US theater outside New York" hands it a
@@ -315,6 +346,8 @@ module.exports = {
   getTourPromptContext,
   MARKET_LABELS,
   MARKET_LABEL_REGIONAL_UK,
+  isUkTourVenue,
+  stripUkTourSuffix,
   MARKET_LABEL_REGIONAL_AU,
   isAuRegionalVenue,
   getRegionalCountry,

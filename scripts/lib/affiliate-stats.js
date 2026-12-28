@@ -213,6 +213,17 @@ async function fetchImpactCommissionRange(start, end, opts = {}) {
 }
 
 /**
+ * Raw Impact actions for ONE explicit range under IMPACT_MAX_DAYS (the Monday email's weekly
+ * ticket-sales series, BRO-9736). Throws on missing credentials or API error.
+ */
+async function fetchImpactActionsRange(start, end, opts = {}) {
+  if ((end.getTime() - start.getTime()) / DAY_MS > IMPACT_MAX_DAYS) throw new Error(`Impact range exceeds ${IMPACT_MAX_DAYS} days`);
+  const result = await fetchImpact(start, end, opts);
+  if (result.skipped) throw new Error(`Impact actions fetch skipped: ${result.reason}`);
+  return result.actions;
+}
+
+/**
  * Raw Impact actions for a trailing window (monitor/report-grade: throws on
  * missing credentials). One fetch serves payout-anomaly checks, outlier
  * annotations AND the WoW/baseline maths — never two calls whose partial
@@ -832,6 +843,7 @@ module.exports = {
   // Monitor-grade fetchers (throw on missing credentials — affiliate hardening 2026-08-03)
   fetchImpactDaily,
   fetchImpactActionsWindow,
+  fetchImpactActionsRange,
   fetchImpactCommissionRange,
   fetchPosthogDailyClicks,
   // Exported for testing / advanced callers

@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-9713",
+  "planId": "af521705-4cd3-46aa-809e-709d588a86ec",
+  "status": "partial",
+  "createdAt": "2026-12-21T12:59:36.213Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Restore the verified Galileo review suppressed by a duplicate pointer to a listing page",
+    "steps": [
+      "galileo-2026/talkinbroadway--unknown.json: duplicateClearReason",
+      "galileo-2026/talkinbroadway--unknown.json: duplicateOf"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "galileo-2026/talkinbroadway--unknown.json",
+        "field": "duplicateClearReason",
+        "oldValue": "auto-cleared at write: url changed https://www.talkinbroadway.com/page/world/index.html → https://www.talkinbroadway.com/page/world/Galileo.html",
+        "newValue": "BRO-9713: verified review permalink points to a listing-page record",
+        "description": "galileo-2026/talkinbroadway--unknown.json: duplicateClearReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "galileo-2026/talkinbroadway--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": "talkinbroadway--howard-miller.json",
+        "newValue": null,
+        "description": "galileo-2026/talkinbroadway--unknown.json: duplicateOf"
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T18:15:58.455Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "galileo-2026/talkinbroadway--unknown.json duplicateClearReason: write guard kept \"auto-cleared at write: URL https://www.talkinbroadway.com/page/world/Galileo.html no longer matches sibling talkinbroadway--howard-miller.json URL https://www.talkinbroadway.com/page/world/index.html\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "duplicateOf: current value doesn't match expected (data changed since plan was created)"
+    }
+  ],
+  "executedIn": "ci"
+}

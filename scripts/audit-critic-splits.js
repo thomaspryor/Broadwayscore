@@ -8,8 +8,8 @@
  *
  *   node scripts/audit-critic-splits.js            # report
  *   node scripts/audit-critic-splits.js --json     # machine-readable
- *   node scripts/audit-critic-splits.js --strict   # exit 1 on a merge/review pair
- *                                                  # that is not in the baseline
+ *   node scripts/audit-critic-splits.js --strict   # exit 1 on a new merge pair, or on a
+ *                                                  # pile-up of unvoted review pairs
  *   node scripts/audit-critic-splits.js --update-baseline
  *
  * Pairs a human confirmed are different people live in
@@ -24,12 +24,13 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { criticProfileKey } = require('./lib/url-slug');
 const { classifyVariantPair, foldTokens } = require('./lib/critic-variant-match');
-const { newSplitPairs } = require('./lib/critic-split-resolution');
+const { newSplitPairs, triageSplitPairs } = require('./lib/critic-split-resolution');
 
 const ROOT = path.join(__dirname, '..');
 const REVIEWS = path.join(ROOT, 'data', 'reviews.json');
 const DISTINCT = path.join(ROOT, 'data', 'audit', 'critic-distinct-people.json');
 const BASELINE = path.join(ROOT, 'data', 'audit', 'critic-splits-baseline.json');
+const VOTES = path.join(ROOT, 'data', 'audit', 'critic-split-votes.json'); // written by settle-critic-splits.js
 
 function readJson(p, fallback) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fallback; }
@@ -253,9 +254,9 @@ if (require.main === module) {
   }
   console.log(`\n${pairs.filter(p => p.verdict === 'merge').length} merge, ${pairs.filter(p => p.verdict === 'review').length} review`);
   if (argv.includes('--strict')) {
-    const fresh = newSplitPairs(pairs, loadBaseline());
+    const { failing: fresh } = triageSplitPairs(pairs, loadBaseline(), loadVotes(), { lastRunAt: loadLastRunAt() });
     if (fresh.length) {
-      console.error(`\n${fresh.length} NEW split pair(s) not in the baseline:`);
+      console.error(`\n${fresh.length} NEW split pair(s) the self-heal and model vote did not handle:`);
       fresh.forEach(p => console.error(`  ${p.variant.slug} -> ${p.canonical.slug}`));
       process.exit(1);
     }
@@ -267,9 +268,19 @@ function loadBaseline() {
   return new Set((readJson(BASELINE, { pairs: [] }).pairs) || []);
 }
 
+/** The model-vote state per pair key ({ attempts, result, ... }). */
+function loadVotes() {
+  return readJson(VOTES, { pairs: {} }).pairs || {};
+}
+
+/** When the settler last ran (ISO), or null before its first stamped run. */
+function loadLastRunAt() {
+  return readJson(VOTES, {}).lastRunAt || null;
+}
+
 /** The confirmed-different-people allowlist as a Set of "slugA|slugB". */
 function loadDistinct() {
   return new Set((readJson(DISTINCT, { pairs: [] }).pairs) || []);
 }
 
-module.exports = { jointParts, rawJointParts, isJointOf, isPersonShaped, buildPages, findSplitPairs, applyMerges, recordMergeAliases, loadDistinct, loadBaseline, newSplitPairs };
+module.exports = { jointParts, rawJointParts, isJointOf, isPersonShaped, buildPages, findSplitPairs, applyMerges, recordMergeAliases, loadDistinct, loadBaseline, loadVotes, loadLastRunAt, newSplitPairs, triageSplitPairs };

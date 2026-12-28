@@ -1,5 +1,5 @@
 import { extractVenueBoxSectionForShowId } from './venue-box-sections';
-const { getTitleVariants, trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
+const { countTitleMentions, getTitleVariants, trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
 const { scoreTimeColumnSection } = require('../lib/column-section-extract');
 const fs = require('fs');
 const path = require('path');
@@ -136,6 +136,9 @@ export function trimMultiShowText(
   };
 }
 
+// Longer than any single review on file; pages past this are columns or transcripts.
+const SINGLE_REVIEW_MAX_CHARS = 25000;
+
 function trimByHeading(
   fullText: string,
   targetShowTitle: string,
@@ -186,10 +189,26 @@ function trimByHeading(
   if (section.length < 500) {
     return fail;
   }
+  // BRO-9452: a section under 1000 chars is refused by the scorer, which lost whole reviews: "Diana" is
+  // a character in Next to Normal and also a musical, so the NYT review was cut to its 839-char opening.
+  // When the rest of the page keeps naming the target show, this heading is not where its review ends.
+  if (section.length < 1000) {
+    const rest = [...lines.slice(0, startLine), ...lines.slice(endLine)].join('\n').toLowerCase();
+    if (rest.split(targetShowTitle.toLowerCase()).length - 1 >= 2) return fail;
+  }
 
   const sectionLower = section.toLowerCase();
   const hasTitle = titleVariants.some(v => sectionLower.includes(v));
   if (!hasTitle) {
+    return fail;
+  }
+
+  // BRO-10055: a photo caption or credits box naming the show also looks like a heading. Cutting there scored
+  // 1526 of 9033 chars of the NYT Young Frankenstein review. In a real column the rest is about other shows;
+  // an intro or a comparison names this one once or twice. Very long pages (transcripts) keep their cut.
+  const removed = [...lines.slice(0, startLine), ...lines.slice(endLine)].join('\n');
+  const outside = countTitleMentions(removed, titleVariants);
+  if (fullText.length <= SINGLE_REVIEW_MAX_CHARS && outside >= 3 && outside > countTitleMentions(section, titleVariants)) {
     return fail;
   }
 

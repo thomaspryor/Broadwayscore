@@ -60,6 +60,7 @@ function marketShapeProblem(shows, show) {
   // (BRO-9069: cirque-alice-west-end-2026 at the Royal Festival Hall became off-west-end and broke
   // main). Refuse a row whose category would be rewritten, so the id matches where it ends up.
   const settled = settledLondonCategory(show);
+  if (settled.held) return `add-show: "${show.title}" is closed at a West End venue with no closingDate; add the date and category "${settled.held}" with a matching id`;
   if (settled.category !== show.category) return `add-show: category "${show.category}" would be rewritten to "${settled.category}" by validate-data (${settled.reason}); add it as "${settled.category}" with a matching id`;
   if (show.category !== 'tour' && TOUR_ONLY.some(f => show[f] !== undefined)) {
     return `add-show: ${TOUR_ONLY.join('/')} only belong on category "tour"`;
@@ -98,6 +99,7 @@ function marketShapeProblem(shows, show) {
 
 const { findTitleFragmentDupes, findSharedTicketIdentityDupes, findSameRunLeadingTitleDupes } = require('./show-duplicate-detection');
 const { findDuplicateShows, rowsSharingKey } = require('./shows-duplicate-rule');
+const { settledLondonGenre } = require('./genre-classification');
 
 const titleWords = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3);
 
@@ -126,7 +128,7 @@ function newRowDuplicate(shows, show, distinctFrom, { ticketOnly = false } = {})
   return null;
 }
 
-function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
+function applyAddShow(shows, action, { isRetired, root, synopsisSource, retiredEntries } = {}) {
   const show = action && action.show;
   if (!show || typeof show !== 'object') return { ok: false, reason: 'add-show: missing show object' };
   // A Broadway production announced before its theater is booked has no venue yet
@@ -148,6 +150,16 @@ function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
   // A retired id comes back only after an explicit unretire (BRO-5557: promoters re-minted retired rows).
   const retired = typeof isRetired === 'function' ? isRetired(show.id) : require('./retired-show-ids').isRetiredId(show.id);
   if (retired) return { ok: false, reason: `add-show: id "${show.id}" is in the retired-show registry (data/retired-show-ids.json); unretire it first if this is a deliberate re-add` };
+  // BRO-9687: a retired show re-added under a NEW id (cirque-alice-west-end-2026 vs retired cirque-alice-off-west-end-2026)
+  // slipped past the id check. Match on title + venue, folding "X - Southbank Centre" to "X". Opt-out: action.unretireOf equal to the matched id.
+  // venue-write-guard-ok: retired-registry comparison objects, never written to shows.json
+  if (show.title && show.venue) {
+    const rs = require('./retired-show-ids');
+    const fold = (v) => String(v).split(/\s+[-–—]\s+/)[0];
+    const entries = (retiredEntries || rs.loadRetiredIds()).filter(e => e.title && e.venue).map(e => ({ ...e, venue: fold(e.venue) }));
+    const hit = rs.matchesRetired({ title: show.title, venue: fold(show.venue) }, entries);
+    if (hit && hit.matchedBy === 'title+venue' && action.unretireOf !== hit.id) return { ok: false, reason: `add-show: "${show.title}" at "${show.venue}" matches retired show "${hit.id}" (data/retired-show-ids.json); unretire it and rename onto that id instead of minting a new id (a deliberate re-add names it as action.unretireOf)` };
+  }
   if (shows.some(s => s.slug === show.slug)) return { ok: false, reason: `add-show: slug "${show.slug}" already exists` };
   // BRO-9317: a shouted title (BWW listing "THE FULL MONTY") fails validate-data the moment it lands, and that error
   // blocks every workflow that validates before pushing core data. Refuse it here with the test validate-data runs
@@ -220,6 +232,10 @@ function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
     else if (action.inheritReviews === true && isCrossCountryShowPair(added, prior)) run.inheritReviews = true;
     added.priorRuns = [run];
   }
+  // BRO-9843: label a London dance/circus/magic run at intake. Until the next validate-data pass wrote it,
+  // the 2018 and 2022 Tango After Dark pages went live badged "Play".
+  const genre = settledLondonGenre(added);
+  if (genre) added.genre = genre;
   shows.push(added);
   if (from) {
     from.priorRuns = from.priorRuns || [];

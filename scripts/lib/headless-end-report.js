@@ -52,6 +52,9 @@ function buildEndSummary(res) {
   if (res && res.logFile) bits.push(`Log: ${res.logFile}`);
   if (res && res.sessionId) bits.push(`Session: ${res.sessionId}`);
   if (res && res.keptWorktree && res.cwd) bits.push(`Worktree kept for resume: ${res.cwd}`);
+  if (res && res.unlandedNote) bits.push(res.unlandedNote); // BRO-7464: a cloud worker cannot open the Mac path above
+  // job-continuation.js resumes these endings itself, so a second worker must not start beside it.
+  if (res && res.unlandedNote && ['killed-timeout', 'stopped-short', 'stranded'].includes(cls)) bits.push('The Mac may resume this job by itself within 24 hours: check for a newer claim first.');
   bits.push('Check the branch for unmerged work before redoing it.');
   return bits.join('\n');
 }
@@ -65,7 +68,11 @@ async function postEndReportIfMissing(issue, res, sinceMs, linearClient) {
   if (res && (res.stage === 'worktree-error' || res.stage === 'runner-disabled')) return 'skipped';
   try {
     const fresh = (await linearClient.getIssue(issue.identifier)) || issue;
-    if (hasReportSince(fresh, sinceMs)) return 'worker-reported';
+    if (hasReportSince(fresh, sinceMs)) {
+      // The worker's own report cannot know about a branch pushed after it ended (BRO-7464).
+      if (res && res.unlandedNote && !isTerminalStateType(fresh.state && fresh.state.type)) await linearClient.createComment(issue.id, `${MARKER} (work saved).\nJob: ${res.jobId}\n${res.unlandedNote}`);
+      return 'worker-reported';
+    }
     // The worker closed the card itself: a clean exit, nothing to flag.
     const stateType = fresh.state && fresh.state.type;
     const closed = isTerminalStateType(stateType);

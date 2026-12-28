@@ -64,7 +64,19 @@ function cardTitleFontSize(title) {
   const n = String(title || '').trim().length;
   if (n > 90) return 12;
   if (n > 55) return 13;
+  if (n > 40) return 14; // makes room for the closing date under the venue (BRO-9928)
   return 16;
+}
+
+/**
+ * Font size (px) for a card's venue line. A long one ("Emerson Cutler Majestic
+ * Theatre, Boston, MA") wraps to four lines at 320px; with the closing date
+ * under it (BRO-9928) the card passed the 330px mobile gate limit.
+ * @param {string} venue
+ * @returns {number}
+ */
+function cardVenueFontSize(venue) {
+  return String(venue || '').trim().length > 36 ? 12 : 13;
 }
 
 /**
@@ -94,4 +106,4 @@ function showCardHtml({ posterHtml, infoHtml, scoreColHtml, takeHtml = '' }) {
   </table>`;
 }
 
-module.exports = { showCardHtml, cardTitleFontSize, criticsTakeHtml, POSTER_W, POSTER_H, POSTER_COL_W, SCORE_COL_W, SCORE_BADGE };
+module.exports = { showCardHtml, cardTitleFontSize, cardVenueFontSize, criticsTakeHtml, POSTER_W, POSTER_H, POSTER_COL_W, SCORE_COL_W, SCORE_BADGE };

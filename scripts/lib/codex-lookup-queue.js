@@ -116,22 +116,52 @@ async function serveOnce({ dir, transcript, ...opts }) {
   return handled;
 }
 
+// BRO-9921: how the client knows the server is running. It used to ask the kernel about the server's pid, but
+// Codex's workspace-write sandbox is bubblewrap with its own pid namespace: the pid never exists in there, so every
+// look-up of the first week (Dec 18-25 2026) answered "the look-up helper is not running". The server now bumps its
+// ready file's mtime on a timer and the client reads that, which needs nothing but the shared directory.
+const HEARTBEAT_MS = 2_000;
+const HEARTBEAT_STALE_MS = 30_000;
+
 /**
  * Serve until the parent dies, the TTL passes, `stop()` is called or the queue directory is
- * swapped out. Writes READY_FILE first so the client can tell "not running" from "slow".
+ * swapped out. Writes READY_FILE first so the client can tell "not running" from "slow", and keeps
+ * its mtime fresh (the heartbeat) on a timer of its own, so a slow look-up never looks like a dead server.
  */
-async function serve({ dir, transcript, ttlMs, parentPid = process.ppid, pollMs = 150, ...opts }) {
+async function serve({ dir, transcript, ttlMs, parentPid = process.ppid, pollMs = 150, heartbeatMs = HEARTBEAT_MS, ...opts }) {
   const ident = dirIdentity(dir);
   const state = opts.state || { counts: {} };
+  const ready = path.join(dir, READY_FILE);
   writeExclusive(dir, READY_FILE, JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString(), caps: L.CALL_CAPS }));
+  // lutimes: Codex can write this directory, and a link planted under this name must not get its target touched.
+  const beat = setInterval(() => { try { const now = new Date(); fs.lutimesSync(ready, now, now); } catch { /* gone: serveLoop stops on its own */ } }, heartbeatMs);
+  beat.unref();
   try {
     return await serveLoop({ dir, transcript, ttlMs, parentPid, pollMs, ident, state, ...opts });
   } finally {
-    try { fs.unlinkSync(path.join(dir, READY_FILE)); } catch { /* gone */ } // a stopped server never looks running
+    clearInterval(beat);
+    try { fs.unlinkSync(ready); } catch { /* gone */ } // a stopped server never looks running
   }
 }
 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+
+/**
+ * Is a server serving this directory? A fresh heartbeat on a plain ready file says yes from anywhere, a pid
+ * namespace of its own included. The pid check is kept only for a server older than the heartbeat (the runner
+ * starts ROOT's copy, which can lag the worktree's client); it can go once no such runner is left.
+ */
+function serverLive(dir, nowMs = Date.now()) {
+  const p = path.join(dir, READY_FILE);
+  let st;
+  try { st = fs.lstatSync(p); } catch { return false; }
+  if (!st.isFile()) return false;
+  // A beat is at most a few seconds old and never from the future: a far-future mtime (a careless or hostile
+  // `touch` in this Codex-writable directory) must not read as live for ever.
+  const age = nowMs - st.mtimeMs;
+  if (age > -HEARTBEAT_MS && age < HEARTBEAT_STALE_MS) return true;
+  try { const ready = JSON.parse(fs.readFileSync(p, 'utf8')); return !!ready && Number.isInteger(ready.pid) && alive(ready.pid); } catch { return false; }
+}
 
 async function serveLoop({ dir, transcript, ttlMs, parentPid, pollMs, ident, state, ...opts }) {
   const deadline = Date.now() + ttlMs;
@@ -148,11 +178,9 @@ async function serveLoop({ dir, transcript, ttlMs, parentPid, pollMs, ident, sta
 }
 
 /** Client side: send argv, wait for the answer. -> { ok, text, error } or { unavailable: true }. */
-async function ask(dir, argv, { timeoutMs = 100_000, pollMs = 200 } = {}) {
+async function ask(dir, argv, { timeoutMs = 100_000, pollMs = 200, live = serverLive } = {}) {
   if (!dir) return { unavailable: true };
-  let ready = null;
-  try { ready = JSON.parse(fs.readFileSync(path.join(dir, READY_FILE), 'utf8')); } catch { return { unavailable: true }; }
-  if (!ready || !Number.isInteger(ready.pid) || !alive(ready.pid)) return { unavailable: true }; // a server that died left its file
+  if (!live(dir)) return { unavailable: true }; // no ready file, or one a dead server left behind
   const id = newId();
   if (!ID_RE.test(id)) throw new Error('bad id');
   writeExclusive(dir, `req-${id}.json`, JSON.stringify({ argv }));
@@ -164,9 +192,12 @@ async function ask(dir, argv, { timeoutMs = 100_000, pollMs = 200 } = {}) {
       try { fs.unlinkSync(res); } catch { /* ignore */ }
       try { return JSON.parse(text); } catch { return { ok: false, error: 'unreadable answer from the look-up server' }; }
     }
+    // A server that died after taking the request (a crash, a kill) never answers: say so once its
+    // heartbeat is stale, not after the whole timeout. The answer is looked for once more first.
+    if (!live(dir) && !fs.existsSync(res)) return { unavailable: true };
     await new Promise((r) => setTimeout(r, pollMs));
   }
   return { ok: false, error: `no answer from the look-up server in ${Math.round(timeoutMs / 1000)} s` };
 }
 
-module.exports = { READY_FILE, takeRequest, writeExclusive, handleRequest, serveOnce, serve, ask };
+module.exports = { READY_FILE, HEARTBEAT_MS, HEARTBEAT_STALE_MS, takeRequest, writeExclusive, handleRequest, serveOnce, serve, serverLive, ask };

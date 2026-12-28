@@ -4,16 +4,18 @@ import { ComputedShow } from './engine';
 import { isLondonMarket, getMarketCountry, getMarketCurrency, getMarketMinReviews, getMarketLabel } from './venue-classification';
 import { isOperaShow, getOperaHouseSuffix } from './show-market';
 import { getGoldThreshold } from '@/config/score-buckets';
+import { RECOMMENDED_MIN, WORTH_SEEING_MIN, MIXED_MIN } from '../../scripts/lib/score-tiers';
 import { getVisibleTicketLinks } from './ticket-utils';
 import { SOCIAL_ACCOUNTS, type SocialPlatform } from '@/config/branding';
 import { AUTHOR } from '@/config/author';
 import { formatShowDate } from './date-utils';
+import { isPreOpeningStatus } from './pre-opening';
 import { formatClosingLabel, isRepeatedlyExtended } from './closing-label';
 import { shortCity, stopPlace, stopKey, type TourNowNext, type TourStop } from './tour-schedule';
 import { isTourScored, isTourScoreHidden } from './tour-listing';
 import { displaysCriticScore } from './critic-score-display';
 import { getAudienceGrade, getTotalAudienceReviews, hasEnoughAudienceReviews, FULL_CONFIDENCE_AUDIENCE_REVIEWS } from './audience-grade-utils';
-import { getCurrencySymbol, getTierMarket, isAuRegionalShow, getRegionalTitleCity, getRegionalCityLabel } from './market-utils';
+import { isUkTour, getUkTourOpeningHouse, getCurrencySymbol, getTierMarket, isAuRegionalShow, getRegionalTitleCity, getRegionalCityLabel } from './market-utils';
 import type { AudienceBuzzData, ShowLotteryRush } from './data-types';
 
 export const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
@@ -148,6 +150,16 @@ export function generateAuthorPersonSchema() {
   };
 }
 
+/** "the Hamilton UK tour" but "the Car Man UK tour" for The Car Man, never "the The Car Man" (BRO-10023). */
+export function theTitle(title: string, article: 'the' | 'The' = 'the'): string {
+  return `${article} ${title.replace(/^The\s+/i, '')}`;
+}
+
+/** A UK tour in search data is a place, not the one theater it opened at (BRO-10023). */
+function ukTourPlace(country: string) {
+  return { '@type': 'Place', name: 'UK Tour', address: { '@type': 'PostalAddress', addressCountry: country } };
+}
+
 // Parse address string like "226 W 46th St, New York, NY 10036" into PostalAddress.
 // country has no default — every caller must resolve it explicitly. A silent
 // 'US' default let generateTheaterSchema assert a country it never checked
@@ -276,6 +288,8 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
   // A national tour (BRO-4211) has no single theater: "North American Tour" is
   // not a PerformingArtsTheater or a postal address, and no venue presents it.
   const isTour = show.category === 'tour';
+  // A UK tour (BRO-10023) is the same: only the house it opened at is on file.
+  const onTheRoad = isTour || isUkTour(show);
   const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'TheaterEvent',
@@ -285,7 +299,9 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
     inLanguage: 'en',
     // An announced show with no theater yet gets the market stand-in, as the
     // list schema does (toPostalAddress(null) crashed its page, BRO-5808).
-    location: isTour
+    location: isUkTour(show)
+      ? ukTourPlace(country)
+      : isTour
       ? { '@type': 'Place', name: show.venue, address: { '@type': 'PostalAddress', addressCountry: country } }
       : show.venue
         ? {
@@ -298,7 +314,7 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
     // presenting theater is the closest honest entity we always have.
     // organizerUrl (our /theater/{slug} entity page, Broadway-only) clears the
     // follow-up "Missing field 'url' (in 'organizer')" GSC warning.
-    ...(!isTour && show.venue && {
+    ...(!onTheRoad && show.venue && {
       organizer: {
         '@type': 'Organization',
         name: show.venue,
@@ -340,8 +356,9 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
   // Individual reviews were causing "Invalid object type for field '<parent_node>'"
   // errors in Google Search Console.
 
-  // Add ticket offers (excluding hidden platforms — stale/non-converting affiliates)
-  if (show.ticketLinks && show.ticketLinks.length > 0) {
+  // Add ticket offers (excluding hidden platforms — stale/non-converting affiliates).
+  // A closed show can keep old ticket links; nothing is in stock (BRO-9814).
+  if (show.status !== 'closed' && show.ticketLinks && show.ticketLinks.length > 0) {
     const visibleLinks = getVisibleTicketLinks(show.ticketLinks);
     // We don't track on-sale dates; by previews start tickets are certainly on
     // sale, so previewsStartDate is the latest-safe validFrom (GSC warns
@@ -497,8 +514,8 @@ export function generateItemListSchema(items: {
       const itemCountry = getMarketCountry(item.category, item.venue);
       // US is also the fallback for unmapped countries (e.g. Toronto, ON).
       // Preserve a plain venue address there rather than assert the wrong country.
-      const regionalCity = itemCountry === 'US' ? undefined : getRegionalTitleCity(item);
-      event.location = item.venue ? {
+      const regionalCity = itemCountry === 'US' || isUkTour(item) ? undefined : getRegionalTitleCity(item);
+      event.location = isUkTour(item) ? ukTourPlace(itemCountry) : item.venue ? {
         '@type': 'PerformingArtsTheater',
         name: item.venue,
         address: item.theaterAddress
@@ -643,6 +660,42 @@ export function describeDiscountTickets(title: string, lr: ShowLotteryRush, curr
 }
 
 /**
+ * "Was it worth seeing?" for a closed show: past tense, no advice to go or stay
+ * away, and it says the run is over (BRO-9814). "This production" because the
+ * same title can have another production open now.
+ */
+function closedWorthSeeingAnswer(show: ComputedShow, score: number, reviewCount: number, goldMin: number): string {
+  const title = show.title;
+  const reviews = `${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'}`;
+  const closedOn = formatFAQDate(show.closingDate);
+  const ended = `This ${show.category === 'tour' ? 'tour' : 'production'} ${closedOn ? `closed on ${closedOn}` : 'has closed'}.`;
+  const verdict =
+    score >= goldMin
+      ? `Absolutely, according to critics. ${title} earned rave reviews (${score}/100 from ${reviews}).`
+      : score >= RECOMMENDED_MIN
+      ? `Yes, according to critics. ${title} earned strong reviews (${score}/100 from ${reviews}).`
+      : score >= WORTH_SEEING_MIN
+      ? `Mostly yes, according to critics. ${title} earned good reviews with some caveats (${score}/100 from ${reviews}).`
+      : score >= MIXED_MIN
+      ? `Critics were mixed on ${title} (${score}/100 from ${reviews}).`
+      : `Mostly no, according to critics. ${title} got poor reviews (${score}/100 from ${reviews}).`;
+  return `${verdict} ${ended}`;
+}
+
+/** Verdict sentence that leads the show page's meta description, by tier label. Null for an unknown tier. */
+export function metaVerdictSentence(tierLabel: string, title: string, score: number, reviewCount: number, closed: boolean): string | null {
+  const reviews = `${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'}`;
+  switch (tierLabel) {
+    case 'Critical Gold': return `Critics ${closed ? 'raved' : 'rave'} about ${title}: ${score}/100 from ${reviews}.`;
+    case 'Recommended': return `${title} ${closed ? 'earned' : 'earns'} positive reviews: ${score}/100 from ${reviewCount} ${reviewCount === 1 ? 'critic' : 'critics'}.`;
+    case 'Worth Seeing': return `Critics ${closed ? 'said' : 'say'} ${title} ${closed ? 'was' : 'is'} worth seeing: ${score}/100 from ${reviews}.`;
+    case 'Mixed': return `Critics ${closed ? 'were' : 'are'} mixed on ${title}: ${score}/100 from ${reviews}.`;
+    case 'Critical Miss': return `${title} ${closed ? 'got' : 'gets'} poor reviews from critics: ${score}/100 from ${reviews}.`;
+    default: return null;
+  }
+}
+
+/**
  * `tour` is the national tour's current and next engagement (data passed in,
  * this module imports no data files). ShowFAQSection and the FAQ schema must
  * get the same value so the two stay 1:1.
@@ -654,9 +707,10 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   const isOffBroadway = show.category === 'off-broadway';
   const isRegional = show.category === 'regional';
   const isTour = show.category === 'tour';
+  const isClosed = show.status === 'closed';
   const isOpera = isOperaShow(show);
   const regionalCityLabel = getRegionalCityLabel(show);
-  const regionalLabel = regionalCityLabel ? `in ${regionalCityLabel}` : isAuRegionalShow(show) ? 'in Australia' : 'in a regional production';
+  const regionalLabel = isUkTour(show) ? 'on its UK tour' : regionalCityLabel ? `in ${regionalCityLabel}` : isAuRegionalShow(show) ? 'in Australia' : 'in a regional production';
   const marketLabel = isOpera ? getOperaHouseSuffix(show) : isLondon ? 'in London' : isOffBroadway ? 'Off-Broadway' : isRegional ? regionalLabel : isTour ? 'on tour' : 'on Broadway';
 
   const faqs: { question: string; answer: string }[] = [];
@@ -680,10 +734,11 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   // Q: Is it worth seeing? (highest-intent query — placed first for AI Overview targeting)
   if (score && scoreDisplayed) {
     const goldMin = getGoldThreshold(getTierMarket(show));
-    const worthSeeingAnswer =
-      score >= goldMin
+    const worthSeeingAnswer = isClosed
+      ? closedWorthSeeingAnswer(show, score, reviewCount, goldMin)
+      : score >= goldMin
         ? isTour
-          ? `Absolutely: the ${show.title} national tour is one of the best-reviewed tours on the road, earning ${score}/100 from ${reviewCount} critics in the cities it has played.`
+          ? `Absolutely: ${theTitle(show.title)} national tour is one of the best-reviewed tours on the road, earning ${score}/100 from ${reviewCount} critics in the cities it has played.`
           : `Absolutely: ${show.title} is one of the season's most acclaimed shows, earning a rare ${score}/100 from ${reviewCount} critics. Don't miss it.`
         : score >= 75
         ? `Yes. ${show.title} earns strong reviews from critics (${score}/100 from ${reviewCount} reviews). Most theatergoers will have a great time.`
@@ -693,7 +748,7 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
         ? `Only if you're a devoted fan. Critics are mixed on ${show.title} (${score}/100 from ${reviewCount} reviews). Most suggest you could skip it.`
         : `Probably not. Critics generally don't recommend ${show.title} (${score}/100 from ${reviewCount} reviews). Save your time and money unless you have a specific reason to go.`;
     faqs.push({
-      question: `Is ${show.title} worth seeing?`,
+      question: `${isClosed ? 'Was' : 'Is'} ${show.title} worth seeing?`,
       answer: worthSeeingAnswer,
     });
   }
@@ -745,37 +800,54 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   // (data/tour-schedules.json) when there is one, never "North American Tour".
   const fmt = (d: string) => formatShowDate(d, { month: 'long', day: 'numeric' });
   if (isTour && show.status !== 'closed' && tour && (tour.now || tour.next)) {
-    const nowPart = tour.now ? `The ${show.title} national tour is playing ${tour.now.venue} in ${tour.now.city} through ${fmt(tour.now.end)}.` : '';
-    const nextPart = tour.next ? ` ${tour.now ? 'Next it' : `The ${show.title} national tour next`} plays ${tour.next.venue} in ${tour.next.city} from ${fmt(tour.next.start)}.` : '';
+    const nowPart = tour.now ? `${theTitle(show.title, 'The')} national tour is playing ${tour.now.venue} in ${tour.now.city} through ${fmt(tour.now.end)}.` : '';
+    const nextPart = tour.next ? ` ${tour.now ? 'Next it' : `${theTitle(show.title, 'The')} national tour next`} plays ${tour.next.venue} in ${tour.next.city} from ${fmt(tour.next.start)}.` : '';
     faqs.push({
-      question: `Where is the ${show.title} national tour playing now?`,
+      question: `Where is ${theTitle(show.title)} national tour playing now?`,
       answer: `${nowPart}${nextPart}`.trim(),
     });
   }
   // Announced shows often have no theater yet: never print "at null".
-  const at = show.venue ? ` at ${show.venue}` : '';
+  // A UK tour moves every week or two and there is no schedule for it: name the house it
+  // opened at, never as the place it is playing (BRO-10023).
+  const ukTour = isUkTour(show);
+  const openedAt = getUkTourOpeningHouse(show);
+  const at = ukTour || !show.venue ? '' : ` at ${show.venue}`;
   // An opera at a non-Met house carries its venue as the market label ("at BAM Harvey Theater",
   // BRO-9256): don't print the venue twice.
   const labelRepeatsVenue = !!show.venue && marketLabel.startsWith('at ') && show.venue.startsWith(marketLabel.slice(3));
   const playingWhere = labelRepeatsVenue ? at : `${at} ${marketLabel}`;
+  // Previews count as playing; upcoming and announced do not.
+  const notPlayingYet = show.status === 'upcoming' || show.status === 'announced';
+  const whereLabel = labelRepeatsVenue ? '' : ` ${marketLabel}`;
   if (!isTour) faqs.push({
-    question: `Is ${show.title} still running ${marketLabel}?`,
+    // A show that has not opened can't be "still running" (BRO-9795). Ask only what the
+    // answer below can say: "when does it open" needs an opening date.
+    question: !isPreOpeningStatus(show.status)
+      ? `Is ${show.title} still running ${marketLabel}?`
+      : openingDateStr
+      ? `When does ${show.title} open ${marketLabel}?`
+      : previewsStartStr && show.status !== 'previews'
+      ? `When do ${show.title} previews begin ${marketLabel}?`
+      : `Is ${show.title} open ${marketLabel} yet?`,
     answer: show.status === 'open'
       ? `Yes, ${show.title} is currently playing${playingWhere}.${closingDateStr ? ` It is scheduled to close on ${closingDateStr}.` : ''}`
       : show.status === 'previews'
-      ? `${show.title} is currently in previews${at}.${openingDateStr ? ` It officially opens on ${openingDateStr}.` : ''}`
-      : show.status === 'upcoming'
-      ? `${show.title} is upcoming${at}. Previews begin ${previewsStartStr || 'soon'}${openingDateStr ? ` and it officially opens on ${openingDateStr}.` : '.'}`
-      : show.status === 'announced'
-      ? `${show.title} has been announced${at}.${openingDateStr ? ` It opens on ${openingDateStr}.` : ' Dates have not been set yet.'}`
+      ? `${openingDateStr ? '' : 'Not yet. '}${show.title} is currently in previews${at}.${openingDateStr ? ` It officially opens on ${openingDateStr}.` : ''}`
+      : notPlayingYet
+      ? `${openingDateStr || previewsStartStr ? '' : 'Not yet. '}${show.title} ${show.status === 'announced' ? 'has been announced' : 'is upcoming'}${at}.${previewsStartStr ? ` Previews begin ${previewsStartStr}${openingDateStr ? ` and it officially opens on ${openingDateStr}` : ''}.` : openingDateStr ? ` It opens on ${openingDateStr}.` : ' Dates have not been set.'}`
+      : ukTour
+      ? `No, ${theTitle(show.title)} UK tour has ended.${closingDateStr ? ` It closed on ${closingDateStr}.` : ''}`
       : `No, ${show.title} has closed. It played${at}${closingDateStr ? ` and closed on ${closingDateStr}` : ''}.`,
   });
 
   // Q: Where is it playing?
   if (show.status !== 'closed' && !isTour && show.venue) {
     faqs.push({
-      question: `Where is ${show.title} playing ${marketLabel}?`,
-      answer: `${show.title} is playing at ${show.venue}${show.theaterAddress ? `, located at ${show.theaterAddress}` : ''}.`,
+      question: notPlayingYet ? `Where will ${show.title} play${whereLabel}?` : `Where is ${show.title} playing${whereLabel}?`,
+      answer: ukTour
+        ? `${show.title} ${notPlayingYet ? 'will tour' : 'is touring'} theaters around ${getRegionalCityLabel(show) ?? 'the UK'}.${openedAt ? ` The tour ${isPreOpeningStatus(show.status) ? 'opens' : 'opened'} at ${openedAt}${openingDateStr ? ` on ${openingDateStr}` : ''}.` : ''}`
+        : `${show.title} ${notPlayingYet ? 'will play' : 'is playing'} at ${show.venue}${show.theaterAddress ? `, located at ${show.theaterAddress}` : ''}.`,
     });
   }
 

@@ -75,19 +75,37 @@ async function withOfflineGh(fn) {
   // key the core checks called the live API and, on a 429, slept 60s per retry; that timed out the merge script's
   // post-merge test floor. Every Linear request now gets an immediate non-retryable 400.
   const linearCalls = [];
-  const realFetch = globalThis.fetch;
-  const fetchMock = mock.method(globalThis, 'fetch', async (url, ...rest) => {
+  const unexpectedFetches = [];
+  const fetchMock = mock.method(globalThis, 'fetch', async (url) => {
     if (String(url).includes('linear.app')) {
       linearCalls.push(String(url));
       return new Response(JSON.stringify({ errors: [{ message: 'offline test: Linear disabled' }] }), { status: 400, headers: { 'content-type': 'application/json' } });
     }
-    return realFetch(url, ...rest);
+    unexpectedFetches.push(String(url));
+    throw new Error('Unexpected network request in offline probe test');
+  });
+  // Avoid synchronous child audits and CLI network calls in this unit test.
+  const childProcess = require('node:child_process');
+  const childMocks = ['execSync', 'execFileSync', 'spawnSync'].map((method) =>
+    mock.method(childProcess, method, () => { throw new Error('Subprocess disabled in offline probe test'); }));
+  // Corpus audits can scan tens of thousands of private files. These tests
+  // exercise the probe's write protection, not corpus audit correctness.
+  const existsSync = fs.existsSync;
+  const corpusRoot = path.join(__dirname, '..', '..', 'data', 'review-texts');
+  const existsMock = mock.method(fs, 'existsSync', (file) => {
+    if (typeof file === 'string' && (file === corpusRoot || file.startsWith(corpusRoot + path.sep))) return false;
+    return existsSync(file);
   });
   // health-check.js destructures these at load, so load it fresh under the mocks.
   delete require.cache[HEALTH_CHECK_PATH];
   try {
-    return { result: await fn(), shellCalls, fetchCalls, linearCalls };
+    const result = await fn();
+    assert.deepEqual(fetchCalls, [], 'probe attempted a cached network fetch');
+    assert.deepEqual(unexpectedFetches, [], 'probe attempted an unexpected network fetch');
+    return { result, shellCalls, fetchCalls, linearCalls };
   } finally {
+    existsMock.mock.restore();
+    for (const childMock of childMocks) childMock.mock.restore();
     fetchMock.mock.restore();
     fetch.mock.restore();
     shell.mock.restore();
@@ -95,6 +113,13 @@ async function withOfflineGh(fn) {
     delete require.cache[HEALTH_CHECK_PATH];
   }
 }
+
+test('offline probe harness rejects unexpected network requests', async () => {
+  await assert.rejects(withOfflineGh(async () => {
+    await globalThis.fetch('https://example.invalid').catch(() => {});
+  }), /unexpected network fetch/);
+  await assert.rejects(withOfflineGh(() => ghApiCache.cachedFetch('unexpected')), /cached network fetch/);
+});
 
 test('probeHealthRowLive: row present with status pass -> verdict absent (fixed)', async () => {
   const out = await withStubbedCoreResults(
@@ -227,7 +252,7 @@ test('check-health-row-absent.js: --live reports fixed even while a stale/fake s
   assert.equal(liveCode, 0, '--live should report the row fixed despite the stale snapshot');
 });
 
-test('a probe run performs zero real fs writes (spy on the REAL, unpatched fs)', async () => {
+test('a probe run performs zero real fs writes (spy on the REAL, unpatched fs)', { timeout: 45000 }, async () => {
   const realFs = require('node:fs');
   let realWriteCalls = 0;
   const originalWrite = realFs.writeFileSync;
@@ -284,7 +309,7 @@ test('checkStuckPipelineItems calls gatherDigest with skipFetch (no added git-fe
   assert.equal(capturedOpts?.skipFetch, true, 'checkStuckPipelineItems() must call gatherDigest with skipFetch: true');
 });
 
-test('a probe run never touches the dispatch-outcome-digest-state.json trend cache (regression pin on the one known writer among the core checks)', async () => {
+test('a probe run never touches the dispatch-outcome-digest-state.json trend cache (regression pin on the one known writer among the core checks)', { timeout: 45000 }, async () => {
   const before = fs.existsSync(DISPATCH_STATE_PATH) ? fs.statSync(DISPATCH_STATE_PATH).mtimeMs : null;
   await withOfflineGh(() => probeHealthRowLive('__health-row-probe-test-no-state-write__'));
   const after = fs.existsSync(DISPATCH_STATE_PATH) ? fs.statSync(DISPATCH_STATE_PATH).mtimeMs : null;

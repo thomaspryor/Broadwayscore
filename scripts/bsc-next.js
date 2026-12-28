@@ -1612,6 +1612,12 @@ function main(argv = process.argv.slice(2), deps = {}) {
           process.exitCode = 1;
           return;
         }
+        if (r.stage === 'auth-rejected' || r.failureClass === 'auth') {
+          // BRO-9199: Claude login is broken; the task did not run.
+          console.error(`[bsc-next] task #${task.id} did not run: Claude login is broken on this Mac. The card stays queued.`);
+          process.exitCode = 1;
+          return;
+        }
         // Task #1896: only NOW (not before runJob() was even called) is this
         // a real dispatch — 'lease-held' above means nothing was actually
         // spawned, and the dispatch claim must release immediately in that

@@ -49,7 +49,24 @@ fi
 #   marker forces the human's authorization to live in the SAME shell
 #   command as the API hit, so the audit trail is the command itself.
 
+# Shared wrapper-prefix ERE (BRO-2640): one source for timeout/env/nohup/nice/
+# time/stdbuf/command prefixes. Missing lib degrades to bare-command matching
+# (still blocks the unwrapped form) and says so on stderr.
+. "$(dirname "${BASH_SOURCE[0]}")/lib/wrapper-prefix-regex.sh" 2>/dev/null \
+  || echo "block-resend-broadcasts.sh: lib/wrapper-prefix-regex.sh missing; wrapper prefixes not recognised" >&2
+
 input=$(cat)
+
+# BRO-9626: when jq is missing or cannot read the input, every field below comes back empty and the guard let the
+# send through. Scan the raw input instead. Only the URL (or its JSON-escaped form) is refused, so a broken jq
+# never stops ordinary commands.
+if ! printf '%s' "$input" | jq -e 'type == "object"' >/dev/null 2>&1; then
+  if printf '%s' "$input" | sed 's/\\u002[fF]/\//g; s/\\u002[eE]/./g' | grep -qE '(resend\.com(\\?/)broadcasts|broadcasts\.resend\.com)' && ! printf '%s' "$input" | grep -qE '#[[:space:]]*BROADCAST_AUTHORIZED_BY='; then
+    echo "[automation note — owner can ignore] 🛑 RESEND BROADCAST GUARD: this command names the Resend broadcasts API and the guard could not read it (jq missing or bad input), so it is blocked. Fix jq (\`jq --version\`), then retry with a sanctioned wrapper." >&2
+    exit 2
+  fi
+  exit 0
+fi
 tool_name=$(echo "$input" | jq -r '.tool_name // empty' 2>/dev/null)
 
 [[ "$tool_name" != "Bash" ]] && exit 0
@@ -97,9 +114,9 @@ fi
 
 # Fallback-only whole-command exemption (BRO-2645): applies exclusively when
 # strip_ok=0 (node/module unavailable) — the pre-BRO-2645 behavior, preserved
-# as a safety net. Wrapper-prefix group (timeout/env/nohup/nice/command)
-# mirrors gh-poll-block.sh's BRO-2635 fix.
-is_git_commit=$(echo "$command" | grep -qE '(^|;|&&|\|\|)\s*(cd [^;&]+\s*(;|&&)\s*)?(timeout\s+\S+\s+|env(\s+[A-Za-z_][A-Za-z0-9_]*=\S+)*\s+|nohup\s+|nice\s+(-n\s*\S+\s+)?|command\s+)*git commit' 2>/dev/null && echo 1 || echo 0)
+# as a safety net. Wrapper-prefix group comes from lib/wrapper-prefix-regex.sh
+# (BRO-2640).
+is_git_commit=$(echo "$command" | grep -qE '(^|;|&&|\|\|)\s*(cd [^;&]+\s*(;|&&)\s*)?'"${WRAPPER_PREFIX_ERE-}"'git commit' 2>/dev/null && echo 1 || echo 0)
 if [[ "$strip_ok" != "1" && "$is_git_commit" == "1" ]]; then
   exit 0
 fi

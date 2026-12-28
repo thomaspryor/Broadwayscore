@@ -33,7 +33,9 @@ const { resolveArchiveRowOutletId } = require('./lib/archive-outlet-identity');
 const { checkAggregatorPageProduction, resolveProductionByPageDate, canonicalUrlFromHtml, sameRoundupUrl } = require('./lib/aggregator-page-production');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { fetchWithCookiesPlain } = require('./lib/fetch-plain');
-const { discoverRoundupUrlsPlain, classifyRoundupPage, LOGIN_EXPIRED_MESSAGE } = require('./lib/thestage-fetch');
+const { fetchPage } = require('./lib/scraper');
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+const { discoverRoundupUrlsPlain, fetchRoundupHtml, classifyRoundupPage, LOGIN_EXPIRED_MESSAGE } = require('./lib/thestage-fetch');
 const { launchExtras } = require('./lib/playwright-exe'); // BRO-7448: cloud chromium build differs from the pinned one
 
 // Memoized sibling-category index (same shape as scrape-bww-reviews.js) so
@@ -212,8 +214,14 @@ function targetsTitle(targetIds, show, shows) {
   return shows.some(s => targetIds.includes(s.id) && normalizeTitle(s.title || '') === key);
 }
 
-async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null } = {}) {
+// One fetchPage() chain can take ~2.5 min (see run-budget.js), so a page is not started with less left.
+const MIN_REMAINING_MS_TO_START = 150_000;
+const MAX_PAID_GATES = 3;
+
+async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null, budget = null } = {}) {
+  let accountPagesInARow = 0;
   const matched = [];
+  let paidGates = 0;
   const siblingIndex = () => siblings || siblingCategoriesByShowId();
 
   for (const url of urls) {
@@ -273,16 +281,23 @@ async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null } = {}
       }
     }
 
+    if (budget && !budget.canStartItem(MIN_REMAINING_MS_TO_START)) {
+      console.log(`  Time budget reached after ${budget.elapsedMin()} min: the remaining pages wait for the next run`);
+      break;
+    }
     console.log(`  Fetching: ${show.title} → ${url}`);
     try {
       let html;
       try {
         html = await fetchHtml(url);
       } catch (fetchErr) {
+        accountPagesInARow = fetchErr.accountPage ? accountPagesInARow + 1 : 0;
+        if (accountPagesInARow >= 3) throw Object.assign(fetchErr, { loginExpired: true });
         stats.fetchErrors++;
         if (RATE_LIMIT_MS > 0) await new Promise(r => setTimeout(r, RATE_LIMIT_MS));
         throw fetchErr;
       }
+      accountPagesInARow = 0;
       // Pace every fetched page, including the ones skipped below.
       if (RATE_LIMIT_MS > 0) await new Promise(r => setTimeout(r, RATE_LIMIT_MS));
       // Dead login first: the registration gate has its own page title, so the
@@ -369,6 +384,12 @@ async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null } = {}
       if (err.loginExpired) throw err; // dead cookies: stop, every later page would be gated too
       console.log(`    ✗ Error: ${err.message}`);
       stats.errors++;
+      // Every page is served the same gate, so do not pay for it page after page.
+      paidGates = err.paidGated ? paidGates + 1 : 0;
+      if (paidGates >= MAX_PAID_GATES) {
+        console.log(`  ${paidGates} gated pages in a row over the paid route: stopping this run`);
+        break;
+      }
     }
   }
 
@@ -460,19 +481,16 @@ async function main() {
       console.error('✗ No Stage cookies found (COOKIES_BUNDLE_* / data/cookies/thestage.json). Only the Mac renews them.');
       process.exit(1);
     }
-    const urls = await discoverRoundupUrlsPlain();
+    const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
+    const urls = await discoverRoundupUrlsPlain({}, budget);
     if (urls.length === 0) {
       console.error('✗ Found no roundup URLs in the sitemaps or the listing page (site change or blocked).');
       process.exit(1);
     }
-    const fetchHtml = async (url) => {
-      const res = await fetchWithCookiesPlain(url);
-      if (!res || typeof res.content !== 'string') throw new Error('plain fetch failed');
-      return res.content;
-    };
+    const fetchHtml = (url) => fetchRoundupHtml(url, { plain: fetchWithCookiesPlain, paid: fetchPage });
     let matched;
     try {
-      matched = await scrapeRoundups(fetchHtml, urls, weShows);
+      matched = await scrapeRoundups(fetchHtml, urls, weShows, { budget });
     } catch (err) {
       if (!err.loginExpired) throw err;
       console.error(`❌ ${err.message}`);
@@ -564,6 +582,10 @@ function zeroDataFailure({ pagesChecked, cached, reviewsExtracted, targetShows, 
   if (!extractOnly && fetchErrors > 0 && pagesChecked === 0) {
     return `Every Stage page fetch failed (${fetchErrors} errors, 0 pages fetched): blocked or challenged.`;
   }
+  // One lucky page must not hide a run where nearly all the others failed (BRO-9840).
+  if (!extractOnly && fetchErrors >= 10 && fetchErrors > 4 * pagesChecked) {
+    return `Nearly every Stage page fetch failed (${fetchErrors} errors, ${pagesChecked} pages read).`;
+  }
   if (extractOnly) {
     return reviewsExtracted === 0 ? 'ZERO reviews extracted from the archived roundups (archive missing or template drift).' : null;
   }
@@ -573,7 +595,7 @@ function zeroDataFailure({ pagesChecked, cached, reviewsExtracted, targetShows, 
 module.exports = { extractReviews, writeReviewFiles, zeroDataFailure, scrapeRoundups, targetsTitle };
 
 if (require.main === module) {
-  main().catch(err => {
+  main().finally(() => require('./lib/scraper').cleanup()).catch(err => {
     console.error('Fatal error:', err);
     process.exit(1);
   });

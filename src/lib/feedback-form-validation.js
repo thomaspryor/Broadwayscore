@@ -1,11 +1,11 @@
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { isEmailFormat } = require('./email-format.js');
 
 // DOM order: email (optional, format-checked), category (required), message (required).
 const FEEDBACK_FIELDS = [
   {
     name: 'email',
     message: 'Please enter a valid email address, or leave it blank.',
-    isValid: (value) => !value.trim() || EMAIL_PATTERN.test(value.trim()),
+    isValid: (value) => !value.trim() || isEmailFormat(value.trim()),
   },
   {
     name: 'category',

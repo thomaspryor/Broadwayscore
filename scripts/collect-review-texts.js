@@ -190,7 +190,7 @@ const {
 const { shouldRetryGarbageConsentWall, storedTextNeedsConsentRefetch, shouldReleaseConsentLayerNonReview, salvageConsentPrefixedStoredText, salvageSourceHash, applyVerifiedRetryOutcome } = require('./lib/consent-refetch');
 const { shouldRetryDatelessHoldFetch } = require('./lib/review-slot-guards');
 const { needsSerpUrlDiscovery } = require('./lib/serp-discovery-gate');
-const { isProvisionalPublishDate, isReplaceableByPageDate, needsOpeningWindowDateRecheck, resolvePageDateReplacement, htmlDateSourceFor, bodyPublishDateFallback, ingestGateDate } = require('./lib/publish-date-provenance');
+const { isProvisionalPublishDate, isReplaceableByPageDate, needsOpeningWindowDateRecheck, resolvePageDateReplacement, htmlDateSourceFor, ingestGateDate } = require('./lib/publish-date-provenance');
 const { decidePrintedByline, buildKnownCriticsIndex, mergeCorpusCritics, knownCriticsForOutlet } = require('./lib/printed-byline-conflict');
 const { checkBrowserbaseCaps, countBrowserbaseAttempt, resolveMaxSessionsPerDay, resolveRecoveryReserve, resolveUseReserve, isDeniedHost, isTier1RecoveryHost, tier1BoostForCaller, resolveExemptScripts: resolveBbExemptScripts } = require('./lib/browserbase-caps');
 const { isExemptCaller: isBbExemptCaller } = require('./lib/brightdata-caps');
@@ -708,6 +708,7 @@ const { clearFailureFlags } = require('./lib/clear-failure-flags');
 const { clearAutomatedTextRejectionOnRefetch, isRejectedRefetchOnHold } = require('./lib/stale-automated-text-verdict');
 const { neutralizeStaleFlagsOnBodyReplacement } = require('./lib/stale-flag-neutralization');
 const { emitStage } = require('./lib/stage-latency');
+const { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage, refuseStageAccountPage } = require('./lib/archive-first');
 
 // Outlet-specific Playwright wait configurations
 // Some outlets render content via JS and need specific selectors/waits
@@ -1082,6 +1083,11 @@ async function fetchWithPlaywright(url, review) {
         throw new Error('CAPTCHA or access blocked');
       }
 
+      // Before the paywall and title checks: this page's title is a person's name (BRO-10005).
+      if (isStageAccountPage(url, html)) {
+        throw new Error('The Stage served an account page instead of the article');
+      }
+
       // Check for paywall text (not fully logged in)
       if (isPaywalled(html)) {
         throw new Error('Paywall detected - login may have failed');
@@ -1108,8 +1114,8 @@ async function fetchWithPlaywright(url, review) {
 
     } catch (e) {
       lastError = e;
-      if (e.message.includes('404')) {
-        throw e; // Don't retry 404s
+      if (e.message.includes('404') || e.message.includes('account page')) {
+        throw e; // Don't retry 404s, or reload an account page
       }
       // Detect browser crash errors
       if (e.message.includes('Target page, context or browser has been closed') ||
@@ -3481,8 +3487,10 @@ function buildTierContext(review) {
   const skipDirectScrapers = reason === 'paywall' && !getPaywallCredentials(url)?.email;
   const enableBrowserbase = reason === 'bot_blocked' || reason === 'url_content_mismatch' || reason === 'route_capped';
 
-  const isArchiveFirst = forceArchiveFirst || (!archiveOrgDisabledForBatch &&
-    ((!archiveFirstExplicitlyDisabled && isArchiveFirstSite) || (CONFIG.archiveFirst && isOldReview)));
+  const isArchiveFirst = shouldArchiveFirst({
+    url, hasCookiesLoaded, forceArchiveFirst, archiveOrgDisabledForBatch,
+    archiveFirstExplicitlyDisabled, isArchiveFirstSite, archiveFirstDefault: CONFIG.archiveFirst, isOldReview,
+  });
   const hasPaywallCreds = !!getPaywallCredentials(url)?.email;
 
   return {
@@ -3491,6 +3499,7 @@ function buildTierContext(review) {
     isKnownBlocked,
     hasCookiesLoaded,
     isArchiveFirst,
+    isLiveFirst: isLiveFirst(url, hasCookiesLoaded),
     hasPaywallCreds,
     // Reason-aware routing signals
     skipDirectScrapers,
@@ -3606,7 +3615,8 @@ function buildTierChain(ctx, review) {
       method: 'playwright',
       label: 'Playwright with stealth',
       shouldRun: () => {
-        if (ctx.skipDirectScrapers) return false;
+        // Only the logged-in browser ignores the paywall skip; paid tiers stay skipped (BRO-10005).
+        if (ctx.skipDirectScrapers && !ctx.isLiveFirst) return false;
         return !ctx.isKnownBlocked || ctx.hasCookiesLoaded;
       },
       skipMessage: 'Skipped (known-blocked site, no cookies)',
@@ -3933,6 +3943,8 @@ async function fetchReviewText(review) {
   try {
     chain = pinBrowserbaseFirst(chain, new URL(url).hostname, builtChain);
   } catch {}
+  // Cookie-walled outlets read the live page before any Wayback teaser (BRO-10005).
+  chain = pinLiveFirst(chain, url, ctx.hasCookiesLoaded, builtChain);
 
   const attempts = [];
   let bestResult = null; // Track longest non-empty text from garbage tiers
@@ -3986,7 +3998,8 @@ async function fetchReviewText(review) {
     console.log(`  [Tier ${tier.tierNumber}] ${tier.label}...`);
     let result;
     try {
-      result = await withTimeout(tier.execute(url), tierTimeoutMs, tier.id);
+      // Every tier that sends the cookies can get the account page, not only Playwright (BRO-10005).
+      result = refuseStageAccountPage(url, await withTimeout(tier.execute(url), tierTimeoutMs, tier.id));
     } catch (error) {
       console.log(`    ✗ Failed: ${error.message}`);
       attempts.push({ tier: tier.tierNumber, method: tier.method, success: false, error: error.message });
@@ -4614,6 +4627,14 @@ function classifyTextQuality(text, showId, wordCount, excerptLength = 0) {
 // scripts/lib/html-publish-date.js (BRO-5674): one copy for the collector and
 // both backfill scripts.
 const { extractPublishDateFromHtml } = require('./lib/html-publish-date');
+const { bodyTextPublishDate } = require('./lib/printed-dateline');
+/** shows.json record for a show id (cached), or null. */
+function showForDateline(showId) {
+  try {
+    if (!_showsJsonCache) _showsJsonCache = JSON.parse(fs.readFileSync('data/shows.json', 'utf8'));
+    return _showsJsonCache.shows.find((s) => s.id === showId) || null;
+  } catch { return null; }
+}
 
 // URL-path dates come from the canonical scripts/lib/rebuild-helpers.js
 // extractDateFromUrl. They are never stored as publishDate here (BRO-5351,
@@ -4929,10 +4950,8 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   // dateless and the rebuild's backfill settles the derived date.
   let bylineVetoed = false;
   if (!data.publishDate && !provisionalPublishDate && data.fullText && data.fullText.length > 100) {
-    const fallback = bodyPublishDateFallback({
-      textDate: extractDateFromText(data.fullText),
-      urlDate: data.url ? extractDateFromUrlCanonical(data.url) : null,
-    });
+    // BRO-9312: also reads datelines with no year ("Thursday, 17th December — By X"), which need the show's run.
+    const fallback = bodyTextPublishDate(data.fullText, { url: data.url, show: showForDateline(review.showId || data.showId) });
     if (fallback.publishDate) {
       data.publishDate = fallback.publishDate;
       data.dateSource = fallback.dateSource;
@@ -5566,10 +5585,13 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
 
   // 1B-iii. AUTHOR ENRICHMENT — resolve "Unknown" critics from HTML metadata
   // Skip if criticNameManual is set — this means the name was manually verified and should not be overwritten
-  if ((!data.criticName || data.criticName === 'Unknown') && html && !data.criticNameManual && !sectionCredited) {
+  // The Guardian Content API returns no page, only fields; its byline field is the critic (BRO-9989).
+  const apiByline = (!html && apiMeta && apiMeta.byline) || null;
+  if ((!data.criticName || data.criticName === 'Unknown') && (html || apiByline) && !data.criticNameManual && !sectionCredited) {
     // BRO-7792: the shared reader (outlet rules, printed credit) that ingest, the sweep and the lane use.
     let extractedAuthor = null;
-    try {
+    if (apiByline) extractedAuthor = require('./lib/content-quality').isExcludedName(apiByline, bylineExcludeNames) ? null : apiByline;
+    else try {
       // normalizeOutlet('') is the literal 'unknown', which would switch off the outlet rules and printed
       // credit; with no outlet the reader resolves it from the url instead.
       const enrichOutlet = normalizeOutlet(data.outletId || data.outlet || review.outletId);
@@ -5582,7 +5604,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     if (extractedAuthor) {
       console.log(`    → Author enriched: "Unknown" → "${extractedAuthor}"`);
       data.criticName = extractedAuthor;
-      data.criticEnrichedFrom = 'html-extraction';
+      data.criticEnrichedFrom = apiByline ? 'guardian-api' : 'html-extraction';
       // Clear stale byline mismatch flag (it was "mismatched" against "Unknown")
       delete data.misattributedFullText;
       delete data.extractedByline;
@@ -7151,10 +7173,8 @@ async function setupBrowser() {
       'Accept-Encoding': 'gzip, deflate, br',
       'Connection': 'keep-alive',
       'Upgrade-Insecure-Requests': '1',
-      'Sec-Fetch-Dest': 'document',
-      'Sec-Fetch-Mode': 'navigate',
-      'Sec-Fetch-Site': 'none',
-      'Sec-Fetch-User': '?1',
+      // No Sec-Fetch-*: these headers go on every request the page makes, and Chromium refuses each one that
+      // carries them (ERR_INVALID_ARGUMENT), so the page's own scripts never ran (BRO-8696). Chromium sets them.
     },
   });
 

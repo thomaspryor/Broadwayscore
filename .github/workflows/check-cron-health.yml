@@ -123,6 +123,10 @@ jobs:
             "historical-backfill.yml|60|Historical Review Backfill"
             # BRO-9539: was cancelled at the rebuild job's 15-min cap 12-13..17 (cap raised to 30); now redispatched like the rest.
             "scrape-new-aggregators.yml|60|Scrape New Aggregators"
+            # BRO-8882: listed so cron-redispatch replaces a dropped daily recovery (it matches the run title). The check
+            # here sees any run of the file, so it only catches the whole file stopping; a recovery that runs but fails
+            # shows as "Quality: expected critics missing" in the digest.
+            "collect-outlet-reviews.yml|60|Expected Critics Recovery"
             "llm-ensemble-score.yml|48|LLM Ensemble Score"
             "test.yml|48|Test Suite"
             # Daily 02:15 UTC (BRO-4800; was 06:45). Card #364 (owner merge decision 2026-07-26) moved this
@@ -170,6 +174,8 @@ jobs:
             # BRO-4615: every 3 h. Keeps /admin/accounts current and runs the
             # accounts alerts; dead = those alerts silently stop. 15h = 3h + 12h cushion.
             "account-metrics.yml|15|Account Metrics"
+            # BRO-9749: daily, plus a backup run. Builds the page the owner runs the business from.
+            "ceo-dashboard.yml|36|Owner Dashboard"
             "audit-closing-dates.yml|36|Audit Closing Dates"
             "audit-opening-dates.yml|36|Audit Opening Dates"
             # BRO-6766: weekly Mon 11:17 UTC opera discovery (dry run). 200h = 168h + cushion.
@@ -216,7 +222,9 @@ jobs:
             # before that window go unreported that week. 192h = weekly cadence
             # + 24h cron-lag cushion (observed runs land up to ~8h late).
             # Watchable only since its link-integrity job moved to its own
-            # workflow: a success now means the email was delivered.
+            # workflow: a success means the old report was delivered. While
+            # AFFILIATE_EMAIL_V2 is on it only means the run stood aside: the ticket
+            # revenue email then goes from ceo-dashboard.yml, watched above.
             "weekly-affiliate-report.yml|192|Weekly Affiliate Report"
             # BRO-4958: Monday owner traffic email (BRO-3419), exempt until
             # now, so a dead cron meant no report and no alert. A red run is
@@ -324,7 +332,7 @@ jobs:
             # (input + redispatch-after-hours in the workflow; a redispatch is the tick, never the roundup).
             # 13h = 1/3h gap + 12h cushion; no TIGHT_BY_DESIGN entry needed.
             "owner-decision-emails.yml|13|Owner Decision Emails"
-            # BRO-9481: one owner email per Profitability Scorecard sign-up (cron 7,22,37,52; the sign-up wake routes
+            # BRO-9481/9871: owner email about a burst of Profitability Scorecard sign-ups (cron 7,22,37,52; the sign-up wake routes
             # dispatch it at once). GitHub fired the cron twice on 2026-12-16 and notices arrived in clumps; a gap over
             # 20h drops rows (stateless window). cron-redispatch replaces a missing run after 1h (input +
             # redispatch-after-hours in the workflow). 13h = 1h gap + 12h cushion.

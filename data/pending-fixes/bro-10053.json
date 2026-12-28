@@ -1,0 +1,190 @@
+{
+  "issueNumber": "bro-10053",
+  "planId": "fbb2fce9-ec88-4027-be26-70590e52466d",
+  "status": "applied",
+  "createdAt": "2026-12-28T10:59:35.549Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10053: drop The Producers excerpts left on excluded Les Miserables West End 2021 review files",
+    "steps": [
+      "les-miserables-west-end-2021/express-uk--neil-norman.json: dtliExcerpt",
+      "les-miserables-west-end-2021/express-uk--neil-norman.json: showScoreExcerpt",
+      "les-miserables-west-end-2021/express-uk--neil-norman.json: westEndTheatreExcerpt",
+      "les-miserables-west-end-2021/express-uk--stefan-kyriazis.json: westEndTheatreExcerpt",
+      "les-miserables-west-end-2021/financialtimes--sarah-hemming.json: dtliExcerpt",
+      "les-miserables-west-end-2021/financialtimes--sarah-hemming.json: showScoreExcerpt",
+      "les-miserables-west-end-2021/financialtimes--sarah-hemming.json: westEndTheatreExcerpt",
+      "les-miserables-west-end-2021/i-paper--fiona-mountford.json: westEndTheatreExcerpt",
+      "les-miserables-west-end-2021/independent--louis-chilton.json: westEndTheatreExcerpt",
+      "les-miserables-west-end-2021/thestage--paul-vale.json: westEndTheatreExcerpt",
+      "les-miserables-west-end-2021/times-uk--dominic-maxwell.json: westEndTheatreExcerpt",
+      "les-miserables-west-end-2021/whatsonstage--theo-bosanquet.json: westEndTheatreExcerpt"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/express-uk--neil-norman.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "8bda94c952da0533348aa5d2f832209a7a8c5eea65349221546ea968c3b624e8",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/express-uk--neil-norman.json: dtliExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/express-uk--neil-norman.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "8bda94c952da0533348aa5d2f832209a7a8c5eea65349221546ea968c3b624e8",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/express-uk--neil-norman.json: showScoreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/express-uk--neil-norman.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "8bda94c952da0533348aa5d2f832209a7a8c5eea65349221546ea968c3b624e8",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/express-uk--neil-norman.json: westEndTheatreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/express-uk--stefan-kyriazis.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "1c552297c635c91c4bfc48a26ef0764c4c3c4a0140f792a0b25fbc7ad17c3c3e",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/express-uk--stefan-kyriazis.json: westEndTheatreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json",
+        "field": "dtliExcerpt",
+        "oldValueHash": "c7527ad510e3b46f6a6f3cd6abde0153164465a53e4d0129a96d0795a6ba3601",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json: dtliExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json",
+        "field": "showScoreExcerpt",
+        "oldValueHash": "c7527ad510e3b46f6a6f3cd6abde0153164465a53e4d0129a96d0795a6ba3601",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json: showScoreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "c7527ad510e3b46f6a6f3cd6abde0153164465a53e4d0129a96d0795a6ba3601",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json: westEndTheatreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/i-paper--fiona-mountford.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "99d778da60f63447385be23324b54cbae64745c45d972d86d88ce480f4cc7918",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/i-paper--fiona-mountford.json: westEndTheatreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/independent--louis-chilton.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "9c83a510b0a7f6a779f1597f917fac42046eb748340e0f36c469bc50d0440b7e",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/independent--louis-chilton.json: westEndTheatreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/thestage--paul-vale.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "00b8b4f28474884934841f65f29d30dea41cc5ed8ea8ea341f5bf7d25f67214e",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/thestage--paul-vale.json: westEndTheatreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/times-uk--dominic-maxwell.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "2c186b2caa05ce8b7131d51bba0c826dbe463b2c83cf9ca545b93175b8c0393a",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/times-uk--dominic-maxwell.json: westEndTheatreExcerpt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/whatsonstage--theo-bosanquet.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "74deb3f8014f816458ca30e30357161a6634ac8e567a85a0d320f9f644696a05",
+        "newValue": null,
+        "description": "les-miserables-west-end-2021/whatsonstage--theo-bosanquet.json: westEndTheatreExcerpt"
+      }
+    ]
+  },
+  "executedAt": "2026-12-28T12:01:47.939Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/express-uk--neil-norman.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/express-uk--neil-norman.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/express-uk--neil-norman.json westEndTheatreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/express-uk--stefan-kyriazis.json westEndTheatreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json showScoreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/financialtimes--sarah-hemming.json westEndTheatreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/i-paper--fiona-mountford.json westEndTheatreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/independent--louis-chilton.json westEndTheatreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/thestage--paul-vale.json westEndTheatreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/times-uk--dominic-maxwell.json westEndTheatreExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-west-end-2021/whatsonstage--theo-bosanquet.json westEndTheatreExcerpt: [sha256 matched] -> null"
+    }
+  ],
+  "executedIn": "ci"
+}

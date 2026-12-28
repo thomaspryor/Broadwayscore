@@ -70,6 +70,9 @@ function sameMarket(a, b) {
   return !!a.category && a.category === b.category;
 }
 
+// "London Theatre" / "London Stadium" minus the city is a common noun, not a venue name.
+const GENERIC_VENUE_REST = /^(?:the )?(?:theatre|theater|stadium|playhouse|opera house|various venues|venues?)$/;
+
 /** Venue as a text marker: "Lyric Hammersmith Theatre" -> "lyric hammersmith". */
 function venueMarkers(show) {
   const v = fold(show && show.venue).replace(/^the /, '');
@@ -82,6 +85,10 @@ function venueMarkers(show) {
   // "Regent's Park Open Air Theatre" is reviewed as "Regent's Park": the first two words.
   const w = stripped.split(' ');
   if (w.length >= 3) out.add(w.slice(0, 2).join(' '));
+  // Critics write "the Palladium", never "the London Palladium" (Telegraph, 2026-12-22: the
+  // French & Saunders review went live under the Lyric Hammersmith Cinderella). Drop the city.
+  const noCity = v.replace(/^london /, '');
+  if (noCity !== v && noCity.length >= 8 && !GENERIC_VENUE_REST.test(noCity)) out.add(noCity);
   return [...out].filter((x) => x.length >= 6);
 }
 

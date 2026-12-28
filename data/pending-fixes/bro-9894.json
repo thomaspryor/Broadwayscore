@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-9894",
+  "planId": "e6efabcb-dec2-4361-9476-4b60c3ef5fd3",
+  "status": "applied",
+  "createdAt": "2026-12-25T06:08:14.574Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Harry Potter (West End, one part): the stored closing date is only the end of the current booking period, so clear it",
+    "steps": [
+      "shows.json: harry-potter-and-the-cursed-child-one-part-west-end-2026.closingDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "harry-potter-and-the-cursed-child-one-part-west-end-2026",
+        "field": "closingDate",
+        "oldValue": "2027-06-27",
+        "newValue": null,
+        "description": "shows.json: harry-potter-and-the-cursed-child-one-part-west-end-2026.closingDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T07:39:19.114Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for harry-potter-and-the-cursed-child-one-part-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

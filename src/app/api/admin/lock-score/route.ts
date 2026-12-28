@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdmin } from '@/lib/admin-auth';
+import { isShowId } from '@/lib/show-id-format';
 import { createRequire } from 'module';
 
 // Imported the same way ingest-review/route.ts imports CommonJS helpers — keeps
@@ -119,6 +120,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<LockRespo
   const outletId = (body.outletId || '').trim();
   const criticName = (body.criticName || '').trim();
   if (!showId) return NextResponse.json({ success: false, error: 'showId is required' }, { status: 400 });
+  if (!isShowId(showId)) return NextResponse.json({ success: false, error: 'showId is not a valid show id' }, { status: 400 });
   if (!outletId) return NextResponse.json({ success: false, error: 'outletId is required' }, { status: 400 });
   if (!criticName) {
     return NextResponse.json({ success: false, error: 'criticName is required' }, { status: 400 });

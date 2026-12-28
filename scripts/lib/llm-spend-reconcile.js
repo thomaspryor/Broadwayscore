@@ -1,28 +1,25 @@
 /**
  * Monthly reconciliation of the LLM usage ledger against vendor receipts
- * (BRO-7521). Pure. The ledger is an estimate from list prices, so a large
- * shortfall means calls we cannot see (the BRO-7517 gap: ledger $145 vs
- * $580 OpenAI + $900 Google bills), not a rounding difference.
+ * (BRO-7521). Pure. The ledger estimates metered usage. Receipt gaps can
+ * reflect missing calls, different billing periods or prepaid credit.
  *
  *   receipts: { "2026-10": { openai: {usd: 580, source: "invoice"}, ... } }
  */
 'use strict';
 
+const { summarize } = require('./llm-usage-summary');
 const GAP_THRESHOLD = 0.2;
 
-/** Ledger USD by provider for one UTC month ("YYYY-MM"). Unknown-cost rows add 0. */
+/** Same activity, pay-per-use estimates and unpriced counts as the daily digest. */
 function ledgerTotalsForMonth(rows, month) {
-  const out = {};
-  for (const r of rows || []) {
-    if (!r || typeof r.ts !== 'string' || !r.ts.startsWith(month)) continue;
-    const p = r.provider || 'gemini';
-    const t = out[p] || (out[p] = { usd: 0, calls: 0, unpricedCalls: 0 });
-    t.usd += Number.isFinite(r.costUsd) ? r.costUsd : 0;
-    t.calls += r.calls || 0;
-    // A null cost (unknown model or tokens) adds $0 above; count the calls so an undercount is visible.
-    t.unpricedCalls += Number.isFinite(r.costUsd) ? (r.unknownCalls || 0) : (r.calls || 0);
-  }
-  return out;
+  // The observation-only CLI must also complete on a mistyped month.
+  if (typeof month !== 'string' || !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)) return {};
+  const start = new Date(`${month}-01T00:00:00Z`);
+  const fromMs = start.getTime();
+  const toMs = start.setUTCMonth(start.getUTCMonth() + 1);
+  const { providers } = summarize(rows || [], { fromMs, toMs });
+  return Object.fromEntries(Object.entries(providers).map(([provider, { usd, calls, unpricedCalls }]) =>
+    [provider, { usd, calls, unpricedCalls }]));
 }
 
 /**
@@ -39,15 +36,15 @@ function reconcile({ rows, receipts, month, threshold = GAP_THRESHOLD }) {
   for (const p of [...providers].sort()) {
     const l = ledger[p] ? ledger[p].usd : 0;
     const r = rec[p] && Number.isFinite(rec[p].usd) ? rec[p].usd : null;
+    const unpriced = ledger[p] && ledger[p].unpricedCalls ? `, ${ledger[p].unpricedCalls} unpriced calls` : '';
     if (r === null) {
       missingReceipts.push(p);
-      lines.push(`${month} ${p}: ledger $${l.toFixed(2)}, no receipt recorded`);
+      lines.push(`${month} ${p}: ledger $${l.toFixed(2)}${unpriced}, no receipt recorded`);
       continue;
     }
     const gap = r > 0 ? (r - l) / r : (l > 0 ? 1 : 0);
     const pct = Math.round(gap * 100);
     const bad = Math.abs(gap) > threshold;
-    const unpriced = ledger[p] && ledger[p].unpricedCalls ? `, ${ledger[p].unpricedCalls} unpriced calls` : '';
     if (bad) flagged.push(p);
     lines.push(`${month} ${p}: ledger $${l.toFixed(2)} vs receipt $${r.toFixed(2)} (${pct >= 0 ? `${pct}% unexplained` : `${-pct}% over-reported`}${unpriced})${bad ? ` GAP over ${Math.round(threshold * 100)}%` : ' ok'}`);
   }

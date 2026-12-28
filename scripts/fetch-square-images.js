@@ -292,6 +292,7 @@ async function processShow(show) {
         }
 
         for (const imgUrl of imageUrls) {
+          if (isShoppingSource(imgUrl)) continue; // a page can hotlink an agency's preview
           const img = await tryDownloadImage(imgUrl, 400);
           if (!img) continue;
 

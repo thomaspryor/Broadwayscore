@@ -56,7 +56,7 @@ export interface BrowsePageConfig {
   /** Replaces the default "How This Works" text, which describes Broadway's
    *  outlets (NYT, Vulture, Variety) and is wrong for other markets. */
   howItWorks?: string;
-  source?: 'broadway' | 'west-end' | 'off-broadway' | 'off-west-end' | 'regional' | 'tour'; // Data source (default: broadway)
+  source?: 'broadway' | 'west-end' | 'off-broadway' | 'off-west-end' | 'london-events' | 'regional' | 'tour'; // Data source (default: broadway)
   /** Regional source defaults to US tryouts; UK houses share the regional feature flag. */
   regionalScope?: 'uk' | 'au';
   /** Offer a UK city-hub filter (BRO-6516). */
@@ -1138,6 +1138,19 @@ export const BROWSE_PAGES: Record<string, BrowsePageConfig> = {
   },
 
   // === Off-West End Browse Pages ===
+
+  'london-comedy-dance-events': {
+    slug: 'london-comedy-dance-events',
+    title: 'Comedy, Dance & Events in London',
+    h1: 'Comedy, Dance & Events in London',
+    metaTitle: `Comedy, Dance & Events in London (${CURRENT_YEAR}): Critic Reviews`,
+    metaDescription: 'Comedy, dance, magic, cabaret and circus on London stages now, ranked by CriticScore from top UK critics.',
+    intro: 'Comedy, dance, magic, cabaret and circus playing or coming soon on London stages, in the West End and beyond. Critics review these too, so they get a CriticScore like any play or musical, but they have their own list because they are a different kind of night out. Shows with a score come first, best reviewed at the top.',
+    filter: (show) => show.status !== 'closed',
+    sort: 'score',
+    source: 'london-events',
+    relatedPages: ['west-end-shows', 'off-west-end-shows', 'best-west-end-musicals', 'best-west-end-plays'],
+  },
 
   'off-west-end-shows': {
     slug: 'off-west-end-shows',

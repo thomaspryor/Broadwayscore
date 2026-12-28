@@ -214,9 +214,8 @@ test('BRO-6629: execute-approved-fix wires added shows to a capped gather dispat
   const js = fs.readFileSync(new URL('../execute-approved-fix.js', import.meta.url), 'utf8');
   assert.match(js, /output\('gather_show_ids', gatherableAddedShowIds\(addedShows\)/);
   assert.match(js, /if \(addShowRowIsPresent\(action\.show, result\)\) addedShows\.push\(action\.show\)/);
-  assert.match(wf, /rerun this workflow to gather/);
   assert.match(wf, /steps\.exec\.outputs\.gather_show_ids != ''/);
-  assert.match(wf, /capped-workflow-dispatch\.js --workflow=gather-reviews\.yml/);
+  assert.match(wf, /run: bash scripts\/lib\/gather-or-owe\.sh "\$SHOWS"/);
   assert.match(wf, /actions: write/);
 });
 
@@ -307,11 +306,40 @@ test('BRO-8968: the predicate reads the REAL applyAddShow refusals (a reworded m
     const r = applyAddShow([], { show: { ...base, id: 'example-circus-off-west-end-2026', slug: 'example-circus-off-west-end-2026', category: 'off-west-end' } });
     assert.equal(r.ok, true, r.reason);
   });
-  test('BRO-9069: settledLondonCategory mirrors validate-data (venue both ways, genre wins)', () => {
+  test('BRO-9069: settledLondonCategory mirrors validate-data (venue both ways, genre never matters)', () => {
     assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Royal Festival Hall' }).category, 'off-west-end');
     assert.equal(settledLondonCategory({ category: 'off-west-end', venue: 'Lyceum Theatre' }).category, 'west-end');
     assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Lyceum Theatre' }).reason, null);
-    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Lyceum Theatre', genre: 'dance' }).category, 'off-west-end');
+    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Lyceum Theatre', genre: 'dance' }).category, 'west-end');
+    assert.equal(settledLondonCategory({ category: 'off-west-end', venue: 'Theatre Royal Haymarket', genre: 'comedy' }).category, 'west-end');
+    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Royal Festival Hall', genre: 'circus' }).category, 'off-west-end');
     assert.equal(settledLondonCategory({ category: 'broadway', venue: 'Royal Festival Hall' }).category, 'broadway');
   });
 }
+
+// BRO-9687 class guard: retired show re-added under a new id must be refused (title+venue, venue suffix folded).
+// Uses injected entries so it does not depend on the gitignored private registry.
+const retiredCirque = [{ id: 'cirque-alice-off-west-end-2026', title: 'Cirque Alice', venue: 'Royal Festival Hall - Southbank Centre' }];
+const cirqueRow = () => ({ id: 'cirque-alice-off-west-end-2027', slug: 'cirque-alice-off-west-end-2027', title: 'Cirque Alice', venue: 'Royal Festival Hall', category: 'off-west-end', market: 'west-end', status: 'upcoming', type: 'play', openingDate: '2027-12-15', tags: [] });
+test('refuses a retired show re-added under a new id (Cirque Alice)', () => {
+  const r = applyAddShow([], { show: cirqueRow() }, { retiredEntries: retiredCirque });
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /matches retired show "cirque-alice-off-west-end-2026"/);
+});
+test('unretireOf must name the matched id; a different venue room is not folded away', () => {
+  assert.equal(applyAddShow([], { show: cirqueRow(), unretireOf: 'something-else' }, { retiredEntries: retiredCirque }).ok, false);
+  assert.doesNotMatch(applyAddShow([], { show: cirqueRow(), unretireOf: 'cirque-alice-off-west-end-2026' }, { retiredEntries: retiredCirque }).reason || '', /matches retired show/);
+  const other = [{ id: 'x-old', title: 'Cirque Alice', venue: 'Theatre Royal, Drury Lane' }];
+  assert.doesNotMatch(applyAddShow([], { show: { ...cirqueRow(), venue: 'Theatre Royal, Haymarket' } }, { retiredEntries: other }).reason || '', /matches retired show/);
+});
+
+test('a London dance run is labelled dance at intake, a play is not (BRO-9843)', () => {
+  const we = (title) => {
+    const shows = [];
+    const r = applyAddShow(shows, { show: { ...base(), id: 'z-off-west-end-2018', slug: 'z-off-west-end-2018', title, venue: 'Peacock Theatre', category: 'off-west-end', market: 'west-end' } }, { isRetired: () => false, retiredEntries: [] });
+    assert.equal(r.ok, true, r.reason);
+    return shows[0].genre;
+  };
+  assert.equal(we('Tango After Dark'), 'dance');
+  assert.equal(we('The Woman in Black'), undefined);
+});

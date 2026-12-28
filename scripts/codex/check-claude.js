@@ -101,7 +101,7 @@ async function main() {
   const lock = sh('node', ['scripts/codex/daily-runner.js', '--lock-status', '--lane', 'cloud'], { timeoutMs: 180_000 });
   if (lock.code !== 0) { say(`${opts.card}: skipped, the daily Codex runner is live or its lock is unreadable (exit ${lock.code})`); return; }
   if (sh('codex', ['--version']).code !== 0) { say(`${opts.card}: skipped, Codex CLI not installed`); return; }
-  if (sh('git', ['cat-file', '-e', `${opts.commit}^{commit}`]).code !== 0) { say(`${opts.card}: skipped, commit ${opts.commit} not found (git fetch first)`); return; }
+  if (sh('git', ['cat-file', '-e', `${opts.commit}^{commit}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }).code !== 0) { say(`${opts.card}: skipped, commit ${opts.commit} not found (git fetch first)`); return; }
   opts.commit = sh('git', ['rev-parse', `${opts.commit}^{commit}`]).stdout.trim(); // full sha, so the re-run check matches
 
   const linear = require(path.join(ROOT, 'scripts/lib/linear-client.js'));

@@ -22,7 +22,7 @@ const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 
 const { createOrMergeReviewFile, classifyHeldOut } = require('./lib/review-file-writer');
 const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout');
-const { resolveOutletFromUrl, findExistingReviewFile } = require('./lib/review-normalization');
+const { findExistingReviewFile } = require('./lib/review-normalization');
 const { findStaleFieldsAfterUpdate } = require('./lib/stale-merge-check');
 const { extractArticleTextFromUrl, extractPublishDate } = require('./lib/article-extractor');
 const { wpRestPublishDate } = require('./lib/wp-rest-publish-date');
@@ -36,6 +36,7 @@ const { findCrossShowOwners } = require('./lib/url-ownership');
 
 // An override id is used verbatim, so an unregistered id is refused (BRO-8524), not just warned.
 const { checkOutletOverride } = require('./lib/outlet-override-guard');
+const { ingestOutletForUrl } = require('./lib/ingest-url-outlet');
 
 // Parse CLI args
 const args = process.argv.slice(2);
@@ -195,10 +196,11 @@ async function main() {
     }
 
     if (!outletId) {
-      const resolved = resolveOutletFromUrl(url);
+      const resolved = ingestOutletForUrl(url, { caller: ingestCaller, defaultOutlet, reviewTextsDir });
       if (resolved) {
         outletId = resolved.outletId;
         outletName = resolved.displayName;
+        if (resolved.provisional) results.warnings.push(`${prefix} Unregistered site ${url}: filed under provisional outlet "${outletId}" (the rebuild registers or stages it)`);
       } else if (defaultOutlet) {
         outletId = defaultOutlet;
         outletName = defaultOutlet;
@@ -286,6 +288,7 @@ async function main() {
                 if (datedText && datedText.length >= 200) {
                   fullText = require('./lib/page-furniture').stripPageFurniture(datedText);
                   fetchMethod = dated.source;
+                  paywallHtml = dated.content; // the page the text now comes from, not the index
                   try { criticName = readPageByline({ html: dated.content, text: datedText, url: ob.url, outletId }).criticName || null; } catch { criticName = null; }
                   bylineConflict = null;
                   try { publishDate = extractPublishDate(dated.content, ob.url) || null; } catch { publishDate = null; }
@@ -297,7 +300,7 @@ async function main() {
               } catch { /* falls through to drop */ }
             }
             if (!resolved) {
-              fullText = null; criticName = null; publishDate = null; bylineConflict = null;
+              fullText = null; criticName = null; publishDate = null; bylineConflict = null; paywallHtml = null;
               results.warnings.push(`TB OB index ${url} not resolved (${ob.reason || 'dated page re-fetch failed'}); stored without text so another show's review is never saved under it`);
             }
           }
@@ -318,6 +321,7 @@ async function main() {
     // this show's section and that section's critic, as ingest-review-from-url does; a page
     // where the section can't be found uniquely is refused rather than stored whole.
     let isolatedFields = {};
+    let sectionOfPage = false; // the page then carries other shows' stars too (BRO-10032)
     if (fullText) {
       const cut = isolateForIngest({
         url, text: fullText, showTitle: show.title, criticName,
@@ -336,6 +340,7 @@ async function main() {
         criticName = cut.criticName;
         bylineConflict = null; // the page byline belongs to the page, not this section
         isolatedFields = cut.writeFields;
+        sectionOfPage = true;
       }
     }
 
@@ -374,6 +379,7 @@ async function main() {
       url,
       source: 'ingest-urls',
       html: paywallHtml,
+      sectionOfPage,
       // BRO-7934: a run with no named dispatcher is a person or session: record that as 'manual'
       // instead of leaving the file with no caller (164 files in one week).
       fields: { ingestSource: ingestCaller || 'manual', ...isolatedFields },

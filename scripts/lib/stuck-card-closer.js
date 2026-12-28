@@ -211,14 +211,13 @@ function decideClosure({ candidate, issue, commits, landings, nowMs }) {
  * Returns { bounce: true, priorBounces } or { bounce: false, reason }.
  * 'bounce-exhausted' is reported, never acted on.
  */
-function decideBounce({ candidate, issue, nowMs, priorities = [1, 2] }) {
+function decideBounce({ candidate, issue, nowMs, priorities = SWEEP_BOUNCE_PRIORITIES }) {
   if (!issue) return { bounce: false, reason: 'issue-not-found' };
   if ((issue.state && issue.state.name) !== 'In Review') return { bounce: false, reason: 'state-changed-since-audit' };
-  // Only send back cards an automatic worker will pick up from Todo (the
-  // watchdog and the cloud worker take P0/P1 with no headless blocker; the
-  // cloud worker's P2/P3 fallback tiers take priorities 3 and 4, so the
-  // In Review sweep below passes [1, 2, 3, 4]). Anything else would sit in
-  // Todo looking unstarted; leave it In Review.
+  // Only send back cards an automatic worker will pick up from Todo: the cloud
+  // worker's tiers take priorities 1-4 (BRO-9895: this path used to stop at 2,
+  // so P2/P3 cards whose check failed sat In Review for good). Anything else
+  // would sit in Todo looking unstarted; leave it In Review.
   if (!priorities.includes(Number(issue.priority))) return { bounce: false, reason: 'no-auto-worker' };
   const comments = Array.isArray(issue.comments) ? issue.comments : [];
   const lastActivity = Math.max(
@@ -352,7 +351,7 @@ function buildSweepClosureComment() {
     `${CLOSER_MARKER} (${SWEEP_CLOSER_NOTE}).`,
     '',
     'This card sat In Review 3+ days with no owner marker. The Done gate accepted its recorded evidence against a fresh copy of main, so the board is closed out here.',
-    'If the problem is still happening, reopen the card and say what you saw.',
+    'For sessions: if you still see the problem, reopen this card and say what you saw.',
   ].join('\n');
 }
 
@@ -386,7 +385,7 @@ function buildClosureComment({ candidate, sha, auditGeneratedAt }) {
       ? `Commit ${String(sha).slice(0, 12)} names this card and changed ${candidate.testPath} after the card was filed, so the work landed.`
       : `Commit ${String(sha).slice(0, 12)} reached main through a land/ branch naming this card after the card was filed, so the work landed.`,
     'The close went through the Done gate, which runs the check again on a fresh copy of main.',
-    'If the problem is still happening, reopen the card and say what you saw.',
+    'For sessions: if you still see the problem, reopen this card and say what you saw.',
   ].join('\n');
 }
 
@@ -490,7 +489,7 @@ function buildBacklogClosureComment({ candidate, sha, sweepGeneratedAt, checkout
     `This card's own check, \`${candidate.cmd}\`, passed on main (${String(checkoutSha || 'unknown').slice(0, 12)}) in the open-backlog sweep of ${sweepGeneratedAt}.`,
     `Commit ${String(sha).slice(0, 12)} is for this card and changed ${candidate.testPath} after the card was filed, so the work landed.`,
     'The close went through the Done gate, which runs the check again on a fresh copy of main.',
-    'If part of the work is still missing, reopen the card and say what is left.',
+    'For sessions: if part of the work is still missing, reopen this card and say what is left.',
   ].join('\n');
 }
 

@@ -1,5 +1,6 @@
 'use strict';
 
+const { checkTheatreReviewsPage } = require('./theatre-reviews-page-date');
 const fs = require('fs');
 const { checkRoundupRunWindow } = require('./roundup-link-coverage');
 const {
@@ -10,6 +11,7 @@ const {
   detectPageMarketQualifier,
 } = require('./show-matching');
 const { categoriesOfCoreTitle } = require('./title-containment');
+const { isSameWorkOtherMarketPage } = require('./same-work-other-market');
 const path = require('path');
 const { pageTitleTypoMatch } = require('./fuzzy-title-token');
 const { canonicalizeLboTitle } = require('./lbo-roundup-match');
@@ -105,6 +107,12 @@ function checkArchiveCategory(html, show, siblingCategories) {
       check = { ok: true, reason: 'matched-other-market-sibling', pageTitle: check.pageTitle, confidence: check.confidence, rescued: true };
     }
   }
+  // BRO-9865: outside the hand-verified list, the same call needs a subtitle match,
+  // the page's own market and a publish date inside this show's run.
+  if (check.reason === 'containing-title-sibling'
+      && isSameWorkOtherMarketPage({ html, pageTitle: check.pageTitle, show, sibling: check.sibling })) {
+    check = { ok: true, reason: 'matched-other-market-sibling', pageTitle: check.pageTitle, confidence: check.confidence, rescued: true };
+  }
   if (check.reason === 'page-title-mismatch'
       && (isPunctuationFalsePositive(check.pageTitle, show.title) || typoRescue())) {
     // A rescue only proves the page names this title. The sibling guards a
@@ -119,6 +127,9 @@ function checkArchiveCategory(html, show, siblingCategories) {
     check = { ...check, ok: true, rescued: true };
   }
   if (check.ok) {
+    // BRO-9892: theatre.reviews pages must come from this show's run.
+    const tr = checkTheatreReviewsPage(html, show);
+    if (!tr.ok) return { ok: false, reason: tr.reason, pageTitle: check.pageTitle };
     // BRO-7544: Stage archives can name the right title but hold an earlier
     // production. Share the scraper's date policy at read/write/audit time,
     // including the visible dates in legacy browser archives and prior runs.
@@ -254,6 +265,7 @@ async function checkArchivePageIdentity(html, show, siblingCategories, { validat
   if (!cat.ok) return { ok: false, reason: cat.reason, pageTitle: cat.pageTitle };
   const validate = validatePage || require('./page-validator').validatePageMatchesShow;
   const v = await validate(html, show.title, {
+    targetShow: show,
     openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null,
     category: show.category,
   });

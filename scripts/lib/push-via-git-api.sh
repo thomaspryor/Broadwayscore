@@ -582,13 +582,12 @@ fi
 # entirely). Classified ONCE here — our OWN changed-path list never varies
 # across retries, only the remote content each attempt merges against does
 # (that's computed fresh inside the loop below, per attempt, against
-# whatever CURRENT_TIP is that time). Delete ops are excluded: a path
-# disappearing from OUR diff has nothing to merge in.
+# whatever CURRENT_TIP is that time). Delete ops are classified too: there is
+# nothing to merge, but a concurrent writer's newer copy must survive (BRO-9916).
 MERGE_CANDIDATE_PATHS=()
 for entry in ${CHANGED_STATUS[@]+"${CHANGED_STATUS[@]}"}; do
   op="${entry%% *}"
   path="${entry#* }"
-  [ "$op" = "D" ] && continue
   MERGE_CANDIDATE_PATHS+=("$path")
 done
 MERGE_PATHS=()
@@ -632,6 +631,15 @@ if [ ${#MERGE_CANDIDATE_PATHS[@]} -gt 0 ] && [ "$REVIEW_TEXTS_MODE" != "true" ];
     [ -n "$line" ] && MERGE_PATHS+=("$line")
   done <<< "$MERGE_PATHS_RAW"
 fi
+# A multi-writer path we deleted that changed on the tip since our base stays
+# (modify/delete, same as review-texts mode and a local rebase).
+remote_changed_deleted_path() {
+  is_merge_path "$1" || return 1
+  local tip base
+  tip="$(git rev-parse --verify --quiet "${CURRENT_TIP}:$1" || true)"
+  base="$(git rev-parse --verify --quiet "${BASE_SHA}:$1" || true)"
+  [ -n "$tip" ] && [ "$tip" != "$base" ]
+}
 is_merge_path() {
   local needle="$1" p
   for p in "${MERGE_PATHS[@]:-}"; do
@@ -931,7 +939,13 @@ for i in $(seq 1 "$MAX_RETRIES"); do
   # full. unbounded-fetch-ok: gated on is-shallow-repository=false, git's own
   # negotiation against existing haves keeps this cheap — audited by
   # scripts/audit-unbounded-fetch.js.
-  if ! git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
+  # GIT_NO_LAZY_FETCH=1 (BRO-4688): CI checkouts are blob:none partial clones,
+  # where a bare `cat-file -e` of a missing tip lazy-fetches it with no
+  # negotiation, i.e. re-downloads ALL commits and trees (72s / 296MB on this
+  # repo, against 0.7s for the fetch below). That made every attempt ~52s, so
+  # main kept moving first. A git too old to know the variable ignores it
+  # (slow, still correct).
+  if ! GIT_NO_LAZY_FETCH=1 git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
     if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
       _git_net fetch -q --depth=1 "$REMOTE" "$CURRENT_TIP" 2>/dev/null \
         || _git_net fetch -q --depth=1 "$REMOTE" "refs/heads/$BRANCH" 2>/dev/null \
@@ -943,7 +957,7 @@ for i in $(seq 1 "$MAX_RETRIES"); do
     fi
   fi
   _ph_fetch=$((SECONDS - _ph_start - _ph_ls))
-  if ! git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
+  if ! GIT_NO_LAZY_FETCH=1 git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
     echo "  push-via-git-api: failed to fetch remote tip $CURRENT_TIP (attempt $i/$MAX_RETRIES)" >&2
     FAIL_OTHER=$((FAIL_OTHER + 1))
     _api_sleep $((1 + i))
@@ -974,6 +988,10 @@ for i in $(seq 1 "$MAX_RETRIES"); do
       continue
     fi
     if [ "$op" = "D" ]; then
+      if remote_changed_deleted_path "$path"; then
+        echo "  push-via-git-api: keeping remote's copy of '$path' (we deleted it, a concurrent writer changed it)" >&2
+        continue
+      fi
       GIT_INDEX_FILE="$TMP_INDEX" git update-index --force-remove -- "$path" 2>/dev/null || true
     else
       # mode + blob sha straight from HEAD's tree — no re-hashing needed,
@@ -1116,6 +1134,7 @@ for i in $(seq 1 "$MAX_RETRIES"); do
       op="${entry%% *}"
       path="${entry#* }"
       if [ "$op" = "D" ]; then
+        remote_changed_deleted_path "$path" && continue
         printf '%s{"path":%s,"sha":null}' "$_rest_entry_sep" "$(node -e 'process.stdout.write(JSON.stringify(process.argv[1]))' "$path")" >> "$REST_ENTRIES_FILE"
         _rest_entry_sep=","
         continue

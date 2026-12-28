@@ -5,6 +5,7 @@ import Link from 'next/link';
 import ShowImage from '@/components/ShowImage';
 import { getOptimizedImageUrl } from '@/lib/images';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { isShowRunning, showStatusLabel } from '@/lib/show-status-label';
 
 type SortDirection = 'asc' | 'desc';
 
@@ -396,8 +397,8 @@ export function AllTimeTable({ data }: AllTimeTableProps) {
           break;
         case 'status':
           // Sort open shows first when ascending, closed first when descending
-          aVal = a.show.status === 'open' ? 0 : 1;
-          bVal = b.show.status === 'open' ? 0 : 1;
+          aVal = isShowRunning(a.show.status) ? 0 : 1;
+          bVal = isShowRunning(b.show.status) ? 0 : 1;
           break;
       }
 
@@ -494,13 +495,15 @@ export function AllTimeTable({ data }: AllTimeTableProps) {
                   {formatNumber(item.grosses?.allTime?.attendance)}
                 </td>
                 <td className="py-3 px-2 sm:px-4 text-center whitespace-nowrap align-middle">
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                    item.show.status === 'open'
-                      ? 'bg-emerald-500/15 text-emerald-400'
-                      : 'bg-gray-500/15 text-gray-400'
-                  }`}>
-                    {item.show.status === 'open' ? 'Running' : 'Closed'}
-                  </span>
+                  {(isShowRunning(item.show.status) || showStatusLabel(item.show.status)) && (
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                      isShowRunning(item.show.status)
+                        ? 'bg-emerald-500/15 text-emerald-400'
+                        : 'bg-gray-500/15 text-gray-400'
+                    }`}>
+                      {isShowRunning(item.show.status) ? 'Running' : showStatusLabel(item.show.status)}
+                    </span>
+                  )}
                 </td>
               </tr>
             ))}

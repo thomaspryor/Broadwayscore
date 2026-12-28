@@ -149,14 +149,14 @@ fi
 if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${LIVE_RUN_STOP_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/live-run-stop.mjs" ] && command -v node >/dev/null 2>&1; then
   _lrs_err=$(printf '%s' "$input" | timeout 15 node "$VE_REPO_ROOT/scripts/lib/live-run-stop.mjs" --stop-hook 2>&1 >/dev/null); _ve_s=$?; if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:LIVERUN]\n' "$_lrs_err" >&2; exit 2; fi; _ve_pre_died live-run-stop.mjs $_ve_s
 fi
-# BRO-7994: a closing that hands the owner a manual step on an outside site must be followable (direct link, numbered
-# one-action steps, "You'll see"). Logic + measurements in owner-steps-stop.mjs; one nudge per owner block until
-# its blocking date; bypass NO-OWNER-STEPS:, kill OWNER_STEPS_STOP_DISABLE=1.
-if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${OWNER_STEPS_STOP_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/owner-steps-stop.mjs" ] && command -v node >/dev/null 2>&1; then
+# BRO-7994/10040: reuse followable owner steps (NO-OWNER-STEPS:) and recap in Codex. Other remote checks stay separate.
+_ve_owner_session=${CLAUDE_CODE_REMOTE:-}
+if [[ "${CODEX_HOOK_ADAPTER:-}" == 1 && "${CODEX_HOOK_EVENT:-}" == Stop && "${BSC_CODEX_OWNER_STOP:-}" == 1 ]]; then _ve_owner_session=true; fi
+if [ -z "${VE_ONLY_CODES:-}" ] && [ "$_ve_owner_session" = "true" ] && [ "${OWNER_STEPS_STOP_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/owner-steps-stop.mjs" ] && command -v node >/dev/null 2>&1; then
   _oss_err=$(printf '%s' "$input" | timeout 15 node "$VE_REPO_ROOT/scripts/lib/owner-steps-stop.mjs" --stop-hook 2>&1 >/dev/null); _ve_s=$?; if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:OWNERSTEPS]\n' "$_oss_err" >&2; exit 2; fi; _ve_pre_died owner-steps-stop.mjs $_ve_s
 fi
-# BRO-7985: long SAFE TO ARCHIVE closings must recap the whole session (session-recap-stop.mjs; cloud only, fails open, kill SESSION_RECAP_STOP_DISABLE=1)
-if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${SESSION_RECAP_STOP_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/session-recap-stop.mjs" ] && command -v node >/dev/null 2>&1; then _rcp_err=$(printf '%s' "$input" | timeout 15 node "$VE_REPO_ROOT/scripts/lib/session-recap-stop.mjs" --stop-hook 2>&1 >/dev/null); _ve_s=$?; if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:RECAP]\n' "$_rcp_err" >&2; exit 2; fi; _ve_pre_died session-recap-stop.mjs $_ve_s; fi
+# BRO-7985: long SAFE TO ARCHIVE closings must recap the whole session (session-recap-stop.mjs; fails open, kill SESSION_RECAP_STOP_DISABLE=1)
+if [ -z "${VE_ONLY_CODES:-}" ] && [ "$_ve_owner_session" = "true" ] && [ "${SESSION_RECAP_STOP_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/session-recap-stop.mjs" ] && command -v node >/dev/null 2>&1; then _rcp_err=$(printf '%s' "$input" | timeout 15 node "$VE_REPO_ROOT/scripts/lib/session-recap-stop.mjs" --stop-hook 2>&1 >/dev/null); _ve_s=$?; if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:RECAP]\n' "$_rcp_err" >&2; exit 2; fi; _ve_pre_died session-recap-stop.mjs $_ve_s; fi
 # BRO-8083: cloud ports of BRO-8079 parts 2+3 (Mac masters never load in cloud). bypass-budget-stop.mjs: more than 3 distinct NO-VERIFY/NO-CARD/NO-SHIP-CHECK/NO-WRAP-UP/NO-WHAT-ELSE/NO-OWNER-STEPS lines in a session blocks the stop (2 blocks per session, kill BYPASS_BUDGET_STOP_DISABLE=1).
 # stranded-child-stop.mjs: SAFE TO ARCHIVE with a create_session child never checked, or last seen FAILED/BLOCKED/IDLE, blocks (reads get_session status, needs no event; kill STRANDED_CHILD_STOP_DISABLE=1). Both pinned by scripts/tests/cloud-hook-replay.test.mjs.
 if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${BYPASS_BUDGET_STOP_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/bypass-budget-stop.mjs" ] && command -v node >/dev/null 2>&1; then
@@ -2795,7 +2795,7 @@ _ve_record_block() {
 trap '_ve_rc=$?; _ve_record_block $_ve_rc; _ve_thread_note $_ve_rc' EXIT
 
 # Block messages: one-liner format (cause + fix + bypass). Full rules live in
-# .claude/skills/visual-qa/skill.md and the gate comments; the assistant reading
+# .claude/skills/visual-qa/SKILL.md and the gate comments; the assistant reading
 # this only needs the action, not the full incident history. Short messages =
 # less for the agent to echo back to the user.
 
@@ -2846,7 +2846,7 @@ fi
 
 if [[ "$result" == UNVERIFIED_VISUAL_CLAIM:* ]]; then
   fname="${result#UNVERIFIED_VISUAL_CLAIM:}"
-  echo "🛑 BLOCKED: visual-correctness claim without a fresh visual-qa verdict (UI edit: \`${fname}\`). Run /visual-qa, then make the claim. Bypass: NO-VERIFY: <reason>. See .claude/skills/visual-qa/skill.md." >&2
+  echo "🛑 BLOCKED: visual-correctness claim without a fresh visual-qa verdict (UI edit: \`${fname}\`). Run /visual-qa, then make the claim. Bypass: NO-VERIFY: <reason>. See .claude/skills/visual-qa/SKILL.md." >&2
   exit 2
 fi
 
@@ -2864,7 +2864,7 @@ fi
 
 if [[ "$result" == UNVERIFIED_VISUAL:* ]]; then
   fname="${result#UNVERIFIED_VISUAL:}"
-  echo "🛑 BLOCKED: UI edit (\`${fname}\`) without a fresh visual-qa verdict. Run /visual-qa, read element crops, present manifest. Bypass: NO-VERIFY: <reason>. Disable globally: VISUAL_QA_DISABLE=1. See .claude/skills/visual-qa/skill.md." >&2
+  echo "🛑 BLOCKED: UI edit (\`${fname}\`) without a fresh visual-qa verdict. Run /visual-qa, read element crops, present manifest. Bypass: NO-VERIFY: <reason>. Disable globally: VISUAL_QA_DISABLE=1. See .claude/skills/visual-qa/SKILL.md." >&2
   exit 2
 fi
 

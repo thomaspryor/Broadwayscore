@@ -1,7 +1,7 @@
 {
   "outletId": "slantmagazine",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:33:25.096Z",
+  "generatedAt": "2026-12-27T09:55:37.299Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -18,25 +18,25 @@
     "counts": {
       "not-review": 80,
       "ambiguous": 8,
-      "held": 82,
+      "held": 81,
       "catalog-gap": 9,
-      "gap": 8,
-      "held-unmatched": 6,
-      "held-alt-url": 1
+      "gap": 7,
+      "held-alt-url": 2,
+      "held-unmatched": 6
     },
     "viaTitleVariant": {},
-    "recall": 0.912,
-    "recallWithCatalog": 0.83
+    "recall": 0.922,
+    "recallWithCatalog": 0.838
   },
   "seasons": {
     "undated": {
       "not-review": 80,
       "ambiguous": 8,
-      "held": 82,
+      "held": 81,
       "catalog-gap": 9,
-      "gap": 8,
-      "held-unmatched": 6,
-      "held-alt-url": 1
+      "gap": 7,
+      "held-alt-url": 2,
+      "held-unmatched": 6
     }
   },
   "corpusSide": {
@@ -113,16 +113,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.slantmagazine.com/theater/slave-play-review-jeremy-o-harris/",
-      "headline": "slave play review jeremy o harris",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "slave-play-2021"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.slantmagazine.com/theater/review-the-lightning-thief-struggles-to-summon-epic-scale-spectacle/",
       "headline": "review the lightning thief struggles to summon epic scale spectacle",
       "via": "poller-matcher",
@@ -154,6 +144,16 @@
     }
   ],
   "heldAltUrl": [
+    {
+      "url": "https://www.slantmagazine.com/theater/natasha-pierre-and-the-great-comet-of-1812-review-josh-groban/",
+      "headline": "natasha pierre and the great comet of 1812 review josh groban",
+      "matched": [
+        "natasha-pierre-and-the-great-comet-of-1812-2016"
+      ],
+      "heldUrls": [
+        "http://www.slantmagazine.com/house/article/review-natasha-pierre-and-the-great-comet-of-1812-with-josh-groban"
+      ]
+    },
     {
       "url": "https://www.slantmagazine.com/theater/review-every-brilliant-thing-at-the-barrow-street-theatre/",
       "headline": "review every brilliant thing at the barrow street theatre",
@@ -242,7 +242,8 @@
         "macbeth-1981",
         "macbeth-2000",
         "macbeth-1982",
-        "macbeth-off-broadway-2026"
+        "macbeth-off-broadway-2026",
+        "macbeth-ethel-barrymore-2013"
       ],
       "outOfWindow": [
         "macbeth-an-undoing-off-broadway-2024"
@@ -305,7 +306,8 @@
         "macbeth-1981",
         "macbeth-2000",
         "macbeth-1982",
-        "macbeth-off-broadway-2026"
+        "macbeth-off-broadway-2026",
+        "macbeth-ethel-barrymore-2013"
       ],
       "outOfWindow": [
         "macbeth-an-undoing-off-broadway-2024"

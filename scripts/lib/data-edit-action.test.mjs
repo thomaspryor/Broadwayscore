@@ -331,3 +331,15 @@ test('BRO-9258: a plan cannot set a runtime over 3.5h without runtimeVerified fi
   const ok = applyDataEdit(data, { file: 'shows.json', showId: 'x', field: 'runtime', oldValue: null, newValue: '4h' });
   assert.equal(ok.ok, true, ok.reason);
 });
+
+test('genre is plan-editable, but only to a known performance type (BRO-9843)', () => {
+  const edit = (title, oldValue, newValue) => {
+    const data = { shows: [{ id: 'x', title, category: 'off-west-end', type: 'play', venue: 'Park Theatre', ...(oldValue && { genre: oldValue }) }] };
+    const r = applyDataEdit(data, { type: 'data-edit', file: 'shows.json', showId: 'x', field: 'genre', oldValue, newValue });
+    return [r.ok, data.shows[0].genre];
+  };
+  assert.deepEqual(edit('Tango After Dark', null, 'dance'), [true, 'dance']);
+  assert.deepEqual(edit('Tango After Dark', null, 'tango'), [false, undefined]);
+  assert.deepEqual(edit('The Dancer', 'dance', null), [true, null], 'a wrong label can be cleared');
+  assert.deepEqual(edit('Tango After Dark', 'dance', null), [false, 'dance'], 'a clear that validate-data would undo is refused');
+});

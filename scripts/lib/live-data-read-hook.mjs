@@ -63,7 +63,7 @@ if (LOG) {
     }
     return false;
   };
-  const record = (p) => {
+  const record = (p, corpusProbe = false) => {
     try {
       let s = p;
       if (s instanceof URL) s = fileURLToPath(s);
@@ -72,6 +72,7 @@ if (LOG) {
       if (s.startsWith('file://')) s = fileURLToPath(s);
       const rel = liveDataRelPath(path.resolve(s), ROOT);
       if (!rel) return;
+      if (corpusProbe && rel !== 'data/review-texts' && !rel.startsWith('data/review-texts/')) return;
       const direct = callerIsTest();
       const key = `${direct ? 'd' : 'i'}:${rel}`;
       if (seen.has(key)) return;
@@ -80,15 +81,20 @@ if (LOG) {
     } catch { /* never break the test */ }
   };
   const origAppend = fs.appendFileSync.bind(fs);
-  const wrap = (obj, name) => {
+  const wrap = (obj, name, corpusProbe = false) => {
     const orig = obj[name];
     if (typeof orig !== 'function') return;
-    obj[name] = function patched(p, ...rest) { record(p); return orig.call(this, p, ...rest); };
+    obj[name] = function patched(p, ...rest) { record(p, corpusProbe); return orig.call(this, p, ...rest); };
   };
-  // Reads and opens. existsSync/statSync are deliberately NOT counted: probing
-  // whether a file exists is not asserting on its content.
+  // Reads and opens are recorded even when the original call fails.
   for (const n of ['readFileSync', 'readFile', 'openSync', 'open', 'createReadStream', 'readdirSync', 'readdir']) wrap(fs, n);
   for (const n of ['readFile', 'open', 'readdir']) wrap(fs.promises, n);
+  // BRO-9776: Codex removes the private corpus before its land batches. A
+  // guard can then skip every read, falsely tracing clean. Count corpus
+  // availability probes too, without exposing the clone to sandboxed tests.
+  // Metadata probes elsewhere keep their existing non-read semantics.
+  for (const n of ['existsSync', 'exists', 'statSync', 'stat', 'lstatSync', 'lstat', 'accessSync', 'access']) wrap(fs, n, true);
+  for (const n of ['stat', 'lstat', 'access']) wrap(fs.promises, n, true);
   // `import { readFileSync } from 'node:fs'` binds the ESM named export, which
   // is a copy taken at startup; push the patched functions into it.
   try { syncBuiltinESMExports(); } catch { /* best effort */ }

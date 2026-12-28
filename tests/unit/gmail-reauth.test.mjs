@@ -57,12 +57,19 @@ test('the consent URL asks only for gmail.modify, offline, fresh consent, PKCE S
   assert.throws(() => g.buildConsentUrl({ clientId: '', state: 'x', challenge: 'y' }));
 });
 
+test('a cookie the start route did not sign is refused', () => {
+  const req = g.makeAuthRequest();
+  assert.equal(g.parseCookieValue(`${req.state}.${req.verifier}`, SECRET), null);
+  assert.equal(g.parseCookieValue(g.cookieValue(req, 'other-secret'), SECRET), null);
+  assert.equal(g.parseCookieValue(g.cookieValue(req, SECRET), undefined), null);
+});
+
 test('state + verifier survive the cookie; junk and mismatched states are refused', () => {
   const req = g.makeAuthRequest();
   assert.notEqual(req.state, g.makeAuthRequest().state);
-  assert.deepEqual(g.parseCookieValue(g.cookieValue(req)), { state: req.state, verifier: req.verifier });
+  assert.deepEqual(g.parseCookieValue(g.cookieValue(req, SECRET), SECRET), { state: req.state, verifier: req.verifier });
   for (const bad of [undefined, '', 'nodot', 'a.b', `${req.state}.${req.verifier};x`, `${req.state}.short`]) {
-    assert.equal(g.parseCookieValue(bad), null, String(bad));
+    assert.equal(g.parseCookieValue(bad, SECRET), null, String(bad));
   }
   assert.equal(g.statesMatch(req.state, req.state), true);
   assert.equal(g.statesMatch(req.state.slice(1) + 'A', req.state), false);

@@ -140,7 +140,7 @@ test('cardBody: names cloud-session misses and carries a safe-form VERIFY line',
   const body = cardBody([{ sha: 'abcdef123456', source: 'cloud', session: 'https://claude.ai/code/session_01X', verdict: 'not_run', subject: 'fix', files: [{ file: 'scripts/nightly-job.js', verdict: 'not_run' }] }], { auditDay: '2026-11-18' });
   assert.match(body, /live-run-stop\.mjs/);
   assert.match(body, /session_01X/);
-  assert.match(body, /^VERIFY: node scripts\/landed-change-proof-audit\.js --dry-run --sha=abcdef1234 --expect-proven$/m);
+  assert.match(body, /^VERIFY: node scripts\/check-landed-change-proof\.js --sha=abcdef123456$/m);
 });
 
 test('safeRunCommand: maps a script to its own test, accepted by the REAL safe-form gate (BRO-7796)', async () => {
@@ -162,6 +162,48 @@ test('safeRunCommand: maps a script to its own test, accepted by the REAL safe-f
   // The gate has the last word, and an error in it runs nothing.
   assert.equal(safeRunCommand('scripts/a.js', () => ({ ok: false }), () => true), null);
   assert.equal(safeRunCommand('scripts/a.js', () => { throw new Error('x'); }, () => true), null);
+});
+
+// RULE21 BRO-10075: grouped suites and TypeScript need explicit safe-run mappings.
+const groupedProofTests = [
+  ['scripts/lib/show-updates-email.js', 'tests/unit/show-updates.test.mjs', 'node'],
+  ['scripts/file-add-show-plan-card.js', 'tests/unit/add-requested-show-workflow-exit3.test.mjs', 'node'],
+  ['scripts/money-monthly/lib.js', 'tests/unit/money-monthly.test.mjs', 'node'],
+  ['src/lib/closing-label.ts', 'tests/unit/closing-label.test.mjs', 'npx tsx'],
+];
+
+test('BRO-10075: grouped proof suites use the right runner and the real safe-form gate', async () => {
+  const { createRequire } = await import('node:module');
+  const { explainUnsafeCheckCommand } = createRequire(import.meta.url)('./autonomous-triage-core.js');
+  for (const [source, suite, runner] of groupedProofTests) {
+    assert.equal(safeRunCommand(source, explainUnsafeCheckCommand, (p) => p === suite), `${runner} --test ${suite}`, source);
+    assert.equal(safeRunCommand(source, explainUnsafeCheckCommand, () => false), null, 'missing suite');
+    assert.equal(safeRunCommand(source, explainUnsafeCheckCommand, () => { throw new Error('unreadable'); }), null);
+    assert.equal(safeRunCommand(source, () => ({ ok: false }), () => true), null, 'gate refusal');
+    assert.equal(safeRunCommand(source, () => { throw new Error('gate unavailable'); }, () => true), null);
+  }
+  assert.equal(safeRunCommand('scripts/lib/show-updates-email.js', explainUnsafeCheckCommand, () => true),
+    'node --test scripts/lib/show-updates-email.test.mjs', 'colocated test keeps precedence');
+  assert.equal(safeRunCommand('scripts/unreviewed.js', explainUnsafeCheckCommand, (p) => p === groupedProofTests[0][1]), null);
+});
+
+test('BRO-10075: land run proof recognizes the same mapped suites and their runners', async () => {
+  const { commandRunsFile } = await import('./land-run-proof.mjs');
+  for (const [source, suite, runner] of groupedProofTests) {
+    assert.equal(commandRunsFile(`${runner} --test ${suite}`, source), true, source);
+    assert.equal(commandRunsFile(`echo ${runner} --test ${suite}`, source), false);
+    assert.equal(commandRunsFile(`${runner} --test ${suite} --help`, source), false);
+    assert.equal(commandRunsFile(`${runner} --test ${suite}.bak`, source), false);
+  }
+  assert.equal(commandRunsFile('node --test tests/unit/closing-label.test.mjs', 'src/lib/closing-label.ts'), false,
+    'plain node cannot load this suite');
+});
+
+test('BRO-10075: safe test evidence never promotes an independent run verdict', () => {
+  const files = groupedProofTests.map(([file]) => ({ file, verdict: 'not_run', safeRun: { ok: true, exit: 0 } }));
+  const row = { sha: 'abc1234', auditDay: '2026-12-28', landedDay: '2026-12-25', verdict: worst(files.map(f => f.verdict)), files };
+  assert.equal(newRows([], [row])[0].verdict, 'not_run');
+  assert.equal(worst(['proven', 'no_signal']), 'no_signal');
 });
 
 test('isUsageOnlyOutput: a help banner is not a run, a real report is', () => {

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { realNowMs } from '../helpers/clock-shift.mjs';
 
 const require = createRequire(import.meta.url);
 const f = require('../../scripts/lib/automation-freeze.js');
@@ -315,10 +316,10 @@ test('cron-health honors the ledger only while frozen and within 1h of expiry (t
   const m = yml.match(/jq -r '(select\(\.status == "frozen"\)[^']*)'/);
   assert.ok(m, 'the ledger filter must exist in check-cron-health.yml');
   const run = (ledger) => spawnSync('jq', ['-r', m[1]], { input: JSON.stringify(ledger), encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean);
-  const l = f.beginFreeze(null, { targets: ['a.yml', 'b.yml'], expiresAtMs: Date.now() + H, now: Date.now() }).ledger; // ISO with milliseconds
+  const l = f.beginFreeze(null, { targets: ['a.yml', 'b.yml'], expiresAtMs: realNowMs() + H, now: realNowMs() }).ledger; // ISO with milliseconds; jq reads the real clock
   assert.deepEqual(run(l), ['a.yml', 'b.yml']);
   assert.deepEqual(run({ ...l, status: 'released' }), []);
-  assert.deepEqual(run({ ...l, expiresAt: new Date(Date.now() - 2 * H).toISOString() }), [], 'a stuck ledger must not hide a real disable');
+  assert.deepEqual(run({ ...l, expiresAt: new Date(realNowMs() - 2 * H).toISOString() }), [], 'a stuck ledger must not hide a real disable');
 });
 
 test('catch-up never dispatches a send-path workflow (rule 17), and an ambiguous disable error stays pending', () => {

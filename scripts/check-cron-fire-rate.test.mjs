@@ -157,3 +157,34 @@ test('class guard: every listed 3+/day cron is judged on its band, not the liter
   }
   assert.deepEqual(bad, []);
 });
+
+// BRO-9755: class guard. A rolling 14-day count cannot clear for days after a fix lands, and each new percent in the
+// row title filed a new card (BRO-8360 2%, BRO-8513 2%, BRO-9716 31%). Reverting recoveringWindow brings these red.
+const { recoveringWindow } = require('./lib/cron-fire-rate.js');
+const { RECENT_DAYS } = require('./check-cron-fire-rate.js');
+test('recovering window: process-feedback at ~18 runs a day (real Dec 17-22 pace) is catching up, not short (BRO-9755)', () => {
+  const b = judgeBasis({ cronExpected: realCronExpected('process-feedback.yml'), days: DAYS, entry: entry('process-feedback.yml'), yml: yml('process-feedback.yml'), minRatio: 0.75 });
+  assert.equal(fireRateVerdict({ workflow: 'process-feedback.yml', expected: b.expected, actual: 141, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, true, '14d count alone still short');
+  assert.equal(recoveringWindow({ expectedPerDay: b.expected / DAYS, days: DAYS, lastDayActual: 18, recentActual: 18 * RECENT_DAYS, recentDays: RECENT_DAYS, minRatio: b.minRatio }), true);
+});
+test('recovering window: a stalled or dead sweep still alerts (BRO-9755)', () => {
+  const a = { expectedPerDay: 24, recentDays: RECENT_DAYS, minRatio: 0.5 };
+  assert.equal(recoveringWindow({ ...a, recentActual: 3 }), false, '1 run a day (the old throttled pace)');
+  assert.equal(recoveringWindow({ ...a, recentActual: 0 }), false);
+  assert.equal(recoveringWindow({ ...a, recentActual: null }), false, 'API failure never excuses a shortfall');
+  assert.equal(recoveringWindow({ ...a, recentActual: 35 }), false, '36 is the 0.5 x 72 floor');
+  assert.equal(recoveringWindow({ ...a, recentActual: 36 }), true);
+});
+test('recovering window: a sweep that died mid-window, or a short --days, never reads as recovering (BRO-9755 review)', () => {
+  const a = { expectedPerDay: 24, recentDays: RECENT_DAYS, minRatio: 0.5, days: DAYS };
+  assert.equal(recoveringWindow({ ...a, recentActual: 40, lastDayActual: 0 }), false, 'ran 40 in 3d then nothing in the last day');
+  assert.equal(recoveringWindow({ ...a, recentActual: 40, lastDayActual: null }), false);
+  assert.equal(recoveringWindow({ ...a, recentActual: 40, lastDayActual: 12 }), true);
+  assert.equal(recoveringWindow({ ...a, days: 1, recentActual: 40, lastDayActual: 12 }), false, '--days=1 would look outside the judged window');
+});
+test('wiring: main() applies the guard only to redispatch rows and never resolves while recovering', () => {
+  const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'check-cron-fire-rate.js'), 'utf8');
+  assert.match(src, /verdict\.shortfall && basis\.anyEvent/);
+  assert.match(src, /else if \(r\.recovering\) \{/);
+  assert.match(src, /lastDayActual/);
+});

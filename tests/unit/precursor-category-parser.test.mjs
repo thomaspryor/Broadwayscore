@@ -78,3 +78,22 @@ test('parseCategoryPage soft-continues (empty result) when a table fails the sch
   const entries = parseCategoryPage(html, { minYear: 2000 });
   assert.deepEqual(entries, []);
 });
+
+test('BRO-10106: a tie keeps every winner with their own show', () => {
+  const html = `<table class="wikitable"><tr><th>Year</th><th>Actress</th><th>Production</th></tr>
+    <tr style="background:#DCEEFF"><td rowspan="3">2004</td><td><b>Viola Davis</b></td><td><i><b>Intimate Apparel</b></i></td></tr>
+    <tr style="background:#DCEEFF"><td><b>Phylicia Rashad</b></td><td><i><b>A Raisin in the Sun</b></i></td></tr>
+    <tr><td>Eileen Atkins</td><td><i>The Retreat from Moscow</i></td></tr></table>`;
+  const [row] = parseCategoryPage(html, { minYear: 1975 });
+  assert.deepEqual(row.winnerEntries, [
+    { person: 'Viola Davis', show: 'Intimate Apparel' },
+    { person: 'Phylicia Rashad', show: 'A Raisin in the Sun' },
+  ]);
+  assert.equal(row.winnerPersonName, 'Viola Davis');
+});
+
+test('BRO-10106: "No awards" rows are not nominees', () => {
+  const html = `<table class="wikitable"><tr><th>Year</th><th>Production</th></tr>
+    <tr><td>2021</td><td><i>No awards: theatres shuttered</i></td></tr></table>`;
+  assert.deepEqual(parseCategoryPage(html, { minYear: 1975 })[0].nominees, []);
+});

@@ -149,7 +149,70 @@ function currentVmPressure() {
   }
 }
 
+/**
+ * BRO-9661: swap files live on the same disk as everything else, and only the
+ * process holding the memory (or a restart) gives them back. On 2026-12-27
+ * fseventsd had leaked to 38 GiB, swap held 21 GiB of disk, and every cleanup
+ * script freed nothing because none of them looks here.
+ */
+const SWAP_HOG_GIB = 8; // normal load on this Mac leaves a few GiB; a leak passes this
+const PROC_HOG_GIB = 10; // digest line only: over a quarter of this Mac's 36 GB is a leak, not a workload
+/** macOS gives people uids from 501. Below that is the system: root daemons, but also WindowServer (88), never to be quit. */
+const isSystemUid = (uid) => uid < 500;
+
+/** Parse `top -l 1 -o mem -stats pid,uid,mem,command`: the biggest process, or null. */
+function parseTopProcess(output) {
+  const lines = String(output || '').split('\n');
+  const head = lines.findIndex((l) => /^PID\s+UID\s+MEM\s+COMMAND/.test(l));
+  if (head < 0) return null;
+  let best = null;
+  for (const l of lines.slice(head + 1)) {
+    const m = /^\s*(\d+)\*?\s+(\d+)\s+([\d.]+)([BKMGT])[+-]?\s+(.+?)\s*$/.exec(l);
+    if (!m) continue;
+    const gib = Number(m[3]) * { B: 1 / 1024 ** 3, K: 1 / 1024 ** 2, M: 1 / 1024, G: 1, T: 1024 }[m[4]];
+    if (Number.isFinite(gib) && (!best || gib > best.gib)) best = { pid: Number(m[1]), uid: Number(m[2]), gib, name: m[5] };
+  }
+  return best;
+}
+
+/** I/O wrapper. `top` counts swapped-out memory, which ps rss does not. */
+function currentTopProcess() {
+  try {
+    return parseTopProcess(execFileSync('/usr/bin/top', ['-l', '1', '-o', 'mem', '-n', '5', '-stats', 'pid,uid,mem,command'],
+      { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'ignore'] }));
+  } catch { return null; }
+}
+
+/** Pure: one paragraph for a disk card when swap takes a large share of the disk,
+ *  else ''. Measurements and what to check, not a verdict: neither number proves
+ *  that the biggest process owns the swap, or that swap is the whole shortfall. */
+function swapDiskNote({ swap, top }) {
+  if (!swap) return 'Swap size could not be read. Check it by hand: `sysctl vm.swapusage` (swap files use this same disk).';
+  if (!(swap.totalMB / 1024 >= SWAP_HOG_GIB)) return '';
+  const size = `Swap files hold ${(swap.totalMB / 1024).toFixed(1)} GiB of this disk. The cleanup scripts cannot free that part; it comes back when the process holding the memory exits, or at a restart of the Mac.`;
+  if (!top) return `${size} Find the biggest process: \`top -l 1 -o mem -n 5\`.`;
+  const who = `The largest process now is ${top.name} (pid ${top.pid}, uid ${top.uid}) at ${top.gib.toFixed(1)} GiB.`;
+  if (top.gib < SWAP_HOG_GIB) return `${size} ${who} No single process explains it: look for many jobs running at once.`;
+  return `${size} ${who} Find out what it is and why it grew. ${isSystemUid(top.uid)
+    ? 'It is a system process, so never stop it: if it is the cause, the owner has to restart the Mac.'
+    : 'If it is the cause, ending it frees the space; never end the owner\'s own apps without asking.'}`;
+}
+
+/** Pure (BRO-9646): {swapGb, memGb, command, system} for the digest line when one process explains large swap, else null. */
+function swapHog({ swap, top }) {
+  if (!swap || !top || !(swap.totalMB / 1024 >= SWAP_HOG_GIB) || top.gib < PROC_HOG_GIB) return null;
+  return { swapGb: Math.round(swap.totalMB / 1024), memGb: Math.round(top.gib), command: top.name, system: isSystemUid(top.uid) };
+}
+
+/** I/O wrapper. null off macOS, on any failure, or when swap is not the cause (then `top` is not run). */
+function currentSwapHog() {
+  const swap = currentSwapUsage();
+  if (!swap || !(swap.totalMB / 1024 >= SWAP_HOG_GIB)) return null;
+  return swapHog({ swap, top: currentTopProcess() });
+}
+
 module.exports = {
+  SWAP_HOG_GIB, parseTopProcess, currentTopProcess, swapDiskNote, swapHog, currentSwapHog,
   parseSwapUsage, currentSwapUsage, isSwapPressureCritical,
   VM_PRESSURE_LEVELS, classifyVmPressureLevel, currentVmPressure,
 };

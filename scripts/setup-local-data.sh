@@ -45,6 +45,11 @@ git config --global merge.ours.driver true 2>/dev/null \
 # BRO-7631: merge=keyed-jsonl (claude-session-cost.jsonl). Resolved at run time from the repo being merged.
 git config --global merge.keyed-jsonl.driver 'node "$(git rev-parse --show-toplevel)/scripts/lib/merge-keyed-jsonl.js" %O %A %B %P' 2>/dev/null \
   && echo "git: registered merge.keyed-jsonl.driver (session-cost ledger row merge)"
+# BRO-10071: main moves every few minutes, so at push time the remote rarely advertises a commit this clone has.
+# git then assumes GitHub lacks the recent history and re-packs it: 1,456 MB instead of 2 MB, 10-20 GB of memory,
+# and the 8 GB job cap killed three finished Mac jobs mid-push on 2026-12-27. This makes git ask first.
+git config --global push.negotiate true 2>/dev/null \
+  && echo "git: enabled push.negotiate (a push sends only what the remote lacks)"
 
 
 # Determine auth method (token takes priority if explicitly set).
@@ -95,6 +100,16 @@ echo "--- Core Data (from broadway-scorecard-data) ---"
 CORE_DATA_DIR="$HOME/broadway-scorecard-data"
 
 if [ "$LINK_ONLY" = 1 ]; then
+  # BRO-10054: a multi-repo cloud session attaches the data repo NEXT TO the main checkout
+  # (/home/user/broadway-scorecard-data) while HOME is /root, so link-only failed, land-local-check
+  # could not run (exit 3) and two broken landings went out unchecked. Use the attached clone.
+  if [ ! -e "$CORE_DATA_DIR" ] && [ ! -L "$CORE_DATA_DIR" ]; then
+    LO_MAIN="$(git -C "$PROJECT_DIR" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')"
+    LO_SIBLING="$(dirname "${LO_MAIN:-$PROJECT_DIR}")/broadway-scorecard-data"
+    if [ -d "$LO_SIBLING/.git" ]; then
+      ln -s "$LO_SIBLING" "$CORE_DATA_DIR" && echo "Core data: using the attached clone at $LO_SIBLING."
+    fi
+  fi
   if [ ! -d "$CORE_DATA_DIR" ]; then
     echo "ERROR: --link-only needs an existing $CORE_DATA_DIR (run this script once without flags first)."
     exit 1

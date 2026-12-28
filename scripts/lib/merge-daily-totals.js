@@ -15,18 +15,11 @@
  */
 
 const fs = require('fs');
-const { mergeDailyTotals, serializeDailyTotals } = require('./rebuild-exclusion-audit.js');
+const { serializeDailyTotals, mergeDays } = require('./daily-totals-core.js');
 
 function readDays(p) {
   const doc = JSON.parse(fs.readFileSync(p, 'utf8'));
   if (!doc || typeof doc.days !== 'object' || !doc.days || Array.isArray(doc.days)) throw new Error('no days object');
-  return doc;
-}
-
-// Pure: ours wins a shared day; every other day from either side is kept.
-function mergeDays(ours, theirs) {
-  let doc = { days: { ...theirs.days } };
-  for (const day of Object.keys(ours.days).sort()) doc = mergeDailyTotals(doc, day, ours.days[day]);
   return doc;
 }
 

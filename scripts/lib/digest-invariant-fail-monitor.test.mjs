@@ -63,3 +63,12 @@ test('a record with no violations array falls back to a generic message', () => 
   assert.equal(r.status, 'error');
   assert.match(r.message, /unspecified violation/);
 });
+
+test('a clean send clears earlier failures, regardless of ledger order', () => {
+  assert.equal(assessDigestInvariantFailRow([{ ts: at(1), status: 'pass' }, rec(20)], { now: NOW }).status, 'pass');
+});
+
+test('a later failure or a dry-run pass does not clear a failure', () => {
+  assert.equal(assessDigestInvariantFailRow([{ ts: at(20), status: 'pass' }, rec(1)], { now: NOW }).status, 'error');
+  assert.equal(assessDigestInvariantFailRow([rec(20), { ts: at(1), status: 'pass', dryRun: true }], { now: NOW }).status, 'error');
+});

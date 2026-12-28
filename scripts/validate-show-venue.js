@@ -120,7 +120,7 @@ const { openPlaybillUrls, logSaveResult } = require('./lib/playbill-urls-store')
 const { venueSearchToken } = require('./lib/venue-search-token');
 const { isCrossMarketPlaybillUrl } = require('./lib/playbill-url-market');
 const { classifyNamedShowRun } = require('./lib/named-show-verdict');
-const { routeVenueValidation, validateLondonShow } = require('./lib/london-venue-validation');
+const { routeVenueValidation, validateLondonShow, rowOwningPlaybillPage } = require('./lib/london-venue-validation');
 const { validateWithVenueOpeningNight, prioritizeVenueOpeningChecks } = require('./lib/venue-opening-night-date');
 
 const ROOT = path.join(__dirname, '..');
@@ -205,6 +205,7 @@ function loadPreviousResultById() {
 // PROVISIONAL sweep already excluded because a same-titled Broadway transfer
 // or the wrong market's page reliably wins scorePlaybillUrl otherwise.
 const { isReviewedVenueAuditExemption } = require('./lib/venue-audit-exemptions');
+const { UK_TOUR_TAIL } = require('./lib/venue-metro');
 function isExemptFromPlaybillCheck(show) {
   if (isReviewedVenueAuditExemption(show)) return true;
   const src = show.discoverySource || '';
@@ -228,6 +229,10 @@ function isExemptFromPlaybillCheck(show) {
   // venue must be a known AU house (data/au-regional-venues.json) or an AU state suffix.
   if (show.category === 'regional' && isAuRegionalVenue(show.venue)
     && new Set((show.evidenceUrls || []).filter((u) => /^https:\/\//.test(u))).size >= 2) return true; // distinct URLs
+  // UK tours (BRO-10023): Playbill has no page for a UK tour, and its same-title page is the Broadway
+  // run. The proof is 2+ distinct https sources for the tour, carried in evidenceUrls.
+  if (show.category === 'regional' && UK_TOUR_TAIL.test(show.venue || '')
+    && new Set((show.evidenceUrls || []).filter((u) => /^https:\/\//.test(u))).size >= 2) return true;
   // Chicago local productions (BRO-6518): theatreinchicago.com lists them with 3+
   // dated critic reviews; Playbill has no page for most, and the page it does have
   // for a same-title show is usually the Broadway transfer. localOnly shows.
@@ -762,18 +767,18 @@ function parseFactDates(html) {
   return out;
 }
 
-async function validateOne(show, log, { skipSearchForExempt = false } = {}) {
+async function validateOne(show, log, { skipSearchForExempt = false, catalogue = [] } = {}) {
   log(`\n${show.id}  "${show.title}"  (${show.venue})`);
   return validateWithVenueOpeningNight(show, {
     fetchPage, log: console.log,
     validateFallback: s => routeVenueValidation(s, {
       london: async s => {
-        const row = await validateLondonShow(s, { fetchPage, serpQuery, log }, timeBudget);
+        const row = await validateLondonShow(s, { fetchPage, serpQuery, log, catalogue }, timeBudget);
         log(`  London verdict: ${row.result}`);
         row.mismatches.forEach(m => log(`    - ${m.field}: shows=${m.shows} source=${m.playbill}`));
         return row;
       },
-      playbill: s => validatePlaybillShow(s, log, { skipSearchForExempt }),
+      playbill: s => validatePlaybillShow(s, log, { skipSearchForExempt, catalogue }),
     }),
   });
 }
@@ -846,9 +851,12 @@ async function validatePlaybillShow(show, log, opts = {}) {
   // BRO-7737: the nearest same-titled page was another run (other market, years away). That is
   // "no page for this show", not a list of mismatches: no-playbill-url is the existing
   // definitive, non-blocking outcome, and it can never clear a recorded mismatch.
-  const wrongPage = wrongProductionPage({ mismatches, venueCheck, category: show.category });
+  // BRO-8432: a return to the same house gets the earlier run's page, so the venue agrees and
+  // wrongProductionPage keeps it. The earlier run's own row owning that page settles it.
+  const otherRun = mismatches.length ? rowOwningPlaybillPage(show, parsed, opts.catalogue, { url: urlResult.url, pinned: loadPlaybillUrlCache().shows }) : null;
+  const wrongPage = otherRun ? `run of ${otherRun.id}` : wrongProductionPage({ mismatches, venueCheck, category: show.category });
   if (wrongPage) {
-    log(`  ⚠ page rejected: describes a different production (${wrongPage} far off): ${urlResult.url}`);
+    log(`  ⚠ page rejected: describes a different production (${wrongPage}${otherRun ? '' : ' far off'}): ${urlResult.url}`);
     return {
       id: show.id, title: show.title, venue: show.venue,
       result: 'no-playbill-url', urlSource: urlResult.source, mismatches: [], playbillUrl: null, parsed: null,
@@ -989,7 +997,7 @@ async function main() {
   const results = [];
   for (const show of targets) {
     if (timeBudget.exceeded()) break;
-    const r = await validateOne(show, log, { skipSearchForExempt: Boolean(showFilter) && !args.includes('--search-exempt') });
+    const r = await validateOne(show, log, { skipSearchForExempt: Boolean(showFilter) && !args.includes('--search-exempt'), catalogue: allShows });
     if (r.result === 'budget-exhausted') break;
     results.push(r);
     if (playbillCache && r.urlSource === 'serp' && r.playbillUrl

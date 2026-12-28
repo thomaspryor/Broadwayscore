@@ -53,6 +53,27 @@ test('fixOutcomes: held, came back after the land, case before the land, too ear
   assert.deepEqual(r.cameBackIds, ['BRO-11']);
 });
 
+// BRO-9728. Red with the old rule: judged was 3 (held 1), so two young failures sat in a share no young success could enter.
+test('fixOutcomes: a young fix that already failed is counted apart, not in the share', () => {
+  const now = T0 + 40 * DAY;
+  const snap = { lastSeenByKey: { held: at(-5), young: at(37), back: at(25) }, missLastSeenByKey: {} };
+  const r = d.fixOutcomes([
+    root('BRO-40', 'held', [[0, 'Landed 1111111aa']]),
+    root('BRO-41', 'young', [[30, 'Landed 2222222bb']]),
+    root('BRO-42', 'back', [[0, 'Landed 3333333cc']]),
+  ], snap, now);
+  assert.deepEqual([r.judged, r.held, r.cameBack, r.cameBackEarly, r.tooEarly], [2, 1, 1, 1, 0]);
+  // Replaced by a second fix or not, it is an early failure until its own wait is over.
+  const two = d.fixOutcomes([root('BRO-43', 'k', [[30, 'Landed aaaa1111a'], [36, 'Landed bbbb2222b']])], { lastSeenByKey: { k: at(34) } }, now, { k: [T0 + 34 * DAY] });
+  assert.deepEqual([two.judged, two.cameBackEarly, two.superseded, two.tooEarly], [0, 1, 0, 1]);
+});
+
+test('history drops readings made with the old counting', () => {
+  const h = d.withFixOutcomesHistory([{ week: '2026-12-14', judged: 72, held: 23, cameBack: 49 }], { judged: 51, held: 26, cameBack: 25 }, Date.parse('2026-12-22T09:00:00Z'));
+  assert.deepEqual(h.map((p) => p.held), [26]);
+  assert.match(rc.fixHeldLine({ fixOutcomes: { judged: 76, held: 26, cameBack: 50, at: '2026-12-21T08:00:00Z' } }, Date.parse('2026-12-21T15:00:00Z')).text, /being recounted/);
+});
+
 test('fixOutcomes: a failed first attempt then a quiet second attempt counts one of each', () => {
   const now = T0 + 60 * DAY;
   const snap = { lastSeenByKey: { k: at(5) }, missLastSeenByKey: {} };
@@ -77,15 +98,15 @@ test('weekly history keeps one point per Monday, newest 8', () => {
 test('fixHeldLine: denominator, last week by date, small-sample note, tone, stale', () => {
   const at = '2026-12-14T15:00:00Z';
   const now = Date.parse('2026-12-15T08:00:00Z');
-  const snap = { fixOutcomes: { judged: 55, held: 16, cameBack: 39, tooEarly: 124, at }, fixOutcomesHistory: [{ week: '2026-12-07', judged: 50, held: 15 }, { week: '2026-12-14', judged: 55, held: 16 }] };
+  const snap = { fixOutcomes: { method: 2, judged: 55, held: 16, cameBack: 39, cameBackEarly: 7, tooEarly: 124, at }, fixOutcomesHistory: [{ week: '2026-12-07', judged: 50, held: 15 }, { week: '2026-12-14', judged: 55, held: 16 }] };
   const l = rc.fixHeldLine(snap, now);
-  assert.match(l.text, /^Fixes that held: 16 of 55 fixes old enough to judge \(3 to 4 weeks since they landed\)\. 39 came back\. Last week: 15 of 50\./);
-  assert.match(l.text, /124 more are too new to judge/);
+  assert.match(l.text, /^Fixes that held: 16 of 55 fixes old enough to judge \(at least 3 to 4 weeks since they landed\)\. 39 came back\. 7 newer fixes have already come back too\. Last week: 15 of 50\./);
+  assert.match(l.text, /124 more are quiet so far but too new to judge/);
   assert.equal(l.tone, 'warn');
   // A point two weeks back is not "last week".
   const gap = rc.fixHeldLine({ ...snap, fixOutcomesHistory: [{ week: '2026-11-30', judged: 40, held: 30 }, { week: '2026-12-14', judged: 55, held: 16 }] }, now);
   assert.match(gap.text, /No reading from last week yet\./);
-  const small = rc.fixHeldLine({ fixOutcomes: { judged: 4, held: 4, cameBack: 0, tooEarly: 0, at } }, now);
+  const small = rc.fixHeldLine({ fixOutcomes: { method: 2, judged: 4, held: 4, cameBack: 0, tooEarly: 0, at } }, now);
   assert.match(small.text, /Small sample, read loosely\./);
   assert.equal(small.tone, 'good');
   assert.match(rc.fixHeldLine({ fixOutcomes: { ...snap.fixOutcomes, stale: true } }, now).text, /not measured this morning \(last measured 2026-12-14\)/);

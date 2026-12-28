@@ -23,15 +23,14 @@ function isComplete(d) {
  */
 function dueEmails(drafts, nowMs) {
   const out = [];
-  // An update says "use this one": not worth sending when the last run could
-  // not check whether the owner already posted (BRO-5879).
+  // Repeat emails can refer to a post the owner already made when detection failed.
   const canUpdate = !(drafts && drafts._meta && drafts._meta.postedDetection === 'skipped');
   for (const d of activeDrafts(drafts, nowMs)) {
     if (!isComplete(d)) continue;
     if (d.heldGap) continue; // BRO-6676: aggregator gap hold
     if (!d.emailedAt) out.push({ draft: d, kind: 'new' });
     else if (canUpdate && numbersMoved(d) && updateAllowed(d, nowMs)) out.push({ draft: d, kind: 'update' });
-    else if (!d.reminderAt && (nowMs - Date.parse(d.emailedAt)) / 3600000 >= REMIND_AFTER_HOURS) out.push({ draft: d, kind: 'reminder' });
+    else if (canUpdate && !d.reminderAt && (nowMs - Date.parse(d.emailedAt)) / 3600000 >= REMIND_AFTER_HOURS) out.push({ draft: d, kind: 'reminder' });
   }
   return out;
 }

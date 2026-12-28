@@ -533,3 +533,21 @@ test('resume: an identical leftover old key is dropped, a differing one still re
   const fresh = { shows: { 'x-west-end-2026': { wins: [1] }, 'x-off-west-end-2026': { wins: [1] } } };
   assert.throws(() => applyShape(fresh, plain, { ...ctx, resume: false }), (e) => e.code === 'KEY_COLLISION');
 });
+
+test('BRO-9689: dropping a run-window month range also cleans the yearless slug and moves audience text', () => {
+  const fx = buildFixture();
+  try {
+    const from = 'quiet-play-dec-jan-off-broadway-2026';
+    const to = 'quiet-play-return-off-broadway-2026';
+    const showsPath = path.join(fx.core, 'shows.json');
+    const doc = readJson(showsPath);
+    doc.shows.push({ id: from, title: 'Quiet Play', slug: 'quiet-play-dec-jan-off-broadway', venue: 'House', openingDate: '2026-12-15', status: 'open' });
+    writeJson(showsPath, doc);
+    writeJson(path.join(fx.core, 'audience-text', 'theatr', `${from}.json`), { showId: from, items: [] });
+    const plan = planShowIdRename(from, to, fx.trees);
+    assert.equal(plan.ok, true, plan.refusals.join('\n'));
+    assert.equal(plan.newSlug, 'quiet-play-return-off-broadway');
+    assert.ok(plan.aliases.includes('quiet-play-dec-jan-off-broadway'), 'old URL still resolves');
+    assert.ok(plan.moves.some((m) => m.path.endsWith(`audience-text/theatr/${from}.json`) && m.toPath.endsWith(`${to}.json`)));
+  } finally { fs.rmSync(fx.base, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});

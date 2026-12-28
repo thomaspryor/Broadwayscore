@@ -1,4 +1,5 @@
 'use strict';
+const { toDateMs } = require('./date-utils');
 
 /**
  * Daily pickup of new theatreinchicago.com productions (BRO-6518).
@@ -137,6 +138,11 @@ const DAY = 86400000;
 // A listing id is reused for each season's remount; reviews of the new run start this long after the row's opening.
 const REMOUNT_GAP_DAYS = 240;
 const REMOUNT_RECHECK_DAYS = 45;
+// BRO-9615: a look that found the new season not ready yet (too few reviews, unreadable dates) comes back
+// soon. A December run is over long before 45 days pass.
+const REMOUNT_RETRY_DAYS = 3;
+// A new season shows as a break in the reviews; a long run's late reviews trickle in without one.
+const SEASON_BREAK_DAYS = 180;
 const dayDiff = (a, b) => (Date.parse(a) - Date.parse(b)) / DAY;
 
 /**
@@ -151,9 +157,11 @@ function pickRemountChecks(listing, shows, seen, today, city = getCity('chicago'
     const sh = have.get(row.id);
     if (!sh || !Number.isFinite(Date.parse(sh.openingDate || ''))) return false;
     if (dayDiff(today, sh.openingDate) < REMOUNT_GAP_DAYS) return false;
-    const last = (seen[row.id] || {}).remountCheckedOn;
-    return !last || dayDiff(today, last) >= REMOUNT_RECHECK_DAYS;
-  }).sort((a, b) => String((seen[a.id] || {}).remountCheckedOn || '').localeCompare(String((seen[b.id] || {}).remountCheckedOn || '')));
+    const s = seen[row.id] || {};
+    const wait = s.remountRetry ? REMOUNT_RETRY_DAYS : REMOUNT_RECHECK_DAYS;
+    return !s.remountCheckedOn || dayDiff(today, s.remountCheckedOn) >= wait;
+  }).sort((a, b) => (!!(seen[b.id] || {}).remountRetry - !!(seen[a.id] || {}).remountRetry)
+    || String((seen[a.id] || {}).remountCheckedOn || '').localeCompare(String((seen[b.id] || {}).remountCheckedOn || '')));
 }
 
 /**
@@ -164,6 +172,24 @@ function isRemount({ row, dates, closingDate, today }) {
   if (!row || !dates || !dates.openingDate || !closingDate) return false;
   if (closingDate < today) return false;
   return dayDiff(dates.openingDate, row.openingDate) >= REMOUNT_GAP_DAYS;
+}
+
+/**
+ * The URLs that belong to the season `row` records: its reviews, minus those of a later season (published
+ * REMOUNT_GAP_DAYS or more after it opened AND following a SEASON_BREAK_DAYS silence). BRO-9615: a top-up can
+ * file next season's links under the old row before the remount check looks, and counting those as "already
+ * known" made the remount look like the old run forever.
+ */
+function priorSeasonUrls(reviews, row) {
+  const mine = (reviews || []).filter((r) => r && r.url && r.showId === row.id)
+    .map((r) => ({ url: r.url, t: toDateMs(r.publishDate) }));
+  let last = Date.parse(row.openingDate);
+  let cut = Infinity;
+  for (const t of mine.map((r) => r.t).filter(Number.isFinite).sort((a, b) => a - b)) {
+    if ((t - last) / DAY >= SEASON_BREAK_DAYS && (t - Date.parse(row.openingDate)) / DAY >= REMOUNT_GAP_DAYS) { cut = t; break; }
+    last = Math.max(last, t);
+  }
+  return new Set(mine.filter((r) => !(r.t >= cut)).map((r) => r.url));
 }
 
 /**
@@ -184,18 +210,27 @@ async function runDaily({ listing, shows, seen, today, io, max = 15, log = () =>
       const page = await io.page(row.id);
       const pre = stage.prefilter(page, city);
       const stamp = { ...(next[row.id] || { reason: 'added', retry: false }), remountCheckedOn: today };
-      if (!pre.ok || !page.closingDate || page.closingDate < today) { next[row.id] = stamp; continue; }
+      delete stamp.remountRetry;
+      const soon = { ...stamp, remountRetry: true };
+      const running = !!page.closingDate && page.closingDate >= today;
+      if (!pre.ok || !running) { next[row.id] = !pre.ok && running && isRetry(pre.reason) ? soon : stamp; continue; }
       const dates = await io.dates(page);
       // The sampled publish dates are a few links out of many; a normal long run with one late review would pass.
       // So also require that the page's links are new: almost none of them were ever ingested for the prior row.
-      const prevUrls = io.knownUrls ? io.knownUrls(prior.id) : null;
+      const prevUrls = io.knownUrls ? io.knownUrls(prior) : null;
       const links = stage.linkedReviews(page);
       const overlap = prevUrls ? links.filter((r) => prevUrls.has(r.url)).length : links.length;
-      if (!prevUrls || overlap > links.length * 0.25) { next[row.id] = stamp; continue; }
+      // Unreadable dates on new links: try again soon. On known links it is the same run, so wait the full cooldown.
+      if (!dates) { next[row.id] = prevUrls && overlap <= links.length * 0.25 ? soon : stamp; continue; }
+      // Dates say new season but the links look known (e.g. an undated review filed early): look again soon.
+      if (!prevUrls || overlap > links.length * 0.25) {
+        next[row.id] = prevUrls && isRemount({ row: prior, dates, closingDate: page.closingDate, today }) ? soon : stamp;
+        continue;
+      }
       if (!isRemount({ row: prior, dates, closingDate: page.closingDate, today })) { next[row.id] = stamp; continue; }
       const detail = await io.detail(page);
       const df = stage.detailFilter(detail, page, city);
-      if (!df.ok) { next[row.id] = stamp; continue; }
+      if (!df.ok) { next[row.id] = df.reason === 'no-detail' ? soon : stamp; continue; }
       const show = stage.buildShowEntry({ page, detail, dates, discoveredAt: today, city, knownWriters });
       stage.dedupeId(show, page, new Set(shows.map((x) => x.id)));
       const applied = applyAddShow(shows, { type: 'add-show', show, distinctFrom: [prior.id] }, { synopsisSource: 'listing' });
@@ -443,4 +478,4 @@ function applySynopsisFills(shows, fills) {
   return done;
 }
 
-module.exports = { pickSynopsisBackfill, backfillSynopses, applySynopsisFills, listingMatchesShow, SYNOPSIS_TRIED_KEY, withBackfill, saveAddedShows, ticIdOf, latestRowByTicId, pickCandidates, pickTopups, pickRemountChecks, isRemount, drainIngestQueue, RULES_VERSION, REMOUNT_GAP_DAYS, isRetry, evaluate, runDaily, RETRY_REASONS };
+module.exports = { pickSynopsisBackfill, backfillSynopses, applySynopsisFills, listingMatchesShow, SYNOPSIS_TRIED_KEY, withBackfill, saveAddedShows, ticIdOf, latestRowByTicId, pickCandidates, pickTopups, pickRemountChecks, isRemount, priorSeasonUrls, drainIngestQueue, RULES_VERSION, REMOUNT_GAP_DAYS, isRetry, evaluate, runDaily, RETRY_REASONS };

@@ -31,6 +31,8 @@ const INCLUSION_FILES = [
   // Threshold changes there flip inclusion decisions exactly like review-guards
   // edits do — before this entry, date-guard.js edits bypassed this gate entirely.
   'scripts/lib/date-guard.js',
+  'scripts/lib/import-date-piles.js', // BRO-10036: lifts date-only wrongProduction flags in the rebuild's flagger step
+  'scripts/lib/run-tied-clear.js', // BRO-10036: read by import-date-piles.js and review-guards.js
   'scripts/lib/wrong-production-autoclear.js',
   'scripts/lib/show-title-years.js', // BRO-8591: title-year skip in URL-year guards + autoclear
   // BRO-4855: the collected-before-previews hold (re-exported via date-guard.js).
@@ -67,6 +69,8 @@ const INCLUSION_FILES = [
   // director guard excludes by (production order, earliest newer start), and
   // findPriorRunSiblings/preWindowExemptPriorRuns feed inclusion the same way.
   'scripts/lib/prior-run-sibling.js',
+  // BRO-4919: decides which rows added after the rebuild's per-file loop reach reviews.json.
+  'scripts/lib/post-loop-row-guard.js',
   // BRO-5876: isEvergreenListingUrl excludes listing/ticket pages at the rebuild's
   // skippedListingPage gate and feeds the wrongProduction auto-clear guards; its
   // review-headline exemption flipped 20+ reviews into reviews.json without

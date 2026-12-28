@@ -241,13 +241,47 @@ function hangingExec(hang, base) {
   return { exec, calls };
 }
 
+test('collect: a published part still merges while the jobs API is down', () => {
+  const d = tmp();
+  const name = shardArtifactName('9', '1');
+  const src = part(path.join(d, 'src'), '2/2', SHARD_PARTS[2]);
+  const { exec, calls } = hangingExec(/\/jobs\?/, fakeExec({ artifacts: [{ id: 5, name }], partDir: src }));
+  const r = withOutput(() => collect(opts(d), { ...quiet, exec, spawn: () => assert.fail('unnecessary rerun') }));
+  assert.equal(r.rc, 0);
+  assert.match(r.out, /^node_shard=artifact$/m);
+  assert.equal(calls.some(c => /\/jobs\?/.test(c.ep)), false);
+});
+
+test('collect: stale listings still need job status, then recheck a completed peer', () => {
+  const d = tmp();
+  const name = shardArtifactName('9', '1');
+  const src = part(path.join(d, 'src'), '2/2', SHARD_PARTS[2]);
+  const stale = [{ id: 2, name: shardArtifactName('9', '2') }, { id: 3, name, expired: true }];
+  const jobs = [{ name: SHARD_JOB_NAME, status: 'completed', conclusion: 'success' }];
+  const before = fakeExec({ jobs, artifacts: stale });
+  const after = fakeExec({ jobs, artifacts: [...stale, { id: 5, name }], partDir: src });
+  let listed = 0;
+  const { exec, calls } = hangingExec(/^$/, (cmd, args) => {
+    if (cmd === 'gh' && /\/artifacts\?name=/.test(args.at(-1))) listed++;
+    return (listed < 2 ? before : after)(cmd, args);
+  });
+  const r = withOutput(() => collect({ ...opts(d), 'wait-min': '12' }, { ...quiet, exec, spawn: () => assert.fail('missed the recheck') }));
+  assert.equal(r.rc, 0);
+  assert.match(r.out, /^node_shard=artifact$/m);
+  assert.equal(listed, 2);
+  const status = calls.filter(c => /\/jobs\?/.test(c.ep));
+  assert.equal(status.length, 1);
+  assert.equal(status[0].timeout, GH_TIMEOUT_MS);
+  assert.deepEqual(calls.filter(c => /\/zip$/.test(c.ep)).map(c => c.ep), ['repos/o/r/actions/artifacts/5/zip']);
+});
+
 test('collect: every network call carries a timeout (60s listings, 180s download, clipped to the deadline)', () => {
   const d = tmp(); const o = { ...opts(d), 'wait-min': '12' };
   const src = part(path.join(d, 'src'), '2/2', SHARD_PARTS[2], { sha: 'S2' });
   const { exec, calls } = hangingExec(/^$/, fakeExec({ jobs: [{ name: SHARD_JOB_NAME, status: 'completed', conclusion: 'success' }], artifacts: [{ id: 5, name: shardArtifactName('9', '1') }], partDir: src }));
   assert.equal(collect(o, { ...quiet, exec, spawn: () => assert.fail('no local run') }), 0);
   for (const c of calls) assert.ok(Number.isFinite(c.timeout) && c.timeout > 0, `${c.cmd} ${c.ep} has no timeout`);
-  assert.equal(calls.find((c) => /\/jobs\?/.test(c.ep)).timeout, GH_TIMEOUT_MS);
+  assert.equal(calls.some((c) => /\/jobs\?/.test(c.ep)), false);
   assert.equal(calls.find((c) => /\/artifacts\?name=/.test(c.ep)).timeout, GH_TIMEOUT_MS);
   assert.equal(calls.find((c) => /\/zip$/.test(c.ep)).timeout, GH_DOWNLOAD_TIMEOUT_MS);
 });
@@ -256,14 +290,16 @@ test('collect: a timed-out artifact listing or download runs part 2 here at once
   for (const hang of [/\/artifacts\?name=/, /\/zip$/, /\/jobs\?/]) {
     const d = tmp(); const o = opts(d);
     const src = part(path.join(d, 'src'), '2/2', SHARD_PARTS[2], { sha: 'S2' });
-    const { exec, calls } = hangingExec(hang, fakeExec({ jobs: [{ name: SHARD_JOB_NAME, status: 'completed', conclusion: 'success' }], artifacts: [{ id: 5, name: shardArtifactName('9', '1') }], partDir: src }));
+    const artifacts = hang.test('/jobs?') ? [] : [{ id: 5, name: shardArtifactName('9', '1') }];
+    const responses = { jobs: [{ name: SHARD_JOB_NAME, status: 'completed', conclusion: 'success' }], artifacts, partDir: src };
+    const { exec, calls } = hangingExec(hang, fakeExec(responses));
     let spawned = 0;
     const r = withOutput(() => collect(o, { ...quiet, exec, spawn: (c, a) => { spawned++; part(a[1], '2/2', SHARD_PARTS[2]); return { status: 0 }; } }));
     assert.equal(r.rc, 0, String(hang)); assert.equal(spawned, 1, String(hang));
     assert.match(r.out, /source=local/);
     assert.equal(calls.filter((c) => hang.test(c.ep)).length, 1, `${hang}: a timeout is not retried`);
     // Fail closed: the timeout plus a failed local part never exits 0.
-    const r2 = withOutput(() => collect(opts(tmp()), { ...quiet, exec: hangingExec(hang, fakeExec({ jobs: [{ name: SHARD_JOB_NAME, status: 'completed', conclusion: 'success' }], artifacts: [{ id: 5, name: shardArtifactName('9', '1') }], partDir: src })).exec, spawn: () => ({ status: 1 }) }));
+    const r2 = withOutput(() => collect(opts(tmp()), { ...quiet, exec: hangingExec(hang, fakeExec(responses)).exec, spawn: () => ({ status: 1 }) }));
     assert.equal(r2.rc, 1); assert.doesNotMatch(r2.out, /node_shard=/);
   }
 });

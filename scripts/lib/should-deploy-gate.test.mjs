@@ -308,7 +308,10 @@ test('a committed change to an imported data file is dirty for the real git diff
   const os = await import('node:os');
   const path = await import('node:path');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-data-'));
-  const g = (...a) => execFileSync('git', a, { cwd: d, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+  const env = { PATH: process.env.PATH, HOME: d, GIT_CONFIG_NOSYSTEM: '1', GIT_ALLOW_PROTOCOL: 'file' };
+  const g = (...a) => execFileSync('git', a, { cwd: d, encoding: 'utf8', env: {
+    ...env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t',
+  } });
   try {
     g('init', '-q');
     fs.mkdirSync(path.join(d, 'data/audit'), { recursive: true });
@@ -319,11 +322,18 @@ test('a committed change to an imported data file is dirty for the real git diff
     fs.writeFileSync(path.join(d, 'data/audit/x.json'), '{"v":2}');
     g('commit', '-qam', 'bookkeeping');
     const b = g('rev-parse', 'HEAD').trim();
-    const dirty = (x, y) => { try { g('diff', '--quiet', '--no-renames', x, y, '--', ...SITE_PATHS); return false; } catch (e) { return e.status === 1; } };
-    assert.equal(dirty(a, b), false, 'audit churn must not trigger a deploy');
+    // Exercise the real fetch + two-tree comparison against a local origin.
+    g('remote', 'add', 'origin', d);
+    const trace = path.join(d, 'trace');
+    const diff = (from, to) => JSON.parse(execFileSync(process.execPath, [
+      '-e', 'console.log(JSON.stringify(require(process.argv[1]).runDiff(process.argv[2], process.argv[3])))',
+      require.resolve('./should-deploy-gate.js'), from, to,
+    ], { cwd: d, encoding: 'utf8', env: { ...env, GIT_TRACE: trace, GIT_NO_LAZY_FETCH: '1' } }));
+    assert.equal(diff(a, b).result, 'clean', 'audit churn must not trigger a deploy');
     fs.writeFileSync(path.join(d, 'data/tour-schedules.json'), '{"v":2}');
     g('commit', '-qam', 'tour');
-    assert.equal(dirty(b, g('rev-parse', 'HEAD').trim()), true, 'an imported data file change must trigger a deploy');
+    assert.deepEqual(diff(b, g('rev-parse', 'HEAD').trim()), { result: 'dirty', files: ['data/tour-schedules.json'] });
+    assert.match(fs.readFileSync(trace, 'utf8'), /diff --quiet --no-ext-diff --no-renames/);
   } finally {
     fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
@@ -361,6 +371,54 @@ test('BRO-8028: urgent lane is explicit sources only; empty/land/unknown are rou
   assert.equal(isUrgent({ eventName: 'schedule', source: 'urgent' }), false);
   assert.equal(isUrgent({ eventName: 'workflow_run', triggerWorkflow: 'Rebuild Reviews (Fast)' }), true);
   assert.equal(isUrgent({ eventName: 'workflow_run', triggerWorkflow: 'Rebuild Reviews Data' }), false);
+});
+
+test('BRO-9983: only routine checks can use a scripts-only checkout', (t) => {
+  const { jobs } = require('js-yaml').load(fs.readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8'));
+  const steps = jobs['should-deploy'].steps;
+  const checkouts = steps.filter(s => s.uses?.startsWith('actions/checkout@'));
+  assert.equal(checkouts.length, 2);
+  const [checkout, full] = checkouts;
+  const select = steps.find(s => s.id === 'gate-files');
+  const kick = steps.find(s => s.run?.includes('node scripts/freeze-expiry-kick.js'));
+  assert.ok(select && kick);
+  for (const branch of checkouts) {
+    assert.ok(steps.indexOf(select) < steps.indexOf(branch) && steps.indexOf(branch) < steps.indexOf(kick));
+    assert.equal(branch.uses, 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09');
+  }
+  assert.equal(select.if, "inputs.wait_for_run == '' && vars.DEPLOY_GATE_SPARSE_DISABLED != 'true'");
+  assert.equal(select.env.SOURCE, '${{ inputs.source }}');
+  assert.equal(checkout.if, "inputs.wait_for_run == '' && steps.gate-files.outputs.paths == 'scripts'");
+  assert.equal(full.if, "inputs.wait_for_run == '' && steps.gate-files.outputs.paths != 'scripts'");
+  assert.deepEqual(full.with, { ref: 'main', 'fetch-depth': 1 });
+  assert.deepEqual(checkout.with, { ...full.with, 'sparse-checkout': 'scripts' });
+  const output = require('./tmpdir-for-tests').makeTmpDir(t, 'gate-source-') + '/out';
+  function selected(eventName, source) {
+    fs.writeFileSync(output, '');
+    cp.execFileSync('bash', ['-eo', 'pipefail', '-c', select.run], {
+      env: { GITHUB_EVENT_NAME: eventName, SOURCE: source, GITHUB_OUTPUT: output },
+    });
+    return fs.readFileSync(output, 'utf8');
+  }
+  assert.equal(selected('schedule', ''), 'paths=scripts\n');
+  for (const source of ['', 'land', 'deferred']) {
+    assert.equal(isUrgent({ eventName: 'workflow_dispatch', source }), false);
+    assert.equal(selected('workflow_dispatch', source), 'paths=scripts\n');
+  }
+  for (const source of [...URGENT_SOURCES, 'unknown', 'Land', 'land ', 'land\n', 'deferred\nscripts', '*']) {
+    assert.equal(selected('workflow_dispatch', source), 'paths=\n', source);
+  }
+  assert.equal(selected('push', 'land'), 'paths=\n');
+  assert.equal(selected('schedule', 'land'), 'paths=\n');
+  assert.equal(selected('workflow_run', ''), 'paths=\n');
+  assert.equal(selected('workflow_run', 'land'), 'paths=\n');
+  const gate = steps.find(s => s.id === 'check');
+  assert.equal(gate.env.GIT_NO_LAZY_FETCH, "${{ steps.gate-files.outputs.paths == 'scripts' && '1' || '0' }}");
+  assert.doesNotMatch(steps.map(s => s.run).join('\n'), /--meta-args/);
+  for (const step of [...steps, ...jobs.deploy.steps]) {
+    if (step !== gate) assert.equal(step.env?.GIT_NO_LAZY_FETCH, undefined);
+    if (step !== checkout) assert.equal(step.with?.['sparse-checkout'], undefined);
+  }
 });
 
 test('BRO-8028 class guard: every vercel-deploy dispatcher is classified (urgent source, or on the routine list)', async () => {

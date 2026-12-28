@@ -63,6 +63,16 @@ const EARLY_DAYS = 2;
 // the cluster has had time to arrive; a true contradiction is flagged a week
 // later instead of never.
 const RECENT_OPENING_GRACE_DAYS = 7;
+// A first performance stored for want of a press night is not a press night yet: the real reviews come after previews.
+// Matthew Bourne's Cinderella (Sadler's Wells 2026) held 12-01, scanned on 12-09 it had only the tour leg's reviews;
+// critics came 12-10.
+const PLACEHOLDER_GRACE_DAYS = 21;
+const PLACEHOLDER_SOURCES = new Set(['whatsonstage-first-performance', 'theatricalia-first-performance', 'previews-fallback',
+  'venue-first-performance', 'broadwayworld-regional-listing', 'bww-review-text:first-performance']);
+/** Days after the stored opening before its reviews can be judged. */
+function openingGraceDays(show) {
+  return PLACEHOLDER_SOURCES.has(show && show.openingDateSource) ? PLACEHOLDER_GRACE_DAYS : RECENT_OPENING_GRACE_DAYS;
+}
 
 const ROOT = path.join(__dirname, '..', '..');
 const ACK_PATH = path.join(ROOT, 'data', 'audit', 'opening-date-contradiction-ack.json');
@@ -108,7 +118,7 @@ function findOpeningDateContradiction(show, reviewFiles, opts = {}) {
   if (!open) return null;
   const openMs = Date.parse(open);
   const nowMs = opts.now == null ? Date.now() : +new Date(opts.now);
-  if (!(nowMs - openMs >= RECENT_OPENING_GRACE_DAYS * DAY_MS)) return null;
+  if (!(nowMs - openMs >= openingGraceDays(show) * DAY_MS)) return null;
 
   // previewsStartDate fences off an earlier production's reviews, but not when
   // it is collapsed onto the stored opening: then it is the same wrong date
@@ -148,6 +158,54 @@ function findOpeningDateContradiction(show, reviewFiles, opts = {}) {
     outlets: days.length,
     earlyOutlets: early,
   };
+}
+
+// BRO-7895: enough early outlets to correct the date without a person. Silver Manhattan (3 of 5 early, critics invited
+// during previews) had the right date, so the scan's 60% is not enough to write on.
+const CORRECTION_MIN_EARLY_SHARE = 0.8;
+
+/**
+ * The opening date the reviews prove, whatever label the stored date carries, or null. The regional reconcile and the
+ * press-night inference only touch labels known to be estimates, so a wrong date from a listing that counts as confirmed
+ * (Da Vinci's Laundry 2025: WhatsOnStage said 10-15, ten of ten outlets reviewed 10-08 to 10-10) waited for a person.
+ * Needs a real previews date: it shows the early reviews belong to this run, not to a transfer or a tour leg
+ * (Mr Foote's Other Leg 2015: the September reviews were Hampstead's).
+ * @param {object} show
+ * @param {object[]} rows this show's reviews (reviews.json rows or review-text files)
+ * @returns {null|{openingDate:string, gapDays:number}}
+ */
+function strongOpeningCorrection(show, rows, { acks = [], now } = {}) {
+  if (!show || show.humanCorrectedOpeningDate) return null;
+  const previews = show.previewsStartDate ? normalizeDate(show.previewsStartDate) : null;
+  const finding = findOpeningDateContradiction(show, rows, { now });
+  if (!finding || isAcked(finding, acks) || isSettledAsRight(show, finding)) return null;
+  if (finding.earlyOutlets / finding.outlets < CORRECTION_MIN_EARLY_SHARE) return null;
+  const { pressNight, openingDate } = finding;
+  // Within EARLY_DAYS the scan ignores the previews date, so it proves nothing about whose reviews these are.
+  if (!previews || Date.parse(previews) >= Date.parse(openingDate) - EARLY_DAYS * DAY_MS || pressNight < previews) return null;
+  return { openingDate: pressNight, gapDays: Math.round((Date.parse(openingDate) - Date.parse(pressNight)) / DAY_MS) };
+}
+
+/** The model check (settle-opening-dates.js) read what the critics wrote and named the stored night, new or unchanged. */
+function isSettledAsRight(show, finding) {
+  const c = show && show.openingDateCheck;
+  return !!(c && ['confirmed', 'moved'].includes(c.result) && c.value === finding.openingDate);
+}
+
+// BRO-7895: the daily health check runs about six hours before the daily correction, and the model check runs Mondays and
+// Thursdays, so every newly collected contradiction became a card before anything had a chance to fix it (Merrily We Roll
+// Along DC 2026: carded in the morning, corrected the same day). A finding younger than this is still being worked on.
+// Past it the row warns whatever the reason, so a corrector that stopped running is still reported.
+const SETTLING_DAYS = 5;
+
+/** Is this finding too new for the automatic corrections to have had their turn? Missing timestamps count as old. */
+function isSettling(show, reviewFiles, opts = {}) {
+  const nowMs = opts.now == null ? Date.now() : +new Date(opts.now);
+  const cutoff = nowMs - SETTLING_DAYS * DAY_MS;
+  const seenLately = (at) => Date.parse(at || '') > cutoff;
+  if (Date.parse(normalizeDate(show.openingDate)) + openingGraceDays(show) * DAY_MS > cutoff) return true;
+  if (seenLately(show.discoveredAt)) return true;
+  return !findOpeningDateContradiction(show, (reviewFiles || []).filter((f) => !seenLately(f && f.firstSeenAt)), opts);
 }
 
 // BRO-8955: the mirror case. A stored date that is too EARLY (the previews start
@@ -226,6 +284,60 @@ function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
   };
 }
 
+// BRO-10089: small regional runs rarely reach MIN_OUTLETS. Two critics who name the venue and wrote more than three
+// days before the stored opening, with no preview period to explain it, show the date is late.
+const NAMED_VENUE_MIN_OUTLETS = 2;
+const NAMED_VENUE_EARLY_DAYS = 3;
+
+const normText = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** Does the text name the show's venue? "Royal Exchange Theatre, Manchester" matches "at the Royal Exchange". */
+function namesVenue(show, text) {
+  const venue = normText(String((show && show.venue) || '').split(',')[0]).replace(/^the /, '').replace(/ (theatre|theater|playhouse)$/, '');
+  // Whole words: "Hope Theatre" is not "hopes", "Court" is not "courtroom".
+  if (venue.length <= 3 || !` ${normText(text)} `.includes(` ${venue} `)) return false;
+  // One ordinary word ("I hope it returns") must be used as the house's name; textNamesVenue holds that rule.
+  return venue.includes(' ') || require('./content-filters').textNamesVenue(text, show.venue);
+}
+
+/**
+ * Two or more outlets reviewed this run at this venue more than NAMED_VENUE_EARLY_DAYS before the stored opening.
+ * @returns {null|{id, openingDate, openingDateSource, kind, pressNight, outlets}}
+ */
+function findReviewsBeforeOpening(show, reviewFiles) {
+  const open = show && show.openingDate ? normalizeDate(show.openingDate) : null;
+  if (!open) return null;
+  const openMs = Date.parse(open);
+  const previews = show.previewsStartDate ? normalizeDate(show.previewsStartDate) : null;
+  const days = new Map();
+  for (const review of reviewFiles || []) {
+    if (!countsAsRunReview(review)) continue;
+    const day = reviewDay(review.publishDate || review.date);
+    const key = outletKey(review);
+    if (!day || !key) continue;
+    const early = (openMs - Date.parse(day)) / DAY_MS;
+    if (early <= NAMED_VENUE_EARLY_DAYS || early > WINDOW_DAYS) continue;
+    // A write-up from the preview period does not contradict the press night after it.
+    if (previews && previews < open && day >= previews) continue;
+    if (isWithinPriorRun(day, show.priorRuns) || isWithinTourLeg(day, show.tourLegs)) continue;
+    if (!namesVenue(show, review.fullText)) continue;
+    if (!days.has(key) || day < days.get(key)) days.set(key, day);
+  }
+  if (days.size < NAMED_VENUE_MIN_OUTLETS) return null;
+  return { id: show.id, openingDate: open, openingDateSource: show.openingDateSource || null, kind: 'before-opening', pressNight: [...days.values()].sort()[0], outlets: days.size };
+}
+
+/** Scan every show for reviews before the opening. Returns { flagged, acked }. */
+function scanReviewsBeforeOpening(shows, reviewTextsDir, acks) {
+  const flagged = [];
+  const acked = [];
+  for (const show of shows || []) {
+    if (!show || !show.openingDate) continue;
+    const finding = findReviewsBeforeOpening(show, readShowReviewFiles(reviewTextsDir, show.id));
+    if (finding) (isAcked(finding, acks) ? acked : flagged).push(finding);
+  }
+  return { flagged, acked };
+}
+
 /** Scan every show for the too-early shape. Returns { flagged, acked }. */
 function scanOpeningDateTooEarly(shows, reviewTextsDir, acks, opts = {}) {
   const flagged = [];
@@ -252,7 +364,7 @@ function loadAcks(ackPath = ACK_PATH) {
  * An ack covers one (show, stored date) pair: if the date is later edited the
  * show is re-checked, so an ack can never hide a different wrong date.
  */
-function ackKind(x) { return x && x.kind === 'too-early' ? 'too-early' : 'too-late'; }
+function ackKind(x) { return x && ['too-early', 'before-opening'].includes(x.kind) ? x.kind : 'too-late'; }
 
 // BRO-8955: acks are per finding kind, so acking an advisory too-early show can
 // never hide a later too-late finding for the same id and date (or the reverse).
@@ -263,7 +375,7 @@ function isAcked(finding, acks) {
 function addAck(acks, finding, note, nowIso) {
   const kept = (acks || []).filter((a) => a && !(a.id === finding.id && ackKind(a) === ackKind(finding)));
   const row = { id: finding.id, openingDate: finding.openingDate, ackedAt: nowIso, note: note || '' };
-  if (ackKind(finding) === 'too-early') row.kind = 'too-early';
+  if (ackKind(finding) !== 'too-late') row.kind = ackKind(finding);
   kept.push(row);
   return kept;
 }
@@ -282,18 +394,23 @@ function readShowReviewFiles(reviewTextsDir, showId) {
 }
 
 /**
- * Scan every show. Returns { flagged, acked } (acked kept for visibility).
+ * Scan every show. Returns { flagged, acked, settling } (acked kept for visibility). settling is filled only with
+ * opts.splitSettling (the health row): findings the automatic corrections have not had time to reach yet (isSettling).
  */
 function scanOpeningDateContradictions(shows, reviewTextsDir, acks, opts = {}) {
   const flagged = [];
   const acked = [];
+  const settling = [];
   for (const show of shows || []) {
     if (!show || !show.openingDate) continue;
-    const finding = findOpeningDateContradiction(show, readShowReviewFiles(reviewTextsDir, show.id), opts);
+    const files = readShowReviewFiles(reviewTextsDir, show.id);
+    const finding = findOpeningDateContradiction(show, files, opts);
     if (!finding) continue;
-    (isAcked(finding, acks) ? acked : flagged).push(finding);
+    if (isAcked(finding, acks) || isSettledAsRight(show, finding)) acked.push(finding);
+    else if (opts.splitSettling && isSettling(show, files, opts)) settling.push(finding);
+    else flagged.push(finding);
   }
-  return { flagged, acked };
+  return { flagged, acked, settling };
 }
 
 module.exports = {
@@ -303,6 +420,11 @@ module.exports = {
   MIN_EARLY_SHARE,
   EARLY_DAYS,
   RECENT_OPENING_GRACE_DAYS,
+  PLACEHOLDER_GRACE_DAYS,
+  PLACEHOLDER_SOURCES,
+  SETTLING_DAYS,
+  strongOpeningCorrection,
+  isSettling,
   reviewDay,
   countsAsRunReview,
   findOpeningDateContradiction,
@@ -316,4 +438,7 @@ module.exports = {
   addAck,
   readShowReviewFiles,
   scanOpeningDateContradictions,
+  namesVenue,
+  findReviewsBeforeOpening,
+  scanReviewsBeforeOpening,
 };

@@ -365,3 +365,23 @@ test('trimStopsAfterClose drops stops after a closed tour closingDate (BRO-8575)
   assert.equal(tours.b.stops.length, 1);
   assert.equal(tours.c.stops.length, 1);
 });
+
+// BRO-7118: an open tour whose fetch failed keeps its saved stops, so the trim
+// covers it too; a stop running across the closing stays, as the sign of a
+// tour closed by mistake (tour-closure-guards.js).
+test('no saved stop starts after a closing date, whatever the status, and a mistaken closing stays visible', () => {
+  const { trimStopsAfterClose } = require('./tour-schedule.js');
+  const { checkTourData } = require('./tour-page-audit.js');
+  for (const status of ['closed', 'open']) {
+    const show = { id: 't', title: 'T', category: 'tour', status, closingDate: '2026-11-15', openingDate: '2026-11-03' };
+    const tours = { t: { stops: [
+      { city: 'Boston, MA', venue: 'V', start: '2026-11-10', end: '2026-11-22' },
+      { city: 'Kansas City, MO', venue: 'V', start: '2027-09-28', end: '2027-10-03' },
+    ] } };
+    const codes = today => checkTourData({ show, parent: null, schedule: tours.t, today }).map(f => f.code).filter(c => /^(stops-after-closing|closed-tour-has-future-stops)$/.test(c));
+    assert.ok(codes('2026-11-16').includes('stops-after-closing'), `${status}: untrimmed`);
+    assert.deepEqual(trimStopsAfterClose(tours, [show]).map(d => d.city), ['Kansas City, MO'], status);
+    assert.deepEqual(codes('2026-11-23'), [], `${status}: nothing left once Boston ends`);
+    assert.deepEqual(codes('2026-11-16'), status === 'closed' ? ['closed-tour-has-future-stops'] : [], `${status}: closed in the middle of a published run`);
+  }
+});

@@ -130,6 +130,7 @@ scripts/lib/account-metrics.test.mjs
 scripts/lib/affiliate-anomaly.test.mjs
 scripts/lib/affiliate-link-contract.test.mjs
 scripts/lib/archive-cache-guard.test.mjs
+scripts/lib/sweep-page-verdict.test.mjs
 scripts/lib/audit-push-retry-budgets.test.mjs
 scripts/lib/automated-clear-not-manual.test.mjs
 scripts/lib/broadway-theaters-studio54.test.mjs
@@ -519,6 +520,7 @@ tests/unit/cast-changes-validate-event.test.mjs
 tests/unit/cast-extraction-guards.test.mjs
 tests/unit/cast-tombstone.test.mjs
 tests/unit/check-freshness-gaps-aged.test.mjs
+tests/unit/copy-pins-current-generation.test.mjs
 tests/unit/create-session-gate.test.mjs
 tests/unit/ibdb-wrong-production-guard.test.mjs
 tests/unit/ccusage-baseline.test.mjs
@@ -738,6 +740,7 @@ tests/unit/feedback-categorize.test.mjs
 tests/unit/feedback-dedup.test.mjs
 tests/unit/feedback-form-validation.test.mjs
 tests/unit/feedback-multi-show-fix.test.mjs
+tests/unit/feedback-needs-work.test.mjs
 tests/unit/feedback-owner-reports.test.mjs
 tests/unit/feedback-pipeline-fields.test.mjs
 tests/unit/feedback-request-ledger.test.mjs
@@ -1512,3 +1515,4 @@ tests/unit/slug-mismatch-roundup-provenance.test.mjs
 scripts/tests/stale-announced-grace.test.mjs
 tests/unit/check-image-aspect-lazy-sharp.test.mjs
 scripts/stage-latency-reason-classes.test.mjs
+tests/unit/excerpt-wrong-show-writer.test.mjs

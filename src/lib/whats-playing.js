@@ -14,8 +14,18 @@
 const NY_TZ = 'America/New_York';
 /** The strip shows today plus this many days (14 chips in total). */
 const STRIP_DAYS = 14;
-/** The index covers this many days from its start; later days read "not posted yet". */
-const HORIZON_DAYS = 180;
+/**
+ * How far ahead a visitor may pick a day (BRO-9793). It used to be 180 days, so a
+ * July pick made in December was silently dropped (iPhone Safari ignores the
+ * picker's max) and the page stayed on today.
+ */
+const PICK_HORIZON_DAYS = 730;
+/**
+ * The index covers every pickable day (plus one: it starts the day before the build).
+ * Shows sell a year or more ahead, so a shorter index calls posted performances "not
+ * posted". It still ends at the last posted day; later days list scheduled shows.
+ */
+const HORIZON_DAYS = PICK_HORIZON_DAYS + 1;
 /**
  * Index size cap (bytes of JSON) enforced by the unit test. The page's real
  * index (about 120 Broadway + Off-Broadway shows) is about 80KB; the cap is the
@@ -27,7 +37,9 @@ const INDEX_MAX_BYTES = 200 * 1024;
  * A performance in the index is [showPosition, flags, timesPosition]: flags
  * 1 = matinee, 2 = evening; timesPosition points into `t`, the table of distinct
  * [matineeTime, eveningTime] pairs (null = plays, clock time not posted).
- * @typedef {{ from: string, last: string, ids: string[], t: Array<[string | null, string | null]>, days: Record<string, { p: Array<[number, number, number]>, u: number[], n: number }> }} PlayingIndex
+ * A day's `u` points into `us`, the table of distinct lists of running shows with
+ * no posted times: far-off days share one long list, so it is stored once.
+ * @typedef {{ from: string, last: string, ids: string[], t: Array<[string | null, string | null]>, us: number[][], days: Record<string, { p: Array<[number, number, number]>, u: number, n: number }> }} PlayingIndex
  */
 
 /** Marks a slot that plays on a day whose clock time is not posted. */
@@ -85,7 +97,7 @@ const validDate = (y, m, d) => {
  * abbreviation (the next one, today included), "dec 26", "december 26th", "12/26",
  * and with allowIso a "YYYY-MM-DD". A month and day already past this year mean
  * next year. Returns { day, kind } or null when it is not a day, or the day is
- * before today or past the index horizon. Used by the ?day= link and the header search.
+ * before today or past the pick horizon. Used by the ?day= link and the header search.
  * @param {string} text
  * @param {string} today "YYYY-MM-DD" in New York
  * @param {{ allowIso?: boolean }} [opts]
@@ -114,7 +126,7 @@ function parseDay(text, today, opts = {}) {
       if (validDate(y, mo, d)) hit = { day: `${y}-${pad(mo)}-${pad(d)}`, kind: 'date' };
     }
   }
-  if (!hit || hit.day < today || hit.day > addDays(today, HORIZON_DAYS)) return null;
+  if (!hit || hit.day < today || hit.day > lastPickableDay(today)) return null;
   return hit;
 }
 
@@ -197,7 +209,7 @@ function dayState(schedule, day, showtimes) {
 
 /**
  * Compact per-day index for the browser.
- *   { from, last, ids: [showId...], days: { 'YYYY-MM-DD': { p: [[i, m, e], ...], u: [i, ...], n: covered } } }
+ *   { from, last, ids: [showId...], days: { 'YYYY-MM-DD': { p: [[i, m, e], ...], u: position in `us`, n: covered } } }
  * i = position in `ids`. p = shows with a performance, u = running shows with
  * no posted schedule that day, n = running shows whose schedule is held (posted
  * or dark). Dark days are only counted in n, never listed. `last` is the final
@@ -234,6 +246,9 @@ function buildIndex(shows, getSchedule, from, getShowtimes = () => undefined) {
   /** @type {PlayingIndex['t']} */
   const t = [];
   const tPos = new Map();
+  /** @type {PlayingIndex['us']} */
+  const us = [];
+  const uPos = new Map();
   /** @type {PlayingIndex['days']} */
   const days = {};
   for (let day = from; day <= last; day = addDays(day, 1)) {
@@ -255,9 +270,11 @@ function buildIndex(shows, getSchedule, from, getShowtimes = () => undefined) {
         }
       }
     }
-    days[day] = { p, u, n };
+    const uKey = u.join(',');
+    if (!uPos.has(uKey)) { uPos.set(uKey, us.length); us.push(u); }
+    days[day] = { p, u: uPos.get(uKey), n };
   }
-  return { from, last, ids, t, days };
+  return { from, last, ids, t, us, days };
 }
 
 /**
@@ -284,7 +301,7 @@ function playingOn(index, day, slot = 'any') {
       m: flags & 1 ? index.t[ti][0] || NO_TIME : null,
       e: flags & 2 ? index.t[ti][1] || NO_TIME : null,
     }));
-  return { status: 'ok', playing, unposted: entry.u.map((i) => index.ids[i]) };
+  return { status: 'ok', playing, unposted: index.us[entry.u].map((i) => index.ids[i]) };
 }
 
 /** "14:00" -> "2:00 PM". */
@@ -321,7 +338,37 @@ function indexBytes(index) {
  * @param {string} today "YYYY-MM-DD" in New York
  * @returns {string}
  */
-function lastPickableDay(today) { return addDays(today, HORIZON_DAYS); }
+function lastPickableDay(today) { return addDays(today, PICK_HORIZON_DAYS); }
+
+/**
+ * The day a date-picker value lands on. Browsers that ignore min/max (iPhone
+ * Safari) can hand back any date: a past one becomes today and one past the pick
+ * horizon becomes its last day, never a silently ignored pick. null = no date.
+ * @param {string} value the input's "YYYY-MM-DD" (or "" when cleared)
+ * @param {string} today "YYYY-MM-DD" in New York
+ * @returns {string | null}
+ */
+function pickedDay(value, today) {
+  if (!isDay(value) || !isDay(today)) return null;
+  const [y, m, d] = value.split('-').map(Number);
+  if (!validDate(y, m, d)) return null;
+  if (value < today) return today;
+  const last = lastPickableDay(today);
+  return value > last ? last : value;
+}
+
+/**
+ * Shows scheduled to be running on a day, for a day whose times are not posted
+ * (past the index, or no schedule held): the same run test the index uses.
+ * @template {{ status: string, previewsStartDate?: string | null, openingDate?: string | null, closingDate?: string | null }} S
+ * @param {S[]} shows
+ * @param {string} day
+ * @returns {S[]}
+ */
+function scheduledOn(shows, day) {
+  if (!isDay(day)) return [];
+  return shows.filter((s) => runsOn(s, day));
+}
 
 /**
  * The time-of-day filter a parsed day phrase starts with: "tonight" means evening
@@ -332,7 +379,7 @@ function lastPickableDay(today) { return addDays(today, HORIZON_DAYS); }
 function slotForParsed(parsed) { return parsed && parsed.kind === 'tonight' ? 'e' : 'any'; }
 
 module.exports = {
-  NY_TZ, STRIP_DAYS, HORIZON_DAYS, INDEX_MAX_BYTES, NO_TIME,
+  NY_TZ, STRIP_DAYS, HORIZON_DAYS, PICK_HORIZON_DAYS, INDEX_MAX_BYTES, NO_TIME, pickedDay, scheduledOn,
   nyToday, urlDayAction, lastPickableDay, slotForParsed, addDays, weekdayMonFirst, WEEKDAYS, nextWeekday, parseDay, dayLabel, dayHref, mondayKey, stripDays,
   runsOn, dayState, buildIndex, playingOn, formatTime, curtainLabel, indexBytes,
 };

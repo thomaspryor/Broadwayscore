@@ -39,8 +39,7 @@ function landingEvidence(identifier, gh = ghJson) {
  * ended if that latest row is a finished-job event (a finished job cannot still be working the card).
  */
 function ledgerEvidence(identifier, holderRef, readEntries = () => require('./dispatch-ledger.js').readEntries()) {
-  const { JOB_EVENTS } = require('./dispatch-ledger.js');
-  const ENDED = new Set([JOB_EVENTS.DONE, JOB_EVENTS.FAILED, JOB_EVENTS.ORPHANED, JOB_EVENTS.BLOCKED, JOB_EVENTS.STOPPED_SHORT, JOB_EVENTS.STRANDED]);
+  const { LAUNCH_FINISHED_JOB_EVENTS: ENDED } = require('./dispatch-ledger.js');
   const id = (String(holderRef).match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i) || [])[1];
   let last = null;
   let lastRow = null;

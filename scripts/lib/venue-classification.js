@@ -84,7 +84,9 @@ function isWestEndVenue(venue) {
 // runs were never minted and their reviews were orphaned. Name test is a
 // word-boundary regex on the normalised name so "Old Vic"/"Young Vic" and
 // "Barbican"/"Barbican Centre" stay distinct from West End houses.
-const OFF_WEST_END_PRODUCING_HOUSE_RE = /^(almeida|young vic|barbican( theatre| centre)?|pit|tricycle|donmar( warehouse)?|hampstead|bush|kiln|arcola|park|orange tree|soho|menier chocolate factory|southwark playhouse( borough| elephant)?|theatre royal stratford east|lyric hammersmith|bridge|regent'?s park open air|sam wanamaker playhouse|riverside studios)$/;
+// BRO-9879 added the houses below that readers logged most and that had no page: The Other Palace
+// (Heathers, 3,950 diary ratings), Charing Cross, Turbine, Sadler's Wells and its Peacock.
+const OFF_WEST_END_PRODUCING_HOUSE_RE = /^(almeida|young vic|barbican( theatre| centre)?|pit|tricycle|donmar( warehouse)?|hampstead|bush|kiln|arcola|park|orange tree|soho|menier chocolate factory|southwark playhouse( borough| elephant)?|theatre royal stratford east|lyric hammersmith|bridge|(regent'?s park )?open air( theatre,? regent'?s park)?|sam wanamaker playhouse|riverside studios|other palace( - (main|studio))?|charing cross|turbine|sadler'?s wells|peacock)$/;
 function isOffWestEndProducingHouse(venue) {
   if (!venue || venue === 'TBA') return false;
   if (isWestEndVenue(venue)) return false;

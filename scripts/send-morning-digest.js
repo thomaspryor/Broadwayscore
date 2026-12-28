@@ -95,7 +95,7 @@ const { doneRatePerDay, fetchUnarmedUrgentHighCount, formatDrainThroughputLine, 
 const { readBoardGateFailopen } = require('./lib/summarize-board-gate-failopen.js');
 const { collectCmuxTriage, renderCmuxTriageLine } = require('./lib/cmux-triage-digest.js');
 const { codexLineFromStatus } = require('./lib/codex-status-line.js');
-const { collectMoneySignups, renderMoneySignups } = require('./lib/money-signups-digest.js');
+const { collectMoneySignups, renderMoneySignups, renderNewSignups } = require('./lib/money-signups-digest.js');
 const { readConflictDigest } = require('./lib/cloud-memory-conflicts.js');
 
 // Task #1220/BRO-230: data/audit/digest-autofix-ledger.jsonl is git-tracked,
@@ -461,12 +461,13 @@ function mergeNeedsYouSections(cmux, linear) {
   if (!linear) return cmux;
   return {
     generatedAt: linear.generatedAt,
-    bannerText: `${cmux.bannerText}; ${linear.bannerText}`,
+    bannerText: [cmux.bannerText, linear.bannerText].filter(Boolean).join('; '),
     items: [...(cmux.items || []), ...(linear.items || [])],
     moreCount: (Number(cmux.moreCount) || 0) + (Number(linear.moreCount) || 0),
     // Keep every decision card url (shown or not) so buildOwnerView can drop the
     // same card from the Review queue instead of counting it twice.
     cardUrls: [...(cmux.cardUrls || []), ...(linear.cardUrls || [])],
+    heldCardUrls: [...(cmux.heldCardUrls || []), ...(linear.heldCardUrls || [])],
   };
 }
 
@@ -677,21 +678,23 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   // Without autofix rows the fallback count also folds freshness/stuck in,
   // exactly like the technical "issues detected" line below.
   if (!Array.isArray(autofixRows)) view.tracked = fixing;
-  const decisionBlocksHtml = [
+  const renderDecisionBlocks = (maxFull) => [
     renderNeedsAttentionBlock(view.decisionQueued),
     // "Needs You" tab triage (card #870) — the owner's own pending decisions.
-    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
+    // Only held asks (BRO-9896) means nothing to list: no empty heading.
+    sections.needsYou && (sections.needsYou.items || []).length ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull, maxItems: BODY_MAX_ROWS }) : '',
     decisionsListLinkHtml(sections.needsYou),
     // Waiting on your approval (BRO-282) — Linear issues carrying the
     // 'awaiting-owner' label (work finished, blocked on a plain-language yes,
     // e.g. the /visual-qa pre-push gate). Distinct from "Needs your decision"
     // above (session-scoped cmux state, dies with the tab): this is
     // issue-scoped and survives the originating session closing.
-    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
+    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull, maxItems: BODY_MAX_ROWS }) : '',
     // Parked in review (BRO-3376) — finished work waiting on the owner with
     // no opt-in marker; de-duplicated against awaitingOwner in buildOwnerView.
-    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
+    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull, maxItems: BODY_MAX_ROWS }) : '',
   ].filter(Boolean).join('\n');
+  const decisionBlocksHtml = renderDecisionBlocks(BODY_MAX_FULL_CARDS);
   // Last night's openings (BRO-6645): one grade per press night, reviews live
   // and opening-night emails ready. Nights with no openings render nothing.
   let lastNightHtml = '';
@@ -717,11 +720,28 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   } catch (err) {
     console.error(`[digest] WARN inbox check block failed: ${String(err.message).slice(0, 120)}`);
   }
+  // BRO-9871 (Tom, Dec 24): iPhone app alerts show here once a day with what was done about each,
+  // instead of one email per alert. sections.appWatch undefined = not fetched: renders nothing.
+  let appWatchHtml = '';
+  let appWatchCompactHtml = '';
+  try {
+    const { renderAppWatchBlock } = require('./lib/app-watch-digest.js');
+    const opts = { esc, now, readFailed: !!sections.appWatchReadFailed };
+    appWatchHtml = renderAppWatchBlock(sections.appWatch, opts);
+    appWatchCompactHtml = renderAppWatchBlock(sections.appWatch, { ...opts, compact: true });
+    head.push(appWatchHtml);
+  } catch (err) {
+    console.error(`[digest] WARN app alerts block failed: ${String(err.message).slice(0, 120)}`);
+  }
+  // BRO-9871 (Tom, Dec 24): one line instead of an email per sign-up. The daily openings email stays as it is (his call).
+  head.push(renderNewSignups(sections.moneySignups));
   // New tour / pre-Broadway / UK regional shows with suggested Reddit posts
   // (BRO-6542). Quiet days render nothing; a stale snapshot is flagged by the
   // freshness banner like every other digest snapshot.
+  let newShowsHtml = '';
   try {
-    head.push(renderNewShowTypesBlock(sections.newShowTypes, { esc, now }));
+    newShowsHtml = renderNewShowTypesBlock(sections.newShowTypes, { esc, now });
+    head.push(newShowsHtml);
   } catch (err) {
     console.error(`[digest] WARN new-show-types block failed: ${String(err.message).slice(0, 120)}`);
   }
@@ -749,7 +769,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
       collapsed.push(require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, summaryOpts));
       // BRO-7075: Gmail cannot collapse anything, so the email body carries only
       // the verdict and four tiles; the chart and tables ride in the attachment.
-      glanceHtml = require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, { ...summaryOpts, compact: true });
+      glanceHtml = require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, { ...summaryOpts, compact: true, report: boardReport, now, idleTrend: require('./lib/idle-cards.js').idleTrend(require('./lib/board-targets.js').readLedger()) });
     } catch (err) {
       console.error(`[digest] WARN board numbers block failed: ${String(err.message).slice(0, 120)}`);
     }
@@ -985,6 +1005,8 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   }
   if (alarms.length) head.push(...alarms);
   if (healthHtml) collapsed.splice(1, 0, healthHtml);
+  // The report keeps every sentence; the body drops the one its own list of places repeats (BRO-9895).
+  if (healthHtml && /Where the \d+ open cards are/.test(glanceHtml)) healthHtml = require('./lib/board-health-summary.js').renderOwnerHtml(boardHealth, esc, { omitPlaces: true });
   const reportInner = collapsed.filter(Boolean).join('\n');
   const footer = [`<p style="color:#999;font-size:14px;margin-top:16px;text-align:center;">Broadway Scorecard morning digest</p>`, `</div>`];
   // BRO-7075: the owner reads this in Gmail, which ignores <details>, so the
@@ -995,7 +1017,21 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
     reportInner ? `<p style="font-size:15px;color:#444;margin:6px 0 0;">${REPORT_ATTACHED_NOTE}</p>` : '',
     ...footer].filter(Boolean).join('\n');
   const full = [...head, `<div style="margin:18px 0 0;border-top:1px solid #e5e5e5;padding-top:8px;">`, reportInner, `</div>`, ...footer].join('\n');
-  return { body: enforceBodyTypeFloor(body), full, report: reportInner ? buildReportDocument({ dateLabel, inner: reportInner }) : null };
+  // BRO-9623: account for ALL body sections, including board health and the
+  // inbox check, before deciding how much detail fits on a phone. Preserve
+  // owner actions; move informational detail first, then compact decisions
+  // using the existing linked-card renderer. Full wording stays in the report.
+  const { ATTACHED_REPORT_POINTER } = require('./lib/opening-grade.js');
+  const pointer = `<p style="font-size:14px;color:#666;">More detail is ${ATTACHED_REPORT_POINTER}.</p>`;
+  const { fitDigestBody } = require('./lib/digest-body-fit.js');
+  const fitted = fitDigestBody(body, [
+    { html: healthHtml, compactHtml: healthHtml ? require('./lib/board-health-summary.js').renderOwnerHtml({ ...boardHealth, sentences: boardHealth.sentences.slice(0, boardHealth.cancelShrink ? 3 : 2) }, esc) + pointer : '', alreadyInReport: true },
+    { html: newShowsHtml, compactHtml: newShowsHtml ? renderNewShowTypesBlock({ ...sections.newShowTypes, items: sections.newShowTypes.items.map(({ reddit, ...item }) => item) }, { esc, now }) + pointer : '' },
+    { html: appWatchHtml, compactHtml: appWatchCompactHtml ? appWatchCompactHtml + pointer : '' },
+    { html: decisionBlocksHtml, compactHtml: renderDecisionBlocks(0) + pointer },
+  ]);
+  const fittedReport = [reportInner, ...fitted.reportBlocks].filter(Boolean).join('\n');
+  return { body: enforceBodyTypeFloor(fitted.body), full, report: fittedReport ? buildReportDocument({ dateLabel, inner: fittedReport }) : null };
 }
 
 /**
@@ -1134,7 +1170,11 @@ async function fetchBoardTable({ now = new Date(), graphql = null, snapshotPath 
     const bc = require('./lib/board-categories.js');
     const gql = graphql || require('./lib/linear-client.js').graphql;
     const issues = await withTimeout(bc.fetchOpenBoard({ graphql: gql }), 60_000, { message: 'timed out after 60000ms' });
-    return { report: bc.categorizeBoard(issues, { now, secret: process.env.APPROVAL_HMAC_SECRET || null, lastRecheckStatusById: bc.readRecheckLedgerStatuses() }), prev };
+    const report = bc.categorizeBoard(issues, { now, secret: process.env.APPROVAL_HMAC_SECRET || null, lastRecheckStatusById: bc.readRecheckLedgerStatuses() });
+    // BRO-10028: cards nothing will move, whichever row they sit in, so the email never files them under "fine".
+    const N = require('./lib/card-next-step.js');
+    report.stranded = N.strandedCards(issues, report, { nowMs: now.getTime(), recurrence: N.readRecurrence() });
+    return { report, prev };
   } catch (err) {
     console.error(`[digest] WARN board category table failed: ${String(err.message).slice(0, 120)}`);
     return { report: null, prev };
@@ -1551,7 +1591,14 @@ async function main() {
     // awaiting-owner label in that gap must not still show up as waiting
     // (ship-check finding, BRO-420).
     // BRO-6539: an owner who answered (Owner decision / Approve) without removing the label is not still waiting.
-    const section = buildAwaitingOwnerSection(enriched.filter(isAwaitingOwner).filter((i) => !require('./lib/decision-restate.js').isIssueAnswered(i)));
+    const stillAsked = enriched.filter(isAwaitingOwner).filter((i) => !require('./lib/decision-restate.js').isIssueAnswered(i));
+    // BRO-9896: the same chat-first wait as the decisions below and the decision email.
+    const { ready, held } = require('./lib/owner-decision-notify.js').splitHeldApprovals(stillAsked);
+    if (held.length) {
+      console.log(`[digest] ${held.length} approval(s) not listed yet, still in the chat-first wait: ${held.map((i) => i.identifier).join(', ')}`);
+      sections.needsYou = mergeNeedsYouSections(sections.needsYou, { generatedAt: new Date().toISOString(), bannerText: '', items: [], moreCount: 0, cardUrls: [], heldCardUrls: held.map((i) => i.url).filter(Boolean) });
+    }
+    const section = buildAwaitingOwnerSection(ready);
     if (section) sections.awaitingOwner = section;
   } catch (err) {
     sections.boardWaitingUnknown = true; // Board numbers shows n/a, not 0 (BRO-5482)
@@ -1560,6 +1607,7 @@ async function main() {
 
   try {
     const linearDecisions = await linearDecisionsPromise;
+    if (linearDecisions && linearDecisions.heldCardUrls.length) console.log(`[digest] ${linearDecisions.heldCardUrls.length} new decision(s) not listed yet, still in the chat-first wait`);
     if (linearDecisions) sections.needsYou = mergeNeedsYouSections(sections.needsYou, linearDecisions);
   } catch (err) {
     sections.decisionsReadFailed = true; // BRO-8859: the owner body must say "couldn't check", never "none"
@@ -2040,6 +2088,20 @@ async function main() {
       console.error(`[digest] WARN inbox card state read failed: ${String(err.message).slice(0, 120)}`);
     }
   }
+  // BRO-9871: iPhone app alerts, read from their cards. Fail-soft: a failed read is one plain line.
+  // No kill switch on purpose: the watcher no longer emails these, so hiding this would hide them.
+  try {
+    let state = null;
+    try { state = JSON.parse(fs.readFileSync(path.join(REPO, 'app-watch-state.json'), 'utf8')); } catch { console.log('[digest] no app watcher memory here: app reviews, star counts and alerts still waiting for a card are left out'); }
+    const recipient = process.env.OWNER_EMAIL;
+    const sentRows = async () => (process.env.RESEND_API_KEY && recipient
+      ? require('./lib/resend-owner-emails.js').fetchOwnerEmailsSince({ apiKey: process.env.RESEND_API_KEY, ownerEmail: recipient, sinceMs: now.getTime() - 4 * 86400e3 }) : []);
+    sections.appWatch = await withTimeout(require('./lib/app-watch-digest.js').fetchAppWatch({ linear: require('./lib/linear-client.js'), sentRows, state, now }), 90_000, { message: 'timed out after 90000ms' });
+  } catch (err) {
+    sections.appWatch = null;
+    sections.appWatchReadFailed = true;
+    console.error(`[digest] WARN app alerts read failed: ${String(err.message).slice(0, 120)}`);
+  }
   // BRO-8964: the shared health summary, fail-soft (a failed read drops the block, never the digest).
   let boardHealth = null;
   if (boardTable.report) {
@@ -2096,12 +2158,14 @@ async function main() {
   // reads it and turns a FAIL into a health.errors row tomorrow's digest
   // carries forward, closing the loop without making the SEND itself fail.
   let invariantViolations = [];
+  let invariantCheckCompleted = false;
   try {
     const { assertDigestInvariants } = require('./lib/digest-content-invariants.js');
     const { ok, violations } = assertDigestInvariants(html, { health: sections.health, subject, verifySecret: process.env.APPROVAL_HMAC_SECRET });
     // BRO-7075: the invariants above run on every section together; the owner only sees the body.
     const { assertBodyInvariants } = require('./lib/digest-content-invariants.js');
     const allViolations = [...violations, ...assertBodyInvariants(bodyHtml).violations];
+    invariantCheckCompleted = true;
     if (allViolations.length) {
       invariantViolations = allViolations;
       console.error(`[digest] FAIL content invariant violation(s): ${allViolations.join('; ')}`);
@@ -2128,7 +2192,21 @@ async function main() {
     console.log(`[digest] Resend sent-today guard: ${resendGuard.verdict} — ${resendGuard.reason}`);
   }
 
+  const { shouldRecordInvariantPass } = require('./lib/digest-invariant-pass.js');
+  const recordInvariantPass = (sent) => {
+    if (!shouldRecordInvariantPass({ completed: invariantCheckCompleted, violations: invariantViolations,
+      autofixOnly, manualDryRun: !!args['dry-run'], testSend, sent })) return;
+    try {
+      const ledgerPath = path.join(REPO, 'data', 'audit', 'digest-invariant-fail-ledger.jsonl');
+      fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
+      fs.appendFileSync(ledgerPath, JSON.stringify({ ts: new Date().toISOString(), status: 'pass' }) + '\n');
+    } catch (ledgerErr) {
+      console.error(`[digest] WARN could not persist invariant-pass ledger record: ${String(ledgerErr.message).slice(0, 120)}`);
+    }
+  };
+
   if (autofixOnly) {
+    recordInvariantPass(false);
     console.log(`[digest] --autofix-only: autofix + canary ${autofixFailed ? 'FAILED (see WARN above)' : 'done'}, nothing sent`);
     if (autofixFailed || invariantViolations.length) process.exitCode = 1;
     return;
@@ -2215,6 +2293,7 @@ async function main() {
     if (invariantViolations.length) process.exitCode = 1;
     return;
   }
+  recordInvariantPass(true);
   if (process.env.OWNER_EMAIL && sendTo === process.env.OWNER_EMAIL) saveBoardTableSnapshot(boardTable.report);
   try {
     sentState[sendTo] = { dayET: todayET, id: res.json?.id || null, at: new Date().toISOString() };

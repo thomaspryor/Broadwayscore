@@ -1,7 +1,7 @@
 {
   "outletId": "broadwaynews",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:29:00.382Z",
+  "generatedAt": "2026-12-27T09:49:52.801Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -23,8 +23,8 @@
       "out-of-window": 1,
       "held": 61,
       "held-alt-url": 52,
-      "gap": 11,
-      "catalog-gap": 6,
+      "gap": 12,
+      "catalog-gap": 5,
       "held-unmatched": 4
     },
     "viaTitleVariant": {
@@ -32,7 +32,7 @@
       "held": 2,
       "held-alt-url": 3
     },
-    "recall": 0.911,
+    "recall": 0.904,
     "recallWithCatalog": 0.869
   },
   "seasons": {
@@ -66,8 +66,7 @@
       "not-review": 11,
       "held": 28,
       "held-unmatched": 3,
-      "gap": 1,
-      "catalog-gap": 1
+      "gap": 2
     },
     "2020-21": {
       "held-alt-url": 1,
@@ -75,7 +74,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 231,
+    "rowsInWindow": 232,
     "heldExcludedRows": 0,
     "notEnumerated": 75,
     "noUrl": 2,
@@ -449,6 +448,17 @@
       "held": [],
       "matched": [
         "home-2024"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.broadwaynews.com/the-broadway-review-clearing-the-fog-from-melissa-etheridge-my-window/",
+      "headline": "The Broadway Review: Clearing the fog from ‘Melissa Etheridge: My Window’",
+      "publishDate": "2023-09-29",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "melissa-etheridge-my-window-2023"
       ],
       "outOfWindow": []
     }
@@ -1084,15 +1094,6 @@
       "url": "https://www.broadwaynews.com/the-broadway-review-old-friends-offers-new-memories-for-lifelong-sondheim-fans-and-first-timers-alike/",
       "headline": "The Broadway Review: ‘Old Friends’ offers new memories for lifelong Sondheim fans and first-timers alike",
       "publishDate": "2025-04-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-clearing-the-fog-from-melissa-etheridge-my-window/",
-      "headline": "The Broadway Review: Clearing the fog from ‘Melissa Etheridge: My Window’",
-      "publishDate": "2023-09-29",
       "via": null,
       "held": [],
       "matched": [],

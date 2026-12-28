@@ -93,7 +93,7 @@ Common patterns:
 **Store these variables:**
 - `TOPIC = [extracted topic]`
 - `TARGET_TOOL = [extracted tool, or "unknown" if not specified]`
-- `QUERY_TYPE = [RECOMMENDATIONS | NEWS | HOW-TO | COMPARISON | GENERAL]`
+- `QUERY_TYPE = [RECOMMENDATIONS | NEWS | PROMPTING | COMPARISON | GENERAL]`
 - `TOPIC_A = [first item]` (only if COMPARISON)
 - `TOPIC_B = [second item]` (only if COMPARISON)
 
@@ -180,7 +180,7 @@ Generated: {date} | Sources: Reddit, X, Bluesky, Truth Social, YouTube, TikTok, 
 
 ## If QUERY_TYPE = COMPARISON
 
-When the user asks "X vs Y", run THREE research passes in parallel:
+When the user asks "X vs Y", run three research passes: 1 and 2 in parallel, then 3. Set `SKILL_ROOT` first, in each Bash call, with the lookup loop from Step 1.
 
 **Pass 1 + 2 (parallel Bash calls):**
 ```bash
@@ -212,6 +212,7 @@ Then do WebSearch for: `{TOPIC_A} vs {TOPIC_B} comparison 2026` and `{TOPIC_A} v
 # Find skill root — works in repo checkout, Claude Code, or Codex install
 for dir in \
   "." \
+  ".claude/skills/last30days" \
   "${CLAUDE_PLUGIN_ROOT:-}" \
   "${GEMINI_EXTENSION_DIR:-}" \
   "$HOME/.claude/plugins/marketplaces/last30days-skill" \
@@ -583,7 +584,7 @@ I've compared {TOPIC_A} vs {TOPIC_B} using the latest community data. Some thing
 - [Deep dive into {TOPIC_A} alone with /last30days {TOPIC_A}]
 - [Deep dive into {TOPIC_B} alone with /last30days {TOPIC_B}]
 - [Focus on a specific dimension from the comparison table]
-- [Look at a different time period with --days=7 or --days=90]
+- [Look at a different time period with --days=7 or --days=14]
 ```
 
 **If QUERY_TYPE = GENERAL:**

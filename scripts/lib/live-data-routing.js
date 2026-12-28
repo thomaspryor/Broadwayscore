@@ -26,7 +26,7 @@ const ALWAYS_NEW = /class-A cross-market|run-crashed/i;
 /**
  * PURE. Split this run's routed failures into NEW (job stays red) and KNOWN
  * (already owned: a card exists, or the router has the condition on its
- * deferred-card path and the incident has been open past OWNED_AFTER_HOURS, so a card is due). The job is red only for NEW ones.
+ * card clock from an earlier run). The job is red only for NEW ones.
  * @param {{conditionKey:string}[]} route plan.route from planLiveDataRouting
  * @param {Record<string,object>} conditions owner-alert-router ledger conditions, read BEFORE routing
  */
@@ -41,12 +41,18 @@ function splitNewAndKnown(route, conditions, nowMs = Date.now()) {
     const sameIncident = Number.isFinite(lastSeenMs) && (nowMs - lastSeenMs) / 3600000 <= INCIDENT_GAP_RESET_HOURS;
     // Owned = a card exists for THIS incident. A deferred row (deferredAuto) keeps the previous
     // incident's linearIdentifier (resolveCondition), so its card only counts once the incident
-    // is OWNED_AFTER_HOURS old: the router files (or refiles) the card at that age. Before that
-    // the row is NEW, and the first run past 72h stays red once until the card actually exists.
+    // is OWNED_AFTER_HOURS old: the router files (or refiles) the card at that age. The first
+    // run past 72h stays red once until the card actually exists.
     // Legacy rows without deferredAuto were carded by the old rules, so any card counts.
     const hasCard = !!(c && (c.linearIdentifier || c.cardId));
     const oldEnough = Number.isFinite(openedMs) && (nowMs - openedMs) / 3600000 >= OWNED_AFTER_HOURS;
-    const owned = !!c && c.status === 'open' && sameIncident && hasCard && (c.deferredAuto !== true || oldEnough);
+    // BRO-9840: a row an EARLIER run already put on the router's card clock is reported (digest line)
+    // and will be carded at OWNED_AFTER_HOURS, so re-reddening the job on every run until then only
+    // reported it a second time: all 14 runs on Dec 22-23 were red, mostly for findings an earlier run
+    // had reported, and the digest called the job broken. Red once on first sight, and again
+    // past the due age if the card never got filed.
+    const onCardClock = !!c && c.deferredAuto === true && Number.isFinite(openedMs) && !oldEnough;
+    const owned = !!c && c.status === 'open' && sameIncident && (onCardClock || (hasCard && (c.deferredAuto !== true || oldEnough)));
     (owned && !ALWAYS_NEW.test(r.conditionKey) ? knownKeys : newKeys).push(r.conditionKey);
   }
   return { newKeys, knownKeys };

@@ -19,6 +19,8 @@
 const { classifySubject } = require('./scheduled-email-count-rules');
 const { foldDiacritics } = require('./title-match');
 const { isTerminalStateType } = require('./linear-state-types');
+const { minReviews: minAudienceReviews } = require('../../src/config/audience-grade.json');
+const { predictionExplanation } = require('./opening-digest-predictions');
 
 const KEY_PREFIX = 'inbox-review';
 
@@ -73,14 +75,16 @@ const RULES = {
 const RULE_KEYS = Object.keys(RULES);
 
 // Generators that scheduled-email-count-rules.js does not know (event emails, previews,
-// drafts). First match wins after classifySubject. Each names where the fix goes.
+// drafts). Only the anchored tracker subject takes precedence over classifySubject.
 const EXTRA_GENERATORS = [
+  // BRO-9852: the watcher files its own investigation card for these (BRO-9837). See isReport for the exception.
+  { key: 'app-watch-alert', label: 'iPhone app watch alerts', script: 'scripts/app-health-watch.js', pattern: /^(?:App watch:|iPhone app: \d+ people had crashes)/i },
   // This report is produced by the private tracker.
   { key: 'private-tracker', label: 'Tracker update', location: 'the private tracker', pattern: /^Broadway tracker updated\b/i },
   { key: 'owner-decision-email', label: 'Decision emails', script: 'scripts/send-owner-decision-emails.js', pattern: /^(?:Decision needed:|\d+ decisions? (?:are|is) (?:still )?waiting on you)/i },
   { key: 'traffic-report', label: 'Weekly traffic email', script: 'scripts/email-traffic-report.js', pattern: /^Your traffic, week of/i },
   { key: 'money-monthly', label: 'Money Scorecard monthly email', script: 'scripts/money-monthly/lib.js', pattern: /Money Scorecard,/i },
-  { key: 'money-signup', label: 'Money sign-up notice', script: 'scripts/lib/money-signup-notify.js', pattern: /^New Profitability Scorecard sign-up/i },
+  { key: 'money-signup', label: 'Money sign-up notice', script: 'scripts/lib/money-signup-notify.js', pattern: /^(?:New|\d+ new) Profitability Scorecard sign-up/i },
   { key: 'reader-feedback-status', label: 'Reader feedback status emails', script: 'scripts/lib/owner-email-thread.js', pattern: /^Reader feedback:/i },
   { key: 'reader-reply-notice', label: 'Old "Draft reply" emails', script: 'scripts/lib/feedback-reply-drafts.js', pattern: /^Draft reply:/i },
   { key: 'opening-broadcast-draft', label: 'Opening-night newsletter drafts', script: 'scripts/send-opening-night-broadcast.js', pattern: /opening-night (?:draft|email)|\[DRAFT\]|\[PREVIEW/i },
@@ -96,9 +100,18 @@ const OWN_NOTE = /^Inbox check:/;
 function generatorFor(email) {
   const subject = String(email.subject || '').replace(/^(?:Re|Fwd):\s*/i, '');
   if (email.kind === 'reader-draft') return { key: 'reader-reply-draft', label: 'Reader reply drafts', script: 'scripts/draft-fixed-replies.js' };
-  const s = classifySubject(subject);
+  // BRO-10072. A forwarding prefix or an embedded label such as "Daily Digest:"
+  // must not let the broader matchers treat a tracker finding as public.
+  const normalized = subject.normalize('NFKC').trimStart();
+  // Consume each reply/forward prefix once, even on very long threads.
+  const prefix = /(?:re|fwd?)\s*:\s*/iy;
+  let start = 0;
+  while (prefix.test(normalized)) start = prefix.lastIndex;
+  const trackerSubject = normalized.slice(start);
+  const tracker = EXTRA_GENERATORS.find((g) => g.key === 'private-tracker' && g.pattern.test(trackerSubject));
+  const s = !tracker && classifySubject(subject);
   if (s) return { key: s.key, label: s.label, script: s.script };
-  const x = EXTRA_GENERATORS.find((g) => g.pattern.test(subject));
+  const x = tracker || EXTRA_GENERATORS.find((g) => g.pattern.test(subject));
   if (x) return { key: x.key, label: x.label, script: x.script, ...(x.location ? { location: x.location } : {}) };
   return { key: 'unknown', label: 'Other automated email', script: null };
 }
@@ -597,8 +610,15 @@ function fixedLine(title) {
 const ISSUE_PREFIX = `${KEY_PREFIX}:issue:`;
 const AREAS = ['money', 'traffic', 'data', 'jobs', 'site', 'reviews', 'email', 'social', 'app', 'other'];
 // Content Tom sends or posts himself, and previews of reader emails: not reports about the business.
-const NOT_REPORTS = new Set(['reader-reply-draft', 'reader-reply-notice', 'opening-broadcast-draft', 'reddit-post-ready']);
+const NOT_REPORTS = new Set(['reader-reply-draft', 'reader-reply-notice', 'opening-broadcast-draft', 'reddit-post-ready', 'app-watch-alert']);
 const PREVIEW_SUBJECT = /^\s*\[(?:test|preview|draft)\b/i;
+// BRO-9852: the sign-in round-trip page files a fix card before it emails (test-ugc-roundtrip.yml).
+// Only its "fix already started" form is skipped; "could not start a fix" is still reviewed.
+// The watcher's crash warning also goes out when no card exists (off, or filing failed): review those.
+const CRASH_WARNING_SUBJECT = /iPhone app: \d+ people had crashes/i;
+const CRASH_HANDLED = /Claude\s+(?:is\s+already\s+working\s+on\s+it|starts\s+on\s+it\s+within\s+the\s+hour|has\s+already\s+looked\s+into\s+it)/i;
+const UGC_PAGE_SUBJECT = /Urgent: signed-in users may be unable to save/i;
+const UGC_FIX_STARTED = /A\s+fix\s+has\s+already\s+been\s+started\s+automatically\s+\(BRO-\d+\)/i;
 
 // RULE21 BRO-9660: both active review stages need this evidence boundary.
 // The old wording panel's EXPECTED rules do not reach either stage.
@@ -608,11 +628,44 @@ const MARKET_EVIDENCE = [
   'Broad regional or brand headings are not production-category claims: London includes West End and Off-West-End, NYC includes Broadway and Off-Broadway, and West End Scorecard is a brand. An explicitly exclusive category heading (for example "West End productions only") is category evidence. Flag conflicting explicit production-category labels for the same show, or an explicit category that contradicts supplied authoritative facts; a URL or a broader heading alone is not evidence of a mismatch.',
 ].join('\n');
 
+// A seat-based capacity percentage can exceed 100 when standing room is sold.
+const BOX_OFFICE_EVIDENCE = 'For Broadway box office reports, attendance can exceed the number of seats offered because of standing room or extra seating. Capacity above 100% alone is not evidence of an error. Check the arithmetic when attendance and seats offered are provided: flag a calculation that disagrees with those figures, or other independent evidence of a data error; do not assume the reason for a particular excess without evidence.';
+
+// RULE21 BRO-9706: weekly publication counts were mistaken for collection delays.
+// Apply the same evidence rule when proposing a finding and when verifying it.
+const REVIEW_TIMING_EVIDENCE = [
+  'Publication timing is not collection timing. Newsletter counts of new reviews this week use publishDate, not when the site discovered, collected or scored a review. Reviews may legitimately be published after opening night.',
+  'An opening date plus a weekly review count or a growing total alone does not establish missing or late collection. If 4 of 7 reviews were published this week, the other 3 fall outside that week; it does not mean those 3 were late. Do not assume all eventual reviews existed at opening.',
+  'Require independent evidence for a collection delay: a review known to be published and available but absent from the site, a failed collection job, or publication and first-seen timestamps showing a delay. Unknown collection timestamps are uncertainty, not proof that collection was prompt or late.',
+  'Still flag explicit missing-review coverage, an opened show with zero reviews, lost reviews, failed collection, or a confirmed collection delay. Do not dismiss such evidence just because reviews can publish after opening.',
+].join('\n');
+
+// RULE21 BRO-9704: the opening digest can correctly show no audience grade.
+// Both active review stages need the distinction, using the site's threshold.
+const AUDIENCE_EVIDENCE = [
+  'Critic review counts are independent of audience ratings. An opened show with critic reviews need not have audience data.',
+  `An audience grade requires at least ${minAudienceReviews} eligible audience reviews. A missing audience score or grade alone is not evidence of a collection or display failure; no collected ratings or too few eligible ratings can legitimately leave it blank.`,
+  'Other open shows having audience grades does not prove every opened show should have one. Do not infer that source ratings are absent or available from a blank grade; use explicit report evidence or supplied facts.',
+  'Still flag evidence of failed collection, a previously available score or ratings being lost, known unlinked source ratings, or a missing grade despite enough verified eligible ratings. Do not dismiss those problems as a small sample.',
+].join('\n');
+
+// RULE21 BRO-9815: BRO-9529 explained waiting in the digest footer. Both
+// active reviewer stages also need explicit instructions for judging it.
+const OPENING_DIGEST_EVIDENCE = [
+  'In the opening digest, Needs help counts actionable interventions, not every review shortfall. Expected review counts are cohort estimates, not proof that those reviews exist.',
+  predictionExplanation,
+  'When a row explicitly says "waiting on critics" with a recent check, a low review count or T1 shortfall in Other recent is not by itself a contradiction of "0 needs help". T1 2/3 is a broadcast qualification gap, not the needs-help trigger of fewer than 2 T1.',
+  'Do not assume a show is waiting when that diagnosis is missing or when checking evidence is stale or unknown. Thresholds alone do not prove a pipeline failure or prove that the pipeline is healthy.',
+  'Still flag found-but-unscored reviews, found reviews with no text, a stale or missing checker, failed collection, an overdue qualifying broadcast, or an explicit actionable gap omitted from Needs help. A waiting label must not override contradictory failure evidence in the report.',
+].join('\n');
+
 /** True for an email that reports on the site, data, jobs or business (not a draft or preview). PURE. */
 function isReport(email) {
   if (email.kind === 'reader-draft') return false;
   const subject = String(email.subject || '');
   if (OWN_NOTE.test(subject) || PREVIEW_SUBJECT.test(subject)) return false;
+  if (UGC_PAGE_SUBJECT.test(subject) && UGC_FIX_STARTED.test(String(email.body || ''))) return false;
+  if (CRASH_WARNING_SUBJECT.test(subject) && !CRASH_HANDLED.test(String(email.body || ''))) return true;
   return !NOT_REPORTS.has(generatorFor(email).key);
 }
 
@@ -626,6 +679,10 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     'Also never a problem, because Tom does these himself on purpose: reply drafts to readers waiting in Gmail Drafts for him to read and send; Reddit posts he is asked to post; newsletter and opening-night drafts he sends from Resend; decisions the email asks him to make (those are tracked separately).',
     '<name>, <email>, <phone> and <redacted> are privacy placeholders. Links show without their query strings.',
     MARKET_EVIDENCE,
+    BOX_OFFICE_EVIDENCE,
+    AUDIENCE_EVIDENCE,
+    REVIEW_TIMING_EVIDENCE,
+    OPENING_DIGEST_EVIDENCE,
     factsNote ? `Live facts as of now:\n${factsNote}` : '',
     '',
     `REPORT (${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
@@ -667,14 +724,18 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     '',
     'Use the original report context to judge the candidate. Do not turn a hypothetical future risk in a decision request, or a problem already resolved, into an observed current failure. A reported current queue delay, quota exhaustion or other actual capacity problem still warrants investigation.',
     MARKET_EVIDENCE,
+    BOX_OFFICE_EVIDENCE,
+    AUDIENCE_EVIDENCE,
+    REVIEW_TIMING_EVIDENCE,
+    OPENING_DIGEST_EVIDENCE,
     '1. real: should someone look into this? Never for: a reader reply draft waiting for Tom to send, a Reddit post or Resend draft waiting for him, a decision the email asks him to make, or something a report merely does not mention. Tom wants a fix card for anything he would otherwise have to notice and ask about himself. "yes" for: a drop or jump of 25% or more in money, sales, conversions, sign-ups or traffic (the card finds the cause; it may turn out to be fine); anything failed, broken, missing, late, stale or partial; numbers that disagree; work stuck for a long time. "no" only for: visits during previews before an official opening, the normal falloff of a show page in the weeks after its opening, wording or layout complaints, a small wobble under 25%, or a claim the report does not support.',
     '2. handledBy: is one of these open work items already about this same problem? Give its id, or null.',
     openWork.length ? openWork.slice(0, 250).map((w) => `- ${w.id}: ${scrubForModels(w.title)}`).join('\n') : '(no open work listed)',
     '3. duplicateOf: is it the same problem as one already found today? Give its number, or null. Several numbers from one report that move together are one problem (commission, sales and new customers all falling in the same affiliate report is one drop), so give the earlier number.',
     found.length ? found.map((f) => `#${f.n}: ${scrubForModels(f.issue)}`).join('\n') : '(none yet)',
     '4. title: a short title for a fix card, plain words, under 80 characters.',
-    '5. topic: 2 to 5 lowercase words naming the thing that is wrong (for example "affiliate commission drop"), the same every day it recurs.',
-    knownTopics.length ? `If it is the same thing as one of these earlier topics, give that topic exactly: ${knownTopics.slice(0, 60).map((t) => `"${t}"`).join(', ')}` : '',
+    '5. topic: 2 to 5 lowercase words naming the thing that actually broke (a login, a data feed, a page), not the job or area it stops. A revoked login that stops the opening night job is "revoked claude login", never "opening night automation failure". Keep it the same every day it recurs.',
+    knownTopics.length ? `Reuse one of these earlier topics, exactly, only when its words name that same broken thing: ${knownTopics.slice(0, 60).map((t) => `"${t}"`).join(', ')}` : '',
     '6. plain: one or two short sentences for Tom, who is not technical, saying what is wrong in everyday words (for example "Affiliate earnings fell by almost half last week."). Be specific: name the shows, jobs or items involved, up to 4 names then "and N more" (for example "Nut/Cracked, LifeView and I\'mPossible Holiday Wonders opened 5 to 7 days ago and still have no reviews."). Never write "several", "some" or a bare count without naming what it counts; if the report gives no names, say what kind of thing it is and where Tom would see it. No code names, file or page paths, ids, quotes or tech words (baseline, outlier, scheme, URL, API, timeout); say what it means for the site or the money instead, for example "Part of this week\'s affiliate numbers didn\'t load, so the comparison may be off." Never tell Tom to do, decide, set or check anything: the fix card does the work and nothing waits on him (Tom, Dec 15). Say what is wrong, not what he should do (not "Tom needs to decide which number is correct").',
     '',
     'Answer with JSON only: {"real":"yes|no","handledBy":"<id>|null","duplicateOf":<number>|null,"title":"...","topic":"...","plain":"..."}',
@@ -728,13 +789,16 @@ function issueKey(topic) {
 function knownTopics(issues) {
   const re = new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([a-z0-9-]+)`);
   const out = new Set();
-  for (const i of issues || []) { const m = re.exec((i && i.description) || ''); if (m && m[1] !== 'unnamed') out.add(m[1].replace(/-/g, ' ')); }
+  for (const i of issues || []) { const m = re.exec((i && i.description) || ''); if (m && m[1] !== 'unnamed' && !m[1].startsWith('app-watch-')) out.add(m[1].replace(/-/g, ' ')); }
   return [...out];
 }
 
-/** Only the cards this reviewer filed for reported problems (not the Dec 14 wording cards). PURE. */
+/**
+ * Only the cards this reviewer filed for reported problems (not the Dec 14 wording cards, and not the
+ * app watcher's, BRO-9837: they share the key format but must not use up this reviewer's open-card slots). PURE.
+ */
 function isIssueCard(issue) {
-  return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test((issue && issue.description) || '');
+  return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!app-watch-)`).test((issue && issue.description) || '');
 }
 
 /** BRO-9642: a card holds one of the open-card slots only while unstarted or started; a Paused (backlog) card is not being worked. PURE. */
@@ -747,9 +811,20 @@ function issueCardFor(found, { cameBack = null } = {}) {
   const gen = generatorFor(found.email);
   const date = new Date(found.email.at || 0).toISOString().slice(0, 10);
   const noQuote = NO_QUOTE_GENERATORS.has(gen.key);
-  const title = `From the inbox: ${scrubForModels(redact(found.title || found.issue))}`.slice(0, 120);
-  const slug = String(found.key || '').startsWith(ISSUE_PREFIX) ? found.key.slice(ISSUE_PREFIX.length) : '';
+  const slug = typeof found.key === 'string' && found.key.startsWith(ISSUE_PREFIX) ? found.key.slice(ISSUE_PREFIX.length) : '';
   const validSlug = /^[a-z0-9][a-z0-9-]{0,159}$/.test(slug) && slug !== 'unnamed';
+  // BRO-10072. Headings reach public logs. Keep the problem in the private
+  // notes. A single constant heading would merge unrelated tasks in dispatch.
+  // The label is for deduplication only. The original key remains in the notes.
+  let title;
+  if (gen.key === 'private-tracker') {
+    const ref = validSlug
+      ? 'ref ' + require('node:crypto').createHash('sha256').update(found.key, 'utf8').digest('hex').slice(0, 20)
+      : 'reference unavailable';
+    title = 'From the inbox: Check the private tracker report (' + ref + ')';
+  } else {
+    title = `From the inbox: ${scrubForModels(redact(found.title || found.issue))}`.slice(0, 120);
+  }
   const command = `node scripts/lib/inbox-review-resolution.js --key=${slug}`;
   const notes = [
     `${KEY_PREFIX}-key: ${found.key}`,

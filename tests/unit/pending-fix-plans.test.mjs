@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { MAX_PLAN_ACTIONS } = require('../../scripts/lib/pending-fix-limits.js');
-const { planShapeProblems, planWordingProblems, pendingPlanProblems, planStatusWarning, finishedOnBranchProblems, localRunProblems } = require('../../scripts/lib/pending-fix-plan-checks.js');
+const { planShapeProblems, planWordingProblems, planSynopsisProblems, pendingPlanProblems, planStatusWarning, finishedOnBranchProblems, localRunProblems } = require('../../scripts/lib/pending-fix-plan-checks.js');
 const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../data/pending-fixes');
 const plans = () => fs.readdirSync(dir).filter(f => /^bro-.*\.json$/.test(f))
   .map(f => [f, JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))]);
@@ -32,6 +32,10 @@ test('pending bro-* plans are applicable by execute-approved-fix', () => {
 
 test('pending bro-* plans write no internal wording into public commercial fields', () => {
   assert.deepEqual(plans().flatMap(([f, plan]) => planWordingProblems(f, plan)), []);
+});
+
+test('pending bro-* plans write no synopsis validate-data.js would refuse (BRO-8432)', () => {
+  assert.deepEqual(plans().flatMap(([f, plan]) => planSynopsisProblems(f, plan)), []);
 });
 
 // BRO-5647: the executor tags each status it writes with where it ran; a
@@ -59,8 +63,9 @@ test('an openingDateSource edit after an openingDate edit must expect human-corr
   assert.equal(planShapeProblems('bro-1.json', plan([se('openingDate', null, '2024-01-02'), se('openingDateSource', null, 'sourced')])).length, 1);
   assert.deepEqual(planShapeProblems('bro-1.json', plan([se('openingDateSource', null, 'sourced')])), []);
   // Same class: setSynopsis stamps synopsisSource 'manual'.
-  assert.equal(planShapeProblems('bro-1.json', plan([se('synopsis', null, 'A play.'), se('synopsisSource', null, 'llm')])).length, 1);
-  assert.deepEqual(planShapeProblems('bro-1.json', plan([se('synopsis', null, 'A play.'), se('synopsisSource', 'manual', 'llm')])), []);
+  const synopsisProblems = (oldValue) => planShapeProblems('bro-1.json', plan([se('synopsis', null, 'A play.'), se('synopsisSource', oldValue, 'llm')]));
+  assert.match(synopsisProblems(null).join('\n'), /earlier edit sets it to "manual"/);
+  assert.deepEqual(synopsisProblems('manual'), ['bro-1.json: data-edit Field "synopsisSource" not allowed in shows.json']);
   assert.deepEqual(planShapeProblems('bro-1.json', { planId: 'p-1', status: 'pending', plan: {} }), ['bro-1.json: plan.actions is not an array']);
   // Only a pending plan is judged: an applied one stays in the directory as history.
   assert.deepEqual(planShapeProblems('bro-1.json', plan(many(MAX_PLAN_ACTIONS + 1), { status: 'applied' })), []);

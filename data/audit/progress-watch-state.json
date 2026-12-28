@@ -6,30 +6,6 @@
       "cycles": 3,
       "history": [
         {
-          "value": 162,
-          "ts": "2026-11-21T13:14:31.495Z"
-        },
-        {
-          "value": 164,
-          "ts": "2026-11-22T14:13:26.489Z"
-        },
-        {
-          "value": 190,
-          "ts": "2026-11-23T15:38:13.659Z"
-        },
-        {
-          "value": 47,
-          "ts": "2026-11-24T15:23:38.032Z"
-        },
-        {
-          "value": 386,
-          "ts": "2026-11-25T15:04:38.532Z"
-        },
-        {
-          "value": 531,
-          "ts": "2026-11-26T14:26:28.816Z"
-        },
-        {
           "value": 611,
           "ts": "2026-11-27T14:28:55.894Z"
         },
@@ -124,21 +100,45 @@
         {
           "value": 0,
           "ts": "2026-12-21T12:27:55.842Z"
+        },
+        {
+          "value": 0,
+          "ts": "2026-12-22T12:14:15.745Z"
+        },
+        {
+          "value": 0,
+          "ts": "2026-12-23T12:01:49.835Z"
+        },
+        {
+          "value": 0,
+          "ts": "2026-12-24T12:03:30.602Z"
+        },
+        {
+          "value": 0,
+          "ts": "2026-12-25T12:09:29.557Z"
+        },
+        {
+          "value": 256,
+          "ts": "2026-12-26T11:32:17.738Z"
+        },
+        {
+          "value": 1227,
+          "ts": "2026-12-27T13:16:22.143Z"
         }
       ],
       "stalled": false,
-      "reason": "drained-to-zero (goal reached, not a stall)",
+      "reason": "moving",
       "direction": "down",
-      "value": 0
+      "value": 1227
     }
   },
-  "lastRunAt": "2026-12-21T12:27:55.843Z",
+  "lastRunAt": "2026-12-27T13:16:22.143Z",
   "lastSummary": {
-    "needsRescoreUnblocked": 0,
-    "needsRescoreRaw": 68,
-    "needsRescoreNotScoreable": 3,
-    "needsRescoreBlocked": 55,
-    "needsRescoreParked": 10
+    "needsRescoreUnblocked": 1227,
+    "needsRescoreRaw": 1293,
+    "needsRescoreNotScoreable": 5,
+    "needsRescoreBlocked": 50,
+    "needsRescoreParked": 11
   },
   "priorLedgerAlert": null
 }

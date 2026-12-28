@@ -314,6 +314,25 @@ function modeFromEnv(env = process.env) {
   return 'off';
 }
 
+// Reserve a fresh private file. A collision always selects a new name,
+// never an attempt to take over or clean up an existing writer's path.
+function reserveCacheFile(cachePath) {
+  for (let attempt = 0; ; attempt++) {
+    const file = `${cachePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    try {
+      return { file, fd: fs.openSync(file, 'wx', 0o600) };
+    } catch (e) {
+      if (e.code !== 'EEXIST' || attempt >= 2) throw e;
+    }
+  }
+}
+
+function stillOwnsFile(file, identity) {
+  if (!identity) return false;
+  const current = fs.lstatSync(file, { bigint: true });
+  return current.isFile() && current.dev === identity.dev && current.ino === identity.ino;
+}
+
 function createRowCache(opts = {}) {
   const mode = opts.mode || modeFromEnv(opts.env);
   const cachePath = opts.cachePath || process.env.REBUILD_ROW_CACHE_PATH || DEFAULT_PATH;
@@ -368,7 +387,15 @@ function createRowCache(opts = {}) {
     const { key: globalKey, parts: globalParts } = keyOf(globalKeyIn);
     if (mode !== 'on') { loadReason = mode === 'write' ? 'write-only mode' : 'off'; return; }
     let raw;
-    try { raw = JSON.parse(fs.readFileSync(cachePath, 'utf8')); } catch (e) { loadReason = `no cache (${e.code || e.message})`; return; }
+    try {
+      raw = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    } catch (e) {
+      // summary() reaches public CI logs. A parser error can quote private input.
+      const reason = e instanceof SyntaxError ? 'invalid JSON'
+        : e.code === 'ENOENT' ? 'ENOENT' : 'read failed';
+      loadReason = `no cache (${reason})`;
+      return;
+    }
     if (!raw || raw.format !== FORMAT) { loadReason = 'format changed'; return; }
     if (raw.globalKey !== globalKey) {
       const was = raw.globalParts || {};
@@ -500,12 +527,27 @@ function createRowCache(opts = {}) {
     // Replayed entries keep their original age, so maxAge forces a full rebuild.
     const bornAt = counts.replayed && loadedBornAt ? loadedBornAt : now();
     const out = { format: FORMAT, savedAt: now(), bornAt, globalKey, globalParts, manifest: buildManifest(files, dirs), entries: fresh };
-    fs.mkdirSync(path.dirname(cachePath), { recursive: true });
-    // Per-process temp name: two overlapping runs must never interleave writes into one file.
-    const tmp = `${cachePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(out));
-    fs.renameSync(tmp, cachePath);
-    return true;
+    let tmp, identity;
+    try {
+      fs.mkdirSync(path.dirname(cachePath), { recursive: true });
+      tmp = reserveCacheFile(cachePath);
+      try {
+        identity = fs.fstatSync(tmp.fd, { bigint: true });
+        fs.writeFileSync(tmp.fd, JSON.stringify(out));
+      } finally { fs.closeSync(tmp.fd); }
+      if (!stillOwnsFile(tmp.file, identity)) throw new Error('Temporary file changed');
+      fs.renameSync(tmp.file, cachePath);
+      return true;
+    } catch (e) {
+      if (tmp) {
+        try {
+          if (stillOwnsFile(tmp.file, identity)) fs.unlinkSync(tmp.file);
+        } catch { /* Keep the original failure. */ }
+      }
+      // A failed save must still fail the run. Filesystem errors include private paths.
+      const code = ['EACCES', 'ENOENT', 'EEXIST', 'ENOSPC', 'EROFS', 'EIO', 'EPERM'].includes(e.code) ? ` (${e.code})` : '';
+      throw new Error(`Row cache write failed${code}`);
+    }
   }
 
   function summary() {

@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-7976-t1226b",
+  "planId": "144c2416-fd2b-4048-a3b8-d3fc88618973",
+  "status": "applied",
+  "createdAt": "2026-12-26T14:02:16.985Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Official ticket page for Anything Goes at The Mill at Sonning",
+    "steps": [
+      "shows.json: anything-goes-regional-2026.officialUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "anything-goes-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://millatsonning.com/Events/anything-goes/",
+        "description": "shows.json: anything-goes-regional-2026.officialUrl"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T14:15:18.698Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for anything-goes-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

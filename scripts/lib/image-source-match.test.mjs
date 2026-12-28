@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   normalizeVenueName, venuesMatch, pickMezzanineCandidate, theatrEligible, isRejectedImage, ibdbEligible, buildVenueCityIndex,
-  canReuseArchivedFile,
+  canReuseArchivedFile, clearStockPhotos,
   mayServeDiskImage, thumbnailFallbackAction,
   keepExistingImage, findRejectedSourcesInUse, wrongEraTodayTixReason, refusedSourceReason, missingFileRedownload, freshSourceFor, recordFileSources, fileSourceUrls, imagePathOwner, isDownloadableSource, recordedSourceFor, localImageAction,
 } = require('./image-source-match.js');
@@ -462,4 +462,31 @@ test('BRO-8657: a title match to another TodayTix listing is refused unless it p
   assert.equal(pinnedListingConflict(wildRose, 48493, 'New York Theatre Workshop'), null, 'a relisting of the same run is kept');
   assert.equal(pinnedListingConflict(cinderella, 45788, null), null, 'the pinned listing itself needs no check');
   assert.equal(pinnedListingConflict({ venue: 'London Palladium' }, 46954, 'Lyric Hammersmith Theatre'), null, 'no pin: unchanged');
+});
+
+// 2026-12-27: Fawlty Towers' tour card read "shutterstock.com · 2605060077"; 12 other shows carried Alamy previews.
+test('a stock-photo agency picture is refused for every show, on every route', () => {
+  const show = { id: 'x', images: { thumbnail: '/images/shows/x/thumbnail.jpg' } };
+  for (const u of [
+    'https://www.shutterstock.com/image-photo/london-november-25-2024-fawlty-260nw-2605060077.jpg',
+    'https://c8.alamy.com/comp/CFGJM8/the-ladykillers-at-the-gielgud-theatre.jpg',
+    'google-images:https://www.alamy.com/stock-photo/mcavoy-actor.html',
+    'https://media.gettyimages.com/id/1/photo.jpg', 'https://t4.ftcdn.net/jpg/01/2.jpg', 'https://stock.adobe.com/images/1',
+  ]) {
+    assert.equal(isRejectedImage({ thumbnail: u }, show), true, u);
+    assert.ok(refusedSourceReason(show, u), u);
+    assert.equal(keepExistingImage(show, 'thumbnail', { x: { thumbnail: u } }), false, u);
+    assert.equal(mayServeDiskImage(show, u), false, u);
+  }
+  for (const u of ['https://www.londontheatre.co.uk/alamy.jpg', 'https://notalamy.com/p.jpg', 'https://images.ctfassets.net/6pezt69ih962/a.jpg', undefined]) {
+    assert.equal(isRejectedImage({ thumbnail: u }, show), false, String(u));
+  }
+  // A fetch that finds nothing must still take the watermark down, and leave the show's own poster.
+  const row = { id: 'x', images: { thumbnail: '/images/shows/x/thumbnail.jpg', poster: '/images/shows/x/poster.jpg' } };
+  const cleared = clearStockPhotos([row], { x: { thumbnail: 'https://c8.alamy.com/comp/a.jpg', poster: 'https://theatre.example/poster.jpg' } });
+  assert.deepEqual(cleared.map((r) => r.format), ['thumbnail']);
+  assert.deepEqual(row.images, { thumbnail: null, poster: '/images/shows/x/poster.jpg' });
+  const remote = { id: 'y', images: { poster: 'https://c8.alamy.com/comp/a.jpg', hero: null } };
+  assert.equal(clearStockPhotos([remote], {}).length, 1);
+  assert.equal(remote.images.poster, null);
 });

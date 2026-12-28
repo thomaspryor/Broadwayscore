@@ -65,8 +65,9 @@ test('the AU prompt names Australia, never "a US theater outside New York"', () 
 test('class guard: every "not UK" regional consumer was reviewed for AU', () => {
   // A new `!isUkRegionalShow` / `!isUkRegionalVenue` consumer silently treats AU as a US tryout.
   // Add it to this list only after deciding what AU should do there.
-  // Both are UK-only pipelines that skip non-UK rows, which is right for AU too.
-  const REVIEWED = new Set(['scripts/uk-regional-coverage.js', 'scripts/lib/auto-close-expired.js']);
+  // All are UK-only checks that skip non-UK rows, which is right for AU too
+  // (pending-fix-plan-checks asks for a UK city hub slug; the metro table has no AU towns).
+  const REVIEWED = new Set(['scripts/uk-regional-coverage.js', 'scripts/lib/auto-close-expired.js', 'scripts/lib/pending-fix-plan-checks.js']);
   const hits = [];
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const p = `${d}/${e.name}`;

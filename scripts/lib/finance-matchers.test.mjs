@@ -404,3 +404,28 @@ test('ignore rules are narrow: real receipts from Supabase/Buffer/Cloudflare rea
   // funded mail whose subject also says "receipt" still books under openai-api
   assert.equal(M.classifyReceipt({ from: 'noreply@tm.openai.com', subject: 'Receipt: your OpenAI API account has been funded', body: '' }, config).vendorKey, 'openai-api');
 });
+
+// Class guard (Dec 22): a vendor whose rule only admits "Your receipt from" silently drops its
+// Stripe refunds into the review queue (the Nov 17 cmux refund never reached the ledger).
+test('every vendor rule that admits Stripe receipts also admits Stripe refunds', () => {
+  const subj = (m) => [].concat(m.subjectContains || [], m.subjectContainsAny || []);
+  for (const v of config.expenseVendors || []) {
+    const s = subj(v.match || {});
+    if (s.some((x) => /your receipt from/i.test(x))) {
+      assert.ok(s.some((x) => /your refund from/i.test(x)), `${v.key} books receipts but not refunds`);
+    }
+  }
+});
+
+test('cmux refund books as a negative row', () => {
+  const { row } = M.toLedgerRow({
+    gmailMessageId: 'x1', date: '2026-11-17T21:19:34Z',
+    from: '"Manaflow, Inc." <invoice+statements+acct_1PQa3RGhInAdn3Jb@stripe.com>',
+    subject: 'Your refund from Manaflow, Inc. #3879-9455',
+    body: 'Your refund from Manaflow, Inc. Refund amount $50.00 Credited total $50.00',
+  }, config);
+  assert.ok(row, 'refund not booked');
+  assert.equal(row.vendorKey, 'manaflow-cmux');
+  assert.equal(row.amountUsd, -50);
+  assert.equal(row.kind, 'refund');
+});

@@ -36,6 +36,7 @@ const { auditDuplicateImages } = require('./lib/duplicate-images');
 const { loadImageSources } = require('./lib/image-sources-store');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { hasStoredStaleUpcomingTag, stripUpcomingTag } = require('./lib/opening-night-completeness');
+const { movedToSiblingRuns, reviewKeysByShow } = require('./lib/baseline-review-drops');
 const { loadRetiredIdsSafe, checkRetiredIds } = require('./lib/validate-retired-ids');
 const { checkIdYearDrift, checkIngestionYearStamps } = require('./lib/id-year-drift');
 const { findPlaceholderCastRoles } = require('./lib/cast-role');
@@ -78,6 +79,7 @@ const { sameUrlDuplicateKey } = require('./lib/review-url-collision');
 const { loadSameUrlBaseline } = require('./lib/final-key-dedup');
 const { hasRealImage, PLACEHOLDER_FILE_HASHES } = require('./lib/show-images');
 const { findImagePointerProblems, imagePointerSeverity } = require('./lib/image-pointers');
+const { imageRemotePatterns } = require('./lib/image-remote-patterns');
 const { buildOutletMaps } = require('./lib/outlet-region-map');
 const { previewsAfterOpening, excessivePreviewGap, longPreviewGap, inheritedDateFromSibling, suspiciousInheritedYear, normTitle } = require('./lib/show-date-integrity');
 
@@ -87,9 +89,8 @@ const { isBroadwayCategory, isMisCategorisedNonNycRow, isUnreviewedNonTheatreRow
 const { classifyReverseCrossMarket, classifyUsOnWeCrossMarket } = require('./lib/cross-market-guard');
 const { earliestShowDate, evaluatePreWindowInclusion } = require('./lib/date-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { detectRefusalPattern, SCRAPED_PAGE_CHROME_RE } = require('./lib/synopsis-validation');
 const { synopsisSourceProblem } = require('./lib/synopsis-source');
-const { checkAwardClaims, findSharedSentences, loadAwardsByShow, ledeTitleMismatch } = require('./lib/synopsis-fact-check');
+const { checkAwardClaims, findSharedSentences, loadAwardsByShow, ledeTitleMismatch, synopsisTextProblems } = require('./lib/synopsis-fact-check');
 const { openingDateSourceHint, venuePageDomainSourceProblem } = require('./lib/opening-date-sources');
 const { needsOpeningDate, loadBaselineIds, findStaleBaselineIds } = require('./lib/opening-date-required');
 const MISSING_OPENING_BASELINE = loadBaselineIds();
@@ -182,6 +183,7 @@ const { classifyPendingGapsByAge, DEFAULT_STUCK_PENDING_DAYS } = require('./lib/
 // Import deduplication module for duplicate detection
 const { isLondonMarket } = require('./lib/venue-classification');
 const { settledLondonCategory } = require('./lib/london-category');
+const { settledLondonGenre } = require('./lib/genre-classification');
 const { VENUE_ADDRESSES } = require('./lib/venue-addresses');
 const { reportVenueNameTypos, lowercaseVenues } = require('./lib/venue-typo-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -211,13 +213,12 @@ Exit codes: 0 = OK, 1 = errors found (unchanged by --dry-run).
 
 // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
 if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); process.exit(0); }
-let checkForDuplicate;
+let dedup;
 try {
-  const dedup = require('./lib/deduplication');
-  checkForDuplicate = dedup.checkForDuplicate;
+  dedup = require('./lib/deduplication');
 } catch (e) {
   console.warn('Deduplication module not found, using basic duplicate check');
-  checkForDuplicate = null;
+  dedup = null;
 }
 
 // Import review normalization for critic-outlet validation
@@ -520,14 +521,14 @@ function validateNoDuplicates(shows) {
   // sibling's Other Productions. Advisory first (CLAUDE.md §19), scoped to rows discovered on or after
   // 2026-11-13; the existing groups are in docs/audits/same-title-works.md. A malformed workKey also only warns (§19).
   {
-    const { undistinguishableSibling } = require('./lib/work-identity');
+    const { findIndistinguishableSiblings } = require('./lib/work-identity');
     const { workKeyValueProblem } = require('./lib/feedback-pipeline-fields.js');
     for (const s of shows) {
       const p = s.workKey === undefined ? null : workKeyValueProblem(s.workKey);
       if (p) warn(`Show "${s.title}" (${s.id}): ${p}`);
     }
     const fresh = shows.filter(s => (s.discoveredAt || '') >= '2026-11-13');
-    const indistinct = fresh.map(s => ({ s, sib: undistinguishableSibling(s, shows) })).filter(x => x.sib);
+    const indistinct = findIndistinguishableSiblings(fresh, shows);
     if (indistinct.length > 0) warn(`${indistinct.length} new show(s) cannot be told apart from a same-title musical/play (no writers, no workKey): ${indistinct.slice(0, 8).map(x => `${x.s.id} vs ${x.sib}`).join(', ')}. Add creativeTeam writers (cited), workKey or sameWorkAs.`);
     else ok('No new same-title row is indistinguishable from a different kind of work');
   }
@@ -557,34 +558,13 @@ function validateNoDuplicates(shows) {
   }
 
   // Use deduplication module for comprehensive title matching
-  if (checkForDuplicate) {
+  if (dedup) {
     info('Running comprehensive duplicate detection...');
-    const duplicatesFound = [];
-
-    // Fast-path: Set-based O(1) lookup to skip shows already caught as exact ID/slug dupes
-    const dupIdSet = new Set(dupIds);
-    const dupSlugSet = new Set(dupSlugs);
-
-    for (let i = 1; i < shows.length; i++) {
-      const show = shows[i];
-      if (dupIdSet.has(show.id) || dupSlugSet.has(show.slug)) continue;
-
-      const check = checkForDuplicate(show, shows.slice(0, i));
-
-      if (check.isDuplicate) {
-        duplicatesFound.push({
-          show: show.title,
-          showId: show.id,
-          existingShow: check.existingShow?.title,
-          existingId: check.existingShow?.id,
-          reason: check.reason,
-        });
-      }
-    }
-
-    if (duplicatesFound.length > 0) {
-      for (const dup of duplicatesFound) {
-        error(`Duplicate: "${dup.show}" (${dup.showId}) matches "${dup.existingShow}" (${dup.existingId}) - ${dup.reason}`);
+    const hits = dedup.findCatalogDuplicates(shows, new Set(dupIds), new Set(dupSlugs));
+    if (hits.length > 0) {
+      for (const { show, check } of hits) {
+        const prior = check.existingShow;
+        error(`Duplicate: "${show.title}" (${show.id}) matches "${prior?.title}" (${prior?.id}) - ${check.reason}`);
       }
     } else {
       ok('No duplicate titles detected by deduplication module');
@@ -1111,10 +1091,6 @@ function validateDates(shows) {
     const domainSourceProblem = show.openingDate ? venuePageDomainSourceProblem(show) : null;
     if (domainSourceProblem) warn(`Show "${show.title}" (${show.id}) ${domainSourceProblem}`);
 
-    // (Non-theatrical genre on a west-end-category show is auto-fixed to
-    // off-west-end in the venue/category cross-check below — genre overrides
-    // venue. See that block for the §6 reversion fix.)
-
     // Inherited namesake date: this show's opening/previews date is byte-identical to a
     // DIFFERENT same-title production's — the date cloned from the namesake (a-few-good-men-2026
     // carried a-few-good-men-1989's 1989-11-15, 2026-06-28). An exact OPENING-night match is
@@ -1352,16 +1328,20 @@ function validateVenueCategory(shows) {
   let autoFixed = 0;
 
   for (const show of shows) {
-    // GENRE OVERRIDES VENUE. A non-theatrical show (dance/magic/comedy/cabaret/
-    // concert/circus) belongs on the Off-West End hub even when it plays a West
-    // End venue (e.g. dance at Sadler's Wells). Without this, the venue→category
-    // auto-fix silently reverted these to west-end every CI run — the §6
-    // "category reverts" bug. The rule lives in scripts/lib/london-category.js so
+    // The venue decides, whatever the genre (owner, 2026-12-21). The rule lives in scripts/lib/london-category.js so
     // add-show-action.js mints ids for the category this pass settles on (BRO-9069).
-    const { category: fixed, reason } = settledLondonCategory(show);
+    const { category: fixed, reason, held } = settledLondonCategory(show);
+    if (held) warn(`Show "${show.title}" (${show.id}) stays ${show.category} until it has a closingDate, then moves to ${held}`);
     if (fixed !== show.category) {
       info(`Auto-fixed "${show.title}" (${show.id}): ${show.category} → ${fixed} (${reason})`);
       show.category = fixed;
+      autoFixed++;
+    }
+    // Dance, magic, circus etc. that intake left untagged: tag it, so it is listed under Comedy, Dance & Events.
+    const genre = settledLondonGenre(show);
+    if (genre) {
+      info(`Auto-tagged "${show.title}" (${show.id}): genre ${genre}`);
+      show.genre = genre;
       autoFixed++;
     }
   }
@@ -1372,9 +1352,10 @@ function validateVenueCategory(shows) {
     for (const show of shows) {
       const match = showsData.shows.find(s => s.id === show.id);
       if (match) match.category = show.category;
+      if (match && show.genre && !match.genre) match.genre = show.genre;
     }
-    saveShows(showsData, { reason: 'validateVenueCategory (London venue/category fixes)' });
-    ok(`${autoFixVerb()} ${autoFixed} venue/category mismatches`);
+    saveShows(showsData, { reason: 'validateVenueCategory (London venue/category and genre fixes)' });
+    ok(`${autoFixVerb()} ${autoFixed} venue/category/genre mismatches`);
   } else {
     ok('All London show venues match their category');
   }
@@ -1625,7 +1606,7 @@ function validateTheaterAddress(shows) {
 function validateImageFiles(shows) {
   const problems = findImagePointerProblems(shows, {
     publicDir: path.join(__dirname, '..', 'public'),
-    remotePatterns: require('../next.config.js').images.remotePatterns,
+    remotePatterns: imageRemotePatterns(),
   });
   for (const problem of problems) {
     const { id, key, value, reason } = problem;
@@ -1863,67 +1844,15 @@ function validateSynopsisQuality(shows) {
   const awardsByShow = loadAwardsByShow();
   const showsById = Object.fromEntries(shows.map(s => [s.id, s]));
 
-  const accessibilityPattern = /\bwheelchair\b|\bhearing assist\b|\belevator access\b|\baccessible seating\b|\bada seating\b|\brestrooms\b|\bclosed captioning\b|\bassistive listening\b/i;
-
   for (const show of shows) {
     // BRO-4856: provenance stamp must be a known writer (unstamped legacy rows are allowed).
     const srcProblem = synopsisSourceProblem(show);
-    if (srcProblem) { warn(`Show "${show.title}" (${show.id}) ${srcProblem}`); issues++; } // advisory first (CLAUDE.md §19)
+    if (srcProblem) { error(`Show "${show.title}" (${show.id}) ${srcProblem}`); issues++; } // armed BRO-9464 (clean week after BRO-4856) // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
     if (!show.synopsis) continue;
 
-    if (accessibilityPattern.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis contains accessibility text`);
-      issues++;
-    }
-
-    if (show.synopsis.length < 30) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is very short (${show.synopsis.length} chars)`);
-      issues++;
-    }
-
-    if (/,\s*$/.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis ends mid-sentence (trailing comma)`);
-      issues++;
-    }
-
-    // Wiki markup remnants
-    if (/\{\{|\}\}|\[\[|\]\]|\|\s*\w+\s*=/.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis contains wiki markup`);
-      issues++;
-    }
-
-    // Wikipedia disambiguation page content
-    if (/may refer to:/i.test(show.synopsis.substring(0, 200))) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is a disambiguation page`);
-      issues++;
-    }
-
-    // LLM refusal text instead of a synopsis ("I'm afraid I don't have enough
-    // information about..."). 16 of these shipped to prod pages + JSON-LD
-    // before the 2026-07-14 sweep. Uses the canonical detector shared with
-    // auto-fix-show-data.js / pre-deploy-check.js — do NOT inline a second
-    // regex here (its FP history lives in scripts/lib/synopsis-validation.js).
-    // ERROR not warn: a refusal is never a valid synopsis.
-    if (detectRefusalPattern(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis is an LLM refusal, not a synopsis — delete it or write a real one`);
-      issues++;
-    }
-
-    // Film description instead of stage show
-    if (/^.{0,30}is a \d{4} American .* film/i.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis describes a film, not a stage show`);
-      issues++;
-    }
-
-    // Song list instead of plot
-    if (/^Act [12I]/i.test(show.synopsis) && /[""\u201C\u201D][^"""\u201C\u201D]+[""\u201C\u201D]\s*[-–—]\s*/.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is a song list, not a plot summary`);
-      issues++;
-    }
-
-    // Scraped page chrome (cookie banner) saved as the synopsis — BRO-4853.
-    if (SCRAPED_PAGE_CHROME_RE.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is scraped page chrome (cookie banner / JS notice)`);
+    // Text-only rules, shared with the pending-plan check so a data fix cannot land what this refuses (BRO-8432).
+    for (const problem of synopsisTextProblems(show.synopsis)) {
+      error(`Show "${show.title}" (${show.id}) synopsis ${problem}`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
@@ -1931,22 +1860,21 @@ function validateSynopsisQuality(shows) {
     // synopsis (Linda Vista -> Buena Vista Social Club) — BRO-4853.
     const ledeSubject = ledeTitleMismatch(show);
     if (ledeSubject) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is about "${ledeSubject.slice(0, 60)}", not this show`);
+      error(`Show "${show.title}" (${show.id}) synopsis is about "${ledeSubject.slice(0, 60)}", not this show`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     // Tony category claim ("won Best Play revival") not backed by awards.json for
-    // the show or its lineage — BRO-4853 (Other Desert Cities, Fela!). Advisory
-    // until the sweep is clean (CLAUDE.md §19), then promote to error().
+    // the show or its lineage — BRO-4853 (Other Desert Cities, Fela!). Armed to error() in BRO-9464.
     for (const claim of checkAwardClaims(show, { awardsByShow, showsById }).unsupported) {
-      warn(`Show "${show.title}" (${show.id}) synopsis claims a Tony win for Best ${claim.category} that awards.json does not show: "${claim.sentence.slice(0, 90)}"`);
+      error(`Show "${show.title}" (${show.id}) synopsis claims a Tony win for Best ${claim.category} that awards.json does not show: "${claim.sentence.slice(0, 90)}"`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
   }
 
   // One long sentence on unrelated titles = a synopsis landed on the wrong show.
   for (const hit of findSharedSentences(shows)) {
-    warn(`Synopsis sentence shared by unrelated shows (${hit.ids.join(', ')}): "${hit.sentence.slice(0, 80)}"`);
+    error(`Synopsis sentence shared by unrelated shows (${hit.ids.join(', ')}): "${hit.sentence.slice(0, 80)}"`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
     issues++;
   }
 
@@ -2569,9 +2497,11 @@ function validateReviewsJson() {
 
   // Orphan review check: every showId in reviews.json must exist in shows.json
   const showsFile = SHOWS_FILE;
+  let shows = [];
   if (fs.existsSync(showsFile)) {
     try {
       const showsJson = JSON.parse(fs.readFileSync(showsFile, 'utf8'));
+      shows = showsJson.shows || [];
       const allShowIds = new Set((showsJson.shows || []).map(s => s.id));
       const reviewShowIds = new Set(reviews.map(r => r.showId));
       const orphanIds = [...reviewShowIds].filter(id => !allShowIds.has(id));
@@ -2603,9 +2533,12 @@ function validateReviewsJson() {
       currentPerShow[sid] = (currentPerShow[sid] || 0) + 1;
     }
     const bigDrops = [];
+    // BRO-9829: reviews refiled to another run of the same title are not lost.
+    const moved = movedToSiblingRuns(shows, reviews, baseline);
     for (const [showId, prevCount] of Object.entries(baseline.perShowReviews)) {
       const currCount = currentPerShow[showId] || 0;
-      if (prevCount >= 3 && currCount < prevCount * 0.5) {
+      const remaining = prevCount - (moved.get(showId) || 0);
+      if (remaining >= 3 && currCount < remaining * 0.5) {
         bigDrops.push({ showId, prev: prevCount, curr: currCount, pct: Math.round((1 - currCount / prevCount) * 100) });
       }
     }
@@ -6037,6 +5970,7 @@ function runValidation() {
   const openShows = shows.filter(s => s.status === 'open');
   // Build per-show review counts for regression detection
   const perShowReviews = {};
+  let perShowReviewKeys = {};
   if (reviewCount > 0) {
     try {
       const reviewsData = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'reviews.json'), 'utf8'));
@@ -6044,6 +5978,7 @@ function runValidation() {
         const sid = r.showId || 'unknown';
         perShowReviews[sid] = (perShowReviews[sid] || 0) + 1;
       }
+      perShowReviewKeys = reviewKeysByShow(reviewsData.reviews || reviewsData);
     } catch (e) { /* skip per-show baseline if reviews.json unreadable */ }
   }
   const newBaseline = {
@@ -6056,6 +5991,7 @@ function runValidation() {
     tonyNominations: tonyResult?.totalNominations || null,
     tonyWins: tonyResult?.totalWins || null,
     perShowReviews,
+    perShowReviewKeys, // BRO-9829: tells a refiled review from a lost one
     updatedAt: new Date().toISOString(),
   };
   try {

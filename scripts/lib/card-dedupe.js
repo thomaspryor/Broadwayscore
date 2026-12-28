@@ -315,9 +315,15 @@ function findOpenTitleMatch(open, term, { ignoreNumbers = false } = {}) {
   return match;
 }
 
+/** The open issue whose title starts with `prefix` (find --title-prefix, BRO-7275). */
+function findOpenTitlePrefix(open, prefix) {
+  if (!prefix) return null;
+  return (open || []).find((i) => i && String(i.title || '').startsWith(prefix)) || null;
+}
+
 module.exports = {
   DEDUPE_OPT_OUTS,
   NEAR_DUP_MIN_SCORE, NEAR_DUP_MIN_TOKENS, FLOOD_THRESHOLD, FLOOD_WINDOW_MS, ALERT_ROUTER_MARKER, ROLLUP_TITLE_PREFIX, FOOTER_RE,
-  findOpenTitleMatch, titleCore, titleTokens, countFreeTitle, findCountOnlyTwin, distinctiveParts, titleKind, jaccard, findNearDuplicate, hasPerCardContract,
+  findOpenTitleMatch, findOpenTitlePrefix, titleCore, titleTokens, countFreeTitle, findCountOnlyTwin, distinctiveParts, titleKind, jaccard, findNearDuplicate, hasPerCardContract,
   numberFreeTitle, inferCardSource, normalizeSource, sourceFooter, parseSourceFooter, rollupTitle, sameKindCards, countSameKind, rollupEnforced,
 };

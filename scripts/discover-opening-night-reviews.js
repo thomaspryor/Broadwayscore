@@ -26,6 +26,7 @@ const { normalizeOutlet, normalizeCritic, generateReviewFilename, getOutletDispl
 const { createOrMergeReviewFile } = require('./lib/review-file-writer');
 const { prefetchDiscoveredArticle, applyPrefetch } = require('./lib/discovery-prefetch');
 const { isUrlYearOutsideWindow } = require('./lib/content-filters');
+const { namesOtherProductionYear } = require('./lib/title-year'); // BRO-8990: "The Dead, 1904"
 const { isSerpUrlWrongProductionForOpeningNight } = require('./lib/opening-night-discovery');
 const { OUTLET_DOMAINS: _OUTLET_DOMAINS, REGISTRY_DOMAIN_ALIASES: _REGISTRY_DOMAIN_ALIASES, serpQuery, serpNewsQuery, hasSerpProvider } = require('./lib/url-discovery');
 const { isLondonMarket } = require('./lib/venue-classification');
@@ -459,16 +460,9 @@ async function main() {
         }
 
         // Skip results whose title mentions a year far from this production
-        if (openYear && result.title) {
-          const titleYears = result.title.match(/\b(19\d{2}|20\d{2})\b/g);
-          if (titleYears) {
-            const hasWrongYear = titleYears.some(y => Math.abs(parseInt(y) - openYear) > 3);
-            const hasRightYear = titleYears.some(y => Math.abs(parseInt(y) - openYear) <= 1);
-            if (hasWrongYear && !hasRightYear) {
-              console.log(`    [SKIP] Title year outside window: "${result.title}"`);
-              continue;
-            }
-          }
+        if (namesOtherProductionYear(result.title, show.title, openYear)) {
+          console.log(`    [SKIP] Title year outside window: "${result.title}"`);
+          continue;
         }
 
         const criticName = extractCriticFromTitle(result.title || '');
@@ -590,16 +584,9 @@ async function main() {
       }
 
       // Skip results whose title mentions a year far from this production
-      if (openYearNews && result.title) {
-        const titleYears = result.title.match(/\b(19\d{2}|20\d{2})\b/g);
-        if (titleYears) {
-          const hasWrongYear = titleYears.some(y => Math.abs(parseInt(y) - openYearNews) > 3);
-          const hasRightYear = titleYears.some(y => Math.abs(parseInt(y) - openYearNews) <= 1);
-          if (hasWrongYear && !hasRightYear) {
-            console.log(`    [SKIP] Title year outside window: "${result.title}"`);
-            continue;
-          }
-        }
+      if (namesOtherProductionYear(result.title, show.title, openYearNews)) {
+        console.log(`    [SKIP] Title year outside window: "${result.title}"`);
+        continue;
       }
 
       const criticName = extractCriticFromTitle(result.title || '');
@@ -700,17 +687,9 @@ async function main() {
         // a generic venue token (Lyric, Apollo, National...) can otherwise let a
         // same-venue review from a DIFFERENT year pass the gate. A year far from
         // the opening, with no near year present, is a wrong production.
-        if (openYearWeb) {
-          const hay = `${result.title || ''} ${result.description || result.snippet || ''}`;
-          const yrs = hay.match(/\b(19\d{2}|20\d{2})\b/g);
-          if (yrs) {
-            const wrong = yrs.some(y => Math.abs(parseInt(y) - openYearWeb) > 3);
-            const right = yrs.some(y => Math.abs(parseInt(y) - openYearWeb) <= 1);
-            if (wrong && !right) {
-              console.log(`    [SKIP] Year outside window (broad web): "${(result.title || '').slice(0, 70)}"`);
-              continue;
-            }
-          }
+        if (namesOtherProductionYear(`${result.title || ''} ${result.description || result.snippet || ''}`, show.title, openYearWeb)) {
+          console.log(`    [SKIP] Year outside window (broad web): "${(result.title || '').slice(0, 70)}"`);
+          continue;
         }
         const criticName = extractCriticFromTitle(result.title || '');
         const outletId = domainToOutletId(url) || 'unknown';

@@ -189,3 +189,35 @@ test('every show updates send carries the Show updates topic and a one-click lin
     if (prev === undefined) delete process.env.EMAIL_PREFS_SECRET; else process.env.EMAIL_PREFS_SECRET = prev;
   }
 });
+
+// BRO-9894 (Tom, Dec 25 2026): every show in the email carries its closing date when it has one.
+test('email: each card shows the closing date, once, in the site\'s words', () => {
+  const { closingLine } = require(path.join(REPO, 'scripts/lib/show-updates-email.js'));
+  const now = new Date('2026-12-24T14:00:00Z');
+  const review = [{ type: 'new-reviews', count: 1, message: '1 new critic review: X' }];
+  const show = (extra) => ({ id: 'x-2026', slug: 'x-2026', title: 'X', category: 'broadway', venue: 'Hall', status: 'open', images: {}, ...extra });
+  const build = (s, changes = review) => buildShowUpdatesEmail([{ show: s, source: 'saved', score: 72, audienceGrade: 'A', changes }], { now });
+
+  const closes = build(show({ closingDate: '2027-01-31' }));
+  assert.match(closes.html, />Closes Jan&nbsp;31,&nbsp;2027</);
+  assert.match(closes.text, /^Closes Jan 31, 2027$/m);
+
+  const to = (d) => [{ announcedAt: null, from: '2027-01-01', to: d }];
+  assert.equal(closingLine(show({ closingDate: '2027-01-31', closingExtensions: to('2027-01-31') }), review, now), 'Extended through Jan 31, 2027');
+  assert.equal(closingLine(show({ closingDate: '2027-01-10', closingExtensions: to('2027-02-14') }), review, now), 'Closes Jan 10, 2027', 'extension cut short (Downstate)');
+  assert.equal(closingLine(show({ closingDate: '2026-12-24' }), review, now), 'Closes Dec 24, 2026', 'closing today is not closed yet');
+  assert.equal(closingLine(show({ status: 'closed', closingDate: '2026-12-20' }), review, now), 'Closed Dec 20, 2026');
+
+  const lateNight = new Date('2026-12-21T01:00:00Z'); // Dec 21 in London, still Dec 20 in New York
+  assert.equal(closingLine(show({ category: 'west-end', closingDate: '2026-12-20' }), review, lateNight), 'Closed Dec 20, 2026');
+  assert.equal(closingLine(show({ closingDate: '2026-12-20' }), review, lateNight), 'Closes Dec 20, 2026');
+
+  for (const none of [{}, { closingDate: null }, { closingDate: 'TBA' }, { closingDate: '2027-02-30' }]) {
+    const e = build(show(none));
+    assert.doesNotMatch(e.html + e.text, /Closes|Closed|Extended through|Invalid|undefined/);
+  }
+
+  const final = [{ type: 'final-weeks', closingDate: '2027-01-03', message: 'Final two weeks: last performance January 3' }];
+  assert.doesNotMatch(build(show({ closingDate: '2027-01-03' }), final).html, />Closes /, 'the news line already gives this date');
+  assert.match(build(show({ closingDate: '2027-02-03' }), final).html, />Closes Feb&nbsp;3,&nbsp;2027</, 'date moved since the news was found');
+});

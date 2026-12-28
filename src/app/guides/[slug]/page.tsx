@@ -24,6 +24,7 @@ import {
   BASE_URL,
   toAbsoluteUrl,
 } from '@/lib/seo';
+import { omitGenericListFAQ } from '@/config/list-faq';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { getMarketLabel, isLondonMarket } from '@/lib/venue-classification';
 import { getBrowsePageConfig } from '@/config/browse-pages';
@@ -40,6 +41,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import TicketGlyph from '@/components/TicketGlyph';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateStaticParams() {
   return getAllGuideSlugs().map((slug) => ({ slug }));
@@ -163,7 +165,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
       )
     : null;
 
-  const faqSchema = shows.length > 0
+  const faqSchema = shows.length > 0 && !omitGenericListFAQ(`/guides/${params.slug}`)
     ? generateBrowseFAQSchema(
         config.title,
         shows.map(show => ({
@@ -225,7 +227,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
@@ -288,11 +290,11 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
 
         {/* Year Page Navigation */}
         {yearPages.length > 0 && (
-          <div className="mb-8 flex flex-wrap gap-2">
+          <div className="mb-8 flex flex-wrap items-center gap-2">
             <span className="text-fg-muted text-sm py-1.5">By year:</span>
             <Link
               href={`/guides/${config.slug}`}
-              className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
+              className={`inline-flex items-center justify-center px-3 py-1.5 rounded-full text-sm transition-colors ${
                 !year ? 'bg-cta text-white text-shadow-cta' : 'bg-surface-overlay hover:bg-surface-raised text-gray-400 hover:text-white'
               }`}
             >
@@ -302,7 +304,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
               <Link
                 key={y}
                 href={`/guides/${config.slug}-${y}`}
-                className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
+                className={`inline-flex items-center justify-center px-3 py-1.5 rounded-full text-sm transition-colors ${
                   year === y ? 'bg-cta text-white text-shadow-cta' : 'bg-surface-overlay hover:bg-surface-raised text-gray-400 hover:text-white'
                 }`}
               >
@@ -345,7 +347,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                           show.images?.poster ? getOptimizedImageUrl(show.images.poster, 'thumbnail') : null,
                           show.images?.hero,
                         ]}
-                        alt={`${show.title} ${getMarketLabel(show.category)} ${show.type}`}
+                        alt={`${show.title} ${getMarketLabel(show.category, show.venue)} ${show.type}`}
                         className="w-full h-full object-cover"
                         loading="lazy"
                         fallback={

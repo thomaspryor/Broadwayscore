@@ -95,6 +95,16 @@ function rareTerms(decision, df, { maxDf = MAX_DF, max = MAX_TERMS } = {}) {
 const OUTCOME_RE = /^\s*(?:#{1,6}\s*(?=(?:\*\*)?Outcome\b))?(?:\*\*)?(?:Outcome\b|Session report \((?:done|paused|blocked)\)|Landed\b|OWNER STEP DONE|Done\b|RESOLVED\b)/i;
 const NOT_EVIDENCE_RE = /Decision (?:email )?ref\s*OD[AE]|Settled check ref OSC|ask-settled-elsewhere|^\s*Claimed by |^\s*Dispatched /i;
 
+/** When the owner's last answer or a clear was recorded on the card, in ms (0 = never). */
+function lastAnswerAt(issue) {
+  let last = 0;
+  for (const c of commentsOf(issue)) {
+    const b = String(c.body || '');
+    if (/^\s*\**Owner decision\**\s*\(answered/i.test(b) || /^\s*OWNER-CLEARED\s*:/im.test(b)) last = Math.max(last, ms(c.createdAt) || 0);
+  }
+  return last;
+}
+
 /**
  * When the ask was put: the oldest comment since the last recorded answer that states a
  * DECISION NEEDED or reports emailing it, else the card's creation. Evidence must be newer.
@@ -104,12 +114,7 @@ function askedAt(issue) {
   // Boundary: the last recorded answer or clear. A question asked again after a clear (the undo path) is a NEW ask
   // and is judged only on evidence newer than it; the oldest restatement after the boundary still counts, so a
   // later roundup email never shrinks the window.
-  let lastAnswer = 0;
-  for (const c of commentsOf(issue)) {
-    const t = ms(c.createdAt) || 0;
-    const b = String(c.body || '');
-    if (/^\s*\**Owner decision\**\s*\(answered/i.test(b) || /^\s*OWNER-CLEARED\s*:/im.test(b)) lastAnswer = Math.max(lastAnswer, t);
-  }
+  const lastAnswer = lastAnswerAt(issue);
   let first = null;
   for (const c of commentsOf(issue)) {
     const t = ms(c.createdAt);
@@ -476,7 +481,7 @@ module.exports = {
   priorOnCard,
   asksThisWorkMaySettle,
   LOOKBACK_DAYS, MAX_DF, MAX_CANDIDATES, SETTLED_MARKER, CHECK_MARKER_PREFIX,
-  words, properNouns, documentFrequency, rareTerms, askedAt, outcomesSince, linearCandidates, gmailQuery, sanitize,
+  words, properNouns, documentFrequency, rareTerms, askedAt, lastAnswerAt, outcomesSince, linearCandidates, gmailQuery, sanitize,
   evidenceItems, evidenceFingerprint, alreadyChecked, completeVote, newestCommentAt, buildJudgePrompt, parseVerdict, reasonOf, tally,
   settledComment, checkedComment,
   scanSource, premiseRaw, premiseText, codeTerms, familyOf, familyValues, codeItems, clearedByThisCheckBefore,

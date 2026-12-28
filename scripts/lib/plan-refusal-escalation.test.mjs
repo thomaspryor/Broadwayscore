@@ -28,7 +28,7 @@ test('buildEscalationCard files a self-contained backlog card (Problem/Suggested
   assert.match(card.notes, /## Acceptance criteria/);
   assert.doesNotMatch(card.notes, /Jane Doe/); // public repo: no reader name (BRO-7600)
   assert.match(card.notes, /Cannot verify paywalled outlet text/);
-  assert.match(card.notes, /issue-closed=516/);
+  assert.match(card.notes, /report-closed=516/);
 });
 
 test('buildEscalationCard falls back to generic wording when diagnosis fields are missing', () => {
@@ -40,9 +40,9 @@ test('buildEscalationCard falls back to generic wording when diagnosis fields ar
 });
 
 test('buildEscalationCard truncates very long fields instead of blowing up the card', () => {
-  const longReason = 'x'.repeat(1000);
+  const longReason = 'x'.repeat(10000);
   const card = buildEscalationCard({ diagnosis: {}, planReason: longReason, issueNumber: 7 });
-  assert.ok(card.notes.length < longReason.length + 500);
+  assert.ok(card.notes.length < longReason.length / 2);
   assert.match(card.notes, /…/);
 });
 
@@ -57,7 +57,7 @@ test('buildEscalationCard notes are armed for bsc-next dispatch', () => {
   const card = buildEscalationCard({ diagnosis: {}, planReason: 'x', issueNumber: 1 });
   const verdict = evaluateVerifiability(card.notes);
   assert.equal(verdict.armed, true);
-  assert.equal(verdict.cmd, 'node scripts/check-review-item-resolved.js --issue-closed=1');
+  assert.equal(verdict.cmd, 'node scripts/check-review-item-resolved.js --report-closed=1');
   assert.equal(verdict.ownerJudgment, false);
 });
 
@@ -95,7 +95,7 @@ test('fileFeedbackCard fails open on find error and soft on create error, withou
     if (args[0] === 'find') throw new Error('find boom');
     const e = new Error(`Command failed: node linear-brain.js ${args.join(' ')}`); e.status = 2; throw e;
   };
-  const res = fileFeedbackCard({ diagnosis: { summary: 'secret reader text' }, issueNumber: 5 }, { run });
+  const res = fileFeedbackCard({ diagnosis: { summary: 'secret reader text' }, issueNumber: 5 }, { run }); // retried plain, still refused
   assert.equal(res.filed, false);
   assert.equal(res.error, 'linear-brain create exited 2');
   assert.doesNotMatch(JSON.stringify(res), /secret reader text/);

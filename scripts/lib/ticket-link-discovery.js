@@ -561,6 +561,7 @@ module.exports = {
   extractSameHostLinks,
   pickVenuePageUrl,
   scoreVenuePage,
+  NON_SHOW_SEGMENT_RE,
   REGIONAL_VENUE_SITES,
   pickTicketUrl,
   platformForUrl,

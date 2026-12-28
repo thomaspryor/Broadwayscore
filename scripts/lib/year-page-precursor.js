@@ -282,7 +282,7 @@ async function scrapeYear({ year, pageTitleFn, sectionHeadings, categoryPrefixRe
   process.stdout.write(`Fetching ${title}... `);
   const wikitext = await fetchWikitext(title);
   if (!wikitext) {
-    console.log('MISSING page');
+    console.log(`\n::warning::${title}: Wikipedia has no such page, so ${year} was not read`);
     return {};
   }
   const sectionStart = wikitext.search(sectionHeadings);
@@ -440,7 +440,13 @@ async function runYearPageScraper(config) {
   if (!write) console.log('\n(dry-run; pass --write to commit)');
 }
 
+/** [first … this year]. A hard-coded list ended at 2026 and would have skipped the 2027 ceremonies. */
+function yearsThroughNow(first, now = new Date()) {
+  return Array.from({ length: now.getFullYear() - first + 1 }, (_, i) => first + i);
+}
+
 module.exports = {
+  yearsThroughNow,
   runYearPageScraper,
   // exported for testing
   extractCategory,

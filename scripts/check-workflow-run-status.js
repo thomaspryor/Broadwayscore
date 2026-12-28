@@ -31,10 +31,17 @@
  * (a queued or in-progress run has no conclusion yet and is skipped).
  * `--expect=completed --limit=1` requires a successful completed run.
  *
+ * One-job mode (BRO-10054): `--job=NAME` judges the newest run in which that job
+ * really ran to an end, even while the rest of the run is still going. vercel-deploy.yml ends green on ticks that only ran its
+ * "is there anything to ship" gate, so its run conclusion proves nothing about
+ * deploys; `--job=deploy` steps past those runs. None in MAX_JOB_LOOKUPS runs = fail.
+ * `--since=<ISO time>` also requires that run to have started after then, for
+ * "deploys stopped happening", where the last good run is the stale one.
+ *
  * Usage:
  *   node scripts/check-workflow-run-status.js --workflow=<name.yml or "Display Name"> \
  *     --expect=<success|failure|cancelled|...> [--branch=<name>] \
- *     [--limit=N [--min-match=K] [--max-match=K]]
+ *     [--job=<job name> [--since=<ISO time>] | --limit=N [--min-match=K] [--max-match=K]]
  */
 
 'use strict';
@@ -42,7 +49,7 @@
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
-const USAGE = 'Usage: node scripts/check-workflow-run-status.js --workflow=<name.yml or "Display Name"> --expect=<conclusion> [--branch=<name>] [--limit=N [--min-match=K] [--max-match=K]]';
+const USAGE = 'Usage: node scripts/check-workflow-run-status.js --workflow=<name.yml or "Display Name"> --expect=<conclusion> [--branch=<name>] [--job=<job name> [--since=<ISO time>] | --limit=N [--min-match=K] [--max-match=K]]';
 
 function parseArgs(argv) {
   const out = {};
@@ -66,6 +73,7 @@ function parseCount(v, name, min) {
 
 const MAX_SKIPPED_CANCELS = 10;    // leading never-ran cancels skipped before it reads as a cancel storm
 const MAX_QUEUED_CANCEL_MIN = 360; // a 24h runner-starvation cancel (bad runs-on) still decides
+const MAX_JOB_LOOKUPS = 40;        // --job mode: gate-only runs stepped past before giving up (longest seen: 21)
 const MAX_CLASSIFY_API_CALLS = 12; // the token-free path shares a 60/hr quota with the done-gate
 
 /** Minutes from creation to last update; null when either timestamp is missing. */
@@ -128,6 +136,29 @@ async function classifyCancels(runs, api, { maxCalls = MAX_CLASSIFY_API_CALLS } 
     if (!isSkippableCancel(run)) break;
   }
   return runs;
+}
+
+/**
+ * --job mode. Verdict from the newest run (still going or not) whose `job` finished
+ * (skipped, cancelled or absent says nothing). api errors propagate: not proven.
+ */
+async function evaluateJob(runs, { expect, job, since }, api) {
+  let looked = 0;
+  const newestFirst = (runs || []).filter((r) => r.id && r.status !== 'queued').sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+  for (const run of newestFirst) {
+    if (since && !(Date.parse(run.createdAt) > Date.parse(since))) break;
+    if (looked === MAX_JOB_LOOKUPS) break;
+    looked++;
+    const body = await api(`/repos/${PUBLIC_REPO}/actions/runs/${run.id}/jobs?per_page=100`);
+    const hit = ((body && body.jobs) || []).find((j) => j.name === job);
+    if (!hit || !hit.conclusion || hit.conclusion === 'skipped') continue;
+    // A cancel says nothing: pre-warm deploys cancel themselves mid-job as routine (run 52074777862).
+    // Deploys that hang and get cancelled are what --since is for.
+    if (hit.conclusion === 'cancelled' && expect !== 'cancelled') continue;
+    const ok = hit.conclusion === expect;
+    return { ok, message: `${ok ? 'MATCH' : 'MISMATCH'} — job '${job}' last ran with '${hit.conclusion}'${ok ? '' : `, expected '${expect}'`} (${run.url})` };
+  }
+  return { ok: false, message: `MISMATCH — job '${job}' did not run in the ${looked} most recent run(s)${since ? ` started after ${since}` : ''}` };
 }
 
 /** Pure verdict: runs is gh's newest-first array. Returns { ok, message }. */
@@ -293,7 +324,7 @@ async function main(argv) {
     console.log(USAGE);
     return;
   }
-  const { workflow, branch, expect: expectRaw, limit: limitRaw, 'min-match': minRaw, 'max-match': maxRaw } = parseArgs(argv);
+  const { workflow, branch, expect: expectRaw, limit: limitRaw, 'min-match': minRaw, 'max-match': maxRaw, job, since } = parseArgs(argv);
   const completedShorthand = expectRaw === 'completed' && limitRaw === '1' && minRaw === undefined && maxRaw === undefined;
   const expect = completedShorthand ? 'success' : expectRaw;
   if (!workflow || !expect) {
@@ -306,6 +337,8 @@ async function main(argv) {
     minMatch = parseCount(minRaw, 'min-match', 0);
     maxMatch = parseCount(maxRaw, 'max-match', 0);
     if (completedShorthand) minMatch = 1;
+    if (job !== undefined && (!job || limit !== undefined || !/\.ya?ml$/.test(workflow))) throw new Error('--job needs a job name and a workflow file name, and cannot be combined with --limit');
+    if (since !== undefined && (!job || !Number.isFinite(Date.parse(since)))) throw new Error('--since needs an ISO time and --job');
     if (limit === undefined && (minMatch !== undefined || maxMatch !== undefined)) throw new Error('--min-match/--max-match require --limit');
     if (limit !== undefined && minMatch === undefined && maxMatch === undefined) throw new Error('--limit requires --min-match and/or --max-match');
     // Reject bounds that can never fail (vacuous) or never pass.
@@ -326,7 +359,7 @@ async function main(argv) {
   }
 
   // Single-run mode reads enough runs to step past skippable cancels (BRO-8010).
-  const fetchLimit = limit || MAX_SKIPPED_CANCELS + 2;
+  const fetchLimit = limit || (job ? MAX_JOB_LOOKUPS : MAX_SKIPPED_CANCELS + 2);
   const args = ['run', 'list', '-R', PUBLIC_REPO, '--workflow', workflow, '--limit', String(fetchLimit), '--json', 'conclusion,status,headBranch,url,databaseId,attempt,createdAt,updatedAt'];
   args.push('--status', 'completed');
   if (branch) args.push('--branch', branch);
@@ -335,14 +368,16 @@ async function main(argv) {
   let runs;
   let api = async (path) => JSON.parse(execFileSync('gh', ['api', path.replace(/^\//, '')], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] }));
   try {
-    stdout = execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+    // `gh run list` can return a stale result set (scripts/lib/gh-runs-query.sh); --job mode reads REST.
+    if (job) runs = (await api(`/repos/${PUBLIC_REPO}/actions/workflows/${encodeURIComponent(workflow)}/runs?per_page=${fetchLimit}${branch ? `&branch=${encodeURIComponent(branch)}` : ''}`)).workflow_runs.map(normalizeRestRun);
+    else stdout = execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
   } catch (err) {
     if (!isGhAuthError(err)) {
       console.error(`gh run list failed: ${err.message}`);
       process.exit(1);
     }
     try {
-      runs = await fetchWorkflowRuns({ workflow, branch, limit: fetchLimit, completedOnly: true });
+      runs = await fetchWorkflowRuns({ workflow, branch, limit: fetchLimit, completedOnly: !job });
       console.error('(gh not authenticated; read runs from the public GitHub API)');
       api = (path) => getJson(proxyAwareFetch(), `${API}${path}`);
     } catch (e) {
@@ -360,8 +395,8 @@ async function main(argv) {
     }
   }
 
-  if (limit === undefined && expect !== 'cancelled') await classifyCancels(runs, api);
-  const { ok, message } = evaluate(runs, { expect, limit, minMatch, maxMatch });
+  if (!job && limit === undefined && expect !== 'cancelled') await classifyCancels(runs, api);
+  const { ok, message } = job ? await evaluateJob(runs, { expect, job, since }, api) : evaluate(runs, { expect, limit, minMatch, maxMatch });
   const label = `${workflow}${branch ? `@${branch}` : ''}`;
   (ok ? console.log : console.error)(`${label}: ${message}`);
   process.exit(ok ? 0 : 1);
@@ -371,4 +406,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).catch((e) => { console.error(e.stack || e.message); process.exit(1); });
 }
 
-module.exports = { workflowNotInRepo, parseArgs, evaluate, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO };
+module.exports = { workflowNotInRepo, parseArgs, evaluate, evaluateJob, MAX_JOB_LOOKUPS, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO };

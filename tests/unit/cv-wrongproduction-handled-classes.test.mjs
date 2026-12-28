@@ -126,8 +126,9 @@ describe('cv-wrongproduction-unhandled handled classes (BRO-5437)', () => {
     });
   });
 
-  it('the opening-night run (no setAsideHandled) still reports every class', () => {
-    assert.equal(plainResult.details.violations.length, 10);
+  it('the opening-night run (no setAsideHandled) reports every class except a file that did not ship (BRO-9768)', () => {
+    assert.equal(plainResult.details.violations.length, 9);
+    assert.deepEqual(plainResult.details.handledCounts, { 'not-shipped': 1 });
   });
 
   it('handledReason: an override marker whose current date left the 30-day window is not handled', () => {

@@ -61,8 +61,12 @@ function metroInfo(slug, fallbackName, fallbackCountry) {
   return { slug, name: fallbackName, country: fallbackCountry, hub: null };
 }
 
+// "Curve, Leicester (UK Tour)" is in Leicester (BRO-10023).
+const UK_TOUR_TAIL = /\s*\(UK(?: and Ireland)? Tour\)\s*$/i;
+
 /** { slug, name, country, hub } for a venue string, or null when unmapped. */
-function resolveMetroInfo(venue) {
+function resolveMetroInfo(rawVenue) {
+  const venue = String(rawVenue || '').replace(UK_TOUR_TAIL, '');
   const v = norm(venue);
   if (!v) return null;
   const padded = ` ${v} `;
@@ -99,4 +103,13 @@ function hubMetros(hub) {
   return Object.entries(TABLE.metros).filter(([, m]) => m.hub === hub).map(([slug]) => slug);
 }
 
-module.exports = { resolveMetro, resolveMetroInfo, hubMetros, citySlug, norm, TABLE };
+/** Every UK town the table knows, as hyphenated URL slugs ('glasgow', 'milton-keynes'). London has no metro. */
+function ukTownSlugs() {
+  const isUk = (slug) => (TABLE.metros[slug] || {}).country === 'UK';
+  return [...new Set([
+    ...Object.keys(TABLE.metros).filter(isUk).map((slug) => citySlug(TABLE.metros[slug].name)),
+    ...Object.keys(TABLE.places).filter((p) => isUk(TABLE.places[p])).map(citySlug),
+  ])];
+}
+
+module.exports = { ukTownSlugs, resolveMetro, resolveMetroInfo, hubMetros, citySlug, norm, TABLE, UK_TOUR_TAIL };

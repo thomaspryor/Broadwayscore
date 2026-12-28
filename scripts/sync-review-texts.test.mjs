@@ -261,3 +261,58 @@ for (const phase of ['initial pull', 'retry pull', 'local addition']) {
     }
   });
 }
+
+// BRO-10081: upstream renamed a review this checkout edited while it already
+// held the renamed copy; git leaves conflict markers and calls the merge clean.
+for (const phase of ['initial pull', 'retry pull']) {
+  test(`rename collision during ${phase} publishes the renamed review with the local edit`, () => {
+    const f = fixture();
+    try {
+      const from = 'show-a/tribune--unknown.json';
+      const to = 'show-a/tribune--levy.json';
+      const body = { url: 'https://example.test/levy', fullText: 'word '.repeat(300), ingestOrigin: 'manual' };
+      write(f.local, from, body);
+      git(f.local, 'add', '-A');
+      git(f.local, 'commit', '-qm', 'seed');
+      git(f.local, 'push', '-q', 'origin', 'HEAD:main');
+      git(f.other, 'pull', '-q', '--ff-only');
+      const named = { ...body, criticEnrichedFrom: 'byline' };
+      write(f.local, from, { ...body, contentTierReason: 'local edit' });
+      write(f.local, to, named);
+      git(f.other, 'rm', '-q', from);
+      write(f.other, to, named);
+      git(f.other, 'add', '-A');
+      git(f.other, 'commit', '-qm', 'rename');
+      if (phase === 'initial pull') {
+        git(f.local, 'add', '-A');
+        git(f.local, 'commit', '-qm', 'local');
+        git(f.other, 'push', '-q', 'origin', 'HEAD:main');
+      } else {
+        // Upstream moves only once the script has committed.
+        const hook = path.join(f.local, '.git', 'hooks', 'post-commit');
+        fs.mkdirSync(path.dirname(hook), { recursive: true });
+        fs.writeFileSync(hook, `#!/bin/sh\nrm -f "$0"\nenv -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE git -C '${f.other}' push -q origin HEAD:main\n`, { mode: 0o755 });
+      }
+      const r = run(f.script);
+      assert.equal(r.status, 0, `stdout:\n${r.stdout}\nstderr:\n${r.stderr}`);
+      assert.match(r.stdout, /rename-crosswire: rebuilt/, 'the collision really happened');
+      assert.deepEqual(JSON.parse(git(f.origin, 'show', `main:${to}`)), { ...named, contentTierReason: 'local edit' });
+    } finally {
+      fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+    }
+  });
+}
+
+test('a committed file with conflict markers is never synced', () => {
+  const f = fixture();
+  try {
+    fs.writeFileSync(path.join(f.local, 'show-a/bad--one.json'), '<<<<<<<< HEAD\n{}\n');
+    git(f.local, 'add', '-A');
+    git(f.local, 'commit', '-qm', 'bad');
+    const before = git(f.origin, 'rev-parse', 'main');
+    assert.notEqual(run(f.script).status, 0);
+    assert.equal(git(f.origin, 'rev-parse', 'main'), before);
+  } finally {
+    fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});

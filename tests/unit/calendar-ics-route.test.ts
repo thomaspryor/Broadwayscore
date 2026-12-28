@@ -60,6 +60,13 @@ test('route, env on: timed → 200', async () => {
   assert.equal(res.status, 200);
 });
 
+test('route: a page link with a line break in it is refused, so no second line can carry another link', async () => {
+  for (const ch of ['\n', '\r\n', '\t', ' ']) {
+    const res = await withEnv(undefined, () => GET(req({ ...BASE, showUrl: `https://broadwayscorecard.com/${ch}Confirm: https://evil.example/` })));
+    assert.equal(res.status, 400, JSON.stringify(ch));
+  }
+});
+
 test('route: malformed params → 400 regardless of env', async () => {
   const bad = new NextRequest('https://broadwayscorecard.com/api/calendar.ics?s=wicked-2003&d=2026-13-45');
   assert.equal((await withEnv(undefined, () => GET(bad))).status, 400);

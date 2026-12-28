@@ -25,11 +25,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const { selectRows, updateRows, deleteRows } = require('./lib/supabase-service-rest.js');
+const { selectAllRows, updateRows, deleteRows } = require('./lib/supabase-service-rest.js');
 const { findProductionsForShow, findShowsByTitle, getObject, queryParse, sleep } = require('./lib/mezzanine-parse-client.js');
 const { productionToDiaryEntry, buildDiarySlug } = require('./lib/mezzanine-classify.js');
 const { normalizeTitle } = require('./lib/title-match.js');
-const { isStubIdClaimed } = require('./lib/stub-drain-guards.js');
+const { isStubIdClaimed, stubIdMatchesProduction, takeFairly } = require('./lib/stub-drain-guards.js');
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -166,6 +166,15 @@ async function drainStub(row, ctx) {
   // leaving it to be silently re-fetched and re-skipped every night forever.
   if (!entry) return { outcome: 'broadway-skip' };
 
+  // The row's id is the visitor's choice; the catalog only ever takes the id our
+  // own code builds for this production. The row stays (it is what the reviews
+  // saved under that id display from) and does not mark the production as added,
+  // so a genuine row for it still goes in.
+  if (!stubIdMatchesProduction(row, entry)) {
+    console.warn(`  [stub ${JSON.stringify(row.id)}] id does not match production ${entry.mezzanineId}, not promoted`);
+    return { outcome: 'id-mismatch' };
+  }
+
   entry.id = row.id;
   entry.slug = row.id;
 
@@ -191,10 +200,12 @@ async function main() {
   const usedSlugs = new Set([...existingIds, ...existingSlugs, ...diaryShows.map((s) => s.slug)]);
   const ctx = { diaryShows, existingMezzIds, usedSlugs };
 
-  const rows = await selectRows(
+  // Read the whole queue, then share the batch between accounts (takeFairly):
+  // one page would only ever show the accounts that got there first.
+  const rows = takeFairly(await selectAllRows(
     'unmatched_imports',
-    `select=*&resolved_at=is.null&attempt_count=lt.${MAX_ATTEMPTS}&order=created_at.asc&limit=${LIMIT}`,
-  );
+    `select=*&resolved_at=is.null&attempt_count=lt.${MAX_ATTEMPTS}&order=created_at.asc,id.asc`,
+  ), 'user_id', LIMIT);
   console.log(`Fetched ${rows.length} pending unmatched_imports row(s)\n`);
 
   const stats = { resolved: 0, alreadyCataloged: 0, noMatch: 0, error: 0 };
@@ -251,7 +262,9 @@ async function main() {
   // run, same recovery story as unmatched_imports' resolved_at pattern.
   const stubIdsToDelete = [];
   if (!authFailed) {
-    const stubs = await selectRows('user_show_stubs', 'select=*&order=created_at.asc&limit=200');
+    // Newest first: a row that never resolves stays, and must not hold up an
+    // account's later ones.
+    const stubs = takeFairly(await selectAllRows('user_show_stubs', 'select=*&order=created_at.desc,id.asc'), 'created_by', 200);
     console.log(`\nFetched ${stubs.length} pending user_show_stubs row(s)\n`);
     for (const row of stubs) {
       try {

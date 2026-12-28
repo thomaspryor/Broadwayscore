@@ -36,7 +36,7 @@ const LANE_SUBJECT_RE = /^(fix|feat|perf|refactor|test|chore)\(lane\):/i;
 // Files that ARE the opening-night pipeline: a fix to them during the window is the work the window protects.
 const PRESS_NIGHT_FILE_RE = /^(scripts\/lib\/opening-night-lane\/|scripts\/(opening-night|press-night)[^/]*$|scripts\/lib\/(opening-night|press-night)[^/]*$|\.github\/workflows\/(opening-night|press-night)[^/]*\.yml$|tests\/unit\/(opening-night|press-night|lane)[^/]*$|scripts\/lib\/lane-[^/]*$)/;
 // Files that start no code fan-out (kept in step with land-branch.js INERT_FOR_VERIFICATION_RE; a test pins the sample).
-const INERT_RE = /^(data\/|public\/data\/|public\/images\/shows\/|cloud-memory\/|memory\/|docs\/)|^public\/opening-night-status\.json$|\.(md|jsonl|log|txt)$/;
+const INERT_RE = /^(data\/(?!.*\.d\.json\.ts$)|public\/data\/|public\/images\/shows\/|cloud-memory\/|memory\/|docs\/)|^public\/opening-night-status\.json$|\.(md|jsonl|log|txt)$/;
 
 /** First PRESS-WINDOW-BYPASS reason (>= 15 chars, with words) in the commit messages, else null. */
 function findBypass(commitMessages = []) {

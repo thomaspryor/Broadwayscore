@@ -11,6 +11,7 @@ import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import type { ShowConsensus } from '@/lib/critic-standing';
 import CriticDetailClient from './CriticDetailClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 /**
  * The Critic Score (compositeScore, the canonical number the site shows) and
@@ -101,7 +102,7 @@ export default async function CriticDetailPage(props: { params: Promise<{ slug: 
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, criticSchema, faqSchema]).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, criticSchema, faqSchema]) }}
       />
       <CriticDetailClient critic={critic} profile={profile} consensus={consensusFor(critic.reviews.map(r => r.showSlug))} />
     </>

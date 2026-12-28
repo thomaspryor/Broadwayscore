@@ -55,6 +55,8 @@ const flowHealth = require('./lib/dispatch-flow-health.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { launchVerifiedTab } = require('./lib/watchdog-tab-launch');
 const staleCode = require('./lib/watchdog-stale-code.js');
+const macLaneFirst = require('./lib/mac-lane-first.js');
+const { isTestRun } = require('./lib/test-run-guard');
 
 // Hardcoded canonical repo (same rationale as dispatch-ledger.js: this tool
 // is routinely run from worktrees, and the ledger/dispatcher must be the one
@@ -573,7 +575,20 @@ function runBscNext(taskId, { onTick } = {}) {
   });
 }
 
-async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
+// BRO-10086: a free slot goes to a MAC-ONLY card before toDispatch (lib/mac-lane-first.js). true = the lane took it.
+const macLaneState = {};
+function macLaneTookSlot(plan, onTick) {
+  const jobLimit = require('./lib/mac-job-limit.js');
+  const drain = require('./linear-drain-parked.js');
+  return macLaneFirst.offerSlotToMacLane(plan, {
+    state: macLaneState, onTick,
+    limit: () => jobLimit.macJobLimit(), freeSlots: () => jobLimit.freeJobSlots(),
+    readLaneLedger: () => drain.readLedger(), readDispatchLedger: () => dispatchLedger.readEntries(),
+    runLane: isCancelled => drain.main(['--mac-lane'], { log: m => console.error(m), isCancelled }),
+  });
+}
+
+async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSlot = macLaneTookSlot, memoryPass = memoryCapPass } = {}) {
   const results = { dispatched: [], failed: [], parked: [] };
   const hb = extra => { if (heartbeat && !dryRun) writeHeartbeat({ mode: 'sweep', ...summarize(plan), ...extra }); };
   hb({});
@@ -600,11 +615,11 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
   if (flags.refusalStreak) {
     const hold = plan.budgets.globalHolds.find(h => h.startsWith('launch refusals')) || 'launch refusals';
     console.error(`[watchdog] holding dispatch: ${hold}`);
-    pageOwner({ conditionKey: 'dispatch-launch-refusals', title: 'Dispatch paused: the Mac keeps refusing new workers', description: `${hold}. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.`, cooldownHours: 6 });
+    pageOwner({ conditionKey: 'dispatch-launch-refusals', title: 'Dispatch paused: the Mac keeps refusing new workers', description: `${hold}. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). ${/auth-rejected:/.test(hold) ? 'Claude login on this Mac is broken: save a new CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token` in ~/Broadwayscore/.env.' : 'If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.'}`, cooldownHours: 6 });
   }
   // BRO-8167 backstop: the runner samples its own tree (claude-cli.js); this
   // catches a worker whose runner is gone or wedged. Never blocks the sweep.
-  try { await memoryCapPass({ dryRun: false }); } catch (e) { console.error(`[watchdog] memory-cap pass failed: ${e.message}`); }
+  try { await memoryPass({ dryRun: false }); } catch (e) { console.error(`[watchdog] memory-cap pass failed: ${e.message}`); }
 
   for (const item of plan.toPark) {
     // Card #1233: item.deaths is substantive-only unless the park itself was
@@ -650,7 +665,7 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
         await cmdReport({
           issue: linearMatch[1],
           status: 'blocked',
-          summary: `${core.WATCHDOG_SAFETY_NET_PREFIX} headless job ${item.jobId} ended THIS SESSION: CLOSE ME|IDLE — BLOCKED: ${item.reason || 'no reason given'}. Not retried automatically — resolve the blocker, then re-dispatch (node scripts/linear-next.js --id ${linearMatch[1]} --force once fixed).`,
+          summary: `${core.WATCHDOG_SAFETY_NET_PREFIX} headless job ${item.jobId} ended THIS SESSION: CLOSE ME|IDLE — BLOCKED: ${item.reason || 'no reason given'}. Not retried automatically. Once resolved, comment "BLOCKER-CLEARED: <what changed>" and move the card to Todo (or run node scripts/linear-next.js --id ${linearMatch[1]} --force).`,
         }, { skipOwnerQuestionGuard: true }); // BRO-6402: process.exit(6) here would kill the sweep
       } catch (e) {
         console.error(`[watchdog] failed to post BLOCKED reason to Linear ${item.taskId}: ${e.message}`);
@@ -690,7 +705,9 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
     results.parked.push(item.taskId);
   }
 
-  for (const item of plan.toDispatch) {
+  const laneTook = await laneTookSlot(plan, () => hb({ busy: 'offering the slot to a Mac-only card' }));
+  hb({});
+  for (const item of laneTook ? [] : plan.toDispatch) {
     // Claim BEFORE the spawn: the day budget must survive a crash mid-dispatch
     // (plan-review: a durable claimed attempt precedes every dispatch).
     dispatchLedger.appendEntry({ event: core.WATCHDOG_EVENTS.REDISPATCH, taskId: item.taskId, subject: item.subject, kind: item.deaths ? 'retry' : 'p01-backlog' });
@@ -1292,9 +1309,12 @@ function hlog(msg, stream = 'log') {
 // second counter, with excludeFuture:true — a future-dated row must never
 // read as "claimed recently" here or a real stall never pages. Pacing keeps
 // the opposite (over-count => spend less) default; see that function's note.
-function claimsInClaimWindow(now, entries) {
+// BRO-10086: a MAC-ONLY card that launched is new work too; without it, a Mac busy with Mac-only cards would
+// page "dispatch flow DEAD".
+function claimsInClaimWindow(now, entries, laneEntries = isTestRun() ? [] : require('./linear-drain-parked.js').readLedger()) {
   if (!entries) return -1;
-  return core.watchdogClaimsInWindow(entries, now, flowHealth.CLAIM_WINDOW_MS, { excludeFuture: true }).length;
+  return core.watchdogClaimsInWindow(entries, now, flowHealth.CLAIM_WINDOW_MS, { excludeFuture: true }).length
+    + macLaneFirst.laneLaunchesSince(laneEntries, entries, now - flowHealth.CLAIM_WINDOW_MS, now);
 }
 
 // async since 2026-09-21: the flow check must `await refreshLinearTasks()`
@@ -1453,7 +1473,8 @@ async function health() {
         } catch (e) { hlog(`[watchdog] queue-depth check skipped (${e.message})`, 'error'); }
       }
       const claimWindowH = Math.round(flowHealth.CLAIM_WINDOW_MS / 3600000);
-      if (flowHealth.isDispatchFlowDead({ liveAutoWorkspaces, launchesLast45m, eligibleQueueDepth, dispatchPaused, claimsLastWindow, dispatchableDepth })) {
+      const flowInput = { liveAutoWorkspaces, launchesLast45m, eligibleQueueDepth, dispatchPaused, claimsLastWindow, dispatchableDepth };
+      if (flowHealth.isDispatchFlowDead(flowInput)) {
         pageOwner({
           conditionKey: 'dispatch-flow-dead',
           title: 'Dispatch flow is DEAD — heartbeat is fine but nothing is being dispatched',
@@ -1463,6 +1484,11 @@ async function health() {
         });
         hlog(`watchdog: heartbeat healthy but dispatch flow DEAD (claims${claimWindowH}h=${claimsLastWindow}, dispatchable=${dispatchableDepth}, queueDepth=${eligibleQueueDepth}, live=${liveAutoWorkspaces}, launches45m=${launchesLast45m}) — owner paged`);
         return 1;
+      }
+      // BRO-7700: close the open incident, else its card reads "still firing" for
+      // the router's 168h quiet window.
+      if (flowHealth.isDispatchFlowProvenHealthy(flowInput)) {
+        try { require('./lib/owner-alert-router.js').resolveCondition('dispatch-flow-dead', { reason: 'flow check healthy' }); } catch { /* alerting must never break the sweep */ }
       }
       flowSuffix = ` (flow: claims${claimWindowH}h=${claimsLastWindow}, dispatchable=${dispatchableDepth}, queueDepth=${eligibleQueueDepth}, live=${liveAutoWorkspaces === null ? 'unobservable' : liveAutoWorkspaces}, launches45m=${launchesLast45m}${linearNote})`;
     } catch (e) {
@@ -1536,6 +1562,7 @@ module.exports = {
   verifySecFromEnv, // BRO-5905
   main, ensureTab, memoryCapPass, checkMemoryCapLiveness, MEMORY_CAP_STALE_MS, MEMORY_CAP_AGENT_HEARTBEAT, writeMemoryCapAgentHeartbeat, findWatchdogTab, recentRecheckFailures, HEARTBEAT_PATH, TAB_STATE_PATH,
   deliverDispatcherWakes, // BRO-8079
+  executeSweep, claimsInClaimWindow, // BRO-10086
   pageIfKillSwitchStale,
   // BRO-2412: exported so the heartbeat-fresh-but-no-dispatch path is tested
   // through the REAL health(), not a copy of its wiring.

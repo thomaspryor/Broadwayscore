@@ -44,9 +44,14 @@ const { newRowDuplicate } = require('./lib/add-show-action');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { applyTmFill } = require('./lib/tm-ob-fill');
 const { slugify, checkForDuplicate, findSameTitleTwinIfNoOpeningDate } = require('./lib/deduplication');
+const { rowForTodayTixListing, priorRunLink, returnRunId } = require('./lib/separate-return-run');
+const { ticketIdentityKeys } = require('./lib/show-duplicate-detection');
+const { hasBookableEvidence } = require('./lib/todaytix-reopen-guard');
 const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit, unreadableCandidateDates, planBreakerRelease, releasedByBreakerLast24h } = require('./lib/discovery-reconcile');
 const { validateChangeStability } = require('./lib/change-stability-guard');
-const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear } = require('./lib/todaytix-dates');
+const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear, normalizeIsoDate } = require('./lib/todaytix-dates');
+const { showsOutsideLondon } = require('./lib/todaytix-market');
+const { todayTixTitle } = require('./lib/todaytix-title');
 const { batchLookupIBDBDates, checkIBDBForPriorProductions } = require('./lib/ibdb-dates');
 const { ibdbYearMismatch, ibdbWrongProduction, expectedShowYear } = require('./lib/ibdb-year-guard');
 const { registryAddressFor } = require('./lib/venue-addresses');
@@ -55,7 +60,8 @@ const { cleanSearchTitle } = require('./lib/title-normalization');
 const { splitCombinedCredits } = require('./lib/credit-splitting');
 const { verifyCreativeTeamViaSerp } = require('./lib/creative-team-verify');
 const { scrapeCurrentRuntimes, matchRuntimesToShows, batchScrapeAgeRecommendations } = require('./lib/broadway-com-runtimes');
-const { classifyGenre, applyGenreCategoryOverride } = require('./lib/genre-classification');
+const { classifyGenre } = require('./lib/genre-classification');
+const { settledLondonCategory } = require('./lib/london-category');
 const { isLondonMarket, isOffWestEndVenue, isWestEndVenue, isKnownOffBroadwayVenue, isNonNycVenue, isNonTheatreVenue, isLondonReceivingHouse, isBroadwayCategory, sanitizeVenueForWrite } = require('./lib/venue-classification');
 const { BROADWAY_THEATERS, normalizeVenueName: normalizeBroadwayVenue } = require('./lib/broadway-theaters');
 const { duplicateOfCandidate, fragmentDuplicateOfCandidate } = require('./lib/shows-duplicate-rule');
@@ -80,6 +86,7 @@ function tagSource(shows, sourceLabel) {
 
 function isoDateOrNull(value) {
   if (!value) return null;
+  if (typeof value === 'string') return normalizeIsoDate(value);
   const parsed = new Date(value);
   return isNaN(parsed.getTime()) ? null : parsed.toISOString().split('T')[0];
 }
@@ -580,9 +587,10 @@ async function fetchShowsFromTodayTix() {
   const seen = new Set();
   const showsList = [];
   for (const show of broadwayShows) {
-    const title = (show.displayName || show.name || '').trim();
-    if (!title || title.length < 3 || seen.has(title)) continue;
-    seen.add(title);
+    const rawTitle = (show.displayName || show.name || '').trim();
+    if (!rawTitle || rawTitle.length < 3 || seen.has(rawTitle)) continue;
+    seen.add(rawTitle);
+    const title = todayTixTitle(rawTitle);
 
     // TodayTix startDate = first preview, NOT opening night. Treat as
     // previewsStartDate; IBDB enrichment (runs later in update-show-status.yml)
@@ -609,6 +617,7 @@ async function fetchShowsFromTodayTix() {
       description: show.description || '',
       todayTixCategory: show.category?.name || null,
       todaytixId: show.id || null,
+      todaytixBookable: hasBookableEvidence(show),
       ...unconfirmedStartFlags(bwayStart.unconfirmedStartDate),
       // provisional + discoverySource when rescued by the Broadway-house fallback
       ...bwayFallbackFlags(show),
@@ -616,9 +625,10 @@ async function fetchShowsFromTodayTix() {
   }
 
   for (const show of offBroadwayShows) {
-    const title = (show.displayName || show.name || '').trim();
-    if (!title || title.length < 3 || seen.has(title)) continue;
-    seen.add(title);
+    const rawTitle = (show.displayName || show.name || '').trim();
+    if (!rawTitle || rawTitle.length < 3 || seen.has(rawTitle)) continue;
+    seen.add(rawTitle);
+    const title = todayTixTitle(rawTitle);
 
     const obStart = classifyTodayTixStartDate(show.startDate, title);
 
@@ -644,6 +654,7 @@ async function fetchShowsFromTodayTix() {
       description: show.description || '',
       todayTixCategory: show.category?.name || null,
       todaytixId: show.id || null,
+      todaytixBookable: hasBookableEvidence(show),
       ...unconfirmedStartFlags(obStart.unconfirmedStartDate),
       // provisional + discoverySource when rescued by the venue-name fallback
       ...obFallbackFlags(show),
@@ -863,20 +874,26 @@ function dropTodayTixNonTheatreLtRows(ltShows, verdicts) {
   return (ltShows || []).filter(s => {
     const v = s && s.ltTodayTixId != null ? verdicts.get(String(s.ltTodayTixId)) : null;
     if (!v || v.accepted) return true;
-    if (!LT_NON_THEATRE_TT_CATEGORIES.has(v.category)) return true;
-    if (verbose) console.log(`  [FILTERED] "${s.title}" — LT row is TodayTix ${s.ltTodayTixId}, a "${v.category}" listing TodayTix discovery rejects`);
+    if (!v.outsideLondon && !LT_NON_THEATRE_TT_CATEGORIES.has(v.category)) return true;
+    if (verbose) console.log(`  [FILTERED] "${s.title}" — LT row is TodayTix ${s.ltTodayTixId}, ${v.outsideLondon ? 'at a theatre outside London' : `a "${v.category}" listing TodayTix discovery rejects`}`);
     return false;
   });
 }
 
-async function fetchShowsFromTodayTixLondon() {
+/** One show's own TodayTix record (it has the theatre's address), or null. */
+async function fetchTodayTixShowRecord(id) {
+  const res = await fetch(`https://api.todaytix.com/api/v2/shows/${id}`, { signal: AbortSignal.timeout(10000) });
+  return res.ok ? (await res.json()).data || null : null;
+}
+
+async function fetchShowsFromTodayTixLondon({ readPage = fetchTodayTixLondonPage, readShow = fetchTodayTixShowRecord, verdicts = todayTixLondonVerdicts } = {}) {
   console.log('Fetching West End shows from TodayTix London API...');
   const allShows = [];
   let offset = 0;
   const limit = 100;
 
   while (true) {
-    const response = await fetchTodayTixLondonPage(offset, limit);
+    const response = await readPage(offset, limit);
     if (!response.data || response.data.length === 0) break;
     allShows.push(...response.data);
     if (allShows.length >= (response.pagination?.total || 0)) break;
@@ -892,7 +909,7 @@ async function fetchShowsFromTodayTixLondon() {
   //      — catches Witness for the Prosecution which TodayTix miscategorizes as immersive
   const WE_THEATER_CATEGORIES = new Set(['Plays', 'Musicals', 'Cabaret']);
   const WE_THEATER_SUBCATEGORIES = new Set(['Drama', 'Classic', 'Comedy']);
-  const westEndShows = allShows.filter(s => {
+  const londonFeedShows = allShows.filter(s => {
     const subcatNames = (s.subcategories || []).map(sc => sc.name);
     const isWestEnd = subcatNames.includes('West End') || subcatNames.includes('Broadway');
     const isOffWestEnd = subcatNames.includes('Off West End') && !isWestEnd;
@@ -920,22 +937,29 @@ async function fetchShowsFromTodayTixLondon() {
     // override (docs/show-inclusion-policy.md).
     return !isNonTheaterContent(s, { market: 'london' }) && !isOneNightShow(s);
   });
+  // BRO-9840: the London feed also sells UK tour stops; only the show's own record has the address.
+  // Asked for every theatre-like row, so the LondonTheatre.co.uk copy of a dropped row goes too.
+  const { outside, unread } = await showsOutsideLondon(allShows.filter(s => s?.id != null && !LT_NON_THEATRE_TT_CATEGORIES.has(s.category?.name)), readShow);
+  const westEndShows = londonFeedShows.filter(s => !outside.has(s.id));
+  console.log(`  Filtered ${outside.size} show(s) at a theatre outside London${outside.size ? `: ${allShows.filter(s => outside.has(s.id)).map(s => s.displayName || s.name).join(', ')}` : ''}`);
+  if (unread) console.warn(`  ⚠ TodayTix London: ${unread} theatre address(es) could not be read; those shows were kept`);
   const accepted = new Set(westEndShows.map(s => s.id));
-  todayTixLondonVerdicts.clear();
+  verdicts.clear();
   for (const s of allShows) {
-    if (s && s.id != null) todayTixLondonVerdicts.set(String(s.id), { accepted: accepted.has(s.id), category: s.category?.name || null });
+    if (s && s.id != null) verdicts.set(String(s.id), { accepted: accepted.has(s.id), category: s.category?.name || null, outsideLondon: outside.has(s.id) });
   }
 
   const seen = new Set();
   const showsList = [];
   for (const show of westEndShows) {
-    const title = (show.displayName || show.name || '').trim();
-    if (!title || title.length < 3 || seen.has(title)) continue;
+    const rawTitle = (show.displayName || show.name || '').trim();
+    if (!rawTitle || rawTitle.length < 3 || seen.has(rawTitle)) continue;
+    const title = todayTixTitle(rawTitle);
 
     const titleLower = title.toLowerCase();
     if (WE_EXTRA_PATTERNS.some(p => titleLower.includes(p))) continue;
 
-    seen.add(title);
+    seen.add(rawTitle);
 
     // Same class as the Broadway/OB loops: TodayTix's venue field can be a
     // placeholder/blob (card #1060, Broadway/WE sibling of #994). Defer
@@ -951,10 +975,7 @@ async function fetchShowsFromTodayTixLondon() {
     const weStart = classifyTodayTixStartDate(show.startDate, title);
     const description = show.description || '';
     const genre = classifyGenre({ title, venue: weVenue, description });
-    const category = applyGenreCategoryOverride(
-      isOffWestEndVenue(weVenue) ? 'off-west-end' : 'west-end',
-      genre
-    );
+    const category = isOffWestEndVenue(weVenue) ? 'off-west-end' : 'west-end';
     showsList.push({
       title,
       venue: weVenue,
@@ -967,6 +988,7 @@ async function fetchShowsFromTodayTixLondon() {
       description,
       todayTixCategory: show.category?.name || null,
       todaytixId: show.id || null,
+      todaytixBookable: hasBookableEvidence(show),
       ...unconfirmedStartFlags(weStart.unconfirmedStartDate),
     });
   }
@@ -1155,7 +1177,7 @@ async function fetchShowsFromTheatremonkey(existingShows = []) {
       previewsStartDate: entry.showingFrom || null,
       closingDate: entry.showingTo || null,
       ...(genre ? { genre } : {}),
-      category: applyGenreCategoryOverride(baseCategory, genre),
+      category: baseCategory,
       description: '',
     });
   }
@@ -1253,7 +1275,7 @@ function oltShowsFromHtml(html) {
       // dick-whittington-and-his-cat-west-end-2026 for the King's Head, which
       // validate-data then re-categorised off-west-end — leaving the id suffix
       // wrong for good (the S8-T1 rename class, 96 rows by the audit's count).
-      category: applyGenreCategoryOverride(isOffWestEndVenue(venue) && !isWestEndVenue(venue) ? 'off-west-end' : 'west-end', genre),
+      category: isOffWestEndVenue(venue) && !isWestEndVenue(venue) ? 'off-west-end' : 'west-end',
       description,
     });
   }
@@ -2246,7 +2268,7 @@ async function consumeShowScoreCandidatesFile() {
       }
 
       ttConfirmed++;
-      const title = (ttShow.displayName || ttShow.name || candidate.title).trim();
+      const title = todayTixTitle(ttShow.displayName || ttShow.name || candidate.title);
 
       // For WE/OB shows, TodayTix startDate is first preview, NOT press night.
       // Scrape Show Score for the actual press night ("Opens Mar 09") date.
@@ -2303,15 +2325,13 @@ async function consumeShowScoreCandidatesFile() {
         continue;
       }
       // Genre: tag non-play/musical performance types (dance/magic/comedy/cabaret/
-      // concert/circus) so the WE/OWE routing keeps them off the West End
-      // plays/musicals listing and on the Off-West End hub (see src/lib/genre.ts).
+      // concert/circus) so the London pages list them under Comedy, Dance & Events
+      // instead of the plays/musicals list (see src/lib/genre.ts).
       // Conservative classifier — returns null unless a venue/title signal is
       // unambiguous, so plays/musicals are never mislabelled.
       const genre = classifyGenre({ title, venue: venueName, description: ttShow.description || '' });
-      // Apply the genre-overrides-venue category rule at intake too, so a
-      // non-theatrical show (dance at Sadler's Wells, etc.) never ships with
-      // category="west-end" even momentarily — see applyGenreCategoryOverride.
-      const category = applyGenreCategoryOverride(candidate.category, genre);
+      // The venue decides the market; genre never does (owner, 2026-12-21, BRO-9727).
+      const category = settledLondonCategory({ category: candidate.category, venue: venueName }).category;
       validated.push({
         title,
         venue: venueName,
@@ -2801,8 +2821,13 @@ async function discoverShows() {
 
   // Build todaytixId index for fast dedup
   const existingTodaytixIds = new Map();
+  const todaytixKey = (id) => `todaytix:${id}`;
+  // A row added by a plan carries only the listing's URL until enrichment sets the id.
   for (const s of data.shows) {
-    if (s.todaytixId) existingTodaytixIds.set(s.todaytixId, s);
+    for (const key of s.todaytixId ? [todaytixKey(s.todaytixId)] : ticketIdentityKeys(s)) {
+      if (!existingTodaytixIds.has(key)) existingTodaytixIds.set(key, []);
+      existingTodaytixIds.get(key).push(s);
+    }
   }
 
   // Records candidate patches keyed by existing show id (BRO-2072) instead of
@@ -3031,8 +3056,9 @@ async function discoverShows() {
     }
 
     // Step 0: TodayTix ID dedup — most reliable, catches name mismatches
-    if (show.todaytixId && existingTodaytixIds.has(show.todaytixId)) {
-      const existing = existingTodaytixIds.get(show.todaytixId);
+    // (null when our rows on the id all ended well before this listing starts: a return run, added below).
+    const existing = show.todaytixId ? rowForTodayTixListing(existingTodaytixIds.get(todaytixKey(show.todaytixId)), show) : null;
+    if (existing) {
       reconcileMatchedShow(existing, show, null);
       skippedDuplicates.push({
         title: show.title,
@@ -3135,8 +3161,21 @@ async function discoverShows() {
     // ONE mintCandidateId() call at the top of this iteration (S0-T3) — see
     // that helper for the id-year rule (2027-Encores! chain) and the
     // market-suffix idempotency note (BRO-3237). Nothing between there and
-    // here mutates `show`, so this is byte-for-byte the id the retired-id
+    // here mutates `show`, so (a same-year return aside) this is byte-for-byte the id the retired-id
     // check just cleared.
+    // Step 0 let this through, so our rows on its TodayTix id are earlier runs (a recycled id has another title).
+    const earlierRuns = show.todaytixId ? existingTodaytixIds.get(todaytixKey(show.todaytixId)) || [] : [];
+    const returnOf = priorRunLink(earlierRuns.filter((r) => titleKeyLoose(r.title) === titleKeyLoose(show.title)));
+    // A return in the same year as the first run mints the first run's id, and would be dropped below.
+    if (earlierRuns.some((r) => r.id === minted.showId)) {
+      minted.marketSlug = minted.showId = returnRunId(minted.showId);
+      const retired = matchesRetired({ id: minted.showId }, retiredEntries); // the check above saw the first run's id
+      if (retired) {
+        console.log(`  retired-skip: ${minted.showId} ("${show.title}") matched retired ${retired.id}`);
+        retiredSkipped.push({ title: show.title, venue: sanitizeVenueForWrite(show.venue), candidateId: minted.showId, retiredId: retired.id, matchedBy: retired.matchedBy });
+        continue;
+      }
+    }
     const { openingDate, closingDate, previewsStartDate, idYear, idYearProvisional, marketSlug, showId } = minted;
 
     // Guard: skip if generated ID collides with existing DB or batch.
@@ -3201,6 +3240,8 @@ async function discoverShows() {
       // S5-T4: only stamped when the id year is the current-year fallback —
       // see mintCandidateId. A dated row carries no flag at all.
       ...(idYearProvisional ? { idYearProvisional: true } : {}),
+      ...(returnOf ? { priorRuns: [returnOf] } : {}),
+      ...(earlierRuns.length ? { returnListing: true } : {}),
     });
   }
 
@@ -3664,6 +3705,9 @@ async function discoverShows() {
         // BRO-9285: a title guessed from a URL slug stays findable for a fix.
         ...(show.titleFromUrl ? { titleFromUrl: true } : {}),
         ...(show.unconfirmedStartDate ? { unconfirmedStartDate: show.unconfirmedStartDate } : {}),
+        // A return keeps its listing id, so the next run matches it and not the earlier run on that id.
+        ...(show.priorRuns ? { priorRuns: show.priorRuns } : {}),
+        ...(show.returnListing ? { todaytixId: show.todaytixId } : {}),
       };
       // BRO-4856: provenance, only when the gate kept the producer copy.
       if (showEntry.synopsis) showEntry.synopsisSource = 'discovery';
@@ -3824,6 +3868,7 @@ module.exports = {
   bwayFallbackFlags,
   isBroadwayHouse,
   resolveTodayTixVenue,
+  fetchShowsFromTodayTixLondon,
   EXCLUDED_TITLES,
   NON_THEATER_PATTERNS,
   NON_THEATRE_TITLE_RE,

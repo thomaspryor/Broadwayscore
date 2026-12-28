@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { marketAlternates, BASE_URL } from '@/lib/seo';
 import { BuyMeACoffeeWidget } from '@/components/BuyMeACoffeeWidget';
 import { methodologyOutletList } from '@/lib/methodology-tiers';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // Static OG image (API routes don't work with static export)
 const ogImageUrl = `${BASE_URL}/og/west-end.png`;
@@ -148,7 +149,7 @@ export default function WestEndMethodologyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([articleSchema, faqSchema]) }}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         <div className="mb-8">
@@ -169,12 +170,12 @@ export default function WestEndMethodologyPage() {
 
         {/* Table of Contents */}
         <nav className="flex flex-wrap gap-2 mb-6 text-xs" aria-label="Page sections">
-          <a href="#overview" className="px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">The short version</a>
-          <a href="#score-interpretation" className="px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">What scores mean</a>
-          <a href="#critic-score" className="px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">CriticScore</a>
-          <a href="#normalization" className="px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">Reviews into numbers</a>
-          <a href="#audience-grade" className="px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">AudienceGrade</a>
-          <a href="#transparency" className="px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">Check our work</a>
+          <a href="#overview" className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">The short version</a>
+          <a href="#score-interpretation" className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">What scores mean</a>
+          <a href="#critic-score" className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">CriticScore</a>
+          <a href="#normalization" className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">Reviews into numbers</a>
+          <a href="#audience-grade" className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">AudienceGrade</a>
+          <a href="#transparency" className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-overlay hover:bg-white/10 text-gray-400 hover:text-white transition-colors">Check our work</a>
         </nav>
 
         <div className="space-y-6">

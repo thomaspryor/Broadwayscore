@@ -31,11 +31,12 @@ const unanimous = (verdict, n = 2) => ({ outcome: 'decided', verdict, counts: { 
 
 let checkRoots = [];
 test.after(() => { for (const r of checkRoots) fs.rmSync(r, { recursive: true, force: true }); });
-function runCheck(d) {
+function runCheck(d, copies = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'unnamed-show-'));
   checkRoots.push(root);
   fs.mkdirSync(path.join(root, show.id));
   fs.writeFileSync(path.join(root, show.id, 'thestage--dave-fargnoli.json'), JSON.stringify(d));
+  for (const [name, c] of Object.entries(copies)) fs.writeFileSync(path.join(root, show.id, name), JSON.stringify(c));
   return check.run(show, { reviewTextsRoot: root, reviewsDoc: { [show.id]: [{ url: URL }] } });
 }
 
@@ -148,4 +149,21 @@ test('held-out queueCandidate returns null for a flag this settler placed (real 
   assert.equal(queueCandidate(r.next, show, '/tmp/x/a.json', opts), null);
   const unsettled = { ...r.next }; delete unsettled[S.STAMP];
   assert.notEqual(queueCandidate(unsettled, show, '/tmp/x/a.json', opts), null, 'without the stamp the same record would be re-asked');
+});
+
+// BRO-9768: The King's Ransom / FT. The vote stamped the byline file; its unbylined duplicateOf copy, whose scrape was
+// 6 characters shorter, kept the alert open for a week.
+test('a duplicateOf copy of the settled review asks nothing new; an unlinked or flagged copy still does', () => {
+  const d = base();
+  const settled = S.applyPlan(JSON.parse(JSON.stringify(d)), S.planRow(d, { tally: unanimous('review'), now: NOW }), NOW);
+  const copy = { ...base(), criticName: 'unknown', fullText: base().fullText.slice(0, -6), duplicateOf: 'thestage--dave-fargnoli.json' };
+  const names = (r) => ((r.details && r.details.violations) || []).map((v) => v.filename);
+  const other = 'thestage--unknown.json';
+  assert.equal(runCheck(settled, { [other]: copy }).severity, 'ok');
+  assert.deepEqual(names(runCheck(settled, { [other]: { ...copy, duplicateOf: undefined } })), [other]);
+  assert.deepEqual(names(runCheck(settled, { [other]: { ...copy, contentVerification: { wrongArticle: true } } })), [other]);
+  const swapped = { ...copy, fullText: 'Completely unrelated words about gardening, tulips, compost heaps, greenhouse maintenance and seasonal pruning schedules for beginners. '.repeat(12) };
+  assert.deepEqual(names(runCheck(settled, { [other]: swapped })), [other], 'a refetch put another article in the copy');
+  assert.ok(names(runCheck({ ...settled, wrongShow: true }, { [other]: copy })).includes(other), 'the original was excluded since: the copy is judged again');
+  assert.equal(names(runCheck(base(), { [other]: copy })).length, 2, 'original never settled: both still reported');
 });

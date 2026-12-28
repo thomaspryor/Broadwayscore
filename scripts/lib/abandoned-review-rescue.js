@@ -58,8 +58,18 @@ function titleMentions(text, title) {
   return best;
 }
 
-const namesShow = (t, show) => typeof t === 'string' && t.trim() !== ''
-  && !!(textMentionsTitle(t, show.title) || textMentionsShortTitle(t, show.title, 1));
+// Generic core titles such as "One Day" are unsafe in body prose or mid-headline ("Just For One Day").
+// Accept them only at the start of a headline, and only after removing a production-type suffix.
+function namesShow(t, show) {
+  if (typeof t !== 'string' || !t.trim()) return false;
+  if (textMentionsTitle(t, show.title) || textMentionsShortTitle(t, show.title, 1)) return true;
+  const title = String(show.title || '');
+  const core = title.replace(/\s*[-–—:]\s*(?:the\s+)?(?:new\s+)?(?:musical|play|opera)\s*$/i, '');
+  if (core === title) return false;
+  const normalizedCore = normalizeForMention(core);
+  const normalizedText = normalizeForMention(t);
+  return normalizedCore.length >= 4 && (normalizedText === normalizedCore || normalizedText.startsWith(`${normalizedCore} `));
+}
 
 /**
  * Stored evidence that this record is a review of THIS show, or null. URL words never count.

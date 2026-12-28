@@ -1,0 +1,61 @@
+{
+  "issueNumber": "bro-9965",
+  "planId": "0d60460e-f7bf-4c98-85e3-97acda3ff841",
+  "status": "applied",
+  "createdAt": "2026-12-26T11:06:52.328Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9965: My Neighbour Totoro's Barbican runs have their own pages now, so stop the Gillian Lynne page from inheriting their reviews (gather was refiling 2022 reviews there)",
+    "steps": [
+      "shows.json: my-neighbour-totoro-west-end-2025.priorRuns"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "my-neighbour-totoro-west-end-2025",
+        "field": "priorRuns",
+        "oldValue": [
+          {
+            "venue": "Barbican Theatre",
+            "openingDate": "2022-10-08",
+            "closingDate": "2023-01-21"
+          },
+          {
+            "venue": "Barbican Theatre",
+            "openingDate": "2023-11-21",
+            "closingDate": "2024-03-23"
+          }
+        ],
+        "newValue": [
+          {
+            "venue": "Barbican Theatre",
+            "openingDate": "2022-10-08",
+            "closingDate": "2023-01-21",
+            "inheritReviews": false
+          },
+          {
+            "venue": "Barbican Theatre",
+            "openingDate": "2023-11-21",
+            "closingDate": "2024-03-23",
+            "inheritReviews": false
+          }
+        ],
+        "description": "shows.json: my-neighbour-totoro-west-end-2025.priorRuns"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T11:20:53.036Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for my-neighbour-totoro-west-end-2025"
+    }
+  ],
+  "executedIn": "ci"
+}

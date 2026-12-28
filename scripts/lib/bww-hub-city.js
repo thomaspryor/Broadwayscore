@@ -18,6 +18,7 @@
 
 const WRONG_CITY_HUB_REASON = 'wrong_city_hub';
 
+const { isUkTourVenue } = require('./market-label');
 const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
 const CA_PROVINCES = new Set('AB BC MB NB NL NS ON PE QC SK'.split(' '));
 const SLUG_COUNTRY = { uk: 'GB', au: 'AU', nsw: 'AU', vic: 'AU', qld: 'AU' };
@@ -54,6 +55,9 @@ const HUB_REGIONS = Object.freeze({
   // BRO-8815: alpha-3, never 'DE' (that is Delaware in US_STATES: a Wilmington, DE show would read as a match
   // and release a wrong_city_hub flag). showRegionCodes never emits DEU, so this hub only ever says mismatch.
   germany: ['DEU'],
+  // BRO-10073: hubs that arrived with the UK tour gathers (Miss Saigon in Gothenburg, Legally Blonde in
+  // Singapore, 9 to 5 in Florida): each is another production, so on a UK tour row it must read as a mismatch.
+  'ft-myers-naples': ['FL'], singapore: ['SG'], sweden: ['SE'],
 });
 // Topical hubs (a genre or a borough, not a place): never a city verdict.
 const TOPICAL_HUBS = new Set(['off-broadway', 'off-off-broadway', 'cabaret', 'bwwtv', 'bwwdance', 'bwwopera']);
@@ -83,8 +87,12 @@ const US_COVERAGE_CCTLD_HOSTS = new Set(['theamerican.co.uk']);
 /** The country-code TLD of a review URL ("ca", "uk"), or null. */
 function urlCountryTld(url) {
   let host;
-  try { host = new URL(String(url || '').trim()).hostname.toLowerCase(); } catch { return null; }
-  if (US_COVERAGE_CCTLD_HOSTS.has(host.replace(/^www\./, ''))) return null;
+  let pathname = '';
+  try { const u = new URL(String(url || '').trim()); host = u.hostname.toLowerCase(); pathname = u.pathname.toLowerCase(); } catch { return null; }
+  const bare = host.replace(/^www\./, '');
+  if (US_COVERAGE_CCTLD_HOSTS.has(bare)) return null;
+  // BRO-9771: Plays To See (.com) files its UK reviews under /reviews/uk-reviews/<city>/. Publisher-specific on purpose.
+  if (bare === 'playstosee.com' && /^\/reviews\/uk-reviews\//.test(pathname)) return 'uk';
   const m = /\.([a-z]{2})$/.exec(host);
   return m && CCTLD_REGIONS[m[1]] ? m[1] : null;
 }
@@ -104,6 +112,8 @@ function showRegionCodes(show) {
     const up = t[1].toUpperCase() === 'UK' ? 'GB' : t[1].toUpperCase();
     if ((up === 'GB' || US_STATES.has(up) || CA_PROVINCES.has(up)) && !out.includes(up)) out.push(up);
   }
+  // A UK tour that opened outside the city hubs has no city slug, and its venue ends "(UK Tour)" (BRO-10073).
+  if (!out.length && isUkTourVenue(show.venue)) out.push('GB');
   return out;
 }
 /** The primary region code (slug first), or null when it cannot be told. */

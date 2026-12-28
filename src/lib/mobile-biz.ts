@@ -9,7 +9,9 @@
  */
 import { formatCapitalization } from './biz-format';
 import { getModelRecoupmentLabels } from './commercial-display';
+import { splitStruggling } from './closing-watch';
 import type { CollectionRow, RowShow } from './mobile-collections';
+import type { SeasonMoneyPanel } from './biz-season-money-types';
 import type {
   ApproachingRecoupmentShow,
   AtRiskShow,
@@ -20,7 +22,7 @@ import type {
 
 export const BIZ_MOBILE_VERSION = 1;
 
-export type BizSectionId = 'recouped' | 'approaching' | 'closing-watch' | 'at-risk' | 'all-open';
+export type BizSectionId = 'recouped' | 'approaching' | 'closing-watch' | 'closing-before-recouping' | 'at-risk' | 'all-open';
 
 export interface BizSection {
   id: BizSectionId;
@@ -38,6 +40,7 @@ export interface BizMobile {
   headline: { productions: number; recouped: number; disclosedCapitalization: number; disclosedCount: number };
   /** Data dates, as the web page prints them ("Grosses through Dec 7, 2026"). */
   freshness: string | null;
+  seasonPanel: SeasonMoneyPanel;
   sections: BizSection[];
 }
 
@@ -86,6 +89,7 @@ interface BuildArgs {
   generatedAt: string;
   headline: BizMobile['headline'];
   freshness: string | null;
+  seasonPanel: SeasonMoneyPanel;
   recouped: RecentRecoupmentShow[];
   approaching: ApproachingRecoupmentShow[];
   closingWatch: ClosingWatchShow[];
@@ -110,17 +114,21 @@ export function buildBizMobile(a: BuildArgs): BizMobile {
     return out;
   };
   const watched = new Set(a.closingWatch.map((s) => s.slug));
+  // The page's own split (assignBizSections), so a show with an announced closing never reads "At Risk" here.
+  const struggling = splitStruggling(a.atRisk.filter((s) => !watched.has(s.slug)));
+  // Titles are the headings on /biz (tests/unit/mobile-biz.test.ts compares them with the page).
   const sections: BizSection[] = [
-    { id: 'recouped' as const, title: 'Recently recouped', sub: 'Paid back their investors in the last two years', rows: rows(a.recouped, recoupedNote) },
-    { id: 'approaching' as const, title: 'Close to recouping', sub: 'Our model says these are at least halfway there', rows: rows(a.approaching, approachingNote) },
-    { id: 'closing-watch' as const, title: 'Closing watch', sub: 'Grossing under break-even for weeks in a row', rows: rows(a.closingWatch, closingWatchNote) },
-    { id: 'at-risk' as const, title: 'Struggling', sub: 'Unlikely to recoup at current grosses', rows: rows(a.atRisk.filter((s) => !watched.has(s.slug)), belowBreakEvenNote) },
+    { id: 'recouped' as const, title: 'Recent Recoupments', sub: 'Paid back their investors in the last two years', rows: rows(a.recouped, recoupedNote) },
+    { id: 'approaching' as const, title: 'Approaching Recoupment', sub: 'Our model says these are at least halfway there', rows: rows(a.approaching, approachingNote) },
+    { id: 'closing-watch' as const, title: 'Closing Watch', sub: 'Grossing under break-even for weeks in a row', rows: rows(a.closingWatch, closingWatchNote) },
+    { id: 'closing-before-recouping' as const, title: 'Closing Before Recouping', sub: 'Closing date announced, investors not paid back', rows: rows(struggling.closing, belowBreakEvenNote) },
+    { id: 'at-risk' as const, title: 'At Risk', sub: 'Unlikely to recoup at current grosses', rows: rows(struggling.atRisk, belowBreakEvenNote) },
     {
       id: 'all-open' as const,
-      title: 'Every show running now',
+      title: 'All Currently Running Shows',
       sub: 'Where each one stands',
       rows: rows([...a.allOpen].sort((x, y) => x.title.localeCompare(y.title)), openShowNote),
     },
   ].filter((s) => s.rows.length > 0);
-  return { v: BIZ_MOBILE_VERSION, generatedAt: a.generatedAt, path: '/biz', headline: a.headline, freshness: a.freshness, sections };
+  return { v: BIZ_MOBILE_VERSION, generatedAt: a.generatedAt, path: '/biz', headline: a.headline, freshness: a.freshness, seasonPanel: a.seasonPanel, sections };
 }

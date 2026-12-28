@@ -950,6 +950,70 @@ test('BRO-3481: a reopened issue with a finished headless dispatch comment is di
   assert.doesNotMatch(res.stderr, /already looks dispatched/, 'must not hit the stale idempotency refusal — this is the BRO-3481 regression');
 });
 
+for (const answered of [true, false]) test(`BRO-9881: a card whose last job ended blocked ${answered ? 'dispatches once answered' : 'stays refused with no answer'}`, () => {
+  const script = `
+    const { main } = require('./scripts/linear-next.js');
+    const taskId = 'linear:BRO-3431';
+    const issue = {
+      id: 'issue-uuid-bro-3481', identifier: 'BRO-3431',
+      title: 'Reopened after a finished headless dispatch',
+      description: '## Acceptance criteria\\n\`node --test tests/unit/some-fixture.test.mjs\`',
+      url: 'https://linear.app/broadway-scorecard/issue/BRO-3431/reopened',
+      priority: 2,
+      // Reopened: back to a non-terminal state, same as the real incident.
+      state: { id: 'todo-1', name: 'Todo', type: 'unstarted' },
+      labels: { nodes: [] },
+      comments: { nodes: [
+        { body: 'Dispatched 2f595adb to linear:BRO-3431-mu34ri7q at 2026-09-15T21:07:44.458Z (headless)', createdAt: '2026-09-15T21:07:44.458Z' },
+        ${answered ? "{ body: '**Owner decision** (answered by the owner through the email link)', createdAt: '2026-09-15T22:00:00.000Z' }," : ''}
+      ] },
+    };
+    const entries = [
+      { event: 'launch', taskId, workspaceRef: 'headless:linear:BRO-3431', correlationId: '2f595adb', ts: '2026-09-15T20:34:40.000Z' },
+      { event: 'job-spawned', taskId, jobId: 'job1', ts: '2026-09-15T20:34:46.000Z' },
+      { event: 'job-blocked', taskId, jobId: 'job1', ts: '2026-09-15T21:07:40.000Z' },
+      { event: 'watchdog-park', taskId, ts: '2026-09-15T21:09:00.000Z' },
+      { event: 'landed-acked', taskId, jobId: 'job1', ts: '2026-09-18T00:35:00.000Z' },
+    ];
+    // No --detach: that re-execs a real detached subprocess (see
+    // dispatchArgvFor's own comment on why it's required for the true
+    // watchdog dispatch) which ignores every injected dep below and hits the
+    // real Linear API/ledger — exactly like the sibling "guard parity" test
+    // above, --headless alone is enough to exercise the idempotency guard
+    // in-process against the fixture.
+    main(['--id', issue.identifier, '--headless'], {
+      getIssue: async () => issue,
+      readLedgerEntries: () => entries,
+      appendLedgerEntry: () => {},
+      runJobFn: async () => { console.error('RUNJOB_WAS_CALLED'); return { ok: true, jobId: 'job2', logFile: null, headlessOutcome: 'done' }; },
+      cmuxAvailable: () => false,
+      listWorkspaces: () => [],
+      isDoneTitle: () => false,
+      claudeAliveIn: () => false,
+      terminalSurfaceAliveIn: () => false,
+      listOpenIssuesWithDescriptions: async () => [],
+      loadNotionMirrorTasks: () => [],
+      acquireDispatchClaim: () => true,
+      releaseDispatchClaim: () => {},
+      listWorkBranchStatuses: () => [],
+      linear: {
+        createComment: async () => {},
+        getTeam: async () => ({ states: [] }),
+        getIssue: async () => issue,
+        updateIssue: async () => {},
+        TEAM_KEY: 'BRO',
+      },
+    });
+  `;
+  const res = spawnSync(process.execPath, ['-e', script], { cwd: REPO_ROOT, encoding: 'utf8', timeout: 15000 });
+  assert.doesNotMatch(res.stderr, /already looks dispatched/);
+  if (answered) assert.match(res.stderr, /RUNJOB_WAS_CALLED/, res.stderr);
+  else {
+    assert.match(res.stderr, /REFUSING to dispatch BRO-3431: its last job \(job1\) ended BLOCKED/, res.stderr);
+    assert.doesNotMatch(res.stderr, /RUNJOB_WAS_CALLED/);
+  }
+});
+
 for (const [label, body, expectDispatch] of [
   ['headless', 'Dispatched 9a9a9a9a to linear:BRO-3431-zz at 2026-09-15T21:07:44.458Z (headless)', true],
   ['cmux', 'Dispatched 9a9a9a9a to workspace:77 at 2026-09-15T21:07:44.458Z (cmux)', false],

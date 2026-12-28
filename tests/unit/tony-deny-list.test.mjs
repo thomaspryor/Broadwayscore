@@ -55,8 +55,8 @@ const DELETED_TONY_BLOCKS = [
 // The listed category MUST NOT appear in the wins array of the given show.
 const REMOVED_WINS = [
   { showId: 'porgy-and-bess-1976',          win: 'Best Actress in a Musical' },   // Dorothy Loudon (Annie) won
-  { showId: 'the-cherry-orchard-1977',      win: 'Best Costume Design' },          // Theoni V. Aldredge (Annie) won
-  { showId: 'talleys-folly-1980',           win: 'Best Scenic Design' },            // David Mitchell (Barnum) won
+  // Not here: The Cherry Orchard's 1977 costume win (Santo Loquasto tied with Annie) and Talley's
+  // Folly's 1980 scenic win (John Lee Beatty tied with Barnum), removed in May 2026 by mistake (BRO-10106).
   { showId: 'little-me-1982',               win: 'Best Actor in a Musical' },       // Ben Harney (Dreamgirls) won
   { showId: 'you-cant-take-it-with-you-1983', win: 'Best Actress in a Play' },      // Jessica Tandy (Foxfire) won
   { showId: 'cabaret-1987',                 win: 'Best Actor in a Musical' },        // Michael Crawford (Phantom) won

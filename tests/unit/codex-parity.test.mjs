@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync, readdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +42,59 @@ test('committed .agents/skills match the Claude sources (run scripts/codex/sync-
   assert.deepEqual({ stale, extra }, { stale: [], extra: [] });
   const names = [...renderSkills(ROOT).keys()].filter((k) => k.endsWith('/SKILL.md')).map((k) => k.split('/')[0]);
   for (const must of ['ship-check', 'did-it-work', 'what-else', 'wrap-up', 'visual-qa']) assert.ok(names.includes(must), must);
+});
+
+test('interactive Codex gets the release reminder after existing hooks, never in the runner (BRO-9929)', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'codex-start-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  // Exercise the actual adapter without running a real bootstrap or sending a prompt.
+  function start(root, source, event = 'SessionStart', command = 'echo existing-context') {
+    const script = 'scripts/codex/hook-adapter.js';
+    mkdirSync(join(root, 'scripts/codex'), { recursive: true });
+    mkdirSync(join(root, '.claude'), { recursive: true });
+    copyFileSync(join(ROOT, script), join(root, script));
+    const hooks = [{ type: 'command', command }];
+    writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({ hooks: { [event]: [{ hooks }] } }));
+    const result = spawnSync(process.execPath, [script, '--event', event], {
+      cwd: root, env: ISOLATED_ENV, encoding: 'utf8', input: JSON.stringify({ source, cwd: root }),
+    });
+    assert.equal(result.status, 0, result.stderr);
+    if (!result.stdout.trim()) return '';
+    const output = JSON.parse(result.stdout);
+    return output.decision || output.hookSpecificOutput.additionalContext;
+  }
+  for (const source of ['startup', 'resume', 'compact', 'clear', 'fork']) {
+    const text = start(dir, source);
+    assert.match(text, /existing-context[\s\S]*AGENTS\.md/);
+    assert.match(text, /land\/<name>/);
+    assert.match(text, /verify production/i);
+    assert.match(text, /what changed.*still running.*owner needs to do.*nothing.*verdict/i);
+    assert.match(text, /tested or live/i);
+    assert.match(text, /DECISION NEEDED.*affected page.*impact.*options.*tradeoffs.*recommendation.*default/i);
+    assert.match(text, /screenshot inline for each visual choice.*one reply/i);
+    assert.equal(text.split('Keep owner updates').length, 2);
+    assert.doesNotMatch(text, /Create PR|ignore Claude|ask the owner to/i);
+  }
+  assert.equal(start(dir, 'startup', 'SessionStart', 'exit 2'), 'block');
+  assert.equal(start(dir, '', 'UserPromptSubmit'), 'existing-context');
+  const { slotNames } = require('../../scripts/lib/codex-runner.js');
+  for (const slot of [0, 1, 2, 3, 4, 10]) {
+    const text = start(join(dir, 'site-1/.claude/worktrees', slotNames(slot).wt), 'startup');
+    assert.doesNotMatch(text, /Interactive Codex|land\/<name>|Keep owner updates|DECISION NEEDED/);
+    // Numbered slots currently run the normal hooks. Suppress only the reminder.
+    assert.equal(text, slot === 0 ? '' : 'existing-context');
+  }
+  for (const name of ['site-1', 'codex-runner-1', '.claude/worktrees/codex-runner-preview',
+    '.claude/worktrees/not-codex-runner-1', '.claude/worktrees/codex-runner-0']) {
+    assert.match(start(join(dir, name), 'startup'), /Interactive Codex/);
+  }
+});
+
+test('owner decisions still have context if project hooks are unavailable (BRO-10031)', () => {
+  const guide = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.match(guide, /outcome .*work left.*owner action.*even if none.*verdict/);
+  assert.match(guide, /where, impact.*options.*recommendation.*default/);
+  assert.match(guide, /each visual choice inline.*screenshot.*one reply/);
 });
 
 test('apply_patch becomes one Claude Edit/Write event per file', () => {
@@ -205,6 +258,60 @@ test('install merges into ~/.codex without clobbering hand-set values', () => {
 const runnerSrc = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
 const runnerLib = require('../../scripts/lib/codex-runner.js');
 
+test('the unattended runner preview flags protected files and visual changes in the same submission', () => {
+  const { classify, describe } = require('../../scripts/codex/review-paths.js');
+  const result = classify([
+    '.github/workflows/report.yml', '.github/actions/café/action.yml',
+    'scripts/lib/codex-trust-ladder.js', 'src/app/show/[slug]/page.tsx', 'scripts/util.js',
+  ]);
+  assert.deepEqual(result, { total: 5, protected: 3, visual: 1 });
+  const note = describe(result);
+  assert.match(note, /maintainer/);
+  assert.match(note, /visual-qa/);
+  assert.doesNotMatch(note, /report\.yml|café|page\.tsx/);
+});
+
+test('the PR preview checks both sides of renames, untracked files and staged edits without quoting names', () => {
+  const { changedFiles, classify } = require('../../scripts/codex/review-paths.js');
+  const commands = [];
+  const files = changedFiles(null, args => {
+    commands.push(args);
+    if (args.includes('--unmerged')) return '';
+    if (args.includes('--others')) return 'src/app/é x.tsx\0new\nfile.mjs\0';
+    assert.ok(args.includes('--no-renames') && args.includes('-z'));
+    return args.includes('--cached') ? '.github/workflows/a.yml\0moved.yml\0' : 'moved.yml\0';
+  });
+  assert.deepEqual(classify(files), { total: 4, protected: 1, visual: 1 });
+  assert.ok(commands.some(args => args.includes('--others') && args.includes('--exclude-standard') && args.includes('-z')));
+});
+
+test('the PR preview compares committed changes from the merge base and fails closed if unavailable', () => {
+  const { changedFiles } = require('../../scripts/codex/review-paths.js');
+  const head = '1'.repeat(40), common = '2'.repeat(40);
+  let compared = false;
+  changedFiles('origin/main', args => {
+    if (args[0] === 'rev-parse') return head + '\n';
+    if (args[0] === 'merge-base') {
+      assert.ok(args.includes('HEAD') && args.includes(head));
+      return common + '\n';
+    }
+    if (args.includes('--cached')) compared = args.includes(common);
+    return '';
+  });
+  assert.ok(compared);
+  assert.throws(() => changedFiles('origin/main', () => ''));
+  assert.throws(() => changedFiles(null, () => { throw new Error('git unavailable'); }));
+  assert.throws(() => changedFiles(null, args => args.includes('--unmerged') ? 'conflicted\0' : ''));
+});
+
+test('a clear path preview still calls for review and an empty checkout has nothing to submit', () => {
+  const { classify, describe } = require('../../scripts/codex/review-paths.js');
+  const result = classify(['scripts/lib/a.js', 'tests/unit/synthetic.test.mjs']);
+  assert.deepEqual(result, { total: 2, protected: 0, visual: 0 });
+  assert.match(describe(result), /review|other checks/i);
+  assert.match(describe(classify([])), /no changes/i);
+});
+
 test('every Claude hook the runner skips names a replacement that exists in the runner', () => {
   assert.deepEqual([...adapter.RUNNER_SKIPPED_TOOL_HOOKS].sort(), Object.keys(adapter.RUNNER_HOOK_REPLACEMENTS).sort());
   for (const [hook, sym] of Object.entries(adapter.RUNNER_HOOK_REPLACEMENTS)) {
@@ -233,7 +340,9 @@ test('every land/ push in the runner is preceded by landPreflight, which holds U
   const body = runnerSrc.slice(runnerSrc.indexOf('async function landPreflight'));
   assert.ok(body.indexOf('R.uiApprovalBlock') > 0 && body.indexOf('R.uiApprovalBlock') < body.indexOf('requireSandbox()'));
   // The card loop and the PR path hold UI diffs before spending the review.
-  assert.ok(runnerSrc.indexOf('uiHold({ holdRef') < runnerSrc.indexOf('runCheck(card, body, report'));
+  // BRO-9942: the card loop's hold check is heldChange (UI and automation holds), which asks the same uiApprovalBlock.
+  assert.ok(runnerSrc.indexOf('(held = heldChange(id))') > 0 && runnerSrc.lastIndexOf('(held = heldChange(id))') < runnerSrc.indexOf('runCheck(card, body, report'));
+  assert.match(runnerSrc, /function heldChange\(id\) \{\n  const names = changedNames\(\);\n  const ui = R\.uiApprovalBlock\(names, \{ holdRef: UH\.uiHoldRef\(id\) \}\);/);
   assert.ok(runnerSrc.indexOf('uiHold({ pr: true })') < runnerSrc.indexOf("runCheck(card, body, note"));
 });
 
@@ -312,4 +421,397 @@ test('stale or Done codex-ui-hold refs are swept, fresh and in-use ones are kept
   const pruneSrc = readFileSync(join(ROOT, 'scripts/prune-stale-land-refs.js'), 'utf8');
   assert.match(pruneSrc, /matching-refs\/heads\/\$\{UI_HOLD_PREFIX/);
   assert.match(pruneSrc, /decideUiHoldRefPrune\(/);
+});
+
+// Run the real adapter against synthetic events. No command from the payload is executed.
+test('only explicitly mandatory hook failures refuse the tool and redact partial output', async () => {
+  const strict = { onFailure: 'block' };
+  for (const failure of [
+    { status: 1, stdout: '{"systemMessage":"partial"}', stderr: 'private' },
+    { status: null, stderr: 'private' },
+    { status: null, timedOut: true, stdout: 'partial' },
+    await adapter.runHook({ command: 'true' }, {}, {}, '/nonexistent/codex-missing-cwd', 1000),
+  ]) {
+    assert.equal(adapter.blockingOutput(failure, {}), null);
+    const refusal = adapter.blockingOutput(failure, strict);
+    assert.ok(refusal?.reason);
+    assert.doesNotMatch(refusal.reason, /private|partial|ENOENT|spawn/);
+  }
+  assert.equal(adapter.blockingOutput({ status: 0, stdout: 'ok' }, strict), null);
+  assert.equal(adapter.blockingOutput({ status: 2, stderr: 'denied' }, strict).reason, 'denied');
+  assert.equal(adapter.blockingOutput({ status: 2, stderr: 'denied' }, {}).reason, 'denied');
+  assert.doesNotMatch(adapter.blockingOutput({ status: 2, timedOut: true, stdout: 'partial' }, strict).reason, /partial/);
+  assert.equal(adapter.blockingOutput({ status: 0, stdout: '{"decision":"block","reason":"stop"}' }, strict).reason, 'stop');
+  const timed = await adapter.runHook({ command: 'echo private; sleep 8' }, {}, { PATH: process.env.PATH }, ROOT, 1000);
+  assert.equal(timed.timedOut, true);
+  assert.equal(timed.status, null);
+  assert.match(adapter.blockingOutput(timed, strict).reason, /timed out/);
+});
+
+test('identical hooks keep the mandatory policy and shortest timeout in either settings order', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'guard-merge-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const paths = [join(dir, 'user'), join(dir, 'project')];
+  const def = (matcher, meta) => ({ matcher, hooks: [{ type: 'command', command: 'true', ...meta }] });
+  for (const [user, project, expected] of [
+    [{}, { onFailure: 'block', timeout: 120 }, 60],
+    [{ timeout: 10 }, { onFailure: 'block', timeout: 20 }, 10],
+    [{ timeout: 90 }, { onFailure: 'block', timeout: 40 }, 40],
+  ]) {
+    for (const [i, meta] of [user, project].entries()) {
+      writeFileSync(paths[i], JSON.stringify({ hooks: {
+        PreToolUse: [def('Edit', meta), def('Read', {})], PostToolUse: [def('Edit', {})],
+      } }));
+    }
+    for (const order of [paths, [...paths].reverse()]) {
+      const settings = adapter.loadSettings(order);
+      const hooks = adapter.claudeHooksFor(settings, 'PreToolUse', 'Edit');
+      assert.equal(hooks.length, 1);
+      assert.equal(hooks[0].onFailure, 'block');
+      assert.equal(hooks[0].timeout, expected);
+      assert.equal(adapter.claudeHooksFor(settings, 'PreToolUse', 'Read')[0].onFailure, undefined);
+      assert.equal(adapter.claudeHooksFor(settings, 'PostToolUse', 'Edit')[0].onFailure, undefined);
+    }
+  }
+});
+
+test('both profiles enforce the project GitHub failure policy even with an advisory user copy', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'codex-guard-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const root of [dir, join(dir, '.claude/worktrees/codex-runner')]) {
+    const file = join(root, 'scripts/codex/hook-adapter.js');
+    mkdirSync(dirname(file), { recursive: true });
+    copyFileSync(join(ROOT, 'scripts/codex/hook-adapter.js'), file);
+    mkdirSync(join(root, '.claude'), { recursive: true });
+    const user = join(root, 'user.json');
+    const matcher = 'mcp__github__create_or_update_file';
+    const write = (target, hooks) => writeFileSync(target, JSON.stringify({ hooks: { PreToolUse: [{ matcher, hooks }] } }));
+    const hook = { type: 'command', command: 'printf x >> called; echo private >&2; exit 1' };
+    write(user, [{ type: 'command', command: 'exit 1' }, hook]);
+    write(join(root, '.claude/settings.json'), [{ ...hook, onFailure: 'block', timeout: 60 }]);
+    const payload = { cwd: root, tool_name: 'mcp__codex_apps__github_update_file', tool_input: { repository_full_name: 'org/repo' } };
+    const res = spawnSync(process.execPath, [file, '--event', 'PreToolUse'], {
+      cwd: root, input: JSON.stringify(payload), encoding: 'utf8', timeout: 5000,
+      env: { PATH: process.env.PATH, CODEX_HOOK_ADAPTER_USER_SETTINGS: user, CODEX_HOOK_ADAPTER_SHADOW_DIR: root },
+    });
+    assert.equal(res.status, 0, res.stderr);
+    assert.equal(readFileSync(join(root, 'called'), 'utf8'), 'x');
+    assert.doesNotMatch(res.stdout + res.stderr, /private/);
+    assert.equal(JSON.parse(res.stdout).hookSpecificOutput?.permissionDecision, 'deny');
+  }
+});
+
+function preTool(tool_name, tool_input, env = {}) {
+  const payload = { session_id: 'codex-parity', cwd: ROOT, hook_event_name: 'PreToolUse',
+    tool_name, tool_input, transcript_path: '/nonexistent' };
+  const res = spawnSync(process.execPath, [join(ROOT, 'scripts/codex/hook-adapter.js'), '--event', 'PreToolUse'], {
+    input: JSON.stringify(payload), encoding: 'utf8', timeout: 30000,
+    env: { ...ISOLATED_ENV, LAND_ENFORCE_OFF: '', PR_GUARD_OFF: '', ...env },
+  });
+  assert.equal(res.status, 0, res.stderr);
+  return JSON.parse(res.stdout.trim() || '{}').hookSpecificOutput || {};
+}
+
+test('Codex GitHub connector writes reach the same main and PR guard as Claude', () => {
+  const call = (op, fields) => preTool('mcp__codex_apps__github_' + op, {
+    repository_full_name: 'ThomasPryor/Broadwayscore', ...fields,
+  });
+  for (const [op, fields] of [
+    ['create_file', {}], ['update_file', { branch: null }], ['delete_file', { branch: 'main' }],
+    ['update_ref', { branch_name: 'refs/heads/main' }], ['create_branch', { branch_name: 'main' }],
+    ['enable_auto_merge', {}], ['create_pull_request', {}], ['merge_pull_request', {}],
+    ['enable_pr_auto_merge', {}], ['create_or_update_file', {}], ['push_files', { branch: 'main' }],
+  ]) {
+    const out = call(op, fields);
+    assert.equal(out.permissionDecision, 'deny', op);
+    assert.match(out.permissionDecisionReason, /BRO-(4238|5915)/, op);
+  }
+  assert.equal(call('update_file', { branch: 'feature/test', path: 'README.md' }).permissionDecision, undefined);
+  assert.equal(call('delete_file', { repository_full_name: 'other/Broadwayscore' }).permissionDecision, undefined);
+  assert.equal(call('get_file', {}).permissionDecision, undefined);
+  assert.equal(call('create_branch', { branch_name: '   ' }).permissionDecision, 'deny');
+  for (const repository_full_name of ['Broadwayscore', '/repo', 'org/repo/extra', '', ['org/repo'], null]) {
+    assert.equal(call('update_ref', { repository_full_name, branch_name: 'main' }).permissionDecision, 'deny');
+  }
+  assert.equal(call('update_ref', { branch_name: 'refs/heads/land/bro-123-example' }).permissionDecision, undefined);
+  const input = Object.freeze({ repository_full_name: 'org/repo', branch: 'topic', content: 'keep', path: 'test.md' });
+  const [translated] = adapter.toClaudeToolEvents('mcp__codex_apps__github_update_file', input);
+  assert.deepEqual(translated.tool_input, { ...input, owner: 'org', repo: 'repo' });
+  assert.equal(adapter.toClaudeToolEvents('mcp__codex_apps__github_fetch_file', input)[0].tool_input, input);
+});
+
+test('native guards still see connector, image and agent calls once alongside Claude guards', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'codex-native-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const user = join(dir, 'settings.json');
+  const log = join(dir, 'seen');
+  const calls = [
+    ['mcp__codex_apps__github_update_file', { repository_full_name: 'ThomasPryor/Broadwayscore', branch: 'land/bro-1-check' }, 'mcp__github__create_or_update_file'],
+    ['view_image', { path: 'sheet.png' }, 'Read'],
+    ['spawn_agent', { message: 'review' }, 'Agent'],
+  ];
+  const match = calls.map(c => c[0]).join('|');
+  const translated = calls.map(c => c[2]).join('|');
+  for (const event of ['PreToolUse', 'PostToolUse']) {
+    const hooks = [match, '*', match + '|' + translated, translated].map((matcher, i) => ({ matcher, hooks: [{
+      type: 'command', command: `jq -c '[${i},.tool_name,.tool_input]' >> "$SEEN"` + (i === 0 ? '; exit 2' : ''),
+    }] }));
+    writeFileSync(user, JSON.stringify({ hooks: { [event]: hooks } }));
+    for (const [name, input, mapped] of calls) {
+      writeFileSync(log, '');
+      const result = spawnSync(process.execPath, [join(ROOT, 'scripts/codex/hook-adapter.js'), '--event', event], {
+        input: JSON.stringify({ cwd: dir, session_id: 'native', tool_name: name, tool_input: input }),
+        env: { ...ISOLATED_ENV, SEEN: log, CODEX_HOOK_ADAPTER_USER_SETTINGS: user, CODEX_HOOK_ADAPTER_SHADOW_DIR: dir },
+        encoding: 'utf8', timeout: 15000,
+      });
+      assert.equal(result.status, 0, result.stderr);
+      const lines = readFileSync(log, 'utf8').trim().split('\n').map(x => JSON.parse(x)).sort((a, b) => a[0] - b[0]);
+      assert.deepEqual(lines.map(line => line[0]), [0, 1, 2, 3]);
+      assert.deepEqual(lines[0], [0, name, input]);
+      assert.equal(lines[3][1], mapped);
+      const out = JSON.parse(result.stdout);
+      if (event === 'PreToolUse') assert.equal(out.hookSpecificOutput.permissionDecision, 'deny');
+      else assert.equal(out.decision, 'block');
+    }
+  }
+});
+
+test('interactive and runner calls stay refused when the mandatory guard cannot be loaded', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'codex-missing-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const root of [dir, join(dir, '.claude/worktrees/codex-runner')]) {
+    const file = join(root, 'scripts/codex/hook-adapter.js');
+    mkdirSync(dirname(file), { recursive: true });
+    copyFileSync(join(ROOT, 'scripts/codex/hook-adapter.js'), file);
+    mkdirSync(join(root, '.claude'), { recursive: true });
+    const config = join(root, '.claude/settings.json');
+    const payload = JSON.stringify({ cwd: root, tool_name: 'mcp__codex_apps__github_update_ref',
+      tool_input: { repository_full_name: 'ThomasPryor/Broadwayscore', branch_name: 'main' } });
+    const denied = input => {
+      const r = spawnSync(process.execPath, [file, '--event', 'PreToolUse'], { input, cwd: root, env: ISOLATED_ENV, encoding: 'utf8', timeout: 5000 });
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision, 'deny');
+    };
+    denied(payload);
+    for (const text of ['{', '{}', '{"hooks":{}}', '{"hooks":[]}', '{"hooks":{"PreToolUse":true}}', JSON.stringify(settings)]) {
+      writeFileSync(config, text);
+      denied(payload);
+    }
+    denied('{');
+    denied('{}');
+  }
+});
+
+test('Stop refuses an unusable evidence directory and a missing settings file', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'codex-stop-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'scripts/codex/hook-adapter.js');
+  mkdirSync(dirname(file), { recursive: true });
+  copyFileSync(join(ROOT, 'scripts/codex/hook-adapter.js'), file);
+  mkdirSync(join(dir, '.claude'));
+  function call(event) {
+    const r = spawnSync(process.execPath, [file, '--event', event], { cwd: dir, encoding: 'utf8', timeout: 5000,
+      input: JSON.stringify({ cwd: dir, tool_name: 'view_image', tool_input: { path: 'example.png' } }),
+      env: { ...ISOLATED_ENV, CODEX_HOOK_ADAPTER_SHADOW_DIR: file } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).decision, 'block');
+  }
+  call('PostToolUse');
+  call('Stop');
+  writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'true' }] }] } }));
+  call('Stop');
+});
+
+test('SessionStart never installs global hooks and leaves explicit checks and standalone installation intact', (t) => {
+  const home = mkdtempSync(join(tmpdir(), 'codex-install-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const install = (event, ...args) => spawnSync(process.execPath, [join(ROOT, 'scripts/codex/install.js'), ...args], {
+    env: { ...ISOLATED_ENV, CODEX_HOME: home, CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: event },
+    encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(install('SessionStart').status, 0);
+  assert.equal(install('SessionStart', '--verbose').status, 0);
+  assert.equal(install('SessionStart', '--uninstall').status, 0);
+  assert.deepEqual(readdirSync(home), []);
+  assert.equal(install('SessionStart', '--check').status, 1);
+  assert.equal(install('').status, 0);
+  assert.deepEqual(readdirSync(home).sort(), ['config.toml', 'hooks.json']);
+  assert.equal(install('SessionStart', '--check').status, 0);
+  assert.equal(install('').status, 0);
+  assert.equal(install('', '--check').status, 0);
+});
+
+test('the CLI probe distinguishes file presence, trust, disabling, collisions and stale configuration', () => {
+  const { evaluate } = require('../../scripts/codex/verify-runtime.js');
+  const group = codexHooks.hooks.PreToolUse[0];
+  const expected = { hooks: { PreToolUse: [group] } };
+  const trusted = { command: group.hooks[0].command, eventName: 'preToolUse', handlerType: 'command',
+    matcher: '*', enabled: true, async: false, trustStatus: 'trusted', timeoutSec: group.hooks[0].timeout };
+  const skill = { name: 'ship-check', enabled: true, scope: 'repo', path: join(ROOT,'.agents/skills/ship-check/SKILL.md') };
+  const config = { web_search: 'live', sandbox_workspace_write: { network_access: true } };
+  const inspect = (hooks, s = skill, c = config) => evaluate({ hooks: { hooks, errors: [] },
+    skills: { skills: [s], errors: [] }, config: c }, expected, [skill.name], ROOT);
+  assert.deepEqual(inspect([trusted]), []);
+  assert.deepEqual(inspect([{ ...trusted, trustStatus: 'managed' }]), []);
+  for (const changed of [{ trustStatus: 'untrusted' }, { trustStatus: 'modified' }, { enabled: false },
+    { command: 'echo other' }, { matcher: 'Bash' }, { async: true }, { timeoutSec: 1 }]) assert.ok(inspect([{ ...trusted, ...changed }]).length);
+  assert.ok(inspect([]).length);
+  assert.ok(inspect([trusted, trusted]).length);
+  assert.deepEqual(inspect([trusted, { ...trusted, matcher: 'Read' }]), []);
+  assert.ok(inspect([trusted], { ...skill, scope: 'user' }).length);
+  assert.equal(inspect([trusted], skill, {}).length, 2);
+  assert.match(evaluate({}, expected, [], ROOT)[0], /incompatible/);
+  assert.match(evaluate({ hooks: { hooks: [] }, skills: {}, config }, expected, [], ROOT)[0], /incompatible/);
+});
+
+test('iOS can see actual contact sheet reads and reviewer launches in the shadow transcript', () => {
+  assert.deepEqual(adapter.toClaudeToolEvents('view_image', { path: 'sheet.png' }, '/work'),
+    [{ tool_name: 'Read', tool_input: { file_path: '/work/sheet.png' } }]);
+  assert.deepEqual(adapter.toClaudeToolEvents('spawn_agent', { message: 'review', agent_type: 'reviewer' }),
+    [{ tool_name: 'Agent', tool_input: { prompt: 'review', subagent_type: 'reviewer' } }]);
+  assert.equal(adapter.toClaudeToolEvents('spawn_agent', {})[0].tool_name, 'spawn_agent');
+  assert.equal(adapter.toClaudeToolEvents('spawn_agent', { message: 'review' })[0].tool_input.subagent_type, 'general-purpose');
+});
+
+// BRO-10027. The adapter decides "runner profile" from its own location (isRunnerProfile), and the
+// Codex runner's land checks run this file from .claude/worktrees/codex-runner. Spawned straight
+// from ROOT, this test took the runner branch there (no debug line) and failed, which turned back
+// six unrelated cards in one day. So it reaches the adapter through a path of each shape, and
+// asserts what each shape must do. tests/unit/codex-recurring-rejections.test.mjs pins the class.
+test('a Codex prompt does not go to the Claude owner-message spool or debug log', (t) => {
+  const shapes = mkdtempSync(join(tmpdir(), 'codex-prompt-shapes-'));
+  t.after(() => rmSync(shapes, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  mkdirSync(join(shapes, '.claude', 'worktrees'), { recursive: true });
+  const roots = { session: join(shapes, 'session'), runner: join(shapes, '.claude', 'worktrees', 'codex-runner') };
+  for (const root of Object.values(roots)) symlinkSync(ROOT, root, 'dir');
+  const prompt = (root) => {
+    const spool = mkdtempSync(join(tmpdir(), 'codex-prompt-'));
+    t.after(() => rmSync(spool, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+    const log = join(spool, 'debug');
+    // --preserve-symlinks(-main): the adapter must see the path it was started from, as Codex starts it.
+    const res = spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', join(root, 'scripts/codex/hook-adapter.js'), '--event', 'UserPromptSubmit'], {
+      input: JSON.stringify({ session_id: 'example', prompt: 'Please review the season page.', cwd: ROOT }),
+      env: { ...ISOLATED_ENV, OWNER_VOICE_SPOOL_DIR: spool, OWNER_VOICE_DISABLED: '', OWNER_VOICE_NO_SINK: '1', CODEX_HOOK_ADAPTER_LOG: log },
+      encoding: 'utf8', timeout: 30000,
+    });
+    assert.equal(res.status, 0, res.stderr);
+    return { spool, log };
+  };
+  const session = prompt(roots.session);
+  assert.deepEqual(readdirSync(session.spool), ['debug']);
+  assert.deepEqual(JSON.parse(readFileSync(session.log, 'utf8')), { hook_event_name: 'UserPromptSubmit' });
+  // A runner attempt: nothing runs for a prompt, so nothing is written at all.
+  assert.deepEqual(readdirSync(prompt(roots.runner).spool), []);
+});
+
+// BRO-10040. Check what the real command receives after settings merge.
+// A stale variable from the launching shell must never decide this.
+test('only an identified interactive Stop runs the extra owner checks', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'owner-stop-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const command = settings.hooks.Stop[0].hooks[0].command;
+  assert.match(command, /\.claude\/hooks\/verify-edits\.sh/);
+  const user = join(dir, 'user.json');
+  const observer = { type: 'command', command: 'printf "%s" "$BSC_CODEX_OWNER_STOP" > other' };
+  // The duplicate has to receive the right flag even when the user copy wins.
+  const hooks = [{ type: 'command', command }];
+  function run(name, expected, { event = 'Stop', data = {}, inherited = '1', real = false, wildcard = false } = {}) {
+    const root = join(dir, name);
+    const script = 'scripts/codex/hook-adapter.js';
+    // A user group with a different selector is a separate command object.
+    const group = { matcher: wildcard ? '*' : '', hooks: [observer, ...hooks] };
+    writeFileSync(user, JSON.stringify({ hooks: { Stop: [group] } }));
+    const guard = '.claude/hooks/verify-edits.sh';
+    mkdirSync(join(root, 'scripts/codex'), { recursive: true });
+    mkdirSync(join(root, '.claude/hooks'), { recursive: true });
+    symlinkSync(join(ROOT, script), join(root, script), 'file');
+    writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({ hooks: { Stop: [{ hooks }] } }));
+    if (real) {
+      copyFileSync(join(ROOT, guard), join(root, guard));
+      mkdirSync(join(root, 'scripts/lib'));
+      for (const f of ['owner-steps-stop.mjs', 'owner-steps.js', 'card-close-ask.js', 'is-main-module.mjs']) {
+        copyFileSync(join(ROOT, 'scripts/lib', f), join(root, 'scripts/lib', f));
+      }
+    } else writeFileSync(join(root, guard), 'printf "%s" "$BSC_CODEX_OWNER_STOP" >> seen\n');
+    const env = {
+      PATH: process.env.PATH, HOME: dir, TMPDIR: dir, BSC_CODEX_OWNER_STOP: inherited,
+      CODEX_HOOK_ADAPTER_USER_SETTINGS: user, CODEX_HOOK_ADAPTER_SHADOW_DIR: join(dir, 'shadow'),
+    };
+    const input = JSON.stringify({ hook_event_name: 'Stop', cwd: root, session_id: 'read_only-1',
+      last_assistant_message: 'You need to: move the Linear card to Done.', ...data });
+    const res = spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', join(root, script), ...(event ? ['--event', event] : [])],
+      { cwd: root, env, input, encoding: 'utf8', timeout: 15000 });
+    assert.equal(res.status, 0, res.stderr);
+    if (expected === null) {
+      assert.equal(res.stdout, '');
+      assert.ok(!readdirSync(root).some((f) => ['other', 'seen'].includes(f)));
+      return;
+    }
+    assert.equal(readFileSync(join(root, 'other'), 'utf8'), '0');
+    if (real) {
+      const result = JSON.parse(res.stdout || '{}');
+      assert.equal(result.decision, 'block');
+      assert.match(result.reason, /VE:OWNERSTEPS/);
+    } else assert.equal(readFileSync(join(root, 'seen'), 'utf8').split('').sort().join(''), expected, name);
+  }
+  run('interactive', '1', { inherited: '0' });
+  run('actual', '1', { real: true });
+  run('different-selectors', '01', { wildcard: true });
+  run('fallback', '0', { event: '' });
+  run('mismatch', '0', { data: { hook_event_name: 'PreCompact' } });
+  for (const [i, session_id] of [undefined, '', false, 'a/b', 'a'.repeat(129)].entries()) {
+    run('invalid-' + i, '0', { data: { session_id, BSC_CODEX_OWNER_STOP: '1' } });
+  }
+  run('.claude/worktrees/codex-runner-2', '0');
+  run('.claude/worktrees/codex-runner', null);
+});
+
+test('Codex recap trusts the source of each part, never the words the owner pasted', async (t) => {
+  const { walkTranscript } = await import('../../scripts/lib/transcript-scan.mjs');
+  const { sessionRecapDecision } = await import('../../scripts/lib/session-recap-stop.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'recap-source-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const file = 'scripts/codex/hook-adapter.js';
+  mkdirSync(join(root, 'scripts/codex'), { recursive: true });
+  mkdirSync(join(root, '.claude'));
+  symlinkSync(join(ROOT, file), join(root, file), 'file');
+  writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'true' }] }] } }));
+  const setup = '# AGENTS.md instructions for /demo\n\n<INSTRUCTIONS>\nfixture\n</INSTRUCTIONS>';
+  const extra = '<environment_context>\nfixture\n</environment_context>';
+  const feedback = '<hook_prompt>\nPlease correct this answer.\n</hook_prompt>';
+  const user = { type: 'user' };
+  const agents = { type: 'agents_md' };
+  const env = { type: 'harness', hook: false };
+  const hook = { type: 'harness', hook: true };
+  const row = (parts, sources) => ({ type: 'response_item', payload: {
+    type: 'message', role: 'user', content: parts.map(text => ({ type: 'input_text', text })),
+    internal_chat_message_metadata_passthrough: sources && {
+      content_item_metadata: sources.map(provenance => ({ provenance })),
+    },
+  } });
+  const rows = [
+    row([setup], [agents]), row([setup, extra], [agents, env]), row([feedback], [hook]),
+    row([setup], [user]), row([setup + '\n' + extra], [user]), row([feedback], [user]),
+    row([setup, extra], [agents, user]), row([setup, extra], [agents]),
+    row([feedback]), row([feedback], [null]), row([feedback], [{ type: 'unknown' }]),
+  ];
+  const path = join(root, 'rollout.jsonl');
+  writeFileSync(path, rows.map(r => JSON.stringify(r)).join('\n'));
+  const input = JSON.stringify({ hook_event_name: 'Stop', transcript_path: path, session_id: 'fixture', cwd: root });
+  const res = spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', join(root, file), '--event', 'Stop'], {
+    cwd: root, input, encoding: 'utf8', timeout: 15000,
+    env: { PATH: process.env.PATH, HOME: root, CODEX_HOOK_ADAPTER_SHADOW_DIR: root },
+  });
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(res.stdout, '');
+  const events = walkTranscript(join(root, 'fixture.jsonl'));
+  assert.deepEqual(events.map(e => e.text), rows.map(r => r.payload.content.map(c => c.text).join('\n')));
+  const check = items => sessionRecapDecision({
+    events: items, lastMessage: 'SAFE TO ARCHIVE — Finished the check.',
+    env: { CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: 'Stop', BSC_CODEX_OWNER_STOP: '1' },
+  }).decision;
+  const two = events.slice(3, 5);
+  for (const [i, event] of events.entries()) {
+    assert.equal(check([...two, event]), i < 3 ? 'allow' : 'block', 'source ' + i);
+  }
 });

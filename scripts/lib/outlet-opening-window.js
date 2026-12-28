@@ -3,7 +3,7 @@
  * Opening-window mode for scripts/outlet-listing-poller.js (BRO-7051).
  *
  * The daily poller found a Theater Pizzazz review 18h late because it runs once a day.
- * Opening-window mode runs every 3h but only for shows 0-3 days past opening, only for
+ * Opening-window mode runs every 3h but only for shows 0-3 days past opening (London 0-7), only for
  * outlets that review those shows' markets, and only through free feeds / listing pages.
  * No SERP, and paid page fetches are capped per run.
  *
@@ -18,7 +18,12 @@ const WINDOW_DAYS_PAST = 3;
 // since 2026-06, 81% were published within 3 days of opening and 92% within 7; Everything Theatre's
 // Dogstar review (opened 2026-11-09) went up on day 5, after this window had closed, and the
 // aggregator-gap sweep found it first. Off-West End shows stay in the window for 7 days.
-const WINDOW_DAYS_BY_CATEGORY = Object.freeze({ 'off-west-end': 7 });
+// BRO-8828: West End reviews lag the same way (1,641 since 2026-06-15: 80% within 3 days, 92% within 7), but West End still
+// had the 3-day default. West End Best Friend posted Monument (opened 2026-12-09) at 07:33 UTC on 2026-12-13, day 4: the
+// 08:27 and 10:45 window runs read the item and dropped it, and the sweep filed it at 11:09. FEED_LATE_DAYS below (BRO-8125)
+// now matches such an item too, but only if another show got the outlet read that run. Days 4-7 keep its page check
+// (PAGE_CHECK_AFTER_DAYS).
+const WINDOW_DAYS_BY_CATEGORY = Object.freeze({ 'off-west-end': 7, 'west-end': 7 });
 const DAY_MS = 24 * 60 * 60 * 1000;
 // BRO-7574: outlets that publish well after press night. One Minute Critic posted The Visitors 5
 // days after opening (The Heart and Slanted Floors the day after), past the 0-3 day window, so the
@@ -26,8 +31,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // BRO-8035: LondonTheatre1 posts late and in bursts (106 reviews since 2026-05: 94% within 3 days, the rest to
 // +12). Lives of Others and The Moth were both posted 2026-11-02 ~00:10 UTC, between the daily poller's runs
 // (16:56 on 11-01, 20:33 on 11-02), so the sweep found them first; The Bridge (posted 11-04 14:14) was the same.
-// The 3-hourly window poller (2026-11-06) now covers the 0-3/0-7 day cases; this 10-day window also covers a
-// West End review posted on day 4+ (Lives of Others, press night 10-29). Same 10-day window as One Minute Critic.
+// The 3-hourly window poller (2026-11-06) now covers the 0-3/0-7 day cases (West End 0-7 since BRO-8828); this
+// 10-day window covers a London review posted on day 8-10. Same 10-day window as One Minute Critic.
 // BRO-7402: Front Row Center posts late too. Of 229 reviews of shows opened since 2025-06, 58% went up
 // within 3 days of opening, 85% within 10 (median day 2, p90 day 12). Tristan & Yseult (+4d) and
 // Wuthering Heights (opened 2026-11-19, reviewed 11-24, +5d) fell past the 3-day window and the sweep found them.
@@ -41,8 +46,26 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Ghost Story were all found by the sweep 2.6-6.4 days after press night, past the 0-3 day window.
 // BRO-9079: The Stage posts late too. Of 447 reviews of shows opened since 2025-06, 79% went up within 3 days of opening,
 // 93% within 10. The Lives of Others (West End, press night 10-29, reviewed 11-02, +4d) fell past the 3-day West End window
-// and the audit sweep found it.
-const LATE_PUBLISHER_WINDOW_DAYS = { thestage: 10, 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14 };
+// and the audit sweep found it. (BRO-8828 made that window 7 days; this entry now covers days 8-10.)
+// BRO-8125: the NYT too. Of 219 reviews of shows opened since 2025-06, 87% went up within 3 days of opening, 96% within 10.
+// Spring Awakening (opened 2026-12-13, posted 12-17 10:02 UTC): the 10:37 and 13:05 window runs read the NYT feed with the
+// review in it, but the show had left the 3-day pool, and the sweep filed it at 15:08. Same class: The Lives of Others
+// (+4d), Blue Man Group (+6d), Now You See Me Live (+7d).
+// BRO-9900: OpeningNight.Online reviews few shows, so the reviewed-this-market gate would rarely read it; listed here it is
+// read whenever a late-window show exists (Rowling In It was posted 4 days after opening).
+const LATE_PUBLISHER_WINDOW_DAYS = { nytimes: 10, thestage: 10, 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14, openingnight: 7 };
+// BRO-8125 cousins: every other outlet's feed is read each run anyway, so its items are also matched against shows up to
+// 7 days past opening. 7 first-pass misses in 2026-11-12..12-18 at 7 other outlets (Culture Sauce, TheaterMania,
+// The Spy in the Stalls, ...) were posted on days 4-7. Shows past the normal window (lateOnlyShowIds) are always
+// page-confirmed, at every outlet: a title match alone, enough on days 0-3, files nothing for them. Those checks have their
+// own LATE_PAGE_CHECKS_PER_RUN budget, so they never use up press night's; over it, the item waits for the next run. Which
+// outlets are read still depends on the normal window alone (windowDaysFor, windowRunOutlets): these shows start no extra feed reads.
+// Since BRO-8828 this only adds Broadway and Off-Broadway shows: both London markets' normal window is already 7 days.
+const FEED_LATE_DAYS = 7;
+// BRO-9201: West End days 4-7 start outlet reads (WINDOW_DAYS_BY_CATEGORY) but are still page-checked on the late budget:
+// a title match alone would file "Why X is extending" news, and their checks would use up press night's.
+const PAGE_CHECK_AFTER_DAYS = Object.freeze({ 'west-end': WINDOW_DAYS_PAST });
+const LATE_PAGE_CHECKS_PER_RUN = 3; // of the run's paid cap (DEFAULT_MAX_PAID), at most
 // Markets with a press night. Tours and regional stops have none (BRO-4724).
 const WINDOW_CATEGORIES = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
 const WINDOW_STRATEGIES = new Set(['rss', 'sitemap', 'listing-html', 'wp-api']);
@@ -65,13 +88,17 @@ function windowDaysFor(category) {
 // until after 2026-11-21 08:56 UTC, so the 01:16/02:15/05:22/07:36 window runs left it out of the match
 // pool even though they read Everything Theatre's review (posted 2026-11-20 23:40); the sweep found it at
 // 07:57. Such a show stays in the window from previews start for (p90 previews-to-press-night gap per
-// market, 2026 shows.json: OWE 10, WE 17, OB 19, BW 30) plus the market's normal window.
+// market, 2026 shows.json: OWE 10, WE 17, OB 19, BW 30) plus the market's normal window. (West End: 17 + 7 = 24 days since BRO-8828.)
 const UNDATED_PRESS_NIGHT_DAYS = Object.freeze({ 'off-west-end': 10, 'west-end': 17, 'off-broadway': 19, broadway: 30 });
 const UNDATED_STATUSES = new Set(['previews', 'open']);
 
 // Markets where openingDate == previewsStartDate is common (2026-06..12 openings: Off-Broadway 73 of 275, Off-West End
-// 49 of 213; West End 8 of 74, Broadway 0 of 32). Elsewhere equal dates stay a real press night.
-const PLACEHOLDER_DATE_CATEGORIES = new Set(['off-west-end', 'off-broadway']);
+// 49 of 213; West End 8 of 74, Broadway 0 of 32). On the West End equal dates stay a real press night.
+// BRO-8749: Broadway too. That count read the dates after they were corrected: Now You See Me Live carried openingDate
+// 2026-11-11 (its first preview) until 11-19 while its press night was 11-16, so from 11-15 it was past the 3-day window
+// and the 11-18 20:35 and 11-19 02:37 UTC runs read Front Row Center's review and dropped it. No Broadway show of the
+// 16 opened 2026-06..12 truly opened on its first preview, so the longer allowance costs nothing there.
+const PLACEHOLDER_DATE_CATEGORIES = new Set(['off-west-end', 'off-broadway', 'broadway']);
 
 /** UTC day the window counts from, and the extra days it allows: openingDate, else (running, undated) previewsStartDate.
  *  BRO-7471: an openingDate equal to previewsStartDate is read as undated. It is usually the previews date
@@ -204,11 +231,24 @@ function lateOutletsToPoll(lateShows, outletStrategyConfig, wpApiConfig, skipOut
     .filter((id) => !skipOutlets.has(id) && windowStrategyFor(id, outletStrategyConfig, wpApiConfig));
 }
 
-/** Shows an outlet's items are matched against in window mode: the 0-3 day window, or the outlet's own longer one. */
+/** Shows an outlet's items are matched against in window mode: FEED_LATE_DAYS past opening, or the outlet's own longer window. */
 function poolForOutlet(outletId, windowShows, lateShows, now = Date.now()) {
   const days = LATE_PUBLISHER_WINDOW_DAYS[outletId];
-  if (!days) return windowShows;
-  return selectWindowShows(lateShows, now, { maxDaysPast: Math.max(days, ...Object.values(WINDOW_DAYS_BY_CATEGORY)) });
+  if (days) return selectWindowShows(lateShows, now, { maxDaysPast: Math.max(days, ...Object.values(WINDOW_DAYS_BY_CATEGORY)) });
+  const have = new Set(windowShows.map((s) => s.id));
+  return [...windowShows, ...selectWindowShows(lateShows, now, { maxDaysPast: FEED_LATE_DAYS }).filter((s) => !have.has(s.id))];
+}
+
+/** In its category's normal window, but past the days when a title match alone is enough (PAGE_CHECK_AFTER_DAYS). */
+function pastPageCheckDay(s, now) {
+  return s.category in PAGE_CHECK_AFTER_DAYS && selectWindowShows([s], now, { maxDaysPast: PAGE_CHECK_AFTER_DAYS[s.category] }).length === 0;
+}
+
+/** Ids in an outlet's pool that are there only through FEED_LATE_DAYS, or past PAGE_CHECK_AFTER_DAYS: page checks on their own budget (LATE_PAGE_CHECKS_PER_RUN). */
+function lateOnlyShowIds(outletId, windowShows, pool, now = Date.now()) {
+  if (LATE_PUBLISHER_WINDOW_DAYS[outletId]) return new Set();
+  const have = new Set(windowShows.map((s) => s.id));
+  return new Set(pool.filter((s) => !have.has(s.id) || pastPageCheckDay(s, now)).map((s) => s.id));
 }
 
 /** How an outlet is polled in window mode: its configured strategy, or null (skip: SERP-only). */
@@ -218,6 +258,11 @@ function windowStrategyFor(outletId, outletStrategyConfig, wpApiConfig) {
   return sc && WINDOW_STRATEGIES.has(sc.strategy) ? sc.strategy : null;
 }
 
+/** BRO-8126: shows a config's items may be filed under. `markets` lists show categories; none listed = every show. */
+function poolForMarkets(pool, markets) {
+  return Array.isArray(markets) ? pool.filter((s) => markets.includes(s.category)) : pool;
+}
+
 /**
  * Outlets to poll: free-strategy outlets with >= minShowCount distinct reviewed shows, in the
  * last lookbackDays, in the same market(s) as the window shows. Returns {outlets, skippedSerp}.
@@ -225,6 +270,7 @@ function windowStrategyFor(outletId, outletStrategyConfig, wpApiConfig) {
 function selectWindowOutlets({ windowShows, allShows, allReviews, outletStrategyConfig, wpApiConfig, skipOutlets, now = Date.now(), minShowCount = 2, lookbackDays = 120 }) {
   const markets = new Set(windowShows.map((s) => s.category));
   if (markets.size === 0) return { outlets: [], skippedSerp: [] };
+  const servesWindow = (id) => poolForMarkets(windowShows, (wpApiConfig[id] || outletStrategyConfig[id] || {}).markets).length > 0;
   const cutoff = now - lookbackDays * DAY_MS;
   const recent = new Set();
   for (const s of allShows) {
@@ -241,13 +287,13 @@ function selectWindowOutlets({ windowShows, allShows, allReviews, outletStrategy
   const skippedSerp = [];
   const configured = new Set([...Object.keys(outletStrategyConfig), ...Object.keys(wpApiConfig)]);
   for (const [id, set] of Object.entries(perOutlet).sort((a, b) => b[1].size - a[1].size)) {
-    if (set.size < minShowCount) continue;
+    if (set.size < minShowCount || !servesWindow(id)) continue;
     if (windowStrategyFor(id, outletStrategyConfig, wpApiConfig)) outlets.push(id);
     else skippedSerp.push(id);
   }
   // Configured free-strategy outlets with a small count still count when they reviewed this market at all.
   for (const id of configured) {
-    if (outlets.includes(id) || skipOutlets.has(id) || !perOutlet[id]) continue;
+    if (outlets.includes(id) || skipOutlets.has(id) || !perOutlet[id] || !servesWindow(id)) continue;
     if (windowStrategyFor(id, outletStrategyConfig, wpApiConfig)) outlets.push(id);
   }
   return { outlets, skippedSerp };
@@ -255,16 +301,20 @@ function selectWindowOutlets({ windowShows, allShows, allReviews, outletStrategy
 
 /**
  * Outlets one window-mode run polls when no --outlets list is pinned (BRO-7574: the hourly tick uses this too):
- * selectWindowOutlets for the 0-3 day window plus the late publishers for their longer window. minShowCount 5 is
+ * selectWindowOutlets for the normal window (windowDaysFor) plus the late publishers for their longer window. minShowCount 5 is
  * the CLI default, which window mode reads as 2.
  */
 function windowRunOutlets({ windowShows, lateShows = [], allShows, allReviews, outletStrategyConfig, wpApiConfig, skipOutlets = new Set(), minShowCount = 5, now = Date.now() }) {
-  const sel = selectWindowOutlets({
-    windowShows, allShows, allReviews, outletStrategyConfig, wpApiConfig, skipOutlets, now,
+  const select = (shows) => selectWindowOutlets({
+    windowShows: shows, allShows, allReviews, outletStrategyConfig, wpApiConfig, skipOutlets, now,
     minShowCount: Number.isFinite(minShowCount) && minShowCount !== 5 ? minShowCount : 2,
   });
-  const late = lateOutletsToPoll(lateShows, outletStrategyConfig, wpApiConfig, skipOutlets).filter((id) => !sel.outlets.includes(id));
-  return { outlets: [...sel.outlets, ...late], skippedSerp: sel.skippedSerp };
+  // BRO-9201: the days 0-3 outlets, then the late publishers, then outlets read only for a day 4-7 West End show, so the
+  // added reads get the paid cap last.
+  const sel = select(windowShows.filter((s) => !pastPageCheckDay(s, now)));
+  const wide = select(windowShows);
+  const late = lateOutletsToPoll(lateShows, outletStrategyConfig, wpApiConfig, skipOutlets);
+  return { outlets: [...new Set([...sel.outlets, ...late, ...wide.outlets])], skippedSerp: wide.skippedSerp };
 }
 
 /** Paid-fetch budget shared by every paid call in a run. attempt() is true while budget remains. */
@@ -361,5 +411,5 @@ module.exports = {
   yieldClosedToRunningRelated,
   needsCollection, showsNeedingCollection, activeCollectShowIds,
   WINDOW_DAYS_PAST, WINDOW_DAYS_BY_CATEGORY, windowDaysFor, WINDOW_CATEGORIES, WINDOW_STRATEGIES, DEFAULT_MAX_PAID, WORST_CASE_USD_PER_PAID_CALL,
-  selectWindowShows, selectLateWindowShows, windowRunMode, fullRunSlotStart, FULL_RUN_SLOT_HOURS, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, EARLY_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, windowRunOutlets, createPaidBudget, projectMonthlyCost,
+  selectWindowShows, selectLateWindowShows, windowRunMode, fullRunSlotStart, FULL_RUN_SLOT_HOURS, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, EARLY_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, lateOnlyShowIds, FEED_LATE_DAYS, LATE_PAGE_CHECKS_PER_RUN, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, poolForMarkets, selectWindowOutlets, windowRunOutlets, createPaidBudget, projectMonthlyCost,
 };

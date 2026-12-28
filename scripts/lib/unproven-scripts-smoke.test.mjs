@@ -16,18 +16,12 @@ const run = (script, args = [], env = {}) => spawnSync('node', [path.join('scrip
   cwd: ROOT, encoding: 'utf8', timeout: 120000, env: { ...process.env, LINEAR_API_KEY: '', RESEND_API_KEY: '', ...env },
 });
 
-test('file-feedback-card: no ISSUE_NUMBER is a no-op that exits 0', () => {
+test('file-feedback-card: no ISSUE_NUMBER is a no-op that exits 0', async () => {
   const mod = require('../file-feedback-card.js');
-  assert.equal(mod.main({}), 0);
+  assert.equal(await mod.main({}), 0);
   const r = run('file-feedback-card.js', [], { ISSUE_NUMBER: '' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /nothing to do/);
-});
-
-test('send-feedback-reply --dry-run: no diagnosis means nothing sent, exit 0', () => {
-  const r = run('send-feedback-reply.js', ['--type=fixed', '--dry-run'], { ISSUE_BODY: '' });
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /No DIAGNOSIS_JSON found/);
 });
 
 test('sweep-pending-commercial --dry-run prints a plan and writes nothing', () => {

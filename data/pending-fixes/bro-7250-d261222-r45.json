@@ -1,0 +1,58 @@
+{
+  "issueNumber": "bro-7250-d261222-r45",
+  "planId": "a55a04b1-6067-40b4-ae5d-e8a406ffd41e",
+  "status": "applied",
+  "createdAt": "2026-12-22T19:52:57.055Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 1 local productions from theatre season pages",
+    "steps": [
+      "add working-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add working-regional-2027",
+        "show": {
+          "id": "working-regional-2027",
+          "title": "Working",
+          "slug": "working-regional-2027",
+          "venue": "Central Square Theater, Cambridge, MA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-04-01",
+          "openingDateSource": "production page \"com/trs/account/2462) Working April 1- 25, 2027 Buy Ticke\" (http://www.centralsquaretheater.org/shows/working/)",
+          "closingDate": "2027-04-25",
+          "closingDateSource": "production page \"com/trs/account/2462) Working April 1- 25, 2027 Buy Ticke\" (http://www.centralsquaretheater.org/shows/working/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-22",
+          "evidenceUrls": [
+            "http://www.centralsquaretheater.org/shows/working/",
+            "https://www.broadwayworld.com/boston/regional/Working-4386484"
+          ],
+          "images": {
+            "poster": "/images/shows/working-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/working-regional-2027/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T19:58:14.022Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added working-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
+}

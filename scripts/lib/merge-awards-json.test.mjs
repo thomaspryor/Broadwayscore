@@ -46,3 +46,22 @@ test('mergeAwardsJson: _meta.lastUpdated picks the newer timestamp', () => {
   const { merged } = mergeAwardsJson(ours, remote);
   assert.equal(merged._meta.lastUpdated, '2026-06-01T00:00:00.000Z');
 });
+
+test('mergeAwardsJson: an honor we removed stays removed, a concurrent addition survives (BRO-10106)', () => {
+  const base = { shows: { a: { tony: { wins: [] }, lortel: { wins: ['X'] } }, gone: { oba: { wins: ['Y'] } } } };
+  const ours = { shows: { a: { tony: { wins: [] } } } };
+  const remote = { shows: { ...structuredClone(base.shows), a: { ...base.shows.a, olivier: { wins: ['Z'] } }, fresh: { tony: {} } } };
+  const { merged, stats } = mergeAwardsJson(ours, remote, base);
+  assert.deepEqual(Object.keys(merged.shows.a).sort(), ['olivier', 'tony']);
+  assert.ok(!('gone' in merged.shows) && 'fresh' in merged.shows);
+  assert.equal(stats.deletesHonored, 2);
+  // Remote changed the honor since the base: keep the edit.
+  remote.shows.a.lortel = { wins: ['X', 'W'] };
+  assert.ok('lortel' in mergeAwardsJson(ours, remote, base).merged.shows.a);
+});
+
+test('mergeAwardsJson: a correction only remote made is not undone by our old copy (BRO-10106)', () => {
+  const at = (tony, olivier) => ({ shows: { a: { tony: { wins: [tony] }, olivier: { wins: [olivier] } } } });
+  const { merged } = mergeAwardsJson(at('old', 'ours'), at('corrected', 'old'), at('old', 'old'));
+  assert.deepEqual(merged, at('corrected', 'ours'));
+});

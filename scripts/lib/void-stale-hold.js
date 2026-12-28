@@ -72,7 +72,7 @@ async function staleHoldSettled(hold, { githubApi: api = githubApi, netGit, git 
   const exp = compareExpectations(compare);
   if (exp.settled) return true;
   // The tip tree of main is all this needs: depth 1, never a by-date deepen.
-  // depth1-fetch-ok: read-only ls-tree of main's tip into its own ref; origin/main is never grafted (BRO-7789)
+  // depth1-fetch-ok: only reached on an ALREADY-shallow CI checkout (record-owner-answer: old && shallow), never a complete clone (BRO-7789, BRO-8968)
   await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/void-check/main']);
   const mainBlobs = parseLsTree(git(['--literal-pathspecs', 'ls-tree', '-z', 'refs/remotes/void-check/main', '--', ...exp.want.map((w) => w.path)]));
   return mainMatches(exp.want, mainBlobs);
@@ -86,14 +86,17 @@ async function staleHoldSettled(hold, { githubApi: api = githubApi, netGit, git 
  */
 async function approveHoldNoBase(hold, signedPatch, { githubApi: api = githubApi, netGit, git, patchIdOfDiff }) {
   if (!signedPatch) return false;
-  const compare = await api(`repos/${REPO}/compare/main...${hold}`);
+  // BRO-10105: pin the fetched tip, so a hold moved between the fetch and the compare cannot mix two changes.
+  const tip = String(git(['rev-parse', `origin/${hold}`]) || '').trim();
+  const pinned = /^[0-9a-f]{40}$/.test(tip) ? tip : null;
+  const compare = await api(`repos/${REPO}/compare/main...${pinned || hold}`);
   const base = compare && compare.merge_base_commit && compare.merge_base_commit.sha;
   if (!/^[0-9a-f]{40}$/.test(String(base || ''))) throw new Error('GitHub compare gave no merge base for the hold');
   let id;
   try {
-    // depth1-fetch-ok: read-only, base commit into its own ref; origin/main is never grafted (BRO-7789)
+    // depth1-fetch-ok: only reached on an ALREADY-shallow CI checkout (record-owner-answer: old && shallow), never a complete clone (BRO-7789, BRO-8968)
     await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', `+${base}:refs/remotes/void-check/base`]);
-    id = patchIdOfDiff(git(['diff', '--binary', 'refs/remotes/void-check/base', `origin/${hold}`]));
+    id = patchIdOfDiff(git(['diff', '--binary', 'refs/remotes/void-check/base', pinned || `origin/${hold}`]));
   } catch (e) { return false; } // unreadable merge base: not provably settled, never a wrong true
   if (!id || id !== signedPatch) return false;
   return staleHoldSettled(hold, { githubApi: async () => compare, netGit, git });

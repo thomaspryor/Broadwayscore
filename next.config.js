@@ -20,20 +20,25 @@ require('./scripts/lib/site-image-versions').writeSiteImageVersions();
 const builtFeatures = (process.env.NEXT_PUBLIC_FEATURES || '').split(',').map((s) => s.trim());
 const heldBoxOfficeBuild = builtFeatures.includes('boxOfficeV2');
 
-// BRO-8155: reviews.json is inlined into the server chunk by webpack; its file copy is
-// only needed by routes that fs-read it (scripts/lib/trace-route-excludes.js).
-const redundantJsonExcludes = require('./scripts/lib/trace-route-excludes').redundantInlinedJsonExcludes({
-  appDir: require('node:path').join(__dirname, 'src', 'app'),
-});
+const { swapRuntimeJson } = require('./scripts/lib/runtime-json');
+
+// BRO-9809: page-frame numbers worked out at prebuild, compiled in only when they
+// match the data and code of this build. '' = src/lib/site-shell.ts computes them live.
+const siteShellSnapshot = require('./scripts/lib/site-shell/snapshot')
+  .inlineSnapshot({ production: process.env.NODE_ENV === 'production' });
 
 const nextConfig = {
   reactStrictMode: true,
+  // BRO-9787: `page.dev.tsx` routes (e.g. /dev/show-states) exist only under
+  // `next dev`. Production builds never see them, so they can't deploy.
+  // Guard: scripts/lib/dev-only-routes.js (postbuild) + tests/unit/dev-show-states-guard.test.mjs.
+  pageExtensions: require('./scripts/lib/dev-only-routes').pageExtensionsFor(process.env.NODE_ENV),
   // AGENTS.md contains project instructions. Next dev must not append its
   // generated agent rules to that tracked file (BRO-6568).
   agentRules: false,
   deploymentId,
   // NEXT_PUBLIC_BUILD_DATE: the "today" seat-note expiry is judged against, fixed per build so server HTML and client hydration agree (BRO-8057).
-  env: { HELD_BOX_OFFICE_BUILD: heldBoxOfficeBuild ? 'true' : 'false', NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10) },
+  env: { HELD_BOX_OFFICE_BUILD: heldBoxOfficeBuild ? 'true' : 'false', NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10), SITE_SHELL_SNAPSHOT: siteShellSnapshot },
   trailingSlash: false,
   // Type checking and ESLint run separately in test.yml.
   // Next 16 no longer runs ESLint during builds.
@@ -59,16 +64,19 @@ const nextConfig = {
     // (2372 of 2373 shows with a hero/poster; the one exception is an
     // assets.playbill.com URL that was never in this list), so scoping these
     // costs nothing at render time. See BRO-3202.
-    remotePatterns: [
-      // Our Contentful space only (space id is the first path segment).
-      { protocol: 'https', hostname: 'images.ctfassets.net', pathname: '/6pezt69ih962/**' },
-    ],
+    remotePatterns: require('./scripts/lib/image-remote-patterns').imageRemotePatterns(),
     // Pin output negotiation to WebP (Next 14's default) so the optimizer
     // never ENCODES AVIF via libheif. This is the encode half only —
     // GHSA-2xp9-vwfh-vxw4 is about DECODING an AVIF input, which is closed
     // above by scoping remote input to our own Contentful space (plus
     // same-origin /images/**, which contains zero .avif files).
     formats: ['image/webp'],
+  },
+  // BRO-9804: server code reads the biggest data files from disk instead of
+  // carrying them inside its JavaScript (~5 s of a cold server's first page).
+  webpack(config, { dev, isServer, nextRuntime }) {
+    if (!dev && isServer && nextRuntime === 'nodejs') swapRuntimeJson(config);
+    return config;
   },
   experimental: {
     // BRO-9170: `next dev` otherwise appends an "agent upgrade" block to the
@@ -95,8 +103,12 @@ const nextConfig = {
   },
   outputFileTracingExcludes: {
     '**/*': [
+      // BRO-9787: dev-only made-up shows; the build drops the code that loads them.
+      'src/lib/dev-show-states/**',
       'data/audit/**',
       'data/review-texts/**',
+      // Award source lists: read by scripts only, never by a page (BRO-10106).
+      'data/precursors/**',
       // ~2400 cast files (~300MB total). Tony pages now consume cast data
       // via data/actor-slugs.json (generated at prebuild). If any code path
       // re-introduces a dynamic data/cast/${showId}.json read, NFT will try
@@ -125,18 +137,39 @@ const nextConfig = {
       'data/broadway.db',
       'data/llm-scoring-runs.json',
       'data/mezzanine-productions-raw.json',
+      'data/show-score.json', // BRO-10111: 8.3MB and growing towards the 10MB limit, scripts only
       // BRO-8147: more pipeline-only dirs (the BRO-8136 list above covers the
       // biggest). rebuild-all-reviews.js, gap-reference-sources.js and
       // lbo-roundup-discover.js also reach admin API functions via
       // review-completeness and name data/, so NFT can still pull all of it.
       // Guard: tests/unit/trace-excludes-bulk-data.test.mjs (every tracked
-      // data/ dir over 1MB is excluded here or a declared runtime read).
+      // data/ dir is excluded here or a declared runtime read).
       'data/video-reviews-discovery/**',
       'data/llm-scores/**',
       'data/backups/**',
       'data/opening-night-monitor/**',
       'data/opening-night-timeline/**',
       'data/aggregator-archive/**',
+      // BRO-9730: weekly pipeline outputs, never read by src/. aeo crossed 1MB
+      // (aeo-visibility-tracker.js); the other two were next to cross it.
+      'data/aeo/**',
+      'data/seat-research-eval/**',
+      'data/audience-snapshots/**',
+      // BRO-10111: data/precursors crossed 1MB on a weekly update and turned main
+      // red. Every data/ folder is now classified up front, whatever its size, so
+      // growth alone cannot do that. None of these is opened by a server function
+      // (the Grammy file in precursors is compiled into the JavaScript).
+      'data/precursors/**',
+      'data/award-score-history/**',
+      'data/orphan-production-specs/**',
+      'data/collection-state/**',
+      'data/show-id-renames/**',
+      'data/calibration/**',
+      'data/methodology/**',
+      'data/opening-night/**',
+      'data/cache/**',
+      'data/reviews/**',
+      'data/review-sources/**',
       // BRO-8155: Vercel functions run on glibc. The musl sharp/libvips build
       // (~19MB of libvips) is never loaded there; Next's trace pulls in both.
       'node_modules/@img/sharp-libvips-linuxmusl-*/**',
@@ -145,7 +178,6 @@ const nextConfig = {
       'node_modules/playwright/**',
       'node_modules/playwright-core/**',
     ],
-    ...redundantJsonExcludes,
   },
 }
 

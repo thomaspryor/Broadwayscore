@@ -97,12 +97,14 @@ test('LT rows TodayTix files as concerts/exhibitions/days out are dropped; theat
     ['48786', { accepted: false, category: 'Concerts' }],        // The Delicate Sound of Pink Floyd
     ['48459', { accepted: true, category: 'Plays' }],            // Roleplay
     ['50000', { accepted: false, category: 'Plays' }],           // rejected by TT subcategory rules only
+    ['48881', { accepted: false, category: 'Plays', outsideLondon: true }], // The Mousetrap - Northampton (BRO-9840)
   ]);
   const rows = [
     { title: 'Disney On Ice - Glasgow', ltTodayTixId: '48839' },
     { title: 'The Delicate Sound of Pink Floyd', ltTodayTixId: '48786' },
     { title: 'Roleplay', ltTodayTixId: '48459' },
     { title: 'A Fringe Play', ltTodayTixId: '50000' },
+    { title: 'The Mousetrap - Northampton', ltTodayTixId: '48881' },
     { title: 'Not On TodayTix', ltTodayTixId: null },
   ];
   assert.deepEqual(d.dropTodayTixNonTheatreLtRows(rows, verdicts).map(r => r.title), ['Roleplay', 'A Fringe Play', 'Not On TodayTix']);
@@ -119,4 +121,19 @@ test('a company-prefixed listing of the same run is the same show ("Ballet de Sa
   const { isSameRunTrailingTitle } = require('../../scripts/lib/show-duplicate-detection.js');
   const run = { venue: 'Donmar Warehouse', previewsStartDate: '2027-01-01', closingDate: '2027-02-01' };
   assert.equal(isSameRunTrailingTitle({ ...run, title: 'Hamlet' }, { ...run, title: 'Young Hamlet' }), false, 'one short word is too little');
+});
+
+test('the TodayTix London reader leaves out a tour stop, and so does its LondonTheatre.co.uk copy (BRO-9840)', async () => {
+  const row = (id, name, venue) => ({ id, name, displayName: name, venue, category: { name: 'Plays' }, subcategories: [{ name: 'Off West End' }], startDate: '2027-01-07', endDate: '2027-01-16' });
+  const rows = [row(1, 'The Mousetrap - Northampton', 'Royal & Derngate Northampton'), row(2, 'Private Jones', 'Southwark Playhouse Elephant')];
+  const address = { 1: { city: 'Northampton', zip: 'NN1 1DP' }, 2: { city: 'London', zip: 'SE11 4RX' } };
+  const verdicts = new Map();
+  const got = await d.fetchShowsFromTodayTixLondon({
+    readPage: async () => ({ data: rows, pagination: { total: rows.length } }),
+    readShow: async (id) => ({ theater: { address: address[id] } }),
+    verdicts,
+  });
+  assert.deepEqual(got.map(s => s.title), ['Private Jones']);
+  const lt = [{ title: 'The Mousetrap', ltTodayTixId: '1' }, { title: 'Private Jones', ltTodayTixId: '2' }];
+  assert.deepEqual(d.dropTodayTixNonTheatreLtRows(lt, verdicts).map(s => s.title), ['Private Jones']);
 });

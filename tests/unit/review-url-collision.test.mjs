@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const { sameUrlKey, sameUrlDuplicateKey, findSiblingUrlOwner } =
+const { sameUrlKey, sameUrlDuplicateKey, findSiblingUrlOwner, currentUrlOfMovedReview } =
   require(path.join(REPO, 'scripts/lib/review-url-collision.js'));
 const { mergeReviews, maybeUpgradeUrl } =
   require(path.join(REPO, 'scripts/lib/review-normalization.js'));
@@ -324,3 +324,54 @@ test('review-file-writer guards BOTH the upgrade and the first-set url paths', (
   assert.ok(src.includes('findSiblingUrlOwner'),
     'the first-set branch must check the collision guard directly');
 });
+
+// BRO-9840, king-kong-2018: WAMC redirected its review to a new address. Show
+// Score still cited the old one under another critic's name, so the review was
+// filed and scored twice.
+const OLD_WAMC = 'https://www.wamc.org/post/bob-goepfert-reviews-king-kong';
+const NEW_WAMC = 'https://www.wamc.org/arts-culture/2018-11-20/bob-goepfert-reviews-king-kong';
+const movedFile = (extra = {}) => ({
+  outletId: 'wamc', outlet: 'WAMC', criticName: 'Bob Goepfert', url: NEW_WAMC,
+  previousUrl: OLD_WAMC, urlDiscoveryMethod: 'http-redirect', ...extra,
+});
+const movedIn = (files, outlet = 'wamc', url = OLD_WAMC) => {
+  const dir = fixtureShowDir(files);
+  try { return currentUrlOfMovedReview({ showDir: dir, url, outlet }); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+};
+
+test('currentUrlOfMovedReview: an old address resolves to the review we already hold', () => {
+  assert.deepEqual(movedIn({ 'wamc--bob-goepfert.json': movedFile() }), { url: NEW_WAMC, filename: 'wamc--bob-goepfert.json' });
+});
+
+test('currentUrlOfMovedReview: only a real redirect of the same outlet counts', () => {
+  const name = 'wamc--bob-goepfert.json';
+  assert.equal(movedIn({ [name]: movedFile({ urlDiscoveryMethod: 'serp-google' }) }), null, 'a searched replacement may be another article');
+  assert.equal(movedIn({ [name]: movedFile() }, 'variety'), null);
+  assert.equal(movedIn({ [name]: movedFile({ wrongProduction: true }) }), null);
+  assert.equal(movedIn({ [name]: movedFile() }, 'wamc', 'https://www.wamc.org/post/other'), null);
+  assert.equal(movedIn({ [name]: movedFile(), 'wamc--x.json': { outletId: 'wamc', criticName: 'X', url: OLD_WAMC } }), null, 'a file still holding the address wins');
+  assert.equal(movedIn({ [name]: movedFile(), 'wamc--y.json': movedFile({ criticName: 'Y', url: NEW_WAMC.replace('arts-culture', 'news') }) }), null, 'two candidates prove nothing');
+});
+
+test('currentUrlOfMovedReview: the two addresses must name one article', () => {
+  const at = (outletId, previousUrl, url) => movedIn({ [`${outletId}--c.json`]: movedFile({ outletId, previousUrl, url }) }, outletId, previousUrl);
+  const TM = 'https://www.theatermania.com/broadway/reviews/';
+  // Same show, two reviews.
+  assert.equal(at('theatermania', TM + 'review-beanie-feldstein-funny-girl_93691.html', TM + 'review-lea-michele-funny-girl-broadway_94440.html'), null);
+  assert.equal(at('variety', 'https://variety.com/2008/legit/reviews/gypsy-1200472042/', 'https://variety.com/2008/legit/reviews/gypsy-7-1200535549/'), null);
+  // Same review: same words, same article id, or a Tribune paper's rewritten slug on the same day.
+  assert.ok(at('bww', 'https://www.broadwayworld.com/article/Mary_Poppins_A_Lark_20061124', 'https://www.broadwayworld.com/article/Mary-Poppins-A-Lark-20061124'));
+  assert.ok(at('evening-standard', 'https://www.standard.co.uk/go/london/theatre/9-to-5-the-musical-review-savoy-theatre-a4069251.html', 'https://www.standard.co.uk/culture/theatre/9-to-5-the-musical-review-its-enough-a4069251.html'));
+  const tribune = 'https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-kpop-broadway-review-20221128-vutthyvb4fetpln7ep564fec2u-story.html';
+  assert.ok(at('chicagotribune', tribune, 'https://www.chicagotribune.com/2022/11/27/review-new-musical-kpop-doesnt-fully-pop-on-broadway/'));
+  assert.equal(at('chicagotribune', tribune, 'https://www.chicagotribune.com/2023/11/27/review-new-musical-kpop-doesnt-fully-pop-on-broadway/'), null);
+});
+
+test('currentUrlOfMovedReview: a leftover previousUrl from another critic is not a move (the-snow-geese-2013)', () => {
+  const suskin = 'http://www.huffingtonpost.com/steven-suskin/aisle-view-geese-fly-south_b_4151282.html';
+  const groner = { outletId: 'huffpost', criticName: 'Danny Groner', previousUrl: suskin, urlDiscoveryMethod: 'domain-redirect',
+    url: 'http://www.huffingtonpost.com/danny-groner/ithe-snow-geesei-fighting_b_4160598.html' };
+  assert.equal(movedIn({ 'huffpost--danny-groner.json': groner }, 'huffpost', suskin), null);
+});
+
+// Both writers' own use of it: gather-reviews-createreviewfile-preserves-exclusion-flags.test.mjs (live-data lane).

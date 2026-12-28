@@ -8,6 +8,19 @@ const { formatContactSection } = cjsRequire('../../../../scripts/lib/submitter-c
   formatContactSection: (email: string, secret: string | undefined) => string[];
 };
 
+// The issue body is parsed by section heading and read by models, so each field is one bounded line.
+const { oneLine } = cjsRequire('../../../../scripts/lib/untrusted-text') as {
+  oneLine: (value: unknown, max?: number) => string;
+};
+const { redactEmails } = cjsRequire('../../../../scripts/lib/pii-scan') as { redactEmails: (s: string) => string };
+const { parseIssueBody } = cjsRequire('../../../../scripts/lib/review-submission-issue') as {
+  parseIssueBody: (body: string) => { reviewUrl?: string };
+};
+
+// The issue is public and posted with the owner's account: no @mentions, no #cross-references.
+const publicField = (value: unknown, max: number) =>
+  redactEmails(oneLine(value, max)).replace(/@(?=[\w-])/g, '@ ').replace(/#(?=\d)/g, '# ');
+
 export const runtime = 'nodejs';
 
 const GITHUB_REPO = process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore';
@@ -97,7 +110,35 @@ async function isDuplicate(reviewUrl: string): Promise<boolean> {
   );
   if (!res.ok) return false; // fail open — let the issue be created
   const data = await res.json();
-  return (data.total_count ?? 0) > 0;
+  // The search also matches a link someone typed in another field, or an issue closed as not valid.
+  return ((data.items ?? []) as { body?: string; state_reason?: string | null; labels?: { name?: string }[] }[]).some(
+    (i) =>
+      i.state_reason !== 'not_planned' &&
+      !(i.labels ?? []).some((l) => l.name === 'invalid') &&
+      parseIssueBody(i.body || '').reviewUrl === reviewUrl
+  );
+}
+
+// Each issue starts a paid run. The in-memory limit above is per server instance, so the shared count is
+// GitHub's own. Real use is a few a day.
+const MAX_ISSUES_PER_HOUR = 30;
+async function overHourlyLimit(): Promise<boolean> {
+  const [owner, repo] = GITHUB_REPO.split('/');
+  const since = Date.now() - 60 * 60 * 1000;
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/issues?labels=review-submission&state=all&sort=created&direction=desc&per_page=${MAX_ISSUES_PER_HOUR}`,
+      {
+        headers: { Authorization: `Bearer ${GH_DISPATCH_TOKEN}`, Accept: 'application/vnd.github+json' },
+        cache: 'no-store',
+      }
+    );
+    if (!res.ok) return false; // a GitHub hiccup must not lose a real submission
+    const issues = (await res.json()) as { created_at: string }[];
+    return issues.length >= MAX_ISSUES_PER_HOUR && issues.every((i) => Date.parse(i.created_at) > since);
+  } catch {
+    return false;
+  }
 }
 
 async function createGitHubIssue(title: string, body: string): Promise<number | null> {
@@ -138,7 +179,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const reviewUrl = ((formData.get('review_url') as string) || '').trim();
+    let reviewUrl = ((formData.get('review_url') as string) || '').trim();
     if (!reviewUrl) {
       return NextResponse.json(
         { errors: [{ message: 'Review URL is required.' }] },
@@ -146,10 +187,13 @@ export async function POST(req: NextRequest) {
       );
     }
     try {
+      // new URL() drops line breaks, so check the raw text too.
+      if (/\s/.test(reviewUrl) || reviewUrl.length > 2000) throw new Error('Not one URL');
       const parsed = new URL(reviewUrl);
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
         throw new Error('Non-HTTP URL');
       }
+      reviewUrl = reviewUrl.replace(/["<>`]/g, (c) => encodeURIComponent(c));
     } catch {
       return NextResponse.json(
         { errors: [{ message: 'Please enter a valid URL (e.g. https://www.nytimes.com/...).' }] },
@@ -165,16 +209,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (await overHourlyLimit()) {
+      return NextResponse.json(
+        { errors: [{ message: 'We are getting a lot of submissions right now. Please try again in an hour.' }] },
+        { status: 429, headers: { 'Retry-After': '3600' } }
+      );
+    }
+
     // Silently deduplicate — same URL already queued, no need to create another issue
     const duplicate = await isDuplicate(reviewUrl);
     if (duplicate) {
       return NextResponse.json({ ok: true });
     }
 
-    const showName = ((formData.get('show_name') as string) || '').trim();
-    const outletName = ((formData.get('outlet_name') as string) || '').trim();
-    const criticName = ((formData.get('critic_name') as string) || '').trim();
-    const notes = ((formData.get('notes') as string) || '').trim();
+    const showName = publicField(formData.get('show_name'), 200);
+    const outletName = publicField(formData.get('outlet_name'), 150);
+    const criticName = publicField(formData.get('critic_name'), 150);
+    const notes = publicField(formData.get('notes'), 1500).replace(/\[/g, '(').replace(/\]/g, ')');
     const submitterEmail = ((formData.get('submitter_email') as string) || '').trim();
     if (submitterEmail && !process.env.APPROVAL_HMAC_SECRET) {
       console.error('submit-review: APPROVAL_HMAC_SECRET not set; submitter email dropped (BRO-4454)');

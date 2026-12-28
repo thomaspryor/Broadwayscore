@@ -24,6 +24,7 @@ const https = require('https');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { buildVenueContext } = require('./lib/venue-aliases');
 const { GEMINI_FLASH, GPT4O } = require('./lib/models');
 const { openaiChatBody, geminiThinkingOff } = require('./lib/llm-batch');
 const { isBroadwayCategory } = require('./lib/venue-classification');
@@ -161,7 +162,7 @@ OUR ASSIGNED SCORE: ${review.assignedScore}/100
 OUTLET: ${review.outlet}
 CRITIC: ${review.criticName || 'Unknown'}
 REVIEW URL: ${review.url}
-SHOW VENUE: ${show.venue || 'Unknown'}
+SHOW VENUE: ${buildVenueContext(show.venue, 'west-end') || 'Unknown'}
 
 REVIEW PAGE CONTENT:
 ${reviewText}
@@ -192,7 +193,7 @@ function buildPromptBroadway(reviewText, review, show) {
 
 SHOW: "${show.title}" (Broadway, ${openingYear})
 ${revivalNote}
-VENUE: ${show.venue || 'Unknown'}
+VENUE: ${buildVenueContext(show.venue, 'broadway') || 'Unknown'}
 OUR ASSIGNED SCORE: ${review.assignedScore}/100
 OUTLET: ${review.outlet}
 CRITIC: ${review.criticName || 'Unknown'}
@@ -214,7 +215,7 @@ Answer in this exact JSON format (no markdown, no code fences):
   "showReviewed": "The exact show/production name mentioned in the review",
   "productionYear": "The year of the production being reviewed (from dates, cast, or context clues)",
   "venueInReview": "The theatre/venue mentioned in the review, or null",
-  "isCorrectProduction": true/false (is this the ${openingYear} Broadway production at ${show.venue || 'the correct venue'}?),
+  "isCorrectProduction": true/false (is this the ${openingYear} Broadway production at ${buildVenueContext(show.venue, 'broadway') || 'the correct venue'}?),
   "wrongProductionReason": "explanation if wrong — e.g. 'reviews the 2004 original, not the 2024 revival', 'this is a touring production', 'this is the off-Broadway run', 'this reviews the film adaptation'. null if correct.",
   "isTourReview": true/false (does this review a touring/regional production?),
   "isFilmTvReview": true/false (does this review the film/TV adaptation?),

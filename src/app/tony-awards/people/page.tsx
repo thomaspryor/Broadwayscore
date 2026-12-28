@@ -6,6 +6,7 @@ import { getActorSlug } from '@/lib/data-actors';
 import { getUnifiedSlugForName } from '@/lib/data-creative';
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
 import TonyLeaderboardClient from './TonyLeaderboardClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Tony Awards Leaderboard: Most Wins & Nominations',
@@ -94,7 +95,7 @@ export default function TonyLeaderboardPage() {
     <div className="min-h-screen bg-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, itemListSchema]) }}
       />
       <TonyLeaderboardClient
         rows={rows}

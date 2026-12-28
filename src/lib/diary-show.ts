@@ -2,7 +2,7 @@
 // this from a 'use client' component; use diary-show-types.ts for the type.
 import fs from 'fs';
 import path from 'path';
-import type { DiaryShowDetail } from './diary-show-types';
+import { withoutTourTown, type DiaryShowDetail } from './diary-show-types';
 import { getShowStubsByIds } from './show-stubs';
 
 export type { DiaryShowDetail };
@@ -43,11 +43,11 @@ function loadDiaryLookup(): Map<string, DiaryShowDetail> {
 }
 
 export function getDiaryShowById(id: string): DiaryShowDetail | null {
-  return loadDiaryLookup().get(id) || null;
+  return withoutTourTown(loadDiaryLookup().get(id) || null);
 }
 
 /** One stub (the /diary-show/[id] page). A miss/network error just falls
  *  through to notFound() same as any other unknown id. */
 export async function getShowStubById(id: string): Promise<DiaryShowDetail | null> {
-  return (await getShowStubsByIds([id])).get(id) ?? null;
+  return withoutTourTown((await getShowStubsByIds([id])).get(id) ?? null);
 }

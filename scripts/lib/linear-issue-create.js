@@ -191,9 +191,20 @@ function effectiveCreatePriority({ priority, mode, title }) {
 // BRO-5626 step 6: a session card with no safe acceptance command is the vague
 // card nobody can verify or pick. Advisory first (CLAUDE.md 19): measured
 // 2026-10-18, 12 of 75 session cards filed in 7 days had none (a floor: some
-// were armed later). LINEAR_CREATE_VERIFY_ENFORCE=1 refuses instead of warning.
-const VERIFY_GATE_ENFORCE = process.env.LINEAR_CREATE_VERIFY_ENFORCE === '1';
+// were armed later). The warning changed nothing in two months: 42 of 240 session
+// cards filed Dec 5-26 had none, and 11 of the 35 cards found stuck on Dec 26 came
+// from them (BRO-10028). So a card filed for a worker is now refused; one a session
+// files for itself (--self, --child) still only warns, since that session can fix it.
+// LINEAR_CREATE_VERIFY_ENFORCE=0 goes back to warning.
+const VERIFY_GATE_ENFORCE = process.env.LINEAR_CREATE_VERIFY_ENFORCE !== '0';
 const MISSING_VERIFY_MESSAGE = 'add a VERIFY: <safe command> or mark it as an owner/access card';
+// `claimed: true` (linear-session.js claim) files in dispatch mode but the session starts it at once.
+const VERIFY_HOW_TO = 'No worker takes a card whose check it may not run (node -e, gh, cd, pipes and grep are refused). Write the condition as a test the work will add, on two lines: "CREATES: tests/unit/<name>.test.mjs" and "VERIFY: node --test tests/unit/<name>.test.mjs"';
+
+/** PURE. Refuse this filing for its missing check? Only a card handed to a worker. */
+function refusesMissingVerify({ missing, mode, enforce = VERIFY_GATE_ENFORCE }) {
+  return !!missing && enforce && (mode === 'dispatch' || mode === 'park');
+}
 
 /**
  * PURE. Why a new card fails the front-door VERIFY rule, or null. Only session
@@ -277,7 +288,7 @@ function vacuousVerifyReason(body, existsFn = defaultExistsOnOriginMain) {
     + 'check-workflow-run-status.js for a workflow, check-remote-branch-absent.js for a branch';
 }
 
-async function createLinearIssue({ title, description, dispatch, park, self, priority, projectId, model, client, reuseTwin = false, source, dedupeOptOut, newAnyway, noVerify, macOnly, child, coversRow, notBefore, verifyAlreadyPasses, runPrepass, conditionKey }) {
+async function createLinearIssue({ title, description, dispatch, park, self, priority, projectId, model, client, reuseTwin = false, source, dedupeOptOut, newAnyway, noVerify, macOnly, child, coversRow, notBefore, verifyAlreadyPasses, runPrepass, conditionKey, claimed }) {
   if (dedupeOptOut !== undefined && !Object.prototype.hasOwnProperty.call(cardDedupe.DEDUPE_OPT_OUTS, dedupeOptOut)) {
     throw new Error(`createLinearIssue: dedupeOptOut "${dedupeOptOut}" is not in card-dedupe.js DEDUPE_OPT_OUTS; add it there with its reason, or drop it`);
   }
@@ -295,14 +306,18 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
   // BRO-8930: every new owner ask (a DECISION NEEDED in the body, or a park that hands the card to the
   // owner) goes through the owner-escalation gate. Refuses by default since 2026-12-14; OWNER_ESCALATION_ENFORCE=0 only warns.
   {
-    const gate = require('./owner-escalation-gate.js').gateText(description || '', {
-      parkReason: disposition.mode === 'park' ? disposition.reason : '', source: source || 'linear-issue-create',
-    });
+    const filer = cardDedupe.inferCardSource({ title, description: description || '',
+      source: source || (process.env.GITHUB_WORKFLOW ? `workflow:${process.env.GITHUB_WORKFLOW}` : dedupeOptOut || undefined) });
     // Only an interactive session is refused: it reads the message and decides. An automated filer (a workflow,
     // the alert router) would lose the card, so it files with a warning; the owner surfaces drop the ask
     // (ownerDecisionClosedReason 'not-owners') and the picker hands it to a worker.
-    const filer = gate.refuse ? cardDedupe.inferCardSource({ title, description: description || '',
-      source: source || (process.env.GITHUB_WORKFLOW ? `workflow:${process.env.GITHUB_WORKFLOW}` : dedupeOptOut || undefined) }) : null;
+    // BRO-9896: a session is also judged, so a technical question the rules miss is refused (fails open; only an
+    // ask costs a call). An automated filer keeps the rules alone: those are all the owner surfaces apply, so
+    // "the owner is not asked" would be false for a judge-only verdict.
+    const gates = require('./owner-escalation-gate.js');
+    const gate = await (filer === 'session' ? gates.gateTextJudged : gates.gateText)(description || '', {
+      parkReason: disposition.mode === 'park' ? disposition.reason : '', source: source || 'linear-issue-create',
+    });
     if (gate.refuse && filer === 'session') {
       const err = new Error(gate.message);
       err.code = 'OWNER_ESCALATION_REFUSED';
@@ -558,8 +573,8 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
   } catch (e) {
     console.warn(`[linear-issue-create] VERIFY check failed open: ${e.message}`);
   }
-  if (missingVerify && VERIFY_GATE_ENFORCE) {
-    const err = new Error(`Card refused: ${missingVerify}. Or pass --no-verify "<reason>". Nothing was filed.`);
+  if (refusesMissingVerify({ missing: missingVerify, mode: selfFiled || claimed ? 'self' : mode })) {
+    const err = new Error(`Card refused: ${missingVerify}. ${VERIFY_HOW_TO}. Or pass --no-verify "<reason>". Nothing was filed.`);
     err.missingVerify = true;
     throw err;
   }
@@ -995,6 +1010,7 @@ async function applyConditionKey({ conditionKey, title, body, client, mode = 'pa
 }
 
 module.exports = {
+  refusesMissingVerify,
   createLinearIssue, reuseOpenTwin, reuseNearDuplicate, rollUpFlood, defaultFindOpenIssueByTitle, twinServes, pausedDecisionTwinAbsorbs, pickStateForMode, isUsageLimitExceeded, USAGE_LIMIT_MESSAGE,
   applyConditionKey, keyLookupFailureCount: () => keyLookupFailures,
   effectiveCreatePriority, priorityFromTitle, missingVerifyReason, missingVerifyPathWarning, vacuousVerifyReason, MISSING_VERIFY_MESSAGE, PARKED_MAX_PRIORITY, PARKED_CLAMP_MARKER, DEFAULT_CREATE_PRIORITY,

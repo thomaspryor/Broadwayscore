@@ -425,7 +425,7 @@ test('BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT li
   for (const [id, card] of Object.entries(REAL_CARDS)) {
     const gate = checkLinearDoneTransition({
       targetStateType: 'completed', identifier: id, title: card.title, description: card.description,
-      commentText: 'Outcome: fixed.\nEFFECT: open candidates 946 -> 120, measured by `node scripts/query.js --by-era`\nNO-SAMPLE-AUDIT: fixture, no rate claimed here',
+      commentText: 'Outcome: fixed.\nEFFECT: open candidates 946 -> 120, measured by `node scripts/query.js --by-era`\nNO-SAMPLE-AUDIT: fixture, no rate claimed here\nNO-ROOT-CAUSE: fixture, this test is about the EFFECT line only\nCOUSINS: fixture, none searched',
       verifyCmdEvidence: passingVerify, env: {},
     });
     assert.equal(gate.allowed, true, `${id}: ${gate.verdict} ${gate.reason}`);
@@ -564,6 +564,10 @@ test('BRO-9059: app-repo PR-EVIDENCE routes the recorded check to the app clone;
   // an OLD app PR-EVIDENCE line in history does not reroute a later web close
   checkLinearDoneTransition({ ...base, existingComments: ['PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/e63896025407ef04e8e9d940b18392fc26aebaf0)'], commentText: 'web fix landed' });
   assert.deepEqual(seen, ['app', undefined, undefined]);
+  // BRO-9883: the parity check is a web script; it never runs in the app clone.
+  seen.length = 0;
+  checkLinearDoneTransition({ ...base, description: 'VERIFY: node scripts/check-app-parity-resolved.js --key=BRO9731', commentText: 'PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/e63896025407ef04e8e9d940b18392fc26aebaf0)', verifyEvidence: () => ({ verified: false, reason: 'commit does not name this card' }) });
+  assert.deepEqual(seen, [undefined]);
 });
 
 test('inbox resolution uses this card and its closing comment', () => {

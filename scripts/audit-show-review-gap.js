@@ -63,6 +63,9 @@ const { execSync, execFileSync } = require('child_process');
 const { fetchPage, cleanup: scraperCleanup } = require('./lib/scraper');
 const { serpQuery, calculateDateWindow, getShowInfo, isGenericShowTitle, hasDisambiguator, canDisambiguateGenericTitle } = require('./lib/url-discovery');
 const { buildCensusPlan, isCensusPassComplete, shouldRunSerpCensus, censusCooldownHoursFor } = require('./lib/serp-review-census');
+const { discoverHiddenReviews, hiddenQueryStatus } = require('./lib/census-hidden-discovery');
+const { searchOutletSite, SITE_SEARCH_ENDPOINTS } = require('./lib/site-search-discovery');
+const { resolveOutletFromUrl } = require('./lib/review-normalization');
 const { showRecencyKey, NO_DATE_SENTINEL } = require('./lib/collection-priority');
 const { parseShowFilter, selectShowsById } = require('./lib/gap-audit-show-filter');
 const {
@@ -289,7 +292,7 @@ const { auditExitDecision } = require('./lib/aggregator-gap-audit-exit');
 const { classifyReviewUrl, classifyGapCandidateUrl, registrableHost, hostOf, publicationHostOf } = require('./lib/non-review-url-patterns');
 const { hasReviewEvidence } = require('./lib/serp-review-evidence');
 const { loadBlocklist, findBlockedEntry } = require('./lib/poller-blocklist');
-const { syndicatedReprintOf } = require('./lib/syndicated-reprint-match'); // BRO-5489
+const { syndicatedReprintOf, sisterSiteCopyOf } = require('./lib/syndicated-reprint-match'); // BRO-5489
 const { isSyndicationHost, isSisterSiteHost } = require('./lib/syndication-canonical');
 const { parseHistoricalDate } = require('./lib/date-utils');
 
@@ -1490,20 +1493,25 @@ async function auditShow(show, opts = {}) {
       if (plan.length) {
         const dateRange = calculateDateWindow(show);
         const queryStatus = [];
+        const hiddenRows = [];
         for (const step of plan) {
+          const hidden = [];
           try {
             // preferSpeed:false (BD-first) — this is a background completeness
             // sweep, not a user-waiting flow, and BD is the cheaper provider
             // (matches brand-mention-serp.js's SB-conservation posture).
+            // Collect hidden rows without enabling the throttled opaque-token resolver.
             const serpResults = await serpQuery(step.query, {
               dateRange: step.useDateRange ? dateRange : null,
               preferSpeed: false,
               page: step.page,
               geo: step.geo,
+              hiddenRows: hidden,
             });
+            hiddenRows.push(...hidden);
             // BRO-7162 F14: serpQuery returns null when every provider is unavailable. That is a failed
             // query, not an empty answer; recording it ok:true let a dead provider stamp the cooldown.
-            if (serpResults === null) {
+            if (serpResults === null && hidden.length === 0) {
               queryStatus.push({
                 arm: step.arm, query: step.query, page: step.page, geo: step.geo,
                 ok: false, results: 0, accepted: 0, error: 'serp-provider-unavailable',
@@ -1511,15 +1519,15 @@ async function auditShow(show, opts = {}) {
               continue;
             }
             let accepted = 0;
-            for (const sr of serpResults) {
+            for (const sr of serpResults || []) {
               const url = acceptSerpCensusResult(sr, { show, showInfo });
               if (url && !serpCensusUrls.has(url)) accepted++;
               if (url) serpCensusUrls.add(url);
             }
-            queryStatus.push({
+            queryStatus.push(hiddenQueryStatus({
               arm: step.arm, query: step.query, page: step.page, geo: step.geo,
               ok: true, results: (serpResults || []).length, accepted, error: null,
-            });
+            }, hidden));
           } catch (e) {
             const err = clipRedacted(e.message || '', 120); // BRO-9050: persisted to the public audit file
             queryStatus.push({
@@ -1529,6 +1537,11 @@ async function auditShow(show, opts = {}) {
             console.error(`::error::SERP census query failed for ${show.id} (${step.arm}: ${step.query} p${step.page}): ${err}`);
           }
         }
+        const recovered = await discoverHiddenReviews(hiddenRows, [...loadDirFiles(show.id).map(r => r.url), ...serpCensusUrls], {
+          show, resolveOutlet: resolveOutletFromUrl, endpoints: SITE_SEARCH_ENDPOINTS, search: searchOutletSite,
+          accept: sr => acceptSerpCensusResult(sr, { show, showInfo }),
+        });
+        for (const url of recovered.urls) serpCensusUrls.add(url);
         const okCount = queryStatus.filter(q => q.ok).length;
         // Which failures may burn the cooldown? The scoped arms are the census's
         // floor — if any of those failed, the pass was not a census. The naive
@@ -1540,7 +1553,10 @@ async function auditShow(show, opts = {}) {
         // single bad show — ship-check 2026-08-02). So: all scoped arms must
         // succeed AND the naive arm must have produced at least one good page.
         const censusComplete = isCensusPassComplete(queryStatus);
-        // `complete` gates the checkpoint cooldown in main(): a partial or
+        // Hidden links make coverage incomplete, but do not refire the whole
+        // paid census hourly when the provider persistently hides its links.
+        const cooldownEligible = isCensusPassComplete(queryStatus.map(({ hidden, ...status }) => status));
+        // `cooldownEligible` gates the checkpoint in main(): a partial or
         // total provider outage must NOT burn the cooldown, or a dead/flaky
         // provider silently sleeps the census through the whole opening
         // window (ship-check 2026-07-25 — the first cut stamped off "any
@@ -1551,6 +1567,7 @@ async function auditShow(show, opts = {}) {
         result.serpCensus = {
           ran: okCount > 0,
           complete: censusComplete,
+          cooldownEligible,
           query: plan[0].query,
           queryStatus,
           queriesOk: okCount,
@@ -2509,7 +2526,7 @@ function currentRunUncollected(r, { blocklist, ignoreCensusTagged = false } = {}
 // Broadway / off-Broadway show in its first 3 days, a residual gap after auto-ingest
 // now files an 'auto' card (roundup-gap:<showId>); a later run that audits the show
 // with no residual resolves it. Slow markets (BRO-6687) join the same rollup below.
-const { planRoundupGapAlerts, computeResidualCounts } = require('./lib/roundup-gap-plan');
+const { planRoundupGapAlerts, computeResidualCounts, listedGapSince } = require('./lib/roundup-gap-plan');
 const { aggregatorArticleConflict } = require('./lib/bww-roundup-owner-guard');
 const { slowMarketListedGap, SLOW_MARKETS } = require('./lib/slow-market-gap');
 const { miscitationOwner, articleMiscitationOwner, otherShowArticlesSummary } = require('./lib/show-score-miscitation');
@@ -2531,9 +2548,9 @@ function openLegacyRoundupGapKeys(conditions) {
     && conditions[k] && conditions[k].status === 'open');
 }
 function roundupGapShowBlock(g) {
-  const lines = g.missing.slice(0, 15).map((m) => `  - ${m.knownOutletId || m.host}: ${m.url}`);
+  const lines = g.missing.slice(0, 15).map((m) => `  - ${m.knownOutletId || m.host}: ${m.url}${m.why ? ` (${m.why})` : ''}`);
   return `- ${g.title || g.showId} (${g.showId}): ${g.counts.residual} not captured `
-    + `(failed=${g.counts.failedIngest} capped=${g.counts.capped} flaggedOut=${g.counts.flaggedOut} conflict=${g.counts.conflictIngest})`
+    + `(failed=${g.counts.failedIngest} capped=${g.counts.capped} flaggedOut=${g.counts.flaggedOut} conflict=${g.counts.conflictIngest} notTried=${g.counts.uningested})`
     + (lines.length ? `\n${lines.join('\n')}` : '');
 }
 
@@ -2559,7 +2576,7 @@ function buildRoundupGapAlert(plan) {
     itemBlock: roundupGapShowBlock,
     title: (shows) => `Roundup gaps: ${shows.reduce((n, g) => n + g.counts.residual, 0)} listed review(s) not captured across ${shows.length} show(s)`,
     intro: (shows) => `Aggregator roundups (BWW / Playbill; for off-Broadway and the West End, any citing source) list reviews the site doesn't have after this run's auto-ingest. Shows: ${shows.map((g) => g.title || g.showId).join(', ')}.`,
-    footer: 'For each: grep the poller / this audit log for the URL; the EXCLUSION line names the guard that dropped it. Fix the guard, then ingest.',
+    footer: 'For each: grep the poller / this audit log for the URL; the EXCLUSION line names the guard that dropped it. Fix the guard, then ingest. "unregistered-host" = the audit never ingests an outlet missing from data/outlet-registry.json: add the outlet if it is a real critic, and the next audit collects the review.',
   });
 }
 
@@ -2979,7 +2996,7 @@ async function main(argv = process.argv.slice(2)) {
         // executed). Partial provider outages keep the prior stamp so the
         // next hourly run retries — bounded: ≤3 BD queries/show/hour ≈
         // $0.005/hour worst case while a provider is down.
-        ...((r.serpCensus && r.serpCensus.complete) ? { serpCensusAt: new Date().toISOString() } : (prevCensusAt ? { serpCensusAt: prevCensusAt } : {})),
+        ...((r.serpCensus && r.serpCensus.cooldownEligible) ? { serpCensusAt: new Date().toISOString() } : (prevCensusAt ? { serpCensusAt: prevCensusAt } : {})),
       };
       // Merge-aware (#923): write only s.id, not the whole in-memory
       // checkpoint — an overlapping run's stamps for other shows must survive.
@@ -3135,8 +3152,11 @@ async function main(argv = process.argv.slice(2)) {
       const earlierEvidence = earlierDatedCitation(r, s, { heldDates: loadDirFiles(s.id).map(d => d.publishDate) });
       if (earlierEvidence) console.log(`  📅 earlier-dated citation (${earlierEvidence}) — gap ingests must resolve a publish date`);
       for (const m of ingestable) {
-        const res = ingestMissingUrl(r.showId, m.url, m.knownOutletId, { requirePublishDate: gapIngestRequiresPublishDate(m, earlierEvidence), show: s, listing: (m.listingDate && !(earlierEvidence && m.listingSource !== 'show-score')) ? { date: m.listingDate, source: m.listingSource } : null });
-        perShowFetches++;
+        // BRO-7756: two mastheads carrying one article can both be missing; file it once.
+        const twin = sisterSiteCopyOf(m.url, r.ingestResults.filter(x => x.ok));
+        const twinSkip = twin && { ok: false, noop: true, expected: true, expectedReason: 'sister-site-copy', reason: `same article as ${twin}, ingested this run` };
+        const res = twinSkip || ingestMissingUrl(r.showId, m.url, m.knownOutletId, { requirePublishDate: gapIngestRequiresPublishDate(m, earlierEvidence), show: s, listing: (m.listingDate && !(earlierEvidence && m.listingSource !== 'show-score')) ? { date: m.listingDate, source: m.listingSource } : null });
+        if (!twinSkip) perShowFetches++;
         const outletId = m.knownOutletId || provisionalOutletIdFromHost(m.host);
         // conflict/conflictReason MUST be carried through: computeResidualCounts
         // and the ::error:: summary read this array, not `res`. Omitting them
@@ -3442,6 +3462,11 @@ async function main(argv = process.argv.slice(2)) {
       }
     }
   }
+
+  // BRO-7756: after ingest and recovery, date each remaining listed gap so the rollup
+  // alerts only on one a later audit still finds.
+  const gapStampIso = new Date().toISOString();
+  for (const r of results) if (r && r.showId) r.listedGapSince = listedGapSince(r, priorRowById.get(r.showId), r.computedAt || gapStampIso);
 
   // BRO-5655: row staleness, visible in the gap file. "afterRun" is the oldest
   // due row this run did not audit, i.e. what will still be stale next hour.
