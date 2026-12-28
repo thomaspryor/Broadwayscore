@@ -34,3 +34,13 @@ test('save and fetch paths clean, once, with a breadcrumb', () => {
   const locked = { ...d, _locked: true };
   assert.equal(sanitizeReviewRecord(locked), locked);
 });
+
+test('Windows-1252 codes become punctuation, not control characters', () => {
+  assert.equal(decode('wait&#151;what&#146;s &#x97;'), 'wait—what’s —');
+});
+
+test('a long run of spaces stays fast', () => {
+  const t0 = Date.now();
+  crumbs('a' + ' '.repeat(100000) + 'b');
+  assert.ok(Date.now() - t0 < 2000);
+});

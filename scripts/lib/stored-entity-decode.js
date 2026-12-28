@@ -17,15 +17,23 @@ const EXTRA = {
 };
 const EXTRA_RE = new RegExp(`&(${Object.keys(EXTRA).join('|')});`, 'g');
 
-const AKISMET_RE = /[ \t]*Δ?[ \t]*\/\*\s*<!\[CDATA\[\s*\*\/\s*document\.getElementById\(\s*["']ak_js_\d+["'][^<]{0,200}?\/\*\s*\]\]>\s*\*\//g;
-const GTAG_RE = /[ \t]*window\.dataLayer\s*=\s*window\.dataLayer\s*\|\|\s*\[\];?(?:\s*function gtag\(\)\s*\{\s*dataLayer\.push\(arguments\);?\s*\})?\s*gtag\(\s*['"]js['"],\s*new Date\(\)\s*\);?(?:\s*gtag\(\s*['"]config['"],\s*['"][\w-]+['"]\s*\);?)*/g;
+// "&#151;" is a Windows-1252 code that browsers show as a dash, not a control character.
+const CP1252 = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
+const C1_RE = /&#(?:(1[2-5]\d)|x([89][0-9a-f]));/gi;
+const fromCp1252 = (m, dec, hex) => {
+  const c = dec ? Number(dec) : parseInt(hex, 16);
+  return c >= 128 && c <= 159 ? CP1252[c - 128] : m;
+};
+
+const AKISMET_RE = /(?<![ \t])[ \t]*(?:Δ[ \t]*)?\/\*\s*<!\[CDATA\[\s*\*\/\s*document\.getElementById\(\s*["']ak_js_\d+["'][^<]{0,200}?\/\*\s*\]\]>\s*\*\//g;
+const GTAG_RE = /(?<![ \t])[ \t]*window\.dataLayer\s*=\s*window\.dataLayer\s*\|\|\s*\[\];?(?:\s*function gtag\(\)\s*\{\s*dataLayer\.push\(arguments\);?\s*\})?\s*gtag\(\s*['"]js['"],\s*new Date\(\)\s*\);?(?:\s*gtag\(\s*['"]config['"],\s*['"][\w-]+['"]\s*\);?)*/g;
 
 /** Entities decoded, repeating for double-escaped ones ("&amp;#8217;"). */
 function decodeStoredEntities(text) {
   if (typeof text !== 'string' || !text.includes('&')) return text;
   let out = text;
   for (let i = 0; i < 3; i++) {
-    const next = decodeHtmlEntities(out).replace(EXTRA_RE, (m, name) => EXTRA[name]);
+    const next = decodeHtmlEntities(out.replace(C1_RE, fromCp1252)).replace(EXTRA_RE, (m, name) => EXTRA[name]);
     if (next === out) break;
     out = next;
   }
