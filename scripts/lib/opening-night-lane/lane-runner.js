@@ -747,6 +747,15 @@ async function runLaneNight({
           // may only be queued): held against its original until that is live.
           if (entry) { manualByKey.delete(a.key); holdCopy(entry, takenKey, copyOf, row.criticName); }
         };
+        // BRO-10143: with no byline the critic|outlet keys below cannot see that this outlet already has a review (the
+        // site's copy under another URL form, or an earlier byline-less one, which publish would key the same and
+        // overwrite), or that a syndication partner's critic covers it. Publishing would count one review twice.
+        if (!row.criticName) {
+          const rival = [...onDiskRows.map((r) => ({ showId: show.id, ...r })), ...[...livePublished.values()].map((v) => v.row), ...pending.map((q) => q.row)]
+            .find((r) => r && r.showId === show.id && discovery.canonicalUrl(r.url) !== a.key
+              && (r.outletId === row.outletId || getSyndicationPrimaries(r.criticName, row.outletId, { show }).includes(r.outletId)));
+          if (rival) { seen.add(a.key); awaiting.delete(a.key); skipped.push({ key: a.key, reason: `no byline, and ${rival.outletId} already has a review that may be this one` }); if (entry) noteInbox(entry, 'already-in', 'this outlet already has a review of the show'); continue; }
+        }
         const onlyStub = (o) => { const rs = knownRows().filter((r) => r.outletId === o && criticKey(r.criticName) === criticKey(row.criticName)); return rs.length > 0 && rs.every(isStubRow); };
         const copyOf = getSyndicationPrimaries(row.criticName, row.outletId, { show }).find((o) => taken.has(`${criticKey(row.criticName)}|${o}`) && !onlyStub(o));
         if (copyOf) { skipAsCopy(copyOf); continue; }
@@ -843,10 +852,10 @@ async function runLaneNight({
         errors.push({ adapter: a.adapter, error: `${a.key}: ${String((e && e.message) || e).slice(0, 150)}` });
         if (e && e.permanent) {
           seen.add(a.key); awaiting.delete(a.key); failed.push({ key: a.key, reason: String(e.message).slice(0, 200) });
-          // BRO-10143: a card hold goes in the failure record too (fetch and score failures are already there), or the
-          // night's files show a review fetched and never scored with no reason.
-          if (e.cardHold) failures.appendFailure(ledgerDir, { show: show.id, night, reviewKey: a.key, stage: 'card', reason: e.message, attempt: e.cardHold, terminal: true, at: now() });
         } // else: retried next pass
+        // BRO-10143: a card hold goes in the failure record too (fetch and score failures are already there), or the
+        // night's files show a review fetched and never scored with no reason. Every attempt: the night can end first.
+        if (e && e.cardHold) failures.appendFailure(ledgerDir, { show: show.id, night, reviewKey: a.key, stage: 'card', reason: e.message, attempt: e.cardHold, terminal: e.permanent === true, at: now() });
         if (entry) {
           // A pass where inline-score only waited out its backoff made no attempt: it does not count as a try.
           const tries = (manualTries.get(gen(entry)) || 0) + (e && e.backoff ? 0 : 1);

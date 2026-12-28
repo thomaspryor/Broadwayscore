@@ -46,7 +46,8 @@ function readFailures(dir, show, night) {
 function unresolved(failures, scoredKeys = new Set()) {
   const last = new Map();
   for (const f of failures) last.set(f.reviewKey, f);
-  return [...last.values()].filter((f) => !scoredKeys.has(f.reviewKey));
+  // A terminal card hold can follow `scored` (held after scoring), so scoring does not resolve it.
+  return [...last.values()].filter((f) => (f.stage === 'card' && f.terminal) || !scoredKeys.has(f.reviewKey));
 }
 
 module.exports = { STAGES, failuresPath, appendFailure, readFailures, unresolved };

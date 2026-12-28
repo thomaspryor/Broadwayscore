@@ -143,10 +143,12 @@ function joinSyndicatedCopies(reviews, laneSkipped) {
   const { canonicalUrl } = require('./opening-night-lane/discovery');
   const out = [...reviews];
   for (const s of Array.isArray(laneSkipped) ? laneSkipped : []) {
-    const primary = (/^syndicated copy of the (\S+) review by /.exec(String((s && s.reason) || '')) || [])[1];
-    if (!primary) continue;
-    const site = out.find((r) => r.side === 'site-only' && canonicalUrl(r.url) === canonicalUrl(s.key));
-    const lanes = out.filter((r) => r.side === 'lane-only' && outletKey(r) === primary);
+    const [, primary, critic] = /^syndicated copy of the (\S+) review by (.+)$/.exec(String((s && s.reason) || '')) || [];
+    const key = primary && canonicalUrl(s.key);
+    if (!key) continue;
+    const site = out.find((r) => r.side === 'site-only' && canonicalUrl(r.url) === key);
+    // A lane row that names a different critic is a different review.
+    const lanes = out.filter((r) => r.side === 'lane-only' && outletKey(r) === primary && (!criticKey(r.critic) || criticKey(r.critic) === criticKey(critic)));
     if (!site || lanes.length !== 1) continue;
     Object.assign(lanes[0], { side: 'both', siteScore: site.siteScore ?? null, siteLiveAt: site.siteLiveAt || null, siteDate: site.siteDate || null, siteUrl: site.url, joinedBy: 'syndicated-copy' });
     out.splice(out.indexOf(site), 1);

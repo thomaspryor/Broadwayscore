@@ -18,7 +18,7 @@ const SHOW = { id: 'test-show-2026', title: 'Test Show', openingDate: NIGHT };
 const DAY = NIGHT.replace(/-/g, '/');
 const EXCERPT = 'Test Show returns in a sharp, funny production that lands every one of its family quarrels.';
 
-async function night({ url, outletId, fetched, passes = 6, excerpts = { bwwExcerpt: EXCERPT } }) {
+async function night({ url, outletId, fetched, passes = 6, excerpts = { bwwExcerpt: EXCERPT }, onDiskRows = [] }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10143-'));
   let doc = { reviews: [] };
   let t = Date.now();
@@ -31,7 +31,7 @@ async function night({ url, outletId, fetched, passes = 6, excerpts = { bwwExcer
   });
   try {
     const out = await runLaneNight({
-      show: SHOW, night: NIGHT, openingDate: NIGHT, ledgerDir: dir, dryRun: true, maxPasses: passes, passIntervalMs: 10 * 60 * 1000,
+      show: SHOW, night: NIGHT, openingDate: NIGHT, ledgerDir: dir, dryRun: true, onDiskRows, maxPasses: passes, passIntervalMs: 10 * 60 * 1000,
       adapters: [{ name: 'bww-roundup', kind: 'aggregator', phase: 'main', discover: async () => [{ url, outletId, source: 'aggregator', aggregatorCited: true, aggregatorDate: NIGHT, excerpts }] }],
       fetchText: async () => '',
       fetchReview: fetched ? async () => fetched : inline.fetchReview,
@@ -66,8 +66,7 @@ test('a row with page text and no byline is still held, and the hold is in the f
   const r = await night({ url, outletId: 'nytimes', fetched: { outlet: 'The New York Times', criticName: null, publishDate: NIGHT, fullText: 'A review with no byline anywhere in it. '.repeat(40) } });
   assert.equal(r.doc.reviews.length, 0);
   const held = r.failures.filter((f) => f.stage === 'card');
-  assert.equal(held.length, 1);
-  assert.equal(held[0].terminal, true);
+  assert.deepEqual(held.map((f) => f.terminal), [false, false, true]);
   assert.match(held[0].reason, /incomplete card \(no criticName\)/);
 });
 
@@ -90,3 +89,14 @@ test('grade: a skipped syndicated copy the site holds joins the lane primary (no
   const unrelated = gradeShadowReport({ ...rep, laneSkipped: [] });
   assert.equal(unrelated.checks.find((c) => c.name === 'falsePositives').value, 1);
 });
+
+for (const [name, onDisk] of [
+  ['the same outlet', { outletId: 'wsj', criticName: 'Charles Isherwood', url: 'https://www.wsj.com/arts-culture/theater/test-show-review-1' }],
+  ['two URL forms, byline-less on disk', { outletId: 'wsj', criticName: null, url: 'https://www.wsj.com/arts-culture/theater/test-show-review-2' }],
+]) {
+  test(`a byline-less excerpt row is not added beside ${name}`, async () => {
+    const r = await night({ url: 'https://www.wsj.com/articles/test-show-review-on-broadway-d27e51fe', outletId: 'wsj', onDiskRows: [onDisk] });
+    assert.equal(r.doc.reviews.length, 0);
+    assert.match(r.out.skipped[0].reason, /already has a review/);
+  });
+}
