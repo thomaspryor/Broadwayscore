@@ -154,5 +154,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-28T11:38:49.534Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10128-split-votes",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10128-split-votes",
+    "description": "land.yml did not land land/bro-10128-split-votes: the unit-tests-node gate went red at 69406b6581. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52285865864",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10128-split-votes"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "69406b6581caa8dfebb01b1def2937a64b24943c"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52285865864"
+      }
+    ],
+    "queuedAt": "2026-12-28T11:52:24.602Z"
   }
 ]
