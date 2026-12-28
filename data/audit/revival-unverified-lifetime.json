@@ -1,13 +1,10 @@
 {
-  "updatedAt": "2026-12-27T08:49:21.014Z",
-  "scanned": 5879,
-  "showsWithViolations": 13,
-  "totalViolations": 13,
-  "newSinceLastRun": 2,
-  "newViolationKeys": [
-    "rent-san-regional-2026",
-    "the-kings-speech-uk-tour-regional-2026"
-  ],
+  "updatedAt": "2026-12-28T09:48:15.425Z",
+  "scanned": 6124,
+  "showsWithViolations": 12,
+  "totalViolations": 12,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -17,7 +14,6 @@
   "violationKeys": [
     "book-of-mormon-2011",
     "galileo-2026",
-    "the-lives-of-others-west-end-2026",
     "matthew-bournes-cinderella-off-west-end-2026",
     "annie-regional-2026-drury-lane-oakbrook",
     "a-midsummer-nights-dream-jentes-regional-2026",
@@ -51,18 +47,6 @@
         {
           "titleMatch": false,
           "mentionCount": 7
-        }
-      ]
-    },
-    {
-      "showId": "the-lives-of-others-west-end-2026",
-      "title": "The Lives of Others",
-      "openingDate": "2026-10-29",
-      "message": "the-lives-of-others-west-end-2026 review text mentions \"revival\" 6x but isRevival is not true — verify and set isRevival if this is a revival",
-      "violations": [
-        {
-          "titleMatch": false,
-          "mentionCount": 6
         }
       ]
     },
@@ -105,7 +89,7 @@
     {
       "showId": "a-clockwork-orange-a-play-with-music-regional-2026",
       "title": "A Clockwork Orange: A Play with Music",
-      "openingDate": "2026-11-22",
+      "openingDate": "2026-11-21",
       "message": "a-clockwork-orange-a-play-with-music-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
