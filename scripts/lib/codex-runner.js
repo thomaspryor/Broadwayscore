@@ -343,7 +343,38 @@ function lintWorkflowsGateEnv(base, env = process.env) {
   // Kill switch, as in land-local-check.js: LAND_LIVE_DATA_LANE_ARMED=0 in the runner's env (the
   // sandbox does not inherit it, so it is read here) drops the step back to advisory.
   const armed = typeof env.LAND_LIVE_DATA_LANE_ARMED === 'string' ? env.LAND_LIVE_DATA_LANE_ARMED : '1';
-  return { GAUNTLET_GATES: 'lint-workflows', LAND_BASE: base, LAND_LIVE_DATA_LANE_ARMED: armed };
+  const gate = { GAUNTLET_GATES: 'lint-workflows', LAND_BASE: base, LAND_LIVE_DATA_LANE_ARMED: armed };
+  // Only SB.run receives this PATH, on both branch and baseline. Never set
+  // process.env.PATH. The slot has a separate uid and cannot modify this pair.
+  const dir = env.CODEX_LINT_TOOLS;
+  if (env.CI !== 'true' || env.GITHUB_ACTIONS !== 'true' || typeof env.PATH !== 'string' ||
+      !env.PATH || typeof dir !== 'string' || !/^\/tmp\/bsc-lint\.[0-9a-f]{24}$/.test(dir)) return gate;
+  try {
+    const fs = require('node:fs');
+    const uid = process.getuid();
+    const group = fs.lstatSync(dir);
+    if (!group.isDirectory() || group.uid !== uid || (group.mode & 0o7777) !== 0o755 ||
+        fs.readdirSync(dir).sort().join(',') !== 'actionlint,gitleaks') return gate;
+    // Check the same pins as codex-runner.yml on the opened files, not
+    // just their names or metadata. Do not block on an unexpected pipe.
+    const { createHash } = require('node:crypto');
+    const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
+    if (O_NOFOLLOW == null || O_NONBLOCK == null) return gate;
+    for (const [tool, length, digest] of [
+      ['actionlint', 5132440, '9f7dedb4e23f89f2922073d1a6720405b7b520d4f5832ebb96f0d55a2958886c'],
+      ['gitleaks', 7331992, '50b742abd7daad8bbddb6301f3017efb680632d9a5b3b4d8f137b3aac250e359'],
+    ]) {
+      const fd = fs.openSync(dir + '/' + tool, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+      try {
+        const file = fs.fstatSync(fd);
+        if (!file.isFile() || file.nlink !== 1 || file.uid !== uid ||
+            (file.mode & 0o7777) !== 0o555 || file.size !== length) return gate;
+        if (createHash('sha256').update(fs.readFileSync(fd)).digest('hex') !== digest) return gate;
+      } finally { fs.closeSync(fd); }
+    }
+    gate.PATH = dir + ':' + env.PATH;
+  } catch { /* No staged pair. The normal audit still runs and reports absent tools. */ }
+  return gate;
 }
 
 /**

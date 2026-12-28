@@ -62,6 +62,75 @@ jobs:
           filter: blob:none
           persist-credentials: false
 
+      - name: Prepare pinned tools for the isolated workflow check
+        id: lint_tools
+        continue-on-error: true
+        run: |
+          timeout 55s python3 -I - <<'PY'
+          # BRO-9925. Pinned to the two versions installed by land.yml. On a bump, check
+          # the release checksums, inspect the archives and verify both member hashes.
+          import hashlib, io, os, pathlib, secrets, shutil, tarfile, urllib.parse, urllib.request
+
+          pins = [
+              # project, tag, archive, file, archive bytes, entries, binary bytes, archive and binary digests
+              ("rhysd/actionlint", "v1.7.7", "actionlint_1.7.7_linux_amd64.tar.gz", "actionlint", 2080472, 11, 5132440,
+               "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757",
+               "9f7dedb4e23f89f2922073d1a6720405b7b520d4f5832ebb96f0d55a2958886c"),
+              ("gitleaks/gitleaks", "v8.21.2", "gitleaks_8.21.2_linux_x64.tar.gz", "gitleaks", 3039336, 3, 7331992,
+               "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba",
+               "50b742abd7daad8bbddb6301f3017efb680632d9a5b3b4d8f137b3aac250e359"),
+          ]
+
+          class ReleaseOnly(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  url = urllib.parse.urlsplit(newurl)
+                  if (url.scheme, url.netloc) != ("https", "release-assets.githubusercontent.com"):
+                      raise ValueError("unexpected redirect")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          def checked(data, size, digest):
+              if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                  raise ValueError("release mismatch")
+              return data
+
+          def prepare():
+              opener = urllib.request.build_opener(ReleaseOnly())
+              files = {}
+              for repo, tag, asset, name, size, count, length, archive_sum, binary_sum in pins:
+                  url = f"https://github.com/{repo}/releases/download/{tag}/{asset}"
+                  with opener.open(url, timeout=12) as response:
+                      blob = checked(response.read(size + 1), size, archive_sum)
+                  with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
+                      members = tar.getmembers()
+                      matches = [m for m in members if m.name == name]
+                      if len(members) != count or len(matches) != 1 or not matches[0].isfile() or matches[0].size != length:
+                          raise ValueError("unexpected archive")
+                      # Read bytes, never unpack a path supplied by an archive.
+                      files[name] = checked(tar.extractfile(matches[0]).read(length + 1), length, binary_sum)
+
+              # A separate uid runs the audit. Never run either binary here or add
+              # anything to the runner's PATH. Publish only after both checks pass.
+              folder = pathlib.Path("/tmp") / ("bsc-lint." + secrets.token_hex(12))
+              folder.mkdir(mode=0o700)
+              try:
+                  for name, data in files.items():
+                      with (folder / name).open("xb") as out:
+                          out.write(data)
+                          os.fchmod(out.fileno(), 0o555)
+                  folder.chmod(0o755)
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                      print(f"dir={folder}", file=output)
+              except Exception:
+                  shutil.rmtree(folder, ignore_errors=True)
+                  raise
+
+          try:
+              prepare()
+              print("Both pinned tools prepared for the sandboxed workflow audit.")
+          except Exception:
+              print("::warning::Workflow tools unavailable. Running the usual checks without the extra tools.")
+          PY
+
       - name: Checkout core data
         uses: ./.github/actions/checkout-core-data
         with:
@@ -105,6 +174,7 @@ jobs:
 
       - name: Run Codex card runner
         env:
+          CODEX_LINT_TOOLS: ${{ steps.lint_tools.outputs.dir }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           # BRO-9569: read keys for the per-exec look-up server (scripts/codex/lookup-server.js) so
           # `lookup.js posthog|sentry` answers here instead of UNAVAILABLE. Codex's own shell never

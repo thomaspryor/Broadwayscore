@@ -935,12 +935,9 @@ function landFailuresWith(D, gauntlet) {
   // dirty-tree guard throws its verdict away.
   cleanTree(WT);
   provideData(WT);
-  // actionlint is not installed in the cloud or on this job: its exit-127 failure is the same
-  // on main, so it alone is no reason to spend another lint-workflows run on the base.
-  const onlyMissingActionlint = (b) => b.gate === 'lint-workflows' && sh('actionlint', ['--version'], { timeoutMs: 30_000 }).code !== 0
-    && [...D.parseGateFailures(b.gate, branch.get(b.gate).text, WT).values()].every((f) => f.name === 'actionlint')
-    && D.parseGateFailures(b.gate, branch.get(b.gate).text, WT).size > 0;
-  let red = batches.filter((b) => branch.get(b.gate).exit !== 0 && !onlyMissingActionlint(b));
+  // The audit runs with its own PATH. A missing host tool says nothing about
+  // failures or crashes in the sandbox. Compare every failed batch as usual.
+  let red = batches.filter((b) => branch.get(b.gate).exit !== 0);
   // BRO-7134: the base side runs only the failing files, alone. Judged against the full batch,
   // a test that fails only under batch load (a 300 s timeout, a race) passed alone on base and
   // read as "new", rejecting good work. So re-run those files alone on the branch too and judge
