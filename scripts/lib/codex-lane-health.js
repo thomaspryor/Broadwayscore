@@ -50,11 +50,9 @@ const FLOORS = Object.freeze({
   repeatRejectMinCards: 3,
   repeatRejectFreshH: 6,      // the newest such note must be this recent, so the alarm clears after a fix
   repeatRejectMaxOpenCards: 3, // the alarm keeps at most this many cards of this class open at once, most cards first
-  // Before this time it is reported as a fact only: a change that fixes the check in question must
-  // let that check's last pre-fix notes age out before the alarm may file a card. BRO-10027 set it
-  // for its two checks (Dec 28); BRO-10173 moved it for the teardown-retries rule it added to the
-  // runner prompt in the same change that armed this class.
-  repeatRejectLiveFromMs: Date.parse('2026-12-29T12:00:00Z'),
+  // Before this time it is reported as a fact only: the two checks behind BRO-10027 were fixed in
+  // the same change, and their last pre-fix notes must age out before the alarm may file a card.
+  repeatRejectLiveFromMs: Date.parse('2026-12-28T00:00:00Z'),
 });
 
 // "Stopped early" reasons that mean the lane cannot work (lock, disk, Done gate, REJECT streak, crash, limit).
@@ -99,9 +97,17 @@ function conditionSourceReadable(key, { unknown = [], handBacksReadable = false 
  * hand-back notes whatever the flag: a repeat-rejection card must not verify on notes nobody read.
  * repeatOnly (BRO-10173, a repeat-rejection card's own VERIFY): only that class and its one
  * source count, so a fixed check verifies while a watch-only class is breached for other reasons.
+ * It reads repeatOpen (codexLaneHealth: checks still at the card count inside the window, however
+ * old their newest note), not the breaches: a check that merely went quiet for a few hours has
+ * not been shown fixed. repeatCheck (a slug) narrows it to one card's own check, so check A's
+ * card verifies while check B is still refusing cards.
  */
-function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false, repeatOnly = false } = {}) {
-  if (repeatOnly) return confirmed.some(isRepeatRejection) || !handBacksReadable ? 1 : 0;
+function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false, repeatOnly = false, repeatOpen = [], repeatCheck = null } = {}) {
+  if (repeatOnly) {
+    if (!handBacksReadable) return 1;
+    if (repeatCheck) return repeatOpen.includes(repeatCheck) ? 1 : 0;
+    return confirmed.some(isRepeatRejection) || repeatOpen.length ? 1 : 0;
+  }
   return confirmed.length || !handBacksReadable || (unknown.length && !unknownOk) ? 1 : 0;
 }
 
@@ -132,7 +138,9 @@ const isArmedClass = (cls) => ARMED_CLASSES.some((p) => String(cls || '').starts
 /**
  * PURE. What one alarm run may do: 'shadow' (report only), 'armed' (file ARMED_CLASSES, resolve
  * any open lane card), 'all' (file every class), 'resolve-only' (file nothing, still close cards
- * whose check went quiet, so an off switch never strands an open card).
+ * whose check went quiet, so an off switch never strands an open card), 'all-but-armed' (the
+ * every-class variable is on and the armed classes are switched off: the off switch always wins
+ * on a scheduled run; only a person's explicit alert run overrides it).
  * A bare run (no flag) is always shadow: only the scheduled job (--armed) and an explicit --alert
  * can file. env: the job passes repo variables CODEX_LANE_ALARM_LIVE (every class),
  * CODEX_LANE_REPEAT_ALARM_DISABLED (the off switch for the armed classes, settable from a cloud
@@ -141,8 +149,10 @@ const isArmedClass = (cls) => ARMED_CLASSES.some((p) => String(cls || '').starts
 function alarmMode({ armed = false, alert = false, env = {} } = {}) {
   if (alert) return 'all';
   if (!armed) return 'shadow';
-  if (env.CODEX_LANE_ALARM_LIVE === 'true' || env.CODEX_LANE_ALARM_INPUT_ALERT === 'true') return 'all';
-  return env.CODEX_LANE_REPEAT_ALARM_DISABLED === 'true' ? 'resolve-only' : 'armed';
+  if (env.CODEX_LANE_ALARM_INPUT_ALERT === 'true') return 'all';
+  const off = env.CODEX_LANE_REPEAT_ALARM_DISABLED === 'true';
+  if (env.CODEX_LANE_ALARM_LIVE === 'true') return off ? 'all-but-armed' : 'all';
+  return off ? 'resolve-only' : 'armed';
 }
 
 /**
@@ -159,7 +169,9 @@ function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}
   const keyOf = (b) => `${keyPrefix}${b.lane}:${b.cls}`;
   const isOpen = (key) => !!conditions[key] && conditions[key].status === 'open';
   const toResolve = Object.keys(conditions).filter((key) => key.startsWith(keyPrefix) && isOpen(key) && !liveKeys.has(key) && sourceReadable(key));
-  const fileable = mode === 'all' ? [...confirmed] : mode === 'armed' ? confirmed.filter((b) => isArmedClass(b.cls)) : [];
+  const fileable = mode === 'all' ? [...confirmed]
+    : mode === 'armed' ? confirmed.filter((b) => isArmedClass(b.cls))
+      : mode === 'all-but-armed' ? confirmed.filter((b) => !isArmedClass(b.cls)) : [];
   const openRepeats = Object.keys(conditions).filter((k) => k.startsWith(keyPrefix) && k.includes(`:${REPEAT_REJECTION}`) && isOpen(k)).length;
   const toFile = repeatRejectionCardCap(fileable, (b) => isOpen(keyOf(b)), openRepeats);
   return { toResolve, toFile, watchOnly: confirmed.filter((b) => !fileable.includes(b)), deferred: fileable.length - toFile.length };
@@ -185,11 +197,12 @@ function checkSlug(name) {
 }
 
 /**
- * PURE. What one hand-back name counts under. A failing test is counted by its FILE
- * ("tests/unit/x.test.mjs::a" and "::b" are one check): on Dec 28 2026 one guard file refused
- * three cards through two of its tests, which as two checks is two cards and two fix workers for
- * one cause (BRO-10173). A gate's findings ("lint-workflows::live-data-lane") stay separate: one
- * gate holds many unrelated rules.
+ * PURE. Which check a hand-back name is filed under. Tests of one FILE share a card
+ * ("tests/unit/x.test.mjs::a" and "::b"): on Dec 28 2026 one guard file refused three cards
+ * through two of its tests, which as two checks is two cards and two fix workers for one cause
+ * (BRO-10173). Each test must still reach the card count on its own (repeatRejections): three
+ * cards failing three unrelated tests of one big file are not one check. A gate's findings
+ * ("lint-workflows::live-data-lane") stay separate: one gate holds many unrelated rules.
  */
 const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 function checkGroup(name) {
@@ -202,22 +215,31 @@ function checkGroup(name) {
  * BRO-10027. PURE. Checks that turned back several different cards inside the window, newest note
  * recent enough. handBacks: [{ ms, card, names }] (names from codex-runner.js landFailureNames).
  * -> [{ name, slug, cards: [ids], newestMs, names: [full names] }], most cards first; name is the
- * check's group (checkGroup). Every one is a breach: the cap on cards is the alarm's
- * (repeatRejectionCardCap), so a filed card is never closed by a busier check.
+ * check's group (checkGroup), names the tests in it that each reached the card count. Every one
+ * is a breach: the cap on cards is the alarm's (repeatRejectionCardCap), so a filed card is never
+ * closed by a busier check. fresh:false drops the newest-note age test: what is still counting
+ * inside the window, which is what keeps a filed card open and its VERIFY red.
  */
-function repeatRejections({ nowMs, handBacks, floors = FLOORS }) {
+function repeatRejections({ nowMs, handBacks, floors = FLOORS, fresh = true }) {
   const by = new Map();
   for (const h of handBacks || []) {
     if (!h || !Number.isFinite(h.ms) || h.ms > nowMs || nowMs - h.ms > floors.repeatRejectWindowH * HOUR) continue;
-    for (const full of new Set(h.names || [])) {
-      const name = checkGroup(full);
-      const e = by.get(name) || { name, cards: new Set(), newestMs: -Infinity, names: new Set() };
-      e.cards.add(h.card); e.newestMs = Math.max(e.newestMs, h.ms); e.names.add(String(full));
-      by.set(name, e);
+    for (const full of new Set((h.names || []).map(String))) {
+      const e = by.get(full) || { cards: new Set(), newestMs: -Infinity };
+      e.cards.add(h.card); e.newestMs = Math.max(e.newestMs, h.ms);
+      by.set(full, e);
     }
   }
-  return [...by.values()]
-    .filter((e) => e.cards.size >= floors.repeatRejectMinCards && nowMs - e.newestMs <= floors.repeatRejectFreshH * HOUR)
+  const groups = new Map();
+  for (const [full, e] of by) {
+    if (e.cards.size < floors.repeatRejectMinCards || (fresh && nowMs - e.newestMs > floors.repeatRejectFreshH * HOUR)) continue;
+    const name = checkGroup(full);
+    const g = groups.get(name) || { name, cards: new Set(), newestMs: -Infinity, names: new Set() };
+    for (const c of e.cards) g.cards.add(c);
+    g.newestMs = Math.max(g.newestMs, e.newestMs); g.names.add(full);
+    groups.set(name, g);
+  }
+  return [...groups.values()]
     .sort((a, b) => b.cards.size - a.cards.size || b.newestMs - a.newestMs || (a.name < b.name ? -1 : 1))
     .map((e) => ({ name: e.name, slug: checkSlug(e.name), cards: [...e.cards].sort(), newestMs: e.newestMs, names: [...e.names].sort() }));
 }
@@ -367,9 +389,12 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
 
   // Advisory source: not passed (the backtest) is skipped, unreadable is a fact. It never makes
   // health "unknown", because that would stop every other condition from resolving.
+  // Slugs of the checks still at the card count inside the window, however old their newest note.
+  let repeatOpen = [];
   if (handBacks === null) facts.repeatRejections = 'hand-back notes unreadable';
   else if (handBacks !== undefined) {
     const repeats = repeatRejections({ nowMs, handBacks, floors });
+    repeatOpen = repeatRejections({ nowMs, handBacks, floors, fresh: false }).map((r) => r.slug);
     facts.repeatRejections = repeats.slice(0, 10).map((r) => `${r.cards.length} cards: ${r.name.slice(0, 100)}`);
     if (nowMs >= floors.repeatRejectLiveFromMs) {
       for (const r of repeats) {
@@ -385,7 +410,7 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
     if (lockAgeH > floors.lockStaleH) breach('cloud', 'lock-stale', `the runner lock stamp is ${lockAgeH.toFixed(1)}h old (a run ends within ~5h)`);
   }
 
-  return { status: breaches.length ? 'breach' : (unknown.length ? 'unknown' : 'pass'), breaches, unknown, facts };
+  return { status: breaches.length ? 'breach' : (unknown.length ? 'unknown' : 'pass'), breaches, unknown, facts, repeatOpen };
 }
 
 /**
