@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T03:21:49.468Z",
+  "generatedAt": "2026-12-28T03:42:32.499Z",
   "windowDays": 1095,
   "targets": 10,
   "auditedThisRun": 10,
@@ -8,7 +8,7 @@
   "retentionDays": 395,
   "counts": {
     "withGap": 735,
-    "missingCurrentRun": 1960,
+    "missingCurrentRun": 1959,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 901,
     "totalRecoverable": 44,
@@ -37188,7 +37188,7 @@
           "host": "bachtrack.com",
           "outletId": "bachtrack",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -37196,7 +37196,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Article extraction returned 193 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "reason": null
         },
         {
           "url": "https://twi-ny.com/adaku-part-2-she-shivers-with-it-sweat-variant-bam",
@@ -37211,7 +37211,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.villagevoice.com/review-adaku-part-1-the-road-opens-brings-africa-to-the-stage-at-bams-next-wave-festival/",
@@ -37230,6 +37230,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -37298,7 +37299,7 @@
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-14T03:42:31.698Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "adia-and-clora-snatch-joy-regional-2026",
@@ -97250,7 +97251,7 @@
         "liveCount": 5,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "born-with-teeth-west-end-2025",
@@ -151298,7 +151299,7 @@
         "liveCount": 5,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "death-comes-to-pemberley-uk-tour-regional-2025",
@@ -160895,7 +160896,7 @@
         "liveCount": 9,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -172460,7 +172461,7 @@
         "liveCount": 20,
         "candidateCount": 22
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "electrapersona-west-end-2026",
@@ -216888,7 +216889,10 @@
           "url": "https://nitelifeexchange.com/the-world-premiere-of-going-bacharach-the-songs-of-an-icon-plays-from-thursday-january-8-sunday-february-15-at-the-marjorie-s-deane-little-theater/",
           "host": "nitelifeexchange.com",
           "knownOutletId": "nitelifeexchange-com",
+          "publishDate": "2026-01-04",
           "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "pending-file-date:2026-01-04",
           "sources": [
             {
               "source": "serp-census",
@@ -216981,6 +216985,13 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
+          "url": "https://nitelifeexchange.com/the-world-premiere-of-going-bacharach-the-songs-of-an-icon-plays-from-thursday-january-8-sunday-february-15-at-the-marjorie-s-deane-little-theater/",
+          "host": "nitelifeexchange.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://artsnewsnow.com/arts_news/acclaimed-musical-revue-going-bacharach-the-songs-of-an-icon-returns-to-nyc/",
           "host": "artsnewsnow.com",
           "priorRun": false,
@@ -216988,35 +216999,12 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://nitelifeexchange.com/the-world-premiere-of-going-bacharach-the-songs-of-an-icon-plays-from-thursday-january-8-sunday-february-15-at-the-marjorie-s-deane-little-theater/",
-          "host": "nitelifeexchange.com",
-          "outletId": "nitelifeexchange-com",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "prior-production-quarantined",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "going-bacharach-the-songs-of-an-icon-return-off-broadway-2026: https://nitelifeexchange.com/the-world-premiere-of-going-bacharach-the-songs-of-an-icon-plays-from-thursday-january-8-sunday-february-15-at-the-marjorie-s-deane-little-theater/ dated 2026-01-04 predates this run; quarantined to _pending/ as the earlier production's review. Expected, no action needed."
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "nitelifeexchange-com",
-            "outlet": "nitelifeexchange-com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://nitelifeexchange.com/the-world-premiere-of-going-bacharach-the-songs-of-an-icon-plays-from-thursday-january-8-sunday-february-15-at-the-marjorie-s-deane-little-theater/"
-          },
           {
             "outletId": "artsnewsnow.com",
             "outlet": "artsnewsnow.com",
@@ -217071,13 +217059,6 @@
             "firstSeenAt": "2026-10-04T19:06:54.776Z"
           },
           {
-            "url": "https://nitelifeexchange.com/the-world-premiere-of-going-bacharach-the-songs-of-an-icon-plays-from-thursday-january-8-sunday-february-15-at-the-marjorie-s-deane-little-theater/",
-            "outletId": "nitelifeexchange-com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-04T19:06:54.776Z"
-          },
-          {
             "url": "https://artsnewsnow.com/arts_news/acclaimed-musical-revue-going-bacharach-the-songs-of-an-icon-returns-to-nyc/",
             "outletId": "artsnewsnow.com",
             "state": "GAP",
@@ -217095,9 +217076,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 6,
-        "candidateCount": 9
+        "candidateCount": 8
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "golden-boy-off-west-end-2026",
@@ -226855,7 +226836,7 @@
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "hairspray-san-regional-2026",
@@ -385762,14 +385743,11 @@
     {
       "showId": "nina-off-west-end-2026",
       "title": "Nina",
-      "openingDate": "2026-10-12",
+      "openingDate": "2026-10-08",
       "status": "closed",
       "category": "off-west-end",
-      "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-FOOL-FOR-LOVE-with-Nina-Arianda-and-Sam-Rockwell-20140728"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "http://www.nytimes.com/2014/07/29/theater/nina-arianda-and-sam-rockwell-star-in-fool-for-love.html",
         "https://www.britishtheatreguide.info/reviews/nina-battersea-arts-26117",
         "https://everything-theatre.co.uk/2026/10/review-nina-battersea-arts-centre/",
         "https://www.londontheatre1.com/reviews/nina-battersea-arts-centre-review/",
@@ -385787,21 +385765,7 @@
       "dirFiles": 25,
       "dirClean": 12,
       "inReviewsJson": 12,
-      "missing": [
-        {
-          "url": "http://www.nytimes.com/2014/07/29/theater/nina-arianda-and-sam-rockwell-star-in-fool-for-love.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FOOL-FOR-LOVE-with-Nina-Arianda-and-Sam-Rockwell-20140728"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [
         {
@@ -385841,35 +385805,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 267,
-        "byReason": {
-          "non-review-host": 27,
-          "aggregator-internal-nav": 203,
-          "not-http-url": 30,
-          "aggregator-section-root": 4,
-          "roundup-page": 3
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-FOOL-FOR-LOVE-with-Nina-Arianda-and-Sam-Rockwell-20140728",
-          "publishDate": "2014-07-28"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "http://www.nytimes.com/2014/07/29/theater/nina-arianda-and-sam-rockwell-star-in-fool-for-love.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -385968,7 +385910,7 @@
         "liveCount": 12,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-14T03:42:31.698Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "nine-night-off-west-end-2026",
@@ -414001,7 +413943,7 @@
         "liveCount": 12,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "parcel-from-america-off-broadway-2026",
@@ -482984,8 +482926,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -483253,7 +483194,7 @@
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "stiletto-off-west-end-2025",
@@ -502329,7 +502270,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "that-parenting-musical-off-broadway-2024",
@@ -593833,7 +593774,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-28T03:21:49.468Z"
+      "computedAt": "2026-12-28T03:42:32.499Z"
     },
     {
       "showId": "the-secret-diary-of-mrs-santa-off-broadway-2026",
@@ -668613,11 +668554,11 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T03:21:49.467Z",
+    "at": "2026-12-28T03:42:32.499Z",
     "reserveEvery": 4,
     "reservedAttempted": [
       "going-bacharach-the-songs-of-an-icon-return-off-broadway-2026",
-      "stick-man-off-west-end-2026"
+      "boop-tour-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
@@ -668627,7 +668568,7 @@
     "oldestDueRowAtStart": {
       "showId": "going-bacharach-the-songs-of-an-icon-return-off-broadway-2026",
       "computedAt": "2026-12-14T02:38:31.586Z",
-      "ageHours": 336.6
+      "ageHours": 336.9
     },
     "oldestDueRowAfterRun": null
   }

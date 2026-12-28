@@ -1,13 +1,39 @@
 {
-  "generatedAt": "2026-12-28T03:24:11.922Z",
+  "generatedAt": "2026-12-28T03:45:16.020Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 354,
-  "clean": 354,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 353,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "tituba-regional-2026",
+      "title": "Tituba",
+      "openingDate": "2026-12-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "6 scored outlet(s) absent from the deployed payload: buzznews, chicago-theatre-review, letsplaytheatricalreview, peopleandplaces, stageandcinema, third-coast-review"
+        }
+      ],
+      "missingFromProd": [
+        "buzznews",
+        "chicago-theatre-review",
+        "letsplaytheatricalreview",
+        "peopleandplaces",
+        "stageandcinema",
+        "third-coast-review"
+      ],
+      "localCount": 13,
+      "deployedCount": 7,
+      "firstDefectAt": "2026-12-28T03:45:11.148Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
