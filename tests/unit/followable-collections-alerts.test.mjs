@@ -14,7 +14,7 @@ const input = {
 };
 
 test('followable identifiers join fresh memberships to events without replaying them', () => {
-  const membership = buildFollowMembership(input);
+  const membership = { ...buildFollowMembership(input), honors: { 'new-show-2027': { nyt: '2026-12-20', own: 1 } } };
   const keys = ['tag:nyt-pick', 'theater:b-palace', 'person:jane-star'];
   for (const key of keys) assert.equal(isFollowKey(key), true, key);
   const first = planFollowEvents({ existingPairs: [], membership, now });

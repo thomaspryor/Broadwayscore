@@ -22,7 +22,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const { planFollowEvents, validateMembership, SCHEMA_VERSION, BASELINE_SHOW, isMarkerShow } = require('./lib/follow-membership');
 const { planCriticEvents } = require('./lib/follow-critics');
-const { loadOldShowIds } = require('./lib/show-renames');
+const { loadOldShowIds, mergeOldIds } = require('./lib/show-renames');
 
 const PAGE = 1000;
 const INSERT_BATCH = 1000;
@@ -116,7 +116,7 @@ async function main() {
   const existingSiteShows = [...existing].filter(p => p.startsWith('site|') && !isMarkerShow(p.slice('site|'.length))).length;
   const invalid = validateMembership(membership, { existingSiteShows });
   if (invalid) throw new Error(`follow-membership.json looks incomplete: ${invalid}; not recording events`);
-  const oldIds = loadOldShowIds();
+  const oldIds = mergeOldIds(loadOldShowIds(), membership.oldIds);
   const plan = planFollowEvents({ existingPairs: existing, membership, oldIds });
   // Critics are planned apart, so a brake on one never silences the other.
   const critic = planCriticEvents({ existingPairs: existing, reviews: membership.reviews, oldIds });

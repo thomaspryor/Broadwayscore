@@ -43,6 +43,30 @@ function oldShowIds(redirects, feedShows) {
 }
 
 /**
+ * The same from shows.json `aliases`, for follow-membership.json: built with the member
+ * lists, so the file never lists a renamed show without its old id.
+ *
+ * @param {Array<{id:string,aliases?:string[]}>} shows
+ * @returns {Record<string,string[]>}
+ */
+function oldIdsFromAliases(shows) {
+  const live = new Set((shows || []).map(s => s.id));
+  const out = {};
+  for (const s of shows || []) {
+    const old = (Array.isArray(s.aliases) ? s.aliases : []).filter(a => /-\d{4}$/.test(a) && !live.has(a));
+    if (old.length) out[s.id] = old;
+  }
+  return out;
+}
+
+/** Two old-id lists joined. */
+function mergeOldIds(map, record) {
+  const out = new Map(map);
+  for (const [id, old] of Object.entries(record || {})) out.set(id, [...new Set([...(out.get(id) || []), ...old])]);
+  return out;
+}
+
+/**
  * oldShowIds from the files in this checkout. Throws when either is missing or yields
  * nothing: a writer that cannot see renames must not decide what is news.
  */
@@ -52,4 +76,4 @@ function loadOldShowIds({ redirectsFile = REDIRECTS_FILE, feedFile = FEED_FILE }
   return map;
 }
 
-module.exports = { oldShowIds, loadOldShowIds };
+module.exports = { oldShowIds, loadOldShowIds, oldIdsFromAliases, mergeOldIds };

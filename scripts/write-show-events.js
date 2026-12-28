@@ -87,7 +87,7 @@ async function main() {
   const db = rest(base, key);
   const shows = loadFeedShows(feedPath);
   const existing = await db.existing();
-  const plan = planShowEvents({ shows, existing, oldIds: loadOldShowIds() });
+  const plan = planShowEvents({ shows, existing, oldIds: loadOldShowIds({ feedFile: feedPath }) });
 
   if (plan.abort) throw new Error(`refusing to write: ${plan.abort}`);
 

@@ -287,14 +287,22 @@ test('honors: a returning run wearing its first run\'s pick or gold is quiet; on
     if (facts) m.honors = buildHonorFacts(m, facts); else delete m.honors;
     return planFollowEvents({ existingPairs: before, membership: m, now: NOW });
   };
-  const own = n => Array.from({ length: n }, () => ({ showId: 'back-again-2026', outletId: 'x', publishDate: '2026-12-16' }));
-  const nyt = o => ({ showId: 'back-again-2026', outletId: 'nytimes', ...o });
+  const own = (n, publishDate = '2026-12-16') => Array.from({ length: n }, () => ({ showId: 'back-again-2026', outletId: 'x', publishDate }));
+  const nyt = o => ({ showId: 'back-again-2026', outletId: 'nytimes', designation: 'Critics_Pick', publishDate: '2026-12-16', ...o });
   const carried = { inheritedFromShowId: 'back-again-off-broadway-2025' };
-  assert.deepEqual(news(run([nyt({ publishDate: '2026-09-30', ...carried }), ...own(2)])), []);
-  assert.deepEqual(news(run([nyt({ publishDate: '2026-12-16' }), ...own(GOLD_MIN_REVIEWS)])), ['tag:critical-gold|back-again-2026', 'tag:nyt-pick|back-again-2026']);
-  // A pick with no date cannot be shown to be new.
-  assert.deepEqual(news(run([nyt({ publishDate: null })])), []);
-  const waiting = run(null);
-  assert.equal(waiting.rows.some(r => r.key.startsWith('tag:nyt') || r.key.startsWith('tag:critical')), false, 'left unrecorded, so a later run can still alert');
-  assert.match(waiting.warnings.join(), /honor facts/);
+  const honorRows = plan => plan.rows.filter(r => /^tag:(nyt|critical)/.test(r.key)).length;
+  // Quiet, and left unrecorded so it can still alert once this run earns it.
+  for (const facts of [
+    [nyt({ publishDate: '2026-09-30', ...carried }), ...own(2)],
+    [nyt(carried), ...own(GOLD_MIN_REVIEWS - 1)],
+    [nyt({ publishDate: '2026-09-30' }), nyt({ designation: null }), ...own(5), ...own(GOLD_MIN_REVIEWS, '2026-09-30')],
+    [nyt({ publishDate: null })],
+    [],
+    null,
+  ]) {
+    assert.deepEqual(news(run(facts)), []);
+    assert.equal(honorRows(run(facts)), 0);
+  }
+  assert.deepEqual(news(run([nyt(), ...own(GOLD_MIN_REVIEWS)])), ['tag:critical-gold|back-again-2026', 'tag:nyt-pick|back-again-2026']);
+  assert.match(run(null).warnings.join(), /honor facts/);
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { oldShowIds, loadOldShowIds } = require('./show-renames.js');
+const { oldShowIds, loadOldShowIds, oldIdsFromAliases, mergeOldIds } = require('./show-renames.js');
 const { planFollowEvents, BASELINE_SHOW } = require('./follow-membership.js');
 const { planCriticEvents, CRITIC_MARKER } = require('./follow-critics.js');
 const { planShowEvents, MIN_SHOWS } = require('./show-change-diff.js');
@@ -24,6 +24,13 @@ test('oldShowIds: old ids resolve through the slug; shared, live and non-show ad
     'gone-2020': 'nowhere',
   }, feed);
   assert.deepEqual([...map], [[NEW, [OLD]]]);
+});
+
+test('oldIdsFromAliases + mergeOldIds: aliases that were ids, joined with the redirect map', () => {
+  const fromSite = oldIdsFromAliases([{ id: NEW, aliases: [OLD, 'degenerates-return'] }, { id: 'a-2026', aliases: ['b-2026'] }, { id: 'b-2026' }]);
+  assert.deepEqual(fromSite, { [NEW]: [OLD] });
+  assert.deepEqual([...mergeOldIds(new Map([[NEW, [OLD]], ['c-2026', ['c-2025']]]), fromSite)], [[NEW, [OLD]], ['c-2026', ['c-2025']]]);
+  assert.deepEqual([...mergeOldIds(oldIds, undefined)], [...oldIds]);
 });
 
 test('loadOldShowIds: the committed files resolve the real rename, and a broken file throws', () => {

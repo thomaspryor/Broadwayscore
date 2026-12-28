@@ -104,14 +104,17 @@ function buildFollowMembership({ feedShows, theaters, people, generatedAt = new 
 
 /** Tags a show earns from reviews. A returning run carries the first run's reviews, so it can wear one it did not just earn. */
 const HONOR_TAGS = new Set(['tag:nyt-pick', 'tag:critical-gold']);
+/** Previews can run two months; a review older than this belongs to an earlier run. */
+const OWN_REVIEW_DAYS = 60;
 
 /**
- * What decides whether an honor is news, for each show that has one: the day its New York
- * Times review came out, and how many of its reviews are its own (not carried over from an
- * earlier run). Degenerates came back in Dec 2026 wearing the pick from its September run.
+ * What decides whether an honor is news, for each show that has one: the day its own New York
+ * Times pick came out, and how many reviews it has of its own. A review carried over from an
+ * earlier run, or published over OWN_REVIEW_DAYS before this run opened, is not its own.
+ * Degenerates came back in Dec 2026 wearing the pick from its September run.
  *
  * @param {object} membership  buildFollowMembership output
- * @param {Array<{showId:string,outletId?:string,publishDate?:string|null,inheritedFromShowId?:string}>} reviews  data/reviews.json `reviews`
+ * @param {Array<{showId:string,outletId?:string,publishDate?:string|null,designation?:string|null,inheritedFromShowId?:string}>} reviews  data/reviews.json `reviews`
  * @returns {Record<string,{nyt?:string,own:number}>}
  */
 function buildHonorFacts(membership, reviews) {
@@ -119,9 +122,10 @@ function buildHonorFacts(membership, reviews) {
   for (const key of HONOR_TAGS) for (const id of membership.members[key] || []) facts[id] = { own: 0 };
   for (const r of reviews || []) {
     const f = r && facts[r.showId];
-    if (!f) continue;
-    if (!r.inheritedFromShowId) f.own++;
-    if (r.outletId === 'nytimes' && r.publishDate && !(f.nyt >= r.publishDate)) f.nyt = r.publishDate;
+    if (!f || r.inheritedFromShowId) continue;
+    if (Date.parse(r.publishDate) < Date.parse(membership.shows[r.showId]?.d) - OWN_REVIEW_DAYS * 86_400_000) continue;
+    f.own++;
+    if (r.outletId === 'nytimes' && r.designation === 'Critics_Pick' && r.publishDate && !(f.nyt >= r.publishDate)) f.nyt = r.publishDate;
   }
   return facts;
 }
@@ -216,7 +220,8 @@ function validateMembership(membership, { existingSiteShows = 0 } = {}) {
  * - A pair recorded under the show's old id is not news: the show was renamed, nothing happened.
  * - An honor must be newly earned (membership.honors, buildHonorFacts): a pick whose Times
  *   review came out over FRESH_DAYS ago, or a gold rating resting on an earlier run's
- *   reviews, is not news. Without the facts, honors wait for the next run, unrecorded.
+ *   reviews, is not news. While the show is fresh it is left unrecorded, so the honor can
+ *   still alert once it is earned (or once missing facts are back).
  * - theater: only before opening, because the alert says "Just announced at".
  * - A tag with no marker yet is new to the app: seeded, like the first run (tagMarker).
  * - tag:new-broadway: only before opening, and only a show the site has never listed. One
@@ -268,9 +273,9 @@ function planFollowEvents({ existingPairs, membership, oldIds = new Map(), now =
   const rows = [];
   for (const { key, showId, credit } of membershipPairs(membership)) {
     if (existing.has(`${key}|${showId}`)) continue;
-    if (!honors && !firstRun && HONOR_TAGS.has(key)) continue;
     const show = shows[showId];
-    const news = !firstRun && key !== 'site' && !!show && fresh(show) && allowed(key, showId, show) && !recordedBefore(key, showId) && newlyEarned(key, showId);
+    const news = !firstRun && key !== 'site' && !!show && fresh(show) && allowed(key, showId, show) && !recordedBefore(key, showId);
+    if (news && !newlyEarned(key, showId)) continue;
     rows.push({
       key,
       show_id: showId,
