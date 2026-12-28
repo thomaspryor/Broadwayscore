@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { marketLabel as diaryMarketLabel } from '../../src/lib/diary-show-types';
 import { readdirSync, readFileSync } from 'node:fs';
-import { generateItemListSchema, generateShowSchema, getShowFAQs } from '../../src/lib/seo';
+import { generateItemListSchema, generateShowSchema, getShowFAQs, theTitle } from '../../src/lib/seo';
 import { getRegionalLabel, getUkTourOpeningHouse } from '../../src/lib/market-utils';
 import type { ComputedShow } from '../../src/lib/engine';
 
@@ -113,4 +113,19 @@ test('a show known only from diaries gets its real market, from the category and
   assert.equal(diaryMarketLabel(null), 'Regional');
   const client = readFileSync(new URL('../../src/app/diary-show/[id]/DiaryShowClient.tsx', import.meta.url), 'utf8');
   assert.match(client, /marketLabel\(show\.category, show\.venue\)/);
+});
+
+// Live on Dec 28, 2026: "No, the The Car Man UK tour has ended."
+test('a title that starts with "The" does not get a second "the"', () => {
+  assert.match(faqText(show({ title: 'The Car Man', status: 'closed' })), /No, the Car Man UK tour has ended/);
+  const national = { ...show({ title: 'The Outsiders', category: 'tour', venue: 'North American Tour', criticScore: { score: 90, reviewCount: 9 } }) } as ComputedShow;
+  const leg = { venue: 'Orpheum', city: 'Omaha', start: '2026-12-20', end: '2026-12-30' };
+  const text = getShowFAQs(national, null, { now: leg, next: leg } as never).map((f) => `${f.question} ${f.answer}`).join('\n');
+  assert.match(text, /The Outsiders national tour is playing/);
+  assert.match(text, /the Outsiders national tour/);
+  assert.doesNotMatch(text, /the The/i);
+  assert.equal(theTitle('Hamilton'), 'the Hamilton');
+  assert.equal(theTitle('Theatre People'), 'the Theatre People');
+  // Any new sentence of this shape goes through theTitle().
+  assert.doesNotMatch(readFileSync(new URL('../../src/lib/seo.ts', import.meta.url), 'utf8'), /\bthe \$\{show\.title\}/i);
 });

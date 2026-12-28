@@ -150,6 +150,11 @@ export function generateAuthorPersonSchema() {
   };
 }
 
+/** "the Hamilton UK tour" but "the Car Man UK tour" for The Car Man, never "the The Car Man" (BRO-10023). */
+export function theTitle(title: string, article: 'the' | 'The' = 'the'): string {
+  return `${article} ${title.replace(/^The\s+/i, '')}`;
+}
+
 /** A UK tour in search data is a place, not the one theater it opened at (BRO-10023). */
 function ukTourPlace(country: string) {
   return { '@type': 'Place', name: 'UK Tour', address: { '@type': 'PostalAddress', addressCountry: country } };
@@ -733,7 +738,7 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
       ? closedWorthSeeingAnswer(show, score, reviewCount, goldMin)
       : score >= goldMin
         ? isTour
-          ? `Absolutely: the ${show.title} national tour is one of the best-reviewed tours on the road, earning ${score}/100 from ${reviewCount} critics in the cities it has played.`
+          ? `Absolutely: ${theTitle(show.title)} national tour is one of the best-reviewed tours on the road, earning ${score}/100 from ${reviewCount} critics in the cities it has played.`
           : `Absolutely: ${show.title} is one of the season's most acclaimed shows, earning a rare ${score}/100 from ${reviewCount} critics. Don't miss it.`
         : score >= 75
         ? `Yes. ${show.title} earns strong reviews from critics (${score}/100 from ${reviewCount} reviews). Most theatergoers will have a great time.`
@@ -795,10 +800,10 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   // (data/tour-schedules.json) when there is one, never "North American Tour".
   const fmt = (d: string) => formatShowDate(d, { month: 'long', day: 'numeric' });
   if (isTour && show.status !== 'closed' && tour && (tour.now || tour.next)) {
-    const nowPart = tour.now ? `The ${show.title} national tour is playing ${tour.now.venue} in ${tour.now.city} through ${fmt(tour.now.end)}.` : '';
-    const nextPart = tour.next ? ` ${tour.now ? 'Next it' : `The ${show.title} national tour next`} plays ${tour.next.venue} in ${tour.next.city} from ${fmt(tour.next.start)}.` : '';
+    const nowPart = tour.now ? `${theTitle(show.title, 'The')} national tour is playing ${tour.now.venue} in ${tour.now.city} through ${fmt(tour.now.end)}.` : '';
+    const nextPart = tour.next ? ` ${tour.now ? 'Next it' : `${theTitle(show.title, 'The')} national tour next`} plays ${tour.next.venue} in ${tour.next.city} from ${fmt(tour.next.start)}.` : '';
     faqs.push({
-      question: `Where is the ${show.title} national tour playing now?`,
+      question: `Where is ${theTitle(show.title)} national tour playing now?`,
       answer: `${nowPart}${nextPart}`.trim(),
     });
   }
@@ -832,7 +837,7 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
       : notPlayingYet
       ? `${openingDateStr || previewsStartStr ? '' : 'Not yet. '}${show.title} ${show.status === 'announced' ? 'has been announced' : 'is upcoming'}${at}.${previewsStartStr ? ` Previews begin ${previewsStartStr}${openingDateStr ? ` and it officially opens on ${openingDateStr}` : ''}.` : openingDateStr ? ` It opens on ${openingDateStr}.` : ' Dates have not been set.'}`
       : ukTour
-      ? `No, the ${show.title} UK tour has ended.${closingDateStr ? ` It closed on ${closingDateStr}.` : ''}`
+      ? `No, ${theTitle(show.title)} UK tour has ended.${closingDateStr ? ` It closed on ${closingDateStr}.` : ''}`
       : `No, ${show.title} has closed. It played${at}${closingDateStr ? ` and closed on ${closingDateStr}` : ''}.`,
   });
 
