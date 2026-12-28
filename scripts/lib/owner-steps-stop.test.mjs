@@ -293,3 +293,75 @@ test('the same scope, switches, priority and input bounds apply to handoff hints
   }
   assert.equal(judge(closing(takeover) + '\nYou need to: move the Linear card to Done.').reason, 'card-close-ask');
 });
+
+// A progress heading is presentation, not a change in the request.
+test('an initial step label cannot hide the existing preview check', () => {
+  for (const heading of [
+    'Step 2 of 2. ', '**Step 1 of 2.** ', 'Step 1 of 2: ', 'Step 2 of 2 — ',
+    'Preview · Step 1 of 2. ', 'Review · Step 1 of 2. ', 'Ticket previews · Step 2 of 2. ',
+    '**Ticket checks · Step 1 of 2.** ', 'Visual review · Step 1 of 2. ',
+    'Booking · Step 1 of 2. ', 'Visual checks · Step 1 of 2. ', 'Preview checks · Step 1 of 2. ',
+    'Session checks · Step 2 of 2. ', 'Release checks\t·\tStep 1 of 2. ', 'Ticket previews · Step 1 of 2.\n\n',
+  ]) {
+    for (const body of [bare, pair, 'May I ship both visual changes?',
+      'DECISION NEEDED — Which new design should I ship?', single + ' ' + page]) {
+      assert.equal(judge(heading + body).reason, 'decision-preview', heading + body);
+    }
+    for (const body of [single + ' ' + a + ' ' + page, pair + ' ' + a + ' ' + b + ' ' + page,
+      'I recommend both tests.', 'Should I release the design document?', 'The reviewer has two changes. I like both.',
+      'Both changes are approved and live.', '“' + pair + '”', 'Do not ask: ' + pair]) {
+      assert.equal(judge(heading + body).decision, 'allow', heading + body);
+    }
+  }
+  for (const intro of ['Example · ', 'Do not · ', 'A different statement. ', 'Tickets are sold out · ',
+    'Ticket previews\n· ', 'Ticket previews ·\n', 'Step 1 of 2. ', 'A'.repeat(50) + ' · ', '> ']) {
+    assert.equal(judge(intro + 'Step 2 of 2. ' + pair).decision, 'allow', intro);
+  }
+  for (const env of [ENV, {}, { ...owner, OWNER_STEPS_STOP_DISABLE: '1' },
+    ...Object.keys(owner).map(k => ({ ...owner, [k]: '' }))]) {
+    assert.equal(judge('Ticket previews · Step 1 of 2. ' + pair, env).decision, 'allow');
+  }
+});
+
+test('text omitted from a progress label or a qualifier cannot create a new request', () => {
+  const quote = String.fromCharCode(96);
+  for (const heading of ['', 'Step 1 of 2. ', 'Ticket previews · Step 2 of 2. ']) {
+    for (const text of [
+      '[Previous question:](/notes) May I ship both visual changes?',
+      quote + 'Do not' + quote + ' approve this layout?',
+      '“Do not” approve this layout?', '"Previously:" ' + pair,
+      '[Example](/notes) ' + bare, '![Example](/notes.png) ' + pair,
+    ]) assert.equal(judge(heading + text).decision, 'allow', heading + text);
+    assert.equal(judge(heading + bare + ' ' + a + ' ' + page).reason, 'decision-preview');
+    assert.equal(judge(heading + pair + ' ' + a + ' ' + page).reason, 'decision-preview');
+    assert.equal(judge(heading + bare + ' ' + a + ' ' + b + ' ' + page).decision, 'allow');
+  }
+  for (const intro of ['[Example](/notes) ', '![Example](/note.png) ', quote + 'Example' + quote + ' ']) {
+    assert.equal(judge(intro + 'Ticket previews · Step 1 of 2. ' + pair).decision, 'allow');
+  }
+  assert.equal(judge('## Ticket previews · Step 1 of 2.\n\n' + bare).reason, 'decision-preview');
+  assert.equal(judge('Step 1 of 2. The last question was:\n> ' + pair).decision, 'allow');
+});
+
+test('omitted Markdown blocks do not hide a request in the next paragraph', () => {
+  for (const separator of ['---', '***', '___', '<hr>', '<!-- note -->', '[ref]: /elsewhere',
+    '> Past example', '    previous note', '~~~\nold command\n~~~']) {
+    const other = 'The earlier check finished.\n\n' + separator + '\n\n';
+    assert.equal(judge(other + pair).reason, 'decision-preview', separator);
+    assert.equal(judge(other + single + ' ' + a + ' ' + page).decision, 'allow', separator);
+    assert.equal(judge(other + '[Old question](/notes) ' + pair).decision, 'allow', separator);
+  }
+});
+
+test('trailing proof does not hide a labelled imperative or create its label', () => {
+  for (const heading of ['', 'Step 1 of 2. ', 'Ticket previews · Step 2 of 2. ']) {
+    for (const label of ['DECISION NEEDED — ', 'You need to: ']) {
+      const request = heading + label + 'Approve both visual changes ';
+      for (const suffix of [page, a, a + ' ' + b, page + ' ' + a, a + ' ' + page]) {
+        assert.equal(judge(request + suffix).reason, 'decision-preview');
+      }
+      assert.equal(judge(request + page + ' ' + a + ' ' + b).decision, 'allow');
+    }
+    assert.equal(judge(heading + 'Approve both visual changes ' + page).decision, 'allow');
+  }
+});

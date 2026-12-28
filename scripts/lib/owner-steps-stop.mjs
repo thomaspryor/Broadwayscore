@@ -102,7 +102,7 @@ function needsOwnerHint(text, checkHandoff) {
     if (node.type === 'text' || node.type === 'inlineCode') return !!node.value.trim();
     return node.children?.some(hasLabel);
   }
-  function read(node) {
+  function read(node, inline = false) {
     if (node.type === 'text') return node.value;
     if (node.type === 'break') return '\n';
     if (node.type === 'image' || node.type === 'link') {
@@ -112,29 +112,36 @@ function needsOwnerHint(text, checkHandoff) {
         if (node.type === 'image') images.add(url);
         else if (hasLabel(node)) links.add(url);
       }
-      return ' ';
+      // Omitted labels or qualifiers must not expose an imperative.
+      return '\0';
     }
-    if (!node.children || node.type === 'blockquote') return ' ';
-    const body = node.children.map(read).join('');
-    return node.type === 'paragraph' || node.type === 'heading' ? body + '\n' : body;
+    if (!node.children || node.type === 'blockquote') return inline ? '\0' : '\n';
+    const paragraph = node.type === 'paragraph' || node.type === 'heading';
+    const body = node.children.map(child => read(child, inline || paragraph)).join('');
+    return paragraph ? body + '\n' : body;
   }
   let plain;
   try {
     const doc = require('remark').remark().parse(text);
     if (possibleHandoff && contradictoryHandoff(doc)) return true;
-    plain = read(doc).replace(/“[^”]*”|"[^"]*"/g, ' ').trim();
+    plain = read(doc).replace(/“[^”]*”|"[^"]*"/g, '\0').trim();
   } catch { return false; } // Also safe before npm ci, or on a Node without require(ESM).
 
-  const opening = plain.replace(/^step \d+ of \d+[. :—-]*/i, '').split(
+  // Read the first progress heading once for both checks. Keep examples and free-form text intact.
+  const body = plain.replace(/^(?:(?:booking|(?:(?:ticket|visual|booking|release|session|preview)[ \t]+)?(?:checks?|previews?|review))[ \t]+·[ \t]+)?step \d+ of \d+\b[. :—-]*/i, '').trimStart();
+  // Keep leading qualifiers. Ignore trailing previews, even without a final period.
+  const prose = s => s.replace(/[\s\0]+$/, '').trimStart();
+  const opening = prose(body.split(
     /\n(?=Nothing (?:is (?:still )?running|needed from you)|Still running|You need to|No action|Next[ :—-]|(?:SAFE TO ARCHIVE|KEEP OPEN)\b)/i,
-  )[0].trim();
+  )[0]);
   const bare = /^(?:there are )?(?:two|2) (?:separate )?(?:(?:page|site|ticket|design|visual|layout) ){0,2}(?:changes|edits|fixes|options)(?: from the visual reviewer)?[,.!— -]+\s*i recommend both[.!]?$/i;
   let needed = bare.test(opening) ? 2 : 0;
-  for (const line of plain.split('\n')) {
-    const request = line.trim().replace(/^(?:DECISION NEEDED|You need to)\s*[:—-]\s*/i, '');
+  for (const line of body.split('\n')) {
+    const visible = prose(line);
+    const request = visible.replace(/^(?:DECISION NEEDED|You need to)\s*[:—-]\s*/i, '');
     const ask = request.match(/^((?:(?:may|can|should) (?:i|we) (?:ship|publish|release)|(?:(?:can|will|could) you )?approve)\b[^.?!]{0,180})\?/i)
       || request.match(/^(which [^.?!]{1,90}) should (?:i|we) (?:ship|publish|release)\?/i)
-      || (request !== line.trim() && request.match(/^(approve\b[^.?!]{1,100})(?:\.|$)/i));
+      || (request !== visible && request.match(/^(approve\b[^.?!]{1,100})(?:\.|$)/i));
     if (!ask) continue;
     // A technical design or access to the editor is not a visual approval.
     const visual = /\b(?:(?:visual|visible) (?:changes?|edits?|options?|fixes?|updates?)|screenshots?)$/i.test(ask[1]) ||
