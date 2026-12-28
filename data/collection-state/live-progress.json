@@ -1,38 +1,77 @@
 {
-  "updatedAt": "2026-12-28T20:42:11.145Z",
-  "processed": 96,
-  "failed": 54,
-  "successRate": "64.0%",
+  "updatedAt": "2026-12-28T20:56:45.887Z",
+  "processed": 35,
+  "failed": 20,
+  "successRate": "63.6%",
   "tierBreakdown": {
-    "playwright": 65,
-    "amp": 0,
-    "browserbase": 1,
+    "playwright": 15,
+    "amp": 1,
+    "browserbase": 8,
     "directCookies": 0,
-    "scrapingdog": 6,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 6,
-    "archiveToday": 2,
-    "archive": 18
+    "brightdata": 3,
+    "archiveToday": 10,
+    "archive": 8
   },
-  "browserbaseSessions": 3,
+  "browserbaseSessions": 7,
   "recentActivity": [
     {
-      "t": "2026-12-28T20:03:08.199Z",
+      "t": "2026-12-28T20:28:55.412Z",
       "event": "bb-session",
-      "session": "fe540513",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+      "session": "853bfa94",
+      "url": "http://www.hollywoodreporter.com/review/a-streetcar-named-desire-theater-721866"
     },
     {
-      "t": "2026-12-28T20:24:25.534Z",
+      "t": "2026-12-28T20:29:52.172Z",
       "event": "bb-session",
-      "session": "8bde0022",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+      "session": "9b6a2607",
+      "url": "https://www.wsj.com/articles/a-streetcar-named-desire-review-tennessee-williams-"
     },
     {
-      "t": "2026-12-28T20:37:22.868Z",
+      "t": "2026-12-28T20:29:53.005Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-28T20:30:55.369Z",
       "event": "bb-session",
-      "session": "8c01e115",
-      "url": "https://www.uktw.co.uk/news/The-Silence-and-the-Noise-review/7634.html"
+      "session": "d0d586b9",
+      "url": "https://bachtrack.com/review-a-streetcar-named-desire-scottish-ballet-glasgow-ap"
+    },
+    {
+      "t": "2026-12-28T20:42:34.721Z",
+      "event": "bb-session",
+      "session": "990cdb9c",
+      "url": "https://www.newyorker.com/magazine/2015/02/09/hamiltons-america"
+    },
+    {
+      "t": "2026-12-28T20:42:35.542Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-28T20:44:51.343Z",
+      "event": "bb-session",
+      "session": "ff51f273",
+      "url": "http://deadline.com/2015/02/musical-hamilton-opens-public-theater-1201375233/"
+    },
+    {
+      "t": "2026-12-28T20:46:23.914Z",
+      "event": "bb-session",
+      "session": "c281e969",
+      "url": "https://www.wsj.com/articles/hamilton-review-a-star-spangled-success-1424385184"
+    },
+    {
+      "t": "2026-12-28T20:46:24.807Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-28T20:53:59.653Z",
+      "event": "bb-session",
+      "session": "725d7ba1",
+      "url": "https://www.theaterscene.net/musicals/hamilton/victor-gluck/"
     }
   ]
 }
