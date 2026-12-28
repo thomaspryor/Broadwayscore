@@ -47,6 +47,11 @@ on:
         required: false
         default: false
         type: boolean
+      live_only:
+        description: 'Only undated reviews that are live in data/reviews.json (BRO-9887). Fails the run if recheck_dates is also set.'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: backfill-review-dates
@@ -98,6 +103,7 @@ jobs:
           DISPATCH_RECHECK_DATES: ${{ inputs.recheck_dates }}
           DISPATCH_FREE_ONLY: ${{ inputs.free_only }}
           DISPATCH_DRY_RUN: ${{ inputs.dry_run }}
+          DISPATCH_LIVE_ONLY: ${{ inputs.live_only }}
         run: |
           # A newline in a dispatch string would inject extra GITHUB_ENV lines.
           for v in "${DISPATCH_LIMIT}" "${DISPATCH_OFFSET}" "${DISPATCH_SHOW}" "${DISPATCH_DOMAINS}" "${DISPATCH_OPENED_YEAR}"; do
@@ -113,6 +119,7 @@ jobs:
               echo "INPUT_RECHECK_DATES=true"
               echo "INPUT_FREE_ONLY=true"
               echo "INPUT_DRY_RUN=false"
+              echo "INPUT_LIVE_ONLY=false"
             } >> "$GITHUB_ENV"
           else
             {
@@ -124,6 +131,7 @@ jobs:
               echo "INPUT_RECHECK_DATES=${DISPATCH_RECHECK_DATES}"
               echo "INPUT_FREE_ONLY=${DISPATCH_FREE_ONLY}"
               echo "INPUT_DRY_RUN=${DISPATCH_DRY_RUN}"
+              echo "INPUT_LIVE_ONLY=${DISPATCH_LIVE_ONLY}"
             } >> "$GITHUB_ENV"
           fi
 
@@ -165,6 +173,9 @@ jobs:
           fi
           if [ "${INPUT_RECHECK_DATES}" = "true" ]; then
             ARGS="$ARGS --recheck-dates"
+          fi
+          if [ "${INPUT_LIVE_ONLY}" = "true" ]; then
+            ARGS="$ARGS --live-only"
           fi
           echo "Running: node scripts/backfill-review-dates.js $ARGS"
           node scripts/backfill-review-dates.js $ARGS
