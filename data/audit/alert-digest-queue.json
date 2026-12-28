@@ -1481,21 +1481,6 @@
     "queuedAt": "2026-12-27T22:26:51.451Z"
   },
   {
-    "conditionKey": "live-data-test:tests/unit/bro3887-cache-fix-acceptance.test.mjs::BRO-3887: repo Actions cache stays below the size that evicts the SERP cache",
-    "title": "Live-data test failing: BRO-3887: repo Actions cache stays below the size that evicts the SERP cache (tests/unit/bro3887-cache-fix-acceptance.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"BRO-3887: repo Actions cache stays below the size that evicts the SERP cache\" in tests/unit/bro3887-cache-fix-acceptance.test.mjs is red against the live corpus.\n\nrepo Actions cache is 8.16 GiB; past 10.00 GiB GitHub LRU-evicts every entry, including the KB-sized bd-serp-cache-* that gather-reviews.js relies on, and SERP spend jumps (BRO-3887, BRO-4146). Find the biggest keys: `gh cache list --sort size_in_bytes --limit 20`; scripts/prune-github-actions-cache.js prunes by key prefix.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/bro3887-cache-fix-acceptance.test.mjs::BRO-3887: repo Actions cache stays below the size that evicts the SERP cache",
-    "fields": [],
-    "queuedAt": "2026-12-27T23:20:11.201Z"
-  },
-  {
     "conditionKey": "cookie-renew:stuck-uncertain:mailplus",
     "title": "Cookie renew: mailplus login state unreadable for 12h+",
     "description": "renew-cookies.js has not been able to tell whether mailplus is logged in since 2026-12-27T11:31:16.153Z (last: probe failed: fetch failed. Not logging in on an uncertain probe.). It will not log in on an uncertain reading. Check: node scripts/verify-cookie-login.js --outlets=mailplus",
@@ -1697,5 +1682,35 @@
       }
     ],
     "queuedAt": "2026-12-28T02:49:09.628Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/bro3887-cache-fix-acceptance.test.mjs::BRO-3887: repo Actions cache stays below the size that evicts the SERP cache",
+    "title": "Live-data test failing: BRO-3887: repo Actions cache stays below the size that evicts the SERP cache (tests/unit/bro3887-cache-fix-acceptance.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"BRO-3887: repo Actions cache stays below the size that evicts the SERP cache\" in tests/unit/bro3887-cache-fix-acceptance.test.mjs is red against the live corpus.\n\nrepo Actions cache is 8.15 GiB; past 10.00 GiB GitHub LRU-evicts every entry, including the KB-sized bd-serp-cache-* that gather-reviews.js relies on, and SERP spend jumps (BRO-3887, BRO-4146). Find the biggest keys: `gh cache list --sort size_in_bytes --limit 20`; scripts/prune-github-actions-cache.js prunes by key prefix.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/bro3887-cache-fix-acceptance.test.mjs::BRO-3887: repo Actions cache stays below the size that evicts the SERP cache",
+    "fields": [],
+    "queuedAt": "2026-12-28T03:12:04.075Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/we-2015-16-leftovers.test.mjs::both productions are on the site as closed runs with their sourced closing dates",
+    "title": "Live-data test failing: both productions are on the site as closed runs with their sourced closing dates (tests/unit/we-2015-16-leftovers.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"both productions are on the site as closed runs with their sourced closing dates\" in tests/unit/we-2015-16-leftovers.test.mjs is red against the live corpus.\n\na production is missing from the site\n+ actual - expected\n\n+ [\n+   {\n+     end: '2015-09-26',\n+     start: '2015-09-11',\n+     title: 'The Rocky Horror Show',\n+     venue: 'Playhouse Theatre'\n+   },\n+   {\n+     end: '2016-08-31',\n+     start: '2016-07-27',\n+     title: 'The Secret Garden',\n+     venue: 'Ambassadors Theatre'\n+   }\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/we-2015-16-leftovers.test.mjs::both productions are on the site as closed runs with their sourced closing dates",
+    "fields": [],
+    "queuedAt": "2026-12-28T03:12:04.096Z"
   }
 ]
