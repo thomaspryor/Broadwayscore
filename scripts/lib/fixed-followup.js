@@ -197,6 +197,43 @@ function buildExplainPrompt({ show, readerMessage, fixNote, kind = 'fixed' }) {
   ].join('\n');
 }
 
+/** The model's paragraph on what changed, or null when there is none we would show a reader. */
+async function explainFix({ reader, fixNote, kind, complete }) {
+  if (!fixNote || !complete) return null;
+  try {
+    const out = String(await complete(buildExplainPrompt({ show: reader.show, readerMessage: reader.message, fixNote, kind })) || '').trim().replace(/^"|"$/g, '');
+    return explanationLooksSafe(out) ? out : null;
+  } catch { return null; } // the caller has stock wording
+}
+
+const STOCK_LINE = {
+  fixed: "You were right, and I've fixed it.",
+  already: 'This one was already on the site.',
+  unchanged: 'I looked into this one and left it as it is.',
+};
+
+/**
+ * One reply for several reports from one reader (feedback-reader-groups.js), oldest first.
+ * @param {{reports: {reader: object, fixNote?: string|null, kind?: string, url?: string|null}[], complete?: Function, reportedAt?: string|null, now?: number}} p
+ */
+async function buildCombinedReply({ reports, complete, reportedAt = null, now = Date.now() }) {
+  const parts = [];
+  let explained = true;
+  for (const p of reports) {
+    const kind = p.kind || 'fixed';
+    const para = await explainFix({ reader: p.reader || {}, fixNote: p.fixNote, kind, complete });
+    if (!para) explained = false;
+    parts.push(replyPart({ show: p.reader && p.reader.show, para, kind, url: p.url }));
+  }
+  const late = lateReplyLine({ reportedAt, now });
+  const thanks = `Thanks so much for writing in about all of these.${late ? ` ${late}` : ''}`;
+  const name = (reports.map((p) => p.reader && p.reader.name).find(Boolean)) || null;
+  return { subject: 'Re: your feedback', text: `${greeting(name)}\n\n${thanks}\n\n${parts.join('\n\n')}\n\n${READER_REPLY_CLOSING_LINE}\n\n${SIGNATURE}`, explained, addition: parts.join('\n\n') };
+}
+
+/** One report's news without greeting, thanks or sign-off. */
+const replyPart = ({ show, para, kind, url }) => `${show ? `${show}: ` : ''}${para || STOCK_LINE[kind] || STOCK_LINE.fixed}${url ? `\n${url}` : ''}`;
+
 /**
  * @param {{reader: {name?: string, show?: string, message?: string}, fixNote?: string|null, url?: string|null, live?: boolean|null, complete?: (prompt: string) => Promise<string>}} p
  * @returns {Promise<{subject: string, text: string, explained: boolean}>}
@@ -205,13 +242,8 @@ async function buildReaderReply({ reader, fixNote, url, complete, reportedAt = n
   const r = reader || {};
   // "I fixed this on ..." only when something was fixed.
   const late = lateReplyLine({ reportedAt, fixedAt: kind === 'fixed' ? fixedAt : null, now });
-  let para = null;
-  if (fixNote && complete) {
-    try {
-      const out = String(await complete(buildExplainPrompt({ show: r.show, readerMessage: r.message, fixNote, kind })) || '').trim().replace(/^"|"$/g, '');
-      if (explanationLooksSafe(out)) para = out;
-    } catch { /* fall back to stock wording */ }
-  }
+  const para = await explainFix({ reader: r, fixNote, kind, complete });
+  const addition = replyPart({ show: r.show, para, kind, url });
   if (!para) {
     const type = kind === 'already' ? 'already-there' : kind === 'unchanged' ? 'checked' : contentRequest ? 'request-done' : 'fixed';
     const stock = buildReplyText(type, r.name, r.show, { url });
@@ -221,14 +253,14 @@ async function buildReaderReply({ reader, fixNote, url, complete, reportedAt = n
       const day = (late.match(/I fixed this on (.+)\.$/) || [])[1];
       text = text.replace("You were right, and I've fixed it.", `Sorry it's taken me so long to get back to you. You were right, and ${day ? `I fixed it on ${day}` : "I've fixed it"}.`);
     }
-    return { ...stock, text, explained: false };
+    return { ...stock, text, explained: false, addition };
   }
   const subject = r.show ? `Re: ${r.show}` : 'Re: your feedback';
   const about = r.show ? ` about ${r.show}` : '';
   const link = url ? `\n\nHere is the page: ${url}` : '';
   const thanks = `Thanks so much for writing in${about}.${late ? ` ${late}` : ''}`;
   const text = `${greeting(r.name)}\n\n${thanks}\n\n${para}${link}\n\n${READER_REPLY_CLOSING_LINE}\n\n${SIGNATURE}`;
-  return { subject, text, explained: true };
+  return { subject, text, explained: true, addition };
 }
 
 // ---------- owner follow-up ----------
@@ -252,21 +284,29 @@ function buildFixedFollowupEmail(o) {
   const note = o.fixNote ? String(o.fixNote).slice(0, 1500) : '';
   const noteTitle = kind === 'unchanged' ? 'Why' : 'What changed';
   // null: nothing was wrong, so no wider check applies.
-  const wider = o.wider ? [
-    `Same problem elsewhere: ${o.wider.checked || 'nobody recorded a check.'}`,
-    `Cause: ${o.wider.cause || 'nobody recorded a fix for it.'}`,
-  ] : [];
+  const widerLines = (w) => (w ? [
+    `Same problem elsewhere: ${w.checked || 'nobody recorded a check.'}`,
+    `Cause: ${w.cause || 'nobody recorded a fix for it.'}`,
+  ] : []);
+  const wider = widerLines(o.wider);
   const wrote = r.message ? String(r.message).slice(0, 1500) : '';
   // Other readers who reported the same thing: each has a draft of their own.
   const others = o.others || [];
   const othersLine = others.length
     ? `${others.length} other reader${others.length === 1 ? '' : 's'} reported the same thing: ${others.map((x) => `${x.email} (${x.draft && x.draft.ok ? 'reply waiting in your Gmail Drafts' : x.draft && x.draft.alreadyReplied ? 'you already wrote to them' : 'no draft could be made'})`).join(', ')}.`
     : '';
+  // The same reader's other reports this one reply answers.
+  const also = o.also || [];
+  const alsoItems = also.map((a) => ({ head: `${(a.reader && a.reader.show) || 'Report'} (#${a.issueNumber})`, wrote: String((a.reader && a.reader.message) || '').slice(0, 600), note: [String(a.fixNote || '').slice(0, 800), ...widerLines(a.wider)].filter(Boolean).join('\n') }));
   const mailto = r.email ? buildMailtoLink(r.email, o.reply.subject, o.reply.text) : null;
   const draftLine = !r.email
     ? 'No reader email on file, so there is nothing to reply to.'
     : o.draft && o.draft.alreadyReplied
       ? `You already wrote to ${r.email} after this report came in, so no draft was made. The suggested wording is below in case you want to follow up.`
+    : o.draft && o.draft.otherDraft
+      ? `An unsent reply to ${r.email} is already in your Gmail Drafts, so I did not add a second one. If this report is not in it, the wording is below.`
+    : o.draft && o.draft.added
+      ? `A reply to ${r.email} was already waiting in your Gmail Drafts, so I added this to it. Read it over and send it when you're happy with it.`
     : o.draft && o.draft.ok
       ? `A reply to ${r.email} is waiting in your Gmail Drafts. Nothing has been sent. Read it, edit if you like, and press Send.`
       : `Could not put the reply in your Gmail Drafts (${(o.draft && o.draft.reason) || 'unknown'}). Use the button below instead. Nothing has been sent.`;
@@ -278,6 +318,7 @@ function buildFixedFollowupEmail(o) {
 ${wrote ? `<p style="margin:14px 0 4px;font-weight:700;">What they wrote</p><div style="padding:10px 14px;border-left:3px solid #ddd;white-space:pre-wrap;font-size:14px;color:#333;">${escapeHtml(wrote)}</div>` : ''}
 ${note ? `<p style="margin:14px 0 4px;font-weight:700;">${noteTitle}</p><div style="padding:10px 14px;background:#f6f6f6;border-radius:6px;white-space:pre-wrap;font-size:14px;">${escapeHtml(note)}</div>` : ''}
 ${wider.length ? `<p style="margin:14px 0 4px;font-weight:700;">Beyond this report</p>${wider.map((w) => `<p style="margin:0 0 6px;">${escapeHtml(w)}</p>`).join('')}` : ''}
+${alsoItems.length ? `<p style="margin:18px 0 4px;font-weight:700;">Also from this reader, answered in the same reply</p>${alsoItems.map((a) => `<p style="margin:8px 0 2px;font-weight:600;">${escapeHtml(a.head)}</p><div style="font-size:14px;color:#333;white-space:pre-wrap;">${escapeHtml([a.wrote, a.note].filter(Boolean).join('\n\n'))}</div>`).join('')}` : ''}
 <p style="margin:18px 0 4px;font-weight:700;">Reply to the reader</p>
 <p style="margin:0 0 6px;color:#444;">${escapeHtml(draftLine)}</p>
 ${r.email ? `<div style="padding:10px 14px;border-left:3px solid #ddd;white-space:pre-wrap;font-size:14px;color:#333;">${escapeHtml(o.reply.text)}</div>` : ''}
@@ -291,6 +332,7 @@ ${othersLine ? `<p style="margin:14px 0 0;color:#444;">${escapeHtml(othersLine)}
     wrote ? `What they wrote:\n${wrote}\n` : '',
     note ? `${noteTitle}:\n${note}\n` : '',
     wider.length ? `Beyond this report:\n${wider.join('\n')}\n` : '',
+    alsoItems.length ? `Also from this reader, answered in the same reply:\n${alsoItems.map((a) => [a.head, a.wrote, a.note].filter(Boolean).join('\n')).join('\n\n')}\n` : '',
     draftLine,
     r.email ? `\n${o.reply.text}` : '',
     mailto && !(o.draft && (o.draft.ok || o.draft.alreadyReplied)) ? `\nOpen as email: ${mailto}` : '',
@@ -303,5 +345,5 @@ ${othersLine ? `<p style="margin:14px 0 0;color:#444;">${escapeHtml(othersLine)}
 module.exports = {
   ALL_CLOSES_FROM, READER_LABELS, isCoveredClose, entryNeedsOwnDraft, outcomeKind, outcomeNote, duplicateReporterIds,
   fixNoteFromComments, landedShaFromNote, shouldSendNow, WAIT_FOR_LIVE_H, WAIT_IF_UNSURE_H,
-  explanationLooksSafe, buildExplainPrompt, buildReaderReply, lateReplyLine, LATE_REPLY_DAYS, buildFixedFollowupEmail,
+  explanationLooksSafe, buildExplainPrompt, buildReaderReply, buildCombinedReply, BATCH_TITLE_RE, lateReplyLine, LATE_REPLY_DAYS, buildFixedFollowupEmail,
 };

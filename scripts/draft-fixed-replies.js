@@ -34,6 +34,7 @@ const { buildNeedsReviewDiagnosis, isContentAdditionBody, isReaderAskBody } = re
 const { sendOwnerThreadEmail } = require('./lib/owner-email-thread.js');
 const { createGmailDraft } = require('./lib/gmail-draft.js');
 const FF = require('./lib/fixed-followup.js');
+const { groupByReader } = require('./lib/feedback-reader-groups.js');
 const WC = require('./lib/wider-check.js');
 const { CARDED_LABEL } = require('./lib/parked-feedback.js');
 
@@ -154,12 +155,12 @@ async function firstMainCommitAfter(iso, token) {
   return Array.isArray(list) && list.length ? list[list.length - 1].sha : null;
 }
 
-/** Closed reader reports under either label, newest updates first, each once. */
-async function fetchClosedReports(sinceIso, token) {
+/** Reader reports in a state under either label, newest updates first, each once. */
+async function fetchReports(state, sinceIso, token) {
   const byNumber = new Map();
   for (const label of FF.READER_LABELS) {
     for (let page = 1; page <= 10; page++) {
-      const batch = await ghGet(`/repos/${REPO}/issues?labels=${label}&state=closed&since=${sinceIso}&per_page=100&page=${page}&sort=updated`, token);
+      const batch = await ghGet(`/repos/${REPO}/issues?labels=${label}&state=${state}&since=${sinceIso}&per_page=100&page=${page}&sort=updated`, token);
       for (const i of batch) byNumber.set(i.number, i);
       if (batch.length < 100) break;
     }
@@ -197,17 +198,22 @@ async function main() {
   } catch { /* no catalog: drafts go without a link */ }
 
   const store = loadStore();
-  const issues = await fetchClosedReports(`${cutoff}T00:00:00Z`, token);
+  const issues = await fetchReports('closed', `${cutoff}T00:00:00Z`, token);
   const todo = selectIssuesNeedingDraft(issues, `${cutoff}T00:00:00Z`, Date.now(), { includeOldReviewed })
     .filter((i) => !onlyIssue || i.number === onlyIssue);
   console.log(`${todo.length} closed report(s) since ${cutoff} need a follow-up`);
   const complete = makeComplete();
 
-  let drafted = 0;
+  const readerOf = (issue) => {
+    const diag = loadIssueDiagnosis(issue.body || '') || buildNeedsReviewDiagnosis(issue.body || '', store);
+    return diag ? readerFromDiagnosis(diag) : { name: null, email: null, show: null, message: null };
+  };
+  // Every unanswered report, so one reader's reports are answered in one reply (feedback-reader-groups.js).
+  const reports = [];
+  const pending = (issue, reader) => reports.push({ number: issue.number, email: reader.email, sentAt: issue.created_at, ready: false });
   for (const issue of todo) {
     try {
-      const diag = loadIssueDiagnosis(issue.body || '') || buildNeedsReviewDiagnosis(issue.body || '', store);
-      const reader = diag ? readerFromDiagnosis(diag) : { name: null, email: null, show: null, message: null };
+      const reader = readerOf(issue);
       const comments = await ghComments(issue.number, token);
       const fixNote = FF.outcomeNote(WC.withoutWiderCheckLines(comments), issue.closed_at);
       const kind = FF.outcomeKind(issue, fixNote);
@@ -229,27 +235,54 @@ async function main() {
       }
       if (!FF.shouldSendNow({ live, sha, closedAt: issue.closed_at })) {
         console.log(`  #${issue.number}: fix not live yet, will retry next run`);
+        pending(issue, reader);
         continue;
       }
       const url = live === false || kind === 'unchanged' ? null : showLinkFor(reader.show, shows);
-      const replyFor = (r) => FF.buildReaderReply({ reader: r, fixNote, url, complete, kind, contentRequest: isContentAdditionBody(issue.body) || isReaderAskBody(issue.body), reportedAt: issue.created_at, fixedAt: issue.closed_at });
-      const reply = await replyFor(reader);
-      // Other readers whose report was folded into this one each get a draft too.
-      const others = FF.duplicateReporterIds(comments).map((id) => lookupSubmitter(store, id))
-        .filter((e) => e && e.email && e.email !== reader.email)
-        .map((e) => ({ name: e.name, email: e.email, show: e.show || reader.show, message: e.message }));
+      reports.push({ number: issue.number, email: reader.email, sentAt: issue.created_at, closedAt: issue.closed_at, ready: true, issue, reader, comments, fixNote, kind, wider, sha, live, url });
+    } catch (err) {
+      console.log(`  #${issue.number}: follow-up failed (${err.message}); will retry next run`);
+    }
+  }
+  if (reports.some((r) => r.ready && r.email)) {
+    const open = await fetchReports('open', new Date(Date.now() - 30 * 86400000).toISOString(), token).catch((e) => { console.log(`  open reports unreadable (${e.message}); not waiting for any`); return []; });
+    for (const issue of open) if (!issue.pull_request && !FF.BATCH_TITLE_RE.test(String(issue.title || ''))) pending(issue, readerOf(issue));
+  }
+  const { send, wait } = groupByReader(reports);
+  for (const w of wait) console.log(`  #${w.report.number}: waiting up to 48h for the same reader's ${w.waitingFor.map((n) => `#${n}`).join(', ')}, to answer them together`);
+
+  let drafted = 0;
+  for (const group of send) {
+    const { issue, reader, fixNote, kind, sha, live } = group[0];
+    const names = group.map((g) => `#${g.number}`).join(', ');
+    try {
+      const replyFor = (r, g) => FF.buildReaderReply({ reader: r, fixNote: g.fixNote, url: g.url, complete, kind: g.kind, contentRequest: isContentAdditionBody(g.issue.body) || isReaderAskBody(g.issue.body), reportedAt: g.issue.created_at, fixedAt: g.issue.closed_at });
+      const reply = group.length > 1
+        ? await FF.buildCombinedReply({ reports: group, complete, reportedAt: issue.created_at })
+        : await replyFor(reader, group[0]);
+      // Other readers whose report was folded into one of these each get a draft too.
+      const others = [];
+      for (const g of group) {
+        for (const id of FF.duplicateReporterIds(g.comments)) {
+          const e = lookupSubmitter(store, id);
+          if (!e || !e.email || e.email === reader.email || others.some((x) => x.email === e.email)) continue;
+          others.push({ name: e.name, email: e.email, show: e.show || g.reader.show, message: e.message, report: g });
+        }
+      }
       let draft = { ok: false, reason: 'no-reader-email' };
       if (reader.email) {
-        draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text, repliedSinceIso: issue.created_at, threadWithSubmission: true });
+        draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text, addition: reply.addition, repliedSinceIso: group[group.length - 1].sentAt, threadWithSubmission: true });
       }
       for (const other of others) {
-        const text = await replyFor(other);
-        other.draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: other.email, subject: text.subject, text: text.text, repliedSinceIso: issue.created_at, threadWithSubmission: true });
+        const text = await replyFor(other, other.report);
+        other.draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: other.email, subject: text.subject, text: text.text, addition: text.addition, repliedSinceIso: other.report.issue.created_at, threadWithSubmission: true });
       }
-      const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote, live, sha, reply, draft, kind, others, wider: WC.needsWiderCheck(issue, kind, fixNote) ? wider : null });
-      const subject = `${mail.status}: ${reader.show || 'reader report'} (reader report #${issue.number})`;
+      const widerOf = (g) => (WC.needsWiderCheck(g.issue, g.kind, g.fixNote) ? g.wider : null);
+      const also = group.slice(1).map((g) => ({ issueNumber: g.number, reader: g.reader, fixNote: g.fixNote, wider: widerOf(g) }));
+      const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote, live, sha, reply, draft, kind, others, also, wider: widerOf(group[0]) });
+      const subject = `${mail.status}: ${reader.show || 'reader report'}${also.length ? ` and ${also.length} more from the same reader` : ''} (reader report ${names})`;
       if (dryRun) {
-        console.log(`[dry-run] #${issue.number}: ${mail.status}; live=${live}; sha=${sha || '-'}; reader=${reader.email ? maskEmail(reader.email) : 'none'}; explained=${reply.explained}\nSubject: ${subject}\n${reply.text}\n`);
+        console.log(`[dry-run] ${names}: ${mail.status}; live=${live}; sha=${sha || '-'}; reader=${reader.email ? maskEmail(reader.email) : 'none'}; explained=${reply.explained}\nSubject: ${subject}\n${reply.text}\n`);
         continue;
       }
       // Claim right before the send, after everything that can throw: the label
@@ -257,8 +290,11 @@ async function main() {
       // run from emailing (else every cycle repeats), and a crash while drafting
       // must not leave a report marked as emailed. Gmail drafts are found again,
       // not duplicated, on a retry.
-      if (!(await markReplyDrafted(issue.number, { token, repo: REPO }))) {
-        console.log(`  WARN: #${issue.number} could not be labelled ${DRAFTED_LABEL}; skipping so it is not sent twice`);
+      const claimed = [];
+      for (const g of group) if (await markReplyDrafted(g.number, { token, repo: REPO })) claimed.push(g.number);
+      if (claimed.length < group.length) {
+        for (const n of claimed) await unlabel(n, token);
+        console.log(`  WARN: ${names} could not all be labelled ${DRAFTED_LABEL}; skipping so nothing is sent twice`);
         continue;
       }
       let res;
@@ -267,14 +303,14 @@ async function main() {
       } catch (err) { res = { sent: false, reason: err.message }; }
       if (!res.sent) {
         // Release the claim so the next run retries. The Gmail draft is found, not duplicated.
-        await unlabel(issue.number, token);
-        console.log(`  #${issue.number}: no email (${res.reason}); will retry next run`);
+        for (const n of claimed) await unlabel(n, token);
+        console.log(`  ${names}: no email (${res.reason}); will retry next run`);
         continue;
       }
       drafted++;
-      console.log(`  #${issue.number}: ${mail.status} email sent; gmail draft ${draft.ok ? (draft.existing ? 'already there' : 'created') : draft.alreadyReplied ? 'skipped (owner already replied)' : `not created (${draft.reason})`}${reader.email ? ` for ${maskEmail(reader.email)}` : ''}`);
+      console.log(`  ${names}: ${mail.status} email sent; gmail draft ${draft.otherDraft ? 'skipped (an unsent draft to this reader exists)' : draft.added ? 'added to the one already waiting' : draft.ok ? (draft.existing ? 'already there' : 'created') : draft.alreadyReplied ? 'skipped (owner already replied)' : `not created (${draft.reason})`}${reader.email ? ` for ${maskEmail(reader.email)}` : ''}`);
     } catch (err) {
-      console.log(`  #${issue.number}: follow-up failed (${err.message}); will retry next run`);
+      console.log(`  ${names}: follow-up failed (${err.message}); will retry next run`);
     }
   }
   console.log(`Sent ${drafted} follow-up(s)`);
