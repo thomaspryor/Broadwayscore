@@ -47,3 +47,9 @@ test('without command-repo.mjs a merge in another repo is left alone', () => {
     }
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
 });
+
+test('without command-repo.mjs a second cd back into the guarded repo is still refused', () => {
+  const f = fixture();
+  try { assert.equal(run(f, `cd ${f.other} && cd ${f.guarded} && git checkout main && git merge topic`).status, 2); }
+  finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+});

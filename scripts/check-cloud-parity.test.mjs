@@ -135,9 +135,9 @@ test('the real manifest covers every folder of repo hook scripts', async () => {
   const path = await import('node:path');
   const root = path.join(import.meta.dirname, '..');
   const manifest = JSON.parse(fs.readFileSync(path.join(root, '.claude/cloud-parity.json'), 'utf8'));
-  const covered = new Set(manifest.pairs.map((p) => p.repoDir));
+  const covered = new Set(manifest.pairs.map((p) => `${p.repoDir}/${p.pattern}`));
   const dirs = fs.readdirSync(path.join(root, '.claude/hooks'), { recursive: true })
-    .filter((f) => String(f).endsWith('.sh'))
-    .map((f) => path.posix.join('.claude/hooks', path.dirname(String(f))).replace(/\/\.$/, ''));
-  for (const d of new Set(dirs)) assert.ok(covered.has(d), `${d} has .sh files but no cloud-parity pair`);
+    .filter((f) => /\.(sh|js)$/.test(String(f)))
+    .map((f) => path.posix.join('.claude/hooks', path.dirname(String(f)), `*${path.extname(String(f))}`));
+  for (const d of new Set(dirs)) assert.ok(covered.has(d), `${d} has no cloud-parity pair`);
 });

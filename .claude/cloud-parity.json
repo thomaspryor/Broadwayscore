@@ -3,6 +3,7 @@
   "pairs": [
     { "name": "commands", "repoDir": ".claude/commands", "globalDir": "commands", "pattern": "*.md", "mode": "exact" },
     { "name": "hooks", "repoDir": ".claude/hooks", "globalDir": "hooks", "pattern": "*.sh", "mode": "strip-self-skip" },
-    { "name": "hooks-lib", "repoDir": ".claude/hooks/lib", "globalDir": "hooks/lib", "pattern": "*.sh", "mode": "exact" }
+    { "name": "hooks-lib", "repoDir": ".claude/hooks/lib", "globalDir": "hooks/lib", "pattern": "*.sh", "mode": "exact" },
+    { "name": "hooks-lib-js", "repoDir": ".claude/hooks/lib", "globalDir": "hooks/lib", "pattern": "*.js", "mode": "exact" }
   ]
 }

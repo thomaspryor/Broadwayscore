@@ -131,6 +131,8 @@ else
   # resolver crash, keeps the first-cd / -C routing instead of losing it.
   _FIRST_CD=$(printf '%s' "$command" | grep -oE '(^|[[:space:];&|(])cd[[:space:]]+[^[:space:];&|<>)]+' | head -1 | sed 's/^[[:space:];&|(]*cd[[:space:]]*//')
   EVAL_ROOT="$SESSION_ROOT"
+  # Several cds: the first one does not say where the operation runs, so stay in scope.
+  [ "$(printf '%s' "$command" | grep -oE '(^|[[:space:];&|(])cd[[:space:]]' | wc -l)" -gt 1 ] && _FIRST_CD=""
   if [ -n "$_FIRST_CD" ]; then
     case "$_FIRST_CD" in
       \~/*)  _FIRST_CD="$HOME/${_FIRST_CD#\~/}" ;;  # \~ : a bare tilde in a case pattern or prefix-strip is tilde-EXPANDED, so it never matched (BRO-4134)
