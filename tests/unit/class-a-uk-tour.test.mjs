@@ -14,6 +14,8 @@ const parse = v => (v ? new Date(v) : null);
 test('a review inside a UK tour\'s own dates is a tour stop, one from before it opened is not', () => {
   assert.equal(classifyClassAContamination(new Date('2026-12-24'), new Date(tour.openingDate), [new Date('2027-01-19')]).isClassA, true);
   assert.equal(isUkTourStopReview('2026-12-24', tour, parse), true);
+  assert.equal(isUkTourStopReview('2027-01-02T12:00:00Z', tour, parse), true);
+  assert.equal(isUkTourStopReview('2027-01-03', tour, parse), false);
   // Dear England: the 2023 London reviews filed on the 2025 tour page are real leaks.
   assert.equal(isUkTourStopReview('2023-06-20', { ...tour, openingDate: '2025-09-15', closingDate: '2026-03-14' }, parse), false);
   assert.equal(isUkTourStopReview('2026-12-24', { ...tour, closingDate: null }, parse), false);

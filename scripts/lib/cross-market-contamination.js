@@ -118,7 +118,8 @@ function classAApplies(show) {
 function isUkTourStopReview(pubDate, show, parseDate) {
   if (!show || show.category !== 'regional' || !require('./market-label').isUkTourVenue(show.venue)) return false;
   const pub = toEpoch(parseDate(pubDate));
-  return pub >= toEpoch(parseDate(show.openingDate)) && pub <= toEpoch(parseDate(show.closingDate));
+  // closingDate is midnight, so a review stamped later that day still counts.
+  return pub >= toEpoch(parseDate(show.openingDate)) && pub < toEpoch(parseDate(show.closingDate)) + MS_PER_DAY;
 }
 
 /** The one exemption question. Every caller of classifyClassAContamination asks it, or it hides tour reviews. */
