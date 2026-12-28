@@ -1,34 +1,13 @@
 {
-  "generatedAt": "2026-12-28T18:03:23.145Z",
+  "generatedAt": "2026-12-28T19:14:36.066Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 341,
-  "clean": 340,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "my-neighbour-totoro-west-end-2025",
-      "title": "My Neighbour Totoro",
-      "openingDate": "2025-03-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: times-uk"
-        }
-      ],
-      "missingFromProd": [
-        "times-uk"
-      ],
-      "localCount": 5,
-      "deployedCount": 4,
-      "firstDefectAt": "2026-12-28T18:03:15.114Z"
-    }
-  ],
+  "clean": 341,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
