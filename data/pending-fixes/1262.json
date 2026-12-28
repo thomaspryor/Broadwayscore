@@ -1,7 +1,7 @@
 {
   "issueNumber": 1262,
   "planId": "536639f0-fc9b-4c94-b724-3063c127e174",
-  "status": "pending",
+  "status": "superseded",
   "createdAt": "2026-12-28T20:56:41.504Z",
   "diagnosis": {
     "fixType": "not-a-bug",
@@ -33,5 +33,7 @@
     "skipped": false,
     "issues": [],
     "confidence": "high"
-  }
+  },
+  "supersededAt": "2026-12-28T21:00:50Z",
+  "supersededReason": "BRO-10168: the no-fix diagnosis missed the Broadway audience Show Score value of 85% from 194 reviews, which matches the 2022 Off-Broadway Show Score page. The Broadway Show Score page identifies a different rating and review count. Further repair and live verification are required."
 }
