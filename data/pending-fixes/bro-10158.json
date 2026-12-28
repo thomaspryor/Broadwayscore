@@ -1,0 +1,45 @@
+{
+  "issueNumber": "bro-10158",
+  "planId": "7a8161b5-8bc4-4992-ba5d-f9b845463511",
+  "status": "pending",
+  "createdAt": "2026-12-28T19:35:05.934Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Remove three unrelated articles from MYTH, the Oh, Mary! national tour and The Heart. Preserve the original reviews and the copies filed under the right productions.",
+    "steps": [
+      "Backstage identifies its article as a March 2012 review of The Soap Myth. It does not review the 2026 mime production MYTH at JACK.",
+      "Theatrely reviews Pre-Existing Condition and The Body of Mary. It has no review of the Oh, Mary! tour. Keep both other listings.",
+      "Theater Mirror reviews the Wheelock production of Finding Nemo, a different play from The Heart at Roundabout. Keep the Finding Nemo listing."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "myth-off-broadway-2026/backstage--ron-cohen.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Backstage identifies its article as a March 2012 review of The Soap Myth. It does not review the 2026 mime production MYTH at JACK."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oh-mary-tour-2026/theatrely--juan-a-ramirez.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Theatrely reviews Pre-Existing Condition and The Body of Mary. It has no review of the Oh, Mary! tour. Keep both other listings."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-heart-off-broadway-2026/theater-mirror--jamie-lin.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Theater Mirror reviews the Wheelock production of Finding Nemo, a different play from The Heart at Roundabout. Keep the Finding Nemo listing."
+      }
+    ]
+  }
+}
