@@ -694,8 +694,8 @@ function resolveReviewPath(reviewTextsDir, rel) {
 }
 
 // BRO-8409: a heal can rename the file after a plan is authored. Follow only
-// an explicit rename of this path within the show, keeping the critic suffix
-// and article URL. A same-critic sibling alone is never identity evidence.
+// an explicit rename of this path within the show, with the same article URL,
+// keeping the critic suffix or (BRO-10108) naming a byline that was "unknown". A same-critic sibling alone is never identity evidence.
 function resolveRenamedReviewPath(reviewTextsDir, rel) {
   const fs = require('fs');
   const path = require('path');
@@ -709,7 +709,10 @@ function resolveRenamedReviewPath(reviewTextsDir, rel) {
   for (const entry of entries) {
     if (!entry.isFile() || !isReviewTextFile(entry.name)) continue;
     const target = /^([a-z0-9-]+)--(.+\.json)$/.exec(entry.name);
-    if (!target || target[1] === source[1] || target[2] !== source[2]) continue;
+    if (!target) continue;
+    const outletMoved = target[1] !== source[1] && target[2] === source[2];
+    const bylineLearned = target[1] === source[1] && source[2] === 'unknown.json' && target[2] !== 'unknown.json';
+    if (!outletMoved && !bylineLearned) continue;
     let record;
     try { record = JSON.parse(fs.readFileSync(path.join(dir, entry.name), 'utf8')); } catch { continue; }
     if (record?._renamedFrom?.file !== rel || typeof record.url !== 'string' || !record.url) continue;
@@ -989,4 +992,5 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
 }
 
 module.exports = {
+  resolveRenamedReviewPath,
   retierAfterFlagClear, REVIEW_TEXT_EDITABLE_FIELDS, FIELD_VALUE_CHECKS, applyReviewFieldEdit, resolveReviewPath, unexpectedChanges, executeReviewFieldEditIn, hasApprovedFlag, isSelfSyndicationPointer, syndicationPrimacyFlipApplies };

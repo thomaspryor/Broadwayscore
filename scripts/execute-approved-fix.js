@@ -435,29 +435,9 @@ function executeReviewFileOp(action) {
     return require('./lib/review-file-restore').restoreReviewFileFromCommit(reviewTextsDir, action);
   }
 
-  // Ensure paths are within review-texts/
-  const absSource = path.resolve(reviewTextsDir, sourcePath);
-  if (!absSource.startsWith(reviewTextsDir)) {
-    return { ok: false, reason: `Source path escapes review-texts/: ${sourcePath}` };
-  }
-
-  if (!fs.existsSync(absSource)) {
-    return { ok: false, reason: `Source not found: ${sourcePath}` };
-  }
-
-  const relSource = path.relative(reviewTextsDir, absSource).split(path.sep).join('/');
-  if (operation === 'delete') {
-    fs.unlinkSync(absSource);
-    deletedReviewPaths.add(relSource);
-    return { ok: true, msg: `Deleted ${sourcePath}` };
-
-  } else if (operation === 'move' || operation === 'rename') {
-    const moved = require('./lib/review-file-move').moveReviewFile(reviewTextsDir, sourcePath, destPath, { overwrite: action.overwrite === true });
-    if (moved && moved.ok) deletedReviewPaths.add(relSource);
-    return moved;
-  }
-
-  return { ok: false, reason: `Unknown operation: ${operation}` };
+  const res = require('./lib/review-file-op').deleteOrMoveReviewFile(reviewTextsDir, action);
+  if (res && res.ok && res.removed) deletedReviewPaths.add(res.removed);
+  return res;
 }
 
 function executeReviewFieldEdit(action, stamp) {
