@@ -393,7 +393,10 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   const standoutLine = !standouts.length ? null
     : titles.length === 1 ? `${titles[0].replace(/ \(video\)$/, ' video')} broke out on ${andList([...new Set(nets)])}`
       : `${standouts.length === 1 ? 'One post' : `${standouts.length} posts`} broke out, on ${andList([...new Set(nets)])}`;
-  const lines = [...tileFlags, standoutLine].filter(Boolean);
+  // A silent week is never "nothing moved": the owner must hear that posting stopped, whatever the reason.
+  const silent = posted === 0 && postedNormal >= 1;
+  const silentLine = silent ? `No automatic posts went out (usual ${Math.round(postedNormal)}). They go out only for openings, shows closing soon and the weekly roundup` : null;
+  const lines = [silentLine, ...tileFlags, standoutLine].filter(Boolean);
   const verdict = lines.length ? `${lines.join('. ')}.` : 'Nothing moved outside its normal range this week.';
 
   // What to try next: only calls that cleared a test (a breakout pattern beyond
@@ -414,7 +417,7 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
     week, weekEnd: addWeeks(week, 1), prior, realWeeks, minRealWeeks: MIN_REAL_WEEKS,
     // First email of the month carries the slow 8-week calls (post types, networks to cut).
     monthly: new Date(now).getUTCDate() <= 7,
-    verdict, posted, postedNormal, tiles, networks, standouts, standoutPattern, lanes, decisions,
+    verdict, silent, posted, postedNormal, tiles, networks, standouts, standoutPattern, lanes, decisions,
     audience, followersKnown: knownFollowers.length,
     // Networks whose public page normally shows a count but gave none this week (and none to carry).
     followersMissing: audience.filter((a) => a.followers == null && FOLLOWER_NETWORKS.includes(a.network)).map((a) => a.name), followersTotal: knownFollowers.reduce((s, a) => s + a.followers, 0),
