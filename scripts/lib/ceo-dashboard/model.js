@@ -26,6 +26,11 @@ function level(s, { rate = false, from = 0 } = {}) {
   const v = from > 0 ? null : J.levelVerdict(s, { rate });
   return { s, from, last, usual: mean(p), lo, hi, wk: p.length < 4 ? null : last > hi ? 'above' : last < lo ? 'below' : 'normal', n28: sum(s.slice(-4)), b28: sum(s.slice(-8, -4)), trend: v && { word: v.word, dir: v.dir } };
 }
+/** The Monday traffic email's "typical week" lines: the last 4 weeks beside the 8 before, judged. */
+function trafficLevels(weeks) {
+  const rows = [['Visitors', (w) => w.visitors], ['Returning visitors', (w) => w.returning], ['Visits', (w) => w.visits], ['Page views', (w) => w.pages], ['Pages per visit', (w) => (w.visits ? w.pages / w.visits : NaN), true]];
+  return rows.map(([name, f, rate]) => { const v = J.levelVerdict(weeks.map(f), rate ? { rate } : {}); return v && { name, rate: !!rate, now: v.now, before: v.before, longBefore: v.longBefore, word: v.word, dir: v.dir }; }).filter(Boolean);
+}
 /** Two shares of two groups: how many standard errors apart. */
 const zTest = (a, n, b, m) => { if (!n || !m) return 0; const p = (a + b) / (n + m); const se = Math.sqrt(p * (1 - p) * (1 / n + 1 / m)); return se ? (a / n - b / m) / se : 0; };
 const step = (a, n, b, m) => ({ now: div(a, n), before: div(b, m), a, n, b, m, z: zTest(a, n, b, m) });
@@ -143,7 +148,7 @@ function buildModel({ end, site, funnel, orders, users, shows, soFar = null, tod
     funnel: { periods, now, was, steps: { show: step(now.show, now.vis, was.show, was.vis), tap: step(now.tap, now.vis, was.tap, was.vis), paid: step(now.paid, now.tap, was.paid, was.tap), buy: step(now.buyers, now.paid, was.buyers, was.paid) }, source: seg(funnel.bySource, 'src'), device: seg(funnel.byDevice, 'dev'), sellers, tapsTotal: taps28.length, sellerOrders: Object.fromEntries(splitBy(O28, 'seller').map((x) => [x.k, x])), landed: { now: land(0), before: land(1), googleNow: land(0, 'Google'), googleBefore: land(1, 'Google') } },
     shows: { top: showRows.filter((r) => r.orders).sort((a, b) => b.pay - a.pay).slice(0, 10), low, groups, marketViewers },
     active: { dau, weekly: visitors, roll: site.roll, cohorts: site.cohorts }, accounts, holders: acct, acts,
-    traffic: { visits: visitsTotal, sources: mix(site.sources, visitsTotal), sections: mix(site.sections, totalOf(site.sections)), sectionTotal: totalOf(site.sections), countries: mix(site.countries, totalOf(site.countries)), months: site.months, pages: site.pages, why: site.why || {} },
+    traffic: { visits: visitsTotal, sources: mix(site.sources, visitsTotal), sections: mix(site.sections, totalOf(site.sections)), sectionTotal: totalOf(site.sections), countries: mix(site.countries, totalOf(site.countries)), devices: mix(site.devices, visitsTotal), levels: trafficLevels(site.weeks), months: site.months, pages: site.pages, why: site.why || {} },
     months, soFar: soFar && soFarModel({ ...soFar, all, users }),
   };
 }

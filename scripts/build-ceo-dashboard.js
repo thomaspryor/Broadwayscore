@@ -17,6 +17,7 @@ const path = require('path');
 const S = require('./lib/ceo-dashboard/sources');
 const M = require('./lib/ceo-dashboard/model');
 const { buildView, SOURCE_NAMES } = require('./lib/ceo-dashboard/view');
+const { costWeekModel } = require('./lib/ceo-dashboard/owner-reports');
 const { windowFor, addDays, dayIndex, nyDay } = require('./lib/ceo-dashboard/dates');
 
 const PAYLOAD = 'analytics/ceo-dashboard.json';
@@ -71,6 +72,10 @@ async function build({ now = new Date(), dataDir, auditDir = path.join(__dirname
   const ledger = (f) => { const l = readJson(path.join(dataDir, 'data/finances', f)); const rows = Array.isArray(l) ? l : l.rows; if (!rows || !rows.length) throw new Error('no rows'); return rows; };
   const { aux, kept } = await refresh({
     money: () => M.moneyModel({ expenses: ledger('expense-ledger.json'), revenue: ledger('revenue-ledger.json'), today }),
+    costWeek: () => {
+      const usage = fs.readFileSync(path.join(auditDir, 'provider-spend-daily.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+      return costWeekModel({ expenses: ledger('expense-ledger.json'), providerDaily: usage, reviewQueue: readJson(path.join(dataDir, 'data/finances/review-queue.json'), []), end });
+    },
     search: async () => M.searchModel(await src.gatherSearch(end, today), end),
     emailClicks: () => src.gatherEmailClicks(),
     subscribers: (known) => src.gatherSubscribers(end, known || {}),
@@ -78,6 +83,8 @@ async function build({ now = new Date(), dataDir, auditDir = path.join(__dirname
     app: async () => { const q = await src.runQueries(src.appQueries(end, ownerIds)); return q.days.length ? M.appModel(end, q) : null; }, // no rows at all is a fault, not a quiet app
     appStore: () => src.gatherAppStore(),
   }, (prev && prev.cache) || {}, today, log);
+  // The social email saves its report with its weekly history; until the first one the simple card stays.
+  const saved = readJson(path.join(dataDir, 'analytics/social-history.json'), {}); if (saved.lastReport) aux.socialWeek = saved.lastReport;
   const scores = await src.gatherScores(m.shows.low.map((r) => r.id));
 
   // Aggregate locally. Keep operational run data out of public logs, email
