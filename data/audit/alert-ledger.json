@@ -3733,13 +3733,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-28T10:30:10.724Z",
+      "lastSeen": "2026-12-28T13:23:07.532Z",
       "lastNotifiedAt": "2026-12-27T16:15:06.957Z",
       "lastSurfacedAt": "2026-12-23T14:19:26.924Z",
       "notifyCount": 91,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 16
+      "silentRefires": 17
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4514,13 +4514,12 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-12-26T11:47:17.649Z",
-      "lastSeen": "2026-12-28T10:30:10.679Z",
-      "lastNotifiedAt": "2026-12-27T12:20:20.743Z",
-      "lastSurfacedAt": "2026-12-21T12:08:43.399Z",
-      "notifyCount": 86,
+      "lastSeen": "2026-12-28T13:23:07.217Z",
+      "lastNotifiedAt": "2026-12-28T13:23:07.217Z",
+      "lastSurfacedAt": "2026-12-28T13:23:07.217Z",
+      "notifyCount": 87,
       "cardId": null,
-      "linearIdentifier": "BRO-4795",
-      "silentRefires": 20
+      "linearIdentifier": "BRO-4795"
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4931,13 +4930,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-28T10:30:10.643Z",
+      "lastSeen": "2026-12-28T13:23:07.157Z",
       "lastNotifiedAt": "2026-12-27T16:15:06.707Z",
       "lastSurfacedAt": "2026-12-25T16:06:13.832Z",
       "notifyCount": 63,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 16
+      "silentRefires": 17
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -44436,13 +44435,13 @@
       "title": "4 review publishDates are one day late (UTC truncation)",
       "firstSeen": "2026-11-15T22:03:46.531Z",
       "incidentOpenedAt": "2026-12-25T17:38:26.203Z",
-      "lastSeen": "2026-12-28T10:30:23.834Z",
+      "lastSeen": "2026-12-28T13:23:28.935Z",
       "lastNotifiedAt": "2026-12-28T06:38:08.886Z",
       "lastSurfacedAt": null,
       "notifyCount": 31,
       "cardId": null,
       "linearIdentifier": "BRO-9922",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "uk-show-score-audience:on-us-shows": {
       "status": "resolved",
