@@ -1,32 +1,21 @@
 {
-  "updatedAt": "2026-12-28T03:23:18.482Z",
-  "processed": 1902,
-  "failed": 829,
-  "successRate": "69.6%",
+  "updatedAt": "2026-12-28T03:26:22.209Z",
+  "processed": 1895,
+  "failed": 825,
+  "successRate": "69.7%",
   "tierBreakdown": {
-    "playwright": 1373,
+    "playwright": 1360,
     "amp": 16,
     "browserbase": 52,
     "directCookies": 0,
-    "scrapingdog": 106,
+    "scrapingdog": 108,
     "scrapingbee": 0,
     "brightdata": 155,
-    "archiveToday": 392,
-    "archive": 97
+    "archiveToday": 391,
+    "archive": 96
   },
   "browserbaseSessions": 0,
   "recentActivity": [
-    {
-      "t": "2026-12-28T01:42:36.211Z",
-      "event": "bb-session",
-      "session": "f826d2d6",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9d06e0d6163df933a05757c0"
-    },
-    {
-      "t": "2026-12-28T01:42:36.343Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
     {
       "t": "2026-12-28T01:43:36.014Z",
       "event": "bb-session",
@@ -125,6 +114,18 @@
       "t": "2026-12-28T01:54:33.269Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T02:35:46.281Z",
+      "event": "bb-session",
+      "session": "7709c5df",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-28T03:23:47.492Z",
+      "event": "bb-session",
+      "session": "5d755086",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
