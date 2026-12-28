@@ -263,20 +263,6 @@
     "queuedAt": "2026-12-28T13:23:07.476Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-28.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-28T13:23:07.719Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/verify-adjudication-corrections.test.mjs::every listed review is in its resolved state",
     "title": "Live-data test failing: every listed review is in its resolved state (scripts/verify-adjudication-corrections.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every listed review is in its resolved state\" in scripts/verify-adjudication-corrections.test.mjs is red against the live corpus.\n\n1 unresolved:\nheisenberg-2016/huffpost--michael-giltz.json (star-corrected): record missing\n+ actual - expected\n\n+ [\n+   'heisenberg-2016/huffpost--michael-giltz.json (star-corrected): record missing'\n+ ]\n- []\n",
@@ -320,5 +306,19 @@
     "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
     "fields": [],
     "queuedAt": "2026-12-28T13:46:59.816Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-28.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T14:10:42.783Z"
   }
 ]
