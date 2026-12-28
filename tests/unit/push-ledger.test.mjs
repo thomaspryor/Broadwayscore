@@ -12,6 +12,9 @@ const {
   serializeEntries,
   selectEntriesInWindow,
   pruneToWindow,
+  pruneCheckedEntries,
+  checkEntries,
+  entryKey,
 } = require('../../scripts/lib/push-ledger.js');
 
 test('buildLedgerEntry: throws without a sha', () => {
@@ -141,4 +144,75 @@ test('pruneToWindow: keeps everything when nothing is stale', () => {
   const entries = [entryMinutesAgo('a', 1), entryMinutesAgo('b', 2)];
   const kept = pruneToWindow(entries, { nowMs: NOW, maxAgeMs: 90 * 60 * 1000 });
   assert.equal(kept.length, 2);
+});
+
+// BRO-10130: every run was killed at 5 minutes, and ~95% of entries were pruned unchecked.
+const { listReachableShas } = require('../../scripts/lib/gh-compare-check.js');
+const H = 3600e3;
+const NOW_10130 = Date.parse('2026-12-28T12:00:00Z');
+const at = (sha, hoursAgo, branch = 'main') => ({ sha, branch, ts: new Date(NOW_10130 - hoursAgo * H).toISOString() });
+const PRUNE = { nowMs: NOW_10130, recheckAgeMs: 1.5 * H, maxAgeMs: 24 * H };
+
+test('pruneCheckedEntries: an old entry leaves only once confirmed, or at 24h', () => {
+  const entries = [at('unchecked', 5), at('confirmed', 5), at('recent', 1), at('ancient', 25), at('confirmed', 5, 'other')];
+  const confirmedKeys = new Set([entryKey(at('confirmed', 5)), entryKey(at('recent', 1))]);
+  assert.deepEqual(pruneCheckedEntries(entries, { ...PRUNE, confirmedKeys }).map(entryKey),
+    ['main:unchecked', 'main:recent', 'other:confirmed']);
+});
+
+test('checkEntries: listed entries never cost a compare call', () => {
+  const entries = Array.from({ length: 500 }, (_, i) => at(`s${i}`, 3));
+  const out = checkEntries(entries, {
+    listed: new Set(entries.map(entryKey)), hasTime: () => false,
+    compare: () => assert.fail('compared a listed entry'), contentSurvived: () => assert.fail('unused'),
+  });
+  assert.equal(out.confirmed.length, 500);
+});
+
+test('checkEntries: sorts unlisted entries, and keeps failures and leftovers unchecked', () => {
+  const verdict = { ok: { ok: true, status: 'ahead' }, err: { ok: null, error: 'HTTP 502' }, moved: { ok: false, status: 'diverged' }, gone: { ok: false, status: 'diverged' } };
+  let left = 4;
+  const out = checkEntries(['ok', 'err', 'moved', 'gone', 'late'].map(s => at(s, 3)), {
+    listed: new Set(), hasTime: () => left-- > 0,
+    maxContentChecks: 5, hasTimeForContent: () => true,
+    compare: e => verdict[e.sha], contentSurvived: e => e.sha === 'moved',
+  });
+  const shas = list => list.map(x => x.entry.sha);
+  assert.deepEqual(shas(out.confirmed), ['ok', 'moved']);
+  assert.deepEqual(shas(out.lost), ['gone']);
+  assert.deepEqual(shas(out.unchecked), ['err', 'late']);
+  // An outage or a lost commit never prunes the evidence.
+  const kept = pruneCheckedEntries([at('err', 3), at('gone', 3), at('late', 3), at('ok', 3)],
+    { ...PRUNE, confirmedKeys: new Set(out.confirmed.map(c => entryKey(c.entry))) });
+  assert.deepEqual(kept.map(e => e.sha), ['err', 'gone', 'late']);
+});
+
+test('listReachableShas: pages until every wanted sha is found, survives an error', () => {
+  const page = n => Array.from({ length: 100 }, (_, i) => `p${n}-${i}`).join('\n');
+  let calls = 0;
+  const run = (_cmd, args) => { calls++; return page(Number(args[1].match(/&page=(\d+)/)[1])); };
+  const r = listReachableShas('o', 'r', 'main', { wanted: ['p1-3', 'p2-7'], sinceMs: NOW_10130, run });
+  assert.deepEqual([...r.found], ['p1-3', 'p2-7']);
+  assert.equal(calls, 2);
+  const failing = listReachableShas('o', 'r', 'main', { wanted: ['x'], sinceMs: NOW_10130, run: () => { throw new Error('502'); } });
+  assert.equal(failing.found.size, 0);
+  assert.equal(failing.error, '502');
+});
+
+test('checkEntries: a rollback is counted in full before any slow content check', () => {
+  const entries = Array.from({ length: 30 }, (_, i) => at(`lost${i}`, 3));
+  const out = checkEntries(entries, {
+    listed: new Set(), hasTime: () => true, maxContentChecks: 5,
+    compare: () => ({ ok: false, status: 'diverged' }), contentSurvived: () => assert.fail('content check during a rollback'),
+  });
+  assert.equal(out.burst.length, 30);
+  assert.deepEqual([out.confirmed, out.lost, out.unchecked], [[], [], []]);
+});
+
+test('checkEntries: a lost commit with no time left for its content check stays unchecked', () => {
+  const out = checkEntries([at('gone', 3)], {
+    listed: new Set(), hasTime: () => true, hasTimeForContent: () => false, maxContentChecks: 5,
+    compare: () => ({ ok: false, status: 'diverged' }), contentSurvived: () => assert.fail('no time'),
+  });
+  assert.equal(out.unchecked.length, 1);
 });

@@ -15,7 +15,7 @@
 const { execFileSync } = require('child_process');
 
 function sh(cmd, args) {
-  return execFileSync(cmd, args, { encoding: 'utf8' }).trim();
+  return execFileSync(cmd, args, { encoding: 'utf8', timeout: 30_000 }).trim();
 }
 
 function repoOwnerName() {
@@ -51,4 +51,29 @@ function checkReachable(owner, repo, sha, branch) {
   return { ok: status === 'identical' || status === 'ahead', status };
 }
 
-module.exports = { repoOwnerName, checkReachable };
+// One listing call covers 100 commits, where checkReachable() costs a call per
+// sha (BRO-10130). The commits listing only returns ancestors of the branch
+// tip, so a sha in the returned Set is reachable. A sha NOT in it is merely
+// unknown (older than sinceMs, or a page failed): ask checkReachable() about it.
+// Stops as soon as every wanted sha is found.
+function listReachableShas(owner, repo, branch, { wanted, sinceMs, maxPages = 80, shouldContinue = () => true, run = sh }) {
+  const missing = new Set(wanted);
+  const found = new Set();
+  const since = new Date(sinceMs).toISOString();
+  let pages = 0;
+  while (missing.size > 0 && pages < maxPages && shouldContinue()) {
+    let shas;
+    try {
+      shas = run('gh', ['api', `repos/${owner}/${repo}/commits?sha=${encodeURIComponent(branch)}&since=${since}&per_page=100&page=${pages + 1}`,
+        '--jq', '.[].sha']).split('\n').filter(Boolean);
+    } catch (err) {
+      return { found, pages, error: err.message };
+    }
+    pages++;
+    for (const sha of shas) if (missing.delete(sha)) found.add(sha);
+    if (shas.length < 100) break;
+  }
+  return { found, pages, error: null };
+}
+
+module.exports = { repoOwnerName, checkReachable, listReachableShas };

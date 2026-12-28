@@ -45,8 +45,8 @@
  */
 'use strict';
 
-const { repoOwnerName, checkReachable } = require('./lib/gh-compare-check');
-const { parseLedgerLines, serializeEntries, selectEntriesInWindow, pruneToWindow } = require('./lib/push-ledger');
+const { repoOwnerName, checkReachable, listReachableShas } = require('./lib/gh-compare-check');
+const { parseLedgerLines, serializeEntries, selectEntriesInWindow, pruneToWindow, pruneCheckedEntries, checkEntries, entryKey } = require('./lib/push-ledger');
 const { readLedger, writeLedger } = require('./lib/push-ledger-store');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -118,29 +118,66 @@ async function pruneFailureLedger() {
 // before checking it is meaningful — MIN_AGE_MS mirrors the first delayed
 // checkpoint in verify-merge-landed.js's default (120s), rounded up since
 // this script's own cron cadence (not an in-process timer) provides the
-// wait. MAX_AGE_MS bounds how long an entry stays worth checking/keeping —
-// past that, either it's long since confirmed fine or the incident window
-// has closed; also doubles as the ledger's rotation horizon (see main()).
+// wait. MAX_AGE_MS is the outer bound: GitHub fires the */20 cron 3-7 hours
+// apart, so at 90 min most entries aged out unseen (BRO-10130). A confirmed
+// entry still leaves at RECHECK_AGE_MS, which keeps the ledger small.
 const MIN_AGE_MS = 3 * 60 * 1000;
-const MAX_AGE_MS = 90 * 60 * 1000;
+const RECHECK_AGE_MS = 90 * 60 * 1000;
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+// `since` filters on committer date, which can precede the recorded push time.
+const LIST_SLACK_MS = 2 * 60 * 60 * 1000;
+// The job is killed at 5 minutes, checkout alone has taken over 1, and one
+// content check can run 90s. No new step of each kind starts after these marks,
+// so the prune and the alert commit still run. Listing has its own share because
+// a single lost sha makes it read the whole window.
+const LIST_UNTIL_MS = 45 * 1000;
+const COMPARE_UNTIL_MS = 90 * 1000;
+const CONTENT_UNTIL_MS = 100 * 1000;
+// One rollback of a branch loses every push since: past this, one combined card.
+const MAX_SINGLE_ALERTS = 5;
 
 function revertConditionKey(entry) {
   return `push-ledger-revert:${entry.branch}:${entry.sha.slice(0, 12)}`;
 }
 
-// BRO-2458: an entry stays in the check window for MAX_AGE_MS and is
+// BRO-2458: an entry stays in the ledger until it is confirmed and is
 // re-checked every run, so a commit an earlier run reported lost can come
 // back (re-pushed, or its content landed under another sha). That is the
 // condition clearing: resolve it so the sweep can close the card. A no-op
 // when nothing was ever filed for this entry.
 function resolveRevertAlert(entry) {
+  if (resolveKey(revertConditionKey(entry), 'commit reachable again')) {
+    console.log(`check-push-ledger: ${entry.sha.slice(0, 12)} recovered — resolved its revert alert`);
+  }
+}
+
+function resolveKey(key, reason) {
   try {
-    const { resolveCondition } = require('./lib/owner-alert-router');
-    if (resolveCondition(revertConditionKey(entry), { reason: 'commit reachable again' })) {
-      console.log(`check-push-ledger: ${entry.sha.slice(0, 12)} recovered — resolved its revert alert`);
-    }
+    return require('./lib/owner-alert-router').resolveCondition(key, { reason });
   } catch (err) {
-    console.error(`check-push-ledger: resolving the revert alert for ${entry.sha} failed: ${err.message}`);
+    console.error(`check-push-ledger: resolving alert ${key} failed: ${err.message}`);
+    return false;
+  }
+}
+
+// Never auto-resolved: its entries leave the ledger at 24h whether or not the
+// commits came back, so an empty later run proves nothing. Whoever restores them
+// closes the card.
+async function fileBurstAlert(repoInfo, lost) {
+  try {
+    const { routeAlert } = require('./lib/owner-alert-router');
+    const sample = lost.slice(0, 20).map(({ entry }) => `${entry.sha.slice(0, 12)} on ${entry.branch}, ${entry.ts}, ${entry.workflow || 'unknown workflow'}`);
+    await routeAlert({
+      conditionKey: 'push-ledger-revert-burst',
+      title: `${lost.length} CI-pushed commits disappeared at once`,
+      disposition: 'auto',
+      severity: 'error',
+      category: 'Infra',
+      description: `${lost.length} pushes that were verified when made are no longer on their branch, which points to the branch tip having been moved back rather than single lost commits. First ones:\n${sample.join('\n')}`,
+      hint: `Find what moved the branch back (gh api 'repos/${repoInfo.owner}/${repoInfo.repo}/activity?ref=refs/heads/${lost[0].entry.branch}'), then restore the lost commits. The Check Push Ledger run log lists them.`,
+    });
+  } catch (err) {
+    console.error(`check-push-ledger: burst alert dispatch failed: ${err.message}`);
   }
 }
 
@@ -199,50 +236,57 @@ async function main() {
 
   console.log(`check-push-ledger: ${allEntries.length} entries in ledger, ${dueEntries.length} due for checking`);
 
-  let checkedCount = 0;
-  let flaggedCount = 0;
-  let skippedCount = 0;
-
-  for (const entry of dueEntries) {
-    const result = checkReachable(repoInfo.owner, repoInfo.repo, entry.sha, entry.branch);
-    if (result.ok === null) {
-      console.error(`check-push-ledger: skipping ${entry.sha.slice(0, 12)} — check failed (${result.error})`);
-      skippedCount++;
-      continue;
-    }
-    checkedCount++;
-    if (result.ok) {
-      console.log(`check-push-ledger: ${entry.sha.slice(0, 12)} still reachable from origin/${entry.branch} (${result.status})`);
-      resolveRevertAlert(entry);
-      continue;
-    }
-    console.error(`check-push-ledger: ${entry.sha.slice(0, 12)} NO LONGER reachable from origin/${entry.branch} (${result.status}) — checking content survival before alerting`);
-    if (checkContentSurvived(cwd, entry)) {
-      console.log(`check-push-ledger: ${entry.sha.slice(0, 12)} content confirmed still present on origin/${entry.branch} despite SHA divergence (superseded by an equivalent later commit, BRO-2304) — suppressing alert`);
-      resolveRevertAlert(entry);
-      continue;
-    }
-    console.error(`check-push-ledger: ${entry.sha.slice(0, 12)} content NOT confirmed on origin/${entry.branch} — filing alert`);
-    if (await fileRevertAlert(repoInfo, entry, result.status)) flaggedCount++;
+  const startedAt = Date.now();
+  const before = ms => () => Date.now() - startedAt < ms;
+  const listed = new Set();
+  for (const branch of new Set(dueEntries.map(e => e.branch))) {
+    const ofBranch = dueEntries.filter(e => e.branch === branch);
+    const sinceMs = Math.min(...ofBranch.map(e => Date.parse(e.ts))) - LIST_SLACK_MS;
+    const { found, pages, error } = listReachableShas(repoInfo.owner, repoInfo.repo, branch,
+      { wanted: ofBranch.map(e => e.sha), sinceMs, shouldContinue: before(LIST_UNTIL_MS) });
+    for (const sha of found) listed.add(entryKey({ branch, sha }));
+    console.log(`check-push-ledger: origin/${branch}: ${found.size} of ${ofBranch.length} found in ${pages} page(s) of history${error ? ` (listing stopped: ${error.split('\n')[0]})` : ''}`);
   }
 
-  // Rotate the ledger down to the check window — entries older than
-  // MAX_AGE_MS are done being useful (already checked repeatedly across
-  // prior runs, or past the window where a revert would still be
-  // actionable). Keeps record-push-ledger.js's hot-path writes cheap.
-  // Written back through the store's CAS: if a concurrent recorder wins the
-  // race, re-read (picking up its new entry) and re-prune; give up quietly
-  // after a few tries — the next scheduled run prunes instead.
-  // Outage guard (ship-check adversarial finding): if every due entry's
-  // compare-API check failed this run, don't rotate anything out — pruning
-  // during an API outage would permanently discard entries that were never
-  // successfully checked even once. The next run (20 min later) prunes.
-  const apiOutage = dueEntries.length > 0 && checkedCount === 0 && skippedCount > 0;
-  if (apiOutage) {
-    console.error('check-push-ledger: every due compare check failed this run — skipping prune to preserve unchecked evidence for the next run');
+  const { confirmed, lost, burst, unchecked } = checkEntries(dueEntries, {
+    listed,
+    hasTime: before(COMPARE_UNTIL_MS),
+    hasTimeForContent: before(CONTENT_UNTIL_MS),
+    maxContentChecks: MAX_SINGLE_ALERTS,
+    compare: e => checkReachable(repoInfo.owner, repoInfo.repo, e.sha, e.branch),
+    contentSurvived: e => checkContentSurvived(cwd, e),
+  });
+  for (const { entry, how } of confirmed) {
+    if (how !== 'listed') console.log(`check-push-ledger: ${entry.sha.slice(0, 12)} confirmed on origin/${entry.branch} (${how})`);
+    resolveRevertAlert(entry);
   }
-  const keptEntries = pruneToWindow(allEntries, { nowMs, maxAgeMs: MAX_AGE_MS });
-  if (!apiOutage && keptEntries.length !== allEntries.length) {
+  for (const { entry, why } of unchecked) {
+    console.error(`check-push-ledger: ${entry.sha.slice(0, 12)} not checked this run, kept for the next one (${why.split('\n')[0]})`);
+  }
+  for (const { entry, status } of lost) {
+    console.error(`check-push-ledger: ${entry.sha.slice(0, 12)} NO LONGER on origin/${entry.branch} (${status}) and content not confirmed — filing alert`);
+    await fileRevertAlert(repoInfo, entry, status);
+  }
+  for (const { entry, status } of burst) {
+    console.error(`check-push-ledger: ${entry.sha.slice(0, 12)} NO LONGER on origin/${entry.branch} (${status}) — covered by the combined alert`);
+  }
+  if (burst.length > 0) await fileBurstAlert(repoInfo, burst);
+
+  // Rotate the ledger so record-push-ledger.js's hot-path writes stay cheap.
+  // Only confirmed entries leave early; unchecked ones (API outage, out of
+  // time) and lost ones stay until MAX_AGE_MS. Written back through the store's
+  // CAS: if a concurrent recorder wins the race, re-read (picking up its new
+  // entry) and re-prune; after a few tries the next scheduled run prunes.
+  const confirmedKeys = new Set(confirmed.map(c => entryKey(c.entry)));
+  const prune = list => pruneCheckedEntries(list, { nowMs, recheckAgeMs: RECHECK_AGE_MS, maxAgeMs: MAX_AGE_MS, confirmedKeys });
+  const expired = allEntries.length - pruneToWindow(allEntries, { nowMs, maxAgeMs: MAX_AGE_MS }).length;
+  if (expired > 0) {
+    // Red on purpose: a push nobody could verify must not vanish in a green run.
+    console.error(`::error::check-push-ledger: ${expired} entries passed 24h without being confirmed and are dropped`);
+    process.exitCode = 1;
+  }
+  const keptEntries = prune(allEntries);
+  if (keptEntries.length !== allEntries.length) {
     let pruneState = { tip, entries: keptEntries, before: allEntries.length };
     for (let attempt = 1; attempt <= PRUNE_ATTEMPTS; attempt++) {
       try {
@@ -259,14 +303,14 @@ async function main() {
         const rereadEntries = parseLedgerLines(reread.content);
         pruneState = {
           tip: reread.tip,
-          entries: pruneToWindow(rereadEntries, { nowMs: Date.now(), maxAgeMs: MAX_AGE_MS }),
+          entries: prune(rereadEntries),
           before: rereadEntries.length,
         };
       }
     }
   }
 
-  console.log(`check-push-ledger: done — checked ${checkedCount}, flagged ${flaggedCount}, skipped ${skippedCount}`);
+  console.log(`check-push-ledger: done — checked ${confirmed.length + lost.length + burst.length}, flagged ${lost.length + burst.length}, skipped ${unchecked.length}`);
 
   // Unrelated branch, same cron slot (task: push-retry-failure telemetry) —
   // see pruneFailureLedger()'s own header for why this rides here rather

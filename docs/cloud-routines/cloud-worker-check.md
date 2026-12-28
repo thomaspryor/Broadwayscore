@@ -11,8 +11,14 @@ message the owner except through that card, and never change a routine.
 
 ## 0. Setup
 
-In /home/user/Broadwayscore: `git fetch origin main '+refs/heads/codex-runner-lock:refs/remotes/origin/codex-runner-lock'`
-(retry with backoff; the lock ref may not exist, which is fine).
+In /home/user/Broadwayscore, run these as separate commands (the lock ref may not
+exist, which is fine):
+
+    git fetch --depth=1 origin main && git checkout -q --detach FETCH_HEAD
+    git fetch --depth=1 origin '+refs/heads/codex-runner-lock:refs/remotes/origin/codex-runner-lock'
+
+Keep `--depth=1`: without it the fetch timed out on 2026-12-27 and 12-28, and the
+check ran on a two-day-old copy of this file (BRO-10130). Then re-read this file.
 
 ## 1. Is the routine firing?
 
@@ -24,7 +30,9 @@ routine whose name starts with "Board workers". Record `enabled`,
 
 ## 2. Is work landing?
 
-    git log origin/main --since='24 hours ago' --oneline | grep -cE 'BRO-[0-9]+'
+    S=$(date -u -d '24 hours ago' +%FT%TZ); : > /tmp/msgs; for p in $(seq 1 40); do gh api "repos/thomaspryor/broadwayscore/commits?sha=main&since=$S&per_page=100&page=$p" --jq '.[].commit.message | split("\n")[0]' > /tmp/page || { echo API-FAILED; break; }; cat /tmp/page >> /tmp/msgs; [ "$(wc -l < /tmp/page)" -lt 100 ] && break; done; grep -cE 'BRO-[0-9]+' /tmp/msgs
+
+(`API-FAILED` means the count is unknown, not zero.)
 
 and the Linear issues completed in the last 24 hours
 (`issues(filter: { team: { key: { eq: "BRO" } }, completedAt: { gte: "<24h ago ISO>" } })`

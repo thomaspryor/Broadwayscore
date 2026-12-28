@@ -187,7 +187,60 @@ function pruneToWindow(entries, { nowMs, maxAgeMs }) {
   });
 }
 
+function entryKey(entry) {
+  return `${entry.branch}:${entry.sha}`;
+}
+
+// BRO-10130: rotation for the push-success ledger. pruneToWindow() alone threw
+// away every entry older than the window whether or not a run had looked at it,
+// and GitHub fires the 20-minute cron hours apart, so ~95% were never checked.
+// An entry leaves once this run confirmed it (confirmedKeys) and it is past
+// recheckAgeMs, or at maxAgeMs regardless. Unchecked and lost entries stay.
+function pruneCheckedEntries(entries, { nowMs, recheckAgeMs, maxAgeMs, confirmedKeys }) {
+  return pruneToWindow(entries, { nowMs, maxAgeMs }).filter(e =>
+    nowMs - Date.parse(e.ts) <= recheckAgeMs || !confirmedKeys.has(entryKey(e)));
+}
+
+// Decides every due entry. `listed` is the Set of entryKeys already proven
+// reachable by the commits listing; only the rest pay for a compare call. Every
+// entry is compared before any slow content check, so a rollback that loses many
+// pushes is counted in full rather than spending the budget on the first few:
+// past maxContentChecks the unreachable ones come back as `burst`, with no
+// content check, for one combined alert. Entries the budget or an API error left
+// undecided are `unchecked`; the caller must never drop those.
+function checkEntries(entries, { listed, compare, contentSurvived, hasTime, hasTimeForContent = hasTime, maxContentChecks }) {
+  const out = { confirmed: [], lost: [], burst: [], unchecked: [] };
+  const unreachable = [];
+  for (const entry of entries) {
+    if (listed.has(entryKey(entry))) {
+      out.confirmed.push({ entry, how: 'listed' });
+      continue;
+    }
+    if (!hasTime()) {
+      out.unchecked.push({ entry, why: 'out of time' });
+      continue;
+    }
+    const result = compare(entry);
+    if (result.ok === null) out.unchecked.push({ entry, why: result.error });
+    else if (result.ok) out.confirmed.push({ entry, how: result.status });
+    else unreachable.push({ entry, status: result.status });
+  }
+  if (unreachable.length > maxContentChecks) {
+    out.burst = unreachable;
+    return out;
+  }
+  for (const { entry, status } of unreachable) {
+    if (!hasTimeForContent()) out.unchecked.push({ entry, why: `${status}, but out of time to check its content` });
+    else if (contentSurvived(entry)) out.confirmed.push({ entry, how: 'content survived under another commit (BRO-2304)' });
+    else out.lost.push({ entry, status });
+  }
+  return out;
+}
+
 module.exports = {
+  entryKey,
+  pruneCheckedEntries,
+  checkEntries,
   buildLedgerEntry,
   buildFailureEntry,
   isGithubActionsRunner,
