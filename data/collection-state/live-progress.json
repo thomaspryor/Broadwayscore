@@ -1,49 +1,21 @@
 {
-  "updatedAt": "2026-12-28T15:15:22.380Z",
-  "processed": 154,
-  "failed": 108,
-  "successRate": "58.8%",
+  "updatedAt": "2026-12-28T15:29:06.609Z",
+  "processed": 177,
+  "failed": 135,
+  "successRate": "56.7%",
   "tierBreakdown": {
-    "playwright": 96,
+    "playwright": 114,
     "amp": 3,
-    "browserbase": 25,
+    "browserbase": 27,
     "directCookies": 0,
     "scrapingdog": 19,
     "scrapingbee": 0,
-    "brightdata": 19,
-    "archiveToday": 22,
-    "archive": 15
+    "brightdata": 21,
+    "archiveToday": 27,
+    "archive": 16
   },
-  "browserbaseSessions": 25,
+  "browserbaseSessions": 28,
   "recentActivity": [
-    {
-      "t": "2026-12-28T14:01:38.665Z",
-      "event": "bb-session",
-      "session": "571c0bb5",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9803efd9173cf930a35753c1"
-    },
-    {
-      "t": "2026-12-28T14:01:38.786Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-28T14:02:32.627Z",
-      "event": "bb-session",
-      "session": "9a44e2b2",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?pagewanted=print&res=940CEFD"
-    },
-    {
-      "t": "2026-12-28T14:02:32.740Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-28T14:05:09.362Z",
-      "event": "bb-session",
-      "session": "dfee7b1e",
-      "url": "https://www.northjersey.com/arts_entertainment/120681594_Theater_review___The_Ho"
-    },
     {
       "t": "2026-12-28T14:05:09.474Z",
       "event": "bb-cookie-inject",
@@ -129,6 +101,34 @@
       "event": "bb-session",
       "session": "e9214d23",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-28T15:16:40.840Z",
+      "event": "bb-session",
+      "session": "1b8092ee",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-28T15:25:41.446Z",
+      "event": "bb-session",
+      "session": "02c9a014",
+      "url": "https://www.nytimes.com/2015/08/30/theater/exploring-hamilton-and-hip-hop-steepe"
+    },
+    {
+      "t": "2026-12-28T15:25:41.560Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T15:27:50.074Z",
+      "event": "bb-session",
+      "session": "132045cb",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-28T15:27:50.184Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
