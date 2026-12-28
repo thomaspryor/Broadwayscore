@@ -21,17 +21,21 @@ const BLOCK = 'p|div|ul|ol|li|h[1-6]|figure|figcaption|blockquote|table|tbody|th
 const INLINE = 'a|abbr|acronym|b|cite|code|del|em|font|i|q|s|span|strike|strong|sub|sup|time|u';
 const DROP = 'script|style|iframe|noscript|svg';
 // Attributes need a value (or be a known boolean), so prose like "<b and c>" is not a tag.
-const ATTRS = `(?:\\s+(?:[a-zA-Z_:][\\w:.-]*\\s*=\\s*(?:"[^"]{0,2000}"|'[^']{0,2000}'|[^\\s"'<>]+)|(?:allowfullscreen|async|defer|hidden|open|download)\\b))*\\s*/?`;
+const ATTRS = `(?:\\s+(?:[a-zA-Z_:][\\w:.-]*\\s*=\\s*(?:"[^"]{0,2000}"|'[^']{0,2000}'|[“”″][^“”″<>]{0,2000}[“”″]|[^\\s"'<>“”″]+)|(?:allowfullscreen|async|defer|hidden|open|download)\\b))*\\s*/?`;
 const tag = (names) => `</?(?:${names})(?![\\w-])${ATTRS}>`;
 
-const DETECT_RE = new RegExp(`${tag(`${BLOCK}|${INLINE}|${DROP}|br`)}|<!--[\\s\\S]{0,5000}?-->`, 'i');
+// A page cut off mid-tag ('<p class="social-title"' at the very end).
+const CUT_TAIL = `<(?:${BLOCK}|${INLINE}|iframe|br)\\s+[a-zA-Z_:][\\w:.-]*=["'][^<>]{0,300}$`;
+const CUT_TAIL_RE = new RegExp(CUT_TAIL, 'i');
+const DETECT_RE = new RegExp(`${tag(`${BLOCK}|${INLINE}|iframe|br`)}|<(${DROP})(?![\\w-])${ATTRS}>[\\s\\S]{0,20000}?</\\1\\s*>|</(?:${DROP})\\s*>|<!--[\\s\\S]{0,5000}?-->|${CUT_TAIL}`, 'i');
 const COMMENT_FORM_RE = new RegExp(
   `(?:XHTML:\\s*)?You (?:can|may) use (?:these|the following) (?:HTML )?tags(?: and attributes)?:(?:\\s*${tag('[a-z]+')})+`, 'gi');
 const COMMENT_RE = /<!--[\s\S]{0,5000}?-->/g;
-const DROP_RE = new RegExp(`<(${DROP})(?![\\w-])${ATTRS}>(?:(?:(?!<\\1\\b)[\\s\\S]){0,20000}?</\\1\\s*>)?`, 'gi');
+const DROP_RE = new RegExp(`<(${DROP})(?![\\w-])${ATTRS}>(?:(?!<\\1\\b)[\\s\\S]){0,20000}?</\\1\\s*>`, 'gi');
 const BR_RE = new RegExp(tag('br'), 'gi');
 const BLOCK_RE = new RegExp(tag(BLOCK), 'gi');
-const INLINE_RE = new RegExp(tag(`${INLINE}|${DROP}`), 'gi');
+// An unclosed <script>/<style> keeps its tag, so its code stays findable; iframes hold no text.
+const INLINE_RE = new RegExp(`${tag(`${INLINE}|iframe`)}|</(?:${DROP})\\s*>`, 'gi');
 
 const hasLeakedHtmlTags = (text) => typeof text === 'string' && DETECT_RE.test(text);
 
@@ -47,7 +51,8 @@ function stripLeakedHtmlTags(text) {
       .replace(DROP_RE, '')
       .replace(BR_RE, '\n')
       .replace(BLOCK_RE, '\n\n')
-      .replace(INLINE_RE, '');
+      .replace(INLINE_RE, '')
+      .replace(CUT_TAIL_RE, '');
     if (next === out) break;
     out = next;
   }

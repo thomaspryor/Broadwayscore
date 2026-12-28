@@ -8,17 +8,17 @@
     "email": null
   },
   "plan": {
-    "summary": "BRO-10109: cut raw HTML tags and comments from about 264 stored review texts, in place; no rescore",
+    "summary": "BRO-10109: cut raw HTML tags and comments from about 324 stored review texts, in place; no rescore",
     "steps": [
-      "Cut raw HTML tags and comments from stored texts (264 rows on 2026-12-28; refuses above 300). Undo: revert the private-repo commit."
+      "Cut raw HTML tags and comments from stored texts (324 rows on 2026-12-28; refuses above 360). Undo: revert the private-repo commit."
     ],
     "riskLevel": "low",
     "actions": [
       {
         "type": "run-script",
-        "description": "Cut raw HTML tags and comments from stored texts (264 rows on 2026-12-28; refuses above 300). Undo: revert the private-repo commit.",
+        "description": "Cut raw HTML tags and comments from stored texts (324 rows on 2026-12-28; refuses above 360). Undo: revert the private-repo commit.",
         "script": "strip-leaked-img-markup.js",
-        "args": "--html --apply --max=300"
+        "args": "--html --apply --max=360"
       }
     ]
   }

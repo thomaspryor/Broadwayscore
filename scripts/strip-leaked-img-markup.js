@@ -20,6 +20,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { stripLeakedImgRecord, hasLeakedImgMarkup } = require('./lib/leaked-img-markup');
 const { stripLeakedMarkupRecord, hasLeakedHtmlTags } = require('./lib/leaked-html-tags');
+const { sanitizeReviewRecord } = require('./lib/review-url-entity-decode');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
 if (hasHelpFlag(process.argv)) {
@@ -71,9 +72,11 @@ function main() {
   if (plan.length > max) { console.log(`✗ ${plan.length} rows is more than --max=${max}; nothing written`); return 1; }
   let failed = 0;
   for (const { rel, file, out } of plan) {
+    // Every save also strips other raw HTML, so compare against what a save produces.
+    const expected = sanitizeReviewRecord(out).fullText;
     const res = safeWriteReview(file, { ...out, _allowTextShrink: SHRINK_REASON }, { force: true });
     const after = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if ((res && res.wrote === false) || after.fullText !== out.fullText) {
+    if ((res && res.wrote === false) || after.fullText !== expected) {
       failed++;
       console.log(`  ✗ ${rel}: write did not stick (${(res && (res.skipped || res.reason)) || 'text differs after write'})`);
     }

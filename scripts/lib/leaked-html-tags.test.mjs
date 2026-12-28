@@ -72,3 +72,16 @@ test('a long run of spaces stays fast', () => {
   strip('<p>' + ' '.repeat(200000) + 'x');
   assert.ok(Date.now() - t0 < 2000);
 });
+
+test('a tag cut off at the end of a page is removed', () => {
+  assert.equal(strip('The end.\n<p class="social-title"'), 'The end.');
+});
+
+test('curly-quoted attributes are still a tag', () => {
+  assert.equal(strip('A.<iframe width=\u201d560\u2033 allow=\u201da; b\u201d allowfullscreen></iframe> B.'), 'A. B.');
+});
+
+test('an unclosed script keeps its tag so the code stays findable', () => {
+  const t = 'a <script>if(x){}</scr';
+  assert.equal(strip(t), t);
+});
