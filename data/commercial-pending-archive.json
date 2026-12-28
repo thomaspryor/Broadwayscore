@@ -463,15 +463,18 @@
     "unverified:schmigadoon": {
       "capitalization": 12900000,
       "capitalizationSource": "The New York Times (Jun 7, 2026): \"It was capitalized for $12.9 million, according to the show’s publicist.\" https://www.nytimes.com/2026/06/07/theater/schmigadoon-wins-best-musical-tony-award.html",
-      "weeklyRunningCost": null,
-      "weeklyRunningCostSource": null,
-      "costMethodology": null,
-      "recouped": false,
+      "weeklyRunningCost": 750000,
+      "weeklyRunningCostSource": "r/Broadway (Dec 22, 2026): \"Gross Less-Fees: $817k; Estimated Weekly Operating Cost: $750k/week; Estimated Profit (Loss): $0-$100k.\" https://www.reddit.com/r/Broadway/comments/1yri65w/grosses_analysis_week_ending_december_20/",
+      "costMethodology": "industry-estimate",
+      "recouped": null,
       "recoupedDate": null,
-      "recoupedSource": "Variety (Dec 15, 2026): Only six post-pandemic musicals had recouped, not including Schmigadoon!; it also reported that none of the six new musicals from the 2025-2026 season had turned a profit. https://variety.com/2026/legit/news/broadways-galileo-musical-closing-five-weeks-1236975845/",
-      "estimatedRecoupmentPct": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": [
+        0,
+        0
+      ],
       "designation": "TBD",
-      "notes": "The production publicist reported $12.9M as actual capitalization, while Corn Puddin Broadway LLC's Form D authorized a maximum $15M offering. Forbes separately described $11.1M as initial capitalization costs, suggesting differing definitions or reserves. No reliable trade-reported weekly cost was found; anonymous estimates around $750K were excluded. The show had not recouped as of Dec. 15, 2026, but remains open.",
+      "notes": "Publicist-reported actual capitalization was $12.9M; the Corn Puddin Broadway LLC Form D authorized a maximum $15M offering. Weekly cost and 0% recoupment are analyst estimates, not producer-confirmed. No verified recoupment announcement or applicable NYC tax-credit payment was found.",
       "confidence": "medium",
       "sources": [
         {
@@ -481,36 +484,37 @@
         },
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2096416/000209641625000001/xslFormDX01/primary_doc.xml",
+          "url": "https://www.sec.gov/Archives/edgar/data/2096416/000209641625000001/primary_doc.xml",
           "date": "2025-11-20"
         },
         {
           "type": "trade",
-          "url": "https://www.broadwayworld.com/article/When-Broadway-Finance-Becomes-Public-Record-How-SEC-Filings-Reveal-Multi-Mullion-Dollar-Fundraising-Moves-20260912",
+          "url": "https://www.broadwayworld.com/article/when-broadway-finance-becomes-public-record-how-sec-filings-reveal-multi-mullion-dollar-fundraising-moves-20260912",
           "date": "2026-09-12"
         },
         {
-          "type": "trade",
-          "url": "https://www.forbes.com/sites/marchershberg/2026/08/02/tony-triumph-meets-tough-economics-for-schmigadoon/",
-          "date": "2026-08-02"
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1yri65w/grosses_analysis_week_ending_december_20/",
+          "date": "2026-12-22"
         },
         {
           "type": "trade",
-          "url": "https://variety.com/2026/legit/news/broadways-galileo-musical-closing-five-weeks-1236975845/",
-          "date": "2026-12-15"
+          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+          "date": "2026-05-06"
         }
       ],
       "title": "Schmigadoon!",
       "slug": "schmigadoon",
       "openingDate": "2026-04-20",
       "status": "open",
-      "researchedAt": "2026-12-19T21:16:41.252Z",
+      "researchedAt": "2026-12-26T18:03:19.138Z",
       "model": "gpt-5.6-sol",
       "researchTrigger": "backlog",
+      "sourceVerifyAttempts": 2,
       "pendingKey": "schmigadoon",
-      "archivedAt": "2026-12-20T12:56:18.072Z",
+      "archivedAt": "2026-12-28T17:22:13.019Z",
       "archivedReason": "unverified-figure",
-      "archivedDetail": "no trusted cited page states the capitalization figure"
+      "archivedDetail": "a cited page could not be fetched on 3 runs (capitalization, weeklyRunningCost unchecked)"
     },
     "superseded:school-girls-or-the-african-mean-girls-play": {
       "capitalization": null,
@@ -9167,5 +9171,5 @@
       "archivedDetail": "the record carries a human-reviewed designation and this research row adds no figure the record lacks; the reviewed record stands"
     }
   },
-  "lastUpdated": "2026-12-27T13:53:29.261Z"
+  "lastUpdated": "2026-12-28T17:22:13.019Z"
 }
