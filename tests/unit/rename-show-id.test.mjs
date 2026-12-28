@@ -549,5 +549,5 @@ test('BRO-9689: dropping a run-window month range also cleans the yearless slug 
     assert.equal(plan.newSlug, 'quiet-play-return-off-broadway');
     assert.ok(plan.aliases.includes('quiet-play-dec-jan-off-broadway'), 'old URL still resolves');
     assert.ok(plan.moves.some((m) => m.path.endsWith(`audience-text/theatr/${from}.json`) && m.toPath.endsWith(`${to}.json`)));
-  } finally { fs.rmSync(fx.base, { recursive: true, force: true }); }
+  } finally { fs.rmSync(fx.base, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
