@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10092-chrome",
   "planId": "2461437c-33a0-4d66-87ea-959e85a8cfef",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-28T15:10:13.931Z",
   "submitter": {
     "name": null,
@@ -113,5 +113,64 @@
         "description": "mrs-doubtfire-regional-2026/seniors-in-melbourne--seniors-in-melbourne-community.json: criticName"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T16:44:01.515Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-coast-of-utopia-2006/princetoninfo--us1-article.json criticName: \"US1 Article\" -> \"Simon Saltzman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "curtains-2007/princetoninfo--us1-article.json criticName: \"US1 Article\" -> \"Simon Saltzman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-tour-2021/virginian-pilot--pilot-online.json criticName: \"Pilot Online\" -> \"Page Laws\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-tour-2021/kc-studio--all-posts.json criticName: \"All posts\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jagged-little-pill-tour-2022/media-mikes--special.json criticName: \"Special\" -> \"J. R. Deeter\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jeeves-takes-charge-royal-bath-regional-2024/whatsonstage--jeeves.json criticName: \"Jeeves\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "roleplay-off-west-end-2026/coffee-table-notes--labels.json criticName: \"Labels\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "these-are-our-neighbours-citizens-regional-2026/coffee-table-notes--labels.json criticName: \"Labels\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ceilidh-the-musical-off-west-end-2026/coffee-table-notes--labels.json criticName: \"Labels\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-king-tour-2021/arizona--madi-lynn-kingsbury-from-el-inde-arizona.json criticName: \"Madi Lynn Kingsbury from El Inde Arizona\" -> \"Madi Lynn Kingsbury\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-doubtfire-regional-2026/seniors-in-melbourne--seniors-in-melbourne-community.json criticName: \"Seniors in Melbourne community\" -> \"Kaye\""
+    }
+  ],
+  "executedIn": "ci"
 }
