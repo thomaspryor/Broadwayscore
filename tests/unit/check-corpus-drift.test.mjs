@@ -95,6 +95,8 @@ describe('BRO-3535: gates moved from test.yml', () => {
     'outlet-identity-hygiene',
     // BRO-2740: NEW digest-routed corpus audit (orphaned wrongProduction provenance).
     'orphaned-wrongprod-provenance',
+    // BRO-10106: NEW digest-routed audit (award categories we neither collect nor score).
+    'award-category-coverage',
     // BRO-4317: NEW digest-routed corpus audit (review-text folders with no shows.json id).
     'orphan-review-folders',
     // BRO-7929: digest-routed baseline-diff audit (wrongProduction reviews of a production missing from shows.json).
