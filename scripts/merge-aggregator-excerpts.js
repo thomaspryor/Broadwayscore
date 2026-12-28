@@ -18,6 +18,7 @@ const { safeWriteReview } = require('./lib/review-write-guard');
 const { parseArticleBodyReviews, roundupLabelOverride } = require('./lib/bww-roundup-parser');
 const { isFlaggedForRoundupMerge } = require('./lib/review-file-match');
 const { extractShowScoreCriticTiles } = require('./lib/show-score-discover');
+const { isSupersededArchive } = require('./lib/show-score-wrong-production');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 // Archive files are named by show id, but the page inside can be another
@@ -249,6 +250,7 @@ function processShowScoreArchives() {
   console.log('\n=== Processing Show Score Archives ===\n');
 
   const files = fs.readdirSync(SS_DIR).filter(f => f.endsWith('.html'));
+  const ssUrls = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/show-score-urls.json'), 'utf8'));
 
   for (const file of files) {
     const showId = file.replace('.html', '');
@@ -262,6 +264,10 @@ function processShowScoreArchives() {
     const wrongShow = archiveShowChecker(html, showId);
     if (wrongShow) {
       console.log(`  [SKIP] ${showId}: archive is another show's page (${wrongShow.reason})`);
+      continue;
+    }
+    if (isSupersededArchive(html, showId, ssUrls.shows[showId], ssUrls._productionMismatch)) {
+      console.log(`  [SKIP] ${showId}: archive is another production's page (BRO-10153)`);
       continue;
     }
     const extracted = extractShowScoreReviews(html, showId);
