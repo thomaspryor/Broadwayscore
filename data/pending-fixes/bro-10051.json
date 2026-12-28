@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-10051",
+  "planId": "01b31ba1-e2f2-45c9-a4cc-5549591aae47",
+  "status": "pending",
+  "createdAt": "2026-12-28T05:03:13.750Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Credit both critics on the combined Billy Elliot article, which contains two separately attributed reviews.",
+    "steps": [
+      "billy-elliot-the-musical-regional-2021/around-the-town-chicago--unknown.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "billy-elliot-the-musical-regional-2021/around-the-town-chicago--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Frank Meccia and Al Bresloff",
+        "description": "billy-elliot-the-musical-regional-2021/around-the-town-chicago--unknown.json: criticName"
+      }
+    ]
+  }
+}
