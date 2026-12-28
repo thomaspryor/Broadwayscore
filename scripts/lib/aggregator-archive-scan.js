@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { buildSiblingCategoriesByTitle } = require('./show-matching');
 const { checkArchiveCategory } = require('./archive-cache-guard');
+const { findArchivePageOwner } = require('./archive-page-owner');
 
 // Sources where filename-encoded showId should match page-title content.
 // excluded: (1) those that aren't HTML archives keyed by showId — wet (.json
@@ -73,6 +74,46 @@ function deletePages(hits) {
 }
 
 /**
+ * The refused pages that provably belong to another production (archive-page-owner.js).
+ * @returns {Array<object>} scan hits, each with `owner` (the show the page is really about)
+ */
+function findProvenMisfiles(bad, showById) {
+  const siblingCategoriesById = buildSiblingCategoriesByTitle(showById);
+  const shows = Object.values(showById);
+  return bad.flatMap((hit) => {
+    const html = fs.readFileSync(hit.file, 'utf8');
+    const show = showById[hit.showId];
+    const verdict = checkArchiveCategory(html, show, siblingCategoriesById[hit.showId]);
+    const owner = findArchivePageOwner({ source: hit.source, html, show, verdict, shows, siblingCategoriesById });
+    return owner ? [{ ...hit, owner: owner.id }] : [];
+  });
+}
+
+const DEFAULT_MAX_PROVEN = 10;
+
+/**
+ * --quarantine-proven (BRO-9865): the unattended heal check-corpus-drift.yml runs before its audits.
+ * Renames only proven misfiles to <file>.mismatch; everything else stays put and keeps alerting.
+ * More than --max at once means a scraper or guard broke, so nothing moves.
+ */
+function quarantineProven(bad, args, { showById, log, error }) {
+  const maxArg = args.find(a => a.startsWith('--max='));
+  if (maxArg && !/^\d+$/.test(maxArg.slice(6))) { error('--max needs a whole number'); return 2; }
+  const max = maxArg ? Number(maxArg.slice(6)) : DEFAULT_MAX_PROVEN;
+  const proven = findProvenMisfiles(bad, showById);
+  if (proven.length > max) {
+    error(`::warning::${proven.length} proven misfiled archive pages exceed --max=${max}: nothing moved, a scraper or guard may have regressed`);
+    return 2;
+  }
+  for (const p of proven) {
+    fs.renameSync(p.file, `${p.file}.mismatch`);
+    log(`moved aside ${p.source}/${p.showId} (${p.reason}): page belongs to ${p.owner}`);
+  }
+  log(`${proven.length} moved aside, ${bad.length - proven.length} left for the audit to report`);
+  return 0;
+}
+
+/**
  * The quarantine CLI's body (scripts/quarantine-poisoned-aggregator-archive.js), here so a lib test can drive it.
  * Report mode lists the poisoned pages (exit 1 if any); --delete needs --expect=N equal to the count found.
  * @returns {number} the process exit code
@@ -81,14 +122,17 @@ function runQuarantine(args, { defaultArchiveRoot, showById, log = console.log, 
   const archiveArg = args.find(a => a.startsWith('--archive='));
   const archiveRoot = archiveArg ? path.resolve(archiveArg.slice(10)) : defaultArchiveRoot;
   const deleting = args.includes('--delete');
+  const healing = args.includes('--quarantine-proven');
+  if (deleting && healing) { error('use --delete or --quarantine-proven, not both'); return 2; }
   if (!fs.existsSync(archiveRoot)) {
-    if (deleting) { error(`archive not present at ${archiveRoot}: refusing a no-op --delete`); return 2; }
+    if (deleting || healing) { error(`archive not present at ${archiveRoot}: refusing a no-op ${deleting ? '--delete' : '--quarantine-proven'}`); return 2; }
     log(`archive not present at ${archiveRoot}, nothing to audit`);
     return 0;
   }
   const { bad } = scanArchiveIntegrity(archiveRoot, showById);
   for (const b of bad) log(`${b.source}\t${b.showId}\t${b.reason}`);
   log(`\n${bad.length} poisoned archive page(s)`);
+  if (healing) return quarantineProven(bad, args, { showById, log, error });
   if (!deleting) return bad.length ? 1 : 0;
   const expectArg = args.find(a => a.startsWith('--expect='));
   if (!expectArg || !/^\d+$/.test(expectArg.slice(9))) {
@@ -103,4 +147,4 @@ function runQuarantine(args, { defaultArchiveRoot, showById, log = console.log, 
   return 0;
 }
 
-module.exports = { SOURCES, SKIP_FILENAMES, scanArchiveIntegrity, deletePages, runQuarantine };
+module.exports = { SOURCES, SKIP_FILENAMES, scanArchiveIntegrity, deletePages, findProvenMisfiles, runQuarantine };
