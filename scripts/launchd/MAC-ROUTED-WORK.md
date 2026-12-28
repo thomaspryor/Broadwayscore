@@ -53,7 +53,6 @@ Verdicts: **moved** (now a GitHub Actions cron, plist deleted), **needs-Mac** (c
 | com.broadwayscore.bway-inv-sync | needs-Mac | Runs from the separate ~/brownstone-model checkout on this Mac. |
 | com.broadwayscore.claude-email-worker-health | needs-Mac | Checks the local email worker. Not loaded; plist sets Disabled. |
 | com.broadwayscore.claude-email-worker | needs-Mac | Code and credentials live in ~/.claude-email-worker. Not loaded; plist sets Disabled. |
-| com.broadwayscore.digest-autofix | needs-Mac | Dispatches from the local digest snapshots (BRO-6764). |
 | com.broadwayscore.hook-syntax-guard | needs-Mac | Guards `~/.claude/hooks` on this Mac. |
 | com.broadwayscore.task-store-archive | needs-Mac | Archives the local task mirror. |
 | com.broadwayscorecard.disk-keeper | needs-Mac | Frees this Mac's disk for the CI runner. |

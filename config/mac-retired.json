@@ -113,6 +113,20 @@
           "note": "check-linear-drain-health.yml judges a silent Mac drain ledger (assessCloudCoverage, called from scripts/check-linear-drain-health.js) by cloud-worker coverage of the parked queue (BRO-5360), so a stopped Mac drain pages only when the cloud cannot reach the queue either."
         }
       ]
+    },
+    {
+      "label": "com.broadwayscore.digest-autofix",
+      "retiredAt": "2026-12-28",
+      "replacedBy": [
+        "com.broadwayscore.morning-digest, which runs autofix + canary only since the 2026-11-04 handoff (BRO-6764 W2, e33ac80ce8e deleted this plist but the Mac never unloaded it, so autofix ran twice a day; BRO-4117)"
+      ],
+      "watchers": [
+        {
+          "conditionKey": "mac:checkin-heartbeat-dead",
+          "file": ".github/workflows/check-morning-digest-sent.yml",
+          "note": "No pager watched this job: mac:checkin-heartbeat-dead reads the checkout-sync heartbeat, so booting this duplicate out does not page."
+        }
+      ]
     }
   ]
 }
