@@ -1,30 +1,7 @@
 {
   "_meta": {
-    "source": "Wikipedia",
-    "scrapedAt": "2026-12-28T04:51:32.326Z",
-    "sourcePages": [
-      "Lucille_Lortel_Award_for_Outstanding_Musical",
-      "Lucille_Lortel_Award_for_Outstanding_Play",
-      "Lucille_Lortel_Award_for_Outstanding_Revival",
-      "Lucille_Lortel_Award_for_Outstanding_Lead_Actor_in_a_Musical",
-      "Lucille_Lortel_Award_for_Outstanding_Lead_Actor_in_a_Play",
-      "Lucille_Lortel_Award_for_Outstanding_Lead_Actress_in_a_Musical",
-      "Lucille_Lortel_Award_for_Outstanding_Lead_Actress_in_a_Play",
-      "Lucille_Lortel_Award_for_Outstanding_Lead_Performer_in_a_Musical",
-      "Lucille_Lortel_Award_for_Outstanding_Lead_Performer_in_a_Play",
-      "Lucille_Lortel_Award_for_Outstanding_Featured_Actor_in_a_Musical",
-      "Lucille_Lortel_Award_for_Outstanding_Featured_Actor_in_a_Play",
-      "Lucille_Lortel_Award_for_Outstanding_Featured_Actress_in_a_Musical",
-      "Lucille_Lortel_Award_for_Outstanding_Featured_Actress_in_a_Play",
-      "Lucille_Lortel_Award_for_Outstanding_Choreographer",
-      "Lucille_Lortel_Award_for_Outstanding_Scenic_Design",
-      "Lucille_Lortel_Award_for_Outstanding_Lighting_Design",
-      "Lucille_Lortel_Award_for_Outstanding_Costume_Design",
-      "Lucille_Lortel_Award_for_Outstanding_Sound_Design",
-      "Lucille_Lortel_Award_for_Outstanding_Projection_Design",
-      "Lucille_Lortel_Award_for_Outstanding_Solo_Show",
-      "Lucille_Lortel_Award_for_Outstanding_Body_of_Work"
-    ],
+    "source": "https://lortelaward.com",
+    "scrapedAt": "2026-12-28T09:25:02.053Z",
     "minYear": 1970
   },
   "data": {
@@ -158,6 +135,10 @@
       {
         "year": 2007,
         "winner": "In the Heights",
+        "winners": [
+          "In the Heights",
+          "Spring Awakening"
+        ],
         "nominees": [
           "In the Heights",
           "Spring Awakening",
@@ -463,11 +444,11 @@
       },
       {
         "year": 2001,
-        "winner": "Jitney",
+        "winner": "Proof",
         "nominees": [
+          "Proof",
           "Jitney",
           "The Play About the Baby",
-          "Proof",
           "Ten Unknowns",
           "The Unexpected Man"
         ]
@@ -485,12 +466,12 @@
       },
       {
         "year": 2003,
-        "winner": "Dublin Carol",
+        "winner": "Take Me Out",
         "nominees": [
+          "Take Me Out",
           "Dublin Carol",
           "Observe the Sons of Ulster Marching Towards the Somme",
-          "Our Lady of 121st Street",
-          "Take Me Out"
+          "Our Lady of 121st Street"
         ]
       },
       {
@@ -644,6 +625,10 @@
       {
         "year": 2018,
         "winner": "Cost of Living",
+        "winners": [
+          "Cost of Living",
+          "School Girls; Or, the African Mean Girls Play"
+        ],
         "nominees": [
           "Cost of Living",
           "School Girls; Or, the African Mean Girls Play",
@@ -1162,6 +1147,14 @@
     ],
     "Outstanding Lead Actor in a Play": [
       {
+        "year": 1991,
+        "winner": "Nathan Lane",
+        "nominees": [
+          "Nathan Lane",
+          "The Lisbon Traviata"
+        ]
+      },
+      {
         "year": 1992,
         "winner": "Ron Rifkin",
         "nominees": [
@@ -1198,10 +1191,26 @@
       {
         "year": 1996,
         "winner": "Jim Dale",
+        "winners": [
+          "Jim Dale",
+          "Jason Workman"
+        ],
         "nominees": [
           "Jim Dale",
-          "Travels with My Aunt"
-        ]
+          "Travels With My Aunt",
+          "Bed & Sofa"
+        ],
+        "winnerEntries": [
+          {
+            "person": "Jim Dale",
+            "show": "Travels With My Aunt"
+          },
+          {
+            "person": "Jason Workman",
+            "show": "Bed & Sofa"
+          }
+        ],
+        "winnerPersonName": "Jim Dale"
       },
       {
         "year": 1997,
@@ -1296,16 +1305,30 @@
       },
       {
         "year": 2006,
-        "winner": "David Wilmot",
+        "winner": "Christopher Denham",
+        "winners": [
+          "Christopher Denham",
+          "David Wilmot"
+        ],
         "nominees": [
-          "David Wilmot",
-          "The Lieutenant of Inishmore",
           "Christopher Denham",
           "Red Light Winter",
+          "The Lieutenant of Inishmore",
           "Privilege",
           "The Paris Letter",
           "Measure for Pleasure"
-        ]
+        ],
+        "winnerEntries": [
+          {
+            "person": "Christopher Denham",
+            "show": "Red Light Winter"
+          },
+          {
+            "person": "David Wilmot",
+            "show": "The Lieutenant of Inishmore"
+          }
+        ],
+        "winnerPersonName": "Christopher Denham"
       },
       {
         "year": 2007,
@@ -1584,20 +1607,51 @@
       },
       {
         "year": 1995,
-        "winner": "(Tie)",
+        "winner": "Linda Lavin",
+        "winners": [
+          "Linda Lavin",
+          "Eileen Atkins"
+        ],
         "nominees": [
-          "(Tie)",
+          "Linda Lavin",
           "Death Defying Acts",
           "Vita & Virginia"
-        ]
+        ],
+        "winnerEntries": [
+          {
+            "person": "Linda Lavin",
+            "show": "Death Defying Acts"
+          },
+          {
+            "person": "Eileen Atkins",
+            "show": "Vita & Virginia"
+          }
+        ],
+        "winnerPersonName": "Linda Lavin"
       },
       {
         "year": 1996,
         "winner": "Uta Hagen",
+        "winners": [
+          "Uta Hagen",
+          "Melissa Errico"
+        ],
         "nominees": [
           "Uta Hagen",
-          "Mrs. Klein"
-        ]
+          "Mrs. Klein",
+          "One Touch of Venus"
+        ],
+        "winnerEntries": [
+          {
+            "person": "Uta Hagen",
+            "show": "Mrs. Klein"
+          },
+          {
+            "person": "Melissa Errico",
+            "show": "One Touch of Venus"
+          }
+        ],
+        "winnerPersonName": "Uta Hagen"
       },
       {
         "year": 1997,
@@ -2074,15 +2128,29 @@
       {
         "year": 2020,
         "winner": "Christian Borle",
+        "winners": [
+          "Christian Borle",
+          "John-Andrew Morrison"
+        ],
         "nominees": [
           "Christian Borle",
           "Little Shop of Horrors",
-          "John-Andrew Morrison",
           "A Strange Loop",
-          "Scotland, PA",
+          "Octet",
           "Sing Street",
-          "Octet"
-        ]
+          "Scotland, PA"
+        ],
+        "winnerEntries": [
+          {
+            "person": "Christian Borle",
+            "show": "Little Shop of Horrors"
+          },
+          {
+            "person": "John-Andrew Morrison",
+            "show": "A Strange Loop"
+          }
+        ],
+        "winnerPersonName": "Christian Borle"
       }
     ],
     "Outstanding Featured Actor in a Play": [
@@ -2099,13 +2167,13 @@
       },
       {
         "year": 2002,
-        "winner": "David Aaron Baker",
+        "winner": "Keith Nobbs",
         "nominees": [
-          "David Aaron Baker",
+          "Keith Nobbs",
+          "Four",
           "Hobson's Choice",
           "Cymbeline",
-          "The Shape of Things",
-          "Four"
+          "The Shape of Things"
         ]
       },
       {
@@ -2457,17 +2525,35 @@
       },
       {
         "year": 2005,
-        "winner": "Adriane Lenox",
-        "nominees": [
+        "winner": "Jenn Harris",
+        "winners": [
+          "Jenn Harris",
           "Adriane Lenox",
-          "Doubt: A Parable",
-          "Parker Posey",
-          "Hurlyburly",
+          "Parker Posey"
+        ],
+        "nominees": [
           "Jenn Harris",
           "Modern Orthodox",
+          "Doubt",
+          "Hurlyburly",
           "On the Mountain",
-          "Forbidden Broadway: Special Victims Unit"
-        ]
+          "Forbidden Broadway: SVU"
+        ],
+        "winnerEntries": [
+          {
+            "person": "Jenn Harris",
+            "show": "Modern Orthodox"
+          },
+          {
+            "person": "Adriane Lenox",
+            "show": "Doubt"
+          },
+          {
+            "person": "Parker Posey",
+            "show": "Hurlyburly"
+          }
+        ],
+        "winnerPersonName": "Jenn Harris"
       },
       {
         "year": 2006,
@@ -2920,14 +3006,29 @@
       {
         "year": 2025,
         "winner": "Connor Gallagher",
+        "winners": [
+          "Connor Gallagher",
+          "Lynne Taylor-Corbett"
+        ],
         "nominees": [
           "Connor Gallagher",
           "The Big Gay Jamboree",
-          "Lynne Taylor-Corbett",
           "Distant Thunder",
-          "Three Houses",
-          "Drag: The Musical"
-        ]
+          "Drag: The Musical",
+          "Our Class",
+          "Three Houses"
+        ],
+        "winnerEntries": [
+          {
+            "person": "Connor Gallagher",
+            "show": "The Big Gay Jamboree"
+          },
+          {
+            "person": "Lynne Taylor-Corbett",
+            "show": "Distant Thunder"
+          }
+        ],
+        "winnerPersonName": "Connor Gallagher"
       },
       {
         "year": 2026,
@@ -2993,12 +3094,13 @@
       },
       {
         "year": 2001,
-        "winner": "Jitney",
+        "winner": "David Gallo",
         "nominees": [
+          "David Gallo",
           "Jitney",
-          "Ten Unknowns",
           "Tiny Alice",
           "Proof",
+          "Ten Unknowns",
           "The Unexpected Man"
         ]
       },
@@ -3125,11 +3227,11 @@
         "winner": "Lauren Helpern",
         "nominees": [
           "Lauren Helpern",
-          "4,000 Miles",
-          "The Select (The Sun Also Rises)",
+          "4000 Miles",
           "Once",
           "Look Back in Anger",
-          "Galileo"
+          "Galileo",
+          "The Select (The Sun Also Rises)"
         ]
       },
       {
@@ -3331,12 +3433,26 @@
       {
         "year": 1999,
         "winner": "Kevin Adams",
+        "winners": [
+          "Kevin Adams",
+          "Michael Chybowski"
+        ],
         "nominees": [
           "Kevin Adams",
           "The Mineola Twins",
-          "Michael Chybowski",
           "Wit"
-        ]
+        ],
+        "winnerEntries": [
+          {
+            "person": "Kevin Adams",
+            "show": "The Mineola Twins"
+          },
+          {
+            "person": "Michael Chybowski",
+            "show": "Wit"
+          }
+        ],
+        "winnerPersonName": "Kevin Adams"
       },
       {
         "year": 2000,
@@ -3483,15 +3599,29 @@
       {
         "year": 2012,
         "winner": "Natasha Katz",
+        "winners": [
+          "Natasha Katz",
+          "David Weiner"
+        ],
         "nominees": [
           "Natasha Katz",
           "Once",
-          "David Weiner",
           "Through a Glass Darkly",
-          "An Iliad",
+          "Tribes",
           "Unnatural Acts",
-          "Tribes"
-        ]
+          "An Iliad"
+        ],
+        "winnerEntries": [
+          {
+            "person": "Natasha Katz",
+            "show": "Once"
+          },
+          {
+            "person": "David Weiner",
+            "show": "Through a Glass Darkly"
+          }
+        ],
+        "winnerPersonName": "Natasha Katz"
       },
       {
         "year": 2013,
@@ -3732,10 +3862,9 @@
       },
       {
         "year": 2003,
-        "winner": "Michael Bottari",
+        "winner": "Michael Bottari and Ronald Case",
         "nominees": [
-          "Michael Bottari",
-          "Ronald Case",
+          "Michael Bottari and Ronald Case",
           "Shanghai Moon",
           "My Life With Albertine",
           "Boston Marriage",
@@ -3791,15 +3920,13 @@
       },
       {
         "year": 2008,
-        "winner": "Michael Bottari",
+        "winner": "Michael Bottari & Ronald Case, and Jessica Jahn",
         "nominees": [
-          "Michael Bottari",
-          "Ronald Case",
-          "Jessica Jahn",
+          "Michael Bottari & Ronald Case, and Jessica Jahn",
           "Die Mommie Die!",
           "The Glorious Ones",
           "Seussical",
-          "The Adding Machine",
+          "Adding Machine",
           "The Drunken City"
         ]
       },
@@ -3939,16 +4066,30 @@
       },
       {
         "year": 2020,
-        "winner": "Rachel Townsend and Jessica Jahn",
-        "nominees": [
-          "Rachel Townsend and Jessica Jahn",
-          "The Confession Of Lily Dare",
+        "winner": "Toni-Leslie James",
+        "winners": [
           "Toni-Leslie James",
-          "for colored girls who have considered suicide / when the rainbow is enuf",
-          "In the Green",
+          "Rachel Townsend and Jessica Jahn"
+        ],
+        "nominees": [
+          "Toni-Leslie James",
+          "for colored girls who have considered suicide/when the rainbow is enuf",
+          "The Confession of Lily Dare",
           "BLKS",
-          "A Strange Loop"
-        ]
+          "A Strange Loop",
+          "In The Green"
+        ],
+        "winnerEntries": [
+          {
+            "person": "Toni-Leslie James",
+            "show": "for colored girls who have considered suicide/when the rainbow is enuf"
+          },
+          {
+            "person": "Rachel Townsend and Jessica Jahn",
+            "show": "The Confession of Lily Dare"
+          }
+        ],
+        "winnerPersonName": "Toni-Leslie James"
       },
       {
         "year": 2021,
@@ -4321,6 +4462,14 @@
       }
     ],
     "Outstanding Projection Design": [
+      {
+        "year": 2016,
+        "winner": "Peter Nigrini",
+        "nominees": [
+          "Peter Nigrini",
+          "Grounded"
+        ]
+      },
       {
         "year": 2017,
         "winner": "Jared Mezzocchi",
@@ -4895,6 +5044,657 @@
         "year": 2026,
         "winner": null,
         "nominees": []
+      }
+    ],
+    "Outstanding Alternative Theater Experience": [
+      {
+        "year": 1992,
+        "winner": "Blue Man Group/Tubes",
+        "nominees": [
+          "Blue Man Group/Tubes"
+        ]
+      },
+      {
+        "year": 1994,
+        "winner": "Ricky Jay and His 52 Assistants",
+        "nominees": [
+          "Ricky Jay and His 52 Assistants"
+        ]
+      },
+      {
+        "year": 2001,
+        "winner": "Mnemonic",
+        "nominees": [
+          "Mnemonic"
+        ]
+      },
+      {
+        "year": 2002,
+        "winner": "Elaine Stritch At Liberty",
+        "nominees": [
+          "Elaine Stritch At Liberty"
+        ]
+      },
+      {
+        "year": 2003,
+        "winner": "The Exonerated",
+        "nominees": [
+          "The Exonerated"
+        ]
+      },
+      {
+        "year": 2004,
+        "winner": "Noche Flamenca",
+        "nominees": [
+          "Noche Flamenca"
+        ]
+      },
+      {
+        "year": 2008,
+        "winner": "Horizon",
+        "nominees": [
+          "Horizon"
+        ]
+      },
+      {
+        "year": 2011,
+        "winner": "Gatz",
+        "nominees": [
+          "Gatz"
+        ]
+      },
+      {
+        "year": 2012,
+        "winner": "Voca People",
+        "nominees": [
+          "Voca People"
+        ]
+      },
+      {
+        "year": 2013,
+        "winner": "Old Hats",
+        "nominees": [
+          "Old Hats"
+        ]
+      },
+      {
+        "year": 2016,
+        "winner": "Angel Reapers",
+        "nominees": [
+          "Angel Reapers"
+        ]
+      },
+      {
+        "year": 2019,
+        "winner": "On Beckett",
+        "nominees": [
+          "On Beckett"
+        ]
+      }
+    ],
+    "Outstanding Director": [
+      {
+        "year": 1989,
+        "winner": "John Tillinger",
+        "nominees": [
+          "John Tillinger",
+          "Love Letters"
+        ]
+      },
+      {
+        "year": 1991,
+        "winner": "John Tillinger",
+        "nominees": [
+          "John Tillinger",
+          "The Lisbon Traviata"
+        ]
+      },
+      {
+        "year": 1992,
+        "winner": "Daniel Sullivan",
+        "nominees": [
+          "Daniel Sullivan",
+          "The Substance of Fire"
+        ]
+      },
+      {
+        "year": 1993,
+        "winner": "Christopher Ashley",
+        "nominees": [
+          "Christopher Ashley",
+          "Fires in the Mirror and Jeffrey"
+        ]
+      },
+      {
+        "year": 1994,
+        "winner": "Lawrence Sacharow",
+        "nominees": [
+          "Lawrence Sacharow",
+          "Three Tall Women"
+        ]
+      },
+      {
+        "year": 1995,
+        "winner": "Jack O'Brien",
+        "nominees": [
+          "Jack O'Brien",
+          "Hapgood"
+        ]
+      },
+      {
+        "year": 1996,
+        "winner": "Scott Elliot",
+        "nominees": [
+          "Scott Elliot",
+          "The Monogamist"
+        ]
+      },
+      {
+        "year": 1997,
+        "winner": "Jess Goldstein",
+        "nominees": [
+          "Jess Goldstein",
+          "The Mineola Twins and Uneasy Chair"
+        ]
+      },
+      {
+        "year": 1998,
+        "winner": "Garry Hynes",
+        "nominees": [
+          "Garry Hynes",
+          "The Beauty Queen of Leenane"
+        ]
+      },
+      {
+        "year": 1999,
+        "winner": "Derek Anson Jones",
+        "nominees": [
+          "Derek Anson Jones",
+          "Wit"
+        ]
+      },
+      {
+        "year": 2000,
+        "winner": "Susan Stroman",
+        "nominees": [
+          "Susan Stroman",
+          "Contact"
+        ]
+      },
+      {
+        "year": 2001,
+        "winner": "Daniel Sullivan",
+        "nominees": [
+          "Daniel Sullivan",
+          "Proof",
+          "Lobby Hero",
+          "Dogeaters",
+          "Mnemonic",
+          "Jitney"
+        ]
+      },
+      {
+        "year": 2002,
+        "winner": "Mary Zimmerman",
+        "nominees": [
+          "Mary Zimmerman",
+          "Metamorphoses",
+          "Urinetown",
+          "Cymbeline",
+          "36 Views"
+        ]
+      },
+      {
+        "year": 2003,
+        "winner": "Joe Mantello",
+        "nominees": [
+          "Joe Mantello",
+          "Take Me Out",
+          "Fifth of July",
+          "Our Lady of 121st Street",
+          "Observe the Sons of Ulster Marching Towards the Somme",
+          "Avenue Q"
+        ]
+      },
+      {
+        "year": 2004,
+        "winner": "Dexter Bullard",
+        "nominees": [
+          "Dexter Bullard",
+          "Bug",
+          "Valhalla",
+          "The Long Christmas Ride Home",
+          "Frozen",
+          "I Am My Own Wife"
+        ]
+      },
+      {
+        "year": 2005,
+        "winner": "Doug Hughes",
+        "nominees": [
+          "Doug Hughes",
+          "Doubt",
+          "Fat Pig",
+          "Hurlyburly",
+          "The 25th Annual Putnam County Spelling Bee",
+          "Intimate Apparel"
+        ]
+      },
+      {
+        "year": 2006,
+        "winner": "Harris Yulin",
+        "nominees": [
+          "Harris Yulin",
+          "The Trip to Bountiful",
+          "Funnyhouse of a Negro",
+          "Abigail's Party",
+          "The Little Dog Laughed",
+          "The Lieutenant of Inishmore"
+        ]
+      },
+      {
+        "year": 2007,
+        "winner": "Daniel Sullivan",
+        "nominees": [
+          "Daniel Sullivan",
+          "Stuff Happens",
+          "Spring Awakening",
+          "columbinus",
+          "King Hedley II",
+          "The Voysey Inheritance"
+        ]
+      },
+      {
+        "year": 2008,
+        "winner": "David Cromer",
+        "nominees": [
+          "David Cromer",
+          "Adding Machine",
+          "Passing Strange",
+          "The Wooster Group's HAMLET",
+          "The Slug Bearers of Kayrol Island (or the Friends of Dr. Rushower)",
+          "Opus"
+        ]
+      },
+      {
+        "year": 2009,
+        "winner": "David Cromer",
+        "nominees": [
+          "David Cromer",
+          "Our Town",
+          "Othello",
+          "The Cripple of Inishmaan",
+          "Ruined",
+          "Chair"
+        ]
+      },
+      {
+        "year": 2010,
+        "winner": "David Cromer",
+        "nominees": [
+          "David Cromer",
+          "When the Rain Stops Falling",
+          "Venus in Fur",
+          "The Glass Menagerie",
+          "Clybourne Park",
+          "The Pride"
+        ]
+      },
+      {
+        "year": 2011,
+        "winner": "John Collins",
+        "nominees": [
+          "John Collins",
+          "Gatz",
+          "This Wide Night",
+          "Other Desert Cities",
+          "The Other Place",
+          "In the Wake"
+        ]
+      },
+      {
+        "year": 2012,
+        "winner": "Sam Gold",
+        "nominees": [
+          "Sam Gold",
+          "The Big Meal",
+          "By the Way, Meet Vera Stark",
+          "Tribes",
+          "Look Back in Anger",
+          "Once"
+        ]
+      },
+      {
+        "year": 2013,
+        "winner": "Ruben Santiago-Hudson",
+        "nominees": [
+          "Ruben Santiago-Hudson",
+          "The Piano Lesson",
+          "The Flick",
+          "Belleville",
+          "A Civil War Christmas",
+          "Cock"
+        ]
+      },
+      {
+        "year": 2014,
+        "winner": "Alex Timbers",
+        "nominees": [
+          "Alex Timbers",
+          "Here Lies Love",
+          "Natasha, Pierre & The Great Comet of 1812",
+          "Good Person of Szechwan",
+          "Fun Home",
+          "Hand to God"
+        ]
+      },
+      {
+        "year": 2015,
+        "winner": "Thomas Kail",
+        "nominees": [
+          "Thomas Kail",
+          "Hamilton",
+          "Our Lady of Kibeho",
+          "Between Riverside and Crazy",
+          "The Invisible Hand",
+          "Scenes From a Marriage"
+        ]
+      },
+      {
+        "year": 2016,
+        "winner": "Liesl Tommy",
+        "nominees": [
+          "Liesl Tommy",
+          "Eclipsed",
+          "The Royale",
+          "Marjorie Prime",
+          "Guards at the Taj",
+          "Bedlam's SENSE & SENSIBILITY"
+        ]
+      },
+      {
+        "year": 2017,
+        "winner": "Bartlett Sher",
+        "nominees": [
+          "Bartlett Sher",
+          "Oslo",
+          "Men On Boats",
+          "A Life",
+          "The Wolves",
+          "Indecent"
+        ]
+      },
+      {
+        "year": 2018,
+        "winner": "Anne Kauffman",
+        "nominees": [
+          "Anne Kauffman",
+          "Mary Jane",
+          "Pipeline",
+          "The Low Road",
+          "Miles for Mary",
+          "Harry Clarke"
+        ]
+      },
+      {
+        "year": 2019,
+        "winner": "Lee Sunday Evans",
+        "nominees": [
+          "Lee Sunday Evans",
+          "Dance Nation",
+          "Marys Seacole",
+          "Mlima's Tale",
+          "Carmen Jones",
+          "FIDDLER ON THE ROOF IN YIDDISH"
+        ]
+      },
+      {
+        "year": 2020,
+        "winner": "Annie Tippe",
+        "nominees": [
+          "Annie Tippe",
+          "Octet",
+          "A Strange Loop",
+          "Is This a Room",
+          "Heroes of the Fourth Turning",
+          "Dana H."
+        ]
+      },
+      {
+        "year": 2022,
+        "winner": "Lee Sunday Evans",
+        "nominees": [
+          "Lee Sunday Evans",
+          "Oratorio For Living Things",
+          "Prayer for the French Republic",
+          "ASSASSINS",
+          "TWILIGHT: LOS ANGELES, 1992",
+          "On Sugarland"
+        ]
+      },
+      {
+        "year": 2023,
+        "winner": "Dustin Wills",
+        "nominees": [
+          "Dustin Wills",
+          "Wolf Play",
+          "On That Day in Amsterdam",
+          "A Case for the Existence of God",
+          "A Raisin in the Sun",
+          "soft"
+        ]
+      },
+      {
+        "year": 2024,
+        "winner": "nicHi douglas",
+        "nominees": [
+          "nicHi douglas",
+          "(pray)",
+          "Stereophonic",
+          "Dead Outlaw",
+          "The Comeuppance",
+          "Wet Brain"
+        ]
+      },
+      {
+        "year": 2025,
+        "winner": "Igor Golyak",
+        "nominees": [
+          "Igor Golyak",
+          "Our Class",
+          "Here There Are Blueberries",
+          "Table 17",
+          "Liberation",
+          "Vanya"
+        ]
+      },
+      {
+        "year": 2026,
+        "winner": "David Mendizábal",
+        "nominees": [
+          "David Mendizábal",
+          "Mexodus",
+          "Cold War Choir Practice",
+          "Prince Faggot",
+          "Kyoto",
+          "Practice"
+        ]
+      }
+    ],
+    "Outstanding Ensemble": [
+      {
+        "year": 2022,
+        "winner": "Oratorio For Living Things",
+        "nominees": [
+          "Oratorio For Living Things",
+          "English",
+          "TWILIGHT: LOS ANGELES, 1992"
+        ]
+      },
+      {
+        "year": 2023,
+        "winner": "Wolf Play",
+        "nominees": [
+          "Wolf Play",
+          "The Nosebleed",
+          "soft"
+        ]
+      },
+      {
+        "year": 2024,
+        "winner": "(pray)",
+        "nominees": [
+          "(pray)",
+          "The Comeuppance",
+          "Flex"
+        ]
+      },
+      {
+        "year": 2025,
+        "winner": "Our Class",
+        "nominees": [
+          "Our Class",
+          "Here There Are Blueberries",
+          "We Live in Cairo"
+        ]
+      },
+      {
+        "year": 2026,
+        "winner": "Night Side Songs",
+        "nominees": [
+          "Night Side Songs",
+          "Initiative",
+          "The 25th Annual Putnam County Spelling Bee"
+        ]
+      }
+    ],
+    "Outstanding Featured Performer in a Play": [
+      {
+        "year": 2022,
+        "winner": "Francis Benhamou",
+        "nominees": [
+          "Francis Benhamou",
+          "Prayer for the French Republic",
+          "Nollywood Dreams",
+          "The Alchemist",
+          "Letters of Suresh"
+        ]
+      },
+      {
+        "year": 2023,
+        "winner": "Mia Barron",
+        "nominees": [
+          "Mia Barron",
+          "The Coast Starlight",
+          "Downstate",
+          "american (tele)visions",
+          "Dark Disabled Stories",
+          "Endgame",
+          "The Best We Could (a family tragedy)"
+        ]
+      },
+      {
+        "year": 2024,
+        "winner": "Eli Gelb",
+        "nominees": [
+          "Eli Gelb",
+          "Stereophonic",
+          "Dracula, A Comedy of Terrors",
+          "The Apiary",
+          "Wet Brain",
+          "Swing State",
+          "Toros"
+        ]
+      },
+      {
+        "year": 2025,
+        "winner": "Michael Rishawn",
+        "nominees": [
+          "Michael Rishawn",
+          "Table 17",
+          "Liberation",
+          "Staff Meal",
+          "Sumo",
+          "All Nighter",
+          "Wine in the Wilderness",
+          "Hold on to Me Darling"
+        ]
+      },
+      {
+        "year": 2026,
+        "winner": "David Turner",
+        "nominees": [
+          "David Turner",
+          "Mother Russia",
+          "Kyoto",
+          "Bowl EP",
+          "Cold War Choir Practice",
+          "Prince Faggot",
+          "Glass. Kill. What If If Only. Imp."
+        ]
+      }
+    ],
+    "Outstanding Featured Performer in a Musical": [
+      {
+        "year": 2022,
+        "winner": "Bonnie Milligan",
+        "nominees": [
+          "Bonnie Milligan",
+          "Kimberly Akimbo",
+          "ASSASSINS",
+          "Black No More"
+        ]
+      },
+      {
+        "year": 2023,
+        "winner": "A.J. Shively",
+        "nominees": [
+          "A.J. Shively",
+          "A Man of No Importance",
+          "Merrily We Roll Along",
+          "The Bedwetter",
+          "SUFFS",
+          "The Harder They Come",
+          "Titaníque"
+        ]
+      },
+      {
+        "year": 2024,
+        "winner": "Kecia Lewis",
+        "nominees": [
+          "Kecia Lewis",
+          "Hell's Kitchen",
+          "Rock & Roll Man",
+          "The Connector",
+          "Teeth",
+          "Buena Vista Social Club",
+          "Dead Outlaw"
+        ]
+      },
+      {
+        "year": 2025,
+        "winner": "Paris Nix",
+        "nominees": [
+          "Paris Nix",
+          "The Big Gay Jamboree",
+          "Drag: The Musical",
+          "Medea: Re-Versed",
+          "The Lonely Few"
+        ]
+      },
+      {
+        "year": 2026,
+        "winner": "Nick Rashad Burroughs",
+        "nominees": [
+          "Nick Rashad Burroughs",
+          "GODDESS",
+          "The Baker's Wife",
+          "Heathers The Musical",
+          "Monte Cristo",
+          "Saturday Church",
+          "The Last Bimbo of the Apocalypse",
+          "About Time"
+        ]
       }
     ]
   }
