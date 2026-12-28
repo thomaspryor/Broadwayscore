@@ -365,5 +365,32 @@
     "tracked": "BRO-10147",
     "fields": [],
     "queuedAt": "2026-12-28T16:41:51.564Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-28T18:29:21.574121+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nBeauty and the Beast — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Disney's Beauty and the Beast is not including the show-score reviews (which has over 1000 reviews). It is also showing the wrong poster image.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1259",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52358403259",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-28T18:32:44.721Z"
   }
 ]
