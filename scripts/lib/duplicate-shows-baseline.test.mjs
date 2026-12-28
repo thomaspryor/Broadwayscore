@@ -168,3 +168,11 @@ test('dedupeClustersByPair: tolerates empty/undefined input and pairless cluster
   assert.deepEqual(dedupeClustersByPair(undefined), []);
   assert.deepEqual(dedupeClustersByPair([{ key: 'k', pairs: [] }]), []);
 });
+
+test('BRO-9672: a declared separate run is not a new violation, an undeclared twin still is', async () => {
+  const { dropDeclaredDistinct } = await import('./duplicate-shows-baseline.js');
+  const pair = (a, b) => ({ key: 'k', pairs: [{ a: { id: a }, b: { id: b } }] });
+  const shows = [{ id: 'run-1' }, { id: 'run-2', priorRuns: [{ id: 'run-1' }] }, { id: 'x', distinctFrom: ['y'] }, { id: 'y' }, { id: 'z', priorRuns: [{ venue: 'no id' }] }];
+  assert.deepEqual(dropDeclaredDistinct([pair('run-1', 'run-2'), pair('y', 'x')], shows), []);
+  assert.equal(dropDeclaredDistinct([pair('run-1', 'z')], shows).length, 1);
+});
