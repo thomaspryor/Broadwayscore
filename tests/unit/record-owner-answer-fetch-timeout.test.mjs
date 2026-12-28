@@ -111,7 +111,7 @@ test('blobless checkout that cannot download a file => changeOnMain throws inste
     execFileSync('git', ['clone', '-q', '--no-checkout', '--filter=blob:none', `file://${src}`, clone], { stdio: 'ignore' });
     // The hold's side of the diff is downloaded; main's copy of the file is not.
     g(clone, 'diff', 'origin/main...origin/hold');
-    rmSync(src, { recursive: true, force: true });
+    rmSync(src, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
     assert.throws(() => changeOnMain('origin/hold', clone));
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
