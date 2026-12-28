@@ -286,6 +286,7 @@ const PLAIN_HEALTH = [
   [/^Quality: Show Score gap/, () => 'Some shows have no audience score yet'],
   // BRO-9165: closed shows with no Show Score page mapped (Ain't Too Proud, feedback #1239).
   [/^Quality: Show Score unmapped/, () => 'Some past shows are missing their Show Score audience reviews'],
+  [/^Quality: Show Score closed shows/, () => 'Some closed shows are showing old Show Score audience ratings, or none'],
   [/^Revenue: affiliate health/, () => 'Ticket-link click numbers look unusual'],
   // BRO-7047: the remaining visitor-classified checks that showed their raw name.
   // One specific regex per check (renderAutofixBlock dedups on this output).
