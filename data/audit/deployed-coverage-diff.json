@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-28T15:20:06.007Z",
+  "generatedAt": "2026-12-28T17:10:24.608Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 341,
-  "clean": 341,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 340,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "yippee-ki-yay-off-west-end-2026",
+      "title": "Yippee Ki Yay",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.54 vs local 83.43 (Δ2.11)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-28T17:10:19.528Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
