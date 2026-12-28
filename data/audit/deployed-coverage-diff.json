@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-27T23:44:02.611Z",
+  "generatedAt": "2026-12-28T00:41:57.270Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 359,
-  "clean": 359,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 354,
+  "clean": 353,
+  "defective": 1,
+  "byType": {
+    "unreachable": 1
+  },
+  "shows": [
+    {
+      "showId": "the-secret-diary-of-mrs-santa-off-broadway-2026",
+      "title": "The Secret Diary of Mrs. Santa",
+      "openingDate": "2026-12-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "unreachable",
+          "detail": "HTTP 404"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 0,
+      "deployedCount": null,
+      "firstDefectAt": "2026-12-28T00:41:50.144Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
