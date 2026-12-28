@@ -39,26 +39,8 @@
     },
     {
       "type": "ambiguous",
-      "showId": "come-from-away-2017",
-      "file": "time--richard-zoglin.json",
-      "targetShowId": null
-    },
-    {
-      "type": "ambiguous",
       "showId": "little-shop-of-horrors-off-broadway-2019",
       "file": "nytg--gillian-russo.json",
-      "targetShowId": null
-    },
-    {
-      "type": "ambiguous",
-      "showId": "the-crucible-west-end-2022",
-      "file": "telegraph--unknown.json",
-      "targetShowId": null
-    },
-    {
-      "type": "ambiguous",
-      "showId": "the-crucible-west-end-2022",
-      "file": "variety--unknown.json",
       "targetShowId": null
     },
     {
@@ -101,6 +83,13 @@
       "file": "jks-theatre-scene--unknown.json",
       "targetShowId": "heated-rivalry-the-unauthorized-musical-parody-off-west-end-2026",
       "note": "False positive: the review is of the Oct 25 2026 performance in New York, both runs were playing and the URL names neither (BRO-9345)."
+    },
+    {
+      "type": "same-url",
+      "showId": "the-crucible-2016",
+      "file": "thestage--dave-fargnoli.json",
+      "targetShowId": "the-crucible-off-west-end-2025",
+      "note": "BRO-9345: text is the 2016 Broadway review (names Ivo van Hove); only the stored URL belongs to the 2025 Globe review, which has its own stub"
     }
   ]
 }
