@@ -44,7 +44,7 @@ function productionFacts(show) {
   return [
     `Title: ${show.title}`,
     `Market: ${show.market === 'west-end' ? 'London (West End / Off-West End)' : show.market}`,
-    `Venue: ${show.venue || 'unknown'}`,
+    `Venue: ${require('../lib/venue-aliases').buildVenueContext(show.venue, show.market) || 'unknown'}`,
     `Previews began: ${show.previewsStartDate || 'unknown'}; opening (press) night: ${show.openingDate || 'unknown'}; closed: ${show.closingDate || 'unknown'}`,
     cast ? `Cast: ${cast}` : null,
     team ? `Creative team: ${team}` : null,

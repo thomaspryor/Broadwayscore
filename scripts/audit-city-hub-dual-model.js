@@ -21,6 +21,7 @@
 require('./lib/llm-usage-install'); // LLM spend meter before any client exists
 const fs = require('fs');
 const path = require('path');
+const { buildVenueContext } = require('./lib/venue-aliases');
 const crypto = require('crypto');
 const A = require('./lib/city-hub-dual-audit');
 const { redactEmailsDeep } = require('./lib/pii-scan');
@@ -154,7 +155,7 @@ function showPageUrl(s) {
 // ---------- prompts ----------
 const JSON_ONLY = 'Reply with one JSON object only, no prose.';
 function reviewPrompt(show, text, meta) {
-  return `You are auditing a theatre review database. Read ONLY the article below (it may be truncated) and extract facts from it. TARGET PRODUCTION we believe it reviews: "${show.title}" at ${show.venue || 'unknown venue'} (${show.city}). Judge matchesProduction from what the article itself states (title, theatre, company, city, cast, run), not from anything else.
+  return `You are auditing a theatre review database. Read ONLY the article below (it may be truncated) and extract facts from it. TARGET PRODUCTION we believe it reviews: "${show.title}" at ${buildVenueContext(show.venue, show.category) || 'unknown venue'} (${show.city}). Judge matchesProduction from what the article itself states (title, theatre, company, city, cast, run), not from anything else.
 ${JSON_ONLY} Keys:
 isReview: "review" | "roundup" (several productions reviewed) | "preview" | "interview" | "news" | "other"
 productionsReviewed: [{title, theatre|null, city|null}]
@@ -174,7 +175,7 @@ ARTICLE:
 ${reviewExcerpt(text)}`;
 }
 function showPrompt(show, pageText, meta) {
-  return `Extract facts about ONE theatre production from the web page text below. Production we are checking: "${show.title}" at ${show.venue || 'unknown venue'}. Use only what the page says; give dates as printed (assume the year of the current run if the page shows none and say so in runDatesVerbatim). Today is ${TODAY}.
+  return `Extract facts about ONE theatre production from the web page text below. Production we are checking: "${show.title}" at ${buildVenueContext(show.venue, show.category) || 'unknown venue'}. Use only what the page says; give dates as printed (assume the year of the current run if the page shows none and say so in runDatesVerbatim). Today is ${TODAY}.
 ${JSON_ONLY} Keys:
 pageIsAboutProduction: "yes" | "no" | "unclear"
 title: string | null   venue: string | null   city: string | null

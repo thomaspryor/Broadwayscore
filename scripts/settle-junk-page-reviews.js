@@ -20,6 +20,7 @@ if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
 const fs = require('fs');
 const path = require('path');
 const J = require('./lib/junk-page-settlement');
+const { isTwoToOne, splitEvidence } = require('./lib/junk-page-split-evidence');
 
 const ROOT = path.join(__dirname, '..');
 const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
@@ -35,6 +36,7 @@ function collectCandidates({ shows, reviewDir = REVIEW_DIR, only = null }) {
   const byId = Object.fromEntries(shows.map((s) => [s.id, s]));
   const quoted = [];
   const titlesByBody = new Map();
+  const criticShows = new Map(); // "outlet|critic" -> shows with a file: does this critic write for this outlet?
   let scanned = 0;
   for (const id of listShowDirs(reviewDir, { silent: true })) {
     const show = byId[id];
@@ -44,6 +46,8 @@ function collectCandidates({ shows, reviewDir = REVIEW_DIR, only = null }) {
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(reviewDir, id, f), 'utf8')); } catch { continue; }
       scanned++;
+      const ck = criticKey(d);
+      if (ck && !d.fabricatedEntry && !d.wrongAttribution) (criticShows.get(ck) || criticShows.set(ck, new Set()).get(ck)).add(id);
       const h = d.fullText && d.fullText.length > 200 ? J.textHash(d.fullText) : null;
       if (h) {
         if (!titlesByBody.has(h)) titlesByBody.set(h, new Set());
@@ -63,15 +67,75 @@ function collectCandidates({ shows, reviewDir = REVIEW_DIR, only = null }) {
     const sharedBody = !!q.hash && !d.isCombinedReview && !d.allowCrossShowDuplicate && titlesByBody.get(q.hash).size >= SHARED_SHOWS;
     if (!rule && !sharedBody) continue;
     const c = J.junkPageCase(d, { rule, sharedBody });
-    const again = J.releasedBefore(d);
-    if (!c.ok || (J.settled(d) && !again)) continue;
+    if (!c.ok) continue;
+    if (!wayOut(d, q.show, () => evidenceFor({ reviewDir, show: q.show, file: q.file }, d, { shows, criticShows }))) continue;
     if (quotedByLiveTwin(reviewDir, q, d, explainExclusion)) continue;
     // Another rule would still hide it after a yes: no vote is paid for, and it is looked at again once that rule lifts.
     const { still } = releaseRecord(d, q.show, filePath, { rule: rule || 'sharedBody', votes: null, explain: explainWithMarketGate });
     if (still) { blocked[still] = (blocked[still] || 0) + 1; continue; }
-    rows.push({ show: q.show, file: q.file, rule: rule || 'sharedBody', again, failures: (d[J.STAMP] && d[J.STAMP].failures) || 0 });
+    rows.push({ show: q.show, file: q.file, rule: rule || 'sharedBody', failures: (d[J.STAMP] && d[J.STAMP].failures) || 0 });
   }
-  return { rows, scanned, titlesByBody, blocked };
+  return { rows, scanned, titlesByBody, criticShows, blocked };
+}
+
+/**
+ * What this run may do with the record as it stands now: 'vote', 'replay' (the stored unanimous yes still holds), 'split'
+ * (the stored 2-to-1 vote, settled by the record) or null (nothing: it stays as it is).
+ * A review the models did not all accept comes back only while its own record backs it, checked afresh each time: a
+ * corrected date or link can change it, and so can another review of the outlet being counted. That holds for a second
+ * vote too (taken once, when the first was cast without the venue's old names): asking again on the quote alone let
+ * through reviews of other runs (Giant, Indecent).
+ * @param {() => {ok:boolean, why:string}} evidence
+ */
+function wayOut(d, show, evidence) {
+  if (!J.settled(d)) return { how: 'vote' };
+  const split = isTwoToOne((d[J.STAMP] || {}).votes);
+  const released = J.releasedBefore(d);
+  if (released && !split) return { how: 'replay' };
+  if (!split && !J.votedWithoutVenueNames(d, show)) return null;
+  const e = evidence();
+  return e.ok ? { how: split ? 'split' : 'vote', why: e.why } : null;
+}
+
+/** The outcome of a cast vote: J.decide, except that two yeses and one no go by the record. */
+function decideVote(votes, counts, evidence) {
+  if (!isTwoToOne(counts)) return { decision: J.decide(votes), why: null };
+  const e = evidence();
+  return { decision: e.ok ? 'release' : 'stands', why: e.why };
+}
+
+function criticKey(d) {
+  const { normalizeOutlet } = require('./lib/review-normalization');
+  const critic = String(d.criticName || '').toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim();
+  return critic ? `${normalizeOutlet(d.outletId || d.outlet || '')}|${critic}` : null;
+}
+
+/** junk-page-split-evidence.js with what it needs from the corpus: other productions, the critic's other shows, the outlet's copies. */
+function evidenceFor({ reviewDir = REVIEW_DIR, show, file }, d, { shows, criticShows }) {
+  const { siblingProductions } = require('./lib/held-out-settlement');
+  const seen = criticShows.get(criticKey(d)) || new Set();
+  return splitEvidence(d, show, {
+    quotes: J.listedQuotes(d).map((q) => q.text),
+    siblings: siblingProductions(show, shows, Infinity),
+    criticShows: seen.size - (seen.has(show.id) ? 1 : 0),
+    outletCounted: outletCounted(reviewDir, show, file, d),
+  });
+}
+
+/** Another file of this outlet is counted for this show. */
+function outletCounted(reviewDir, show, file, d) {
+  const { normalizeOutlet } = require('./lib/review-normalization');
+  const { explainExclusion } = require('./lib/review-guards');
+  const { isReviewTextSidecar } = require('./lib/review-text-sidecars');
+  const outlet = normalizeOutlet(d.outletId || d.outlet || '');
+  const [id, own] = file.split('/');
+  return fs.readdirSync(path.join(reviewDir, id)).some((f) => {
+    if (!f.endsWith('.json') || f === own || isReviewTextSidecar(f)) return false;
+    const fp = path.join(reviewDir, id, f);
+    let t;
+    try { t = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch { return false; }
+    return !!t && normalizeOutlet(t.outletId || t.outlet || '') === outlet && !explainExclusion(t, show, fp);
+  });
 }
 
 /** The same outlet already has a counted copy of this review (same quote in its text or its own quotes). */
@@ -98,8 +162,8 @@ function neighbours(show, shows) {
 }
 
 /** The record to write for a release, or null when some other rule still hides it (then nothing may change). */
-function releaseRecord(d, show, filePath, { rule, votes, explain, again = false }) {
-  let next = J.setJunkPageAside(d, { rule, votes, again });
+function releaseRecord(d, show, filePath, { rule, votes, explain, again = false, evidence = null }) {
+  let next = J.setJunkPageAside(d, { rule, votes, again, evidence });
   let still = explain(next, show, filePath);
   if (J.LINK_RULES.has(still)) { next = J.dropJunkLink(next); still = explain(next, show, filePath); }
   return { next: still ? null : next, still };
@@ -118,7 +182,7 @@ async function main() {
 
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
   const shows = Array.isArray(raw) ? raw : raw.shows || [];
-  const { rows, scanned, blocked } = collectCandidates({ shows, only: arg('show') });
+  const { rows, scanned, blocked, criticShows } = collectCandidates({ shows, only: arg('show') });
   assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
   rows.sort((a, b) => a.failures - b.failures);
   const byRule = {};
@@ -127,7 +191,7 @@ async function main() {
   if (process.argv.includes('--list')) { for (const r of rows) console.log(`${r.rule}\t${r.file}`); return; }
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
   console.log(`[settle-junk-page] voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
-  if (voters.length < 2 && rows.some((r) => !r.again)) { console.log('[settle-junk-page] fewer than two voters: nothing can be settled this run'); if (APPLY && rows.length) process.exitCode = 1; return; }
+  if (voters.length < 2) console.log('[settle-junk-page] fewer than two voters: only stored answers can be settled this run');
 
   const results = [];
   let writeProblems = 0;
@@ -138,14 +202,20 @@ async function main() {
       const filePath = path.join(REVIEW_DIR, row.file);
       const raw = fs.readFileSync(filePath, 'utf8');
       const d = JSON.parse(raw);
-      const votes = row.again ? [] : await castVote(voters, J.buildQuotePrompt(row.show, d, { siblings: siblingProductions(row.show, shows), otherShows: neighbours(row.show, shows) }), J.parseVerdict);
+      const evidence = () => evidenceFor(row, d, { shows, criticShows });
+      const way = wayOut(d, row.show, evidence); // asked of the record just read, not of the list made earlier
+      if (!way) { results.push({ file: row.file, rule: row.rule, action: 'kept (its record no longer backs it)' }); continue; }
+      const voting = way.how === 'vote';
+      if (voting && voters.length < 2) { results.push({ file: row.file, rule: row.rule, action: 'deferred (fewer than two voters)' }); continue; }
+      const votes = voting ? await castVote(voters, J.buildQuotePrompt(row.show, d, { siblings: siblingProductions(row.show, shows), otherShows: neighbours(row.show, shows) }), J.parseVerdict) : [];
       const counts = {};
       for (const v of votes) counts[v.verdict || 'none'] = (counts[v.verdict || 'none'] || 0) + 1;
-      const decision = row.again ? 'release' : J.decide(votes);
-      let action = decision;
+      const { decision, why } = voting ? decideVote(votes, counts, evidence) : { decision: 'release', why: way.why || null };
+      const byRecord = isTwoToOne(voting ? counts : d[J.STAMP].votes);
+      let action = byRecord ? `${decision} (2 of 3: ${why})` : decision;
       let next;
       if (decision === 'release') {
-        const r = releaseRecord(d, row.show, filePath, { rule: row.rule, votes: row.again ? d[J.STAMP].votes : counts, explain: explainWithMarketGate, again: row.again });
+        const r = releaseRecord(d, row.show, filePath, { rule: row.rule, votes: voting ? counts : d[J.STAMP].votes, explain: explainWithMarketGate, again: way.how !== 'vote' && J.releasedBefore(d), evidence: byRecord ? why : null });
         if (r.next) next = r.next;
         else { results.push({ file: row.file, rule: row.rule, action: `kept (also hidden by ${r.still})` }); continue; }
       } else next = J.stampVerdict(d, { decision, votes: counts });
@@ -172,12 +242,13 @@ async function main() {
   const kinds = {};
   for (const x of results) { const k = String(x.action).split(/[ (]/)[0]; kinds[k] = (kinds[k] || 0) + 1; }
   console.log(`[settle-junk-page] summary: ${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ') || 'nothing to settle'}; model spend ~$${totalUsd().toFixed(3)}`);
+  if (APPLY && results.some((x) => /fewer than two voters/.test(x.action))) process.exitCode = 1;
   if (rows.length > LIMIT) console.log(`[settle-junk-page] ${rows.length - LIMIT} left for the next run (--limit=${LIMIT})`);
   if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ apply: APPLY, results, usd: totalUsd() }, null, 2));
   if (writeProblems) { console.error(`[settle-junk-page] ${writeProblems} write(s) refused or reverted; see the lines above`); process.exitCode = 1; }
 }
 
-module.exports = { collectCandidates, releaseRecord, neighbours };
+module.exports = { collectCandidates, releaseRecord, neighbours, evidenceFor, wayOut, decideVote };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`[settle-junk-page] ${err.stack || err.message}`); process.exitCode = 1; });

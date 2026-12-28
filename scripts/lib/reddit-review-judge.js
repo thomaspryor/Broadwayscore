@@ -24,6 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const { classifyGapCandidateUrl } = require('./non-review-url-patterns');
 const { isAnticipatoryPreviewPost } = require('./content-filters');
+const { buildVenueContext, unambiguousVenueNames } = require('./venue-aliases');
 
 const MAX_ITEMS = 12;
 const HELD_TEXT_CHARS = 3500;
@@ -237,7 +238,7 @@ Include one decision per file, with null for any check you were not asked or can
 function buildPrompt(facts, items) {
   const prod = [
     `Production: ${facts.title}`,
-    `Venue: ${facts.venue || 'unknown'}`,
+    `Venue: ${buildVenueContext(facts.venue, facts.category) || 'unknown'}`,
     `Previews/opening/closing: ${facts.windowFrom ? `window starts ${facts.windowFrom}` : 'unknown'}; opened ${facts.openingDate || 'unknown'}; closes ${facts.closingDate || 'unknown'}`,
     `Cast: ${facts.cast.join(', ') || 'unknown'}`,
     facts.priorVenues.length ? `Earlier productions of this title played at: ${facts.priorVenues.join('; ')} (reviews of those are NOT this production)` : null,
@@ -365,9 +366,9 @@ function verifyDecision(item, decision, record, facts, siblings = []) {
       reject('held', 'quote is not in the stored text');
     } else {
       const q = norm(p.quote);
-      const venueHit = facts.venue && norm(facts.venue).length >= 6 && q.includes(norm(facts.venue));
+      const venueHit = [facts.venue, ...unambiguousVenueNames(facts.venue, facts.category)].some((v) => norm(v).length >= 6 && q.includes(norm(v)));
       const castHit = facts.cast.some(n => norm(n).split(' ').length >= 2 && q.includes(norm(n)));
-      const priorHit = facts.priorVenues.some(v => norm(v).length >= 6 && q.includes(norm(v)));
+      const priorHit = facts.priorVenues.flatMap((v) => [v, ...unambiguousVenueNames(v, facts.category)]).some(v => norm(v).length >= 6 && q.includes(norm(v)));
       if (!venueHit && !castHit) reject('held', 'the quote names neither this venue nor anyone in the cast');
       else if (priorHit) reject('held', 'the quote also names an earlier production\'s venue');
       else if (record.publishDate && !inWindow(record.publishDate, facts)) reject('held', `the stored date ${record.publishDate} is outside this production's window`);

@@ -12,6 +12,8 @@
  * of THIS production? (Listing pages do mis-pair quotes, so it is never assumed.) Up to three models vote:
  *   every answer "review", 2+ answers -> set the junk page aside with every verdict and score read from it; the review
  *                                        counts on its quote, is re-scored, and is fetched again
+ *   two "review", one dissent         -> the same, but only when the record's own link, date and byline say so
+ *                                        (junk-page-split-evidence.js, BRO-10128); otherwise it stays hidden
  *   anything else                     -> stays hidden, stamped so the same quote is not voted on again
  *   no quorum                         -> a failed attempt, tried again next run
  *
@@ -25,10 +27,14 @@ const crypto = require('crypto');
 const { quarantineBody } = require('./quarantine-body');
 const { markRescoreNeeded } = require('./rescore-flagging');
 const { tallyVotes, parseVerdict } = require('./coverage-hole-settlement');
+const { buildVenueContext } = require('./venue-aliases');
 
 const STAMP = 'junkPageSettlement';
 const ASIDE = 'junkPageSetAside';
 const SETTLER = 'junk-page-settler';
+// 2: the question gives a renamed venue's old names (BRO-10128). Until then the models were told "Todd Haimes Theatre", read
+// "American Airlines Theater" in a 2001 quote and called it another staging.
+const PROMPT_VERSION = 2;
 const MAX_FAILURES = 5;
 const MIN_QUOTE_CHARS = 60;
 const RUN_WORDS = 6;
@@ -98,6 +104,12 @@ function settled(d) {
   return !!(s && s.boundTo === quoteBinding(d) && (s.verdict || (Number(s.failures) || 0) >= MAX_FAILURES));
 }
 
+/** A "stays hidden" from a vote that was not told this venue's other names. It gets one new vote. */
+function votedWithoutVenueNames(d, show) {
+  const s = d && d[STAMP];
+  return !!(s && s.verdict === 'kept-hidden' && !(s.prompt >= 2) && (Number(s.failures) || 0) < MAX_FAILURES && show && show.venue && buildVenueContext(show.venue, show.category) !== show.venue);
+}
+
 /**
  * The models already said these quotes are a review of this production, and the file is hidden again: a fetch stored
  * the junk page once more (the collector writes its own verdict and quarantines the body, which refusesArrivingPage
@@ -145,7 +157,7 @@ const VERDICT_LINE = 'Reply with JSON only: {"verdict": "review" | "other_produc
 function buildQuotePrompt(show, d, { siblings = [], otherShows = [] } = {}) {
   const sh = show || {};
   const names = (list, n) => (Array.isArray(list) ? list : []).slice(0, n).map((c) => (c && c.name ? `${c.name}${c.role ? ` (${c.role})` : ''}` : String(c))).join(', ');
-  const others = (siblings || []).slice(0, 4).map((o) => `- ${o.title} at ${o.venue || 'unknown venue'}, ${o.category || 'unknown market'}, opened ${o.openingDate || 'unknown'}`);
+  const others = (siblings || []).slice(0, 4).map((o) => `- ${o.title} at ${buildVenueContext(o.venue, o.category) || 'unknown venue'}, ${o.category || 'unknown market'}, opened ${o.openingDate || 'unknown'}`);
   const q = listedQuotes(d).map((x, i) => `QUOTE ${i + 1}: """${x.text.slice(0, 1500).replace(/"""/g, '"')}"""`);
   return [
     'A listing website quoted a newspaper critic. Decide whether the quote is from a review of one specific stage production.',
@@ -154,7 +166,7 @@ function buildQuotePrompt(show, d, { siblings = [], otherShows = [] } = {}) {
     '',
     'The production:',
     `- Title: ${sh.title || 'unknown'} (${sh.type || 'show'})`,
-    `- Venue: ${sh.venue || 'unknown'}; market: ${sh.category || 'unknown'}`,
+    `- Venue: ${buildVenueContext(sh.venue, sh.category) || 'unknown'}; market: ${sh.category || 'unknown'}`,
     `- Opened: ${sh.openingDate || 'unknown'}; closed: ${sh.closingDate || 'unknown'}`,
     ...(sh.synopsis ? [`- About: ${String(sh.synopsis).slice(0, 500)}`] : []),
     ...(names(sh.cast, 14) ? [`- Cast: ${names(sh.cast, 14)}`] : []),
@@ -177,7 +189,7 @@ function buildQuotePrompt(show, d, { siblings = [], otherShows = [] } = {}) {
   ].join('\n');
 }
 
-/** @returns {'release'|'stands'|'failed'} release needs every answer, and at least two, to be "review". */
+/** @returns {'release'|'stands'|'failed'} release needs every answer, and at least two, to be "review". The CLI may turn a 2-to-1 "stands" into a release (junk-page-split-evidence.js). */
 function decide(votes) {
   const t = tallyVotes(votes);
   if (t.outcome === 'no-quorum') return 'failed';
@@ -188,7 +200,7 @@ function decide(votes) {
  * Set the junk page aside with everything read from it. Returns a new record; the input is not changed.
  * Fields are written as null, never deleted: a missing key is copied back from disk by the write guard.
  */
-function setJunkPageAside(input, { rule = null, votes = null, now = Date.now(), again = false } = {}) {
+function setJunkPageAside(input, { rule = null, votes = null, now = Date.now(), again = false, evidence = null } = {}) {
   const d = JSON.parse(JSON.stringify(input));
   const at = new Date(now).toISOString();
   const body = String(d.fullText || d.wrongFullText || '');
@@ -213,7 +225,7 @@ function setJunkPageAside(input, { rule = null, votes = null, now = Date.now(), 
   d.needsRefetch = !again; // a second set-aside means the link itself brings the junk page
   markRescoreNeeded(d, 'junk page set aside; score from the listed quote (BRO-10085)', at, { requeue: true });
   d[ASIDE] = { at, by: SETTLER, rule, textHash: body.trim() ? textHash(body) : null, cleared, flags };
-  d[STAMP] = { verdict: 'review', votes, by: SETTLER, boundTo: quoteBinding(d), at };
+  d[STAMP] = { verdict: 'review', votes, by: SETTLER, boundTo: quoteBinding(d), at, ...(evidence ? { evidence } : {}) };
   return d;
 }
 
@@ -230,10 +242,15 @@ function dropJunkLink(d) {
 function stampVerdict(input, { decision, votes, now = Date.now() }) {
   const d = JSON.parse(JSON.stringify(input));
   const boundTo = quoteBinding(d);
-  const prev = d[STAMP] && d[STAMP].boundTo === boundTo ? Number(d[STAMP].failures) || 0 : 0;
+  const old = d[STAMP] && d[STAMP].boundTo === boundTo ? d[STAMP] : null;
+  const prev = old ? Number(old.failures) || 0 : 0;
+  if (decision === 'failed' && old && old.verdict) { // a second vote that got no quorum leaves the first answer in place
+    d[STAMP] = { ...old, failures: prev + 1 };
+    return d;
+  }
   d[STAMP] = decision === 'failed'
     ? { verdict: null, failures: prev + 1, by: SETTLER, boundTo, at: new Date(now).toISOString() }
-    : { verdict: 'kept-hidden', votes, by: SETTLER, boundTo, at: new Date(now).toISOString() };
+    : { verdict: 'kept-hidden', votes, by: SETTLER, boundTo, at: new Date(now).toISOString(), prompt: PROMPT_VERSION };
   return d;
 }
 
@@ -281,6 +298,6 @@ function withoutArrivingPage(incoming, existing) {
 
 module.exports = {
   STAMP, ASIDE, SETTLER, MAX_FAILURES, PAGE_RULES, LINK_RULES, FLAG_FIELDS, BODY_FIELDS, LISTED_QUOTE_FIELDS,
-  listedQuotes, quoteInBody, quoteBinding, settled, junkPageCase, buildQuotePrompt, decide, setJunkPageAside, dropJunkLink, stampVerdict, releasedBefore, isRemovedLink,
+  listedQuotes, quoteInBody, quoteBinding, settled, votedWithoutVenueNames, junkPageCase, buildQuotePrompt, decide, setJunkPageAside, dropJunkLink, stampVerdict, releasedBefore, isRemovedLink,
   junkPageClearedField, refusesArrivingPage, withoutArrivingPage, textHash, parseVerdict,
 };

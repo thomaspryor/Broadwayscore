@@ -269,15 +269,16 @@ async function settleRecord(row, d, { show, filePath, explain, castVote, prompt,
  * Other shows.json productions with the same title as `show` (for the prompt), nearest opening first.
  * @param {object} show
  * @param {Array<object>} allShows
+ * @param {number} [max]  how many to keep; pass Infinity when the list must be complete
  */
-function siblingProductions(show, allShows) {
+function siblingProductions(show, allShows, max = 4) {
   if (!show) return [];
   const { sameShowTitle } = require('./url-cross-production');
   const t = Date.parse(show.openingDate) || 0;
   return (allShows || [])
     .filter((o) => o && o.id && o.id !== show.id && sameShowTitle(show, o) === true)
     .sort((a, b) => Math.abs((Date.parse(a.openingDate) || 0) - t) - Math.abs((Date.parse(b.openingDate) || 0) - t))
-    .slice(0, 4);
+    .slice(0, max);
 }
 
 /** The vote prompt: the coverage-holes question, with the other productions of the title listed. */

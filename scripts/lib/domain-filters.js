@@ -531,9 +531,22 @@ function isGoogleHostedWireArticle(url) {
   } catch { return false; }
 }
 
+/**
+ * newyorkcitytheatre.com sells tickets, but /reviews/NNNN is one named critic's review (Nicola Quinn on Burn This 2019).
+ * The submission gate already kept those while the scorer's block hid them (BRO-10128). Everything else on the host,
+ * its /news/reviews/ round-ups included, stays blocked.
+ */
+const NYC_THEATRE_REVIEW_PATH_RE = /^\/reviews\/\d+\/?$/;
+function isNycTheatreReviewUrl(url) {
+  try {
+    const u = new URL(url);
+    return /^(?:www\.)?newyorkcitytheatre\.com$/i.test(u.hostname) && NYC_THEATRE_REVIEW_PATH_RE.test(u.pathname);
+  } catch { return false; }
+}
+
 function isBlockedReviewUrl(url, opts) {
   try {
-    if (isOwnerApprovedBlockedUrl(url) || isGoogleHostedWireArticle(url)) return false;
+    if (isOwnerApprovedBlockedUrl(url) || isGoogleHostedWireArticle(url) || isNycTheatreReviewUrl(url)) return false;
     const parsed = new URL(url);
     const hostname = parsed.hostname;
     if (isBlockedSocialHost(hostname, declaredHostsOpt(opts))
@@ -655,6 +668,7 @@ function isOverseasHost(url) {
 
 module.exports = {
   isGoogleHostedWireArticle,
+  isNycTheatreReviewUrl,
   OWNER_APPROVED_BLOCKED_URLS,
   isOwnerApprovedBlockedUrl,
   pathNamesReview,

@@ -110,12 +110,13 @@ function parseVerdict(text) {
 }
 
 const { isUkTourVenue, getRegionalPromptContext } = require('./market-label');
+const { buildVenueContext } = require('./venue-aliases'); // a review printed before a rename uses the old name (BRO-10128)
 
 /** The question each model answers for a B row. Review text goes to the model only; it is never logged or stored. */
 function buildDisputePrompt(show, d, { siblings = [] } = {}) {
   const sh = show || {};
   // BRO-9281: other productions of the same title, so "this production" vs a transfer, revival or tour is answerable.
-  const others = (siblings || []).filter(Boolean).slice(0, 4).map((o) => `- ${o.title || 'unknown'} at ${o.venue || o.theater || 'unknown venue'}, ${[o.market, o.category].filter(Boolean).join(' / ') || 'unknown market'}, opened ${o.openingDate || 'unknown'}`);
+  const others = (siblings || []).filter(Boolean).slice(0, 4).map((o) => `- ${o.title || 'unknown'} at ${buildVenueContext(o.venue || o.theater, o.category) || 'unknown venue'}, ${[o.market, o.category].filter(Boolean).join(' / ') || 'unknown market'}, opened ${o.openingDate || 'unknown'}`);
   // A UK tour is filed at its first theatre; its reviews come from every stop (BRO-10023).
   const ukTour = isUkTourVenue(sh.venue || sh.theater);
   const text = String(d.fullText || '').slice(0, MAX_TEXT_CHARS).replace(/"""/g, '"');
@@ -125,7 +126,7 @@ function buildDisputePrompt(show, d, { siblings = [] } = {}) {
     '',
     'The production:',
     `- Title: ${sh.title || 'unknown'}`,
-    `- Venue: ${sh.venue || sh.theater || 'unknown'}`,
+    `- Venue: ${buildVenueContext(sh.venue || sh.theater, sh.category) || 'unknown'}`,
     `- Market/category: ${[sh.market, sh.category].filter(Boolean).join(' / ') || 'unknown'}`,
     `- Opening date: ${sh.openingDate || 'unknown'}`,
     ...(ukTour ? [getRegionalPromptContext(sh.venue || sh.theater).replace('Mark wrong_production', 'Answer "other_production"')] : []),

@@ -58,6 +58,7 @@ const {
 } = require('./lib/collector-wp-release');
 const { buildPriorRunHint } = require('./lib/content-verifier');
 const { CLAUDE_SONNET } = require('./lib/models');
+const { buildVenueContext } = require('./lib/venue-aliases');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { textNamesEarlierRun } = require('./lib/run-contamination');
 const { CLASS_A_FLAG_REASON } = require('./lib/cross-market-contamination');
@@ -251,7 +252,7 @@ Show ID: ${c.show.id}
 Opening date: ${c.show.openingDate || '(unknown)'}
 Closing date: ${c.show.closingDate || '(open run)'}
 Show category: ${c.show.category || '(unknown)'}
-Show venue: ${c.show.venue || '(unknown)'}
+Show venue: ${buildVenueContext(c.show.venue, c.show.category) || '(unknown)'}
 Review URL: ${c.data.url}
 Review publish date: ${c.data.publishDate || '(unknown)'}
 Critic: ${c.data.criticName || '(unknown)'}
@@ -262,7 +263,7 @@ Full text excerpt:
 ${excerpt}
 ---
 
-Question: Is this review of THIS specific production — the one that opened ${c.show.openingDate}${c.show.venue ? ' at ' + c.show.venue : ''}${priorRunHint ? ', or one of its declared earlier runs / tour legs listed below' : ''}? Consider:
+Question: Is this review of THIS specific production — the one that opened ${c.show.openingDate}${c.show.venue ? ' at ' + buildVenueContext(c.show.venue, c.show.category) : ''}${priorRunHint ? ', or one of its declared earlier runs / tour legs listed below' : ''}? Consider:
 - Cross-Atlantic transfers (e.g., West End original vs Broadway transfer = DIFFERENT productions)
 - Regional tryouts (e.g., Boston Huntington pre-Broadway tryout = DIFFERENT production)
 - Revivals (e.g., 2003 Wicked Broadway opening vs 2024 national tour = DIFFERENT productions)
