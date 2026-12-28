@@ -1627,6 +1627,20 @@
     "queuedAt": "2026-12-28T02:10:29.077Z"
   },
   {
+    "conditionKey": "pending-drain-zero-promote",
+    "title": "_pending drain resolved nothing for 4 sweeps in a row",
+    "description": "replay-pending-bylines.js inspected files but promoted, dropped, rejected or tagged none for 4 consecutive --all-open/--all-pending runs (_pending holds 7813). The drain is stuck or starved.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T02:49:31.339Z"
+  },
+  {
     "conditionKey": "land:land/bro-10106-award-categories",
     "title": "Landing blocked: unit-tests-node red on land/bro-10106-award-categories",
     "description": "land.yml did not land land/bro-10106-award-categories: the unit-tests-node gate went red at 3d13ab14e4. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52211565962",
