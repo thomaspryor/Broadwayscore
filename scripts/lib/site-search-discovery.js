@@ -1568,7 +1568,7 @@ async function tryFreeWpSearch(config, outletId, searchTitle, showTitle, deps = 
     const decision = decideFreeSearch(parseWpSearchResults(res.body), {
       linkPattern: config.linkPattern,
       showTitle,
-      urlLooksLike: urlLooksLikeReview,
+      urlLooksLike: siteSearchUrlMatchesTitle,
       nonReviewReason: namedNonReviewReason,
       market,
     });
@@ -1637,7 +1637,7 @@ function freeWpEndpointHealthy(base, kind, deps = {}) {
  * "not clean", which keeps the paid render.
  */
 async function isCleanWpNoMatch(config, searchTitle, showTitle, body, openingDate, deps = {}) {
-  const filter = { linkPattern: config.linkPattern, showTitle, urlLooksLike: urlLooksLikeReview, nonReviewReason: namedNonReviewReason };
+  const filter = { linkPattern: config.linkPattern, showTitle, urlLooksLike: siteSearchUrlMatchesTitle, nonReviewReason: namedNonReviewReason };
   const posts = parseWpSearchResults(body);
   const raw = wpRawCount(body);
   if (isCleanFreeNoMatch(posts, { ...filter, rawCount: raw })) {
@@ -1667,7 +1667,20 @@ async function isCleanWpNoMatch(config, searchTitle, showTitle, body, openingDat
  * "The Musical"/"- A Play" only behind an article or separator, so real titles
  * like "Slave Play" are untouched). Kept here, not in the shared urlLooksLikeReview.
  */
+// BRO-10132: urlLooksLikeReview() accepts ANY URL for a title with no word longer
+// than two characters ("9 to 5", "MJ"). Outlet search pages answer a miss with
+// their latest articles, so those titles filed unrelated Netflix and TV reviews
+// into _pending. Site search needs the whole title, in order, for them.
+function shortTitleNamedInUrl(url, showTitle) {
+  // Shortness is judged on the cleaned title: "MJ The Musical" is "MJ".
+  const tokens = String(cleanSearchTitle(String(showTitle || '')) || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+    .replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  if (!tokens.length || tokens.some(w => w.length > 2 && !['the', 'and', 'for'].includes(w))) return true;
+  return new RegExp(`(?:^|[^a-z0-9])${tokens.join('[^a-z0-9]*')}(?:$|[^a-z0-9])`).test(String(url || '').toLowerCase());
+}
+
 function siteSearchUrlMatchesTitle(url, showTitle, searchTitle) {
+  if (!shortTitleNamedInUrl(url, showTitle)) return false;
   if (urlLooksLikeReview(url, showTitle)) return true;
   if (!searchTitle || searchTitle === showTitle) return false;
   // Same rule as urlLooksLikeReview's short-title path: a cleaned title with no
@@ -1853,7 +1866,7 @@ async function searchOutletSite(outletId, showTitle, options = {}) {
       config.linkPattern.lastIndex = 0;
       while (!freeResults && (match = config.linkPattern.exec(html)) !== null) {
         const url = config.normalizeUrl ? config.normalizeUrl(match[1]) : match[1];
-        if (!seen.has(url) && urlLooksLikeReview(url, showTitle)) {
+        if (!seen.has(url) && siteSearchUrlMatchesTitle(url, showTitle)) {
           seen.add(url);
           // outletIdOverride honoured here too — it used to apply only on the
           // fetchAndParse path, so a linkPattern sibling entry (e.g.
@@ -1975,7 +1988,8 @@ function selectApplicableSiteSearchOutlets(market, show, alreadyFoundIds = new S
 const DM_THEATRE_CRITIC_SLUG = /patrick-marmion|georgina-brown|quentin-letts|gore-langton|-marmion-/i;
 function dailyMailHeadlineMatches(showTitle, headline, url) {
   if (!showTitle || !headline) return false;
-  const titleLower = headline.toLowerCase();
+  // titleMatchWords() drops apostrophes ("Hell's" -> "hells"), so the headline must too.
+  const titleLower = headline.toLowerCase().replace(/['’]/g, '');
   // Join-aware words (BRO-3399): the old strip glued "Pre-Existing" into
   // "preexisting", which never matched a headline that keeps its hyphen.
   const showWords = titleMatchWords(showTitle);
@@ -1983,9 +1997,14 @@ function dailyMailHeadlineMatches(showTitle, headline, url) {
   // every "review" headline matched and filed The Lives of Others under it.
   if (showWords.length === 0) return false;
   const matchCount = showWords.filter(w => textHasWord(titleLower, w)).length;
+  // A colon subtitle is rarely in a headline ("Doubt: A Parable" runs as "Doubt review").
+  const mainWords = titleMatchWords(showTitle.split(':')[0]);
+  const minWords = Math.min(2, mainWords.length || showWords.length);
   // BRO-2760: "The Story"-style titles need the full phrase, not substring "story".
   return passesGenericTitleIdentity(headline, showTitle) &&
-    matchCount >= Math.ceil(showWords.length * 0.5) &&
+    // BRO-10132: two words at least. Half of a two-word title was one common word,
+    // so any "Christmas" TV review matched "A Christmas Carol".
+    matchCount >= Math.max(Math.ceil(showWords.length * 0.5), minWords) &&
     (titleLower.includes('review') || titleLower.includes('theatre') || titleLower.includes('west end')
       || (!!url && /^\/(?:tvshowbiz|tv|home\/event)\//.test(safePath(url)) && DM_THEATRE_CRITIC_SLUG.test(safePath(url))));
 }

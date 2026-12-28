@@ -497,3 +497,23 @@ test('daily-mail arm: critic review found by its heading, red carpet and empty t
     m._sectionCache.delete(`dm-article:${lo}`);
   }
 });
+
+test('BRO-10132: one common word of a two-word title is not a Daily Mail headline match', () => {
+  const { dailyMailHeadlineMatches } = require('./site-search-discovery.js');
+  assert.equal(dailyMailHeadlineMatches('A Christmas Carol', 'Amandaland Christmas special review'), false);
+  assert.equal(dailyMailHeadlineMatches('Cold War', 'The war on screens: theatre notes'), false);
+  assert.equal(dailyMailHeadlineMatches('A Christmas Carol', 'A Christmas Carol review: Scrooge soars'), true);
+  assert.equal(dailyMailHeadlineMatches("Hell's Kitchen", "Hell’s Kitchen review: a West End hit"), true);
+  assert.equal(dailyMailHeadlineMatches("A Doll's House", "A Doll's House review: Romola shines"), true);
+  assert.equal(dailyMailHeadlineMatches('Doubt: A Parable', 'Doubt review: theatre at its best'), true);
+});
+
+test('BRO-10132: a title with only short words needs the whole title in the URL', () => {
+  const { siteSearchUrlMatchesTitle } = require('./site-search-discovery.js');
+  const t = '9 to 5';
+  assert.equal(siteSearchUrlMatchesTitle('https://www.thewrap.com/creative-content/reviews/the-hunting-wives-season-2-review-netflix/', t, t), false);
+  assert.equal(siteSearchUrlMatchesTitle('https://www.vulture.com/article/davine-joy-randolph-oh-mary-casting.html', t, t), false);
+  assert.equal(siteSearchUrlMatchesTitle('https://www.whatsonstage.com/news/9-to-5-the-musical-uk-tour-review_1/', t, t), true);
+  assert.equal(siteSearchUrlMatchesTitle('https://x.com/some-other-show-the-musical-review', 'MJ The Musical', 'MJ'), false);
+  assert.equal(siteSearchUrlMatchesTitle('https://x.com/mj-the-musical-review', 'MJ The Musical', 'MJ'), true);
+});
