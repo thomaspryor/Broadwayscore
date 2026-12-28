@@ -126,7 +126,7 @@ const MAX_NEW_EVENTS = 15;
  *
  *   - a date already recorded for the show is never recorded again
  *   - dates recorded under an id the show had before a rename count as its own
- *     (oldIds, scripts/lib/show-renames.js)
+ *     (oldIds, scripts/lib/show-renames.js), and are recorded again under the new id, seeded
  *   - a show with no events yet and a date  -> closing-announced
  *   - a show with earlier events and a new date -> closing-moved
  *   - the very first run (table empty) records everything as `seeded`, so the
@@ -151,11 +151,15 @@ function planShowEvents({ shows, existing, oldIds = new Map(), maxNew = MAX_NEW_
   }
 
   const fresh = [];
+  const carried = [];
   for (const s of shows) {
     if (!s || !s.id || !s.closingDate || !YMD.test(s.closingDate)) continue;
     if (s.status === 'closed' || !isNycCategory(s.category)) continue;
     const known = new Set([s.id, ...(oldIds.get(s.id) || [])].flatMap(id => [...(byShow.get(id) || [])]));
-    if (known.has(s.closingDate)) continue;
+    if (known.has(s.closingDate)) {
+      if (!byShow.get(s.id)?.has(s.closingDate)) carried.push({ show_id: s.id, type: 'closing-announced', value: s.closingDate, seeded: true });
+      continue;
+    }
     fresh.push({
       show_id: s.id,
       type: known.size > 0 ? 'closing-moved' : 'closing-announced',
@@ -167,7 +171,7 @@ function planShowEvents({ shows, existing, oldIds = new Map(), maxNew = MAX_NEW_
   const seeded = firstRun || capped;
   return {
     abort: null,
-    events: fresh.map(e => ({ ...e, seeded })),
+    events: [...fresh.map(e => ({ ...e, seeded })), ...carried],
     capped,
     seededRun: firstRun,
   };

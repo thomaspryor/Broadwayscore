@@ -91,10 +91,11 @@ async function main() {
 
   if (plan.abort) throw new Error(`refusing to write: ${plan.abort}`);
 
-  const announced = plan.events.filter(e => e.type === 'closing-announced').length;
-  const moved = plan.events.length - announced;
+  const carried = plan.events.filter(e => e.seeded).length;
+  const announced = plan.events.filter(e => !e.seeded && e.type === 'closing-announced').length;
+  const moved = plan.events.length - announced - carried;
   const line = `show_events: ${shows.length} shows read, ${existing.length} events on file, ` +
-    `${plan.events.length} new (${announced} announced, ${moved} moved)` +
+    `${plan.events.length} new (${announced} announced, ${moved} moved, ${carried} silent)` +
     `${plan.seededRun ? ', first run: all seeded (no alerts)' : ''}${plan.capped ? ', CAPPED: recorded silently' : ''}` +
     `${dryRun ? ' [dry run, nothing written]' : ''}`;
   console.log(line);

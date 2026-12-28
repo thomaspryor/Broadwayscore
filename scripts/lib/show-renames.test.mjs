@@ -75,6 +75,6 @@ test('a closing date recorded under the old id is not announced again; a changed
     existing: [{ show_id: OLD, type: 'closing-announced', value: '2027-01-24' }],
     oldIds,
   }).events;
-  assert.deepEqual(run('2027-01-24'), []);
-  assert.deepEqual(run('2027-02-07').map(e => e.type), ['closing-moved']);
+  assert.deepEqual(run('2027-01-24').map(e => [e.show_id, e.seeded]), [[NEW, true]]);
+  assert.deepEqual(run('2027-02-07').map(e => [e.type, e.seeded]), [['closing-moved', false]]);
 });
