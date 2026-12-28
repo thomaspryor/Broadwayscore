@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9839",
   "planId": "d594423c-f514-42a2-ad7b-328c33b8ce19",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-28T01:12:45.251Z",
   "submitter": {
     "name": null,
@@ -146,5 +146,44 @@
         "description": "Stop the image fetch restoring the Globe art."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T02:44:47.780Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-secret-garden-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-rocky-horror-show-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for people-places-and-things-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: noReliableArt updated for people-places-and-things-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for here-we-go-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for the-taming-of-the-shrew-west-end-2016"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for the-taming-of-the-shrew-west-end-2016"
+    }
+  ],
+  "executedIn": "ci"
 }
