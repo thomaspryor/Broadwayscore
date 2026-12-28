@@ -47,3 +47,18 @@ test('the audit wires the guard in before it adds an article\'s URLs', async () 
   const add = src.indexOf("addSourceUrl(u, 'aggregator-article', art)");
   assert.ok(call > 0 && add > call, 'siblingRunArticleOwner must run before addSourceUrl');
 });
+
+test('BRO-10133: a longer New York title carried whole in the headline owns the roundup', () => {
+  const show = { id: 'a-wonderful-life-regional-2026', category: 'regional', title: 'A Wonderful Life', venue: 'Ruskin Group Theatre, Santa Monica, CA' };
+  const shows = [show, { id: 'iawl-2026', category: 'broadway', title: 'It’s A Wonderful Life: A Live Radio Play', openingDate: '2026-11-23' }];
+  assert.equal(siblingRunArticleOwner(show, "Read the Reviews for It's a Wonderful Life on Broadway", '2026-11-24', shows), 'iawl-2026');
+  assert.equal(siblingRunArticleOwner(show, 'Read the Reviews for A Wonderful Life on Broadway', '2026-11-24', shows), null);
+});
+
+test('BRO-10133: an exact New York title outranks a longer one', () => {
+  const show = { id: 'c-regional', category: 'regional', title: 'A Christmas Carol', venue: 'Cygnet Theatre, San Diego, CA' };
+  const shows = [show,
+    { id: 'exact', category: 'broadway', title: 'A Christmas Carol', openingDate: '2026-11-20' },
+    { id: 'longer', category: 'off-broadway', title: 'A Christmas Carol: A Ghost Story', openingDate: '2026-11-22' }];
+  assert.equal(siblingRunArticleOwner(show, 'A Christmas Carol on Broadway reviews', '2026-11-24', shows), 'exact');
+});

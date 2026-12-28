@@ -20,6 +20,15 @@ function placeWords(show) {
   return words.filter((w) => w.length >= 4 && !GENERIC.has(w));
 }
 
+// BRO-10133: "A Wonderful Life" (Santa Monica) is not spelled like Broadway's "It's A Wonderful
+// Life: A Live Radio Play", so its roundup read as the regional show's. A New York title also owns
+// the article when the headline carries its whole main title and that title contains ours.
+function sameRunTitle(theirTitle, mine, headline) {
+  if (normTitle(theirTitle) === mine) return true;
+  const main = normTitle(String(theirTitle || '').split(/:| [-–—] /)[0]);
+  return !!main && ` ${main} `.includes(` ${mine} `) && headline.includes(` ${main} `);
+}
+
 /** Pure: the id of the same-titled New York show an article belongs to, or null (keep the article). */
 function siblingRunArticleOwner(show, articleTitle, publishDate, allShows) {
   if (!show || !articleTitle || !publishDate || !Array.isArray(allShows)) return null;
@@ -34,14 +43,17 @@ function siblingRunArticleOwner(show, articleTitle, publishDate, allShows) {
   const pub = toDateMs(publishDate);
   if (!Number.isFinite(pub)) return null;
   const mine = normTitle(show.title);
+  const headline = ` ${normTitle(articleTitle)} `;
   if (!mine || title.replace(/[^a-z0-9]+/g, ' ').indexOf(mine) < 0) return null;
   const owners = allShows.filter((s) => {
-    if (!s || s.id === show.id || !NYC_CATEGORIES.has(s.category) || normTitle(s.title) !== mine) return false;
+    if (!s || s.id === show.id || !NYC_CATEGORIES.has(s.category) || !sameRunTitle(s.title, mine, headline)) return false;
     const opened = toDateMs(s.openingDate || s.previewsStartDate || '');
     return Number.isFinite(opened) && Math.abs(pub - opened) <= WINDOW_DAYS * 86400000;
   });
   // Two New York shows of one title in the window: ownership is unclear, keep the article.
-  return owners.length === 1 ? owners[0].id : null;
+  const exact = owners.filter((s) => normTitle(s.title) === mine);
+  const pool = exact.length ? exact : owners;
+  return pool.length === 1 ? pool[0].id : null;
 }
 
 module.exports = { siblingRunArticleOwner, WINDOW_DAYS };
