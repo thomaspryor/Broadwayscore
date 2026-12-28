@@ -17,6 +17,7 @@ const MAX_OPEN = 8;
 // The email shows 1 picture and at most 2 more links, so a card never needs more than 3 shots.
 const MAX_CROPS = 3;
 // Email thumbnails: Gmail's image proxy drops huge or oddly-typed images (BRO-7486: a 360 x 152,120 px, 13.7 MB PNG).
+const GIT_TIMEOUT_MS = 120 * 1000;
 const THUMB_MAX_BYTES = 300 * 1024;
 const THUMB_MAX_WIDTH = 600;
 const THUMB_MAX_HEIGHT = 1200;
@@ -24,7 +25,8 @@ const THUMB_PREFIX = 'thumb_';
 const QUESTION_LABEL_MAX = 100;
 
 function git(args, opts = {}) {
-  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'], ...opts }).trim();
+  // BRO-10105: bounded, because in a blobless checkout a diff downloads files.
+  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'], timeout: GIT_TIMEOUT_MS, ...opts }).trim();
 }
 
 /** Rebase-stable id of what `head` changes relative to `base`  (land squashes and rebases, so a commit sha would not survive). --verbatim, not --stable: --stable ignores whitespace inside lines, so a re-pushed hold branch with a changed string literal would still match. */
@@ -287,7 +289,7 @@ function changeSignature(base, head, cwd) {
  */
 function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false } = {}) {
   // Raw output: git() trims, which would cut a trailing blank context line and corrupt the patch.
-  const run = (range) => execFileSync('git', ['diff', '--binary', ...range], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, LC_ALL: 'C' } });
+  const run = (range) => execFileSync('git', ['diff', '--binary', ...range], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], timeout: GIT_TIMEOUT_MS, env: { ...process.env, LC_ALL: 'C' } });
   let diff;
   try { diff = run([`${main}...${holdRef}`]); } catch (e) {
     // BRO-8849: a hold forked from a commit main no longer reaches (a shallow checkout, or a base older than the window)
@@ -314,8 +316,8 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
   if (!diff.trim()) return true;
   // BRO-10105: in a blobless checkout `apply` needs main's copy of these files, and a failed lazy fetch there would read
   // as "not on main". Diffing them first fetches the blobs and throws if they cannot be read.
-  const touched = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', `${main}...${holdRef}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }).split('\0').filter(Boolean);
-  execFileSync('git', ['--literal-pathspecs', 'diff', '--binary', '--no-ext-diff', main, holdRef, '--', ...touched], { cwd, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'ignore', 'pipe'] });
+  const touched = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', `${main}...${holdRef}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: GIT_TIMEOUT_MS }).split('\0').filter(Boolean);
+  execFileSync('git', ['--literal-pathspecs', 'diff', '--binary', '--no-ext-diff', main, holdRef, '--', ...touched], { cwd, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'ignore', 'pipe'], timeout: GIT_TIMEOUT_MS });
   const os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'va-onmain-'));
   const env = { ...process.env, GIT_INDEX_FILE: path.join(dir, 'index') };

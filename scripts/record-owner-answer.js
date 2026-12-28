@@ -272,7 +272,7 @@ async function voidFacts(issue, text, deps = {}) {
         if (settled) return { holdSettled: true, affirmative };
       }
     }
-    if (!settled && shallow && unread) return { error: `a proof could not be read (${first(unread)})` };
+    if (!settled && unread) return { error: `a proof could not be read (${first(unread)})` };
     return { holdSettled: settled, affirmative };
   } catch (e) { return { error: first(e) }; }
 }
