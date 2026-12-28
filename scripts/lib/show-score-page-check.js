@@ -59,10 +59,19 @@ function pageAliasFor(show, url) {
 
 /** The rated show's JSON-LD name on a Show Score page, or null. PURE. */
 function jsonLdShowName(html) {
+  return (ratedJsonLd(html) || {}).name || null;
+}
+
+/** The page's own address: a broadway-shows link can serve an off-off-Broadway show. PURE. */
+function jsonLdShowUrl(html) {
+  return String((ratedJsonLd(html) || {}).url || '');
+}
+
+function ratedJsonLd(html) {
   for (const m of String(html || '').matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
       const data = JSON.parse(m[1]);
-      if (data && data.aggregateRating && data.name) return data.name;
+      if (data && data.aggregateRating && data.name) return data;
     } catch { /* not JSON */ }
   }
   return null;
@@ -104,9 +113,29 @@ async function checkShowScorePage(html, show, { jsonLdName = null, url = null, a
   if (deterministic.valid) return { valid: true, reason: deterministic.reason };
   const head = headFallback(deterministic, jsonLdName, show, allShows);
   if (head.valid) return { valid: true, reason: head.reason };
+  if (isOwnFullTitlePage(deterministic, html, show, jsonLdName, allShows)) return { valid: true, reason: `page names this show's full title "${jsonLdName}"` };
   if (jsonLdName) return { valid: false, reason: deterministic.reason };
   const llm = await validate(html, title, opts);
   return { valid: !!llm.valid, reason: llm.reason };
+}
+
+const PAGE_SECTIONS = { broadway: 'broadway-shows', 'off-broadway': 'off-broadway-shows' };
+
+/**
+ * BRO-10023: Show Score bills Sweeney Todd (2023) as "Sweeney Todd: The Demon Barber of Fleet Street
+ * (Broadway)". Once a regional production was listed here under that long title, the containing-title
+ * check read the page as the regional show's and removed Broadway's page. Overrides that one rejection
+ * when the page's name is "<this show's title>: ...", the page's own address is in this show's section,
+ * and no show we list under the longer title is in the same market. PURE.
+ */
+function isOwnFullTitlePage(result, html, show, jsonLdName, allShows) {
+  if (!result || result.valid || !/^containing-title sibling: /.test(result.reason || '') || !jsonLdName || !show || !Array.isArray(allShows)) return false;
+  const name = String(jsonLdName).replace(/\s*\([^)]*\)\s*$/, '');
+  const colon = name.indexOf(':');
+  if (colon < 0 || normalizeTitle(name.slice(0, colon)) !== normalizeTitle(show.title)) return false;
+  const section = PAGE_SECTIONS[show.category];
+  if (!section || !jsonLdShowUrl(html).includes(`show-score.com/${section}/`)) return false;
+  return !allShows.some((s) => s && s.id !== show.id && s.category === show.category && normalizeTitle(s.title) === normalizeTitle(name));
 }
 
 /**
@@ -129,4 +158,4 @@ function headFallback(result, jsonLdName, show, allShows) {
   return { valid: true, headMatch: true, reason: `page names title head "${head}" (heading check said: ${result.reason})` };
 }
 
-module.exports = { checkShowScorePage, headFallback, showScoreValidationTitle, pageAliasFor, jsonLdShowName, PAGE_ALIASES };
+module.exports = { checkShowScorePage, headFallback, isOwnFullTitlePage, showScoreValidationTitle, pageAliasFor, jsonLdShowName, PAGE_ALIASES };
