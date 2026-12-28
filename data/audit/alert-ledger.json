@@ -53711,19 +53711,17 @@
       "resolvedAt": "2026-11-30T21:14:24.594Z"
     },
     "cron-health-failed:Card Verifiability Audit (undispatchable-backlog drain)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Card Verifiability Audit (undispatchable-backlog drain)",
       "firstSeen": "2026-11-30T20:44:46.994Z",
-      "incidentOpenedAt": "2026-11-30T20:44:46.994Z",
-      "lastSeen": "2026-12-03T14:18:36.650Z",
-      "lastNotifiedAt": "2026-12-03T14:18:36.650Z",
-      "lastSurfacedAt": "2026-12-03T14:18:36.650Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-28T21:54:59.360Z",
+      "lastSeen": "2026-12-28T21:54:59.360Z",
+      "lastNotifiedAt": "2026-12-28T21:54:59.360Z",
+      "lastSurfacedAt": "2026-12-28T21:54:59.360Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-07T20:36:54.929Z",
-      "resolveReason": "latest run no longer failing"
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
       "status": "resolved",
@@ -66816,10 +66814,10 @@
       "title": "Cron's latest run failed (not yet stale): Scrape New Aggregators",
       "firstSeen": "2026-12-27T22:26:51.352Z",
       "incidentOpenedAt": "2026-12-27T22:26:51.352Z",
-      "lastSeen": "2026-12-27T22:26:51.352Z",
-      "lastNotifiedAt": "2026-12-27T22:26:51.352Z",
-      "lastSurfacedAt": "2026-12-27T22:26:51.352Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-28T21:54:59.267Z",
+      "lastNotifiedAt": "2026-12-28T21:54:59.267Z",
+      "lastSurfacedAt": "2026-12-28T21:54:59.267Z",
+      "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null
     },
@@ -67267,6 +67265,19 @@
           "issueUrl": "https://www.broadway.com/buzz/208074/galileo-starring-raul-esparza-to-close-on-broadway/"
         }
       ]
+    },
+    "cron-health-failed:Weekly Show Origins": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Weekly Show Origins",
+      "firstSeen": "2026-12-28T21:54:59.318Z",
+      "incidentOpenedAt": "2026-12-28T21:54:59.318Z",
+      "lastSeen": "2026-12-28T21:54:59.318Z",
+      "lastNotifiedAt": "2026-12-28T21:54:59.318Z",
+      "lastSurfacedAt": "2026-12-28T21:54:59.318Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }

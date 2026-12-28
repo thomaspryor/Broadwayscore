@@ -735,5 +735,62 @@
       }
     ],
     "queuedAt": "2026-12-28T21:12:58.743Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Scrape New Aggregators",
+    "title": "Cron's latest run failed (not yet stale): Scrape New Aggregators",
+    "description": "Scrape New Aggregators: Latest run failed (last success 51h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52393292008",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52393292008)"
+      }
+    ],
+    "queuedAt": "2026-12-28T21:54:59.268Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Weekly Show Origins",
+    "title": "Cron's latest run failed (not yet stale): Weekly Show Origins",
+    "description": "Weekly Show Origins: Latest run failed (last success 173h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52393292008",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52393292008)"
+      }
+    ],
+    "queuedAt": "2026-12-28T21:54:59.318Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Card Verifiability Audit (undispatchable-backlog drain)",
+    "title": "Cron's latest run failed (not yet stale): Card Verifiability Audit (undispatchable-backlog drain)",
+    "description": "Card Verifiability Audit (undispatchable-backlog drain): Latest run failed (last success 33h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52393292008",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52393292008)"
+      }
+    ],
+    "queuedAt": "2026-12-28T21:54:59.360Z"
   }
 ]
