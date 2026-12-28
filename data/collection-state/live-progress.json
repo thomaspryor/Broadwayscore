@@ -1,87 +1,21 @@
 {
-  "updatedAt": "2026-12-28T15:13:07.879Z",
-  "processed": 109,
-  "failed": 78,
-  "successRate": "58.3%",
+  "updatedAt": "2026-12-28T15:15:22.380Z",
+  "processed": 154,
+  "failed": 108,
+  "successRate": "58.8%",
   "tierBreakdown": {
-    "playwright": 69,
-    "amp": 1,
-    "browserbase": 19,
+    "playwright": 96,
+    "amp": 3,
+    "browserbase": 25,
     "directCookies": 0,
-    "scrapingdog": 15,
+    "scrapingdog": 19,
     "scrapingbee": 0,
-    "brightdata": 10,
-    "archiveToday": 16,
-    "archive": 9
+    "brightdata": 19,
+    "archiveToday": 22,
+    "archive": 15
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 25,
   "recentActivity": [
-    {
-      "t": "2026-12-28T13:47:17.238Z",
-      "event": "bb-session",
-      "session": "9a0e73eb",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9e05e4d6143ef935a15756c0"
-    },
-    {
-      "t": "2026-12-28T13:47:17.362Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-28T13:48:10.038Z",
-      "event": "bb-session",
-      "session": "7ada7dfb",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9C0CEEDD143FF936A25752C1"
-    },
-    {
-      "t": "2026-12-28T13:48:10.179Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-28T13:49:45.099Z",
-      "event": "bb-session",
-      "session": "2825eb88",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=1&res=9C01E5DE133BF937A25"
-    },
-    {
-      "t": "2026-12-28T13:49:45.225Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-28T13:53:00.423Z",
-      "event": "bb-session",
-      "session": "705bd071",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=1&html_title=&tols_title="
-    },
-    {
-      "t": "2026-12-28T13:53:00.544Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-28T13:57:15.763Z",
-      "event": "bb-session",
-      "session": "34a87c15",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=1&res=9804EEDE173DF935A25"
-    },
-    {
-      "t": "2026-12-28T13:57:15.883Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-28T13:58:10.002Z",
-      "event": "bb-session",
-      "session": "5ef4d656",
-      "url": "https://www.nytimes.com/2008/12/18/theater/18joey.html"
-    },
-    {
-      "t": "2026-12-28T13:58:10.115Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
     {
       "t": "2026-12-28T14:01:38.665Z",
       "event": "bb-session",
@@ -126,6 +60,75 @@
       "event": "bb-session",
       "session": "7b8f2cac",
       "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-28T14:46:41.065Z",
+      "event": "bb-session",
+      "session": "326c16fa",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+    },
+    {
+      "t": "2026-12-28T14:48:54.188Z",
+      "event": "bb-session",
+      "session": "623baf4c",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-jos"
+    },
+    {
+      "t": "2026-12-28T14:48:54.305Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-28T14:54:43.092Z",
+      "event": "bb-session",
+      "session": "2d33a8fc",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/dirty-dancing-the-musical-comin"
+    },
+    {
+      "t": "2026-12-28T14:56:03.475Z",
+      "event": "bb-session",
+      "session": "d9fcb07f",
+      "url": "https://www.nytimes.com/2026/08/22/theater/rocky-horror-show-in-one-image.html"
+    },
+    {
+      "t": "2026-12-28T14:56:03.625Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T15:01:53.904Z",
+      "event": "bb-session",
+      "session": "8b2e8324",
+      "url": "https://www.hollywoodreporter.com/tv/tv-reviews/elle-review-amazon-legally-blond"
+    },
+    {
+      "t": "2026-12-28T15:10:03.657Z",
+      "event": "bb-session",
+      "session": "b138650a",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-28T15:10:03.766Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-28T15:12:35.255Z",
+      "event": "bb-session",
+      "session": "dcfe817e",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-28T15:13:51.471Z",
+      "event": "bb-session",
+      "session": "1f0235d3",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-28T15:14:11.216Z",
+      "event": "bb-session",
+      "session": "e9214d23",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
     }
   ]
 }
