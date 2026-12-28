@@ -75,6 +75,7 @@ test('every tracked data/ dir is excluded from function tracing or a declared ru
   const dirs = trackedDataDirs();
   assert.ok(dirs.length > 0, 'git ls-tree returned no data/ dirs');
   const offenders = unclassifiedDataDirs(dirs, tracingExcludes(), RUNTIME_READ_DIRS);
+  for (const d of RUNTIME_READ_DIRS) assert.ok(!isExcluded(d, tracingExcludes()), `data/${d} is read by the site and must not be excluded`);
   assert.deepEqual(offenders, [], `add 'data/<dir>/**' to outputFileTracingExcludes in next.config.js (or RUNTIME_READ_DIRS here if the site reads it): ${offenders.join(', ')}`);
 });
 
@@ -93,26 +94,33 @@ test('the BRO-8147 bulk dirs stay excluded', () => {
   }
 });
 
-test('no src file names an excluded data dir in a path or import', () => {
+test('no src file names an excluded data dir or file in a path or import', () => {
   // audit: data-core.ts reads it at build time only (BRO-5811 snapshot at runtime).
   // review-texts: the admin routes name GitHub API paths, not local files.
   const BUILD_ONLY = new Set(['audit', 'review-texts']);
-  const dirs = tracingExcludes().map((g) => g.match(/^data\/([a-z0-9-]+)\/\*\*$/)?.[1]).filter((d) => d && !BUILD_ONLY.has(d));
-  assert.ok(dirs.length > 20, `parsed only ${dirs.length} excluded data dirs`);
-  const re = new RegExp(`data(?:/|['"]\\s*,\\s*['"])(?:${dirs.join('|')})(?:['"/]|$)`);
-  // The probe forms prove the pattern matches what it is meant to catch.
-  for (const bad of ["path.join(process.cwd(), 'data', 'precursors')", "import x from '../../data/precursors/lortel.json'"]) assert.ok(re.test(bad), bad);
-  let out = '';
-  try {
-    out = execFileSync('git', ['grep', '-nE', 'data[/\'"]', '--', 'src'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  } catch (e) {
-    if (e.status !== 1) throw e; // git grep exits 1 on no match
+  const names = tracingExcludes().map((g) => g.match(/^data\/([^/*]+?)(?:\/\*\*)?$/)?.[1]).filter((d) => d && !BUILD_ONLY.has(d));
+  assert.ok(names.length > 20, `parsed only ${names.length} excluded data names`);
+  const alt = names.map((n) => n.replace(/\./g, '\\.')).join('|');
+  const direct = new RegExp(`(?<!public/)(?<!['"]public['"]\\s*,\\s*['"])\\bdata(?:/|['"]\\s*,\\s*['"])(?:${alt})(?:['"/\`]|$)`, 'm');
+  // A name joined onto a variable that already holds the data/ path.
+  const viaVar = new RegExp(`\\b\\w*data\\w*\\s*,\\s*['"](?:${alt})['"/]`, 'i');
+  const namesExcluded = (src) => {
+    const code = src.split('\n').filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join('\n');
+    return direct.test(code) || viaVar.test(code);
+  };
+  for (const bad of [
+    "path.join(process.cwd(), 'data', 'precursors')",
+    "path.join(\n  process.cwd(),\n  'data',\n  'precursors',\n)",
+    "import x from '../../data/precursors/lortel.json'",
+    "fs.readFileSync(path.join(DATA_DIR, 'llm-scores', f))",
+    "fs.readFileSync(path.join(process.cwd(), 'data', 'show-score.json'))",
+  ]) assert.ok(namesExcluded(bad), `should flag: ${bad}`);
+  for (const ok of ["import x from '../../data/reviews.json'", '// see data/precursors/lortel.json', "path.join(process.cwd(), 'data', 'cast-manifest.json')"]) {
+    assert.ok(!namesExcluded(ok), `should not flag: ${ok}`);
   }
-  const hits = out.split('\n').filter((l) => {
-    const code = l.replace(/^[^:]+:\d+:/, '');
-    return !/^\s*(\/\/|\/?\*)/.test(code) && re.test(code);
-  });
-  assert.deepEqual(hits, []);
+  const files = execFileSync('git', ['grep', '-lE', '(data|readFile|readdir|existsSync|statSync|join\\()', '--', 'src/*.ts', 'src/*.tsx', 'src/*.js', 'src/*.mjs', ':!src/**/__tests__/**'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean);
+  assert.ok(files.length > 100, `git grep listed only ${files.length} src files`);
+  assert.deepEqual(files.filter((f) => namesExcluded(fs.readFileSync(path.join(ROOT, f), 'utf8'))), []);
 });
 
 test('every top-level data/ file over 10MB is excluded from function tracing or a declared runtime read', () => {
