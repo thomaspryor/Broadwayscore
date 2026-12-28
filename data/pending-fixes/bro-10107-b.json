@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10107-b",
   "planId": "5a76d5f4-0082-444a-ad1c-2ddf4feab725",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-28T03:14:12.574Z",
   "submitter": {
     "name": null,
@@ -52,5 +52,29 @@
         "duplicateOf": "tituba-regional-2026"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T03:52:23.572Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for tituba-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for tituba-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for tituba-regional-2026"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired tituba-regional-2026-court-theatre (\"Tituba\" @ Court Theatre, Chicago, IL)"
+    }
+  ],
+  "executedIn": "ci"
 }
