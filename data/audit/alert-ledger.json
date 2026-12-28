@@ -39408,12 +39408,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T13:46:59.738Z",
+      "lastSeen": "2026-12-28T14:32:38.314Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.738Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.738Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -53303,7 +53304,7 @@
       "resolvedAt": "2026-11-29T12:49:33.003Z"
     },
     "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
       "firstSeen": "2026-11-29T14:27:26.219Z",
@@ -53314,7 +53315,9 @@
       "lastSurfacedAt": "2026-12-28T13:46:59.815Z",
       "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-28T14:32:38.385Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-8498-dead-end": {
       "status": "resolved",
@@ -56352,13 +56355,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T13:46:59.778Z",
+      "lastSeen": "2026-12-28T14:32:38.355Z",
       "lastNotifiedAt": "2026-12-28T06:18:11.719Z",
       "lastSurfacedAt": "2026-12-28T06:18:11.719Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -66541,12 +66544,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T13:46:59.694Z",
+      "lastSeen": "2026-12-28T14:32:38.278Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.694Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.694Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
