@@ -1,0 +1,117 @@
+{
+  "issueNumber": "bro-10092-chrome",
+  "planId": "2461437c-33a0-4d66-87ea-959e85a8cfef",
+  "status": "pending",
+  "createdAt": "2026-12-28T15:10:13.931Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10092: replace page-chrome and credit labels stored as critic names with the byline printed on the page, or Unknown.",
+    "steps": [
+      "the-coast-of-utopia-2006/princetoninfo--us1-article.json: criticName",
+      "curtains-2007/princetoninfo--us1-article.json: criticName",
+      "wicked-tour-2021/virginian-pilot--pilot-online.json: criticName",
+      "wicked-tour-2021/kc-studio--all-posts.json: criticName",
+      "jagged-little-pill-tour-2022/media-mikes--special.json: criticName",
+      "jeeves-takes-charge-royal-bath-regional-2024/whatsonstage--jeeves.json: criticName",
+      "roleplay-off-west-end-2026/coffee-table-notes--labels.json: criticName",
+      "these-are-our-neighbours-citizens-regional-2026/coffee-table-notes--labels.json: criticName",
+      "ceilidh-the-musical-off-west-end-2026/coffee-table-notes--labels.json: criticName",
+      "the-lion-king-tour-2021/arizona--madi-lynn-kingsbury-from-el-inde-arizona.json: criticName",
+      "mrs-doubtfire-regional-2026/seniors-in-melbourne--seniors-in-melbourne-community.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-coast-of-utopia-2006/princetoninfo--us1-article.json",
+        "field": "criticName",
+        "oldValue": "US1 Article",
+        "newValue": "Simon Saltzman",
+        "description": "the-coast-of-utopia-2006/princetoninfo--us1-article.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "curtains-2007/princetoninfo--us1-article.json",
+        "field": "criticName",
+        "oldValue": "US1 Article",
+        "newValue": "Simon Saltzman",
+        "description": "curtains-2007/princetoninfo--us1-article.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/virginian-pilot--pilot-online.json",
+        "field": "criticName",
+        "oldValue": "Pilot Online",
+        "newValue": "Page Laws",
+        "description": "wicked-tour-2021/virginian-pilot--pilot-online.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/kc-studio--all-posts.json",
+        "field": "criticName",
+        "oldValue": "All posts",
+        "newValue": "Unknown",
+        "description": "wicked-tour-2021/kc-studio--all-posts.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jagged-little-pill-tour-2022/media-mikes--special.json",
+        "field": "criticName",
+        "oldValue": "Special",
+        "newValue": "J. R. Deeter",
+        "description": "jagged-little-pill-tour-2022/media-mikes--special.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jeeves-takes-charge-royal-bath-regional-2024/whatsonstage--jeeves.json",
+        "field": "criticName",
+        "oldValue": "Jeeves",
+        "newValue": "Unknown",
+        "description": "jeeves-takes-charge-royal-bath-regional-2024/whatsonstage--jeeves.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "roleplay-off-west-end-2026/coffee-table-notes--labels.json",
+        "field": "criticName",
+        "oldValue": "Labels",
+        "newValue": "Unknown",
+        "description": "roleplay-off-west-end-2026/coffee-table-notes--labels.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "these-are-our-neighbours-citizens-regional-2026/coffee-table-notes--labels.json",
+        "field": "criticName",
+        "oldValue": "Labels",
+        "newValue": "Unknown",
+        "description": "these-are-our-neighbours-citizens-regional-2026/coffee-table-notes--labels.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ceilidh-the-musical-off-west-end-2026/coffee-table-notes--labels.json",
+        "field": "criticName",
+        "oldValue": "Labels",
+        "newValue": "Unknown",
+        "description": "ceilidh-the-musical-off-west-end-2026/coffee-table-notes--labels.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/arizona--madi-lynn-kingsbury-from-el-inde-arizona.json",
+        "field": "criticName",
+        "oldValue": "Madi Lynn Kingsbury from El Inde Arizona",
+        "newValue": "Madi Lynn Kingsbury",
+        "description": "the-lion-king-tour-2021/arizona--madi-lynn-kingsbury-from-el-inde-arizona.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-doubtfire-regional-2026/seniors-in-melbourne--seniors-in-melbourne-community.json",
+        "field": "criticName",
+        "oldValue": "Seniors in Melbourne community",
+        "newValue": "Kaye",
+        "description": "mrs-doubtfire-regional-2026/seniors-in-melbourne--seniors-in-melbourne-community.json: criticName"
+      }
+    ]
+  }
+}

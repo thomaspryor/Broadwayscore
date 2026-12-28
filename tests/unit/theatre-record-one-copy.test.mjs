@@ -103,3 +103,15 @@ test('the reader merges raw and default modes through the same identity rule', a
   assert.match(source, /reviews = mergeDefaultReviews\(reviews, rawReviews\)/);
   assert.match(source, /reviews = mergeDefaultReviews\(reviews, defaultReviews\)/);
 });
+
+test('page chrome and credit labels from any source are never a critic', () => {
+  const { normalizeCritic } = require('../../scripts/lib/review-normalization');
+  const { displayCriticName } = require('../../scripts/lib/critic-display-name');
+  for (const label of ['All posts', 'Labels', 'US1', 'US1 Article', 'Pilot Online', 'Special', 'Read More From', 'Taboola', 'Lighting Designer', 'Reviewed']) {
+    assert.equal(normalizeCritic(label), 'unknown', label);
+    assert.equal(displayCriticName(label, 'example'), null, label);
+  }
+  for (const name of ['Page Laws', 'Simon Saltzman', 'J. R. Deeter', 'Kaye', 'Madi Lynn Kingsbury']) {
+    assert.notEqual(normalizeCritic(name), 'unknown', name);
+  }
+});

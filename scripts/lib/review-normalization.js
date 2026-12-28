@@ -552,6 +552,9 @@ const JUNK_BYLINES = new Set([
   'posted by', 'written by', 'by', 'staff', 'staff writer', 'staff reports',
   'admin', 'administrator', 'ri-admin', 'editor', 'editorial staff', 'contributor',
   'guest', 'guest contributor', 'press release', 'newsdesk', 'news desk',
+  // BRO-10092: page chrome and credit labels that reached live rows as critics.
+  'all posts', 'labels', 'us1', 'us1 article', 'pilot online', 'special',
+  'read more from', 'taboola', 'lighting designer', 'reviewed',
 ]);
 
 // BRO-7744: alias -> canonical index for normalizeCritic. The old per-call
