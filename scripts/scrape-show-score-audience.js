@@ -530,7 +530,7 @@ async function discoverShowScoreUrl(show) {
       if (isValidShowScorePage(html, url, validationTitle, { allowOffBroadway: show.category === 'off-broadway', allowWestEnd: isLondonMarket(show.category) || allowsUkShowScorePage(show) })) {
         let pageValidation = await validatePageMatchesShow(html, validationTitle, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
         // BRO-9224: the page may bill only the title head ("Shuffle Along").
-        pageValidation = headFallback(pageValidation, extractJsonLdName(html), show, showsData.shows);
+        pageValidation = headFallback(pageValidation, extractJsonLdName(html), show, showsData.shows, html);
         if (pageValidation.valid && pageValidation.headMatch) console.log(`  ${pageValidation.reason}`);
         if (!pageValidation.valid) {
           if (verbose) console.log(`  ✗ Page validator rejected (deterministic): ${pageValidation.reason}`);

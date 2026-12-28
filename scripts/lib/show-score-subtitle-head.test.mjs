@@ -32,7 +32,7 @@ test('one-word heads and heads that are another show\'s title are refused', () =
 
 test('scraper discovery falls back to subtitleHeadMatch after the heading check', () => {
   const src = fs.readFileSync(new URL('../scrape-show-score-audience.js', import.meta.url), 'utf8');
-  assert.match(src, /headFallback\(pageValidation, extractJsonLdName\(html\), show, showsData\.shows\)/);
+  assert.match(src, /headFallback\(pageValidation, extractJsonLdName\(html\), show, showsData\.shows, html\)/);
   assert.match(src, /checkShowScorePage\(html, show, \{ jsonLdName, url, allShows: showsData\.shows \}\)/);
 });
 

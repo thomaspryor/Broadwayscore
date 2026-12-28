@@ -1,11 +1,12 @@
 // BRO-10023: listing a regional "Sweeney Todd: The Demon Barber of Fleet Street" made the 2023
 // Broadway run's own Show Score page look like another show's, and the scraper removed it.
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { checkShowScorePage } = require('../../scripts/lib/show-score-page-check.js');
+const { checkShowScorePage, headFallback } = require('../../scripts/lib/show-score-page-check.js');
 
 const FULL = 'Sweeney Todd: The Demon Barber of Fleet Street';
 const bway = { id: 'sweeney-todd-2023', title: 'Sweeney Todd', category: 'broadway', openingDate: '2023-03-26', closingDate: '2024-05-05' };
@@ -26,4 +27,11 @@ test('the other rejections stand', async () => {
   const longer = 'Sweeney Todd Upon a Mattress';
   assert.equal((await check(html('broadway-shows', longer), longer)).valid, false, 'a longer title without a subtitle is another show');
   assert.equal((await check(html(), name, undefined, { valid: false, reason: 'year mismatch' })).valid, false);
+});
+
+test('finding the page and re-reading it use the same rule', () => {
+  const name = `${FULL} (Broadway)`;
+  assert.equal(headFallback(REJECT, name, bway, [bway, regional], html()).valid, true);
+  const scraper = readFileSync(new URL('../../scripts/scrape-show-score-audience.js', import.meta.url), 'utf8');
+  assert.match(scraper, /headFallback\(pageValidation, extractJsonLdName\(html\), show, showsData\.shows, html\)/);
 });

@@ -111,9 +111,8 @@ async function checkShowScorePage(html, show, { jsonLdName = null, url = null, a
   const title = showScoreValidationTitle(show, url, jsonLdName);
   const deterministic = await validate(html, title, { ...opts, skipLlm: true });
   if (deterministic.valid) return { valid: true, reason: deterministic.reason };
-  const head = headFallback(deterministic, jsonLdName, show, allShows);
+  const head = headFallback(deterministic, jsonLdName, show, allShows, html);
   if (head.valid) return { valid: true, reason: head.reason };
-  if (isOwnFullTitlePage(deterministic, html, show, jsonLdName, allShows)) return { valid: true, reason: `page names this show's full title "${jsonLdName}"` };
   if (jsonLdName) return { valid: false, reason: deterministic.reason };
   const llm = await validate(html, title, opts);
   return { valid: !!llm.valid, reason: llm.reason };
@@ -144,11 +143,13 @@ function isOwnFullTitlePage(result, html, show, jsonLdName, allShows) {
  * scrape: turns a failed heading check into a pass when the page's JSON-LD name
  * is the title head (subtitleHeadMatch). Only overrides a pure wording
  * rejection; year, category and sibling rejections say "different show or
- * production", not "different wording".
+ * production", not "different wording". The one exception is a page under this
+ * show's own full title (isOwnFullTitlePage), which needs the page's html.
  * @param {{valid:boolean, reason:string}} result  validatePageMatchesShow result
  */
-function headFallback(result, jsonLdName, show, allShows) {
+function headFallback(result, jsonLdName, show, allShows, html = '') {
   if (!result || result.valid) return result;
+  if (isOwnFullTitlePage(result, html, show, jsonLdName, allShows)) return { valid: true, headMatch: true, reason: `page names this show's full title "${jsonLdName}"` };
   // Only a wording rejection (page-validator's "no match" / "don't match").
   // Year, category, containing-title sibling and partial-match rejections stand.
   const reason = result.reason || '';
