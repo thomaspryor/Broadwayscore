@@ -227,14 +227,13 @@ async function voidFacts(issue, text, deps = {}) {
     // BRO-8863: old ask on a shallow clone: GitHub's compare says whether the hold still differs from main.
     if (old && !deps.forceAffirmative) return { holdSettled: await stale.staleHoldSettled(hold, { githubApi, netGit, git }), affirmative };
     if (old) return { holdSettled: await viaGithub(), affirmative };
-    // BRO-8849: never fetch the hold WITH --shallow-since. A hold forked before the window drags its whole side of
-    // history in (probed: main + hold at 16 hours ran past 280 s; the hold alone at depth 2 takes 16 s), which is what
-    // cancelled three CI runs at the job's 5-minute limit. Main gets the window; the hold gets one parent (depth 2),
-    // enough for changeOnMain to read the hold's own change when it shares no history with main.
+    // BRO-8849: never fetch the hold WITH --shallow-since: a hold forked before the window drags its whole side of
+    // history in. Main gets the window; the hold gets 20 commits, so a hold of several commits still reaches its branch
+    // point (BRO-10105: at depth 2 the 3-commit BRO-9241 hold had no merge base and read as "not on main").
     if (deepen.length) {
       try {
         await netGit(['fetch', '--quiet', ...deepen, 'origin', 'main']);
-        await netGit(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+        await netGit(['fetch', '--quiet', '--no-tags', '--filter=blob:none', '--depth=20', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
       } catch (e) {
         if (!timedOutShallow(e)) throw e;
         return (await viaGithub()) ? { holdSettled: true, affirmative } : cannotConfirm();
