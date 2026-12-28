@@ -427,14 +427,25 @@ test('live CLI saves and reloads Gmail IDs, preserves web state, and does not al
       msg({ id: 'catch-up', date: date(10), text: 'Photos (https://bway.ly/abc123)' }),
       msg({ id: 'recent', date: date(2), text: 'Photos (https://bway.ly/abc123)' }),
     ]));
+    // One open condition whose fact the live data already has: the run must resolve it (BRO-9292).
+    const ledgerPath = path.join(dir, 'ledger.json');
+    const { shows } = JSON.parse(fs.readFileSync('data/shows.json', 'utf8'));
+    const closing = shows.find((s) => s.slug && s.closingDate);
+    const factKey = `${nf.FACTS_KEY_PREFIX}test`;
+    fs.writeFileSync(ledgerPath, JSON.stringify({ conditions: { [factKey]: { status: 'open', lastSeen: date(20), facts: [{ show: closing.title, slug: closing.slug, field: 'closing', value: null, issueUrl: URL1 }] } } }));
+    const ledgerStatus = () => JSON.parse(fs.readFileSync(ledgerPath, 'utf8')).conditions[factKey].status;
+    const env = { ...process.env, ALERT_LEDGER_PATH: ledgerPath };
     const args = ['scripts/read-theater-newsletters.js', '--source=broadway-briefing', `--state=${statePath}`, `--from-file=${messagesPath}`];
     const run = (extra = []) => {
-      const result = spawnSync(process.execPath, [...args, ...extra], { encoding: 'utf8' });
+      const result = spawnSync(process.execPath, [...args, ...extra], { encoding: 'utf8', env });
       assert.equal(result.status, 0, result.stderr + result.stdout);
       assert.doesNotMatch(result.stdout, /HEALTH ALERT|routeAlert /);
       return result.stdout;
     };
+    run(['--dry-run']);
+    assert.equal(ledgerStatus(), 'open', 'a dry run resolves nothing');
     assert.match(run(), /Issues found: 2/);
+    assert.equal(ledgerStatus(), 'resolved');
     const saved = fs.readFileSync(statePath, 'utf8');
     const state = JSON.parse(saved);
     assert.deepEqual(state.processed['broadway-briefing'], ['seen', 'catch-up', 'recent']);
@@ -449,14 +460,15 @@ test('live CLI saves and reloads Gmail IDs, preserves web state, and does not al
     // Replace the alert transport in this child only; never contact the owner.
     const preload = path.join(dir, 'failed-alert.cjs');
     const router = require.resolve('./owner-alert-router');
-    fs.writeFileSync(preload, `require.cache[${JSON.stringify(router)}] = { exports: { routeAlert: async () => ({ dispatchOk: false }) } };`);
+    fs.writeFileSync(preload, `require.cache[${JSON.stringify(router)}] = { exports: { routeAlert: async () => ({ dispatchOk: false }), patchCondition: () => false, loadLedger: () => ({ conditions: {} }) } };`);
     fs.writeFileSync(messagesPath, JSON.stringify([
       msg({ id: 'retry-after-alert', date: date(1), text: 'Photos (https://bway.ly/abc123)' }),
       msg({ id: 'bad-format-1', date: date(1), text: 'No links' }),
       msg({ id: 'bad-format-2', date: date(1), text: 'No links' }),
     ]));
-    const failed = spawnSync(process.execPath, ['--require', preload, ...args], { encoding: 'utf8' });
+    const failed = spawnSync(process.execPath, ['--require', preload, ...args], { encoding: 'utf8', env });
     assert.equal(failed.status, 1, failed.stderr + failed.stdout);
+    assert.doesNotMatch(failed.stderr, /TypeError/, 'exit 1 comes from the failed alert, not a crash');
     assert.match(failed.stdout, /"dispatchOk":false/);
     assert.equal(fs.readFileSync(statePath, 'utf8'), saved);
   } finally {
@@ -479,4 +491,91 @@ test('closing facts are known when the show already has a closing date, new when
   }
   const m = nfx.matchShow('Schmigadoon!', [{ id: 'schmigadoon-2026', slug: 'schmigadoon', title: 'Schmigadoon!', closingDate: '2027-06-13' }], {});
   assert.equal(m.show.closingDate, '2027-06-13', 'matchShow hands back the shows.json record');
+});
+
+// BRO-9292: the reader raised theater-newsletter-facts:<hash> conditions and never resolved one.
+const withRouter = (conditions, fn) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nf-ledger-'));
+  const prev = process.env.ALERT_LEDGER_PATH;
+  process.env.ALERT_LEDGER_PATH = path.join(dir, 'ledger.json');
+  fs.writeFileSync(process.env.ALERT_LEDGER_PATH, JSON.stringify({ conditions }));
+  const id = require.resolve('./owner-alert-router');
+  delete require.cache[id];
+  try { return fn(require(id), dir); } finally {
+    delete require.cache[id];
+    if (prev === undefined) delete process.env.ALERT_LEDGER_PATH; else process.env.ALERT_LEDGER_PATH = prev;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+};
+const openRow = (extra = {}) => ({ status: 'open', disposition: 'auto', title: 't', lastSeen: '2026-12-14T02:30:56.254Z', ...extra });
+const FACT_SHOWS = [
+  { id: 'schmigadoon-2026', slug: 'schmigadoon', title: 'Schmigadoon!', closingDate: '2027-06-13' },
+  { id: 'six-2021', slug: 'six', title: 'SIX', closingDate: '2027-01-03' },
+  { id: 'buena-vista-social-club-2025', slug: 'buena-vista-social-club', title: 'Buena Vista Social Club', closingDate: '2027-01-17' },
+  { id: 'two-strangers-bway-2025', slug: 'two-strangers', title: 'Two Strangers (Carry a Cake Across New York)', closingDate: '2026-11-29' },
+];
+const LEGACY = Object.keys(nf.LEGACY_CONDITION_FACTS);
+
+test('facts stored on the ledger row resolve the condition once every one is on file, not before', () => {
+  const items = [
+    { fact: { show: 'Hamilton', field: 'capitalization', value: 15000000, issueUrl: URL1 }, slug: 'hamilton', status: 'new', existing: null },
+    { fact: { show: 'Schmigadoon!', field: 'closing', value: 'Closing June 13, 2027, some wording', issueUrl: URL1 }, slug: 'schmigadoon', status: 'new', existing: null },
+    { fact: { show: 'Known', field: 'profit', value: 1, issueUrl: URL1 }, slug: null, status: 'known', existing: 1 },
+  ];
+  const { conditionKey } = nf.buildAlertOpts(items);
+  withRouter({ [conditionKey]: openRow() }, (router) => {
+    assert.equal(router.patchCondition(conditionKey, { facts: nf.factsForLedger(items) }), true);
+    const { facts } = router.loadLedger().conditions[conditionKey];
+    assert.equal(facts.length, 2);
+    assert.doesNotMatch(JSON.stringify(facts), /wording/, 'no newsletter text in the public ledger');
+    const shows = [...FACT_SHOWS, { id: 'hamilton-2015', slug: 'hamilton', title: 'Hamilton' }];
+    const at = (capitalization) => ({ shows, commercialShows: { hamilton: { capitalization } } });
+    assert.deepEqual(nf.resolveKnownFactConditions(router, at(null)), []);
+    assert.deepEqual(nf.resolveKnownFactConditions(router, at(9000000)), [], 'a contradicting record is not "on file"');
+    assert.deepEqual(nf.resolveKnownFactConditions(router, { shows: [], commercialShows: {} }), [], 'missing data resolves nothing');
+    assert.equal(router.loadLedger().conditions[conditionKey].status, 'open');
+    assert.deepEqual(nf.resolveKnownFactConditions(router, at(15000000)), [conditionKey]);
+    assert.equal(router.loadLedger().conditions[conditionKey].status, 'resolved');
+  });
+});
+
+test('conditions raised before facts were stored resolve from their cards; unknown ones and other families never do', () => {
+  const other = { 'theater-newsletter-facts:0000000000000000': openRow(), 'health-check:x': openRow({ facts: [] }) };
+  withRouter({ ...Object.fromEntries(LEGACY.map((k) => [k, openRow()])), ...other }, (router) => {
+    assert.deepEqual(nf.resolveKnownFactConditions(router, { shows: FACT_SHOWS, commercialShows: {} }), LEGACY);
+    for (const k of Object.keys(other)) assert.equal(router.loadLedger().conditions[k].status, 'open', k);
+  });
+});
+
+test('outstandingFacts stays with the production the fact was matched to', () => {
+  const entry = { facts: [{ show: 'Chess', slug: 'chess', field: 'closing', value: null, issueUrl: URL1 }] };
+  const shows = [{ slug: 'chess-1988', title: 'Chess', closingDate: '1988-06-25' }, { slug: 'chess', title: 'Chess' }];
+  assert.equal(nf.outstandingFacts('k', entry, { shows, commercialShows: {} }).length, 1);
+  assert.equal(nf.outstandingFacts('k', {}, { shows, commercialShows: {} }), null);
+});
+
+test('check-alert-condition-absent answers a facts condition from the data, and a resolved row from the ledger', () => {
+  const { decide } = require('../check-alert-condition-absent.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nf-replay-'));
+  const vars = { ALERT_REPLAY_SHOWS_PATH: path.join(dir, 's.json'), ALERT_REPLAY_COMMERCIAL_PATH: path.join(dir, 'c.json') };
+  const prev = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, vars);
+  try {
+    const key = LEGACY[0];
+    const now = new Date().toISOString();
+    const ledgers = (row, k = key) => [{ path: 'x', conditions: { [k]: row, fresh: { status: 'resolved', lastSeen: now, resolvedAt: now } } }];
+    const code = (row, k = key) => decide(ledgers(row, k), k).code;
+    fs.writeFileSync(vars.ALERT_REPLAY_COMMERCIAL_PATH, JSON.stringify({ shows: {} }));
+    fs.writeFileSync(vars.ALERT_REPLAY_SHOWS_PATH, JSON.stringify({ shows: FACT_SHOWS }));
+    assert.equal(code(openRow()), 0);
+    assert.equal(code(openRow(), 'theater-newsletter-facts:0000000000000000'), 3, 'facts unknown: still cannot tell');
+    fs.writeFileSync(vars.ALERT_REPLAY_SHOWS_PATH, JSON.stringify({ shows: [{ ...FACT_SHOWS[0], closingDate: '2027-04-11' }] }));
+    assert.equal(code(openRow()), 1);
+    assert.equal(code(openRow({ status: 'resolved', resolvedAt: '2026-12-24T00:00:00Z' })), 0, 'a reviewer ruling stands');
+    fs.rmSync(vars.ALERT_REPLAY_SHOWS_PATH);
+    assert.equal(code(openRow()), 3, 'no core data: cannot tell, never a pass');
+  } finally {
+    for (const [k, v] of Object.entries(prev)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

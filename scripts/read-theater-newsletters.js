@@ -413,7 +413,8 @@ async function main() {
     console.log(`[dry-run] would route ${health.alerts.length + (opts ? 1 : 0)} alert card(s) and update state; not sending or writing.`);
     return;
   }
-  const { routeAlert } = require('./lib/owner-alert-router');
+  const router = require('./lib/owner-alert-router');
+  const { routeAlert } = router;
   let allOk = true;
   for (const a of [...(opts ? [opts] : []), ...health.alerts]) {
     const res = await routeAlert(a).catch((e) => { console.error(`routeAlert failed: ${e.message}`); return null; });
@@ -421,6 +422,9 @@ async function main() {
     if (!res || res.dispatchOk === false) allOk = false;
   }
   if (!opts) console.log('Nothing new for a person to review.');
+  // Re-stamped every run: a refire rebuilds the ledger row without them (BRO-9292).
+  else router.patchCondition(opts.conditionKey, { facts: nf.factsForLedger(items) });
+  for (const key of nf.resolveKnownFactConditions(router, { shows, commercialShows: commercial.shows })) console.log(`Resolved ${key}: every fact is on file.`);
   // State moves only after the alerts went out, so a failed alert re-reads the same posts next run.
   // First run: seed the whole listing as seen so the backlog is never dumped into one card.
   if (allOk) {

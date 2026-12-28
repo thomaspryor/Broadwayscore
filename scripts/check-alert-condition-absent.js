@@ -218,6 +218,37 @@ function replayOpeningNightCheck(key, env = process.env) {
   return { code: 0, message: `PASS: "${key}" not firing — re-ran the ${target.name} check on ${show.id} against current data: ${result.message} (the alert-ledger row, if still open, closes on the router's quiet sweep)` };
 }
 
+/**
+ * BRO-9292: a `theater-newsletter-facts:<hash>` condition is "these facts are not on file". The weekly
+ * reader resolves the row, so ask the same question of today's data instead of waiting up to a week.
+ * A resolved row is left to the ledger: a reviewer may have ruled the newsletter wrong.
+ */
+function replayNewsletterFacts(key, ledgers, env = process.env) {
+  const nf = require('./lib/newsletter-facts.js');
+  if (env.ALERT_REPLAY_DISABLED === '1' || !key.startsWith(nf.FACTS_KEY_PREFIX)) return null;
+  const row = matchingRows(ledgers, key).get(key);
+  if (!row || !row.entry || row.entry.status !== 'open') return null;
+  const dataDir = path.join(__dirname, '..', 'data');
+  const showsPath = env.ALERT_REPLAY_SHOWS_PATH || path.join(dataDir, 'shows.json');
+  const commercialPath = env.ALERT_REPLAY_COMMERCIAL_PATH || path.join(dataDir, 'commercial.json');
+  let left;
+  try {
+    if ([showsPath, commercialPath].some(p => (Date.now() - fs.statSync(p).mtimeMs) / 36e5 > LEDGER_MAX_AGE_H)) return null;
+    const { shows } = readJson(showsPath);
+    const { shows: commercialShows } = readJson(commercialPath);
+    if (!Array.isArray(shows) || !shows.length || !commercialShows) return null;
+    left = nf.outstandingFacts(key, row.entry, { shows, commercialShows });
+  } catch {
+    return null;
+  }
+  if (!left) return null;
+  if (left.length) return { code: 1, message: `FAIL: "${key}" still firing — not on file or contradicted: ${left.map(f => `${f.slug || f.show} ${f.field} (${f.issueUrl})`).join('; ')}` };
+  return { code: 0, message: `PASS: "${key}" not firing — every fact it names is on file in today's data (the ledger row closes on the next weekly newsletter run)` };
+}
+
+function replayWith(ledgers) {
+  return key => replayOpeningNightCheck(key) || replayNewsletterFacts(key, ledgers);
+}
 
 function ledgerPaths() {
   if (process.env.ALERT_LEDGER_PATH) return [process.env.ALERT_LEDGER_PATH];
@@ -295,7 +326,7 @@ function classifyEntry(entry, nowMs) {
 }
 
 function earliestPass(ledgers, key, nowMs = Date.now(), options = {}) {
-  return computeEarliestPass(ledgers, key, nowMs, { ...options, replay: options.replay === undefined ? replayOpeningNightCheck : options.replay });
+  return computeEarliestPass(ledgers, key, nowMs, { ...options, replay: options.replay === undefined ? replayWith(ledgers) : options.replay });
 }
 
 /** earliestPass for this script's own argv (scripts/lib/recheck-earliest-pass.js). */
@@ -325,7 +356,7 @@ function keyFromArgs(args) {
  * Pure decision over already-loaded ledgers. Exported for tests.
  * @returns {{ code: 0|1|3, message: string }}
  */
-function decide(ledgers, key, nowMs = Date.now(), { replay = replayOpeningNightCheck } = {}) {
+function decide(ledgers, key, nowMs = Date.now(), { replay = replayWith(ledgers) } = {}) {
   // BRO-7919: the proposal email's root-cause button keys its card
   // `reader-feedback-rootcause-<issue>`, which no router writes to the ledger.
   // Its condition is "the intake router still leaves that ask open": replay the
@@ -384,4 +415,4 @@ if (require.main === module) {
     process.exit(3);
   }
 }
-module.exports = { main, ledgersForKey, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, NOT_REPLAYABLE, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };
+module.exports = { main, ledgersForKey, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayNewsletterFacts, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, NOT_REPLAYABLE, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };
