@@ -74,17 +74,6 @@ const PAGES = [
 /** Won only the public-vote Olivier (Most Popular Show), which has no category page here. */
 const AUDIENCE_AWARD_WINNERS = new Set(['wicked-west-end-2021']);
 
-async function fetchPage(slug) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await fetchHtml(WIKI + slug);
-    } catch (e) {
-      if (attempt === 4 || /HTTP 404/.test(e.message)) throw e;
-      await sleep(attempt * 5000);
-    }
-  }
-}
-
 async function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) { console.log(USAGE); return; }
@@ -156,6 +145,17 @@ async function main() {
     for (const show of toTag) show.tags = [...(show.tags || []), 'olivier-winner'];
     for (const show of toUntag) show.tags = show.tags.filter((t) => t !== 'olivier-winner');
     saveShows(showsData);
+  }
+}
+
+async function fetchPage(slug) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetchHtml(WIKI + slug);
+    } catch (e) {
+      if (attempt === 4 || /HTTP 404/.test(e.message)) throw e;
+      await sleep(attempt * 5000);
+    }
   }
 }
 
