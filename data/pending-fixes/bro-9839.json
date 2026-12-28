@@ -1,0 +1,150 @@
+{
+  "issueNumber": "bro-9839",
+  "planId": "d594423c-f514-42a2-ad7b-328c33b8ce19",
+  "status": "pending",
+  "createdAt": "2026-12-28T01:12:45.251Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9839: add The Rocky Horror Show (Playhouse, 2015) and The Secret Garden (Ambassadors, 2016) with sourced dates; give People, Places and Things (2015) its picture; stop two wrong-production pictures coming back.",
+    "steps": [
+      "Append the-secret-garden-west-end-2016 (Ambassadors Theatre, 2016-07-27 to 2016-08-31)",
+      "Append the-rocky-horror-show-west-end-2015 (Playhouse Theatre, 2015-09-11 to 2015-09-26)",
+      "Point People, Places and Things (Dorfman 2015) at its production photo and clear the no-art marker",
+      "Reject the Here We Are picture for Here We Go (2015)",
+      "Clear the Globe art from The Taming of the Shrew (Arts Theatre 2016)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-secret-garden-west-end-2016",
+          "title": "The Secret Garden",
+          "slug": "the-secret-garden-west-end-2016",
+          "venue": "Ambassadors Theatre",
+          "previewsStartDate": "2016-07-27",
+          "openingDate": "2016-08-03",
+          "closingDate": "2016-08-31",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2015-2016",
+          "discoverySource": "we-historical:olt",
+          "discoveredAt": "2026-12-28T01:12:44.558Z",
+          "openingDateSource": "official-london-theatre",
+          "closingDateSource": "theatricalia",
+          "evidenceUrls": [
+            "https://web.archive.org/web/20160822073440/http://www.officiallondontheatre.co.uk:80/london-shows/show/item362791/the-secret-garden",
+            "https://www.london-theatreland.co.uk/shows/new-ambassadors-theatre/the-secret-garden",
+            "https://theatricalia.com/play/adf/the-secret-garden/production/137s",
+            "https://www.britishtheatreguide.info/reviews/the-secret-gard-ambassadors-the-13110"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-rocky-horror-show-west-end-2015",
+          "title": "The Rocky Horror Show",
+          "slug": "the-rocky-horror-show-west-end-2015",
+          "venue": "Playhouse Theatre",
+          "previewsStartDate": "2015-09-11",
+          "openingDate": "2015-09-11",
+          "closingDate": "2015-09-26",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2015-2016",
+          "discoverySource": "we-historical:theatricalia",
+          "discoveredAt": "2026-12-28T01:12:44.876Z",
+          "openingDateSource": "uk-theatre-web-archive",
+          "closingDateSource": "uk-theatre-web-archive",
+          "evidenceUrls": [
+            "https://theatricalia.com/play/53h/the-rocky-horror-show/production/19dv",
+            "https://uktw.co.uk/archive/London/Playhouse-Theatre/Musical/The-Rocky-Horror-Show/L01378668523",
+            "https://www.london-theatreland.co.uk/reviews/18288",
+            "https://www.londontheatre.co.uk/theatre-news/news/the-rocky-horror-show-extends-at-the-playhouse"
+          ]
+        }
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "people-places-and-things-west-end-2015",
+        "field": "images",
+        "oldValue": null,
+        "newValue": {
+          "thumbnail": "/images/shows/people-places-and-things-west-end-2015/thumbnail.jpg",
+          "poster": null,
+          "hero": null
+        },
+        "description": "Production photo of the 2015 Dorfman run (Denise Gough, Barbara Marten), from the WhatsOnStage review round-up."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "people-places-and-things-west-end-2015",
+        "field": "noReliableArt",
+        "oldValue": {
+          "at": "2026-12-24",
+          "reason": "No verified art after repeated image fetch attempts through 2026-12-24",
+          "key": "people, places and things|dorfman theatre|2015-09-01"
+        },
+        "newValue": null,
+        "description": "Verified art for this production is now on disk."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "here-we-go-west-end-2015",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://static.wixstatic.com/media/740813_74892f84d62c4744b42584a3408a9d13~mv2.webp/v1/fill/w_1024,h_684,al_c,q_85/740813_74892f84d62c4744b42584a3408a9d13~mv2.webp"
+        ],
+        "description": "The old picture was Sondheim's Here We Are, a different show."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-taming-of-the-shrew-west-end-2016",
+        "field": "images",
+        "oldValue": {
+          "hero": "/images/shows/the-taming-of-the-shrew-west-end-2016/hero.webp",
+          "thumbnail": "/images/shows/the-taming-of-the-shrew-west-end-2016/thumbnail.webp",
+          "poster": "/images/shows/the-taming-of-the-shrew-west-end-2016/poster.webp"
+        },
+        "newValue": {
+          "hero": null,
+          "thumbnail": null,
+          "poster": null
+        },
+        "description": "The stored art is a TodayTix image for the Shakespeare's Globe staging, not the Arts Theatre 2016 production."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-taming-of-the-shrew-west-end-2016",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://images.ctfassets.net/6pezt69ih962/5GXouK5Hnx5viRTjxKGqtQ/49381f5a7185dd13b125854f57bfacb4/TodayTix_Shrew_Update_1600_x_1200.jpg?fm=webp&q=90",
+          "https://images.ctfassets.net/6pezt69ih962/5GXouK5Hnx5viRTjxKGqtQ/49381f5a7185dd13b125854f57bfacb4/TodayTix_Shrew_Update_1600_x_1200.jpg?w=1080&h=1080&fit=fill&f=face&fm=webp&q=90",
+          "https://images.ctfassets.net/6pezt69ih962/5GXouK5Hnx5viRTjxKGqtQ/49381f5a7185dd13b125854f57bfacb4/TodayTix_Shrew_Update_1600_x_1200.jpg?w=1920&h=800&fit=fill&f=center&fm=webp&q=90"
+        ],
+        "description": "Stop the image fetch restoring the Globe art."
+      }
+    ]
+  }
+}
