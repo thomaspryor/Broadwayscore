@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { removeWrongProductionShowScore, findWrongProductionMappings, planWrongProductionPurge, applyWrongProductionPurge } = require('./show-score-wrong-production.js');
+const { removeWrongProductionShowScore, findWrongProductionMappings, planWrongProductionPurge, isSupersededArchive, applyWrongProductionPurge } = require('./show-score-wrong-production.js');
 const { isProductionMismatch, recordProductionMismatch } = require('./show-score-url-map.js');
 
 const WRONG = 'https://www.show-score.com/off-broadway-shows/safe-house';
@@ -193,4 +193,24 @@ test('unmapRecordedWrongProduction heals a mapping even when Show Score redirect
   f.showScoreData._meta.wrongProduction[show.id].archiveCanonical = 'https://www.show-score.com/off-broadway-shows/some-redirect-target';
   assert.deepEqual(unmapRecordedWrongProduction({ ...f, showsById }).map((h) => h.showId), [show.id]);
   assert.equal(f.urlData.shows[show.id], undefined);
+});
+
+test('an archive of the wrong page a show was mapped to before does not unmap its right page (BRO-10153)', () => {
+  const RIGHT = 'https://www.show-score.com/broadway-shows/a-chorus-line-broadway-revival';
+  const OLD = 'https://www.show-score.com/broadway-shows/a-chorus-line';
+  const acl = { id: 'a-chorus-line-2006', title: 'A Chorus Line', category: 'broadway', status: 'closed', venue: 'Gerald Schoenfeld Theatre', openingDate: '2006-10-05', closingDate: '2008-08-17' };
+  const page = (url) => `<link rel="canonical" href="${url}">` + ['July 1st, 2018', 'July 2nd, 2018', 'July 3rd, 2018', 'July 4th, 2018'].map((d) => `<div>${d}</div>`).join('');
+  const urlData = { shows: { [acl.id]: RIGHT }, _productionMismatch: { [acl.id]: OLD } };
+  const plan = (archive, data = urlData) => planWrongProductionPurge({ urlData: data, showScoreData: { shows: {} }, showsById: { [acl.id]: acl }, readArchive: () => archive });
+  assert.deepEqual(plan(page(OLD)), [], 'evidence about the old page');
+  assert.equal(plan(page(RIGHT)).length, 1, 'the mapped page itself is still judged');
+  assert.equal(plan(page(OLD), { shows: { [acl.id]: OLD } }).length, 1, 'and so is a wrong page still mapped');
+  assert.equal(isSupersededArchive(page(OLD), acl.id, RIGHT, undefined), false);
+});
+
+test('extractor wiring: a superseded archive is skipped before it is read as this show', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../extract-show-score-reviews.js', import.meta.url), 'utf8');
+  const skip = src.indexOf('isSupersededArchive(html, showId, sourceUrl');
+  assert.ok(skip > 0 && skip < src.indexOf('extractShowData(html, showId, sourceUrl)', skip));
 });
