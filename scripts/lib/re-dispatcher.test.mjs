@@ -5,7 +5,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, acceptsRedispatch, redispatchBandHours, redispatchRunTitle, lastRunCreatedAt, isScheduleDead, DEFAULT_MAX_PER_SWEEP } = require('./re-dispatcher.js');
+const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, acceptsRedispatch, redispatchBandHours, redispatchRunTitle, lateRule, lastRunCreatedAt, isScheduleDead, DEFAULT_MAX_PER_SWEEP } = require('./re-dispatcher.js');
+
+const { extractCrons } = require('./cron-coverage.js');
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const NOW = Date.parse('2026-10-12T10:00:00Z');
@@ -252,4 +254,62 @@ test('BRO-8882: the sweep itself dispatches a dropped recovery although other ru
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/cron-redispatch.js'), '--dry-run', '--no-throttle'], { encoding: 'utf8', env });
   fs.rmSync(dir, { recursive: true, force: true });
   assert.match(r.stdout, /would dispatch: Expected Critics Recovery \(collect-outlet-reviews\.yml\): no run created for 40h \(band 32h\)/);
+});
+
+// BRO-9749: Monday 2026-12-28 12:20 UTC, with the last runs GitHub really gave us. Every one of these starts ~6h late.
+const MONDAY = Date.parse('2026-12-28T12:20:00Z');
+const OWNER_EMAIL_FILES = ['ceo-dashboard.yml', 'finance-ingest.yml', 'analyze-traffic-sources.yml'];
+const lateSweep = (now, last, files = OWNER_EMAIL_FILES) => {
+  const dir = path.join(ROOT, '.github/workflows');
+  const entries = parseCriticalCronEntries(fs.readFileSync(path.join(dir, 'check-cron-health.yml'), 'utf8')).filter((e) => files.includes(e.workflow));
+  assert.equal(entries.length, files.length, 'each owner email workflow is in CRITICAL_CRONS');
+  return decideRedispatches({
+    entries, now,
+    lastRuns: Object.fromEntries(files.map((f) => [f, { lastCreatedAt: last[f] }])),
+    workflowYaml: Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')])),
+  }).dispatch;
+};
+const LAST = { 'ceo-dashboard.yml': '2026-12-27T19:52:34Z', 'finance-ingest.yml': '2026-12-28T10:24:37Z', 'analyze-traffic-sources.yml': '2026-12-22T09:27:46Z' };
+
+test('BRO-9749: the Monday owner emails start on Monday morning although GitHub is hours late', () => {
+  const due = lateSweep(MONDAY, LAST);
+  assert.deepEqual(due.map((d) => d.workflow).sort(), [...OWNER_EMAIL_FILES].sort());
+  assert.ok(due.every((d) => d.late), 'due by lateness: each is far inside its paging band');
+  // Not before each one's own allowance is up: at 11:30 finance (11:17) is only 13 minutes late.
+  assert.deepEqual(lateSweep(Date.parse('2026-12-28T11:30:00Z'), LAST).map((d) => d.workflow).sort(), ['analyze-traffic-sources.yml', 'ceo-dashboard.yml']);
+  assert.deepEqual(lateSweep(Date.parse('2026-12-28T10:20:00Z'), LAST), []);
+});
+
+test('BRO-9749: one replacement per day; the backup cron and the next days never ask for another', () => {
+  const ran = { ...LAST, 'ceo-dashboard.yml': '2026-12-28T11:30:00Z', 'finance-ingest.yml': '2026-12-28T12:20:00Z', 'analyze-traffic-sources.yml': '2026-12-28T10:35:00Z' };
+  for (const at of ['2026-12-28T12:30:00Z', '2026-12-28T17:00:00Z', '2026-12-29T10:00:00Z']) assert.deepEqual(lateSweep(Date.parse(at), ran), [], at);
+  // Saturday: the weekly one is still settled, the daily ones are due again.
+  assert.deepEqual(lateSweep(Date.parse('2027-01-02T12:20:00Z'), ran).map((d) => d.workflow).sort(), ['ceo-dashboard.yml', 'finance-ingest.yml']);
+});
+
+test('BRO-9749: a failed run query is never late, and one bad line does not stop the sweep', () => {
+  const bad = `# redispatch-when-late: 61x 10 * * * by 1h\n${DISPATCHABLE}`;
+  const good = `# redispatch-when-late: 23 8 * * * by 1h\n${DISPATCHABLE}`;
+  const r = decideRedispatches({
+    entries: [entry('bad.yml', 36), entry('unknown.yml', 36), entry('good.yml', 36)], now: NOW,
+    lastRuns: { 'bad.yml': { lastCreatedAt: hoursAgo(5) }, 'unknown.yml': { error: true }, 'good.yml': { lastCreatedAt: hoursAgo(5) } },
+    workflowYaml: { 'bad.yml': bad, 'unknown.yml': good, 'good.yml': good },
+  });
+  assert.deepEqual(r.dispatch.map((d) => d.workflow), ['good.yml']);
+  assert.match(r.skipped.find((s) => s.workflow === 'bad.yml').reason, /bad redispatch-when-late line/);
+});
+
+test('BRO-9749: every redispatch-when-late line parses and names one of the file\'s own crons', () => {
+  const dir = path.join(ROOT, '.github/workflows');
+  let seen = 0;
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.yml'))) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    if (!/^\s*#\s*redispatch-when-late:/m.test(text)) continue;
+    seen++;
+    const rule = lateRule(text);
+    assert.ok(rule, `${f}: the line does not parse`);
+    assert.ok(extractCrons(text).includes(rule.cron), `${f}: "${rule.cron}" is not one of its crons`);
+    assert.ok(acceptsRedispatch(text), `${f}: needs the redispatched input`);
+  }
+  assert.ok(seen >= 3);
 });

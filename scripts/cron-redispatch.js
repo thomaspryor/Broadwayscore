@@ -110,7 +110,9 @@ function main() {
   let failed = 0;
   const dead = [];
   for (const d of dispatch) {
-    const msg = `${d.name} (${d.workflow}): no run created for ${d.hoursSince}h (band ${d.maxHours}h)`;
+    const msg = d.late
+      ? `${d.name} (${d.workflow}): not started ${d.hoursSince}h after its ${d.late.cron} time (allowed ${d.late.hours}h)`
+      : `${d.name} (${d.workflow}): no run created for ${d.hoursSince}h (band ${d.maxHours}h)`;
     if (dry) { lines.push(`- would dispatch: ${msg}`); continue; }
     try {
       execFileSync('gh', ['api', '-X', 'POST', `repos/${repo}/actions/workflows/${d.workflow}/dispatches`, '-f', 'ref=main', '-f', 'inputs[redispatched]=true'], {

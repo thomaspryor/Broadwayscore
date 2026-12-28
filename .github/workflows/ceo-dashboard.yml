@@ -1,5 +1,6 @@
 name: Owner Dashboard
-# runs-budget: 3/day (daily cron + backup cron that exits at once when the page is current, + rare manual)
+# runs-budget: 3/day (morning run by GitHub or cron-redispatch, + late and backup crons that exit at once when the page is current)
+# redispatch-when-late: 23 10 * * * by 1h
 
 # BRO-9749. Builds the numbers behind /admin/dashboard once a day and saves them in the PRIVATE
 # data repo (analytics/ceo-dashboard.json), where /api/admin/ceo-dashboard reads them. They never
@@ -15,6 +16,13 @@ on:
     - cron: '23 10 * * *'   # 5:23 AM New York in winter, 6:23 AM in summer
     - cron: '23 15 * * *'   # backup
   workflow_dispatch:
+    inputs:
+      redispatched:
+        # Set by scripts/cron-redispatch.js when GitHub has not started the scheduled run in time (BRO-9749).
+        description: 'Internal: replacement for a late scheduled run (behaves like the cron)'
+        required: false
+        default: 'false'
+        type: string
 
 permissions:
   contents: read
@@ -51,7 +59,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           REVIEW_TEXTS_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-          SKIP: ${{ github.event_name == 'schedule' && '--skip-if-current' || '' }}
+          SKIP: ${{ (github.event_name == 'schedule' || inputs.redispatched == 'true') && '--skip-if-current' || '' }}
         run: node scripts/build-ceo-dashboard.js --data=/tmp/core-data-checkout --out="$RUNNER_TEMP/ceo-dashboard.json" $SKIP
 
       # hygiene-push-ok: pushes to the private-repo checkout in /tmp; push-with-retry.sh only handles

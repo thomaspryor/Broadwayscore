@@ -29,7 +29,17 @@
  * sets a tighter band than the paging band (never looser).
  * Optional `# redispatch-run-title: T` counts only runs titled T (run-name), for
  * a workflow file that also hosts other jobs.
+ *
+ * Optional `# redispatch-when-late: 23 10 * * * by 1h` (BRO-9749) is for a run
+ * people wait for at a time of day. The band counts from the last run, so a
+ * daily cron GitHub starts 7h late every day is never "overdue", and a weekly
+ * one never can be. With this line the workflow is also due when nothing has
+ * been created since the named cron last came round, N hours after that time.
+ * Name ONE of the file's crons (the first of the day): GitHub's own late start
+ * and any backup cron still arrive, so the run must be safe to repeat.
  */
+
+const { expectedFireTimes } = require('./cron-fire-rate');
 
 // Same entry grammar as audit-cron-health-coverage.js and check-cron-health.yml:
 // "file.yml|max_hours|Friendly Name[|active_months]".
@@ -91,6 +101,22 @@ function redispatchBandHours(yamlText, maxHours) {
   return Number.isFinite(n) && n > 0 && n < maxHours ? n : maxHours;
 }
 
+const WHEN_LATE_RE = /^\s*#\s*redispatch-when-late:\s*(\S+(?:\s+\S+){4})\s+by\s+(\d+(?:\.\d+)?)h\b/m;
+const LATE_LOOKBACK_MS = 8 * 86400000; // covers daily and weekly crons, not monthly
+
+// { cron, hours } from the redispatch-when-late line, or null.
+function lateRule(yamlText) {
+  const m = String(yamlText || '').match(WHEN_LATE_RE);
+  return m && Number(m[2]) > 0 ? { cron: m[1].replace(/\s+/g, ' '), hours: Number(m[2]) } : null;
+}
+
+/** Hours since the named cron last came round, when it is `hours` past that time and nothing has run since; else null. */
+function hoursLate(rule, lastCreatedMs, now) {
+  const fires = expectedFireTimes([rule.cron], now - LATE_LOOKBACK_MS, now - rule.hours * 3600000 + 1);
+  const fire = fires[fires.length - 1];
+  return fire != null && lastCreatedMs < fire ? (now - fire) / 3600000 : null;
+}
+
 // A workflow that hosts several crons or on-demand jobs marks the runs that do
 // its watched job with a run-name, and declares it: `# redispatch-run-title: X`
 // (BRO-8882). null = every run of the file counts.
@@ -122,7 +148,7 @@ function inSeason(months, month) {
  * @param {Record<string,string>} [o.states]  file -> GitHub workflow state ('active', 'disabled_manually', ...)
  * @param {number} [o.now]
  * @param {number} [o.maxPerSweep]
- * @returns {{dispatch: Array<{workflow,name,hoursSince,maxHours}>, skipped: Array<{workflow,name,reason}>}}
+ * @returns {{dispatch: Array<{workflow,name,hoursSince,maxHours,late?:{cron,hours}}>, skipped: Array<{workflow,name,reason}>}}
  */
 function decideRedispatches({ entries, lastRuns, workflowYaml, states = {}, now = Date.now(), maxPerSweep = DEFAULT_MAX_PER_SWEEP }) {
   const month = new Date(now).getUTCMonth() + 1;
@@ -157,6 +183,15 @@ function decideRedispatches({ entries, lastRuns, workflowYaml, states = {}, now 
     const dispatchAfter = e.workflow === 'process-feedback.yml'
       ? Math.min(band, DEFAULT_SWEEP_BUCKET_MIN / 60)
       : band;
+    const rule = lateRule(yaml);
+    let late = null;
+    // One mistyped cron must not stop the sweep for every other workflow.
+    try { late = rule && hoursLate(rule, ts, now); } catch (err) { skip(`bad redispatch-when-late line (${err.message})`); }
+    if (late != null) {
+      // Ranked by lateness against its own allowance: someone is waiting for this one.
+      due.push({ workflow: e.workflow, name: e.name, hoursSince: Math.round(late * 10) / 10, maxHours: rule.hours, late: rule });
+      continue;
+    }
     if (hoursSince <= dispatchAfter) continue;
     due.push({ workflow: e.workflow, name: e.name, hoursSince: Math.round(hoursSince * 10) / 10, maxHours: band });
   }
@@ -205,6 +240,7 @@ module.exports = {
   acceptsRedispatch,
   redispatchBandHours,
   redispatchRunTitle,
+  lateRule,
   lastRunCreatedAt,
   isScheduleDead,
   SCHEDULE_DEAD_DAYS,

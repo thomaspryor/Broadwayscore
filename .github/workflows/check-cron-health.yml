@@ -176,6 +176,9 @@ jobs:
             "account-metrics.yml|15|Account Metrics"
             # BRO-9749: daily, plus a backup run. Builds the page the owner runs the business from.
             "ceo-dashboard.yml|36|Owner Dashboard"
+            # BRO-9749: receipts, revenue and the owner's Monday cost email. Listed so cron-redispatch can start it on
+            # time (GitHub is ~6h late every day). Being listed also keeps it running through press-night freezes.
+            "finance-ingest.yml|36|Daily Gmail Ingest"
             "audit-closing-dates.yml|36|Audit Closing Dates"
             "audit-opening-dates.yml|36|Audit Opening Dates"
             # BRO-6766: weekly Mon 11:17 UTC opera discovery (dry run). 200h = 168h + cushion.
@@ -232,6 +235,8 @@ jobs:
             # retry the owner wants (it re-sends the full report); the private
             # history save is continue-on-error so a push hiccup never causes a
             # duplicate email. 192h = weekly cadence + 24h cron-lag cushion.
+            # BRO-9749: a redispatch now behaves like the cron, so it skips (green) when the
+            # email already went out in the last 5 days and re-sends only when it did not.
             "analyze-traffic-sources.yml|192|Analyze Traffic Sources"
             # BRO-4958: daily r/Broadway digest snapshot + opening-post drafts
             # (emailed to the owner). 36h = daily + 12h cushion. A redispatch

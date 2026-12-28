@@ -349,3 +349,32 @@ test('the backup cron recognizes provider acceptance even after a partial report
   assert.equal(sent([]), 0);
   assert.match(gate, /jobs\?filter=all/);
 });
+
+// BRO-9749: cron-redispatch starts the Monday run on time and GitHub's own late start follows hours later.
+// The checked-in gate, run with a fake gh that applies the real --jq to these runs.
+test('traffic gate: a late cron after a replacement never sends the week twice', (t) => {
+  const root = makeTmpDir(t, 'traffic-gate-');
+  const script = yaml.load(read('analyze-traffic-sources.yml')).jobs.gate.steps.find((s) => s.id === 'g').run;
+  const gate = (event, redispatched, runs, sent) => {
+    fs.writeFileSync(path.join(root, 'runs.json'), JSON.stringify({ workflow_runs: runs }));
+    fs.writeFileSync(path.join(root, 'jobs.json'), JSON.stringify({ jobs: [{ name: 'email', conclusion: sent ? 'success' : 'failure', steps: [] }] }));
+    fs.writeFileSync(path.join(root, 'gh'), `#!/bin/bash\n[[ "$2" == */jobs* ]] && f=jobs.json || f=runs.json\n[[ "$2" == *event=schedule* ]] && exit 9\njq -r "$4" "${root}/$f"\n`, { mode: 0o700 });
+    const out = path.join(root, 'out'); fs.writeFileSync(out, '');
+    const text = script.replaceAll('${{ github.event_name }}', event).replaceAll('${{ github.repository }}', 'o/r').replaceAll('${{ github.run_id }}', '1');
+    assert.doesNotMatch(text, /\$\{\{/);
+    const r = spawnSync('bash', ['-e', '-c', text], { encoding: 'utf8', env: { PATH: `${root}:${process.env.PATH}`, GITHUB_OUTPUT: out, REPLACEMENT: redispatched } });
+    assert.equal(r.status, 0, r.stderr);
+    return fs.readFileSync(out, 'utf8').trim();
+  };
+  const replacement = { id: 2, status: 'completed', event: 'workflow_dispatch', display_title: 'Analyze Traffic Sources (replacement)' };
+  const manual = { id: 3, status: 'completed', event: 'workflow_dispatch', display_title: 'Analyze Traffic Sources' };
+  const cron = { id: 4, status: 'completed', event: 'schedule', display_title: 'Analyze Traffic Sources' };
+  const self = { ...cron, id: 1, status: 'in_progress' };
+  assert.equal(gate('schedule', '', [self, replacement], true), 'skip=true', 'late cron after a replacement that sent');
+  assert.equal(gate('schedule', '', [self, replacement], false), 'skip=false', 'the replacement did not send, so the cron does');
+  assert.equal(gate('schedule', '', [self, { ...replacement, status: 'in_progress' }], false), 'skip=true', 'still going');
+  assert.equal(gate('workflow_dispatch', 'true', [self, cron], true), 'skip=true', 'replacement after a cron that sent');
+  assert.equal(gate('workflow_dispatch', 'true', [self, manual], true), 'skip=false', 'a preview or manual run never counts');
+  assert.equal(gate('workflow_dispatch', 'false', [self, cron], true), 'skip=false', 'a manual run always goes');
+  assert.match(read('analyze-traffic-sources.yml'), /^run-name:.*inputs\.redispatched == 'true' && 'Analyze Traffic Sources \(replacement\)'/m);
+});
