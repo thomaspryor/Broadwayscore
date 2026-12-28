@@ -127,3 +127,17 @@ test('buildAlert is accepted by the real router contract (required fields)', () 
   const a = buildAlert({ drifted: ['x.md'] });
   assert.ok(a.conditionKey && a.title && ['auto', 'digest', 'human'].includes(a.disposition));
 });
+
+// BRO-8077: the checker scans one directory per pair, not recursively. A hook library in an unlisted
+// subfolder would drift without ever being reported.
+test('the real manifest covers every folder of repo hook scripts', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const root = path.join(import.meta.dirname, '..');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, '.claude/cloud-parity.json'), 'utf8'));
+  const covered = new Set(manifest.pairs.map((p) => p.repoDir));
+  const dirs = fs.readdirSync(path.join(root, '.claude/hooks'), { recursive: true })
+    .filter((f) => String(f).endsWith('.sh'))
+    .map((f) => path.posix.join('.claude/hooks', path.dirname(String(f))).replace(/\/\.$/, ''));
+  for (const d of new Set(dirs)) assert.ok(covered.has(d), `${d} has .sh files but no cloud-parity pair`);
+});
