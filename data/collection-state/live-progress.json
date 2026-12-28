@@ -1,72 +1,21 @@
 {
-  "updatedAt": "2026-12-28T15:29:06.609Z",
-  "processed": 177,
-  "failed": 135,
-  "successRate": "56.7%",
+  "updatedAt": "2026-12-28T16:16:20.209Z",
+  "processed": 238,
+  "failed": 165,
+  "successRate": "59.1%",
   "tierBreakdown": {
-    "playwright": 114,
+    "playwright": 160,
     "amp": 3,
     "browserbase": 27,
     "directCookies": 0,
-    "scrapingdog": 19,
+    "scrapingdog": 30,
     "scrapingbee": 0,
-    "brightdata": 21,
-    "archiveToday": 27,
-    "archive": 16
+    "brightdata": 25,
+    "archiveToday": 29,
+    "archive": 18
   },
-  "browserbaseSessions": 28,
+  "browserbaseSessions": 6,
   "recentActivity": [
-    {
-      "t": "2026-12-28T14:05:09.474Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-28T14:16:51.981Z",
-      "event": "bb-session",
-      "session": "ca6efa53",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
-    },
-    {
-      "t": "2026-12-28T14:23:41.809Z",
-      "event": "bb-session",
-      "session": "7b8f2cac",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-28T14:46:41.065Z",
-      "event": "bb-session",
-      "session": "326c16fa",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
-    },
-    {
-      "t": "2026-12-28T14:48:54.188Z",
-      "event": "bb-session",
-      "session": "623baf4c",
-      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-jos"
-    },
-    {
-      "t": "2026-12-28T14:48:54.305Z",
-      "event": "bb-cookie-inject",
-      "domain": "newspaper.dailymail.com"
-    },
-    {
-      "t": "2026-12-28T14:54:43.092Z",
-      "event": "bb-session",
-      "session": "2d33a8fc",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/dirty-dancing-the-musical-comin"
-    },
-    {
-      "t": "2026-12-28T14:56:03.475Z",
-      "event": "bb-session",
-      "session": "d9fcb07f",
-      "url": "https://www.nytimes.com/2026/08/22/theater/rocky-horror-show-in-one-image.html"
-    },
-    {
-      "t": "2026-12-28T14:56:03.625Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
     {
       "t": "2026-12-28T15:01:53.904Z",
       "event": "bb-session",
@@ -127,6 +76,57 @@
     },
     {
       "t": "2026-12-28T15:27:50.184Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-28T15:46:31.253Z",
+      "event": "bb-session",
+      "session": "b9747208",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-28T15:46:36.221Z",
+      "event": "bb-session",
+      "session": "2487de33",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-28T15:46:36.611Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-28T15:46:54.076Z",
+      "event": "bb-session",
+      "session": "5f384fda",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-28T15:47:38.325Z",
+      "event": "bb-session",
+      "session": "ac6d3dda",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-28T15:48:51.288Z",
+      "event": "bb-session",
+      "session": "c21e76e3",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-28T15:48:51.693Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-28T15:49:08.288Z",
+      "event": "bb-session",
+      "session": "9f000b45",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-28T15:49:08.710Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
     }
