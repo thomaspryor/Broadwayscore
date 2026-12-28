@@ -58,4 +58,5 @@ test('an app commit that wrote the marker with a colon still resolves the card (
   assert.equal(ap.appCommitsResolve(['APP-PARITY-WEB: BRO-10023'], 'BRO1002'), false);
   assert.equal(ap.appCommitsResolve(['APP-PARITY-WEB:BRO-10023'], 'BRO10023'), true);
   assert.equal(ap.appCommitsResolve(['APP-PARITY-WEBBRO10023'], 'BRO10023'), false);
+  assert.equal(ap.appCommitsResolve(['APP-PARITY-WEB: 1a2b3c4d5e'], '1a2b3c4d5e'), true);
 });
