@@ -70,7 +70,18 @@
     "cymbeline-off-broadway-2015/wsj--terry-teachout.json",
     "cymbeline-off-broadway-2015/artsfuse--unknown.json",
     "cymbeline-off-broadway-2015/slantmagazine--unknown.json",
-    "cymbeline-off-broadway-2015/newsday--linda-winer.json"
+    "cymbeline-off-broadway-2015/newsday--linda-winer.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json"
   ],
   "failed": [
     "hamilton-off-broadway-2015/san-francisco-chronicle--unknown.json",
@@ -149,7 +160,10 @@
       "the-humans-off-broadway-2015/show-showdown--elizabeth-wollman.json",
       "cymbeline-off-broadway-2015/artsfuse--unknown.json",
       "cymbeline-off-broadway-2015/slantmagazine--unknown.json",
-      "cymbeline-off-broadway-2015/newsday--linda-winer.json"
+      "cymbeline-off-broadway-2015/newsday--linda-winer.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json"
     ],
     "amp": [],
     "browserbase": [
@@ -175,7 +189,9 @@
       "data/review-texts/the-humans-off-broadway-2015/deadline--jeremy-gerard.json",
       "the-humans-off-broadway-2015/deadline--jeremy-gerard.json",
       "data/review-texts/cymbeline-off-broadway-2015/wsj--terry-teachout.json",
-      "cymbeline-off-broadway-2015/wsj--terry-teachout.json"
+      "cymbeline-off-broadway-2015/wsj--terry-teachout.json",
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
     ],
     "directCookies": [
       "the-humans-off-broadway-2015/newyorker--unknown.json"
@@ -185,7 +201,12 @@
       "indecent-off-broadway-2016/the-globe-and-mail--unknown.json",
       "indecent-off-broadway-2016/theater-life--unknown.json",
       "the-humans-off-broadway-2015/metrmag--unknown.json",
-      "the-humans-off-broadway-2015/the-globe-and-mail--unknown.json"
+      "the-humans-off-broadway-2015/the-globe-and-mail--unknown.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -219,11 +240,13 @@
     "archive": [
       "runaways-off-broadway-2016/nytimes--ben-brantley.json",
       "youre-a-good-man-charlie-brown-off-broadway-2016/theater-pizzazz--sandi-durell.json",
-      "pericles-off-broadway-2016/njcom--unknown.json"
+      "pericles-off-broadway-2016/njcom--unknown.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json"
     ]
   },
   "startTime": "2026-12-28T19:07:06.867Z",
-  "lastProcessed": "cymbeline-off-broadway-2015/newsday--linda-winer.json",
+  "lastProcessed": "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
   "log": [
     {
       "t": "2026-12-28T19:09:10.665Z",
@@ -386,6 +409,12 @@
       "t": "2026-12-28T19:56:11.047Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-28T20:11:02.754Z",
+      "event": "bb-session",
+      "session": "7ae79ec2",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }

@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-12-28T19:59:20.653Z",
-  "processed": 71,
+  "updatedAt": "2026-12-28T20:13:28.674Z",
+  "processed": 82,
   "failed": 29,
-  "successRate": "71.0%",
+  "successRate": "73.9%",
   "tierBreakdown": {
-    "playwright": 44,
+    "playwright": 47,
     "amp": 0,
-    "browserbase": 23,
+    "browserbase": 25,
     "directCookies": 1,
-    "scrapingdog": 5,
+    "scrapingdog": 10,
     "scrapingbee": 0,
     "brightdata": 9,
     "archiveToday": 15,
-    "archive": 3
+    "archive": 5
   },
-  "browserbaseSessions": 17,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-28T19:24:22.074Z",
-      "event": "bb-session",
-      "session": "0de966c9",
-      "url": "http://www.nytimes.com/2016/05/18/theater/review-indecent-revisits-a-play-collid"
-    },
     {
       "t": "2026-12-28T19:24:22.745Z",
       "event": "bb-cookie-inject",
@@ -127,6 +121,12 @@
       "t": "2026-12-28T19:56:11.047Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-28T20:11:02.754Z",
+      "event": "bb-session",
+      "session": "7ae79ec2",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
