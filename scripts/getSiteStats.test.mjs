@@ -43,7 +43,7 @@ describe('freshness of the prebuild snapshot', () => {
     const changed = { ...REVIEWS, reviews: [{ showId: 'b', assignedScore: 71 }] };
     assert.deepEqual(changed._meta, REVIEWS._meta);
     assert.equal(changed.reviews.length, REVIEWS.reviews.length);
-    fs.writeFileSync(path.join(c.root, 'data/reviews.json'), JSON.stringify(changed));
+    fs.writeFileSync(path.join(c.root, 'data/reviews.json'), JSON.stringify(changed)); // test-data-write-guard-allow: c.root is the mkdtemp checkout() fixture
     assert.match(readFreshSnapshot(c).reason, /changed since prebuild/);
     assert.equal(inlineSnapshot({ production: true, ...c }), '');
   });
@@ -53,7 +53,7 @@ describe('freshness of the prebuild snapshot', () => {
     const stale = (opts = c) => assert.equal(readFreshSnapshot(opts).json, null);
     stale({ ...c, env: { NEXT_PUBLIC_FEATURES: 'westEnd,offBroadway' } });
     stale({ ...c, env: {} });
-    fs.writeFileSync(path.join(c.root, 'data/optional.json'), '{}');
+    fs.writeFileSync(path.join(c.root, 'data/optional.json'), '{}'); // test-data-write-guard-allow: c.root is the mkdtemp checkout() fixture
     stale();
     fs.rmSync(path.join(c.root, 'data/optional.json'));
     assert.ok(readFreshSnapshot(c).json, 'back to the original state');
@@ -68,7 +68,7 @@ describe('freshness of the prebuild snapshot', () => {
     fs.mkdirSync(path.join(c.root, 'data/lists'));
     writeSnapshot({ inputs: { files: ['data/lists/'], env: [] }, values: VALUES }, c);
     assert.ok(readFreshSnapshot(c).json);
-    fs.writeFileSync(path.join(c.root, 'data/lists/new.json'), '{}');
+    fs.writeFileSync(path.join(c.root, 'data/lists/new.json'), '{}'); // test-data-write-guard-allow: c.root is the mkdtemp checkout() fixture
     assert.equal(readFreshSnapshot(c).json, null);
   });
 
