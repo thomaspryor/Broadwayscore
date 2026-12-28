@@ -8,6 +8,21 @@
  * the test feeds this both tracked blobs and any on-disk files it finds.
  */
 
+const fs = require('fs');
+const path = require('path');
+
+/**
+ * The exclude globs from next.config.js, read as text: require()-ing the config runs
+ * writeSiteImageVersions(), which reads untracked data and makes a test live-data.
+ */
+function readTracingExcludes(root) {
+  const src = fs.readFileSync(path.join(root, 'next.config.js'), 'utf8');
+  const start = src.indexOf('outputFileTracingExcludes');
+  if (start < 0) throw new Error('outputFileTracingExcludes missing from next.config.js');
+  const block = src.slice(start, src.indexOf('],', start));
+  return [...block.matchAll(/^\s*'([^']+)',/gm)].map((m) => m[1]);
+}
+
 // Minimal glob: star = any run without a slash, double-star-slash = zero or more dirs, double-star = anything. Anchored.
 function globToRegExp(glob) {
   const esc = glob.replace(/[.+^${}()|[\]\\?]/g, '\\$&');
@@ -48,4 +63,4 @@ function unclassifiedDataDirs(dirs, excludes, runtimeReads) {
   return [...new Set(dirs)].filter((d) => !excludes.includes(`data/${d}/**`) && !reads.has(d)).sort();
 }
 
-module.exports = { unclassifiedDataDirs, globToRegExp, topLevelDataOffenders };
+module.exports = { readTracingExcludes, unclassifiedDataDirs, globToRegExp, topLevelDataOffenders };
