@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-28T13:55:46.185Z",
+  "generatedAt": "2026-12-28T15:17:12.613Z",
   "windowDays": 1095,
-  "targets": 18,
-  "auditedThisRun": 18,
-  "carriedForward": 3478,
+  "targets": 8,
+  "auditedThisRun": 8,
+  "carriedForward": 3488,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 734,
     "missingCurrentRun": 1952,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 907,
+    "totalFlaggedMisses": 906,
     "totalRecoverable": 44,
     "totalRecovered": 285,
     "humanExcluded": 66,
     "automatedExcluded": 938,
-    "automatedExcludedListed": 739,
-    "priorProductionCitations": 10282
+    "automatedExcludedListed": 737,
+    "priorProductionCitations": 10245
   },
   "results": [
     {
@@ -35161,9 +35161,9 @@
         "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
         "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
-        "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://stageraw.com/stage-raw-review-a-wonderful-life",
         "https://stageraw.com/stage-raw-review-a-wonderful-life/",
+        "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://alangodwin.substack.com/a-wonderful-life",
         "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
@@ -35238,6 +35238,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
@@ -35260,6 +35264,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
@@ -35271,6 +35279,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
@@ -35304,6 +35316,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
@@ -35471,78 +35487,20 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Wonderful Life\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Wonderful Life\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Wonderful Life\" review ruskin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 108,
+        "count": 104,
         "byReason": {
           "not-http-url": 20,
           "production-database-listing": 9,
           "aggregator-section-root": 5,
-          "aggregator-internal-nav": 39,
-          "non-review-host": 28,
+          "aggregator-internal-nav": 38,
+          "non-review-host": 21,
           "non-stage-review": 2,
-          "bare-host": 2,
-          "roundup-page": 2,
-          "live-under-other-show": 1
+          "bare-host": 1,
+          "live-under-other-show": 8
         }
       },
       "dedupedVariants": [],
@@ -35559,107 +35517,82 @@
       ],
       "ingestResults": [
         {
-          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "1minutecritic.com",
-          "outletId": "one-minute-critic",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-wonderful-life-regional-2026: https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
-          "host": "thecontending.com",
-          "outletId": "the-contending",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-wonderful-life-regional-2026: https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-wonderful-life-regional-2026: https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
-          "host": "ew.com",
-          "outletId": "ew",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-wonderful-life-regional-2026: https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601 is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
-          "host": "the-independent.com",
-          "outletId": "independent",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-wonderful-life-regional-2026: https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
           "host": "nydailynews.com",
-          "outletId": "nydailynews"
+          "outletId": "nydailynews",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
         },
         {
           "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
           "host": "vulture.com",
-          "outletId": "vulture"
+          "outletId": "vulture",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "pre-opening-non-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-wonderful-life-regional-2026: https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html is dated before this show's opening on a review outlet and its URL has no review/critic word, so it was read as a pre-opening news, feature or interview page (BRO-6588, non-review-url-patterns.js preOpeningNonReviewReason). Expected rejection; if it IS an early-published review, ingest it with --allow-non-review-url."
         },
         {
           "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
           "host": "nystagereview.com",
-          "outletId": "nysr"
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
         },
         {
           "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
           "host": "nystagereview.com",
-          "outletId": "nysr"
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
         },
         {
           "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
           "host": "newyorktheater.me",
-          "outletId": "nyt-theater"
-        },
+          "outletId": "nyt-theater",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-wonderful-life-regional-2026: https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
           "host": "newyorktheatreguide.com",
@@ -35679,6 +35612,31 @@
           "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
           "host": "nytimes.com",
           "outletId": "nytimes"
+        },
+        {
+          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "1minutecritic.com",
+          "outletId": "one-minute-critic"
+        },
+        {
+          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
+          "host": "thecontending.com",
+          "outletId": "the-contending"
+        },
+        {
+          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
+        },
+        {
+          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
+          "host": "ew.com",
+          "outletId": "ew"
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+          "host": "the-independent.com",
+          "outletId": "independent"
         }
       ],
       "listedGapSince": {
@@ -35985,7 +35943,7 @@
         "liveCount": 1,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-28T01:48:49.080Z"
+      "computedAt": "2026-12-28T15:17:12.613Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -36933,8 +36891,26 @@
       "status": "closed",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-09",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+      ],
       "aggregatorListedUrls": [
+        "http://www.nytimes.com/2015/05/29/theater/review-an-act-of-god-with-jim-parsons-as-an-almighty-comedian.html",
+        "http://www.hollywoodreporter.com/review/jim-parsons-an-act-god-798347",
+        "http://variety.com/2015/legit/reviews/broadway-review-jim-parsons-in-an-act-of-god-1201506483/",
+        "http://www.timeout.com/newyork/theater/an-act-of-god",
+        "http://www.newsday.com/entertainment/theater/an-act-of-god-with-jim-parsons-review-irreverent-yet-sweet-1.10480001",
+        "http://www.usatoday.com/story/life/theater/2015/05/28/an-act-of-god-broadway-review/28016899/",
+        "http://www.nbcnewyork.com/entertainment/the-scene/Review-Act-of-God-Jim-Parsons-305335191.html",
+        "http://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.10484615",
+        "http://deadline.com/2015/05/jim-parsons-an-act-of-god-broadway-review-1201433967/",
+        "http://www.nydailynews.com/entertainment/theater-arts/jim-parsons-divine-act-god-article-1.2239119",
+        "http://nypost.com/2015/05/28/parsons-is-a-mildly-irreverent-supreme-being-in-act-of-god/",
+        "http://www.vulture.com/2015/05/theater-review-an-act-of-god.html",
+        "http://www.nj.com/entertainment/index.ssf/2015/05/jim_parsons_stars_as_the_almighty_in_an_act_of_god.html",
+        "http://www.thestar.com/entertainment/stage/2015/05/28/jim-parsons-divine-in-an-act-of-god-on-broadway.html",
+        "http://www.ew.com/article/2015/05/28/jim-parsons-an-act-of-god-broadway-ew-review",
+        "https://www.theguardian.com/stage/2015/may/29/an-act-of-god-review-jim-parson-plays-the-deity",
         "https://theatreandtonic.co.uk/blog/act-of-god-at-riverside-studios-review",
         "https://www.thestage.co.uk/reviews/act-of-god-review-riverside-studios-london",
         "https://www.allthatdazzles.co.uk/post/review-act-of-god-riverside-studios",
@@ -36945,13 +36921,221 @@
         "https://www.thereviewshub.com/act-of-god-riverside-studios-london/",
         "https://thespyinthestalls.com/2026/11/act-of-god/",
         "https://www.stagetopage.co.uk/2026/11/act-of-god-review.html",
-        "https://www.stagenoise.com/review/an-act-of-god",
-        "https://broadwaybaby.com/shows/act-of-god/839216"
+        "https://broadwaybaby.com/shows/act-of-god/839216",
+        "https://www.stagenoise.com/review/an-act-of-god"
       ],
       "dirFiles": 14,
       "dirClean": 10,
       "inReviewsJson": 10,
       "missing": [
+        {
+          "url": "http://www.nytimes.com/2015/05/29/theater/review-an-act-of-god-with-jim-parsons-as-an-almighty-comedian.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/jim-parsons-an-act-god-798347",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2015/legit/reviews/broadway-review-jim-parsons-in-an-act-of-god-1201506483/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/an-act-of-god",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/an-act-of-god-with-jim-parsons-review-irreverent-yet-sweet-1.10480001",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/theater/2015/05/28/an-act-of-god-broadway-review/28016899/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-Act-of-God-Jim-Parsons-305335191.html",
+          "host": "nbcnewyork.com",
+          "knownOutletId": "nbcny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.10484615",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://deadline.com/2015/05/jim-parsons-an-act-of-god-broadway-review-1201433967/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/jim-parsons-divine-act-god-article-1.2239119",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://nypost.com/2015/05/28/parsons-is-a-mildly-irreverent-supreme-being-in-act-of-god/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.vulture.com/2015/05/theater-review-an-act-of-god.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2015/05/jim_parsons_stars_as_the_almighty_in_an_act_of_god.html",
+          "host": "nj.com",
+          "knownOutletId": "njcom",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thestar.com/entertainment/stage/2015/05/28/jim-parsons-divine-in-an-act-of-god-on-broadway.html",
+          "host": "thestar.com",
+          "knownOutletId": "toronto-star",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.ew.com/article/2015/05/28/jim-parsons-an-act-of-god-broadway-ew-review",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2015/may/29/an-act-of-god-review-jim-parson-plays-the-deity",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.stagenoise.com/review/an-act-of-god",
           "host": "stagenoise.com",
@@ -36973,71 +37157,142 @@
       ],
       "flaggedMisses": [],
       "citedNoUrl": [],
-      "weReference": {
-        "rowCount": 8,
-        "sources": {
-          "westendtheatre": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "theatre-reviews": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "lbo-roundup": {
-            "found": true,
-            "rows": 1,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "bestoftheatre": {
-            "found": true,
-            "rows": 7,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "thestage-archive": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "passive": true
-          }
-        },
-        "allSourcesFailed": false,
-        "currentRunRows": 8,
-        "corroborated": 7,
-        "perSource": {
-          "lbo-roundup": {
-            "cited": 1,
-            "corroborated": 1
-          },
-          "bestoftheatre": {
-            "cited": 7,
-            "corroborated": 7
-          }
-        }
-      },
+      "weReference": null,
       "serpCensus": {
         "ran": false,
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 295,
+        "byReason": {
+          "not-http-url": 48,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 217,
+          "non-review-host": 26
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-AN-ACT-OF-GOD-Opens-on-Broadway-Updating-LIVE-20150528",
+          "publishDate": "2015-05-28"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "http://www.nytimes.com/2015/05/29/theater/review-an-act-of-god-with-jim-parsons-as-an-almighty-comedian.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/jim-parsons-an-act-god-798347",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2015/legit/reviews/broadway-review-jim-parsons-in-an-act-of-god-1201506483/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/an-act-of-god",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/an-act-of-god-with-jim-parsons-review-irreverent-yet-sweet-1.10480001",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/theater/2015/05/28/an-act-of-god-broadway-review/28016899/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-Act-of-God-Jim-Parsons-305335191.html",
+          "host": "nbcnewyork.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.10484615",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2015/05/jim-parsons-an-act-of-god-broadway-review-1201433967/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/jim-parsons-divine-act-god-article-1.2239119",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://nypost.com/2015/05/28/parsons-is-a-mildly-irreverent-supreme-being-in-act-of-god/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2015/05/theater-review-an-act-of-god.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2015/05/jim_parsons_stars_as_the_almighty_in_an_act_of_god.html",
+          "host": "nj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thestar.com/entertainment/stage/2015/05/28/jim-parsons-divine-in-an-act-of-god-on-broadway.html",
+          "host": "thestar.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ew.com/article/2015/05/28/jim-parsons-an-act-of-god-broadway-ew-review",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2015/may/29/an-act-of-god-review-jim-parson-plays-the-deity",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.stagenoise.com/review/an-act-of-god",
           "host": "stagenoise.com",
@@ -37048,6 +37303,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -37140,7 +37396,7 @@
         "liveCount": 9,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-14T14:45:41.130Z"
+      "computedAt": "2026-12-28T15:17:12.613Z"
     },
     {
       "showId": "act-your-age-regional-2026",
@@ -124297,12 +124553,16 @@
       "category": "tour",
       "venue": "North American Tour",
       "market": "tour",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-CLUE-Embarks-on-Second-North-American-Tour-20251119"
+      ],
       "aggregatorListedUrls": [
         "https://www.syracuse.com/entertainment/2025/10/silly-and-fast-landmark-theatres-clue-leads-a-merry-chase-to-whodunnit-review.html",
         "https://outsfl.com/a-e/a-night-of-laughs-mystery-and-pure-camp-clue-at-the-arsht-center",
         "https://www.westendbestfriend.co.uk/news/review-clue-ensemble-arts-philly-north-american-tour",
+        "https://www.yahoo.com/entertainment/movies/articles/clue-brings-mystery-laughs-pikes-144213393.html",
         "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-clue-live-on-stage/article_c78a99b2-63c2-4f0a-b7d7-6374361f55b1.html",
+        "https://cw33.com/entertainment-news/clue-brings-laughter-and-murder-mystery-to-dallas/",
         "https://calgaryherald.com/entertainment/theatre/review-clue-live-on-stage-a-campy-little-romp-in-a-very-large-room"
       ],
       "dirFiles": 39,
@@ -124313,8 +124573,11 @@
           "url": "https://calgaryherald.com/entertainment/theatre/review-clue-live-on-stage-a-campy-little-romp-in-a-very-large-room",
           "host": "calgaryherald.com",
           "knownOutletId": "calgary-herald",
-          "serpCensus": true,
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-Embarks-on-Second-North-American-Tour-20251119"
+            },
             {
               "source": "serp-census",
               "sourceUrl": null
@@ -124368,7 +124631,69 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.yahoo.com/entertainment/movies/articles/clue-brings-mystery-laughs-pikes-144213393.html",
+          "host": "yahoo.com",
+          "knownOutletId": "yahoo",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "kxrm-colorado-springs--kenny-johnson.json",
+              "flag": "wrongShow",
+              "urlInDir": "https://www.yahoo.com/entertainment/movies/articles/clue-brings-mystery-laughs-pikes-144213393.html?guccounter=1&guce_referrer=aHR0cHM6Ly93d3cuZ29vZ2xlLmNvbS8&guce_referrer_sig=AQAAALcGmOnvT_QBt72tjJaOkh5kIVP-7nGydIyiKo9j8gdg1Qbu8yhz4GD0DQnuIft_MGxFE"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongShow"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-Embarks-on-Second-North-American-Tour-20251119"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://cw33.com/entertainment-news/clue-brings-laughter-and-murder-mystery-to-dallas/",
+          "host": "cw33.com",
+          "knownOutletId": "cw33",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "cw33--abbey-bowling.json",
+              "flag": "clean",
+              "urlInDir": "https://cw33.com/entertainment-news/clue-brings-laughter-and-murder-mystery-to-dallas/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "cvWrongArticleHighConfidence"
+          ],
+          "liveInReviews": true,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CLUE-Embarks-on-Second-North-American-Tour-20251119"
+            }
+          ],
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -124376,8 +124701,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 305,
+        "byReason": {
+          "not-http-url": 65,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 211,
+          "non-review-host": 25
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -124400,6 +124730,9 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://calgaryherald.com/entertainment/theatre/review-clue-live-on-stage-a-campy-little-romp-in-a-very-large-room": "2026-12-28T15:17:12.612Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -124446,11 +124779,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.yahoo.com/entertainment/movies/articles/clue-brings-mystery-laughs-pikes-144213393.html",
+            "host": "yahoo.com",
+            "reason": "confirmed-non-review"
+          },
+          {
+            "url": "https://cw33.com/entertainment-news/clue-brings-laughter-and-murder-mystery-to-dallas/",
+            "host": "cw33.com",
+            "reason": "live-in-reviews"
+          }
+        ],
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-21T15:17:47.052Z"
+      "computedAt": "2026-12-28T15:17:12.613Z"
     },
     {
       "showId": "clueless-west-end-2025",
@@ -161132,12 +161476,9 @@
       "venue": "North American Tour",
       "market": "tour",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-do-tv-critics-think-of-the-dirty-dancing-remake",
         "https://www.broadwayworld.com/article/Review-Roundup-DIRTY-DANCING-Launches-North-American-Tour-20260923"
       ],
       "aggregatorListedUrls": [
-        "http://tvline.com/2017/04/30/dirty-dancing-review-remake-abc-abigail-breslin/",
-        "http://variety.com/2017/tv/reviews/tv-movie-review-dirty-dancing-abc-1202430883/",
         "https://www.newcitystage.com/2026/09/17/a-new-tour-delivers-a-dirty-dancing-makeover/",
         "https://aroundthetownchicago.com/theatre-reviews/dirty-dancing-the-musical-reviewed-by-paul-lisnek/",
         "https://www.chicagotribune.com/2026/09/13/review-dirty-dancing-musical-chicago/",
@@ -161149,34 +161490,7 @@
       "dirFiles": 36,
       "dirClean": 22,
       "inReviewsJson": 22,
-      "missing": [
-        {
-          "url": "http://tvline.com/2017/04/30/dirty-dancing-review-remake-abc-abigail-breslin/",
-          "host": "tvline.com",
-          "knownOutletId": "tv-line",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-tv-critics-think-of-the-dirty-dancing-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://variety.com/2017/tv/reviews/tv-movie-review-dirty-dancing-abc-1202430883/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-tv-critics-think-of-the-dirty-dancing-remake"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "bostonglobe.com",
@@ -161235,44 +161549,19 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 429,
+        "count": 313,
         "byReason": {
-          "non-review-host": 48,
-          "not-http-url": 81,
-          "aggregator-internal-nav": 272,
-          "aggregator-section-root": 8,
-          "roundup-page": 2,
-          "production-database-listing": 14,
-          "non-stage-review": 4
+          "not-http-url": 75,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 207,
+          "non-review-host": 25,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/what-do-tv-critics-think-of-the-dirty-dancing-remake",
-          "publishDate": "2017-05-18"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "http://tvline.com/2017/04/30/dirty-dancing-review-remake-abc-abigail-breslin/",
-          "host": "tvline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/2017/tv/reviews/tv-movie-review-dirty-dancing-abc-1202430883/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -161326,7 +161615,7 @@
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-21T15:17:47.052Z"
+      "computedAt": "2026-12-28T15:17:12.613Z"
     },
     {
       "showId": "dirty-laundry-off-broadway-2024",
@@ -164698,19 +164987,18 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 297,
+        "count": 303,
         "byReason": {
-          "not-http-url": 68,
-          "aggregator-internal-nav": 194,
+          "not-http-url": 60,
           "aggregator-section-root": 4,
-          "non-review-host": 28,
-          "roundup-page": 2,
-          "podcast-episode": 1
+          "aggregator-internal-nav": 214,
+          "non-review-host": 25
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -164848,7 +165136,7 @@
         "liveCount": 20,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-14T14:45:41.130Z"
+      "computedAt": "2026-12-28T15:17:12.613Z"
     },
     {
       "showId": "doubt-a-parable-dundee-rep-regional-2025",
@@ -334051,7 +334339,7 @@
     {
       "showId": "madama-butterfly-regional-2026",
       "title": "Madama Butterfly",
-      "openingDate": "2026-11-11",
+      "openingDate": "2026-11-07",
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
@@ -334060,8 +334348,7 @@
         "https://operawire.com/washington-national-opera-2026-27-review-madama-butterfly/",
         "https://www.metroweekly.com/2026/11/madama-butterfly-review-washington-national-opera/",
         "https://www.theartsreview.com/posts/madama-butterfly",
-        "https://www.wsj.com/arts-culture/theater/madama-butterfly-and-nixon-in-china-review-washington-national-operas-triumphant-transition-b0698711",
-        "https://dctheatrescene.com/show/madama-butterfly"
+        "https://www.wsj.com/arts-culture/theater/madama-butterfly-and-nixon-in-china-review-washington-national-operas-triumphant-transition-b0698711"
       ],
       "dirFiles": 6,
       "dirClean": 3,
@@ -334110,35 +334397,6 @@
           ],
           "serpCensus": true,
           "reverify": true
-        },
-        {
-          "url": "https://dctheatrescene.com/show/madama-butterfly",
-          "host": "dctheatrescene.com",
-          "knownOutletId": "dctheatrescene",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "dctheatrescene--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://dctheatrescene.com/show/madama-butterfly"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
         }
       ],
       "citedNoUrl": [],
@@ -334148,11 +334406,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 1,
+        "byReason": {
+          "show-listing-page": 1
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 2,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -334165,6 +334425,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -334174,13 +334435,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theartsreview.com/posts/madama-butterfly"
-          },
-          {
-            "outletId": "dctheatrescene",
-            "outlet": "dctheatrescene",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://dctheatrescene.com/show/madama-butterfly"
           }
         ],
         "suppressedMissing": [
@@ -334224,21 +334478,14 @@
             "state": "SUPPRESSED",
             "reason": "ci-unfetchable",
             "firstSeenAt": "2026-11-25T06:42:33.148Z"
-          },
-          {
-            "url": "https://dctheatrescene.com/show/madama-butterfly",
-            "outletId": "dctheatrescene",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-25T06:42:33.148Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 3,
-        "candidateCount": 6
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-14T14:45:41.130Z"
+      "computedAt": "2026-12-28T15:17:12.613Z"
     },
     {
       "showId": "maddie-off-broadway-2025",
@@ -570891,35 +571138,9 @@
       "venue": "North American Tour",
       "market": "tour",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway",
         "https://playbill.com/article/reviews-heres-what-critics-think-of-the-world-premiere-of-the-notebook-musical"
       ],
       "aggregatorListedUrls": [
-        "https://abcnews.go.com/Entertainment/wireStory/theater-review-gosling-geese-broadways-notebook-guts-guile-108136912",
-        "https://apnews.com/article/notebook-musical-broadway-review-75ff86fdfa180065618c886e5e0891d3",
-        "https://cititour.com/NYC_Broadway/The-Notebook/1215",
-        "https://deadline.com/2024/03/the-notebook-broadway-review-1235857614/",
-        "https://www.digitaljournal.com/entertainment/review-the-notebook-is-a-new-musical-on-broadway-based-on-the-nicholas-sparks-novel/article",
-        "https://www.thederrick.com/ap/entertainment/theater-review-without-gosling-or-geese-broadways-the-notebook-goes-for-the-guts-without-guile/article_5d910506-34e4-5fc1-b9b9-3f58c4c3f06f.html",
-        "https://ew.com/the-notebook-musical-review-nicholas-sparks-broadway-8609026",
-        "https://www.theguardian.com/stage/2024/mar/14/the-notebook-review-broadway",
-        "https://www.indiewire.com/criticism/culture/the-notebook-broadway-musical-review-1234964639/",
-        "https://www.nydailynews.com/2024/03/14/broadway-review-the-notebook-is-an-unexpectedly-sophisticated-tearjerker/",
-        "https://nypost.com/2024/03/14/entertainment/the-notebook-review-broadway-musical-doesnt-match-films-sweep/",
-        "https://nystagereview.com/2024/03/14/the-notebook-just-another-love-story-with-kleenex/",
-        "https://nystagereview.com/2024/03/14/the-notebook-a-musical-romance-made-for-fans-to-love/",
-        "https://newyorktheater.me/2024/03/14/the-notebook-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/the-notebook-broadway-review-ingrid-michaelson",
-        "https://www.nytimes.com/2024/03/14/theater/the-notebook-review-broadway-musical.html",
-        "https://www.theatermania.com/news/review-the-notebook-is-broadways-guaranteed-tearjerker_1733888/",
-        "https://www.slantmagazine.com/theater/the-notebook-review-broadway/",
-        "https://www.theatrely.com/post/the-notebook-brings-heartfelt-passion-to-broadway-review",
-        "https://www.timeout.com/newyork/theater/the-notebook-broadway-musical-review",
-        "https://variety.com/2024/legit/reviews/the-notebook-review-broadway-musical-1235939025/",
-        "https://www.vulture.com/article/theater-reviews-the-notebook-the-effect.html",
-        "https://www.wsj.com/articles/the-notebook-review-broadway-musical-nicholas-sparks-ingrid-michaelson-46fd2416",
-        "https://www.washingtonpost.com/entertainment/theater/2024/03/14/the-notebook-review-broadway-musical/",
-        "https://www.thewrap.com/the-notebook-broadway-review-ingrid-michaelson/",
         "https://chicago.suntimes.com/2022/10/7/23392910/the-notebook-review-chicago-shakespeare-theater-superb-romance",
         "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-notebook-musical-chicago-shakespeare-review-20221007-srquwezkwndife2b2j6fvjnjfi-story.html",
         "https://www.dailyherald.com/entlife/20221009/lovely-score-impressive-performances-power-chicago-shakespeares-superb-notebook",
@@ -570964,331 +571185,6 @@
       "dirClean": 72,
       "inReviewsJson": 72,
       "missing": [
-        {
-          "url": "https://abcnews.go.com/Entertainment/wireStory/theater-review-gosling-geese-broadways-notebook-guts-guile-108136912",
-          "host": "go.com",
-          "knownOutletId": "abc-news",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://apnews.com/article/notebook-musical-broadway-review-75ff86fdfa180065618c886e5e0891d3",
-          "host": "apnews.com",
-          "knownOutletId": "ap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/The-Notebook/1215",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://deadline.com/2024/03/the-notebook-broadway-review-1235857614/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.digitaljournal.com/entertainment/review-the-notebook-is-a-new-musical-on-broadway-based-on-the-nicholas-sparks-novel/article",
-          "host": "digitaljournal.com",
-          "knownOutletId": "digital-journal",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thederrick.com/ap/entertainment/theater-review-without-gosling-or-geese-broadways-the-notebook-goes-for-the-guts-without-guile/article_5d910506-34e4-5fc1-b9b9-3f58c4c3f06f.html",
-          "host": "thederrick.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://ew.com/the-notebook-musical-review-nicholas-sparks-broadway-8609026",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2024/mar/14/the-notebook-review-broadway",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.indiewire.com/criticism/culture/the-notebook-broadway-musical-review-1234964639/",
-          "host": "indiewire.com",
-          "knownOutletId": "indiewire",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nydailynews.com/2024/03/14/broadway-review-the-notebook-is-an-unexpectedly-sophisticated-tearjerker/",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://nypost.com/2024/03/14/entertainment/the-notebook-review-broadway-musical-doesnt-match-films-sweep/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2024/03/14/the-notebook-just-another-love-story-with-kleenex/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2024/03/14/the-notebook-a-musical-romance-made-for-fans-to-love/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://newyorktheater.me/2024/03/14/the-notebook-broadway-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/the-notebook-broadway-review-ingrid-michaelson",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/2024/03/14/theater/the-notebook-review-broadway-musical.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-the-notebook-is-broadways-guaranteed-tearjerker_1733888/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.slantmagazine.com/theater/the-notebook-review-broadway/",
-          "host": "slantmagazine.com",
-          "knownOutletId": "slantmagazine",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatrely.com/post/the-notebook-brings-heartfelt-passion-to-broadway-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/the-notebook-broadway-musical-review",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://variety.com/2024/legit/reviews/the-notebook-review-broadway-musical-1235939025/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.vulture.com/article/theater-reviews-the-notebook-the-effect.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.wsj.com/articles/the-notebook-review-broadway-musical-nicholas-sparks-ingrid-michaelson-46fd2416",
-          "host": "wsj.com",
-          "knownOutletId": "wsj",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2024/03/14/the-notebook-review-broadway-musical/",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thewrap.com/the-notebook-broadway-review-ingrid-michaelson/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway"
-            }
-          ]
-        },
         {
           "url": "https://chicago.suntimes.com/2022/10/7/23392910/the-notebook-review-chicago-shakespeare-theater-superb-romance",
           "host": "suntimes.com",
@@ -571478,6 +571374,10 @@
           "count": 1
         },
         {
+          "host": "washingtonpost.com",
+          "count": 1
+        },
+        {
           "host": "thezebra.org",
           "count": 1
         }
@@ -571549,24 +571449,19 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 255,
+        "count": 144,
         "byReason": {
-          "non-review-host": 47,
-          "not-http-url": 12,
-          "aggregator-internal-nav": 110,
-          "aggregator-section-root": 8,
-          "roundup-page": 50,
-          "production-database-listing": 21,
-          "non-stage-review": 6,
-          "news-article": 1
+          "not-http-url": 7,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 50,
+          "non-review-host": 20,
+          "non-stage-review": 2,
+          "roundup-page": 50
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-notebook-on-broadway",
-          "publishDate": "2024-03-14"
-        },
         {
           "url": "https://playbill.com/article/reviews-heres-what-critics-think-of-the-world-premiere-of-the-notebook-musical",
           "publishDate": "2022-10-18"
@@ -571575,181 +571470,6 @@
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://abcnews.go.com/Entertainment/wireStory/theater-review-gosling-geese-broadways-notebook-guts-guile-108136912",
-          "host": "go.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://apnews.com/article/notebook-musical-broadway-review-75ff86fdfa180065618c886e5e0891d3",
-          "host": "apnews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/The-Notebook/1215",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2024/03/the-notebook-broadway-review-1235857614/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.digitaljournal.com/entertainment/review-the-notebook-is-a-new-musical-on-broadway-based-on-the-nicholas-sparks-novel/article",
-          "host": "digitaljournal.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thederrick.com/ap/entertainment/theater-review-without-gosling-or-geese-broadways-the-notebook-goes-for-the-guts-without-guile/article_5d910506-34e4-5fc1-b9b9-3f58c4c3f06f.html",
-          "host": "thederrick.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/the-notebook-musical-review-nicholas-sparks-broadway-8609026",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2024/mar/14/the-notebook-review-broadway",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.indiewire.com/criticism/culture/the-notebook-broadway-musical-review-1234964639/",
-          "host": "indiewire.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nydailynews.com/2024/03/14/broadway-review-the-notebook-is-an-unexpectedly-sophisticated-tearjerker/",
-          "host": "nydailynews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nypost.com/2024/03/14/entertainment/the-notebook-review-broadway-musical-doesnt-match-films-sweep/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2024/03/14/the-notebook-just-another-love-story-with-kleenex/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2024/03/14/the-notebook-a-musical-romance-made-for-fans-to-love/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://newyorktheater.me/2024/03/14/the-notebook-broadway-review/",
-          "host": "newyorktheater.me",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/the-notebook-broadway-review-ingrid-michaelson",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2024/03/14/theater/the-notebook-review-broadway-musical.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-the-notebook-is-broadways-guaranteed-tearjerker_1733888/",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.slantmagazine.com/theater/the-notebook-review-broadway/",
-          "host": "slantmagazine.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/the-notebook-brings-heartfelt-passion-to-broadway-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/the-notebook-broadway-musical-review",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2024/legit/reviews/the-notebook-review-broadway-musical-1235939025/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/article/theater-reviews-the-notebook-the-effect.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.wsj.com/articles/the-notebook-review-broadway-musical-nicholas-sparks-ingrid-michaelson-46fd2416",
-          "host": "wsj.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2024/03/14/the-notebook-review-broadway-musical/",
-          "host": "washingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/the-notebook-broadway-review-ingrid-michaelson/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://chicago.suntimes.com/2022/10/7/23392910/the-notebook-review-chicago-shakespeare-theater-superb-romance",
           "host": "suntimes.com",
@@ -571802,6 +571522,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -572036,7 +571757,7 @@
         "liveCount": 30,
         "candidateCount": 33
       },
-      "computedAt": "2026-12-21T15:17:47.052Z"
+      "computedAt": "2026-12-28T15:17:12.613Z"
     },
     {
       "showId": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
@@ -659967,52 +659688,26 @@
       "venue": "North American Tour",
       "market": "tour",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+        "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
       ],
       "aggregatorListedUrls": [
-        "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
-        "https://www.avclub.com/wicked-for-good-review",
-        "https://awardswatch.com/wicked-for-good-review-jon-m-chu-fails-to-cast-a-spell-with-bloated-fan-service-filled-finale-c/",
-        "https://www.bbc.com/culture/article/20251118-wicked-for-good-review",
-        "https://www.bostonglobe.com/2025/11/18/arts/wicked-for-good-cynthia-erivo/",
-        "https://www.cbr.com/wicked-for-good-review/",
-        "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
-        "https://consequence.net/2025/11/wicked-for-good-review-cynthia-erivo/",
-        "https://www.thedailybeast.com/obsessed/wicked-for-good-review-give-ariana-grande-the-oscar-now/",
-        "https://www.denofgeek.com/movies/wicked-for-good-review-muddled-finale/",
-        "https://www.empireonline.com/movies/reviews/wicked-for-good/",
-        "https://freshfiction.tv/wicked-for-good-review-a-bewitching-conclusion-to-a-subversive-showstopper-that-improves-on-the-stage-musical/",
-        "https://gizmodo.com/wicked-for-good-review-ariana-grande-cynthia-erivo-2000686161",
-        "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
-        "https://www.michigansthumb.com/entertainment/article/movie-review-sorry-my-pretty-wicked-for-21194677.php",
-        "https://www.the-independent.com/arts-entertainment/films/reviews/wicked-for-good-review-sequel-b2866672.html",
-        "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
-        "https://www.inverse.com/wicked-for-good-review",
-        "https://joysauce.com/jon-m-chus-wicked-for-good-is-a-major-step-down/",
-        "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
-        "https://mamasgeeky.com/2025/11/wicked-for-good-review.html",
-        "https://mashable.com/article/wicked-for-good-review",
-        "https://www.moviefone.com/news/movie-review-wicked-for-good/",
-        "https://www.newsweek.com/entertainment/movies/wicked-for-good-shows-the-magnitude-of-ariana-grande-and-cynthia-erivos-talent-review-11066767",
-        "https://www.nexuspointnews.com/post/review-wicked-for-good",
-        "https://www.radiotimes.com/movies/wicked-for-good-review/",
-        "https://www.rollingstone.com/tv-movies/tv-movie-reviews/wicked-for-good-review-ariana-grande-cynthia-erivo-1235464329/",
-        "https://www.sfchronicle.com/entertainment/article/wicked-for-good-review-21170489.php",
-        "https://www.screendaily.com/reviews/wicked-for-good-review-cynthia-erivo-sparkles-but-musical-sequel-fails-to-hit-the-high-notes/5210962.article",
-        "https://www.scmp.com/lifestyle/entertainment/article/3333066/wicked-good-movie-review-ariana-grande-and-cynthia-erivo-dazzle-part-2",
-        "https://www.showbiz411.com/2025/11/18/review-wicked-for-good-casts-a-spell-for-better-or-worse-as-two-part-blockbuster-comes-to-an-end-cynthia-erivo-steals-the-show",
-        "https://www.slantmagazine.com/film/wicked-for-good-review-cynthia-erivo-ariana-grande-jonathan-bailey/",
-        "https://www.soundspheremag.com/reviews/wicked-for-good-review-an-unforgettable-musical-experience-that-will-change-your-lives-for-good/",
-        "https://solzyatthemovies.com/2025/11/18/wicked-for-good/",
-        "https://www.thetimes.com/culture/film/article/wicked-for-good-review-give-cynthia-erivo-the-oscar-now-nhwjq3zf2",
-        "https://www.telegraph.co.uk/films/2025/11/18/wicked-for-good-review-second-part-fails-to-take-flight/",
-        "https://www.theatermania.com/news/review-wicked-for-good-flies-to-epic-heights-with-cynthia-and-ariana-at-their-very-best_1812519/",
-        "https://www.upi.com/Entertainment_News/Movies/2025/11/18/Wicked-For-Good-movie-review/5891763404911/",
-        "https://www.usatoday.com/story/entertainment/movies/2025/11/18/wicked-for-good-movie-review/87258174007/",
         "https://variety.com/2025/film/reviews/wicked-for-good-review-1236581742/",
+        "https://www.bbc.com/culture/article/20251118-wicked-for-good-review",
+        "https://www.usatoday.com/story/entertainment/movies/2025/11/18/wicked-for-good-movie-review/87258174007/",
+        "https://www.the-independent.com/arts-entertainment/films/reviews/wicked-for-good-review-sequel-b2866672.html",
+        "https://deadline.com/2025/11/wicked-for-good-review-jon-chus-part-2-musical-adaptation-1236620980/",
+        "https://www.slashfilm.com/2029647/wicked-for-good-review/",
         "https://www.vulture.com/article/review-wicked-for-good-is-actually-better-than-the-first.html",
-        "https://weliveentertainment.com/welivefilm/wicked-for-good-review-delivers-in-its-bubble/",
-        "https://www.yahoo.com/entertainment/movies/article/wicked-for-good-review-sequel-to-smash-hit-movie-musical-proves-that-the-2nd-half-of-the-play-was-always-bad-170035688.html",
+        "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
+        "https://www.thewrap.com/wicked-for-good-review-cynthia-erivo-ariana-grande/",
+        "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
+        "http://rogerebert.com/reviews/wicked-2-for-good-film-review-2025",
+        "https://mashable.com/article/wicked-for-good-review",
+        "https://www.ign.com/articles/wicked-for-good-part-2-review-cynthia-erivo-ariana-grande",
+        "https://www.empireonline.com/movies/reviews/wicked-for-good/",
+        "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
+        "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
+        "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
         "https://www.wearegreenbay.com/critic-at-large/warren-gerds-critic-at-large-review-wicked-luster-radiates-big-time-again-in-appleton/",
         "https://www.clevelandjewishnews.com/columnists/sheri_gross/wicked-wows-em-at-playhouse-square/article_53f60a00-5f63-11ec-99a9-477164e59a2b.html",
         "https://www.ocregister.com/2022/02/11/review-the-witches-provide-the-magic-for-wicked-in-costa-mesa/",
@@ -660044,52 +659739,26 @@
         "https://www.buffalorising.com/2025/11/wicked-sheas-is-wonderful-holiday-fare/",
         "https://www.thisiscny.com/living/2025/12/wicked-onstage-outshines-film-with-soaring-performances-at-syracuse-landmark-review.html",
         "https://jewishchronicle.timesofisrael.com/still-popular-wicked-soars-again-in-its-return-to-pittsburgh/",
+        "https://www.sfchronicle.com/entertainment/article/orpheum-wicked-sf-review-19666781.php",
+        "https://triblive.com/aande/theater-arts/review-latest-wicked-production-at-benedum-center-is-as-enchanting-as-ever/",
         "https://www.bostonglobe.com/2026/09/25/arts/wicked-tour-review/",
         "https://omaha.com/entertainment/arts-and-theatre/review-wicked-cast-brings-broadway-level-show-to-omahas-orpheum-theater/article_9ce3a7ea-c7c8-11ec-81f6-cbcbc092ff91.html",
         "https://www.dailypress.com/entertainment/vp-db-wicked-review-20220920-x7w6yg4kxrgjdjroyfdg4ni2v4-story.html",
         "https://www.nola.com/entertainment_life/arts/touring-wicked-at-new-orleans-saegner-still-feels-fresh/article_49b5ace0-91a6-11ee-bd27-131a7d8975c2.html",
-        "https://www.sfchronicle.com/entertainment/article/orpheum-wicked-sf-review-19666781.php",
-        "https://triblive.com/aande/theater-arts/review-latest-wicked-production-at-benedum-center-is-as-enchanting-as-ever/",
         "https://mdtheatreguide.com/2025/12/theatre-review-wicked-at-the-hippodrome-2/"
       ],
-      "dirFiles": 96,
-      "dirClean": 73,
-      "inReviewsJson": 74,
+      "dirFiles": 97,
+      "dirClean": 74,
+      "inReviewsJson": 75,
       "missing": [
         {
-          "url": "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
+          "url": "https://variety.com/2025/film/reviews/wicked-for-good-review-1236581742/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.avclub.com/wicked-for-good-review",
-          "host": "avclub.com",
-          "knownOutletId": "av-club",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://awardswatch.com/wicked-for-good-review-jon-m-chu-fails-to-cast-a-spell-with-bloated-fan-service-filled-finale-c/",
-          "host": "awardswatch.com",
-          "knownOutletId": "awards-watch",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
             }
           ],
           "priorRun": true,
@@ -660102,440 +659771,7 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.bostonglobe.com/2025/11/18/arts/wicked-for-good-cynthia-erivo/",
-          "host": "bostonglobe.com",
-          "knownOutletId": "boston-globe",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.cbr.com/wicked-for-good-review/",
-          "host": "cbr.com",
-          "knownOutletId": "cbr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
-          "host": "collider.com",
-          "knownOutletId": "collider",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://consequence.net/2025/11/wicked-for-good-review-cynthia-erivo/",
-          "host": "consequence.net",
-          "knownOutletId": "consequence",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thedailybeast.com/obsessed/wicked-for-good-review-give-ariana-grande-the-oscar-now/",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.denofgeek.com/movies/wicked-for-good-review-muddled-finale/",
-          "host": "denofgeek.com",
-          "knownOutletId": "den-of-geek",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.empireonline.com/movies/reviews/wicked-for-good/",
-          "host": "empireonline.com",
-          "knownOutletId": "empire",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://freshfiction.tv/wicked-for-good-review-a-bewitching-conclusion-to-a-subversive-showstopper-that-improves-on-the-stage-musical/",
-          "host": "freshfiction.tv",
-          "knownOutletId": "fresh-fiction",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://gizmodo.com/wicked-for-good-review-ariana-grande-cynthia-erivo-2000686161",
-          "host": "gizmodo.com",
-          "knownOutletId": "gizmodo",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.michigansthumb.com/entertainment/article/movie-review-sorry-my-pretty-wicked-for-21194677.php",
-          "host": "michigansthumb.com",
-          "knownOutletId": "huron-daily",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/films/reviews/wicked-for-good-review-sequel-b2866672.html",
-          "host": "the-independent.com",
-          "knownOutletId": "independent",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
-          "host": "indiewire.com",
-          "knownOutletId": "indiewire",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.inverse.com/wicked-for-good-review",
-          "host": "inverse.com",
-          "knownOutletId": "inverse",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mamasgeeky.com/2025/11/wicked-for-good-review.html",
-          "host": "mamasgeeky.com",
-          "knownOutletId": "mamas-geeky",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mashable.com/article/wicked-for-good-review",
-          "host": "mashable.com",
-          "knownOutletId": "mashable",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.moviefone.com/news/movie-review-wicked-for-good/",
-          "host": "moviefone.com",
-          "knownOutletId": "moviefone",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newsweek.com/entertainment/movies/wicked-for-good-shows-the-magnitude-of-ariana-grande-and-cynthia-erivos-talent-review-11066767",
-          "host": "newsweek.com",
-          "knownOutletId": "newsweek",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nexuspointnews.com/post/review-wicked-for-good",
-          "host": "nexuspointnews.com",
-          "knownOutletId": "nexus-point-news",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.radiotimes.com/movies/wicked-for-good-review/",
-          "host": "radiotimes.com",
-          "knownOutletId": "radio-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/wicked-for-good-review-ariana-grande-cynthia-erivo-1235464329/",
-          "host": "rollingstone.com",
-          "knownOutletId": "rolling-stone-au",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.sfchronicle.com/entertainment/article/wicked-for-good-review-21170489.php",
-          "host": "sfchronicle.com",
-          "knownOutletId": "san-francisco-chronicle",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.screendaily.com/reviews/wicked-for-good-review-cynthia-erivo-sparkles-but-musical-sequel-fails-to-hit-the-high-notes/5210962.article",
-          "host": "screendaily.com",
-          "knownOutletId": "screen-daily",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.scmp.com/lifestyle/entertainment/article/3333066/wicked-good-movie-review-ariana-grande-and-cynthia-erivo-dazzle-part-2",
-          "host": "scmp.com",
-          "knownOutletId": "scmp",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.showbiz411.com/2025/11/18/review-wicked-for-good-casts-a-spell-for-better-or-worse-as-two-part-blockbuster-comes-to-an-end-cynthia-erivo-steals-the-show",
-          "host": "showbiz411.com",
-          "knownOutletId": "showbiz411",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.slantmagazine.com/film/wicked-for-good-review-cynthia-erivo-ariana-grande-jonathan-bailey/",
-          "host": "slantmagazine.com",
-          "knownOutletId": "slantmagazine",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.soundspheremag.com/reviews/wicked-for-good-review-an-unforgettable-musical-experience-that-will-change-your-lives-for-good/",
-          "host": "soundspheremag.com",
-          "knownOutletId": "soundsphere-magazine",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://solzyatthemovies.com/2025/11/18/wicked-for-good/",
-          "host": "solzyatthemovies.com",
-          "knownOutletId": "solzy-at-the-movies",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thetimes.com/culture/film/article/wicked-for-good-review-give-cynthia-erivo-the-oscar-now-nhwjq3zf2",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.telegraph.co.uk/films/2025/11/18/wicked-for-good-review-second-part-fails-to-take-flight/",
-          "host": "telegraph.co.uk",
-          "knownOutletId": "sunday-telegraph",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-wicked-for-good-flies-to-epic-heights-with-cynthia-and-ariana-at-their-very-best_1812519/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.upi.com/Entertainment_News/Movies/2025/11/18/Wicked-For-Good-movie-review/5891763404911/",
-          "host": "upi.com",
-          "knownOutletId": "upi",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
             }
           ],
           "priorRun": true,
@@ -660548,20 +659784,46 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://variety.com/2025/film/reviews/wicked-for-good-review-1236581742/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
+          "url": "https://www.the-independent.com/arts-entertainment/films/reviews/wicked-for-good-review-sequel-b2866672.html",
+          "host": "the-independent.com",
+          "knownOutletId": "independent",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://deadline.com/2025/11/wicked-for-good-review-jon-chus-part-2-musical-adaptation-1236620980/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.slashfilm.com/2029647/wicked-for-good-review/",
+          "host": "slashfilm.com",
+          "knownOutletId": "slash-film",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
             }
           ],
           "priorRun": true,
@@ -660574,33 +659836,137 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://weliveentertainment.com/welivefilm/wicked-for-good-review-delivers-in-its-bubble/",
-          "host": "weliveentertainment.com",
-          "knownOutletId": "weliveentertainment",
+          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.yahoo.com/entertainment/movies/article/wicked-for-good-review-sequel-to-smash-hit-movie-musical-proves-that-the-2nd-half-of-the-play-was-always-bad-170035688.html",
-          "host": "yahoo.com",
-          "knownOutletId": "yahoo",
+          "url": "https://www.thewrap.com/wicked-for-good-review-cynthia-erivo-ariana-grande/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://rogerebert.com/reviews/wicked-2-for-good-film-review-2025",
+          "host": "rogerebert.com",
+          "knownOutletId": "roger-ebert",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mashable.com/article/wicked-for-good-review",
+          "host": "mashable.com",
+          "knownOutletId": "mashable",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.ign.com/articles/wicked-for-good-part-2-review-cynthia-erivo-ariana-grande",
+          "host": "ign.com",
+          "knownOutletId": "ign",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.empireonline.com/movies/reviews/wicked-for-good/",
+          "host": "empireonline.com",
+          "knownOutletId": "empire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
+          "host": "collider.com",
+          "knownOutletId": "collider",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
             }
           ],
           "priorRun": true,
@@ -660769,71 +660135,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://joysauce.com/jon-m-chus-wicked-for-good-is-a-major-step-down/",
-          "host": "joysauce.com",
-          "knownOutletId": "joysauce",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "joysauce--siddhant-adlakha.json",
-              "flag": "wrongShow",
-              "urlInDir": "https://joysauce.com/jon-m-chus-wicked-for-good-is-a-major-step-down/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongShow"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "ensemble-3-agree"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "reverify": false
-        },
-        {
-          "url": "https://mdtheatreguide.com/2025/12/theatre-review-wicked-at-the-hippodrome-2/",
-          "host": "mdtheatreguide.com",
-          "knownOutletId": "maryland-theatre-guide",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "maryland-theatre-guide--herb-merrick.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://mdtheatreguide.com/2025/12/theatre-review-wicked-at-the-hippodrome-2/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -660841,13 +660143,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 113,
+        "count": 290,
         "byReason": {
-          "non-review-host": 24,
-          "not-http-url": 6,
-          "aggregator-internal-nav": 65,
+          "not-http-url": 47,
           "aggregator-section-root": 4,
-          "production-database-listing": 12,
+          "aggregator-internal-nav": 212,
+          "non-review-host": 25,
           "non-stage-review": 2
         }
       },
@@ -660862,30 +660163,16 @@
       ],
       "priorRunArticles": [
         {
-          "url": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good",
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118",
           "publishDate": "2025-11-18"
         }
       ],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.avclub.com/wicked-for-good-review",
-          "host": "avclub.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://awardswatch.com/wicked-for-good-review-jon-m-chu-fails-to-cast-a-spell-with-bloated-fan-service-filled-finale-c/",
-          "host": "awardswatch.com",
+          "url": "https://variety.com/2025/film/reviews/wicked-for-good-review-1236581742/",
+          "host": "variety.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -660898,78 +660185,8 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.bostonglobe.com/2025/11/18/arts/wicked-for-good-cynthia-erivo/",
-          "host": "bostonglobe.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.cbr.com/wicked-for-good-review/",
-          "host": "cbr.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
-          "host": "collider.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://consequence.net/2025/11/wicked-for-good-review-cynthia-erivo/",
-          "host": "consequence.net",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thedailybeast.com/obsessed/wicked-for-good-review-give-ariana-grande-the-oscar-now/",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.denofgeek.com/movies/wicked-for-good-review-muddled-finale/",
-          "host": "denofgeek.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.empireonline.com/movies/reviews/wicked-for-good/",
-          "host": "empireonline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://freshfiction.tv/wicked-for-good-review-a-bewitching-conclusion-to-a-subversive-showstopper-that-improves-on-the-stage-musical/",
-          "host": "freshfiction.tv",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://gizmodo.com/wicked-for-good-review-ariana-grande-cynthia-erivo-2000686161",
-          "host": "gizmodo.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.michigansthumb.com/entertainment/article/movie-review-sorry-my-pretty-wicked-for-21194677.php",
-          "host": "michigansthumb.com",
+          "url": "https://www.usatoday.com/story/entertainment/movies/2025/11/18/wicked-for-good-movie-review/87258174007/",
+          "host": "usatoday.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -660982,162 +660199,15 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
-          "host": "indiewire.com",
+          "url": "https://deadline.com/2025/11/wicked-for-good-review-jon-chus-part-2-musical-adaptation-1236620980/",
+          "host": "deadline.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.inverse.com/wicked-for-good-review",
-          "host": "inverse.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
-          "host": "latimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://mamasgeeky.com/2025/11/wicked-for-good-review.html",
-          "host": "mamasgeeky.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://mashable.com/article/wicked-for-good-review",
-          "host": "mashable.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.moviefone.com/news/movie-review-wicked-for-good/",
-          "host": "moviefone.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newsweek.com/entertainment/movies/wicked-for-good-shows-the-magnitude-of-ariana-grande-and-cynthia-erivos-talent-review-11066767",
-          "host": "newsweek.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nexuspointnews.com/post/review-wicked-for-good",
-          "host": "nexuspointnews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.radiotimes.com/movies/wicked-for-good-review/",
-          "host": "radiotimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/wicked-for-good-review-ariana-grande-cynthia-erivo-1235464329/",
-          "host": "rollingstone.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.sfchronicle.com/entertainment/article/wicked-for-good-review-21170489.php",
-          "host": "sfchronicle.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.screendaily.com/reviews/wicked-for-good-review-cynthia-erivo-sparkles-but-musical-sequel-fails-to-hit-the-high-notes/5210962.article",
-          "host": "screendaily.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.scmp.com/lifestyle/entertainment/article/3333066/wicked-good-movie-review-ariana-grande-and-cynthia-erivo-dazzle-part-2",
-          "host": "scmp.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.showbiz411.com/2025/11/18/review-wicked-for-good-casts-a-spell-for-better-or-worse-as-two-part-blockbuster-comes-to-an-end-cynthia-erivo-steals-the-show",
-          "host": "showbiz411.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.slantmagazine.com/film/wicked-for-good-review-cynthia-erivo-ariana-grande-jonathan-bailey/",
-          "host": "slantmagazine.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.soundspheremag.com/reviews/wicked-for-good-review-an-unforgettable-musical-experience-that-will-change-your-lives-for-good/",
-          "host": "soundspheremag.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://solzyatthemovies.com/2025/11/18/wicked-for-good/",
-          "host": "solzyatthemovies.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thetimes.com/culture/film/article/wicked-for-good-review-give-cynthia-erivo-the-oscar-now-nhwjq3zf2",
-          "host": "thetimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.telegraph.co.uk/films/2025/11/18/wicked-for-good-review-second-part-fails-to-take-flight/",
-          "host": "telegraph.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-wicked-for-good-flies-to-epic-heights-with-cynthia-and-ariana-at-their-very-best_1812519/",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.upi.com/Entertainment_News/Movies/2025/11/18/Wicked-For-Good-movie-review/5891763404911/",
-          "host": "upi.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.usatoday.com/story/entertainment/movies/2025/11/18/wicked-for-good-movie-review/87258174007/",
-          "host": "usatoday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2025/film/reviews/wicked-for-good-review-1236581742/",
-          "host": "variety.com",
+          "url": "https://www.slashfilm.com/2029647/wicked-for-good-review/",
+          "host": "slashfilm.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -661150,21 +660220,107 @@
           "censusGateOn": true
         },
         {
-          "url": "https://weliveentertainment.com/welivefilm/wicked-for-good-review-delivers-in-its-bubble/",
-          "host": "weliveentertainment.com",
+          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
+          "host": "hollywoodreporter.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.yahoo.com/entertainment/movies/article/wicked-for-good-review-sequel-to-smash-hit-movie-musical-proves-that-the-2nd-half-of-the-play-was-always-bad-170035688.html",
-          "host": "yahoo.com",
+          "url": "https://www.thewrap.com/wicked-for-good-review-cynthia-erivo-ariana-grande/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://rogerebert.com/reviews/wicked-2-for-good-film-review-2025",
+          "host": "rogerebert.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mashable.com/article/wicked-for-good-review",
+          "host": "mashable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.ign.com/articles/wicked-for-good-part-2-review-cynthia-erivo-ariana-grande",
+          "host": "ign.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.empireonline.com/movies/reviews/wicked-for-good/",
+          "host": "empireonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
+          "host": "collider.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
+          "host": "latimes.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://www.bostonglobe.com/2026/09/25/arts/wicked-tour-review/",
+          "host": "bostonglobe.com",
+          "outletId": "boston-globe",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with boston-globe--don-aucoin.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2022-06-10\",\n  \"incomingPublishDate\": \"2026-09-25\",\n  \"diffDays\": 1568,\n  \"existingUrl\": \"https://www.bostonglobe.com/2022/06/10/arts/opera-house-wicked-still-casts-spell/\",\n  \"incomingUrl\": \"https://www.bostonglobe.com/2026/09/25/arts/wicked-tour-review/\"\n}\n\nManual remediation required: rename or clear the existing file."
+        },
+        {
+          "url": "https://omaha.com/entertainment/arts-and-theatre/review-wicked-cast-brings-broadway-level-show-to-omahas-orpheum-theater/article_9ce3a7ea-c7c8-11ec-81f6-cbcbc092ff91.html",
+          "host": "omaha.com",
+          "outletId": "omaha-world-herald",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
         {
           "url": "https://www.dailypress.com/entertainment/vp-db-wicked-review-20220920-x7w6yg4kxrgjdjroyfdg4ni2v4-story.html",
           "host": "dailypress.com",
@@ -661178,7 +660334,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=web.archive.org): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nArchive snapshot 20220928194714 holds no review body (0 chars extracted); refusing to write"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive fetch failed: All scraping methods failed"
         },
         {
           "url": "https://www.nola.com/entertainment_life/arts/touring-wicked-at-new-orleans-saegner-still-feels-fresh/article_49b5ace0-91a6-11ee-bd27-131a7d8975c2.html",
@@ -661194,39 +660350,10 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-        },
-        {
-          "url": "https://www.bostonglobe.com/2026/09/25/arts/wicked-tour-review/",
-          "host": "bostonglobe.com",
-          "outletId": "boston-globe",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with boston-globe--unknown.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://www.bostonglobe.com/2026/10/22/arts/wicker-olivia-colman-alexander-skarsgard/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": null,\n  \"incomingUrl\": \"https://www.bostonglobe.com/2026/09/25/arts/wicked-tour-review/\",\n  \"incomingPublishDate\": \"2026-09-25\"\n}\n\nManual remediation required: rename or clear the existing file."
-        },
-        {
-          "url": "https://omaha.com/entertainment/arts-and-theatre/review-wicked-cast-brings-broadway-level-show-to-omahas-orpheum-theater/article_9ce3a7ea-c7c8-11ec-81f6-cbcbc092ff91.html",
-          "host": "omaha.com",
-          "outletId": "omaha-world-herald",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -661257,13 +660384,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.nola.com/entertainment_life/arts/touring-wicked-at-new-orleans-saegner-still-feels-fresh/article_49b5ace0-91a6-11ee-bd27-131a7d8975c2.html"
-          },
-          {
-            "outletId": "maryland-theatre-guide",
-            "outlet": "maryland-theatre-guide",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://mdtheatreguide.com/2025/12/theatre-review-wicked-at-the-hippodrome-2/"
           }
         ],
         "suppressedMissing": [],
@@ -661467,6 +660587,12 @@
             "firstSeenAt": "2026-10-10T16:31:40.157Z"
           },
           {
+            "url": "https://mdtheatreguide.com/2025/12/theatre-review-wicked-at-the-hippodrome-2/",
+            "outletId": "mdtheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-10T16:31:40.157Z"
+          },
+          {
             "url": "https://www.bostonglobe.com/2026/09/25/arts/wicked-tour-review/",
             "outletId": "boston-globe",
             "state": "GAP",
@@ -661493,21 +660619,14 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-10-10T16:31:40.157Z"
-          },
-          {
-            "url": "https://mdtheatreguide.com/2025/12/theatre-review-wicked-at-the-hippodrome-2/",
-            "outletId": "maryland-theatre-guide",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-10T16:31:40.157Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 33,
+        "liveCount": 34,
         "candidateCount": 38
       },
-      "computedAt": "2026-12-21T15:17:47.052Z"
+      "computedAt": "2026-12-28T15:17:12.613Z"
     },
     {
       "showId": "wicked-west-end-2021",
@@ -667869,23 +666988,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T13:55:46.185Z",
+    "at": "2026-12-28T15:17:12.613Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "grief-camp-off-broadway-2025",
-      "a-christmas-carol-the-musical-off-broadway-2026",
-      "kevin-off-broadway-2026"
+      "madama-butterfly-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-conversation-off-broadway-2026",
-      "a-christmas-carol-off-broadway-2026"
+      "clue-tour-2025"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "grief-camp-off-broadway-2025",
-      "computedAt": "2026-12-14T13:38:10.260Z",
-      "ageHours": 336.1
+      "showId": "madama-butterfly-regional-2026",
+      "computedAt": "2026-12-14T14:45:41.130Z",
+      "ageHours": 336.4
     },
     "oldestDueRowAfterRun": null
   }
