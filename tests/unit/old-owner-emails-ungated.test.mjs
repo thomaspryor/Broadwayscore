@@ -366,8 +366,8 @@ test('traffic gate: a late cron after a replacement never sends the week twice',
     assert.equal(r.status, 0, r.stderr);
     return fs.readFileSync(out, 'utf8').trim();
   };
-  const replacement = { id: 2, status: 'completed', event: 'workflow_dispatch', display_title: 'Analyze Traffic Sources (replacement)' };
-  const manual = { id: 3, status: 'completed', event: 'workflow_dispatch', display_title: 'Analyze Traffic Sources' };
+  const replacement = { id: 2, status: 'completed', event: 'workflow_dispatch', display_title: 'Analyze Traffic Sources' };
+  const manual = { id: 3, status: 'completed', event: 'workflow_dispatch', display_title: 'Analyze Traffic Sources (manual)' };
   const cron = { id: 4, status: 'completed', event: 'schedule', display_title: 'Analyze Traffic Sources' };
   const self = { ...cron, id: 1, status: 'in_progress' };
   assert.equal(gate('schedule', '', [self, replacement], true), 'skip=true', 'late cron after a replacement that sent');
@@ -376,5 +376,5 @@ test('traffic gate: a late cron after a replacement never sends the week twice',
   assert.equal(gate('workflow_dispatch', 'true', [self, cron], true), 'skip=true', 'replacement after a cron that sent');
   assert.equal(gate('workflow_dispatch', 'true', [self, manual], true), 'skip=false', 'a preview or manual run never counts');
   assert.equal(gate('workflow_dispatch', 'false', [self, cron], true), 'skip=false', 'a manual run always goes');
-  assert.match(read('analyze-traffic-sources.yml'), /^run-name:.*inputs\.redispatched == 'true' && 'Analyze Traffic Sources \(replacement\)'/m);
+  assert.match(read('analyze-traffic-sources.yml'), /^run-name: .*github\.event_name == 'schedule' \|\| inputs\.redispatched == 'true'\) && 'Analyze Traffic Sources' \|\| 'Analyze Traffic Sources \(manual\)'/m);
 });

@@ -1,5 +1,8 @@
 name: Analyze Traffic Sources
-run-name: ${{ inputs.redispatched == 'true' && 'Analyze Traffic Sources (replacement)' || 'Analyze Traffic Sources' }} # the gate job reads this title
+# Only the weekly run and its replacement carry this title: the gate job and cron-redispatch both go by it, so a
+# preview never counts as the week's run.
+# redispatch-run-title: Analyze Traffic Sources
+run-name: ${{ (github.event_name == 'schedule' || inputs.redispatched == 'true') && 'Analyze Traffic Sources' || 'Analyze Traffic Sources (manual)' }}
 
 # Weekly traffic-source comparison across GA4 and PostHog with spike detection
 # (BRO-3419). PostHog/GA4 credentials exist only as repo secrets, so this runs
@@ -17,7 +20,7 @@ run-name: ${{ inputs.redispatched == 'true' && 'Analyze Traffic Sources (replace
 # watch (BRO-9031, its own advisory job). The email is its own job so a slow
 # competitor check never delays the PostHog queries or the history save.
 # GitHub starts this 7 to 14h late (9 of 10 Mondays to 2026-12-21), so cron-redispatch starts it instead (BRO-9749).
-# redispatch-when-late: 30 9 * * 1 by 1h
+# redispatch-when-late: 30 9 * * 1 by 0.5h
 on:
   schedule:
     - cron: '30 9 * * 1'  # Monday 09:30 UTC
@@ -79,7 +82,7 @@ jobs:
             repo="${{ github.repository }}"
             since=$(date -u -d '5 days ago' +%Y-%m-%dT%H:%M:%SZ)
             ids=$(gh api "repos/$repo/actions/workflows/analyze-traffic-sources.yml/runs?created=>=${since}&per_page=100" \
-              --jq ".workflow_runs[] | select(.id != ${{ github.run_id }} and (.event == \"schedule\" or .display_title == \"Analyze Traffic Sources (replacement)\")) | \"\(.id) \(.status)\"" || true)
+              --jq ".workflow_runs[] | select(.id != ${{ github.run_id }} and .display_title == \"Analyze Traffic Sources\") | \"\(.id) \(.status)\"" || true)
             while read -r id status; do
               [ -z "$id" ] && continue
               if [ "$status" != "completed" ]; then skip=true; break; fi

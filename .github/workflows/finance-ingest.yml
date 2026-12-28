@@ -1,4 +1,7 @@
 name: Daily Gmail Ingest
+# A manual run sends no cost email, so cron-redispatch must not take it for the daily one.
+# redispatch-run-title: Daily Gmail Ingest
+run-name: ${{ (github.event_name == 'schedule' || inputs.redispatched == 'true') && 'Daily Gmail Ingest' || 'Daily Gmail Ingest (manual)' }}
 
 # Two independent jobs that both read the owner's Gmail with the same
 # read-only OAuth credentials, on the same daily schedule:
@@ -28,7 +31,7 @@ name: Daily Gmail Ingest
 # with OAuth, no page scraping, no SCRAPINGBEE/BRIGHTDATA.
 
 # GitHub starts this about 6h late; the owner's Monday cost email goes from it (BRO-9749).
-# redispatch-when-late: 17 11 * * * by 1h
+# redispatch-when-late: 17 11 * * * by 0.5h
 on:
   schedule:
     - cron: '17 11 * * *' # daily, offset from top-of-hour cron congestion
