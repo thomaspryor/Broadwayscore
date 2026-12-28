@@ -71,6 +71,7 @@ permissions:
 # update-cast-changes.yml incident (Notion 3a5637c5-416f-812a). Queued, not
 # cancelled, so neither run's scrape is lost.
 concurrency:
+  # shows-json-writer-exempt: a 2-minute job that only touches the olivier-winner tag on a few running shows, and the next run recomputes it; as a member it would evict a sibling's single pending run daily in April and May (BRO-10106)
   group: update-precursor-awards
   cancel-in-progress: false
 
