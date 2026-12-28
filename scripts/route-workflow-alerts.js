@@ -132,8 +132,8 @@ function buildAlert(kind, env = {}, readFile = (f) => fs.readFileSync(f, 'utf8')
       return {
         ...base,
         title: 'UGC tests are red on main',
-        description: 'test-ugc.yml failed on a main push (tests/e2e UGC functional or visual-baseline specs). Download the ugc-test-report artifact: if *-diff.png shows an intended UI change, regenerate the Linux baselines (workflow_dispatch update_snapshots); if it is a real regression, fix the UI.' + runLine,
-        hint: 'Check the ugc-test-report artifact diffs first.',
+        description: 'test-ugc.yml failed on a main push (tests/e2e UGC functional or visual-baseline specs). Download the ugc-test-report artifact: if *-diff.png shows an intended UI change, regenerate the Linux baselines (workflow_dispatch update_snapshots); if it is a real regression, fix the UI. If the job "UGC Signed-in Save Tests" is the red one, its log and the ugc-signed-in-test-report artifact name the failing spec: work out whether the page or the spec is wrong; new baselines do not apply.' + runLine,
+        hint: 'See which job is red first: baselines fix only the visual one.',
         disposition: 'auto',
         cardAction: 'Investigate',
         dispatchAtFiling: true,

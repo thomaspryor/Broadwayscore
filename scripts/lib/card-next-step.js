@@ -60,6 +60,22 @@ function pickerSkip(issue, t) {
   return pick.skipReason(issue, t, { tier }) || pick.historySkipReason(issue, nodesOf(issue), t, { cloudLane: true });
 }
 
+/**
+ * PURE. When the card's own date last let someone take it (ms), or null: its newest RECHECK-AFTER, plus the
+ * two days the nightly recheck gets first on a paused card, or its NOT-BEFORE. A wait starts then, however long
+ * ago the card was last written on: BRO-7471 and BRO-7472 were called stuck half an hour after their release.
+ */
+function releasedMs(issue, nowMs) {
+  const pick = require('./cloud-worker-pick.js');
+  const newestFirst = nodesOf(issue).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).map((c) => c.body);
+  const stamp = [...newestFirst, issue.description].map((t) => require('./recheck-stamp.js').parseRecheckAfter(t)).find((d) => d != null);
+  const releases = [
+    stamp == null ? null : stamp + (pick.isPausedBacklog(issue) ? pick.RECHECK_DUE_GRACE_MS : 0),
+    require('./card-not-before.js').parseNotBeforeMs(issue.description),
+  ].filter((d) => d != null && d <= nowMs);
+  return releases.length ? Math.max(...releases) : null;
+}
+
 /** PURE. A card a job keeps data on (the Codex login, run logs): its title or park line says never to close it. */
 function isStorageCard(issue) {
   const hd = require('./headless-dispatchability.js');
@@ -83,12 +99,13 @@ function nextStep(issue, { category, nowMs, recurrence = null, grace = true }) {
   if (/^\s*NO-RECLAIM\s*:/im.test(issue.description || '') && quiet < MAC_WAIT_MAX_MS) return { by: 'session', why: 'a project thread holds it' };
   if (stateType === 'started') return quiet < STARTED_QUIET_MS ? { by: 'session', why: 'a session is on it, or the reclaim sweep takes it back' } : none('started, then quiet');
   if (recurrence && require('./recurrence-classes.js').rootCauseRouteReason(issue, recurrence, nowMs)) return { by: 'root-cause', why: 'waits for its root-cause card' };
+  const waited = Math.min(quiet, nowMs - (releasedMs(issue, nowMs) ?? -Infinity));
   const settling = grace && (nowMs - Date.parse(issue.createdAt) < SETTLE_MS || quiet < SETTLE_MS);
 
   if (require('./mac-only-marker.js').isMacOnlyCard(issue)) {
     const { macOnlyRefusalReason } = require('./linear-drain-parked.js');
     const refusal = macOnlyRefusalReason({ ...issue, state: { ...issue.state, type: 'unstarted' } }, nowMs + HORIZON_MS)
-      || (stateType !== 'unstarted' ? 'the Mac job reads Todo only' : quiet >= MAC_WAIT_MAX_MS ? 'the Mac job has not taken it' : null);
+      || (stateType !== 'unstarted' ? 'the Mac job reads Todo only' : waited >= MAC_WAIT_MAX_MS ? 'the Mac job has not taken it' : null);
     if (!refusal) return { by: 'mac', why: 'in line for the Mac' };
     return settling ? { by: 'mac', why: `settling: ${refusal}` } : none(`mac: ${refusal}`);
   }
@@ -100,7 +117,7 @@ function nextStep(issue, { category, nowMs, recurrence = null, grace = true }) {
   if (skip === 'not-before') return { by: 'date', why: 'waits for its NOT-BEFORE time' };
   if (!skip) {
     // Still in a cooldown today: its wait only starts when that ends.
-    return quiet < PICK_WAIT_MAX_MS || (grace && pickerSkip(issue, nowMs)) ? { by: 'worker', why: 'a worker takes it' } : none('ready, but no worker has picked it');
+    return waited < PICK_WAIT_MAX_MS || (grace && pickerSkip(issue, nowMs)) ? { by: 'worker', why: 'a worker takes it' } : none('ready, but no worker has picked it');
   }
   return settling ? { by: 'worker', why: `settling: ${skip}` } : none(skip);
 }

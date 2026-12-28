@@ -81,6 +81,21 @@ test('a Todo card with a RECHECK-AFTER date ahead waits for its date', () => {
   assert.equal(s.by, 'date', JSON.stringify(s));
 });
 
+test('a card its date has just released gets the full wait before it is called stuck', () => {
+  const PAUSED = { name: 'Paused', type: 'backlog' };
+  const dated = (date) => ({ state: PAUSED, comments: { nodes: [c(`**Session report (paused)**\nRECHECK-AFTER: ${date}`, 19)] } });
+  for (const grace of [true, false]) {
+    assert.equal(step(dated('2026-12-24'), 'dated-past', { grace }).by, 'worker', `released today, grace ${grace}`);
+    assert.equal(step(dated('2026-12-10'), 'dated-past', { grace }).by, null, `released two weeks ago, grace ${grace}`);
+    assert.equal(step({ description: `NOT-BEFORE: 2026-12-25\n${VERIFY}` }, 'ready', { grace }).by, 'worker', `NOT-BEFORE passed yesterday, grace ${grace}`);
+    assert.equal(step({ description: `RECHECK-AFTER: 2026-12-25\n${VERIFY}` }, 'ready', { grace }).by, 'worker', `a Todo card's date in its description, grace ${grace}`);
+    assert.equal(step({ description: `RECHECK-AFTER: 2026-12-10\n${VERIFY}` }, 'ready', { grace }).by, null, `the same, two weeks ago, grace ${grace}`);
+    const mac = (day) => ({ description: `MAC-ONLY: needs the installed launchd plists\nNOT-BEFORE: ${day}\n${VERIFY}` });
+    assert.equal(step(mac('2026-12-25'), 'mac-lane', { grace }).by, 'mac', `Mac card released yesterday, grace ${grace}`);
+    assert.equal(step(mac('2026-12-08'), 'mac-lane', { grace }).by, null, `Mac card released 18 days ago, grace ${grace}`);
+  }
+});
+
 test('strandedCards: longest quiet first', () => {
   const issues = [card({ identifier: 'BRO-1', priority: 0, comments: { nodes: [c('x', 4)] } }), card({ identifier: 'BRO-2', priority: 0 }), card({ identifier: 'BRO-3', comments: { nodes: [c('x', 3)] } })];
   const report = { cards: issues.map((i) => ({ identifier: i.identifier, category: 'other' })) };

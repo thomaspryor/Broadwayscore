@@ -90,6 +90,8 @@ test.describe('lazy rating editor guards (phone)', () => {
     });
     // Phones rate from the tap-to-rate star row (first rating) or the button.
     const star = page.getByRole('button', { name: '4 stars' }).first();
+    // isVisible() does not wait: asked before either was drawn it said no, then waited for a button that never came.
+    await expect.poll(async () => (await star.isVisible()) || (await rateButton(page).isVisible()), { timeout: 15000 }).toBe(true);
     if (await star.isVisible()) await star.tap(); else await rateButton(page).tap();
 
     const sheet = page.getByTestId('rating-editor-skeleton-sheet');
