@@ -21,7 +21,7 @@ const SHOW_CATEGORY = /^Outstanding (?:Play|Musical|Revival|Solo Show|Ensemble|A
 
 const text = (html) => html
   .replace(/<[^>]+>/g, '')
-  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&#(\d+);/g, (_, d) => { const n = Number(d); return n <= 0x10ffff ? String.fromCodePoint(n) : ''; })
   .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
   .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
   .replace(/\s+/g, ' ').trim();

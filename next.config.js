@@ -107,6 +107,8 @@ const nextConfig = {
       'src/lib/dev-show-states/**',
       'data/audit/**',
       'data/review-texts/**',
+      // Award source lists: read by scripts only, never by a page (BRO-10106).
+      'data/precursors/**',
       // ~2400 cast files (~300MB total). Tony pages now consume cast data
       // via data/actor-slugs.json (generated at prebuild). If any code path
       // re-introduces a dynamic data/cast/${showId}.json read, NFT will try
