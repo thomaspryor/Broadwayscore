@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-28T02:38:04.647Z",
+    "generatedAt": "2026-12-28T02:43:44.819Z",
     "totalFlagged": 33,
     "reasons": {
       "originalScore-llm-conflict": 9,
-      "aggregator-thumb-contradicts-llm": 5,
-      "venue-url-mismatch": 13,
+      "aggregator-thumb-contradicts-llm": 6,
+      "venue-url-mismatch": 12,
       "possible-tour-fulltext": 4,
       "borderline-rave": 1,
       "aggregatorStars-excerpt-mismatch": 1
@@ -39,6 +39,20 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-28T02:28:33.000Z"
+    },
+    {
+      "showId": "after-miss-julie-2009",
+      "outletId": "ew",
+      "criticName": "Jeff Labrecque",
+      "reason": "aggregator-thumb-contradicts-llm",
+      "detail": "llm-v6 verdict 64 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
+      "llmScore": 64,
+      "llmBucket": "Mixed",
+      "llmConfidence": "low",
+      "dtliThumb": "Down",
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T02:42:35.213Z"
     },
     {
       "showId": "all-of-us-west-end-2022",
@@ -167,20 +181,6 @@
       "flaggedAt": "2026-12-28T02:31:15.584Z"
     },
     {
-      "showId": "mary-stuart-west-end-2018",
-      "outletId": "a-younger-theatre",
-      "criticName": "Fred Maynard",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Almeida Theatre but show venue is Duke of York's Theatre",
-      "llmScore": null,
-      "llmBucket": null,
-      "llmConfidence": null,
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-28T02:32:38.953Z"
-    },
-    {
       "showId": "measure-for-measure-off-west-end-2021",
       "outletId": "thestage",
       "criticName": "Natasha Tripney",
@@ -192,7 +192,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T02:32:42.900Z"
+      "flaggedAt": "2026-12-28T02:42:56.204Z"
     },
     {
       "showId": "metamorphosis-off-west-end-2024",
@@ -206,7 +206,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T02:32:46.736Z"
+      "flaggedAt": "2026-12-28T02:42:57.802Z"
     },
     {
       "showId": "noises-off-off-west-end-2019",
@@ -220,7 +220,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T02:33:12.891Z"
+      "flaggedAt": "2026-12-28T02:43:00.570Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -234,7 +234,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T02:33:13.375Z"
+      "flaggedAt": "2026-12-28T02:43:00.849Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -374,7 +374,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T02:34:52.118Z"
+      "flaggedAt": "2026-12-28T02:43:15.138Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -430,7 +430,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T02:36:14.176Z"
+      "flaggedAt": "2026-12-28T02:43:23.186Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -444,7 +444,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T02:36:15.635Z"
+      "flaggedAt": "2026-12-28T02:43:23.681Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
