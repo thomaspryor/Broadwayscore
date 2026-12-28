@@ -971,5 +971,36 @@
       }
     ],
     "queuedAt": "2026-12-28T23:46:00.361Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10175-review-files-before-staging",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10175-review-files-before-staging",
+    "description": "land.yml did not land land/bro-10175-review-files-before-staging: the unit-tests-node gate went red at cfcab33417. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52408550633",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10175-review-files-before-staging"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "cfcab3341739f2c5beb71d70ef2031fb17d66be0"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52408550633"
+      }
+    ],
+    "queuedAt": "2026-12-28T23:55:31.827Z"
   }
 ]
