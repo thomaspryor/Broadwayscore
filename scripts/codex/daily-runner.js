@@ -100,6 +100,7 @@ const linear = require(path.join(ROOT, 'scripts/lib/linear-client.js'));
 const { verifyCommand } = require(path.join(ROOT, 'scripts/lib/linear-drain-parked.js'));
 const { makeVerifyCmdEvidence } = require(path.join(ROOT, 'scripts/lib/linear-cmd-execution.js'));
 const { isFlapRefusal } = require(path.join(ROOT, 'scripts/lib/alert-flap-close.js'));
+const { followUpsLine } = require(path.join(ROOT, 'scripts/lib/follow-ups-line.js')); // BRO-9330
 const R = require(path.join(ROOT, 'scripts/lib/codex-runner.js'));
 const UH = require(path.join(ROOT, 'scripts/lib/codex-ui-hold.js'));
 const AH = require(path.join(ROOT, 'scripts/lib/codex-automation-hold.js'));
@@ -1115,6 +1116,8 @@ const DEFER_HEADING = '## Codex runner: landing did not finish (data-fix apply d
 async function settleLanded(id, stats, { partial, remaining = [], body, countRefusal = false }) {
   let planApplied = false;
   let appliedFiles = null;
+  const followUpCards = []; // BRO-10145: named in the FOLLOW-UPS line the Done gate asks for
+  let unfiled = 0;
   // BRO-6175: a data-fix plan this card landed is applied before the card closes. Every path that settles a
   // landing comes through here, so a recovered or reconciled landing cannot reach Done unapplied.
   // With the kill switch on, a pending plan still bounces the card (never Done unapplied), it is just not dispatched.
@@ -1152,6 +1155,7 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
         const ref = R.filedCardId(made && made.out);
         if (made && made.code === 0 && ref) {
           log(`${id}: owner steps split to ${ref}`);
+          followUpCards.push(ref);
           filed.push(`${ref} (filed as a ${plan.args.includes('--mac-only') ? 'Mac-lane card' : 'parked card'}) carries:\n${plan.items.map((x) => `- ${x}`).join('\n')}`);
         } else kept.push(...plan.items);
       }
@@ -1169,6 +1173,7 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
       const dropped = [...t.applied.map((x) => `- done (plan applied): ${x}`), ...t.optional.map((x) => `- optional, not blocking: ${x}`)];
       body = `${body}\n\n### Not blocking this card\n${dropped.join('\n')}`;
       remaining = t.open;
+      unfiled = t.optional.length;
       partial = remaining.length > 0;
     }
   }
@@ -1188,7 +1193,7 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
     if (r.code === 0) stats.landedPartial.push(id);
     return r.code === 0;
   }
-  const done = await moveCard(id, 'Done', `## Codex runner: landed\n\n${body}`);
+  const done = await moveCard(id, 'Done', `## Codex runner: landed\n\n${body}${followUpsLine({ cards: followUpCards, unfiled })}`);
   if (done.code === 0) { stats.landed.push(id); return true; }
   if (done.code !== 5) return false;
   if (isFlapRefusal(done.out)) {
@@ -1215,14 +1220,16 @@ async function pauseForFlap(id, refusal, body) {
   return parked;
 }
 
-/** Comments + startedAt of a card, to tell whether its pending landing is partial. */
+/** Comments + startedAt of a card, to tell whether its pending landing is partial; null when Linear could not be read. */
 async function partialLanding(id, startedAtMs) {
   let sinceMs = startedAtMs;
   if (!Number.isFinite(sinceMs)) {
     try { const i = (await linear.graphql('query($id: String!) { issue(id: $id) { startedAt } }', { id })).issue; sinceMs = i && i.startedAt ? Date.parse(i.startedAt) : NaN; } catch { /* unknown */ }
   }
-  const comments = (await linear.listIssueComments([id]).catch(() => new Map())).get(id) || [];
-  return R.landingIsPartial(comments, sinceMs);
+  const byCard = await linear.listIssueComments([id]).catch(() => null);
+  // Unknown is not "whole": closing here would drop the open items of a partial fix (BRO-10145).
+  if (!byCard) { log(`${id}: could not read its comments; left as it is for the next run`); return null; }
+  return R.landingIsPartial(byCard.get(id) || [], sinceMs);
 }
 
 async function finishLanding(entry, stats) {
@@ -1593,7 +1600,7 @@ async function workCard(pick, stats, inFlight) {
       }
     }
     if (step === 'close-already-fixed') {
-      const r = await moveCard(id, 'Done', `## Codex runner: already fixed on main, no code change\n\nThe independent check confirmed nothing was needed.\n\n${summary}`);
+      const r = await moveCard(id, 'Done', `## Codex runner: already fixed on main, no code change\n\nThe independent check confirmed nothing was needed.\n\n${summary}${followUpsLine()}`);
       if (r.code === 0) { stats.alreadyFixed.push(id); handedBack = true; disposed = true; return 'done'; }
       if (r.code === 5 && isFlapRefusal(r.out)) {
         const w = await pauseForFlap(id, r.out, `## Codex runner: already fixed on main, waiting on a quiet window\n\n${summary}`);
@@ -2081,7 +2088,9 @@ async function reconcileLanded(stats, { onlyDeferred = false } = {}) {
     // A deferred data-fix apply is for a runner that can dispatch; a cloud slot re-reading it would only defer again.
     const deferred = notes[0].body.startsWith(DEFER_HEADING);
     if (DF.reconcileSkips({ deferred, onlyDeferred, canDispatch: DF.canReconcileDeferred() })) continue;
-    await settleLanded(id, stats, { partial: await partialLanding(id, NaN), body: 'The runner\'s commit for this card is on main; an earlier run stopped waiting before the landing finished.' });
+    const partial = await partialLanding(id, NaN);
+    if (partial === null) continue;
+    await settleLanded(id, stats, { partial, body: 'The runner\'s commit for this card is on main; an earlier run stopped waiting before the landing finished.' });
   }
 }
 
@@ -2110,7 +2119,9 @@ async function recoverOrphans(stats) {
     let handled = true;
     const startedAtMs = issue && issue.startedAt ? Date.parse(issue.startedAt) : NaN;
     if (action === 'done') {
-      handled = await settleLanded(id, stats, { partial: await partialLanding(id, startedAtMs), body: 'An earlier run stopped before closing this card; its commit is on main.' });
+      const partial = await partialLanding(id, startedAtMs);
+      if (partial === null) continue;
+      handled = await settleLanded(id, stats, { partial, body: 'An earlier run stopped before closing this card; its commit is on main.' });
     } else if (action === 'park') {
       const partial = await partialLanding(id, startedAtMs);
       handled = (await linearBrain(['update', id, '--comment', `## Codex runner: landing did not finish (an earlier run stopped)\n\nThe land ref \`${ref}\` is left for the cloud worker's resume step.${partial ? `\n\n${R.PARTIAL_MARKER}` : ''}`])).code === 0;

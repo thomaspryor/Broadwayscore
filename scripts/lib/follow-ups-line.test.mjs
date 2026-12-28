@@ -42,11 +42,23 @@ test('prose and quoted templates do not count', () => {
 test('automated closers carry a passing line', async () => {
   const { AUTOMATED_CLOSE_LINE } = require('./follow-ups-line.js');
   assert.equal(evaluateFollowUps({ commentText: 'Closed by sweep.' + AUTOMATED_CLOSE_LINE }, after).ok, true);
-  const fs = await import('node:fs');
-  for (const f of ['../close-stuck-verified-cards.js', '../sweep-recovered-alert-cards.js', './plan-refusal-escalation.js', './recheck-autoclose.js']) {
-    const src = fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-    for (const line of src.split('\n').filter((l) => /'--state', 'Done', '--comment'/.test(l))) assert.match(line, /AUTO_FU/, `${f}: ${line.trim()}`);
+  // BRO-10145: this was a list of four files, so two more closers (the Codex runner, the zombie sweep) were refused
+  // on every close for a week. Every script is read now; a close whose state is a variable counts when the file names 'Done'.
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const dir = new URL('../', import.meta.url).pathname;
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js') && !/\.test\.|(?:^|\/)(?:node_modules|tests)\//.test(f));
+  const HAS = /AUTO_FU|AUTOMATED_CLOSE_LINE|followUpsLine\(/;
+  const bad = []; const closers = new Set();
+  for (const f of files) {
+    const src = readFileSync(dir + f, 'utf8');
+    for (const line of src.split('\n').filter((l) => !/^\s*(?:\/\/|\*)/.test(l) && /'--state', 'Done'|\bmoveCard\([^,]+, 'Done'/.test(l))) {
+      closers.add(f);
+      if (!HAS.test(line)) bad.push(`${f}: ${line.trim().slice(0, 160)}`);
+    }
+    if (/'--state', state\b/.test(src) && /state = [^;\n]*'Done'/.test(src)) { closers.add(f); if (!HAS.test(src)) bad.push(`${f}: closes to Done with no FOLLOW-UPS line`); }
   }
+  assert.deepEqual(bad, []);
+  for (const f of ['codex/daily-runner.js', 'lib/linear-started-zombie-sweep-verify.js', 'close-stuck-verified-cards.js']) assert.ok(closers.has(f), `${f} not seen as a closer`);
 });
 
 test('a line in a past comment or the description counts; this call wins', () => {
