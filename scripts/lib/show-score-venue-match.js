@@ -9,6 +9,10 @@
  */
 const { venuesMatch } = require('./deduplication');
 const { foldDiacritics } = require('./title-match');
+const { findTheater } = require('./broadway-theaters');
+const { isBroadwayCategory } = require('./venue-classification');
+
+const decode = (v) => String(v || '').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
 
 const compact = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/&#0?39;|[’‘]/g, "'").replace(/[^a-z0-9]/g, '');
 
@@ -23,4 +27,32 @@ function pageVenueMatches(pageVenue, showVenue) {
   return compact(lead) === want || venuesMatch(lead.trim(), showVenue);
 }
 
-module.exports = { pageVenueMatches };
+/**
+ * BRO-10153: pageVenueMatches, plus renamed Broadway houses (Plymouth = Gerald
+ * Schoenfeld, Cort = James Earl Jones). Broadway shows only: some old names are
+ * another market's current house (National Theatre).
+ */
+function sameHouse(pageVenue, show) {
+  if (!show) return false;
+  if (pageVenueMatches(pageVenue, show.venue)) return true;
+  if (!isBroadwayCategory(show)) return false;
+  const page = findTheater(decode(pageVenue));
+  const own = findTheater(decode(show.venue));
+  // By address too: the Brooks Atkinson and the Lena Horne are one house listed twice.
+  return !!page && !!own && (page.key === own.key || (!!page.address && page.address === own.address));
+}
+
+/**
+ * BRO-10153: why a Show Score page can't be trusted for a show that closed
+ * before Show Score existed, or null. Nobody reviewed such a show while it ran,
+ * so its page often carries no review dates and checkPageProductionWindow has
+ * nothing to judge; the venue the page names is the evidence left. PURE.
+ */
+function preEraVenueConflict(html, show) {
+  const m = String(html || '').match(/<survey-review-modal\b[^>]*?\bvenue-name=(?:'([^']*)'|"([^"]*)")/i);
+  const pageVenue = m ? (m[1] !== undefined ? m[1] : m[2]) : '';
+  if (!pageVenue) return 'page names no venue to confirm the production by';
+  return sameHouse(pageVenue, show) ? null : `page names ${pageVenue}, this production played ${(show && show.venue) || 'an unknown venue'}`;
+}
+
+module.exports = { pageVenueMatches, sameHouse, preEraVenueConflict };

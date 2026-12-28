@@ -22,8 +22,8 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
-const { pickGapRetries, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
-const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
+const { closedBeforeShowScore, pickGapRetries, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
+const { showScoreSearchUrl, isSearchResultsPage, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
 const { servesUkPageForUsShow, allowsUkShowScorePage, isUkPageForShow, pageRatingOf, storedRatingMatchesPage } = require('./lib/show-score-canonical');
@@ -37,6 +37,7 @@ const { validatePageMatchesShow } = require('./lib/page-validator');
 const { checkShowScorePage, headFallback, showScoreValidationTitle, jsonLdShowName } = require('./lib/show-score-page-check');
 const { isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
 const { extractAudienceData } = require('./lib/show-score-audience-data');
+const { preEraVenueConflict } = require('./lib/show-score-venue-match');
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
 const { removeWrongProductionShowScore } = require('./lib/show-score-wrong-production');
 const { isLondonMarket } = require('./lib/venue-classification');
@@ -162,6 +163,12 @@ let deadUrlRediscoveriesLeft = 3;
 const DISCOVERY_COOLDOWN_MS = shardMode ? 0 : 7 * 24 * 60 * 60 * 1000;
 // BRO-9165: closed shows the plain weekly run also tries to discover (see main()).
 const closedBackfillIds = new Set();
+// BRO-10153: the part of closedBackfillIds that closed before Show Score existed. Most have no
+// page, so only Show Score's own search is tried for them.
+const legacyBackfillIds = new Set();
+// Set when Show Score's search was blocked or down for the current show, so the miss is not
+// recorded: a pre-era show is only looked up twice a year.
+let searchUnavailable = false;
 // Slug guesses for a backfill show after search: each miss is a paid fetch, and
 // search already covers retitled pages, so only the likeliest few are tried.
 const BACKFILL_SLUG_GUESSES = 3;
@@ -438,11 +445,13 @@ async function searchShowScoreCandidates(show) {
       // A results page with no show tiles at all is a blocked or changed page, not "no match":
       // say so, or discovery quietly falls back to slug guessing (BRO-9165 backfill, run 2).
       if (!/show__poster-wrapper/.test((r && r.content) || '')) console.log(`  ⚠️ Search "${term}" returned no result tiles (blocked or markup changed?)`);
+      if (!isSearchResultsPage(r && r.content)) searchUnavailable = true;
       const hits = extractSearchCandidates(r && r.content, show).filter(u => !found.includes(u));
       if (hits.length > 0) console.log(`  Search "${term}" found: ${hits.join(', ')}`);
       found.push(...hits);
       if (found.length >= MAX_SEARCH_CANDIDATES) break;
     } catch (e) {
+      searchUnavailable = true;
       console.log(`  ⚠️ Search "${term}" failed: ${e.message}`);
     }
   }
@@ -453,6 +462,7 @@ async function searchShowScoreCandidates(show) {
  * Discover Show Score URL for a show by trying candidate patterns
  */
 async function discoverShowScoreUrl(show) {
+  searchUnavailable = false;
   // BRO-4876: tours have no Show Score page; guessing finds the parent's.
   if (!canDiscoverShowScoreUrl(show)) return null;
   // For older productions, only discover if the newest already has a URL
@@ -477,7 +487,8 @@ async function discoverShowScoreUrl(show) {
   // free direct fetch; its hits get the same page checks below.
   const searchCandidates = await searchShowScoreCandidates(show);
   const slugGuesses = generateCandidateUrls(show);
-  const candidates = [...new Set([...searchCandidates, ...(closedBackfillIds.has(show.id) ? slugGuesses.slice(0, BACKFILL_SLUG_GUESSES) : slugGuesses)])];
+  const guessLimit = legacyBackfillIds.has(show.id) ? 0 : closedBackfillIds.has(show.id) ? BACKFILL_SLUG_GUESSES : slugGuesses.length;
+  const candidates = [...new Set([...searchCandidates, ...slugGuesses.slice(0, guessLimit)])];
   if (verbose) console.log(`  Trying ${candidates.length} URL patterns (${searchCandidates.length} from search)...`);
 
   for (const url of candidates) {
@@ -530,10 +541,16 @@ async function discoverShowScoreUrl(show) {
           noteProductionMismatch(show.id, url);
           continue;
         }
+        const venueConflict = closedBeforeShowScore(show) ? preEraVenueConflict(html, show) : null;
+        if (venueConflict) {
+          console.log(`  ✗ ${url} skipped: ${venueConflict}`);
+          continue;
+        }
         console.log(`  ✓ Discovered: ${url}`);
         return url;
       }
     } catch (error) {
+      searchUnavailable = true; // The right page may just not have loaded.
       if (verbose) console.log(`    ${error.message}`);
     }
     await sleep(2000); // Rate limit between discovery attempts
@@ -815,6 +832,17 @@ async function processShow(show, { rediscovered = false } = {}) {
       return null;
     }
 
+    // BRO-10153: a pre-Show-Score show with a URL but no score is often mapped to a later production
+    // (Ghost 2012 to a New Wimbledon tour). It has no rating to lose, so a wrong venue drops the URL.
+    const stored = audienceBuzz.shows && audienceBuzz.shows[show.id] && audienceBuzz.shows[show.id].sources;
+    const venueConflict = closedBeforeShowScore(show) && !(stored && stored.showScore) ? preEraVenueConflict(html, show) : null;
+    if (venueConflict) {
+      console.log(`  SKIP: ${venueConflict}; removing cached URL for ${show.id}`);
+      if (urlData.shows) delete urlData.shows[show.id];
+      if (!dryRun) saveUrlCache();
+      return null;
+    }
+
     const data = extractAudienceData(html, show.id);
     const metadata = extractMetadata(html);
     noRatingsYet = isNoRatingsYetPage(html, data);
@@ -988,9 +1016,14 @@ async function main() {
       const unmapped = findUnmappedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, urlData._discoveryAttempts || {});
       const scoreless = findScorelessClosedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {});
       for (const id of pickClosedDiscoveryBackfill([...unmapped, ...scoreless])) closedBackfillIds.add(id);
+      for (const h of scoreless) if (h.preEra && closedBackfillIds.has(h.id)) legacyBackfillIds.add(h.id);
       if (closedBackfillIds.size > 0) {
         console.log(`Also trying ${closedBackfillIds.size} closed show(s) with no Show Score score (${unmapped.length} unmapped, ${scoreless.length} mapped but scoreless): ${[...closedBackfillIds].join(', ')}`);
       }
+      // BRO-10153: plus a batch of shows that closed before Show Score existed (Beauty and the Beast, 1994).
+      const legacy = findLegacyUnmappedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, urlData._discoveryAttempts || {});
+      for (const id of pickLegacyBackfill(legacy)) { legacyBackfillIds.add(id); closedBackfillIds.add(id); }
+      if (legacyBackfillIds.size > 0) console.log(`Also checking ${legacyBackfillIds.size} closed show(s) from before Show Score (${legacy.length} unmapped): ${[...legacyBackfillIds].join(', ')}`);
     }
   }
 
@@ -1069,6 +1102,10 @@ async function main() {
       for (const show of discoveryTargets) {
         console.log(`Discovering: ${show.title} (${show.id})`);
         const url = await discoverShowScoreUrl(show);
+        if (!url && searchUnavailable && legacyBackfillIds.has(show.id)) {
+          console.log(`  Show Score search unavailable for ${show.id}: not recorded as a miss, retried next run`);
+          continue;
+        }
 
         // Track attempt timestamp
         if (!urlData._discoveryAttempts) urlData._discoveryAttempts = {};

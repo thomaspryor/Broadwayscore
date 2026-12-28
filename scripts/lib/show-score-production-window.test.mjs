@@ -96,3 +96,29 @@ test('dates inside a declared prior run count as this production (return engagem
   const separate = { ...show, priorRuns: [{ ...show.priorRuns[0], inheritReviews: false }] };
   assert.equal(checkProductionWindow(dates, separate).ok, false);
 });
+
+// BRO-10153: real pages. Two dates on the page (its own run) are below MIN_DATES, so the run itself is read.
+const glance = (theatre, opened, closed, extra = '') => `<dl><div><dt>Theatre</dt>
+<dd>${theatre}</dd></div><div><dt>Opened</dt>
+<dd>${opened}</dd></div><div><dt>Closed</dt>
+<dd>${closed}</dd></div></dl>${extra}`;
+
+test('a pre-2015 show rejects the page of a later run at another venue', () => {
+  const annie = { id: 'annie-2012', status: 'closed', openingDate: '2012-11-08', closingDate: '2014-01-05', venue: 'Palace Theatre' };
+  const kings = glance('Kings Theatre', 'December 15, 2015', 'December 20, 2015', 'December 18th, 2015 November 19th, 2014');
+  const r = checkPageProductionWindow(kings, annie);
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /Kings Theatre/);
+  // Its own page (same venue, or its own dates) passes, whatever the page is called.
+  assert.equal(checkPageProductionWindow(glance('Palace Theatre', 'December 15, 2015', 'December 20, 2015'), annie).ok, true);
+  assert.equal(checkPageProductionWindow(glance('Kings Theatre', 'November 8, 2012', 'January 5, 2014'), annie).ok, true);
+});
+
+test('the page run is not judged when the page carries reviews from our run, or the show closed after 2015', () => {
+  const soulDoctor = { id: 'soul-doctor-2013', status: 'closed', openingDate: '2013-08-15', closingDate: '2013-10-13', venue: 'Circle in the Square Theatre' };
+  assert.equal(checkPageProductionWindow(glance('Actors Temple Theater', 'January 5, 2015', 'January 25, 2015', 'August 16th, 2013'), soulDoctor).ok, true);
+  const jerseyBoys = { id: 'jersey-boys-2005', status: 'closed', openingDate: '2005-11-06', closingDate: '2017-01-15', venue: 'August Wilson Theatre' };
+  assert.equal(checkPageProductionWindow(glance('New World Stages / Stage 1', 'November 15, 2021', 'May 22, 2022'), jerseyBoys).ok, true);
+  const batb = { id: 'beauty-and-the-beast-1994', status: 'closed', openingDate: '1994-04-18', closingDate: '2007-07-29', venue: 'Palace Theatre' };
+  assert.equal(checkPageProductionWindow("<dt>Theatre</dt><dd>Palace Theatre</dd><dt>Closed</dt><dd>September 5, 1999</dd>", batb).ok, true);
+});

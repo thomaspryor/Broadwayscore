@@ -160,14 +160,66 @@ function checkShowScoreProduction(dates, show, url) {
   return result;
 }
 
+/**
+ * The production a Show Score page says it is for: theatre plus opening and
+ * closing date from its "At a glance" facts. Missing facts are null.
+ */
+function extractPageRun(html) {
+  const fact = (name) => {
+    const m = String(html || '').match(new RegExp(`<dt>\\s*${name}\\s*</dt>\\s*<dd>([^<]*)</dd>`, 'i'));
+    return m ? m[1].replace(/&#0?39;|&rsquo;/g, "'").replace(/&amp;/g, '&').trim() || null : null;
+  };
+  return { theatre: fact('Theatre'), opened: fact('Opened'), closed: fact('Closed') };
+}
+
+/**
+ * BRO-10153: is a page's own stated run a LATER production than a show that
+ * closed before Show Score existed? Such a page often has only two dates on it
+ * (its opening and closing), below MIN_DATES, so checkProductionWindow let 28
+ * of them through: Annie (2012) showed the ratings of a five-day 2015 run at
+ * the Kings Theatre, Casa Valentina (2014) a 2021 Heights Players staging's.
+ * Needs all three: the page's run starts over LATE_SLACK_DAYS after our close,
+ * at a different venue, and nothing on the page dates from our run (Soul
+ * Doctor's page is billed to a 2015 return but carries its 2013 reviews).
+ * Later shows are left to the review dates: their page may be a continuing
+ * production that moved house (Jersey Boys to New World Stages).
+ */
+function checkPageRun(run, dateStrings, show) {
+  const ok = { ok: true, reason: 'page run not judged' };
+  if (!run || !show || show.status !== 'closed' || !show.closingDate) return ok;
+  const { closedBeforeShowScore } = require('./showscore-gap-detector');
+  if (!closedBeforeShowScore(show)) return ok;
+  const runMs = toMs(run.opened) ?? toMs(run.closed);
+  const closeMs = toMs(show.closingDate);
+  if (runMs == null || closeMs == null || !run.theatre || !show.venue) return ok;
+  const latestOk = closeMs + LATE_SLACK_DAYS * DAY_MS;
+  if (runMs <= latestOk) return ok;
+  const { sameHouse } = require('./show-score-venue-match');
+  if (sameHouse(run.theatre, show)) return ok;
+  const startMs = toMs(show.previewsStartDate || show.openingDate);
+  const earliestOk = startMs == null ? -Infinity : startMs - EARLY_SLACK_DAYS * DAY_MS;
+  // A review counts as our run's only up to a couple of months past closing: Annie's page also
+  // carries reviews of its 2014 tour, ten months after the Broadway run ended.
+  const ownUntil = closeMs + EARLY_SLACK_DAYS * DAY_MS;
+  if ((dateStrings || []).map(toMs).some((ms) => ms != null && ms >= earliestOk && ms <= ownUntil)) return ok;
+  return { ok: false, reason: `page is for a run at ${run.theatre} from ${isoDay(runMs)}, over ${LATE_SLACK_DAYS} days after this production closed ${isoDay(closeMs)}: another production's page` };
+}
+
 function checkPageProductionWindow(html, show, url) {
-  return checkShowScoreProduction(extractPageDates(html), show, url);
+  const dates = extractPageDates(html);
+  const byDates = checkShowScoreProduction(dates, show, url);
+  if (!byDates.ok) return byDates;
+  const byRun = checkPageRun(extractPageRun(html), dates, show);
+  if (byRun.ok || exemptionFor(show, url)) return byDates;
+  return byRun;
 }
 
 module.exports = {
   checkProductionWindow,
   checkShowScoreProduction,
   checkPageProductionWindow,
+  checkPageRun,
+  extractPageRun,
   exemptionFor,
   slugNamesVenue,
   SAME_PRODUCTION,

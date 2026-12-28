@@ -26,7 +26,7 @@ const { detectSiblingMisfile } = require('./lib/sibling-misfile');
 const { parseJsonLd } = require('./lib/jsonld');
 const { makeArchiveShowChecker } = require('./lib/archive-cache-guard');
 const { isUkPageForShow } = require('./lib/show-score-canonical');
-const { checkShowScoreProduction } = require('./lib/show-score-production-window');
+const { checkShowScoreProduction, checkPageRun, extractPageRun, extractPageDates, exemptionFor } = require('./lib/show-score-production-window');
 const { filterToLiveShowIds } = require('./lib/live-show-ids');
 const { unmapRecordedWrongProduction } = require('./lib/show-score-wrong-production');
 
@@ -279,7 +279,9 @@ function extractShowData(html, showId, sourceUrl) {
   // 2025 St. Ann's page). The critic dates all fall outside this run, so the
   // whole page, audience numbers included, is the other production's.
   if (!result._rejectAll && showsById[showId]) {
-    const window = checkShowScoreProduction(result.criticReviews.map(r => r.date), showsById[showId], sourceUrl);
+    let window = checkShowScoreProduction(result.criticReviews.map(r => r.date), showsById[showId], sourceUrl);
+    // BRO-10153: too few critic dates to judge by; the page's own stated run may still settle it.
+    if (window.ok && !exemptionFor(showsById[showId], sourceUrl)) window = checkPageRun(extractPageRun(html), extractPageDates(html), showsById[showId]);
     if (!window.ok) {
       result.rejectedCriticUrls = result.criticReviews.map(r => r.url || r.author || 'unknown');
       result.criticReviews = [];

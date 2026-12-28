@@ -110,8 +110,14 @@ function pickGapRetries(shows, urls, buzz, { now = Date.now(), exclude = [], lim
 }
 
 // BRO-9165: Show Score went live in 2014, so a NYC production still running on
-// 2015-01-01 or later can have a page. Older ones never will.
+// 2015-01-01 or later should have a page, and a missing one is worth a warning.
+// Older productions MAY have one too: members rate shows from memory (Beauty and
+// the Beast, closed 2007, has 1,386 ratings). Those are findLegacyUnmappedShows'.
 const SHOW_SCORE_ERA = '2015-01-01';
+/** Did this show close before Show Score existed? Its page needs a venue check (preEraVenueConflict). */
+function closedBeforeShowScore(show) {
+  return !!show && show.status === 'closed' && !!(show.closingDate || show.openingDate) && String(show.closingDate || show.openingDate) < SHOW_SCORE_ERA;
+}
 const UNMAPPED_STATUSES = new Set(['open', 'closed']);
 
 /**
@@ -134,6 +140,28 @@ const UNMAPPED_STATUSES = new Set(['open', 'closed']);
  * @returns {{id:string,category:string,status:string,openingDate:string,lastAttempt:string|null}[]} newest first
  */
 function findUnmappedShows(shows, urls, buzz, attempts = {}, now = Date.now()) {
+  return unmappedShows(shows, urls, buzz, attempts, now, (lastDay) => lastDay >= SHOW_SCORE_ERA)
+    .sort((a, b) => b.openingDate.localeCompare(a.openingDate));
+}
+
+/**
+ * BRO-10153 (reader feedback #1259, Beauty and the Beast): closed NYC shows from
+ * BEFORE the Show Score era with no Show Score URL or score. This file used to
+ * say such shows "never will" have a page, so discovery never ran for them and
+ * the 1994 Beauty and the Beast showed 106 Mezzanine ratings instead of 1,386
+ * more from Show Score. Most of these really have no page, so they are kept out
+ * of the health warning (findUnmappedShows) and only feed pickLegacyBackfill.
+ * Most-rated on Mezzanine first: the shows readers look up.
+ * @returns {(ReturnType<typeof findUnmappedShows>[number] & {interest:number})[]}
+ */
+function findLegacyUnmappedShows(shows, urls, buzz, attempts = {}, now = Date.now()) {
+  const interest = (id) => Number(buzz?.[id]?.sources?.mezzanine?.reviewCount) || 0;
+  return unmappedShows(shows, urls, buzz, attempts, now, (lastDay, s) => s.status === 'closed' && lastDay < SHOW_SCORE_ERA)
+    .map((h) => ({ ...h, interest: interest(h.id) }))
+    .sort((a, b) => b.interest - a.interest || b.openingDate.localeCompare(a.openingDate));
+}
+
+function unmappedShows(shows, urls, buzz, attempts, now, inEra) {
   const { hasNewerSameTitleProduction } = require('./show-score-discover');
   const hits = [];
   for (const s of shows || []) {
@@ -141,7 +169,7 @@ function findUnmappedShows(shows, urls, buzz, attempts = {}, now = Date.now()) {
     const opened = Date.parse(s.openingDate);
     if (!Number.isFinite(opened) || now - opened < GRACE_MS) continue;
     const lastDay = s.closingDate || (s.status === 'open' ? new Date(now).toISOString().slice(0, 10) : s.openingDate);
-    if (String(lastDay) < SHOW_SCORE_ERA) continue;
+    if (!inEra(String(lastDay), s)) continue;
     if (urls && typeof urls[s.id] === 'string' && urls[s.id]) continue;
     const rec = buzz && buzz[s.id];
     if (rec && rec.sources && rec.sources.showScore != null) continue;
@@ -149,12 +177,12 @@ function findUnmappedShows(shows, urls, buzz, attempts = {}, now = Date.now()) {
     if (s.status === 'closed' && hasNewerSameTitleProduction(s, shows)) continue;
     hits.push({ id: s.id, category: s.category, status: s.status, openingDate: s.openingDate, lastAttempt: (attempts && attempts[s.id]) || null });
   }
-  return hits.sort((a, b) => b.openingDate.localeCompare(a.openingDate));
+  return hits;
 }
 
 /**
- * BRO-9165 (ship-check): a Show Score era CLOSED NYC show that HAS a URL but no
- * Show Score source. A backfill discovery whose same-run scrape failed lands
+ * BRO-9165 (ship-check): a CLOSED NYC show that HAS a URL but no Show Score
+ * source, whatever year it closed (preEra marks the pre-2015 ones, BRO-10153). A backfill discovery whose same-run scrape failed lands
  * here; findShowScoreGaps is open-only, so nothing else would ever retry it.
  * lastAttempt is the scraper's own showScoreLastAttempted stamp.
  */
@@ -163,14 +191,15 @@ function findScorelessClosedShows(shows, urls, buzz, now = Date.now()) {
   const hits = [];
   for (const s of shows || []) {
     if (!s || s.status !== 'closed' || !CATEGORIES.has(s.category) || !s.openingDate) continue;
-    if (String(s.closingDate || s.openingDate) < SHOW_SCORE_ERA) continue;
     const url = urls && urls[s.id];
     if (typeof url !== 'string' || !url || (s.category !== 'off-broadway' && url.includes('/off-off-broadway-shows/'))) continue;
     const rec = buzz && buzz[s.id];
     if (rec && rec.sources && rec.sources.showScore != null) continue;
     if (waitingOnNycPage(rec, now) || waitingOnFirstRating(rec, now)) continue;
     if (hasNewerSameTitleProduction(s, shows)) continue;
-    hits.push({ id: s.id, category: s.category, status: s.status, openingDate: s.openingDate, lastAttempt: (rec && rec.showScoreLastAttempted) || null });
+    // preEra: the caller must confirm the page's venue; every such mapping on file at BRO-10153 was wrong.
+    const preEra = closedBeforeShowScore(s);
+    hits.push({ id: s.id, category: s.category, status: s.status, openingDate: s.openingDate, preEra, lastAttempt: (rec && rec.showScoreLastAttempted) || null });
   }
   return hits;
 }
@@ -226,6 +255,27 @@ function pickClosedDiscoveryBackfill(unmapped, now = Date.now(), limit = 8) {
     .map((h) => h.id);
 }
 
+// BRO-10153: pre-era shows per weekly run, on top of the CLOSED_RETRY queue.
+const LEGACY_BACKFILL_LIMIT = 25;
+// A pre-era show with no page is unlikely to gain one: look again twice a year.
+const LEGACY_RETRY_MS = 180 * 24 * 60 * 60 * 1000;
+
+/**
+ * BRO-10153: which pre-era shows this weekly run should look up. Never-tried
+ * first (in findLegacyUnmappedShows' most-rated-first order), then the least
+ * recently tried past LEGACY_RETRY_MS. The caller tries only Show Score's own
+ * search for these (one free fetch or two each), never billed slug guesses.
+ * @param {ReturnType<typeof findLegacyUnmappedShows>} legacy
+ * @returns {string[]} show ids, at most `limit`
+ */
+function pickLegacyBackfill(legacy, now = Date.now(), limit = LEGACY_BACKFILL_LIMIT) {
+  return (legacy || [])
+    .filter((h) => { const t = Date.parse(h.lastAttempt); return !Number.isFinite(t) || now - t > LEGACY_RETRY_MS; })
+    .sort((a, b) => (Date.parse(a.lastAttempt) || 0) - (Date.parse(b.lastAttempt) || 0)) // stable: keeps input order for ties
+    .slice(0, limit)
+    .map((h) => h.id);
+}
+
 /**
  * BRO-9165: this run's discovery targets. Ordinary uncached shows share `max`
  * slots; the closed-show backfill (already capped by pickClosedDiscoveryBackfill)
@@ -244,4 +294,4 @@ function shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetc
   return (skipFreshHours > 0 || closedBackfill) && !dryRun && !shardOutput && !fetchFailed && !score;
 }
 
-module.exports = { pickGapRetries, findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
+module.exports = { closedBeforeShowScore, pickGapRetries, findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, LEGACY_BACKFILL_LIMIT, LEGACY_RETRY_MS, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };

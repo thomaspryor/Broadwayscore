@@ -24,6 +24,11 @@ function showScoreSearchUrl(title) {
   return `${SS_ORIGIN}/search?term=${encodeURIComponent(String(title || '').trim())}`;
 }
 
+/** Is this Show Score's own search page (it may list nothing), not a block or error page? */
+function isSearchResultsPage(html) {
+  return /<title>[^<]*search results/i.test(String(html || ''));
+}
+
 /** Show Score sections a show's page can live in (NYC only; London has its own listings discovery). */
 function sectionsForShow(show) {
   if (isBroadwayCategory(show)) return ['broadway-shows'];
@@ -147,4 +152,4 @@ function subtitleHeadMatch(pageName, show, allShows) {
   return clash ? null : head;
 }
 
-module.exports = { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, sectionsForShow, subtitleHeadMatch, MAX_SEARCH_CANDIDATES };
+module.exports = { showScoreSearchUrl, isSearchResultsPage, extractSearchCandidates, searchTermsForShow, sectionsForShow, subtitleHeadMatch, MAX_SEARCH_CANDIDATES };
