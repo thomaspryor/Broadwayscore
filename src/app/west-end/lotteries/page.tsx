@@ -134,7 +134,9 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
 
         <div className="mt-2 text-sm text-gray-400">
           <p className="truncate">
-            {[lotteryPlatform, lottery?.time?.split('.')[0]].filter(part => part?.trim()).join(' · ')}
+            {lotteryPlatform?.trim() && <span className="text-gray-300">{lotteryPlatform}</span>}
+            {lotteryPlatform?.trim() && lottery?.time?.trim() && <span className="text-fg-muted"> · </span>}
+            {lottery?.time?.trim() && <span className="text-fg-muted">{lottery.time.split('.')[0]}</span>}
           </p>
         </div>
 
