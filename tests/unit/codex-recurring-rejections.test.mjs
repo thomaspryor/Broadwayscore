@@ -133,7 +133,9 @@ test('one check turning back three different cards in a day is named; two cards,
   const three = [hb(1, 'BRO-1', [PARITY]), hb(5, 'BRO-2', [PARITY, LANE]), hb(20, 'BRO-3', [PARITY])];
   const got = H.repeatRejections({ nowMs: NOW, handBacks: three });
   assert.equal(got.length, 1);
-  assert.equal(got[0].name, PARITY);
+  // A failing test is counted by its file (BRO-10173); the full name is kept in names.
+  assert.equal(got[0].name, 'tests/unit/codex-parity.test.mjs');
+  assert.deepEqual(got[0].names, [PARITY]);
   assert.deepEqual(got[0].cards, ['BRO-1', 'BRO-2', 'BRO-3']);
   assert.deepEqual(H.repeatRejections({ nowMs: NOW, handBacks: three.slice(0, 2) }), []);
   assert.deepEqual(H.repeatRejections({ nowMs: NOW, handBacks: [hb(1, 'BRO-1', [PARITY]), hb(2, 'BRO-1', [PARITY]), hb(3, 'BRO-1', [PARITY])] }), []);
@@ -205,7 +207,7 @@ test('lane health: a repeat rejection is a codex breach, confirmed only on two h
   const b = now.breaches.find((x) => x.cls.startsWith('repeat-rejection:'));
   assert.ok(b, JSON.stringify(now.breaches));
   assert.equal(b.lane, 'codex');
-  assert.match(b.why, /3 different cards .* turned back by the same check, tests\/unit\/codex-parity\.test\.mjs::/);
+  assert.match(b.why, /3 different cards .* turned back by the same check, tests\/unit\/codex-parity\.test\.mjs \[a Codex prompt /);
   // The third card arrived half an hour ago, so an hour ago there were only two: first hour, not confirmed.
   const repeats = (r) => r.filter((x) => x.cls.startsWith('repeat-rejection:'));
   assert.equal(repeats(H.confirmedBreaches({ nowMs: NOW, handBacks }).confirmed).length, 0);

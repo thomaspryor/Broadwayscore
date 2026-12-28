@@ -13,6 +13,7 @@ const TOGGLES = {
   SCRAPER_COST_EMAIL_ENABLED: ['true', 'false'], // scraper-cost-report.yml scheduled email, retired BRO-9749
   AFFILIATE_EMAIL_V2: ['true', 'false'], // ceo-dashboard.yml sends the ticket revenue email; weekly-affiliate-report.yml stands aside (BRO-9749)
   APP_EMAIL_ENABLED: ['true', 'false'], // ceo-dashboard.yml: Monday iPhone app email (BRO-9749)
+  CODEX_LANE_REPEAT_ALARM_DISABLED: ['true', 'false'], // codex-lane-health.yml: off switch for the armed alarm classes (BRO-10173)
 };
 const READ = 'read';
 
