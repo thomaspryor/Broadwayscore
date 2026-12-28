@@ -708,7 +708,7 @@ const { clearFailureFlags } = require('./lib/clear-failure-flags');
 const { clearAutomatedTextRejectionOnRefetch, isRejectedRefetchOnHold } = require('./lib/stale-automated-text-verdict');
 const { neutralizeStaleFlagsOnBodyReplacement } = require('./lib/stale-flag-neutralization');
 const { emitStage } = require('./lib/stage-latency');
-const { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage } = require('./lib/archive-first');
+const { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage, refuseStageAccountPage } = require('./lib/archive-first');
 
 // Outlet-specific Playwright wait configurations
 // Some outlets render content via JS and need specific selectors/waits
@@ -1114,8 +1114,8 @@ async function fetchWithPlaywright(url, review) {
 
     } catch (e) {
       lastError = e;
-      if (e.message.includes('404')) {
-        throw e; // Don't retry 404s
+      if (e.message.includes('404') || e.message.includes('account page')) {
+        throw e; // Don't retry 404s, or reload an account page
       }
       // Detect browser crash errors
       if (e.message.includes('Target page, context or browser has been closed') ||
@@ -3998,7 +3998,8 @@ async function fetchReviewText(review) {
     console.log(`  [Tier ${tier.tierNumber}] ${tier.label}...`);
     let result;
     try {
-      result = await withTimeout(tier.execute(url), tierTimeoutMs, tier.id);
+      // Every tier that sends the cookies can get the account page, not only Playwright (BRO-10005).
+      result = refuseStageAccountPage(url, await withTimeout(tier.execute(url), tierTimeoutMs, tier.id));
     } catch (error) {
       console.log(`    ✗ Failed: ${error.message}`);
       attempts.push({ tier: tier.tierNumber, method: tier.method, success: false, error: error.message });

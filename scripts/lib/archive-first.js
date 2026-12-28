@@ -33,6 +33,12 @@ function pinLiveFirst(chain, url, hasCookiesLoaded, builtChain = chain) {
 const isStageAccountPage = (url, html) =>
   LIVE_FIRST_WITH_COOKIES.test(url || '') && COOKIE_PROBES.thestage.accountMarker.test(html || '');
 
+/** Throw when any tier's result is the account page, so the chain moves to the next tier. */
+function refuseStageAccountPage(url, result) {
+  if (isStageAccountPage(url, result && result.html)) throw new Error('The Stage served an account page instead of the article');
+  return result;
+}
+
 function shouldArchiveFirst({ url, hasCookiesLoaded, forceArchiveFirst, archiveOrgDisabledForBatch,
   archiveFirstExplicitlyDisabled, isArchiveFirstSite, archiveFirstDefault, isOldReview }) {
   if (isLiveFirst(url, hasCookiesLoaded)) return false;
@@ -41,4 +47,4 @@ function shouldArchiveFirst({ url, hasCookiesLoaded, forceArchiveFirst, archiveO
   return !!((!archiveFirstExplicitlyDisabled && isArchiveFirstSite) || (archiveFirstDefault && isOldReview));
 }
 
-module.exports = { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage };
+module.exports = { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage, refuseStageAccountPage };

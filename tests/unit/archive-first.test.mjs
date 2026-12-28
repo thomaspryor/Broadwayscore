@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { shouldArchiveFirst, pinLiveFirst, isStageAccountPage } = require('../../scripts/lib/archive-first.js');
+const { shouldArchiveFirst, pinLiveFirst, isStageAccountPage, refuseStageAccountPage } = require('../../scripts/lib/archive-first.js');
 
 const stage = 'https://www.thestage.co.uk/reviews/romeo-juliet-review';
 const base = { hasCookiesLoaded: true, forceArchiveFirst: false, archiveOrgDisabledForBatch: false,
@@ -47,4 +47,13 @@ test('The Stage account page is refused; an article page and other sites are not
   assert.equal(isStageAccountPage(stage, account), true);
   assert.equal(isStageAccountPage(stage, `<link rel="canonical" href="${stage}">`), false);
   assert.equal(isStageAccountPage('https://a.com/x', account), false);
+});
+
+test('the tier loop refuses an account page from any tier', () => {
+  const account = '<link rel="canonical" href="https://www.thestage.co.uk/">';
+  assert.throws(() => refuseStageAccountPage(stage, { html: account, text: 'x' }), /account page/);
+  const ok = { html: '<p>review</p>', text: 'x' };
+  assert.equal(refuseStageAccountPage(stage, ok), ok);
+  const src = require('node:fs').readFileSync(new URL('../../scripts/collect-review-texts.js', import.meta.url), 'utf8');
+  assert.match(src, /refuseStageAccountPage\(url, await withTimeout\(tier\.execute\(url\)/);
 });
