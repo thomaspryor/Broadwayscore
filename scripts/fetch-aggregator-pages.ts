@@ -32,7 +32,7 @@ const {
   applyFetchResultToCache,
 } = require('./lib/not-found-cache');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { findConflictingShowId } = require('./lib/show-score-url-map');
+const { findConflictingShowId, isProductionMismatch } = require('./lib/show-score-url-map');
 const { showScoreLandingBlockReason } = require('./lib/show-score-discover');
 const { isSupersededArchive } = require('./lib/show-score-wrong-production');
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
@@ -174,13 +174,19 @@ function archiveIsStalePreOpening(aggregator: string, showId: string, openingDat
 }
 
 // BRO-10153: a show mapped to its own page after a wrong one still has the wrong page archived.
-let showScoreMismatches: Record<string, string | string[]> | null = null;
+let showScoreUrlData: any = null;
+function loadShowScoreUrlData(): any {
+  if (!showScoreUrlData) {
+    try { showScoreUrlData = JSON.parse(fs.readFileSync(SHOW_SCORE_URLS_PATH, 'utf8')); } catch { showScoreUrlData = {}; }
+  }
+  return showScoreUrlData;
+}
 function archiveIsSuperseded(aggregator: string, showId: string, mappedUrl?: string): boolean {
   if (aggregator !== 'show-score' || !mappedUrl) return false;
   try {
-    if (!showScoreMismatches) showScoreMismatches = JSON.parse(fs.readFileSync(SHOW_SCORE_URLS_PATH, 'utf8'))._productionMismatch || {};
-    if (!showScoreMismatches![showId]) return false;
-    return isSupersededArchive(fs.readFileSync(path.join(ARCHIVE_DIR, 'show-score', `${showId}.html`), 'utf8'), showId, mappedUrl, showScoreMismatches);
+    const mismatches = loadShowScoreUrlData()._productionMismatch;
+    if (!mismatches || !mismatches[showId]) return false;
+    return isSupersededArchive(fs.readFileSync(path.join(ARCHIVE_DIR, 'show-score', `${showId}.html`), 'utf8'), showId, mappedUrl, mismatches);
   } catch { return false; }
 }
 
@@ -383,6 +389,12 @@ async function fetchShowScore(page: Page, showId: string, shows: Record<string, 
       const windowCheck = checkPageProductionWindow(html, show, pageUrl);
       if (!windowCheck.ok) {
         console.warn(`  ⚠️  [show-score] ${showId}: ${pageUrl} is another production's page — ${windowCheck.reason}`);
+        continue;
+      }
+
+      // BRO-10153: a guessed slug may be the page already recorded as another production's.
+      if (pageUrl !== urlMappings[showId] && isProductionMismatch(loadShowScoreUrlData(), showId, pageUrl)) {
+        console.warn(`  ⚠️  [show-score] ${showId}: ${pageUrl} is recorded as another production's page — skipping`);
         continue;
       }
 
