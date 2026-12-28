@@ -28,7 +28,7 @@ function isSupersededArchive(html, showId, url, mismatches) {
   const wrong = [].concat(mismatches[showId]).map((u) => normalizeCacheValue(u));
   const mapped = url ? normalizeCacheValue(url) : null;
   if (mapped && wrong.includes(mapped)) return false;
-  const header = String(html || '').slice(0, 1000).match(/^URL:\s*(\S+)/m);
+  const header = String(html || '').slice(0, 1000).match(/^\s*(?:URL|Source):\s*(\S+)/m);
   const named = [header && header[1], ...canonicalUrlsOf(html)].filter(Boolean).map((u) => normalizeCacheValue(u));
   return mapped ? !named.includes(mapped) : named.some((u) => wrong.includes(u));
 }

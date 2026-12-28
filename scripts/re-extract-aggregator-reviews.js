@@ -31,6 +31,7 @@ const { bucketWriteResult } = require('./lib/ingest-rejection-cache');
 const { parseArticleBodyReviews, roundupLabelOverride } = require('./lib/bww-roundup-parser');
 const { roundupEntryDateFields } = require('./lib/publish-date-provenance');
 const { parseBwwPostingAuthor, isMultiPersonOutlet } = require('./lib/bww-jsonld-author');
+const { isSupersededArchive } = require('./lib/show-score-wrong-production');
 const { foreignTitleEntriesFromHtml, isForeignTitleReview } = require('./lib/bww-foreign-title');
 
 const dataDir = path.join(__dirname, '..', 'data');
@@ -321,6 +322,7 @@ async function reExtractShowScore() {
   if (!fs.existsSync(ssDir)) return { total: 0, created: 0, merged: 0 };
 
   const files = fs.readdirSync(ssDir).filter(f => f.endsWith('.html'));
+  const ssUrls = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/show-score-urls.json'), 'utf8'));
   let total = 0, created = 0, merged = 0;
 
   for (const file of files) {
@@ -329,6 +331,10 @@ async function reExtractShowScore() {
     const wrongShow = archiveShowChecker(html, showId);
     if (wrongShow) {
       console.log(`  [SKIP] ${showId}: archive is another show's page (${wrongShow.reason})`);
+      continue;
+    }
+    if (isSupersededArchive(html, showId, ssUrls.shows[showId], ssUrls._productionMismatch)) {
+      console.log(`  [SKIP] ${showId}: archive is another production's page (BRO-10153)`);
       continue;
     }
 
