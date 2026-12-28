@@ -11,19 +11,55 @@
  * Needs GOOGLE_INDEXING_KEY (CI secret): run from a cloud session with
  *   node scripts/cloud-run-script.js scripts/gsc-search-context.js [--weeks=12]
  *   --pages=/a,/b  only: the searches and result types behind those pages (last 28 days)
+ *   --pages=/a,/b --split=YYYY-MM-DD  adds: day by day, the searches before and from that day,
+ *                  which of our pages Google showed for them, and when Google last read the page
  * Read only.
  */
 'use strict';
 require('./lib/cli-help').exitOnHelp(module);
 const { gscClient, gscAllRows, gscToken } = require('./lib/gsc-query');
-const { addDays, weekly, sameWeekLastYear, movers, brandSplit, ctrByPosition, clickShortfall, isZeroClickSuspect } = require('./lib/gsc-context');
+const { addDays, splitRows, weekly, sameWeekLastYear, movers, brandSplit, ctrByPosition, clickShortfall, isZeroClickSuspect } = require('./lib/gsc-context');
 
 const pct = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)}%` : 'n/a');
+
+/** Did a change to these pages move anything? Fresh days are included and marked, because a change is usually days old. */
+async function beforeAfter(q, token, paths, split, today) {
+  const urls = paths.map((p) => `https://broadwayscorecard.com${p}`);
+  const start = addDays(split, -28);
+  const finalDays = await q({ startDate: addDays(today, -10), endDate: today, dimensions: ['date'], rowLimit: 20 });
+  const lastFinal = finalDays.length ? finalDays[finalDays.length - 1].keys[0] : null;
+  const f = (dimension, operator, expression) => ({ dimensionFilterGroups: [{ filters: [{ dimension, operator, expression }] }] });
+  for (const url of urls) {
+    const rows = await q({ startDate: start, endDate: today, dataState: 'all', dimensions: ['date', 'query'], rowLimit: 25000, ...f('page', 'equals', url) });
+    const days = await q({ startDate: start, endDate: today, dataState: 'all', dimensions: ['date'], rowLimit: 100, ...f('page', 'equals', url) });
+    console.log(`\n${url} by day (final to ${lastFinal}; later days still change). Change on ${split}`);
+    days.forEach((r) => console.log(`  ${r.keys[0]}${r.keys[0] > lastFinal ? '*' : ' '}${r.keys[0] === split ? ' <- change' : ''}  clicks ${r.clicks}  impr ${r.impressions}  pos ${r.position.toFixed(1)}`));
+    console.log(`  searches, per day: before ${split} -> from it`);
+    splitRows(rows, split).slice(0, 25).forEach((x) => console.log(`  "${x.query}"  impr ${x.before.impressions}/d -> ${x.after.impressions}/d  clicks ${x.before.clicks}/d -> ${x.after.clicks}/d  pos ${x.before.position} -> ${x.after.position}`));
+    try {
+      const res = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ inspectionUrl: url, siteUrl: require('./submit-google-indexing').SITE_URL_GSC }), signal: AbortSignal.timeout(60000) });
+      const s = (((await res.json()) || {}).inspectionResult || {}).indexStatusResult || {};
+      console.log(`  Google last read it: ${s.lastCrawlTime || `unknown (HTTP ${res.status})`}; ${s.coverageState || ''}; canonical ${s.googleCanonical || '-'}`);
+    } catch (e) { console.log(`  Google last read it: unknown (${e.message})`); }
+  }
+  // Every page of ours shown for the same searches: a click on another of our pages is not a lost click.
+  const word = (urls[0].match(/show\/([a-z0-9]+)/) || [])[1];
+  if (!word) return;
+  for (const [label, a, b] of [['before', start, addDays(split, -1)], ['from', split, today]]) {
+    const all = await q({ startDate: a, endDate: b, dataState: 'all', dimensions: ['query', 'page'], rowLimit: 25000, ...f('query', 'contains', word) });
+    const by = {};
+    for (const r of all) { const k = r.keys[1].replace(/^https:\/\/[^/]+/, ''); const e = (by[k] = by[k] || { clicks: 0, impressions: 0 }); e.clicks += r.clicks; e.impressions += r.impressions; }
+    console.log(`\nSearches containing "${word}", ${label} ${split} (${a}..${b}), by page:`);
+    Object.entries(by).sort((x, y) => y[1].impressions - x[1].impressions).slice(0, 10).forEach(([k, e]) => console.log(`  ${k}  clicks ${e.clicks}  impr ${e.impressions}`));
+  }
+}
 
 async function main() {
   const pagesArg = (process.argv.find((a) => a.startsWith('--pages=')) || '').slice(8).split(',').filter(Boolean);
   const weeksArg = Number((process.argv.find((a) => a.startsWith('--weeks=')) || '').split('=')[1]) || 12;
-  const q = gscClient(await gscToken());
+  const splitArg = (process.argv.find((a) => a.startsWith('--split=')) || '').slice(8);
+  const token = await gscToken();
+  const q = gscClient(token);
   const today = new Date().toISOString().slice(0, 10);
   if (pagesArg.length) {
     // --pages=/a,/b: which searches each page shows for, and in what kind of result, last 28 days.
@@ -38,6 +74,7 @@ async function main() {
       console.log('  result types: ' + (app.map((r) => `${r.keys[0]} ${r.clicks}/${r.impressions}`).join('; ') || 'plain only'));
       rows.forEach((r) => console.log(`  "${r.keys[0]}"  clicks ${r.clicks}  impr ${r.impressions}  pos ${r.position.toFixed(1)}`));
     }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(splitArg)) await beforeAfter(q, token, pagesArg, splitArg, today);
     return;
   }
   const start = addDays(today, -460);

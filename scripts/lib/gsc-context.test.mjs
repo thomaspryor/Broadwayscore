@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { isZeroClickSuspect, ctrByPosition, clickShortfall, pageKind, weekly, sameWeekLastYear, movers, brandSplit, mondayOf } = require('./gsc-context.js');
+const { splitRows, isZeroClickSuspect, ctrByPosition, clickShortfall, pageKind, weekly, sameWeekLastYear, movers, brandSplit, mondayOf } = require('./gsc-context.js');
 
 test('weekly buckets Monday weeks with impression-weighted position', () => {
   const rows = [
@@ -77,4 +77,11 @@ test('one search with 1,000+ showings and zero clicks is set aside, not counted 
   assert.equal(curve.other['8'].impressions, 2900);
   const s = clickShortfall(rows, curve, { minImpressions: 500, minBucketImpressions: 500 });
   assert.equal(s.under.length, 0);
+});
+
+test('splitRows: per-day averages on each side of a change, impression-weighted position', () => {
+  const r = (date, q, clicks, impressions, position) => ({ keys: [date, q], clicks, impressions, position });
+  const out = splitRows([r('2026-12-20', 'a', 2, 100, 4), r('2026-12-21', 'a', 0, 300, 8), r('2026-12-22', 'a', 5, 50, 2), r('2026-12-22', 'b', 0, 10, 9)], '2026-12-22');
+  assert.deepEqual(out[0], { query: 'a', before: { clicks: 1, impressions: 200, position: 7 }, after: { clicks: 5, impressions: 50, position: 2 } });
+  assert.equal(out[1].before.position, null);
 });

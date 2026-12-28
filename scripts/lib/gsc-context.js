@@ -44,6 +44,22 @@ function movers(cur, base, { baseWeeks = 4, top = 12, minClicks = 5 } = {}) {
   return { losers: out.slice(0, top), gainers: out.slice(-top).reverse(), count: out.length };
 }
 
+/** [date, query] rows of one page, per day before `split` and from it on. Most-shown searches first. */
+function splitRows(rows, split) {
+  const days = { before: new Set(), after: new Set() };
+  const m = new Map();
+  for (const r of rows) {
+    const side = r.keys[0] < split ? 'before' : 'after';
+    days[side].add(r.keys[0]);
+    const x = m.get(r.keys[1]) || { query: r.keys[1], before: { clicks: 0, impressions: 0, posW: 0 }, after: { clicks: 0, impressions: 0, posW: 0 } };
+    x[side].clicks += r.clicks; x[side].impressions += r.impressions; x[side].posW += r.position * r.impressions;
+    m.set(r.keys[1], x);
+  }
+  const per = (e, n) => ({ clicks: n ? +(e.clicks / n).toFixed(1) : 0, impressions: n ? Math.round(e.impressions / n) : 0, position: e.impressions ? +(e.posW / e.impressions).toFixed(1) : null });
+  return [...m.values()].sort((a, b) => (b.before.impressions + b.after.impressions) - (a.before.impressions + a.after.impressions))
+    .map((x) => ({ query: x.query, before: per(x.before, days.before.size), after: per(x.after, days.after.size) }));
+}
+
 const BRAND_RE = /score ?card|broadway ?score|bwsc/i;
 function brandSplit(queryRows) {
   const s = { brand: { clicks: 0, impressions: 0 }, other: { clicks: 0, impressions: 0 } };
@@ -121,4 +137,4 @@ function clickShortfall(rows, curve, { minImpressions = 1000, minBucketImpressio
   return { under: all.filter((p) => p.beyondChance).slice(0, top), all };
 }
 
-module.exports = { isZeroClickSuspect, posBucket, pageKind, ctrByPosition, clickShortfall, addDays, mondayOf, weekly, sameWeekLastYear, movers, brandSplit, BRAND_RE };
+module.exports = { splitRows, isZeroClickSuspect, posBucket, pageKind, ctrByPosition, clickShortfall, addDays, mondayOf, weekly, sameWeekLastYear, movers, brandSplit, BRAND_RE };
