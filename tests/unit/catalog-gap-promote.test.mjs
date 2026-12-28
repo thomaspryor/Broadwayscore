@@ -185,7 +185,7 @@ test('weekly card: creates one card, comments on the open one, files nothing for
 test('--verify: a title is handled once shows.json holds it or a disposition exists', (t) => {
   const dir = makeTmpDir(t, 'cgap-v-');
   const out = path.join(dir, 'weekly.json');
-  fs.writeFileSync(out, JSON.stringify({ candidates: [{ title: 'Mountain Girl', phrase: 'mountain girl', firstReview: '2026-11-10' }, { title: 'Shelter Inn Place', phrase: 'shelter inn place', firstReview: '2026-09-23' }] }));
+  fs.writeFileSync(out, JSON.stringify({ health: { ok: true, problems: [] }, candidates: [{ title: 'Mountain Girl', phrase: 'mountain girl', firstReview: '2026-11-10' }, { title: 'Shelter Inn Place', phrase: 'shelter inn place', firstReview: '2026-09-23' }] }));
   fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Mountain Girl', openingDate: '2026-11-06' }]));
   fs.writeFileSync(path.join(dir, 'disp.json'), JSON.stringify({ titles: {} }));
   const args = [`--out=${out}`, `--shows=${path.join(dir, 'shows.json')}`, `--dispositions=${path.join(dir, 'disp.json')}`];
