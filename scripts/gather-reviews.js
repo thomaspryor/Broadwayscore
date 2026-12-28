@@ -173,7 +173,7 @@ const { checkArchiveCategory } = require('./lib/archive-cache-guard');
 const { loadBlocklist, findBlockedEntry } = require('./lib/poller-blocklist');
 const { archiveMirrorForeignCritic } = require('./lib/archive-mirror-guard');
 const {
-  isBroadwayLocalRegion, isWestEndLocalRegion, UK_SERP_REGIONS, US_SERP_REGIONS,
+  isBroadwayLocalRegion, isWestEndLocalRegion,
 } = require('./lib/outlet-region-map');
 const { detectIngestCollision } = require('./lib/manual-review-fields');
 const { cleanSearchTitle } = require('./lib/title-normalization');
@@ -522,13 +522,15 @@ function loadShowData(showId) {
  * guard. The registry path doesn't need it (registry is the source of
  * truth for OUTLET_DOMAINS).
  */
+const { selectRegistryOutlets } = require('./lib/gather-registry-outlets');
+
 function loadOutlets(opts = {}) {
   const category = opts.category || null;
 
   // Registry-backed paths (S4-T1 WE, S4-T2 BW + off-BW). Filter rules:
   //   west-end / off-west-end → region in {london, uk, dual} || isDualMarket
   //   broadway / off-broadway → all tier 1+2 outlets (high-signal, low cost),
-  //     plus tier 3 with explicit US-flavoured region or isDualMarket.
+  //     plus tier 3 with explicit US region, isDualMarket, or (off-BW) census evidence.
   //
   // Why the tier-cap: only 1 outlet in the registry has `region: 'us'`. The
   // remaining ~860 unset-region outlets include both US national publications
@@ -541,8 +543,6 @@ function loadOutlets(opts = {}) {
   // roundup-locality predicates cannot drift apart again — they are different
   // questions (see that file), but both must be edited in one place. Hand-rolled
   // copies of this exact map are what BRO-3247 was.
-  const UK_REGIONS = UK_SERP_REGIONS;
-  const US_REGIONS = US_SERP_REGIONS;
   // (The TIER3_US_WHITELIST parity bridge from the original ship-check fix
   // was removed once the 8 tier-3 US outlets — cititour, frontmezzjunkies,
   // culturesauce, nbcnews, forward, one-minute-critic, stageandcinema,
@@ -552,42 +552,7 @@ function loadOutlets(opts = {}) {
   if (registryCategories.has(category)) {
     try {
       const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
-      const outletsIn = registry.outlets || {};
-      const out = [];
-      const isWE = category === 'west-end' || category === 'off-west-end';
-      for (const [id, info] of Object.entries(outletsIn)) {
-        const isLondonRegion = UK_REGIONS.has(info.region);
-        const isUSRegion = US_REGIONS.has(info.region);
-        const isDual = !!info.isDualMarket;
-        const tier = info.tier || 3;
-        let include;
-        if (isWE) {
-          include = isLondonRegion || isDual;
-        } else {
-          // Broadway / off-broadway: tier 1+2 always; tier 3 only with
-          // explicit US-flavoured region or dual-market flag.
-          include = tier <= 2 || isUSRegion || isDual;
-          // Exclude London-only outlets even at tier 1+2 (e.g. Standard).
-          if (include && isLondonRegion && !isDual) include = false;
-        }
-        if (!include) continue;
-        out.push({
-          id,
-          name: info.displayName || id,
-          domain: info.domain || null,
-          critics: info.defaultCritics || (info.defaultCritic ? [info.defaultCritic] : []),
-          // Registry defaults are vetted bylines (see lib/gather-default-critic.js),
-          // except at a multiAuthor outlet, whose default is never stamped blind
-          // (same rule as saveReview's shouldFillDefaultCritic promotion).
-          criticsAreDefaults: info.multiAuthor !== true,
-          tier,
-          region: info.region || null,
-          isDualMarket: isDual,
-        });
-      }
-      // Sort: tier ascending (T1 first), name ascending — stable SERP order
-      out.sort((a, b) => (a.tier - b.tier) || a.name.localeCompare(b.name));
-      return out;
+      return selectRegistryOutlets(registry, category);
     } catch (e) {
       console.warn(`⚠ loadOutlets({category:'${category}'}): registry read failed (${e.message}); [FALLBACK_HIT] critic-outlets.json fallback was used for category=${category} — investigate before Sprint 7 deletion`);
     }
