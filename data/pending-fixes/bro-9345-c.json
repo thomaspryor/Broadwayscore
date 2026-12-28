@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9345-c",
   "planId": "fd9efe6c-627c-4762-80f9-ab7b98d2c00d",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-28T00:38:14.998Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,29 @@
         "description": "Review of the Amsterdam (Carre) November 2026 performances, not the Sadler's Wells run"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T00:50:45.328Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "Review file not found: into-the-woods-off-broadway-2012/metrmag--unknown.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "Review file not found: into-the-woods-off-broadway-2012/metrmag--unknown.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-car-man-off-west-end-2026/bachtrack--mark-vicente.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-car-man-off-west-end-2026/bachtrack--mark-vicente.json wrongProductionReason: null -> \"manual (BRO-9345): Review of the Amsterdam (Carre) November 2026 performances, not the Sadler's Wells run\""
+    }
+  ],
+  "executedIn": "ci"
 }
