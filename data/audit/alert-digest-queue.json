@@ -897,6 +897,37 @@
     "queuedAt": "2026-12-28T23:13:16.092Z"
   },
   {
+    "conditionKey": "land:land/bro-10173-codex-second-wave",
+    "title": "Landing blocked: git-timeout red on land/bro-10173-codex-second-wave",
+    "description": "land.yml did not land land/bro-10173-codex-second-wave: the git-timeout gate went red at 34a10158d2. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10173-codex-second-wave @ 34a10158d2 (origin/land/bro-10173-codex-second-wave) → origin/main @ a2361c2a26 REFUSED: git-timeout: spawnSync git ETIMEDOUT Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52405510328",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10173-codex-second-wave"
+      },
+      {
+        "name": "gate",
+        "value": "git-timeout"
+      },
+      {
+        "name": "tip",
+        "value": "34a10158d24d9a2df048d4b00975e6912d1367c3"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52405510328"
+      }
+    ],
+    "queuedAt": "2026-12-28T23:36:53.888Z"
+  },
+  {
     "conditionKey": "cloud-parity-drift",
     "title": "Cloud parity drift: 6 repo copies differ from ~/.claude (still open — BRO-8077)",
     "description": "Still firing after 10 notifications since it was filed. Tracked at BRO-8077.\n\nThese repo files differ from their ~/.claude masters. Cloud sessions run only the repo copy:\n- .claude/hooks/infra-plan-review-gate.sh\n- .claude/hooks/infra-post-write-audit.sh\n- .claude/hooks/pre-push-review-gate.sh\n- .claude/hooks/session-start.sh\n- .claude/hooks/verify-edits.sh\n- .claude/hooks/worktree-enforce.sh\n\nOn the Mac run node scripts/sync-stale-hooks.js --apply first: it tests and installs every master that is just an older version of the repo hook. For what it skips: merge best-of-both, land the repo side, copy it over without the self-skip guard, and claude-sync push.",
