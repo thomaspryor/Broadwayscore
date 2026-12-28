@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T08:53:57.730Z",
+  "generatedAt": "2026-12-28T10:30:34.691Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -13,12 +13,12 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "bachtrack",
-      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
       "outletId": "theartsdispatch",
@@ -37,7 +37,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1185,
+  "itemsScanned": 1194,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
