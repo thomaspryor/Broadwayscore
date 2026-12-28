@@ -64322,20 +64322,17 @@
       "resolveReason": "stale-signature"
     },
     "land-preexisting:tests/unit/trace-excludes-bulk-data.test.mjs::every tracked data/ dir over 1MB is excluded from func#db8560fd13": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Test red on main: every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read [testCodeFailure]",
       "firstSeen": "2026-12-21T21:30:37.556Z",
-      "incidentOpenedAt": "2026-12-21T21:30:37.556Z",
-      "lastSeen": "2026-12-22T04:43:50.132Z",
-      "lastNotifiedAt": "2026-12-21T21:30:37.556Z",
-      "lastSurfacedAt": "2026-12-21T21:30:37.556Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-28T05:28:19.667Z",
+      "lastSeen": "2026-12-28T05:28:19.667Z",
+      "lastNotifiedAt": "2026-12-28T05:28:19.667Z",
+      "lastSurfacedAt": "2026-12-28T05:28:19.667Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 28,
-      "resolvedAt": "2026-12-22T09:09:43.888Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "linearIdentifier": null
     },
     "land:land/bro-9728-cover-every-case": {
       "status": "resolved",
@@ -66609,13 +66606,13 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure]",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.631Z",
-      "lastSeen": "2026-12-28T05:20:14.644Z",
+      "lastSeen": "2026-12-28T05:28:19.704Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.631Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.631Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 32
+      "silentRefires": 33
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
