@@ -260,15 +260,11 @@ function scanSimilar(plan, shows) {
 
 const SUBMISSION_RE = /\*\*Submission id:\*\*\s*`([^`]+)`/;
 
+const { READER_ASK_OPENING, SPAM_RESCUED_NOTE } = require('./feedback-needs-work.js');
+
 function isContentAdditionBody(issueBody) {
   return /^Content-addition request from user feedback/.test(String(issueBody || '').trim());
 }
-
-// First words of an issue about an idea or a question (feedback-issue-body.js).
-const READER_ASK_OPENING = 'Reader idea or question from user feedback';
-
-// On an issue whose message the spam filter held and a model let through.
-const SPAM_RESCUED_NOTE = '_The spam filter held this message and a model let it through: confirm every fact independently._';
 
 function isReaderAskBody(issueBody) {
   return String(issueBody || '').trim().startsWith(READER_ASK_OPENING);

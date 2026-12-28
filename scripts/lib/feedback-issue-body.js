@@ -8,8 +8,7 @@
 const { redactDiagnosis, submissionKey, scrubPublicText, scrubForPublic } = require('./feedback-submitter-store.js');
 const { redactEmails } = require('./pii-scan.js');
 const { oneLine } = require('./untrusted-text.js');
-const { isReaderAsk } = require('./feedback-needs-work.js');
-const { READER_ASK_OPENING, SPAM_RESCUED_NOTE } = require('./feedback-proposal.js');
+const { isReaderAsk, READER_ASK_OPENING, SPAM_RESCUED_NOTE } = require('./feedback-needs-work.js');
 
 // This body holds both reader-derived text and the DIAGNOSIS_JSON block that
 // starts unattended edits, so nothing before the block may contain a line

@@ -88,4 +88,10 @@ function takeForRun(submissions, { room, perRun }) {
   return { taken, heldForFlood: room < perRun ? sorted.length - taken.length : 0 };
 }
 
-module.exports = { takeForRun, MAX_WORK_PER_DAY, roomToday, readerPick, reasonForNoWork, settleItems, workPath, isReaderAsk };
+// First words of an issue about an idea or a question (feedback-issue-body.js
+// writes it, the planner and the card filer read it).
+const READER_ASK_OPENING = 'Reader idea or question from user feedback';
+// On an issue whose message the spam filter held and a model let through.
+const SPAM_RESCUED_NOTE = '_The spam filter held this message and a model let it through: confirm every fact independently._';
+
+module.exports = { READER_ASK_OPENING, SPAM_RESCUED_NOTE, takeForRun, MAX_WORK_PER_DAY, roomToday, readerPick, reasonForNoWork, settleItems, workPath, isReaderAsk };
