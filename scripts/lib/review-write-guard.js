@@ -2207,7 +2207,7 @@ function safeWriteReview(filePath, newData, options = {}) {
         if (!alreadyFlaggedThisWrite && newData && newData.publishDate && !newData._auditAllowCrossMarket && !(onDiskRecord && onDiskRecord._auditAllowCrossMarket)) {
           const sibOpenings = _getSiblingOpenings(parentDirName);
           const cm = require('./cross-market-contamination');
-          if (sibOpenings.length && cm.classAApplies(show) && !cm.isUkTourStopReview(newData.publishDate, show, _dayMs)) {
+          if (sibOpenings.length && !cm.isClassAExempt(show, newData.publishDate, _dayMs)) {
             const { classifyClassAContamination } = require('./cross-market-contamination');
             const xv = classifyClassAContamination(
               new Date(require('./date-utils').toDateMs(newData.publishDate)),
@@ -4470,7 +4470,7 @@ const _dayMs = (v) => require('./date-utils').toDateMs(v);
  * wrongProduction with the same note shape as the in-guard stamp. Stamps, never
  * quarantines, because the file already exists and the writer is mid-update.
  * Uses the same predicate (classifyClassAContamination), the tour exemption
- * (classAApplies) and the same opt-outs as the audit and the in-guard check, so detector and preventer cannot drift.
+ * (isClassAExempt) and the same opt-outs as the audit and the in-guard check, so detector and preventer cannot drift.
  * A date that was already class A before this write is left alone: the audit
  * owns pre-existing contamination, and re-stamping every enrichment would undo
  * a human's _auditAllowCrossMarket / override decision.
@@ -4492,16 +4492,16 @@ function flagSiblingEraDateOnPersist(filePath, priorRecord, record) {
       || priorRecord.humanReviewedWrongProduction === false || !!priorRecord.humanReviewScore))) return none;
   const show = _getShowById(parentDirName);
   if (!show || !show.openingDate) return none;
-  const { classifyClassAContamination, classAApplies, isUkTourStopReview } = require('./cross-market-contamination');
+  const { classifyClassAContamination, isClassAExempt } = require('./cross-market-contamination');
   // Same exemption as the audit: tour stops legitimately carry dates near a sibling's opening (BRO-6114).
-  if (!classAApplies(show) || isUkTourStopReview(record.publishDate, show, _dayMs)) return none;
+  if (isClassAExempt(show, record.publishDate, _dayMs)) return none;
   const sibOpenings = _getSiblingOpenings(parentDirName);
   if (!sibOpenings.length) return none;
   const { toDateMs } = require('./date-utils');
   const classify = (d) => classifyClassAContamination(new Date(toDateMs(d)), new Date(show.openingDate), sibOpenings);
   const xv = classify(record.publishDate);
   if (!xv.isClassA) return none;
-  if (priorRecord && priorRecord.publishDate && classify(priorRecord.publishDate).isClassA) return none;
+  if (priorRecord && priorRecord.publishDate && !isClassAExempt(show, priorRecord.publishDate, _dayMs) && classify(priorRecord.publishDate).isClassA) return none;
   if (laneBypasses(record, 'wrongProduction', show || {})) return none;
   const detail = `publishDate ${record.publishDate} is ${Math.round(xv.sibDiff)}d from a same-title sibling production's opening but ${Math.round(xv.thisDiff)}d from this show's, so it belongs to the sibling`;
   record.wrongProduction = true;

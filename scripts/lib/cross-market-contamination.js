@@ -121,6 +121,11 @@ function isUkTourStopReview(pubDate, show, parseDate) {
   return pub >= toEpoch(parseDate(show.openingDate)) && pub <= toEpoch(parseDate(show.closingDate));
 }
 
+/** The one exemption question. Every caller of classifyClassAContamination asks it, or it hides tour reviews. */
+function isClassAExempt(show, pubDate, parseDate) {
+  return !classAApplies(show) || isUkTourStopReview(pubDate, show, parseDate);
+}
+
 /**
  * BRO-9676: a class-A date clash that is a coincidence. Time Out re-reviewed the
  * Bridge Theatre Guys and Dolls 398 days into its run, 4 days before an unrelated
@@ -307,6 +312,7 @@ module.exports = {
   buildSiblingIdsMap,
   classAApplies,
   isUkTourStopReview,
+  isClassAExempt,
   classifyClassAContamination,
   normalizeShowTitle,
   toEpoch,
