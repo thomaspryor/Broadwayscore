@@ -5,7 +5,7 @@
  * which is how the WSJ monthly cookie refresh silently never ran). The rule and
  * its waiver live in scripts/lib/launchd-plist-lint.js.
  *
- * Advisory in test.yml first (CLAUDE.md rule 19): `continue-on-error: true`.
+ * Also fails on a credential embedded in a tracked plist (public repo). Blocking in test.yml.
  *
  * Usage: node scripts/audit-launchd-plist-path.js [--dir=<plist dir>]
  * Exit:  0 clean, 1 offenders listed.

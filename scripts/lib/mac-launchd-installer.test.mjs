@@ -150,5 +150,5 @@ test('findUntrackedInstalled lists installed jobs with no tracked plist, skippin
 
 test('checkout-sync-post runs the untracked-plist check', () => {
   const src = fs.readFileSync(path.join(ROOT, 'scripts', 'checkout-sync-post.js'), 'utf8');
-  assert.match(src, /\['untracked', untracked\]/);
+  assert.match(src, /\['heartbeat', heartbeat\], \['untracked', untracked\]/);
 });

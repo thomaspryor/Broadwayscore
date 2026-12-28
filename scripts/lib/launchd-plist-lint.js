@@ -121,22 +121,27 @@ function findBareCommandsWithoutPath(plistText) {
 
 // This repo is PUBLIC and installed plists carry live tokens (BRO-4117: three
 // held a Claude OAuth token), so a plain `cp` into scripts/launchd/ leaks them.
-const SECRET_KEY_RE = /(TOKEN|SECRET|PASSWORD|API_?KEY)$/i;
-const SECRET_VALUE_RE = /sk-(ant-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|lin_api_[A-Za-z0-9]{20,}/;
+const SECRET_NAME = '[A-Za-z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|_PASS|_KEY|APIKEY|COOKIE)';
+const SECRET_KEY_RE = new RegExp(`^${SECRET_NAME}$`, 'i');
+// `export FOO_TOKEN=abc` inside a `bash -c` string. A `$VAR` or `$(cmd)` value is a runtime read, not a secret.
+const INLINE_ASSIGN_RE = new RegExp(`\\b(${SECRET_NAME})=(?!["']?\\$)["']?[^\\s"';&<]+`, 'g');
+const SECRET_VALUE_RE = /(?<![A-Za-z0-9])(sk-(ant-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|lin_api_[A-Za-z0-9]{20,})/;
 
 /**
  * @param {string} plistText raw .plist file content (comments included)
  * @returns {string[]} names of what is embedded (never the values); [] when clean.
  */
 function findEmbeddedSecrets(plistText) {
-  const found = [];
+  const found = new Set();
+  const text = stripXmlComments(plistText);
   const re = /<key>\s*([^<]*?)\s*<\/key>\s*<string>([^<]*)<\/string>/g;
   let m;
-  while ((m = re.exec(plistText)) !== null) {
-    if (SECRET_KEY_RE.test(m[1]) && m[2].trim()) found.push(m[1]);
+  while ((m = re.exec(text)) !== null) {
+    if (SECRET_KEY_RE.test(m[1]) && m[2].trim()) found.add(m[1]);
   }
-  if (SECRET_VALUE_RE.test(plistText)) found.push('token-shaped value');
-  return found;
+  for (const a of decodeXml(text).matchAll(INLINE_ASSIGN_RE)) found.add(a[1]);
+  if (SECRET_VALUE_RE.test(plistText)) found.add('token-shaped value');
+  return [...found];
 }
 
 module.exports = { findEmbeddedSecrets, findBareCommandsWithoutPath, BARE_COMMANDS, REQUIRED_PATH_ENTRY };

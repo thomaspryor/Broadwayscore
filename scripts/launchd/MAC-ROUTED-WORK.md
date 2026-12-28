@@ -47,5 +47,17 @@ Verdicts: **moved** (now a GitHub Actions cron, plist deleted), **needs-Mac** (c
 | com.bwsc.opening-night-backup-trigger-we | needs-Mac | Backup that must not depend on GitHub's cron. |
 | com.bwsc.opening-night-backup-trigger | needs-Mac | Same backup, US shows. |
 | com.bwsc.opening-night-monitor | cloud-capable | A bounded headless Claude pass every 20 min; a cloud routine can run it (needs its own card and a watch plan, not moved here). |
+| com.broadwayscore.backfill-gather | needs-Mac | Review backfill against local files. Not loaded; plist sets Disabled. |
+| com.broadwayscore.bsc-autoprune | needs-Mac | Closes local cmux tabs. |
+| com.broadwayscore.bsc-reconcile | needs-Mac | Reconciles local cmux sessions. |
+| com.broadwayscore.bway-inv-sync | needs-Mac | Runs from the separate ~/brownstone-model checkout on this Mac. |
+| com.broadwayscore.claude-email-worker-health | needs-Mac | Checks the local email worker. Not loaded; plist sets Disabled. |
+| com.broadwayscore.claude-email-worker | needs-Mac | Code and credentials live in ~/.claude-email-worker. Not loaded; plist sets Disabled. |
+| com.broadwayscore.digest-autofix | needs-Mac | Dispatches from the local digest snapshots (BRO-6764). |
+| com.broadwayscore.hook-syntax-guard | needs-Mac | Guards `~/.claude/hooks` on this Mac. |
+| com.broadwayscore.task-store-archive | needs-Mac | Archives the local task mirror. |
+| com.broadwayscorecard.disk-keeper | needs-Mac | Frees this Mac's disk for the CI runner. |
+| com.broadwayscorecard.feedback-overnight | needs-Mac | Local app checkout and secrets file. |
+| com.broadwayscorecard.runner-heartbeat | needs-Mac | Proves this Mac runner is alive. |
 
 Not moved (BRO-7573): `pr-supervisor` (output only the Mac digest reads), `linear-delegation-check` (retired 2026-10-25 in `config/mac-retired.json`; plist deleted, never recreate), `newsletter-sunday-review` and `opening-night-monitor` (headless Claude sessions that merge code and read Mac state; each needs its own card and watch plan). `autonomous-shadow` stays until the owner confirms retirement; `autonomous-deadman` and `autonomous-nightly` were deleted (loop retired 2026-07-27).

@@ -19,7 +19,7 @@ test('every launchd job has a needs-Mac / cloud-capable verdict in scripts/launc
 });
 
 test('a "moved" row has no plist and a real workflow; no row names a deleted plist (BRO-7573)', () => {
-  const rows = doc.split('\n').filter((l) => /^\| com\.(broadwayscore|bwsc)\./.test(l));
+  const rows = doc.split('\n').filter((l) => /^\| com\.(broadwayscore|broadwayscorecard|bwsc)\./.test(l));
   const bad = [];
   for (const row of rows) {
     const name = row.split('|')[1].trim();

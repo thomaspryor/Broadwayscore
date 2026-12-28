@@ -81,27 +81,34 @@ function install() {
   if (st) postStatus(INSTALL_CONTEXT, st.state, st.description);
 }
 
-// Installed jobs with no tracked plist get a card (BRO-4117). No email.
+// Installed jobs with no committed plist get a card each (BRO-4117), keyed per
+// label so a later job is not swallowed by an earlier one's cooldown. No email.
 async function untracked() {
   const dir = rec.launchAgentsDir();
   if (!fs.existsSync(dir)) return;
+  const agentFiles = fs.readdirSync(dir);
   const labels = installer.findUntrackedInstalled({
-    agentFiles: fs.readdirSync(dir),
-    repoFiles: fs.readdirSync(path.join(ROOT, 'scripts', 'launchd')),
+    agentFiles,
+    repoFiles: installer.committedPlists(ROOT),
     retiredLabels: installer.readRetiredLabels(path.join(ROOT, 'config', 'mac-retired.json')),
   });
-  const conditionKey = 'mac:launchd-untracked';
   if (labels.length) log(`[mac-launchd-untracked] installed but not in scripts/launchd/: ${labels.join(', ')}`);
   if (DRY) return;
   const { routeAlert, resolveCondition } = require('./lib/owner-alert-router.js');
-  if (!labels.length) { resolveCondition(conditionKey); return; }
-  await routeAlert({
-    conditionKey,
-    title: 'Mac launchd jobs installed with no tracked plist',
-    description: `MAC-ONLY. In ~/Library/LaunchAgents but not in scripts/launchd/: ${labels.join(', ')}. Commit a copy of each WITHOUT secrets (the repo is public), or retire it in config/mac-retired.json.`,
-    severity: 'warning',
-    disposition: 'auto',
-  });
+  const key = (label) => `mac:launchd-untracked:${label}`;
+  for (const f of agentFiles) {
+    const label = f.replace(/\.plist$/, '');
+    if (f.endsWith('.plist') && !labels.includes(label)) resolveCondition(key(label));
+  }
+  for (const label of labels) {
+    await routeAlert({
+      conditionKey: key(label),
+      title: `Mac launchd job ${label} has no tracked plist`,
+      description: `MAC-ONLY. ~/Library/LaunchAgents/${label}.plist is not committed under scripts/launchd/. Commit a copy WITHOUT secrets (the repo is public), or retire it in config/mac-retired.json.`,
+      severity: 'warning',
+      disposition: 'auto',
+    });
+  }
 }
 
 function postStatus(context, state, description) {
@@ -140,7 +147,7 @@ function heartbeat() {
 }
 
 (async () => {
-  for (const [name, fn] of [['reconcile', reconcile], ['install', install], ['untracked', untracked], ['heartbeat', heartbeat]]) {
+  for (const [name, fn] of [['reconcile', reconcile], ['install', install], ['heartbeat', heartbeat], ['untracked', untracked]]) {
     if (name === 'heartbeat' && args.has('--no-heartbeat')) continue;
     try { await fn(); } catch (err) { log(`[checkout-sync-post] ${name} failed (non-fatal): ${err.message}`); }
   }

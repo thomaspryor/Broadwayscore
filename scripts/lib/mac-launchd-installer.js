@@ -128,6 +128,13 @@ function readRetiredLabels(configFile) {
 // never committed has no recovery path if the Mac is lost.
 const TRACKABLE_PREFIXES = [...OUR_PREFIXES, 'com.broadwayscorecard.'];
 
+// Committed on origin/main, not merely present on disk: an uncommitted copy
+// recovers nothing.
+function committedPlists(root, run = execFileSync) {
+  return run('git', ['ls-tree', '--name-only', 'origin/main', 'scripts/launchd/'], { cwd: root, encoding: 'utf8', timeout: 15000 })
+    .split('\n').filter(Boolean).map((f) => path.basename(f));
+}
+
 /** Labels with a <label>.plist in LaunchAgents and none in scripts/launchd/. */
 function findUntrackedInstalled({ agentFiles = [], repoFiles = [], retiredLabels = new Set() }) {
   const tracked = new Set(repoFiles);
@@ -174,4 +181,4 @@ function outcomeStatus({ done, failed }) {
   return null;
 }
 
-module.exports = { findUntrackedInstalled, planInstall, plistLabel, plistDisabled, twinLabels, gitAddedAt, readRepoPlists, readRetiredLabels, killSwitchOn, applyInstall, outcomeStatus, KILL_SWITCH, AUTO_INSTALL_SINCE };
+module.exports = { committedPlists, findUntrackedInstalled, planInstall, plistLabel, plistDisabled, twinLabels, gitAddedAt, readRepoPlists, readRetiredLabels, killSwitchOn, applyInstall, outcomeStatus, KILL_SWITCH, AUTO_INSTALL_SINCE };

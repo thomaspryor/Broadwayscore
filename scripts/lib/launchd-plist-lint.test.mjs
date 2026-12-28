@@ -116,3 +116,12 @@ test('no scripts/launchd/*.plist embeds a credential', () => {
     assert.deepEqual(findEmbeddedSecrets(fs.readFileSync(path.join(dir, f), 'utf8')), [], f);
   }
 });
+
+test('catches the other credential shapes and spares ordinary paths and runtime reads', () => {
+  const env = (k, v) => `<dict><key>${k}</key><!-- c --><string>${v}</string></dict>`;
+  assert.deepEqual(findEmbeddedSecrets(env('SUPABASE_SERVICE_ROLE_KEY', 'x1')), ['SUPABASE_SERVICE_ROLE_KEY']);
+  assert.deepEqual(findEmbeddedSecrets(env('GH_PAT', `github_pat_${'a'.repeat(30)}`)), ['token-shaped value']);
+  assert.deepEqual(findEmbeddedSecrets('<string>export LINEAR_API_KEY=abc123; node a.js</string>'), ['LINEAR_API_KEY']);
+  assert.deepEqual(findEmbeddedSecrets('<string>/x/task-store-archive-completed-tasks.js</string>'), []);
+  assert.deepEqual(findEmbeddedSecrets('<string>export GH_TOKEN="$(cat f)"; X_KEY=$Y node a.js</string>'), []);
+});
