@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10153",
   "planId": "19bf307b-5a41-46b1-ba72-66a6536ada88",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-28T19:41:11.846Z",
   "submitter": {
     "name": null,
@@ -160,5 +160,54 @@
         "args": "--apply"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T21:09:46.669Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for beauty-and-the-beast-1994"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for beauty-and-the-beast-tour-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for beauty-and-the-beast-tour-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for show-boat-1994"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for joseph-and-the-amazing-technicolor-dreamcoat-1993"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for i-ought-to-be-in-pictures-1980"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for amahl-and-the-night-visitors-1970"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for a-bronx-tale-2007"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran purge-wrong-production-show-score.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
