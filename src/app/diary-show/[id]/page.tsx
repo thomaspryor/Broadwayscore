@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { diaryDescription, getDiaryShowById, getShowStubById } from '@/lib/diary-show';
+import { getDiaryShowById, getShowStubById } from '@/lib/diary-show';
 import DiaryShowClient from './DiaryShowClient';
 
 // Never prerender — the diary catalog is 32k+ shows and would blow up the
@@ -18,7 +18,7 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
   return {
     // Root layout's title template already appends " | Broadway Scorecard".
     title: show.title,
-    description: diaryDescription(show),
+    description: `${show.title}${show.venue ? ` at ${show.venue}` : ''}. Track your rating on Broadway Scorecard.`,
     // Diary-only pages are low-content and near-duplicate at scale — keep
     // them out of search results.
     robots: { index: false, follow: false },

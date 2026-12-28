@@ -29,12 +29,6 @@ const MARKET_LABELS: Record<string, string> = {
 /** Categories the main site names itself; the rest above exist only in diaries. */
 const OUR_MARKETS = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end', 'regional', 'tour']);
 
-/** Meta description of a diary-only page: a tour is not "at" a house called "UK TOUR". */
-export function diaryDescription(show: DiaryShowDetail): string {
-  const where = isUkTourDiaryRow(show.category, show.venue) ? ' (UK Tour)' : show.venue ? ` at ${show.venue}` : '';
-  return `${show.title}${where}. Track your rating on Broadway Scorecard.`;
-}
-
 /** `venue` tells a UK tour from a US tryout: both are stored as `regional`. */
 export function marketLabel(category: string | null, venue?: string | null): string {
   if (!category) return 'Regional';
