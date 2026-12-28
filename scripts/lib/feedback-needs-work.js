@@ -54,14 +54,14 @@ function settleItems(categorized, submissions) {
 }
 
 /**
- * How the work starts.
+ * How the work starts. A message the spam filter held never reaches the automatic fixer.
  * 'content'  the request router; 'diagnose' the model diagnosis and auto-fix;
  * 'worker'   straight to a worker card; 'none' nothing to do.
  */
 function workPath(item, { diagnosisAttempts = 0, maxDiagnoses = Infinity } = {}) {
   if (!item || !item.needsWork) return 'none';
   if (item.contentRequest) return 'content';
-  if ((item.category === 'Bug' || item.category === 'Content Error') && !item.overruled && !item.sorterSkipped && diagnosisAttempts < maxDiagnoses) return 'diagnose';
+  if ((item.category === 'Bug' || item.category === 'Content Error') && !item.overruled && !item.sorterSkipped && !item.spamRescued && diagnosisAttempts < maxDiagnoses) return 'diagnose';
   return 'worker';
 }
 
@@ -80,4 +80,12 @@ function roomToday(store, { now = Date.now(), cap = MAX_WORK_PER_DAY } = {}) {
   return Math.max(0, cap - started);
 }
 
-module.exports = { MAX_WORK_PER_DAY, roomToday, readerPick, reasonForNoWork, settleItems, workPath, isReaderAsk };
+/** This run's messages, oldest first so nobody waits behind newer arrivals, and how many are left for a later run. */
+function takeForRun(submissions, { room, perRun }) {
+  const when = (s) => Date.parse(s._date || s.createdAt) || 0;
+  const sorted = [...submissions].sort((a, b) => when(a) - when(b));
+  const taken = sorted.slice(0, Math.min(perRun, room));
+  return { taken, heldForFlood: room < perRun ? sorted.length - taken.length : 0 };
+}
+
+module.exports = { takeForRun, MAX_WORK_PER_DAY, roomToday, readerPick, reasonForNoWork, settleItems, workPath, isReaderAsk };

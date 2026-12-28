@@ -27,7 +27,7 @@ const { buildEntry: buildLedgerEntry, mergeEntries: mergeLedgerEntries } = requi
 const { listShowIdsWithImages } = require('./lib/show-images.js');
 const { mergeCorrectionSubmissions } = require('./lib/feedback-digest-correction-merge.js');
 const { shouldSendThankYouNow } = require('./lib/feedback-thank-you-gate.js');
-const { settleItems, workPath, roomToday } = require('./lib/feedback-needs-work.js');
+const { settleItems, workPath, roomToday, takeForRun } = require('./lib/feedback-needs-work.js');
 const { maskEmail, redactEmails } = require('./lib/pii-scan.js');
 const submitterStore = require('./lib/feedback-submitter-store.js');
 const { settleSpamFlagged } = require('./lib/feedback-spam-rescue.js');
@@ -355,7 +355,9 @@ async function main() {
     // Spam-flagged items (Formshield) are settled by a model (BRO-9550): a confident "real" joins the
     // normal pipeline below, the rest are spam and marked processed, and an unanswered one waits for the
     // next run. None goes to a person (they used to fill a digest issue asking for a hand rescue).
-    const spamSettled = await settleSpamFlagged(newFiltered.filter(s => s._isSpam), async (prompt) => {
+    // With no room left today they wait unread, or every held run would pay to judge them again.
+    const room = roomToday(submitterStore.loadStore());
+    const spamSettled = await settleSpamFlagged(room > 0 ? newFiltered.filter(s => s._isSpam) : [], async (prompt) => {
       const reply = await anthropic.messages.create({ model: CLAUDE_SONNET, max_tokens: 200, messages: [{ role: 'user', content: prompt }] });
       return reply.content && reply.content[0] ? reply.content[0].text : '';
     });
@@ -404,10 +406,8 @@ async function main() {
     }
 
     // Spam cap
-    const room = roomToday(submitterStore.loadStore());
-    const submissions = newSubmissions.slice(0, Math.min(MAX_SUBMISSIONS_PER_RUN, room));
     // Past the daily limit the rest stay unprocessed for a later run, and the owner is told.
-    const heldForFlood = room < MAX_SUBMISSIONS_PER_RUN ? newSubmissions.length - submissions.length : 0;
+    const { taken: submissions, heldForFlood } = takeForRun(newSubmissions, { room, perRun: MAX_SUBMISSIONS_PER_RUN });
     if (heldForFlood > 0) console.log(`::warning::${heldForFlood} reader message(s) held: today's limit on started work is reached`);
     if (newSubmissions.length > MAX_SUBMISSIONS_PER_RUN) {
       console.log(`WARNING: ${newSubmissions.length} submissions exceed cap of ${MAX_SUBMISSIONS_PER_RUN}. Processing first ${MAX_SUBMISSIONS_PER_RUN} only.`);

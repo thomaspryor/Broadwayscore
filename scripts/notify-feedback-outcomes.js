@@ -214,6 +214,8 @@ function buildAlert(report, pipelineStatus, runUrl) {
     idle ? `${idle} with nothing to do` : '',
   ].filter(Boolean).join(', ') || 'no messages';
 
+  const heldNote = held > 0 ? `${held} more ${held === 1 ? 'is' : 'are'} waiting because today's messages are far more than usual; later runs take them.` : '';
+
   const title = failedRun
     ? `Feedback pipeline ${pipelineStatus} — ${items.length} submission(s) may be unprocessed`
     : needsYou > 0
@@ -250,6 +252,7 @@ function buildAlert(report, pipelineStatus, runUrl) {
     needsYou > 0
       ? `${needsYou} of them stalled and need${needsYou === 1 ? 's' : ''} a person.`
       : `${tally[0].toUpperCase()}${tally.slice(1)}.`,
+    heldNote,
     failedRun
       ? `The run itself ended as "${pipelineStatus}", so some messages may not have been processed at all.`
       : '',

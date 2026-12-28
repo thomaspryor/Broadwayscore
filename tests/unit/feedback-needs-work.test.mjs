@@ -4,10 +4,11 @@
 // tests hold the class: no reader ask may end in a thank-you with no work.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { settleItems, workPath, roomToday, MAX_WORK_PER_DAY } = require('../../scripts/lib/feedback-needs-work.js');
+const { settleItems, workPath, takeForRun, roomToday, MAX_WORK_PER_DAY } = require('../../scripts/lib/feedback-needs-work.js');
 const { shouldSendThankYouNow } = require('../../scripts/lib/feedback-thank-you-gate.js');
 const { buildCategorizationPrompt } = require('../../scripts/lib/feedback-categorize.js');
 const { buildReplyText } = require('../../scripts/lib/feedback-reply-drafts.js');
@@ -101,6 +102,7 @@ test('a message the spam filter held never jumps the worker queue', () => {
   const body = IssueText.buildNeedsReviewBody({ item, submission: {}, isContentRequest: false, reader: { message: 'x' } });
   const opts = cardOptsFromIssue({ number: 9, title: 'Reader idea or question: x', body, labels: [] });
   assert.equal(opts.spamRescued, true);
+  assert.equal(workPath({ category: 'Content Error', needsWork: true, spamRescued: true }), 'worker', 'never the automatic fixer');
   assert.match(buildEscalationCard(opts).notes, /confirm from an independent source/);
   assert.equal(cardOptsFromIssue({ number: 9, title: 'x', body: 'x', labels: [] }).spamRescued, false);
 });
@@ -117,9 +119,24 @@ test('a flood is held, not dropped, and the owner hears about it', () => {
   assert.equal(roomToday(store, { now }), 0);
   assert.equal(roomToday(store, { now: now + 3 * 86400000 }), MAX_WORK_PER_DAY);
   assert.equal(roomToday(null), MAX_WORK_PER_DAY);
+  const subs = [3, 1, 2].map((d) => ({ _date: `2026-12-0${d}T00:00:00Z` }));
+  const run = takeForRun(subs, { room: 2, perRun: 20 });
+  assert.deepEqual(run.taken.map((s) => s._date.slice(8, 10)), ['01', '02'], 'oldest first');
+  assert.equal(run.heldForFlood, 1);
+  assert.equal(takeForRun(subs, { room: 30, perRun: 20 }).heldForFlood, 0);
+  assert.match(buildAlert({ items: [{ category: 'Praise', needsWork: false, submissionId: 'a' }], heldForFlood: 4 }, 'success', '').description, /4 more are waiting/);
   const alert = buildAlert({ items: [], heldForFlood: 12, generatedAt: '2026-12-28T12:00:00Z' }, 'success', '');
   assert.match(alert.title, /12 messages held/);
   assert.equal(alert.severity, 'error');
+});
+
+test('the script routes through these decisions', () => {
+  const src = readFileSync(new URL('../../scripts/process-feedback.js', import.meta.url), 'utf8');
+  assert.match(src, /return settleItems\(parseCategorizedResponse/);
+  assert.match(src, /takeForRun\(newSubmissions, \{ room,/);
+  assert.match(src, /if \(route === 'worker'\) \{[\s\S]{0,200}diagnosis: null \}\);\s*continue;/);
+  const wf = readFileSync(new URL('../../.github/workflows/process-feedback.yml', import.meta.url), 'utf8');
+  assert.match(wf, /issueText\.needsReviewTitlePrefix\(item, \{ willAutoDispatch \}\)/);
 });
 
 test('titles for errors and content requests are unchanged', () => {
