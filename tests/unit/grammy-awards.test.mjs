@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { buildGrammyByShow, withGrammy, grammyLabel } = require('../../scripts/lib/grammy-awards.js');
+const { findUnlinkedAlbums } = require('../../scripts/lib/grammy-unlinked.js');
 const { mobileOtherAwards } = require('../../scripts/lib/mobile-feed-fields.js');
 
 // Fixture in the source file's shape.
@@ -40,6 +41,29 @@ test('app feed: a Grammy shows up as an "Other major awards" row', () => {
   const won = mobileOtherAwards(withGrammy(undefined, buildGrammyByShow(FIXTURE.slice(0, 1))['hamilton-2015']));
   assert.deepEqual(won.find(r => r.n === 'Grammy'), { n: 'Grammy', w: 1, nm: 1 });
 });
+
+test('findUnlinkedAlbums: catches a null link when the album and show titles differ (BRO-10176)', () => {
+  const shows = [
+    { id: 'hp', title: 'Harry Potter and the Cursed Child', openingDate: '2018-04-22' },
+    { id: 'utopia', title: "David Byrne's American Utopia", openingDate: '2019-10-20' },
+    { id: 'sunset', title: 'Sunset Boulevard', openingDate: '1994-11-17' },
+    { id: 'the-act', title: 'The Act', openingDate: '1977-10-29' },
+    { id: 'old-cabaret', title: 'Cabaret', openingDate: '1987-10-22' },
+    { id: 'undated', title: 'Oklahoma!', openingDate: null },
+  ];
+  const find = (year, album, extra) => findUnlinkedAlbums([{ year, nominees: [{ album, showId: null, ...extra }] }], shows).flatMap(h => h.candidates);
+  const HP = 'The Music of Harry Potter and the Cursed Child in Four Contemporary Suites';
+  assert.deepEqual(find(2020, HP), ['hp']);
+  assert.deepEqual(find(2021, 'American Utopia on Broadway'), ['utopia']);
+  assert.deepEqual(find(1995, 'Sunset Blvd.'), ['sunset']);
+  // Settled ones, other eras, undated shows and one shared word are left alone.
+  assert.deepEqual(find(2020, HP, { showId: 'hp' }), []);
+  assert.deepEqual(find(2020, HP, { unlinkedReason: 'studio album' }), []);
+  assert.deepEqual(find(1999, 'Cabaret'), []);
+  assert.deepEqual(find(2020, 'Oklahoma!'), []);
+  assert.deepEqual(find(1980, "I'm Getting My Act Together and Taking It on the Road"), []);
+});
+
 test('withGrammy: attaches without mutating, creates an entry when none exists, no-op without a Grammy', () => {
   const entry = { tony: { wins: ['Best Musical'] } };
   const node = { wins: [], nominatedFor: [grammyLabel(2020)], nominations: 1, years: [2020] };

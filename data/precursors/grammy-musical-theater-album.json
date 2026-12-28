@@ -1,8 +1,8 @@
 {
   "_meta": {
     "source": "Wikipedia, Grammy Award for Best Musical Theater Album (category page, wikitext), pulled 2026-12-12",
-    "purpose": "Grammy Best Musical Theater Album winners and nominees, each keyed to an explicit shows.json id. Shown on the Awards Scorecard (web) and the app awards card. Not part of the Award Score.",
-    "matching": "showId points to the production whose cast recorded the album (Original Broadway Cast -> original production; \"YYYY Broadway Cast\"/\"New Broadway Cast\" -> that revival; London cast -> the West End production). null when the production is not tracked or the album is a studio, concert, film or TV recording.",
+    "purpose": "Grammy Best Musical Theater Album winners and nominees, each keyed to an explicit shows.json id. Shown on the Awards Scorecard (web) and the app awards card. Counted lightly in the Award Score (scripts/lib/grammy-awards.js).",
+    "matching": "showId points to the production whose cast recorded the album (Original Broadway Cast -> original production; \"YYYY Broadway Cast\"/\"New Broadway Cast\" -> that revival; London cast -> the West End production). null when the production is not tracked or the album is a studio, concert, film or TV recording. A play's score or a concert show's album goes to the Broadway production it was made from (Harry Potter and the Cursed Child, American Utopia). When a null album shares its title with a tracked show that opened in the few years before, unlinkedReason must say why it is not linked; grammy-awards-data.test.mjs fails otherwise.",
     "yearNote": "year = ceremony year. 1959 holds both the 1st (May) and 2nd (November) ceremonies. The latest year may list nominees before the ceremony; winner stays false until it is held.",
     "annualUpdate": "Nominees are announced in November, winners in early February: add or update that year's entry by hand."
   },
@@ -528,7 +528,8 @@
         {
           "album": "A Little Night Music",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "1975 London cast; that production is not tracked. The 1973 Broadway album won in 1974."
         },
         {
           "album": "Shenandoah",
@@ -548,7 +549,7 @@
         {
           "album": "My Fair Lady — 20th Anniversary Production",
           "winner": false,
-          "showId": null
+          "showId": "my-fair-lady-1976"
         },
         {
           "album": "Pacific Overtures",
@@ -608,7 +609,7 @@
         {
           "album": "Beatlemania — Original Cast",
           "winner": false,
-          "showId": null
+          "showId": "beatlemania-1977"
         },
         {
           "album": "The Best Little Whorehouse in Texas",
@@ -728,7 +729,8 @@
         {
           "album": "Cats",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "1981 London cast; that production is not tracked. The Broadway album won in 1984."
         },
         {
           "album": "Joseph and the Amazing Technicolor Dreamcoat",
@@ -823,7 +825,7 @@
         {
           "album": "Greatest Hits from Leader of the Pack",
           "winner": false,
-          "showId": null
+          "showId": "leader-of-the-pack-1985"
         },
         {
           "album": "The Tap Dance Kid",
@@ -848,7 +850,8 @@
         {
           "album": "Me and My Girl (Original Cast Album)",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "London cast; that production is not tracked. The Broadway album was nominated in 1988."
         },
         {
           "album": "The Mystery of Edwin Drood (Original Broadway Cast Recording)",
@@ -938,7 +941,8 @@
         {
           "album": "Aspects of Love",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "1989 London cast; that production is not tracked. The album came out before the Broadway run."
         },
         {
           "album": "Broadway the Hard Way",
@@ -948,7 +952,7 @@
         {
           "album": "Sarafina! The Music of Liberation",
           "winner": false,
-          "showId": null
+          "showId": "sarafina-1988"
         },
         {
           "album": "Sondheim: Pacific Overtures",
@@ -963,12 +967,14 @@
         {
           "album": "Les Misérables: The Complete Symphonic Recording",
           "winner": true,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "Studio recording with an international cast."
         },
         {
           "album": "Anything Goes",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "Studio recording (Kim Criswell, Cris Groenendaal). The 1987 revival album was nominated in 1989."
         },
         {
           "album": "Black and Blue",
@@ -1088,7 +1094,8 @@
         {
           "album": "Crazy for You",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "1993 London cast; that production is not tracked."
         },
         {
           "album": "Rodgers and Hammerstein's Carousel",
@@ -1098,7 +1105,8 @@
         {
           "album": "Sunset Blvd.",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "American Premiere Cast, from the 1993 Los Angeles production, which is not tracked and had a different cast from Broadway."
         }
       ]
     },
@@ -1183,7 +1191,8 @@
         {
           "album": "Songs from Ragtime: The Musical",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "Studio cast, made before Broadway. The Broadway album was nominated in 1999."
         },
         {
           "album": "Titanic: A New Musical",
@@ -1208,7 +1217,8 @@
         {
           "album": "Chicago",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "1997 London cast; that production is not tracked. The Broadway album was nominated in 1998."
         },
         {
           "album": "Ragtime",
@@ -1298,7 +1308,7 @@
         {
           "album": "Mamma Mia! The Musical",
           "winner": false,
-          "showId": null
+          "showId": "mamma-mia-west-end-2021"
         },
         {
           "album": "Seussical the Musical",
@@ -1678,7 +1688,8 @@
         {
           "album": "West Side Story",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "San Francisco Symphony concert recording."
         }
       ]
     },
@@ -1778,7 +1789,8 @@
         {
           "album": "Jesus Christ Superstar Live in Concert",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "NBC television concert cast."
         },
         {
           "album": "My Fair Lady",
@@ -1813,7 +1825,7 @@
         {
           "album": "The Music of Harry Potter and the Cursed Child in Four Contemporary Suites",
           "winner": false,
-          "showId": null
+          "showId": "harry-potter-2021"
         },
         {
           "album": "Oklahoma!",
@@ -1838,7 +1850,7 @@
         {
           "album": "American Utopia on Broadway",
           "winner": false,
-          "showId": null
+          "showId": "american-utopia-2019"
         },
         {
           "album": "Little Shop of Horrors",
@@ -1883,7 +1895,8 @@
         {
           "album": "Les Misérables: The Staged Concert",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "London staged concert, not the touring production."
         },
         {
           "album": "Stephen Schwartzs Snapshots",

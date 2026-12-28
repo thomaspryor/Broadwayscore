@@ -8,6 +8,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { buildGrammyByShow, grammyLabel } = require('../../scripts/lib/grammy-awards.js');
+const { findUnlinkedAlbums } = require('../../scripts/lib/grammy-unlinked.js');
 
 const SOURCE = new URL('../../data/precursors/grammy-musical-theater-album.json', import.meta.url);
 const source = JSON.parse(readFileSync(SOURCE, 'utf8'));
@@ -47,6 +48,20 @@ test('every showId exists in shows.json (when core data is present)', { skip: !e
   for (const d of source.data) for (const n of d.nominees) {
     if (n.showId) assert.ok(ids.has(n.showId), `${d.year} ${n.album}: ${n.showId} not in shows.json`);
   }
+});
+
+test('no nominated album is left off a show we track without saying why', { skip: !existsSync(new URL('../../data/shows.json', import.meta.url)) && 'no data/shows.json' }, () => {
+  const shows = JSON.parse(readFileSync(new URL('../../data/shows.json', import.meta.url), 'utf8'));
+  // Fix: set showId to the production that made the album, or say why not in unlinkedReason.
+  assert.deepEqual(findUnlinkedAlbums(source.data, Array.isArray(shows) ? shows : shows.shows), []);
+});
+
+test('albums whose title differs from the show title are linked (BRO-10176)', () => {
+  const by = buildGrammyByShow(source.data);
+  for (const [id, year] of [
+    ['harry-potter-2021', 2020], ['american-utopia-2019', 2021], ['mamma-mia-west-end-2021', 2002], ['sarafina-1988', 1990],
+    ['leader-of-the-pack-1985', 1986], ['beatlemania-1977', 1979], ['my-fair-lady-1976', 1977],
+  ]) assert.ok(by[id]?.nominatedFor.includes(grammyLabel(year)), `${id} is missing its ${year} nomination`);
 });
 
 test('buildGrammyByShow: winners and nominees land on the right productions', () => {
