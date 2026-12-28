@@ -30,6 +30,7 @@ const { CLAUDE_SONNET } = _require('./lib/models');
 const { oneLine, fence } = _require('./lib/untrusted-text.js');
 const { resolveShow, resolveShowMatches, extractShowTitlesFromText } = _require('./lib/resolve-show.js');
 const { buildShowSnapshot } = _require('./lib/feedback-pipeline-fields.js');
+const { showScoreEvidence, audiencePromptSection, applyAudienceFloor } = _require('./lib/feedback-audience-evidence.js');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -223,6 +224,18 @@ export function buildFullShowData(show) {
   return result;
 }
 
+/** Show Score facts for these productions (feedback-audience-evidence.js); [] when the data is not here. */
+function loadShowScoreEvidence(showIds) {
+  try {
+    const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
+    const raw = read('shows.json');
+    return showScoreEvidence(showIds, { shows: raw.shows || raw, urls: read('show-score-urls.json').shows, buzz: read('audience-buzz.json').shows });
+  } catch (e) {
+    console.warn(`Show Score evidence unavailable: ${e.message}`);
+    return [];
+  }
+}
+
 /**
  * Load show-specific data for content error investigation (single best
  * match — kept for the CLI entry point below, which has no concept of
@@ -414,6 +427,8 @@ export async function diagnoseBug(message, showName, userCategory) {
   // just whichever one the model happened to mention.
   const resolvedShowIds = [...new Set(allShowData.map(d => (d.show || d).id).filter(Boolean))];
 
+  const audienceEvidence = loadShowScoreEvidence(resolvedShowIds);
+
   // 4. Build diagnosis prompt
   const awardsInstructions = isAwardsBug ? `
 
@@ -445,6 +460,8 @@ ${showDataStr || ''}
 
 ${awardsDataStr || ''}
 
+${audiencePromptSection(message, audienceEvidence)}
+
 ${codeContext ? `## Relevant Source Code\n${codeContext}` : ''}
 
 ## Instructions
@@ -470,7 +487,7 @@ Respond with ONLY a JSON object in this exact format:
 }`;
 
   // 5. Call Claude
-  const diagnosis = await callClaude(prompt);
+  const diagnosis = applyAudienceFloor(await callClaude(prompt), message, audienceEvidence);
 
   // Attach the deterministic show-ID list regardless of what the LLM echoed
   // — process-feedback.yml and auto-fix-feedback-bug.js key off this, not
