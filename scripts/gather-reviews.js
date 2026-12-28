@@ -3793,11 +3793,11 @@ function createReviewFile(showId, reviewData, options = {}) {
   // the other's reviews.
   if (_showMeta && _allShows && reviewData && reviewData.publishDate) {
     try {
-      const { classifyClassAContamination, buildSiblingOpeningsMap } =
+      const { classifyClassAContamination, buildSiblingOpeningsMap, isClassAExempt } =
         require('./lib/cross-market-contamination');
       const sibMap = buildSiblingOpeningsMap(_allShows, (d) => (d ? new Date(d) : null));
       const sibs = sibMap.get(showId) || [];
-      if (sibs.length) {
+      if (sibs.length && !isClassAExempt(_showMeta, reviewData.publishDate, parseHistoricalDate)) {
         const v = classifyClassAContamination(
           parseHistoricalDate(reviewData.publishDate),
           _showMeta.openingDate ? new Date(_showMeta.openingDate) : null,

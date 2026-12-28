@@ -1635,6 +1635,8 @@ on:
       # escalates to a wider one on the next retry instead of repeating it.
       # Path-listed so a solo edit triggers CI.
       - 'scripts/lib/push-with-retry.shallow-retry-escalation.test.sh'
+      # BRO-9632: a caller cap below the first fetch's real cost. Own step below.
+      - 'scripts/lib/push-with-retry.fetch-cap-escalation.test.sh'
       # BRO-4603: phantom .git/shallow entry ("error in object: unshallow")
       # self-heal. Own step below (.test.sh files are not globbed).
       - 'scripts/lib/push-with-retry.phantom-shallow.test.sh'
@@ -2184,6 +2186,7 @@ on:
       - 'scripts/check-bd-breaker.js'
       # BRO-4239 — cloud parity drift check and its colocated test.
       - 'scripts/check-cloud-parity.js'
+      - 'scripts/sync-stale-hooks.js'
       # Card #1252 — ScrapingDog's equivalent daily breaker (same allow-list
       # gate reasoning as the Bright Data entries above).
       - 'scripts/check-sd-breaker.js'
@@ -5765,6 +5768,12 @@ jobs:
         # repeating the identical failing bound forever.
         if: always()  # independent suite — don't let an earlier red step skip it
         run: bash scripts/lib/push-with-retry.shallow-retry-escalation.test.sh
+
+      - name: Run push-with-retry fetch-cap-escalation test (bash integration)
+        # BRO-9632: scrape-new-aggregators run 52154460252 killed 7 of 7 fetches
+        # at its 30s cap; asserts the cap is raised after one timeout and lands.
+        if: always()  # independent suite — don't let an earlier red step skip it
+        run: bash scripts/lib/push-with-retry.fetch-cap-escalation.test.sh
 
       - name: Run push-with-retry phantom-shallow test (bash integration)
         # BRO-4603: card-verifiability-audit run 36999684962 (5/5 attempts)

@@ -768,7 +768,7 @@ test('only an identified interactive Stop runs the extra owner checks', (t) => {
 
 test('Codex recap trusts the source of each part, never the words the owner pasted', async (t) => {
   const { walkTranscript } = await import('../../scripts/lib/transcript-scan.mjs');
-  const { sessionRecapDecision } = await import('../../scripts/lib/session-recap-stop.mjs');
+  const { sessionRecapDecision, ownerMessageCount } = await import('../../scripts/lib/session-recap-stop.mjs');
   const root = mkdtempSync(join(tmpdir(), 'recap-source-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const file = 'scripts/codex/hook-adapter.js';
@@ -789,11 +789,47 @@ test('Codex recap trusts the source of each part, never the words the owner past
       content_item_metadata: sources.map(provenance => ({ provenance })),
     },
   } });
+  // The CLI emits each requested skill after the question as a separate user-role item.
+  const skill = { type: 'skills' };
+  const first = '<skill>\n<name>ship-check</name>\n<path>/example/ship-check/SKILL.md</path>\nCheck the release.\n</skill>';
+  const second = '<skill>\n<name>what-else</name>\n<path>/example/related/SKILL.md</path>\n# Related\n\nCheck other cases.\n</skill>';
+  const question = row(['Check this change with $ship-check and $what-else.'], [user]);
+  const instructions = [row([first], [skill]), row([second], [skill])];
+  // The body is raw Markdown. Outer whitespace and LF or CRLF are allowed.
+  const formatted = [
+    row(['  ' + first + '\n  '], [skill]),
+    row([first.replaceAll('\n', '\r\n')], [skill]),
+    row([first.replace('\n', '\r\n')], [skill]),
+    row([second.replace('# Related', '<name>example</name>\n<path>sample</path>')], [skill]),
+  ];
+  const pasted = row([first], [user]);
+  const wrongType = row([first], [skill]);
+  wrongType.payload.content[0].type = 'output_text';
   const rows = [
     row([setup], [agents]), row([setup, extra], [agents, env]), row([feedback], [hook]),
     row([setup], [user]), row([setup + '\n' + extra], [user]), row([feedback], [user]),
     row([setup, extra], [agents, user]), row([setup, extra], [agents]),
     row([feedback]), row([feedback], [null]), row([feedback], [{ type: 'unknown' }]),
+    pasted, row([first]), row([first], [{ type: 'skill' }]), row([first], [null]),
+    row([first, second], [skill, user]), row([first, second], [skill, skill]),
+    row([first, second], [skill]), row([first], [skill, skill]), wrongType,
+    row(['Please review this.'], [skill]), row(['<skill>unfinished'], [skill]), row(['end</skill>'], [skill]),
+    row([first + '\n' + second], [skill]), row([first.replace('Check the release.', second)], [skill]),
+    row([first.replace('Check the release.', '  ')], [skill]), row(['<skill>plain text</skill>'], [skill]),
+    row([first.replace('<name>ship-check</name>\n', '')], [skill]),
+    row([first.replace('<path>/example/ship-check/SKILL.md</path>\n', '')], [skill]),
+    row([first.replace('ship-check</name>', '  </name>')], [skill]),
+    row([first.replace('/example/ship-check/SKILL.md', ' ')], [skill]),
+    row(['extra\n' + first], [skill]), row([first + '\nextra'], [skill]),
+    row([first.replaceAll('\n', '\r')], [skill]), row([first.replace('\n', '\r')], [skill]),
+    row([first + ' trailing content'], [skill]), row([first.replace('</skill>', '</skill>\n</skill>')], [skill]),
+    row([first.replace('Check the release.', 'Check\rthe release.')], [skill]),
+    row([first.replace('ship-check', 'ship\rcheck')], [skill]),
+    row([first.replace('/example/', '/exam\rple/')], [skill]),
+    row([first.replace('\n</skill>', '\r</skill>')], [skill]),
+    row([first.replace('</name>\n', '</name>\r')], [skill]),
+    row([first.replace('</path>\n', '</path>\r')], [skill]),
+    ...formatted, question, ...instructions,
   ];
   const path = join(root, 'rollout.jsonl');
   writeFileSync(path, rows.map(r => JSON.stringify(r)).join('\n'));
@@ -811,7 +847,25 @@ test('Codex recap trusts the source of each part, never the words the owner past
     env: { CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: 'Stop', BSC_CODEX_OWNER_STOP: '1' },
   }).decision;
   const two = events.slice(3, 5);
+  const questionIndex = rows.length - instructions.length - 1;
   for (const [i, event] of events.entries()) {
-    assert.equal(check([...two, event]), i < 3 ? 'allow' : 'block', 'source ' + i);
+    const isSetup = i < 3 || (i >= questionIndex - formatted.length && i !== questionIndex);
+    assert.equal(event.bscRecapContext === true, isSetup, 'recap flag for source ' + i);
+    assert.equal(check([...two, event]), isSetup ? 'allow' : 'block', 'source ' + i);
   }
+
+  const oneRequest = events.slice(questionIndex);
+  assert.equal(check(oneRequest), 'allow', 'one question can load two skills');
+  assert.equal(ownerMessageCount(oneRequest.filter(e => !e.bscRecapContext)), 1);
+  assert.equal(check([...two, ...oneRequest]), 'block', 'three genuine questions still need a recap');
+  const land = [
+    { kind: 'assistant_tool_use', id: 'push', name: 'Bash', input: { command: 'git push origin HEAD:refs/heads/land/x' } },
+    { kind: 'tool_result', tool_use_id: 'push', content: 'ok', isError: false },
+  ];
+  assert.equal(check([...oneRequest, ...land]), 'block', 'landing work still requires a recap');
+  await t.test('a pasted skill wrapper with user provenance stays an owner message', () => {
+    const event = events[rows.indexOf(pasted)];
+    assert.notEqual(event.bscRecapContext, true);
+    assert.equal(check([...two, event]), 'block');
+  });
 });

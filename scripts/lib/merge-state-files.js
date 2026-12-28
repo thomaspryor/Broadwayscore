@@ -6,6 +6,7 @@
 'use strict';
 
 const { newestBy } = require('./merge-newest-stamp');
+const { feedHealthLists } = require('./outlet-feed-health-lists');
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const own = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
@@ -72,6 +73,41 @@ const mergeTimestamped = newestBy('timestamp');
 // of history: the run being pushed keeps its own.
 const mergeRunReport = (local, remote) => ({ merged: local || remote, stats: {} });
 
+// data/audit/last-promotion-ids.json: what the LAST promotion run added, read by
+// later steps of the same job. The run being pushed is the last one. Not newest-by
+// generatedAt: tic-daily.js adds rows without touching the stamp.
+const mergeLastPromotion = mergeRunReport;
+
+// data/audit/outlet-feed-health.json: the daily and the opening-window poller each
+// re-check some feeds. Per feed the later check wins; the two summary lists are
+// recomputed from the merged rows, as of the merged snapshot's own time.
+// A window run holds failStreak at the value it read, so when both checks failed the
+// higher count stays, or a daily run's failure would be uncounted.
+const mergeFeedRows = keyedMerge('outlets', (o, r) => {
+  const win = String(r.checkedAt || '') > String(o.checkedAt || '') ? r : o;
+  return o.error && r.error ? { ...win, failStreak: Math.max(o.failStreak || 0, r.failStreak || 0) } : win;
+});
+function mergeOutletFeedHealth(local, remote, base) {
+  if (!local || !remote) return { merged: local || remote, stats: { oneSided: true } };
+  const { merged, stats } = mergeFeedRows(local, remote, base);
+  const generatedAt = later(local.generatedAt, remote.generatedAt);
+  return { merged: { ...merged, generatedAt, ...feedHealthLists(merged.outlets, Date.parse(generatedAt) || Date.now()) }, stats };
+}
+
+// data/audit/outlet-page-confirm-unconfirmed.json: `logic` fingerprints the rules
+// the entries were judged by, and the reader drops a cache with another one. Same
+// rules: union. Different: keep the side that changed them since base.
+const mergeConfirmEntries = keyedMerge('entries', later);
+function mergePageConfirmCache(local, remote, base) {
+  if (!local || !remote || local.logic === remote.logic) return mergeConfirmEntries(local, remote, base);
+  const tookRemote = !!base && local.logic === base.logic;
+  return { merged: tookRemote ? remote : local, stats: { tookRemote } };
+}
+
+// data/tour-page-classes.json: hand-written calls plus the vote's own rows, by slug.
+// Same slug on both sides: theirs, which may be a person's correction of the vote.
+const mergeTourPageClasses = keyedMerge(null, (o, r) => r);
+
 // ── text format (raw bytes, never re-serialized) ─────────────────────────────
 
 const text = (v) => (typeof v === 'string' ? v : '');
@@ -124,5 +160,6 @@ function mergeRotatingLog(local, remote, base) {
 module.exports = {
   mergeRecoverRatingsState, mergeVerifyAllScoredState, mergeScorePublicSince, mergePruneCandidates,
   mergeOrphanMarker, mergeGeneratedAt, mergeTimestamped, mergeRunReport,
+  mergeLastPromotion, mergeOutletFeedHealth, mergePageConfirmCache, mergeTourPageClasses,
   mergeStampText, mergeAppendOnlyLog, mergeRotatingLog,
 };

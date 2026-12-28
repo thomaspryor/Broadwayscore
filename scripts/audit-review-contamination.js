@@ -104,6 +104,7 @@ const {
   classAApplies,
   classifyClassAContamination,
   isVerifiedOwnRunReview,
+  isUkTourStopReview,
   normalizeShowTitle: normalizeTitle,
 } = require('./lib/cross-market-contamination');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
@@ -469,7 +470,7 @@ for (const showId of showDirs) {
         const v = classifyClassAContamination(pubDate, showOpening, sibs.map(s => s.opening));
         const best = v.isClassA ? sibs[v.sibIndex] : null;
         // BRO-9676: same coincidence exemption as the rebuild's classify().
-        if (best && !isVerifiedOwnRunReview(d, show, showById.get(best.id), parseDate)) {
+        if (best && !isUkTourStopReview(d.publishDate, show, parseDate) && !isVerifiedOwnRunReview(d, show, showById.get(best.id), parseDate)) {
           hits.A_cross_market.push({
             showId, file: f, thisMarket: show.market, sibId: best.id, sibMarket: best.market,
             pubDate: d.publishDate, thisDiff: Math.round(v.thisDiff), sibDiff: Math.round(v.sibDiff),

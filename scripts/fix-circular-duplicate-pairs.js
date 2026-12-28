@@ -93,7 +93,7 @@ const path = require('path');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { isIncludableForRebuild } = require('./lib/review-guards');
 const { parseDate } = require('./lib/date-utils');
-const { classifyClassAContamination, buildSiblingOpeningsMap } = require('./lib/cross-market-contamination');
+const { classifyClassAContamination, buildSiblingOpeningsMap, isClassAExempt } = require('./lib/cross-market-contamination');
 const { isPlaceholderRecord } = require('./lib/placeholder-byline');
 const { loadOutletRegistry } = require('./lib/review-normalization');
 const { foldDiacritics } = require('./lib/title-match');
@@ -587,6 +587,7 @@ function showsDataAvailable() {
  */
 function isClassAContaminated(data, showId) {
   if (!data || data._auditAllowCrossMarket) return false;
+  if (isClassAExempt(_showById(showId) || {}, data.publishDate, parseDate)) return false; // tour stops, as in the audit
   return classifyClassAContamination(
     parseDate(data.publishDate),
     _showOpening(showId),

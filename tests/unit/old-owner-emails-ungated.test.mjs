@@ -36,6 +36,9 @@ test('affiliate report email: no gate except the owner-approved new email', () =
   assert.doesNotMatch(y, /^\s*cat \/tmp\/report\.txt/m, 'the public log must not print the figures');
 });
 
+// First bash on PATH, as on the runner: macOS /bin/bash is 3.2, where set -e ignores a failing [[ ]] (BRO-8077).
+const BASH = execFileSync('bash', ['-c', 'command -v bash'], { encoding: 'utf8' }).trim();
+
 // Execute the checked-in shell steps with a closed PATH. No real node,
 // curl, credentials, addresses or outbound connections in the child.
 test('weekly reports preserve both private bodies, acceptance checks and traffic exit status', (t) => {
@@ -45,6 +48,11 @@ test('weekly reports preserve both private bodies, acceptance checks and traffic
     fs.symlinkSync(tool, path.join(root, cmd));
   }
   const fake = (cmd, body) => fs.writeFileSync(path.join(root, cmd), '#!/bin/bash\nset -eu\n' + body, { mode: 0o700 });
+  // The workflow runs on Linux. macOS stat has no -c, so translate the two formats it uses (BRO-8077).
+  if (spawnSync('stat', ['-c', '%a', root]).status !== 0) {
+    fs.rmSync(path.join(root, 'stat'));
+    fake('stat', 'f=${2//%a/%Lp}; f=${f//%h/%l}; shift 3\nexec /usr/bin/stat -f "$f" -- "$@"');
+  }
   fake('node', [
     'echo private-canary >&2',
     'if [[ "$1" == scripts/email-traffic-report.js ]]; then',
@@ -89,7 +97,7 @@ test('weekly reports preserve both private bodies, acceptance checks and traffic
       GITHUB_RUN_ID: '345', GITHUB_RUN_ATTEMPT: '1', MIME: 'application/json; charset=utf-8',
       RUNNER_TEMP: root, GITHUB_OUTPUT: out, REPORT_DIR: reportDir(),
       BODY: '{"id":"private-canary"}', HTTP: '200', STATUS: '0', ...args };
-    const result = spawnSync('/bin/bash', ['-eo', 'pipefail', '-c', src], { env, cwd: root, encoding: 'utf8', timeout: 10000 });
+    const result = spawnSync(BASH, ['-eo', 'pipefail', '-c', src], { env, cwd: root, encoding: 'utf8', timeout: 10000 });
     assert.ifError(result.error);
     assert.doesNotMatch(result.stdout + result.stderr, /private-canary|owner@example\.invalid/);
     return result.status;
@@ -224,7 +232,7 @@ test('a failed Monday delivery keeps the other sender independent and prints no 
     ['2', 'true', 'true', '', [], 0],
   ]) {
     fs.writeFileSync(path.join(root, 'attempts'), '');
-    const r = spawnSync('/bin/bash', ['-eo', 'pipefail', '-c', task.run], {
+    const r = spawnSync(BASH, ['-eo', 'pipefail', '-c', task.run], {
       env: { DAY: day, PATH: root, REVENUE: revenue, APP: app, FAIL: fail }, cwd: root, encoding: 'utf8', timeout: 10000,
     });
     assert.ifError(r.error);
@@ -309,7 +317,7 @@ test('the public traffic run keeps its private reports off the summary and artif
     fs.symlinkSync(tool, path.join(root, n));
   }
   const run = (task, code = 0) => {
-    const r = spawnSync('/bin/bash', ['-eo', 'pipefail', '-c', task.run], {
+    const r = spawnSync(BASH, ['-eo', 'pipefail', '-c', task.run], {
       env: { PATH: root, DAYS: '91', GITHUB_STEP_SUMMARY: notes, STATUS: String(code) }, cwd: root, encoding: 'utf8', timeout: 10000,
     });
     assert.ifError(r.error);
@@ -354,6 +362,10 @@ test('the backup cron recognizes provider acceptance even after a partial report
 // The checked-in gate, run with a fake gh that applies the real --jq to these runs.
 test('traffic gate: a late cron after a replacement never sends the week twice', (t) => {
   const root = makeTmpDir(t, 'traffic-gate-');
+  // macOS date has no -d; the gate only asks for '5 days ago' (BRO-8077).
+  if (spawnSync('date', ['-u', '-d', '5 days ago']).status !== 0) {
+    fs.writeFileSync(path.join(root, 'date'), '#!/bin/bash\n[[ "$1 $2 $3" == "-u -d 5 days ago" ]] || exit 9\nexec /bin/date -u -v-5d "$4"\n', { mode: 0o700 });
+  }
   const script = yaml.load(read('analyze-traffic-sources.yml')).jobs.gate.steps.find((s) => s.id === 'g').run;
   const gate = (event, redispatched, runs, sent) => {
     fs.writeFileSync(path.join(root, 'runs.json'), JSON.stringify({ workflow_runs: runs }));

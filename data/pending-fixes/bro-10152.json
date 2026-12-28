@@ -1,0 +1,25 @@
+{
+  "issueNumber": "bro-10152",
+  "planId": "c5c7735f-ff96-4971-a73d-7c1117b0c4ae",
+  "status": "pending",
+  "createdAt": "2026-12-28T18:48:42.945Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Move Steven Suskin's Delacorte Twelfth Night review from the Stratford page to the Delacorte page",
+    "steps": [
+      "review-file-op"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "twelfth-night-royal-shakespeare-regional-2025/nysr--steven-suskin.json",
+        "destPath": "twelfth-night-off-broadway-2025/nysr--steven-suskin.json"
+      }
+    ]
+  }
+}

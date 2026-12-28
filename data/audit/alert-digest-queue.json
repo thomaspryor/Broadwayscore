@@ -339,20 +339,6 @@
     "queuedAt": "2026-12-28T15:26:17.640Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-28.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-28T16:21:53.768Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
     "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs) — escalated after 15 notifications",
     "description": "Filed BRO-10147 for owner triage after 15 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed T1/T2 fullText-present cross-outlet suspects remain (first 5): [\n{\n\"file\": \"mamma-mia-2025/newsday--joe-dziemianowicz.json\",\n\"criticName\": \"Joe Dziemianowicz\",\n\"defaultCriticOf\": [\n\"theater-news-online\"\n],\n\"source\": \"serp-discovery\",\n\"url\": \"https://www.newsday.com/entertainment/theater/mamma-mia-voy4lzuc\",\n\"mode\": \"fulltext\"\n}\n]\n\n1 !== 0\n",
@@ -365,5 +351,102 @@
     "tracked": "BRO-10147",
     "fields": [],
     "queuedAt": "2026-12-28T16:41:51.564Z"
+  },
+  {
+    "conditionKey": "corpus-drift:missing-earlier-runs",
+    "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
+    "description": "check-corpus-drift.js audit \"missing-earlier-runs\" (node scripts/cluster-orphan-productions.js --earlier-runs --gate) has been drifting. Latest output:\n\nFAIL: 1 earlier run(s) with 4+ held reviews, no page and no verdict:\n  beautyandthebeast|broadway|2018-05 reviews=4 outlets=4 \"Beauty and the Beast\" 2018-05-31..2018-07-24 on beauty-and-the-beast-off-broadway-2014,beauty-and-the-beast-1994\nFix: add the run (add-show action) and move its reviews (scripts/rehome-listed-reviews.js), or record why not in data/audit/earlier-run-verdicts.json.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T18:31:50.073Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-28T18:29:21.574121+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nBeauty and the Beast — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Disney's Beauty and the Beast is not including the show-score reviews (which has over 1000 reviews). It is also showing the wrong poster image.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1259",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52358403259",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-28T18:32:44.721Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-28.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T19:24:34.734Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
+    "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts\" in tests/unit/review-pullquotes-live-data.test.mjs is red against the live corpus.\n\n1 review(s) have a usable excerpt in review-texts but no pullQuote in reviews.json — run scripts/backfill-missing-pullquotes.js\n+ actual - expected\n\n+ [\n+   {\n+     criticName: null,\n+     outletId: 'timeout',\n+     showId: 'heathers-the-musical-off-broadway-2014'\n+   }\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
+    "fields": [],
+    "queuedAt": "2026-12-28T19:46:17.793Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty#807e81079a",
+    "title": "Test red on main: dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure]",
+    "description": "scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8077-my7k9akv. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52365389520",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52365389520"
+      }
+    ],
+    "queuedAt": "2026-12-28T19:42:08.757Z"
   }
 ]

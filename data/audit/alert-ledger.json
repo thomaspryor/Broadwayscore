@@ -3733,12 +3733,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-28T16:21:53.455Z",
+      "lastSeen": "2026-12-28T19:24:34.605Z",
       "lastNotifiedAt": "2026-12-28T16:21:53.455Z",
       "lastSurfacedAt": "2026-12-23T14:19:26.924Z",
       "notifyCount": 92,
       "cardId": null,
-      "linearIdentifier": "BRO-4515"
+      "linearIdentifier": "BRO-4515",
+      "silentRefires": 2
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4930,12 +4931,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-28T16:21:53.193Z",
+      "lastSeen": "2026-12-28T19:24:34.537Z",
       "lastNotifiedAt": "2026-12-28T16:21:53.193Z",
       "lastSurfacedAt": "2026-12-25T16:06:13.832Z",
       "notifyCount": 64,
       "cardId": null,
-      "linearIdentifier": "BRO-5563"
+      "linearIdentifier": "BRO-5563",
+      "silentRefires": 2
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -22892,22 +22894,20 @@
       "resolvedAt": "2026-10-20T22:22:57.440Z"
     },
     "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
       "firstSeen": "2026-10-20T21:59:17.665Z",
-      "incidentOpenedAt": "2026-12-26T04:35:15.238Z",
+      "incidentOpenedAt": "2026-12-28T19:46:17.792Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:15.238Z",
-      "lastNotifiedAt": "2026-12-26T04:35:15.238Z",
-      "lastSurfacedAt": "2026-12-26T04:35:15.238Z",
-      "notifyCount": 23,
+      "lastSeen": "2026-12-28T19:46:17.792Z",
+      "lastNotifiedAt": "2026-12-28T19:46:17.792Z",
+      "lastSurfacedAt": "2026-12-28T19:46:17.792Z",
+      "notifyCount": 24,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
-      "sweptTracker": "BRO-7012",
-      "resolvedAt": "2026-12-26T05:37:55.318Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-7012"
     },
     "land:land/bro-5776-commercial-coverage": {
       "status": "resolved",
@@ -39413,13 +39413,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T16:41:51.626Z",
+      "lastSeen": "2026-12-28T19:46:17.735Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.738Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.738Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -44441,13 +44441,13 @@
       "title": "4 review publishDates are one day late (UTC truncation)",
       "firstSeen": "2026-11-15T22:03:46.531Z",
       "incidentOpenedAt": "2026-12-25T17:38:26.203Z",
-      "lastSeen": "2026-12-28T16:22:10.932Z",
+      "lastSeen": "2026-12-28T19:24:51.651Z",
       "lastNotifiedAt": "2026-12-28T06:38:08.886Z",
       "lastSurfacedAt": null,
       "notifyCount": 31,
       "cardId": null,
       "linearIdentifier": "BRO-9922",
-      "silentRefires": 7
+      "silentRefires": 9
     },
     "uk-show-score-audience:on-us-shows": {
       "status": "resolved",
@@ -45995,12 +45995,13 @@
       "firstSeen": "2026-11-18T13:11:44.559Z",
       "incidentOpenedAt": "2026-12-28T16:41:48.549Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T16:41:48.549Z",
+      "lastSeen": "2026-12-28T19:46:17.668Z",
       "lastNotifiedAt": "2026-12-28T16:41:48.549Z",
       "lastSurfacedAt": "2026-12-28T16:41:48.549Z",
       "notifyCount": 15,
       "cardId": null,
-      "linearIdentifier": "BRO-10147"
+      "linearIdentifier": "BRO-10147",
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -56357,13 +56358,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T16:41:51.656Z",
+      "lastSeen": "2026-12-28T19:46:17.762Z",
       "lastNotifiedAt": "2026-12-28T06:18:11.719Z",
       "lastSurfacedAt": "2026-12-28T06:18:11.719Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 10
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -61845,13 +61846,13 @@
       "title": "Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
       "firstSeen": "2026-12-16T05:01:24.302Z",
       "incidentOpenedAt": "2026-12-16T05:01:24.302Z",
-      "lastSeen": "2026-12-28T12:37:59.593Z",
+      "lastSeen": "2026-12-28T19:13:37.299Z",
       "lastNotifiedAt": "2026-12-23T10:23:17.254Z",
       "lastSurfacedAt": "2026-12-23T10:23:17.254Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-9817",
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "dependabot-pr:1247": {
       "status": "resolved",
@@ -66344,19 +66345,18 @@
       "resolveReason": "live-data test green"
     },
     "corpus-drift:missing-earlier-runs": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
       "firstSeen": "2026-12-27T05:45:45.284Z",
-      "incidentOpenedAt": "2026-12-27T15:36:41.708Z",
-      "lastSeen": "2026-12-28T00:12:01.174Z",
-      "lastNotifiedAt": "2026-12-27T15:36:41.708Z",
-      "lastSurfacedAt": "2026-12-27T15:36:41.708Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-28T18:31:50.071Z",
+      "lastSeen": "2026-12-28T19:24:34.459Z",
+      "lastNotifiedAt": "2026-12-28T18:31:50.071Z",
+      "lastSurfacedAt": "2026-12-28T18:31:50.071Z",
+      "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8,
-      "resolvedAt": "2026-12-28T01:03:17.829Z"
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-duplicate-shows.js: baseline holds no stale entries": {
       "status": "open",
@@ -66546,13 +66546,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T16:41:51.597Z",
+      "lastSeen": "2026-12-28T19:46:17.703Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.694Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.694Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
@@ -66867,13 +66867,13 @@
       "title": "Review gap — \"A Wonderful Life\" missing 12 cited review(s)",
       "firstSeen": "2026-12-28T01:48:49.949Z",
       "incidentOpenedAt": "2026-12-28T01:48:49.949Z",
-      "lastSeen": "2026-12-28T18:01:27.917Z",
+      "lastSeen": "2026-12-28T19:10:14.047Z",
       "lastNotifiedAt": "2026-12-28T01:48:49.949Z",
       "lastSurfacedAt": "2026-12-28T01:48:49.949Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "land:land/bro-9839-we-leftovers": {
       "status": "resolved",
@@ -67089,6 +67089,33 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-28T15:34:26.411Z"
+    },
+    "feedback-outcomes:2026-12-28T18:29:21.574121+00:00": {
+      "status": "open",
+      "disposition": "digest",
+      "requestedDisposition": "human",
+      "title": "Feedback: 1 being worked on",
+      "firstSeen": "2026-12-28T18:32:44.719Z",
+      "incidentOpenedAt": "2026-12-28T18:32:44.719Z",
+      "lastSeen": "2026-12-28T18:32:44.719Z",
+      "lastNotifiedAt": "2026-12-28T18:32:44.719Z",
+      "lastSurfacedAt": "2026-12-28T18:32:44.719Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty#807e81079a": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure]",
+      "firstSeen": "2026-12-28T19:42:08.756Z",
+      "incidentOpenedAt": "2026-12-28T19:42:08.756Z",
+      "lastSeen": "2026-12-28T19:42:08.756Z",
+      "lastNotifiedAt": "2026-12-28T19:42:08.756Z",
+      "lastSurfacedAt": "2026-12-28T19:42:08.756Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }

@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-28T18:01:27.142Z",
+  "generatedAt": "2026-12-28T19:10:13.305Z",
   "windowDays": 1095,
-  "targets": 7,
-  "auditedThisRun": 7,
-  "carriedForward": 3489,
+  "targets": 3,
+  "auditedThisRun": 3,
+  "carriedForward": 3493,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -49414,6 +49414,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -49424,7 +49425,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-21T18:33:25.435Z"
+      "computedAt": "2026-12-28T19:10:13.305Z"
     },
     {
       "showId": "amelie-regional-2025",
@@ -359933,10 +359934,11 @@
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://everything-theatre.co.uk/2026/12/review-miss-bennet-christmas-at-pemberley-park-theatre/",
+        "https://www.thestage.co.uk/reviews/miss-bennet-christmas-at-pemberley-review-park-theatre-london",
+        "https://www.islingtontribune.co.uk/article/review-miss-bennet-christmas-at-pemberley-at-park-theatre",
         "https://loureviews.blog/2026/12/10/play-review-miss-bennet-christmas-at-pemberley-at-park-theatre/",
-        "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley",
         "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley",
-        "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley/",
         "https://www.londontheatre1.com/reviews/miss-bennet-christmas-at-pemberley-park-theatre/",
         "https://playstosee.com/reviews/uk-reviews/miss-bennet-christmas-at-pemberley/",
         "https://www.timeout.com/london/miss-bennet-christmas-at-pemberley-review",
@@ -359945,7 +359947,6 @@
         "https://www.londonbornandbred.co.uk/post/review-of-miss-bennet-christmas-at-pemberley",
         "https://www.harrytheatrelife.co.uk/post/review-miss-bennet-christmas-at-pemberley-park-theatre-london",
         "https://www.westminsterextra.co.uk/article/review-miss-bennet-christmas-at-pemberley-at-park-theatre",
-        "https://everything-theatre.co.uk/2026/12/review-miss-bennet-christmas-at-pemberley-park-theatre/",
         "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
         "https://www.whatsonstage.com/news/miss-bennet-christmas-at-pemberley-at-park-theatre-review_1739289/",
         "https://www.londonboxoffice.co.uk/news/post/miss-bennet-christmas-at-pemberley-park-theatre-review",
@@ -359953,7 +359954,6 @@
         "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley/",
         "https://westendbestfriend.co.uk/news/review-miss-bennet-christmas-at-pemberley-park-theatre",
         "https://northwestend.com/miss-bennet-christmas-at-pemberley-park-theatre/",
-        "https://www.thestage.co.uk/reviews/miss-bennet-christmas-at-pemberley-review-park-theatre-london",
         "https://theatreandtonic.co.uk/blog/miss-bennett-christmas-at-pemberley-park-theatre-review",
         "https://ayoungishperspective.co.uk/2026/12/10/review-christmas-at-pemberley/"
       ],
@@ -359967,11 +359967,11 @@
           "count": 1
         },
         {
-          "host": "islingtontribune.co.uk",
+          "host": "londonlivinglarge.com",
           "count": 1
         },
         {
-          "host": "londonlivinglarge.com",
+          "host": "musicaltheatremusings.co.uk",
           "count": 1
         },
         {
@@ -360053,7 +360053,8 @@
       },
       "serpCensus": {
         "ran": true,
-        "complete": true,
+        "complete": false,
+        "cooldownEligible": true,
         "query": "\"Miss Bennet: Christmas at Pemberley\" West End review 2026",
         "queryStatus": [
           {
@@ -360062,9 +360063,10 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
           },
           {
             "arm": "naive-p0",
@@ -360072,9 +360074,10 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
           },
           {
             "arm": "naive-p1",
@@ -360082,9 +360085,10 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 1,
-            "accepted": 1,
-            "error": null
+            "results": 8,
+            "accepted": 0,
+            "error": null,
+            "hidden": 2
           },
           {
             "arm": "naive-p2",
@@ -360092,22 +360096,23 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
+            "results": 4,
+            "accepted": 3,
+            "error": null,
+            "hidden": 6
           }
         ],
         "queriesOk": 4,
         "queriesTotal": 4,
-        "resultCount": 4,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 4,
+        "count": 5,
         "byReason": {
-          "non-review-host": 1,
-          "write-path-blocked": 2,
-          "census-junk-host": 1
+          "non-review-host": 2,
+          "tag-index-page": 1,
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [
@@ -360128,28 +360133,34 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://everything-theatre.co.uk/2026/12/review-miss-bennet-christmas-at-pemberley-park-theatre/",
+            "outletId": "everything-theatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T16:53:58.339Z"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/miss-bennet-christmas-at-pemberley-review-park-theatre-london",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T16:53:58.339Z"
+          },
+          {
+            "url": "https://www.islingtontribune.co.uk/article/review-miss-bennet-christmas-at-pemberley-at-park-theatre",
+            "outletId": "islingtontribune.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-28T19:10:13.305Z"
+          },
+          {
             "url": "https://loureviews.blog/2026/12/10/play-review-miss-bennet-christmas-at-pemberley-at-park-theatre/",
             "outletId": "loureviews.blog",
             "state": "live",
             "firstSeenAt": "2026-12-12T16:53:58.339Z"
           },
           {
-            "url": "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley",
-            "outletId": "musicaltheatremusings.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-27T01:38:51.142Z"
-          },
-          {
             "url": "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley",
             "outletId": "thespyinthestalls.com",
             "state": "live",
             "firstSeenAt": "2026-12-12T16:53:58.339Z"
-          },
-          {
-            "url": "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley/",
-            "outletId": "musicaltheatremusings.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-27T01:38:51.142Z"
           },
           {
             "url": "https://www.londontheatre1.com/reviews/miss-bennet-christmas-at-pemberley-park-theatre/",
@@ -360200,12 +360211,6 @@
             "firstSeenAt": "2026-12-20T01:53:16.575Z"
           },
           {
-            "url": "https://everything-theatre.co.uk/2026/12/review-miss-bennet-christmas-at-pemberley-park-theatre/",
-            "outletId": "everything-theatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-12T16:53:58.339Z"
-          },
-          {
             "url": "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
             "outletId": "timeout.com",
             "state": "live",
@@ -360248,12 +360253,6 @@
             "firstSeenAt": "2026-12-12T16:53:58.339Z"
           },
           {
-            "url": "https://www.thestage.co.uk/reviews/miss-bennet-christmas-at-pemberley-review-park-theatre-london",
-            "outletId": "thestage.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-12T16:53:58.339Z"
-          },
-          {
             "url": "https://theatreandtonic.co.uk/blog/miss-bennett-christmas-at-pemberley-park-theatre-review",
             "outletId": "theatreandtonic.co.uk",
             "state": "live",
@@ -360271,7 +360270,7 @@
         "liveCount": 19,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-27T22:08:13.855Z"
+      "computedAt": "2026-12-28T19:10:13.305Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -416532,9 +416531,9 @@
         "https://theaterlife.com/penelope-an-epic-new-musical",
         "https://theaterlife.com/penelope-an-epic-new-musical/"
       ],
-      "dirFiles": 12,
-      "dirClean": 11,
-      "inReviewsJson": 11,
+      "dirFiles": 14,
+      "dirClean": 12,
+      "inReviewsJson": 12,
       "missing": [],
       "dirOnly": [
         {
@@ -416554,6 +416553,10 @@
           "count": 1
         },
         {
+          "host": "therecs.co.uk",
+          "count": 1
+        },
+        {
           "host": "t2conline.com",
           "count": 1
         }
@@ -416562,17 +416565,81 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 3
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Penelope: An Epic New Musical\" review classic",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 299,
+        "count": 306,
         "byReason": {
-          "non-review-host": 26,
-          "aggregator-internal-nav": 212,
-          "roundup-page": 2,
           "not-http-url": 55,
-          "aggregator-section-root": 4
+          "aggregator-internal-nav": 212,
+          "aggregator-section-root": 4,
+          "non-review-host": 32,
+          "roundup-page": 2,
+          "ticketing-listing": 1
         }
       },
       "dedupedVariants": [],
@@ -416632,7 +416699,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-27T22:08:13.855Z"
+      "computedAt": "2026-12-28T19:10:13.305Z"
     },
     {
       "showId": "people-of-the-book-off-broadway-2024",
@@ -666840,20 +666907,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T18:01:27.142Z",
+    "at": "2026-12-28T19:10:13.305Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-little-match-girl-off-west-end-2026"
+      "amaze-magic-off-broadway-2025"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "13-going-on-30-toronto-regional-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "adia-and-clora-snatch-joy-regional-2026",
-      "computedAt": "2026-12-14T17:49:34.458Z",
-      "ageHours": 336.1
+      "showId": "amaze-magic-off-broadway-2025",
+      "computedAt": "2026-12-21T18:33:25.435Z",
+      "ageHours": 168.6
     },
     "oldestDueRowAfterRun": null
   }

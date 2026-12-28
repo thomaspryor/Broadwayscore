@@ -111,6 +111,23 @@ function classAApplies(show) {
 }
 
 /**
+ * BRO-10152: the same coincidence for a UK tour, stored as a regional show whose venue says it tours
+ * (BRO-10023). Only inside the tour's own dates: London reviews filed on a tour page, dated before the
+ * tour opened, are real leaks (Dear England). No closing date fails closed.
+ */
+function isUkTourStopReview(pubDate, show, parseDate) {
+  if (!show || show.category !== 'regional' || !require('./market-label').isUkTourVenue(show.venue)) return false;
+  const pub = toEpoch(parseDate(pubDate));
+  // closingDate is midnight, so a review stamped later that day still counts.
+  return pub >= toEpoch(parseDate(show.openingDate)) && pub < toEpoch(parseDate(show.closingDate)) + MS_PER_DAY;
+}
+
+/** The one exemption question. Every caller of classifyClassAContamination asks it, or it hides tour reviews. */
+function isClassAExempt(show, pubDate, parseDate) {
+  return !classAApplies(show) || isUkTourStopReview(pubDate, show, parseDate);
+}
+
+/**
  * BRO-9676: a class-A date clash that is a coincidence. Time Out re-reviewed the
  * Bridge Theatre Guys and Dolls 398 days into its run, 4 days before an unrelated
  * Illinois revival opened. Dates alone cannot tell the two apart, so this needs both:
@@ -186,7 +203,7 @@ function makeClassAVeto(shows, parseDate) {
     const v = classifyClassAContamination(parseDate(data.publishDate), parseDate(show.openingDate), openings);
     const ids = siblingIds.get(show.id) || [];
     const sibling = byId.get(ids[v.sibIndex]);
-    if (v.isClassA && isVerifiedOwnRunReview(data, show, sibling, parseDate)) v.isClassA = false;
+    if (v.isClassA && (isUkTourStopReview(data.publishDate, show, parseDate) || isVerifiedOwnRunReview(data, show, sibling, parseDate))) v.isClassA = false;
     const declaredRunHasPage = v.isClassA && siblingCoversDeclaredRun(data.publishDate, show, sibling, parseDate);
     return { isClassA: v.isClassA, sibId: v.sibIndex >= 0 ? (ids[v.sibIndex] || null) : null, thisDiff: v.thisDiff, sibDiff: v.sibDiff, declaredRunHasPage };
   }
@@ -295,6 +312,8 @@ module.exports = {
   CLASS_A_FLAG_REASON,
   buildSiblingIdsMap,
   classAApplies,
+  isUkTourStopReview,
+  isClassAExempt,
   classifyClassAContamination,
   normalizeShowTitle,
   toEpoch,

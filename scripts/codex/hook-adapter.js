@@ -177,8 +177,22 @@ function claudeHooksFor(settings, event, matchValue) {
 // outer provenance for every content item. Count ambiguous rows as usual.
 function isRecapContext(p) {
   const meta = p.internal_chat_message_metadata_passthrough?.content_item_metadata;
-  return p.role === 'user' && Array.isArray(meta) && meta.length === p.content.length && meta.length > 0 &&
-    meta.every(m => m?.provenance?.type === 'agents_md' || m?.provenance?.type === 'harness');
+  if (p.role !== 'user' || !Array.isArray(meta) || !meta.length || meta.length !== p.content.length) return false;
+  if (meta.every(m => m?.provenance?.type === 'agents_md' || m?.provenance?.type === 'harness')) return true;
+
+  // Codex adds each loaded skill as its own user-role message after the question.
+  // Only the CLI's single-part instruction counts as context for the recap.
+  if (meta.length !== 1 || meta[0]?.provenance?.type !== 'skills') return false;
+  const part = p.content[0];
+  if (part?.type !== 'input_text' || typeof part.text !== 'string') return false;
+  const block = part.text.trim().replaceAll('\r\n', '\n');
+  if (block.includes('\r')) return false;
+  const lines = block.split('\n');
+  if (lines.length < 5 || lines[0] !== '<skill>' || lines.pop() !== '</skill>') return false;
+  if (!/^<name>([^<>]+)<\/name>$/.exec(lines[1])?.[1].trim()) return false;
+  if (!/^<path>([^<>]+)<\/path>$/.exec(lines[2])?.[1].trim()) return false;
+  const body = lines.slice(3).join('\n');
+  return Boolean(body.trim()) && !body.includes('<skill>') && !body.includes('</skill>');
 }
 
 function rolloutMessages(rolloutPath, ownerStop) {
