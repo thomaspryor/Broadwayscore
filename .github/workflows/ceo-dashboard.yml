@@ -1,5 +1,5 @@
 name: Owner Dashboard
-# runs-budget: 3/day (morning run by GitHub or cron-redispatch, + late and backup crons that exit at once when the page is current)
+# runs-budget: 6/day (morning run by GitHub or cron-redispatch, a rebuild after the day's receipts, + late and backup runs that exit at once when the page is current)
 # redispatch-when-late: 23 10 * * * by 0.5h
 
 # BRO-9749. Builds the numbers behind /admin/dashboard once a day and saves them in the PRIVATE
@@ -11,10 +11,17 @@ name: Owner Dashboard
 #   - The other sources keep their last good copy, dated on the page. One failing for 3 days fails
 #     this run, after the page is saved.
 #   - The second schedule is a backup: it stops at once when today's page is built and complete.
+#   - It also runs after the two jobs that send the Monday cost, traffic and social emails, whatever
+#     their result: they save newer receipts and the social report, and the page must show the same
+#     numbers as those emails. It stops at once when neither changed.
 on:
   schedule:
     - cron: '23 10 * * *'   # 5:23 AM New York in winter, 6:23 AM in summer
     - cron: '23 15 * * *'   # backup
+  workflow_run:
+    workflows: ['Daily Gmail Ingest', 'Analyze Traffic Sources']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       redispatched:
@@ -28,6 +35,7 @@ permissions:
   contents: read
 
 concurrency:
+  # concurrency-queue-ok: every run builds the same page from the newest data, so the last one queued is enough
   group: ceo-dashboard
   cancel-in-progress: false
 
@@ -59,7 +67,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           REVIEW_TEXTS_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-          SKIP: ${{ (github.event_name == 'schedule' || inputs.redispatched == 'true') && '--skip-if-current' || '' }}
+          SKIP: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run' || inputs.redispatched == 'true') && '--skip-if-current' || '' }}
         run: node scripts/build-ceo-dashboard.js --data=/tmp/core-data-checkout --out="$RUNNER_TEMP/ceo-dashboard.json" $SKIP
 
       # hygiene-push-ok: pushes to the private-repo checkout in /tmp; push-with-retry.sh only handles

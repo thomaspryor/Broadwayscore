@@ -132,10 +132,10 @@ test('buildHtml puts tiles and charts between the title and "In short", then the
   const iTile = h.indexOf('4,509</div>');
   const iImg = h.indexOf('src="cid:traffic-weekly"');
   const iShort = h.indexOf('In short');
-  const iDash = h.indexOf('See the dashboard');
+  const iDash = h.indexOf('Traffic charts');
   assert.ok(iTitle < iTile && iTile < iImg && iImg < iShort && iShort < iDash, JSON.stringify({ iTitle, iTile, iImg, iShort, iDash }));
   // no tiles given: identical to the old body
-  assert.doesNotMatch(buildHtml(md), /cid:|See the dashboard/);
+  assert.doesNotMatch(buildHtml(md), /cid:|Traffic charts/);
 });
 
 test('renderChartPng returns null (never throws) on a down or non-PNG QuickChart', async () => {

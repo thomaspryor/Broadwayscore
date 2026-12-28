@@ -27,6 +27,8 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const EXEMPT = {
   "scripts/send-expense-report.js|data/audit/provider-spend-daily.jsonl":
     "read-only: the owner cost email reads the provider usage ledger that data-health-check.yml writes and commits (BRO-9749); it writes nothing",
+  "scripts/build-ceo-dashboard.js|data/audit/provider-spend-daily.jsonl":
+    "read-only: the owner dashboard reads the same usage ledger as the cost email (BRO-9749); its only output is the page file named by --out",
   "scripts/send-expense-report.js|data/audit/claude-session-cost.jsonl":
     "read-only: the monthly cost email reads the session cost log for context (BRO-9749); it writes nothing",
   "scripts/uk-tour-gaps-weekly.js|data/audit/uk-tour-dispositions.json":

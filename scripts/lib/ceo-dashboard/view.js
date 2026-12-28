@@ -13,6 +13,7 @@ const { n0, n1, usd, usd2, pc, times, pill, weekPill, trendPill, sharePill, step
 const { sum, mean, div, level, zTest, LAST } = require('./model');
 const { whatHappened, whatNext, lastMonth, groupName } = require('./insights');
 const { driver, levelVerdict } = require('../trend-judge');
+const { costCards, socialSection } = require('./owner-reports');
 const { mon, monLong, day, dayLong, addDays } = require('./dates');
 
 /** Addresses added in bulk, so their jump is not read as sign-ups. The list file cannot tell. */
@@ -56,7 +57,7 @@ function optional(id, title, source, build) {
 }
 
 function buildView({ m, aux, scores, shows, updated, takes, coverage, watch }) {
-  const ctx = { m, aux, scores, pageName: pageNamer(shows) }; const K = m.k; const x = m.starts.map(day); const fn = m.funnel; const { now, was } = fn; const C = m.customers;
+  const social = socialReport(aux, m.end); const ctx = { m, aux, scores, social, pageName: pageNamer(shows) }; const K = m.k; const x = m.starts.map(day); const fn = m.funnel; const { now, was } = fn; const C = m.customers;
   const bar = (s, fmt, label, extra) => chart('bar', x, [[label, s]], fmt, label, extra);
   const P = fn.periods; const px = P.map((p) => day(p.end)); const per28 = { xn: '28 days to' };
 
@@ -134,6 +135,7 @@ function buildView({ m, aux, scores, shows, updated, takes, coverage, watch }) {
 
   // ---- 4 money
   const money = moneySection(m, aux.money, K);
+  addCostWeek(money.cards, aux.costWeek);
   if (takes) money.cards.push(takesCard(takes));
   if (coverage) money.cards.push(usageCoverageCard(coverage));
 
@@ -146,7 +148,7 @@ function buildView({ m, aux, scores, shows, updated, takes, coverage, watch }) {
   ] };
 
   const view = { version: 1, end: m.end, today: m.today, updated, sub: `Week of ${dayLong(addDays(m.end, -6))} to ${dayLong(m.end)}, ${m.end.slice(0, 4)}. “Usual” is the 8 weeks before. You and test accounts are left out.`,
-    sections: [score, funnel, customers, money, showsSec, activeSection(m, aux), trafficSection(m, aux, ctx, x, watch), accountsSection(m, x), appSection(m, aux), aboutSection(m, aux)].filter(Boolean) };
+    sections: [score, funnel, customers, money, showsSec, activeSection(m, aux), trafficSection(m, aux, ctx, x, watch), social, accountsSection(m, x), appSection(m, aux), aboutSection(m, aux)].filter(Boolean) };
   return view;
 }
 
@@ -220,6 +222,15 @@ function takesCard(t) {
     ]);
 }
 
+/** Last week's costs after the monthly picture, and last week's scraping beside the monthly scraping. */
+function addCostWeek(cards, src) {
+  if (!src) return;
+  const mine = src.data ? costCards(src.data) : [card('cost-week', 'Costs last week', '', [note('This source has not answered yet, so there is nothing to show.')])];
+  if (src.data && !src.fresh) for (const c of mine) c.stale = `These costs are from ${dayLong(src.asOf)}. They could not be updated since.`;
+  const after = (id, list) => { const i = cards.findIndex((c) => c.id === id); cards.splice(i < 0 ? cards.length : i + 1, 0, ...list); };
+  after('money-scraping', mine.filter((c) => c.id === 'scraping-week')); after('money-months', mine.filter((c) => c.id !== 'scraping-week'));
+}
+
 function moneySection(m, src, K) {
   const sec = { id: 'money', nav: 'Money', title: 'Commission against costs', sub: 'Commission counts in the month the ticket sold, paid out or not. Costs come from your receipts and leave out Anthropic overage.' };
   if (!src || !src.data) return { ...sec, cards: [card('money-months', 'Month by month', '', [note('Costs have not answered yet, so there is nothing to show.')])] };
@@ -290,6 +301,7 @@ function trafficSection(m, aux, ctx, x, watch) {
   const email = m.funnel.source.find((s) => s.k === 'Email'); const social = src.Social;
   return { id: 'traffic', nav: 'Traffic', title: 'Where visitors come from', sub: 'Visits over 28 days beside the 28 before. “Was” is the 28 days before. The label under each name is the longer trend: whether its share of the total has really moved.', cards: [
     card('visits-by-source', 'Visits by source each week', '', [chart('stack', x, [...main.map((k, i) => [k, src[k].s, `c${i + 1}`]), ['Everything else', rest, 'gray']], 'int', 'Visits by source each week')]),
+    T.levels.length > 0 && card('traffic-levels', 'Is traffic growing?', 'A typical week. “Now” is the last 4 weeks, “Before” the 8 before those, and “Earlier” is 2 to 6 months ago.', [table(['', 'Now', 'Before', 'Earlier'], T.levels.map((v) => [{ v: v.name, p: trendPill(v) }, (v.rate ? n1 : n0)(v.now), (v.rate ? n1 : n0)(v.before), v.longBefore == null ? '–' : (v.rate ? n1 : n0)(v.longBefore)]))]),
     card('sources', 'Sources', '', [table(['Source', 'Visits', 'Share'], mix(src, tot, 60, sourceName, 'sources'))]),
     ...(watch ? [trafficWatchCard(watch)] : []),
     card('visitors-monthly', 'Visitors each month', partial ? `${monLong(m.end)} is the 1st to the ${lastDay}${lastDay % 10 === 1 && lastDay !== 11 ? 'st' : lastDay % 10 === 2 && lastDay !== 12 ? 'nd' : lastDay % 10 === 3 && lastDay !== 13 ? 'rd' : 'th'} only.` : '', [chart('bar', months.map((t) => mon(`${t.month}-01`)), [['Visitors', months.map((t) => t.visitors)]], 'int', 'Visitors each month', { xn: 'Month', partialLast: partial })]),
@@ -300,8 +312,8 @@ function trafficSection(m, aux, ctx, x, watch) {
     optional('google-gaps', 'Google pages below their potential', aux.search, (d) => card('google-gaps', 'Google pages below their potential', '28 days. “Usual” is what a page in that Google position normally gets. Some searches may be about a person or a different production, so treat these as leads.', [d.under.length ? table(['Page', 'Clicks', 'Usual', 'Shown'], d.under.map((r) => [ctx.pageName(r.path), n0(r.clicks), n0(r.usual), n0(r.shown)])) : note('No page stands out this time.')])),
     optional('email-clicks', 'Email clicks', aux.emailClicks, (d) => card('email-clicks', 'Email clicks', 'Share of people who got each email and clicked it. Opens are not tracked, to protect delivery.', [table(['Email', 'Delivered', 'Clicked'], d.slice(0, 8).map((e) => [{ v: e.subject, s: day(e.date) }, n0(e.got), pc(div(e.clicked, e.got))])), email && note(`Emails brought ${n0(email.vis)} visitors, ${times(email.now.orders, 'order')} and ${usd(email.now.pay)} in 28 days.`)])),
     optional('email-list', 'Email list', aux.subscribers, (d) => { const k = Object.keys(d).sort(); const imp = IMPORTS.filter((i) => k.includes(i.week)); return card('email-list', 'Email list', `Newsletter subscribers.${imp.map((i) => ` The jump in the week to ${dayLong(i.week)} includes up to ${n0(i.upTo)} imported names.`).join('')}`, [chart('line', k.map(day), [['Broadway list', k.map((w) => d[w].us)], ['London list', k.map((w) => d[w].we), 'c2']], 'int', 'Email list size', { xn: 'Week to' })]); }),
-    optional('social', 'Social posts', aux.social, (d) => { const nets = Object.entries(d).sort((a, b) => b[1].views[7] - a[1].views[7]); const r = (s) => { const p = s.slice(0, 7); return { v: n0(s[7]), s: `${n0(Math.min(...p))} to ${n0(Math.max(...p))}` }; }; return card('social', 'Social posts', 'Automatic posts only. Each number is last week, with the lowest and highest of the 7 weeks before under it. Your own Reddit posts are not counted.', [chart('bar', x.slice(18), [['Views, all networks', x.slice(18).map((_, i) => sum(nets.map(([, o]) => o.views[i])))]], 'int', 'Social views each week'), table(['Network', 'Views', 'Likes and replies'], nets.map(([k, o]) => [{ v: NETWORK[k] || F.cap(k), s: times(o.posts[7], 'post') }, k === 'bluesky' ? 'Not shared' : r(o.views), r(o.likes)])), social && note(`Social sent ${n0(sumLast(social.s))} visits in 28 days, ${pc(div(sumLast(social.s), tot[0]))} of the total.`)]); }),
-  ] };
+    !ctx.social && optional('social', 'Social posts', aux.social, (d) => { const nets = Object.entries(d).sort((a, b) => b[1].views[7] - a[1].views[7]); const r = (s) => { const p = s.slice(0, 7); return { v: n0(s[7]), s: `${n0(Math.min(...p))} to ${n0(Math.max(...p))}` }; }; return card('social', 'Social posts', 'Automatic posts only. Each number is last week, with the lowest and highest of the 7 weeks before under it. Your own Reddit posts are not counted.', [chart('bar', x.slice(18), [['Views, all networks', x.slice(18).map((_, i) => sum(nets.map(([, o]) => o.views[i])))]], 'int', 'Social views each week'), table(['Network', 'Views', 'Likes and replies'], nets.map(([k, o]) => [{ v: NETWORK[k] || F.cap(k), s: times(o.posts[7], 'post') }, k === 'bluesky' ? 'Not shared' : r(o.views), r(o.likes)])), social && note(`Social sent ${n0(sumLast(social.s))} visits in 28 days, ${pc(div(sumLast(social.s), tot[0]))} of the total.`)]); }),
+  ].filter(Boolean) };
 }
 
 function accountsSection(m, x) {
@@ -331,12 +343,14 @@ function appSection(m, aux) {
   ].filter(Boolean) };
 }
 
-const SOURCE_NAMES = { money: 'Costs', search: 'Google search', emailClicks: 'Email clicks', subscribers: 'Email list', social: 'Social posts', app: 'iPhone app usage', appStore: 'App Store downloads' };
+/** The saved weekly report's section, or null (then the daily social card shows): one it cannot draw must not take the page down. */
+const socialReport = (aux, end) => { try { return aux.socialWeek && aux.socialWeek.data ? socialSection(aux.socialWeek.data, end) : null; } catch { return null; } };
+const SOURCE_NAMES = { money: 'Costs', costWeek: 'Weekly cost check', search: 'Google search', emailClicks: 'Email clicks', subscribers: 'Email list', social: 'Social posts', socialWeek: 'Weekly social report', app: 'iPhone app usage', appStore: 'App Store downloads' };
 function aboutSection(m, aux) {
   const month = aux.app && aux.app.data && aux.app.data.weeks[aux.app.data.weeks.length - 1].mau == null ? ` The iPhone app has no full month of counts until ${dayLong(aux.app.data.monthFrom)}.` : '';
   return { id: 'about', nav: 'About', title: 'How to read this page', sub: '', cards: [
     card('verdicts', 'What the labels mean', '', [note('“Above usual” and “Below usual” compare last week with the highest and lowest of the 8 weeks before.'), note('“Up” or “Down” on a trend compares the last 4 weeks with the 8 before, or the last 8 with the 18 before. It shows only when the change is at least three times the normal weekly wobble.'), note('“Really up” or “Really down” on a funnel step means chance is very unlikely to explain it. “Probably” means a swing this big would show up by luck less than 1 time in 20.'), note('We cannot see sales at sellers that do not pay you, or followers on Threads, Facebook and X. TodayTix does not label customers, so new or existing is worked out from the rate it paid.' + month)]),
-    card('freshness', 'How fresh each source is', '', [table(['Source', 'Updated'], [['Website, orders and accounts', day(m.today)], ...Object.entries(SOURCE_NAMES).map(([k, n]) => [n, !aux[k] || !aux[k].data ? { v: 'No data yet', p: pill('Not answering', 'bad') } : aux[k].fresh ? day(aux[k].asOf) : { v: day(aux[k].asOf), p: pill('Not updating', 'bad') }])])]),
+    card('freshness', 'How fresh each source is', '', [table(['Source', 'Updated'], [['Website, orders and accounts', day(m.today)], ...Object.entries(SOURCE_NAMES).filter(([k]) => k !== 'socialWeek' || aux.socialWeek).map(([k, n]) => [n, !aux[k] || !aux[k].data ? { v: 'No data yet', p: pill('Not answering', 'bad') } : aux[k].fresh ? day(aux[k].asOf) : { v: day(aux[k].asOf), p: pill('Not updating', 'bad') }])])]),
   ] };
 }
 

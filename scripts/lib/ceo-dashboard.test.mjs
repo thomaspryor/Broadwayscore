@@ -447,3 +447,52 @@ test('private traffic check compares like weekdays, requires two days and withho
   assert.deepEqual(after, baseline, 'all other metrics and wording are unchanged');
   assert.match(text(page({ unavailable: true })), /No comparison/);
 });
+
+// ---- last week's costs and social, from the same reports as the emails
+const O = require('./ceo-dashboard/owner-reports'); const allCards = (v) => v.sections.flatMap((s) => s.cards); const plain = (x) => JSON.parse(JSON.stringify(x));
+const bill = (date, over = {}) => ({ date, vendor: 'Host', vendorKey: 'host', kind: 'usage', amountUsd: 100, amountBusiness: 100, category: 'hosting', ...over });
+const costWeek = () => plain(O.costWeekModel({ end: END, reviewQueue: [], providerDaily: span(63, (i) => ({ day: iso(i), providers: { brightdata: { cost: i < 7 ? 50 : 2, serpReqs: 1, unlockerReqs: 1 } } })), expenses: [...span(9, (w) => bill(iso(7 * w + 2))), bill(iso(1), { vendor: 'Anthropic (API)', vendorKey: 'anthropic', kind: 'usage-recharge', amountUsd: 900, amountBusiness: 900 })] }));
+
+test('last week’s costs match the cost email, leave out Anthropic overage, and flag a scraping spike', () => {
+  const d = costWeek(); assert.equal(d.total, 100); assert.equal(d.overage.week, 900); assert.equal(d.weeks.length, 9);
+  const v = view(M.buildModel(fixture()), { costWeek: { data: d, fresh: true, asOf: '2026-12-22' } }); const get = (id) => allCards(v).find((c) => c.id === id);
+  assert.match(text(get('cost-week')), /Anthropic overage, left out above: \$900/); assert.match(text(get('scraping-week')), /Above usual/); assert.match(text(get('cost-flags')), /Bright Data/); assert.doesNotMatch(text(get('cost-flags')), /this week/);
+  assert.doesNotMatch(text(v), /NaN|Infinity|undefined/);
+  const old = view(M.buildModel(fixture()), { costWeek: { data: d, fresh: false, asOf: '2026-12-18' } }); assert.match(allCards(old).find((c) => c.id === 'cost-week').stale, /December 18/);
+  assert.ok(allCards(view(M.buildModel(fixture()), { costWeek: { data: null, fresh: false } })).some((c) => c.id === 'cost-week'), 'a source that never answered still shows its card');
+});
+
+test('the social report takes its own section, a silent week is never normal, and an old report says so', () => {
+  const { buildChannelsReport } = require('./social-channels-report'); const now = Date.parse('2026-12-22T14:00:00Z');
+  const posts = span(8, (w) => span(4, (i) => ({ id: `${w}-${i}`, service: 'twitter', lane: 'score', title: 'A post', link: 'https://x.com/a/status/1234567890123456789', sentAt: `${iso(7 * w + 9)}T12:00:00Z`, metrics: [{ type: 'impressions', value: 100 }] }))).flat();
+  const d = plain(O.socialModel(buildChannelsReport({ posts, now }).report)); assert.equal(B.privacyProblem(text(d)), null, 'post links stay out');
+  const v = view(M.buildModel(fixture()), { socialWeek: { data: d, fresh: true, asOf: END } }); const week = allCards(v).find((c) => c.id === 'social-week');
+  assert.match(week.sub, /^No automatic posts went out/); assert.match(text(week), /No posts/); assert.equal(week.stale, undefined);
+  assert.ok(!allCards(v).some((c) => c.id === 'social'), 'the simple card gives way'); assert.doesNotMatch(text(v), /NaN|Infinity|undefined/);
+  assert.match(O.socialSection(d, '2026-12-27').cards[0].stale, /week of December 14/);
+});
+
+test('a new receipt or social report makes a page out of date, and a bad or old report never stops the build', async (t) => {
+  const dir = makeTmpDir(t, 'ceo-'); const f = fixture(); const put = (n, d) => { fs.mkdirSync(path.dirname(path.join(dir, n)), { recursive: true }); fs.writeFileSync(path.join(dir, n), JSON.stringify(d)); };
+  put('shows.json', { shows: SHOWS });
+  const src = { ...S, gatherUsers: async () => ({ users: f.users, ownerIds: [] }), gatherOrders: async () => f.orders, gatherSite: async () => f.site, runQueries: async (q) => (q.soFar ? { soFar: [] } : f.funnel), gatherScores: async () => ({}) };
+  for (const k of ['gatherSearch', 'gatherEmailClicks', 'gatherSocial', 'gatherSubscribers', 'gatherAppStore']) src[k] = async () => { throw new Error('HTTP 500'); };
+  const at = async (day) => JSON.parse((await B.build({ now: new Date(`${day}T12:00:00Z`), dataDir: dir, auditDir: dir, src, log: () => {} })).text);
+  const page = { ...(await at('2026-12-22')), cache: {} }; const today = '2026-12-22';
+  assert.equal(B.isCurrent(page, dir, today), true);
+  put('data/finances/expense-ledger.json', [{ date: '2026-12-21', amount: 5 }]); assert.equal(B.isCurrent(page, dir, today), false, 'a new receipt');
+  fs.rmSync(path.join(dir, 'data'), { recursive: true }); assert.equal(B.isCurrent(page, dir, today), true);
+  put('analytics/social-history.json', { lastReport: { week: '2026-12-14' } }); assert.equal(B.isCurrent(page, dir, today), false, 'a new social report');
+  const broken = await at('2026-12-22'); assert.equal(broken.view.sections.some((s) => s.id === 'social'), false); assert.equal(broken.cache.socialWeek.since, today, 'a report it cannot read is counted as failing');
+  for (const bad of [{}, { week: 7 }, { ...require('./social-channels-report').buildChannelsReport({ posts: [], now: Date.parse('2026-12-22T14:00:00Z') }).report, funnel: [{ group: 'posts' }] }]) { put('analytics/social-history.json', { lastReport: bad }); const p = await at('2026-12-22'); assert.equal(p.view.sections.some((s) => s.id === 'social'), false); }
+  put('analytics/social-history.json', { lastReport: { week: '2026-12-07' } }); assert.ok((await at('2026-12-23')).cache.socialWeek.since);
+  put('analytics/social-history.json', { lastReport: { week: '2026-11-30' } }); assert.equal((await at('2026-12-23')).cache.socialWeek, undefined, 'an old report gives way to the daily card');
+});
+
+test('a kept social report the page cannot draw gives way to the daily social card', () => {
+  const daily = { data: { X: { views: span(8, () => 10), posts: span(8, () => 1), likes: span(8, () => 2) } }, fresh: true, asOf: END };
+  for (const bad of [{ funnel: [{}] }, {}, { week: '2026-12-14' }]) {
+    const v = view(M.buildModel(fixture()), { socialWeek: { data: bad, fresh: false, asOf: '2026-12-15' }, social: daily });
+    assert.equal(v.sections.some((s) => s.id === 'social'), false); assert.ok(allCards(v).some((c) => c.id === 'social'), 'the daily card is back');
+  }
+});
