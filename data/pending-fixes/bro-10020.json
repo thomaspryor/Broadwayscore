@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10020",
   "planId": "4b559925-8dbe-4bfe-8e60-16627662b356",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-28T03:00:01.085Z",
   "submitter": {
     "name": null,
@@ -56,5 +56,39 @@
         "args": "--show=the-approach-off-broadway-2026 --url=https://www.offoffonline.com/offoffonline/2026/4/12/the-approach"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T04:04:37.244Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
