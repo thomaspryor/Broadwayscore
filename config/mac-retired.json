@@ -118,7 +118,7 @@
       "label": "com.broadwayscore.digest-autofix",
       "retiredAt": "2026-12-28",
       "replacedBy": [
-        "com.broadwayscore.morning-digest, which runs autofix + canary only since the 2026-11-04 handoff (BRO-6764 W2, e33ac80ce8e deleted this plist but the Mac never unloaded it, so autofix ran twice a day; BRO-4117)"
+        "nothing: a duplicate; the Mac morning-digest job already runs autofix + canary only since the 2026-11-04 handoff (BRO-6764 W2, e33ac80ce8e deleted this plist but the Mac never unloaded it, so autofix ran twice a day; BRO-4117)"
       ],
       "watchers": [
         {
