@@ -35,7 +35,7 @@ function deleteOrMoveReviewFile(reviewTextsDir, action, { plannedAt, alreadyRemo
   }
   if (operation !== 'move' && operation !== 'rename') return { ok: false, reason: `Unknown operation: ${operation}` };
   // The collector already made this exact rename: done.
-  if (note && destPath && path.resolve(root, destPath) === abs) return { ok: true, msg: `Already at ${destPath}${note}` };
+  if (note && destPath && path.resolve(root, destPath) === abs) return { ok: true, msg: `Already at ${destPath}${note}`, removed: sourcePath };
   // destPath stays as written, so a later action of the plan finds the file where the plan says it is.
   const moved = moveReviewFile(root, rel, destPath, { overwrite: action.overwrite === true });
   return moved && moved.ok ? { ...moved, msg: `${moved.msg}${note}`, removed: rel } : moved;

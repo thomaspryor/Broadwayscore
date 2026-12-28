@@ -67,5 +67,6 @@ test('a rename the collector already made to the planned name is done, not a fai
   const root = fixture(t);
   const r = deleteOrMoveReviewFile(root, { operation: 'rename', sourcePath: planned, destPath: renamed }, { plannedAt });
   assert.equal(r.ok, true, r.reason);
+  assert.equal(r.removed, planned, 'a later action of the plan must not follow it again');
   assert.equal(fs.existsSync(path.join(root, renamed)), true);
 });
