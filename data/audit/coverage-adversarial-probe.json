@@ -106,9 +106,8 @@
         },
         {
           "url": "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster",
-          "state": "gap",
-          "reason": null,
-          "ingestDispatchedAt": "2026-12-28T22:27:09.370Z"
+          "state": "excluded",
+          "reason": "noTextOrScoreSignal"
         }
       ],
       "queries": [
@@ -123,21 +122,14 @@
   "summary": {
     "verdict": "gaps-found",
     "measured": 5,
-    "gapCount": 2,
+    "gapCount": 1,
     "gapShows": [
       "a-room-with-a-view-regional-2026"
     ]
   },
   "autoIngest": {
-    "at": "2026-12-28T22:27:06.585Z",
-    "dispatched": [
-      {
-        "showId": "a-room-with-a-view-regional-2026",
-        "urls": [
-          "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster"
-        ]
-      }
-    ],
+    "at": "2026-12-28T23:34:20.992Z",
+    "dispatched": [],
     "deferred": [],
     "failed": [],
     "unknownOutlet": [
