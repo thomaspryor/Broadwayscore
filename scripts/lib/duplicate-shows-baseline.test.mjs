@@ -8,7 +8,7 @@ const { pairKey, baselineKeySet, computeNewViolators, dedupeClustersByPair } = r
 test('verified Degenerates encore is baselined without masking a third entry', () => {
   const baseline = baselineKeySet(require('../../data/audit/duplicate-shows-baseline.json').pairs);
   const original = 'degenerates-off-broadway-2026';
-  const encore = 'degenerates-dec-jan-off-broadway-2026';
+  const encore = 'degenerates-return-off-broadway-2026'; // renamed, BRO-9689
   const third = 'degenerates-extra-stub-off-broadway-2026';
   const pair = (a, b, reason) => ({ a: { id: a }, b: { id: b }, reason });
   // Enrichment changed the finding from incomplete-stub to shared venue tokens.
