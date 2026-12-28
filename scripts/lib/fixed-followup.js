@@ -197,6 +197,17 @@ function buildExplainPrompt({ show, readerMessage, fixNote, kind = 'fixed' }) {
   ].join('\n');
 }
 
+/** One outcome for reports answered together: live only when every fix is, "fixed" when any was. */
+function groupOutcome(reports) {
+  const kinds = reports.map((r) => r.kind);
+  const lives = reports.filter((r) => r.kind === 'fixed').map((r) => r.live);
+  return {
+    kind: ['fixed', 'already'].find((k) => kinds.includes(k)) || 'unchanged',
+    live: lives.includes(false) ? false : lives.length && lives.every((l) => l === true) ? true : null,
+    sha: reports.length === 1 ? reports[0].sha : null,
+  };
+}
+
 /** The model's paragraph on what changed, or null when there is none we would show a reader. */
 async function explainFix({ reader, fixNote, kind, complete }) {
   if (!fixNote || !complete) return null;
@@ -210,11 +221,12 @@ const STOCK_LINE = {
   fixed: "You were right, and I've fixed it.",
   already: 'This one was already on the site.',
   unchanged: 'I looked into this one and left it as it is.',
+  request: "It's on the site now.",
 };
 
 /**
  * One reply for several reports from one reader (feedback-reader-groups.js), oldest first.
- * @param {{reports: {reader: object, fixNote?: string|null, kind?: string, url?: string|null}[], complete?: Function, reportedAt?: string|null, now?: number}} p
+ * @param {{reports: {reader: object, fixNote?: string|null, kind?: string, contentRequest?: boolean, url?: string|null}[], complete?: Function, reportedAt?: string|null, now?: number}} p
  */
 async function buildCombinedReply({ reports, complete, reportedAt = null, now = Date.now() }) {
   const parts = [];
@@ -223,7 +235,7 @@ async function buildCombinedReply({ reports, complete, reportedAt = null, now = 
     const kind = p.kind || 'fixed';
     const para = await explainFix({ reader: p.reader || {}, fixNote: p.fixNote, kind, complete });
     if (!para) explained = false;
-    parts.push(replyPart({ show: p.reader && p.reader.show, para, kind, url: p.url }));
+    parts.push(replyPart({ show: p.reader && p.reader.show, para, kind: p.contentRequest && kind === 'fixed' ? 'request' : kind, url: p.url }));
   }
   const late = lateReplyLine({ reportedAt, now });
   const thanks = `Thanks so much for writing in about all of these.${late ? ` ${late}` : ''}`;
@@ -243,7 +255,7 @@ async function buildReaderReply({ reader, fixNote, url, complete, reportedAt = n
   // "I fixed this on ..." only when something was fixed.
   const late = lateReplyLine({ reportedAt, fixedAt: kind === 'fixed' ? fixedAt : null, now });
   const para = await explainFix({ reader: r, fixNote, kind, complete });
-  const addition = replyPart({ show: r.show, para, kind, url });
+  const addition = replyPart({ show: r.show, para, kind: contentRequest && kind === 'fixed' ? 'request' : kind, url });
   if (!para) {
     const type = kind === 'already' ? 'already-there' : kind === 'unchanged' ? 'checked' : contentRequest ? 'request-done' : 'fixed';
     const stock = buildReplyText(type, r.name, r.show, { url });
@@ -293,7 +305,7 @@ function buildFixedFollowupEmail(o) {
   // Other readers who reported the same thing: each has a draft of their own.
   const others = o.others || [];
   const othersLine = others.length
-    ? `${others.length} other reader${others.length === 1 ? '' : 's'} reported the same thing: ${others.map((x) => `${x.email} (${x.draft && x.draft.ok ? 'reply waiting in your Gmail Drafts' : x.draft && x.draft.alreadyReplied ? 'you already wrote to them' : 'no draft could be made'})`).join(', ')}.`
+    ? `${others.length} other reader${others.length === 1 ? '' : 's'} reported the same thing: ${others.map((x) => `${x.email} (${x.draft && x.draft.otherDraft ? 'an unsent reply to them was already in your Gmail Drafts, so I left it alone; the wording is below' : x.draft && x.draft.ok ? 'reply waiting in your Gmail Drafts' : x.draft && x.draft.alreadyReplied ? 'you already wrote to them' : 'no draft could be made'})`).join(', ')}.${others.filter((x) => x.draft && x.draft.otherDraft && x.text).map((x) => `\n\nFor ${x.email}:\n${x.text}`).join('')}`
     : '';
   // The same reader's other reports this one reply answers.
   const also = o.also || [];
@@ -323,7 +335,7 @@ ${alsoItems.length ? `<p style="margin:18px 0 4px;font-weight:700;">Also from th
 <p style="margin:0 0 6px;color:#444;">${escapeHtml(draftLine)}</p>
 ${r.email ? `<div style="padding:10px 14px;border-left:3px solid #ddd;white-space:pre-wrap;font-size:14px;color:#333;">${escapeHtml(o.reply.text)}</div>` : ''}
 ${mailto && !(o.draft && (o.draft.ok || o.draft.alreadyReplied)) ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(mailto)}" style="display:inline-block;padding:10px 16px;background:#444;color:#fff;border-radius:6px;text-decoration:none;">Open reply as email</a></p>` : ''}
-${othersLine ? `<p style="margin:14px 0 0;color:#444;">${escapeHtml(othersLine)}</p>` : ''}
+${othersLine ? `<p style="margin:14px 0 0;color:#444;white-space:pre-wrap;">${escapeHtml(othersLine)}</p>` : ''}
 <p style="margin:22px 0 0;font-size:12px;color:#999;">Issue <a href="https://github.com/thomaspryor/Broadwayscore/issues/${escapeHtml(String(o.issueNumber))}" style="color:#999;">#${escapeHtml(String(o.issueNumber))}</a>.</p>
 </body></html>`;
 
@@ -345,5 +357,5 @@ ${othersLine ? `<p style="margin:14px 0 0;color:#444;">${escapeHtml(othersLine)}
 module.exports = {
   ALL_CLOSES_FROM, READER_LABELS, isCoveredClose, entryNeedsOwnDraft, outcomeKind, outcomeNote, duplicateReporterIds,
   fixNoteFromComments, landedShaFromNote, shouldSendNow, WAIT_FOR_LIVE_H, WAIT_IF_UNSURE_H,
-  explanationLooksSafe, buildExplainPrompt, buildReaderReply, buildCombinedReply, BATCH_TITLE_RE, lateReplyLine, LATE_REPLY_DAYS, buildFixedFollowupEmail,
+  explanationLooksSafe, buildExplainPrompt, buildReaderReply, buildCombinedReply, groupOutcome, BATCH_TITLE_RE, lateReplyLine, LATE_REPLY_DAYS, buildFixedFollowupEmail,
 };

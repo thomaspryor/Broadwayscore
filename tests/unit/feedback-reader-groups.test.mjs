@@ -41,6 +41,22 @@ test('the combined reply greets once, thanks once and covers every report', asyn
   for (const show of ['Suffs', 'Bug', 'Once']) assert.ok(r.text.includes(`${show}: ${NEWS}\nhttps://`));
 });
 
+test('reports answered together are live only when all are, and fixed when any is', () => {
+  const o = (...r) => FF.groupOutcome(r.map(([kind, live]) => ({ kind, live })));
+  assert.deepEqual(o(['fixed', true], ['fixed', false]), { kind: 'fixed', live: false, sha: null });
+  assert.deepEqual(o(['unchanged', null], ['fixed', true]), { kind: 'fixed', live: true, sha: null });
+  assert.equal(o(['unchanged', null], ['already', null]).kind, 'already');
+});
+
+test('a request with no model wording is not called a mistake; another reader\'s untouched draft is said to be so', async () => {
+  const part = (show, contentRequest) => ({ reader: { show }, kind: 'fixed', contentRequest });
+  const r = await FF.buildCombinedReply({ reports: [part('Suffs', true), part('Bug', false)] });
+  assert.match(r.text, /Suffs: It's on the site now\.\n/);
+  assert.match(r.text, /Bug: You were right/);
+  const mail = FF.buildFixedFollowupEmail({ issueNumber: 1, reader: {}, live: true, reply: { subject: 's', text: 't' }, draft: { ok: false }, others: [{ email: 'b@example.com', text: 'THE WORDING', draft: { ok: true, otherDraft: true } }] });
+  assert.match(mail.text, /left it alone[\s\S]*THE WORDING/);
+});
+
 const env = { GMAIL_CLIENT_ID: 'i', GMAIL_CLIENT_SECRET: 's', GMAIL_REFRESH_TOKEN: 'r' };
 const json = (body) => ({ ok: true, status: 200, json: async () => body });
 async function draftWith(waiting) {
@@ -52,7 +68,7 @@ async function draftWith(waiting) {
     if (url.startsWith(`${G.DRAFTS_URL}/w`)) return json({ id: 'w', message: { threadId: 'T1', snippet: '', ...waiting } });
     return json({});
   };
-  const out = await G.createGmailDraft({ to: 'a@example.com', subject: 'Re: Bug', text: `Hi Sam,\n\nBug news\n\n${CLOSING}\n\nTom`, addition: 'Bug: news', env, fetchImpl });
+  const out = await G.createGmailDraft({ to: 'a@example.com', subject: 'Re: Bug', text: `Hi Sam,\n\nBug news\n\n${CLOSING}\n\nTom`, addition: 'Bug: news', reports: [2], env, fetchImpl });
   const body = writes[0] && Buffer.from(writes[0].raw.split('\r\n\r\n')[1].replace(/\s/g, ''), 'base64').toString();
   return { out, writes, body };
 }
@@ -64,7 +80,7 @@ test('news for a reader whose reply is still waiting goes into that reply', asyn
   const { out, writes, body } = await draftWith(plain(TEXT, OURS));
   assert.equal(out.added, true);
   assert.deepEqual(writes.map((w) => w.method), ['PUT']);
-  assert.match(writes[0].raw, /X-Scorecard-Draft: 1/);
+  assert.match(writes[0].raw, /X-Scorecard-Draft: 1,2\r/);
   assert.ok(body.indexOf('Suffs: fixed.') < body.indexOf('Bug: news') && body.indexOf('Bug: news') < body.indexOf(CLOSING));
 });
 
@@ -77,7 +93,7 @@ test('a draft the owner wrote or edited is never changed, and no second one is m
 });
 
 test('a retry does not add the same news twice; an acknowledgement does not count as the reply', async () => {
-  assert.deepEqual((await draftWith(plain(TEXT.replace('Suffs: fixed.', 'Bug: news'), OURS))).writes, []);
+  assert.deepEqual((await draftWith(plain(TEXT.replace('Suffs: fixed.', 'Bug: worded differently'), [{ name: 'X-Scorecard-Draft', value: '1,2' }]))).writes, []);
   const ack = await draftWith({ ...plain('x'), snippet: 'Thanks. I&#39;m looking into it.' });
   assert.deepEqual(ack.writes.map((w) => w.method), ['POST']);
   assert.deepEqual((await draftWith(null)).writes.map((w) => w.method), ['POST']);

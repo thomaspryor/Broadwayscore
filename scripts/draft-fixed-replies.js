@@ -239,10 +239,16 @@ async function main() {
         continue;
       }
       const url = live === false || kind === 'unchanged' ? null : showLinkFor(reader.show, shows);
-      reports.push({ number: issue.number, email: reader.email, sentAt: issue.created_at, closedAt: issue.closed_at, ready: true, issue, reader, comments, fixNote, kind, wider, sha, live, url });
+      reports.push({ number: issue.number, email: reader.email, sentAt: issue.created_at, closedAt: issue.closed_at, ready: true, contentRequest: isContentAdditionBody(issue.body) || isReaderAskBody(issue.body), issue, reader, comments, fixNote, kind, wider, sha, live, url });
     } catch (err) {
       console.log(`  #${issue.number}: follow-up failed (${err.message}); will retry next run`);
+      pending(issue, readerOf(issue));
     }
+  }
+  // Closed minutes ago, or outside --issue: also this reader's, and not answered yet.
+  const inTodo = new Set(todo.map((i) => i.number));
+  for (const issue of issues) {
+    if (!inTodo.has(issue.number) && Date.now() - Date.parse(issue.closed_at) < GRACE_MIN * 60000 && FF.isCoveredClose(issue)) pending(issue, readerOf(issue));
   }
   if (reports.some((r) => r.ready && r.email)) {
     const open = await fetchReports('open', new Date(Date.now() - 30 * 86400000).toISOString(), token).catch((e) => { console.log(`  open reports unreadable (${e.message}); not waiting for any`); return []; });
@@ -253,29 +259,38 @@ async function main() {
 
   let drafted = 0;
   for (const group of send) {
-    const { issue, reader, fixNote, kind, sha, live } = group[0];
+    const { issue, reader, fixNote } = group[0];
+    const { kind, live, sha } = FF.groupOutcome(group);
     const names = group.map((g) => `#${g.number}`).join(', ');
     try {
-      const replyFor = (r, g) => FF.buildReaderReply({ reader: r, fixNote: g.fixNote, url: g.url, complete, kind: g.kind, contentRequest: isContentAdditionBody(g.issue.body) || isReaderAskBody(g.issue.body), reportedAt: g.issue.created_at, fixedAt: g.issue.closed_at });
-      const reply = group.length > 1
-        ? await FF.buildCombinedReply({ reports: group, complete, reportedAt: issue.created_at })
-        : await replyFor(reader, group[0]);
-      // Other readers whose report was folded into one of these each get a draft too.
+      // One reader's reply to one or more of these reports, and its draft.
+      const answer = async (r, parts) => {
+        const oldest = parts[0];
+        const reply = parts.length > 1
+          ? await FF.buildCombinedReply({ reports: parts, complete, reportedAt: oldest.sentAt })
+          : await FF.buildReaderReply({ reader: parts[0].reader, fixNote: oldest.fixNote, url: oldest.url, complete, kind: oldest.kind, contentRequest: oldest.contentRequest, reportedAt: oldest.sentAt, fixedAt: oldest.closedAt });
+        const draft = !r.email ? { ok: false, reason: 'no-reader-email' }
+          : dryRun ? { ok: false, reason: 'dry-run' }
+          : await createGmailDraft({ to: r.email, subject: reply.subject, text: reply.text, addition: reply.addition, reports: parts.map((p) => p.number), repliedSinceIso: parts[parts.length - 1].sentAt, threadWithSubmission: true });
+        return { reply, draft };
+      };
+      const { reply, draft } = await answer(reader, group);
+      // Other readers whose report was folded into one of these get one reply each too.
       const others = [];
       for (const g of group) {
         for (const id of FF.duplicateReporterIds(g.comments)) {
           const e = lookupSubmitter(store, id);
-          if (!e || !e.email || e.email === reader.email || others.some((x) => x.email === e.email)) continue;
-          others.push({ name: e.name, email: e.email, show: e.show || g.reader.show, message: e.message, report: g });
+          const email = e && e.email && e.email.trim().toLowerCase();
+          if (!email || email === String(reader.email || '').trim().toLowerCase()) continue;
+          let other = others.find((x) => x.email.trim().toLowerCase() === email);
+          if (!other) others.push(other = { name: e.name, email: e.email, parts: [] });
+          if (!other.parts.some((p) => p.number === g.number)) other.parts.push({ ...g, reader: { name: e.name, email: e.email, show: e.show || g.reader.show, message: e.message } });
         }
       }
-      let draft = { ok: false, reason: 'no-reader-email' };
-      if (reader.email) {
-        draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text, addition: reply.addition, repliedSinceIso: group[group.length - 1].sentAt, threadWithSubmission: true });
-      }
       for (const other of others) {
-        const text = await replyFor(other, other.report);
-        other.draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: other.email, subject: text.subject, text: text.text, addition: text.addition, repliedSinceIso: other.report.issue.created_at, threadWithSubmission: true });
+        const a = await answer(other, other.parts);
+        other.draft = a.draft;
+        other.text = a.reply.text;
       }
       const widerOf = (g) => (WC.needsWiderCheck(g.issue, g.kind, g.fixNote) ? g.wider : null);
       const also = group.slice(1).map((g) => ({ issueNumber: g.number, reader: g.reader, fixNote: g.fixNote, wider: widerOf(g) }));

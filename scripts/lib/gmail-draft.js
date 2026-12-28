@@ -25,7 +25,7 @@ const DRAFTS_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/drafts';
 const MESSAGES_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages';
 const THREADS_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/threads';
 const TIMEOUT_MS = 20000;
-// On every draft made here. Gmail rewrites a draft someone edits, so this plus a text-only body means untouched.
+// The reports a draft made here answers ("1261,1262"). Gmail rewrites a draft someone edits, so this plus a text-only body means untouched.
 const OURS_HEADER = 'X-Scorecard-Draft';
 
 // RFC 2047 encoded-word for a header value that is not plain ASCII.
@@ -52,14 +52,14 @@ function replySubject(subject) {
 }
 
 /** RFC 2822 message, base64url as the Gmail API wants it in `raw`. inReplyTo makes it a reply. */
-function buildRawMessage({ to, subject, text, inReplyTo = null }) {
+function buildRawMessage({ to, subject, text, inReplyTo = null, reports = [] }) {
   if (!isPlainAddress(to)) throw new Error('draft needs one plain recipient address');
   const parent = cleanMessageId(inReplyTo);
   const lines = [
     `To: ${to.trim()}`,
     `Subject: ${encodeHeader(subject)}`,
     ...(parent ? [`In-Reply-To: ${parent}`, `References: ${parent}`] : []),
-    `${OURS_HEADER}: 1`,
+    ...(reports.length ? [`${OURS_HEADER}: ${reports.map(Number).join(',')}`] : []),
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset="UTF-8"',
     'Content-Transfer-Encoding: base64',
@@ -153,10 +153,11 @@ async function draftHasText({ token, draftId, text, fetchImpl }) {
  * One reply per reader (owner, 2026-12-28). When an unsent reply to them is already waiting, the news
  * goes into that draft: added above the closing line if nobody has touched it, otherwise left exactly
  * as he has it (otherDraft: the owner email says so and carries the wording).
+ * The header says which reports it answers, so a retry with freshly worded text adds nothing twice.
  * An acknowledgement ("I'm looking into it") is not a reply to fold into.
  * @returns {Promise<object|null>} null: no such draft, or Gmail could not say; make a new one
  */
-async function foldIntoWaitingDraft({ token, to, addition, fetchImpl }) {
+async function foldIntoWaitingDraft({ token, to, addition, reports, fetchImpl }) {
   const headers = { Authorization: `Bearer ${token}` };
   const get = async (url) => {
     const r = await fetchImpl(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -170,10 +171,11 @@ async function foldIntoWaitingDraft({ token, to, addition, fetchImpl }) {
     const waiting = { ok: true, id: d.id, existing: true };
     const body = payload.mimeType === 'text/plain' && payload.body && payload.body.data
       ? Buffer.from(payload.body.data, 'base64url').toString('utf8').replace(/\r\n/g, '\n') : '';
-    if (body.includes(addition)) return waiting;
     const at = body.lastIndexOf(READER_REPLY_CLOSING_LINE);
-    if (!hdr(m, OURS_HEADER) || at < 0) return { ...waiting, otherDraft: true };
-    const raw = buildRawMessage({ to, subject: hdr(m, 'Subject'), text: `${body.slice(0, at)}${addition}\n\n${body.slice(at)}`, inReplyTo: hdr(m, 'In-Reply-To') });
+    const answers = String(hdr(m, OURS_HEADER) || '').split(',').map(Number).filter(Boolean);
+    if (!answers.length || at < 0) return { ...waiting, otherDraft: true };
+    if (reports.every((n) => answers.includes(n))) return waiting;
+    const raw = buildRawMessage({ to, subject: hdr(m, 'Subject'), text: `${body.slice(0, at)}${addition}\n\n${body.slice(at)}`, inReplyTo: hdr(m, 'In-Reply-To'), reports: [...new Set([...answers, ...reports])] });
     const res = await fetchImpl(`${DRAFTS_URL}/${encodeURIComponent(d.id)}`, {
       method: 'PUT',
       headers: { ...headers, 'Content-Type': 'application/json' },
@@ -186,8 +188,9 @@ async function foldIntoWaitingDraft({ token, to, addition, fetchImpl }) {
 }
 
 /**
- * @param {{to: string, subject: string, text: string, addition?: string|null, repliedSinceIso?: string|null, threadWithSubmission?: boolean, skipIfAnswered?: boolean, env?: object, fetchImpl?: Function}} p
+ * @param {{to: string, subject: string, text: string, addition?: string|null, reports?: number[], repliedSinceIso?: string|null, threadWithSubmission?: boolean, skipIfAnswered?: boolean, env?: object, fetchImpl?: Function}} p
  *   addition: this reply without its greeting and sign-off, to go into a reply already waiting for them
+ *   reports: the report numbers this reply answers; needed with addition
  *   threadWithSubmission: make the draft a reply in the reader's Formspree notification thread (found
  *   by address and repliedSinceIso); falls back to a standalone draft when that email is not found
  *   repliedSinceIso: skip (alreadyReplied) when the owner sent this address any mail since then
@@ -195,7 +198,7 @@ async function foldIntoWaitingDraft({ token, to, addition, fetchImpl }) {
  *   note after an acknowledgement), which an earlier answer must not suppress
  * @returns {Promise<{ok: true, id: string, existing?: boolean} | {ok: false, reason: string}>}  never throws
  */
-async function createGmailDraft({ to, subject, text, addition = null, repliedSinceIso = null, threadWithSubmission = false, skipIfAnswered = true, env = process.env, fetchImpl = fetch }) {
+async function createGmailDraft({ to, subject, text, addition = null, reports = [], repliedSinceIso = null, threadWithSubmission = false, skipIfAnswered = true, env = process.env, fetchImpl = fetch }) {
   try {
     if (env.GMAIL_DRAFTS_DISABLED === '1') return { ok: false, reason: 'disabled' };
     buildRawMessage({ to, subject, text }); // validates the address before any network call
@@ -209,7 +212,7 @@ async function createGmailDraft({ to, subject, text, addition = null, repliedSin
       return { ok: false, reason: 'already-replied', alreadyReplied: true };
     }
     const draftSubject = parent ? replySubject(parent.subject || subject) : subject;
-    const raw = buildRawMessage({ to, subject: draftSubject, text, inReplyTo: parent && parent.messageId });
+    const raw = buildRawMessage({ to, subject: draftSubject, text, inReplyTo: parent && parent.messageId, reports });
     // Owner, 2026-12-11: he often answers a reader by hand before the report
     // closes. If he already sent this reader anything since the report came in,
     // make no draft (a check that fails leaves the draft to be made).
@@ -220,6 +223,10 @@ async function createGmailDraft({ to, subject, text, addition = null, repliedSin
       const sentBody = await sent.json().catch(() => ({}));
       if (sent.ok && Array.isArray(sentBody.messages) && sentBody.messages.length) return { ok: false, reason: 'already-replied', alreadyReplied: true };
     }
+    if (addition) {
+      const waiting = await foldIntoWaitingDraft({ token: auth.token, to, addition, reports, fetchImpl });
+      if (waiting) return waiting;
+    }
     // Idempotent: a retry after a failed run must not stack a second draft.
     // Formspree subjects are all alike, so a threaded draft is matched by thread.
     const q = encodeURIComponent(`to:${to.trim()} subject:"${String(draftSubject || '').replace(/"/g, '')}"`);
@@ -228,16 +235,12 @@ async function createGmailDraft({ to, subject, text, addition = null, repliedSin
     // Same thread is not enough: an unsent acknowledgement draft to the same
     // reader sits there too, so a threaded draft must also hold this text.
     let same = null;
-    for (const d of (found.ok && Array.isArray(foundBody.drafts) ? foundBody.drafts : [])) {
+    for (const d of (!addition && found.ok && Array.isArray(foundBody.drafts) ? foundBody.drafts : [])) {
       if (!parent) { same = d; break; }
       if (!(d.message && d.message.threadId === parent.threadId)) continue;
       if (await draftHasText({ token: auth.token, draftId: d.id, text, fetchImpl }).catch(() => false)) { same = d; break; }
     }
     if (same) return { ok: true, id: same.id, existing: true, ...(parent ? { threaded: true } : {}) };
-    if (addition) {
-      const other = await foldIntoWaitingDraft({ token: auth.token, to, addition, fetchImpl });
-      if (other) return other;
-    }
     const res = await fetchImpl(DRAFTS_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${auth.token}`, 'Content-Type': 'application/json' },
