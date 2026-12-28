@@ -22,6 +22,8 @@ test('weekly catalogue card files a real verify command', () => {
   const gate = evaluateVerifiability(notes);
   assert.equal(gate.armed, true);
   assert.equal(gate.cmd, 'node scripts/catalog-gap-weekly.js --verify');
+  // BRO-10020: gather does not search every census outlet, so the card must say to ingest missed URLs.
+  assert.match(notes, /ingest each evidence URL below[\s\S]*ingest-review-from-url\.js/);
   calls.length = 0;
   fileListCard({ title: 'Other', notes: 'other', week: plan.week }, exec);
   assert.ok(calls[1].includes('--no-verify'));
