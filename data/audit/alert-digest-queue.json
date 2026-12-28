@@ -308,20 +308,6 @@
     "queuedAt": "2026-12-28T13:46:59.816Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-28.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-28T14:10:42.783Z"
-  },
-  {
     "conditionKey": "land:land/spend-rows-1228",
     "title": "Landing blocked: e2e-local red on land/spend-rows-1228",
     "description": "land.yml did not land land/spend-rows-1228: the e2e-local gate went red at 6b08aa912e. The branch ref was left in place and nothing was pushed to main. First failure: land/spend-rows-1228 was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: cancelled; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-52317196952). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52317196952",
@@ -351,5 +337,19 @@
       }
     ],
     "queuedAt": "2026-12-28T15:26:17.640Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-28.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-28T16:21:53.768Z"
   }
 ]
