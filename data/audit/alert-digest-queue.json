@@ -654,9 +654,9 @@
   {
     "conditionKey": "feedback-outcomes:2026-12-28T20:54:03.315552+00:00",
     "title": "Feedback: 1 being worked on",
-    "description": "1 message from users came in. 1 being worked on.\n\nMarjorie Prime — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Marjorie Prime has the incorrect show-score reviews. It should have over 500 reviews.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1263",
+    "description": "1 message from users came in. 1 being worked on.\n\nMarjorie Prime — User reports that Marjorie Prime displays an incorrect show score based on a wrong review count, claiming it should have over 500 reviews.. No fix is live yet. Nothing is confirmed fixed until the issue closes. If the automatic fix does not land, a worker takes over. You get one email with the outcome when it closes.\n  They wrote: \"Marjorie Prime has the incorrect show-score reviews. It should have over 500 reviews.\"",
     "severity": "info",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52383514857",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52383684814",
     "decision": false,
     "info": true,
     "decisionPrompt": null,
@@ -676,6 +676,6 @@
         "value": "success"
       }
     ],
-    "queuedAt": "2026-12-28T20:58:14.470Z"
+    "queuedAt": "2026-12-28T21:02:12.680Z"
   }
 ]
