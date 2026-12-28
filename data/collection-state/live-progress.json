@@ -1,94 +1,21 @@
 {
-  "updatedAt": "2026-12-28T00:34:47.505Z",
-  "processed": 1783,
-  "failed": 702,
-  "successRate": "71.8%",
+  "updatedAt": "2026-12-28T01:10:13.272Z",
+  "processed": 1817,
+  "failed": 728,
+  "successRate": "71.4%",
   "tierBreakdown": {
-    "playwright": 1306,
+    "playwright": 1325,
     "amp": 13,
-    "browserbase": 38,
+    "browserbase": 40,
     "directCookies": 0,
-    "scrapingdog": 92,
+    "scrapingdog": 94,
     "scrapingbee": 0,
-    "brightdata": 138,
-    "archiveToday": 325,
-    "archive": 70
+    "brightdata": 146,
+    "archiveToday": 341,
+    "archive": 74
   },
-  "browserbaseSessions": 23,
+  "browserbaseSessions": 30,
   "recentActivity": [
-    {
-      "t": "2026-12-27T23:16:23.677Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T23:18:27.554Z",
-      "event": "bb-session",
-      "session": "1da0b526",
-      "url": "http://www.hollywoodreporter.com/review/let-be-theater-review-592468"
-    },
-    {
-      "t": "2026-12-27T23:19:45.716Z",
-      "event": "bb-session",
-      "session": "da766a8f",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c03e7dd1431f937a15753c1"
-    },
-    {
-      "t": "2026-12-27T23:19:46.019Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T23:20:53.524Z",
-      "event": "bb-session",
-      "session": "cc0ca113",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9B0CE4D71639F936A15757C0"
-    },
-    {
-      "t": "2026-12-27T23:20:53.759Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T23:22:18.884Z",
-      "event": "bb-session",
-      "session": "a7110b9b",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=45%20"
-    },
-    {
-      "t": "2026-12-27T23:22:19.108Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T23:23:46.559Z",
-      "event": "bb-session",
-      "session": "f93c6746",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=3&html_title=&tols_title="
-    },
-    {
-      "t": "2026-12-27T23:23:46.796Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T23:34:31.354Z",
-      "event": "bb-session",
-      "session": "355d7a5a",
-      "url": "https://www.hollywoodreporter.com/review/david-byrnes-american-utopia-theater-re"
-    },
-    {
-      "t": "2026-12-27T23:35:01.359Z",
-      "event": "bb-session",
-      "session": "7607b330",
-      "url": "https://deadline.com/2019/10/david-byrne-broadway-review-american-utopia-talking"
-    },
-    {
-      "t": "2026-12-27T23:43:29.302Z",
-      "event": "bb-session",
-      "session": "dd38f262",
-      "url": "http://www.theaterscene.net/plays/offbway-plays/fairview/victor-gluck/"
-    },
     {
       "t": "2026-12-27T23:57:04.664Z",
       "event": "bb-session",
@@ -129,6 +56,78 @@
       "event": "bb-session",
       "session": "f1796096",
       "url": "http://www.hollywoodreporter.com/review/effect-theater-review-876911"
+    },
+    {
+      "t": "2026-12-28T00:44:17.067Z",
+      "event": "bb-session",
+      "session": "309abd9f",
+      "url": "http://www.northjersey.com/arts-and-entertainment/theater/is-it-love-or-chemical"
+    },
+    {
+      "t": "2026-12-28T00:44:17.314Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-28T00:45:58.501Z",
+      "event": "bb-session",
+      "session": "b52daa00",
+      "url": "http://www.hollywoodreporter.com/review/christian-camargo-pericles-theater-revie"
+    },
+    {
+      "t": "2026-12-28T00:46:28.252Z",
+      "event": "bb-session",
+      "session": "273fe5af",
+      "url": "http://www.talkinbroadway.com/page/ob/3_20_16.html"
+    },
+    {
+      "t": "2026-12-28T00:46:28.486Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-28T00:47:40.473Z",
+      "event": "bb-session",
+      "session": "cd558f99",
+      "url": "http://www.nytimes.com/2016/02/26/theater/review-in-pericles-much-ado-about-a-lo"
+    },
+    {
+      "t": "2026-12-28T00:47:40.714Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T00:55:19.522Z",
+      "event": "bb-session",
+      "session": "803d2429",
+      "url": "http://www.northjersey.com/arts-and-entertainment/theater/madcap-mashup-in-centr"
+    },
+    {
+      "t": "2026-12-28T00:55:19.770Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-28T00:55:35.514Z",
+      "event": "bb-session",
+      "session": "698df9e7",
+      "url": "http://www.northjersey.com/arts-and-entertainment/theater/madcap-mashup-in-centr"
+    },
+    {
+      "t": "2026-12-28T00:55:35.738Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-28T01:00:17.419Z",
+      "event": "bb-session",
+      "session": "4be3552e",
+      "url": "http://www.nytimes.com/2015/07/24/theater/review-colin-quinn-full-of-nostalgia-f"
+    },
+    {
+      "t": "2026-12-28T01:00:17.645Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
