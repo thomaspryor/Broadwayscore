@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-28T00:39:10.163Z",
+  "generatedAt": "2026-12-28T01:48:49.080Z",
   "windowDays": 1095,
-  "targets": 18,
-  "auditedThisRun": 18,
-  "carriedForward": 3478,
+  "targets": 12,
+  "auditedThisRun": 12,
+  "carriedForward": 3484,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 737,
-    "missingCurrentRun": 1951,
+    "withGap": 735,
+    "missingCurrentRun": 1961,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 901,
     "totalRecoverable": 44,
-    "totalRecovered": 284,
+    "totalRecovered": 285,
     "humanExcluded": 62,
     "automatedExcluded": 934,
     "automatedExcludedListed": 737,
@@ -35047,14 +35047,28 @@
       "openingDate": "2026-12-10",
       "status": "closed",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+      ],
       "aggregatorListedUrls": [
-        "https://stageraw.com/stage-raw-review-a-wonderful-life/",
-        "https://stageraw.com/stage-raw-review-a-wonderful-life",
+        "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
+        "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
+        "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
+        "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
+        "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+        "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
+        "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
+        "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+        "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
+        "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
+        "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
+        "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
         "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
-        "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
+        "https://stageraw.com/stage-raw-review-a-wonderful-life",
+        "https://stageraw.com/stage-raw-review-a-wonderful-life/",
         "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://alangodwin.substack.com/a-wonderful-life",
+        "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
         "https://www.theatreinla.com/a-wonderful-life",
         "https://mickeyjotheatre.substack.com/p/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://www.marinij.com/2026/11/28/theater-review-ross-valley-players-its-a-wonderful-life-is-simply-wonderful/"
@@ -35063,6 +35077,138 @@
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
+        {
+          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "1minutecritic.com",
+          "knownOutletId": "one-minute-critic",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
+          "host": "thecontending.com",
+          "knownOutletId": "the-contending",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+          "host": "the-independent.com",
+          "knownOutletId": "independent",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+            }
+          ]
+        },
         {
           "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
           "host": "mickeyjotheatre.substack.com",
@@ -35227,12 +35373,79 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Wonderful Life\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Wonderful Life\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Wonderful Life\" review ruskin",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 108,
+        "byReason": {
+          "not-http-url": 20,
+          "production-database-listing": 9,
+          "aggregator-section-root": 5,
+          "aggregator-internal-nav": 39,
+          "non-review-host": 28,
+          "non-stage-review": 2,
+          "bare-host": 2,
+          "roundup-page": 2,
+          "live-under-other-show": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 4,
@@ -35248,41 +35461,229 @@
       ],
       "ingestResults": [
         {
-          "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
-          "host": "mickeyjotheatre.substack.com",
-          "outletId": "mickeyjotheatre",
+          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "1minutecritic.com",
+          "outletId": "one-minute-critic",
           "provisional": false,
           "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "a-wonderful-life-regional-2026: https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        },
+        {
+          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
+          "host": "thecontending.com",
+          "outletId": "the-contending",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-wonderful-life-regional-2026: https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        },
+        {
+          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-wonderful-life-regional-2026: https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        },
+        {
+          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
+          "host": "ew.com",
+          "outletId": "ew",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-wonderful-life-regional-2026: https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601 is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+          "host": "the-independent.com",
+          "outletId": "independent",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-wonderful-life-regional-2026: https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
+          "host": "nydailynews.com",
+          "outletId": "nydailynews"
+        },
+        {
+          "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
+          "host": "vulture.com",
+          "outletId": "vulture"
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+          "host": "nystagereview.com",
+          "outletId": "nysr"
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
+          "host": "nystagereview.com",
+          "outletId": "nysr"
+        },
+        {
+          "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
+          "host": "newyorktheater.me",
+          "outletId": "nyt-theater"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "outletId": "nytg"
+        },
+        {
+          "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
+          "host": "thewrap.com",
+          "outletId": "thewrap"
+        },
+        {
+          "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
+          "host": "mickeyjotheatre.substack.com",
+          "outletId": "mickeyjotheatre"
         },
         {
           "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
           "host": "nytimes.com",
-          "outletId": "nytimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
+          "outletId": "nytimes"
         }
       ],
-      "ingestSkippedByCap": [],
-      "listedGapSince": {},
+      "listedGapSince": {
+        "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/": "2026-12-28T01:48:49.079Z",
+        "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/": "2026-12-28T01:48:49.079Z",
+        "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/": "2026-12-28T01:48:49.079Z",
+        "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601": "2026-12-28T01:48:49.079Z",
+        "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html": "2026-12-28T01:48:49.079Z",
+        "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/": "2026-12-28T01:48:49.079Z",
+        "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html": "2026-12-28T01:48:49.079Z",
+        "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/": "2026-12-28T01:48:49.079Z",
+        "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/": "2026-12-28T01:48:49.079Z",
+        "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/": "2026-12-28T01:48:49.079Z",
+        "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review": "2026-12-28T01:48:49.079Z",
+        "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/": "2026-12-28T01:48:49.079Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "one-minute-critic",
+            "outlet": "one-minute-critic",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/"
+          },
+          {
+            "outletId": "the-contending",
+            "outlet": "the-contending",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/"
+          },
+          {
+            "outletId": "culturesauce",
+            "outlet": "culturesauce",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/"
+          },
+          {
+            "outletId": "ew",
+            "outlet": "ew",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601"
+          },
+          {
+            "outletId": "independent",
+            "outlet": "independent",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html"
+          },
+          {
+            "outletId": "nydailynews",
+            "outlet": "nydailynews",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/"
+          },
+          {
+            "outletId": "vulture",
+            "outlet": "vulture",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html"
+          },
+          {
+            "outletId": "nysr",
+            "outlet": "nysr",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/"
+          },
+          {
+            "outletId": "nysr",
+            "outlet": "nysr",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/"
+          },
+          {
+            "outletId": "nyt-theater",
+            "outlet": "nyt-theater",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/"
+          },
+          {
+            "outletId": "nytg",
+            "outlet": "nytg",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review"
+          },
+          {
+            "outletId": "thewrap",
+            "outlet": "thewrap",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/"
+          },
           {
             "outletId": "mickeyjotheatre",
             "outlet": "mickeyjotheatre",
@@ -35336,16 +35737,100 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://stageraw.com/stage-raw-review-a-wonderful-life",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T12:04:08.083Z"
+          },
+          {
             "url": "https://stageraw.com/stage-raw-review-a-wonderful-life/",
             "outletId": "stageraw.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
           {
-            "url": "https://stageraw.com/stage-raw-review-a-wonderful-life",
-            "outletId": "stageraw.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T12:04:08.083Z"
+            "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
+            "outletId": "one-minute-critic",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
+            "outletId": "the-contending",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
+            "outletId": "culturesauce",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
+            "outletId": "ew",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+            "outletId": "independent",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
+            "outletId": "nydailynews",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
+            "outletId": "vulture",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+            "outletId": "nysr",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
+            "outletId": "nysr",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
+            "outletId": "nyt-theater",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
+            "outletId": "nytg",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+          },
+          {
+            "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
+            "outletId": "thewrap",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-28T01:48:49.080Z"
           },
           {
             "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
@@ -35400,9 +35885,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 7
+        "candidateCount": 18
       },
-      "computedAt": "2026-12-27T04:51:57.491Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -117508,20 +117993,7 @@
       "dirFiles": 9,
       "dirClean": 9,
       "inReviewsJson": 9,
-      "missing": [
-        {
-          "url": "https://www.buzznews.net/theatre/upcoming-theatre/item/6734-red-theater-presents-the-world-premiere-of-church-hurt-october-24-november-21-2026.html",
-          "host": "buzznews.net",
-          "knownOutletId": "buzznews",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "benkayewords.org",
@@ -117545,7 +118017,21 @@
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
-      "unextractable": [],
+      "unextractable": [
+        {
+          "url": "https://www.buzznews.net/theatre/upcoming-theatre/item/6734-red-theater-presents-the-world-premiere-of-church-hurt-october-24-november-21-2026.html",
+          "host": "buzznews.net",
+          "knownOutletId": "buzznews",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "zeroCharAttempts": 3
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://www.buzznews.net/theatre/upcoming-theatre/item/6734-red-theater-presents-the-world-premiere-of-church-hurt-october-24-november-21-2026.html",
@@ -117564,17 +118050,10 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "buzznews",
-            "outlet": "buzznews",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.buzznews.net/theatre/upcoming-theatre/item/6734-red-theater-presents-the-world-premiere-of-church-hurt-october-24-november-21-2026.html"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -117630,21 +118109,14 @@
             "outletId": "splashmags.com",
             "state": "live",
             "firstSeenAt": "2026-11-03T00:25:22.653Z"
-          },
-          {
-            "url": "https://www.buzznews.net/theatre/upcoming-theatre/item/6734-red-theater-presents-the-world-premiere-of-church-hurt-october-24-november-21-2026.html",
-            "outletId": "buzznews",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-12T13:24:12.359Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 7,
-        "candidateCount": 8
+        "candidateCount": 7
       },
-      "computedAt": "2026-12-14T01:30:24.338Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "churchill-in-moscow-off-west-end-2025",
@@ -131851,16 +132323,14 @@
       "status": "closed",
       "category": "off-broadway",
       "previewsStartDate": "2026-09-29",
-      "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-COPPERFIELD-Opens-Off-Broadway-Starring-Bobby-Conte-and-More-20261019"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.newyorktheatreguide.com/reviews/copperfield-the-new-musical-off-broadway-review",
-        "https://nystagereview.com/2026/10/19/copperfield-top-drawer-musical-take-on-the-dickens-classic/",
         "https://www.talkinbroadway.com/page/ob/10_19_26.html",
         "https://www.theaterscene.net/musicals/offbway/copperfield-the-new-musical/victor-gluck/",
         "https://theaterlife.com/copperfield-the-new-musical/",
         "https://lavocedinewyork.com/en/new-york/2026/11/03/literary-scribblers-sing-for-their-lives-in-two-new-off-broadway-musicals/",
+        "https://www.newyorktheatreguide.com/reviews/copperfield-the-new-musical-off-broadway-review",
+        "https://nystagereview.com/2026/10/19/copperfield-top-drawer-musical-take-on-the-dickens-classic/",
         "https://mashable.com/entertainment/copperfield-the-musical-review",
         "https://t2conline.com/copperfield-the-new-musical-a-dickens-of-a-cast-but-where-is-david/",
         "https://exeuntnyc.com/reviews/review-copperfield-the-new-musical-at-the-duke-on-42nd-street/",
@@ -131871,9 +132341,9 @@
         "https://theaterpizzazz.com/copperfield-the-new-musical-a-wonderfully-entertaining-version-of-the-saga/",
         "https://exeuntnyc.com/reviews/review-copperfield-the-new-musical-at-the-duke-on-42nd-street/attachment/copperfield_1782-web/"
       ],
-      "dirFiles": 20,
-      "dirClean": 17,
-      "inReviewsJson": 17,
+      "dirFiles": 21,
+      "dirClean": 18,
+      "inReviewsJson": 18,
       "missing": [
         {
           "url": "https://exeuntnyc.com/reviews/review-copperfield-the-new-musical-at-the-duke-on-42nd-street/attachment/copperfield_1782-web/",
@@ -131900,6 +132370,10 @@
         {
           "host": "stageandcinema.com",
           "count": 1
+        },
+        {
+          "host": "theaterscene.com",
+          "count": 1
         }
       ],
       "flaggedMisses": [],
@@ -131910,14 +132384,8 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 273,
-        "byReason": {
-          "aggregator-internal-nav": 206,
-          "not-http-url": 31,
-          "aggregator-section-root": 4,
-          "non-review-host": 27,
-          "roundup-page": 5
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -131940,6 +132408,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -131953,18 +132422,6 @@
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/copperfield-the-new-musical-off-broadway-review",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-20T04:58:31.558Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/10/19/copperfield-top-drawer-musical-take-on-the-dickens-classic/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-24T21:30:13.917Z"
-          },
           {
             "url": "https://www.talkinbroadway.com/page/ob/10_19_26.html",
             "outletId": "talkinbroadway.com",
@@ -131988,6 +132445,18 @@
             "outletId": "lavocedinewyork.com",
             "state": "live",
             "firstSeenAt": "2026-11-06T01:02:18.510Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/copperfield-the-new-musical-off-broadway-review",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-20T04:58:31.558Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/10/19/copperfield-top-drawer-musical-take-on-the-dickens-classic/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-24T21:30:13.917Z"
           },
           {
             "url": "https://mashable.com/entertainment/copperfield-the-musical-review",
@@ -132050,7 +132519,7 @@
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-14T01:30:24.338Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "coram-boy-chichester-festival-regional-2024",
@@ -163673,9 +164142,9 @@
         "https://www.londonboxoffice.co.uk/search/month/dogstar-tickets/2026/10/31/2",
         "https://www.londonboxoffice.co.uk/search/month/dogstar-tickets/2026/11/30/2"
       ],
-      "dirFiles": 38,
-      "dirClean": 28,
-      "inReviewsJson": 28,
+      "dirFiles": 39,
+      "dirClean": 29,
+      "inReviewsJson": 29,
       "missing": [
         {
           "url": "https://www.mariannebritsstrodl.co.uk/review-dogstar-at-roundhouse",
@@ -163726,7 +164195,12 @@
           ]
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "dailymail.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [
         {
           "url": "https://www.londonboxoffice.co.uk/search/month/dogstar-tickets/2026/11/30/2",
@@ -163759,68 +164233,14 @@
         }
       ],
       "citedNoUrl": [],
-      "weReference": {
-        "rowCount": 23,
-        "sources": {
-          "westendtheatre": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "theatre-reviews": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "lbo-roundup": {
-            "found": true,
-            "rows": 1,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "bestoftheatre": {
-            "found": true,
-            "rows": 22,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "thestage-archive": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "passive": true
-          }
-        },
-        "allSourcesFailed": false,
-        "currentRunRows": 23,
-        "corroborated": 21,
-        "perSource": {
-          "lbo-roundup": {
-            "cited": 1,
-            "corroborated": 1
-          },
-          "bestoftheatre": {
-            "cited": 21,
-            "corroborated": 21
-          }
-        }
-      },
+      "weReference": null,
       "serpCensus": {
         "ran": false,
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 2,
-        "byReason": {
-          "write-path-blocked": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [
         {
@@ -163882,6 +164302,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -164228,7 +164649,7 @@
         "liveCount": 29,
         "candidateCount": 32
       },
-      "computedAt": "2026-12-14T01:30:24.338Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "doll-day-afternoon-off-broadway-2026",
@@ -186608,8 +187029,7 @@
       "category": "broadway",
       "previewsStartDate": "2026-03-27",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-fallen-angels-on-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-FALLEN-ANGELS-Starring-Rose-Byrne-Kelli-OHara-Arrives-on-Broadway-20260419"
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-fallen-angels-on-broadway"
       ],
       "aggregatorListedUrls": [
         "https://1minutecritic.com/fallen-angels-rose-byrne-kelli-ohara-broadway-review/",
@@ -186628,26 +187048,29 @@
         "https://variety.com/2026/legit/news/fallen-angels-broadway-review-rose-byrne-kelli-ohara-lackluster-noel-coward-revival-1236725348/",
         "https://www.wsj.com/articles/fallen-angels-review-rose-byrne-and-kelli-ohara-in-a-bubbly-broadway-revival-2321558a",
         "https://www.thewrap.com/creative-content/theater/fallen-angels-broadway-review-rose-byrne-kelli-ohara/",
-        "https://www.amny.com/entertainment/review-fallen-angels-kelli-ohara-rose-byrne/",
-        "https://deadline.com/2026/04/fallen-angels-broadway-review-rose-byrne-kelli-ohara-mark-consuelos-1236864235/",
-        "https://davidcote1.substack.com/p/afdf5218-9359-4383-a828-8dc1c7e6059e",
         "https://www.vulture.com/article/theater-review-fallen-angels-noel-coward-kelli-ohara-rose-byrne-broadway.html",
-        "https://nypost.com/2026/04/19/entertainment/fallen-angels-review-rose-byrne-kelli-ohara-offer-hilarity-in-rice-paper-thin-broadway-revival/",
-        "https://thecontending.com/fallen-angels-kelli-ohara-rose-byrne-a-fabulous-hilarious-theatrical-dream-team/",
         "https://www.nydailynews.com/2026/04/19/broadway-review-fallen-angels-kelli-ohara-rose-byrne/",
         "https://variety.com/2026/legit/reviews/fallen-angels-broadway-review-rose-byrne-kelli-ohara-lackluster-noel-coward-revival-1236725348/",
+        "https://nypost.com/2026/04/19/entertainment/fallen-angels-review-rose-byrne-kelli-ohara-offer-hilarity-in-rice-paper-thin-broadway-revival/",
         "https://www.talkinbroadway.com/page/world/FallenAngels.html",
         "https://www.theaterscene.net/plays/broadway-plays/fallen-angels-2/samuel-l-leiter/",
         "https://www.theatrereviews.com/broadway-review-fallen-angels-at-the-todd-haimes-theatre-through-sunday-june-7-2026/",
         "https://theaterscene.com/reviews/fallen-angels/",
         "https://www.interestedbystander.com/2026/04/broadway-reviews-august-wilsons-joe.html",
-        "https://pagesonstages.com/2026/04/19/fallen-angels/"
+        "https://pagesonstages.com/2026/04/19/fallen-angels/",
+        "https://www.amny.com/entertainment/review-fallen-angels-kelli-ohara-rose-byrne/",
+        "https://deadline.com/2026/04/fallen-angels-broadway-review-rose-byrne-kelli-ohara-mark-consuelos-1236864235/",
+        "https://thecontending.com/fallen-angels-kelli-ohara-rose-byrne-a-fabulous-hilarious-theatrical-dream-team/"
       ],
-      "dirFiles": 44,
+      "dirFiles": 45,
       "dirClean": 35,
       "inReviewsJson": 35,
       "missing": [],
       "dirOnly": [
+        {
+          "host": "davidcote1.substack.com",
+          "count": 1
+        },
         {
           "host": "exeuntnyc.com",
           "count": 1
@@ -186703,10 +187126,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-fallen-angels-on-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FALLEN-ANGELS-Starring-Rose-Byrne-Kelli-OHara-Arrives-on-Broadway-20260419"
             }
           ],
           "reverify": false
@@ -186719,21 +187138,34 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 407,
+        "count": 90,
         "byReason": {
-          "aggregator-internal-nav": 245,
-          "not-http-url": 95,
+          "not-http-url": 20,
           "production-database-listing": 6,
-          "aggregator-section-root": 9,
-          "non-review-host": 46,
-          "non-stage-review": 2,
-          "roundup-page": 2,
-          "podcast-episode": 2
+          "aggregator-section-root": 5,
+          "aggregator-internal-nav": 38,
+          "non-review-host": 19,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater/2026/04/24/fear-of-13-proof-rocky-horror-broadway-review/",
+          "host": "washingtonpost.com",
+          "file": "washpost--thomas-floyd.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -186830,40 +187262,10 @@
             "firstSeenAt": "2026-11-29T01:38:47.351Z"
           },
           {
-            "url": "https://www.amny.com/entertainment/review-fallen-angels-kelli-ohara-rose-byrne/",
-            "outletId": "amny.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-29T01:38:47.351Z"
-          },
-          {
-            "url": "https://deadline.com/2026/04/fallen-angels-broadway-review-rose-byrne-kelli-ohara-mark-consuelos-1236864235/",
-            "outletId": "deadline.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-29T01:38:47.351Z"
-          },
-          {
-            "url": "https://davidcote1.substack.com/p/afdf5218-9359-4383-a828-8dc1c7e6059e",
-            "outletId": "davidcote1.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-29T01:38:47.351Z"
-          },
-          {
             "url": "https://www.vulture.com/article/theater-review-fallen-angels-noel-coward-kelli-ohara-rose-byrne-broadway.html",
             "outletId": "vulture.com",
             "state": "live",
             "firstSeenAt": "2026-10-31T17:11:01.350Z"
-          },
-          {
-            "url": "https://nypost.com/2026/04/19/entertainment/fallen-angels-review-rose-byrne-kelli-ohara-offer-hilarity-in-rice-paper-thin-broadway-revival/",
-            "outletId": "nypost.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-31T17:11:01.350Z"
-          },
-          {
-            "url": "https://thecontending.com/fallen-angels-kelli-ohara-rose-byrne-a-fabulous-hilarious-theatrical-dream-team/",
-            "outletId": "thecontending.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-29T01:38:47.351Z"
           },
           {
             "url": "https://www.nydailynews.com/2026/04/19/broadway-review-fallen-angels-kelli-ohara-rose-byrne/",
@@ -186874,6 +187276,12 @@
           {
             "url": "https://variety.com/2026/legit/reviews/fallen-angels-broadway-review-rose-byrne-kelli-ohara-lackluster-noel-coward-revival-1236725348/",
             "outletId": "variety.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-31T17:11:01.350Z"
+          },
+          {
+            "url": "https://nypost.com/2026/04/19/entertainment/fallen-angels-review-rose-byrne-kelli-ohara-offer-hilarity-in-rice-paper-thin-broadway-revival/",
+            "outletId": "nypost.com",
             "state": "live",
             "firstSeenAt": "2026-10-31T17:11:01.350Z"
           },
@@ -186912,6 +187320,24 @@
             "outletId": "pagesonstages.com",
             "state": "live",
             "firstSeenAt": "2026-10-31T17:11:01.350Z"
+          },
+          {
+            "url": "https://www.amny.com/entertainment/review-fallen-angels-kelli-ohara-rose-byrne/",
+            "outletId": "amny.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T01:38:47.351Z"
+          },
+          {
+            "url": "https://deadline.com/2026/04/fallen-angels-broadway-review-rose-byrne-kelli-ohara-mark-consuelos-1236864235/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T01:38:47.351Z"
+          },
+          {
+            "url": "https://thecontending.com/fallen-angels-kelli-ohara-rose-byrne-a-fabulous-hilarious-theatrical-dream-team/",
+            "outletId": "thecontending.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T01:38:47.351Z"
           }
         ],
         "censusSchema": 4,
@@ -186922,10 +187348,10 @@
             "reason": "copy-of-live-review"
           }
         ],
-        "liveCount": 27,
-        "candidateCount": 27
+        "liveCount": 26,
+        "candidateCount": 26
       },
-      "computedAt": "2026-12-14T01:30:24.338Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "fallen-angels-off-west-end-2025",
@@ -294794,6 +295220,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -294838,7 +295265,7 @@
         "liveCount": 2,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-14T01:30:24.338Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "kathy-and-stella-solve-a-murder-west-end-2024",
@@ -454265,9 +454692,9 @@
         "https://thefrontrowcenter.com/2026/10/school-pictures-2/",
         "https://www.adriandimanlig.com/viewpoints-a-stealthy-quirky-and-unrelated-double-feature-at-the-cherry-lane-milo-cramers-school-pictures-and-eliya-smiths-two-girls/"
       ],
-      "dirFiles": 9,
-      "dirClean": 4,
-      "inReviewsJson": 4,
+      "dirFiles": 10,
+      "dirClean": 5,
+      "inReviewsJson": 5,
       "missing": [
         {
           "url": "https://www.vulture.com/2023/11/reviews-amusements-school-pictures-sad-boys-in-harpy-land-playwrights-horizons.html",
@@ -454306,18 +454733,6 @@
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/school-pictures"
-            }
-          ]
-        },
-        {
-          "url": "https://www.adriandimanlig.com/viewpoints-a-stealthy-quirky-and-unrelated-double-feature-at-the-cherry-lane-milo-cramers-school-pictures-and-eliya-smiths-two-girls/",
-          "host": "adriandimanlig.com",
-          "knownOutletId": "adriandimanlig",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ]
         }
@@ -454392,15 +454807,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 280,
+        "count": 286,
         "byReason": {
-          "aggregator-internal-nav": 202,
-          "not-http-url": 40,
+          "not-http-url": 45,
           "aggregator-section-root": 4,
-          "non-review-host": 27,
-          "roundup-page": 5,
-          "stored-date-before-production": 1,
-          "live-under-other-show": 1
+          "aggregator-internal-nav": 208,
+          "non-review-host": 26,
+          "roundup-page": 2,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
@@ -454429,35 +454843,12 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.adriandimanlig.com/viewpoints-a-stealthy-quirky-and-unrelated-double-feature-at-the-cherry-lane-milo-cramers-school-pictures-and-eliya-smiths-two-girls/",
-          "host": "adriandimanlig.com",
-          "outletId": "adriandimanlig",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "adriandimanlig",
-            "outlet": "adriandimanlig",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.adriandimanlig.com/viewpoints-a-stealthy-quirky-and-unrelated-double-feature-at-the-cherry-lane-milo-cramers-school-pictures-and-eliya-smiths-two-girls/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -454492,9 +454883,8 @@
           },
           {
             "url": "https://www.adriandimanlig.com/viewpoints-a-stealthy-quirky-and-unrelated-double-feature-at-the-cherry-lane-milo-cramers-school-pictures-and-eliya-smiths-two-girls/",
-            "outletId": "adriandimanlig",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "adriandimanlig.com",
+            "state": "live",
             "firstSeenAt": "2026-10-31T17:07:08.919Z"
           }
         ],
@@ -454506,10 +454896,10 @@
             "reason": "url-year-before-run"
           }
         ],
-        "liveCount": 4,
+        "liveCount": 5,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-14T01:30:24.338Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "schtick-a-pole-in-it-off-broadway-2026",
@@ -454752,9 +455142,8 @@
       "previewsStartDate": "2026-12-23",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
-        "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
+        "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
         "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
         "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house"
       ],
@@ -454883,89 +455272,16 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Scrooge: Cirque Extravaganza\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Scrooge: Cirque Extravaganza\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Scrooge: Cirque Extravaganza\" review excel",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "non-review-host": 5
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 2,
-      "unextractable": [
-        {
-          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
-          "host": "number9reviews.blogspot.com",
-          "knownOutletId": "number9reviews",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "zeroCharAttempts": 4
-        }
-      ],
+      "unextractable": [],
       "ingestResults": [
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
@@ -455045,7 +455361,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-27T22:08:13.855Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -554144,7 +554460,7 @@
     {
       "showId": "the-laugh-track-regional-2026",
       "title": "The Laugh Track",
-      "openingDate": "2026-11-09",
+      "openingDate": "2026-11-06",
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
@@ -554222,10 +554538,8 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 2,
-        "byReason": {
-          "roundup-page": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -554241,6 +554555,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -554335,7 +554650,7 @@
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-14T01:30:24.338Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "the-least-problematic-woman-in-the-world-off-broadway-2025",
@@ -573182,8 +573497,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -573213,73 +573527,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Nutcracker And The Mouse King\" review soho",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "tag-index-page": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -573302,7 +573555,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-27T22:08:13.855Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -573376,76 +573629,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Nutcracker Suite: Dorrance Dance\" review skirball",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 1,
-          "aggregator-internal-nav": 1,
-          "no-review-evidence": 1,
-          "ticketing-listing": 2,
-          "write-path-blocked": 2,
-          "institutional-press-release": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -573582,7 +573771,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-27T22:08:13.855Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -658148,6 +658337,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -658158,7 +658348,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-21T01:06:42.702Z"
+      "computedAt": "2026-12-28T01:48:49.080Z"
     },
     {
       "showId": "when-it-happens-to-you-off-west-end-2024",
@@ -668777,23 +668967,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T00:39:10.163Z",
+    "at": "2026-12-28T01:48:49.080Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "christmas-carol-goes-wrong-west-end-2026",
-      "a-christmas-carol-the-musical-off-broadway-2026",
-      "kevin-off-broadway-2026"
+      "church-hurt-regional-2026",
+      "school-pictures-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-conversation-off-broadway-2026",
-      "a-christmas-carol-off-broadway-2026"
+      "whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026"
     ],
-    "neverAuditedDueAtStart": 1,
+    "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "cirque-alice-west-end-2026",
-      "computedAt": "2026-12-27T04:09:45.636Z",
-      "ageHours": 20.3
+      "showId": "church-hurt-regional-2026",
+      "computedAt": "2026-12-14T01:30:24.338Z",
+      "ageHours": 336.2
     },
     "oldestDueRowAfterRun": null
   }
