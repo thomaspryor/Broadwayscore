@@ -64324,12 +64324,13 @@
       "title": "Test red on main: every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read [testCodeFailure]",
       "firstSeen": "2026-12-21T21:30:37.556Z",
       "incidentOpenedAt": "2026-12-28T05:28:19.667Z",
-      "lastSeen": "2026-12-28T05:28:19.667Z",
+      "lastSeen": "2026-12-28T05:40:13.036Z",
       "lastNotifiedAt": "2026-12-28T05:28:19.667Z",
       "lastSurfacedAt": "2026-12-28T05:28:19.667Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-9728-cover-every-case": {
       "status": "resolved",
@@ -66603,13 +66604,13 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure]",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.631Z",
-      "lastSeen": "2026-12-28T05:28:19.704Z",
+      "lastSeen": "2026-12-28T05:40:13.066Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.631Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.631Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 33
+      "silentRefires": 34
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
