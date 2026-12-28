@@ -230,5 +230,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-28T12:05:33.851Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9865-archive-self-heal",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9865-archive-self-heal",
+    "description": "land.yml did not land land/bro-9865-archive-self-heal: the scripts-lib-tests gate went red at 78cde1fa8c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52297302393",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9865-archive-self-heal"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "78cde1fa8cf1667ab743bb452b6e5adfc838e682"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52297302393"
+      }
+    ],
+    "queuedAt": "2026-12-28T12:49:38.723Z"
   }
 ]
