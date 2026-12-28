@@ -1,13 +1,64 @@
 {
-  "generatedAt": "2026-12-28T12:39:02.055Z",
+  "generatedAt": "2026-12-28T13:57:49.464Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 353,
-  "clean": 353,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 350,
+  "defective": 3,
+  "byType": {
+    "score-drift": 3
+  },
+  "shows": [
+    {
+      "showId": "a-view-from-the-bridge-regional-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.72 vs local 80.09 (Δ0.63)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-28T13:57:46.020Z"
+    },
+    {
+      "showId": "cinderella-buttons-undone-off-west-end-2026",
+      "title": "Cinderella: Buttons Undone!",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.99 vs local 86.71 (Δ1.72)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 28,
+      "deployedCount": 28,
+      "firstDefectAt": "2026-12-28T13:57:46.020Z"
+    },
+    {
+      "showId": "a-beautiful-noise-regional-2026",
+      "title": "A Beautiful Noise: The Neil Diamond Musical",
+      "openingDate": "2026-11-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 82.72 vs local 83.26 (Δ0.54)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-28T13:57:46.020Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
