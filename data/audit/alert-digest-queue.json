@@ -320,5 +320,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-28T14:10:42.783Z"
+  },
+  {
+    "conditionKey": "land:land/spend-rows-1228",
+    "title": "Landing blocked: e2e-local red on land/spend-rows-1228",
+    "description": "land.yml did not land land/spend-rows-1228: the e2e-local gate went red at 6b08aa912e. The branch ref was left in place and nothing was pushed to main. First failure: land/spend-rows-1228 was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: cancelled; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-52317196952). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52317196952",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/spend-rows-1228"
+      },
+      {
+        "name": "gate",
+        "value": "e2e-local"
+      },
+      {
+        "name": "tip",
+        "value": "6b08aa912e07dc9bb190674044f7cd89daf00e1b"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52317196952"
+      }
+    ],
+    "queuedAt": "2026-12-28T15:26:17.640Z"
   }
 ]
