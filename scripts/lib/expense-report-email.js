@@ -57,6 +57,7 @@ const wrap = (parts) => require('./email-type-floor').enforceTypeFloor(`<div sty
 const isIssue = (f) => !f.good && !f.note;
 function weeklyVerdict(r) {
   const issues = r.flags.filter(isIssue).length;
+  if (!issues && r.weekJudge.highSide) return 'Spending was higher than usual, but still within its normal range.';
   if (!issues && r.weekJudge.verdict !== 'up') return 'Spending is normal and nothing looks off.';
   if (!issues) return 'Spending ran above its normal range this week.';
   return issues === 1 ? '1 thing is worth a look.' : `${issues} things are worth a look.`;
@@ -98,6 +99,8 @@ function scrapingHtml(r) {
   const missing = sc.metrics.filter((m) => m.judge.verdict === 'no-data');
   const allMissing = missing.length === sc.metrics.length;
   let verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : allMissing ? '' : missing.length ? 'The rest are inside their normal range.' : 'Usage-billed costs are inside their normal range.';
+  const highSide = sc.metrics.filter((m) => m.judge.highSide);
+  if (highSide.length) verdict = `${ups.length ? `${verdict} ` : ''}${highSide.map((m) => m.label).join(', ')} ran higher than usual, within normal range.`;
   if (missing.length) verdict = `No full week of readings for ${missing.map((m) => m.label).join(', ')}, so those are left out. ${verdict}`;
   parts.push(`<p style="margin:0 0 8px;font-size:15px;">Usage-billed scraping this week: <strong>${money(total)}</strong>${avg != null ? ` (usual ${money(avg)})` : ''}, on top of the totals above. ${escapeHtml(verdict)}</p>`);
   parts.push(usageBars(sc, shortDate));
@@ -111,7 +114,7 @@ function scrapingHtml(r) {
     parts.push(table(['Plan', 'Used so far', 'By renewal'], sc.plans.map((pl) => [
       { text: pl.name, sub: !pl.renewalDate ? (pl.cancelled ? 'cancelled' : '') : pl.cancelled ? `cancelled, ends ${shortDate(pl.renewalDate)}` : `renews ${shortDate(pl.renewalDate)}` },
       `${pl.usedPct}% ${pl.readingLabel}`,
-      pl.cancelled ? { text: pl.weekCredits ? `${pl.weekCredits.toLocaleString('en-US')} used this week` : 'not used', color: pl.weekCredits ? RED : GREY }
+      pl.cancelled ? { text: pl.weekCredits ? `${pl.weekCredits.toLocaleString('en-US')} used this week` : 'not used', color: pl.flag ? RED : GREY }
         : { text: pl.projPct == null ? 'n/a' : `about ${pl.projPct}%`, color: pl.projPct > 100 ? RED : INK, bold: pl.projPct > 100 },
     ]), { alignRight: [1, 2] }));
   }
@@ -128,7 +131,7 @@ function buildWeeklyHtml(r) {
 
   const weekSub = j.verdict === 'too-few' ? 'Not enough weeks to judge'
     : j.verdict === 'up' ? `Above normal (usual ${money(j.mean)})`
-      : j.verdict === 'down' ? `Below normal (usual ${money(j.mean)})` : `Normal week (usual ${money(j.mean)})`;
+      : j.verdict === 'down' ? `Below normal (usual ${money(j.mean)})` : j.highSide ? `Higher than the usual ${money(j.mean)}, within normal range` : `Normal week (usual ${money(j.mean)})`;
   const weekColor = j.verdict === 'up' ? RED : j.verdict === 'down' ? GREEN : GREY;
   const mtdChange = pctChange(r.mtd, r.avgMtd);
   const monthLabel = new Date(`${r.month}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
@@ -171,7 +174,7 @@ function buildWeeklyHtml(r) {
 
 function buildWeeklySubject(r) {
   const issues = r.flags.filter(isIssue).length;
-  return `Costs, week of ${shortDate(r.weekStart)}: ${money(r.weekTotal)}, ${issues ? `${issues} to look at` : 'nothing off'}`;
+  return `Costs, week of ${shortDate(r.weekStart)}: ${money(r.weekTotal)}, ${issues ? `${issues} to look at` : r.weekJudge.verdict === 'up' ? 'above normal' : r.weekJudge.highSide ? 'higher than usual' : 'nothing off'}`;
 }
 
 // ---------------------------------------------------------------- monthly

@@ -215,3 +215,47 @@ test('scraping with no readings this week raises an issue instead of looking qui
   const r = buildWeeklyCheck({ expenses: [{ date: '2026-12-16', vendorKey: 'x', vendor: 'X', amountUsd: 50, businessPct: 100, kind: 'subscription', category: 'other' }], providerDaily, reviewQueue: [], asOf: '2026-12-21' });
   assert.ok(r.flags.some((f) => f.kind === 'scraping-nodata'), JSON.stringify(r.flags));
 });
+
+// ---- BRO-10178: the Dec 21 2026 email raised two alarms that were not news and called a high week normal.
+
+test('BRO-10178: one invoice for a month that used to come as two is not a big charge; a dearer month is', () => {
+  const v = (d, a) => row(d, 'vercel', a, 'usage');
+  const past = [v('2026-07-21', 40), v('2026-08-21', 40), v('2026-09-21', 40), v('2026-10-21', 50), v('2026-11-11', 60), v('2026-11-22', 60)];
+  const flag = (rows) => buildWeeklyCheck({ expenses: rows, asOf: '2026-12-28' }).flags.find((f) => f.kind === 'big-charge');
+  assert.equal(flag([...past, v('2026-12-21', 115)]), undefined, 'one bill of 115 follows two of 60');
+  assert.match(flag([...past, v('2026-12-21', 200)]).text, /vercel charged \$200 in December by Dec 27, against \$120 in all of November/);
+  // Two monthly bills inside one 30-day span must not double the baseline and hide a real rise.
+  const monthly = ['2026-07-30', '2026-08-30', '2026-09-30', '2026-10-30', '2026-11-27'].map((d) => v(d, 100));
+  assert.match(flag([...monthly, v('2026-12-21', 240)]).text, /\$240/);
+  // A big early bill under last month's total is reported once the month passes it.
+  assert.match(flag([...past, v('2026-12-03', 140), v('2026-12-22', 60)]).text, /\$200 in December/);
+});
+
+const usageDays = (over) => Array.from({ length: 63 }, (_, i) => {
+  const day = new Date(Date.parse('2026-10-26T00:00:00Z') + i * 86400000).toISOString().slice(0, 10);
+  return { day, providers: { scrapingdog: { dayCredits: day >= '2026-12-21' ? 190000 : 95000 + (i % 7) * 1000, cycleUsed: 3200000, cap: 5180000, readAt: '2026-12-28T10:00:00Z', renewalDate: '2027-01-03' }, scrapingbee: { dayCredits: day === '2026-12-22' ? over.credits : 0, cycleUsed: 90000, cap: over.cap, renewalDate: '2027-01-12' } } };
+});
+
+test('BRO-10178: ScrapingBee on the free tier is an ended plan; on a paid cap only real use is flagged', () => {
+  const bee = (over) => buildWeeklyCheck({ expenses: [], providerDaily: usageDays(over), asOf: '2026-12-28' });
+  const free = bee({ cap: 1000, credits: 22 });
+  assert.ok(!free.scraping.plans.some((p) => p.name === 'ScrapingBee'));
+  assert.ok(!free.flags.some((f) => /ScrapingBee/.test(f.text)));
+  assert.ok(!bee({ cap: 250000, credits: 22 }).flags.some((f) => /ScrapingBee/.test(f.text)));
+  assert.ok(bee({ cap: 250000, credits: 9000 }).flags.some((f) => /ScrapingBee/.test(f.text)), 'a real leak still shows');
+});
+
+test('BRO-10178: a busy Scrapingdog week says whether it costs anything', () => {
+  const f = buildWeeklyCheck({ expenses: [], providerDaily: usageDays({ cap: 1000, credits: 0 }), asOf: '2026-12-28' }).flags.find((x) => /Scrapingdog credits/.test(x.text));
+  assert.match(f.text, /No extra cost this cycle: it is a flat plan, on pace to use 84% of its allowance by Jan 3\. A whole month at this pace would need a bigger plan/);
+});
+
+test('BRO-10178: a week half again above usual is not a "Normal week"', () => {
+  const totals = [100, 60, 90, 20, 130, 95, 170, 175];
+  const mk = (now) => [now, ...totals].map((a, i) => row(new Date(Date.parse('2026-12-23T00:00:00Z') - i * 7 * 86400000).toISOString().slice(0, 10), 'host', a, 'usage'));
+  const high = buildWeeklyHtml(buildWeeklyCheck({ expenses: mk(160), asOf: '2026-12-28' }));
+  assert.doesNotMatch(buildWeeklySubject({ ...buildWeeklyCheck({ expenses: mk(160), asOf: '2026-12-28' }), flags: [] }), /nothing off/);
+  assert.doesNotMatch(high, /Normal week|Spending is normal/);
+  assert.match(high, /Higher than the usual \$105, within normal range/);
+  assert.match(buildWeeklyHtml(buildWeeklyCheck({ expenses: mk(106), asOf: '2026-12-28' })), /Normal week \(usual \$105\)/);
+});

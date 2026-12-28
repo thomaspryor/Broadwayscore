@@ -20,6 +20,7 @@ function verdictPill(j, bad = false) {
   if (v === 'up') return pill('▲ Above usual', bad ? 'bad' : 'good');
   if (v === 'down') return pill('▼ Below usual', bad ? 'good' : 'bad');
   if (v === 'no-data') return pill('Readings missing', 'warn');
+  if (j && j.highSide) return pill('Higher than usual, in range');
   return pill(v === 'normal' ? 'Normal week' : 'Too new to judge');
 }
 const range = (j, f) => (j && Number.isFinite(j.low) && Number.isFinite(j.high) ? `${f(j.low)} to ${f(j.high)}` : undefined);
@@ -32,7 +33,7 @@ const SCRAPING_FMT = { brightdata: 'usd', browserbase: 'usd', scoring: 'usd' };
 function costWeekModel({ expenses, providerDaily, reviewQueue, end, today = addDays(end, 1) }) {
   const r = buildWeeklyCheck({ expenses, providerDaily, reviewQueue, asOf: addDays(end, 1) });
   const { upcoming } = buildWeeklyCheck({ expenses, asOf: today }); // the page is rebuilt daily: due from today, not from Monday
-  const j = (x) => ({ verdict: x.verdict, mean: num(x.mean), low: num(x.low), high: num(x.high) });
+  const j = (x) => ({ verdict: x.verdict, mean: num(x.mean), low: num(x.low), high: num(x.high), highSide: !!x.highSide });
   return {
     start: r.weekStart, end: r.weekEnd, total: r.weekTotal, judge: j(r.weekJudge), weeks: [...r.history].reverse().concat(r.weekTotal),
     month: r.month, monthDay: r.monthDay, mtd: r.mtd, avgMtd: r.avgMtd, overage: { week: r.overage.week, mtd: r.overage.mtd },
@@ -41,7 +42,7 @@ function costWeekModel({ expenses, providerDaily, reviewQueue, end, today = addD
     charged: r.topVendors.slice(0, 8), newestReceipt: r.newestReceipt,
     scraping: {
       metrics: r.scraping.metrics.map((m) => ({ label: m.label, fmt: SCRAPING_FMT[m.key] || 'int', value: num(m.value), judge: j(m.judge) })),
-      plans: r.scraping.plans.map((p) => ({ name: p.name, renews: p.renewalDate || null, usedPct: p.usedPct, projPct: num(p.projPct), cancelled: p.cancelled, week: p.weekCredits })),
+      plans: r.scraping.plans.map((p) => ({ name: p.name, renews: p.renewalDate || null, usedPct: p.usedPct, projPct: num(p.projPct), cancelled: p.cancelled, week: p.weekCredits, leak: !!p.flag })),
       newestDay: r.scraping.newestDay,
     },
   };
@@ -71,7 +72,7 @@ function costCards(d) {
       s.plans.length > 0 && table(['Plan allowance', 'Used so far', 'Expected by renewal'], s.plans.map((p) => [
         { v: p.name, s: p.renews ? `${p.cancelled ? 'Cancelled, ends' : 'Renews'} ${day(p.renews)}` : p.cancelled ? 'Cancelled' : undefined },
         p.cancelled ? '–' : `${p.usedPct}%`,
-        p.cancelled ? (p.week ? { v: n0(p.week), s: 'credits last week', p: pill('Should be zero', 'bad') } : 'Not used')
+        p.cancelled ? (p.week ? { v: n0(p.week), s: 'credits last week', p: p.leak ? pill('Should be zero', 'bad') : undefined } : 'Not used')
           : { v: p.projPct == null ? '–' : `${p.projPct}%`, p: p.projPct > 100 ? pill('Would run out', 'bad') : undefined },
       ])),
     ]),

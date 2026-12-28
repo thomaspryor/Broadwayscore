@@ -15,6 +15,8 @@
  */
 
 const DAY = 86400000;
+const { SCRAPINGBEE_NEW_USAGE_CREDITS, SCRAPINGDOG_PLAN } = require('./weekly-scraper-cost-email'); // below it: retry noise
+const SCRAPINGBEE_FREE_TIER_CREDITS = 1000;
 const { providerReading } = require('./provider-reading');
 const round2 = (n) => Math.round(n * 100) / 100;
 const ymd = (d) => new Date(d).toISOString().slice(0, 10);
@@ -82,6 +84,7 @@ function inRange(rows, from, to) { // inclusive YYYY-MM-DD
   return rows.filter((r) => r.date >= from && r.date <= to);
 }
 
+const HIGH_SIDE = 1.25;
 /** Mean and spread of a list, the same "normal range" rule the traffic email uses. */
 function judge(value, history) {
   const xs = history.filter((x) => Number.isFinite(x));
@@ -91,7 +94,10 @@ function judge(value, history) {
   const sd = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / (xs.length - 1));
   const band = Math.max(2 * sd, 2 * Math.sqrt(Math.max(mean, 0)));
   const verdict = value > mean + band ? 'up' : value < mean - band ? 'down' : 'normal';
-  return { verdict, mean: round2(mean), low: round2(Math.max(0, mean - band)), high: round2(mean + band) };
+  // BRO-10178: card charges land in lumps, so the band is wide and a week half again above usual read "Normal week".
+  // Inside the band but a quarter over the mean is its own answer: higher than usual, not unusual.
+  const highSide = verdict === 'normal' && mean > 0 && value > mean * HIGH_SIDE;
+  return { verdict, highSide, mean: round2(mean), low: round2(Math.max(0, mean - band)), high: round2(mean + band) };
 }
 
 /** A refund of (most of) a plan's latest charge within 10 days means the plan was cancelled. */
@@ -175,6 +181,8 @@ function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEn
     const p = latest && latest.providers && latest.providers[key];
     if (!p || !p.cap) continue;
     if (key === 'scrapingbee' && p.renewalDate && p.renewalDate < weekStart) continue; // cancelled plan has ended
+    // An ended plan drops to the free tier, whose renewal date keeps rolling forward: nothing there can be billed.
+    if (key === 'scrapingbee' && p.cap <= SCRAPINGBEE_FREE_TIER_CREDITS) continue;
     // Plans use whatever days exist (a partial week must not hide a leak or zero the pace).
     let last7 = 0; let seen = 0;
     for (let i = 0; i < 7; i++) { const d = byDay.get(addDays(weekStart, i)); const v = d && d.providers && d.providers[key] && d.providers[key].dayCredits; if (Number.isFinite(v)) { last7 += v; seen++; } }
@@ -186,9 +194,9 @@ function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEn
     const projPct = projected == null ? null : Math.round(projected / p.cap * 100);
     const cancelled = key === 'scrapingbee'; // cancelled Dec 2026 (memory: scrapingbee-off); any use is a leak
     let flag = null;
-    if (cancelled && last7 > 0) flag = `ScrapingBee is cancelled but used ${count(last7)} credits this week.`;
+    if (cancelled && last7 >= SCRAPINGBEE_NEW_USAGE_CREDITS) flag = `ScrapingBee is cancelled but used ${count(last7)} credits this week.`;
     else if (!cancelled && projPct != null && projPct > 100) flag = `${name} is on pace to use ${projPct}% of its plan by ${shortDate(p.renewalDate)}, which would run out before renewal.`;
-    plans.push({ name, used: p.cycleUsed, cap: p.cap, usedPct, projPct, renewalDate: p.renewalDate, weekCredits: last7, cancelled, flag, readingLabel: reading.label });
+    plans.push({ name, used: p.cycleUsed, cap: p.cap, usedPct, projPct, renewalDate: p.renewalDate, weekCredits: last7, dayPace: pace, cancelled, flag, readingLabel: reading.label });
   }
 
   // Plan fees (receipts) for scraping vendors: this month so far vs the 3 months before.
@@ -232,14 +240,28 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
   const flags = [];
 
   // 1. A charge well above that vendor's usual charge.
+  const isBig = (r, usual) => amount(r) > usual * 1.5 && amount(r) - usual >= 25;
+  const flaggedMonths = new Set();
   for (const r of week) {
     if (r.kind === 'refund') continue;
     const prior = rows.filter((x) => x.vendorKey === r.vendorKey && x.kind === r.kind && x.date < weekStart && x.date >= addDays(weekStart, -180));
     if (prior.length < 3) continue;
     const usual = median(prior.map(amount));
-    if (amount(r) > usual * 1.5 && amount(r) - usual >= 25) {
-      flags.push({ kind: 'big-charge', vendor: r.vendor, text: `${r.vendor} charged ${money(amount(r))} on ${shortDate(r.date)}, more than its usual ${money(usual)}.` });
+    if (r.kind === 'subscription') {
+      if (isBig(r, usual)) flags.push({ kind: 'big-charge', vendor: r.vendor, text: `${r.vendor} charged ${money(amount(r))} on ${shortDate(r.date)}, more than its usual ${money(usual)}.` });
+      continue;
     }
+    // BRO-10178: Vercel splits some months into two invoices and bills others in one, so for
+    // usage bills only a dearer month is news. Every later charge re-checks the month, so a big bill that was
+    // still under last month's total when it landed is reported once the month passes it.
+    const mm = monthOf(r.date);
+    const inMonth = (x) => rows.filter((y) => y.vendorKey === r.vendorKey && y.kind === r.kind && monthOf(y.date) === x && y.date <= weekEnd);
+    const now = sum(inMonth(mm).map(amount));
+    const before = sum(inMonth(shiftMonth(mm, -1)).map(amount));
+    if (!inMonth(mm).some((x) => isBig(x, usual)) || now <= before * 1.25 || flaggedMonths.has(`${r.vendorKey} ${mm}`)) continue;
+    flaggedMonths.add(`${r.vendorKey} ${mm}`);
+    const name = (x) => monthName(x).split(' ')[0];
+    flags.push({ kind: 'big-charge', vendor: r.vendor, text: `${r.vendor} charged ${money(now)} in ${name(mm)} by ${shortDate(weekEnd)}, against ${money(before)} in all of ${name(shiftMonth(mm, -1))}.` });
   }
 
   // 2. New vendors (never charged before this week).
@@ -331,10 +353,16 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
   const scrapingWeek = scrape(weekStart, weekEnd);
   const scrapingPrev = scrape(addDays(weekStart, -7), addDays(weekEnd, -7));
   const scraping = buildScrapingSection({ providerDaily, rows, weekStart, weekEnd });
+  // Scrapingdog is a flat monthly plan: say whether a busy week costs anything.
+  // The allowance includes rolled-over credits, so also say when the week's pace would outgrow the plan itself.
+  const prepaidNote = (key) => {
+    const pl = key === 'scrapingdog' && scraping.plans.find((x) => x.name === 'Scrapingdog');
+    return pl && pl.projPct != null && pl.projPct <= 100 ? ` No extra cost this cycle: it is a flat plan, on pace to use ${pl.projPct}% of its allowance${pl.renewalDate ? ` by ${shortDate(pl.renewalDate)}` : ''}.${pl.dayPace * 30 > SCRAPINGDOG_PLAN.credits ? ' A whole month at this pace would need a bigger plan.' : ''}` : '';
+  };
   const flaggedProvider = new Set(); // one flag per provider, even if its cost and usage both rose
   for (const m of scraping.metrics) {
     const provider = m.label.split(' ')[0];
-    if (m.judge.verdict === 'up' && !flaggedProvider.has(provider) && flaggedProvider.add(provider)) flags.push({ kind: 'scraping-up', vendor: m.label, text: `${m.label}: ${m.fmt(m.value)} this week, above its normal range (usual ${m.fmt(m.judge.mean)}).` });
+    if (m.judge.verdict === 'up' && !flaggedProvider.has(provider) && flaggedProvider.add(provider)) flags.push({ kind: 'scraping-up', vendor: m.label, text: `${m.label}: ${m.fmt(m.value)} this week, above its normal range (usual ${m.fmt(m.judge.mean)}).${prepaidNote(m.key)}` });
   }
   for (const pl of scraping.plans) if (pl.flag) flags.push({ kind: 'scraping-plan', vendor: pl.name, text: pl.flag });
   // No full week of readings means the daily usage log stopped: say so rather than look quiet.
