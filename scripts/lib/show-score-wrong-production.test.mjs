@@ -211,6 +211,7 @@ test('an archive of the wrong page a show was mapped to before does not unmap it
   assert.equal(isSupersededArchive(page(OLD), acl.id, null, urlData._productionMismatch), true, 'unmapped since: still the wrong page');
   // The header (what was fetched) wins: a mapped URL that redirects to the wrong page is still judged.
   assert.equal(isSupersededArchive(`<!--\nArchive: show-score - A Chorus Line\nURL: ${RIGHT}\n-->\n${page(OLD)}`, acl.id, RIGHT, urlData._productionMismatch), false);
+  assert.equal(isSupersededArchive(`<!--\n  Archived: x\n  Source: ${RIGHT}\n-->\n<html></html>`, acl.id, RIGHT, urlData._productionMismatch), false, 'gather-reviews header');
   assert.equal(isSupersededArchive(`<!--\nURL: ${OLD}\n-->\n<html></html>`, acl.id, RIGHT, urlData._productionMismatch), true);
 });
 
@@ -221,5 +222,6 @@ test('extractor wiring: a superseded archive is skipped before it is read as thi
   assert.ok(skip > 0 && skip < src.indexOf('extractShowData(html, showId, sourceUrl)', skip));
   // The excerpt merge skips it too, and the fetcher replaces it with the mapped page.
   assert.match(fs.readFileSync(new URL('../merge-aggregator-excerpts.js', import.meta.url), 'utf8'), /isSupersededArchive\(html, showId, /);
+  assert.match(fs.readFileSync(new URL('../re-extract-aggregator-reviews.js', import.meta.url), 'utf8'), /isSupersededArchive\(html, showId, /);
   assert.match(fs.readFileSync(new URL('../fetch-aggregator-pages.ts', import.meta.url), 'utf8'), /&& !archiveIsSuperseded\(aggregator, showId, showScoreUrls\[showId\]\)/);
 });
