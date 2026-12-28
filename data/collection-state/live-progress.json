@@ -1,26 +1,98 @@
 {
-  "updatedAt": "2026-12-28T19:25:58.375Z",
-  "processed": 109,
-  "failed": 52,
-  "successRate": "67.7%",
+  "updatedAt": "2026-12-28T19:37:31.883Z",
+  "processed": 45,
+  "failed": 15,
+  "successRate": "75.0%",
   "tierBreakdown": {
-    "playwright": 90,
+    "playwright": 27,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 12,
     "directCookies": 0,
-    "scrapingdog": 12,
+    "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 1,
-    "archive": 1
+    "brightdata": 8,
+    "archiveToday": 8,
+    "archive": 2
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 8,
   "recentActivity": [
     {
-      "t": "2026-12-28T19:23:02.351Z",
+      "t": "2026-12-28T19:09:10.665Z",
       "event": "bb-session",
-      "session": "997a7a59",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+      "session": "ac799b26",
+      "url": "http://www.nytimes.com/2015/07/24/theater/review-colin-quinn-full-of-nostalgia-f"
+    },
+    {
+      "t": "2026-12-28T19:09:11.310Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T19:11:11.559Z",
+      "event": "bb-session",
+      "session": "4930dce4",
+      "url": "http://www.nytimes.com/2014/08/10/theater/cate-blanchett-and-isabelle-huppert-in"
+    },
+    {
+      "t": "2026-12-28T19:11:12.250Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T19:14:48.674Z",
+      "event": "bb-session",
+      "session": "e2ab308f",
+      "url": "http://www.nytimes.com/2015/06/04/theater/review-heisenberg-with-mary-louise-par"
+    },
+    {
+      "t": "2026-12-28T19:14:49.394Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T19:15:10.798Z",
+      "event": "bb-session",
+      "session": "bd4ae2b8",
+      "url": "http://www.hollywoodreporter.com/review/runaways-theater-review-909035"
+    },
+    {
+      "t": "2026-12-28T19:18:03.068Z",
+      "event": "bb-session",
+      "session": "af8c3260",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/runaways"
+    },
+    {
+      "t": "2026-12-28T19:18:03.725Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-28T19:24:22.074Z",
+      "event": "bb-session",
+      "session": "0de966c9",
+      "url": "http://www.nytimes.com/2016/05/18/theater/review-indecent-revisits-a-play-collid"
+    },
+    {
+      "t": "2026-12-28T19:24:22.745Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T19:24:44.346Z",
+      "event": "bb-session",
+      "session": "e2d39824",
+      "url": "http://deadline.com/2016/05/indecent-and-daphnes-dive-review-1201758629/"
+    },
+    {
+      "t": "2026-12-28T19:36:53.201Z",
+      "event": "bb-session",
+      "session": "d6638378",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-effect"
+    },
+    {
+      "t": "2026-12-28T19:36:53.887Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
     }
   ]
 }
