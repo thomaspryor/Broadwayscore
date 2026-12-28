@@ -246,8 +246,9 @@ function decideBounce({ candidate, issue, nowMs, priorities = SWEEP_BOUNCE_PRIOR
 const APP_REPO_CARD_RE = /BroadwayScorecard-app/i;
 function appRepoBounceNote(issue) {
   const text = [issue && issue.title, issue && issue.description, ...((issue && issue.comments) || []).map((c) => c && c.body)].join('\n');
-  if (!APP_REPO_CARD_RE.test(text)) return null;
-  return 'This card names the BroadwayScorecard-app repo. If its check is an app test, run it on that repo\'s main first: if the fix is there and the check passes, do not redo the work, close the card with a PR-EVIDENCE line naming the app commit.';
+  const { IOS_APP_CARD_RE } = require('./cloud-worker-pick.js');
+  if (!APP_REPO_CARD_RE.test(text) && !IOS_APP_CARD_RE.test(String((issue && issue.title) || ''))) return null;
+  return 'This looks like an iPhone-app card. If its check is an app test, run it on the BroadwayScorecard-app repo\'s main first: if the fix is there and the check passes, do not redo the work, close the card with a PR-EVIDENCE line naming the app commit.';
 }
 
 function buildBounceComment({ candidate, priorBounces, auditGeneratedAt, issue = null }) {
@@ -256,8 +257,10 @@ function buildBounceComment({ candidate, priorBounces, auditGeneratedAt, issue =
     return [
       `${BOUNCE_MARKER} (${priorBounces + 1} of ${MAX_BOUNCES}).`,
       '',
-      `This card is In Review, but its own check, \`${candidate.cmd}\`, could not be run by the done-evidence audit of ${auditGeneratedAt}: the file it names is not in Broadwayscore. That is not evidence the fix broke.`,
+      `This card is In Review, but its own check, \`${candidate.cmd}\`, could not be run by the done-evidence audit of ${auditGeneratedAt}: the file it names is not on Broadwayscore main.`,
+      `What failed: ${String(candidate.failDetail).slice(0, 500)}`,
       appNote,
+      'If it is a Broadwayscore test, it never landed: land it. Moved back to Todo so a worker picks it up again.',
       `After ${MAX_BOUNCES} bounces the closer stops moving this card and reports it instead.`,
     ].join('\n');
   }

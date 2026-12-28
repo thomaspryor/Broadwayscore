@@ -294,6 +294,9 @@ test('BRO-9886: an app-repo card whose check is not in this repo is told so, nev
   assert.doesNotMatch(body, /failed twice on main/);
   assert.match(body, /BroadwayScorecard-app/);
   assert.doesNotMatch(body, /VERIFY:|PR-EVIDENCE:|^Dispatched|PARKED:/m);
+  assert.match(body, /Moved back to Todo/);
+  assert.match(body, /it never landed: land it/); // a web card that only mentions the app still gets the right step
+  assert.doesNotMatch(say(missing, { title: 'iOS: fix the tab bar', description: '', comments: [] }), /failed twice on main/);
   // A web card with an unlanded test, or an app card whose check really ran and failed, keeps the plain wording.
   assert.match(say(missing, { title: 'Web fix', description: '', comments: [] }), /failed twice on main/);
   assert.match(say({ ...missing, failDetail: 'exit 1: 2 failing' }, appIssue), /failed twice on main/);
@@ -325,8 +328,8 @@ test('BRO-9886: the CLI passes the card to both bounce comments', async () => {
   try {
     await main(['--apply'], { linear, commitsTouching: async () => [], spawn, auditPath, outPath: path.join(dir, 'out.json') });
   } finally { Object.assign(console, { log, error }); }
-  assert.match(comments['BRO-1'] || '', /run it on that repo's main first/);
-  assert.match(comments['BRO-2'] || '', /run it on that repo's main first/);
+  assert.match(comments['BRO-1'] || '', /run it on the BroadwayScorecard-app repo's main first/);
+  assert.match(comments['BRO-2'] || '', /run it on the BroadwayScorecard-app repo's main first/);
 });
 
 test('CLI --apply moves failing In Review cards to Todo, capped per run; dry run only reports', async () => {
