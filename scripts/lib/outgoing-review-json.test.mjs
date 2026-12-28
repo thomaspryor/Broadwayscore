@@ -161,7 +161,9 @@ test('detached or unrelated branches pointing to the same commit cannot act as m
 test('unrelated byte paths are ignored but ambiguous review filenames fail closed', (t) => {
   const { cwd, save, verify } = repo(t);
   const name = ext => Buffer.concat([Buffer.from(cwd + '/show-a/'), Buffer.from([255]), Buffer.from(ext)]);
-  fs.writeFileSync(name('.txt'), 'notes');
+  // APFS (the owner's Mac) refuses non-UTF-8 file names, so such a path cannot exist there.
+  try { fs.writeFileSync(name('.txt'), 'notes'); }
+  catch (e) { if (e.code !== 'EILSEQ') throw e; t.skip('filesystem refuses non-UTF-8 names'); return; }
   verify(save());
   fs.writeFileSync(name('.json'), '{}');
   save();
