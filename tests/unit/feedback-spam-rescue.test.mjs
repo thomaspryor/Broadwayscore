@@ -53,7 +53,7 @@ test('the prompt never carries the email, and the log never carries the message'
 
 test('process-feedback settles spam-flagged items and never gates the digest issue on them', () => {
   const src = fs.readFileSync(new URL('../../scripts/process-feedback.js', import.meta.url), 'utf8');
-  assert.match(src, /settleSpamFlagged\(newFiltered\.filter\(s => s\._isSpam\)/);
+  assert.match(src, /settleSpamFlagged\(room > 0 \? newFiltered\.filter\(s => s\._isSpam\)/);
   assert.match(src, /has_spam_flagged=false/);
   assert.match(src, /\.\.\.spamSettled\.rescued\]/);
 });
