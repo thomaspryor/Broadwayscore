@@ -130,14 +130,15 @@ test('landedSameChange: BRO-1 does not match BRO-10, an empty id never matches, 
   assert.equal(landedSameChange('hold', 'BRO-10', Math.floor(Date.now() / 1000) + 3600, dir, 'main'), false);
 });
 
-test('shallowWindowStart caps the deepening window so the 5-minute CI job can finish', async () => {
+test('shallowWindowStart caps the deepening window so the CI job can finish', async () => {
   const { shallowWindowStart, SHALLOW_WINDOW_MAX_SEC } = (await import('node:module')).createRequire(import.meta.url)('../lib/visual-approval.js');
   const now = 2_000_000_000;
   // a recent ask keeps the 6-hours-before window
   assert.equal(shallowWindowStart(now - 3600, now), now - 3600 - 6 * 3600);
   // a 6-day-old ask is capped at the maximum window instead of pulling ~10,000 commits
   assert.equal(shallowWindowStart(now - 6 * 86400, now), now - SHALLOW_WINDOW_MAX_SEC);
-  assert.ok(SHALLOW_WINDOW_MAX_SEC <= 18 * 3600);
+  // BRO-10105: blobless deepen, so the cap covers every ask that still deepens (younger than 2 days, plus 6 hours)
+  assert.equal(SHALLOW_WINDOW_MAX_SEC, 54 * 3600);
 });
 
 // Behavioural guard (REVIEW.md rule 3): run the real voidFacts with a recording git stub and read the fetch calls.
@@ -159,28 +160,19 @@ async function fetchCallsFor(sinceAskedAt, settled = true, shallow = true) {
   return { calls: calls.filter((a) => a[0] === 'fetch'), facts };
 }
 
-// An ask older than the 16-hour cap but younger than two days (BRO-8863: older asks go to GitHub's compare instead).
+// An ask older than the old 16-hour cap but younger than two days (BRO-8863: older asks go to GitHub's compare instead).
 const thirtyHoursAgo = () => new Date(Date.now() - 30 * 3600 * 1000).toISOString();
 
-test('the hold is never fetched together with --shallow-since, and main gets the capped window', async () => {
+test('the hold is never fetched together with --shallow-since, and main gets the window back to 6 hours before the ask', async () => {
   const { calls, facts } = await fetchCallsFor(thirtyHoursAgo());
   assert.equal(facts.holdSettled, true);
   const withHold = calls.filter((a) => a.some((x) => String(x).includes('refs/heads/visual-hold')));
   assert.ok(withHold.length >= 1, 'the hold is fetched');
   for (const a of withHold) assert.ok(!a.some((x) => String(x).startsWith('--shallow-since')), 'hold fetch has no --shallow-since: ' + a.join(' '));
-  assert.ok(withHold.every((a) => a.includes('--depth=2')), 'hold fetch is depth 2');
+  assert.ok(withHold.every((a) => a.includes('--depth=20') && a.includes('--filter=blob:none')), 'hold fetch is blobless and reaches a multi-commit branch point');
   const mainFetch = calls.find((a) => a.includes('main') && a.some((x) => String(x).startsWith('--shallow-since')));
   assert.ok(mainFetch, 'main is deepened by --shallow-since');
   const since = Date.parse(String(mainFetch.find((x) => String(x).startsWith('--shallow-since'))).split('=')[1]);
-  assert.ok(Date.now() - since <= 16 * 3600 * 1000 + 60000, 'a 30-hour-old ask is capped at 16 hours');
+  assert.ok(Math.abs(Date.now() - since - 36 * 3600 * 1000) < 60000, 'a 30-hour-old ask reaches 36 hours back');
 });
 
-test('an unsettled Void on an ask older than the window says the search was capped; a recent ask does not', async () => {
-  const old = await fetchCallsFor(thirtyHoursAgo(), false);
-  assert.equal(old.facts.holdSettled, false);
-  assert.equal(old.facts.windowCapped, true);
-  const recent = await fetchCallsFor(new Date(Date.now() - 3600 * 1000).toISOString(), false);
-  assert.ok(!recent.facts.windowCapped);
-  const full = await fetchCallsFor(new Date(Date.now() - 6 * 86400 * 1000).toISOString(), false, false);
-  assert.ok(!full.facts.windowCapped, 'a full clone searched everything, so no cap note');
-});
