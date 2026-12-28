@@ -39406,13 +39406,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T14:32:38.314Z",
+      "lastSeen": "2026-12-28T16:41:51.626Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.738Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.738Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -45982,21 +45982,18 @@
       "resolveReason": "finding cleared"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-18T13:11:44.559Z",
-      "incidentOpenedAt": "2026-12-22T03:54:00.720Z",
+      "incidentOpenedAt": "2026-12-28T16:41:48.549Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T08:19:16.262Z",
-      "lastNotifiedAt": "2026-12-23T07:35:51.791Z",
-      "lastSurfacedAt": "2026-12-23T07:35:51.791Z",
-      "notifyCount": 14,
+      "lastSeen": "2026-12-28T16:41:48.549Z",
+      "lastNotifiedAt": "2026-12-28T16:41:48.549Z",
+      "lastSurfacedAt": "2026-12-28T16:41:48.549Z",
+      "notifyCount": 15,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-23T11:35:39.437Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-10147"
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -56353,13 +56350,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T14:32:38.355Z",
+      "lastSeen": "2026-12-28T16:41:51.656Z",
       "lastNotifiedAt": "2026-12-28T06:18:11.719Z",
       "lastSurfacedAt": "2026-12-28T06:18:11.719Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -66542,13 +66539,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T14:32:38.278Z",
+      "lastSeen": "2026-12-28T16:41:51.597Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.694Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.694Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
