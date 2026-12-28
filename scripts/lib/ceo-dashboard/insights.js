@@ -9,7 +9,8 @@
  */
 const { n0, usd, usd2, pc, change, times } = require('./format');
 const { sum, div } = require('./model');
-const { holidayIn, addDays, monLong } = require('./dates');
+const { holidayIn, addDays, dayLong, monLong } = require('./dates');
+const { knownWork } = require('../recent-changes');
 
 const state = (k) => (k.wk === 'above' ? 'above usual' : k.wk === 'below' ? 'below usual' : 'normal');
 const usualRate = (a, b) => 100 * div(sum(a.s.slice(17, 25)), sum(b.s.slice(17, 25)));
@@ -109,11 +110,11 @@ function googlePages({ aux, pageName }) {
   if (!aux.search || !aux.search.fresh) return null;
   const u = aux.search.data.under; const lost = sum(u.map((x) => x.usual - x.clicks)); if (lost < 100) return null;
   const top = [...u].sort((a, b) => (b.usual - b.clicks) - (a.usual - a.clicks))[0];
-  return { id: 'google', title: `Win back clicks on ${u.length === 1 ? 'one Google page' : `${u.length} Google pages`}.`, text: `${u.length === 1 ? 'It gets' : 'Together they get'} about ${n0(lost)} fewer clicks in 28 days than ${u.length === 1 ? 'its position usually brings' : 'their positions usually bring'}. The biggest gap is ${pageName(top.path)}: ${times(top.clicks, 'click')}, where ${n0(top.usual)} would be usual. The list is under Traffic.` };
+  return { id: 'google', title: `Win back clicks on ${u.length === 1 ? 'one Google page' : `${u.length} Google pages`}.`, text: `${u.length === 1 ? 'It gets' : 'Together they get'} about ${n0(lost)} fewer clicks in 28 days than ${u.length === 1 ? 'its position usually brings' : 'their positions usually bring'}. The biggest gap is ${pageName(top.path)}: ${times(top.clicks, 'click')}, where ${n0(top.usual)} would be usual${top.changedOn ? `, counted since ${dayLong(top.since)}. What Google shows for it already changed on ${dayLong(top.changedOn)}, and that was not enough` : ''}. The list is under Traffic.` };
 }
 function comeBack({ m }) {
   const c = newest(m); if (!c || div(c.d7, c.size) >= 0.5) return null;
-  return { id: 'return', title: 'Give new accounts a reason to come back in week one.', text: `Test a reminder about a show they saved. The number to beat is ${pc(div(c.d7, c.size), 0)} back within 7 days.` };
+  return { id: 'return', title: 'Give new accounts a reason to come back in week one.', text: `The number to beat is ${pc(div(c.d7, c.size), 0)} back within 7 days.` };
 }
 const named = (r) => { const t = r.slice(0, 3).map((x) => x.title); return t.length > 1 ? `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}` : t[0]; };
 function lowShows({ m, scores }) {
@@ -131,6 +132,8 @@ function unpaid({ m }) {
 
 const run = (rules, ctx, max) => rules.map((f) => f(ctx)).filter(Boolean).slice(0, max);
 const whatHappened = (ctx) => run([week, month, funnel, traffic, app, accounts, money], ctx, 7);
-const whatNext = (ctx) => run([betterMarket, googlePages, goodShows, comeBack, lowShows, unpaid], ctx, 5);
+// Every recommendation passes knownWork: what we already did about it, and whether that can be judged yet (BRO-10177).
+const NEXT = [betterMarket, googlePages, goodShows, comeBack, lowShows, unpaid];
+const whatNext = (ctx) => run(NEXT.map((f) => (c) => knownWork(f(c), c.m.today)), ctx, 5);
 
-module.exports = { whatHappened, whatNext, lastMonth, newest, groupName };
+module.exports = { NEXT, whatHappened, whatNext, lastMonth, newest, groupName };

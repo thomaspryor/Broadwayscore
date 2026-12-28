@@ -121,9 +121,9 @@ async function main() {
   const curve = ctrByPosition(qp);
   const order = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11-15', '16-20', '21+'];
   console.log(`\nClick rate by Google position, ${ctrStart}..${lastFinal}, non-brand (${qp.length} query+page rows; anonymised queries not included):`);
-  for (const kind of ['all', 'list', 'show', 'other']) {
+  for (const kind of ['all', 'list', 'show', 'other', 'all|reviews', 'all|facts', 'all|other', 'show|reviews', 'show|facts', 'show|other']) {
     if (!curve[kind]) continue;
-    console.log(`  ${kind.padEnd(5)} ` + order.filter((b) => curve[kind][b]).map((b) => `${b}:${(curve[kind][b].ctr * 100).toFixed(1)}%/${curve[kind][b].impressions}`).join('  '));
+    console.log(`  ${kind.padEnd(12)} ` + order.filter((b) => curve[kind][b]).map((b) => `${b}:${(curve[kind][b].ctr * 100).toFixed(1)}%/${curve[kind][b].impressions}`).join('  '));
   }
   const suspect = qp.filter(isZeroClickSuspect).sort((a, b) => b.impressions - a.impressions);
   const allImpr = qp.reduce((t, r) => t + r.impressions, 0), susImpr = suspect.reduce((t, r) => t + r.impressions, 0);

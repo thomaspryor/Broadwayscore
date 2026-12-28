@@ -73,6 +73,16 @@ function brandSplit(queryRows) {
 const posBucket = (p) => (p < 10.5 ? String(Math.max(1, Math.round(p))) : p < 15.5 ? '11-15' : p < 20.5 ? '16-20' : '21+');
 const pageKind = (url) => { const path = url.replace(/^https?:\/\/[^/]+/, ''); return /^\/show\//.test(path) ? 'show' : /^\/(best|browse|lists?|rankings?)\b/.test(path) ? 'list' : 'other'; };
 
+// What the person wants, because the same position earns very different clicks. "How long is the
+// Dolly show" is answered on Google's own page, so hardly anyone clicks through; "Dolly reviews" is
+// not. Dec 28 2026: the Dolly page, shown mostly for running-time searches, was held to the click
+// rate of reviews searches and called weak (BRO-10177). A page is only compared like with like.
+// Order matters: show titles hold words like "good" and "top" (Good Night, Oscar; Top Hat).
+const FACT_RE = /\b(how long|how many|how old|run ?time|running time|duration|intermission|what time|when (is|does|did|will)|where (is|are)|seating chart|best (\w+ ){0,2}seats|parking|age (limit|recommendation|rating)|closing date|opening (date|night))\b/i;
+const REVIEW_RE = /\b(reviews?|reviewed|critics?|ratings?|rated|worth (it|seeing)|any good)\b|\bbest\b.*\b(shows|plays|musicals|broadway|theat(er|re))\b|\btop (\d+|rated|shows|plays|musicals|broadway|off)\b/i;
+const FACT_WEAK_RE = /\b(cast|songs?|lyrics|soundtrack|plot|synopsis|wiki(pedia)?|length)\b/i;
+const searchIntent = (q) => (FACT_RE.test(q) ? 'facts' : REVIEW_RE.test(q) ? 'reviews' : FACT_WEAK_RE.test(q) ? 'facts' : 'other');
+
 // One search showing a page 1,000+ times near the top with zero clicks is not people: real
 // searchers click results on page one (our lowest norm at positions 1-10 is ~0.4%, so 1,000
 // showings would expect 4+ clicks and zero is under a 2% chance; usually far more). Dec 2026: "jukebox musical" showed our
@@ -85,7 +95,8 @@ function ctrByPosition(rows) {
   const out = {};
   for (const r of rows) {
     if (BRAND_RE.test(r.keys[0]) || isZeroClickSuspect(r)) continue;
-    for (const kind of ['all', pageKind(r.keys[1])]) {
+    const kinds = ['all', pageKind(r.keys[1])];
+    for (const kind of [...kinds, ...kinds.map((k) => `${k}|${searchIntent(r.keys[0])}`)]) {
       const b = ((out[kind] = out[kind] || {})[posBucket(r.position)] = out[kind][posBucket(r.position)] || { clicks: 0, impressions: 0 });
       b.clicks += r.clicks; b.impressions += r.impressions;
     }
@@ -96,21 +107,21 @@ function ctrByPosition(rows) {
 
 /**
  * Per page: clicks expected if every query it showed for got the normal click rate for its
- * position and page kind, from the OTHER pages (a page never sets its own norm; a thin kind
- * bucket falls back to all pages). Flags a page only when it has enough impressions and the gap is
+ * position, page kind and kind of search, from the OTHER pages (a page never sets its own norm; a thin
+ * bucket falls back to all pages for the same kind of search, never to another kind of search). Flags a page only when it has enough impressions and the gap is
  * beyond chance (shortfall > 3 x sqrt(expected), a Poisson-style test) and at least 40% under.
  */
 function clickShortfall(rows, curve, { minImpressions = 1000, minBucketImpressions = 500, top = 10 } = {}) {
-  const own = new Map(); // page -> kind -> bucket -> {clicks, impressions}: taken out of the norm (leave-one-out)
+  const own = new Map(); // page -> "intent|bucket" -> {clicks, impressions}: taken out of the norm (leave-one-out)
   const nb = rows.filter((r) => !BRAND_RE.test(r.keys[0]) && !isZeroClickSuspect(r));
   for (const r of nb) {
-    const b = posBucket(r.position);
+    const b = `${searchIntent(r.keys[0])}|${posBucket(r.position)}`;
     const pk = own.get(r.keys[1]) || {}; own.set(r.keys[1], pk);
     const e = (pk[b] = pk[b] || { clicks: 0, impressions: 0 }); e.clicks += r.clicks; e.impressions += r.impressions;
   }
-  const normFor = (page, kind, b) => {
-    const mine = own.get(page)[b];
-    for (const k of [kind, 'all']) {
+  const normFor = (page, kind, intent, b) => {
+    const mine = own.get(page)[`${intent}|${b}`];
+    for (const k of [`${kind}|${intent}`, `all|${intent}`]) {
       const c = curve[k] && curve[k][b];
       if (!c) continue;
       const imp = c.impressions - mine.impressions, clk = c.clicks - mine.clicks;
@@ -121,7 +132,7 @@ function clickShortfall(rows, curve, { minImpressions = 1000, minBucketImpressio
   const pages = new Map();
   for (const r of nb) {
     const kind = pageKind(r.keys[1]);
-    const ref = normFor(r.keys[1], kind, posBucket(r.position));
+    const ref = normFor(r.keys[1], kind, searchIntent(r.keys[0]), posBucket(r.position));
     if (ref == null) continue;
     const p = pages.get(r.keys[1]) || { page: r.keys[1], kind, clicks: 0, impressions: 0, expected: 0, posW: 0 };
     p.clicks += r.clicks; p.impressions += r.impressions; p.expected += r.impressions * ref; p.posW += r.position * r.impressions;
@@ -137,4 +148,4 @@ function clickShortfall(rows, curve, { minImpressions = 1000, minBucketImpressio
   return { under: all.filter((p) => p.beyondChance).slice(0, top), all };
 }
 
-module.exports = { splitRows, isZeroClickSuspect, posBucket, pageKind, ctrByPosition, clickShortfall, addDays, mondayOf, weekly, sameWeekLastYear, movers, brandSplit, BRAND_RE };
+module.exports = { searchIntent, splitRows, isZeroClickSuspect, posBucket, pageKind, ctrByPosition, clickShortfall, addDays, mondayOf, weekly, sameWeekLastYear, movers, brandSplit, BRAND_RE };

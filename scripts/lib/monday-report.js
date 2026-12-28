@@ -217,11 +217,15 @@ function buildMondayReport(x) {
   const moved = whatMoved({ site, tickets, search, accountsNew: signups && signups.slice(-9) });
   const p = now.visitors / prev.visitors - 1;
   const levelLine = `${n0(now.visitors)} visitors in the last 28 days, ${Math.abs(p) < 0.05 ? 'level with' : `${change(now.visitors, prev.visitors)} on`} the 28 before.`;
-  const co = site.cohorts.find((c) => c.k === 1);
+  // A page changed lately never gets here as "under": recent-changes.js holds it back until it can be judged.
+  const urlName = (u) => escapeHtml(pageName(u.replace(/^https?:\/\/[^/]+/, '')));
+  const day1 = (iso) => `${mon(iso.slice(0, 7))} ${Number(iso.slice(8))}`;
   const under = ((search && search.under) || []).filter((r) => r.beyondChance)[0];
-  let worth = null;
-  if (under) worth = `rewrite the title Google shows for ${escapeHtml(pageName(under.page.replace(/^https?:\/\/[^/]+/, '')))}. It got ${n0(under.clicks)} clicks where our other pages at that position would get about ${n0(under.expected)}.`;
-  else if (co && co.n && co.b28 / co.n < 0.2 && now.fresh >= 1000) worth = `winning a second visit. Only ${Math.round((co.b28 / co.n) * 100)} in 100 new visitors come back within 28 days; one more in 100 is about ${n0(Math.round(now.fresh / 1000) * 10)} more returning people a month.`;
+  const worth = under ? `rewrite the title Google shows for ${urlName(under.page)}. It got ${n0(under.clicks)} clicks${under.changedOn ? ` since ${day1(under.since)}` : ''} where our other pages at that position would get about ${n0(under.expected)}.${under.changedOn ? ` We last changed it on ${day1(under.changedOn)}, and that was not enough.` : ''}` : null;
+  const early = ((search && search.early) || []).slice(0, 3).map((r) => `${urlName(r.page)}: what Google shows changed on ${day1(r.changedOn)}. ${r.judgeOn ? `Too early to judge until about ${day1(r.judgeOn)}.` : 'Too few searches since then to judge.'}`);
+  const unsure = ((search && search.unsure) || []).slice(0, 3); // may be weak, but nobody can say it was not just changed
+  const unsureOn = unsure.map((r) => r.judgeOn).filter(Boolean).sort()[0];
+  if (unsure.length) early.push(`Not judged yet: ${unsure.map((r) => urlName(r.page)).join(', ')}. We have not watched ${unsure.length > 1 ? 'them' : 'it'} long enough to know if ${unsure.length > 1 ? 'they' : 'it'} just changed${unsureOn ? `. Fair from about ${day1(unsureOn)}` : ''}.`);
 
   // Charts.
   const partial = addDays(week.end, 1).slice(0, 7) === week.end.slice(0, 7); // the month is not over
@@ -299,7 +303,7 @@ function buildMondayReport(x) {
   const html = (img) => {
     const pic = (k) => (img[k] ? `<img src="cid:${img[k]}" alt="${escapeHtml(charts[k].alt)}" width="420" style="display:block;width:100%;max-width:560px;height:auto;margin:6px 0 2px;">` : '');
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
-    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}${climb}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
+    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}${climb}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}${early.length ? `<br><b>${unsure.length ? 'Google pages to wait on' : 'Already changed'}</b><br>${early.map((t) => `• ${t}`).join('<br>')}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f, small]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, small ? `was ${f(d)}` : change(c, d)]));
     h += sub('These are plain differences. The next table says which ones are bigger than normal ups and downs.', 'margin-top:6px;');
@@ -340,7 +344,7 @@ function buildMondayReport(x) {
   };
   const foot = `<div style="color:${C.muted};font-size:14px;margin-top:20px;border-top:1px solid ${C.line};padding-top:10px;"><b>How we count</b><br>• A visitor is a browser that showed a sign of a person: a second page, a tap, or leaving the page normally. Silent one-page hits, mostly bots, are left out.<br>• A new phone, or Safari after a week away, can look new, so returning is a minimum.<br>• A change counts as real when it is at least 3 times what normal week-to-week movement would produce, and at least 10%. "Now" is the last 4 weeks and "before" is the 8 weeks earlier; "over 6 months" is the last 8 weeks against the 18 before.<br>• We have under a year of data, so we can't yet tell a holiday season effect from growth.<br>• Social posts have their own weekly email. The full report on every page is attached.</div>`;
   const subject = `Your week, ${weekLabel}: ${n0(last.visitors)} visitors${moved.names.length ? `, ${moved.names.slice(0, 2).join(', ')}` : ''}`;
-  return { subject, weekLabel, moved: moved.lines, level: levelLine, shifts, trends: tr, worth, charts, html, foot };
+  return { subject, weekLabel, moved: moved.lines, level: levelLine, shifts, trends: tr, worth, early, charts, html, foot };
 }
 
 /** Final guard: a hole in the data must send the older layout, never "NaN visitors". */

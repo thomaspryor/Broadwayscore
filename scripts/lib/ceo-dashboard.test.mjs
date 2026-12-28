@@ -496,3 +496,11 @@ test('a kept social report the page cannot draw gives way to the daily social ca
     assert.equal(v.sections.some((s) => s.id === 'social'), false); assert.ok(allCards(v).some((c) => c.id === 'social'), 'the daily card is back');
   }
 });
+
+test('the Google pages idea and table say when a page was already changed, and name the ones to wait on (BRO-10177)', () => {
+  const m = M.buildModel(fixture()); const base = { end: END, weeks: span(26, (i) => ({ end: iso(7 * (25 - i)), clicks: 100, position: 9 })) };
+  const data = { ...base, under: [{ path: '/show/wicked', clicks: 5, usual: 300, shown: 9000, changedOn: '2026-12-01', since: '2026-12-04' }], early: [{ path: '/show/a', changedOn: '2026-12-18', judgeOn: '2027-01-06' }], unsure: [{ path: '/show/b', judgeOn: null }] };
+  const text = JSON.stringify(view(m, { search: { data, fresh: true, asOf: '2026-12-22' } }));
+  assert.match(text, /counted since December 4\. What Google shows for it already changed on December 1, and that was not enough/);
+  assert.match(text, /Already changed, too early to judge: /); assert.match(text, /Not judged, because we have not watched them long enough/);
+});

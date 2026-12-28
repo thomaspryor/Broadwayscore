@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { splitRows, isZeroClickSuspect, ctrByPosition, clickShortfall, pageKind, weekly, sameWeekLastYear, movers, brandSplit, mondayOf } = require('./gsc-context.js');
+const { searchIntent, splitRows, isZeroClickSuspect, ctrByPosition, clickShortfall, pageKind, weekly, sameWeekLastYear, movers, brandSplit, mondayOf } = require('./gsc-context.js');
 
 test('weekly buckets Monday weeks with impression-weighted position', () => {
   const rows = [
@@ -43,7 +43,7 @@ test('click rate is judged against the normal rate at the same position and page
   const row = (q, page, clicks, impressions, position) => ({ keys: [q, `https://broadwayscorecard.com${page}`], clicks, impressions, position });
   const rows = [
     row('best broadway shows', '/best/a', 30, 1000, 6.2), row('top broadway', '/best/b', 32, 1000, 5.9),
-    row('broadway flops', '/best/c', 5, 1000, 6.0), // well under the list norm at 6
+    row('best broadway flops', '/best/c', 5, 1000, 6.0), // well under the list norm at 6
     row('hamlet review', '/show/hamlet', 120, 1000, 6.1), // show pages click more, must not lift the list norm
     row('broadway scorecard', '/best/c', 500, 600, 1.0), // branded: ignored
   ];
@@ -84,4 +84,17 @@ test('splitRows: per-day averages on each side of a change, impression-weighted 
   const out = splitRows([r('2026-12-20', 'a', 2, 100, 4), r('2026-12-21', 'a', 0, 300, 8), r('2026-12-22', 'a', 5, 50, 2), r('2026-12-22', 'b', 0, 10, 9)], '2026-12-22');
   assert.deepEqual(out[0], { query: 'a', before: { clicks: 1, impressions: 200, position: 7 }, after: { clicks: 5, impressions: 50, position: 2 } });
   assert.equal(out[1].before.position, null);
+});
+
+test('a page found by "how long is it" searches is not held to the click rate of reviews searches (BRO-10177)', () => {
+  assert.deepEqual(['how long is the dolly broadway show', 'dolly broadway run time', 'best seats dolly', 'dolly broadway reviews', 'is dolly worth seeing', 'dolly musical'].map(searchIntent), ['facts', 'facts', 'facts', 'reviews', 'reviews', 'other']);
+  // Titles that hold "good" or "top" are not reviews searches.
+  assert.deepEqual(['how long is good night and good luck', 'good night oscar run time', 'top hat tickets', 'top hat reviews', 'best broadway shows', 'top 10 musicals', 'hamlet cast'].map(searchIntent), ['facts', 'facts', 'other', 'reviews', 'reviews', 'reviews', 'facts']);
+  const row = (q, page, clicks, impressions) => ({ keys: [q, `https://broadwayscorecard.com${page}`], clicks, impressions, position: 7 });
+  const others = Array.from({ length: 20 }, (_, i) => [row(`s${i} reviews`, `/show/s${i}`, 40, 1000), row(`s${i} run time`, `/show/s${i}`, 2, 1000)]).flat();
+  const judge = (mine) => { const rows = [...others, ...mine]; return clickShortfall(rows, ctrByPosition(rows)); };
+  const dolly = judge([row('how long is the dolly broadway show', '/show/dolly', 6, 2400)]);
+  assert.deepEqual(dolly.under, []);
+  assert.ok(dolly.all.find((p) => p.page.endsWith('/dolly')).expected < 10);
+  assert.equal(judge([row('dolly broadway reviews', '/show/dolly', 6, 2400)]).under.length, 1, 'a page weak on reviews searches is still found');
 });

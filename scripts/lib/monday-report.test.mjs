@@ -371,3 +371,16 @@ test('the local commission chart distinguishes zero orders from an unavailable m
   assert.match(missing, /No data/);
   assert.doesNotMatch(build({ tickets: { error: 'unavailable' } }).html({}), /Ticket commission/);
 });
+
+test('a page changed lately is shown as changed, not as work to do; a page judged since its change says so (BRO-10177)', () => {
+  const search = (o) => ({ weeks: Array(17).fill(2600), lastFinal: '2026-12-18', ...o });
+  const early = build({ search: search({ under: [], early: [{ page: 'https://broadwayscorecard.com/show/dolly', changedOn: '2026-12-22', judgeOn: '2027-01-10' }] }) });
+  assert.equal(early.worth, null);
+  assert.match(early.html({}), /Already changed<\/b><br>• [^<]*: what Google shows changed on Dec 22\. Too early to judge until about Jan 10\./);
+  assert.doesNotMatch(early.html({}), /Most worth doing/);
+  const thin = build({ search: search({ early: [{ page: 'https://broadwayscorecard.com/show/dolly', changedOn: '2026-11-22', judgeOn: null }], unsure: [{ page: 'https://broadwayscorecard.com/show/new', judgeOn: '2027-01-14' }] }) });
+  assert.match(thin.html({}), /changed on Nov 22\. Too few searches since then to judge\./);
+  assert.match(thin.html({}), /Not judged yet: [^<]*\. We have not watched it long enough to know if it just changed\. Fair from about Jan 14\./);
+  const again = build({ search: search({ under: [{ page: 'https://broadwayscorecard.com/show/dolly', clicks: 3, expected: 80, beyondChance: true, changedOn: '2026-11-20', since: '2026-11-23' }] }) });
+  assert.match(again.worth, /It got 3 clicks since Nov 23 where our other pages at that position would get about 80\. We last changed it on Nov 20, and that was not enough\./);
+});

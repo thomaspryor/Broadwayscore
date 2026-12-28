@@ -118,18 +118,20 @@ async function gatherUsers(ownerEmails, { fetchImpl = fetch, env = process.env }
 }
 
 /** Google clicks by day, and the pages that get fewer clicks than their position usually brings. */
-async function gatherSearch(end, today) {
+async function gatherSearch(end, today, known = {}) {
   // Checked here because the key loader ends the whole process when the key is missing or unreadable.
   try { JSON.parse(Buffer.from(process.env.GOOGLE_INDEXING_KEY || '', 'base64').toString('utf8')); } catch { throw new Error('no key'); }
   const { gscClient, gscAllRows, gscToken } = require('../gsc-query');
-  const { ctrByPosition, clickShortfall } = require('../gsc-context');
+  const { judgePages } = require('../recent-changes');
   const q = gscClient(await gscToken());
   const rows = (await q({ startDate: addDays(end, -7 * WEEKS + 1 - 7), endDate: today, dimensions: ['date'], rowLimit: 1000 })).map((r) => [r.keys[0], r.clicks, r.impressions, r.position]);
   if (rows.length < 28) throw new Error('too few days');
   const lastFinal = rows[rows.length - 1][0];
   const pages = await gscAllRows(q, { startDate: addDays(lastFinal, -27), endDate: lastFinal, dimensions: ['query', 'page'] });
-  const under = clickShortfall(pages, ctrByPosition(pages)).under;
-  return { lastFinal, days: rows, under: under.map((x) => ({ path: x.page.replace(/^https:\/\/(www\.)?broadwayscorecard\.com/, '') || '/', clicks: x.clicks, usual: x.expected, shown: x.impressions })) };
+  // Reads what every busy page tells Google today and compares it with yesterday, so a page changed lately is not called weak.
+  const { under, early, unsure, texts } = await judgePages({ q, qp: pages, lastFinal, today, texts: known.texts, track: 'all' });
+  const path = (x) => x.page.replace(/^https:\/\/(www\.)?broadwayscorecard\.com/, '') || '/';
+  return { lastFinal, days: rows, texts, under: under.map((x) => ({ path: path(x), clicks: x.clicks, usual: x.expected, shown: x.impressions, ...(x.changedOn && { changedOn: x.changedOn, since: x.since }) })), early: early.map((x) => ({ path: path(x), changedOn: x.changedOn, judgeOn: x.judgeOn })), unsure: unsure.map((x) => ({ path: path(x), judgeOn: x.judgeOn })) };
 }
 
 /** Reader emails of the last 30 days: how many people got each one and how many clicked. */

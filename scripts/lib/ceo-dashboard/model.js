@@ -221,10 +221,10 @@ function moneyModel({ expenses, revenue, today }) {
 }
 
 /** Google clicks in 26 blocks of 7 days ending on Google's own last finished day. */
-function searchModel({ lastFinal, days, under }, end) {
+function searchModel({ lastFinal, days, under, early, unsure, texts }, end) {
   const stop = lastFinal < end ? lastFinal : end; const S = dayIndex(stop); const b = zeros().map(() => ({ clicks: 0, shown: 0, pos: 0, days: 0 }));
   for (const [d, c, i, p] of days) { const k = LAST - Math.floor((S - dayIndex(d)) / 7); if (dayIndex(d) <= S && k >= 0) { b[k].clicks += c; b[k].shown += i; b[k].pos += p * i; b[k].days++; } }
-  return { end: stop, weeks: b.map((x, i) => ({ end: isoOf(S - 7 * (LAST - i)), clicks: x.clicks, position: div(x.pos, x.shown) })), under };
+  return { end: stop, weeks: b.map((x, i) => ({ end: isoOf(S - 7 * (LAST - i)), clicks: x.clicks, position: div(x.pos, x.shown) })), under, early, unsure, texts };
 }
 
 module.exports = { N, LAST, sum, mean, div, level, zTest, customerType, buildModel, moneyModel, searchModel, appModel, soFarModel, summarizeAccounts };

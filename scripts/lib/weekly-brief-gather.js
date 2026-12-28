@@ -2,6 +2,7 @@
 // The network half of the Monday email's short top (BRO-9736): weekly series the insight gate
 // needs (scripts/lib/weekly-brief.js judges them). Only scripts/build-weekly-extras.js requires
 // this file. Every gather returns {error} instead of throwing, so one source can never stop the email.
+const fs = require('fs');
 const { execFileSync } = require('child_process');
 const { addDays, errText } = require('./weekly-extras');
 const { nyDay, TZ, within } = require('./monday-report-gather');
@@ -61,11 +62,19 @@ async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats'
 }
 
 /**
+ * The daily record of what our pages tell Google (recent-changes.js), kept by the owner dashboard
+ * job in the private data checkout. Without it nothing can be recommended: see judgePages.
+ */
+function savedTexts(file = '/tmp/core-data-checkout/analytics/ceo-dashboard.json') {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')).cache.search.data.texts || null; } catch { return null; }
+}
+
+/**
  * Google search, final data only (Search Console's last 2-3 days are provisional and read as a
  * drop): 17 seven-day windows ending at the last final day, plus 28 days of query+page rows for
  * the click-rate-by-position check (gsc-context.js).
  */
-async function gatherSearchWeeks(today, { client } = {}) {
+async function gatherSearchWeeks(today, { client, texts = savedTexts(), fetchImpl } = {}) {
   if (!client && !process.env.GOOGLE_INDEXING_KEY) return { error: 'the Search Console key is not available in this run' };
   try {
     const G = require('./gsc-query');
@@ -76,11 +85,10 @@ async function gatherSearchWeeks(today, { client } = {}) {
     const lastFinal = daily[daily.length - 1].keys[0];
     const byDate = Object.fromEntries(daily.map((r) => [r.keys[0], r.clicks]));
     const qp = await G.gscAllRows(q, { startDate: addDays(lastFinal, -27), endDate: lastFinal, dimensions: ['query', 'page'] });
-    const curve = C.ctrByPosition(qp);
-    const sf = C.clickShortfall(qp, curve);
+    const sf = await require('./recent-changes').judgePages({ q, qp, lastFinal, today, texts, fetchImpl });
     const allImpr = qp.reduce((t, r) => t + r.impressions, 0);
     const susImpr = qp.filter(C.isZeroClickSuspect).reduce((t, r) => t + r.impressions, 0);
-    return { lastFinal, byDate, weeks: windowSums(byDate, lastFinal, 17), under: sf.under, suspectShare: allImpr ? susImpr / allImpr : 0, ctrStart: addDays(lastFinal, -27) };
+    return { lastFinal, byDate, weeks: windowSums(byDate, lastFinal, 17), under: sf.under, early: sf.early, unsure: sf.unsure, suspectShare: allImpr ? susImpr / allImpr : 0, ctrStart: addDays(lastFinal, -27) };
   } catch (e) { return { error: `Search Console did not load (${errText(e)})` }; }
 }
 
@@ -197,4 +205,4 @@ async function buildBriefData({ now = new Date(), win, bots = [], impactFree = n
   return { tickets, search, app, site };
 }
 
-module.exports = { bounded, windowSums, gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, buildBriefData, TREND_TERMS };
+module.exports = { savedTexts, bounded, windowSums, gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, buildBriefData, TREND_TERMS };

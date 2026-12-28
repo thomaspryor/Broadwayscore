@@ -91,7 +91,7 @@ async function build({ now = new Date(), dataDir, auditDir = path.join(__dirname
       const usage = fs.readFileSync(path.join(auditDir, 'provider-spend-daily.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
       return costWeekModel({ expenses: ledger('expense-ledger.json'), providerDaily: usage, reviewQueue: readJson(path.join(dataDir, 'data/finances/review-queue.json'), []), end, today });
     },
-    search: async () => M.searchModel(await src.gatherSearch(end, today), end),
+    search: async (known) => M.searchModel(await src.gatherSearch(end, today, known || {}), end),
     emailClicks: () => src.gatherEmailClicks(),
     subscribers: (known) => src.gatherSubscribers(end, known || {}),
     social: () => src.gatherSocial(end),
