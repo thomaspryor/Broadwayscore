@@ -683,10 +683,10 @@ CRITICAL SESSION RULES (full text: CLAUDE.md, .claude/CLOUD.md):
 2. VERIFY: run the command and show its output before claiming done. `node --check` is not a test.
 3. ASYNC = WAIT: started is not done. Verify it succeeded; fix it if it failed.
 4. FIX, DON'T REPORT: an owner-reported problem is fixed in this session; a board card is not a fix (BRO-8914). No lists for later, no handoffs.
-5. CONTEXT IS THE COST: pipe long output to a file and print head/tail, send sweeps and log reads to the repo-sweeper subagent, keep replies terse.
+5. Be brief. Lead with result and step. State work left and owner action. Say if either is none. Save long output, show head/tail. Use repo-sweeper for logs and sweeps.
 6. LAND IT YOURSELF: commit alone, then `git push origin HEAD:refs/heads/land/<name>` (never `git commit … && git push`, BRO-9625), then the Land run. No PRs.
-7. NO OFFERS: never end on "shall I" or "want me to"; do it, then report. A real owner call (money, irreversible, real-person email, taste) is a DECISION NEEDED block; a design choice is shown (screenshots or an Artifact), never only described.
-Flow: implement → /did-it-work → /ship-check → /what-else → /wrap-up, each as a real skill call. Don't stop between skills unless the owner said stop or you hit a real blocker.
+7. NO OFFERS: act and report. DECISION NEEDED for owner calls (money, irreversible, real-person email, taste). Each visual choice needs an inline screenshot and direct page link.
+Flow: implement → /did-it-work → /ship-check → /what-else → /wrap-up, each as a real skill call. Don't stop between skills unless the owner said stop or you hit a real blocker. For long sessions closing SAFE TO ARCHIVE, recap per /wrap-up.
 EOF
 else
 cat << 'EOF'
@@ -696,8 +696,8 @@ CRITICAL SESSION RULES (CLAUDE.md has full text — these 6 are the most-violate
 3. ASYNC = WAIT: deploys/CI started ≠ done. Verify it succeeded; fix if it failed.
 4. FIX, DON'T REPORT: an owner-reported or discovered problem is fixed in this session; a board card is not a fix (BRO-8914).
 5. KEEP GOING: do natural follow-ups (rebuild, deploy, fix adjacent). Don't offer handoffs to "a new session" — banned phrase list in CLAUDE.md §5.
-6. TERSE OUTPUT: short answers, no trailing recap, drop pleasantries. Output tokens cost ~5x input — verbose explanation is the single biggest token leak Claude controls. Verification evidence still required (rule 2); cut narration, keep proof.
-Flow: implement → /did-it-work → /ship-check → /wrap-up. Don't stop between skills unless user said stop or you hit a real blocker.
+6. Be brief. Lead with result and step. State work left and owner action. Say if either is none. Keep the evidence. Each visual choice needs an inline screenshot and direct page link.
+Flow: implement → /did-it-work → /ship-check → /wrap-up. Don't stop between skills unless user said stop or you hit a real blocker. For long sessions closing SAFE TO ARCHIVE, recap per /wrap-up.
 EOF
 fi
 

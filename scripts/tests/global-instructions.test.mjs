@@ -134,20 +134,44 @@ test('session-start.sh (real hook): a cloud session gets ~/.claude/CLAUDE.md ins
   assert.ok(installed.includes(MARKER));
 });
 
+function sessionBanner(out) {
+  assert.equal(out.split('CRITICAL SESSION RULES').length - 1, 1);
+  // BRO-7315: the banner is re-read on every step of every session and printed again after each
+  // compaction. It restates rules whose full text is in CLAUDE.md, so it stays a short reminder.
+  const banner = /CRITICAL SESSION RULES[\s\S]*?\nFlow: [^\n]*/.exec(out);
+  assert.ok(banner, 'banner runs from its title to the Flow line');
+  assert.ok(banner[0].length <= 1400, `session-start banner is ${banner[0].length} chars (cap 1400): shorten a rule, do not add one`);
+  // BRO-10162. Codex can see the local wording in a hosted checkout.
+  // Both modes defer to the same wrap-up rule without changing bootstrap.
+  const recap = 'For long sessions closing SAFE TO ARCHIVE, recap per /wrap-up.';
+  assert.doesNotMatch(banner[0], /\bno (?:trailing )?recap\b/i);
+  assert.equal(banner[0].split(recap).length - 1, 1);
+  assert.ok(banner[0].trimEnd().endsWith(recap), 'end the reminder with the conditional recap');
+  assert.match(banner[0], /^2\. VERIFY: run the command .*show (?:its )?output before claiming done\./m);
+  assert.ok(banner[0].includes('Be brief. Lead with result and step. State work left and owner action. Say if either is none.'), 'give the outcome and both next steps, including none');
+  assert.ok(banner[0].includes('Each visual choice needs an inline screenshot and direct page link.'), 'show each choice with its page');
+  return banner[0];
+}
+
 test('session-start.sh (real hook): no install outside cloud, and the kill switch works', () => {
-  assert.equal(runHook({ CLAUDE_CODE_REMOTE: undefined }).installed, null);
+  const local = runHook({ CLAUDE_CODE_REMOTE: undefined });
+  assert.equal(local.installed, null);
+  const banner = sessionBanner(local.out);
+  assert.match(banner, /^5\. KEEP GOING: /m);
+  assert.match(banner, /^6\. Be brief\..*Keep the evidence\./m);
+  assert.doesNotMatch(banner, /LAND IT YOURSELF|refs\/heads\/land|repo-sweeper/);
   assert.equal(runHook({ CLAUDE_CODE_REMOTE: 'true', CLOUD_GLOBAL_RULES_DISABLED: '1' }).installed, null);
 });
 
 test('session-start.sh (real hook): the owner profile is no longer printed when the install works (single source is the installed file)', () => {
   const { out } = runHook({ CLAUDE_CODE_REMOTE: 'true', CLAUDE_CODE_ENTRYPOINT: 'remote_mobile' });
   assert.doesNotMatch(out, /ABOUT THE OWNER|not installed/);
-  assert.match(out, /CRITICAL SESSION RULES/);
-  // BRO-7315: the banner is re-read on every step of every session and printed again after each
-  // compaction. It restates rules whose full text is in CLAUDE.md, so it stays a short reminder.
-  const banner = /CRITICAL SESSION RULES[\s\S]*?\nFlow: [^\n]*/.exec(out);
-  assert.ok(banner, 'banner runs from its title to the Flow line');
-  assert.ok(banner[0].length <= 1400, `session-start banner is ${banner[0].length} chars (cap 1400): shorten a rule, do not add one`);
+  const banner = sessionBanner(out);
+  assert.match(banner, /^5\. Be brief\..*Save long output, show head\/tail\. Use repo-sweeper/m);
+  assert.ok(banner.includes('LAND IT YOURSELF: commit alone, then `git push origin HEAD:refs/heads/land/<name>`'));
+  assert.ok(banner.includes('then the Land run. No PRs.'));
+  assert.match(banner, /^7\. NO OFFERS: .*DECISION NEEDED for owner calls .*Each visual choice/m);
+  assert.doesNotMatch(banner, /5\. KEEP GOING:|6\. Be brief\./);
 });
 
 test('session-start.sh (real hook): a failed install is never silent — it prints the owner fallback and the reason', () => {
