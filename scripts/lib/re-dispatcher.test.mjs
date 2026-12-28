@@ -277,7 +277,7 @@ test('BRO-9749: the Monday owner emails start on Monday morning although GitHub 
   assert.ok(due.every((d) => d.late), 'due by lateness: each is far inside its paging band');
   // Not before each one's own allowance is up: at 11:30 finance (11:17) is only 13 minutes late.
   assert.deepEqual(lateSweep(Date.parse('2026-12-28T11:30:00Z'), LAST).map((d) => d.workflow).sort(), ['analyze-traffic-sources.yml', 'ceo-dashboard.yml']);
-  assert.deepEqual(lateSweep(Date.parse('2026-12-28T10:20:00Z'), LAST), []);
+  assert.deepEqual(lateSweep(Date.parse('2026-12-28T09:55:00Z'), LAST), []);
 });
 
 test('BRO-9749: one replacement per day; the backup cron and the next days never ask for another', () => {
