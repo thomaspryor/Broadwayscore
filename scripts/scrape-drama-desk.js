@@ -20,6 +20,9 @@ const PAGES = {
   'Outstanding Play':                 'Drama_Desk_Award_for_Outstanding_Play',
   'Outstanding Revival of a Musical': 'Drama_Desk_Award_for_Outstanding_Revival_of_a_Musical',
   'Outstanding Revival of a Play':    'Drama_Desk_Award_for_Outstanding_Revival_of_a_Play',
+  // The one category named without "Outstanding" (BRO-10106: missed here until a reader asked)
+  'Unique Theatrical Experience':     'Drama_Desk_Award_for_Unique_Theatrical_Experience',
+  'Outstanding Revue':                'Drama_Desk_Award_for_Outstanding_Revue',
   // Performance categories (separate Actor/Actress pages predate merged "Lead Performance" 2022+)
   'Outstanding Actor in a Musical':           'Drama_Desk_Award_for_Outstanding_Actor_in_a_Musical',
   'Outstanding Actress in a Musical':         'Drama_Desk_Award_for_Outstanding_Actress_in_a_Musical',
@@ -53,6 +56,18 @@ const PAGES = {
   // Newer/specialty categories
   'Outstanding Projection Design': 'Drama_Desk_Award_for_Outstanding_Projection_Design',
   'Outstanding Solo Performance':  'Drama_Desk_Award_for_Outstanding_Solo_Performance',
+  'Outstanding Music in a Play':   'Drama_Desk_Award_for_Outstanding_Music_in_a_Play',
+  'Outstanding Puppetry':          'Drama_Desk_Award_for_Outstanding_Puppet_Design',
+  'Outstanding Wig and Hair':      'Drama_Desk_Award_for_Outstanding_Wig_and_Hair_Design',
+  'Outstanding Featured Performance in a Musical': 'Drama_Desk_Award_for_Outstanding_Featured_Performance_in_a_Musical',
+  'Outstanding Featured Performance in a Play':    'Drama_Desk_Award_for_Outstanding_Featured_Performance_in_a_Play',
+  // Before the Musical/Play splits these were one award each
+  'Outstanding Director':          'Drama_Desk_Award_for_Outstanding_Director',
+  'Outstanding Revival':           'Drama_Desk_Award_for_Outstanding_Revival',
+  'Outstanding Set Design':        'Drama_Desk_Award_for_Outstanding_Set_Design',
+  'Outstanding Costume Design':    'Drama_Desk_Award_for_Outstanding_Costume_Design',
+  'Outstanding Lighting Design':   'Drama_Desk_Award_for_Outstanding_Lighting_Design',
+  'Outstanding Sound Design':      'Drama_Desk_Award_for_Outstanding_Sound_Design',
 };
 
 const MIN_YEAR = parseInt(

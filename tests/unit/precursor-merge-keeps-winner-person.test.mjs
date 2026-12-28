@@ -29,6 +29,15 @@ test('no stored person fields: the scrape wins as before', () => {
   assert.equal(mergeYearEntry(undefined, scraped), scraped);
 });
 
+test('BRO-10106: a page that stopped marking winners does not erase a stored winner', () => {
+  const stored = { year: 1996, winner: 'Seven Guitars', nominees: ['Seven Guitars', 'Racing Demon'] };
+  const out = mergeYearEntry(stored, { year: 1996, winner: null, nominees: ['Seven Guitars'] });
+  assert.deepEqual(out, stored);
+  // but a declared no-award year does replace a wrong stored winner
+  const none = { year: 2026, noAward: true };
+  assert.equal(mergeYearEntry({ year: 2026, winner: 'Ragtime', nominees: [] }, none), none);
+});
+
 test('checked-in precursor files: no year entry has winnerEntries without a winnerPersonName', () => {
   for (const f of fs.readdirSync(new URL('../../data/precursors/', import.meta.url)).filter(n => n.endsWith('.json'))) {
     const d = JSON.parse(fs.readFileSync(new URL(`../../data/precursors/${f}`, import.meta.url))).data || {};

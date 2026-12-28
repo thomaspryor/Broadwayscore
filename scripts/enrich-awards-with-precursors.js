@@ -34,11 +34,21 @@
 
 const fs = require('fs');
 const path = require('path');
-const { normalizeTitle } = require('./lib/title-match');
+const { normalizeTitle: rawNormalizeTitle } = require('./lib/title-match');
+
+// The matcher normalizes the same few thousand titles for every award row.
+const normalizedTitles = new Map();
+function normalizeTitle(title) {
+  if (!normalizedTitles.has(title)) normalizedTitles.set(title, rawNormalizeTitle(title));
+  return normalizedTitles.get(title);
+}
 const { writeAwardsJsonAtomic } = require('./lib/awards-atomic-write');
 const { validateAwardsObject, validatePrecursorSource } = require('./lib/awards-schema-validator');
 const { canonicalizeAllShows, findSynonymDuplicates, canonicalizeAwardCategory } = require('./lib/award-category-canonical');
 const { classifyCategory, KNOWN_UNSCORED_CATEGORIES } = require('./lib/classify-category');
+const {
+  winnerIsAlwaysShow, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, NOT_THE_NAMESAKE, pairedShowIndex, marketFits, reconcileWinnerNames,
+} = require('./lib/precursor-attribution');
 
 const PUBLIC_AWARDS = path.join(__dirname, '..', 'data', 'awards.json');
 // Private repo path. Defaults to ~/broadway-scorecard-data/awards.json so the
@@ -128,7 +138,7 @@ function ceremonyYearToTonySeason(y) {
  *  for May 1 2024 through April 30 2025), or null if outside PREDICTIONS_ERA.
  *  Used by pass 4 to attribute past-season DD/OCC/DL/Pulitzer noms to
  *  non-Tony-nominated Broadway shows that aren't already in awards.json. */
-function seasonForOpeningDate(openingDate) {
+function seasonForOpeningDate(openingDate, { anySeason = false } = {}) {
   if (!openingDate || typeof openingDate !== 'string' || openingDate.length < 7) return null;
   const year = parseInt(openingDate.slice(0, 4), 10);
   const month = parseInt(openingDate.slice(5, 7), 10);
@@ -136,7 +146,7 @@ function seasonForOpeningDate(openingDate) {
   // Tony season: May Y → April Y+1 = season "Y-(Y+1)%100"
   const startYear = month >= 5 ? year : year - 1;
   const season = `${startYear}-${String(startYear + 1).slice(2)}`;
-  return PREDICTIONS_ERA.includes(season) ? season : null;
+  return anySeason || PREDICTIONS_ERA.includes(season) ? season : null;
 }
 
 /** Find a showId for a scraped title. Looks across the predictions-era pool of
@@ -152,6 +162,15 @@ function seasonForOpeningDate(openingDate) {
  *
  *  Returns null if no match. */
 function findShowIdByTitle(scrapedTitle, awardsShows, titleById, opts = {}) {
+  // A London award for a play that ran on Broadway the same season (Heisenberg)
+  // belongs to its London page, or to none: never search the Broadway entries.
+  if (opts.strictSeason) {
+    return matchShowId(scrapedTitle, {}, titleById, { ...opts, broadwayShowsBySeason: null, stubs: awardsShows });
+  }
+  return matchShowId(scrapedTitle, awardsShows, titleById, opts);
+}
+
+function matchShowId(scrapedTitle, awardsShows, titleById, opts) {
   const norm = normalizeTitle(scrapedTitle);
   if (!norm) return null;
 
@@ -182,7 +201,7 @@ function findShowIdByTitle(scrapedTitle, awardsShows, titleById, opts = {}) {
       if (normalizeTitle(t) === norm) return showId;
     }
   }
-  if (targetSeasonForP1 && PREDICTIONS_ERA.includes(targetSeasonForP1)) {
+  if (targetSeasonForP1) {
     // Pass 0b: prefix-containment match in the same season — handles long-
     // subtitled show titles (e.g. source "Purlie Victorious" / show "Purlie
     // Victorious: A Non-Confederate Romp Through the Cotton Patch", or
@@ -232,7 +251,16 @@ function findShowIdByTitle(scrapedTitle, awardsShows, titleById, opts = {}) {
   // Pass 4/5 (both season-gated) route to the correct WE/OWE production.
   // The fallback exists for non-UK ceremonies where Tony season ≠ ceremony year
   // is normal (e.g. DD recognizing pre-season productions).
-  if (p1FallbackId && !opts.strictSeason) return p1FallbackId;
+  // The fallback is for transfers, so the gap must look like one (BRO-10106):
+  // becky-shaw-2026 was absorbing the 2009 production's nominations.
+  const transferOk = (id) => {
+    // Pulitzer and Critics' Circle honor the script, which a later staging keeps.
+    if (honorsTheScript(opts.ceremonyKey)) return true;
+    if (isPlausibleTransfer(opts.sourceYear, awardsShows[id].tony.season, id)) return true;
+    if (opts.onRefused) opts.onRefused(id);
+    return false;
+  };
+  if (p1FallbackId && !opts.strictSeason && transferOk(p1FallbackId)) return p1FallbackId;
 
   // Pass 2: prefix containment — for cases like "Shuffle Along" matching the long form
   // "Shuffle Along, or, the Making of the Musical Sensation of 1921 ..."
@@ -268,7 +296,7 @@ function findShowIdByTitle(scrapedTitle, awardsShows, titleById, opts = {}) {
   }
   if (p2PreferredId) return p2PreferredId;
   // Same UK-ceremony strict-season guard as Pass 1 — see the comment above.
-  if (p2FallbackId && !opts.strictSeason) return p2FallbackId;
+  if (p2FallbackId && !opts.strictSeason && transferOk(p2FallbackId)) return p2FallbackId;
 
   // Pass 3 (active season only): relaxed gate against awards.json — Tony noms may
   // not be published yet for the active season, so allow matching shows whose
@@ -346,11 +374,16 @@ function findShowIdByTitle(scrapedTitle, awardsShows, titleById, opts = {}) {
   // and Critics' Circle that cover OB nominees.
   if (opts.obShowsBySeason && opts.sourceYear) {
     const targetSeason = ceremonyYearToTonySeason(opts.sourceYear);
-    if (PREDICTIONS_ERA.includes(targetSeason)) {
+    {
       const candidates = opts.obShowsBySeason.get(targetSeason) || [];
       const matchAndApplyOB = (sh) => {
-        if (!awardsShows[sh.id]) {
-          awardsShows[sh.id] = {}; // No tony stub — OB shows aren't Tony-eligible
+        const stubs = opts.stubs || awardsShows;
+        if (opts.ceremonyKey && !marketFits(opts.ceremonyKey, sh.category)) {
+          if (opts.onRefused) opts.onRefused(sh.id);
+          return null;
+        }
+        if (!stubs[sh.id]) {
+          stubs[sh.id] = {}; // No tony stub — OB shows aren't Tony-eligible
           if (opts.onCreateOB) opts.onCreateOB(sh.id);
         }
         titleById[sh.id] = sh.title;
@@ -359,15 +392,17 @@ function findShowIdByTitle(scrapedTitle, awardsShows, titleById, opts = {}) {
       // Pass 5a: exact match
       for (const sh of candidates) {
         if (normalizeTitle(sh.title) !== norm) continue;
-        return matchAndApplyOB(sh);
+        const id = matchAndApplyOB(sh);
+        if (id) return id;
       }
       // Pass 5b: prefix-containment match for long subtitles
       if (norm.length >= 6 && norm.split(' ').filter(Boolean).length >= 2) {
         for (const sh of candidates) {
           const nT = normalizeTitle(sh.title);
-          if (nT.length < 6) continue;
+          if (nT.length < 6 || NOT_THE_NAMESAKE.has(sh.id)) continue;
           if (nT.startsWith(norm + ' ') || norm.startsWith(nT + ' ')) {
-            return matchAndApplyOB(sh);
+            const id = matchAndApplyOB(sh);
+            if (id) return id;
           }
         }
       }
@@ -459,6 +494,24 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
   const strictSeason = UK_CEREMONIES.has(fieldKey);
   let matched = 0;
   const unmatched = [];
+  const credited = new Set(); // "showId|category" the source supports
+  const refused = new Map();  // "showId|category" an implausible transfer once supplied
+  // The same titles recur across categories: look each one up once per year.
+  const found = new Map();
+  const lookup = (title, shows, titles, o) => {
+    const key = `${o.sourceYear}|${title}`;
+    if (!found.has(key)) {
+      const passedOver = [];
+      const id = findShowIdByTitle(title, shows, titles, { ...o, onRefused: (r) => passedOver.push(r) });
+      found.set(key, { id, passedOver });
+    }
+    const hit = found.get(key);
+    if (o.onRefused) hit.passedOver.forEach(o.onRefused);
+    return hit.id;
+  };
+  const winnersByCategory = new Map(); // category -> winner names the source lists
+  const supported = new Set();         // "showId|category|name" pairs the source backs
+  const titleWins = new Set();         // "showId|category" wins backed by show title
   for (const [rawScrapedCategory, years] of Object.entries(source)) {
     // Canonicalize the scraped category up front so EVERYTHING downstream —
     // wins/nominatedFor writes, winnerNames keys, AND the cross-show stale-winner
@@ -468,7 +521,7 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
     // miss already-canonicalized entries, leaving a stale winner on the wrong show.
     const scrapedCategory = canonicalizeAwardCategory(fieldKey, rawScrapedCategory);
     for (const yearEntry of years) {
-      const callOpts = { ...opts, sourceYear: yearEntry.year, strictSeason };
+      const callOpts = { ...opts, sourceYear: yearEntry.year, strictSeason, ceremonyKey: fieldKey };
 
       // Explicit tie co-winners from the year-page parser: each winner is
       // paired with its OWN production in the markup (e.g. DD 2026 Lead
@@ -489,11 +542,19 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
             ? yearEntry.winners
             : (yearEntry.winner ? [yearEntry.winner] : []));
 
+      if (!winnersByCategory.has(scrapedCategory)) winnersByCategory.set(scrapedCategory, new Set());
+      for (const w of [...winnerTitles, yearEntry.winnerPersonName]) {
+        if (w) winnersByCategory.get(scrapedCategory).add(normalizeTitle(w));
+      }
+
       // Detect person-name winners: if NONE of the winner titles resolve to a show, they're people.
-      const anyWinnerIsShow = winnerTitles.some(
-        (w) => findShowIdByTitle(w, awardsShows, titleById, callOpts) != null,
+      const anyWinnerIsShow = !explicitWinnerEntries && winnerTitles.some(
+        (w) => lookup(w, awardsShows, titleById, callOpts) != null,
       );
-      const winnerIsPersonName = winnerTitles.length > 0 && !anyWinnerIsShow;
+      // A production award always names a show: an untracked winner means nobody
+      // here won, never "the next nominee won" (BRO-10106).
+      const winnerIsPersonName = !!explicitWinnerEntries || (winnerTitles.length > 0 && !anyWinnerIsShow
+        && !winnerIsAlwaysShow(fieldKey, rawScrapedCategory));
 
       // Year-page-aware short-circuit: if winnerPersonName is populated, the
       // year-page scraper is telling us the winner field stores the SHOW NAME
@@ -526,7 +587,7 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
       if (explicitWinnerEntries) {
         // Authoritative person→show pairing straight from the year-page markup.
         for (const e of explicitWinnerEntries) {
-          const sid = findShowIdByTitle(e.show, awardsShows, titleById, callOpts);
+          const sid = lookup(e.show, awardsShows, titleById, callOpts);
           if (!sid) {
             unmatched.push(`${fieldKey}/${scrapedCategory}/${yearEntry.year}: tie winner "${e.person}" → show "${e.show}" not tracked in shows.json`);
             continue;
@@ -544,20 +605,12 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
           const normW = normalizeTitle(w);
           const widx = noms.findIndex((n) => normalizeTitle(n) === normW);
           if (widx >= 0) {
-            // Winner is in nominees — scan forward for the next entry that
-            // resolves to a show. Usually that's immediately at idx+1, but
-            // multi-person nominees (e.g. DD 2026 Featured Play row contains
-            // "Linda Emond","David Greenspan","Prince F****t" — two leads
-            // sharing one show) and composer teams ("Stan Mathabane (composer)
-            // and Munir Zakee (musician)" can land person-name entries
-            // adjacent to the winner. Scan up to 4 positions forward. If
-            // nothing resolves, do NOT fall back to Tony — that would credit
-            // a show the person is Tony-nominated for but didn't DD-win at.
-            const scanLimit = Math.min(widx + 5, noms.length);
-            for (let i = widx + 1; i < scanLimit; i++) {
-              const candidateShowId = findShowIdByTitle(noms[i], awardsShows, titleById, callOpts);
-              if (candidateShowId) { showIds = [candidateShowId]; break; }
-            }
+            // Winner is in nominees: their show is the next entry that isn't
+            // another winner. If we don't track it, nobody here won. Never fall
+            // back to Tony or to a later nominee (BRO-10106).
+            const sidx = pairedShowIndex(noms, widx, winnerTitles);
+            const candidateShowId = sidx === -1 ? null : lookup(noms[sidx], awardsShows, titleById, callOpts);
+            if (candidateShowId) showIds = [candidateShowId];
           } else {
             // Winner not in nominees (tie listed separately) — fall back to Tony.
             showIds = lookupWinnerShowIds(w, season, awardsShows);
@@ -619,8 +672,18 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
         }
       }
 
-      for (const nomineeName of yearEntry.nominees) {
-        const showId = findShowIdByTitle(nomineeName, awardsShows, titleById, callOpts);
+      // A co-winner's show can be missing from the nominee list (Ben Levi Ross,
+      // Ragtime, 2026), so walk the winners' shows too.
+      const candidates = explicitWinnerEntries
+        ? [...new Set([...yearEntry.nominees, ...explicitWinnerEntries.map((e) => e.show)])]
+          .filter((n) => !winnerTitles.includes(n) || explicitWinnerEntries.some((e) => e.show === n))
+        : yearEntry.nominees;
+      for (const nomineeName of candidates) {
+        const showId = lookup(nomineeName, awardsShows, titleById, {
+          ...callOpts,
+          onRefused: (id) => refused.set(`${id}|${scrapedCategory}`, [id, scrapedCategory]),
+        });
+        if (showId) credited.add(`${showId}|${scrapedCategory}`);
         if (!showId) {
           // Silently skip person names that appear in acting-category nominees lists.
           // They're expected (DD tables list person+show on separate cells) and
@@ -651,6 +714,11 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
             })
           : [];
 
+        if (isWinner) titleWins.add(`${showId}|${scrapedCategory}`);
+        for (const w of [...winnerPersonsForShow, isWinner ? yearEntry.winnerPersonName : null]) {
+          if (w) supported.add(`${showId}|${scrapedCategory}|${normalizeTitle(w)}`);
+        }
+
         if (isWinner || winnerPersonsForShow.length > 0) {
           if (!sh[fieldKey].wins.includes(scrapedCategory)) {
             sh[fieldKey].wins.push(scrapedCategory);
@@ -677,7 +745,25 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
       }
     }
   }
-  return { matched, unmatched };
+  // Drop honors that reached a show only through an implausible transfer.
+  let otherProduction = 0;
+  for (const [key, [id, category]] of refused) {
+    if (credited.has(key)) continue;
+    const node = awardsShows[id] && awardsShows[id][fieldKey];
+    if (!node) continue;
+    const had = (node.nominatedFor || []).includes(category) || (node.wins || []).includes(category);
+    if (!had) continue;
+    node.nominatedFor = (node.nominatedFor || []).filter((c) => c !== category);
+    node.wins = (node.wins || []).filter((c) => c !== category);
+    if (node.winnerNames) {
+      delete node.winnerNames[category];
+      if (Object.keys(node.winnerNames).length === 0) delete node.winnerNames;
+    }
+    if (node.wins.length === 0 && node.nominatedFor.length === 0 && !node.nominations) delete awardsShows[id][fieldKey];
+    otherProduction++;
+  }
+  const takenBack = reconcileWinnerNames(awardsShows, fieldKey, winnersByCategory, supported, titleWins).length;
+  return { matched, unmatched, takenBack, otherProduction };
 }
 
 /** Apply NYDCCC source. Winners only — `wins` populated; no nominatedFor.
@@ -685,12 +771,13 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
  *  years the Circle voted to give no award; there is no show to attach them to. */
 function applyNYDCCC(source, awardsShows, titleById, opts) {
   let matched = 0;
+  const credited = new Set();
   const unmatched = [];
   for (const [category, years] of Object.entries(source)) {
     for (const yearEntry of years) {
       if (yearEntry.noAward) continue;
       if (!yearEntry.winner) continue;
-      const callOpts = { ...opts, sourceYear: yearEntry.year };
+      const callOpts = { ...opts, sourceYear: yearEntry.year, ceremonyKey: 'nyDramaCritics' };
       const showId = findShowIdByTitle(yearEntry.winner, awardsShows, titleById, callOpts);
       if (!showId) {
         unmatched.push(`NYDCCC/${category}/${yearEntry.year}: ${yearEntry.winner}`);
@@ -703,8 +790,22 @@ function applyNYDCCC(source, awardsShows, titleById, opts) {
         sh.nyDramaCritics.wins.push(category);
         sh.nyDramaCritics.wins = uniqSorted(sh.nyDramaCritics.wins);
       }
+      credited.add(`${showId}|${category}`);
       matched++;
     }
+  }
+  // The source is the Circle's full winner list, so a win it doesn't back on a
+  // show from a year it lists is one of the runners-up we once stored.
+  for (const [showId, entry] of Object.entries(awardsShows)) {
+    const node = entry.nyDramaCritics;
+    if (!node || !Array.isArray(node.wins)) continue;
+    const year = parseInt(String(node.season).slice(0, 4), 10) + 1;
+    const listed = (c) => (source[c] || []).some((e) => Math.abs(e.year - year) <= 1);
+    const kept = node.wins.filter((c) => credited.has(`${showId}|${c}`) || !listed(c));
+    if (kept.length === node.wins.length) continue;
+    console.log(`  NYDCC win not in the source, removed: ${showId} ${node.wins.filter((c) => !kept.includes(c)).join(', ')}`);
+    if (kept.length > 0) node.wins = kept;
+    else delete entry.nyDramaCritics;
   }
   return { matched, unmatched };
 }
@@ -717,7 +818,7 @@ function applyObie(source, awardsShows, titleById, opts) {
   for (const [category, years] of Object.entries(source)) {
     for (const yearEntry of years) {
       if (!yearEntry.winner) continue;
-      const callOpts = { ...opts, sourceYear: yearEntry.year };
+      const callOpts = { ...opts, sourceYear: yearEntry.year, ceremonyKey: 'obie' };
       const showId = findShowIdByTitle(yearEntry.winner, awardsShows, titleById, callOpts);
       if (!showId) {
         unmatched.push(`obie/${category}/${yearEntry.year}: ${yearEntry.winner}`);
@@ -741,7 +842,7 @@ function applyPulitzer(source, awardsShows, titleById, opts) {
   let matched = 0;
   const unmatched = [];
   for (const e of source) {
-    const callOpts = { ...opts, sourceYear: e.year };
+    const callOpts = { ...opts, sourceYear: e.year, ceremonyKey: 'pulitzer' };
     // Winner
     const wId = findShowIdByTitle(e.winner, awardsShows, titleById, callOpts);
     if (!wId) unmatched.push(`Pulitzer/${e.year} winner: ${e.winner}`);
@@ -884,7 +985,7 @@ function main() {
   for (const s of showsArr) {
     if (!s || !s.id || !s.title) continue;
     if (s.category !== 'off-broadway' && s.category !== 'off-west-end' && s.category !== 'west-end') continue;
-    const season = seasonForOpeningDate(s.openingDate || s.previewsStartDate);
+    const season = seasonForOpeningDate(s.openingDate || s.previewsStartDate, { anySeason: true });
     if (!season) continue;
     if (!obShowsBySeason.has(season)) obShowsBySeason.set(season, []);
     obShowsBySeason.get(season).push(s);
@@ -928,6 +1029,15 @@ function main() {
   const pulRes = applyPulitzer(PULITZER, awardsShows, titleById, matcherOpts);
   const histPulRes = applyHistoricPulitzerById(HISTORIC_PULITZER, awardsShows);
 
+  // New York awards an earlier run put on London pages, and one London Best
+  // Actress win ("Summer and Smoke") filed under the musical Summer.
+  for (const s of showsArr) {
+    const entry = awardsShows[s.id];
+    if (!entry || (s.category !== 'west-end' && s.category !== 'off-west-end')) continue;
+    for (const key of Object.keys(entry)) if (isNewYorkCeremony(key)) delete entry[key];
+  }
+  if (awardsShows['summer-2018']) delete awardsShows['summer-2018'].criticsCircle;
+
   // Collapse synonym-variant categories (e.g. DD/OCC "Direction of a Musical" +
   // "Director of a Musical" — one award scraped twice). Runs AFTER all apply*
   // so it normalizes whatever the scrapers produced this run. See
@@ -939,6 +1049,8 @@ function main() {
   console.log(`  Drama Desk:           ${ddRes.matched} matched, ${ddRes.unmatched.length} unmatched (mostly OB shows not in awards.json)`);
   console.log(`  Outer Critics:        ${occRes.matched} matched, ${occRes.unmatched.length} unmatched`);
   console.log(`  Drama League:         ${dlRes.matched} matched, ${dlRes.unmatched.length} unmatched`);
+  const attributed = [ddRes, occRes, dlRes, lortelRes, obaRes, ccRes, esRes, wosRes];
+  console.log(`  Corrected:            ${attributed.reduce((n, r) => n + r.takenBack, 0)} win(s) taken back from shows that lost, ${attributed.reduce((n, r) => n + r.otherProduction, 0)} honor(s) of another production or city removed`);
   console.log(`  NY Drama Critics:     ${nydRes.matched} matched, ${nydRes.unmatched.length} unmatched`);
   console.log(`  Obie Awards:          ${obieRes.matched} matched, ${obieRes.unmatched.length} unmatched`);
   console.log(`  Lortel Awards:        ${lortelRes.matched} matched, ${lortelRes.unmatched.length} unmatched`);

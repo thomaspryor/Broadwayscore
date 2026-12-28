@@ -48,7 +48,7 @@ runYearPageScraper({
   pageTitleFn,
   years: YEARS,
   sectionHeadings: /==\s*(?:Winners and nominees|Awards and nominations|Nominations and winners)\s*==/i,
-  categoryPrefixRe: /(?:Outstanding|Special|Ensemble|Sam Norkin)/i,
+  categoryPrefixRe: /(?:Outstanding|Unique|Special|Ensemble|Sam Norkin)/i,
   minCategoriesPerYear: 15,
   write: WRITE,
   force: FORCE,
