@@ -162,14 +162,9 @@ async function extractReviewsFromPDF(page, context, pdfUrl, show) {
   }
   if (rawReviews.length > 0) {
     console.log(`  Extracted ${rawReviews.length} reviews (-raw mode, title-matched)`);
-    // Merge with layout reviews, avoiding duplicates (same outlet+critic)
-    const seen = new Set(reviews.map(r => `${r.outlet}|${r.critic}`));
-    for (const r of rawReviews) {
-      if (!seen.has(`${r.outlet}|${r.critic}`)) {
-        reviews.push(r);
-        seen.add(`${r.outlet}|${r.critic}`);
-      }
-    }
+    // Use the same page-copy rule for every extraction mode, including
+    // recovery of a valid byline when another mode read a credit instead.
+    reviews = mergeDefaultReviews(reviews, rawReviews);
   }
 
   if (defaultReviews.length > 0) {

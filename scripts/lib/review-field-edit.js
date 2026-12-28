@@ -536,6 +536,13 @@ function applyReviewFieldEdit(record, action, stamp, ctx = {}) {
   if (!matches) {
     return { ok: false, reason: `${field}: current value doesn't match expected (data changed since plan was created)` };
   }
+  // Approved values survive the write guard, including a cycle that would
+  // exclude both copies. Require the plan to clear the keeper's back-pointer
+  // first. Use the shared walk, including duplicateTextOf and longer chains.
+  if (field === 'duplicateOf' && newValue && ctx.readSibling
+      && require('./duplicate-cycle').wouldFormDuplicateCycle(ctx.file, newValue, ctx.readSibling, 2 * ctx.fileCount + 1)) {
+    return { ok: false, reason: 'duplicateOf: would create or enter a duplicate cycle; clear the retained review pointer first' };
+  }
   if (field === 'duplicateOf' && newValue === null && !record.duplicateClearReason) {
     return { ok: false, reason: 'clearing duplicateOf needs a duplicateClearReason edit first (else the write guard restores it)' };
   }
@@ -908,6 +915,14 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   // url edits (BRO-4430) may repair a url that a sibling file holds for a
   // different named critic; that needs the show dir, so it is computed here.
   const ctx = { folder: path.basename(path.dirname(abs)), file: path.basename(abs), reviewTextsDir };
+  if (action.field === 'duplicateOf' && action.newValue) {
+    const dir = path.dirname(abs);
+    ctx.fileCount = fs.readdirSync(dir).length;
+    ctx.readSibling = (name) => {
+      if (typeof name !== 'string' || path.basename(name) !== name || !name.endsWith('.json')) return null;
+      try { return JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')); } catch { return null; }
+    };
+  }
   if (action.field === 'url' && record.url) {
     const { urlOwnedByOtherCritic } = require('./review-slot-guards');
     ctx.currentUrlOwnedByOtherCritic = !!urlOwnedByOtherCritic({

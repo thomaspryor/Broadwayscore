@@ -391,7 +391,7 @@ const NON_TERMINAL_EXCLUSION_REASONS = new Set([
   'skippedCircularDuplicateTiebreak', 'skippedExcerptFingerprintDedup', 'skippedFingerprintDedup',
   'skippedFingerprintDedupSwapped', 'skippedGluedBylineTwin', 'skippedPlaceholderBylineTwin',
   'skippedSameArticleNamedTwin', 'skippedOutletAsCriticDedup', 'skippedUnknownCriticDedup',
-  'skippedUnknownOutletDedup',
+  'skippedUnknownOutletDedup', 'skippedTheatreRecordDuplicate',
   // a real review behind bad or missing data
   'skippedDateMismatch', 'skippedLateDateMismatch', 'skippedPreOpening', 'skippedPrematurePreOpening',
   'heldPreOpeningCorroboration', 'skippedBodylessAggregatorScore', 'skippedCvWrongProductionHeld',

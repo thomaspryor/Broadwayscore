@@ -31,6 +31,18 @@ test('no reason is both terminal and non-terminal', () => {
   assert.deepEqual(both, []);
 });
 
+test('Theatre Record duplicates cannot exclude the retained review identity', () => {
+  const reason = 'skippedTheatreRecordDuplicate';
+  const now = new Date('2026-12-28T12:00:00Z');
+  const review = { url: 'https://example.test/review', outletId: 'example', firstSeenAt: '2026-12-28T11:00:00Z' };
+  assert.equal(sl.NON_TERMINAL_EXCLUSION_REASONS.has(reason), true);
+  assert.equal(sl.reviewIdentity('show', `example:Wrong Byline:${review.url}`),
+    sl.reviewIdentity('show', `example:Alice Smith:${review.url}`));
+  assert.equal(sl.shouldEmitExcludedStage(reason, review, now), false);
+  assert.equal(sl.shouldEmitExcludedStage(reason, { ...review, fetchDiscoveryAbandoned: true }, now), false);
+  assert.equal(sl.shouldEmitExcludedStage('skippedWrongShow', review, now), true);
+});
+
 test('abandoned unscored stub emits excluded; inherited-flag duplicates stay page-worthy', () => {
   const base = { url: 'https://x.test/a', outletId: 'o', firstSeenAt: new Date().toISOString() };
   assert.equal(sl.shouldEmitExcludedStage('skippedDuplicateOfInheritedFlag', base), false);

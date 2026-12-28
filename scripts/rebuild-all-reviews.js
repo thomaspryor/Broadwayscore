@@ -162,6 +162,7 @@ const { isAwaitingUrlCorrectionRefetch, shouldWithholdStaleExclusionFlag } = req
 const { safeWriteReview, writeReviewOrThrow, invalidateWrongProductionAutoClear, invalidateWrongShowAutoClear, retractScriptWrongProductionClear } = require('./lib/review-write-guard');
 const { KNOWN_SYNDICATION_PAIRS, getSyndicationPrimaries, getSyndicationPrimariesInDir, isBylinelessPortalOutlet, bylinelessPortalPrimaryFiles, hasLiveBylinelessPortalPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, isSyndicatedDuplicateActive } = require('./lib/syndication-pairs');
 const { checkExcerptDuplicate } = require('./lib/excerpt-fingerprint-dedup');
+const { isTrByline, checkTheatreRecordDuplicate } = require('./lib/tr-review-identity');
 const { createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, syndicationShieldDecision, shadowShieldDecision } = require('./lib/dedup-survivor');
 const { logExclusion: _sharedLogExclusion } = require('./lib/exclusion-logger');
 const { writeShowExclusionsFile, writeDailyExclusionTotals } = require('./lib/rebuild-exclusion-audit');
@@ -3266,6 +3267,7 @@ const processShowBody = (showId) => {
       // person-bylined files and the placeholder-twin dedup below sees the
       // named copy first.
       if (isPlaceholderBylineFor(d.criticName, d.outletId || d.outlet)) meta.isUnknown = 1;
+      if (d.theatreRecordUrl && !isTrByline(d.criticName, showById[showId]?.title)) meta.isUnknown = 1;
       meta.isVerified = d.contentVerification?.isValid ? 0 : 1;
       meta.hasEnsemble = d.ensembleData ? 0 : 1;
       meta.isBylineUnattested = isBylineAttestedInText(d.criticName, d.fullText) ? 0 : 1; // BRO-4911
@@ -3382,6 +3384,7 @@ const processShowBody = (showId) => {
   const seenFingerprintsGlobal = new Map();
   // Same-outlet aggregator-excerpt claims for records with no usable fullText (BRO-6628 item 4)
   const seenExcerptFingerprints = new Map();
+  const seenTheatreRecordPages = new Map();
   // Kept named-critic output entries per outlet (with their source fullText),
   // so the unknown-critic dedup below can hand a dropped Unknown twin's URL
   // to the URL-less named copy of the SAME review (decideUnknownTwinUrlCarry).
@@ -6077,6 +6080,18 @@ const processShowBody = (showId) => {
           console.log(`  [EXCERPT FINGERPRINT DEDUP] ${showId}/${file}: same aggregator excerpt as ${excerptDup.duplicateOf} at ${data.outletId || data.outlet} (keeping ${excerptDup.duplicateOf})`);
           logExclusion("skippedExcerptFingerprintDedup", showId, file, data);
           stats.skippedExcerptFingerprintDedup = (stats.skippedExcerptFingerprintDedup || 0) + 1;
+          return;
+        }
+      }
+
+      // BRO-10092: OCR modes can disagree on the byline and text prefix of
+      // the same review. Compare the body within the same outlet/page.
+      {
+        const duplicate = checkTheatreRecordDuplicate({ ...data, showId }, outletKey, file, seenTheatreRecordPages,
+          (m, k, v) => ledger.setClaim(m, k, v));
+        if (duplicate.duplicateOf) {
+          logExclusion('skippedTheatreRecordDuplicate', showId, file, data, { duplicateOf: duplicate.duplicateOf });
+          stats.skippedTheatreRecordDuplicate = (stats.skippedTheatreRecordDuplicate || 0) + 1;
           return;
         }
       }
