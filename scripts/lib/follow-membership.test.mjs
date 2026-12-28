@@ -3,11 +3,17 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
-  buildFollowMembership, membershipPairs, planFollowEvents, isFollowKey,
+  buildFollowMembership: build, buildHonorFacts, membershipPairs, planFollowEvents, isFollowKey,
   MAX_ALERTS_BY_KEY, MAX_CAST_PER_FRESH_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, GOLD_MIN_REVIEWS, BASELINE_SHOW,
   validateMembership, buildFollowPeople,
 } = require('./follow-membership.js');
 
+/** Every honor earned just now, unless a test sets its own facts. */
+const buildFollowMembership = input => {
+  const m = build(input);
+  m.honors = Object.fromEntries(m.members.site.map(id => [id, { nyt: '2026-12-19', own: GOLD_MIN_REVIEWS }]));
+  return m;
+};
 const feedShow = (id, o = {}) => ({ id, t: id.toUpperCase(), st: 'open', ...o });
 const base = () => ({
   feedShows: [
@@ -270,4 +276,25 @@ test('follow people: every performer is listed; only an opening credit on a new 
   const { all, suggested } = buildFollowPeople(membership, now);
   assert.deepEqual(all, [['old-hand', 'Old Hand', 3], ['star', 'Star', 2], ['one-credit', 'One Credit', 1], ['replacement', 'Replacement', 1], ['retired', 'Retired', 4]]);
   assert.deepEqual(suggested, [['star', 'Star', 'Soon'], ['one-credit', 'One Credit', 'Fresh']]);
+});
+
+test('honors: a returning run wearing its first run\'s pick or gold is quiet; one earned now alerts; no facts waits', () => {
+  const run = facts => {
+    const input = base();
+    const before = pairsOf(buildFollowMembership(input));
+    input.feedShows.push(feedShow('back-again-2026', { cat: 'off-broadway', od: '2026-12-15', tg: ['nyt-pick'], cr: { l: 'Critical Gold', rc: 26 } }));
+    const m = buildFollowMembership(input);
+    if (facts) m.honors = buildHonorFacts(m, facts); else delete m.honors;
+    return planFollowEvents({ existingPairs: before, membership: m, now: NOW });
+  };
+  const own = n => Array.from({ length: n }, () => ({ showId: 'back-again-2026', outletId: 'x', publishDate: '2026-12-16' }));
+  const nyt = o => ({ showId: 'back-again-2026', outletId: 'nytimes', ...o });
+  const carried = { inheritedFromShowId: 'back-again-off-broadway-2025' };
+  assert.deepEqual(news(run([nyt({ publishDate: '2026-09-30', ...carried }), ...own(2)])), []);
+  assert.deepEqual(news(run([nyt({ publishDate: '2026-12-16' }), ...own(GOLD_MIN_REVIEWS)])), ['tag:critical-gold|back-again-2026', 'tag:nyt-pick|back-again-2026']);
+  // A pick with no date cannot be shown to be new.
+  assert.deepEqual(news(run([nyt({ publishDate: null })])), []);
+  const waiting = run(null);
+  assert.equal(waiting.rows.some(r => r.key.startsWith('tag:nyt') || r.key.startsWith('tag:critical')), false, 'left unrecorded, so a later run can still alert');
+  assert.match(waiting.warnings.join(), /honor facts/);
 });

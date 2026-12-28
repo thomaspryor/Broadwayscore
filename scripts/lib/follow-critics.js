@@ -75,11 +75,12 @@ function buildRecentReviews({ critics, feedShows, now = Date.now() }) {
  * @param {object} input
  * @param {Iterable<string>} input.existingPairs  `${key}|${showId}` already in follow_events
  * @param {ReturnType<typeof buildRecentReviews>} [input.reviews]  follow-membership.json `reviews`
+ * @param {Map<string,string[]>} [input.oldIds]  show id -> ids it had before a rename (show-renames.js)
  * @param {number} [input.now]  ms
  * @returns {{rows:Array<{key:string,show_id:string,label:string|null,show_title:string|null,credit:null,score:number|null,seeded:boolean}>,
  *            alerting:number, firstRun:boolean, warnings:string[]}}
  */
-function planCriticEvents({ existingPairs, reviews, now = Date.now() }) {
+function planCriticEvents({ existingPairs, reviews, oldIds = new Map(), now = Date.now() }) {
   const existing = existingPairs instanceof Set ? existingPairs : new Set(existingPairs || []);
   const firstRun = !existing.has(`site|${CRITIC_MARKER}`);
   const warnings = [];
@@ -91,7 +92,8 @@ function planCriticEvents({ existingPairs, reviews, now = Date.now() }) {
   for (const [slug, name, showId, title, date, score, isNew] of reviews) {
     const key = `critic:${slug}`;
     if (existing.has(`${key}|${showId}`)) continue;
-    const news = !firstRun && isNew === 1 && dayOf(date) >= now - ALERT_DAYS * DAY_MS;
+    const renamed = (oldIds.get(showId) || []).some(old => existing.has(`${key}|${old}`));
+    const news = !firstRun && !renamed && isNew === 1 && dayOf(date) >= now - ALERT_DAYS * DAY_MS;
     rows.push({ key, show_id: showId, label: name, show_title: title, credit: null, score, seeded: !news });
   }
   const perCritic = new Map();

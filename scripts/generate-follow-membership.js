@@ -11,6 +11,7 @@
  *   public/data/theaters/<b-|ob->*.json (generate-mobile-collections.js)
  *   public/data/people/cast-*.json      (generate-people-mobile.js)
  *   public/data/critics/c-*.json        (generate-critics-mobile.js; missing = no critic alerts, the rest still written)
+ *   data/reviews.json                  (when each honor was earned; missing = honors wait, see planFollowEvents)
  * The logic is the pure buildFollowMembership in scripts/lib/follow-membership.js.
  *
  * Output is gitignored. Optional feed: any failure warns, never fails the site build.
@@ -24,7 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { buildFollowMembership, buildFollowPeople, membershipPairs, validateMembership } = require('./lib/follow-membership');
+const { buildFollowMembership, buildHonorFacts, buildFollowPeople, membershipPairs, validateMembership } = require('./lib/follow-membership');
 const { buildRecentReviews, buildFollowCritics } = require('./lib/follow-critics');
 
 function arg(name) {
@@ -77,6 +78,11 @@ function main() {
   const critics = readCritics();
   membership.reviews = buildRecentReviews({ critics, feedShows: feed.shows || [] });
   if (membership.reviews.length === 0) console.log('::warning::[follow-membership] no recent critic reviews found; critic follows get nothing new from this build');
+  try {
+    membership.honors = buildHonorFacts(membership, readJson(path.join(ROOT, '..', '..', 'data', 'reviews.json')).reviews);
+  } catch (e) {
+    console.log(`::warning::[follow-membership] reviews.json unreadable, honors carry no dates: ${e.message.split('\n')[0]}`);
+  }
   const pairs = membershipPairs(membership).length;
   const invalid = validateMembership(membership);
   if (invalid) return warn(`set looks incomplete: ${invalid}`);

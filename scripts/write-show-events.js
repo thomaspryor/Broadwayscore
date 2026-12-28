@@ -19,6 +19,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { planShowEvents } = require('./lib/show-change-diff');
+const { loadOldShowIds } = require('./lib/show-renames');
 
 const PAGE = 1000;
 const FETCH_TIMEOUT_MS = 30_000;
@@ -86,7 +87,7 @@ async function main() {
   const db = rest(base, key);
   const shows = loadFeedShows(feedPath);
   const existing = await db.existing();
-  const plan = planShowEvents({ shows, existing });
+  const plan = planShowEvents({ shows, existing, oldIds: loadOldShowIds() });
 
   if (plan.abort) throw new Error(`refusing to write: ${plan.abort}`);
 

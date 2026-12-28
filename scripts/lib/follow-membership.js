@@ -102,6 +102,30 @@ function buildFollowMembership({ feedShows, theaters, people, generatedAt = new 
   return { v: SCHEMA_VERSION, _ts: generatedAt, labels, shows, members };
 }
 
+/** Tags a show earns from reviews. A returning run carries the first run's reviews, so it can wear one it did not just earn. */
+const HONOR_TAGS = new Set(['tag:nyt-pick', 'tag:critical-gold']);
+
+/**
+ * What decides whether an honor is news, for each show that has one: the day its New York
+ * Times review came out, and how many of its reviews are its own (not carried over from an
+ * earlier run). Degenerates came back in Dec 2026 wearing the pick from its September run.
+ *
+ * @param {object} membership  buildFollowMembership output
+ * @param {Array<{showId:string,outletId?:string,publishDate?:string|null,inheritedFromShowId?:string}>} reviews  data/reviews.json `reviews`
+ * @returns {Record<string,{nyt?:string,own:number}>}
+ */
+function buildHonorFacts(membership, reviews) {
+  const facts = {};
+  for (const key of HONOR_TAGS) for (const id of membership.members[key] || []) facts[id] = { own: 0 };
+  for (const r of reviews || []) {
+    const f = r && facts[r.showId];
+    if (!f) continue;
+    if (!r.inheritedFromShowId) f.own++;
+    if (r.outletId === 'nytimes' && r.publishDate && !(f.nyt >= r.publishDate)) f.nyt = r.publishDate;
+  }
+  return facts;
+}
+
 /** Flattens members into rows: { key, showId, credit }. */
 function membershipPairs(membership) {
   const out = [];
@@ -179,6 +203,7 @@ function validateMembership(membership, { existingSiteShows = 0 } = {}) {
  * @param {object} input
  * @param {Iterable<string>} input.existingPairs  `${key}|${showId}` already in follow_events
  * @param {object} input.membership  buildFollowMembership output
+ * @param {Map<string,string[]>} [input.oldIds]  show id -> ids it had before a rename (show-renames.js)
  * @param {number} [input.now]  ms, for the freshness window (default Date.now())
  * @returns {{rows:Array<{key:string,show_id:string,label:string|null,show_title:string|null,credit:string|null,seeded:boolean}>,
  *            alerting:number, firstRun:boolean, warnings:string[]}}
@@ -188,6 +213,10 @@ function validateMembership(membership, { existingSiteShows = 0 } = {}) {
  * - Only a fresh show is news, for every kind of follow: not opened yet, or opened under
  *   FRESH_DAYS ago. A running show with no known date is not fresh. So a pick tagged late,
  *   a venue correction, a renamed slug and a late-listed old show all stay quiet.
+ * - A pair recorded under the show's old id is not news: the show was renamed, nothing happened.
+ * - An honor must be newly earned (membership.honors, buildHonorFacts): a pick whose Times
+ *   review came out over FRESH_DAYS ago, or a gold rating resting on an earlier run's
+ *   reviews, is not news. Without the facts, honors wait for the next run, unrecorded.
  * - theater: only before opening, because the alert says "Just announced at".
  * - A tag with no marker yet is new to the app: seeded, like the first run (tagMarker).
  * - tag:new-broadway: only before opening, and only a show the site has never listed. One
@@ -199,7 +228,7 @@ function validateMembership(membership, { existingSiteShows = 0 } = {}) {
  *   than MAX_CAST_PER_FRESH_SHOW cast, or a run with more than MAX_ALERTS_PER_RUN, is
  *   recorded seeded with a warning.
  */
-function planFollowEvents({ existingPairs, membership, now = Date.now() }) {
+function planFollowEvents({ existingPairs, membership, oldIds = new Map(), now = Date.now() }) {
   const existing = existingPairs instanceof Set ? existingPairs : new Set(existingPairs || []);
   const firstRun = !existing.has(`site|${BASELINE_SHOW}`);
   const shows = membership.shows || {};
@@ -215,23 +244,33 @@ function planFollowEvents({ existingPairs, membership, now = Date.now() }) {
   const siteSeen = new Set([...existing].filter(p => p.startsWith('site|')).map(p => p.slice('site|'.length)));
   const gone = [...siteSeen].filter(id => !shows[id] && !isMarkerShow(id));
   /** The same show under a corrected year: "x-2027" now, "x-2026" gone. A revival decades on is not. */
-  const renamed = id => {
+  const yearFixes = id => {
     const [, stem, year] = /^(.*)-(\d{4})$/.exec(id) || [];
-    return !!stem && gone.some(old => { const m = /^(.*)-(\d{4})$/.exec(old); return !!m && m[1] === stem && Math.abs(m[2] - year) <= 2; });
+    return !stem ? [] : gone.filter(old => { const m = /^(.*)-(\d{4})$/.exec(old); return !!m && m[1] === stem && Math.abs(m[2] - year) <= 2; });
   };
+  /** Already recorded under an id this show had before a rename. */
+  const recordedBefore = (key, id) => [...(oldIds.get(id) || []), ...yearFixes(id)].some(old => existing.has(`${key}|${old}`));
+  const honors = membership.honors;
+  const newlyEarned = (key, id) => {
+    if (!HONOR_TAGS.has(key)) return true;
+    const f = honors?.[id];
+    return key === 'tag:nyt-pick' ? Date.parse(f?.nyt) >= cutoff : f?.own >= GOLD_MIN_REVIEWS;
+  };
+  if (!honors) warnings.push('follow-membership.json has no honor facts; new picks and gold ratings wait for the next run');
   /** Limits beyond freshness, by kind of follow. */
   const allowed = (key, showId, show) => {
     if (key.startsWith('tag:') && !tagStarted(key)) return false;
     if (key.startsWith('theater:')) return PRE_OPENING.has(show.st);
-    if (key === 'tag:new-broadway') return PRE_OPENING.has(show.st) && !siteSeen.has(showId) && !renamed(showId);
+    if (key === 'tag:new-broadway') return PRE_OPENING.has(show.st) && !siteSeen.has(showId) && !recordedBefore('site', showId);
     return true;
   };
 
   const rows = [];
   for (const { key, showId, credit } of membershipPairs(membership)) {
     if (existing.has(`${key}|${showId}`)) continue;
+    if (!honors && !firstRun && HONOR_TAGS.has(key)) continue;
     const show = shows[showId];
-    const news = !firstRun && key !== 'site' && !!show && fresh(show) && allowed(key, showId, show);
+    const news = !firstRun && key !== 'site' && !!show && fresh(show) && allowed(key, showId, show) && !recordedBefore(key, showId) && newlyEarned(key, showId);
     rows.push({
       key,
       show_id: showId,
@@ -333,6 +372,7 @@ module.exports = {
   isFollowKey,
   validateMembership,
   buildFollowMembership,
+  buildHonorFacts,
   buildFollowPeople,
   membershipPairs,
   planFollowEvents,
