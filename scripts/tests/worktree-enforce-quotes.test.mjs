@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
-import { mkdtempSync, mkdirSync, copyFileSync, realpathSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, realpathSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,3 +82,138 @@ for (const [name, cmd, want] of CASES) {
 test('Edit in another repo without the hook', () => assert.equal(run(join(other, 'scripts', 'x.js'), 'Edit'), 0));
 test('Edit in the main checkout', () => assert.equal(run(join(repo, 'scripts', 'x.js'), 'Edit'), 2));
 
+
+test('protected Git removals and both sides of a move use the shared checkout rule', () => {
+  for (const command of [
+    'git rm scripts/x.js',
+    'git\trm\tscripts/x.js',
+    'git   mv   scripts/x.js   data/x.js',
+    'cd scripts && git rm x.js',
+    'cd scripts && git -C .. mv data/x.js scripts/y.js',
+    'git rm --cached -rf -- scripts',
+    'git rm -- "scripts/with two words.js"',
+    "git rm README.md 'src/with spaces.ts'",
+    'git rm -fq --ignore-unmatch --sparse ./supabase/x.sql',
+    'git rm -r .github/workflows',
+    'git rm -- scripts/-name.js',
+    'git mv -fk scripts/x.js README.md',
+    'git mv README.md scripts/x.js',
+    'git mv README.md scripts/',
+    'git mv data/CLAUDE.md .',
+    'git mv data/a.md data/package.json .',
+    'git -C scripts rm x.js',
+    'cd "' + wt + '" && git -C "' + repo + '" rm scripts/x.js',
+    'cd scripts && git -C .. rm scripts/x.js',
+    'cd "' + wt + '" && git rm "' + repo + '/scripts/x.js"',
+    'git rm --dry-run scripts/x.js && echo yes > scripts/check.js',
+  ]) assert.equal(run(command), 2, command);
+});
+
+test('protected Git check leaves worktrees, dry runs, prose and unknown contexts alone', () => {
+  for (const command of [
+    'git rm --dry-run scripts/x.js',
+    'git rm -rnf scripts/x.js',
+    'git mv -vn README.md scripts/x.js',
+    'git rm -- README.md',
+    'git mv data/a.json data/b.json',
+    'git -C "' + wt + '" rm scripts/x.js',
+    'cd "' + wt + '" && git rm scripts/x.js',
+    'cd scripts && git -C "' + wt + '" rm scripts/x.js',
+    'cd "' + other + '" && git rm scripts/x.js',
+    'git -C missing rm scripts/x.js',
+    'git -C',
+    'git -C rm scripts/x.js',
+    'cd missing && git mv scripts/x.js data/x.js',
+    'echo "git rm scripts/x.js"',
+    "cat <<'EOF'\ngit rm scripts/x.js\nEOF",
+    'git rm "scripts/broken.js',
+    'git rm --unknown scripts/x.js',
+    'git mv scripts/only-source',
+    'git rm "$VAR/scripts/x.js"',
+  ]) assert.equal(run(command), 0, command);
+});
+
+test('protected Git target reader preserves literal operands without running commands', () => {
+  const helper = join(dirname(HOOK), '..', '..', 'scripts', 'lib', 'worktree-git-targets.mjs');
+  const paths = input => {
+    const result = spawnSyncStdinFile(process.execPath, [helper], { input, cwd: repo, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout ? result.stdout.trimEnd().split('\n') : [];
+  };
+  assert.deepEqual(paths('git rm -fq --cached "scripts/two words" -r -- -file.js'), [
+    join(repo, 'scripts', 'two words'), join(repo, '-file.js'),
+  ]);
+  assert.deepEqual(paths("git mv -fk --verbose 'data/one two' data/other ."), [
+    join(repo, 'data/one two'), join(repo, 'data/other'), repo, join(repo, 'one two'), join(repo, 'other'),
+  ]);
+  assert.deepEqual(paths('cd "' + wt + '" && git -C scripts rm -- --dry-run'),
+    [join(wt, 'scripts', '--dry-run')]);
+  for (const cmd of [
+    'git rm -qn scripts/file', 'git mv --dry-run src/a scripts/b',
+    'git rm --pathspec-from-file scripts/file', 'git rm --pathspec-from-file=scripts/file',
+    'git rm ":(top)scripts/file"', 'git rm "scripts/file', 'git rm scripts/*',
+    'git rm $DIR/a', 'git rm scripts/a; false', 'git rm scripts/a && false',
+    'git rm scripts/a\nfalse', 'git rm scripts/a | cat', 'git rm scripts/a >scripts/file',
+    'git rm ' + 'a'.repeat(131073),
+  ]) assert.deepEqual(paths(cmd), [], cmd.slice(0, 80));
+});
+
+test('protected Git directory operations check ancestors only when removing or moving them', () => {
+  mkdirSync(join(repo, '.github', 'workflows'), { recursive: true });
+  for (const name of ['scripts', 'src', 'supabase', '.github/workflows']) {
+    for (const cmd of ['rm ' + name, 'rm -r ' + name, 'mv ' + name + ' old']) {
+      assert.equal(run('git ' + cmd), 2, cmd);
+      assert.equal(run('git -C "' + wt + '" ' + cmd), 0, cmd);
+    }
+  }
+  for (const cmd of [
+    'git rm -r .',
+    'git rm --cached -r .',
+    'git rm -r -- .github',
+    'git -C .github rm -r .',
+    'git mv .github old',
+    'cd "' + wt + '" && git -C "' + repo + '" rm -r .',
+  ]) assert.equal(run(cmd), 2, cmd);
+  for (const cmd of [
+    'git rm -rn .',
+    'git mv -n .github old',
+    'git mv docs/a.md .',
+    'git mv docs/a.md .github',
+    'git -C "' + other + '" rm scripts/x.js',
+    'git -C "' + wt + '" rm -r .',
+    'cd "' + wt + '" && git rm -r .github',
+  ]) assert.equal(run(cmd), 0, cmd);
+});
+
+test('protected Git moves keep sources even when the destination is a symlink', () => {
+  symlinkSync('.', join(repo, 'to-root'));
+  symlinkSync('scripts', join(repo, 'to-scripts'));
+  symlinkSync('loop', join(repo, 'loop'));
+  symlinkSync('missing', join(repo, 'dangling'));
+  for (const dest of ['loop', 'dangling', 'to-root', 'loop/', 'dangling/']) {
+    assert.equal(run('git mv -f scripts/x.js ' + dest), 2, dest);
+  }
+  // Git replaces the final symlink itself. It follows a link supplied to -C.
+  assert.equal(run('git mv -f data/CLAUDE.md to-root'), 0);
+  assert.equal(run('git -C to-root mv data/CLAUDE.md .'), 2);
+  assert.equal(run('git -C loop rm scripts/x.js'), 0);
+  assert.equal(run('git mv -f docs/x.js to-scripts'), 0);
+  // A trailing separator survives Git's lexical normalization. With a slash
+  // the same link is a destination directory, so check the resulting path.
+  for (const end of ['/', '/.', '/scripts/..', '/missing/..', '//']) {
+    assert.equal(run('git mv -f docs/CLAUDE.md to-root' + end), 2, end);
+    assert.equal(run('git mv -f docs/x.js to-scripts' + end), 2, end);
+    assert.equal(run('git mv -fn docs/x.js to-scripts' + end), 0, end);
+  }
+});
+
+test('protected Git -C follows links before dot-dot, while shell cd is logical', () => {
+  symlinkSync(join(wt, 'scripts'), join(repo, 'to-branch'));
+  symlinkSync(join(repo, 'scripts'), join(wt, 'to-main'));
+  for (const op of ['rm scripts/x.js', 'mv scripts/x.js docs/x.js']) {
+    assert.equal(run('git -C to-branch/.. ' + op), 0, op);
+    assert.equal(run('cd to-branch/.. && git ' + op), 2, op);
+    assert.equal(run('cd "' + wt + '" && git -C to-main/.. ' + op), 2, op);
+    assert.equal(run('cd "' + wt + '/to-main/.." && git ' + op), 0, op);
+  }
+});

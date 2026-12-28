@@ -453,21 +453,26 @@ if [ -n "$RT_SID" ] && [ -d "$RT_DIR/.git" ]; then
   ) || true
 fi
 
-# Stalled-merge detection (main repo). Added 2026-05-24 after a prior session
-# aborted mid-merge and left cloud-memory/MEMORY.md in UU state with no MERGE_HEAD.
-# Subsequent sessions inherited the conflict indefinitely; nothing surfaced it.
-# `git ls-files -u` lists index entries with stage >0 (unmerged). Combined with
-# absence of MERGE_HEAD/REBASE_HEAD/CHERRY_PICK_HEAD = stalled state from a
-# crashed/aborted merge. Active merges (MERGE_HEAD present) are intentional and
-# skipped — those are the assistant's responsibility to finish.
-if [ -n "$REPO_ROOT" ] && [ -d "$REPO_ROOT/.git" ]; then
+# An abandoned merge leaves unmerged index entries but no active marker.
+# In a linked checkout .git is a pointer, and each worktree has its own markers.
+CHECKOUT_GIT_DIR=""
+if [ -n "$REPO_ROOT" ]; then
+  CHECKOUT_GIT_DIR=$(git -C "$REPO_ROOT" rev-parse --absolute-git-dir 2>/dev/null) ||
+    CHECKOUT_GIT_DIR=$(git -C "$REPO_ROOT" rev-parse --git-dir 2>/dev/null) || CHECKOUT_GIT_DIR=""
+  case "$CHECKOUT_GIT_DIR" in *$'\n'*|*$'\r'*) CHECKOUT_GIT_DIR="" ;; /*) ;; *) CHECKOUT_GIT_DIR="" ;; esac
+  if [ ! -d "$CHECKOUT_GIT_DIR" ]; then
+    CHECKOUT_GIT_DIR=""
+    [ ! -d "$REPO_ROOT/.git" ] || CHECKOUT_GIT_DIR="$REPO_ROOT/.git"
+  fi
+fi
+if [ -n "$CHECKOUT_GIT_DIR" ]; then
   UNMERGED_COUNT=$(cd "$REPO_ROOT" && git ls-files -u 2>/dev/null | wc -l | tr -d ' ')
   if [ "${UNMERGED_COUNT:-0}" -gt 0 ]; then
     HAS_ACTIVE_OP=no
     for f in MERGE_HEAD REBASE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
-      [ -e "$REPO_ROOT/.git/$f" ] && HAS_ACTIVE_OP=yes && break
+      [ -e "$CHECKOUT_GIT_DIR/$f" ] && HAS_ACTIVE_OP=yes && break
     done
-    [ -d "$REPO_ROOT/.git/rebase-merge" ] || [ -d "$REPO_ROOT/.git/rebase-apply" ] && HAS_ACTIVE_OP=yes
+    [ -d "$CHECKOUT_GIT_DIR/rebase-merge" ] || [ -d "$CHECKOUT_GIT_DIR/rebase-apply" ] && HAS_ACTIVE_OP=yes
     if [ "$HAS_ACTIVE_OP" = "no" ]; then
       UNMERGED_FILES=$(cd "$REPO_ROOT" && git ls-files -u 2>/dev/null | awk '{print $4}' | sort -u | head -5 | sed 's/^/     /')
       echo ""
@@ -491,16 +496,8 @@ fi
 # Stale in-progress-operation-marker detection on the SHARED MAIN worktree
 # (BRO-142, recurrence of #916/#1279/#1445; generalized from MERGE_HEAD-only
 # to REBASE_HEAD/CHERRY_PICK_HEAD/REVERT_HEAD by task #1558 after a second,
-# independent incident — task #946, 2026-08-03 — showed the same class of bug
-# via a stuck interactive rebase instead of a MERGE_HEAD file). The block
-# above only fires when THIS session's own REPO_ROOT/.git is a directory —
-# true for the main checkout, but false for every worktree-launched session
-# (a linked worktree's .git is a FILE), which is most sessions on this
-# project per CLAUDE.md's worktree-first rule. That left the shared main
-# worktree's own marker state invisible to exactly the sessions most likely
-# to hit it via push-with-retry.sh/merge-worktree-to-main.sh. Resolve the
-# main worktree explicitly via `git worktree list` so this fires regardless
-# of which worktree the current session is in.
+# independent incident). Separately inspect shared main even when this
+# session is in a linked checkout with its own clean index and no markers.
 # Read-only: warns only, never mutates — see detect-stale-merge-head.sh's
 # header for why auto-recovery was deliberately rejected for v1.
 if [ -n "$REPO_ROOT" ]; then
@@ -564,7 +561,7 @@ fi
 # until found by chance (see Broadwayscore commit 91be6c72fdd). Same bug family
 # as the conflict-marker check above. Fires on startup/resume only; cheap
 # (`git stash list` is local, no network).
-if { [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } && [ -n "$REPO_ROOT" ] && [ -d "$REPO_ROOT/.git" ]; then
+if { [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } && [ -n "$CHECKOUT_GIT_DIR" ]; then
   STASH_COUNT=$(git -C "$REPO_ROOT" stash list 2>/dev/null | wc -l | tr -d ' ')
   if [ "${STASH_COUNT:-0}" -gt 10 ]; then
     echo ""

@@ -959,3 +959,57 @@ test('BRO-7789 session-start.sh: the sync timeout path also gets the compact no-
   const src = fs.readFileSync(path.join(REPO_ROOT, '.claude', 'hooks', 'session-start.sh'), 'utf8');
   assert.match(src, /lib\.trySyncCodeCheckout\(\{ repoDir, behind: r\.behind, ahead: r\.ahead, startBackground: bg \}\)/);
 });
+
+test('linked checkout warns about an abandoned conflict only in its own index', () => withTrio(({ root, cloneDir }) => {
+  const linked = path.join(root, 'linked checkout');
+  git(cloneDir, ['worktree', 'add', '-q', '--detach', linked, 'HEAD']);
+  const admin = git(linked, ['rev-parse', '--absolute-git-dir']);
+  const main = git(cloneDir, ['rev-parse', '--absolute-git-dir']);
+  assert.notEqual(admin, main);
+  const warn = cwd => runHook(cwd, 'resume', { CODE_SYNC_DISABLED: '1' }).includes('STALLED MERGE STATE');
+  assert.equal(warn(linked), false);
+  const id = git(linked, ['rev-parse', 'HEAD:a.txt']);
+  const stageConflict = cwd => execFileSyncStdinFile('git', ['update-index', '--index-info'], {
+    cwd,
+    input: '0 ' + '0'.repeat(id.length) + '\ta.txt\n' +
+      [1, 2, 3].map(stage => '100644 ' + id + ' ' + stage + '\ta.txt\n').join(''),
+  });
+  stageConflict(linked);
+  const conflicts = git(linked, ['ls-files', '-u']);
+  assert.equal(conflicts.split('\n').length, 3);
+  // An operation in the shared checkout must not hide a stale conflict here.
+  const head = git(linked, ['rev-parse', 'HEAD']) + '\n';
+  fs.writeFileSync(path.join(main, 'MERGE_HEAD'), head);
+  assert.equal(warn(linked), true);
+  assert.equal(warn(cloneDir), false);
+  // If this one Git query is unavailable, do not read another checkout's state.
+  const shim = path.join(root, 'bin');
+  fs.mkdirSync(shim);
+  fs.writeFileSync(path.join(shim, 'git'), [
+    '#!/bin/sh',
+    'case "$*" in *--absolute-git-dir*) exit 1;; esac',
+    'case "$ALL_FAIL:$*" in 1:*--git-dir*) exit 1;; esac',
+    'PATH="$REAL_PATH" exec git "$@"',
+  ].join('\n'), { mode: 0o700 });
+  const env = { CODE_SYNC_DISABLED: '1', REAL_PATH: process.env.PATH, PATH: shim + ':' + process.env.PATH };
+  assert.match(runHook(linked, 'resume', env), /STALLED MERGE STATE/);
+
+  for (const name of ['MERGE_HEAD', 'REBASE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply']) {
+    const marker = path.join(admin, name);
+    if (name.startsWith('rebase-')) fs.mkdirSync(marker);
+    else fs.writeFileSync(marker, head);
+    assert.equal(warn(linked), false, name);
+    if (name.startsWith('rebase-')) fs.rmdirSync(marker);
+    else fs.unlinkSync(marker);
+  }
+  assert.equal(warn(linked), true);
+  assert.equal(git(linked, ['ls-files', '-u']), conflicts);
+  assert.equal(fs.readFileSync(path.join(linked, 'a.txt'), 'utf8'), '1');
+  assert.equal(fs.readFileSync(path.join(main, 'MERGE_HEAD'), 'utf8'), head);
+  fs.unlinkSync(path.join(main, 'MERGE_HEAD'));
+  stageConflict(cloneDir);
+  const unavailable = { ...env, ALL_FAIL: '1' };
+  assert.match(runHook(cloneDir, 'resume', unavailable), /STALLED MERGE STATE/);
+  assert.doesNotMatch(runHook(linked, 'resume', unavailable), /STALLED MERGE STATE/);
+  assert.equal(git(linked, ['ls-files', '-u']), conflicts);
+}));

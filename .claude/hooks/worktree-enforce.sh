@@ -73,7 +73,7 @@ tool_name=$(printf '%s' "$input" | jq -r '.tool_name // empty' 2>/dev/null)
 # under CLAUDE.md §1's scope list.
 is_in_scope() {
   case "$1" in
-    src/*|scripts/*|.github/workflows/*|supabase/*) return 0 ;;
+    src|src/*|scripts|scripts/*|.github/workflows|.github/workflows/*|supabase|supabase/*) return 0 ;;
     next.config.js|next.config.ts|next.config.mjs|tsconfig.json|package.json|package-lock.json|CLAUDE.md) return 0 ;;
     *) return 1 ;;
   esac
@@ -149,14 +149,8 @@ case "$tool_name" in
     resolve_and_check "$file_path"
     ;;
   Bash)
-    # Mirrors the local-CLI master's Bash coverage (added 2026-04-12 after
-    # incident #2: a session's protected-path edit was made via a redirect,
-    # not Edit/Write, and slipped through). Only flags a redirect/cp/mv/sed -i
-    # whose TARGET resolves (via resolve_and_check) to an in-scope path
-    # outside a worktree -- read-only commands (grep/cat/ls) and paths that
-    # only appear inside string args (e.g. `notion-brain.js --notes "..."`)
-    # are not matched because we require an adjacent redirect/cp/mv/sed -i
-    # operator immediately before the path token.
+    # Scan write targets, not incidental mentions in prose. Direct git rm/mv
+    # need both sides checked, including moves out of a protected directory.
     command=$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)
     [ -z "$command" ] && exit 0
     # Extract candidate target paths. Two shapes, deliberately kept separate:
@@ -190,6 +184,11 @@ case "$tool_name" in
       {
         printf '%s' "$scan" | grep -oE '(^|[[:space:]])(>>?|tee)[[:space:]]+[^[:space:];&|]+' | awk '{print $NF}'
         printf '%s' "$scan" | grep -oE '(^|[;&|]|&&|\|\|)[[:space:]]*(cp|mv|sed[[:space:]]+-i[a-zA-Z0-9]*)[[:space:]]+[^;&|]+' | awk '{print $NF}'
+        case "$command" in
+          *git[[:blank:]]*rm[[:blank:]]*|*git[[:blank:]]*mv[[:blank:]]*)
+            reader="$(dirname -- "${BASH_SOURCE[0]}")/../../scripts/lib/worktree-git-targets.mjs"
+            printf '%s' "$command" | node "$reader" 2>/dev/null || echo 'Git move/removal check unavailable.' >&2 ;;
+        esac
       }
     )
     [ -z "$targets" ] && exit 0
