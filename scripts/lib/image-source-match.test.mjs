@@ -490,3 +490,17 @@ test('a stock-photo agency picture is refused for every show, on every route', (
   assert.equal(clearStockPhotos([remote], {}).length, 1);
   assert.equal(remote.images.poster, null);
 });
+
+// BRO-10153 (reader feedback #1259): real rows. The poster was rejected and cleared; the thumbnail copied from it
+// stayed on the page with no recorded source, so the audit could not see it.
+test('findRejectedSourcesInUse lists an unrecorded thumbnail left behind by a rejected poster', () => {
+  const batb = { id: 'beauty-and-the-beast-1994', status: 'closed', closingDate: '2007-07-29', rejectedImageUrls: [TT('poster-image')],
+    images: { hero: null, poster: null, thumbnail: '/images/shows/beauty-and-the-beast-1994/thumbnail.webp' } };
+  const rows = findRejectedSourcesInUse([batb], { [batb.id]: { hero: TT('header-image') } });
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].why, /no recorded source/);
+  // Looked at and recorded by hand, or nothing ever rejected, or its own poster is still up: not flagged.
+  assert.deepEqual(findRejectedSourcesInUse([batb], { [batb.id]: { thumbnail: 'manual:checked' } }), []);
+  assert.deepEqual(findRejectedSourcesInUse([{ ...batb, rejectedImageUrls: [] }], {}), []);
+  assert.deepEqual(findRejectedSourcesInUse([{ ...batb, images: { ...batb.images, poster: '/images/shows/beauty-and-the-beast-1994/poster.jpg' } }], {}), []);
+});

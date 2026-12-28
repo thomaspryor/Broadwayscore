@@ -1,4 +1,3 @@
-// LIVE-DATA-LANE: reads data/audit/dispatch-ledger.jsonl (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // classifyTrapped contract (archiver deadlock recovery). Per CLAUDE.md §15 this
 // require()s the real predicate rather than restating it, so a change to the
 // production classification fails here.
@@ -76,14 +75,17 @@ test('dispatchedTaskIds: returns null (not an empty Set) when the ledger is unre
   assert.equal(dispatchedTaskIds('/nonexistent/repo/root/for/this/test'), null);
 });
 
-test('dispatchedTaskIds: a real ledger yields a non-empty Set of string ids', () => {
+test('dispatchedTaskIds: a present ledger yields its started ids as strings', () => {
   // Guards the other direction: a null-vs-Set mixup that always refused would
-  // be just as broken as one that always answered zero.
-  const ids = dispatchedTaskIds(path.join(import.meta.dirname, '..', '..'));
-  if (ids === null) return; // running in a worktree — the refusal path is covered above
-  assert.ok(ids instanceof Set);
-  assert.ok(ids.size > 0, 'a present ledger must produce at least one launched id');
-  for (const id of ids) { assert.equal(typeof id, 'string'); break; }
+  // be just as broken as one that always answered zero. Own fixture: reading the
+  // repo's ledger went red when a test beside it left a start-less one there (BRO-10153).
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-ledger-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'data', 'audit'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'data', 'audit', 'dispatch-ledger.jsonl'),
+      '{"event":"launch","taskId":1355}\nnot json\n{"event":"job-done","taskId":"77"}\n{"event":"skipped","taskId":"9"}\n');
+    assert.deepEqual([...dispatchedTaskIds(dir)], ['1355', '77']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 const EXEC_NOW = Date.parse('2026-08-14T12:00:00.000Z');

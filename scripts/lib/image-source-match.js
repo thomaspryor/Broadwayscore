@@ -340,11 +340,27 @@ function missingFileRedownload(show, format, localPath, sources, showsById) {
 }
 
 /**
+ * BRO-10153 (reader feedback #1259): the fetcher used to copy a row's poster to
+ * its thumbnail without recording where the copy came from. When a cleanup then
+ * rejected and cleared the poster, the copy stayed on the page and no source
+ * check could see it: Beauty and the Beast (1994) showed a 2025 Players Theatre
+ * show's poster, Show Boat (1994) a 2020s revival's. A looked-at, right file is
+ * recorded as "manual:<note>" and is not flagged. Returns a reason or null.
+ */
+function orphanedThumbnailReason(show, format, p) {
+  if (format !== 'thumbnail' || imagePathOwner(p) !== show.id || (show.images && show.images.poster)) return null;
+  if (!Array.isArray(show.rejectedImageUrls) || show.rejectedImageUrls.length === 0) return null;
+  return 'thumbnail with no recorded source left after this row\'s poster was rejected';
+}
+
+/**
  * Local image fields in use whose recorded source is in the row's
  * rejectedImageUrls: either the art is still the rejected production, or a
  * hand fix replaced the file without updating image-sources.json. Both need a
  * person (BRO-4901). Also fields whose recorded source is TodayTix catalogue
- * art that cannot be this row's (wrongEraTodayTixReason, BRO-7846).
+ * art that cannot be this row's (wrongEraTodayTixReason, BRO-7846), and a
+ * thumbnail nobody recorded a source for on a row whose poster was rejected
+ * (orphanedThumbnailReason, BRO-10153).
  * Returns [{ id, format, path, source, why }].
  */
 function findRejectedSourcesInUse(shows, sources) {
@@ -356,7 +372,11 @@ function findRejectedSourcesInUse(shows, sources) {
       const p = show.images[format];
       if (!imagePathOwner(p)) continue;
       const source = recordedSourceFor(show, format, sources);
-      if (!source) continue;
+      if (!source) {
+        const orphan = orphanedThumbnailReason(show, format, p);
+        if (orphan) out.push({ id: show.id, format, path: p, source: 'no recorded source', why: orphan });
+        continue;
+      }
       // A row can serve another row's file (a tour borrowing its parent's
       // hero). Judge the art by the row that owns the file too: the borrower
       // may be a recent tour, but the art is still the 2007 row's wrong
@@ -499,6 +519,7 @@ module.exports = {
   recordedSourceFor,
   keepExistingImage,
   findRejectedSourcesInUse,
+  orphanedThumbnailReason,
   fileSourceUrls,
   recordFileSources,
 };

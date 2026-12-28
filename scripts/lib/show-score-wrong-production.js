@@ -12,7 +12,7 @@ const { removeSourceWithTombstone } = require('./reconcile-audience-buzz');
 const { calculateCombinedScore, getDesignation } = require('./audience-weighting');
 const { recordProductionMismatch } = require('./show-score-url-map');
 const { normalizeCacheValue } = require('./cache-collision');
-const { checkShowScoreProduction, extractPageDates, exemptionFor } = require('./show-score-production-window');
+const { checkShowScoreProduction, checkPageProductionWindow, extractPageDates, exemptionFor } = require('./show-score-production-window');
 
 /**
  * Every mapped show whose Show Score page is another production's.
@@ -37,11 +37,12 @@ function findWrongProductionMappings({ urlMap, showScoreData, showsById, readArc
     }
     let dates = ((entries[showId] && entries[showId].criticReviews) || []).map((r) => r.date).filter(Boolean);
     let evidence = 'show-score.json critic dates';
+    let check = null;
     if (dates.length < 3 && readArchive) {
       const html = readArchive(showId);
-      if (html) { dates = extractPageDates(html); evidence = 'archived page dates'; }
+      if (html) { dates = extractPageDates(html); evidence = 'archived page dates'; check = checkPageProductionWindow(html, show, url); }
     }
-    const check = checkShowScoreProduction(dates, show, url);
+    if (!check) check = checkShowScoreProduction(dates, show, url);
     if (!check.ok) hits.push({ showId, url, reason: check.reason, evidence });
   }
   // show-score.json entries with no mapping (an old mapping since dropped):
