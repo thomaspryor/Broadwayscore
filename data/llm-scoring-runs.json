@@ -10213,5 +10213,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-26T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-28T21:03:28.406Z",
+    "completedAt": "2026-12-28T23:04:44.563Z",
+    "totalReviews": 102530,
+    "processed": 1,
+    "skipped": 101794,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 5966,
+      "output": 332,
+      "cacheRead": 3807,
+      "cacheWrite": 0,
+      "total": 15087
+    },
+    "costUsd": 0.010847500000000001,
+    "runId": "52383912575",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "forever-tango-2013",
+        "outletId": "nydailynews",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-26T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-28T23:05:10.356Z",
+    "completedAt": "2026-12-28T23:09:38.955Z",
+    "totalReviews": 120,
+    "processed": 120,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 325519,
+      "output": 27799,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 353318
+    },
+    "costUsd": 0.3031814,
+    "runId": "52383912575",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-26T00:00:00.000Z"
   }
 ]
