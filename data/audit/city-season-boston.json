@@ -1,9 +1,9 @@
 {
  "city": "boston",
- "today": "2026-12-24",
+ "today": "2026-12-28",
  "read": {
-  "bww": 15,
-  "pages": 16
+  "bww": 14,
+  "pages": 17
  },
  "pageStats": [
   {
@@ -57,8 +57,8 @@
   {
    "theatre": "Merrimack Repertory Theatre",
    "url": "https://mrt.org/",
-   "read": 3,
-   "kept": 3
+   "read": 4,
+   "kept": 4
   },
   {
    "theatre": "Actors' Shakespeare Project",
@@ -98,7 +98,19 @@
    "kept": 0
   }
  ],
- "added": [],
+ "added": [
+  {
+   "id": "long-shot-regional-2027",
+   "title": "Long Shot",
+   "theatre": "Merrimack Repertory Theatre",
+   "venue": "Merrimack Repertory Theatre, Lowell, MA",
+   "start": "2027-04-07",
+   "end": "2027-04-25",
+   "sources": [
+    "theatre-season-page"
+   ]
+  }
+ ],
  "existing": [
   "Disney's Finding Nemo:a 60-minute Family M (disneys-finding-nemo-a-60-minute-family-m-regional-2026)",
   "Mexodus (mexodus-regional-2026)",
@@ -125,6 +137,9 @@
   "Working (working-regional-2027)"
  ],
  "skipped": [],
+ "noArt": [
+  "Long Shot: no real image, added without art"
+ ],
  "log": [
   "Huntington Theatre Company: 2 read, 2 kept",
   "American Repertory Theater: 1 read, 1 kept",
@@ -134,7 +149,7 @@
   "ArtsEmerson: 3 read, 0 kept",
   "Greater Boston Stage Company: 1 read, 1 kept",
   "North Shore Music Theatre: 0 read, 0 kept",
-  "Merrimack Repertory Theatre: 3 read, 3 kept",
+  "Merrimack Repertory Theatre: 4 read, 4 kept",
   "page too short: Actors' Shakespeare Project https://actorsshakespeareproject.org/",
   "Commonwealth Shakespeare Company: 0 read, 0 kept",
   "Company One Theatre: 1 read, 1 kept",

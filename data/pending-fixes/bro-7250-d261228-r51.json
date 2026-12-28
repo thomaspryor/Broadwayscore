@@ -1,0 +1,100 @@
+{
+  "issueNumber": "bro-7250-d261228-r51",
+  "planId": "117a946c-01cf-41a6-869d-9b2b46d40337",
+  "status": "pending",
+  "createdAt": "2026-12-28T21:20:31.176Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 3 local productions from theatre season pages",
+    "steps": [
+      "add las-bestias-danzan-regional-2027",
+      "add long-shot-regional-2027",
+      "add jobphobia-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add las-bestias-danzan-regional-2027",
+        "show": {
+          "id": "las-bestias-danzan-regional-2027",
+          "title": "Las Bestias Danzan",
+          "slug": "las-bestias-danzan-regional-2027",
+          "venue": "La Jolla Playhouse, La Jolla, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-06",
+          "openingDateSource": "production page \".org/wow/) LAS BESTIAS DANZAN FEB 6 – 7, 2027 | BALBOA\" (https://lajollaplayhouse.org/wow/las-bestias-danzan/)",
+          "closingDate": "2027-02-07",
+          "closingDateSource": "production page \".org/wow/) LAS BESTIAS DANZAN FEB 6 – 7, 2027 | BALBOA\" (https://lajollaplayhouse.org/wow/las-bestias-danzan/)",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-12-28",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/wow/las-bestias-danzan/"
+          ],
+          "images": {
+            "poster": "/images/shows/las-bestias-danzan-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/las-bestias-danzan-regional-2027/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add long-shot-regional-2027",
+        "show": {
+          "id": "long-shot-regional-2027",
+          "title": "Long Shot",
+          "slug": "long-shot-regional-2027",
+          "venue": "Merrimack Repertory Theatre, Lowell, MA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-04-07",
+          "openingDateSource": "production page \"26-27-season/) &gt; Long Shot April 7, 2027 – April 25, 2027 By James\" (https://mrt.org/show/long-shot/)",
+          "closingDate": "2027-04-25",
+          "closingDateSource": "production page \"26-27-season/) &gt; Long Shot April 7, 2027 – April 25, 2027 By James\" (https://mrt.org/show/long-shot/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-28",
+          "evidenceUrls": [
+            "https://mrt.org/show/long-shot/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add jobphobia-regional-2027",
+        "show": {
+          "id": "jobphobia-regional-2027",
+          "title": "JobPhobia",
+          "slug": "jobphobia-regional-2027",
+          "venue": "The Marsh, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-15",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-03-29",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-28",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/JobPhobia"
+          ]
+        }
+      }
+    ]
+  }
+}
