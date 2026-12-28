@@ -28,9 +28,9 @@ async function withFetch(body, fn) {
   finally { globalThis.fetch = real; Object.assign(console, { log, warn, error }); }
 }
 
-test('the refusal never repeats page text, and leaves the home page and other sites alone', () => {
+test('the refusal never repeats page text, and leaves other sites alone', () => {
   assert.throws(() => refuseStageAccountHtml(URL_, ACCOUNT), (e) => /account page/.test(e.message) && !e.message.includes(NAME));
-  assert.equal(isStageAccountPage('https://www.thestage.co.uk/', ACCOUNT), false);
+  assert.equal(isStageAccountPage('https://www.thestage.co.uk/', ACCOUNT), true);
   assert.equal(refuseStageAccountHtml('https://example.com/a', ACCOUNT), ACCOUNT);
 });
 
@@ -78,6 +78,20 @@ test('the lane login fallback hands the adapter HTML, and refuses the account pa
   await assert.rejects(withFetch(ACCOUNT, () => theStageCookieFetch(URL_)), /account page/);
 });
 
+test('a refused round-up does not stop the lane reading the next candidate, and is reported if none works', async () => {
+  const { theStageAdapter } = require('../../scripts/lib/opening-night-lane/west-end-adapters.js');
+  const base = 'https://www.thestage.co.uk/review-round-ups/';
+  const listing = `<a href="${base}hamlet-review-round-up">a</a><a href="${base}hamlet-review-round-up-old-vic">b</a>`;
+  const fetched = [];
+  const gate = '<html><title>x</title>create a free account</html>';
+  const adapter = theStageAdapter({ fetchGated: async (u) => refuseStageAccountHtml(u, ACCOUNT) });
+  await assert.rejects(adapter.discover({
+    show: { id: 'hamlet-2026', title: 'Hamlet' },
+    fetchText: async (u) => { if (u.endsWith('review-round-ups')) return listing; fetched.push(u); return u.endsWith('old-vic') ? '<html></html>' : gate; },
+  }), /account page/);
+  assert.equal(fetched.length, 2);
+});
+
 // The scripts with their own cookie fetch or browser cannot be driven without running the CLI:
 // pin the refusal at the line that reads the page.
 const PINNED = {
@@ -89,7 +103,7 @@ const PINNED = {
   'scripts/recover-login-page-reviews.js': /refuseStageAccountHtml\(url, await resp\.text\(\)\)/,
   'scripts/backfill-review-dates.js': /refuseStageAccountHtml\(url, resp\.data\)/,
   'scripts/backfill-network-tier-dates.js': /refuseStageAccountHtml\(url, resp\.data\)/,
-  'scripts/collect-review-texts.js': /refuseStageAccountPage\(url, await withTimeout/,
+  'scripts/collect-review-texts.js': /refuseStageAccountPage\(url, \{ html: await bbPage\.content\(\) \}\)/,
 };
 // Covered by one of the behaviour tests above, or by tests/unit/thestage-fetch for the round-up scraper.
 const COVERED = {

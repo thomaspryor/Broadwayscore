@@ -196,11 +196,12 @@ function theStageAdapter({ fetchGated = theStageCookieFetch } = {}) {
           if (urls.length) break;
         }
       }
+      let refused = null; // BRO-10119: a refused login fetch must not stop the next candidate
       for (const url of urls.slice(0, 2)) {
         let html = await fetchText(url);
         let rows = extractReviews(html, show.id);
         if (!rows.length && ts.classifyRoundupPage(html, 0) === 'gated' && fetchGated) {
-          const behindLogin = await fetchGated(url);
+          const behindLogin = await fetchGated(url).catch((e) => { refused = e; return null; });
           if (behindLogin) { html = behindLogin; rows = extractReviews(html, show.id); }
         }
         if (!datedNear(html, show)) continue;
@@ -209,6 +210,7 @@ function theStageAdapter({ fetchGated = theStageCookieFetch } = {}) {
         if (state === 'challenge') throw new Error(`thestage-roundup: ${url} served a bot challenge`);
         return requireKnownOutletRows(rowCandidates(rows, url, 'theStageExcerpt'), url, 'thestage-roundup');
       }
+      if (refused) throw refused;
       return [];
     },
   };

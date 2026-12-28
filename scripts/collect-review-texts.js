@@ -2495,7 +2495,8 @@ async function _fetchWithBrowserbaseAttempt(url, review) {
     // Extra wait for JS rendering and CAPTCHA solving
     await bbPage.waitForTimeout(5000);
 
-    const html = await bbPage.content();
+    // BRO-10119: refused here, before the "insufficient text" line below can log its title.
+    const html = refuseStageAccountPage(url, { html: await bbPage.content() }).html;
 
     // Check for blocking
     if (isBlocked(html)) {
