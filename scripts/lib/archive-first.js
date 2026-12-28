@@ -30,13 +30,20 @@ function pinLiveFirst(chain, url, hasCookiesLoaded, builtChain = chain) {
  * article, canonical = home page, reader's name in <title>). It must be refused before
  * the title can reach the public log, an archive or the review file.
  */
+const STAGE_HOME = /^https?:\/\/(?:www\.)?thestage\.co\.uk\/?(?:[?#]|$)/i; // its canonical IS the home page
 const isStageAccountPage = (url, html) =>
-  LIVE_FIRST_WITH_COOKIES.test(url || '') && COOKIE_PROBES.thestage.accountMarker.test(html || '');
+  LIVE_FIRST_WITH_COOKIES.test(url || '') && !STAGE_HOME.test(url) && COOKIE_PROBES.thestage.accountMarker.test(html || '');
 
 /** Throw when any tier's result is the account page, so the chain moves to the next tier. */
 function refuseStageAccountPage(url, result) {
-  if (isStageAccountPage(url, result && result.html)) throw new Error('The Stage served an account page instead of the article');
+  refuseStageAccountHtml(url, result && result.html);
   return result;
+}
+
+/** The same refusal for a caller holding the HTML itself: returns it, or throws (never with page text). */
+function refuseStageAccountHtml(url, html) {
+  if (isStageAccountPage(url, html)) throw new Error('The Stage served an account page instead of the article');
+  return html;
 }
 
 function shouldArchiveFirst({ url, hasCookiesLoaded, forceArchiveFirst, archiveOrgDisabledForBatch,
@@ -47,4 +54,4 @@ function shouldArchiveFirst({ url, hasCookiesLoaded, forceArchiveFirst, archiveO
   return !!((!archiveFirstExplicitlyDisabled && isArchiveFirstSite) || (archiveFirstDefault && isOldReview));
 }
 
-module.exports = { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage, refuseStageAccountPage };
+module.exports = { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage, refuseStageAccountPage, refuseStageAccountHtml };

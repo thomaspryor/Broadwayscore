@@ -210,7 +210,7 @@ async function fetchWithCookies(url) {
     },
     maxRedirects: 5,
   });
-  return { html: resp.data };
+  return { html: require('./lib/archive-first').refuseStageAccountHtml(url, resp.data) }; // BRO-10119
 }
 
 // --- Main ---

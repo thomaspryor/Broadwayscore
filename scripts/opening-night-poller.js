@@ -1267,7 +1267,7 @@ async function runAggregators(show) {
               await page.goto(roundupUrl, { waitUntil: 'networkidle', timeout: 30000 });
               await page.waitForTimeout(3000);
 
-              tsHtml = await page.content();
+              tsHtml = require('./lib/archive-first').refuseStageAccountHtml(roundupUrl, await page.content()); // BRO-10119
 
               // Guard: don't archive paywalled/truncated content
               // Real roundups have star ratings (★ or *) in the content

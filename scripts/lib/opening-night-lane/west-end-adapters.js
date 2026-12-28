@@ -164,7 +164,9 @@ function theatreReviewsAdapter() {
  */
 async function theStageCookieFetch(url) {
   const { fetchWithCookiesPlain } = require('../fetch-plain');
-  return fetchWithCookiesPlain(url);
+  const { refuseStageAccountHtml } = require('../archive-first');
+  const res = await fetchWithCookiesPlain(url);
+  return res ? refuseStageAccountHtml(url, res.content) : null;
 }
 
 /**
@@ -282,5 +284,5 @@ function westEndCandidateProblem(candidate) {
 
 module.exports = {
   DEFAULT_EVERY_MS, westEndAdapters, westEndOnly, wetRoundupAdapter, theatreReviewsAdapter, theStageAdapter, lboRoundupAdapter,
-  stagedoorAdapter, stagedoorRetired, rowCandidates, parseJsonBody, westEndCandidateProblem, isWestEnd,
+  stagedoorAdapter, stagedoorRetired, rowCandidates, parseJsonBody, westEndCandidateProblem, isWestEnd, theStageCookieFetch,
 };

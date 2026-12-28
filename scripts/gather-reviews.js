@@ -5392,7 +5392,8 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
               // Fetch the roundup page directly (no login needed)
               await tsPage.goto(tsUrl, { waitUntil: 'networkidle', timeout: 30000 });
               await tsPage.waitForTimeout(2000);
-              const tsHtml = await tsPage.content();
+              // BRO-10119: an account page (reader's name in <title>) is never read or archived.
+              const tsHtml = require('./lib/archive-first').refuseStageAccountHtml(tsUrl, await tsPage.content());
 
               // Same cross-show / cross-production guard theatre.reviews uses
               // (tr-roundup-discover.js): slug, page title and year.

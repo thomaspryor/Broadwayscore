@@ -39,6 +39,7 @@ const {
   hasCookiesForUrl,
 } = require('./cookie-loader');
 const { fetchWithCookiesPlain } = require('./fetch-plain');
+const { isStageAccountPage } = require('./archive-first');
 const { isBrowserOnlyUrl } = require('./wsj-route');
 const { readEnvKeys } = require('./load-env');
 const { recordBdCall, recordSbCall, recordSdCall } = require('./bd-telemetry');
@@ -1762,6 +1763,11 @@ async function fetchPage(url, options = {}) {
    * Returns null to signal "try next provider" on failure.
    */
   function _checkAndReturn(result, source) {
+    // BRO-10119: before skipVerify, so no tier hands a reader's account page to a caller.
+    if (isStageAccountPage(url, result.content)) {
+      console.log(`  ⚠️  ${source} returned The Stage's account page, trying next provider...`);
+      return null;
+    }
     if (!shouldVerify) {
       console.log(`  ✅ Success (${source}, ${result.format})`);
       return result;

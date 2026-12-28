@@ -228,6 +228,7 @@ function createBrowserbaseFetcher({
       cleared = !loggedIn && !r.challenge;
       if (r.challenge) throw Object.assign(new Error(`403 still behind the Cloudflare challenge: ${url}`), { status: 403 });
       if (r.status === 404 || r.status === 410) throw Object.assign(new Error(`${r.status} not found: ${url}`), { status: r.status });
+      require('../archive-first').refuseStageAccountHtml(url, r.html); // BRO-10119
       return { content: r.html, finalUrl: r.finalUrl && r.finalUrl !== url ? r.finalUrl : null, status: r.status, via: 'browserbase' };
     } finally {
       clearTimeout(timer);

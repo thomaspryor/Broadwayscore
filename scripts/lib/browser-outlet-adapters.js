@@ -75,6 +75,8 @@ function htmlExtractor({ host, waitMs = 1500, label, wallRe = null }) {
     const nf = await gotoOrNotFound(page, url, waitMs);
     if (nf) return nf;
     const html = await readSettled(page, () => page.content());
+    // BRO-10119: a reader's account page. Return neither its title nor its HTML.
+    if (require('./archive-first').isStageAccountPage(url, html)) return { error: 'The Stage served an account page instead of the article', authWall: true };
     if (/verify you.re not a robot|access denied|too many requests/i.test(html)) {
       return { error: 'Bot-check challenge detected', html };
     }

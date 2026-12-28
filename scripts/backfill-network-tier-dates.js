@@ -203,7 +203,7 @@ async function fetchWithCookies(url) {
     maxRedirects: 5,
   });
   if (isRedirectBounce(resp.request?.res?.responseUrl, url)) throw new Error('redirect-bounce');
-  return { html: resp.data };
+  return { html: require('./lib/archive-first').refuseStageAccountHtml(url, resp.data) }; // BRO-10119
 }
 
 // Serializes fetchPage() calls (see comment at call site) without blocking

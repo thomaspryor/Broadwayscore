@@ -1129,7 +1129,13 @@ async function getStagePageViaBrowserBase(url) {
   try {
     await _bbPage.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
     await _bbPage.waitForTimeout(3000);
-    return await _bbPage.content();
+    const html = await _bbPage.content();
+    // BRO-10119: an account page is a failed fetch; the session itself is fine.
+    if (require('./lib/archive-first').isStageAccountPage(url, html)) {
+      console.log('    [BB] The Stage served an account page, discarding');
+      return null;
+    }
+    return html;
   } catch (err) {
     // Session may have died — reset so next call creates a new one
     console.log(`    [BB] Session error, resetting: ${err.message.substring(0, 80)}`);

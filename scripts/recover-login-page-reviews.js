@@ -151,7 +151,7 @@ async function fetchWithCookies(url) {
       throw new Error(`HTTP ${resp.status}`);
     }
 
-    const html = await resp.text();
+    const html = require('./lib/archive-first').refuseStageAccountHtml(url, await resp.text()); // BRO-10119
     const text = extractTextFromHtml(html, url);
 
     if (!text || text.length < 200) {

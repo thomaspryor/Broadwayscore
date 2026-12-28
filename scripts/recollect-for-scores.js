@@ -183,7 +183,7 @@ async function fetchUrl(url) {
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForTimeout(2000);
-    return await page.content();
+    return require('./lib/archive-first').refuseStageAccountHtml(url, await page.content()); // BRO-10119
   } finally {
     await page.close();
   }

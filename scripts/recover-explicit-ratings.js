@@ -965,7 +965,7 @@ async function httpGetWithCookies(url) {
       signal: AbortSignal.timeout(30000),
     });
     if (resp.status !== 200) return null;
-    const html = await resp.text();
+    const html = require('./lib/archive-first').refuseStageAccountHtml(url, await resp.text()); // BRO-10119: caught below, returns null
     if (html && html.length > 1000) {
       console.log(`    → Direct${cookieHeader ? '+cookies' : ' (no cookies)'}: ${html.length} chars`);
       return html;
