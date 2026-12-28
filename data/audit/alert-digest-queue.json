@@ -565,5 +565,32 @@
       }
     ],
     "queuedAt": "2026-12-28T20:23:06.360Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-28T20:39:04.852254+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nBeetlejuice — The site could not do this one by itself: title \"Beetlejuice\" matched 6 shows (Beetlejuice (broadway), opened 2025, Beetlejuice (broadway), opened 2022, Beetlejuice (broadway), opened 2019, Beetlejuice (west-end), opened 2026, Beetlejuice (tour), opened 2022, Beetlejuice (tour), opened 2026); ambiguous, so no review gather is dispatched (process-feedback asks a model to pick one first). A worker is on it. You get one email with the outcome when it closes.\n  They wrote: \"Beetlejuice is missing show-score reviews, which has over 2000 reviews.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1261",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52380996430",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-28T20:42:48.795Z"
   }
 ]
