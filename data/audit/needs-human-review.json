@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-28T12:10:27.388Z",
-    "totalFlagged": 36,
+    "generatedAt": "2026-12-28T12:29:06.559Z",
+    "totalFlagged": 39,
     "reasons": {
       "originalScore-llm-conflict": 9,
       "aggregator-thumb-contradicts-llm": 7,
-      "venue-url-mismatch": 12,
+      "venue-url-mismatch": 15,
       "possible-tour-fulltext": 6,
       "borderline-rave": 1,
       "aggregatorStars-excerpt-mismatch": 1
@@ -24,7 +24,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T09:56:31.890Z"
+      "flaggedAt": "2026-12-28T12:22:38.697Z"
     },
     {
       "showId": "a-night-with-janis-joplin-2013",
@@ -38,7 +38,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T09:56:32.903Z"
+      "flaggedAt": "2026-12-28T12:22:39.275Z"
     },
     {
       "showId": "after-miss-julie-2009",
@@ -52,7 +52,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T09:56:41.546Z"
+      "flaggedAt": "2026-12-28T12:22:44.541Z"
     },
     {
       "showId": "all-of-us-west-end-2022",
@@ -66,7 +66,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T09:56:46.384Z"
+      "flaggedAt": "2026-12-28T12:22:47.656Z"
     },
     {
       "showId": "blackbird-2016",
@@ -80,7 +80,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T09:57:26.240Z"
+      "flaggedAt": "2026-12-28T12:23:11.751Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -94,7 +94,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-28T09:57:45.081Z"
+      "flaggedAt": "2026-12-28T12:23:23.020Z"
+    },
+    {
+      "showId": "cleansed-west-end-2016",
+      "outletId": "city-am",
+      "criticName": "Steve Dinneen",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Young Vic but show venue is Dorfman",
+      "llmScore": 61,
+      "llmBucket": "Mixed",
+      "llmConfidence": "low",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:23:28.386Z"
     },
     {
       "showId": "cymbeline-off-broadway-2015",
@@ -108,7 +122,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:28:32.189Z"
+      "flaggedAt": "2026-12-28T12:23:35.310Z"
     },
     {
       "showId": "dinner-at-eight-2002",
@@ -122,7 +136,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T09:58:18.909Z"
+      "flaggedAt": "2026-12-28T12:23:43.321Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -136,7 +150,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:28:37.328Z"
+      "flaggedAt": "2026-12-28T12:23:46.954Z"
     },
     {
       "showId": "east-is-east-west-end-2021",
@@ -150,7 +164,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T09:58:27.135Z"
+      "flaggedAt": "2026-12-28T12:23:48.114Z"
     },
     {
       "showId": "ghosts-west-end-2013",
@@ -164,7 +178,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:28:46.106Z"
+      "flaggedAt": "2026-12-28T12:24:06.919Z"
     },
     {
       "showId": "hand-to-god-west-end-2016",
@@ -178,7 +192,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T09:59:17.633Z"
+      "flaggedAt": "2026-12-28T12:24:18.345Z"
+    },
+    {
+      "showId": "marjorie-prime-off-west-end-2023",
+      "outletId": "observer",
+      "criticName": "Susannah Clapp",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Bridge Theatre but show venue is Menier Chocolate Factory",
+      "llmScore": 62,
+      "llmBucket": "Mixed",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:25:07.577Z"
     },
     {
       "showId": "measure-for-measure-off-west-end-2021",
@@ -192,7 +220,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:00:48.053Z"
+      "flaggedAt": "2026-12-28T12:25:11.467Z"
     },
     {
       "showId": "metamorphosis-off-west-end-2024",
@@ -206,7 +234,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:00:51.883Z"
+      "flaggedAt": "2026-12-28T12:25:13.767Z"
     },
     {
       "showId": "noises-off-off-west-end-2019",
@@ -220,7 +248,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:01:18.164Z"
+      "flaggedAt": "2026-12-28T12:25:30.661Z"
     },
     {
       "showId": "noises-off-theatre-royal-haymarket-west-end-2023",
@@ -234,7 +262,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:29:28.784Z"
+      "flaggedAt": "2026-12-28T12:25:30.772Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -248,7 +276,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:29:28.875Z"
+      "flaggedAt": "2026-12-28T12:25:30.968Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -262,7 +290,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:01:22.431Z"
+      "flaggedAt": "2026-12-28T12:25:33.443Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -276,7 +304,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:01:59.764Z"
+      "flaggedAt": "2026-12-28T12:25:58.431Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -290,7 +318,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:01:59.775Z"
+      "flaggedAt": "2026-12-28T12:25:58.437Z"
     },
     {
       "showId": "romeo-juliet-2024",
@@ -304,7 +332,7 @@
       "dtliThumb": "Up",
       "bwwThumb": "Up",
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:29:45.379Z"
+      "flaggedAt": "2026-12-28T12:26:08.551Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -318,7 +346,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:02:15.962Z"
+      "flaggedAt": "2026-12-28T12:26:09.323Z"
     },
     {
       "showId": "skylight-west-end-2014",
@@ -332,7 +360,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:02:33.044Z"
+      "flaggedAt": "2026-12-28T12:26:21.660Z"
     },
     {
       "showId": "something-rotten-2015",
@@ -346,7 +374,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:02:37.974Z"
+      "flaggedAt": "2026-12-28T12:26:25.730Z"
     },
     {
       "showId": "south-pacific-off-west-end-2011",
@@ -360,7 +388,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:29:51.944Z"
+      "flaggedAt": "2026-12-28T12:26:27.334Z"
     },
     {
       "showId": "south-pacific-off-west-end-2022",
@@ -374,7 +402,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:29:52.055Z"
+      "flaggedAt": "2026-12-28T12:26:27.429Z"
     },
     {
       "showId": "sweat-2017",
@@ -388,7 +416,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:29:56.325Z"
+      "flaggedAt": "2026-12-28T12:26:39.927Z"
     },
     {
       "showId": "the-addams-family-2010",
@@ -402,7 +430,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-28T10:29:58.321Z"
+      "flaggedAt": "2026-12-28T12:26:46.785Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -416,7 +444,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:03:27.854Z"
+      "flaggedAt": "2026-12-28T12:27:04.904Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -430,7 +458,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-28T10:03:44.446Z"
+      "flaggedAt": "2026-12-28T12:27:17.393Z"
     },
     {
       "showId": "the-look-of-love-2003",
@@ -444,7 +472,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:04:03.424Z"
+      "flaggedAt": "2026-12-28T12:27:32.317Z"
     },
     {
       "showId": "the-one-off-west-end-2018",
@@ -458,7 +486,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:04:14.982Z"
+      "flaggedAt": "2026-12-28T12:27:41.229Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -472,7 +500,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T12:10:05.867Z"
+      "flaggedAt": "2026-12-28T12:27:42.329Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -486,7 +514,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:30:15.677Z"
+      "flaggedAt": "2026-12-28T12:27:45.146Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -500,7 +528,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T12:10:06.433Z"
+      "flaggedAt": "2026-12-28T12:27:49.641Z"
     },
     {
       "showId": "the-rocky-horror-show-west-end-2024",
@@ -514,7 +542,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-28T10:04:31.710Z"
+      "flaggedAt": "2026-12-28T12:27:53.634Z"
+    },
+    {
+      "showId": "this-house-west-end-2016",
+      "outletId": "guardian",
+      "criticName": "Michael Billington",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions National Theatre but show venue is Garrick Theatre",
+      "llmScore": 93,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-28T12:28:15.224Z"
     }
   ]
 }
