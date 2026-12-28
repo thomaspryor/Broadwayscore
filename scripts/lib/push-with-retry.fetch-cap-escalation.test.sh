@@ -23,7 +23,7 @@ gitc() { git -C "$1" "${@:2}"; }
 mkdir -p "$TMP/fakebin"
 cat > "$TMP/fakebin/git" <<WRAPPER
 #!/usr/bin/env bash
-for a in "\$@"; do [ "\$a" = fetch ] && { sleep 4; break; }; done
+for a in "\$@"; do [ "\$a" = fetch ] && { sleep 4; [ -n "\${FAKE_STALL:-}" ] && exit 128; break; }; done
 exec "$(command -v git)" "\$@"
 WRAPPER
 chmod +x "$TMP/fakebin/git"
@@ -51,5 +51,13 @@ check "first fetch was killed at the caller's cap" 'grep -q "fetch(explicit-refs
 check "cap raised once" '[ "$(grep -c "fetch cap raised 2s -> 30s" <<<"$out")" = 1 ]'
 check "push exited 0" '[ "$code" = 0 ]'
 check "both commits are on origin" 'git -C "$TMP/origin.git" show main:data.json >/dev/null 2>&1 && git -C "$TMP/origin.git" show main:other.json >/dev/null 2>&1'
+
+# A stall ended by git's low-speed abort (rc 128) is a timeout too: no bare-form
+# second fetch, no switch to the wide bound.
+out=$(cd "$TMP/runner" && git fetch -q origin && git reset -q --hard origin/main~1 && printf '{"r":2}\n' > d2.json && git add -A && git commit -qm two \
+  && PATH="$TMP/fakebin:$PATH" FAKE_STALL=1 GITHUB_ACTIONS=true PUSH_API_FALLBACK_DISABLE=1 PUSH_RESCUE_DISABLE=1 PUSH_SKIP_LEDGER=1 \
+  GIT_LOW_SPEED_TIME=3 GIT_NET_TIMEOUT_SEC=20 PUSH_DEADLINE_SEC=60 bash "$PUSH_SCRIPT" 1 main 2>&1)
+check "a low-speed stall is handled as a timeout" 'grep -q "Skipping bare-form fallback fetch" <<<"$out" && ! grep -q "fetch(bare-form fallback)\|Escalating to" <<<"$out"'
+
 [ "$fail" = 0 ] || sed 's/^/    /' <<<"$out"
 exit "$fail"

@@ -298,7 +298,13 @@ _timeout() {  # fail-open (run directly) if no timeout binary on this box
   fi
 }
 _git_net() {
-  _set_api_op_timeout "$GIT_NET_TIMEOUT_SEC"
+  # BRO-9632: push-with-retry.sh passes the fetch cap it raised after a fetch
+  # timeout, so the tip fetch here is not killed at the cap already proven short.
+  local cap="$GIT_NET_TIMEOUT_SEC"
+  if [ "${1:-}" = "fetch" ]; then
+    case "${PUSH_API_FETCH_TIMEOUT_SEC:-}" in ''|*[!0-9]*) ;; *) cap="$PUSH_API_FETCH_TIMEOUT_SEC" ;; esac
+  fi
+  _set_api_op_timeout "$cap"
   _API_NO_CLAMP=0
   _timeout "$_API_OP_TIMEOUT" \
     git -c "http.lowSpeedLimit=1000" -c "http.lowSpeedTime=${GIT_LOW_SPEED_TIME}" "$@"

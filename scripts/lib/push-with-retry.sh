@@ -2661,7 +2661,13 @@ for i in $(seq 1 "$MAX_RETRIES"); do
     echo "  fetch(explicit-refspec) OK in $((SECONDS - fetch_start))s"
   else
     explicit_fetch_rc=$?
-    [ "$explicit_fetch_rc" -eq 137 ] && explicit_fetch_rc=124  # `timeout -k` had to SIGKILL: still a timeout
+    # Two more shapes of "too slow", not "refused": `timeout -k` had to SIGKILL
+    # (137), or git's own low-speed abort ended a stall (rc 128 after
+    # GIT_LOW_SPEED_TIME). Read as a refusal, a stall would buy a second full
+    # fetch now and the wide --deepen=2000 for the rest of the run (BRO-9632).
+    if [ "$explicit_fetch_rc" -eq 137 ] || [ $((SECONDS - fetch_start)) -ge "$GIT_LOW_SPEED_TIME" ] 2>/dev/null; then
+      explicit_fetch_rc=124
+    fi
     echo "  fetch(explicit-refspec) FAILED in $((SECONDS - fetch_start))s (rc=$explicit_fetch_rc)"
     if [ "$explicit_fetch_rc" -eq 124 ]; then
       echo "  Skipping bare-form fallback fetch: explicit form timed out (rc=124) — retrying the identical fetch under the same slow network condition would likely also burn the full ${_LAST_NET_TIMEOUT}s for nothing (task #464). Backing off to next retry attempt instead."
@@ -3494,7 +3500,7 @@ if [ "$_api_fallback_ok" = "true" ]; then
   # always runs at least one attempt, so a spent budget (0) is not a no-op.
   # PUSH_OP_MIN_TIMEOUT_SEC is passed explicitly (it is not exported) so the
   # fallback clamps its ops to the same floor as this script's (BRO-3125).
-  if API_NEW_SHA=$(PUSH_API_DEADLINE_SEC="${PUSH_API_DEADLINE_SEC:-$_api_remaining_sec}" PUSH_OP_MIN_TIMEOUT_SEC="$PUSH_OP_MIN_TIMEOUT_SEC" bash "$SCRIPT_DIR/push-via-git-api.sh" "$PULL_BRANCH" "$SCRIPT_ENTRY_BASE" "${PUSH_API_MAX_RETRIES:-$_api_max_retries_default}"); then
+  if API_NEW_SHA=$(PUSH_API_FETCH_TIMEOUT_SEC="$_FETCH_TIMEOUT_SEC" PUSH_API_DEADLINE_SEC="${PUSH_API_DEADLINE_SEC:-$_api_remaining_sec}" PUSH_OP_MIN_TIMEOUT_SEC="$PUSH_OP_MIN_TIMEOUT_SEC" bash "$SCRIPT_DIR/push-via-git-api.sh" "$PULL_BRANCH" "$SCRIPT_ENTRY_BASE" "${PUSH_API_MAX_RETRIES:-$_api_max_retries_default}"); then
     echo "  Git Data API fallback succeeded: $API_NEW_SHA"
     git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 || true
     # HEAD was reset to SCRIPT_ENTRY_HEAD above and the API commit never moved

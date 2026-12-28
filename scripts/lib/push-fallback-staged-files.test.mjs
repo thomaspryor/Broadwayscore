@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -13,6 +14,7 @@ const yaml = require('js-yaml');
 const { disqualifyingPath } = require('./api-fallback-disqualifier-core.js');
 const registry = require('./reconcile-merged-json.js');
 const m = require('./merge-state-files.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const steps = (file) => Object.values(yaml.load(fs.readFileSync(path.join(root, '.github/workflows', file), 'utf8')).jobs)
@@ -77,4 +79,29 @@ test('tour page classes: a person\'s new row and the vote\'s new row both stay; 
   assert.equal(m.mergeTourPageClasses({ a: { class: 'template' } }, { a: { class: 'company' } }, null).merged.a.class, 'company');
   const ours = { promoted: [{ id: 'new' }] };
   assert.equal(m.mergeLastPromotion(ours, { generatedAt: '9', promoted: [] }).merged, ours);
+});
+
+// The raised cap must reach the fallback's own tip fetch: a git test double makes
+// fetch take 4s against a 2s caller cap.
+test('push-via-git-api.sh fetches under the raised cap it is handed', (t) => {
+  if (spawnSync('sh', ['-c', 'command -v timeout || command -v gtimeout']).status !== 0) return t.skip('no timeout binary');
+  const d = makeTmpDir(t, 'fetch-cap-');
+  const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const [remote, a, b, bin] = ['remote.git', 'a', 'b', 'bin'].map((n) => path.join(d, n));
+  git(d, 'init', '-q', '--bare', '-b', 'main', remote);
+  const commit = (c, f) => { fs.writeFileSync(path.join(c, f), '1\n'); git(c, 'add', '-A'); git(c, 'commit', '-qm', f); };
+  git(d, 'clone', '-q', remote, a); commit(a, 'base'); git(a, 'push', '-q', 'origin', 'HEAD:main');
+  git(d, 'clone', '-q', remote, b);
+  const base = git(b, 'rev-parse', 'HEAD');
+  fs.mkdirSync(bin);
+  const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+  fs.writeFileSync(path.join(bin, 'git'), `#!/usr/bin/env bash\nfor a in "$@"; do [ "$a" = fetch ] && { sleep 4; break; }; done\nexec "${real}" "$@"\n`, { mode: 0o755 });
+  commit(a, 'theirs'); git(a, 'push', '-q', 'origin', 'HEAD:main'); commit(b, 'ours');
+  const run = (extra) => spawnSync('bash', [path.join(root, 'scripts/lib/push-via-git-api.sh'), 'main', base, '1'], {
+    cwd: b, stdio: 'ignore',
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t', GIT_NET_TIMEOUT_SEC: '2', ...extra },
+  }).status;
+  assert.notEqual(run({}), 0);
+  assert.equal(run({ PUSH_API_FETCH_TIMEOUT_SEC: '30' }), 0);
+  assert.deepEqual(['ours', 'theirs'].map((f) => git(remote, 'show', `main:${f}`)), ['1', '1']);
 });
