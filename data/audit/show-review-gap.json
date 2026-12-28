@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-28T07:38:05.520Z",
+  "generatedAt": "2026-12-28T08:51:07.992Z",
   "windowDays": 1095,
-  "targets": 14,
-  "auditedThisRun": 14,
-  "carriedForward": 3482,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 3492,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 734,
-    "missingCurrentRun": 1953,
+    "missingCurrentRun": 1952,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 905,
     "totalRecoverable": 44,
     "totalRecovered": 285,
     "humanExcluded": 65,
-    "automatedExcluded": 934,
+    "automatedExcluded": 933,
     "automatedExcludedListed": 738,
     "priorProductionCitations": 10309
   },
@@ -3103,8 +3103,7 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-10-20",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-are-the-reviews-for-222---a-ghost-story-off-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-222-A-GHOST-STORY-Opens-Off-Broadway-with-Anna-Camp-Jasmine-Cephas-Jones-and-More-20261105"
+        "https://playbill.com/article/what-are-the-reviews-for-222---a-ghost-story-off-broadway"
       ],
       "aggregatorListedUrls": [
         "https://1minutecritic.com/222-a-ghost-story-off-broadway-review/",
@@ -3112,9 +3111,9 @@
         "https://www.newyorktheatreguide.com/reviews/2-22-a-ghost-story-off-broadway-review",
         "https://nystagereview.com/2026/11/05/222-a-ghost-story-whos-afraid-of-the-spectral-woolf/",
         "https://www.wsj.com/articles/the-unbelievers-and-2-22a-ghost-story-review-off-broadway-stages-turn-unsettling-b758c396",
+        "https://www.interestedbystander.com/2026/11/theater-reviews-ms-blakk-for-president.html",
         "https://www.theatermania.com/news/review-222-a-ghost-story-a-boozy-dinner-party-becomes-a-late-night-vigil_1859012/",
         "https://mashable.com/entertainment/222-ghost-story-review",
-        "https://www.interestedbystander.com/2026/11/theater-reviews-ms-blakk-for-president.html",
         "https://theaterscene.com/reviews/222-a-ghost-story",
         "https://1minutecritic.com/222-a-ghost-story-off-broadway-review",
         "https://joshatthemovies.com/2026/11/08/theater-review-222-a-ghost-story/",
@@ -3131,14 +3130,12 @@
         "https://www.southernartsreviews.co.uk/review-222-a-ghost-story",
         "https://alexroytheatre.com/2026/10/21/review-222-a-ghost-story-peoples-theatre",
         "https://liamrudden.substack.com/review-222-a-ghost-story",
-        "https://www.theartsdispatch.com/review-222-a-ghost-story-the-criterion-theatre/",
         "https://fairypoweredproductions.com/222-a-ghost-story-review-7/",
-        "https://phu.lt/en/222-a-ghost-story-is-scarier-than-paranormal-activity-review",
-        "https://concerts.consequence.net/events/222-a-ghost-story-at-lucille-lortel-theatre-on-2026-11-27-19-30--1"
+        "https://phu.lt/en/222-a-ghost-story-is-scarier-than-paranormal-activity-review"
       ],
-      "dirFiles": 29,
-      "dirClean": 18,
-      "inReviewsJson": 18,
+      "dirFiles": 30,
+      "dirClean": 19,
+      "inReviewsJson": 19,
       "missing": [
         {
           "url": "https://www.culturednortheast.co.uk/review-222-a-ghost-story-peoples",
@@ -3261,18 +3258,6 @@
           ]
         },
         {
-          "url": "https://www.theartsdispatch.com/review-222-a-ghost-story-the-criterion-theatre/",
-          "host": "theartsdispatch.com",
-          "knownOutletId": "theartsdispatch",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://fairypoweredproductions.com/222-a-ghost-story-review-7/",
           "host": "fairypoweredproductions.com",
           "knownOutletId": "fairypoweredproductions",
@@ -3298,6 +3283,10 @@
         }
       ],
       "dirOnly": [
+        {
+          "host": "frontmezzjunkies.com",
+          "count": 1
+        },
         {
           "host": "lightingandsoundamerica.com",
           "count": 1
@@ -3327,41 +3316,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://concerts.consequence.net/events/222-a-ghost-story-at-lucille-lortel-theatre-on-2026-11-27-19-30--1",
-          "host": "consequence.net",
-          "knownOutletId": "consequence",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "consequence--alex-young.json",
-              "flag": "wrongShow",
-              "urlInDir": "https://concerts.consequence.net/events/222-a-ghost-story-at-lucille-lortel-theatre-on-2026-11-27-19-30--1"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongShow"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -3369,16 +3324,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 393,
+        "count": 90,
         "byReason": {
-          "non-review-host": 51,
-          "roundup-page": 2,
-          "not-http-url": 78,
-          "aggregator-internal-nav": 245,
-          "aggregator-section-root": 9,
+          "not-http-url": 20,
           "production-database-listing": 5,
+          "aggregator-section-root": 5,
+          "aggregator-internal-nav": 37,
+          "non-review-host": 19,
           "non-stage-review": 2,
-          "census-junk-host": 1
+          "census-junk-host": 1,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
@@ -3423,9 +3378,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.stagesideuk.co.uk/222-a-ghost-story-review",
-          "host": "stagesideuk.co.uk",
-          "outletId": "stagesideuk",
+          "url": "https://www.cheekylittlematinee.com/post/review-2-22-a-ghost-story-tour",
+          "host": "cheekylittlematinee.com",
+          "outletId": "cheeky-little-matinee",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -3435,12 +3390,12 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "222-a-ghost-story-off-broadway-2026: https://www.stagesideuk.co.uk/222-a-ghost-story-review dated 2024-05-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "222-a-ghost-story-off-broadway-2026: https://www.cheekylittlematinee.com/post/review-2-22-a-ghost-story-tour dated 2023-11-08, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://www.stagesideuk.co.uk/222-a-ghost-story-review/",
-          "host": "stagesideuk.co.uk",
-          "outletId": "stagesideuk",
+          "url": "https://fairypoweredproductions.com/222-a-ghost-story-review-7/",
+          "host": "fairypoweredproductions.com",
+          "outletId": "fairypoweredproductions",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -3450,22 +3405,7 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "222-a-ghost-story-off-broadway-2026: https://www.stagesideuk.co.uk/222-a-ghost-story-review/ dated 2024-05-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://www.southernartsreviews.co.uk/review-222-a-ghost-story",
-          "host": "southernartsreviews.co.uk",
-          "outletId": "southernartsreviews",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "222-a-ghost-story-off-broadway-2026: https://www.southernartsreviews.co.uk/review-222-a-ghost-story dated 2023-10-18, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "222-a-ghost-story-off-broadway-2026: https://fairypoweredproductions.com/222-a-ghost-story-review-7/ dated 2024-02-14, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://fairypoweredproductions.com/222-a-ghost-story-review-2/",
@@ -3496,25 +3436,36 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "222-a-ghost-story-off-broadway-2026: https://www.thescotsreviewer.com/post/2-22-a-ghost-story-review dated 2023-09-28, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://www.stagesideuk.co.uk/222-a-ghost-story-review",
+          "host": "stagesideuk.co.uk",
+          "outletId": "stagesideuk",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "222-a-ghost-story-off-broadway-2026: https://www.stagesideuk.co.uk/222-a-ghost-story-review dated 2024-05-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.cheekylittlematinee.com/post/review-2-22-a-ghost-story-tour",
-          "host": "cheekylittlematinee.com",
-          "outletId": "cheeky-little-matinee"
+          "url": "https://www.stagesideuk.co.uk/222-a-ghost-story-review/",
+          "host": "stagesideuk.co.uk",
+          "outletId": "stagesideuk"
         },
         {
-          "url": "https://www.theartsdispatch.com/review-222-a-ghost-story-the-criterion-theatre/",
-          "host": "theartsdispatch.com",
-          "outletId": "theartsdispatch"
-        },
-        {
-          "url": "https://fairypoweredproductions.com/222-a-ghost-story-review-7/",
-          "host": "fairypoweredproductions.com",
-          "outletId": "fairypoweredproductions"
+          "url": "https://www.southernartsreviews.co.uk/review-222-a-ghost-story",
+          "host": "southernartsreviews.co.uk",
+          "outletId": "southernartsreviews"
         }
       ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -3589,13 +3540,6 @@
             "url": "https://liamrudden.substack.com/review-222-a-ghost-story"
           },
           {
-            "outletId": "theartsdispatch",
-            "outlet": "theartsdispatch",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theartsdispatch.com/review-222-a-ghost-story-the-criterion-theatre/"
-          },
-          {
             "outletId": "fairypoweredproductions",
             "outlet": "fairypoweredproductions",
             "critic": "Unknown",
@@ -3643,6 +3587,12 @@
             "firstSeenAt": "2026-11-18T22:22:12.641Z"
           },
           {
+            "url": "https://www.interestedbystander.com/2026/11/theater-reviews-ms-blakk-for-president.html",
+            "outletId": "interestedbystander.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-13T16:57:10.355Z"
+          },
+          {
             "url": "https://www.theatermania.com/news/review-222-a-ghost-story-a-boozy-dinner-party-becomes-a-late-night-vigil_1859012/",
             "outletId": "theatermania.com",
             "state": "live",
@@ -3653,12 +3603,6 @@
             "outletId": "mashable.com",
             "state": "live",
             "firstSeenAt": "2026-11-06T20:37:44.785Z"
-          },
-          {
-            "url": "https://www.interestedbystander.com/2026/11/theater-reviews-ms-blakk-for-president.html",
-            "outletId": "interestedbystander.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-13T16:57:10.355Z"
           },
           {
             "url": "https://theaterscene.com/reviews/222-a-ghost-story",
@@ -3767,13 +3711,6 @@
             "firstSeenAt": "2026-11-17T17:45:37.164Z"
           },
           {
-            "url": "https://www.theartsdispatch.com/review-222-a-ghost-story-the-criterion-theatre/",
-            "outletId": "theartsdispatch",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-09T16:24:38.841Z"
-          },
-          {
             "url": "https://fairypoweredproductions.com/222-a-ghost-story-review-7/",
             "outletId": "fairypoweredproductions",
             "state": "GAP",
@@ -3789,17 +3726,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://concerts.consequence.net/events/222-a-ghost-story-at-lucille-lortel-theatre-on-2026-11-27-19-30--1",
-            "host": "consequence.net",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 11,
-        "candidateCount": 21
+        "candidateCount": 20
       },
-      "computedAt": "2026-12-21T08:03:49.560Z"
+      "computedAt": "2026-12-28T08:51:07.992Z"
     },
     {
       "showId": "23-5-hours-off-west-end-2024",
@@ -454252,8 +454183,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -454372,7 +454302,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T08:51:07.992Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -572220,8 +572150,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -572279,7 +572208,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T08:51:07.992Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -572495,7 +572424,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T08:51:07.992Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -667826,22 +667755,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T07:38:05.520Z",
+    "at": "2026-12-28T08:51:07.992Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "nutcracker-west-end-2026",
-      "balkan-erotic-epic-off-broadway-2026",
-      "jacob-mosley-one-night-off-broadway-2026"
+      "222-a-ghost-story-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "lear-off-west-end-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "anthony-devito-jersey-boy-off-broadway-2026",
-      "computedAt": "2026-12-27T11:15:36.853Z",
-      "ageHours": 20.2
+      "showId": "222-a-ghost-story-off-broadway-2026",
+      "computedAt": "2026-12-21T08:03:49.560Z",
+      "ageHours": 168.7
     },
     "oldestDueRowAfterRun": null
   }
