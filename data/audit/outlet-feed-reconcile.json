@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T22:04:04.116Z",
+  "generatedAt": "2026-12-28T23:21:27.072Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -12,10 +12,6 @@
   "skipped": [],
   "feedsChecked": 116,
   "feedsFailed": [
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -39,13 +35,9 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "chicagotribune",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1126,
+  "itemsScanned": 1146,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []

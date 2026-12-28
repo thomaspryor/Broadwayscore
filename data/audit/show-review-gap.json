@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-28T22:02:00.159Z",
+  "generatedAt": "2026-12-28T23:18:42.324Z",
   "windowDays": 1095,
-  "targets": 4,
-  "auditedThisRun": 4,
-  "carriedForward": 3492,
+  "targets": 17,
+  "auditedThisRun": 17,
+  "carriedForward": 3479,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 734,
-    "missingCurrentRun": 1952,
+    "missingCurrentRun": 1948,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 905,
-    "totalRecoverable": 44,
+    "totalFlaggedMisses": 906,
+    "totalRecoverable": 43,
     "totalRecovered": 285,
     "humanExcluded": 62,
-    "automatedExcluded": 938,
-    "automatedExcludedListed": 740,
-    "priorProductionCitations": 10271
+    "automatedExcluded": 939,
+    "automatedExcludedListed": 741,
+    "priorProductionCitations": 10270
   },
   "results": [
     {
@@ -20705,19 +20705,19 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-16",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-are-reviews-for-a-kidman-carol-starring-josh-sharp-and-marla-mindelle-off-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-A-KIDMAN-CAROL-Opens-Off-Broadway-at-New-World-Stages-20261130"
+        "https://www.broadwayworld.com/article/Review-Roundup-A-KIDMAN-CAROL-Opens-Off-Broadway-at-New-World-Stages-20261130",
+        "https://playbill.com/article/what-are-reviews-for-a-kidman-carol-starring-josh-sharp-and-marla-mindelle-off-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/a-kidman-carol-off-broadway-review/",
-        "https://culturesauce.com/a-kidman-carol-cate-blanchett-off-broadway-review/",
-        "https://exeuntnyc.com/reviews/review-a-kidman-carol-at-new-world-stages/",
-        "https://nystagereview.com/2026/12/01/a-kidman-carol-god-help-us-every-one/",
-        "https://www.newyorktheatreguide.com/reviews/a-kidman-carol-off-broadway-review",
-        "https://www.nytimes.com/2026/12/01/theater/a-kidman-carol-review-marla-mindelle.html",
-        "https://www.thewrap.com/creative-content/theater/a-kidman-carol-off-broadway-review-cate-blanchett-nicole-amc-ad/",
         "https://www.purewow.com/entertainment/a-kidman-carol-review-marla-mindelle",
+        "https://www.thewrap.com/creative-content/theater/a-kidman-carol-off-broadway-review-cate-blanchett-nicole-amc-ad/",
         "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
+        "https://exeuntnyc.com/reviews/review-a-kidman-carol-at-new-world-stages/",
+        "https://www.newyorktheatreguide.com/reviews/a-kidman-carol-off-broadway-review",
+        "https://culturesauce.com/a-kidman-carol-cate-blanchett-off-broadway-review/",
+        "https://1minutecritic.com/a-kidman-carol-off-broadway-review/",
+        "https://nystagereview.com/2026/12/01/a-kidman-carol-god-help-us-every-one/",
+        "https://www.nytimes.com/2026/12/01/theater/a-kidman-carol-review-marla-mindelle.html",
         "https://www.theaterscene.net/plays/offbway-plays/a-kidman-carol/victor-gluck/",
         "https://www.offoffonline.com/offoffonline/2026/12/1/a-kidman-carol",
         "https://culturesauce.com/a-kidman-carol-cate-blanchett-off-broadway-review",
@@ -20805,16 +20805,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 399,
+        "count": 395,
         "byReason": {
-          "non-review-host": 50,
-          "roundup-page": 5,
-          "not-http-url": 79,
+          "non-review-host": 47,
+          "bare-host": 1,
+          "not-http-url": 76,
           "production-database-listing": 6,
           "aggregator-section-root": 9,
-          "aggregator-internal-nav": 247,
+          "aggregator-internal-nav": 252,
           "non-stage-review": 2,
-          "bare-host": 1
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
@@ -20897,14 +20897,20 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://1minutecritic.com/a-kidman-carol-off-broadway-review/",
-            "outletId": "1minutecritic.com",
+            "url": "https://www.purewow.com/entertainment/a-kidman-carol-review-marla-mindelle",
+            "outletId": "purewow.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T08:36:22.311Z"
           },
           {
-            "url": "https://culturesauce.com/a-kidman-carol-cate-blanchett-off-broadway-review/",
-            "outletId": "culturesauce.com",
+            "url": "https://www.thewrap.com/creative-content/theater/a-kidman-carol-off-broadway-review-cate-blanchett-nicole-amc-ad/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-01T08:36:22.311Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
+            "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T08:36:22.311Z"
           },
@@ -20915,40 +20921,34 @@
             "firstSeenAt": "2026-12-01T08:36:22.311Z"
           },
           {
-            "url": "https://nystagereview.com/2026/12/01/a-kidman-carol-god-help-us-every-one/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-01T21:43:10.624Z"
-          },
-          {
             "url": "https://www.newyorktheatreguide.com/reviews/a-kidman-carol-off-broadway-review",
             "outletId": "newyorktheatreguide.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T08:36:22.311Z"
           },
           {
+            "url": "https://culturesauce.com/a-kidman-carol-cate-blanchett-off-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-01T08:36:22.311Z"
+          },
+          {
+            "url": "https://1minutecritic.com/a-kidman-carol-off-broadway-review/",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-01T08:36:22.311Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/01/a-kidman-carol-god-help-us-every-one/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-01T21:43:10.624Z"
+          },
+          {
             "url": "https://www.nytimes.com/2026/12/01/theater/a-kidman-carol-review-marla-mindelle.html",
             "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T18:08:35.335Z"
-          },
-          {
-            "url": "https://www.thewrap.com/creative-content/theater/a-kidman-carol-off-broadway-review-cate-blanchett-nicole-amc-ad/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-01T08:36:22.311Z"
-          },
-          {
-            "url": "https://www.purewow.com/entertainment/a-kidman-carol-review-marla-mindelle",
-            "outletId": "purewow.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-01T08:36:22.311Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-01T08:36:22.311Z"
           },
           {
             "url": "https://www.theaterscene.net/plays/offbway-plays/a-kidman-carol/victor-gluck/",
@@ -21026,7 +21026,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "a-knock-on-the-roof-off-broadway-2025",
@@ -131276,9 +131276,11 @@
       "showId": "constellations-regional-2026",
       "title": "Constellations",
       "openingDate": "2026-11-20",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-CONSTELLATIONS-Opens-on-Broadway-Updating-LIVE-20150113"
+      ],
       "aggregatorListedUrls": [
         "https://entertainingchicago.com/pridearts-constellations-is-a-thought-provoking-exploration-of-love-and-possibility/",
         "https://chicagoreader.com/performing-arts/theater/theater-review/constellations-pridearts/",
@@ -131346,10 +131348,24 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 283,
+        "byReason": {
+          "non-review-host": 26,
+          "not-http-url": 44,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 209
+        }
       },
       "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-CONSTELLATIONS-Opens-on-Broadway-Updating-LIVE-20150113",
+          "ownerShowId": "constellations-2015",
+          "owned": 0,
+          "total": 15,
+          "reason": "same-title-new-york-run"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -131375,7 +131391,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (187 chars); no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/may/constellations-review-gate-dublin-nick-payne",
@@ -131390,10 +131406,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -131466,7 +131483,7 @@
         "liveCount": 3,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "consumed-off-west-end-2026",
@@ -155841,11 +155858,11 @@
         "https://www.newyorktheatreguide.com/reviews/degenerates-off-broadway-review",
         "https://www.theatermania.com/news/review-degenerates-else-wents-drama-about-all-the-lonely-incels_1855211/",
         "https://nyunews.com/arts/performance/2026/09/29/review-degenerates/",
-        "https://newyorktheater.me/2026/09/29/degenerates-review",
-        "https://www.newyorker.com/magazine/2026/10/19/degenerates-theatre-review",
         "https://www.nytimes.com/2026/09/30/theater/degenerates-review-the-longing-beneath-the-hate-and-self-hate.html",
-        "https://nystagereview.com/2026/09/29/degenerates-all-the-lonely-people",
         "https://www.vulture.com/article/theater-review-else-went-degenerates",
+        "https://www.newyorker.com/magazine/2026/10/19/degenerates-theatre-review",
+        "https://newyorktheater.me/2026/09/29/degenerates-review",
+        "https://nystagereview.com/2026/09/29/degenerates-all-the-lonely-people",
         "https://www.timeout.com/newyork/theater/degenerates",
         "https://1minutecritic.substack.com/degenerates-off-broadway-review"
       ],
@@ -155948,19 +155965,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Degenerates\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Degenerates\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Degenerates\" review playwrights",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Degenerates Playwrights Horizons review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Degenerates Playwrights Horizons review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Degenerates Playwrights Horizons review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 96,
+        "count": 104,
         "byReason": {
-          "non-review-host": 21,
+          "non-review-host": 27,
           "not-http-url": 20,
           "production-database-listing": 9,
           "aggregator-section-root": 5,
           "aggregator-internal-nav": 38,
           "non-stage-review": 2,
-          "non-review-path": 1
+          "non-review-path": 2,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -156103,8 +156184,8 @@
             "firstSeenAt": "2026-12-27T22:08:13.855Z"
           },
           {
-            "url": "https://newyorktheater.me/2026/09/29/degenerates-review",
-            "outletId": "newyorktheater.me",
+            "url": "https://www.nytimes.com/2026/09/30/theater/degenerates-review-the-longing-beneath-the-hate-and-self-hate.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-27T22:08:13.855Z"
           },
@@ -156115,8 +156196,8 @@
             "firstSeenAt": "2026-12-27T22:08:13.855Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/09/30/theater/degenerates-review-the-longing-beneath-the-hate-and-self-hate.html",
-            "outletId": "nytimes.com",
+            "url": "https://newyorktheater.me/2026/09/29/degenerates-review",
+            "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-12-27T22:08:13.855Z"
           },
@@ -156153,7 +156234,7 @@
         "liveCount": 12,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "delirium-off-broadway-2026",
@@ -165745,32 +165826,42 @@
       "category": "broadway",
       "previewsStartDate": "2026-10-22",
       "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-downstate-on-broadway",
+        "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate",
         "https://www.broadwayworld.com/article/Review-Roundup-DOWNSTATE-Opens-on-Broadway-Updating-Live-20261115",
         "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/11/15/theater/downstate-review-broadway-freeman-sadoski.html",
-        "https://newyorktheater.me/2026/11/15/downstate-broadway-review/",
-        "https://www.timeout.com/newyork/news/broadway-review-downstate-brings-monsters-to-life-111626",
-        "https://exeuntnyc.com/reviews/review-downstate-at-the-booth-theatre/",
+        "https://1minutecritic.com/downstate-bruce-norris-broadway-review/",
+        "https://cititour.com/NYC_Broadway/Downstate/1412",
+        "https://www.chicagotribune.com/2026/11/15/review-downstate-broadway/",
+        "https://culturesauce.com/downstate-bruce-norris-broadway-review/",
         "https://deadline.com/2026/11/downstate-broadway-review-1237220229/",
-        "https://www.thewrap.com/creative-content/theater/downstate-broadway-review-bruce-norris-proves-again-that-hes-a-great-playwright/",
-        "https://www.theatermania.com/news/review-downstate-is-the-most-dangerous-play-on-broadway_1859448/",
+        "https://exeuntnyc.com/reviews/review-downstate-at-the-booth-theatre/",
+        "https://www.theguardian.com/stage/2026/nov/15/downstate-play-review",
+        "https://www.newyorktheatreguide.com/reviews/downstate-broadway-review",
+        "https://www.nytimes.com/2026/11/15/theater/downstate-review-broadway-freeman-sadoski.html",
         "https://nypost.com/2026/11/15/entertainment/downstate-review-controversial-drama-is-the-best-new-play-on-broadway/",
         "https://nystagereview.com/2026/11/15/downstate-the-disturbing-humanity-of-the-inhuman/",
         "https://nystagereview.com/2026/11/15/downstate-real-life-realism/",
-        "https://cititour.com/NYC_Broadway/Downstate/1412",
-        "https://www.newyorktheatreguide.com/reviews/downstate-broadway-review",
-        "https://www.theguardian.com/stage/2026/nov/15/downstate-play-review",
+        "https://newyorktheater.me/2026/11/15/downstate-broadway-review/",
+        "https://www.theatermania.com/news/review-downstate-is-the-most-dangerous-play-on-broadway_1859448/",
         "https://theaterpizzazz.com/bruce-norris-pokes-provokes-and-devastates-in-downstate/",
-        "https://www.nytimes.com/2022/11/15/theater/downstate-review.html",
-        "https://www.vulture.com/2022/11/theater-review-bruce-norris-downstate-playwrights-horizons.html",
-        "https://nystagereview.com/2022/11/15/downstate-bruce-norris-bold-unflinching-look-at-child-abusers/",
-        "https://www.thewrap.com/downstate-off-broadway-review-bruce-norris/",
-        "https://www.thedailybeast.com/why-downstate-is-new-yorks-most-controversial-must-see-play",
+        "https://www.timeout.com/newyork/news/broadway-review-downstate-brings-monsters-to-life-111626",
+        "https://www.wsj.com/articles/downstate-review-a-disturbingly-human-drama-on-broadway-2d6ef23c",
+        "https://www.thewrap.com/creative-content/theater/downstate-broadway-review-bruce-norris-proves-again-that-hes-a-great-playwright/",
+        "https://www.washingtonpost.com/theater-dance/2022/11/23/downstate-bruce-norris-pedophiles/",
         "https://cititour.com/NYC_Broadway/Downstate/1110",
+        "https://www.thedailybeast.com/why-downstate-is-new-yorks-most-controversial-must-see-play",
+        "https://www.vulture.com/2022/11/theater-review-bruce-norris-downstate-playwrights-horizons.html",
+        "https://nypost.com/2022/11/15/shocking-downstate-is-the-seasons-best-play-so-far/",
+        "https://nystagereview.com/2022/11/15/downstate-bruce-norris-bold-unflinching-look-at-child-abusers/",
         "https://newyorktheater.me/2022/11/15/downstate-review-a-contrarians-play-about-pedophiles-and-punishment/",
+        "https://www.newyorktheatreguide.com/reviews/downstate-off-broadway-review",
+        "https://www.nytimes.com/2022/11/15/theater/downstate-review.html",
+        "https://www.theatermania.com/off-broadway/reviews/review-downstate-offers-sympathy-for-sex-offenders_94562.html",
         "https://www.timeout.com/newyork/theater/downstate-review-off-broadway-bruce-norris",
+        "https://www.thewrap.com/downstate-off-broadway-review-bruce-norris/",
         "https://www.vulture.com/article/theater-review-downstate-bruce-norris-broadway.html",
         "https://www.nydailynews.com/2026/11/15/broadway-review-downstate-mantello/",
         "https://www.theaterscene.net/plays/offbway-plays/downstate-2/samuel-l-leiter/",
@@ -165779,9 +165870,6 @@
         "https://www.interestedbystander.com/2026/11/theater-review-john-patrick-shanleys.html",
         "https://lavocedinewyork.com/en/new-york/2026/12/17/gripping-and-darkly-funny-downstate-lays-out-a-world-of-impossible-choices/",
         "https://pagesonstages.com/2026/11/17/other-desert-cities/",
-        "https://1minutecritic.com/downstate-bruce-norris-broadway-review/",
-        "https://culturesauce.com/downstate-bruce-norris-broadway-review/",
-        "https://www.wsj.com/articles/downstate-review-a-disturbingly-human-drama-on-broadway-2d6ef23c",
         "https://www.newyorker.com/magazine/2026/11/30/downstate-theatre-review",
         "https://www.theguardian.com/stage/2026/nov/downstate-play-review",
         "https://www.vulture.com/theater-review-downstate-bruce-norris-broadway",
@@ -165789,34 +165877,41 @@
         "https://culturesauce.com/downstate-bruce-norris-broadway-review",
         "https://1minutecritic.com/downstate-bruce-norris-broadway-review",
         "https://www.theguardian.com/stage/nov/downstate-play-review",
-        "https://deadline.com/2026/09/downstate-broadway-scott-rudin-barry-diller-1237070817/",
         "https://www.timeout.com/theater/downstate-review-off-broadway-bruce-norris",
         "https://exeuntnyc.com/reviews/review-downstate-at-playwrights-horizons/",
         "https://stagezine.com/events/downstate-booth-theatre/",
         "https://www.nytimes.com/theater/downstate-review-broadway-freeman-sadoski"
       ],
-      "dirFiles": 53,
-      "dirClean": 36,
-      "inReviewsJson": 34,
+      "dirFiles": 55,
+      "dirClean": 38,
+      "inReviewsJson": 36,
       "missing": [
         {
-          "url": "https://nystagereview.com/2022/11/15/downstate-bruce-norris-bold-unflinching-look-at-child-abusers/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
+          "url": "https://www.washingtonpost.com/theater-dance/2022/11/23/downstate-bruce-norris-pedophiles/",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115"
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-downstate-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
             }
           ],
           "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          "priorRunSource": "url-year-before-run"
         },
         {
-          "url": "https://www.thewrap.com/downstate-off-broadway-review-bruce-norris/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
+          "url": "https://cititour.com/NYC_Broadway/Downstate/1110",
+          "host": "cititour.com",
+          "knownOutletId": "cititour",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
+            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115"
@@ -165832,6 +165927,10 @@
           "sources": [
             {
               "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
+            },
+            {
+              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115"
             }
           ],
@@ -165839,10 +165938,27 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://cititour.com/NYC_Broadway/Downstate/1110",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
+          "url": "https://nypost.com/2022/11/15/shocking-downstate-is-the-seasons-best-play-so-far/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2022/11/15/downstate-bruce-norris-bold-unflinching-look-at-child-abusers/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
+            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115"
@@ -165858,7 +165974,24 @@
           "sources": [
             {
               "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
+            },
+            {
+              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatermania.com/off-broadway/reviews/review-downstate-offers-sympathy-for-sex-offenders_94562.html",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
             }
           ],
           "priorRun": true,
@@ -165871,6 +166004,10 @@
           "sources": [
             {
               "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
+            },
+            {
+              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115"
             }
           ],
@@ -165878,17 +166015,21 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://lavocedinewyork.com/en/new-york/2026/12/17/gripping-and-darkly-funny-downstate-lays-out-a-world-of-impossible-choices/",
-          "host": "lavocedinewyork.com",
-          "knownOutletId": "la-voce-di-new-york",
+          "url": "https://www.thewrap.com/downstate-off-broadway-review-bruce-norris/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
           "sources": [
             {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/broadway-shows/downstate-broadway"
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115"
             }
           ],
-          "listingDate": "2026-12-17",
-          "listingSource": "show-score"
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
         },
         {
           "url": "https://www.timeout.com/theater/downstate-review-off-broadway-bruce-norris",
@@ -165933,6 +166074,10 @@
           "count": 1
         },
         {
+          "host": "newyorknotebook.substack.com",
+          "count": 1
+        },
+        {
           "host": "nysun.com",
           "count": 1
         },
@@ -165963,36 +166108,66 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://deadline.com/2026/09/downstate-broadway-scott-rudin-barry-diller-1237070817/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "recoverable": true,
-          "recoverableFile": "deadline--unknown.json",
-          "recoverableOutletId": "deadline",
-          "recoverableCritic": "Greg Evans",
+          "url": "https://www.chicagotribune.com/2026/11/15/review-downstate-broadway/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "deadline--unknown.json",
-              "flag": "nonReview",
-              "urlInDir": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+              "file": "chicagotribune--chris-jones--on-2026-11-15.json",
+              "flag": "clean",
+              "urlInDir": "https://www.chicagotribune.com/2026/11/15/review-downstate-broadway/"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
-            "nonReview"
+            "knownSyndicationSecondary"
           ],
           "confirmedNonReview": true,
           "confirmedBasis": [
-            "non-review"
+            "syndication-primary-held"
           ],
+          "copyOfLiveReview": true,
           "sources": [
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-downstate-on-broadway"
             }
           ],
-          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/downstate-off-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nytg--joe-dziemianowicz.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.newyorktheatreguide.com/reviews/downstate-off-broadway-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate"
+            }
+          ],
           "reverify": false
         },
         {
@@ -166061,19 +166236,23 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 612,
+        "count": 807,
         "byReason": {
-          "not-http-url": 130,
-          "aggregator-section-root": 8,
-          "aggregator-internal-nav": 411,
-          "non-review-host": 55,
-          "non-stage-review": 2,
-          "roundup-page": 4,
-          "podcast-episode": 2
+          "non-review-host": 89,
+          "not-http-url": 148,
+          "production-database-listing": 20,
+          "aggregator-section-root": 17,
+          "aggregator-internal-nav": 525,
+          "non-stage-review": 6,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-did-critics-think-of-the-off-broadway-premiere-of-bruce-norris-downstate",
+          "publishDate": "2022-11-16"
+        },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Bruce-Norris-DOWNSTATE-Gets-NY-Premiere-At-Playwrights-Horizons-20221115",
           "publishDate": "2022-11-15"
@@ -166083,22 +166262,8 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://nystagereview.com/2022/11/15/downstate-bruce-norris-bold-unflinching-look-at-child-abusers/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/downstate-off-broadway-review-bruce-norris/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thedailybeast.com/why-downstate-is-new-yorks-most-controversial-must-see-play",
-          "host": "thedailybeast.com",
+          "url": "https://www.washingtonpost.com/theater-dance/2022/11/23/downstate-bruce-norris-pedophiles/",
+          "host": "washingtonpost.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -166111,8 +166276,36 @@
           "censusGateOn": true
         },
         {
+          "url": "https://www.thedailybeast.com/why-downstate-is-new-yorks-most-controversial-must-see-play",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2022/11/15/shocking-downstate-is-the-seasons-best-play-so-far/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2022/11/15/downstate-bruce-norris-bold-unflinching-look-at-child-abusers/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://newyorktheater.me/2022/11/15/downstate-review-a-contrarians-play-about-pedophiles-and-punishment/",
           "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/off-broadway/reviews/review-downstate-offers-sympathy-for-sex-offenders_94562.html",
+          "host": "theatermania.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -166123,24 +166316,16 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/downstate-off-broadway-review-bruce-norris/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://lavocedinewyork.com/en/new-york/2026/12/17/gripping-and-darkly-funny-downstate-lays-out-a-world-of-impossible-choices/",
-          "host": "lavocedinewyork.com",
-          "outletId": "la-voce-di-new-york",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://www.timeout.com/theater/downstate-review-off-broadway-bruce-norris",
           "host": "timeout.com",
@@ -166173,29 +166358,10 @@
         }
       ],
       "ingestSkippedByCap": [],
-      "recoveryResults": [
-        {
-          "url": "https://deadline.com/2026/09/downstate-broadway-scott-rudin-barry-diller-1237070817/",
-          "host": "deadline.com",
-          "file": "deadline--unknown.json",
-          "recovered": false,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  ⛔ Refusing pre-opening news page: https://deadline.com/2026/09/downstate-broadway-scott-rudin-barry-diller-1237070817/ (dated 2026-09-08, show opens 2026-11-15)\n\n❌ Write-guard refused the write — nothing changed on disk (pre-opening-non-review)",
-          "recoveryCount": 1
-        }
-      ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "la-voce-di-new-york",
-            "outlet": "la-voce-di-new-york",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://lavocedinewyork.com/en/new-york/2026/12/17/gripping-and-darkly-funny-downstate-lays-out-a-world-of-impossible-choices/"
-          },
           {
             "outletId": "timeout",
             "outlet": "timeout",
@@ -166228,20 +166394,26 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2026/11/15/theater/downstate-review-broadway-freeman-sadoski.html",
-            "outletId": "nytimes.com",
+            "url": "https://1minutecritic.com/downstate-bruce-norris-broadway-review/",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-17T00:42:40.752Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Downstate/1412",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
           {
-            "url": "https://newyorktheater.me/2026/11/15/downstate-broadway-review/",
-            "outletId": "newyorktheater.me",
+            "url": "https://culturesauce.com/downstate-bruce-norris-broadway-review/",
+            "outletId": "culturesauce.com",
             "state": "live",
-            "firstSeenAt": "2026-11-16T03:22:57.839Z"
+            "firstSeenAt": "2026-11-20T18:09:50.950Z"
           },
           {
-            "url": "https://www.timeout.com/newyork/news/broadway-review-downstate-brings-monsters-to-life-111626",
-            "outletId": "timeout.com",
+            "url": "https://deadline.com/2026/11/downstate-broadway-review-1237220229/",
+            "outletId": "deadline.com",
             "state": "live",
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
@@ -166252,20 +166424,20 @@
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
           {
-            "url": "https://deadline.com/2026/11/downstate-broadway-review-1237220229/",
-            "outletId": "deadline.com",
+            "url": "https://www.theguardian.com/stage/2026/nov/15/downstate-play-review",
+            "outletId": "theguardian.com",
             "state": "live",
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
           {
-            "url": "https://www.thewrap.com/creative-content/theater/downstate-broadway-review-bruce-norris-proves-again-that-hes-a-great-playwright/",
-            "outletId": "thewrap.com",
+            "url": "https://www.newyorktheatreguide.com/reviews/downstate-broadway-review",
+            "outletId": "newyorktheatreguide.com",
             "state": "live",
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
           {
-            "url": "https://www.theatermania.com/news/review-downstate-is-the-most-dangerous-play-on-broadway_1859448/",
-            "outletId": "theatermania.com",
+            "url": "https://www.nytimes.com/2026/11/15/theater/downstate-review-broadway-freeman-sadoski.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
@@ -166288,20 +166460,14 @@
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
           {
-            "url": "https://cititour.com/NYC_Broadway/Downstate/1412",
-            "outletId": "cititour.com",
+            "url": "https://newyorktheater.me/2026/11/15/downstate-broadway-review/",
+            "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
           {
-            "url": "https://www.newyorktheatreguide.com/reviews/downstate-broadway-review",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-16T03:22:57.839Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2026/nov/15/downstate-play-review",
-            "outletId": "theguardian.com",
+            "url": "https://www.theatermania.com/news/review-downstate-is-the-most-dangerous-play-on-broadway_1859448/",
+            "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
@@ -166310,6 +166476,24 @@
             "outletId": "theaterpizzazz.com",
             "state": "live",
             "firstSeenAt": "2026-11-25T02:26:45.843Z"
+          },
+          {
+            "url": "https://www.timeout.com/newyork/news/broadway-review-downstate-brings-monsters-to-life-111626",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-16T03:22:57.839Z"
+          },
+          {
+            "url": "https://www.wsj.com/articles/downstate-review-a-disturbingly-human-drama-on-broadway-2d6ef23c",
+            "outletId": "wsj.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-16T03:22:57.839Z"
+          },
+          {
+            "url": "https://www.thewrap.com/creative-content/theater/downstate-broadway-review-bruce-norris-proves-again-that-hes-a-great-playwright/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
           {
             "url": "https://www.vulture.com/article/theater-review-downstate-bruce-norris-broadway.html",
@@ -166348,28 +166532,16 @@
             "firstSeenAt": "2026-11-25T19:29:54.417Z"
           },
           {
+            "url": "https://lavocedinewyork.com/en/new-york/2026/12/17/gripping-and-darkly-funny-downstate-lays-out-a-world-of-impossible-choices/",
+            "outletId": "lavocedinewyork.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T23:01:25.823Z"
+          },
+          {
             "url": "https://pagesonstages.com/2026/11/17/other-desert-cities/",
             "outletId": "pagesonstages.com",
             "state": "live",
             "firstSeenAt": "2026-11-18T14:17:37.972Z"
-          },
-          {
-            "url": "https://1minutecritic.com/downstate-bruce-norris-broadway-review/",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-17T00:42:40.752Z"
-          },
-          {
-            "url": "https://culturesauce.com/downstate-bruce-norris-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-20T18:09:50.950Z"
-          },
-          {
-            "url": "https://www.wsj.com/articles/downstate-review-a-disturbingly-human-drama-on-broadway-2d6ef23c",
-            "outletId": "wsj.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-16T03:22:57.839Z"
           },
           {
             "url": "https://www.newyorker.com/magazine/2026/11/30/downstate-theatre-review",
@@ -166414,13 +166586,6 @@
             "firstSeenAt": "2026-11-17T17:45:37.164Z"
           },
           {
-            "url": "https://lavocedinewyork.com/en/new-york/2026/12/17/gripping-and-darkly-funny-downstate-lays-out-a-world-of-impossible-choices/",
-            "outletId": "la-voce-di-new-york",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-21T23:01:25.823Z"
-          },
-          {
             "url": "https://www.timeout.com/theater/downstate-review-off-broadway-bruce-norris",
             "outletId": "timeout",
             "state": "GAP",
@@ -166452,25 +166617,25 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.nytimes.com/2022/11/15/theater/downstate-review.html",
-            "host": "nytimes.com",
-            "reason": "url-year-before-run"
-          },
-          {
             "url": "https://www.vulture.com/2022/11/theater-review-bruce-norris-downstate-playwrights-horizons.html",
             "host": "vulture.com",
             "reason": "url-year-before-run"
           },
           {
-            "url": "https://deadline.com/2026/09/downstate-broadway-scott-rudin-barry-diller-1237070817/",
-            "host": "deadline.com",
+            "url": "https://www.nytimes.com/2022/11/15/theater/downstate-review.html",
+            "host": "nytimes.com",
+            "reason": "url-year-before-run"
+          },
+          {
+            "url": "https://www.chicagotribune.com/2026/11/15/review-downstate-broadway/",
+            "host": "chicagotribune.com",
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 23,
+        "liveCount": 24,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-21T23:01:25.823Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "dr-jekyll-and-mr-hyde-regional-2026",
@@ -258154,10 +258319,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive fetch failed: All scraping methods failed"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -258236,7 +258402,7 @@
         "liveCount": 3,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-21T23:01:25.823Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "hot-mess-a-new-musical-off-west-end-2026",
@@ -265953,20 +266119,20 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-IMITATION-OF-LIFE-by-Lynn-Nottage-and-John-Legend-20261209",
-        "https://playbill.com/article/reviews-sound-off-on-john-legend-lynn-nottage-musical-imitation-of-life"
+        "https://playbill.com/article/reviews-sound-off-on-john-legend-lynn-nottage-musical-imitation-of-life",
+        "https://www.broadwayworld.com/article/Review-Roundup-IMITATION-OF-LIFE-by-Lynn-Nottage-and-John-Legend-20261209"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-nottage-warren.html",
-        "https://www.vulture.com/article/review-feeding-emotions-in-imitation-of-life-and-saigon.html",
-        "https://www.thewrap.com/creative-content/theater/imitation-of-life-review-john-legend-musical-off-broadway/",
+        "https://1minutecritic.com/imitation-of-life-john-legend-lynn-nottage-review/",
+        "https://cititour.com/NYC_Broadway/Imitation-of-Life/1419",
         "https://nystagereview.com/2026/12/09/imitation-of-life-musical-melodrama-suffers-from-excess/",
         "https://nystagereview.com/2026/12/09/imitation-of-life-mothers-and-daughters-and-waffles-and-music/",
-        "https://www.newyorktheatreguide.com/reviews/imitation-of-life-off-broadway-review-john-legend-lynn-nottage",
-        "https://cititour.com/NYC_Broadway/Imitation-of-Life/1419",
-        "https://1minutecritic.com/imitation-of-life-john-legend-lynn-nottage-review/",
         "https://newyorktheater.me/2026/12/10/imitation-of-life-review/",
+        "https://www.newyorktheatreguide.com/reviews/imitation-of-life-off-broadway-review-john-legend-lynn-nottage",
         "https://www.theatermania.com/news/review-imitation-of-life-john-legend-and-lynn-nottages-golden-age-throwback_1861696/",
+        "https://www.thewrap.com/creative-content/theater/imitation-of-life-review-john-legend-musical-off-broadway/",
+        "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-nottage-warren.html",
+        "https://www.vulture.com/article/review-feeding-emotions-in-imitation-of-life-and-saigon.html",
         "https://culturesauce.com/john-legend-imititation-of-life-musical-off-broadway-review/",
         "https://www.nytimes.com/theater/imitation-of-life-review-legend-nottage-warren",
         "https://newyorktheater.me/2026/12/10/imitation-of-life-review",
@@ -266074,7 +266240,8 @@
       "weReference": null,
       "serpCensus": {
         "ran": true,
-        "complete": true,
+        "complete": false,
+        "cooldownEligible": true,
         "query": "\"Imitation of Life\" Off-Broadway review 2026",
         "queryStatus": [
           {
@@ -266083,9 +266250,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
           },
           {
             "arm": "scoped1",
@@ -266093,9 +266261,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
           },
           {
             "arm": "naive-p0",
@@ -266103,9 +266272,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 4
           },
           {
             "arm": "naive-p1",
@@ -266115,7 +266285,8 @@
             "ok": true,
             "results": 5,
             "accepted": 1,
-            "error": null
+            "error": null,
+            "hidden": 5
           },
           {
             "arm": "naive-p2",
@@ -266123,28 +266294,29 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 1,
-            "error": null
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 5,
+        "resultCount": 4,
         "error": null
       },
       "candidatesRejected": {
-        "count": 435,
+        "count": 432,
         "byReason": {
-          "non-review-host": 52,
-          "roundup-page": 7,
-          "not-http-url": 106,
+          "non-review-host": 53,
+          "bare-host": 1,
+          "not-http-url": 102,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
-          "aggregator-internal-nav": 245,
+          "aggregator-internal-nav": 250,
           "non-stage-review": 2,
-          "podcast-episode": 2,
           "show-listing-page": 2,
+          "roundup-page": 3,
           "ticketing-reseller": 1
         }
       },
@@ -266275,20 +266447,14 @@
         ],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-nottage-warren.html",
-            "outletId": "nytimes.com",
+            "url": "https://1minutecritic.com/imitation-of-life-john-legend-lynn-nottage-review/",
+            "outletId": "1minutecritic.com",
             "state": "live",
-            "firstSeenAt": "2026-12-10T17:49:30.153Z"
+            "firstSeenAt": "2026-12-10T11:14:57.192Z"
           },
           {
-            "url": "https://www.vulture.com/article/review-feeding-emotions-in-imitation-of-life-and-saigon.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T16:37:50.701Z"
-          },
-          {
-            "url": "https://www.thewrap.com/creative-content/theater/imitation-of-life-review-john-legend-musical-off-broadway/",
-            "outletId": "thewrap.com",
+            "url": "https://cititour.com/NYC_Broadway/Imitation-of-Life/1419",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T22:07:06.661Z"
           },
@@ -266305,34 +266471,40 @@
             "firstSeenAt": "2026-12-09T22:07:06.661Z"
           },
           {
-            "url": "https://www.newyorktheatreguide.com/reviews/imitation-of-life-off-broadway-review-john-legend-lynn-nottage",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/Imitation-of-Life/1419",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-09T22:07:06.661Z"
-          },
-          {
-            "url": "https://1minutecritic.com/imitation-of-life-john-legend-lynn-nottage-review/",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-10T11:14:57.192Z"
-          },
-          {
             "url": "https://newyorktheater.me/2026/12/10/imitation-of-life-review/",
             "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-12-11T16:37:50.701Z"
           },
           {
+            "url": "https://www.newyorktheatreguide.com/reviews/imitation-of-life-off-broadway-review-john-legend-lynn-nottage",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-09T22:07:06.661Z"
+          },
+          {
             "url": "https://www.theatermania.com/news/review-imitation-of-life-john-legend-and-lynn-nottages-golden-age-throwback_1861696/",
             "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-12-10T16:37:03.414Z"
+          },
+          {
+            "url": "https://www.thewrap.com/creative-content/theater/imitation-of-life-review-john-legend-musical-off-broadway/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-09T22:07:06.661Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2026/12/10/theater/imitation-of-life-review-legend-nottage-warren.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-10T17:49:30.153Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/review-feeding-emotions-in-imitation-of-life-and-saigon.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
           },
           {
             "url": "https://culturesauce.com/john-legend-imititation-of-life-musical-off-broadway-review/",
@@ -266405,7 +266577,7 @@
         "liveCount": 11,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "imitations-off-west-end-2026",
@@ -271845,27 +272017,27 @@
       "category": "broadway",
       "previewsStartDate": "2026-11-11",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201"
+        "https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201",
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://www.newyorktheatreguide.com/reviews/inter-alia-broadway-review-rosamund-pike",
-        "https://1minutecritic.com/inter-alia-rosamund-pike-broadway-review/",
+        "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
         "https://www.chicagotribune.com/2026/12/01/review-inter-alia-broadway/",
-        "https://cititour.com/NYC_Broadway/Inter-Alia/1416",
-        "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review/",
         "https://deadline.com/2026/12/inter-alia-broadway-review-rosamund-pike-1237233295/",
+        "https://nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway/",
+        "https://1minutecritic.com/inter-alia-rosamund-pike-broadway-review/",
+        "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review/",
+        "https://www.newyorktheatreguide.com/reviews/inter-alia-broadway-review-rosamund-pike",
+        "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review/",
+        "https://www.theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028/",
+        "https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt/",
+        "https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee/",
+        "https://cititour.com/NYC_Broadway/Inter-Alia/1416",
         "https://exeuntnyc.com/reviews/review-inter-alia-at-the-music-box-theatre/",
         "https://thefrontrowcenter.com/2026/12/inter-alia/",
         "https://www.showmosexualsguide.com/p/inter-alia",
         "https://www.vulture.com/article/theater-review-suzie-miller-ad-infinitum-in-inter-alia.html",
         "https://newyorknotebook.substack.com/p/inter-alia",
-        "https://nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway/",
-        "https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt/",
-        "https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee/",
-        "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review/",
-        "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
-        "https://www.theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028/",
         "https://www.theatrely.com/post/a-searing-broadway-debut-for-rosamund-pike-in-inter-alia-review",
         "https://www.thewrap.com/creative-content/theater/inter-alia-broadway-review-rosamund-pike-suzie-miller/",
         "https://www.talkinbroadway.com/page/world/InterAlia.html",
@@ -271884,7 +272056,7 @@
         "https://www.the44north.ca/post/theatre-review-inter-alia-among-other-things",
         "https://fringereview.co.uk/review/brighton-year-round/inter-alia"
       ],
-      "dirFiles": 45,
+      "dirFiles": 46,
       "dirClean": 37,
       "inReviewsJson": 37,
       "missing": [
@@ -272016,11 +272188,11 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201"
             },
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201"
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway"
             },
             {
               "source": "show-score",
@@ -272072,16 +272244,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 400,
+        "count": 393,
         "byReason": {
-          "non-review-host": 47,
-          "roundup-page": 5,
-          "not-http-url": 83,
+          "non-review-host": 44,
+          "bare-host": 1,
+          "not-http-url": 75,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
-          "aggregator-internal-nav": 244,
+          "aggregator-internal-nav": 251,
           "non-stage-review": 2,
-          "bare-host": 1
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [
@@ -272125,7 +272297,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/inter-alia",
@@ -272140,7 +272312,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -272180,8 +272352,20 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.newyorktheatreguide.com/reviews/inter-alia-broadway-review-rosamund-pike",
-            "outletId": "newyorktheatreguide.com",
+            "url": "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://deadline.com/2026/12/inter-alia-broadway-review-rosamund-pike-1237233295/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway/",
+            "outletId": "nypost.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
@@ -272192,20 +272376,44 @@
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
           {
-            "url": "https://cititour.com/NYC_Broadway/Inter-Alia/1416",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
             "url": "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review/",
             "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
           {
-            "url": "https://deadline.com/2026/12/inter-alia-broadway-review-rosamund-pike-1237233295/",
-            "outletId": "deadline.com",
+            "url": "https://www.newyorktheatreguide.com/reviews/inter-alia-broadway-review-rosamund-pike",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-02T08:02:50.456Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Inter-Alia/1416",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
@@ -272232,42 +272440,6 @@
             "outletId": "newyorknotebook.substack.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T16:44:24.556Z"
-          },
-          {
-            "url": "https://nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway/",
-            "outletId": "nypost.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
           {
             "url": "https://www.theatrely.com/post/a-searing-broadway-debut-for-rosamund-pike-in-inter-alia-review",
@@ -272392,7 +272564,7 @@
         "liveCount": 23,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "inter-alia-west-end-2025",
@@ -355803,15 +355975,18 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
+        "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway",
         "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
       ],
       "aggregatorListedUrls": [
+        "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
         "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
-        "https://www.thewrap.com/mexodus-off-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
         "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-        "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
+        "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
         "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
+        "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
+        "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
+        "https://www.thewrap.com/mexodus-off-broadway-review/",
         "https://www.bostonglobe.com/arts/mexodus-american-repertory-theater",
         "https://www.bostonglobe.com/2026/12/10/arts/mexodus-american-repertory-theater/",
         "https://www.broadwayworld.com/boston/article/Review-Hip-Hop-brings-history-to-life-in-American-Repertory-Theaters-MEXODUS-20261219",
@@ -355835,36 +356010,27 @@
       "inReviewsJson": 6,
       "missing": [
         {
+          "url": "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
           "url": "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
           "host": "thedailybeast.com",
           "knownOutletId": "dailybeast",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
@@ -355880,6 +356046,10 @@
           "sources": [
             {
               "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
             }
           ],
@@ -355887,10 +356057,14 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
+          "url": "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
@@ -355904,6 +356078,57 @@
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway"
+            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918"
@@ -356173,20 +356398,95 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Mexodus\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Mexodus\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Mexodus\" review american",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null,
+            "hidden": 4
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 287,
+        "count": 409,
         "byReason": {
-          "non-review-host": 25,
-          "not-http-url": 50,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 208
+          "non-review-host": 51,
+          "bare-host": 1,
+          "not-http-url": 56,
+          "production-database-listing": 11,
+          "aggregator-section-root": 8,
+          "aggregator-internal-nav": 273,
+          "non-stage-review": 4,
+          "show-listing-page": 1,
+          "census-junk-host": 1,
+          "news-roundup-site": 1,
+          "review-hub-page": 1,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/what-do-the-reviews-say-about-mexodus-off-broadway",
+          "publishDate": "2025-09-19"
+        },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-MEXODUS-Opens-at-Audible-Theater-20250918",
           "publishDate": "2025-09-18"
@@ -356196,22 +356496,15 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
+          "url": "https://culturesauce.com/2025/09/18/mexodus-off-broadway-review/",
+          "host": "culturesauce.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.thedailybeast.com/obsessed/mexodus-review-could-this-show-be-the-next-hamilton/",
           "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
-          "host": "newyorktheatreguide.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -356224,8 +356517,8 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
-          "host": "theatrely.com",
+          "url": "https://www.newyorktheatreguide.com/reviews/mexodus-off-broadway-review",
+          "host": "newyorktheatreguide.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -356233,6 +356526,27 @@
         {
           "url": "https://www.nytimes.com/2025/09/19/theater/mexodus-review-audible.html",
           "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
+          "host": "thewrap.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -356294,7 +356608,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=berkshirefinearts.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://blackstarreviews.com/review-mexodus",
@@ -356532,7 +356846,7 @@
         "liveCount": 3,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "mexodus-tour-2026",
@@ -363557,16 +363871,16 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://everything-theatre.co.uk/2026/12/review-monument-royal-court-theatre/",
+        "https://www.londontheatre.co.uk/reviews/monument-review-royal-court",
         "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
+        "https://www.timeout.com/london/theatre/monument-1-review",
+        "https://www.allthatdazzles.co.uk/post/review-monument-royal-court-jerwood-theatre-upstairs",
         "https://ayoungishperspective.co.uk/2026/12/11/review-monument/",
         "https://www.thestage.co.uk/reviews/monument-review-jerwood-theatre-upstairs-royal-court-london",
-        "https://www.londontheatre.co.uk/reviews/monument-review-royal-court",
         "https://www.theguardian.com/stage/2026/dec/10/monument-review-royal-court-theatre-london-rhys-warrington",
-        "https://www.timeout.com/london/theatre/monument-1-review",
         "https://playsinternational.org.uk/monument-royal-court-theatre-upstairs/",
         "https://www.standard.co.uk/culture/theatre/monument-at-royal-court-theatre-review-b1308512.html",
         "https://www.broadwayworld.com/westend/article/Review-MONUMENT-Royal-Court-Theatre-20261210",
-        "https://www.allthatdazzles.co.uk/post/review-monument-royal-court-jerwood-theatre-upstairs",
         "https://playsinternational.org.uk/monument-royal-court-theatre-upstairs",
         "https://www.westendbestfriend.co.uk/news/review-monument-royal-court-theatre",
         "https://www.whatsonstage.com/news/monument-at-the-royal-court-review_1739388/",
@@ -363673,8 +363987,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -363714,7 +364027,8 @@
       },
       "serpCensus": {
         "ran": true,
-        "complete": true,
+        "complete": false,
+        "cooldownEligible": true,
         "query": "\"Monument\" West End review 2026",
         "queryStatus": [
           {
@@ -363723,9 +364037,10 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
+            "results": 5,
+            "accepted": 4,
+            "error": null,
+            "hidden": 5
           },
           {
             "arm": "scoped1",
@@ -363733,9 +364048,10 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
           },
           {
             "arm": "naive-p0",
@@ -363743,9 +364059,10 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 5,
             "accepted": 0,
-            "error": null
+            "error": null,
+            "hidden": 5
           },
           {
             "arm": "naive-p1",
@@ -363755,7 +364072,8 @@
             "ok": true,
             "results": 3,
             "accepted": 1,
-            "error": null
+            "error": null,
+            "hidden": 7
           },
           {
             "arm": "naive-p2",
@@ -363763,21 +364081,23 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
-            "error": null
+            "error": null,
+            "hidden": 8
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 6,
         "error": null
       },
       "candidatesRejected": {
         "count": 5,
         "byReason": {
-          "non-review-host": 4,
-          "roundup-page": 1
+          "non-review-host": 3,
+          "write-path-blocked": 1,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -363815,10 +364135,28 @@
             "firstSeenAt": "2026-12-12T13:32:39.965Z"
           },
           {
+            "url": "https://www.londontheatre.co.uk/reviews/monument-review-royal-court",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T05:35:44.682Z"
+          },
+          {
             "url": "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
             "outletId": "theatreandtonic.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-11T16:37:50.701Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/monument-1-review",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T16:09:15.438Z"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/review-monument-royal-court-jerwood-theatre-upstairs",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T05:35:44.682Z"
           },
           {
             "url": "https://ayoungishperspective.co.uk/2026/12/11/review-monument/",
@@ -363833,22 +364171,10 @@
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
-            "url": "https://www.londontheatre.co.uk/reviews/monument-review-royal-court",
-            "outletId": "londontheatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T05:35:44.682Z"
-          },
-          {
             "url": "https://www.theguardian.com/stage/2026/dec/10/monument-review-royal-court-theatre-london-rhys-warrington",
             "outletId": "theguardian.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T05:35:44.682Z"
-          },
-          {
-            "url": "https://www.timeout.com/london/theatre/monument-1-review",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T16:09:15.438Z"
           },
           {
             "url": "https://playsinternational.org.uk/monument-royal-court-theatre-upstairs/",
@@ -363867,12 +364193,6 @@
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T10:01:36.634Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-monument-royal-court-jerwood-theatre-upstairs",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T05:35:44.682Z"
           },
           {
             "url": "https://playsinternational.org.uk/monument-royal-court-theatre-upstairs",
@@ -363947,7 +364267,7 @@
         "liveCount": 18,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "moon-man-walk-regional-2026",
@@ -447660,7 +447980,7 @@
       "showId": "romeo-and-juliet-time-enough-for-love-regional-2026",
       "title": "Romeo and Juliet: Time Enough for Love",
       "openingDate": "2026-11-15",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
@@ -447733,10 +448053,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -447787,7 +448108,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "romeo-and-juliet-west-end-2024",
@@ -449610,27 +449931,15 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/",
         "https://stageraw.com/rosa/",
+        "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/",
         "https://www.salary.com/research/company/monte-rosa-therapeutics-salary",
         "https://www.glowempire.co.uk/blogs/news/byredo-rosa-lip-balm-3-7g-review"
       ],
-      "dirFiles": 2,
+      "dirFiles": 3,
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
-        {
-          "url": "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/",
-          "host": "northbaystageandscreen.com",
-          "knownOutletId": "north-bay-stage-and-screen",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.salary.com/research/company/monte-rosa-therapeutics-salary",
           "host": "salary.com",
@@ -449662,84 +449971,49 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/",
+          "host": "northbaystageandscreen.com",
+          "knownOutletId": "north-bay-stage-and-screen",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "north-bay-stage-and-screen--unknown.json",
+              "flag": "wrongShow",
+              "urlInDir": "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongShow"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Rosa\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Rosa\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Rosa\" review company",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Rosa Company of Angels Theater, Los Angeles, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Rosa Company of Angels Theater, Los Angeles, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Rosa Company of Angels Theater, Los Angeles, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 14,
-        "byReason": {
-          "non-review-host": 5,
-          "roundup-page": 4,
-          "tag-index-page": 1,
-          "venue-production-page": 1,
-          "review-hub-page": 1,
-          "ugc-platform": 1,
-          "show-listing-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -449757,34 +450031,12 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/",
-          "host": "northbaystageandscreen.com",
-          "outletId": "north-bay-stage-and-screen",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "north-bay-stage-and-screen",
-            "outlet": "north-bay-stage-and-screen",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/"
-          },
           {
             "outletId": "salary.com",
             "outlet": "salary.com",
@@ -449798,6 +450050,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.glowempire.co.uk/blogs/news/byredo-rosa-lip-balm-3-7g-review"
+          },
+          {
+            "outletId": "north-bay-stage-and-screen",
+            "outlet": "north-bay-stage-and-screen",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/"
           }
         ],
         "suppressedMissing": [],
@@ -449807,13 +450066,6 @@
             "outletId": "stageraw.com",
             "state": "live",
             "firstSeenAt": "2026-12-06T17:38:27.210Z"
-          },
-          {
-            "url": "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/",
-            "outletId": "north-bay-stage-and-screen",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
           {
             "url": "https://www.salary.com/research/company/monte-rosa-therapeutics-salary",
@@ -449828,6 +450080,13 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-29T00:39:01.940Z"
+          },
+          {
+            "url": "https://northbaystageandscreen.com/2026/11/09/review-disneys-frozen-the-broadway-musical-in-santa-rosa/",
+            "outletId": "north-bay-stage-and-screen",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
           }
         ],
         "censusSchema": 4,
@@ -449835,7 +450094,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-14T22:11:44.390Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-regional-2024",
@@ -459928,10 +460187,6 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
-        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
-        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
-        "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
-        "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
         "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
         "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
         "https://oazis.app/en/event/sherlock-s-last-tape",
@@ -459953,29 +460208,26 @@
         "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
         "https://theatrereviews.design/sherlocks-last-tape/",
         "https://firstnightmagazine.com/2026/12/17/review-of-sherlocks-last-tape-b-side-police-detective-thriller-doesnt-have-a-clue-what-its-doing/",
+        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
         "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
         "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30105",
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
         "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/"
       ],
       "dirFiles": 36,
       "dirClean": 31,
       "inReviewsJson": 30,
-      "missing": [
-        {
-          "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
-          "host": "fringereview.co.uk",
-          "knownOutletId": "fringereview",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
+        {
+          "host": "fringereview.co.uk",
+          "count": 1
+        },
+        {
+          "host": "londongrip.co.uk",
+          "count": 1
+        },
         {
           "host": "onin.london",
           "count": 1
@@ -460113,107 +460365,22 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Sherlock's Last Tape\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Sherlock's Last Tape\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Sherlock's Last Tape\" review southwark",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
+        "count": 2,
         "byReason": {
-          "non-review-host": 3,
-          "write-path-blocked": 2,
-          "tag-index-page": 1,
-          "census-junk-host": 1
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
-          "host": "fringereview.co.uk",
-          "outletId": "fringereview",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "fringereview",
-            "outlet": "fringereview",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes"
-          },
           {
             "outletId": "oazis",
             "outlet": "oazis",
@@ -460229,24 +460396,6 @@
             "outletId": "harrytheatrelife.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T20:23:19.092Z"
-          },
-          {
-            "url": "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
-          },
-          {
-            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
-            "outletId": "londongrip.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-28T10:28:44.691Z"
-          },
-          {
-            "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
-            "outletId": "musicaltheatremusings.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
             "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
@@ -460363,6 +460512,12 @@
             "firstSeenAt": "2026-12-20T11:17:49.786Z"
           },
           {
+            "url": "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
             "url": "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
             "outletId": "notesfromrowh.com",
             "state": "live",
@@ -460381,17 +460536,16 @@
             "firstSeenAt": "2026-12-23T20:14:58.808Z"
           },
           {
-            "url": "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
-            "outletId": "southlondon.co.uk",
+            "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
+            "outletId": "musicaltheatremusings.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
-            "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
-            "outletId": "fringereview",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T10:28:44.691Z"
+            "url": "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
@@ -460409,10 +460563,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 27,
-        "candidateCount": 29
+        "liveCount": 26,
+        "candidateCount": 27
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -502656,12 +502810,69 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "That Tap Dance Show Theater 555 review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 5,
+          "aggregator-internal-nav": 3,
+          "venue-production-page": 1,
+          "show-listing-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -502717,7 +502928,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -525454,13 +525665,11 @@
         "https://thefrontrowcenter.com/2026/12/the-dead-1904/",
         "https://www.nysun.com/article/the-dead-1904-is-a-feast-for-all-the-senses",
         "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
-        "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
         "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-3",
         "https://airmail.news/arts-intel/events/the-dead-1904",
         "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
         "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
         "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
-        "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
         "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
         "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "https://www.noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review/"
@@ -525677,21 +525886,6 @@
           ]
         },
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-          "host": "newyorker.com",
-          "knownOutletId": "newyorker",
-          "publishDate": "2016-12-08",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:the-dead-1904-off-broadway-2016",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-3",
           "host": "newyorker.com",
           "knownOutletId": "newyorker",
@@ -525747,21 +525941,6 @@
           "knownOutletId": "exeunt-magazine",
           "publishDate": "2019-01-11",
           "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-          "host": "didtheylikeit.com",
-          "knownOutletId": "dtli",
-          "publishDate": "2016-12-09",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:the-dead-1904-off-broadway-2016",
           "sources": [
             {
               "source": "serp-census",
@@ -526159,20 +526338,6 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-          "host": "newyorker.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-          "host": "didtheylikeit.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://www.noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review/",
           "host": "noproscenium.com",
           "priorRun": false,
@@ -526181,6 +526346,51 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-3",
+          "host": "newyorker.com",
+          "outletId": "newyorker",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json (3299d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--unknown--u4cfe3dea.json"
+        },
+        {
+          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+          "host": "airmail.news",
+          "outletId": "airmail",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-dead-1904-off-broadway-2026: https://airmail.news/arts-intel/events/the-dead-1904 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
+          "host": "newyorker.com",
+          "outletId": "newyorker",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--david-kortava.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json (2900d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json"
+        },
         {
           "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
           "host": "hollywoodreporter.com",
@@ -526194,7 +526404,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
@@ -526210,68 +526420,23 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
-        },
-        {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
-        },
-        {
-          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json → quarantined to _pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json (2871d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
-          "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  ⚠️  Cross-market reroute: the-dead-1904-off-broadway-2026 → the-dead-1904-off-broadway-2016 (sibling opening 8d from publishDate vs current 3644d)\n\n❌ Stale merge: url, fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-dead-1904-off-broadway-2016/hollywood-reporter--frank-scheck.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-3",
-          "host": "newyorker.com",
-          "outletId": "newyorker"
+          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine"
         },
         {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "outletId": "airmail"
+          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
+          "host": "hollywoodreporter.com",
+          "outletId": "hollywood-reporter"
         },
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
-          "host": "newyorker.com",
-          "outletId": "newyorker"
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
         }
       ],
       "listedGapSince": {},
@@ -526462,7 +526627,7 @@
         "liveCount": 5,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "the-death-of-meyerhold-regional-2026",
@@ -526582,15 +526747,8 @@
       "status": "open",
       "category": "west-end",
       "previewsStartDate": "2024-10-24",
-      "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-THE-DEVIL-WEARS-PRADA-Pre-Broadway-Run-Opens-in-Chicago-What-Did-the-Critics-Think-20220808"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-devil-wears-prada-musical-chicago-review-20220808-y6nxcuksa5byvp25obrbonuiza-story.html",
-        "https://www.newcitystage.com/2022/08/08/after-a-fashion-a-review-of-the-devil-wears-prada-at-the-james-m-nederlander-theatre/",
-        "https://nypost.com/2022/08/07/devil-wears-prada-musical-is-a-haute-mess/",
-        "https://wgntv.com/news/deans-list/deans-reviews/deans-review-the-devil-wears-prada-musical/",
-        "https://www.nytimes.com/2022/08/08/theater/the-devil-wears-prada-review.html",
         "https://www.londontheatre.co.uk/reviews/the-devil-wears-prada-review-dominion-vanessa-williams-matt-henry-elton-john",
         "https://www.theguardian.com/stage/2024/dec/06/the-devil-wears-prada-review-vanessa-williams",
         "https://www.timeout.com/london/theatre/the-devil-wears-prada-review",
@@ -526603,49 +526761,10 @@
         "https://www.whatsonstage.com/news/the-devil-wears-prada-musical-review-couture-or-off-the-rack_1656396/",
         "https://www.standard.co.uk/culture/theatre/the-devil-wears-prada-dominion-theatre-review-b1198350.html"
       ],
-      "dirFiles": 61,
+      "dirFiles": 57,
       "dirClean": 27,
       "inReviewsJson": 32,
       "missing": [
-        {
-          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-devil-wears-prada-musical-chicago-review-20220808-y6nxcuksa5byvp25obrbonuiza-story.html",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEVIL-WEARS-PRADA-Pre-Broadway-Run-Opens-in-Chicago-What-Did-the-Critics-Think-20220808"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://nypost.com/2022/08/07/devil-wears-prada-musical-is-a-haute-mess/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEVIL-WEARS-PRADA-Pre-Broadway-Run-Opens-in-Chicago-What-Did-the-Critics-Think-20220808"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://wgntv.com/news/deans-list/deans-reviews/deans-review-the-devil-wears-prada-musical/",
-          "host": "wgntv.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEVIL-WEARS-PRADA-Pre-Broadway-Run-Opens-in-Chicago-What-Did-the-Critics-Think-20220808"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
         {
           "url": "https://www.thetimes.com/article/8f457a78-ae1d-4ee0-afe2-1f22ff7c4904",
           "host": "thetimes.com",
@@ -526702,6 +526821,10 @@
           "count": 1
         },
         {
+          "host": "nypost.com",
+          "count": 1
+        },
+        {
           "host": "radiotimes.com",
           "count": 1
         },
@@ -526723,66 +526846,6 @@
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://www.newcitystage.com/2022/08/08/after-a-fashion-a-review-of-the-devil-wears-prada-at-the-james-m-nederlander-theatre/",
-          "host": "newcitystage.com",
-          "knownOutletId": "new-city-stage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "new-city-stage--brian-hieggelke.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.newcitystage.com/2022/08/08/after-a-fashion-a-review-of-the-devil-wears-prada-at-the-james-m-nederlander-theatre/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEVIL-WEARS-PRADA-Pre-Broadway-Run-Opens-in-Chicago-What-Did-the-Critics-Think-20220808"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.nytimes.com/2022/08/08/theater/the-devil-wears-prada-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nytimes--alexis-soloski.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.nytimes.com/2022/08/08/theater/the-devil-wears-prada-review.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEVIL-WEARS-PRADA-Pre-Broadway-Run-Opens-in-Chicago-What-Did-the-Critics-Think-20220808"
-            }
-          ],
-          "reverify": false
-        },
         {
           "url": "https://www.standard.co.uk/culture/theatre/the-devil-wears-prada-dominion-theatre-review-b1198350.html",
           "host": "standard.co.uk",
@@ -526822,46 +526885,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 303,
-        "byReason": {
-          "not-http-url": 66,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 208,
-          "non-review-host": 25
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEVIL-WEARS-PRADA-Pre-Broadway-Run-Opens-in-Chicago-What-Did-the-Critics-Think-20220808",
-          "publishDate": "2022-08-08"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-devil-wears-prada-musical-chicago-review-20220808-y6nxcuksa5byvp25obrbonuiza-story.html",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nypost.com/2022/08/07/devil-wears-prada-musical-is-a-haute-mess/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://wgntv.com/news/deans-list/deans-reviews/deans-review-the-devil-wears-prada-musical/",
-          "host": "wgntv.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
       "ingestResults": [
         {
           "url": "https://www.thetimes.com/article/8f457a78-ae1d-4ee0-afe2-1f22ff7c4904",
@@ -526876,10 +526905,13 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | 🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=thetimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\n⚠️  Scrapingdog failed (dynamic=false, domain=web.archive.org): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth "
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=thetimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\n⚠️  Playwright failed: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://web.archive.org/web/20251114035833id_/https://www.thetimes.com/article/8f457a78-ae1d-4ee0-afe2-1f22ff7c4904\", wa"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://www.thetimes.com/article/8f457a78-ae1d-4ee0-afe2-1f22ff7c4904": "2026-12-21T23:01:25.823Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -526966,7 +526998,7 @@
         "liveCount": 9,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-21T23:01:25.823Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "the-devils-disciple-off-broadway-2024",
@@ -588760,6 +588792,7 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.londontheatre.co.uk/reviews/the-rise-and-fall-of-little-voice-review-national-theatre",
+        "https://www.timeout.com/london/the-rise-and-fall-of-little-voice-8-review",
         "https://www.thereviewshub.com/the-rise-and-fall-of-little-voice-national-theatre-london/",
         "https://loureviews.blog/2026/12/13/play-review-the-rise-and-fall-of-little-voice-at-national-theatre/",
         "https://monstagigz.com/2026/12/21/theatre-review-the-rise-and-fall-of-little-voice-at-the-dorfman-at-the-national-theatre/",
@@ -588791,7 +588824,6 @@
         "https://dorsetview.co.uk/the-rise-and-fall-of-little-voice",
         "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733",
         "https://www.manchester-theatre.co.uk/reviews/the-rise-and-fall-of-little-voice",
-        "https://www.timeout.com/london/the-rise-and-fall-of-little-voice-8-review",
         "https://www.theatremonkey.com/show/the-rise-and-fall-of-little-voice",
         "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/",
         "https://www.ft.com/content/d1e5f8f4-3dee-48d8-b578-99ce34927b66"
@@ -588992,8 +589024,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -589036,13 +589067,89 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Rise and Fall of Little Voice\" review dorfman",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Rise and Fall of Little Voice\" Hastie review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 8,
         "byReason": {
-          "write-path-blocked": 1
+          "non-review-host": 5,
+          "write-path-blocked": 1,
+          "bare-host": 2
         }
       },
       "dedupedVariants": [],
@@ -589359,7 +589466,7 @@
         "liveCount": 23,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "the-rivals-off-west-end-2025",
@@ -661475,51 +661582,38 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-24",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-WILD-ROSE-Opens-at-New-York-Theatre-Workshop-20261214",
-        "https://playbill.com/article/what-are-reviews-for-wild-rose-musical-off-broadway"
+        "https://playbill.com/article/what-are-reviews-for-wild-rose-musical-off-broadway",
+        "https://www.broadwayworld.com/article/Review-Roundup-WILD-ROSE-Opens-at-New-York-Theatre-Workshop-20261214"
       ],
       "aggregatorListedUrls": [
         "https://1minutecritic.com/wild-rose-off-broadway-review-madeline-brewer/",
+        "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical/",
+        "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
+        "https://newyorknotebook.substack.com/p/wild-rose",
+        "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
+        "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
         "https://www.newyorktheatreguide.com/reviews/wild-rose-off-broadway-review-madeline-brewer",
         "https://www.talkinbroadway.com/page/ob/12_14_26d.html",
         "https://www.theatermania.com/news/review-wild-rose-the-scottish-nashville-jukebox-musical_1862049/",
-        "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical/",
-        "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
-        "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
-        "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
-        "https://newyorknotebook.substack.com/p/wild-rose",
         "https://www.vulture.com/article/review-wild-rose-theater-nicole-taylor.html",
         "https://pagesonstages.com/2026/12/20/wild-rose/",
         "https://www.nytimes.com/2026/12/16/theater/wild-rose-review-madeline-brewer.html",
         "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream",
         "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical",
-        "https://www.vulture.com/article/review-wild-rose-theater-nicole-taylor",
         "https://www.nytimes.com/theater/wild-rose-review-madeline-brewer",
-        "https://www.newsbreak.com/broadwayworld-417742930/5078707502915-watch-highlights-from-wild-rose-at-new-york-theatre-workshop",
         "https://1minutecritic.substack.com/wild-rose-off-broadway",
         "https://1minutecritic.substack.com/p/wild-rose-off-broadway",
         "https://newyorknotebook.substack.com/wild-rose",
         "https://thefrontrowcenter.com/2026/12/wild-rose",
         "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/attachment/madeline-brewer-center-and-the-company-of-wild-rose-at-new-york-theatre-workshop-photo-by-jenny-anderson/",
         "https://www.rendyreviews.com/movie-reviews/wild-rose-review",
-        "https://www.lemon8-app.com/experience/review-of-coach-wild-rose-fragrance-scent-and-staying-power"
+        "https://www.lemon8-app.com/experience/review-of-coach-wild-rose-fragrance-scent-and-staying-power",
+        "https://www.vulture.com/article/review-wild-rose-theater-nicole-taylor"
       ],
       "dirFiles": 22,
       "dirClean": 19,
       "inReviewsJson": 19,
       "missing": [
-        {
-          "url": "https://www.newsbreak.com/broadwayworld-417742930/5078707502915-watch-highlights-from-wild-rose-at-new-york-theatre-workshop",
-          "host": "newsbreak.com",
-          "knownOutletId": "newsbreak",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/attachment/madeline-brewer-center-and-the-company-of-wild-rose-at-new-york-theatre-workshop-photo-by-jenny-anderson/",
           "host": "exeuntnyc.com",
@@ -661617,88 +661711,18 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Wild Rose\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Wild Rose\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 5,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Wild Rose\" review york",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Wild Rose\" Tiffany review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Wild Rose New York Theatre Workshop review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Wild Rose New York Theatre Workshop review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Wild Rose New York Theatre Workshop review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 11,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 399,
+        "count": 386,
         "byReason": {
-          "non-review-host": 51,
-          "roundup-page": 2,
-          "not-http-url": 75,
+          "non-review-host": 45,
+          "not-http-url": 74,
           "production-database-listing": 8,
           "aggregator-section-root": 9,
-          "aggregator-internal-nav": 250,
-          "non-stage-review": 2,
-          "bare-host": 1,
-          "news-roundup-site": 1
+          "aggregator-internal-nav": 248,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [
@@ -661736,21 +661760,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://www.newsbreak.com/broadwayworld-417742930/5078707502915-watch-highlights-from-wild-rose-at-new-york-theatre-workshop",
-          "host": "newsbreak.com",
-          "outletId": "newsbreak",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⊘ url kept: dropping publishDate merged from refused https://www.newsbreak.com/broadwayworld-417742930/5078707502915-watch-highlights-from-wild-rose-at-new-york-theatre-workshop on /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/wild-rose-off-broadway-2026/newsbreak--unknown.json\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/wild-rose-off-broadway-2026/newsbreak--unknown.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual"
-        },
         {
           "url": "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/attachment/madeline-brewer-center-and-the-company-of-wild-rose-at-new-york-theatre-workshop-photo-by-jenny-anderson/",
           "host": "exeuntnyc.com",
@@ -661810,6 +661819,36 @@
             "firstSeenAt": "2026-12-15T03:01:13.495Z"
           },
           {
+            "url": "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
+            "outletId": "exeuntnyc.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://newyorknotebook.substack.com/p/wild-rose",
+            "outletId": "newyorknotebook.substack.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T17:08:44.296Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
             "url": "https://www.newyorktheatreguide.com/reviews/wild-rose-off-broadway-review-madeline-brewer",
             "outletId": "newyorktheatreguide.com",
             "state": "live",
@@ -661826,36 +661865,6 @@
             "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
-            "url": "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
-            "url": "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
-            "outletId": "exeuntnyc.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
-            "url": "https://newyorknotebook.substack.com/p/wild-rose",
-            "outletId": "newyorknotebook.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T17:08:44.296Z"
           },
           {
             "url": "https://www.vulture.com/article/review-wild-rose-theater-nicole-taylor.html",
@@ -661947,17 +661956,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.newsbreak.com/broadwayworld-417742930/5078707502915-watch-highlights-from-wild-rose-at-new-york-theatre-workshop",
-            "host": "newsbreak.com",
-            "reason": "syndication-portal"
-          }
-        ],
+        "excluded": [],
         "liveCount": 13,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-28T10:28:44.691Z"
+      "computedAt": "2026-12-28T23:18:42.324Z"
     },
     {
       "showId": "wilderness-generation-regional-2026",
@@ -667302,17 +667305,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T22:02:00.158Z",
+    "at": "2026-12-28T23:18:42.324Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-good-thief-off-broadway-2026"
+      "degenerates-return-off-broadway-2026",
+      "rosa-regional-2026",
+      "downstate-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "hospital-hour-off-broadway-2026"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "candide-regional-2026",
-      "computedAt": "2026-12-14T21:05:14.766Z",
+      "showId": "rosa-regional-2026",
+      "computedAt": "2026-12-14T22:11:44.390Z",
       "ageHours": 336.9
     },
     "oldestDueRowAfterRun": null
