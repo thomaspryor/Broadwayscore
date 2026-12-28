@@ -1,4 +1,3 @@
-// LIVE-DATA-LANE: reads data/audit/dispatch-ledger.jsonl (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // classifyTrapped contract (archiver deadlock recovery). Per CLAUDE.md §15 this
 // require()s the real predicate rather than restating it, so a change to the
 // production classification fails here.
@@ -76,14 +75,16 @@ test('dispatchedTaskIds: returns null (not an empty Set) when the ledger is unre
   assert.equal(dispatchedTaskIds('/nonexistent/repo/root/for/this/test'), null);
 });
 
-test('dispatchedTaskIds: a real ledger yields a non-empty Set of string ids', () => {
-  // Guards the other direction: a null-vs-Set mixup that always refused would
-  // be just as broken as one that always answered zero.
-  const ids = dispatchedTaskIds(path.join(import.meta.dirname, '..', '..'));
-  if (ids === null) return; // running in a worktree — the refusal path is covered above
-  assert.ok(ids instanceof Set);
-  assert.ok(ids.size > 0, 'a present ledger must produce at least one launched id');
-  for (const id of ids) { assert.equal(typeof id, 'string'); break; }
+test('dispatchedTaskIds: a readable ledger yields the launched ids as strings, and only those', () => {
+  // Own ledger, not the checkout's: another test's child process can leave a data/audit/dispatch-ledger.jsonl with no
+  // launch in it, which refused an unrelated landing (run 52372876717, Dec 28 2026).
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ledger-'));
+  fs.mkdirSync(path.join(root, 'data', 'audit'), { recursive: true });
+  const rows = [{ event: 'launch', taskId: 1355 }, { event: 'job-done', taskId: '7' }, { event: 'prune', taskId: '9' }];
+  fs.writeFileSync(path.join(root, 'data', 'audit', 'dispatch-ledger.jsonl'), `${rows.map((r) => JSON.stringify(r)).join('\n')}\nnot json\n`);
+  try {
+    assert.deepEqual([...dispatchedTaskIds(root)], ['1355', '7']);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
 const EXEC_NOW = Date.parse('2026-08-14T12:00:00.000Z');
