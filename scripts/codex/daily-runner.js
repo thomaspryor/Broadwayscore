@@ -1224,7 +1224,7 @@ async function pauseForFlap(id, refusal, body) {
 async function partialLanding(id, startedAtMs) {
   let sinceMs = startedAtMs;
   if (!Number.isFinite(sinceMs)) {
-    try { const i = (await linear.graphql('query($id: String!) { issue(id: $id) { startedAt } }', { id })).issue; sinceMs = i && i.startedAt ? Date.parse(i.startedAt) : NaN; } catch { /* unknown */ }
+    try { const i = (await linear.graphql('query($id: String!) { issue(id: $id) { startedAt } }', { id })).issue; sinceMs = i && i.startedAt ? Date.parse(i.startedAt) : NaN; } catch { log(`${id}: could not read when it was claimed; left as it is for the next run`); return null; }
   }
   const byCard = await linear.listIssueComments([id]).catch(() => null);
   // Unknown is not "whole": closing here would drop the open items of a partial fix (BRO-10145).

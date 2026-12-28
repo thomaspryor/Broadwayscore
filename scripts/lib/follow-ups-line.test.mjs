@@ -55,7 +55,7 @@ test('automated closers carry a passing line', async () => {
       closers.add(f);
       if (!HAS.test(line)) bad.push(`${f}: ${line.trim().slice(0, 160)}`);
     }
-    if (/'--state', state\b/.test(src) && /state = [^;\n]*'Done'/.test(src)) { closers.add(f); if (!HAS.test(src)) bad.push(`${f}: closes to Done with no FOLLOW-UPS line`); }
+    if (/'--state', state\b/.test(src) && /state = [^;\n]*'Done'/.test(src)) { closers.add(f); if (!HAS.test(src.replace(/^.*\brequire\(.*$/gm, ''))) bad.push(`${f}: closes to Done with no FOLLOW-UPS line`); }
   }
   assert.deepEqual(bad, []);
   for (const f of ['codex/daily-runner.js', 'lib/linear-started-zombie-sweep-verify.js', 'close-stuck-verified-cards.js']) assert.ok(closers.has(f), `${f} not seen as a closer`);

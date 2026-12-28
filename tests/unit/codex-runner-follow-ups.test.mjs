@@ -36,6 +36,8 @@ test('daily-runner: split owner cards reach the line; unreadable comments never 
   assert.match(src, /followUpCards\.push\(ref\)/);
   assert.match(src, /followUpsLine\(\{ cards: followUpCards, unfiled \}\)/);
   const settles = src.split('\n').map((l, i, a) => a.slice(Math.max(0, i - 2), i + 1).join('\n')).filter((l) => /await settleLanded\(id, stats/.test(l.split('\n').pop()));
+  const fn = src.slice(src.indexOf('async function partialLanding('), src.indexOf('async function finishLanding('));
+  assert.equal((fn.match(/return null; \}/g) || []).length, 2, 'both Linear reads answer null when they fail');
   assert.equal(settles.length, 2);
   for (const s of settles) assert.match(s, /if \(partial === null\) continue;/);
 });
