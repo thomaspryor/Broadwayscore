@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T17:10:24.608Z",
+  "generatedAt": "2026-12-28T18:03:23.145Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,24 +7,26 @@
   "clean": 340,
   "defective": 1,
   "byType": {
-    "score-drift": 1
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "yippee-ki-yay-off-west-end-2026",
-      "title": "Yippee Ki Yay",
-      "openingDate": "2026-12-08",
+      "showId": "my-neighbour-totoro-west-end-2025",
+      "title": "My Neighbour Totoro",
+      "openingDate": "2025-03-20",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 85.54 vs local 83.43 (Δ2.11)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: times-uk"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 3,
-      "deployedCount": 3,
-      "firstDefectAt": "2026-12-28T17:10:19.528Z"
+      "missingFromProd": [
+        "times-uk"
+      ],
+      "localCount": 5,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-28T18:03:15.114Z"
     }
   ],
   "persistentDefective": 0,

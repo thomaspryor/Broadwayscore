@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-28T17:09:16.802Z",
+  "generatedAt": "2026-12-28T18:01:27.142Z",
   "windowDays": 1095,
-  "targets": 31,
-  "auditedThisRun": 31,
-  "carriedForward": 3465,
+  "targets": 7,
+  "auditedThisRun": 7,
+  "carriedForward": 3489,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -16,7 +16,7 @@
     "humanExcluded": 63,
     "automatedExcluded": 937,
     "automatedExcludedListed": 739,
-    "priorProductionCitations": 10262
+    "priorProductionCitations": 10268
   },
   "results": [
     {
@@ -554,8 +554,16 @@
           "inheritReviews": false
         }
       ],
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
+      ],
       "aggregatorListedUrls": [
+        "https://www.digitalspy.com/movies/a68154587/13-going-on-30-musical-reviews-jennifer-garner/",
+        "https://www.whatsonstage.com/news/13-going-on-30-musical-review-a-sugar-rush-of-a-show-set-to-thrive_1696548/",
+        "https://ilovemanchester.com/13-going-on-30-opera-house-review",
+        "https://www.lancashiretelegraph.co.uk/leisure/25509006.review-13-going-30-musical-manchester-opera-house/",
+        "https://www.thestage.co.uk/reviews/13-going-on-30-review-manchester-opera-house",
+        "https://www.thetimes.com/culture/theatre-dance/article/13-going-on-30-musical-review-kqwdzcj2f",
         "https://www.broadwayworld.com/toronto/article/Review-13-GOING-ON-30-THE-MUSICAL-at-Princess-Of-Wales-20261207",
         "https://www.thestar.com/entertainment/stage/mirvish-s-new-13-going-on-30-rom-com-musical-suffers-from-an-identity-crisis/article_8fe3aa69-8c37-4ae8-b84c-85aa081691d0.html",
         "https://www.theglobeandmail.com/culture/stage/article-13-going-on-30-the-musical-review-mirvish-productions/",
@@ -569,6 +577,84 @@
       "dirClean": 6,
       "inReviewsJson": 6,
       "missing": [
+        {
+          "url": "https://www.digitalspy.com/movies/a68154587/13-going-on-30-musical-reviews-jennifer-garner/",
+          "host": "digitalspy.com",
+          "knownOutletId": "digital-spy",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.whatsonstage.com/news/13-going-on-30-musical-review-a-sugar-rush-of-a-show-set-to-thrive_1696548/",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
+            }
+          ]
+        },
+        {
+          "url": "https://ilovemanchester.com/13-going-on-30-opera-house-review",
+          "host": "ilovemanchester.com",
+          "knownOutletId": "ilovemanchester",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
+            }
+          ]
+        },
+        {
+          "url": "https://www.lancashiretelegraph.co.uk/leisure/25509006.review-13-going-30-musical-manchester-opera-house/",
+          "host": "lancashiretelegraph.co.uk",
+          "knownOutletId": "lancashire-telegraph",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/13-going-on-30-review-manchester-opera-house",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/13-going-on-30-musical-review-kqwdzcj2f",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical"
+            }
+          ]
+        },
         {
           "url": "https://jaymzbee825853.substack.com/thirteen-going-on-sixty-something",
           "host": "jaymzbee825853.substack.com",
@@ -621,13 +707,69 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 98,
+        "byReason": {
+          "not-http-url": 5,
+          "production-database-listing": 10,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 54,
+          "non-review-host": 20,
+          "non-stage-review": 4,
+          "bare-host": 1
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/what-do-reviews-think-of-the-world-premiere-of-the-13-going-on-30-musical",
+          "publishDate": "2025-10-07"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.digitalspy.com/movies/a68154587/13-going-on-30-musical-reviews-jennifer-garner/",
+          "host": "digitalspy.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.whatsonstage.com/news/13-going-on-30-musical-review-a-sugar-rush-of-a-show-set-to-thrive_1696548/",
+          "host": "whatsonstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ilovemanchester.com/13-going-on-30-opera-house-review",
+          "host": "ilovemanchester.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.lancashiretelegraph.co.uk/leisure/25509006.review-13-going-30-musical-manchester-opera-house/",
+          "host": "lancashiretelegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/13-going-on-30-review-manchester-opera-house",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/13-going-on-30-musical-review-kqwdzcj2f",
+          "host": "thetimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://jaymzbee825853.substack.com/thirteen-going-on-sixty-something",
           "host": "jaymzbee825853.substack.com",
@@ -715,7 +857,7 @@
         "liveCount": 6,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T18:01:27.142Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -38048,22 +38190,22 @@
       "showId": "adia-and-clora-snatch-joy-regional-2026",
       "title": "Adia & Clora Snatch Joy",
       "openingDate": "2026-11-24",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.metrmag.com/latest-reviews/adia-and-clora-snatch-joy-by-mfoniso-udofia-and-michael-ellis-ingram-huntington-theatre-company-boston-ma-review",
         "https://1minutecritic.com/adia-and-clora-snatch-joy-huntington-review/",
-        "https://www.theatreinboston.com/adia-clora-snatch-joy",
         "https://1minutecritic.com/adia-and-clora-snatch-joy-huntington-review",
         "https://www.bostonglobe.com/arts/mfoniso-udofia-adia-clora-snatch-joy",
         "https://www.bostonglobe.com/2026/12/03/arts/mfoniso-udofia-adia-clora-snatch-joy/",
+        "https://www.theatreinboston.com/adia-clora-snatch-joy",
         "https://spurexperiences.com/spur-seats/adia-and-clora-snatch-joy?event_id=3493357",
         "https://www.4tix.com/events/adia-and-clora-snatch-joy-tickets"
       ],
       "dirFiles": 11,
-      "dirClean": 5,
-      "inReviewsJson": 6,
+      "dirClean": 6,
+      "inReviewsJson": 7,
       "missing": [
         {
           "url": "https://www.theatreinboston.com/adia-clora-snatch-joy",
@@ -38104,6 +38246,10 @@
       ],
       "dirOnly": [
         {
+          "host": "netheatregeek.com",
+          "count": 1
+        },
+        {
           "host": "stageandcinema.com",
           "count": 1
         },
@@ -38116,73 +38262,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Adia and Clora Snatch Joy\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Adia and Clora Snatch Joy\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Adia and Clora Snatch Joy\" review huntington",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Adia and Clora Snatch Joy Huntington Theatre Company, Boston, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Adia and Clora Snatch Joy Huntington Theatre Company, Boston, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Adia and Clora Snatch Joy Huntington Theatre Company, Boston, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 6,
-          "tag-index-page": 3,
-          "ticketing-reseller": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -38212,6 +38297,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -38296,7 +38382,7 @@
         "liveCount": 3,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-14T17:49:34.458Z"
+      "computedAt": "2026-12-28T18:01:27.142Z"
     },
     {
       "showId": "adirondack-chair-circle-regional-2026",
@@ -199992,7 +200078,7 @@
         "liveCount": 17,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T18:01:27.142Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -422480,7 +422566,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T18:01:27.142Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -517234,7 +517320,7 @@
         "liveCount": 4,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T18:01:27.142Z"
     },
     {
       "showId": "the-circuit-an-immersive-silent-disco-ballet-off-broadway-2026",
@@ -561234,7 +561320,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -561309,7 +561396,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
@@ -561324,7 +561411,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
@@ -561354,7 +561441,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
@@ -561369,7 +561456,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [],
@@ -561592,7 +561679,7 @@
         "liveCount": 11,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T18:01:27.142Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -661483,7 +661570,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -661538,7 +661625,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-28T18:01:27.142Z"
     },
     {
       "showId": "windfall-regional-2026",
@@ -666753,26 +666840,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-28T17:09:16.802Z",
+    "at": "2026-12-28T18:01:27.142Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "dickens-christmas-off-west-end-2026",
-      "tinderella-off-west-end-2026",
-      "the-last-victorian-regional-2026",
-      "she-se-puede-regional-2026",
-      "la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024"
+      "the-little-match-girl-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "300-paintings-off-broadway-2024",
-      "blood-of-the-lamb-off-broadway-2024",
-      "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026"
+      "13-going-on-30-toronto-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "300-paintings-off-broadway-2024",
-      "computedAt": "2026-12-14T15:41:13.127Z",
-      "ageHours": 337.2
+      "showId": "adia-and-clora-snatch-joy-regional-2026",
+      "computedAt": "2026-12-14T17:49:34.458Z",
+      "ageHours": 336.1
     },
     "oldestDueRowAfterRun": null
   }

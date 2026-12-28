@@ -33,6 +33,7 @@ const { commercialRecordErrors } = require('./lib/commercial-record-checks');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { waltzAnchor, appendWaltzAnchors, waltzJumpFlags, castEventsFor, shouldAlertNoAnchors } = require('./lib/waltz-cost-history');
 const { buildFitRows, summarizeFit, recordFit } = require('./lib/waltz-model-fit');
+const { fitWarning } = require('./lib/waltz-fit-outcome');
 const { applyAnalystRecoupEstimates, runsNear, newestFigureInRun } = require('./lib/waltz-recoup-estimates');
 const { archiveStatus, saveHistory } = require('./lib/waltz-observations');
 
@@ -301,15 +302,18 @@ const isBroadwayShow = isBroadwayCategory;
 const MODEL_FIT_PATH = path.join(DATA_DIR, 'audit', 'waltz-model-fit.json');
 
 function writeModelFit(relevantPosts, lookup) {
+  let stage = 'buildError';
   try {
     const rows = buildFitRows(relevantPosts, (name) => {
       const show = matchShowName(name, lookup);
       return isBroadwayShow(show) ? show : null;
     });
+    stage = 'summaryError';
     const summary = summarizeFit(rows);
-    if (!summary.asOf) { console.log('Model fit: no usable closed-range rows'); return; }
+    if (!summary.asOf) return 'noRows';
     const line = `Model fit: ${rows.length} usable rows (${summary.overall.n} in the trailing window), overall ${summary.overall.suppressed ? 'suppressed' : summary.overall.insidePct + '% inside'} (to ${summary.asOf})`;
-    if (DRY_RUN) { console.log(`${line} [dry run, not written]\n`); return; }
+    if (DRY_RUN) { console.log(`${line} [dry run, not written]\n`); return 'preview'; }
+    stage = 'writeError';
     let prev = null;
     try { prev = JSON.parse(fs.readFileSync(MODEL_FIT_PATH, 'utf8')); } catch { /* first run */ }
     const history = recordFit(prev && prev.history, summary);
@@ -318,8 +322,9 @@ function writeModelFit(relevantPosts, lookup) {
       history,
     }, null, 2) + '\n');
     console.log(`${line}\n`);
+    return 'written';
   } catch {
-    console.warn('Weekly model fit skipped.');
+    return stage;
   }
 }
 
@@ -371,13 +376,15 @@ async function main() {
       }
     }
   }
+  const outcome = source === 'unavailable' ? 'unavailable'
+    : relevantPosts.length === 0 ? 'noPosts' : writeModelFit(relevantPosts, lookup);
+  const warning = fitWarning(outcome, DRY_RUN);
+  if (warning) console.warn(warning);
   if (source === 'unavailable') return;
   if (relevantPosts.length === 0) {
     console.log('No relevant posts found. Exiting.');
-    process.exit(0);
+    return;
   }
-
-  writeModelFit(relevantPosts, lookup);
 
   // Posts are returned newest-first by Reddit.
   // Extract costs, keeping only the MOST RECENT estimate per show.

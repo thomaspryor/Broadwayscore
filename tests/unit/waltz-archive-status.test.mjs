@@ -85,15 +85,15 @@ for (const failure of [500, 530, 'offline', 'timeout', 'bad', 'page two']) {
     const replies = failure === 'page two' ? ['full', 500, 500, 500] : Array(3).fill(failure);
     const log = run(t, replies);
     assert.match(log, /Relevant posts .*: 0\b/);
-    assert.equal((log.match(/::warning::/g) || []).length, 1, log);
+    assert.match(log, /::warning::Weekly model fit not written: archive unavailable/);
     assert.match(log, /::warning::Weekly analyst archive unavailable/);
     assert.doesNotMatch(log, /No relevant posts found/);
     assert.doesNotMatch(log, /private upstream detail|unexpected|trying Reddit/i);
     if (typeof failure === 'number') assert.ok(log.includes('HTTP ' + failure + '; attempts exhausted'));
   });
 }
-test('a successful empty archive is quiet', t => {
-  assert.doesNotMatch(run(t, ['empty']), /::warning::|trying Reddit/i);
+test('a successful empty archive warns that no fit was written', t => {
+  assert.match(run(t, ['empty']), /::warning::Weekly model fit not written: no relevant posts/);
 });
 test('a data array cannot hide partial responses or errors on a later page', t => {
   for (const kind of ['partial', 'data-error', 'data-errors', 'range']) {
@@ -102,7 +102,7 @@ test('a data array cannot hide partial responses or errors on a later page', t =
     assert.match(log, /Relevant posts .*: 0\b/);
     assert.doesNotMatch(log, /private upstream detail|unexpected|Updated:|Model fit:/);
   }
-  assert.doesNotMatch(run(t, ['partial', 'ok']), /::warning::/);
+  assert.match(run(t, ['partial', 'ok']), /::warning::Weekly model fit not written: no usable rows/);
 });
 test('bad data, repeated posts or a stalled cursor invalidate all earlier pages', t => {
   for (const replies of [['malformed'], ['other'], ['same'], ['wrong-link'], ['missing-link'], ['external-link'], ['full', 'stuck'], ['full', 'full']]) {
@@ -121,12 +121,13 @@ test('valid post on the first try or after a transient error', t => {
   for (const replies of [['ok'], ['url-only'], [500, 'ok']]) {
     const log = run(t, replies);
     assert.match(log, /Relevant posts .*: 1\b/);
-    assert.doesNotMatch(log, /::warning::|private upstream detail/);
+    assert.match(log, /::warning::Weekly model fit not written: no usable rows/);
+    assert.doesNotMatch(log, /private upstream detail/);
   }
 });
 test('explicitly enabled fallback still runs when the archive fails or is empty', t => {
-  assert.doesNotMatch(run(t, [500, 500, 500], true), /::warning::|private upstream detail/);
-  assert.doesNotMatch(run(t, ['empty'], true), /::warning::|private upstream detail/);
+  assert.match(run(t, [500, 500, 500], true), /::warning::Weekly model fit not written: no relevant posts/);
+  assert.match(run(t, ['empty'], true), /::warning::Weekly model fit not written: no relevant posts/);
 });
 test('only the weekly workflow records private archive results in the full checkout', t => {
   const live = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'thomaspryor/Broadwayscore',
