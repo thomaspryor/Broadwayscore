@@ -63,6 +63,9 @@ const { execSync, execFileSync } = require('child_process');
 const { fetchPage, cleanup: scraperCleanup } = require('./lib/scraper');
 const { serpQuery, calculateDateWindow, getShowInfo, isGenericShowTitle, hasDisambiguator, canDisambiguateGenericTitle } = require('./lib/url-discovery');
 const { buildCensusPlan, isCensusPassComplete, shouldRunSerpCensus, censusCooldownHoursFor } = require('./lib/serp-review-census');
+const { discoverHiddenReviews, hiddenQueryStatus } = require('./lib/census-hidden-discovery');
+const { searchOutletSite, SITE_SEARCH_ENDPOINTS } = require('./lib/site-search-discovery');
+const { resolveOutletFromUrl } = require('./lib/review-normalization');
 const { showRecencyKey, NO_DATE_SENTINEL } = require('./lib/collection-priority');
 const { parseShowFilter, selectShowsById } = require('./lib/gap-audit-show-filter');
 const {
@@ -1490,23 +1493,25 @@ async function auditShow(show, opts = {}) {
       if (plan.length) {
         const dateRange = calculateDateWindow(show);
         const queryStatus = [];
+        const hiddenRows = [];
         for (const step of plan) {
+          const hidden = [];
           try {
             // preferSpeed:false (BD-first) — this is a background completeness
             // sweep, not a user-waiting flow, and BD is the cheaper provider
             // (matches brand-mention-serp.js's SB-conservation posture).
-            // BRO-8829: NOT censusSerpOptions. Its token resolver gets throttled by Google, and an answer with
-            // unresolved tokens is never written to the 24h SERP cache this hourly job persists, so it would
-            // re-pay every census query on each cooldown pass. Opt in once url-discovery caches those answers.
+            // Collect hidden rows without enabling the throttled opaque-token resolver.
             const serpResults = await serpQuery(step.query, {
               dateRange: step.useDateRange ? dateRange : null,
               preferSpeed: false,
               page: step.page,
               geo: step.geo,
+              hiddenRows: hidden,
             });
+            hiddenRows.push(...hidden);
             // BRO-7162 F14: serpQuery returns null when every provider is unavailable. That is a failed
             // query, not an empty answer; recording it ok:true let a dead provider stamp the cooldown.
-            if (serpResults === null) {
+            if (serpResults === null && hidden.length === 0) {
               queryStatus.push({
                 arm: step.arm, query: step.query, page: step.page, geo: step.geo,
                 ok: false, results: 0, accepted: 0, error: 'serp-provider-unavailable',
@@ -1514,15 +1519,15 @@ async function auditShow(show, opts = {}) {
               continue;
             }
             let accepted = 0;
-            for (const sr of serpResults) {
+            for (const sr of serpResults || []) {
               const url = acceptSerpCensusResult(sr, { show, showInfo });
               if (url && !serpCensusUrls.has(url)) accepted++;
               if (url) serpCensusUrls.add(url);
             }
-            queryStatus.push({
+            queryStatus.push(hiddenQueryStatus({
               arm: step.arm, query: step.query, page: step.page, geo: step.geo,
               ok: true, results: (serpResults || []).length, accepted, error: null,
-            });
+            }, hidden));
           } catch (e) {
             const err = clipRedacted(e.message || '', 120); // BRO-9050: persisted to the public audit file
             queryStatus.push({
@@ -1532,6 +1537,11 @@ async function auditShow(show, opts = {}) {
             console.error(`::error::SERP census query failed for ${show.id} (${step.arm}: ${step.query} p${step.page}): ${err}`);
           }
         }
+        const recovered = await discoverHiddenReviews(hiddenRows, [...loadDirFiles(show.id).map(r => r.url), ...serpCensusUrls], {
+          show, resolveOutlet: resolveOutletFromUrl, endpoints: SITE_SEARCH_ENDPOINTS, search: searchOutletSite,
+          accept: sr => acceptSerpCensusResult(sr, { show, showInfo }),
+        });
+        for (const url of recovered.urls) serpCensusUrls.add(url);
         const okCount = queryStatus.filter(q => q.ok).length;
         // Which failures may burn the cooldown? The scoped arms are the census's
         // floor — if any of those failed, the pass was not a census. The naive
@@ -1543,7 +1553,10 @@ async function auditShow(show, opts = {}) {
         // single bad show — ship-check 2026-08-02). So: all scoped arms must
         // succeed AND the naive arm must have produced at least one good page.
         const censusComplete = isCensusPassComplete(queryStatus);
-        // `complete` gates the checkpoint cooldown in main(): a partial or
+        // Hidden links make coverage incomplete, but do not refire the whole
+        // paid census hourly when the provider persistently hides its links.
+        const cooldownEligible = isCensusPassComplete(queryStatus.map(({ hidden, ...status }) => status));
+        // `cooldownEligible` gates the checkpoint in main(): a partial or
         // total provider outage must NOT burn the cooldown, or a dead/flaky
         // provider silently sleeps the census through the whole opening
         // window (ship-check 2026-07-25 — the first cut stamped off "any
@@ -1554,6 +1567,7 @@ async function auditShow(show, opts = {}) {
         result.serpCensus = {
           ran: okCount > 0,
           complete: censusComplete,
+          cooldownEligible,
           query: plan[0].query,
           queryStatus,
           queriesOk: okCount,
@@ -2982,7 +2996,7 @@ async function main(argv = process.argv.slice(2)) {
         // executed). Partial provider outages keep the prior stamp so the
         // next hourly run retries — bounded: ≤3 BD queries/show/hour ≈
         // $0.005/hour worst case while a provider is down.
-        ...((r.serpCensus && r.serpCensus.complete) ? { serpCensusAt: new Date().toISOString() } : (prevCensusAt ? { serpCensusAt: prevCensusAt } : {})),
+        ...((r.serpCensus && r.serpCensus.cooldownEligible) ? { serpCensusAt: new Date().toISOString() } : (prevCensusAt ? { serpCensusAt: prevCensusAt } : {})),
       };
       // Merge-aware (#923): write only s.id, not the whole in-memory
       // checkpoint — an overlapping run's stamps for other shows must survive.

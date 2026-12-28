@@ -227,7 +227,7 @@ function buildCensusPlan(show, opts = {}) {
  */
 function isCensusPassComplete(queryStatus) {
   const arms = Array.isArray(queryStatus) ? queryStatus : [];
-  if (arms.length === 0) return false;
+  if (arms.length === 0 || arms.some(a => Number(a.hidden) > 0)) return false;
   const isNaive = (a) => String(a && a.arm || '').startsWith('naive');
   const scoped = arms.filter(a => !isNaive(a));
   const naive = arms.filter(isNaive);
