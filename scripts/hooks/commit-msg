@@ -15,8 +15,20 @@
 COMMIT_MSG_FILE="$1"
 COMMIT_MSG=$(cat "$COMMIT_MSG_FILE")
 
-# Check if any staged file is a UI component
-UI_FILES=$(git diff --cached --name-only | grep -E "^src/(app|components)/.*\.tsx$" || true)
+# Match commit-proof's raw paths, even when Git normally quotes the filename.
+# Escape only the display list. A failed diff must not look like an empty one.
+UI_FILES=$(
+  set -o pipefail
+  git diff --cached --name-only --no-renames -z |
+    while IFS= read -r -d '' file; do
+      case "$file" in
+        src/app/*.tsx|src/components/*.tsx) printf '%q\n' "$file" ;;
+      esac
+    done
+) || {
+  echo "ERROR: Could not read the staged file list. Check the Git index before committing." >&2
+  exit 1
+}
 
 if [ -z "$UI_FILES" ]; then
   exit 0  # No UI files staged, no check needed

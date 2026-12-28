@@ -24,19 +24,22 @@ const { execFileSync } = require('child_process');
 // Same text as visual-approval-durable.js UI_RE and the push gate's UI_PATTERN.
 const UI_RE = /^(src\/.*\.(tsx|jsx|css|scss|module\.css)$|tailwind\.config\.|postcss\.config\.)/;
 
-const git = (cwd, args, o = {}) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], ...o }).trim();
-const lines = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean);
+const gitRaw = (cwd, args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+const git = (cwd, args) => gitRaw(cwd, args).trim();
+// Keep both porcelain columns, including a leading space on an unstaged edit.
+// NUL records preserve filenames verbatim. Disabling rename detection gives
+// one record per path (deletion and addition), just like the staged proof.
+const gitPaths = (cwd, command, ...args) => gitRaw(cwd, [command, '--no-renames', '-z', ...args]).split('\0').filter(Boolean);
 
-/** UI files in base...HEAD plus dirty/untracked UI files, sorted and unique. Any git error -> []. */
+/** UI files in base...HEAD plus dirty/untracked UI files, sorted and unique. */
 function uiWorkingFiles(cwd, base = 'origin/main') {
   const out = new Set();
-  try { for (const f of lines(git(cwd, ['diff', '--name-only', '--no-renames', `${base}...HEAD`]))) if (UI_RE.test(f)) out.add(f); } catch { /* no base */ }
   try {
-    for (const l of String(git(cwd, ['status', '--porcelain', '--untracked-files=all'])).split('\n')) {
-      if (l.length < 4) continue;
-      let f = l.slice(3);
-      if (f.includes(' -> ')) f = f.split(' -> ').pop();
-      f = f.replace(/^"|"$/g, '');
+    for (const f of gitPaths(cwd, 'diff', '--name-only', `${base}...HEAD`)) if (UI_RE.test(f)) out.add(f);
+  } catch { /* no base */ }
+  try {
+    for (const record of gitPaths(cwd, 'status', '--porcelain=v1', '--untracked-files=all')) {
+      const f = record.slice(3); // XY + space
       if (UI_RE.test(f)) out.add(f);
     }
   } catch { /* not a repo */ }
@@ -91,9 +94,9 @@ function findVerdictPath(cwd, branch) {
 function stagedBlobs(cwd, files) {
   const r = {};
   for (const f of files) {
-    let id = null;
-    try { const l = git(cwd, ['ls-files', '-s', '--', f]); id = l ? l.split(/\s+/)[1] : null; } catch { id = null; }
-    r[f] = id;
+    // [id] is a literal route segment. Otherwise Git can return a sibling first.
+    const entry = git(cwd, ['--literal-pathspecs', 'ls-files', '-s', '--', f]);
+    r[f] = entry ? entry.split(/\s+/)[1] : null;
   }
   return r;
 }
@@ -147,15 +150,21 @@ function main(argv) {
   const cwd = opt.cwd || process.cwd();
   if (cmd === 'commit-proof') {
     // Only the commit-msg hook's file set: src/(app|components)/**/*.tsx (what it has always gated).
-    let files = [];
-    try { files = lines(git(cwd, ['diff', '--cached', '--name-only', '--no-renames'])).filter((f) => /^src\/(app|components)\/.*\.tsx$/.test(f)); } catch { files = []; }
+    let staged;
+    try {
+      const files = gitPaths(cwd, 'diff', '--cached', '--name-only').filter((f) => /^src\/(app|components)\/.*\.tsx$/s.test(f));
+      staged = stagedBlobs(cwd, files);
+    } catch {
+      console.error('[visual-scope] no proof: could not read the staged file list or contents');
+      return 1;
+    }
     let branch = '';
     try { branch = git(cwd, ['branch', '--show-current']); } catch { branch = ''; }
     // Detached HEAD (rebase, cherry-pick): visual-qa.mjs writes under 'no-branch' then, so look there too.
     let verdict = null;
     const vp = findVerdictPath(cwd, branch || 'no-branch');
     if (vp) { try { verdict = JSON.parse(fs.readFileSync(vp, 'utf8')); } catch { verdict = null; } }
-    const r = commitProof(verdict, stagedBlobs(cwd, files));
+    const r = commitProof(verdict, staged);
     console.error(`[visual-scope] ${r.ok ? 'ok' : 'no proof'}: ${r.why}`);
     return r.ok ? 0 : 1;
   }

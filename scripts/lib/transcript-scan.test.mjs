@@ -1249,10 +1249,133 @@ function commitRepo() {
   __mk8156(join(d, 'src', 'components'), { recursive: true });
   writeFileSync(join(d, 'src', 'components', 'A.tsx'), 'export const A = () => <p>a</p>;\n');
   g('add', 'src/components/A.tsx');
-  const hook = (msg) => { const m = join(d, 'MSG'); writeFileSync(m, msg); return __sp8156('bash', [join(__LIB, '..', 'hooks', 'commit-msg'), m], { cwd: d, env, encoding: 'utf8' }); };
+  const hook = (msg, extraEnv = {}) => { const m = join(d, 'MSG'); writeFileSync(m, msg); return __sp8156('bash', [join(__LIB, '..', 'hooks', 'commit-msg'), m], { cwd: d, env: { ...env, ...extraEnv }, encoding: 'utf8' }); };
   const verdict = (v) => { const vd = join(d, '.claude', 'visual-qa', 'feat-x'); __mk8156(vd, { recursive: true }); writeFileSync(join(vd, 'verdict.json'), JSON.stringify(v)); };
-  return { d, g, hook, verdict };
+  // Run Git-backed helpers in this fixture's environment. A caller may be
+  // committing with an alternate index, which must never leak into this repo.
+  const scope = (method, ...args) => JSON.parse(__ex8156(process.execPath, [
+    '-e', 'const [mod, fn, args] = process.argv.slice(1); console.log(JSON.stringify(require(mod)[fn](process.cwd(), ...JSON.parse(args))))',
+    join(__LIB, 'visual-scope.js'), method, JSON.stringify(args),
+  ], { cwd: d, env, encoding: 'utf8' }));
+  return { d, g, hook, verdict, scope, env };
 }
+
+test('visual scope keeps the first unstaged path and checks the contents that were actually seen', () => {
+  const r = commitRepo();
+  try {
+    const a = 'src/components/A.tsx', b = 'src/components/B.tsx';
+    writeFileSync(join(r.d, b), 'old\n');
+    r.g('add', b);
+    r.g('commit', '-qm', 'baseline');
+    const base = r.g('rev-parse', 'HEAD');
+    const files = () => r.scope('uiWorkingFiles', base);
+    assert.deepEqual(files(), []);
+    writeFileSync(join(r.d, a), 'new A\n');
+    assert.deepEqual(files(), [a]);
+    writeFileSync(join(r.d, b), 'new B\n');
+    assert.deepEqual(files(), [a, b]);
+    const seen = { schemaVersion: 2, overallPass: true, uiFileHashes: r.scope('blobHashes', files()) };
+    r.g('add', a, b);
+    assert.equal(__scope.commitProof(seen, r.scope('stagedBlobs', files())).ok, true);
+    writeFileSync(join(r.d, a), 'later edit\n');
+    const later = { ...seen, uiFileHashes: r.scope('blobHashes', files()) };
+    assert.equal(__scope.commitProof(later, r.scope('stagedBlobs', files())).ok, false);
+    r.g('add', a);
+    assert.equal(__scope.commitProof(seen, r.scope('stagedBlobs', files())).ok, false);
+    r.g('commit', '-qm', 'edited');
+    const head = r.scope('headBlobs', [a, b]);
+    assert.equal(__scope.headCurrent(seen, head).ok, false);
+    assert.equal(__scope.headCurrent(later, head).ok, true);
+  } finally { rmSync(r.d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('visual scope tracks a move before and after commit, plus untracked and deleted paths', () => {
+  const r = commitRepo();
+  try {
+    const a = 'src/components/A.tsx', b = 'src/components/B été.tsx', c = 'src/components/C -> D.tsx';
+    r.g('config', 'status.renames', 'true');
+    r.g('config', 'core.quotePath', 'true');
+    r.g('commit', '-qm', 'baseline');
+    const base = r.g('rev-parse', 'HEAD');
+    const files = () => r.scope('uiWorkingFiles', base);
+    r.g('mv', a, b);
+    assert.deepEqual(files(), [a, b]);
+    writeFileSync(join(r.d, b), 'edited after the move\n');
+    writeFileSync(join(r.d, c), 'new component\n');
+    assert.deepEqual(files(), [a, b, c]);
+    const seen = { schemaVersion: 2, overallPass: true, uiFileHashes: r.scope('blobHashes', files()) };
+    assert.equal(seen.uiFileHashes[a], null);
+    assert.equal(seen.uiFileHashes[b], r.g('hash-object', b));
+    assert.equal(__scope.commitProof(seen, r.scope('stagedBlobs', [a, b])).ok, false);
+    r.g('add', b, c);
+    r.verdict(seen);
+    assert.equal(r.hook('feat: move').status, 0);
+    r.g('commit', '-qm', 'move and add');
+    assert.deepEqual(files(), [a, b, c]);
+    assert.equal(__scope.headCurrent(seen, r.scope('headBlobs', files())).ok, true);
+    unlinkSync(join(r.d, b));
+    assert.deepEqual(r.scope('uiWorkingFiles', 'HEAD'), [b]);
+  } finally { rmSync(r.d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('commit-proof checks a staged page even when Git quotes its name', () => {
+  const r = commitRepo();
+  try {
+    r.g('commit', '-qm', 'baseline');
+    const file = 'src/components/Matinée.tsx';
+    r.g('config', 'core.quotePath', 'true');
+    writeFileSync(join(r.d, file), 'reviewed\n');
+    r.g('add', file);
+    r.verdict({ schemaVersion: 2, overallPass: true, uiFileHashes: r.scope('blobHashes', [file]) });
+    const check = () => __sp8156(process.execPath, [join(__LIB, 'visual-scope.js'), 'commit-proof'], { cwd: r.d, env: r.env, encoding: 'utf8' });
+    assert.equal(check().status, 0);
+    assert.equal(r.hook('feat: matinée').status, 0);
+    writeFileSync(join(r.d, file), 'changed\n');
+    r.g('add', file);
+    const result = check();
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /changed after the last visual-qa run/);
+    assert.equal(r.hook('feat: matinée').status, 1);
+  } finally { rmSync(r.d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('the hook checks a bracketed route by its exact index entry, including with a temporary index', () => {
+  const r = commitRepo();
+  try {
+    const route = 'src/app/[ID]/page.tsx', sibling = 'src/app/D/page.tsx';
+    for (const name of ['D', '[ID]']) __mk8156(join(r.d, 'src/app', name), { recursive: true });
+    writeFileSync(join(r.d, sibling), 'reviewed\n');
+    r.g('add', sibling);
+    r.g('commit', '-qm', 'baseline');
+    const clean = join(r.d, '.git', 'clean-index');
+    writeFileSync(clean, readFileSync(join(r.d, '.git/index')));
+    writeFileSync(join(r.d, route), 'reviewed\n');
+    writeFileSync(join(r.d, 'notes.md'), 'details\n');
+    r.g('add', 'src/app', 'notes.md');
+    r.verdict({ schemaVersion: 2, overallPass: true, uiFileHashes: r.scope('blobHashes', [route]) });
+    assert.equal(r.hook('feat: route').status, 0);
+    writeFileSync(join(r.d, route), 'changed\n');
+    r.g('add', 'src/app');
+    assert.equal(r.scope('stagedBlobs', [route])[route], r.g('hash-object', route));
+    assert.equal(r.hook('feat: route').status, 1);
+    assert.equal(r.hook('docs: no UI', { GIT_INDEX_FILE: clean }).status, 0);
+  } finally { rmSync(r.d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('the hook distinguishes an unreadable index from a commit without UI changes', () => {
+  const r = commitRepo();
+  try {
+    r.g('commit', '-qm', 'baseline');
+    writeFileSync(join(r.d, 'notes.md'), 'notes\n');
+    r.g('add', 'notes.md');
+    assert.equal(r.hook('docs: notes').status, 0);
+    const broken = join(r.d, '.git', 'broken-index');
+    writeFileSync(broken, 'broken');
+    const result = r.hook('docs: notes', { GIT_INDEX_FILE: broken });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout + result.stderr, /read the staged file list/);
+  } finally { rmSync(r.d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
 
 test('BRO-8156 commit-msg (real hook): blocks a UI commit with no verdict and never tells the session to type a label', () => {
   const r = commitRepo();
