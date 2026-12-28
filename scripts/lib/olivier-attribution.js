@@ -76,7 +76,7 @@ function parseCeremonyPage(html) {
     const link = th.querySelector('a[href*="Laurence_Olivier_Award_for_"]');
     const cell = link && th.parentElement.nextElementSibling?.children[th.cellIndex];
     if (!cell) continue;
-    const category = decodeURIComponent(link.getAttribute('href').split('Laurence_Olivier_Award_for_')[1]).replace(/_/g, ' ');
+    const category = decodeURIComponent(link.getAttribute('href').split('Laurence_Olivier_Award_for_')[1].replace(/[?#].*/, '')).replace(/_/g, ' ');
     out[category] = Array.from(cell.querySelectorAll('li')).flatMap((li) => {
       const line = li.cloneNode(true);
       line.querySelectorAll('ul').forEach((ul) => ul.remove());
@@ -128,7 +128,7 @@ function sameTitle(a, b) {
 }
 
 /** One-word titles the source uses for a longer page title. */
-const SHORT_TITLES = { cabaret: 'cabaret at the kit kat club', buddy: 'buddy the buddy holly story', cinderella: 'bad cinderella' };
+const SHORT_TITLES = { cabaret: 'cabaret at the kit kat club', buddy: 'buddy the buddy holly story', cinderella: 'bad cinderella', tommy: 'whos tommy' };
 
 const openDate = (show) => Date.parse(show.openingDate || show.previewsStartDate || '') || null;
 
@@ -150,6 +150,19 @@ function londonWindowFits(show, year) {
 const people = (s) => String(s || '').split(/\s*(?:,|&|\band\b|\bwith\b|\/)\s*/).map(normalizeTitle).filter((n) => n.includes(' '));
 const linkedIds = (show) => new Set([show.transferOf, show.transferredTo, ...(show.priorRuns || []).map((r) => r && r.id)].filter(Boolean));
 
+/**
+ * A new work has one staging in its first years, so a London run that opens within
+ * about two years of the ceremony is the honored production moving or coming back.
+ * The page may carry that later date ("Giant" at the Harold Pinter), or the date of
+ * the move itself ("Les Misérables" at the Palace, six days before the ceremony).
+ */
+const isNewWork = (g) => g.honors.some((h) => /New (?:Play|Musical)|Comedy Play/.test(h.category));
+function londonReturnFits(show, g) {
+  const opened = openDate(show);
+  const days = opened && (opened - ceremonyDate(g.year)) / DAY;
+  return Boolean(opened) && /west-end$/.test(show.category || '') && isNewWork(g) && days > -25 && days <= 800;
+}
+
 /** Did someone the Oliviers named also work on this page's production? */
 function sharesCompany(show, names) {
   return [...(show.cast || []), ...(show.creativeTeam || [])].some((p) => people(p && p.name).some((n) => names.has(n)));
@@ -161,9 +174,9 @@ function linked(a, b) {
 }
 
 /**
- * First New York productions that were staged separately from the London one the
- * Oliviers honored: another director and company, only the script in common.
- * Newer shows get this from `distinctFrom`.
+ * Productions staged separately from the one the Oliviers honored: another director
+ * and company, only the script (or one returning star) in common. Mostly first New
+ * York productions. Newer shows get this from `distinctFrom`.
  */
 const OTHER_STAGING = new Set([
   'glengarry-glen-ross-1984', 'our-countrys-good-1991', 'a-walk-in-the-woods-1988', 'the-cherry-orchard-1977',
@@ -178,10 +191,18 @@ const OTHER_STAGING = new Set([
   'passion-1994', 'the-coast-of-utopia-2006', 'sextet-1974', 'ghetto-1989', 'lend-me-a-tenor-1989',
   'laughter-on-the-23rd-floor-1993', 'a-christmas-carol-2019', 'anything-goes-2002', 'sweat-2017',
   'accidental-death-of-an-anarchist-1984', 'the-real-thing-1984', 'english-2025',
+  'king-lear-2019', 'burn-this-1987', 'macbeth-dock-x-off-west-end-2024', 'a-number-off-west-end-2020',
+  'a-christmas-carol-west-end-2017',
 ]);
 
-/** Revivals that came over from London with their director, but with nobody on the page to show it. */
-const SAME_STAGING = new Set(['anything-goes-1987', 'jesus-christ-superstar-2000']);
+/** Revivals that moved, or came back, with their director, but with nobody on the page to show it: id -> ceremony. */
+const SAME_STAGING = new Map([
+  ['anything-goes-1987', 1989], ['jesus-christ-superstar-2000', 1997], ['skylight-2015', 2015],
+  ['cyrano-de-bergerac-west-end-2022', 2020], ['follies-west-end-2019', 2018], ['a-streetcar-named-desire-west-end-2023', 2023],
+  ['joseph-and-the-amazing-technicolor-dreamcoat-west-end-2021', 2020], ['anything-goes-off-west-end-2022', 2022],
+  ['a-dolls-house-west-end-2013', 2013], ['the-importance-of-being-earnest-west-end-2025', 2025], ['the-crucible-west-end-2023', 2023],
+  ['fiddler-on-the-roof-off-west-end-2025', 2025], ['sister-act-west-end-2024', 2023], ['cats-west-end-2015', 2015],
+]);
 
 /** Longest gap between a ceremony and the other city's run of the same production. */
 const MAX_GAP_YEARS = 4;
@@ -189,15 +210,17 @@ const MAX_GAP_YEARS = 4;
 /**
  * Is `show` (a page that did not open inside the window) the honored production?
  * Yes when the pages are linked, when someone the Oliviers named also worked on it,
- * or when it is the title's first New York production, never a later revival.
+ * when a new work comes back to London, or when it is the title's first New York production, never a later revival.
  */
-function isSameProduction(show, { year, title, names }, londonPages) {
+function isSameProduction(show, group, londonPages) {
+  const { year, title, names } = group;
+  if (OTHER_STAGING.has(show.id)) return false;
   if ((show.distinctFrom || []).some((id) => londonPages.some((l) => l.id === id))) return false;
   if (londonPages.some((l) => linked(show, l))) return true;
   const opened = openDate(show);
   if (!opened || Math.abs(new Date(opened).getUTCFullYear() - year) > MAX_GAP_YEARS) return false;
-  if (SAME_STAGING.has(show.id) || sharesCompany(show, names)) return true;
-  if (OTHER_STAGING.has(show.id) || show.category !== 'broadway' || show.isRevival !== false) return false;
+  if (SAME_STAGING.get(show.id) === year || sharesCompany(show, names) || londonReturnFits(show, group)) return true;
+  if (show.category !== 'broadway' || show.isRevival !== false) return false;
   const own = titleKey(show.title);
   return own === title || SHORT_TITLES[title] === own || / musical$/.test(own);
 }
@@ -226,12 +249,14 @@ function attributeOliviers(source, shows) {
   const claim = (id, group) => (claims.get(id) || claims.set(id, []).get(id)).push(group);
   for (const g of groups.values()) {
     const named = pages.filter((p) => sameTitle(p.title, g.title));
-    const london = named.filter((p) => p.london && londonWindowFits(p.show, g.year)).map((p) => p.show);
-    // Two stagings of a classic in one year: the one whose company was named, if we can tell.
-    const byCompany = london.filter((s) => sharesCompany(s, g.names));
-    (byCompany.length ? byCompany : london).forEach((s) => claim(s.id, g));
+    const london = named.filter((p) => p.london && londonWindowFits(p.show, g.year) && !OTHER_STAGING.has(p.show.id)).map((p) => p.show);
+    // Two stagings of a classic in one year: the one whose company was named, if we can
+    // tell, and pages that say they are its earlier or later run. A new work has only one.
+    const byCompany = isNewWork(g) ? [] : london.filter((s) => sharesCompany(s, g.names));
+    const honored = byCompany.length ? london.filter((s) => byCompany.includes(s) || byCompany.some((l) => linked(s, l))) : london;
+    honored.forEach((s) => claim(s.id, g));
     for (const { show } of named) {
-      if (!london.includes(show) && isSameProduction(show, g, london)) claim(show.id, g);
+      if (!london.includes(show) && isSameProduction(show, g, honored)) claim(show.id, g);
     }
   }
   const out = new Map();

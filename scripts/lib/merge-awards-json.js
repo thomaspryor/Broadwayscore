@@ -30,7 +30,8 @@
 // Deletes (BRO-10106): given the merge base, a slug or ceremony that remote
 // still holds exactly as the base had it, and ours lacks, is one OUR side
 // removed (an award credited to the wrong production) and stays removed. With no
-// base the two-way union above applies.
+// base the two-way union above applies. The base also settles a shared ceremony only
+// one side touched: that side's copy is kept.
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -58,7 +59,9 @@ function mergeAwardsJson(ours, remote, base) {
 
     // Both sides have the slug — deep-union ceremony keys.
     const deleted = Object.keys(r).filter((k) => !(k in o) && b && k in b && same(b[k], r[k]));
-    const combined = { ...r, ...o }; // ours wins on a shared ceremony key
+    const combined = { ...r, ...o }; // ours wins on a shared ceremony key...
+    // ...unless only remote changed it since the base: ours is then just the old copy.
+    for (const k of Object.keys(o)) if (k in r && b && k in b && same(b[k], o[k])) combined[k] = r[k];
     for (const k of deleted) delete combined[k];
     deletesHonored += deleted.length;
     const remoteOnlyKeys = Object.keys(r).filter((k) => !(k in o) && !deleted.includes(k));

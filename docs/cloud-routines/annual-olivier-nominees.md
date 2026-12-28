@@ -18,7 +18,7 @@ If the source has not published yet, comment that on the card, pause it with `no
 
 1. `node scripts/enrich-olivier-awards.js --dry-run | tail -40` (it parses the per-category Laurence Olivier Award pages on Wikipedia and writes nothing). Read the strict-season rule first: `cloud-memory/feedback_uk_ceremonies_strict_season.md`.
 2. If this year nominees are not in the output, they are not published: pause as above.
-3. Run `node scripts/cloud-dispatch.js update-precursor-awards.yml -f ceremony=olivier --wait --timeout=40`. The workflow (it also runs weekly, and daily in April and May) writes the Olivier honors, publishes `data/awards.json` and adds `olivier-winner` tags itself. Nothing is written or landed from here.
+3. Run `node scripts/cloud-dispatch.js update-precursor-awards.yml -f ceremony=olivier --wait --timeout=40`. The workflow (it also runs weekly, and daily in April and May) writes the Olivier honors, publishes `data/awards.json` and keeps the `olivier-winner` tags right itself. Nothing is written or landed from here.
 4. If the run failed on a page whose layout changed, file a technical card naming the page: `node scripts/linear-brain.js create "Olivier collector cannot read <page>" --dispatch --notes "<what the page shows, the error>\n\n## Acceptance criteria\nVERIFY: node scripts/enrich-olivier-awards.js --dry-run"`, then `node scripts/linear-next.js --id BRO-N`, report `DISPATCHED:` and pause this card behind it.
 
 ## 3. Verify

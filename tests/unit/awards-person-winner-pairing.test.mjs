@@ -347,7 +347,7 @@ describe('BRO-10106: no person win sits on a show the source never paired it wit
           const names = (row.nominees || []).map(normalizeTitle);
           const at = names.indexOf(normalizeTitle(row.winner || ''));
           const won = row.winnerEntries || (row.winnerPersonName ? [{ person: row.winnerPersonName, show: row.winner }]
-            : row.winner ? [{ person: row.winner, show: names[at + 1] || '' }] : []);
+            : row.winner ? [{ person: row.winner, show: (at >= 0 && names[at + 1]) || '' }] : []);
           for (const { person, show } of won) {
             const k = `${canonicalizeAwardCategory(key, category)}|${normalizeTitle(person)}`;
             pairs.set(k, [...(pairs.get(k) || []), normalizeTitle(show)]);
@@ -358,7 +358,7 @@ describe('BRO-10106: no person win sits on a show the source never paired it wit
       for (const [id, entry] of Object.entries(shows)) {
         for (const [category, people] of Object.entries(entry[key]?.winnerNames || {})) {
           for (const person of people) {
-            const paired = pairs.get(`${category}|${normalizeTitle(person)}`);
+            const paired = pairs.get(`${canonicalizeAwardCategory(key, category)}|${normalizeTitle(person)}`);
             if (paired && titles.has(id) && !paired.some((t) => same(t, titles.get(id)))) wrong.push(`${id}: ${category} (${person})`);
           }
         }

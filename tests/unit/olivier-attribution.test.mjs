@@ -51,6 +51,18 @@ describe('which production an honor belongs to', () => {
     const a = london({ id: 'a', title: 'Macbeth', openingDate: '2023-12-16', cast: [{ name: 'David Tennant' }] });
     const b = london({ id: 'b', title: 'Macbeth', openingDate: '2024-02-15' });
     assert.deepEqual(ids(honor(2024, 'Macbeth', 'David Tennant'), [a, b]), ['a']);
+    const firstRun = { ...b, id: 'first' };
+    assert.deepEqual(ids(honor(2024, 'Macbeth', 'David Tennant'), [{ ...a, priorRuns: [{ id: 'first' }] }, firstRun, b]), ['a', 'first'], 'a page linked to it keeps the honor');
+    const transfer = ny({ title: 'Macbeth', isRevival: true, openingDate: '2024-09-01', transferOf: 'b' });
+    assert.deepEqual(ids(honor(2024, 'Macbeth', 'David Tennant'), [a, b, transfer]), ['a'], 'nor does the other staging pass it on');
+  });
+
+  it('a new play keeps its honors when it moves after the ceremony; a classic does not', () => {
+    const moved = (title, openingDate) => [london({ id: 'moved', title, openingDate })];
+    assert.deepEqual(ids(honor(2025, 'Giant', null, true, 'Best New Play'), moved('Giant', '2025-04-30')), ['moved']);
+    assert.deepEqual(ids(honor(1985, 'Les Misérables', null, false, 'Best New Musical'), moved('Les Misérables', '1985-12-04')), ['moved']);
+    assert.deepEqual(ids(honor(2024, 'Macbeth', 'David Tennant'), moved('Macbeth', '2025-03-04')), []);
+    assert.deepEqual(ids(honor(2017, 'King Lear', 'Glenda Jackson'), [ny({ id: 'king-lear-2019', title: 'King Lear', openingDate: '2019-04-04', cast: [{ name: 'Glenda Jackson' }] })]), [], 'one returning star is not the same staging');
   });
 });
 

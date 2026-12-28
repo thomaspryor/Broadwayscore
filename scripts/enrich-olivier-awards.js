@@ -71,6 +71,9 @@ const PAGES = [
   'Laurence_Olivier_Award_for_Best_Sound_Design',
 ];
 
+/** Won only the public-vote Olivier (Most Popular Show), which has no category page here. */
+const AUDIENCE_AWARD_WINNERS = new Set(['wicked-west-end-2021']);
+
 async function fetchPage(slug) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -97,6 +100,9 @@ async function main() {
     const entries = source[category].flatMap((y) => y.entries);
     console.log(`${category}: ${entries.length} entries (${entries.filter((e) => e.won).length} winners), newest ${source[category].at(-1)?.year}`);
     if (!entries.some((e) => e.won)) throw new Error(`no winner read from ${slug}: its layout changed, nothing written`);
+    // Every past ceremony has a winner in each category, so several without one means a new way of marking them.
+    const noWinner = source[category].slice(0, -1).filter((y) => y.year !== 2021 && !y.entries.some((e) => e.won)).map((y) => y.year);
+    if (noWinner.length > 3) throw new Error(`${slug}: no winner read for ${noWinner.join(', ')}, nothing written`);
     await sleep(300);
   }
   const thisYear = new Date().getUTCFullYear();
@@ -110,18 +116,32 @@ async function main() {
     }
   }
 
+  const newest = Math.max(...Object.values(source).flat().map((y) => y.year));
+  console.log(`\nNewest ceremony read: ${newest}`);
+  for (const [category, years] of Object.entries(source)) {
+    const entries = years.find((y) => y.year === newest)?.entries;
+    if (entries) console.log(`  ${category}: ${entries.length} nominees, winner ${entries.filter((e) => e.won).map((e) => [e.people, e.show].filter(Boolean).join(', ')).join(' / ') || 'none yet'}`);
+  }
+
+  const wins = () => Object.values(awardsData.shows).reduce((n, e) => n + (e.olivier?.wins?.length || 0), 0);
+  const winsBefore = wins();
   const honors = attributeOliviers(source, shows);
   const { added, changed, removed, before, after } = applyOliviers(awardsData.shows, honors);
   console.log(`\nMatched: ${after} honors on ${honors.size} shows (stored before: ${before})`);
   console.log(`Shows gaining Olivier data: ${added.length} | changed: ${changed.length} | taken back: ${removed.length}${removed.length ? ` (${removed.join(', ')})` : ''}`);
-  if (after < before * 0.9 && !argv.includes('--force')) {
-    throw new Error(`only ${after} honors found, ${before} are stored: not writing (--force to override)`);
+  if ((after < before * 0.9 || wins() < winsBefore * 0.9) && !argv.includes('--force')) {
+    throw new Error(`only ${after} honors (${wins()} wins) found, ${before} (${winsBefore}) are stored: not writing (--force to override)`);
   }
 
-  // The "Olivier Award Winning Shows" row reads this tag, for running shows only. Only added, so tags set by hand survive.
+  // The "Olivier Award Winning Shows" row reads this tag, for running shows only. It comes
+  // off a London show that was up for awards and won none; one with no honors keeps its tag.
   const toTag = shows.filter((s) => (s.status === 'open' || s.status === 'previews')
     && honors.get(s.id)?.wins.length && !(s.tags || []).includes('olivier-winner'));
   console.log(`olivier-winner tags to add: ${toTag.length}${toTag.length ? ` (${toTag.map((s) => s.id).join(', ')})` : ''}`);
+
+  const toUntag = shows.filter((s) => (s.status === 'open' || s.status === 'previews') && /west-end$/.test(s.category || '')
+    && honors.get(s.id)?.wins.length === 0 && !AUDIENCE_AWARD_WINNERS.has(s.id) && (s.tags || []).includes('olivier-winner'));
+  console.log(`olivier-winner tags to take off: ${toUntag.length}${toUntag.length ? ` (${toUntag.map((s) => s.id).join(', ')})` : ''}`);
 
   if (dryRun) { console.log('\n(dry run: no files written)'); return; }
   if (added.length || changed.length || removed.length) {
@@ -132,8 +152,9 @@ async function main() {
   } else {
     console.log('\nNo Olivier changes.');
   }
-  if (toTag.length) {
+  if (toTag.length || toUntag.length) {
     for (const show of toTag) show.tags = [...(show.tags || []), 'olivier-winner'];
+    for (const show of toUntag) show.tags = show.tags.filter((t) => t !== 'olivier-winner');
     saveShows(showsData);
   }
 }
