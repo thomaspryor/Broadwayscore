@@ -37,6 +37,8 @@ const { handoffPlanProblems } = require('./pending-fix-plan-checks');
 const { movePlanWarnings } = require('./move-plan-checks');
 const { criticEditPlanProblems } = require('./critic-edit-plan-checks');
 
+const { followedSource } = require('./review-file-op');
+
 const ROOT = path.join(__dirname, '..', '..');
 
 /**
@@ -171,7 +173,7 @@ function preflight(planPaths, { reviewTextsDir = pickReviewTextsTree(), coreData
         if (!priorCommercial) priorCommercial = structuredClone(loadData('commercial.json').shows || {});
       };
       for (const a of actions) {
-        const problem = fileOpSourceProblem(a, (rel) => fs.existsSync(path.join(reviewTextsDir, rel)), removed, created);
+        const problem = fileOpSourceProblem(a, (rel) => fs.existsSync(path.join(reviewTextsDir, rel)) || !!followedSource(reviewTextsDir, rel, planData.createdAt), removed, created);
         if (problem) { failed++; log(`  FAIL ${id} ${a.operation} ${a.sourcePath}: ${problem}`); continue; }
         // Advisory (BRO-6488): a move that applies cleanly but leaves the review excluded, or a same-url twin behind.
         for (const w of movePlanWarnings(a, actions, { readJson: readReviewJson, listFolder: listReviewFolder })) log(`  WARN ${id}: ${w}`);

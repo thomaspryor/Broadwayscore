@@ -425,6 +425,7 @@ function executeRunScript(action) {
 // Review files this plan deleted or moved away (relative to review-texts), for
 // stampRecreatedReviews after the last action (BRO-5942).
 const deletedReviewPaths = new Set();
+let planCreatedAt = null; // BRO-10108: only a rename newer than the plan is followed
 
 function executeReviewFileOp(action) {
   const { operation, sourcePath, destPath } = action;
@@ -435,7 +436,7 @@ function executeReviewFileOp(action) {
     return require('./lib/review-file-restore').restoreReviewFileFromCommit(reviewTextsDir, action);
   }
 
-  const res = require('./lib/review-file-op').deleteOrMoveReviewFile(reviewTextsDir, action);
+  const res = require('./lib/review-file-op').deleteOrMoveReviewFile(reviewTextsDir, action, { plannedAt: planCreatedAt, alreadyRemoved: deletedReviewPaths });
   if (res && res.ok && res.removed) deletedReviewPaths.add(res.removed);
   return res;
 }
@@ -529,6 +530,7 @@ async function main() {
   }
 
   const planData = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+  planCreatedAt = planData.createdAt || null;
 
   // 1b. Stale-link guard: the approval URL is HMAC-bound to the planId that
   // existed when the email was sent. A regenerated plan for the same issue
