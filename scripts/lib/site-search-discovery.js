@@ -1676,7 +1676,10 @@ function shortTitleNamedInUrl(url, showTitle) {
   const tokens = String(cleanSearchTitle(String(showTitle || '')) || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
     .replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
   if (!tokens.length || tokens.some(w => w.length > 2 && !['the', 'and', 'for'].includes(w))) return true;
-  return new RegExp(`(?:^|[^a-z0-9])${tokens.join('[^a-z0-9]*')}(?:$|[^a-z0-9])`).test(String(url || '').toLowerCase());
+  // Path only, without /YYYY/MM/DD/: "13" must not match the day an article ran.
+  const path = String(url || '').toLowerCase().replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]
+    .replace(/\/(?:19|20)\d\d\/(?:\d\d|[a-z]{3})(?:\/\d\d?)?(?=\/)/g, '');
+  return new RegExp(`(?:^|[^a-z0-9])${tokens.join('[^a-z0-9]*')}(?:$|[^a-z0-9])`).test(path);
 }
 
 function siteSearchUrlMatchesTitle(url, showTitle, searchTitle) {

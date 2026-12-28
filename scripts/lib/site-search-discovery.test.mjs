@@ -517,3 +517,18 @@ test('BRO-10132: a title with only short words needs the whole title in the URL'
   assert.equal(siteSearchUrlMatchesTitle('https://x.com/some-other-show-the-musical-review', 'MJ The Musical', 'MJ'), false);
   assert.equal(siteSearchUrlMatchesTitle('https://x.com/mj-the-musical-review', 'MJ The Musical', 'MJ'), true);
 });
+
+test('BRO-10132: a numeric title does not match the date in an article path', () => {
+  const { siteSearchUrlMatchesTitle } = require('./site-search-discovery.js');
+  assert.equal(siteSearchUrlMatchesTitle('https://variety.com/2026/10/13/tv/reviews/hunting-wives-netflix-review/', '13', '13'), false);
+  assert.equal(siteSearchUrlMatchesTitle('https://variety.com/2026/10/13/legit/reviews/13-the-musical-review/', '13', '13'), true);
+});
+
+test('BRO-10132: the free WordPress search path applies the short-title rule too', async () => {
+  const { tryFreeWpSearch } = require('./site-search-discovery.js');
+  const config = { name: 'Deadline', domain: 'deadline.com', linkPattern: /href="(https:\/\/deadline\.com\/[^"]*)"/gi, freeWp: { base: 'https://deadline.com' } };
+  const link = 'https://deadline.com/2026/10/the-hunting-wives-season-2-review-broadway-theater/';
+  const freeFetch = async (u) => ({ status: 200, body: JSON.stringify(u.includes('/posts/') ? { date: '2026-10-05' } : [{ id: 1, url: link, link }]) });
+  const out = await tryFreeWpSearch(config, 'deadline', '9 to 5', '9 to 5', { freeFetch }, false, { openingDate: '2026-10-01' });
+  assert.equal(out, null);
+});
