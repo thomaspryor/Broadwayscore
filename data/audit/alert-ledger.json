@@ -50779,16 +50779,16 @@
       "title": "_pending grew by 416 files over 4 sweeps",
       "firstSeen": "2026-11-24T14:40:05.916Z",
       "incidentOpenedAt": "2026-12-27T20:06:51.832Z",
-      "lastSeen": "2026-12-28T02:49:31.439Z",
+      "lastSeen": "2026-12-28T13:02:20.559Z",
       "lastNotifiedAt": "2026-12-27T20:06:51.832Z",
       "lastSurfacedAt": "2026-12-27T20:06:51.832Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "pending-drain-zero-promote": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "_pending drain resolved nothing for 4 sweeps in a row",
       "firstSeen": "2026-11-24T15:27:11.030Z",
@@ -50798,7 +50798,9 @@
       "lastSurfacedAt": "2026-12-28T02:49:31.338Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-28T13:02:20.527Z",
+      "resolveReason": "drain healthy on the latest sweep"
     },
     "land:land/bro-6867-bb-spend": {
       "status": "resolved",
@@ -65434,13 +65436,13 @@
       "title": "_pending open stubs rose week over week: 2015-24 12->57",
       "firstSeen": "2026-12-25T03:06:56.005Z",
       "incidentOpenedAt": "2026-12-25T03:06:56.005Z",
-      "lastSeen": "2026-12-28T02:49:31.468Z",
+      "lastSeen": "2026-12-28T13:02:20.595Z",
       "lastNotifiedAt": "2026-12-25T03:06:56.005Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9893",
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "land:land/bro-9748-timeout-bare": {
       "status": "resolved",
