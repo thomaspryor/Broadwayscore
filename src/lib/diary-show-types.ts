@@ -26,9 +26,20 @@ const MARKET_LABELS: Record<string, string> = {
 /** Categories the main site names itself; the rest above exist only in diaries. */
 const OUR_MARKETS = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end', 'regional', 'tour']);
 
+/** Diary rows write a tour as a bare venue ("UK TOUR", "Tour - Mayflower Theatre") (BRO-10064). */
+export function isUkTourDiaryRow(category: string | null, venue?: string | null): boolean {
+  return category === 'uk-regional' && /\btour(ing)?\b/i.test(venue ?? '');
+}
+
+/** A tour has no single town, so its page drops the one it opened in. */
+export function withoutTourTown(row: DiaryShowDetail | null): DiaryShowDetail | null {
+  return row && isUkTourDiaryRow(row.category, row.venue) ? { ...row, city: null } : row;
+}
+
 /** `venue` tells a UK tour from a US tryout: both are stored as `regional`. */
 export function marketLabel(category: string | null, venue?: string | null): string {
   if (!category) return 'Regional';
+  if (isUkTourDiaryRow(category, venue)) return 'UK Tour';
   if (MARKET_LABELS[category]) return MARKET_LABELS[category];
   return OUR_MARKETS.has(category) ? getMarketLabel(category, venue ?? undefined) : 'Regional';
 }
