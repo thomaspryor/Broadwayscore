@@ -50,3 +50,10 @@ test("a parity card's VERIFY gets a verdict under the Done gate's sandbox, from 
   assert.equal(gate('BRO9999', clone).status, 3, 'a clone that may be behind is never a FAIL');
   assert.equal(gate('BRO9475', path.join(clone, 'missing')).status, 3);
 });
+
+test('an app commit that wrote the marker with a colon still resolves the card (BRO-10094)', async () => {
+  const { createRequire } = await import('node:module');
+  const ap = createRequire(import.meta.url)('./app-parity.js');
+  assert.equal(ap.appCommitsResolve(['APP-PARITY-WEB: BRO-10023'], 'BRO10023'), true);
+  assert.equal(ap.appCommitsResolve(['APP-PARITY-WEB: BRO-10023'], 'BRO1002'), false);
+});
