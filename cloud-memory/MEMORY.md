@@ -137,3 +137,4 @@
 ## 📚 Reference & repo layout
 - [Paywall subs status](reference_paywall_subscriptions_status.md) — costs/renewals/login modes as of Nov 2026; check before cookie/Browserbase advice; TR = paid UK archive ([[reference_theatre_record.md]])
 - [Repo layout](repo_layout.md) — three repos (web, iOS, data) w/ GitHub names + paths; ~/.claude is private repo via claude-sync ([[reference_claude_config_sync.md]])
+- [Claude login vs saved key](reference_claude_code_daily_login_keychain_race.md) — saved key wins since 2.1.358; old "keychain first" is history, test live before purging

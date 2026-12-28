@@ -8,6 +8,8 @@ metadata:
   modified: 2026-09-24T23:52:35.258Z
 ---
 
+**CURRENT (2026-12-28, BRO-10061, claude 2.1.358): the saved key WINS over a stored /login** (live test: invalid CLAUDE_CODE_OAUTH_TOKEN + stored login = 401). Everything below about "keychain first" is July 2026 history, do not act on it or purge a login on the strength of it. keychain-sentinel.sh and check-token.sh now test precedence live (~/.config/claude/lib-login-guard.sh; behaviour test test-login-guard.sh). `$USER` can be empty in headless shells, so `security ... -a "$USER"` reports a false "absent"; use `$(id -un)`.
+
 Recurring ~daily forced `/login` in Claude Code on macOS (error: `401 The socket
 connection was closed unexpectedly`) is almost never real auth loss. Root cause
 found 2026-06-28: **background launchd jobs that invoke `claude` headless do not

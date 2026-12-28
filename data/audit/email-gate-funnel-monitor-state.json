@@ -1,72 +1,72 @@
 {
   "everReachedFloor": true,
-  "lastRunAt": "2026-12-21T21:34:02.900Z",
+  "lastRunAt": "2026-12-28T23:15:47.858Z",
   "lastSummary": {
     "days": 7,
-    "impressions": 366,
-    "impressionEvents": 383,
-    "dismissed": 252,
-    "dismissRatePct": 68.85,
-    "captured": 4,
-    "capturedEvents": 4,
-    "convRatePct": 1.09,
-    "capturesPerWeek": 4,
-    "inlineCaptures": 3,
-    "signIns": 66,
-    "signInsNew": 52,
-    "formspreeAuthJoins": 78,
+    "impressions": 164,
+    "impressionEvents": 170,
+    "dismissed": 117,
+    "dismissRatePct": 71.34,
+    "captured": 1,
+    "capturedEvents": 1,
+    "convRatePct": 0.61,
+    "capturesPerWeek": 1,
+    "inlineCaptures": 2,
+    "signIns": 52,
+    "signInsNew": 41,
+    "formspreeAuthJoins": 51,
     "formspreeAuthJoinsStatus": "ok",
-    "totalJoins": 72,
-    "totalJoinsPerWeek": 72,
-    "mobileBouncePct": 55.52,
+    "totalJoins": 53,
+    "totalJoinsPerWeek": 53,
+    "mobileBouncePct": 55.81,
     "byTrigger": {
       "exit_intent": {
-        "n": 203,
-        "people": 191
+        "n": 86,
+        "people": 82
       },
       "scroll_depth": {
-        "n": 117,
-        "people": 117
+        "n": 62,
+        "people": 61
       },
       "return_visitor": {
-        "n": 63,
-        "people": 62
+        "n": 22,
+        "people": 22
       }
     },
     "byCopyVersion": {
       "v4-2026-10-08": {
         "shown": {
-          "n": 383,
-          "people": 366
+          "n": 170,
+          "people": 164
         },
         "dismissed": {
-          "n": 253,
-          "people": 252
+          "n": 117,
+          "people": 117
         },
         "captured": {
-          "n": 4,
-          "people": 4
+          "n": 1,
+          "people": 1
         },
-        "dismissRatePct": 68.85,
-        "convRatePct": 1.09
+        "dismissRatePct": 71.34,
+        "convRatePct": 0.61
       }
     },
     "byAskVariant": {
       "account": {
-        "shownPeople": 53,
-        "joinedPeople": 2,
-        "signedInPeople": 2,
-        "joinRatePct": 3.77
+        "shownPeople": 155,
+        "joinedPeople": 1,
+        "signedInPeople": 1,
+        "joinRatePct": 0.65
       },
       "email": {
-        "shownPeople": 46,
+        "shownPeople": 129,
         "joinedPeople": 1,
-        "signedInPeople": 0,
-        "joinRatePct": 2.17
+        "signedInPeople": 1,
+        "joinRatePct": 0.78
       }
     },
     "pageViewGuardrail": {
-      "checkedEvents": 440,
+      "checkedEvents": 333,
       "belowMinimumEvents": 0,
       "unknownPageViewEvents": 0,
       "exemptEvents": 0,
@@ -75,8 +75,8 @@
   },
   "lastCollapseAlertAt": 1793041530004,
   "recentJoins": [
-    84,
     92,
-    72
+    72,
+    53
   ]
 }

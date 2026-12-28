@@ -868,5 +868,32 @@
       }
     ],
     "queuedAt": "2026-12-28T22:47:36.840Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-28T23:09:37.803201+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nHarry Potter and the Cursed Child — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Harry Potter and the Cursed Child was nominated for a Grammy for Best Musical Theater album, but it's not listed in the awards card. I'm guessing because the album title varies slightly from the show name (and also possibly because it's not a musical :)\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1264",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52405628115",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-28T23:13:16.092Z"
   }
 ]
