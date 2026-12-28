@@ -97,7 +97,18 @@
     "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
     "tango-after-dark-off-west-end-2026/the-mo-must-go-on--unknown.json",
     "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
-    "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json"
+    "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json"
   ],
   "failed": [
     "cyrano-de-bergerac-west-end-2026/northjerseycom--robert-feldberg.json",
@@ -242,10 +253,16 @@
       "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
       "tango-after-dark-off-west-end-2026/the-mo-must-go-on--unknown.json",
       "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
-      "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json"
+      "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "lear-off-west-end-2026/the-jewish-chronicle--john-nathan.json",
@@ -254,19 +271,34 @@
       "golden-boy-off-west-end-2026/daily-mail--patrick-marmion.json",
       "paddington-the-musical-west-end-2025/onin--tegan.json",
       "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
-      "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json"
+      "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [
       "silence-off-west-end-2022/timeout-london--andrzej-lukowski.json",
-      "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json"
+      "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json"
     ],
     "archiveToday": [
       "data/review-texts/much-ado-about-nothing-west-end-2013/a-younger-theatre--lucy-cave.json"
     ],
-    "archive": []
+    "archive": [
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json"
+    ]
   },
   "startTime": "2026-12-28T18:21:26.080Z",
-  "lastProcessed": "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
-  "log": []
+  "lastProcessed": "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+  "log": [
+    {
+      "t": "2026-12-28T19:23:02.351Z",
+      "event": "bb-session",
+      "session": "997a7a59",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
