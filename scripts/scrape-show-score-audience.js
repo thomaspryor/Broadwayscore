@@ -22,7 +22,7 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
-const { closedBeforeShowScore, pickGapRetries, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, findScorelessClosedShows, findUnsettledClosedRatings, pickClosedRatingRechecks, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
+const { closedBeforeShowScore, pickGapRetries, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, findScorelessClosedShows, findUnsettledClosedRatings, findRatedWithoutPage, pickClosedRatingRechecks, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
 const { showScoreSearchUrl, isSearchResultsPage, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
@@ -166,6 +166,8 @@ const closedBackfillIds = new Set();
 // BRO-10153: the part of closedBackfillIds that closed before Show Score existed. Most have no
 // page, so only Show Score's own search is tried for them.
 const legacyBackfillIds = new Set();
+// BRO-10023: closed shows this run re-reads (a subset of closedBackfillIds), stamped even when the fetch fails.
+const recheckIds = new Set();
 // Set when Show Score's search was blocked or down for the current show, so the miss is not
 // recorded: a pre-era show is only looked up twice a year.
 let searchUnavailable = false;
@@ -693,6 +695,13 @@ let ukPageServed = false;
 // BRO-7474: set when the validated page is live with zero ratings (phrasings: lib/showscore-no-ratings.js, BRO-8990).
 let noRatingsYet = false;
 
+/** After a source is cleared: the combined score must come from what is left. */
+function recomputeCombined(rec, show) {
+  const { score } = calculateCombinedScore(rec.sources, show ? { status: show.status, closingDate: show.closingDate, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf } : undefined);
+  rec.combinedScore = score ?? null;
+  rec.designation = score == null ? null : getDesignation(score);
+}
+
 /**
  * A US show whose Show Score page turned out to be London's: clear any rating an earlier run attached
  * (and recompute the combined score from what remains) so the bad number does not wait for the purge.
@@ -704,9 +713,7 @@ function dropUkShowScoreSource(show, html) {
   // rating scraped earlier from the right page (same proof as purge-uk-show-score-audience.js).
   if (!storedRatingMatchesPage(rec.sources.showScore, pageRatingOf(html))) return;
   removeSourceWithTombstone(rec, 'showScore', 'Show Score page is a UK production page (canonical /uk/london/...) (BRO-5499)');
-  const { score } = calculateCombinedScore(rec.sources, { status: show.status, closingDate: show.closingDate, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf });
-  rec.combinedScore = score ?? null;
-  rec.designation = score == null ? null : getDesignation(score);
+  recomputeCombined(rec, show);
   console.log(`  Cleared stale Show Score rating for ${show.id}; combinedScore now ${rec.combinedScore}`);
   // processShow returns null here, so the main loop's save-on-success never runs for this show.
   // Shard runs merge through merge-show-score-shards.js instead of writing audience-buzz directly.
@@ -1015,20 +1022,21 @@ async function main() {
     if (!shardMode && !showLimit) {
       const unmapped = findUnmappedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, urlData._discoveryAttempts || {});
       const scoreless = findScorelessClosedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {});
-      for (const id of pickClosedDiscoveryBackfill([...unmapped, ...scoreless])) closedBackfillIds.add(id);
-      for (const h of scoreless) if (h.preEra && closedBackfillIds.has(h.id)) legacyBackfillIds.add(h.id);
+      const pageless = findRatedWithoutPage(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, urlData._discoveryAttempts || {});
+      for (const id of pickClosedDiscoveryBackfill([...unmapped, ...pageless])) closedBackfillIds.add(id);
       if (closedBackfillIds.size > 0) {
-        console.log(`Also trying ${closedBackfillIds.size} closed show(s) with no Show Score score (${unmapped.length} unmapped, ${scoreless.length} mapped but scoreless): ${[...closedBackfillIds].join(', ')}`);
+        console.log(`Also trying ${closedBackfillIds.size} closed show(s) with no Show Score page (${unmapped.length} unmapped, ${pageless.length} rated but with no page on file): ${[...closedBackfillIds].join(', ')}`);
       }
       // BRO-10153: plus a batch of shows that closed before Show Score existed (Beauty and the Beast, 1994).
       const legacy = findLegacyUnmappedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, urlData._discoveryAttempts || {});
       for (const id of pickLegacyBackfill(legacy)) { legacyBackfillIds.add(id); closedBackfillIds.add(id); }
       if (legacyBackfillIds.size > 0) console.log(`Also checking ${legacyBackfillIds.size} closed show(s) from before Show Score (${legacy.length} unmapped): ${[...legacyBackfillIds].join(', ')}`);
-      // BRO-10023: and closed shows whose rating was last read before the run finished.
+      // BRO-10023: and closed shows with a page but no rating, or one last read before the run finished.
       const unsettled = findUnsettledClosedRatings(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {});
-      const recheck = pickClosedRatingRechecks(unsettled);
-      for (const id of recheck) closedBackfillIds.add(id);
-      if (recheck.length > 0) console.log(`Also re-reading ${recheck.length} closed show(s) whose rating predates the end of the run (${unsettled.length} in all): ${recheck.join(', ')}`);
+      const recheck = pickClosedRatingRechecks([...scoreless, ...unsettled]);
+      for (const id of recheck) { closedBackfillIds.add(id); recheckIds.add(id); }
+      for (const h of scoreless) if (h.preEra && closedBackfillIds.has(h.id)) legacyBackfillIds.add(h.id);
+      if (recheck.length > 0) console.log(`Also re-reading ${recheck.length} closed show(s) (${scoreless.length} have a page but no rating, ${unsettled.length} a rating from before the run ended): ${recheck.join(', ')}`);
     }
   }
 
@@ -1202,6 +1210,7 @@ async function main() {
               // Clear the older show's data from audience-buzz
               if (audienceBuzz.shows[existing.showId]?.sources?.showScore) {
                 audienceBuzz.shows[existing.showId].sources.showScore = null;
+                recomputeCombined(audienceBuzz.shows[existing.showId], showMapById[existing.showId]);
               }
               scrapedByTitle.set(key, { showId: show.id, score: data.score, reviewCount: data.reviewCount, status: show.status, openingDate: show.openingDate });
             } else {
@@ -1274,6 +1283,11 @@ async function main() {
       // BRO-4215: a clean scrape that produced no score (no page yet, empty page,
       // identical-to-sibling) is stamped so --skip-fresh-hours doesn't re-fetch it
       // on every orchestrator dispatch. Fetch errors are never stamped.
+      if (recheckIds.has(show.id) && !dryRun && !shardOutput && audienceBuzz.shows) {
+        audienceBuzz.shows[show.id] = audienceBuzz.shows[show.id] || { sources: {} };
+        audienceBuzz.shows[show.id].showScoreRecheckAt = new Date().toISOString();
+        saveAudienceBuzz(audienceBuzz);
+      }
       if (shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetchFailed: showFetchFailed, score: data && data.score, closedBackfill: closedBackfillIds.has(show.id) })) {
         audienceBuzz.shows[show.id] = audienceBuzz.shows[show.id] || { sources: {} };
         audienceBuzz.shows[show.id].showScoreLastAttempted = new Date().toISOString();

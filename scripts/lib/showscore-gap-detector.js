@@ -201,7 +201,7 @@ function findScorelessClosedShows(shows, urls, buzz, now = Date.now()) {
     if (owners.get(pageKey(url)) > 1) continue;
     // preEra: the caller must confirm the page's venue; every such mapping on file at BRO-10153 was wrong.
     const preEra = closedBeforeShowScore(s);
-    hits.push({ id: s.id, category: s.category, status: s.status, openingDate: s.openingDate, preEra, lastAttempt: (rec && rec.showScoreLastAttempted) || null });
+    hits.push({ id: s.id, category: s.category, status: s.status, openingDate: s.openingDate, preEra, lastAttempt: (rec && rec.showScoreLastAttempted) || null, lastPick: (rec && rec.showScoreRecheckAt) || null });
   }
   return hits;
 }
@@ -217,7 +217,32 @@ function urlOwnerCounts(urls) {
 // Audience members keep rating for weeks after the last performance; after that a rating barely moves.
 const CLOSED_SETTLE_MS = 60 * 24 * 60 * 60 * 1000;
 const CLOSED_RATING_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
-const CLOSED_RATING_LIMIT = 40;
+// About 10 seconds a page: 25 keeps the weekly job (33 to 47 minutes) inside its 60-minute limit.
+const CLOSED_RATING_LIMIT = 25;
+// A closed show with no closing date on file: assume a run of up to a year.
+const UNKNOWN_RUN_MS = 365 * 24 * 60 * 60 * 1000;
+
+/** Was this closed show's rating last read before its ratings settled? False while they are still coming in. */
+function unsettledRating(show, stored, now) {
+  const closing = Date.parse(show.closingDate);
+  const closed = Number.isFinite(closing) ? closing : Date.parse(show.openingDate) + UNKNOWN_RUN_MS;
+  const settled = Number.isFinite(closed) ? closed + CLOSED_SETTLE_MS : 0;
+  if (now < settled) return false;
+  const read = Date.parse(stored.lastUpdated);
+  return !(Number.isFinite(read) && read >= settled);
+}
+
+/**
+ * BRO-10023: closed NYC shows that show a rating nobody can re-read, because no page is on file (never
+ * mapped, or a re-read rejected the page and removed it). findUnmappedShows skips them for having a
+ * rating. They join the monthly page search, so the next re-read replaces the old number.
+ * @returns {{id:string,category:string,status:string,openingDate:string,lastAttempt:string|null}[]}
+ */
+function findRatedWithoutPage(shows, urls, buzz, attempts = {}, now = Date.now()) {
+  return (shows || []).filter((s) => s && s.status === 'closed' && CATEGORIES.has(s.category) && s.openingDate && !(urls && urls[s.id]))
+    .filter((s) => { const r = buzz && buzz[s.id] && buzz[s.id].sources && buzz[s.id].sources.showScore; return !!r && unsettledRating(s, r, now); })
+    .map((s) => ({ id: s.id, category: s.category, status: s.status, openingDate: s.openingDate, lastAttempt: (attempts && attempts[s.id]) || null }));
+}
 
 /**
  * BRO-10023 (reader feedback #1262 Suffs, #1263 Marjorie Prime): closed shows whose stored Show Score
@@ -237,26 +262,28 @@ function findUnsettledClosedRatings(shows, urls, buzz, now = Date.now()) {
     const rec = buzz && buzz[s.id];
     const stored = rec && rec.sources && rec.sources.showScore;
     if (!stored) continue;
-    const closed = Date.parse(s.closingDate || s.openingDate);
-    const settled = Number.isFinite(closed) ? closed + CLOSED_SETTLE_MS : 0;
-    if (now < settled) continue; // still collecting ratings; due once it settles
-    const read = Date.parse(stored.lastUpdated);
-    if (Number.isFinite(read) && read >= settled) continue;
-    hits.push({ id: s.id, category: s.category, openingDate: s.openingDate || '', reviewCount: Number(stored.reviewCount) || 0, lastRead: stored.lastUpdated || null, lastAttempt: rec.showScoreLastAttempted || null });
+    if (!unsettledRating(s, stored, now)) continue;
+    hits.push({ id: s.id, category: s.category, openingDate: s.openingDate || '', reviewCount: Number(stored.reviewCount) || 0, lastRead: stored.lastUpdated || null, lastAttempt: rec.showScoreLastAttempted || null, lastPick: rec.showScoreRecheckAt || null });
   }
   return hits;
 }
 
-/** This run's share of findUnsettledClosedRatings: untried first, then Broadway, then newest; a try that found nothing waits a month. */
+/**
+ * This run's share of findUnsettledClosedRatings plus findScorelessClosedShows: untried first, then
+ * Broadway, then newest. A clean try that found nothing (lastAttempt) waits a month. A try whose fetch
+ * failed (only lastPick) stays eligible but goes to the back, so dead pages cannot hold every slot.
+ */
 function pickClosedRatingRechecks(hits, now = Date.now(), limit = CLOSED_RATING_LIMIT) {
   return (hits || [])
     .filter((h) => { const t = Date.parse(h.lastAttempt); return !Number.isFinite(t) || now - t > CLOSED_RATING_RETRY_MS; })
-    .sort((a, b) => (Date.parse(a.lastAttempt) || 0) - (Date.parse(b.lastAttempt) || 0)
+    .sort((a, b) => lastTried(a) - lastTried(b)
       || (isBroadwayCategory(a) ? 0 : 1) - (isBroadwayCategory(b) ? 0 : 1)
       || b.openingDate.localeCompare(a.openingDate) || a.id.localeCompare(b.id))
     .slice(0, limit)
     .map((h) => h.id);
 }
+
+const lastTried = (h) => Math.max(Date.parse(h.lastAttempt) || 0, Date.parse(h.lastPick) || 0);
 
 const { isBroadwayCategory } = require('./venue-classification');
 
@@ -338,7 +365,7 @@ function closedRatingBacklog(shows, urls, buzz, now = Date.now()) {
   const missing = findScorelessClosedShows(shows, urls, buzz, now);
   const stale = findUnsettledClosedRatings(shows, urls, buzz, now);
   const overdue = [...missing, ...stale]
-    .filter((h) => { const t = Date.parse(h.lastAttempt); return !Number.isFinite(t) || now - t > CLOSED_WORKED_MS; })
+    .filter((h) => now - lastTried(h) > CLOSED_WORKED_MS)
     .map((h) => h.id);
   return { missing: missing.map((h) => h.id), stale: stale.map((h) => h.id), overdue, warn: overdue.length > 2 * CLOSED_RATING_LIMIT };
 }
@@ -361,4 +388,4 @@ function shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetc
   return (skipFreshHours > 0 || closedBackfill) && !dryRun && !shardOutput && !fetchFailed && !score;
 }
 
-module.exports = { closedRatingBacklog, findUnsettledClosedRatings, pickClosedRatingRechecks, CLOSED_RATING_LIMIT, CLOSED_SETTLE_MS, CLOSED_RATING_RETRY_MS, closedBeforeShowScore, pickGapRetries, findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, LEGACY_BACKFILL_LIMIT, LEGACY_RETRY_MS, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
+module.exports = { closedRatingBacklog, findUnsettledClosedRatings, findRatedWithoutPage, pickClosedRatingRechecks, CLOSED_RATING_LIMIT, CLOSED_SETTLE_MS, CLOSED_RATING_RETRY_MS, closedBeforeShowScore, pickGapRetries, findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, LEGACY_BACKFILL_LIMIT, LEGACY_RETRY_MS, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };

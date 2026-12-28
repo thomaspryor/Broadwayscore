@@ -18,8 +18,8 @@ const verdict = { fixType: 'not-a-bug', confidence: 'high', summary: 'fine', fin
 const REPORT = 'Suffs has the show-score reviews from the off-Broadway run, not the 2000+ it should have';
 
 test('knows a Show Score report from one about our own score', () => {
-  for (const m of [REPORT, 'missing Show Score reviews', 'the show score should have over 500 reviews', 'Showscore rating is wrong']) assert.equal(audienceSourceNamed(m), 'showScore', m);
-  for (const m of ['The show score looks too low', 'NYT critic review is missing', '']) assert.equal(audienceSourceNamed(m), null, m);
+  for (const m of [REPORT, 'missing Show Score reviews', 'the show score should have over 500 reviews', 'Showscore rating is wrong', 'Ratings on Show Score are higher']) assert.equal(audienceSourceNamed(m), 'showScore', m);
+  for (const m of ['The show score looks too low', 'The show score for Hamilton 2015 is wrong', 'The show score of 100 seems off', 'Your show score does not match the critic reviews', 'show score is wrong, it has 40 critic reviews', 'NYT critic review is missing', '']) assert.equal(audienceSourceNamed(m), null, m);
   assert.equal(audienceSourceNamed('Mezzanine count is off'), 'other');
 });
 
@@ -52,4 +52,10 @@ test('a tour has no Show Score page to find, so its absence is not suspect', () 
   const none = (category) => showScoreEvidence(['suffs-2024'], { ...data(null, { category }), urls: {} })[0].suspect;
   assert.equal(none('tour'), false);
   assert.equal(none('broadway'), true);
+  // An open show, or a London one, with a page and no rating is suspect too, unless the page is known to be empty.
+  assert.equal(showScoreEvidence(['suffs-2024'], data(null, { category: 'west-end' }))[0].suspect, true);
+  const open = data(null, { status: 'open', closingDate: null });
+  assert.equal(showScoreEvidence(['suffs-2024'], open)[0].suspect, true);
+  open.buzz['suffs-2024'].showScoreNoRatingsAt = '2026-12-27T00:00:00Z';
+  assert.equal(showScoreEvidence(['suffs-2024'], open)[0].suspect, false);
 });

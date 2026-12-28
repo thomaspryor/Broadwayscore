@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  findScorelessClosedShows, findUnsettledClosedRatings, pickClosedRatingRechecks, closedRatingBacklog, CLOSED_RATING_LIMIT,
+  findScorelessClosedShows, findUnsettledClosedRatings, findRatedWithoutPage, pickClosedRatingRechecks, closedRatingBacklog, CLOSED_RATING_LIMIT,
 } = require('./showscore-gap-detector.js');
 
 const NOW = Date.parse('2026-12-28T00:00:00Z');
@@ -32,11 +32,24 @@ test('a closed show whose rating was never re-read after the run is due (Suffs, 
   assert.deepEqual(ids(rated(), { ...s, status: 'open' }), [], 'open shows have the weekly run');
   assert.deepEqual(ids(rated(), { ...s, closingDate: '2026-12-20' }), [], 'just closed: wait until it settles');
   assert.deepEqual(ids({ sources: { showScore: null } }), [], 'no rating is the other queue');
+  // No closing date on file: a reading two months after opening may be mid-run.
+  assert.deepEqual(ids(rated({ lastUpdated: '2024-07-01T00:00:00Z' }), { ...s, closingDate: null }), [s.id]);
+});
+
+test('a closed rating with no page to re-read joins the page search', () => {
+  const s = closed('suffs-2024');
+  const ids = (urls, rec, show = s) => findRatedWithoutPage([show], urls, { [s.id]: rec }, {}, NOW).map((h) => h.id);
+  assert.deepEqual(ids({}, rated()), [s.id]);
+  assert.deepEqual(ids({ [s.id]: page('suffs-broadway') }, rated()), [], 'has a page: the re-read queue owns it');
+  assert.deepEqual(ids({}, rated({ lastUpdated: '2025-06-01T00:00:00Z' })), [], 'already final');
+  assert.deepEqual(ids({}, { sources: {} }), [], 'no rating: findUnmappedShows owns it');
 });
 
 test('rechecks: untried first, a fruitless try waits a month, batch is capped', () => {
   const h = (id, over = {}) => ({ id, category: 'off-broadway', openingDate: '2024-01-01', lastAttempt: null, ...over });
   assert.deepEqual(pickClosedRatingRechecks([h('ob'), h('bway', { category: 'broadway' }), h('recent', { lastAttempt: '2026-12-20T00:00:00Z' }), h('old', { lastAttempt: '2026-10-01T00:00:00Z' })], NOW), ['bway', 'ob', 'old']);
+  // A page whose fetch keeps failing goes to the back instead of holding a slot every week.
+  assert.deepEqual(pickClosedRatingRechecks([h('dead', { category: 'broadway', lastPick: '2026-12-21T00:00:00Z' }), h('fresh')], NOW, 1), ['fresh']);
   assert.equal(pickClosedRatingRechecks(Array.from({ length: 200 }, (_, i) => h(`s${i}`)), NOW).length, CLOSED_RATING_LIMIT);
 });
 
@@ -69,6 +82,8 @@ test("a show with no page of its own does not keep a sibling production's rating
   assert.equal(buzz.shows[bway.id].sources.showScore.reviewCount, 3450);
   assert.deepEqual(plan(make(900)), [], 'different numbers are its own');
   assert.deepEqual(plan(make(3442), { [bway.id]: page('cats-broadway'), [london.id]: page('cats-london') }), [], 'a show with its own page is re-read instead');
+  const noDates = { ...showsById, [bway.id]: { ...bway, category: 'off-west-end', closingDate: null } };
+  assert.deepEqual(plan(make(3442), undefined, noDates), [], 'an unknown closing date proves nothing');
   // A return engagement of one production shares the page (Waitress 2016 and 2021).
   const back = { ...bway, id: 'cats-2019', openingDate: '2019-01-01', closingDate: '2019-06-01' };
   assert.deepEqual(plan({ shows: { [bway.id]: make(1).shows[bway.id], [back.id]: { sources: { showScore: { score: 81, reviewCount: 3442 } } } } }, undefined, { [bway.id]: bway, [back.id]: back }), []);

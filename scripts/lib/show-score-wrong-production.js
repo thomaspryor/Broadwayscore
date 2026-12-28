@@ -104,7 +104,8 @@ function removeWrongProductionShowScore({ showId, url, urlData, showScoreData, a
 
 // A return engagement of the same production shares one Show Score page (Waitress 2016 and 2021).
 const RETURN_ENGAGEMENT_MS = 3 * 365 * 24 * 60 * 60 * 1000;
-const MIN_COPY_RATINGS = 20;
+// Small counts match by chance (82% from 100 and 83% from 105 can be two real pages).
+const MIN_COPY_RATINGS = 100;
 
 /**
  * BRO-10023: shows with no Show Score page of their own that display a same-title production's rating
@@ -128,7 +129,8 @@ function findCopiedSiblingRatings({ urlMap, audienceBuzz, showsById }) {
   const returns = (a, b) => {
     if (a.category !== b.category) return false;
     const [first, second] = start(a) <= start(b) ? [a, b] : [b, a];
-    return start(second) - Date.parse(first.closingDate) < RETURN_ENGAGEMENT_MS;
+    // An unknown date is no proof of two productions: this list deletes ratings, so it needs proof.
+    return !(start(second) - Date.parse(first.closingDate) >= RETURN_ENGAGEMENT_MS);
   };
   const hits = [];
   for (const s of Object.values(showsById || {})) {
