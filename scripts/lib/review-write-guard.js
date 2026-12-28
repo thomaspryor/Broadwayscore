@@ -2206,7 +2206,8 @@ function safeWriteReview(filePath, newData, options = {}) {
         // allowlist) opts a file out here too.
         if (!alreadyFlaggedThisWrite && newData && newData.publishDate && !newData._auditAllowCrossMarket && !(onDiskRecord && onDiskRecord._auditAllowCrossMarket)) {
           const sibOpenings = _getSiblingOpenings(parentDirName);
-          if (sibOpenings.length && require('./cross-market-contamination').classAApplies(show)) {
+          const cm = require('./cross-market-contamination');
+          if (sibOpenings.length && cm.classAApplies(show) && !cm.isUkTourStopReview(newData.publishDate, show, _dayMs)) {
             const { classifyClassAContamination } = require('./cross-market-contamination');
             const xv = classifyClassAContamination(
               new Date(require('./date-utils').toDateMs(newData.publishDate)),
@@ -4452,6 +4453,8 @@ function _urlCorroboration(url, record) {
   return n;
 }
 
+const _dayMs = (v) => require('./date-utils').toDateMs(v);
+
 /**
  * Class-A (cross-market) stamp for writers that persist an EXISTING review
  * file without going through safeWriteReview (persistReviewSnapshot, used by
@@ -4489,9 +4492,9 @@ function flagSiblingEraDateOnPersist(filePath, priorRecord, record) {
       || priorRecord.humanReviewedWrongProduction === false || !!priorRecord.humanReviewScore))) return none;
   const show = _getShowById(parentDirName);
   if (!show || !show.openingDate) return none;
-  const { classifyClassAContamination, classAApplies } = require('./cross-market-contamination');
+  const { classifyClassAContamination, classAApplies, isUkTourStopReview } = require('./cross-market-contamination');
   // Same exemption as the audit: tour stops legitimately carry dates near a sibling's opening (BRO-6114).
-  if (!classAApplies(show)) return none;
+  if (!classAApplies(show) || isUkTourStopReview(record.publishDate, show, _dayMs)) return none;
   const sibOpenings = _getSiblingOpenings(parentDirName);
   if (!sibOpenings.length) return none;
   const { toDateMs } = require('./date-utils');
