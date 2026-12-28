@@ -50,9 +50,11 @@ const FLOORS = Object.freeze({
   repeatRejectMinCards: 3,
   repeatRejectFreshH: 6,      // the newest such note must be this recent, so the alarm clears after a fix
   repeatRejectMaxOpenCards: 3, // the alarm keeps at most this many cards of this class open at once, most cards first
-  // Before this time it is reported as a fact only: the two checks behind BRO-10027 were fixed in
-  // the same change, and their last pre-fix notes must age out before the alarm may file a card.
-  repeatRejectLiveFromMs: Date.parse('2026-12-28T00:00:00Z'),
+  // Before this time it is reported as a fact only: a change that fixes the check in question must
+  // let that check's last pre-fix notes age out before the alarm may file a card. BRO-10027 set it
+  // for its two checks (Dec 28); BRO-10173 moved it for the teardown-retries rule it added to the
+  // runner prompt in the same change that armed this class.
+  repeatRejectLiveFromMs: Date.parse('2026-12-29T12:00:00Z'),
 });
 
 // "Stopped early" reasons that mean the lane cannot work (lock, disk, Done gate, REJECT streak, crash, limit).
@@ -95,9 +97,72 @@ function conditionSourceReadable(key, { unknown = [], handBacksReadable = false 
  * PURE. The alarm's exit under --strict (the cards' VERIFY): 1 for a confirmed breach, for an
  * unreadable source unless --unknown-ok excuses it (a shallow checkout's git), and for unreadable
  * hand-back notes whatever the flag: a repeat-rejection card must not verify on notes nobody read.
+ * repeatOnly (BRO-10173, a repeat-rejection card's own VERIFY): only that class and its one
+ * source count, so a fixed check verifies while a watch-only class is breached for other reasons.
  */
-function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false } = {}) {
+function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false, repeatOnly = false } = {}) {
+  if (repeatOnly) return confirmed.some(isRepeatRejection) || !handBacksReadable ? 1 : 0;
   return confirmed.length || !handBacksReadable || (unknown.length && !unknownOk) ? 1 : 0;
+}
+
+/**
+ * BRO-10173. Which breach classes file a card on the scheduled run. Until Dec 29 2026 none did:
+ * the whole alarm ran watch-only (repo variable CODEX_LANE_ALARM_LIVE was never set), so on Dec 28
+ * it confirmed a third check turning back Codex cards and told nobody.
+ * A class is armed when its confirmed breaches name one cause a worker can fix. Measured on the
+ * alarm's own reports, Dec 15 to 28 2026 (126 runs): repeat-rejection named three real offenders
+ * in three weeks and nothing else. Every other class the alarm can emit is listed in
+ * WATCH_ONLY_CLASSES with the reason; a filed card starts a fix worker, so a class moves here only
+ * after its record is read. tests/unit/codex-runner-second-wave.test.mjs fails for a class in neither.
+ */
+const ARMED_CLASSES = Object.freeze([REPEAT_REJECTION]);
+const WATCH_ONLY_CLASSES = Object.freeze({
+  'landed-none': '12 confirmed episodes in 14 days: nothing landed for 6 hours, each time for a mix of reasons (out of time, blocked cards, real rejections), so a card names no single cause',
+  'landed-low': '6 confirmed episodes in 14 days, the same low-yield stretches seen from the landings side',
+  'no-run': '6 confirmed episodes in 14 days on the GitHub lane (cron gaps of 11 to 23 hours); not yet told apart from GitHub dropping scheduled runs',
+  stopped: '1 confirmed episode in 14 days; too few to judge',
+  'disk-low': 'no confirmed episode in the 14 days read; not judged',
+  'lock-stale': 'no confirmed episode in the 14 days read; not judged',
+  'login-not-saved': 'no confirmed episode in the 14 days read; not judged',
+  failing: 'no confirmed episode in the 14 days read; not judged',
+  'stand-down': 'no confirmed episode in the 14 days read; false alarms on deliberate stand-downs were fixed on Dec 9 (BRO-6134)',
+});
+const isArmedClass = (cls) => ARMED_CLASSES.some((p) => String(cls || '').startsWith(p));
+
+/**
+ * PURE. What one alarm run may do: 'shadow' (report only), 'armed' (file ARMED_CLASSES, resolve
+ * any open lane card), 'all' (file every class), 'resolve-only' (file nothing, still close cards
+ * whose check went quiet, so an off switch never strands an open card).
+ * A bare run (no flag) is always shadow: only the scheduled job (--armed) and an explicit --alert
+ * can file. env: the job passes repo variables CODEX_LANE_ALARM_LIVE (every class),
+ * CODEX_LANE_REPEAT_ALARM_DISABLED (the off switch for the armed classes, settable from a cloud
+ * session through repo-variable-toggle.yml) and its manual `alert` input.
+ */
+function alarmMode({ armed = false, alert = false, env = {} } = {}) {
+  if (alert) return 'all';
+  if (!armed) return 'shadow';
+  if (env.CODEX_LANE_ALARM_LIVE === 'true' || env.CODEX_LANE_ALARM_INPUT_ALERT === 'true') return 'all';
+  return env.CODEX_LANE_REPEAT_ALARM_DISABLED === 'true' ? 'resolve-only' : 'armed';
+}
+
+/**
+ * PURE. The alarm's card work for one run, from its mode and the alert ledger as loaded.
+ *  toResolve: open lane cards whose condition is no longer live and whose source was readable, in
+ *    every filing mode and whatever their class (a card filed by an all-classes run is closed by
+ *    the next scheduled run; nothing is stranded).
+ *  toFile: confirmed breaches this mode files, after the repeat-rejection open-card cap (counted
+ *    on the ledger before this run's resolves).  watchOnly: confirmed, not filed in this mode.
+ *  deferred: repeat rejections held back by the cap.
+ */
+function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}, keyPrefix, sourceReadable = () => false }) {
+  if (mode === 'shadow') return { toResolve: [], toFile: [], watchOnly: [...confirmed], deferred: 0 };
+  const keyOf = (b) => `${keyPrefix}${b.lane}:${b.cls}`;
+  const isOpen = (key) => !!conditions[key] && conditions[key].status === 'open';
+  const toResolve = Object.keys(conditions).filter((key) => key.startsWith(keyPrefix) && isOpen(key) && !liveKeys.has(key) && sourceReadable(key));
+  const fileable = mode === 'all' ? [...confirmed] : mode === 'armed' ? confirmed.filter((b) => isArmedClass(b.cls)) : [];
+  const openRepeats = Object.keys(conditions).filter((k) => k.startsWith(keyPrefix) && k.includes(`:${REPEAT_REJECTION}`) && isOpen(k)).length;
+  const toFile = repeatRejectionCardCap(fileable, (b) => isOpen(keyOf(b)), openRepeats);
+  return { toResolve, toFile, watchOnly: confirmed.filter((b) => !fileable.includes(b)), deferred: fileable.length - toFile.length };
 }
 
 /**
@@ -120,25 +185,41 @@ function checkSlug(name) {
 }
 
 /**
+ * PURE. What one hand-back name counts under. A failing test is counted by its FILE
+ * ("tests/unit/x.test.mjs::a" and "::b" are one check): on Dec 28 2026 one guard file refused
+ * three cards through two of its tests, which as two checks is two cards and two fix workers for
+ * one cause (BRO-10173). A gate's findings ("lint-workflows::live-data-lane") stay separate: one
+ * gate holds many unrelated rules.
+ */
+const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
+function checkGroup(name) {
+  const s = String(name);
+  const at = s.indexOf('::');
+  return at > 0 && TEST_FILE.test(s.slice(0, at)) ? s.slice(0, at) : s;
+}
+
+/**
  * BRO-10027. PURE. Checks that turned back several different cards inside the window, newest note
  * recent enough. handBacks: [{ ms, card, names }] (names from codex-runner.js landFailureNames).
- * -> [{ name, slug, cards: [ids], newestMs }], most cards first. Every one is a breach: the cap on
- * cards is the alarm's (repeatRejectionCardCap), so a filed card is never closed by a busier check.
+ * -> [{ name, slug, cards: [ids], newestMs, names: [full names] }], most cards first; name is the
+ * check's group (checkGroup). Every one is a breach: the cap on cards is the alarm's
+ * (repeatRejectionCardCap), so a filed card is never closed by a busier check.
  */
 function repeatRejections({ nowMs, handBacks, floors = FLOORS }) {
   const by = new Map();
   for (const h of handBacks || []) {
     if (!h || !Number.isFinite(h.ms) || h.ms > nowMs || nowMs - h.ms > floors.repeatRejectWindowH * HOUR) continue;
-    for (const name of new Set(h.names || [])) {
-      const e = by.get(name) || { name, cards: new Set(), newestMs: -Infinity };
-      e.cards.add(h.card); e.newestMs = Math.max(e.newestMs, h.ms);
+    for (const full of new Set(h.names || [])) {
+      const name = checkGroup(full);
+      const e = by.get(name) || { name, cards: new Set(), newestMs: -Infinity, names: new Set() };
+      e.cards.add(h.card); e.newestMs = Math.max(e.newestMs, h.ms); e.names.add(String(full));
       by.set(name, e);
     }
   }
   return [...by.values()]
     .filter((e) => e.cards.size >= floors.repeatRejectMinCards && nowMs - e.newestMs <= floors.repeatRejectFreshH * HOUR)
     .sort((a, b) => b.cards.size - a.cards.size || b.newestMs - a.newestMs || (a.name < b.name ? -1 : 1))
-    .map((e) => ({ name: e.name, slug: checkSlug(e.name), cards: [...e.cards].sort(), newestMs: e.newestMs }));
+    .map((e) => ({ name: e.name, slug: checkSlug(e.name), cards: [...e.cards].sort(), newestMs: e.newestMs, names: [...e.names].sort() }));
 }
 
 /** Codex-runner landings from `git log` text in LANDED_LOG_FORMAT prefixed with the commit time: "<ms>\t<log line>". */
@@ -292,7 +373,9 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
     facts.repeatRejections = repeats.slice(0, 10).map((r) => `${r.cards.length} cards: ${r.name.slice(0, 100)}`);
     if (nowMs >= floors.repeatRejectLiveFromMs) {
       for (const r of repeats) {
-        breach('codex', `${REPEAT_REJECTION}${r.slug}`, `${r.cards.length} different cards in the last ${floors.repeatRejectWindowH}h were turned back by the same check, ${r.name} (cards ${r.cards.slice(0, 8).join(', ')}; newest ${((nowMs - r.newestMs) / HOUR).toFixed(1)}h ago)`);
+        // The tests inside a grouped file, so the card names what failed and not only where.
+        const within = r.names.filter((n) => n !== r.name).map((n) => n.slice(r.name.length + 2)).join('; ').slice(0, 200);
+        breach('codex', `${REPEAT_REJECTION}${r.slug}`, `${r.cards.length} different cards in the last ${floors.repeatRejectWindowH}h were turned back by the same check, ${r.name}${within ? ` [${within}]` : ''} (cards ${r.cards.slice(0, 8).join(', ')}; newest ${((nowMs - r.newestMs) / HOUR).toFixed(1)}h ago)`);
       }
     }
   }
@@ -318,4 +401,4 @@ function confirmedBreaches(inputs, { consecutive = 2 } = {}) {
   return { now, prev, confirmed };
 }
 
-module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode };
+module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan };

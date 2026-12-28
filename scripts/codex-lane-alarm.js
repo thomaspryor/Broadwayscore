@@ -3,28 +3,32 @@
 // BRO-6134 stage 1: hourly outside-signal health alarm for the Codex lanes.
 // Reads git landings, the runner's BRO-4745 summaries and stand-down notes, the codex-runner.yml run
 // list and the stored login's public stamps on BRO-4799 (never the encrypted login), runs the
-// pure scripts/lib/codex-lane-health.js, and (with --alert) files ONE Linear card per lane:class
-// confirmed on two consecutive hourly evaluations. Shadow by default: without --alert it only
-// reports. An unreadable source is "health unknown", never a breach.
+// pure scripts/lib/codex-lane-health.js, and files ONE Linear card per lane:class confirmed on two
+// consecutive hourly evaluations: with --armed (the scheduled job) for the armed classes only
+// (ARMED_CLASSES there; BRO-10173), with --alert for every class. A bare run only reports.
+// An unreadable source is "health unknown", never a breach.
 // BRO-10027: it also reads the runner's hand-back notes of the last 48h, to see one named check
 // turning back several different cards (class repeat-rejection:<check>). That source is advisory:
 // unreadable, it is a fact in the report and nothing else changes.
 //
-//   node scripts/codex-lane-alarm.js [--alert] [--strict [--unknown-ok]] [--out=FILE] [--dump-sources=DIR]
+//   node scripts/codex-lane-alarm.js [--armed | --alert] [--strict [--unknown-ok | --repeat-only]] [--out=FILE] [--dump-sources=DIR]
 // Exit: 0 ran (cards, if any, filed) | 1 --strict and a confirmed breach | 2 no source readable
-//       | 3 --alert and a card has no tracker.
+//       | 3 a card this run should have filed has no tracker.
 if (require.main === module && (process.argv.includes('--help') || process.argv.includes('-h'))) {
-  console.log('Usage: node scripts/codex-lane-alarm.js [--alert] [--strict [--unknown-ok]] [--out=FILE] [--dump-sources=DIR]\nHourly Codex lane health from outside signals (BRO-6134). Shadow unless --alert.');
+  console.log('Usage: node scripts/codex-lane-alarm.js [--armed | --alert] [--strict [--unknown-ok | --repeat-only]] [--out=FILE] [--dump-sources=DIR]\nHourly Codex lane health from outside signals (BRO-6134). Reports only unless --armed (the scheduled job: files the armed classes, see ARMED_CLASSES in scripts/lib/codex-lane-health.js) or --alert (files every class).');
   process.exit(0);
 }
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { LANDED_LOG_FORMAT, parseAuthMeta, BOUNCED_MARKER, landFailureNames } = require('./lib/codex-runner.js');
-const { codexLandedEvents, confirmedBreaches, FLOORS, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, conditionSourceReadable, strictExitCode } = require('./lib/codex-lane-health.js');
+const { codexLandedEvents, confirmedBreaches, FLOORS, isRepeatRejection, conditionSourceReadable, strictExitCode, alarmMode, alertPlan } = require('./lib/codex-lane-health.js');
 
 const KEY_PREFIX = 'codex-lane:';
 const VERIFY = 'VERIFY: node --test tests/live/codex-lane-alarm-clean.test.mjs';
+// BRO-10173: a repeat-rejection card verifies on its own class alone. The lane-wide test above is
+// red whenever any watch-only class is breached, which would keep a fixed check's card open.
+const VERIFY_REPEAT = 'VERIFY: node --test tests/live/codex-repeat-rejection-clean.test.mjs';
 const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3) || null;
 const flag = (n) => process.argv.includes(`--${n}`);
 
@@ -136,43 +140,48 @@ async function main() {
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify({ at: new Date().toISOString(), status: now.status, confirmed, breaches: now.breaches, unknown: now.unknown, facts: now.facts }, null, 2) + '\n');
 
   let dispatchFailed = false;
-  if (flag('alert')) {
+  // BRO-10173: the scheduled job runs --armed, so the armed classes file a card without anyone
+  // setting a repo variable; a bare run stays report-only (alarmMode).
+  const mode = alarmMode({ armed: flag('armed'), alert: flag('alert'), env: process.env });
+  console.log(`mode: ${mode}`);
+  if (mode !== 'shadow') {
     const { routeAlert, resolveCondition, loadLedger } = require('./lib/owner-alert-router');
     // Resolve only after two clean evaluations in a row (a condition hovering at a floor must not close a card mid-fix).
     const live = new Set([...now.breaches, ...prev.flatMap((p) => p.breaches)].map((b) => `${KEY_PREFIX}${b.lane}:${b.cls}`));
     const ledger = loadLedger();
-    for (const [key, c] of Object.entries((ledger && ledger.conditions) || {})) {
+    const plan = alertPlan({
+      mode, confirmed, liveKeys: live, conditions: (ledger && ledger.conditions) || {}, keyPrefix: KEY_PREFIX,
       // Only close a card when the source that raised it was readable and clean; unknown never resolves.
-      const sourceReadable = conditionSourceReadable(key, { unknown: now.unknown, handBacksReadable: handBacks !== null });
-      if (key.startsWith(KEY_PREFIX) && c.status === 'open' && !live.has(key) && sourceReadable) resolveCondition(key, { reason: 'codex-lane-alarm: healthy again' });
-    }
+      sourceReadable: (key) => conditionSourceReadable(key, { unknown: now.unknown, handBacksReadable: handBacks !== null }),
+    });
+    for (const key of plan.toResolve) resolveCondition(key, { reason: 'codex-lane-alarm: healthy again' });
     const runId = process.env.GITHUB_RUN_ID;
     const dispatchAtFiling = runId ? { runId, runUrl: process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${runId}` : null } : undefined;
-    // Counted on the ledger as it was before the loop above: a card closed this hour frees its
-    // slot next hour (its Linear card is cancelled by a later sweep, not here).
-    const conditions = (ledger && ledger.conditions) || {};
-    const openKey = (key) => !!conditions[key] && conditions[key].status === 'open';
-    const openRepeats = Object.keys(conditions).filter((k) => k.startsWith(KEY_PREFIX) && k.includes(`:${REPEAT_REJECTION}`) && openKey(k)).length;
-    const toFile = repeatRejectionCardCap(confirmed, (b) => openKey(`${KEY_PREFIX}${b.lane}:${b.cls}`), openRepeats);
-    if (toFile.length < confirmed.length) console.log(`   [alert] ${confirmed.length - toFile.length} more repeat-rejection check(s) confirmed, not carded yet (at most ${FLOORS.repeatRejectMaxOpenCards} such cards open at once)`);
-    for (const b of toFile) {
+    if (plan.deferred) console.log(`   [alert] ${plan.deferred} more repeat-rejection check(s) confirmed, not carded yet (at most ${FLOORS.repeatRejectMaxOpenCards} such cards open at once)`);
+    // A confirmed breach nobody is told about must at least be loud in the run (a plain log line is what was missed on Dec 28).
+    for (const b of plan.watchOnly) console.log(`::warning::codex-lane-alarm: ${b.lane}:${b.cls} is confirmed and files no card (${mode === 'resolve-only' ? 'the armed classes are switched off' : 'watch-only class'})`);
+    for (const b of plan.toFile) {
       const key = `${KEY_PREFIX}${b.lane}:${b.cls}`;
       try {
         const r = await routeAlert({
           conditionKey: key,
           ...alertCard(b),
           severity: 'error', disposition: 'auto', cardAction: 'Fix', dispatchAtFiling,
-          verify: { line: VERIFY, note: 'passes only when no lane:class is confirmed breached on two consecutive hourly checks' },
+          verify: isRepeatRejection(b)
+            ? { line: VERIFY_REPEAT, note: 'passes only when no check is confirmed turning back several different cards' }
+            : { line: VERIFY, note: 'passes only when no lane:class is confirmed breached on two consecutive hourly checks' },
         });
         console.log(`   [alert] ${key} -> ${r.action}${r.linearIdentifier ? ` (${r.linearIdentifier})` : ''}`);
         if (r.dispatchOk === false || ((r.action === 'auto' || r.action === 'silent') && !r.linearIdentifier)) dispatchFailed = true;
       } catch (e) { dispatchFailed = true; console.error(`[alert] routeAlert threw for ${key}: ${e.message}`); }
     }
+  } else {
+    for (const b of confirmed) console.log(`::warning::codex-lane-alarm: ${b.lane}:${b.cls} is confirmed and files no card (report-only run)`);
   }
   if (dispatchFailed) return 3;
   if (!flag('strict')) return 0;
   if (handBacks === null) console.error('codex-lane-alarm: --strict: the hand-back notes could not be read');
-  return strictExitCode({ confirmed, unknown: now.unknown, handBacksReadable: handBacks !== null, unknownOk: flag('unknown-ok') });
+  return strictExitCode({ confirmed, unknown: now.unknown, handBacksReadable: handBacks !== null, unknownOk: flag('unknown-ok'), repeatOnly: flag('repeat-only') });
 }
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e.stack || e.message); process.exit(2); });

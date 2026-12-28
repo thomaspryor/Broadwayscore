@@ -6,9 +6,15 @@ name: Codex Lane Health
 # scripts/lib/codex-lane-health.js; scripts/codex-lane-alarm.js reads the sources and files
 # one Linear card per lane:class that breached on two consecutive hourly evaluations.
 #
-# SHADOW FIRST (CLAUDE.md 19): without repo variable CODEX_LANE_ALARM_LIVE=true the run only
-# reports (step summary + artifact) and never files a card or touches the alert ledger.
-# Kill switch: repo variable CODEX_LANE_ALARM_DISABLED=true.
+# WHAT FILES A CARD (BRO-10173): the scheduled run passes --armed, so the classes listed in
+# ARMED_CLASSES (scripts/lib/codex-lane-health.js; today only repeat-rejection, one check turning
+# back several different Codex cards) file a card with no repo variable set. Every other class is
+# watch-only (step summary + artifact + a ::warning:: line) until repo variable
+# CODEX_LANE_ALARM_LIVE=true or a manual run with alert=true. Until Dec 29 2026 the whole alarm
+# was watch-only, and on Dec 28 it confirmed a third check refusing Codex cards and told nobody.
+# Off switch for the armed classes: repo variable CODEX_LANE_REPEAT_ALARM_DISABLED=true (settable
+# from a cloud session with repo-variable-toggle.yml); open cards still close when their check
+# goes quiet. Kill switch for the whole job: repo variable CODEX_LANE_ALARM_DISABLED=true.
 #
 # An unreadable source is "health unknown", never a breach and never a resolve.
 # GitHub throttles this repo's hourly crons (success gaps p95 ~8h, max ~12h), so the real
@@ -26,7 +32,7 @@ on:
         required: false
         default: 'false'
       alert:
-        description: 'File cards for confirmed breaches (also requires the live variable unless true here)'
+        description: 'File cards for EVERY confirmed class this run (the scheduled run files only the armed classes)'
         required: false
         default: 'false'
 
@@ -74,16 +80,16 @@ jobs:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          LIVE_VAR: ${{ vars.CODEX_LANE_ALARM_LIVE }}
-          INPUT_ALERT: ${{ github.event.inputs.alert }}
+          # The script decides the mode from these (alarmMode in scripts/lib/codex-lane-health.js).
+          CODEX_LANE_ALARM_LIVE: ${{ vars.CODEX_LANE_ALARM_LIVE }}
+          CODEX_LANE_REPEAT_ALARM_DISABLED: ${{ vars.CODEX_LANE_REPEAT_ALARM_DISABLED }}
+          CODEX_LANE_ALARM_INPUT_ALERT: ${{ github.event.inputs.alert }}
         run: |
-          ALERT_FLAG=""
-          if [ "$LIVE_VAR" = "true" ] || [ "$INPUT_ALERT" = "true" ]; then ALERT_FLAG="--alert"; fi
           set +e
-          node scripts/codex-lane-alarm.js $ALERT_FLAG --out=/tmp/codex-lane-health.json | tee /tmp/codex-lane-health.txt
+          node scripts/codex-lane-alarm.js --armed --out=/tmp/codex-lane-health.json | tee /tmp/codex-lane-health.txt
           EC=${PIPESTATUS[0]}
           set -e
-          { echo '## Codex lane health'; echo; echo "Mode: ${ALERT_FLAG:-shadow (no cards)}"; echo '```'; cat /tmp/codex-lane-health.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '## Codex lane health'; echo; echo '```'; cat /tmp/codex-lane-health.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           case "$EC" in
             0) ;;
             2) echo "::error::codex-lane-alarm.js could not read any source (exit 2)"; exit 1 ;;
@@ -104,9 +110,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      # Alert-router state only moves in alert mode; the cooldown ledger must survive across runs.
+      # The cooldown ledger must survive across runs. Runs every time (BRO-10173: the scheduled run
+      # can now file a card); a run that filed or closed nothing has nothing staged and commits nothing.
       - name: Persist alert-router state
-        if: ${{ (always() && (vars.CODEX_LANE_ALARM_LIVE == 'true' || github.event.inputs.alert == 'true')) && vars.CODEX_LANE_ALARM_DISABLED != 'true' }}
+        if: ${{ always() && vars.CODEX_LANE_ALARM_DISABLED != 'true' }}
         env:
           PUSH_RECONCILE_MERGED_JSON: '1'
         run: |
