@@ -10,7 +10,7 @@
  * invariant sees decoded === same URL and does not clear verdicts.
  */
 const { stripLeadingHtmlArtifacts } = require('./text-cleaning');
-const { stripLeakedImgRecord } = require('./leaked-img-markup');
+const { stripLeakedMarkupRecord } = require('./leaked-html-tags');
 
 function decodeUrlEntities(url) {
   if (typeof url !== 'string' || !/&(?:amp|#0*38|#x0*26);/i.test(url)) return url;
@@ -26,12 +26,12 @@ function decodeUrlEntities(url) {
 /**
  * Normalize the BRO-4403 artifacts on a review record (returns the same object
  * when nothing changes): an escaped `url`, a leading raw tag in `fullText`, and
- * <img> markup leaked anywhere in it (BRO-9418, which also refreshes the word
+ * <img> markup and other raw HTML anywhere in it (BRO-9418/10109, which also refreshes the word
  * counts and stamps `fullTextTrimmed`; a `_locked` record keeps its text).
  */
 function sanitizeReviewRecord(data) {
   if (!data || typeof data !== 'object') return data;
-  let out = stripLeakedImgRecord(data);
+  let out = stripLeakedMarkupRecord(data);
   if (typeof data.url === 'string') {
     const u = decodeUrlEntities(data.url);
     if (u !== data.url) out = { ...out, url: u };

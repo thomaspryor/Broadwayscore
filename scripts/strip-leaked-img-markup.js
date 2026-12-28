@@ -9,6 +9,7 @@
  * Usage:
  *   node scripts/strip-leaked-img-markup.js                   dry run: rows it would change
  *   node scripts/strip-leaked-img-markup.js --apply --max=N   write; refuses when more than N rows match
+ *   add --html to also cut other raw HTML tags and comments (BRO-10109, lib/leaked-html-tags.js)
  */
 
 'use strict';
@@ -18,10 +19,11 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { stripLeakedImgRecord, hasLeakedImgMarkup } = require('./lib/leaked-img-markup');
+const { stripLeakedMarkupRecord, hasLeakedHtmlTags } = require('./lib/leaked-html-tags');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
 if (hasHelpFlag(process.argv)) {
-  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 12).map(l => l.replace(/^ \* ?/, '')).join('\n'));
+  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 13).map(l => l.replace(/^ \* ?/, '')).join('\n'));
   process.exit(0);
 }
 
@@ -29,6 +31,10 @@ const DIR = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', '
 const apply = process.argv.includes('--apply');
 const maxArg = process.argv.find(a => a.startsWith('--max='));
 const max = maxArg ? Number(maxArg.slice(6)) : NaN;
+const html = process.argv.includes('--html');
+const hasMarkup = html ? (t) => hasLeakedImgMarkup(t) || hasLeakedHtmlTags(t) : hasLeakedImgMarkup;
+const stripRecord = html ? stripLeakedMarkupRecord : stripLeakedImgRecord;
+const SHRINK_REASON = html ? 'BRO-10109 leaked HTML removed' : 'BRO-9418 leaked img markup removed';
 
 /** Show folders, plus the ones under _pending (reviews of shows not on the site yet). */
 function reviewDirs() {
@@ -52,10 +58,10 @@ function main() {
       const file = path.join(DIR, dir, f);
       let d;
       try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
-      if (!d || !hasLeakedImgMarkup(d.fullText)) continue;
-      const out = stripLeakedImgRecord(d, at);
+      if (!d || !hasMarkup(d.fullText)) continue;
+      const out = stripRecord(d, at);
       if (out !== d) plan.push({ rel: `${dir}/${f}`, file, d, out });
-      if (hasLeakedImgMarkup(out.fullText)) left.push(`${dir}/${f}${d._locked === true ? ' (locked)' : ''}`);
+      if (hasMarkup(out.fullText)) left.push(`${dir}/${f}${d._locked === true ? ' (locked)' : ''}`);
     }
   }
   for (const { rel, d, out } of plan) console.log(`  ${rel}: ${d.fullText.length} → ${out.fullText.length} chars`);
@@ -65,7 +71,7 @@ function main() {
   if (plan.length > max) { console.log(`✗ ${plan.length} rows is more than --max=${max}; nothing written`); return 1; }
   let failed = 0;
   for (const { rel, file, out } of plan) {
-    const res = safeWriteReview(file, { ...out, _allowTextShrink: 'BRO-9418 leaked img markup removed' }, { force: true });
+    const res = safeWriteReview(file, { ...out, _allowTextShrink: SHRINK_REASON }, { force: true });
     const after = JSON.parse(fs.readFileSync(file, 'utf8'));
     if ((res && res.wrote === false) || after.fullText !== out.fullText) {
       failed++;

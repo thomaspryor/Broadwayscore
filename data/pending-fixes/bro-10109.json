@@ -1,0 +1,25 @@
+{
+  "issueNumber": "bro-10109",
+  "planId": "a7d773a5-d022-4b3f-b14c-092b36be5678",
+  "status": "pending",
+  "createdAt": "2026-12-28T09:01:33.407Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10109: cut raw HTML tags and comments from about 264 stored review texts, in place; no rescore",
+    "steps": [
+      "Cut raw HTML tags and comments from stored texts (264 rows on 2026-12-28; refuses above 300). Undo: revert the private-repo commit."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Cut raw HTML tags and comments from stored texts (264 rows on 2026-12-28; refuses above 300). Undo: revert the private-repo commit.",
+        "script": "strip-leaked-img-markup.js",
+        "args": "--html --apply --max=300"
+      }
+    ]
+  }
+}
