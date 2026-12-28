@@ -953,9 +953,9 @@ if (!show) {
   }
 
   if (result.action === 'new') {
-    console.log(`✅ Created: ${result.filepath}`);
+    console.log(dryRun ? `DRY RUN, nothing written. Would create: ${result.filepath}` : `✅ Created: ${result.filepath}`);
   } else if (result.action === 'updated') {
-    console.log(`✅ Updated: ${result.filepath}`);
+    console.log(dryRun ? `DRY RUN, nothing written. Would update: ${result.filepath}` : `✅ Updated: ${result.filepath}`);
   } else {
     console.log(`⚠️  Skipped: ${result.reason || result.action}`);
     // BRO-3182: 'no-changes'/'onMerge-aborted' are genuine no-ops (nothing
