@@ -46,6 +46,10 @@ const PAGE_ALIASES = Object.freeze({
     path: '/off-broadway-shows/the-wild-party-new-york-city-center',
     title: 'The Wild Party (New York City Center)',
   }),
+  'morgan-bassichis-can-i-be-frank-off-broadway-2026': Object.freeze({
+    path: '/off-broadway-shows/can-i-be-frank',
+    title: 'Can I Be Frank?',
+  }),
 });
 
 const SS_HOSTS = new Set(['www.show-score.com', 'show-score.com']);
