@@ -1,80 +1,74 @@
 {
-  "generatedAt": "2026-12-21T21:05:35.053Z",
+  "generatedAt": "2026-12-28T22:27:09.370Z",
   "days": 45,
   "pages": 1,
   "sample": [
-    "samson-et-dalila-off-broadway-2026",
-    "do-not-try-this-at-home-off-broadway-2026",
-    "the-lion-king-regional-2026",
-    "dick-whittington-and-his-cat-off-west-end-2026",
-    "the-choir-of-man-marble-arch-off-west-end-2026"
+    "whos-holiday-regional-2026",
+    "its-a-wonderful-life-live-in-chicago-regional-2026",
+    "a-very-scrumpy-holiday-carol-regional-2026",
+    "relative-motion-off-west-end-2026",
+    "a-room-with-a-view-regional-2026"
   ],
   "settlingSkipped": 0,
   "shows": [
     {
-      "showId": "samson-et-dalila-off-broadway-2026",
-      "title": "Samson et Dalila",
-      "openingDate": "2026-11-27",
+      "showId": "whos-holiday-regional-2026",
+      "title": "Who's Holiday!",
+      "openingDate": "2026-11-29",
       "sampleState": "measured",
-      "sampleReason": "opened 24d ago",
-      "naiveQuery": "Samson et Dalila Metropolitan Opera House review",
+      "sampleReason": "opened 29d ago",
+      "naiveQuery": "Who's Holiday! Theater Wit, Chicago, IL review",
       "candidates": [],
       "queries": [
         {
           "ok": true,
-          "raw": 2
+          "raw": 4
         }
       ],
-      "onDiskCount": 18
+      "onDiskCount": 5
     },
     {
-      "showId": "do-not-try-this-at-home-off-broadway-2026",
-      "title": "Do Not Try This at Home",
-      "openingDate": "2026-11-14",
-      "sampleState": "measured",
-      "sampleReason": "opened 37d ago",
-      "naiveQuery": "Do Not Try This at Home New Victory Theater review",
-      "candidates": [],
-      "queries": [
-        {
-          "ok": true,
-          "raw": 3
-        }
-      ],
-      "onDiskCount": 3
-    },
-    {
-      "showId": "the-lion-king-regional-2026",
-      "title": "The Lion King",
-      "openingDate": "2026-11-19",
+      "showId": "its-a-wonderful-life-live-in-chicago-regional-2026",
+      "title": "It's A Wonderful Life Live in Chicago",
+      "openingDate": "2026-11-26",
       "sampleState": "measured",
       "sampleReason": "opened 32d ago",
-      "naiveQuery": "The Lion King Lyric Theatre, Brisbane, QLD review",
-      "candidates": [
-        {
-          "url": "https://www.theaureview.com/arts/theatre-review-the-lion-king-brisbane/",
-          "state": "live",
-          "reason": null
-        }
-      ],
+      "naiveQuery": "It's A Wonderful Life Live in Chicago American Blues Theater, Chicago, IL review",
+      "candidates": [],
       "queries": [
         {
           "ok": true,
           "raw": 2
         }
       ],
-      "onDiskCount": 9
+      "onDiskCount": 6
     },
     {
-      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
-      "title": "Dick Whittington And His Cat",
-      "openingDate": "2026-11-28",
+      "showId": "a-very-scrumpy-holiday-carol-regional-2026",
+      "title": "A Very Scrumpy Holiday Carol",
+      "openingDate": "2026-12-09",
       "sampleState": "measured",
-      "sampleReason": "opened 23d ago",
-      "naiveQuery": "Dick Whittington And His Cat King's Head Theatre review",
+      "sampleReason": "opened 19d ago",
+      "naiveQuery": "A Very Scrumpy Holiday Carol The Marsh, San Francisco, CA review",
+      "candidates": [],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 4
+        }
+      ],
+      "onDiskCount": 1
+    },
+    {
+      "showId": "relative-motion-off-west-end-2026",
+      "title": "Relative Motion",
+      "openingDate": "2026-11-17",
+      "sampleState": "measured",
+      "sampleReason": "opened 41d ago",
+      "naiveQuery": "Relative Motion Southwark Playhouse review",
       "candidates": [
         {
-          "url": "https://www.timeout.com/london/dick-whittington-and-his-cat-6-review",
+          "url": "https://www.britishtheatreguide.info/relative-motion-southwark-playh-26220",
           "state": "excluded",
           "reason": "dead-url: HTTP 404 (stale search result, nothing to ingest)"
         }
@@ -82,39 +76,72 @@
       "queries": [
         {
           "ok": true,
-          "raw": 2
+          "raw": 3
         }
       ],
-      "onDiskCount": 27
+      "onDiskCount": 36
     },
     {
-      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "title": "The Choir of Man",
-      "openingDate": "2026-12-16",
+      "showId": "a-room-with-a-view-regional-2026",
+      "title": "A Room with a View",
+      "openingDate": "2026-11-19",
       "sampleState": "measured",
-      "sampleReason": "opened 5d ago",
-      "naiveQuery": "The Choir of Man The Arts at Marble Arch review",
+      "sampleReason": "opened 39d ago",
+      "naiveQuery": "A Room with a View Southbank Theatre, Melbourne, VIC review",
       "candidates": [
         {
-          "url": "https://theartsdesk.com/theatre/choir-man-arts-theatre-review-old-school-hits-old-school-pub",
+          "url": "https://www.mtc.com.au/plays-and-tickets/whats-on/season-2026/a-room-with-a-view",
+          "state": "gap",
+          "reason": null
+        },
+        {
+          "url": "https://theblurb.com.au/wp/a-room-with-a-view-mtc-co-production-at-southbank-theatre-the-sumner-theatre-review/",
           "state": "excluded",
-          "reason": "quarantined: date_implausible"
+          "reason": "isSyndicatedDuplicate"
+        },
+        {
+          "url": "https://lilithia.net/mtc-a-room-with-a-view-melbourne-2026",
+          "state": "live",
+          "reason": null
+        },
+        {
+          "url": "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster",
+          "state": "gap",
+          "reason": null,
+          "ingestDispatchedAt": "2026-12-28T22:27:09.370Z"
         }
       ],
       "queries": [
         {
           "ok": true,
-          "raw": 3
+          "raw": 5
         }
       ],
-      "onDiskCount": 54
+      "onDiskCount": 12
     }
   ],
   "summary": {
-    "verdict": "clean",
+    "verdict": "gaps-found",
     "measured": 5,
-    "gapCount": 0,
-    "gapShows": []
+    "gapCount": 2,
+    "gapShows": [
+      "a-room-with-a-view-regional-2026"
+    ]
   },
-  "autoIngest": null
+  "autoIngest": {
+    "at": "2026-12-28T22:27:06.585Z",
+    "dispatched": [
+      {
+        "showId": "a-room-with-a-view-regional-2026",
+        "urls": [
+          "https://www.keithgow.com/2026/11/review-room-with-view-by-em-forster"
+        ]
+      }
+    ],
+    "deferred": [],
+    "failed": [],
+    "unknownOutlet": [
+      "https://www.mtc.com.au/plays-and-tickets/whats-on/season-2026/a-room-with-a-view"
+    ]
+  }
 }
