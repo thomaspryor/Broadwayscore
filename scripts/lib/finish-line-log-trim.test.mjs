@@ -25,7 +25,7 @@ for (const hook of ['pre-push-review-gate.sh', 'pre-merge-review-gate.sh']) {
       }
 
       const result = spawnSync('bash', ['-c', `${writer}\ntranscript=fixture-transcript\nlog_bypass TEST fixture-reason`], {
-        env: { ...process.env, HOME: home },
+        env: { ...process.env, HOME: home, CLAUDE_LOG_DIR: "" },
         encoding: 'utf8',
         timeout: 10_000,
       });
