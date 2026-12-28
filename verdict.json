@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 2,
+  "branch": "claude/bro-10033",
+  "headSha": "44b883baac2ea8a8505239b899808d4e6ab4a354",
+  "url": "http://localhost:3033",
+  "paths": [
+    "/guides/cheap-broadway-tickets"
+  ],
+  "widths": [
+    360,
+    414,
+    768,
+    1024,
+    1440
+  ],
+  "elements": [
+    ".card:has(a[data-ticket-click*=\"rush\"])"
+  ],
+  "refsDigest": [],
+  "screenshotsDigest": [
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 360,
+      "bytesSha": "350775460d10b541"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 414,
+      "bytesSha": "ca184da2aae96284"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 768,
+      "bytesSha": "607609d13c9f875e"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 1024,
+      "bytesSha": "926d547aeaf59f2b"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 1440,
+      "bytesSha": "302cf9cf94726304"
+    }
+  ],
+  "elementCropsDigest": [
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 360,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "geometry": {
+        "w": 328,
+        "h": 335,
+        "x": 16,
+        "y": 283
+      },
+      "bytesSha": "4c12fc4d8343724a"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 414,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "geometry": {
+        "w": 382,
+        "h": 281,
+        "x": 16,
+        "y": 309
+      },
+      "bytesSha": "ce642ff7d7ac98e3"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 768,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "geometry": {
+        "w": 720,
+        "h": 231,
+        "x": 24,
+        "y": 334
+      },
+      "bytesSha": "f4a6d8dce6295920"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 1024,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "geometry": {
+        "w": 720,
+        "h": 231,
+        "x": 152,
+        "y": 334
+      },
+      "bytesSha": "64d2c7e35107d0a3"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 1440,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "geometry": {
+        "w": 720,
+        "h": 231,
+        "x": 360,
+        "y": 334
+      },
+      "bytesSha": "e2f3e5cf6ad2a2ad"
+    }
+  ],
+  "overflowReportForHash": [
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 360,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 79,
+      "clientWidth": 52,
+      "scrollHeight": 52,
+      "clientHeight": 52
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 414,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 74,
+      "clientWidth": 52,
+      "scrollHeight": 52,
+      "clientHeight": 52
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 768,
+      "selector": "main#main-content.min-h-[calc(100vh-200px)].scroll-mt-16 > div.max-w-3xl.mx-auto > div.mb-8 > h1.text-3xl.sm:text-4xl",
+      "xClip": false,
+      "yClip": true,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "scrollHeight": 82,
+      "clientHeight": 80
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 768,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 84,
+      "clientWidth": 52,
+      "scrollHeight": 52,
+      "clientHeight": 52
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 1024,
+      "selector": "main#main-content.min-h-[calc(100vh-200px)].scroll-mt-16 > div.max-w-3xl.mx-auto > div.mb-8 > h1.text-3xl.sm:text-4xl",
+      "xClip": false,
+      "yClip": true,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "scrollHeight": 82,
+      "clientHeight": 80
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 1024,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 111,
+      "clientWidth": 64,
+      "scrollHeight": 64,
+      "clientHeight": 64
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 1440,
+      "selector": "main#main-content.min-h-[calc(100vh-200px)].scroll-mt-16 > div.max-w-3xl.mx-auto > div.mb-8 > h1.text-3xl.sm:text-4xl",
+      "xClip": false,
+      "yClip": true,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "scrollHeight": 82,
+      "clientHeight": 80
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 1440,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 111,
+      "clientWidth": 64,
+      "scrollHeight": 64,
+      "clientHeight": 64
+    }
+  ],
+  "redirectReport": [],
+  "verdicts": null,
+  "features": [],
+  "overallPass": true,
+  "screenshots": [
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/360.png"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/414.png"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/768.png"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/1024.png"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/1440.png"
+    }
+  ],
+  "elementCrops": [
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 360,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/360__card_has_a_data_ticket_click_rush.png",
+      "geometry": {
+        "w": 328,
+        "h": 335,
+        "x": 16,
+        "y": 283
+      }
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 414,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/414__card_has_a_data_ticket_click_rush.png",
+      "geometry": {
+        "w": 382,
+        "h": 281,
+        "x": 16,
+        "y": 309
+      }
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 768,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/768__card_has_a_data_ticket_click_rush.png",
+      "geometry": {
+        "w": 720,
+        "h": 231,
+        "x": 24,
+        "y": 334
+      }
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 1024,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/1024__card_has_a_data_ticket_click_rush.png",
+      "geometry": {
+        "w": 720,
+        "h": 231,
+        "x": 152,
+        "y": 334
+      }
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "width": 1440,
+      "selector": ".card:has(a[data-ticket-click*=\"rush\"])",
+      "file": ".claude/visual-qa/claude/bro-10033/guides_cheap_broadway_tickets/1440__card_has_a_data_ticket_click_rush.png",
+      "geometry": {
+        "w": 720,
+        "h": 231,
+        "x": 360,
+        "y": 334
+      }
+    }
+  ],
+  "refs": [],
+  "overflowReport": [
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 360,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 79,
+      "clientWidth": 52,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "textPreview": "91"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 414,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 74,
+      "clientWidth": 52,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "textPreview": "91"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 768,
+      "selector": "main#main-content.min-h-[calc(100vh-200px)].scroll-mt-16 > div.max-w-3xl.mx-auto > div.mb-8 > h1.text-3xl.sm:text-4xl",
+      "xClip": false,
+      "yClip": true,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "scrollHeight": 82,
+      "clientHeight": 80,
+      "textPreview": "How to Get Cheap Broadway Tickets (2026)"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 768,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 84,
+      "clientWidth": 52,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "textPreview": "91"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 1024,
+      "selector": "main#main-content.min-h-[calc(100vh-200px)].scroll-mt-16 > div.max-w-3xl.mx-auto > div.mb-8 > h1.text-3xl.sm:text-4xl",
+      "xClip": false,
+      "yClip": true,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "scrollHeight": 82,
+      "clientHeight": 80,
+      "textPreview": "How to Get Cheap Broadway Tickets (2026)"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 1024,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 111,
+      "clientWidth": 64,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "textPreview": "91"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 1440,
+      "selector": "main#main-content.min-h-[calc(100vh-200px)].scroll-mt-16 > div.max-w-3xl.mx-auto > div.mb-8 > h1.text-3xl.sm:text-4xl",
+      "xClip": false,
+      "yClip": true,
+      "scrollWidth": 720,
+      "clientWidth": 720,
+      "scrollHeight": 82,
+      "clientHeight": 80,
+      "textPreview": "How to Get Cheap Broadway Tickets (2026)"
+    },
+    {
+      "path": "/guides/cheap-broadway-tickets",
+      "viewport": 1440,
+      "selector": "div.card.p-4 > div.flex.items-start > div.relative.overflow-visible > div.score-badge.w-14",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 111,
+      "clientWidth": 64,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "textPreview": "91"
+    }
+  ],
+  "featuresSource": "NEXT_PUBLIC_FEATURES env (unconfirmed — dev server may differ)",
+  "demoFlagFindings": [],
+  "timestamp": "2026-12-28T07:07:21.181Z",
+  "runId": "41252a26-ec3e-4ade-851b-53eae4f316dd",
+  "contentHash": "d053483584702853",
+  "uiPatchId": "2389670c9d20619f3736",
+  "uiFiles": [
+    "src/app/guides/cheap-broadway-tickets/page.tsx",
+    "src/app/lotteries/page.tsx",
+    "src/app/rush/page.tsx",
+    "src/app/west-end/lotteries/page.tsx",
+    "src/app/west-end/rush/page.tsx"
+  ],
+  "uiFileHashes": {
+    "src/app/guides/cheap-broadway-tickets/page.tsx": "55e68351081fae1862bfdac38764de9f03f7bd92",
+    "src/app/lotteries/page.tsx": "9f0edbd452355d6bab9038dab3d877b484ca87d2",
+    "src/app/rush/page.tsx": "911801e542514b24ebc24789078fba662f91e530",
+    "src/app/west-end/lotteries/page.tsx": "69fbb6b90a9d6c39e4d6dc8588111d010f3e3990",
+    "src/app/west-end/rush/page.tsx": "44c66b65a6ade1096374dee95b716221b36d42db"
+  },
+  "scopeFirstAt": "2026-12-28T07:05:02.187Z"
+}
