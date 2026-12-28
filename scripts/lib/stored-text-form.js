@@ -19,7 +19,7 @@
 const { cleanText, stripTrailingJunk } = require('./text-cleaning');
 const { stripExemptedChrome } = require('./content-quality');
 const { stripLeakedImgMarkup } = require('./leaked-img-markup');
-const { stripLeakedHtmlTags } = require('./leaked-html-tags');
+const { cleanStoredText } = require('./leaked-html-tags');
 const { isolateMultiShowSection } = require('./multi-show-section-extract');
 
 /** Leaked <img> markup (BRO-9418), entity decode, whitespace and banner chrome: the save path's first step. */
@@ -28,7 +28,7 @@ function preCleanForStorage(raw) {
   raw = stripLeakedImgMarkup(raw) || raw;
   const text = stripExemptedChrome(cleanText(raw) || raw);
   const clean = stripLeakedImgMarkup(text) || text; // cleanText decodes entities: &lt;img ...&gt; is a tag only now
-  return stripLeakedHtmlTags(clean) || clean; // BRO-10109
+  return cleanStoredText(clean) || clean; // BRO-10109/10127
 }
 
 /**

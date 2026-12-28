@@ -21,6 +21,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { stripLeakedImgRecord, hasLeakedImgMarkup } = require('./lib/leaked-img-markup');
 const { stripLeakedMarkupRecord, hasLeakedHtmlTags } = require('./lib/leaked-html-tags');
 const { sanitizeReviewRecord } = require('./lib/review-url-entity-decode');
+const { hasCodedText } = require('./lib/stored-entity-decode');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
 if (hasHelpFlag(process.argv)) {
@@ -33,7 +34,7 @@ const apply = process.argv.includes('--apply');
 const maxArg = process.argv.find(a => a.startsWith('--max='));
 const max = maxArg ? Number(maxArg.slice(6)) : NaN;
 const html = process.argv.includes('--html');
-const hasMarkup = html ? (t) => hasLeakedImgMarkup(t) || hasLeakedHtmlTags(t) : hasLeakedImgMarkup;
+const hasMarkup = html ? (t) => hasLeakedImgMarkup(t) || hasLeakedHtmlTags(t) || hasCodedText(t) : hasLeakedImgMarkup;
 const stripRecord = html ? stripLeakedMarkupRecord : stripLeakedImgRecord;
 const SHRINK_REASON = html ? 'BRO-10109 leaked HTML removed' : 'BRO-9418 leaked img markup removed';
 

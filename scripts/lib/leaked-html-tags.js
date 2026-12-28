@@ -15,7 +15,8 @@
  */
 
 const crypto = require('crypto');
-const { stripLeakedImgRecord } = require('./leaked-img-markup');
+const { stripLeakedImgRecord, stripLeakedImgMarkup } = require('./leaked-img-markup');
+const { decodeStoredEntities, stripScriptCrumbs } = require('./stored-entity-decode');
 
 const BLOCK = 'p|div|ul|ol|li|h[1-6]|figure|figcaption|blockquote|table|tbody|thead|tr|td|th|section|article|header|footer|aside|nav|main';
 const INLINE = 'a|abbr|acronym|b|cite|code|del|em|font|i|q|s|span|strike|strong|sub|sup|time|u';
@@ -60,7 +61,15 @@ function stripLeakedHtmlTags(text) {
   return out.replace(/\r\n?/g, '\n').replace(/(?<![ \t])[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-const TRIM_REASON = 'leaked HTML tags removed (BRO-10109)';
+/** Entities decoded first (they can spell a tag), then tags and script crumbs cut. */
+function cleanStoredText(text) {
+  if (typeof text !== 'string' || !text) return text;
+  const decoded = decodeStoredEntities(text);
+  const noImg = decoded === text ? text : stripLeakedImgMarkup(decoded);
+  return stripScriptCrumbs(stripLeakedHtmlTags(noImg));
+}
+
+const TRIM_REASON = 'leaked HTML and coded characters cleaned (BRO-10109/10127)';
 
 /**
  * A review record with <img> markup and other raw HTML cut from fullText, or the
@@ -71,7 +80,7 @@ const TRIM_REASON = 'leaked HTML tags removed (BRO-10109)';
 function stripLeakedMarkupRecord(d, at = new Date().toISOString()) {
   const img = stripLeakedImgRecord(d, at);
   if (!img || typeof img.fullText !== 'string' || img._locked === true) return img;
-  const text = stripLeakedHtmlTags(img.fullText);
+  const text = cleanStoredText(img.fullText);
   if (text === img.fullText || !text.trim()) return img;
   const out = { ...img, fullText: text };
   const words = text.split(/\s+/).filter(Boolean).length;
@@ -91,4 +100,4 @@ function stripLeakedMarkupRecord(d, at = new Date().toISOString()) {
   return out;
 }
 
-module.exports = { stripLeakedHtmlTags, hasLeakedHtmlTags, stripLeakedMarkupRecord, TRIM_REASON };
+module.exports = { cleanStoredText, stripLeakedHtmlTags, hasLeakedHtmlTags, stripLeakedMarkupRecord, TRIM_REASON };
