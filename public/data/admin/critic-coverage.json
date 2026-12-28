@@ -1,44 +1,20 @@
 {
-  "generatedAt": "2026-12-28T19:45:32.514Z",
+  "generatedAt": "2026-12-28T20:19:29.985Z",
   "current": {
-    "totalCritics": 188,
-    "totalGaps": 82,
+    "totalCritics": 213,
+    "totalGaps": 79,
     "gapsByBucket": {
       "A": 0,
       "B": 2,
-      "C": 79,
+      "C": 76,
       "D": 1,
       "E": 0
     },
     "gapsBySource": {
-      "muckrack": 82
+      "muckrack": 79
     }
   },
   "history": [
-    {
-      "date": "2026-11-09",
-      "timestamp": "2026-11-09T19:44:44.389Z",
-      "totalCritics": 176,
-      "totalGaps": 88,
-      "gapsByBucket": {
-        "A": 0,
-        "B": 2,
-        "C": 85,
-        "D": 1,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 88
-      },
-      "perCritic": {
-        "Elysa Gardner": 73,
-        "Helen Shaw": 4,
-        "Jackson McHenry": 4,
-        "Sara Holdren": 3,
-        "Maya Phillips": 3,
-        "Laura Collins-Hughes": 1
-      }
-    },
     {
       "date": "2026-11-16",
       "timestamp": "2026-11-16T19:13:02.379Z",
@@ -286,19 +262,41 @@
         "Jackson McHenry": 4,
         "Emily Nussbaum": 2
       }
+    },
+    {
+      "date": "2026-12-28",
+      "timestamp": "2026-12-28T19:55:44.401Z",
+      "totalCritics": 213,
+      "totalGaps": 79,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 76,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 79
+      },
+      "perCritic": {
+        "Elysa Gardner": 69,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Emily Nussbaum": 2
+      }
     }
   ],
   "topCriticsByGap": [
     {
       "name": "Elysa Gardner",
-      "outlet": "new-york-sun",
+      "outlet": "usatoday",
       "tier": 2,
-      "missingCount": 72,
-      "lastDate": "2026-12-13"
+      "missingCount": 69,
+      "lastDate": "2026-12-23"
     },
     {
       "name": "Helen Shaw",
-      "outlet": "nytimes",
+      "outlet": "vulture",
       "tier": 1,
       "missingCount": 4,
       "lastDate": "2026-12-15"
@@ -325,11 +323,11 @@
       "lastDate": "2026-12-18"
     },
     {
-      "name": "Charles Isherwood",
-      "outlet": "wsj",
-      "tier": 1,
+      "name": "Jonathan Mandell",
+      "outlet": "nyt-theater",
+      "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-15"
+      "lastDate": "2026-12-13"
     },
     {
       "name": "Chris Jones",
@@ -339,25 +337,25 @@
       "lastDate": "2026-12-11"
     },
     {
-      "name": "Jonathan Mandell",
-      "outlet": "nyt-theater",
-      "tier": 2,
+      "name": "Charles Isherwood",
+      "outlet": "wsj",
+      "tier": 1,
       "missingCount": 0,
-      "lastDate": "2026-12-13"
+      "lastDate": "2026-12-24"
     },
     {
-      "name": "Robert Hofler",
-      "outlet": "thewrap",
-      "tier": 2,
+      "name": "Nick Curtis",
+      "outlet": "standard",
+      "tier": 1,
       "missingCount": 0,
-      "lastDate": "2026-12-14"
+      "lastDate": "2026-12-21"
     },
     {
-      "name": "Joe Dziemianowicz",
-      "outlet": "nydailynews",
-      "tier": 2,
+      "name": "Dominic Cavendish",
+      "outlet": "telegraph",
+      "tier": 1,
       "missingCount": 0,
-      "lastDate": "2026-12-01"
+      "lastDate": "2026-12-22"
     }
   ]
 }
