@@ -50773,7 +50773,7 @@
       "resolveReason": "absent"
     },
     "pending-drain-growth": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "_pending grew by 416 files over 4 sweeps",
       "firstSeen": "2026-11-24T14:40:05.916Z",
@@ -50784,7 +50784,9 @@
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-28T14:12:30.572Z",
+      "resolveReason": "drain healthy on the latest sweep"
     },
     "pending-drain-zero-promote": {
       "status": "resolved",
@@ -65433,13 +65435,13 @@
       "title": "_pending open stubs rose week over week: 2015-24 12->57",
       "firstSeen": "2026-12-25T03:06:56.005Z",
       "incidentOpenedAt": "2026-12-25T03:06:56.005Z",
-      "lastSeen": "2026-12-28T13:02:20.595Z",
+      "lastSeen": "2026-12-28T14:12:30.607Z",
       "lastNotifiedAt": "2026-12-25T03:06:56.005Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9893",
-      "silentRefires": 20
+      "silentRefires": 21
     },
     "land:land/bro-9748-timeout-bare": {
       "status": "resolved",
