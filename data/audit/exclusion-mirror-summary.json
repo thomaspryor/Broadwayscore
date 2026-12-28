@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T01:50:49.682Z",
+  "generatedAt": "2026-12-28T02:09:19.447Z",
   "totalScanned": 102037,
-  "totalExcluded": 34055,
+  "totalExcluded": 34054,
   "ruleCounts": {
     "wrongProduction": 21873,
     "duplicateOf": 2823,
@@ -26,7 +26,7 @@
     "submissionRefusedUrl": 52,
     "directorMismatch": 39,
     "contentTierInvalid": 33,
-    "combinedReviewOfOtherMemberOnly": 31,
+    "combinedReviewOfOtherMemberOnly": 30,
     "cancelledBeforeOpening": 29,
     "rejectedAt": 29,
     "prematureForUnopenedShow": 21,
@@ -43,16 +43,14 @@
     "urlYearReroute": 1
   },
   "ruleDeltas": {
-    "wrongProduction": 5,
-    "noTextOrScoreSignal": -5,
-    "listingPageUrl": -1
+    "combinedReviewOfOtherMemberOnly": -1
   },
-  "previousGeneratedAt": "2026-12-28T01:35:00.800Z",
+  "previousGeneratedAt": "2026-12-28T01:50:49.682Z",
   "mirror": {
     "comparedShows": 6079,
     "comparedFiles": 101365,
-    "agreeExcluded": 34914,
-    "agreeIncluded": 66100,
+    "agreeExcluded": 34913,
+    "agreeIncluded": 66101,
     "mirrorOnly": 122,
     "rebuildOnly": 229,
     "disagreements": 351,
