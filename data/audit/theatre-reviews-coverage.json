@@ -1,18 +1,18 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-21T16:48:03.203Z",
+    "generatedAt": "2026-12-28T17:42:16.161Z",
     "scope": "full-archive",
     "roundupsDiscovered": 302,
     "restWalkComplete": true,
-    "showsMatched": 243,
-    "listed": 2061,
-    "held": 1983,
-    "excluded": 47,
-    "missing": 21,
-    "added": 1,
-    "unmatched": 3,
-    "outOfScope": 58,
-    "fetchSkipped": 0
+    "showsMatched": 282,
+    "listed": 2301,
+    "held": 2128,
+    "excluded": 48,
+    "missing": 31,
+    "added": 83,
+    "unmatched": 4,
+    "outOfScope": 18,
+    "fetchSkipped": 3
   },
   "shows": [
     {
@@ -154,14 +154,8 @@
       "listed": 11,
       "held": 7,
       "excluded": 1,
-      "missing": 1,
-      "missingRows": [
-        {
-          "outlet": "The Observer",
-          "critic": "Unknown",
-          "refusal": "flagged-filename-collision"
-        }
-      ],
+      "missing": 0,
+      "missingRows": [],
       "excludedRows": [
         {
           "outlet": "The Standard",
@@ -170,8 +164,13 @@
         }
       ],
       "openingDate": "2025-06-05",
-      "added": 0,
-      "addedRows": [],
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "The Observer",
+          "critic": "Unknown"
+        }
+      ],
       "matchConfidence": "high",
       "fromCache": true
     },
@@ -204,6 +203,26 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "a-night-with-janis-joplin-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/night-with-janis-joplin-reviews/",
+      "listed": 7,
+      "held": 6,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-08-28",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "CityAM",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "a-tupperware-of-ashes-west-end-2024",
@@ -302,6 +321,26 @@
       "fromCache": true
     },
     {
+      "showId": "alma-mater-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/alma-mater-almeida-reviews/",
+      "listed": 5,
+      "held": 4,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-07-04",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "The Financial Times",
+          "critic": "Sarah Hemming"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "alterations-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/alterations-national-theatre-reviews/",
       "listed": 7,
@@ -350,8 +389,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "archive-guard:no-title-tag"
+      "fromCache": false
     },
     {
       "showId": "arcadia-west-end-2026",
@@ -412,6 +450,26 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "backstroke-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/backstroke-tamsin-greig-celia-imrie-reviews/",
+      "listed": 6,
+      "held": 5,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-02-21",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "Radio Times",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "ballad-lines-off-west-end-2026",
@@ -541,6 +599,21 @@
       "fromCache": true
     },
     {
+      "showId": "between-riverside-and-crazy-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/between-riverside-and-crazy-reviews/",
+      "listed": 4,
+      "held": 4,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-05-13",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "bird-grove-off-west-end-2026",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/bird-grove-hampstead-reviews/",
       "listed": 9,
@@ -594,8 +667,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "born-with-teeth-west-end-2025",
@@ -652,19 +724,14 @@
       "showId": "broken-glass-off-west-end-2026",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/broken-glass-young-vic-reviews/",
       "listed": 11,
-      "held": 9,
-      "excluded": 2,
+      "held": 10,
+      "excluded": 1,
       "missing": 0,
       "missingRows": [],
       "excludedRows": [
         {
           "outlet": "Time Out",
           "critic": "Andrzej Lukowski",
-          "reason": "wrongProduction"
-        },
-        {
-          "outlet": "The Independent",
-          "critic": "Alice Saville",
           "reason": "wrongProduction"
         }
       ],
@@ -777,6 +844,21 @@
       "fromCache": true
     },
     {
+      "showId": "christmas-day-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/christmas-day-almeida-reviews/",
+      "listed": 10,
+      "held": 10,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-12-17",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "clarkston-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/clarkston-trafalgar-reviews/",
       "listed": 9,
@@ -870,8 +952,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "cymbeline-off-west-end-2025",
@@ -1060,6 +1141,21 @@
       "fromCache": true
     },
     {
+      "showId": "dracula-a-comedy-of-terrors-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/dracula-a-comedy-of-terrors-reviews/",
+      "listed": 0,
+      "held": 0,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-03-17",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "dracula-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/dracula-with-cynthia-erivo-reviews/",
       "listed": 13,
@@ -1126,6 +1222,34 @@
       "fromCache": true
     },
     {
+      "showId": "entertaining-mr-sloane-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/entertaining-mr-sloane-young-vic-reviews/",
+      "listed": 7,
+      "held": 4,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-09-24",
+      "added": 3,
+      "addedRows": [
+        {
+          "outlet": "LondonTheatre",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "WhatsOnStage",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "BroadwayWorld",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "equus-off-west-end-2026",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/equus-menier-reviews/",
       "listed": 10,
@@ -1141,8 +1265,13 @@
         }
       ],
       "openingDate": "2026-05-18",
-      "added": 0,
-      "addedRows": [],
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "The Standard",
+          "critic": "Nick Curtis"
+        }
+      ],
       "matchConfidence": "high",
       "fromCache": true
     },
@@ -1207,6 +1336,47 @@
       "fromCache": true
     },
     {
+      "showId": "faith-healer-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/faith-healer-reviews/",
+      "openingDate": "2024-03-20",
+      "skipped": "fetch-failed"
+    },
+    {
+      "showId": "fallen-angels-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/fallen-angels-menier-reviews/",
+      "listed": 9,
+      "held": 8,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-12-02",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "BroadwayWorld",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
+      "showId": "fangirls-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/fangirls-reviews/",
+      "listed": 5,
+      "held": 5,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-07-23",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "fawlty-towers-west-end-2024",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/fawlty-towers-reviews/",
       "listed": 4,
@@ -1220,6 +1390,42 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "fiddler-on-the-roof-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/fiddler-on-the-roof-open-air-reviews/",
+      "listed": 11,
+      "held": 6,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-08-07",
+      "added": 5,
+      "addedRows": [
+        {
+          "outlet": "The Telegraph",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Guardian",
+          "critic": "Susannah Clapp"
+        },
+        {
+          "outlet": "Time Out",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "Financial Times",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Jewish Chronicle",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024",
@@ -1375,6 +1581,37 @@
       "fromCache": true
     },
     {
+      "showId": "guys-and-dolls-off-west-end-2023",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/guys-and-dolls-bridge-reviews/",
+      "listed": 7,
+      "held": 4,
+      "excluded": 0,
+      "missing": 2,
+      "missingRows": [
+        {
+          "outlet": "The Observer",
+          "critic": "Unknown",
+          "refusal": "cross-show-url-owned:marjorie-prime-off-west-end-2023"
+        },
+        {
+          "outlet": "The Sunday Times",
+          "critic": "Unknown",
+          "refusal": "flagged-filename-collision"
+        }
+      ],
+      "excludedRows": [],
+      "openingDate": "2023-03-14",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "The Independent",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "hadestown-west-end-2024",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/hadestown-lyric-reviews/",
       "listed": 4,
@@ -1388,6 +1625,30 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "hamlet-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/izzard-hamlet-reviews/",
+      "listed": 4,
+      "held": 2,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-05-29",
+      "added": 2,
+      "addedRows": [
+        {
+          "outlet": "Financial Times",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Standard",
+          "critic": "Arifa Akbar"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "hamlet-west-end-2025",
@@ -1417,8 +1678,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "hay-fever-west-end-2026",
@@ -1448,8 +1708,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "hercules-west-end-2025",
@@ -1624,6 +1883,26 @@
       "fromCache": true
     },
     {
+      "showId": "intimate-apparel-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/intimate-apparel-donmar-reviews/",
+      "listed": 7,
+      "held": 6,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-06-26",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "LondonTheatre1",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "into-the-woods-noel-coward-west-end-2026",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/into-the-woods-bridge-reviews/",
       "listed": 6,
@@ -1781,6 +2060,32 @@
       "fromCache": true
     },
     {
+      "showId": "king-lear-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/king-lear-danny-sapani-reviews/",
+      "listed": 3,
+      "held": 1,
+      "excluded": 0,
+      "missing": 1,
+      "missingRows": [
+        {
+          "outlet": "i",
+          "critic": "Unknown",
+          "refusal": "junk-outlet"
+        }
+      ],
+      "excludedRows": [],
+      "openingDate": "2024-02-15",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "Financial Times",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "kinky-boots-the-musical-west-end-2026",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/theatre-reviews-roundup-kinky-boots/",
       "listed": 5,
@@ -1794,6 +2099,30 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "kiss-me-kate-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/musicals/kiss-me-kate-adrian-dunbar-reviews/",
+      "listed": 4,
+      "held": 2,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-06-18",
+      "added": 2,
+      "addedRows": [
+        {
+          "outlet": "City AM",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "the i",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "kyoto-west-end-2025",
@@ -1859,8 +2188,66 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
+    },
+    {
+      "showId": "look-back-in-anger-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/theatre-reviews-roundup-look-back-in-anger-roots/",
+      "listed": 18,
+      "held": 6,
+      "excluded": 0,
+      "missing": 2,
+      "missingRows": [
+        {
+          "outlet": "The Telegraph",
+          "critic": "Dzifa Benson",
+          "refusal": "cross-show-url-owned:back-to-the-future-west-end-2021"
+        },
+        {
+          "outlet": "Telegraph",
+          "critic": "Unknown",
+          "refusal": "cross-show-url-owned:back-to-the-future-west-end-2021"
+        }
+      ],
+      "excludedRows": [],
+      "openingDate": "2024-10-02",
+      "added": 8,
+      "addedRows": [
+        {
+          "outlet": "The Guardian",
+          "critic": "Arifa Akbar"
+        },
+        {
+          "outlet": "Mail",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "the i",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Arts Desk",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Standard",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Financial Times",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Financial Times",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Standard",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "loves-labours-lost-globe-off-west-end-2026",
@@ -2194,22 +2581,83 @@
       "showId": "my-neighbour-totoro-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/my-neighbour-totoro-reviews/",
       "listed": 11,
-      "held": 10,
-      "excluded": 1,
-      "missing": 0,
-      "missingRows": [],
+      "held": 1,
+      "excluded": 4,
+      "missing": 4,
+      "missingRows": [
+        {
+          "outlet": "The Stage",
+          "critic": "Sam Marlowe",
+          "refusal": "cross-show-url-owned:my-neighbour-totoro-off-west-end-2022"
+        },
+        {
+          "outlet": "The Financial Times",
+          "critic": "Sarah Hemming",
+          "refusal": "cross-show-url-owned:my-neighbour-totoro-off-west-end-2022"
+        },
+        {
+          "outlet": "BroadwayWorld",
+          "critic": "Unknown",
+          "refusal": "cross-show-url-owned:my-neighbour-totoro-off-west-end-2022"
+        },
+        {
+          "outlet": "The Telegraph",
+          "critic": "Dominic Cavendish",
+          "refusal": "cross-show-url-owned:my-neighbour-totoro-off-west-end-2022"
+        }
+      ],
       "excludedRows": [
         {
           "outlet": "The Morning Star",
           "critic": "Unknown",
           "reason": "wrongProduction"
+        },
+        {
+          "outlet": "The Observer",
+          "critic": "Susannah Clapp",
+          "reason": "wrongProduction"
+        },
+        {
+          "outlet": "TheArtsDesk",
+          "critic": "Saskia Baron",
+          "reason": "wrongProduction"
+        },
+        {
+          "outlet": "The Standard",
+          "critic": "Nick Curtis",
+          "reason": "wrongProduction"
         }
       ],
       "openingDate": "2025-03-20",
-      "added": 0,
-      "addedRows": [],
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "The Times",
+          "critic": "Clive Davis"
+        }
+      ],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "nachtland-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/nachtland-reviews/",
+      "listed": 4,
+      "held": 3,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-02-27",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "The Observer",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024",
@@ -2246,6 +2694,50 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "noughts-and-crosses-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/noughts-crosses-reviews/",
+      "listed": 11,
+      "held": 4,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-07-09",
+      "added": 7,
+      "addedRows": [
+        {
+          "outlet": "WhatsOnStage",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "LondonTheatre1",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Independent",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "Theatre Weekly",
+          "critic": "Greg Stewart"
+        },
+        {
+          "outlet": "Time Out",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Standard",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "Telegraph",
+          "critic": "Claire Allfree"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "nye-west-end-2024",
@@ -2290,8 +2782,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "oh-mary-west-end-2025",
@@ -2342,7 +2833,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false
+      "fromCache": true
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -2378,29 +2869,42 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "othello-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/othello-david-harewood-toby-jones/",
       "listed": 10,
-      "held": 9,
-      "excluded": 1,
+      "held": 10,
+      "excluded": 0,
       "missing": 0,
       "missingRows": [],
-      "excludedRows": [
-        {
-          "outlet": "the i",
-          "critic": "Fiona Mountford",
-          "reason": "wrongProduction"
-        }
-      ],
+      "excludedRows": [],
       "openingDate": "2025-11-04",
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "otherland-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/otherland-almeida-reviews/",
+      "listed": 9,
+      "held": 8,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-02-21",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "City AM",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "p-rn-play-west-end-2025",
@@ -2454,6 +2958,40 @@
       "fromCache": true
     },
     {
+      "showId": "passing-strange-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/passing-strange-reviews/",
+      "listed": 6,
+      "held": 2,
+      "excluded": 0,
+      "missing": 1,
+      "missingRows": [
+        {
+          "outlet": "The Observer",
+          "critic": "Susannah Clapp",
+          "refusal": "cross-show-url-owned:romeo-and-juliet-west-end-2024"
+        }
+      ],
+      "excludedRows": [],
+      "openingDate": "2024-05-22",
+      "added": 3,
+      "addedRows": [
+        {
+          "outlet": "CityAM",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "the i",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Stage",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "people-places-and-things-west-end-2024",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/people-places-things-trafalgar-reviews/",
       "listed": 7,
@@ -2466,8 +3004,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "player-kings-west-end-2024",
@@ -2497,8 +3034,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "pride-west-end-2026",
@@ -2605,6 +3141,54 @@
       "fromCache": true
     },
     {
+      "showId": "rhinoceros-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/rhinoceros-almeida-reviews/",
+      "listed": 10,
+      "held": 2,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": null,
+      "added": 8,
+      "addedRows": [
+        {
+          "outlet": "Standard",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "Time Out",
+          "critic": "Andrzej Lukowski"
+        },
+        {
+          "outlet": "The Independent",
+          "critic": "Alice Saville"
+        },
+        {
+          "outlet": "The Observer",
+          "critic": "Susannah Clapp"
+        },
+        {
+          "outlet": "WhatsOnStage",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Times",
+          "critic": "Clive Davis"
+        },
+        {
+          "outlet": "LondonTheatre",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Guardian",
+          "critic": "Arifa Akbar"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "richard-ii-off-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/jonathan-bailey-richard-ii-reviews/",
       "listed": 8,
@@ -2620,6 +3204,12 @@
       "fromCache": true
     },
     {
+      "showId": "richard-iii-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/reviews-roundup-richard-iii/",
+      "openingDate": "2024-05-21",
+      "skipped": "fetch-failed"
+    },
+    {
       "showId": "robin-hood-west-end-2024",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/robin-hood-palladium-reviews/",
       "listed": 5,
@@ -2632,8 +3222,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "roi-return-on-investment-off-west-end-2026",
@@ -2649,6 +3238,53 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "romans-a-novel-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/romans-almeida-reviews/",
+      "listed": 9,
+      "held": 9,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-09-18",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
+      "showId": "romeo-and-juliet-globe-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/romeo-and-juliet-globe-reviews/",
+      "listed": 7,
+      "held": 3,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-04-25",
+      "added": 4,
+      "addedRows": [
+        {
+          "outlet": "The Guardian",
+          "critic": "Arifa Akbar"
+        },
+        {
+          "outlet": "TheArtsDesk",
+          "critic": "Rachel Halliburton"
+        },
+        {
+          "outlet": "Time Out",
+          "critic": "Isobel Lewis writing"
+        },
+        {
+          "outlet": "The Times",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "romeo-and-juliet-west-end-2024",
@@ -2727,6 +3363,58 @@
       "fromCache": true
     },
     {
+      "showId": "shrek-the-musical-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/shrek-reviews/",
+      "listed": 3,
+      "held": 2,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-07-27",
+      "added": 1,
+      "addedRows": [
+        {
+          "outlet": "The Guardian",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
+      "showId": "shucked-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/theatre-reviews-roundup-shucked/",
+      "listed": 11,
+      "held": 7,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-05-20",
+      "added": 4,
+      "addedRows": [
+        {
+          "outlet": "Theatre Weekly",
+          "critic": "Greg Stewart"
+        },
+        {
+          "outlet": "LondonTheatre1",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Telegraph",
+          "critic": "Dominic Cavendish"
+        },
+        {
+          "outlet": "BroadwayWorld",
+          "critic": "Cindy Marcolina"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "sinatra-the-musical-west-end-2026",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/sinatra-the-musical-aldwych-reviews/",
       "listed": 5,
@@ -2758,6 +3446,30 @@
       "stale": "fetch-failed"
     },
     {
+      "showId": "skeleton-crew-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/skeleton-crew-reviews/",
+      "listed": 4,
+      "held": 2,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-07-08",
+      "added": 2,
+      "addedRows": [
+        {
+          "outlet": "The Stage",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Reviews Hub",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "slave-play-west-end-2024",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/slave-play-reviews/",
       "listed": 5,
@@ -2770,8 +3482,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "some-woman-west-end-2026",
@@ -2816,7 +3527,8 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false
+      "fromCache": false,
+      "stale": "fetch-failed"
     },
     {
       "showId": "stage-kiss-off-west-end-2026",
@@ -2960,6 +3672,21 @@
       "fromCache": true
     },
     {
+      "showId": "the-ballad-of-hattie-and-james-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/hattie-and-james-kiln-reviews/",
+      "listed": 6,
+      "held": 6,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-04-18",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "the-brightening-air-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/the-brightening-air-old-vic-reviews/",
       "listed": 5,
@@ -2973,6 +3700,40 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "the-cherry-orchard-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/fringe-productions/cherry-orchard-reviews/",
+      "listed": 7,
+      "held": 3,
+      "excluded": 0,
+      "missing": 1,
+      "missingRows": [
+        {
+          "outlet": "The Sunday Times",
+          "critic": "Unknown",
+          "refusal": "cross-show-url-owned:spirited-away-west-end-2024"
+        }
+      ],
+      "excludedRows": [],
+      "openingDate": "2024-05-03",
+      "added": 3,
+      "addedRows": [
+        {
+          "outlet": "Telegraph",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Observer",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "WhatsOnStage",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "the-cherry-orchard-west-end-2026",
@@ -3003,6 +3764,21 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "the-comeuppance-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/the-comeuppance-reviews/",
+      "listed": 0,
+      "held": 0,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-04-15",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "the-constituent-west-end-2024",
@@ -3065,21 +3841,6 @@
       "fromCache": true
     },
     {
-      "showId": "the-duchess-of-malfi-west-end-2024",
-      "roundupUrl": "https://theatre.reviews/reviews-roundup/duchess-of-malfi-jodie-whittaker-reviews/",
-      "listed": 8,
-      "held": 8,
-      "excluded": 0,
-      "missing": 0,
-      "missingRows": [],
-      "excludedRows": [],
-      "openingDate": "2024-10-16",
-      "added": 0,
-      "addedRows": [],
-      "matchConfidence": "high",
-      "fromCache": true
-    },
-    {
       "showId": "the-estate-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/the-estate-dorfman-reviews/",
       "listed": 9,
@@ -3093,6 +3854,30 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "the-fear-of-13-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/fear-of-13-adrien-brody-reviews/",
+      "listed": 10,
+      "held": 8,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-10-10",
+      "added": 2,
+      "addedRows": [
+        {
+          "outlet": "The Arts Desk",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Observer",
+          "critic": "Susannah Clapp"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "the-fifth-step-west-end-2025",
@@ -3236,6 +4021,21 @@
       "fromCache": true
     },
     {
+      "showId": "the-human-body-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/the-human-body-reviews/",
+      "listed": 3,
+      "held": 3,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-02-28",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "the-hunger-games-on-stage-off-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/hunger-games-reviews/",
       "listed": 10,
@@ -3371,6 +4171,30 @@
       "fromCache": true
     },
     {
+      "showId": "the-line-of-beauty-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/line-of-beauty-almeida-reviews/",
+      "listed": 8,
+      "held": 6,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-10-29",
+      "added": 2,
+      "addedRows": [
+        {
+          "outlet": "The Standard",
+          "critic": "Nick Curtis"
+        },
+        {
+          "outlet": "The Times",
+          "critic": "Clive Davis"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "the-little-foxes-off-west-end-2024",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/little-foxes-young-vic-reviews/",
       "listed": 11,
@@ -3399,6 +4223,30 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "the-mad-ones-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/the-mad-ones-other-palace-reviews/",
+      "listed": 5,
+      "held": 3,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": null,
+      "added": 2,
+      "addedRows": [
+        {
+          "outlet": "LondonTheatre",
+          "critic": "Tom Ambrose"
+        },
+        {
+          "outlet": "BroadwayWorld",
+          "critic": "Cindy Marcolina"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "the-maids-off-west-end-2025",
@@ -3469,12 +4317,11 @@
       "missing": 0,
       "missingRows": [],
       "excludedRows": [],
-      "openingDate": null,
+      "openingDate": "2024-02-15",
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "the-playboy-of-the-western-world-west-end-2025",
@@ -3567,21 +4414,36 @@
       "showId": "the-seagull-off-west-end-2025",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/cate-blanchett-in-seagull-reviews/",
       "listed": 11,
-      "held": 10,
+      "held": 11,
       "excluded": 0,
       "missing": 0,
       "missingRows": [],
       "excludedRows": [],
       "openingDate": "2025-03-06",
+      "added": 0,
+      "addedRows": [],
+      "matchConfidence": "high",
+      "fromCache": true
+    },
+    {
+      "showId": "the-secret-garden-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/secret-garden-reviews/",
+      "listed": 7,
+      "held": 6,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-06-28",
       "added": 1,
       "addedRows": [
         {
-          "outlet": "The Stage",
-          "critic": "Sam Marlowe"
+          "outlet": "Broadway World",
+          "critic": "Unknown"
         }
       ],
       "matchConfidence": "high",
-      "fromCache": true
+      "fromCache": false
     },
     {
       "showId": "the-spy-who-came-in-from-the-cold-west-end-2025",
@@ -3692,8 +4554,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "the-years-west-end-2025",
@@ -3788,6 +4649,30 @@
       "fromCache": true
     },
     {
+      "showId": "top-hat-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/top-hat-southbank-reviews/",
+      "listed": 6,
+      "held": 4,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-12-17",
+      "added": 2,
+      "addedRows": [
+        {
+          "outlet": "London Theatre Reviews",
+          "critic": "The anonymous reviewer"
+        },
+        {
+          "outlet": "Gay Times",
+          "critic": "Chris Selman"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
       "showId": "trainspotting-the-musical-west-end-2026",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/trainspotting-the-musical-reviews/",
       "listed": 8,
@@ -3833,6 +4718,44 @@
       "fromCache": true
     },
     {
+      "showId": "twelfth-night-off-west-end-2025",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/twelfth-night-barbican-reviews/",
+      "listed": 6,
+      "held": 2,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2025-12-17",
+      "added": 4,
+      "addedRows": [
+        {
+          "outlet": "TheArtsDesk",
+          "critic": "Helen Hawkins sitting"
+        },
+        {
+          "outlet": "The Independent",
+          "critic": "Alice Saville"
+        },
+        {
+          "outlet": "BroadwayWorld",
+          "critic": "Debbie Gilpin"
+        },
+        {
+          "outlet": "WhatsOnStage",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
+    },
+    {
+      "showId": "twelfth-night-regents-park-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/reviews-roundup/twelfth-night-reviews/",
+      "openingDate": null,
+      "skipped": "fetch-failed"
+    },
+    {
       "showId": "two-strangers-carry-a-cake-across-new-york-west-end-2024",
       "roundupUrl": "https://theatre.reviews/reviews-roundup/two-strangers-reviews/",
       "listed": 0,
@@ -3845,8 +4768,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "under-the-shadow-off-west-end-2026",
@@ -3876,8 +4798,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     },
     {
       "showId": "unicorn-west-end-2025",
@@ -3893,6 +4814,46 @@
       "addedRows": [],
       "matchConfidence": "high",
       "fromCache": true
+    },
+    {
+      "showId": "violas-room-off-west-end-2024",
+      "roundupUrl": "https://theatre.reviews/london-productions/violas-room-reviews/",
+      "listed": 9,
+      "held": 3,
+      "excluded": 0,
+      "missing": 0,
+      "missingRows": [],
+      "excludedRows": [],
+      "openingDate": "2024-06-03",
+      "added": 6,
+      "addedRows": [
+        {
+          "outlet": "The Telegraph",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "WhatsOnStage",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Standard",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "The Times",
+          "critic": "Clive Davis"
+        },
+        {
+          "outlet": "The Express",
+          "critic": "Unknown"
+        },
+        {
+          "outlet": "the i",
+          "critic": "Unknown"
+        }
+      ],
+      "matchConfidence": "high",
+      "fromCache": false
     },
     {
       "showId": "waiting-for-godot-west-end-2024",
@@ -4075,8 +5036,7 @@
       "added": 0,
       "addedRows": [],
       "matchConfidence": "high",
-      "fromCache": false,
-      "stale": "fetch-failed"
+      "fromCache": false
     }
   ],
   "unmatched": [
@@ -4085,11 +5045,12 @@
       "title": "Hamlet Hail To The Chief",
       "date": "2026-12-17",
       "venue": "Barbican Theatre",
-      "reason": "no production of this title opened near the round-up date (hamlet-west-end-2025:441d, hamlet-west-end-2017:3472d, hamlet-west-end-2010:5915d)",
+      "reason": "no production of this title opened near the round-up date (hamlet-west-end-2025:441d, hamlet-west-end-2017:3472d, hamlet-west-end-2010:5915d, hamlet-off-west-end-2024:932d)",
       "candidates": [
         "hamlet-west-end-2025",
         "hamlet-west-end-2017",
-        "hamlet-west-end-2010"
+        "hamlet-west-end-2010",
+        "hamlet-off-west-end-2024"
       ]
     },
     {
@@ -4124,76 +5085,22 @@
       "outOfScopeReason": "Off-West-End venue (Shakespeare’s Globe) before the 2026-01-01 tracking window"
     },
     {
-      "url": "https://theatre.reviews/reviews-roundup/twelfth-night-barbican-reviews/",
-      "title": "Twelfth Night",
-      "date": "2025-12-21",
-      "venue": "Barbican Theatre",
-      "reason": "no production of this title opened near the round-up date (twelfth-night-off-west-end-2026:-223d, twelfth-night-west-end-2012:4782d, twelfth-night-west-end-2017:3223d, twelfth-night-west-end-2011:5451d, twelfth-night-off-west-end-2024:387d)",
-      "candidates": [
-        "twelfth-night-off-west-end-2026",
-        "twelfth-night-west-end-2012",
-        "twelfth-night-west-end-2017",
-        "twelfth-night-west-end-2011",
-        "twelfth-night-off-west-end-2024"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Barbican Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/top-hat-southbank-reviews/",
-      "title": "Top Hat",
-      "date": "2025-12-19",
-      "reason": "no production of this title opened near the round-up date (top-hat-west-end-2012:4972d)",
-      "candidates": [
-        "top-hat-west-end-2012"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Queen Elizabeth Hall) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/christmas-day-almeida-reviews/",
-      "title": "Christmas Day",
-      "date": "2025-12-18",
-      "venue": "Almeida Theatre",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/fallen-angels-menier-reviews/",
-      "title": "Fallen Angels",
-      "date": "2025-12-06",
-      "venue": "Menier Chocolate Factory",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Menier Chocolate Factory) before the 2026-01-01 tracking window"
-    },
-    {
       "url": "https://theatre.reviews/reviews-roundup/midsummer-nights-dream-globe-reviews/",
       "title": "A Midsummer Night’s Dream",
       "date": "2025-12-04",
       "venue": "Shakespeare's Globe",
-      "reason": "no production of this title opened near the round-up date (a-midsummer-nights-dream-globe-off-west-end-2026:-148d, a-midsummer-nights-dream-off-west-end-2026:-207d, a-midsummer-nights-dream-west-end-2013:4461d, a-midsummer-nights-dream-off-west-end-2025:182d)",
+      "reason": "no production of this title opened near the round-up date (a-midsummer-nights-dream-globe-off-west-end-2026:-148d, a-midsummer-nights-dream-off-west-end-2026:-207d, a-midsummer-nights-dream-west-end-2013:4461d, a-midsummer-nights-dream-off-west-end-2025:182d, a-midsummer-nights-dream-off-west-end-2024:359d, a-midsummer-nights-dream-off-west-end-2019:2368d, a-midsummer-nights-dream-globe-off-west-end-2019:2346d)",
       "candidates": [
         "a-midsummer-nights-dream-globe-off-west-end-2026",
         "a-midsummer-nights-dream-off-west-end-2026",
         "a-midsummer-nights-dream-west-end-2013",
-        "a-midsummer-nights-dream-off-west-end-2025"
+        "a-midsummer-nights-dream-off-west-end-2025",
+        "a-midsummer-nights-dream-off-west-end-2024",
+        "a-midsummer-nights-dream-off-west-end-2019",
+        "a-midsummer-nights-dream-globe-off-west-end-2019"
       ],
       "outOfScope": true,
       "outOfScopeReason": "Off-West-End venue (Shakespeare's Globe) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/line-of-beauty-almeida-reviews/",
-      "title": "The Line of Beauty",
-      "date": "2025-11-01",
-      "venue": "Almeida Theatre",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida Theatre) before the 2026-01-01 tracking window"
     },
     {
       "url": "https://theatre.reviews/reviews-roundup/troilus-and-cressida-globe-reviews/",
@@ -4204,26 +5111,6 @@
       "candidates": [],
       "outOfScope": true,
       "outOfScopeReason": "Off-West-End venue (Shakespeare’s Globe) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/entertaining-mr-sloane-young-vic-reviews/",
-      "title": "Entertaining Mr Sloane",
-      "date": "2025-09-26",
-      "venue": "The Young Vic",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (The Young Vic) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/romans-almeida-reviews/",
-      "title": "Romans: A Novel",
-      "date": "2025-09-19",
-      "venue": "Almeida theatre",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida theatre) before the 2026-01-01 tracking window"
     },
     {
       "url": "https://theatre.reviews/reviews-roundup/twelfth-night-globe-reviews/",
@@ -4248,61 +5135,6 @@
       "outOfScopeReason": "Off-West-End venue (Shakespeare’s Globe) before the 2026-01-01 tracking window"
     },
     {
-      "url": "https://theatre.reviews/reviews-roundup/noughts-crosses-reviews/",
-      "title": "Noughts & Crosses",
-      "date": "2025-07-09",
-      "venue": "Regent’s Park Open Air Theatre",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Regent’s Park Open Air Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/intimate-apparel-donmar-reviews/",
-      "title": "Intimate Apparel",
-      "date": "2025-06-29",
-      "venue": "Donmar Warehouse",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Donmar Warehouse) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/theatre-reviews-roundup-shucked/",
-      "title": "Shucked",
-      "date": "2025-05-22",
-      "venue": "The Open Air Theatre, Regents Park",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (The Open Air Theatre, Regents Park) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/the-mad-ones-other-palace-reviews/",
-      "title": "The Mad Ones",
-      "date": "2025-05-19",
-      "venue": "The Other palace (Studio)",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (The Other palace (Studio)) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/romeo-and-juliet-globe-reviews/",
-      "title": "Romeo And Juliet (Globe)",
-      "date": "2025-05-07",
-      "venue": "Shakespeare's Globe",
-      "reason": "no production of this title opened near the round-up date (romeo-and-juliet-west-end-2026:-328d, romeo-and-juliet-west-end-2027:-617d, romeo-and-juliet-west-end-2024:349d, romeo-and-juliet-west-end-2016:3269d)",
-      "candidates": [
-        "romeo-and-juliet-west-end-2026",
-        "romeo-and-juliet-west-end-2027",
-        "romeo-and-juliet-west-end-2024",
-        "romeo-and-juliet-west-end-2016"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Shakespeare's Globe) before the 2026-01-01 tracking window"
-    },
-    {
       "url": "https://theatre.reviews/reviews-roundup/shanghai-dolls-kiln-reviews/",
       "title": "Shanghai Dolls",
       "date": "2025-04-14",
@@ -4311,36 +5143,6 @@
       "candidates": [],
       "outOfScope": true,
       "outOfScopeReason": "Off-West-End venue (Kiln Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/rhinoceros-almeida-reviews/",
-      "title": "Rhinoceros",
-      "date": "2025-04-06",
-      "venue": "Almeida Theatre",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/otherland-almeida-reviews/",
-      "title": "Otherland",
-      "date": "2025-02-26",
-      "venue": "Almeida theatre",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/backstroke-tamsin-greig-celia-imrie-reviews/",
-      "title": "Backstroke with Tamsin Greig & Celia Imrie",
-      "date": "2025-02-24",
-      "venue": "Donmar Warehouse",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Donmar Warehouse) before the 2026-01-01 tracking window"
     },
     {
       "url": "https://theatre.reviews/reviews-roundup/invention-of-love-hampstead-reviews/",
@@ -4373,22 +5175,14 @@
       "outOfScopeReason": "Off-West-End venue (Hampstead Theatre) before the 2026-01-01 tracking window"
     },
     {
-      "url": "https://theatre.reviews/reviews-roundup/fear-of-13-adrien-brody-reviews/",
-      "title": "The Fear of 13 with Adrien Brody",
-      "date": "2024-10-28",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Donmar Warehouse) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/theatre-reviews-roundup-look-back-in-anger-roots/",
-      "title": "Look Back In Anger / Roots",
-      "date": "2024-10-09",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida Theatre) before the 2026-01-01 tracking window"
+      "url": "https://theatre.reviews/reviews-roundup/duchess-of-malfi-jodie-whittaker-reviews/",
+      "title": "The Duchess (of Malfi) with Jodie Whittaker",
+      "date": "2024-10-21",
+      "reason": "no production of this title opened near the round-up date (the-duchess-of-malfi-off-west-end-2019:1776d, the-duchess-of-malfi-off-west-end-2024:235d)",
+      "candidates": [
+        "the-duchess-of-malfi-off-west-end-2019",
+        "the-duchess-of-malfi-off-west-end-2024"
+      ]
     },
     {
       "url": "https://theatre.reviews/reviews-roundup/cabinet-minister-menier-reviews/",
@@ -4400,15 +5194,6 @@
       "outOfScopeReason": "Off-West-End venue (Menier Chocolate Factory) before the 2026-01-01 tracking window"
     },
     {
-      "url": "https://theatre.reviews/reviews-roundup/night-with-janis-joplin-reviews/",
-      "title": "A Night With Janis Joplin",
-      "date": "2024-09-09",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Peacock Theatre) before the 2026-01-01 tracking window"
-    },
-    {
       "url": "https://theatre.reviews/reviews-roundup/antony-and-cleopatra-globe-reviews/",
       "title": "Antony and Cleopatra",
       "date": "2024-08-27",
@@ -4418,49 +5203,6 @@
       "outOfScopeReason": "Off-West-End venue (Shakespeare's Globe) before the 2026-01-01 tracking window"
     },
     {
-      "url": "https://theatre.reviews/reviews-roundup/fiddler-on-the-roof-open-air-reviews/",
-      "title": "Fiddler on The Roof",
-      "date": "2024-08-15",
-      "venue": "barbican / Open Air Theatre",
-      "reason": "no production of this title opened near the round-up date (fiddler-on-the-roof-west-end-2019:1968d, fiddler-on-the-roof-off-west-end-2025:-292d)",
-      "candidates": [
-        "fiddler-on-the-roof-west-end-2019",
-        "fiddler-on-the-roof-off-west-end-2025",
-        "fiddler-on-the-roof-off-west-end-2027"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (barbican / Open Air Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/fangirls-reviews/",
-      "title": "FANGIRLS",
-      "date": "2024-07-30",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Lyric Hammersmith) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/shrek-reviews/",
-      "title": "Shrek The Musical",
-      "date": "2024-07-29",
-      "reason": "no production of this title opened near the round-up date (shrek-the-musical-west-end-2011:4794d)",
-      "candidates": [
-        "shrek-the-musical-west-end-2011"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Eventim Apollo) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/alma-mater-almeida-reviews/",
-      "title": "Alma Mater",
-      "date": "2024-07-13",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida Theatre) before the 2026-01-01 tracking window"
-    },
-    {
       "url": "https://theatre.reviews/reviews-roundup/grud-hampstead-reviews/",
       "title": "Grud",
       "date": "2024-07-12",
@@ -4468,111 +5210,6 @@
       "candidates": [],
       "outOfScope": true,
       "outOfScopeReason": "Off-West-End venue (Hampstead Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/skeleton-crew-reviews/",
-      "title": "Skeleton Crew",
-      "date": "2024-07-11",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Donmar Warehouse) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/secret-garden-reviews/",
-      "title": "The Secret Garden",
-      "date": "2024-06-29",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Regent's Park Open Air Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/musicals/kiss-me-kate-adrian-dunbar-reviews/",
-      "title": "Kiss Me Kate with Adrian Dunbar",
-      "date": "2024-06-20",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Barbican Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/london-productions/violas-room-reviews/",
-      "title": "Punchdrunk's Viola's Room",
-      "date": "2024-06-04",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Punchdrunk immersive installation (Viola's Room, Woolwich), not a West End or Off-West-End theatre production"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/izzard-hamlet-reviews/",
-      "title": "Izzard Hamlet",
-      "date": "2024-05-29",
-      "reason": "no production of this title opened near the round-up date (hamlet-west-end-2025:-491d, hamlet-west-end-2017:2540d, hamlet-west-end-2010:4983d)",
-      "candidates": [
-        "hamlet-west-end-2025",
-        "hamlet-west-end-2017",
-        "hamlet-west-end-2010"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Riverside Studios) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/passing-strange-reviews/",
-      "title": "Passing Strange",
-      "date": "2024-05-23",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Young Vic) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/reviews-roundup-richard-iii/",
-      "title": "Richard III",
-      "date": "2024-05-23",
-      "reason": "no production of this title opened near the round-up date (richard-iii-west-end-2014:3607d)",
-      "candidates": [
-        "richard-iii-west-end-2014"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Shakespeare's Globe) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/between-riverside-and-crazy-reviews/",
-      "title": "Between Riverside and Crazy",
-      "date": "2024-05-21",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Hampstead Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/twelfth-night-reviews/",
-      "title": "Twelfth Night",
-      "date": "2024-05-11",
-      "reason": "no production of this title opened near the round-up date (twelfth-night-off-west-end-2026:-812d, twelfth-night-west-end-2012:4193d, twelfth-night-west-end-2017:2634d, twelfth-night-west-end-2011:4862d, twelfth-night-off-west-end-2024:-202d)",
-      "candidates": [
-        "twelfth-night-off-west-end-2026",
-        "twelfth-night-west-end-2012",
-        "twelfth-night-west-end-2017",
-        "twelfth-night-west-end-2011",
-        "twelfth-night-off-west-end-2024"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Regent's Park Open Air Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/fringe-productions/cherry-orchard-reviews/",
-      "title": "The Cherry Orchard",
-      "date": "2024-05-05",
-      "reason": "no production of this title opened near the round-up date (the-cherry-orchard-west-end-2026:-891d, the-cherry-orchard-riverside-studios-off-west-end-2026:-856d)",
-      "candidates": [
-        "the-cherry-orchard-west-end-2026",
-        "the-cherry-orchard-riverside-studios-off-west-end-2026"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Donmar Warehouse) before the 2026-01-01 tracking window"
     },
     {
       "url": "https://theatre.reviews/reviews-roundup/minority-report-lyric-reviews/",
@@ -4593,35 +5230,6 @@
       "outOfScopeReason": "Off-West-End venue (Bush Theatre) before the 2026-01-01 tracking window"
     },
     {
-      "url": "https://theatre.reviews/reviews-roundup/guys-and-dolls-bridge-reviews/",
-      "title": "Guys And Dolls",
-      "date": "2024-04-28",
-      "reason": "no production of this title opened near the round-up date (guys-and-dolls-west-end-2016:3035d)",
-      "candidates": [
-        "guys-and-dolls-west-end-2016"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Bridge Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/hattie-and-james-kiln-reviews/",
-      "title": "The Ballad of Hattie and James",
-      "date": "2024-04-28",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Kiln Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/the-comeuppance-reviews/",
-      "title": "The Comeuppance",
-      "date": "2024-04-17",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida Theatre) before the 2026-01-01 tracking window"
-    },
-    {
       "url": "https://theatre.reviews/reviews-roundup/power-of-sail-reviews/",
       "title": "Power of Sail",
       "date": "2024-04-02",
@@ -4640,35 +5248,6 @@
       "outOfScopeReason": "Off-West-End venue (Hampstead Theatre) before the 2026-01-01 tracking window"
     },
     {
-      "url": "https://theatre.reviews/reviews-roundup/faith-healer-reviews/",
-      "title": "The Faith Healer",
-      "date": "2024-03-23",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Lyric Hammersmith) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/nachtland-reviews/",
-      "title": "Nachtland",
-      "date": "2024-03-05",
-      "reason": "no show with this title",
-      "candidates": [],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Young Vic) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/the-human-body-reviews/",
-      "title": "Keeley Hawes in The Human Body",
-      "date": "2024-02-28",
-      "reason": "no production of this title opened near the round-up date (the-humans-west-end-2027:-1357d)",
-      "candidates": [
-        "the-humans-west-end-2027"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Donmar Warehouse) before the 2026-01-01 tracking window"
-    },
-    {
       "url": "https://theatre.reviews/reviews-roundup/big-life-reviews/",
       "title": "The Big Life",
       "date": "2024-02-27",
@@ -4678,32 +5257,6 @@
       ],
       "outOfScope": true,
       "outOfScopeReason": "Off-West-End venue (Theatre Royal Stratford East) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/king-lear-danny-sapani-reviews/",
-      "title": "Danny Sapani in King Lear",
-      "date": "2024-02-21",
-      "reason": "no production of this title opened near the round-up date (king-lear-2-off-west-end-2026:-1090d, king-lear-west-end-2023:113d, king-lear-west-end-2018:2036d, king-lear-west-end-2014:3681d)",
-      "candidates": [
-        "king-lear-2-off-west-end-2026",
-        "king-lear-west-end-2023",
-        "king-lear-west-end-2018",
-        "king-lear-west-end-2014"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Almeida Theatre) before the 2026-01-01 tracking window"
-    },
-    {
-      "url": "https://theatre.reviews/reviews-roundup/dracula-a-comedy-of-terrors-reviews/",
-      "title": "Dracula, A Comedy of Terrors",
-      "date": "2025-03-23",
-      "venue": "Menier chocolate factory Theatre",
-      "reason": "duplicate: https://theatre.reviews/reviews-roundup/dracula-with-cynthia-erivo-reviews/ is closer to dracula-west-end-2025's opening",
-      "candidates": [
-        "dracula-west-end-2025"
-      ],
-      "outOfScope": true,
-      "outOfScopeReason": "Off-West-End venue (Menier chocolate factory Theatre) before the 2026-01-01 tracking window"
     },
     {
       "url": "https://theatre.reviews/reviews-roundup/the-producers-menier-garrick-reviews/",
@@ -4719,12 +5272,7 @@
     }
   ],
   "orphanArchives": [
-    "how-the-other-half-loves-west-end-2016",
     "krapps-last-tape-godots-todo-list-west-end-2026",
-    "krapps-last-tape-west-end-2010",
-    "long-days-journey-into-night-west-end-2012",
-    "people-places-and-things-west-end-2015",
-    "twelfth-night-off-west-end-2024",
-    "twelfth-night-off-west-end-2026"
+    "the-duchess-of-malfi-west-end-2024"
   ]
 }
