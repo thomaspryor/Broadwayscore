@@ -1702,6 +1702,32 @@ function checkQuality() {
       };
     }),
 
+    // BRO-10023 (reader feedback #1261-#1263): closed shows showing no rating, or one never re-read
+    // after the run ended, although they have a Show Score page of their own.
+    runCheck('Quality: Show Score closed shows', () => {
+      const name = 'Quality: Show Score closed shows';
+      const files = ['shows.json', 'show-score-urls.json', 'audience-buzz.json'].map((f) => path.join(DATA_DIR, f));
+      if (!files.every((f) => fs.existsSync(f))) {
+        return { name, status: 'pass', message: 'Skipped (shows, show-score-urls or audience-buzz not present)' };
+      }
+      const { closedRatingBacklog } = require('./lib/showscore-gap-detector');
+      let backlog;
+      try {
+        backlog = closedRatingBacklog(readJSON(files[0])?.shows, readJSON(files[1])?.shows, readJSON(files[2])?.shows);
+      } catch (parseErr) {
+        return { name, status: 'warn', message: `Could not parse data: ${parseErr.message}`, hint: 'Likely a mid-write file, should clear on the next run' };
+      }
+      const { overdue, missing, stale } = backlog;
+      const summary = `${missing.length} closed show(s) with their own Show Score page and no rating, ${stale.length} with a rating never re-read after closing`;
+      if (!backlog.warn) return { name, status: 'pass', message: `${summary}; ${overdue.length} of them not tried this month (the weekly run takes them in batches)` };
+      return {
+        name,
+        status: 'warn',
+        message: `${summary}; ${overdue.length} not tried this month, more than two weekly batches (${overdue.slice(0, 5).join(', ')}, ...)`,
+        hint: 'The weekly update-show-score run should drain this. Check that its last run printed "Also re-reading", then dispatch update-show-score with shows=<ids>, limit=100, skip_fresh_hours=0.',
+      };
+    }),
+
     // Outlet stub-rate monitor (card #100): when an outlet redesigns its
     // site, its article-extractor.js pattern can silently stop matching —
     // extractArticleTextFromUrl returns 0 chars, the review saves as

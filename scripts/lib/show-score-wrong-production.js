@@ -11,6 +11,7 @@
 const { removeSourceWithTombstone } = require('./reconcile-audience-buzz');
 const { calculateCombinedScore, getDesignation } = require('./audience-weighting');
 const { recordProductionMismatch } = require('./show-score-url-map');
+const { foldDiacritics } = require('./title-match');
 const { normalizeCacheValue } = require('./cache-collision');
 const { checkShowScoreProduction, checkPageProductionWindow, extractPageDates, exemptionFor } = require('./show-score-production-window');
 
@@ -101,6 +102,48 @@ function removeWrongProductionShowScore({ showId, url, urlData, showScoreData, a
   return out;
 }
 
+// A return engagement of the same production shares one Show Score page (Waitress 2016 and 2021).
+const RETURN_ENGAGEMENT_MS = 3 * 365 * 24 * 60 * 60 * 1000;
+const MIN_COPY_RATINGS = 20;
+
+/**
+ * BRO-10023: shows with no Show Score page of their own that display a same-title production's rating
+ * (Cats in London 2026 showed Broadway 2016's 3,442 ratings). Nothing re-reads a show without a page,
+ * so the copy stayed for good. Evidence: the numbers match a sibling that does have its own page. The
+ * sibling is re-read and keeps growing, so the copy may trail it by up to a tenth.
+ * @returns {{showId: string, url: null, reason: string, evidence: string}[]}
+ */
+function findCopiedSiblingRatings({ urlMap, audienceBuzz, showsById }) {
+  const buzz = (audienceBuzz && audienceBuzz.shows) || {};
+  const ratingOf = (id) => buzz[id] && buzz[id].sources && buzz[id].sources.showScore;
+  const titleKey = (t) => foldDiacritics(String(t || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const owners = new Map();
+  for (const s of Object.values(showsById || {})) {
+    const r = ratingOf(s.id);
+    if (!r || !(urlMap || {})[s.id] || !titleKey(s.title)) continue;
+    const k = titleKey(s.title);
+    owners.set(k, [...(owners.get(k) || []), s]);
+  }
+  const start = (s) => Date.parse(s.openingDate || s.previewsStartDate);
+  const returns = (a, b) => {
+    if (a.category !== b.category) return false;
+    const [first, second] = start(a) <= start(b) ? [a, b] : [b, a];
+    return start(second) - Date.parse(first.closingDate) < RETURN_ENGAGEMENT_MS;
+  };
+  const hits = [];
+  for (const s of Object.values(showsById || {})) {
+    const mine = ratingOf(s.id);
+    if (!mine || (urlMap || {})[s.id] || !(mine.reviewCount >= MIN_COPY_RATINGS)) continue;
+    const owner = (owners.get(titleKey(s.title)) || []).find((o) => {
+      const theirs = ratingOf(o.id);
+      return Math.abs(theirs.score - mine.score) <= 2 && mine.reviewCount <= theirs.reviewCount
+        && mine.reviewCount >= 0.9 * theirs.reviewCount && !returns(s, o);
+    });
+    if (owner) hits.push({ showId: s.id, url: null, reason: `shows ${owner.id}'s rating (${mine.score}% from ${mine.reviewCount}) and has no page of its own`, evidence: 'same numbers as sibling' });
+  }
+  return hits;
+}
+
 /**
  * Pure planner: [{showId, url, reason, evidence}] for the sweep's hits plus
  * every recorded mismatch whose show still has something to remove.
@@ -118,7 +161,9 @@ function planWrongProductionPurge({ urlData, showScoreData, audienceBuzz, showsB
       || (audienceBuzz && audienceBuzz.shows && audienceBuzz.shows[showId] && audienceBuzz.shows[showId].sources && audienceBuzz.shows[showId].sources.showScore));
     if (!hasData) continue;
     plan.push({ showId, url: urls[urls.length - 1], reason: 'recorded as another production\'s page', evidence: '_productionMismatch' });
+    seen.add(showId);
   }
+  for (const hit of findCopiedSiblingRatings({ urlMap: urlData && urlData.shows, audienceBuzz, showsById })) if (!seen.has(hit.showId)) plan.push(hit);
   return plan.sort((a, b) => a.showId.localeCompare(b.showId));
 }
 
@@ -163,4 +208,4 @@ function unmapRecordedWrongProduction({ urlData, showScoreData, showsById = {}, 
   return healed;
 }
 
-module.exports = { removeWrongProductionShowScore, findWrongProductionMappings, planWrongProductionPurge, applyWrongProductionPurge, unmapRecordedWrongProduction };
+module.exports = { findCopiedSiblingRatings, removeWrongProductionShowScore, findWrongProductionMappings, planWrongProductionPurge, applyWrongProductionPurge, unmapRecordedWrongProduction };

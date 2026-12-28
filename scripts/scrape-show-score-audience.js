@@ -22,7 +22,7 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
-const { closedBeforeShowScore, pickGapRetries, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
+const { closedBeforeShowScore, pickGapRetries, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, findScorelessClosedShows, findUnsettledClosedRatings, pickClosedRatingRechecks, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
 const { showScoreSearchUrl, isSearchResultsPage, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
@@ -1024,6 +1024,11 @@ async function main() {
       const legacy = findLegacyUnmappedShows(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, urlData._discoveryAttempts || {});
       for (const id of pickLegacyBackfill(legacy)) { legacyBackfillIds.add(id); closedBackfillIds.add(id); }
       if (legacyBackfillIds.size > 0) console.log(`Also checking ${legacyBackfillIds.size} closed show(s) from before Show Score (${legacy.length} unmapped): ${[...legacyBackfillIds].join(', ')}`);
+      // BRO-10023: and closed shows whose rating was last read before the run finished.
+      const unsettled = findUnsettledClosedRatings(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {});
+      const recheck = pickClosedRatingRechecks(unsettled);
+      for (const id of recheck) closedBackfillIds.add(id);
+      if (recheck.length > 0) console.log(`Also re-reading ${recheck.length} closed show(s) whose rating predates the end of the run (${unsettled.length} in all): ${recheck.join(', ')}`);
     }
   }
 
