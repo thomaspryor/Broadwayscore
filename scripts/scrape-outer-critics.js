@@ -6,7 +6,7 @@
  *   node scripts/scrape-outer-critics.js                  # dry run, 2022 to now
  *   node scripts/scrape-outer-critics.js --write          # update data/precursors/outer-critics.json
  *   node scripts/scrape-outer-critics.js --year=2024 --write
- *   node scripts/scrape-outer-critics.js --history --write   # also 2009-2019 (once; stored rows are kept)
+ *   node scripts/scrape-outer-critics.js --min-year=2009 --write   # also the lists from 2009 to 2019
  *
  * Read from Wikipedia until Dec 2026, when it had deleted every year's page and
  * the run logged "MISSING page" and succeeded (BRO-10106). Wikipedia's last category
@@ -17,6 +17,8 @@
 const { hasHelpFlag } = require('./lib/cli-help');
 
 const FIRST_OFFICIAL = 2022;
+/** The refresh job's usual --min-year. Those old lists don't change, so only a request for earlier years reads them. */
+const ROUTINE_MIN_YEAR = 2014;
 const official = (year) => `https://outercritics.org/outer-critics-circle-award-winners-${year - 1}-${year}/`;
 
 const PLAYBILL = 'https://playbill.com/article';
@@ -44,7 +46,7 @@ const SECOND_NAMES = [
   'Outstanding New Score (Broadway or Off-Broadway)',
 ];
 
-const USAGE = 'Usage: node scripts/scrape-outer-critics.js [--write] [--year=YYYY] [--history]\n(--min-year, which the refresh job passes to every collector, has no effect: the site starts in 2022)';
+const USAGE = 'Usage: node scripts/scrape-outer-critics.js [--write] [--year=YYYY] [--min-year=YYYY]\n(reads 2022 to now; --min-year before 2014 adds the lists printed since then)';
 
 async function main() {
   const { fetchHtml } = require('./lib/precursor-category-parser');
@@ -53,9 +55,10 @@ async function main() {
   const { parseOccList, markWinners, toOccEntry } = require('./lib/occ-official');
   const write = process.argv.includes('--write');
   const yearArg = Number((process.argv.find((a) => a.startsWith('--year=')) || '').split('=')[1]);
+  const minYear = Number((process.argv.find((a) => a.startsWith('--min-year=')) || '').split('=')[1]) || ROUTINE_MIN_YEAR;
   const now = new Date();
   const years = yearArg ? [yearArg] : [
-    ...(process.argv.includes('--history') ? Object.keys(HISTORY).map(Number) : []),
+    ...(minYear < ROUTINE_MIN_YEAR ? Object.keys(HISTORY).map(Number).filter((y) => y >= minYear) : []),
     ...yearsThroughNow(FIRST_OFFICIAL),
   ];
 

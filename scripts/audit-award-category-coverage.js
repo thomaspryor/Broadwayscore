@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { fetchHtml } = require('./lib/precursor-category-parser');
+const { madeByCurrentRules } = require('./lib/award-category-canonical');
 const { classifyCategory, KNOWN_UNSCORED_CATEGORIES } = require('./lib/classify-category');
 const {
   BODIES, PAGE_LIST_SCRAPERS, linkedCategories, uncoveredCategories, unscoredCategories, wikipediaPages, missingTitles, staleBodies,
@@ -67,6 +68,9 @@ async function main() {
     }
   }
   problems.push(...staleBodies(newest));
+  if (!madeByCurrentRules(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'awards.json'), 'utf8')))) {
+    problems.push('awards.json was not made by the current rules: run update-precursor-awards.yml');
+  }
   if (problems.length === 0) return console.log('Every award category is collected and scored, or skipped on purpose; every source page exists and every body is up to date.');
   console.log(`${problems.length} award category problem(s):`);
   for (const p of problems) console.log(`  ${p}`);

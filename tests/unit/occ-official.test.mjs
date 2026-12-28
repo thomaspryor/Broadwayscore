@@ -49,3 +49,8 @@ test('italics broken into pieces do not leave the title in the name', () => {
   const lists = parseOccList(page(`<p>OUTSTANDING ACTOR IN A MUSICAL</p><p><b>Jefferson Mays, <i>A Gentleman’s Guide to</i> <i>Love</i> and <i>Murder</i></b></p><p>Neil Harris, <i>Hedwig</i></p>`));
   assert.equal(lists['Outstanding Actor in a Musical'][0].person, 'Jefferson Mays');
 });
+
+test('a performer whose name opens the title keeps their name', () => {
+  const lists = parseOccList(page('<p>OUTSTANDING SOLO PERFORMANCE</p><p><b>Kristina Wong, <i>Kristina Wong, Sweatshop Overlord</i></b></p>'));
+  assert.equal(lists['Outstanding Solo Performance'][0].person, 'Kristina Wong');
+});

@@ -112,7 +112,8 @@ function parseOccList(html, { winnersOnly = false } = {}) {
     person = tidy(person.replace(/\(tie\)/i, '')).replace(/^by /, '');
     // Italics broken into pieces leave the title in the person's half of the line.
     const title = person.indexOf(show.slice(0, 12));
-    if (title >= 0) person = tidy(person.slice(0, title));
+    // (A performer can also open the title: Kristina Wong, Sweatshop Overlord.)
+    if (title > 0 || (title === 0 && person.length >= show.length)) person = tidy(person.slice(0, title));
     list.rows.push({
       show: FULL_TITLES[show] || show,
       ...(person ? { person } : {}),

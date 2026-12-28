@@ -44,7 +44,7 @@ function normalizeTitle(title) {
 }
 const { writeAwardsJsonAtomic } = require('./lib/awards-atomic-write');
 const { validateAwardsObject, validatePrecursorSource } = require('./lib/awards-schema-validator');
-const { canonicalizeAllShows, findSynonymDuplicates, canonicalizeAwardCategory } = require('./lib/award-category-canonical');
+const { canonicalizeAllShows, findSynonymDuplicates, canonicalizeAwardCategory, AWARD_RULES_VERSION } = require('./lib/award-category-canonical');
 const { classifyCategory, KNOWN_UNSCORED_CATEGORIES } = require('./lib/classify-category');
 const {
   winnerIsAlwaysShow, wentToNamesake, londonCandidates, isNewWorkCategory, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, NOT_THE_NAMESAKE, pairedShowIndex, marketFits, reconcileWinnerNames,
@@ -1203,6 +1203,7 @@ function main() {
   // 3) Update _meta
   if (!awards._meta) awards._meta = {};
   awards._meta.lastUpdated = new Date().toISOString();
+  awards._meta.awardRules = AWARD_RULES_VERSION;
   const sources = new Set(awards._meta.sources || []);
   sources.add('Wikipedia (Tony, Drama Desk, Outer Critics Circle, Drama League, NY Drama Critics\' Circle, Pulitzer Drama)');
   awards._meta.sources = [...sources];

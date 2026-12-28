@@ -30,6 +30,15 @@ const CEREMONY_KEYS = [
   'obie', 'lortel', 'oba', 'criticsCircle', 'eveningStandard', 'whatsOnStage', 'olivier',
 ];
 
+/**
+ * Raise when a rule below or in tony-gaps.js changes what awards.json should hold. The
+ * enricher stamps it on the file (_meta.awardRules), and the data gates judge only a file
+ * stamped with it: a landing is tested against data the old rules made (BRO-10106).
+ */
+const AWARD_RULES_VERSION = 2;
+/** Whether awards.json was written by the current rules. */
+const madeByCurrentRules = (awardsJson) => awardsJson?._meta?.awardRules === AWARD_RULES_VERSION;
+
 // ceremonyKey -> [[matcher (RegExp on the raw string), canonicalString], ...]; $1 is the matcher's first group
 // First match wins. Matchers are anchored, case-insensitive.
 // A second name left beside the first scored the award twice: Wicked, The Lion King,
@@ -198,6 +207,8 @@ function findSynonymDuplicates(shows) {
 }
 
 module.exports = {
+  AWARD_RULES_VERSION,
+  madeByCurrentRules,
   CEREMONY_KEYS,
   CANONICAL_RULES,
   canonicalizeAwardCategory,
