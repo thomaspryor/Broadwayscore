@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Daily 04:00 review backfill batch (scripts/backfill-gather-batch.sh).
+
+         Tracked copy of the installed LaunchAgent (BRO-4117).
+
+         Disabled=true: this job was installed but NOT loaded when tracked (2026-12-28), and the key stops
+         the checkout-sync auto-installer (scripts/lib/mac-launchd-installer.js) reviving it on a rebuilt
+         Mac. To turn it on, delete the Disabled key from the installed copy before bootstrap.
+
+         Install:  cp scripts/launchd/com.broadwayscore.backfill-gather.plist ~/Library/LaunchAgents/
+                   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.broadwayscore.backfill-gather.plist
+         Manual run: launchctl kickstart -k gui/$(id -u)/com.broadwayscore.backfill-gather
+         Kill:     launchctl bootout gui/$(id -u)/com.broadwayscore.backfill-gather -->
+    <key>Disabled</key>
+    <true/>
+    <key>Label</key>
+    <string>com.broadwayscore.backfill-gather</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/tompryor/Broadwayscore/scripts/backfill-gather-batch.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>4</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/tmp/backfill-gather.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/backfill-gather.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+    </dict>
+</dict>
+</plist>

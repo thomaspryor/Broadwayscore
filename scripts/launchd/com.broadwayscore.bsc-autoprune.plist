@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Every 5 min: closes finished cmux dispatch tabs (scripts/bsc-prune.js).
+
+         Tracked copy of the installed LaunchAgent (BRO-4117).
+
+         CMUX_SOCKET_PASSWORD is deliberately absent (public repo): scripts/lib/cmux-socket-auth.js
+         reads it from ~/.config/cmux/cmux.json at runtime.
+
+         Install:  cp scripts/launchd/com.broadwayscore.bsc-autoprune.plist ~/Library/LaunchAgents/
+                   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.broadwayscore.bsc-autoprune.plist
+         Manual run: launchctl kickstart -k gui/$(id -u)/com.broadwayscore.bsc-autoprune
+         Kill:     launchctl bootout gui/$(id -u)/com.broadwayscore.bsc-autoprune -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+	</dict>
+	<key>Label</key>
+	<string>com.broadwayscore.bsc-autoprune</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/node</string>
+		<string>/Users/tompryor/Broadwayscore/scripts/bsc-prune.js</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>/Users/tompryor/Library/Logs/bsc-autoprune.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/tompryor/Library/Logs/bsc-autoprune.log</string>
+	<key>StartInterval</key>
+	<integer>300</integer>
+	<key>WorkingDirectory</key>
+	<string>/Users/tompryor/Broadwayscore</string>
+</dict>
+</plist>

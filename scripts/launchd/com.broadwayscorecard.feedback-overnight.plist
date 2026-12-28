@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Nightly 02:15 TestFlight feedback autopilot (BroadwayScorecard-app repo).
+
+         Tracked copy of the installed LaunchAgent (BRO-4117).
+
+         Install:  cp scripts/launchd/com.broadwayscorecard.feedback-overnight.plist ~/Library/LaunchAgents/
+                   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.broadwayscorecard.feedback-overnight.plist
+         Manual run: launchctl kickstart -k gui/$(id -u)/com.broadwayscorecard.feedback-overnight
+         Kill:     launchctl bootout gui/$(id -u)/com.broadwayscorecard.feedback-overnight -->
+    <!-- Overnight TestFlight beta-feedback autopilot (owner request 2026-08-04).
+         Nightly at 02:15 local time: pulls new TestFlight feedback, hands the
+         owner's own unactioned items to a headless Claude Code run, gates the
+         result, merges it, and ships a free OTA update. Third-party feedback is
+         never auto-processed — it stops at needs-approval and is listed in the
+         morning report for the owner to approve.
+
+         Deliberately carries NO secrets. The wrapper sources them from
+         ~/.claude/broadwayscore-feedback/env (mode 600); a LaunchAgent plist is
+         world-readable, so a token here is readable by every process on the Mac.
+
+         Morning report: ~/Documents/claude-outputs/beta-feedback-overnight-*.md
+         Disable:  touch ~/.claude/broadwayscore-feedback/DISABLED
+         Manual:   launchctl kickstart -k gui/$(id -u)/com.broadwayscorecard.feedback-overnight
+         Unload:   launchctl bootout gui/$(id -u)/com.broadwayscorecard.feedback-overnight -->
+    <key>Label</key>
+    <string>com.broadwayscorecard.feedback-overnight</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/tompryor/BroadwayScorecard-app/scripts/feedback/overnight-launchd.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>2</integer>
+        <key>Minute</key>
+        <integer>15</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/tmp/feedback-overnight.out</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/feedback-overnight.err</string>
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>

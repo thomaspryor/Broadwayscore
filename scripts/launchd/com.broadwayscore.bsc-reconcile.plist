@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Every 5 min: reconciles dispatched tasks with live sessions (scripts/bsc-reconcile.js).
+
+         Tracked copy of the installed LaunchAgent (BRO-4117).
+
+         CLAUDE_CODE_OAUTH_TOKEN is deliberately absent (public repo): ~/.claude/bin/with-claude-token.sh
+         reads it from ~/.claude/secrets/claude-oauth-token (chmod 600) at runtime.
+
+         CMUX_SOCKET_PASSWORD is deliberately absent (public repo): scripts/lib/cmux-socket-auth.js
+         reads it from ~/.config/cmux/cmux.json at runtime.
+
+         Install:  cp scripts/launchd/com.broadwayscore.bsc-reconcile.plist ~/Library/LaunchAgents/
+                   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.broadwayscore.bsc-reconcile.plist
+         Manual run: launchctl kickstart -k gui/$(id -u)/com.broadwayscore.bsc-reconcile
+         Kill:     launchctl bootout gui/$(id -u)/com.broadwayscore.bsc-reconcile -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>BSC_RECONCILE_RETRY</key>
+		<string>1</string>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+	</dict>
+	<key>Label</key>
+	<string>com.broadwayscore.bsc-reconcile</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/tompryor/.claude/bin/with-claude-token.sh</string>
+		<string>/opt/homebrew/bin/node</string>
+		<string>/Users/tompryor/Broadwayscore/scripts/bsc-reconcile.js</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>/Users/tompryor/Library/Logs/bsc-reconcile.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/tompryor/Library/Logs/bsc-reconcile.log</string>
+	<key>StartInterval</key>
+	<integer>300</integer>
+	<key>WorkingDirectory</key>
+	<string>/Users/tompryor/Broadwayscore</string>
+</dict>
+</plist>

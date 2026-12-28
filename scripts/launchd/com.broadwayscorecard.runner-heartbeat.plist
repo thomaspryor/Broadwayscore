@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Every 10 min: dispatches the app repo's mac-runner-heartbeat workflow via gh.
+
+         Tracked copy of the installed LaunchAgent (BRO-4117).
+
+         Install:  cp scripts/launchd/com.broadwayscorecard.runner-heartbeat.plist ~/Library/LaunchAgents/
+                   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.broadwayscorecard.runner-heartbeat.plist
+         Manual run: launchctl kickstart -k gui/$(id -u)/com.broadwayscorecard.runner-heartbeat
+         Kill:     launchctl bootout gui/$(id -u)/com.broadwayscorecard.runner-heartbeat -->
+  <key>Label</key><string>com.broadwayscorecard.runner-heartbeat</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/gh</string><string>api</string><string>-X</string><string>POST</string>
+    <string>repos/thomaspryor/BroadwayScorecard-app/actions/workflows/mac-runner-heartbeat.yml/dispatches</string>
+    <string>-f</string><string>ref=main</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>/Users/tompryor</string>
+  </dict>
+  <key>StartInterval</key><integer>600</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/Users/tompryor/Library/Logs/bsc-runner-heartbeat.log</string>
+  <key>StandardErrorPath</key><string>/Users/tompryor/Library/Logs/bsc-runner-heartbeat.log</string>
+</dict>
+</plist>

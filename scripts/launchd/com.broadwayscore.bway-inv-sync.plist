@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Fridays 08:00: weekly sync in the separate ~/brownstone-model repo.
+
+         Tracked copy of the installed LaunchAgent (BRO-4117).
+
+         CLAUDE_CODE_OAUTH_TOKEN is deliberately absent (public repo): ~/.claude/bin/with-claude-token.sh
+         reads it from ~/.claude/secrets/claude-oauth-token (chmod 600) at runtime.
+
+         Install:  cp scripts/launchd/com.broadwayscore.bway-inv-sync.plist ~/Library/LaunchAgents/
+                   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.broadwayscore.bway-inv-sync.plist
+         Manual run: launchctl kickstart -k gui/$(id -u)/com.broadwayscore.bway-inv-sync
+         Kill:     launchctl bootout gui/$(id -u)/com.broadwayscore.bway-inv-sync -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/Users/tompryor/.local/bin</string>
+	</dict>
+	<key>Label</key>
+	<string>com.broadwayscore.bway-inv-sync</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/tompryor/.claude/bin/with-claude-token.sh</string>
+		<string>/bin/bash</string>
+		<string>/Users/tompryor/brownstone-model/broadway/sync/weekly-sync-launch.sh</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>/tmp/bway-inv-sync-launchd.log</string>
+	<key>StandardOutPath</key>
+	<string>/tmp/bway-inv-sync-launchd.log</string>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>8</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+		<key>Weekday</key>
+		<integer>5</integer>
+	</dict>
+</dict>
+</plist>
