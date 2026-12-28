@@ -312,6 +312,10 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
     }
   }
   if (!diff.trim()) return true;
+  // BRO-10105: in a blobless checkout `apply` needs main's copy of these files, and a failed lazy fetch there would read
+  // as "not on main". Diffing them first fetches the blobs and throws if they cannot be read.
+  const touched = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', `${main}...${holdRef}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }).split('\0').filter(Boolean);
+  execFileSync('git', ['--literal-pathspecs', 'diff', '--binary', '--no-ext-diff', main, holdRef, '--', ...touched], { cwd, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'ignore', 'pipe'] });
   const os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'va-onmain-'));
   const env = { ...process.env, GIT_INDEX_FILE: path.join(dir, 'index') };
@@ -327,10 +331,11 @@ function changeOnMain(holdRef, cwd, main = 'origin/main', { allowNoBase = false 
  * on `main` since `sinceSec` names the card and changes exactly the lines the hold changes (same signature, -U0).
  * Used only to close an owner question; never to delete a hold. Throws on a git error (callers fail closed).
  */
-// BRO-8849: how far back a shallow (CI) checkout of main is deepened for a Void. Main takes ~1,700 commits a day and
-// the whole job (checkout included, ~2.5 min) has 5 minutes: runs 47736269714 (6 days) and 47743407396 (30 hours) were both cancelled mid-fetch. Older than the cap, a commit is
-// simply not visible, so a Void that needs it is refused (fails closed), never wrongly accepted.
-const SHALLOW_WINDOW_MAX_SEC = 16 * 3600;
+// BRO-8849: how far back a shallow (CI) checkout of main is deepened for a Void: 6 hours before the ask, because
+// `request` rebases onto current main just before it asks. BRO-10105: the deepen is blobless now, so the 16-hour cap a
+// full fetch needed is gone; it cut the hold's branch point out of a next-day Void (BRO-9241, BRO-9949). Asks older than
+// 2 days never deepen (GitHub answers, void-stale-hold.js), so 54 hours covers every ask that does.
+const SHALLOW_WINDOW_MAX_SEC = 54 * 3600;
 function shallowWindowStart(sinceSec, nowSec = Math.floor(Date.now() / 1000)) {
   return Math.max(sinceSec - 6 * 3600, nowSec - SHALLOW_WINDOW_MAX_SEC);
 }
@@ -361,13 +366,16 @@ function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main',
   // The revert may not name the card (a hand edit of the message), so its commits come from their own log call.
   const revLog = git(['log', main, `--since=@${Math.max(1, Math.floor(Number(sinceSec)) || 1)}`, '--grep=This reverts commit', '--format=%B%x1e'], { cwd });
   const reverted = [...revLog.matchAll(/This reverts commit ([0-9a-f]{7,40})/gi)].map((m) => m[1].toLowerCase());
+  let unread = null;
   for (const { sha, msg } of recs) {
     if (!named.test(msg)) continue;
     if (/^revert\b/i.test(msg) || reverted.some((r) => sha.toLowerCase().startsWith(r))) continue;
     let sig = null;
-    try { sig = changeSignature(`${sha}~1`, sha, cwd); } catch { continue; }
+    try { sig = changeSignature(`${sha}~1`, sha, cwd); } catch (e) { unread = e; continue; }
     if (sig && sig === want) return true;
   }
+  // A candidate that could not be read is not a "no" (callers fail closed either way, with a different message).
+  if (unread) throw unread;
   return false;
 }
 

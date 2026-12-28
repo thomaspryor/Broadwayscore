@@ -41,7 +41,8 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # BRO-10105: checkout takes up to 2.5 min, and a timed-out fetch (110 s) still has the GitHub fallback to run.
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
