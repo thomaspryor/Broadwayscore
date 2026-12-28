@@ -95,12 +95,13 @@ function loadTracking() {
 }
 
 /**
- * Save dedup tracking data (keep last 500 IDs)
+ * Save dedup tracking data. The cap must outlast the 7-day fetch window even in a
+ * flood, or an evicted message is processed twice.
  */
 function saveTracking(data) {
   data.lastChecked = new Date().toISOString();
-  if (data.processedIds.length > 500) {
-    data.processedIds = data.processedIds.slice(-500);
+  if (data.processedIds.length > 5000) {
+    data.processedIds = data.processedIds.slice(-5000);
   }
   fs.mkdirSync(path.dirname(TRACKING_FILE), { recursive: true });
   fs.writeFileSync(TRACKING_FILE, JSON.stringify(data, null, 2) + '\n');
