@@ -301,7 +301,7 @@ function buildAlertOpts(items, nowIso = new Date().toISOString()) {
     conditionKey: `${FACTS_KEY_PREFIX}${crypto.createHash('sha1').update(key).digest('hex').slice(0, 16)}`,
     title: `Review ${rows.length} Broadway business fact${rows.length > 1 ? 's' : ''} from theater newsletters`,
     description: `The weekly newsletter reader found facts in public newsletter issues that data/commercial.json does not have yet or disagrees with. Nothing was written to commercial data.\n${lines.join('\n')}\nDetected ${nowIso}.`,
-    hint: 'Open each issue URL and confirm the fact is about a Broadway production. If it holds, add the figure and the issue URL as a citation to data/commercial.json by hand (recouped: true needs explicit text); a closing date belongs on the show in data/shows.json. The check passes once every fact is on file. If the newsletter is wrong, close the condition with: ALERT_LEDGER_PATH=data/audit/alert-ledger.json node scripts/lib/resolve-open-conditions.js "<the condition key on this card>" "<why it is wrong>"',
+    hint: 'Open each issue URL and confirm the fact is about a Broadway production. If it holds, add the figure and the issue URL as a citation to data/commercial.json by hand (recouped: true needs explicit text); a closing date belongs on the show in data/shows.json. The check passes once every value is on file: a citation alone counts only for profit and investorReturn, which have no field of their own. If the newsletter is wrong, close the condition with: ALERT_LEDGER_PATH=data/audit/alert-ledger.json node scripts/lib/resolve-open-conditions.js "<the condition key on this card>" "<why it is wrong>"',
     disposition: 'auto',
     severity: 'warning',
   };
@@ -337,6 +337,9 @@ const LEGACY_CONDITION_FACTS = {
   ],
 };
 
+// Fields commercial.json has no place for: the issue URL in the show's sources is the only possible record.
+const CITATION_ONLY_FIELDS = new Set(['profit', 'investorReturn']);
+
 /**
  * Facts of one ledger condition that the site's data still lacks or contradicts, or null when the
  * condition's facts are unknown (never treated as "all known").
@@ -347,9 +350,15 @@ function outstandingFacts(conditionKey, entry, { shows, commercialShows }) {
   if (!facts) return null;
   return facts.filter((f) => {
     // The slug was matched when the fact was found; a later same-title production must not take over.
-    const pinned = f.slug ? (shows || []).filter((s) => s && s.slug === f.slug) : [];
-    const match = pinned.length ? matchShow(pinned[0].title, pinned, commercialShows) : matchShow(f.show, shows, commercialShows);
-    return diffFact(f, match && match.record, match && match.show).status !== 'known';
+    // A slug that no longer exists stays outstanding.
+    const pinned = f.slug ? (shows || []).filter((s) => s && s.slug === f.slug) : null;
+    if (pinned && !pinned.length) return true;
+    const match = pinned ? matchShow(pinned[0].title, pinned, commercialShows) : matchShow(f.show, shows, commercialShows);
+    // diffFact calls every fact from an already-cited issue known. One citation must not settle the
+    // issue's other facts here, so the value itself has to be on file wherever it can be stored.
+    let record = match && match.record;
+    if (record && !CITATION_ONLY_FIELDS.has(f.field)) record = { ...record, sources: [] };
+    return diffFact(f, record, match && match.show).status !== 'known';
   });
 }
 

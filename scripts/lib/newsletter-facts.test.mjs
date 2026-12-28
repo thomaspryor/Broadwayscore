@@ -579,3 +579,60 @@ test('check-alert-condition-absent answers a facts condition from the data, and 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('outstandingFacts: a citation settles only the fields commercial.json cannot hold', () => {
+  const shows = [{ slug: 'hamilton', title: 'Hamilton' }];
+  const left = (field, value, record) => nf.outstandingFacts('k', { facts: [{ show: 'Hamilton', slug: 'hamilton', field, value, issueUrl: URL1 }] },
+    { shows, commercialShows: { hamilton: { sources: [{ url: URL1 }], ...record } } }).length;
+  for (const [field, value] of [['capitalization', 15000000], ['weeklyCost', 640000], ['recouped', 'recouped'], ['closing', '2027-06-13']]) {
+    assert.equal(left(field, value), 1, `${field}: cited but the value is not on file`);
+  }
+  assert.equal(left('capitalization', 15000000, { capitalization: 15000000 }), 0);
+  assert.equal(left('recouped', 'recouped', { recouped: true }), 0);
+  assert.equal(left('profit', 1000000), 0);
+  assert.equal(left('investorReturn', null), 0);
+  assert.equal(left('profit', 1000000, { sources: [] }), 1);
+});
+
+test('outstandingFacts: a stored slug with no matching show stays outstanding, never a title match', () => {
+  const entry = { facts: [{ show: 'Chess', slug: 'chess-gone', field: 'closing', value: null, issueUrl: URL1 }] };
+  const data = { shows: [{ slug: 'chess-1988', title: 'Chess', closingDate: '1988-06-25' }], commercialShows: {} };
+  assert.equal(nf.outstandingFacts('k', entry, data).length, 1);
+  assert.equal(nf.outstandingFacts('k', { facts: [{ ...entry.facts[0], slug: null }] }, data).length, 0, 'a fact stored without a slug still matches by title');
+});
+
+test('live CLI stores the routed facts on the ledger row, so a later run can resolve it', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nf-cli-facts-'));
+  try {
+    const { shows } = JSON.parse(fs.readFileSync('data/shows.json', 'utf8'));
+    const titles = shows.map((s) => nf.normalizeTitle(s.title));
+    const show = shows.find((s, i) => s.slug && s.closingDate && titles[i] && titles.indexOf(titles[i]) === titles.lastIndexOf(titles[i]));
+    const fact = { show: show.title, field: 'closing', value: 'Closing January 1, 1899', broadway: true, explicit: true };
+    const ledgerPath = path.join(dir, 'ledger.json');
+    fs.writeFileSync(ledgerPath, JSON.stringify({ conditions: {} }));
+    fs.writeFileSync(path.join(dir, 'messages.json'), JSON.stringify([msg({ date: new Date().toISOString() })]));
+    // Network and alert transport are replaced in the child; the reader and the ledger code are real.
+    const preload = path.join(dir, 'stub.cjs');
+    fs.writeFileSync(preload, `
+      const fs = require('fs');
+      const src = require(${JSON.stringify(require.resolve('./newsletter-sources.js'))});
+      src.resolveBwayLink = async () => ({ ok: true, url: ${JSON.stringify(SRC)} });
+      src.fetchPublicText = async () => ({ ok: true, body: ${JSON.stringify(`<article>${LONG}</article>`)} });
+      global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: ${JSON.stringify(JSON.stringify({ facts: [fact] }))} }] }) });
+      const router = require(${JSON.stringify(require.resolve('./owner-alert-router'))});
+      router.routeAlert = async (o) => {
+        fs.writeFileSync(process.env.ALERT_LEDGER_PATH, JSON.stringify({ conditions: { [o.conditionKey]: { status: 'open', title: o.title, lastSeen: new Date().toISOString() } } }));
+        return { action: 'auto', dispatchOk: true };
+      };`);
+    const r = spawnSync(process.execPath, ['--require', preload, 'scripts/read-theater-newsletters.js', '--source=broadway-briefing',
+      `--state=${path.join(dir, 'state.json')}`, `--from-file=${path.join(dir, 'messages.json')}`],
+    { encoding: 'utf8', env: { ...process.env, ALERT_LEDGER_PATH: ledgerPath, ANTHROPIC_API_KEY: 'test' } });
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    const rows = Object.values(JSON.parse(fs.readFileSync(ledgerPath, 'utf8')).conditions);
+    assert.equal(rows.length, 1, r.stdout);
+    assert.equal(rows[0].status, 'open');
+    assert.deepEqual(rows[0].facts, [{ show: show.title, slug: show.slug, field: 'closing', value: '1899-01-01', issueUrl: SRC }]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
