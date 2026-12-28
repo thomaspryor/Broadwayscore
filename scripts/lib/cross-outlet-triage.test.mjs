@@ -133,6 +133,11 @@ test('BRO-9811: a roundup page excluded from scoring is not an attribution suspe
         { cwd: root, encoding: 'utf8' });
       assert.deepEqual(JSON.parse(run.stdout).suspects.map((s) => s.file), ['unproven-2017/artsfuse--iris-fanger.json'], run.stderr);
       assert.equal(run.status, 1);
+      // BRO-9811: one live review of another show at the same outlet vouches for a file that is not published yet.
+      write('data/reviews.json', { reviews: [{ showId: 'x', outletId: 'edge-boston', criticName: 'Iris Fanger' }, { showId: 'y', outletId: 'artsfuse', criticName: 'Iris Fanger' }] });
+      const vouched = spawnSync(process.execPath, [fileURLToPath(new URL('../audit-cross-outlet-attributions.js', import.meta.url)), '--json'],
+        { cwd: root, encoding: 'utf8' });
+      assert.equal(JSON.parse(vouched.stdout).count, 0, vouched.stderr);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
@@ -149,6 +154,8 @@ test('BRO-9811: a review waiting for a score is vouched for by the critic\'s one
   // The one row IS the judged file: no evidence (Carmen, parterre-box--david-salazar).
   assert.equal(writes([row('these-paper-bullets', 'nytg')], 'these-paper-bullets'), false);
   assert.equal(writes([row('these-paper-bullets', 'nytg'), row('smart-people', 'nytg')], 'these-paper-bullets'), true);
+  // Two rows for the judged show (an outlet alias not yet folded) are still only that show.
+  assert.equal(writes([row('these-paper-bullets', 'nytg'), row('these-paper-bullets', 'new-york-theatre-guide')], 'these-paper-bullets'), false);
   // Reviews at another outlet, or by another critic, prove nothing.
   assert.equal(writes([row('smart-people', 'diandra-reviews-it-all'), row('smart-people', 'nytg', 'Someone Else')], 'these-paper-bullets'), false);
 });

@@ -173,7 +173,7 @@ function setAsidePageConfirmsByline(d, registryDoc) {
 /**
  * "Does this critic write for this outlet anyway?", from the published reviews.
  *
- * The rule is one published review BESIDES the file being judged. It used to be written as "more than one row in
+ * The rule is one published review of ANOTHER show. It used to be written as "more than one row in
  * reviews.json", which assumes the judged file is one of the rows. A review waiting for a score is not in reviews.json,
  * so its critic's one other review there was mistaken for the file itself and the pairing was reported (BRO-9811:
  * these-paper-bullets-off-broadway-2015 nytg--diandra-rivera, whose Smart People review for the same outlet is live).
@@ -186,12 +186,12 @@ function buildRepeatAppearances(reviews, canonOutlet) {
   const showsOf = new Map();
   for (const r of reviews) {
     const key = `${canonOutlet(r.outletId)}||${r.criticName}`;
-    if (!showsOf.has(key)) showsOf.set(key, []);
-    showsOf.get(key).push(r.showId);
+    if (!showsOf.has(key)) showsOf.set(key, new Set());
+    showsOf.get(key).add(r.showId);
   }
   return (canonId, criticName, showId) => {
-    const shows = showsOf.get(`${canonId}||${criticName}`) || [];
-    return shows.length > 1 || (shows.length === 1 && shows[0] !== showId);
+    const shows = showsOf.get(`${canonId}||${criticName}`);
+    return !!shows && (shows.size > 1 || !shows.has(showId));
   };
 }
 

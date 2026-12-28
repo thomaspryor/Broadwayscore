@@ -23,6 +23,7 @@ const { isExclusionFlagged } = require('./merge-review-fields');
 const { criticIsCompatibleMergeTarget, storedCriticConflicts } = require('./review-normalization');
 const { hasProductionHeaderBleed } = require('./tr-pdf-parse');
 const { markRescoreNeeded } = require('./rescore-flagging');
+const { urlDeadActive } = require('./review-url-dead');
 
 const SHINGLE_WORDS = 16;
 const MIN_SHARED_WINDOWS = 3;
@@ -309,6 +310,7 @@ function urlCarryPreconditions(dropped) {
   if (isExclusionFlagged(dropped.data)) return 'dropped-exclusion-flagged';
   if (!dropped.urlOwnedByOutlet) return 'url-not-outlet-domain';
   if (dropped.urlAlreadyKept) return 'url-already-kept';
+  if (urlDeadActive(dropped.data)) return 'url-dead'; // BRO-10115: a page marked gone is not a link to hand on
   return null;
 }
 
