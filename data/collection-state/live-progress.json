@@ -1,19 +1,130 @@
 {
-  "updatedAt": "2026-12-28T02:10:44.691Z",
-  "processed": 3,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-28T02:17:34.241Z",
+  "processed": 1849,
+  "failed": 801,
+  "successRate": "69.8%",
   "tierBreakdown": {
-    "playwright": 2,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 1342,
+    "amp": 16,
+    "browserbase": 50,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 98,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 149,
+    "archiveToday": 373,
+    "archive": 86
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 10,
+  "recentActivity": [
+    {
+      "t": "2026-12-28T01:42:36.211Z",
+      "event": "bb-session",
+      "session": "f826d2d6",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9d06e0d6163df933a05757c0"
+    },
+    {
+      "t": "2026-12-28T01:42:36.343Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:43:36.014Z",
+      "event": "bb-session",
+      "session": "c26bfb8e",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=boy%2"
+    },
+    {
+      "t": "2026-12-28T01:43:36.129Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:44:51.408Z",
+      "event": "bb-session",
+      "session": "71ef704f",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=DINNE"
+    },
+    {
+      "t": "2026-12-28T01:44:51.535Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:45:41.089Z",
+      "event": "bb-session",
+      "session": "01b96109",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9d0ce1dd133af930a35757c0"
+    },
+    {
+      "t": "2026-12-28T01:45:41.205Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:46:56.364Z",
+      "event": "bb-session",
+      "session": "bd85793e",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c00e0d91f39f932a35756c0"
+    },
+    {
+      "t": "2026-12-28T01:46:56.486Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:48:26.471Z",
+      "event": "bb-session",
+      "session": "58cea976",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=FLOWE"
+    },
+    {
+      "t": "2026-12-28T01:48:26.586Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:49:33.227Z",
+      "event": "bb-session",
+      "session": "91cc2fc0",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?pagewanted=print&res=9C0DEED"
+    },
+    {
+      "t": "2026-12-28T01:49:33.344Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:50:35.119Z",
+      "event": "bb-session",
+      "session": "f11ed862",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431562&html_title="
+    },
+    {
+      "t": "2026-12-28T01:50:35.234Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:52:48.718Z",
+      "event": "bb-session",
+      "session": "c5b2ee8f",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=ENCHA"
+    },
+    {
+      "t": "2026-12-28T01:52:48.843Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-28T01:54:33.136Z",
+      "event": "bb-session",
+      "session": "d1cec417",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=LOOK%"
+    },
+    {
+      "t": "2026-12-28T01:54:33.269Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
