@@ -12,7 +12,8 @@ const { isAggregatorPageUrl } = require('../../scripts/lib/review-slot-guards.js
 const AP = 'https://www.google.com/hostednews/ap/article/ALeqM5gRuqi4htnnCPD0wgmC3WFDiiuxOAD9ESHPUO0';
 
 test('a wire article hosted by Google is a review source, not a blocked page', () => {
-  for (const url of [AP, `${AP}?docId=D9IR4UN80`, 'http://www.google.com/hostednews/canadianpress/article/ALeqM5x']) {
+  for (const url of [AP, `${AP}?docId=D9IR4UN80`, 'http://www.google.com/hostednews/canadianpress/article/ALeqM5x',
+    'https://www.google.com/hostednews/afp/article/ALeqM5y', 'https://www.google.com/hostednews/ukpress/article/ALeqM5z']) {
     assert.equal(isBlockedReviewUrl(url), false, url);
     assert.equal(isAggregatorPageUrl(url), false, url);
   }
