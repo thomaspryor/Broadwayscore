@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:30:34.691Z",
+  "generatedAt": "2026-12-28T11:50:50.097Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -21,6 +21,10 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
+      "outletId": "bachtrack",
+      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
+    },
+    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -37,7 +41,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1194,
+  "itemsScanned": 1182,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
