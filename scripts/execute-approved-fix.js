@@ -610,6 +610,8 @@ async function main() {
     console.log(`\nExecuting: ${action.type} — ${action.description || action.field || action.script || action.operation}`);
 
     let result;
+    // BRO-9829: the lost-reviews alarm reads this to tell a clean-up from a loss.
+    const reviewUrl = require('./lib/planned-review-removals').reviewUrlBefore(path.join(ROOT, 'data/review-texts'), action);
     if (action.type !== 'drop-orphan-key') _idSets = null;
     switch (action.type) {
       case 'data-edit':
@@ -670,7 +672,7 @@ async function main() {
         result = { ok: false, reason: `Unknown action type: ${action.type}` };
     }
 
-    results.push({ action: action.type, ...result });
+    results.push({ action: action.type, ...result, ...(reviewUrl ? { reviewUrl } : {}) });
     if (result.ok) {
       // An edit another fix already made is not this plan's fix: it must not
       // email or thank the reader a second time (BRO-6489).

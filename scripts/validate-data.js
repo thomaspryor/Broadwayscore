@@ -36,7 +36,8 @@ const { auditDuplicateImages } = require('./lib/duplicate-images');
 const { loadImageSources } = require('./lib/image-sources-store');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { hasStoredStaleUpcomingTag, stripUpcomingTag } = require('./lib/opening-night-completeness');
-const { movedToSiblingRuns, reviewKeysByShow } = require('./lib/baseline-review-drops');
+const { accountedReviews, reviewKeysByShow } = require('./lib/baseline-review-drops');
+const { loadPlannedRemovals } = require('./lib/planned-review-removals');
 const { loadRetiredIdsSafe, checkRetiredIds } = require('./lib/validate-retired-ids');
 const { checkIdYearDrift, checkIngestionYearStamps } = require('./lib/id-year-drift');
 const { findPlaceholderCastRoles } = require('./lib/cast-role');
@@ -2533,11 +2534,11 @@ function validateReviewsJson() {
       currentPerShow[sid] = (currentPerShow[sid] || 0) + 1;
     }
     const bigDrops = [];
-    // BRO-9829: reviews refiled to another run of the same title are not lost.
-    const moved = movedToSiblingRuns(shows, reviews, baseline);
+    // BRO-9829: reviews refiled to another run, or taken off by an approved fix plan, are not lost.
+    const accounted = accountedReviews(shows, reviews, baseline, loadPlannedRemovals(baseline.updatedAt));
     for (const [showId, prevCount] of Object.entries(baseline.perShowReviews)) {
       const currCount = currentPerShow[showId] || 0;
-      const remaining = prevCount - (moved.get(showId) || 0);
+      const remaining = prevCount - (accounted.get(showId) || 0);
       if (remaining >= 3 && currCount < remaining * 0.5) {
         bigDrops.push({ showId, prev: prevCount, curr: currCount, pct: Math.round((1 - currCount / prevCount) * 100) });
       }

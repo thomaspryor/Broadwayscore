@@ -17,21 +17,18 @@
  * key per review, so this follows the review itself: a sibling's own notices excuse nothing (counts alone
  * would let a revival's opening night hide a wiped page). Cost, measured 2026-12-27: 11 of 7,416 shows share so
  * many reviews with another run that a full wipe would not fire; those reviews still show on the other run.
+ * A review an approved fix plan hid, deleted or moved is not lost either, review by review
+ * (planned-review-removals.js): both shows the 2026-12-28 alarm named had been cleaned up the day before.
  * Shows no longer in shows.json (renamed, retired) are the row's show count to judge, not this one's.
  */
-const crypto = require('crypto');
 const { normalizeTitle } = require('./title-normalization');
+const { reviewKey, KEY_LEN } = require('./review-key');
 
 const MIN_LOST = 5;
 const MAX_KEPT = 0.5;
 const MIN_WIPED = 3; // a show left with none: its score is gone from the page
 const MIN_LOST_ANY = 20; // a big show can lose this many and still keep most
 const MAX_TOTAL_LOSS = 0.0025; // 145 reviews at 58,000
-
-const KEY_LEN = 4; // base64 characters: 24 bits, only ever compared between runs of one production
-
-/** One review's identity wherever it is filed: its address. */
-const reviewKey = (url) => crypto.createHash('sha256').update(String(url).trim().toLowerCase()).digest('base64').slice(0, KEY_LEN);
 
 /**
  * PURE. Every show's review keys run together, for the baseline file. A review with no address gets none, so
@@ -70,28 +67,34 @@ function otherRuns(shows) {
 }
 
 /**
- * PURE. How many of each show's baseline reviews left it and are on another run of the same production now,
- * whether they arrived there since or were already there.
+ * PURE. How many of each show's baseline reviews left it and are accounted for: on another run of the same
+ * production now, whether they arrived there since or were already there; or taken off by a fix plan. A review a
+ * plan moved counts only while the page it went to shows it, or a plan hid it there too.
  * @param {Array<{id?:string, title?:string, priorRuns?:Array<{id?:string}>, transferOf?:string, transferredTo?:string}>} shows
  * @param {Array<{showId?:string}>} reviews
  * @param {{perShowReviewKeys?:Object<string,string>}} baseline without keys nothing is excused
- * @returns {Map<string,number>} show id to reviews still shown on another run (absent = none)
+ * @param {{hidden: Map<string,Set<string>>, moved: Map<string,Set<string>>}} [planned] from planned-review-removals.js
+ * @returns {Map<string,number>} show id to accounted reviews (absent = none)
  */
-function movedToSiblingRuns(shows, reviews, baseline) {
-  const moved = new Map();
+function accountedReviews(shows, reviews, baseline, planned = { hidden: new Map(), moved: new Map() }) {
+  const accounted = new Map();
   const before = baseline && baseline.perShowReviewKeys;
-  if (!before) return moved;
+  if (!before) return accounted;
   const now = reviewKeysByShow(reviews);
   const here = new Map();
   for (const s of shows) if (s && s.id) here.set(s.id, new Set(splitKeys(now[s.id])));
   const others = otherRuns(shows);
+  const earlier = new Map(shows.map((s) => [s && s.id, (s && Array.isArray(s.priorRuns) ? s.priorRuns : []).map((p) => p && p.id).filter(Boolean)]));
   for (const [id, keys] of here) {
     const siblings = [...(others.get(id) || [])].filter((o) => here.has(o));
-    if (!siblings.length) continue;
-    const n = new Set(splitKeys(before[id]).filter((k) => !keys.has(k) && siblings.some((o) => here.get(o).has(k)))).size;
-    if (n) moved.set(id, n);
+    // A returning show also lists its earlier run's reviews, whose files stay with that run (prior-run-sibling.js).
+    const filedUnder = [id, ...(earlier.get(id) || [])];
+    const onPurpose = (k) => filedUnder.some((f) => planned.hidden.has(`${f}|${k}`)
+      || [...(planned.moved.get(`${f}|${k}`) || [])].some((to) => (here.has(to) && here.get(to).has(k)) || planned.hidden.has(`${to}|${k}`)));
+    const n = new Set(splitKeys(before[id]).filter((k) => !keys.has(k) && (siblings.some((o) => here.get(o).has(k)) || onPurpose(k)))).size;
+    if (n) accounted.set(id, n);
   }
-  return moved;
+  return accounted;
 }
 
 /**
@@ -99,9 +102,10 @@ function movedToSiblingRuns(shows, reviews, baseline) {
  * @param {Array<{id?:string, title?:string}>} shows
  * @param {Array<{showId?:string}>} reviews
  * @param {{totalReviews?:number, perShowReviews?:Object<string,number>, perShowReviewKeys?:Object<string,string>}} baseline
+ * @param {{hidden: Map<string,Set<string>>, moved: Map<string,Set<string>>}} [planned] reviews taken off on purpose
  * @returns {{shows: Array<{id:string, was:number, now:number}>, total: {was:number, now:number}|null}}
  */
-function reviewLosses(shows, reviews, baseline) {
+function reviewLosses(shows, reviews, baseline, planned) {
   const now = reviews.length;
   const was = Number(baseline && baseline.totalReviews) || 0;
   const perShow = baseline && baseline.perShowReviews;
@@ -111,18 +115,18 @@ function reviewLosses(shows, reviews, baseline) {
   if (!known) return { shows: [], total };
   const count = new Map();
   for (const r of reviews) if (r && r.showId) count.set(r.showId, (count.get(r.showId) || 0) + 1);
-  const moved = movedToSiblingRuns(shows, reviews, baseline);
+  const accounted = accountedReviews(shows, reviews, baseline, planned);
   const lost = [];
   for (const s of shows) {
     if (!s || !Object.hasOwn(perShow, s.id)) continue;
     const before = perShow[s.id];
     const after = count.get(s.id) || 0;
-    const shared = moved.get(s.id) || 0;
-    const gone = before - after - shared;
-    // The share is of the reviews that did not move: moved ones must not water down a real loss.
-    if ((gone >= MIN_LOST && gone >= (before - shared) * (1 - MAX_KEPT)) || (after === 0 && gone >= MIN_WIPED) || gone >= MIN_LOST_ANY) lost.push({ id: s.id, was: before, now: after });
+    const excused = accounted.get(s.id) || 0;
+    const gone = before - after - excused;
+    // The share is of the reviews not accounted for: moved ones must not water down a real loss.
+    if ((gone >= MIN_LOST && gone >= (before - excused) * (1 - MAX_KEPT)) || (after === 0 && gone >= MIN_WIPED) || gone >= MIN_LOST_ANY) lost.push({ id: s.id, was: before, now: after });
   }
   return { shows: lost.sort((a, b) => (b.was - b.now) - (a.was - a.now)), total };
 }
 
-module.exports = { reviewLosses, movedToSiblingRuns, reviewKeysByShow };
+module.exports = { reviewLosses, accountedReviews, reviewKeysByShow };
