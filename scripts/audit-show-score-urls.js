@@ -332,7 +332,7 @@ try {
   const readArchive = (id) => {
     try { return fs.readFileSync(path.join(ARCHIVE_DIR, `${id}.html`), 'utf8'); } catch { return null; }
   };
-  wrongProduction = findWrongProductionMappings({ urlMap: urlData.shows, showScoreData, showsById: showMap, readArchive });
+  wrongProduction = findWrongProductionMappings({ urlMap: urlData.shows, showScoreData, showsById: showMap, readArchive, mismatches: urlData._productionMismatch });
   // A lapsed record mapped again by a listings pass: the evidence above is
   // the old page, and the weekly scrape re-judges it before any data is used.
   awaitingRecheck = wrongProduction.filter((w) => isLapsedProductionMismatch(urlData, w.showId, w.url));

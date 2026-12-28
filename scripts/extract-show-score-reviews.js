@@ -28,7 +28,7 @@ const { makeArchiveShowChecker } = require('./lib/archive-cache-guard');
 const { isUkPageForShow } = require('./lib/show-score-canonical');
 const { checkShowScoreProduction, checkPageRun, extractPageRun, extractPageDates, exemptionFor } = require('./lib/show-score-production-window');
 const { filterToLiveShowIds } = require('./lib/live-show-ids');
-const { unmapRecordedWrongProduction } = require('./lib/show-score-wrong-production');
+const { unmapRecordedWrongProduction, isSupersededArchive } = require('./lib/show-score-wrong-production');
 
 const archivePath = path.join(__dirname, '../data/aggregator-archive/show-score');
 const urlsPath = path.join(__dirname, '../data/show-score-urls.json');
@@ -380,6 +380,12 @@ function main() {
       const wrongShow = archiveShowChecker(html, showId);
       if (wrongShow) {
         console.log(`  SKIP: archive is another show's page (${wrongShow.reason})`);
+        failCount++;
+        continue;
+      }
+
+      if (isSupersededArchive(html, showId, sourceUrl, urlData._productionMismatch)) {
+        console.log('  SKIP: archive is the wrong-production page this show was mapped to before (BRO-10153)');
         failCount++;
         continue;
       }
