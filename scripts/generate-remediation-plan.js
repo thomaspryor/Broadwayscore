@@ -254,6 +254,14 @@ async function main() {
     return;
   }
 
+  // An idea or a question is not a bug to plan a data fix for, and the planner
+  // could even close it as "already fixed". It goes to a worker (BRO-10023).
+  if (Proposal.isReaderAskBody(issueBody)) {
+    console.log(`#${issueNumber} is a reader idea or question: no plan, a worker takes it`);
+    output('plan_created', 'false');
+    return;
+  }
+
   console.log(`Generating remediation plan for issue #${issueNumber}`);
   console.log(`  Diagnosis: ${diagnosis.summary}`);
   console.log(`  Fix type: ${diagnosis.fixType}, Auto-fix result: ${fixAction}`);

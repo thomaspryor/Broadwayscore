@@ -1,0 +1,83 @@
+'use strict';
+/**
+ * Decides which reader messages start work (BRO-10023).
+ *
+ * Until 2026-12-28 only "Bug" and "Content Error" did. A reader who picked
+ * "content error" and asked whether a missing award was left out on purpose was
+ * relabelled "Feature Request" by the sorting model, so nothing was started and
+ * the drafted reply said "I've added it to my list". There was no list.
+ *
+ * The rule now runs the other way: every message starts work unless the model
+ * says, by name, why there is nothing to do. The reader's own choice of bug,
+ * content error or feature can only be set aside for spam.
+ */
+
+const NOTHING_TO_DO = new Set(['praise', 'spam', 'personal']);
+const WORK_CATEGORIES = new Set(['Bug', 'Content Error', 'Feature Request']);
+const PICKS = { bug: 'Bug', 'content-error': 'Content Error', feature: 'Feature Request', 'feature-request': 'Feature Request' };
+
+/** What the reader chose on the form, as one of our categories, or null. */
+function readerPick(sub) {
+  const raw = String((sub && sub.category) || '').trim().toLowerCase().replace(/[\s_]+/g, '-');
+  return PICKS[raw] || null;
+}
+
+/** 'praise' | 'spam' | 'personal' when no work starts, else null. */
+function reasonForNoWork(item, sub) {
+  if (!item || item.contentRequest || WORK_CATEGORIES.has(item.category)) return null;
+  const why = String(item.nothingToDo || '').trim().toLowerCase();
+  if (!NOTHING_TO_DO.has(why)) return null;
+  return readerPick(sub) && why !== 'spam' ? null : why;
+}
+
+/**
+ * Exactly one settled item per submission, in order. A row the model left out
+ * still starts work: it used to be marked processed and lost.
+ */
+function settleItems(categorized, submissions) {
+  const answered = (categorized || []).filter((c) => c && Number(c.submissionNumber) >= 1 && Number(c.submissionNumber) <= (submissions || []).length);
+  // No usable row at all is a failed answer, not a batch of skipped rows: the
+  // run stops before anything is marked processed, and the next one retries.
+  if ((submissions || []).length > 0 && answered.length === 0) throw new Error('the sorter answered for none of the messages; leaving them for the next run');
+  return (submissions || []).map((sub, i) => {
+    const n = i + 1;
+    const row = answered.find((c) => Number(c.submissionNumber) === n);
+    const item = row
+      ? { ...row, submissionNumber: n }
+      : { submissionNumber: n, category: readerPick(sub) || 'Other', contentRequest: false, priority: 'Medium', summary: 'A reader message the sorter skipped; read it in the private store', recommendedAction: 'Read the message and act on it', sorterSkipped: true };
+    const noWork = reasonForNoWork(item, sub);
+    const pick = readerPick(sub);
+    // A reported error the model filed as an idea, praise or other stays an error.
+    const overruled = !noWork && !item.contentRequest && (pick === 'Bug' || pick === 'Content Error') && item.category !== 'Bug' && item.category !== 'Content Error';
+    return { ...item, ...(overruled ? { category: pick, overruled: true } : {}), nothingToDo: noWork, needsWork: !noWork };
+  });
+}
+
+/**
+ * How the work starts.
+ * 'content'  the request router; 'diagnose' the model diagnosis and auto-fix;
+ * 'worker'   straight to a worker card; 'none' nothing to do.
+ */
+function workPath(item, { diagnosisAttempts = 0, maxDiagnoses = Infinity } = {}) {
+  if (!item || !item.needsWork) return 'none';
+  if (item.contentRequest) return 'content';
+  if ((item.category === 'Bug' || item.category === 'Content Error') && !item.overruled && !item.sorterSkipped && diagnosisAttempts < maxDiagnoses) return 'diagnose';
+  return 'worker';
+}
+
+/** An idea or a question, rather than something reported as wrong. */
+function isReaderAsk(item) {
+  return Boolean(item) && !item.contentRequest && item.category !== 'Bug' && item.category !== 'Content Error';
+}
+
+// The form is anonymous and every message that starts work costs an issue, a
+// run and a worker card. Real volume is one every two or three days.
+const MAX_WORK_PER_DAY = 30;
+
+/** How many more messages may start work today, from the private reader store (one entry per issue). */
+function roomToday(store, { now = Date.now(), cap = MAX_WORK_PER_DAY } = {}) {
+  const started = Object.values((store && store.entries) || {}).filter((e) => e && now - Date.parse(e.storedAt) < 86400000).length;
+  return Math.max(0, cap - started);
+}
+
+module.exports = { MAX_WORK_PER_DAY, roomToday, readerPick, reasonForNoWork, settleItems, workPath, isReaderAsk };

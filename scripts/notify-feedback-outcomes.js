@@ -126,27 +126,40 @@ function describeOutcome(item) {
       needsYou: false,
     };
   }
-  if (item.category === 'Bug' || item.category === 'Content Error') {
-    // Reached the bug path but produced neither a diagnosis nor a dispatch:
-    // nothing in the request matched a show or an ask shape the site can route.
+  if (startsWork(item)) {
+    // No diagnosis and no dispatch: an idea, a question, or a report the site
+    // could not match to a show. A worker reads it.
     return {
       rank: 1,
       state: onIt ? 'A WORKER HAS IT' : 'NOBODY IS ON THIS YET',
       color: '#b45309',
-      detail: 'This is a real problem report, but the site could not work out by itself which show or fix it is about.',
+      detail: item.category === 'Bug' || item.category === 'Content Error'
+        ? 'This is a real problem report, but the site could not work out by itself which show or fix it is about.'
+        : 'An idea or a question about the site.',
       whatNow: onIt ? `A worker is on it. ${next}` : 'It never became an issue, so nobody has it.',
       needsYou: !onIt,
     };
   }
+  const personal = item.nothingToDo === 'personal';
   return {
     rank: 3,
-    state: 'NOTHING TO DO',
+    state: personal ? 'WRITTEN TO YOU' : 'NOTHING TO DO',
     color: '#525252',
-    detail: item.email
-      ? 'Not a problem report — a thank-you went back to the person who sent it.'
-      : 'Not a problem report, and they left no email address, so there was nobody to reply to.',
+    detail: personal
+      ? 'Written to you rather than about the site, so no work was started.'
+      : item.nothingToDo === 'spam' ? 'Looks like spam or a sales pitch. No work was started and nobody was thanked.'
+      : 'Kind words with nothing asked for, so no work was started.',
+    whatNow: item.nothingToDo === 'spam' ? undefined
+      : !item.email ? 'They left no email address.'
+      : item.replyPrepared ? 'A short thank-you is drafted for you to send.' : 'No thank-you could be drafted.',
     needsYou: false,
   };
+}
+
+/** Whether this message was meant to start work. Reports written before needsWork existed fall back to the category. */
+function startsWork(item) {
+  if (typeof item.needsWork === 'boolean') return item.needsWork;
+  return ['Bug', 'Content Error', 'Feature Request'].includes(item.category);
 }
 
 /**
@@ -172,6 +185,16 @@ function itemKey(item) {
  * keying on a constant would silence every submission after the first.
  */
 function buildAlert(report, pipelineStatus, runUrl) {
+  const held = Number(report.heldForFlood) || 0;
+  if (held > 0 && !(report.items || []).length) {
+    return {
+      conditionKey: `feedback-flood:${String(report.generatedAt || '').slice(0, 10)}`,
+      title: `Feedback: ${held} messages held, far more than usual today`,
+      description: `The feedback form has had an unusual number of messages today, so ${held} are waiting and nobody is working on them yet. The next runs take them as the daily limit frees up. If this keeps up for a week, the oldest would be missed.`,
+      severity: 'error',
+      url: runUrl || undefined,
+    };
+  }
   const items = Array.isArray(report.items) ? report.items : [];
   const rows = items
     .map((item) => ({ item, outcome: describeOutcome(item) }))
@@ -180,11 +203,22 @@ function buildAlert(report, pipelineStatus, runUrl) {
   const needsYou = rows.filter((r) => r.outcome.needsYou).length;
   const failedRun = Boolean(pipelineStatus && pipelineStatus !== 'success');
 
+  // Never "all handled automatically": on 2026-12-28 that was said of a report
+  // nobody had started on (BRO-10023). Say what is being worked on and what is not.
+  const working = items.filter(startsWork).length;
+  const personal = items.filter((i) => !startsWork(i) && i.nothingToDo === 'personal').length;
+  const idle = items.length - working - personal;
+  const tally = [
+    working ? `${working} being worked on` : '',
+    personal ? `${personal} written to you` : '',
+    idle ? `${idle} with nothing to do` : '',
+  ].filter(Boolean).join(', ') || 'no messages';
+
   const title = failedRun
     ? `Feedback pipeline ${pipelineStatus} — ${items.length} submission(s) may be unprocessed`
     : needsYou > 0
     ? `Feedback: ${needsYou} of ${items.length} need${needsYou === 1 ? 's' : ''} you`
-    : `Feedback: ${items.length} submission(s), all handled automatically`;
+    : `Feedback: ${tally}`;
 
   // NOTE: this description is queued into data/audit/alert-digest-queue.json,
   // which the workflow COMMITS to a PUBLIC repo. So it carries no submitter
@@ -215,7 +249,7 @@ function buildAlert(report, pipelineStatus, runUrl) {
     `${items.length} message${items.length === 1 ? '' : 's'} from users came in${report.spamFlaggedCount ? `, plus ${report.spamFlaggedCount} flagged as spam` : ''}.`,
     needsYou > 0
       ? `${needsYou} of them stalled and need${needsYou === 1 ? 's' : ''} a person.`
-      : 'All of them are being handled automatically. Nothing needs you.',
+      : `${tally[0].toUpperCase()}${tally.slice(1)}.`,
     failedRun
       ? `The run itself ended as "${pipelineStatus}", so some messages may not have been processed at all.`
       : '',
@@ -261,7 +295,7 @@ async function main() {
   }
 
   const items = Array.isArray(report.items) ? report.items : [];
-  if (items.length === 0) {
+  if (items.length === 0 && !report.heldForFlood) {
     console.log('Run report has no items — nothing to notify.');
     return;
   }
@@ -303,7 +337,7 @@ async function main() {
   );
 }
 
-module.exports = { buildAlert, describeOutcome, itemKey };
+module.exports = { buildAlert, describeOutcome, itemKey, startsWork };
 
 if (require.main === module) {
   main().catch((err) => {

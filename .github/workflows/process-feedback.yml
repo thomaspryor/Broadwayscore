@@ -249,11 +249,7 @@ jobs:
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   title: issueText.buildIssueTitle(
-                    willAutoDispatch
-                      ? 'Content request auto-dispatched: '
-                      : isContentRequest
-                      ? 'Content request needs review: '
-                      : 'Bug report needs manual review (auto-diagnosis failed): ',
+                    issueText.needsReviewTitlePrefix(item, { willAutoDispatch }),
                     item.summary,
                     reader
                   ),

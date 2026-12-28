@@ -30,7 +30,7 @@ const { loadIssueDiagnosis, loadStore, lookupSubmitter } = require('./lib/feedba
 const { readerFromDiagnosis } = require('./lib/owner-fix-email.js');
 const { maskEmail } = require('./lib/pii-scan.js');
 const { markReplyDrafted, DRAFTED_LABEL } = require('./lib/feedback-reply-drafts.js');
-const { buildNeedsReviewDiagnosis, isContentAdditionBody } = require('./lib/feedback-proposal.js');
+const { buildNeedsReviewDiagnosis, isContentAdditionBody, isReaderAskBody } = require('./lib/feedback-proposal.js');
 const { sendOwnerThreadEmail } = require('./lib/owner-email-thread.js');
 const { createGmailDraft } = require('./lib/gmail-draft.js');
 const FF = require('./lib/fixed-followup.js');
@@ -232,7 +232,7 @@ async function main() {
         continue;
       }
       const url = live === false || kind === 'unchanged' ? null : showLinkFor(reader.show, shows);
-      const replyFor = (r) => FF.buildReaderReply({ reader: r, fixNote, url, complete, kind, contentRequest: isContentAdditionBody(issue.body), reportedAt: issue.created_at, fixedAt: issue.closed_at });
+      const replyFor = (r) => FF.buildReaderReply({ reader: r, fixNote, url, complete, kind, contentRequest: isContentAdditionBody(issue.body) || isReaderAskBody(issue.body), reportedAt: issue.created_at, fixedAt: issue.closed_at });
       const reply = await replyFor(reader);
       // Other readers whose report was folded into this one each get a draft too.
       const others = FF.duplicateReporterIds(comments).map((id) => lookupSubmitter(store, id))

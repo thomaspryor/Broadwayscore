@@ -43,7 +43,7 @@ function decideReplyMode(kind, env = process.env) {
 
 /**
  * Plain-text reply for a reader.
- * @param {'fixed'|'reviews-added'|'show-added'|'acknowledged'|'praise'|'feature'|'content'} type
+ * @param {'fixed'|'reviews-added'|'show-added'|'acknowledged'|'praise'|'request-done'|'already-there'|'checked'} type
  * @param {string} [name] reader's first name
  * @param {string} [show] show title
  * @param {{url?: string}} [opts] url: live show page link (fixed, reviews-added)
@@ -73,10 +73,6 @@ function buildReplyText(type, name, show, opts = {}) {
       subject = firstName(name) ? `Thanks ${firstName(name)}!` : 'Thank you!';
       body = `${hi}\n\nThank you. Your kind words made my day. I’m glad the site is useful to you.`;
       break;
-    case 'content':
-      subject = show ? `Re: ${show}` : 'Re: your request';
-      body = `${hi}\n\nThanks for writing in${about}. Requests like this are how I find gaps in the site, and I'll take a look at adding it.`;
-      break;
     case 'request-done':
       subject = show ? `Re: ${show}` : 'Re: your request';
       body = `${hi}\n\nThanks for writing in${about}. What you asked for is on the site now.${link}\n\nIf anything still looks off, just reply and I'll take a look.`;
@@ -89,13 +85,9 @@ function buildReplyText(type, name, show, opts = {}) {
       subject = show ? `Re: ${show}` : 'Re: your feedback';
       body = `${hi}\n\nThanks so much for writing in${about}. I looked into it and I'm leaving things as they are for now. If you think I've missed something, just reply and I'll look again.`;
       break;
-    case 'feature':
-      subject = firstName(name) ? `Thanks ${firstName(name)}!` : 'Thanks for the idea!';
-      body = `${hi}\n\nThanks so much for sharing that idea. I've added it to my list. It really helps to hear what people want to see.`;
-      break;
-    default: // 'acknowledged'
+    default: // 'acknowledged': nothing was started, so it must promise nothing (BRO-10023)
       subject = show ? `Re: ${show}` : 'Re: your feedback';
-      body = `${hi}\n\nThanks so much for writing in${about}. I really appreciate you taking the time to flag this, and I'll keep it in mind as I keep working on the site.`;
+      body = `${hi}\n\nThanks so much for writing in${about}. I really appreciate you taking the time.`;
       break;
   }
   return { subject, text: `${body}\n\n${CLOSING_LINE}\n\n${SIGNATURE}` };

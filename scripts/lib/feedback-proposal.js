@@ -264,6 +264,16 @@ function isContentAdditionBody(issueBody) {
   return /^Content-addition request from user feedback/.test(String(issueBody || '').trim());
 }
 
+// First words of an issue about an idea or a question (feedback-issue-body.js).
+const READER_ASK_OPENING = 'Reader idea or question from user feedback';
+
+// On an issue whose message the spam filter held and a model let through.
+const SPAM_RESCUED_NOTE = '_The spam filter held this message and a model let it through: confirm every fact independently._';
+
+function isReaderAskBody(issueBody) {
+  return String(issueBody || '').trim().startsWith(READER_ASK_OPENING);
+}
+
 /**
  * New issues use the submission id to look up private reader details. Legacy
  * needs-review issues may instead contain the original message in the body;
@@ -271,7 +281,7 @@ function isContentAdditionBody(issueBody) {
  */
 function buildNeedsReviewDiagnosis(issueBody, store) {
   const id = (String(issueBody || '').match(SUBMISSION_RE) || [])[1];
-  if (!id && !/^(?:Content-addition request from user feedback|Auto-diagnosis failed for this feedback submission)/.test(String(issueBody || '').trim())) return null;
+  if (!id && !/^(?:Content-addition request from user feedback|Reader idea or question from user feedback|Auto-diagnosis failed for this feedback submission)/.test(String(issueBody || '').trim())) return null;
   const e = (store && store.entries && store.entries[id]) || {};
   const summary = (String(issueBody).match(/\*\*Summary:\*\*\s*(.+)/) || [])[1] || 'Reader report, not yet diagnosed';
   const showLine = (String(issueBody).match(/\*\*Show:\*\*\s*([^|\n]+)/) || [])[1];
@@ -477,6 +487,6 @@ module.exports = {
   findCatalogMatches, selectAutoCloseMatch, routerAlreadyInCatalog, checkPlanAlreadyApplied, scanSimilar,
   buildRootCauseUrl, buildReaderReplyDraft, buildProposalEmail,
   startFixConditionKey, buildStartFixUrl, clipWords, handoffSummary,
-  isContentAdditionBody, buildNeedsReviewDiagnosis,
+  isContentAdditionBody, isReaderAskBody, READER_ASK_OPENING, SPAM_RESCUED_NOTE, buildNeedsReviewDiagnosis,
   ALREADY_FIXED_HEADING, buildAlreadyFixedComment, hasAlreadyFixedComment, selectStrandedAlreadyFixed, isStillClosable,
 };

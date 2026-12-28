@@ -10,7 +10,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { fileFeedbackCard } = require('./plan-refusal-escalation.js');
 const { parseDiagnosisJson } = require('./feedback-submitter-store.js');
-const { isContentAdditionBody } = require('./feedback-proposal.js');
+const { isContentAdditionBody, isReaderAskBody, SPAM_RESCUED_NOTE } = require('./feedback-proposal.js');
 const { NEEDED_LABEL: WIDER_LABEL } = require('./wider-check.js');
 const { CARDED_LABEL, labelNames } = require('./parked-feedback.js');
 
@@ -34,7 +34,7 @@ function cardOptsFromIssue(issue, { planState = 'none', planReason = '' } = {}) 
   const body = issue.body || '';
   const title = String(issue.title || '');
   const spam = /spam-flagged/i.test(title);
-  const summary = title.replace(/^(?:Content request (?:needs review|auto-dispatched)|Bug report needs manual review \(auto-diagnosis failed\)):\s*/i, '');
+  const summary = title.replace(/^(?:Content request (?:needs review|auto-dispatched)|Reader idea or question|Bug report needs manual review \(auto-diagnosis failed\)):\s*/i, '');
   const show = (/\*\*Show:\*\*\s*([^|\n]+)/.exec(body) || [])[1];
   const parsed = parseDiagnosisJson(body);
   const diagnosis = parsed || { summary: spam ? '' : summary, submitterShow: show && show.trim() !== 'N/A' ? show.trim() : null };
@@ -43,7 +43,9 @@ function cardOptsFromIssue(issue, { planState = 'none', planReason = '' } = {}) 
     planReason,
     planState: planState === 'none' && labelNames(issue).includes('not-a-bug') ? 'not-a-bug' : planState,
     contentRequest: isContentAdditionBody(body),
+    readerAsk: isReaderAskBody(body),
     spam,
+    spamRescued: body.includes(SPAM_RESCUED_NOTE),
     widerCheckOnly: labelNames(issue).includes(WIDER_LABEL),
     issueNumber: issue.number,
     issueUrl: `https://github.com/${REPO}/issues/${issue.number}`,
@@ -82,7 +84,7 @@ async function countCardedLastDay({ api = gh, now = Date.now() } = {}) {
 async function fileCardForIssue(issue, { planState, planReason, cardedLastDay = 0, run = runLinearBrain, api = gh, wake = null, now = Date.now() } = {}) {
   if (labelNames(issue).includes(CARDED_LABEL)) return { status: 'carded' };
   const opts = cardOptsFromIssue(issue, { planState, planReason });
-  opts.startNow = mayStartNow(issue, { cardedLastDay, spam: opts.spam, now });
+  opts.startNow = mayStartNow(issue, { cardedLastDay, spam: opts.spam || opts.spamRescued, now });
   const res = fileFeedbackCard(opts, { run });
   if (res.plain) opts.startNow = false;
   if (!res.filed && !res.reused) return { status: 'failed', error: res.error };

@@ -8,6 +8,8 @@
 const { redactDiagnosis, submissionKey, scrubPublicText, scrubForPublic } = require('./feedback-submitter-store.js');
 const { redactEmails } = require('./pii-scan.js');
 const { oneLine } = require('./untrusted-text.js');
+const { isReaderAsk } = require('./feedback-needs-work.js');
+const { READER_ASK_OPENING, SPAM_RESCUED_NOTE } = require('./feedback-proposal.js');
 
 // This body holds both reader-derived text and the DIAGNOSIS_JSON block that
 // starts unattended edits, so nothing before the block may contain a line
@@ -40,6 +42,7 @@ function buildBugDiagnosisBody({ item, submission, diagnosis, payload, showIds, 
     `## Bug Report: ${summary}`,
     `**Show:** ${oneLine(submission && submission.show, 120) || 'N/A'} | **Priority:** ${oneLine(item.priority, 20)}`,
     PRIVATE_NOTE,
+    ...(item.spamRescued ? [SPAM_RESCUED_NOTE] : []),
     '',
     `## What's Happening`,
     prose(d.whatsHappening),
@@ -67,7 +70,13 @@ function buildIssueTitle(prefix, summary, reader) {
   return `${prefix}${oneLine(scrubPublicText(summary || 'no summary', reader)).substring(0, 60)}`;
 }
 
-// Content requests and reports whose diagnosis failed.
+/** Title prefix of an issue that has no diagnosis. feedback-card-filer.js strips it again. */
+function needsReviewTitlePrefix(item, { willAutoDispatch = false } = {}) {
+  if (item && item.contentRequest === true) return willAutoDispatch ? 'Content request auto-dispatched: ' : 'Content request needs review: ';
+  return isReaderAsk(item) ? 'Reader idea or question: ' : 'Bug report needs manual review (auto-diagnosis failed): ';
+}
+
+// Content requests, ideas and questions, and reports with no diagnosis.
 function buildNeedsReviewBody({ item, submission, contentActions = [], dispatchableCount = 0, isContentRequest, reader }) {
   const willAutoDispatch = isContentRequest && dispatchableCount > 0;
   const id = submissionKey(submission);
@@ -76,11 +85,14 @@ function buildNeedsReviewBody({ item, submission, contentActions = [], dispatcha
       ? `Content-addition request from user feedback — routed to ${dispatchableCount} workflow dispatch(es) below (task #722). No manual action needed unless a dispatch fails.`
       : isContentRequest
       ? `Content-addition request from user feedback — needs data work (add show/reviews), not a code fix.`
+      : isReaderAsk(item)
+      ? `${READER_ASK_OPENING}: a worker settles it. A thank-you is not an outcome.`
       : `Auto-diagnosis failed for this feedback submission; the parked-feedback sweep files it as a worker card (card-parked-feedback.js).`,
     '',
     `**Show:** ${oneLine(submission && submission.show, 120) || 'N/A'} | **Priority:** ${oneLine(item.priority, 20) || 'unknown'}`,
     `**Summary:** ${prose(scrubPublicText(item.summary || 'no summary', reader))}`,
     PRIVATE_NOTE,
+    ...(item.spamRescued ? [SPAM_RESCUED_NOTE] : []),
     ...(id ? [`**Submission id:** \`${id}\``] : []),
     ...(contentActions.length
       ? ['', '**Routing:**', ...contentActions.map((a) =>
@@ -112,6 +124,7 @@ function buildDuplicateComment({ submission, reason, date = new Date().toISOStri
 
 module.exports = {
   buildIssueTitle,
+  needsReviewTitlePrefix,
   buildPublicDiagnosisPayload,
   buildBugDiagnosisBody,
   buildNeedsReviewBody,

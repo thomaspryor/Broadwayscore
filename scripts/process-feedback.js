@@ -27,6 +27,7 @@ const { buildEntry: buildLedgerEntry, mergeEntries: mergeLedgerEntries } = requi
 const { listShowIdsWithImages } = require('./lib/show-images.js');
 const { mergeCorrectionSubmissions } = require('./lib/feedback-digest-correction-merge.js');
 const { shouldSendThankYouNow } = require('./lib/feedback-thank-you-gate.js');
+const { settleItems, workPath, roomToday } = require('./lib/feedback-needs-work.js');
 const { maskEmail, redactEmails } = require('./lib/pii-scan.js');
 const submitterStore = require('./lib/feedback-submitter-store.js');
 const { settleSpamFlagged } = require('./lib/feedback-spam-rescue.js');
@@ -106,7 +107,8 @@ function saveTracking(data) {
 }
 
 /**
- * Fetch submissions from Formspree (last 48 hours with overlap for safety).
+ * Fetch submissions from Formspree (last 7 days, so an outage or a held flood
+ * loses nothing; processedIds stops repeats).
  * Pulls both the main inbox and the Formshield spam folder — Formshield
  * false-flags legit submissions (partnership pitches, URLs, phone numbers),
  * and if we only read the inbox, real messages are silently lost.
@@ -121,7 +123,7 @@ async function fetchFormspreeSubmissions() {
   }
 
   const since = new Date();
-  since.setHours(since.getHours() - 48);
+  since.setDate(since.getDate() - 7);
   const sinceParam = since.toISOString();
 
   async function fetchBucket(isSpam) {
@@ -202,7 +204,8 @@ async function categorizeFeedback(submissions) {
     messages: [{ role: 'user', content: prompt }]
   });
 
-  return parseCategorizedResponse(message.content[0].text);
+  // One item per submission, each saying whether it starts work (BRO-10023).
+  return settleItems(parseCategorizedResponse(message.content[0].text), submissions);
 }
 
 /**
@@ -216,14 +219,9 @@ async function sendThankYouEmail(email, name, category, showName, { kind, messag
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey || !email) return false;
 
-  // Map AI category to email type
-  const typeMap = {
-    'Praise': 'praise',
-    'Feature Request': 'feature',
-    'Content Request': 'content',
-    'Other': 'acknowledged',
-  };
-  const emailType = typeMap[category] || 'acknowledged';
+  // Only messages with nothing to do get a reply now; the rest hear back when
+  // the work closes, so a receipt never promises any.
+  const emailType = category === 'Praise' ? 'praise' : 'acknowledged';
 
   try {
     const res = await sendReplyOrDraft({
@@ -276,8 +274,8 @@ function generateSummary(submissions, categorized, bugDiagnoses = []) {
     'Praise': [], 'Other': []
   };
 
-  categorized.forEach((cat, idx) => {
-    const submission = submissions[idx];
+  categorized.forEach((cat) => {
+    const submission = submissions[cat.submissionNumber - 1];
     if (!byCategory[cat.category]) byCategory[cat.category] = [];
     byCategory[cat.category].push({ ...cat, submission });
   });
@@ -406,7 +404,11 @@ async function main() {
     }
 
     // Spam cap
-    const submissions = newSubmissions.slice(0, MAX_SUBMISSIONS_PER_RUN);
+    const room = roomToday(submitterStore.loadStore());
+    const submissions = newSubmissions.slice(0, Math.min(MAX_SUBMISSIONS_PER_RUN, room));
+    // Past the daily limit the rest stay unprocessed for a later run, and the owner is told.
+    const heldForFlood = room < MAX_SUBMISSIONS_PER_RUN ? newSubmissions.length - submissions.length : 0;
+    if (heldForFlood > 0) console.log(`::warning::${heldForFlood} reader message(s) held: today's limit on started work is reached`);
     if (newSubmissions.length > MAX_SUBMISSIONS_PER_RUN) {
       console.log(`WARNING: ${newSubmissions.length} submissions exceed cap of ${MAX_SUBMISSIONS_PER_RUN}. Processing first ${MAX_SUBMISSIONS_PER_RUN} only.`);
     }
@@ -425,14 +427,12 @@ async function main() {
       const sub = submissions[cat.submissionNumber - 1];
       if (!sub) continue;
 
-      // Praise, ideas and other messages get a reply drafted now. Bug reports
-      // and content requests become issues, and get theirs when the issue
-      // closes (skipped here, or at the flush below once routed).
+      // Only a message with nothing to do gets a reply now. Everything else
+      // becomes an issue and gets its reply when the issue closes.
       if (!shouldSendThankYouNow(cat)) continue;
 
       if (sub.email) {
-        const emailCategory = cat.contentRequest ? 'Content Request' : cat.category;
-        pendingReplies.push({ cat, sub, emailCategory });
+        pendingReplies.push({ cat, sub, emailCategory: cat.category });
       }
     }
 
@@ -511,12 +511,13 @@ async function main() {
     }
 
     for (const item of categorized) {
-      if (item.category !== 'Bug' && item.category !== 'Content Error') continue;
-
       const sub = submissions[item.submissionNumber - 1];
       if (!sub) continue;
+      if (sub._rescuedFromSpam || (sub._mergedSubmissionIds || []).some((id) => rescuedIds.has(id))) item.spamRescued = true;
+      const route = workPath(item, { diagnosisAttempts, maxDiagnoses: MAX_DIAGNOSES });
+      if (route === 'none') continue;
 
-      if (item.contentRequest) {
+      if (route === 'content') {
         // Content-addition requests aren't code bugs — diagnoseBug would
         // hallucinate file-level diagnoses, so they still carry a null
         // diagnosis and skip auto-fix.
@@ -556,7 +557,7 @@ async function main() {
           contentActions = picked.actions;
           // A message the spam filter flagged and a model rescued never spends credits on its own say-so:
           // its text could be written to talk the model round. It goes to the automatic proposal run instead.
-          if (sub._rescuedFromSpam || (sub._mergedSubmissionIds || []).some((id) => rescuedIds.has(id))) {
+          if (item.spamRescued) {
             contentActions = contentActions.map((a) => (a.workflow
               ? { kind: 'unroutable', reason: `${a.kind} ask from a message the spam filter flagged; not auto-dispatched` }
               : a));
@@ -601,7 +602,14 @@ async function main() {
         continue;
       }
 
-      if (diagnosisAttempts >= MAX_DIAGNOSES) continue;
+      // Ideas, questions, reports the model tried to relabel and anything past
+      // the diagnosis cap go straight to a worker: a null diagnosis becomes a
+      // needs-review issue and then a worker card.
+      if (route === 'worker') {
+        console.log(`Straight to a worker: ${submitterStore.scrubPublicText(item.summary, sub)}`);
+        bugDiagnoses.push({ item, submission: sub, diagnosis: null });
+        continue;
+      }
       diagnosisAttempts++;
 
       console.log(`Diagnosing: ${submitterStore.scrubPublicText(item.summary, sub)}`);
@@ -615,20 +623,15 @@ async function main() {
       }
     }
 
-    // Flush the replies collected above, now that every content request has a
-    // routing kind. Draft-to-owner by default (BRO-7693).
+    // Flush the replies collected above. Draft-to-owner by default (BRO-7693).
     let emailsSent = 0;
     for (const { cat, sub, emailCategory } of pendingReplies) {
-      const routed = bugDiagnoses.find((d) => d.item === cat);
-      // BRO-10023: this one becomes an issue, and closing the issue drafts the
-      // real reply. A "thanks, looking into it" now is a second email about it.
-      if (routed) continue;
       const sent = await sendThankYouEmail(sub.email, sub.name, emailCategory, sub.show, {
         kind: null,
         message: sub.message,
         submittedAt: sub._date || sub.createdAt || null,
       });
-      if (sent) emailsSent++;
+      if (sent) { emailsSent++; cat.replyPrepared = true; }
     }
     if (emailsSent > 0) {
       console.log(`Prepared ${emailsSent} reader repl${emailsSent === 1 ? 'y' : 'ies'} (drafts go to the owner)\n`);
@@ -696,6 +699,9 @@ async function main() {
         message: sub.message || null,
         category: cat.category || null,
         contentRequest: cat.contentRequest === true,
+        needsWork: cat.needsWork === true,
+        nothingToDo: cat.nothingToDo || null,
+        replyPrepared: cat.replyPrepared === true,
         priority: cat.priority || null,
         summary: cat.summary || null,
         plannedActions: planned?.contentActions || [],
@@ -710,6 +716,7 @@ async function main() {
       generatedAt: new Date().toISOString(),
       inboxCount: submissions.length,
       spamFlaggedCount: spamFlagged.length,
+      heldForFlood,
       items: runReport,
     }, null, 2) + '\n');
     if (process.env.GITHUB_OUTPUT) {

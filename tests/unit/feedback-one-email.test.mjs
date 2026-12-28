@@ -80,7 +80,12 @@ describe('nothing else in the chain emails the owner about a report', () => {
     }
   });
   it('a report that becomes an issue gets no "thanks, looking into it" draft', () => {
-    assert.match(read('scripts/process-feedback.js'), /const routed = bugDiagnoses\.find\([^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(routed\) continue;/);
+const { workPath } = require('../../scripts/lib/feedback-needs-work.js');
+    const { shouldSendThankYouNow } = require('../../scripts/lib/feedback-thank-you-gate.js');
+    for (const needsWork of [true, false]) {
+      const item = { category: 'Feature Request', needsWork, nothingToDo: needsWork ? null : 'praise' };
+      assert.equal(shouldSendThankYouNow(item), workPath(item) === 'none');
+    }
   });
 });
 
