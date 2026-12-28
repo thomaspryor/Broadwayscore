@@ -160,7 +160,9 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
           )}
           {digitalRush && !rush && (
             <p className="truncate">
-              {[digitalRush.platform, digitalRush.time].filter(part => part?.trim()).join(' · ')}
+              {digitalRush.platform?.trim() && <span className="text-gray-300">{digitalRush.platform}</span>}
+              {digitalRush.platform?.trim() && digitalRush.time?.trim() && <span className="text-fg-muted"> · </span>}
+              {digitalRush.time?.trim() && <span className="text-fg-muted">{digitalRush.time}</span>}
             </p>
           )}
         </div>
