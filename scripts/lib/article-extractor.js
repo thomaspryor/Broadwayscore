@@ -692,7 +692,7 @@ function extractTalkinBroadwayUnsigned(html) {
   if (headers.length !== 1) return null;
   const header = bodyFrom + headers[0].index;
   let end = html.length;
-  for (const re of [/<\/body>/i, /Discover more/, />\s*Share:\s*</]) {
+  for (const re of [/<\/body>/i, /Discover more/, /<\/?[a-z][^<>]*>\s*Share:\s*<|>\s*Share:\s*</i]) {
     const i = html.slice(header).search(re);
     if (i > -1 && header + i < end) end = header + i;
   }
@@ -756,7 +756,7 @@ function extractTalkinBroadwayBody(html, criticHint) {
   // Regional pages close with an ad strip ("Discover more") and a "Share:"
   // footer inside the same body; cut them like the unsigned layout does.
   const rest = html.slice(restStart, end);
-  for (const re of [/Discover more/, />\s*Share:\s*</]) {
+  for (const re of [/Discover more/, /<\/?[a-z][^<>]*>\s*Share:\s*<|>\s*Share:\s*</i]) {
     const i = rest.search(re);
     if (i > -1 && restStart + i < end) end = restStart + i;
   }

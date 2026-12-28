@@ -18,3 +18,20 @@ test('preserves complete tags, prose and short text', () => {
   }
   assert.equal(stripTrailingJunk('Short review. <p class="social-title"'), 'Short review. <p class="social-title"');
 });
+
+const { extractArticleTextFromUrl } = require('../../scripts/lib/article-extractor.js');
+const url = 'https://www.talkinbroadway.com/page/example.html';
+for (const [kind, header] of [
+  ['signed', '<p>Theatre Review by Howard Miller - April 15, 2026</p>'],
+  ['unsigned regional', '<p>Regional Reviews: Chicago</p><p>Also see Karen\'s reviews of theatre</p>'],
+]) {
+  for (const footer of ['<p class="social-title">Share:</p>', '</div>Share:</p>']) {
+    test(`${kind} extractor cuts the whole Share footer (${footer})`, () => {
+      const html = `<html><body>${header}<p>${review}</p><div>${footer}<p>footer content</p></body></html>`;
+      const text = extractArticleTextFromUrl(html, url);
+      assert.ok(text, 'review is extracted');
+      assert.match(text, /thoughtful production/);
+      assert.doesNotMatch(text, /<\/?(?:p|div)\b|social-title|Share:|footer content/i);
+    });
+  }
+}
