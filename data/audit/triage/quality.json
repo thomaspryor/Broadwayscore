@@ -1,40 +1,40 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-27T08:54:41.618Z",
+  "lastChecked": "2026-12-28T10:00:03.951Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Quality: opening date vs review dates",
-      "status": "warn",
-      "message": "1 show(s) store an opening date later than their reviews: da-vincis-laundry-off-west-end-2025 (stored 2025-10-15, reviews 2025-10-09); advisory, 227 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); gotta-dance-off-broadway-2026 (stored 2026-03-20, first review 2026-03-31)"
+      "status": "pass",
+      "message": "No opening date contradicts its reviews (1 acked); 1 new one(s) waiting for the automatic correction: da-vincis-laundry-off-west-end-2025 (stored 2025-10-15, reviews 2025-10-09); advisory, 1 show(s) reviewed 3+ days before the stored opening: the-rocky-horror-show-west-end-2015 (stored 2015-09-11, first review 2015-08-26); advisory, 33 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); gotta-dance-off-broadway-2026 (stored 2026-03-20, first review 2026-03-31)"
     },
     {
       "name": "Quality: star-vs-score mismatch",
       "status": "warn",
-      "message": "9 NEW review(s) whose explicit rating contradicts the score (worst: killing-the-cat-off-west-end-2023 All That Dazzles (UK) 1/5 stars→20 vs LLM 66, gap 71); 1 star-won-hiding"
+      "message": "1 NEW review(s) whose explicit rating contradicts the score (worst: hamlet-off-broadway-2015 The Guardian 2/5 stars→40 vs LLM null, gap 48)"
     },
     {
       "name": "Quality: extractor vs hand-corrected ratings",
       "status": "pass",
-      "message": "Extractor never contradicts the 367 hand-corrected ratings (325 abstain, 0 unreadable)"
+      "message": "Extractor never contradicts the 385 hand-corrected ratings (343 abstain, 0 unreadable)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.2% scored (63661/64808)"
+      "message": "98.1% scored (66633/67893)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (3h ago)"
+      "message": "31 audit(s) drifting, each reported on its own card or the digest FYI line (0h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "34949 messages, 10 auth failures (p=reject)"
+      "message": "34975 messages, 10 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -44,7 +44,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 579 unregistered host(s)"
+      "message": "No probable domain moves in 578 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -53,18 +53,18 @@
     },
     {
       "name": "Quality: Show Score unmapped",
-      "status": "warn",
-      "message": "5 Broadway show(s) from the Show Score era have no Show Score URL or score (jeff-ross-take-a-banana-for-the-ride-2025, melissa-etheridge-my-window-2023, freestyle-love-supreme-2019, derren-brown-secret-2019, penn-teller-on-broadway-2015); 607 off-Broadway too, and 146 closed shows mapped but scoreless"
+      "status": "pass",
+      "message": "No Show Score era Broadway show is stalled (9 closed Broadway show(s) have no page yet but the monthly retry is working them; 625 off-Broadway still unmapped and 161 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1960 outlet(s), 99128 review(s)"
+      "message": "No broken-extractor signature in 1963 outlet(s), 101582 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1960 outlet(s), 99128 review(s)"
+      "message": "No broken-extractor signature in 1963 outlet(s), 101582 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -84,7 +84,7 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "154 outlet×market rows checked, none NEW silent 2+ consecutive weeks (5 known/baselined, 32 dormant 1y+, 12 selective-coverage, 6d ago)"
+      "message": "154 outlet×market rows checked, none NEW silent 2+ consecutive weeks (5 known/baselined, 32 dormant 1y+, 12 selective-coverage, 7d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",

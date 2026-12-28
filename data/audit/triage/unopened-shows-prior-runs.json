@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-27T09:11:23.526Z",
+  "generatedAt": "2026-12-28T10:17:52.356Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 7158,
+  "scannedShows": 7421,
   "flaggedShows": 32,
-  "flaggedFiles": 85,
+  "flaggedFiles": 77,
   "readmissionRiskFiles": 2,
   "readmissionRisks": [
     {
@@ -13,19 +13,18 @@
       "outletId": "theater-life"
     },
     {
-      "showId": "assassins-west-end-2027",
-      "file": "daily-mail--patrick-marmion.json",
-      "publishDate": "2023-06-16",
-      "outletId": "daily-mail"
+      "showId": "mother-off-west-end-2026",
+      "file": "theater-life--david-sheward.json",
+      "publishDate": "2019-03-14T10:18:34",
+      "outletId": "theater-life"
     }
   ],
   "unevaluatedFiles": 0,
   "unevaluated": [],
   "unreadableFiles": 0,
   "byVerdict": {
-    "likely-contamination": 14,
-    "needs-human-review": 17,
-    "likely-single-prior-run": 1
+    "likely-contamination": 13,
+    "needs-human-review": 19
   },
   "shows": [
     {
@@ -503,196 +502,6 @@
       ]
     },
     {
-      "showId": "billy-elliot-the-musical-west-end-2027",
-      "title": "Billy Elliot the Musical",
-      "market": "west-end",
-      "status": "upcoming",
-      "venue": "Adelphi Theatre",
-      "previewsStartDate": "2027-02-12",
-      "openingDate": "2027-02-23",
-      "verdict": "likely-contamination",
-      "reasoning": "7/7 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 7,
-        "distinctYears": [
-          2022,
-          2026
-        ],
-        "spanDays": 1302,
-        "flaggedCount": 7,
-        "venueMentionCount": 1
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "london-box-office--emmie-newitt.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "previewPlaceholder",
-          "afterReason": "previewPlaceholder",
-          "outletId": "london-box-office",
-          "criticName": "Emmie Newitt",
-          "publishDate": "2026-02-11",
-          "url": "https://www.londonboxoffice.co.uk/news/post/billy-elliot-the-musical-returns-to-the-west-end-2027",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "londontheatre1--chris-omaweng.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "previewPlaceholder",
-          "afterReason": "previewPlaceholder",
-          "outletId": "londontheatre1",
-          "criticName": "Chris Omaweng",
-          "publishDate": "2022-07-20",
-          "url": "https://www.londontheatre1.com/reviews/billy-elliot-the-musical-at-leicesters-curve-theatre/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "telegraph--holly-williams.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "previewPlaceholder",
-          "afterReason": "previewPlaceholder",
-          "outletId": "telegraph",
-          "criticName": "Holly Williams",
-          "publishDate": "2022-07-21",
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/billy-elliot-curve-leicester-review-feel-good-tale-boy-who-loves/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "thestage--dave-fargnoli.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "thestage",
-          "criticName": "Dave Fargnoli",
-          "publishDate": "2022-07-21",
-          "url": "https://www.thestage.co.uk/long-reviews/billy-elliot-the-musical-review-leicester-curve-theatre",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "timeout-london--andrzej-lukowski.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "timeout-london",
-          "criticName": "Andrzej Lukowski",
-          "publishDate": "2026-02-11",
-          "url": "https://www.timeout.com/london/news/billy-elliot-the-musical-is-coming-back-to-londons-west-end-021126",
-          "wrongProduction": true,
-          "wrongShow": true,
-          "evaluationError": null
-        },
-        {
-          "file": "times-uk--dominic-maxwell.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "previewPlaceholder",
-          "afterReason": "previewPlaceholder",
-          "outletId": "times-uk",
-          "criticName": "Dominic Maxwell",
-          "publishDate": "2022-07-21",
-          "url": "https://www.thetimes.co.uk/article/billy-elliot-review-this-revival-will-have-you-dancing-for-joy-zt63t2mwr",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "whatsonstage--phil-lowe.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "previewPlaceholder",
-          "afterReason": "previewPlaceholder",
-          "outletId": "whatsonstage",
-          "criticName": "Phil Lowe",
-          "publishDate": "2022-07-21",
-          "url": "https://www.whatsonstage.com/leicester-theatre/reviews/billy-elliot-musical-revival-curve_56970.html",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "hallelujah-baby-off-broadway-2026",
-      "title": "Hallelujah, Baby!",
-      "market": "broadway",
-      "status": "announced",
-      "venue": "New York City Center",
-      "previewsStartDate": null,
-      "openingDate": null,
-      "verdict": "likely-contamination",
-      "reasoning": "4/4 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 4,
-        "distinctYears": [
-          2018
-        ],
-        "spanDays": 2,
-        "flaggedCount": 4,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "broadway-blog--matthew-wexler.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "broadway-blog",
-          "criticName": "Matthew Wexler",
-          "publishDate": "January 31st, 2018",
-          "url": "http://thebroadwayblog.com/hallelujah-baby-york-theatre/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "front-row-center--sarah-downs.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "front-row-center",
-          "criticName": "Sarah Downs",
-          "publishDate": "January 31st, 2018",
-          "url": "http://thefrontrowcenter.com/2018/01/hallelujah-baby/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "talkinbroadway--howard-miller.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "talkinbroadway",
-          "criticName": "Howard Miller",
-          "publishDate": "January 29th, 2018",
-          "url": "https://www.talkinbroadway.com/page/ob/01_29_18.html",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "theater-pizzazz--linda-amiel-burns.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "theater-pizzazz",
-          "criticName": "Linda Amiel Burns",
-          "publishDate": "January 30th, 2018",
-          "url": "http://theaterpizzazz.com/hallelujah-baby-opening-nite-photos-review/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
       "showId": "richard-ii-off-west-end-2026",
       "title": "Richard II",
       "market": "west-end",
@@ -1129,6 +938,55 @@
       ]
     },
     {
+      "showId": "billy-elliot-the-musical-west-end-2027",
+      "title": "Billy Elliot the Musical",
+      "market": "west-end",
+      "status": "upcoming",
+      "venue": "Adelphi Theatre",
+      "previewsStartDate": "2027-02-12",
+      "openingDate": "2027-02-23",
+      "verdict": "likely-contamination",
+      "reasoning": "2/2 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
+      "stats": {
+        "count": 2,
+        "distinctYears": [
+          2026
+        ],
+        "spanDays": 0,
+        "flaggedCount": 2,
+        "venueMentionCount": 1
+      },
+      "suggestedPriorRun": null,
+      "reviews": [
+        {
+          "file": "london-box-office--emmie-newitt.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "previewPlaceholder",
+          "afterReason": "previewPlaceholder",
+          "outletId": "london-box-office",
+          "criticName": "Emmie Newitt",
+          "publishDate": "2026-02-11",
+          "url": "https://www.londonboxoffice.co.uk/news/post/billy-elliot-the-musical-returns-to-the-west-end-2027",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "timeout-london--andrzej-lukowski.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "timeout-london",
+          "criticName": "Andrzej Lukowski",
+          "publishDate": "2026-02-11",
+          "url": "https://www.timeout.com/london/news/billy-elliot-the-musical-is-coming-back-to-londons-west-end-021126",
+          "wrongProduction": true,
+          "wrongShow": true,
+          "evaluationError": null
+        }
+      ]
+    },
+    {
       "showId": "miss-saigon-west-end-2026",
       "title": "Miss Saigon",
       "market": "west-end",
@@ -1293,6 +1151,42 @@
           "criticName": "Lyn Gardner",
           "publishDate": "2016-04-13",
           "url": "https://www.theguardian.com/stage/2016/apr/12/the-brink-review-brad-birch-orange-tree",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        }
+      ]
+    },
+    {
+      "showId": "hallelujah-baby-off-broadway-2026",
+      "title": "Hallelujah, Baby!",
+      "market": "broadway",
+      "status": "announced",
+      "venue": "New York City Center",
+      "previewsStartDate": null,
+      "openingDate": null,
+      "verdict": "needs-human-review",
+      "reasoning": "Only 1 premature-scored review and its text doesn't mention the show's own venue (\"New York City Center\") — too little evidence to call this a prior run on its own; read the review before deciding.",
+      "stats": {
+        "count": 1,
+        "distinctYears": [
+          2018
+        ],
+        "spanDays": 0,
+        "flaggedCount": 1,
+        "venueMentionCount": 0
+      },
+      "suggestedPriorRun": null,
+      "reviews": [
+        {
+          "file": "front-row-center--sarah-downs.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "front-row-center",
+          "criticName": "Sarah Downs",
+          "publishDate": "January 31st, 2018",
+          "url": "http://thefrontrowcenter.com/2018/01/hallelujah-baby/",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
@@ -1840,40 +1734,35 @@
       ]
     },
     {
-      "showId": "assassins-west-end-2027",
-      "title": "Assassins",
+      "showId": "mother-off-west-end-2026",
+      "title": "Mother!",
       "market": "west-end",
       "status": "announced",
-      "venue": "The Old Vic",
+      "venue": "The Other Palace",
       "previewsStartDate": null,
       "openingDate": null,
-      "verdict": "likely-single-prior-run",
-      "reasoning": "1 premature-scored review(s) cluster within a 0-day window (single run pattern), 0 already flagged. 1/1 review texts mention the show's own venue (\"The Old Vic\") — supports same-venue return.",
+      "verdict": "needs-human-review",
+      "reasoning": "Only 1 premature-scored review and its text doesn't mention the show's own venue (\"The Other Palace\") — too little evidence to call this a prior run on its own; read the review before deciding.",
       "stats": {
         "count": 1,
         "distinctYears": [
-          2023
+          2019
         ],
         "spanDays": 0,
         "flaggedCount": 0,
-        "venueMentionCount": 1
+        "venueMentionCount": 0
       },
-      "suggestedPriorRun": {
-        "venue": "The Old Vic",
-        "reviewDateRangeStart": "2023-06-16",
-        "reviewDateRangeEnd": "2023-06-16",
-        "note": "reviewDateRange is derived from review publish dates, NOT the run's real opening/closing dates — confirm actual dates via Playbill/IBDB before declaring show.priorRuns."
-      },
+      "suggestedPriorRun": null,
       "reviews": [
         {
-          "file": "daily-mail--patrick-marmion.json",
+          "file": "theater-life--david-sheward.json",
           "readmissionRisk": "readmits-on-open",
           "beforeReason": "prematureForUnopenedShow",
           "afterReason": null,
-          "outletId": "daily-mail",
-          "criticName": "PATRICK MARMION",
-          "publishDate": "2023-06-16",
-          "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/286326/woke-rewrite-of-winstons-war-with-the-bbc",
+          "outletId": "theater-life",
+          "criticName": "David Sheward",
+          "publishDate": "2019-03-14T10:18:34",
+          "url": "https://theaterlife.com/the-mother/",
           "wrongProduction": false,
           "wrongShow": false,
           "evaluationError": null

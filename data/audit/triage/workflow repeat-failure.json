@@ -1,15 +1,20 @@
 {
   "system": "workflow repeat-failure",
   "status": "warn",
-  "lastChecked": "2026-12-23T08:53:35.496Z",
+  "lastChecked": "2026-12-28T10:00:03.957Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Check Corpus Drift / Run corpus-statistics audits (non-blocking) / Fail on NEW live-data failures (BRO-6983)",
+      "name": "Workflow repeat-failure: Test Suite / Test Summary / Check results",
       "status": "warn",
-      "message": "Check Corpus Drift / Run corpus-statistics audits (non-blocking) / Fail on NEW live-data failures (BRO-6983) failed 2 times in the last 24h — likely broken, not transient."
+      "message": "Test Suite / Test Summary / Check results failed 3 times in the last 24h — 2+ consecutive green runs since; likely self-healed, failures will age out of the window."
+    },
+    {
+      "name": "Workflow repeat-failure: Test Suite / Unit Test Shard (4) / Run unit tests (node batch shard)",
+      "status": "warn",
+      "message": "Test Suite / Unit Test Shard (4) / Run unit tests (node batch shard) failed 2 times in the last 24h — 2+ consecutive green runs since; likely self-healed, failures will age out of the window."
     }
   ]
 }

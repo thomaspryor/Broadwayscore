@@ -1,7 +1,7 @@
 {
   "system": "skeptic review",
   "status": "pass",
-  "lastChecked": "2026-12-27T08:54:41.622Z",
+  "lastChecked": "2026-12-28T10:00:03.955Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Skeptic review: gate telemetry",
       "status": "pass",
-      "message": "Skeptic review (last 7 days, from session retros): 44 blocks in 16 of 187 recorded sessions (20 sessions with a gate hit); ship-check skeptic runs: 163 runs in 87 sessions, 236 gaps found, 226 answered (4 sessions left gaps unanswered; 66 \"ran\" answers older than a later code edit), 12 errors"
+      "message": "Skeptic review (last 7 days, from session retros): 37 blocks in 14 of 185 recorded sessions (18 sessions with a gate hit); ship-check skeptic runs: 184 runs in 88 sessions, 235 gaps found, 222 answered (6 sessions left gaps unanswered; 60 \"ran\" answers older than a later code edit), 13 errors"
     }
   ]
 }

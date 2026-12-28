@@ -1,7 +1,7 @@
 {
   "system": "main",
-  "status": "warn",
-  "lastChecked": "2026-12-27T08:54:41.621Z",
+  "status": "pass",
+  "lastChecked": "2026-12-28T10:00:03.954Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,18 +13,18 @@
     },
     {
       "name": "Main: green rate",
-      "status": "warn",
-      "message": "rate 79.8% (green 363 / red 92, 455 runs, 4 hung (cancelled >= 10 min, counted red)), 7d trend from 83.8%, day 0 of 14 at ≥80% → FAIL"
+      "status": "pass",
+      "message": "rate 81.7% (green 412 / red 92, 504 runs, 8 hung (cancelled >= 10 min, counted red)), 7d trend from 80.9%, day 1 of 14 at ≥80% → PASS"
     },
     {
       "name": "Main: mid-setup cancels",
       "status": "pass",
-      "message": "0% of the last 19 test.yml main runs cancelled mid-setup (threshold 30%)"
+      "message": "0% of the last 17 test.yml main runs cancelled mid-setup (threshold 30%)"
     },
     {
       "name": "Main: job time headroom",
       "status": "pass",
-      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: E2E Tests p90 31 of 55 min (57%, n=19))"
+      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: E2E Tests p90 30 of 55 min (54%, n=17))"
     }
   ]
 }
