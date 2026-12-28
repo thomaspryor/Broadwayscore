@@ -806,5 +806,36 @@
       }
     ],
     "queuedAt": "2026-12-28T21:54:59.360Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10153-archive",
+    "title": "Landing blocked: rebase red on land/bro-10153-archive",
+    "description": "land.yml did not land land/bro-10153-archive: the rebase gate went red at 760574cf93. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10153-archive @ 760574cf93 (origin/land/bro-10153-archive) → origin/main @ f8ab8139ba REFUSED: rebase: branch would not rebase cleanly onto origin/main @ f8ab8139ba: Rebasing (1/3) error: could not apply bd990ec7279... fix(show-score): BRO-10153 an old archived page no longer unmaps a show's right Show Score page hint: Resolve all conflicts manually, mark them as resolved with hint Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52391786207",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10153-archive"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "760574cf9330eca2c14f9a30ffd5e97223505462"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52391786207"
+      }
+    ],
+    "queuedAt": "2026-12-28T22:10:01.065Z"
   }
 ]
