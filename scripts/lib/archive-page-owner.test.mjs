@@ -3,12 +3,12 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { useShowsFixture } = require('./shows-json-fixture.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 const totoro = (id, category, previewsStartDate, openingDate, closingDate) => ({ id, title: 'My Neighbour Totoro', category, previewsStartDate, openingDate, closingDate });
 const SHOWS = [
@@ -28,7 +28,7 @@ const showScore = (dates, prose = []) => `<html><head><title>Show Score | USHERS
 const SPRING_2024 = ['2024-04-28', '2024-04-30', '2024-05-07', '2024-06-02'];
 
 function archive(files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-'));
+  const root = makeTmpDir(after, 'owner-');
   for (const [rel, html] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), html);
