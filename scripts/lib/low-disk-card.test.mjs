@@ -247,7 +247,9 @@ test('a live answer beats the record; a Mac that stopped beating is "cannot tell
 test('a run that files either card puts the measured swap and process above the cleanup steps', (t) => {
   const { main: repo } = tempRepo(t);
   const stateFile = path.join(repo, '.git', 'state.json');
-  const ago = (min) => new Date(Date.now() - min * MIN).toISOString();
+  // One clock read: the streak needs exactly 60 minutes, so a tick between reads made it 1 ms short.
+  const now = Date.now();
+  const ago = (min) => iso(now - min * MIN);
   const skipped = [5, 35, 65].map((m) => ({ at: ago(m), ready: false }));
   const file = (heartbeats, swapGiB) => {
     fs.writeFileSync(stateFile, JSON.stringify({ lowSince: ago(60) }));
