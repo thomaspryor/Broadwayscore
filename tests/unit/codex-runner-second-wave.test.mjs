@@ -52,6 +52,7 @@ test('alarmMode: a bare run never files; the scheduled run files the armed class
   assert.equal(H.alarmMode({ armed: true, env: { CODEX_LANE_REPEAT_ALARM_DISABLED: 'true' } }), 'resolve-only');
   assert.equal(H.alarmMode({ armed: true, env: { CODEX_LANE_REPEAT_ALARM_DISABLED: 'false' } }), 'armed');
   assert.equal(H.alarmMode({ armed: true, env: { CODEX_LANE_ALARM_LIVE: 'true' } }), 'all');
+  assert.equal(H.alarmMode({ armed: true, env: { CODEX_LANE_ALARM_LIVE: 'true', CODEX_LANE_REPEAT_ALARM_DISABLED: 'true' } }), 'all-but-armed', 'the off switch wins on every scheduled run');
   assert.equal(H.alarmMode({ armed: true, env: { CODEX_LANE_ALARM_INPUT_ALERT: 'true', CODEX_LANE_REPEAT_ALARM_DISABLED: 'true' } }), 'all', 'a manual alert=true run files every class');
   assert.equal(H.alarmMode({ alert: true }), 'all');
 });
@@ -77,7 +78,7 @@ test('alertPlan, armed: files only the armed class, says which confirmed breach 
 });
 
 test('alertPlan closes every quiet lane card in every filing mode, so no mode strands a card another mode filed', () => {
-  for (const mode of ['armed', 'all', 'resolve-only']) assert.deepEqual(planFor(mode).toResolve, QUIET, mode);
+  for (const mode of ['armed', 'all', 'resolve-only', 'all-but-armed']) assert.deepEqual(planFor(mode).toResolve, QUIET, mode);
   assert.deepEqual(planFor('armed', { sourceReadable: () => false }).toResolve, [], 'never on a source nobody could read');
 });
 
@@ -85,6 +86,13 @@ test('alertPlan, all: every confirmed class files, as --alert always did', () =>
   const plan = planFor('all');
   assert.deepEqual(plan.toFile, [LANDED_NONE, REPEAT]);
   assert.deepEqual(plan.watchOnly, []);
+});
+
+test('alertPlan, all-but-armed: the off switch holds the armed class back even with every class live', () => {
+  const plan = planFor('all-but-armed');
+  assert.deepEqual(plan.toFile, [LANDED_NONE]);
+  assert.deepEqual(plan.watchOnly, [REPEAT]);
+  assert.deepEqual(plan.toResolve, QUIET);
 });
 
 test('alertPlan, resolve-only and shadow: nothing is filed; shadow touches nothing', () => {
@@ -104,15 +112,36 @@ test('alertPlan keeps the open-card cap, counted before this run closes anything
   assert.deepEqual(refresh.toFile, [REPEAT], 'a card that is already open is always refreshed');
 });
 
-test('strictExitCode --repeat-only: a repeat card verifies on its own class and its own source', () => {
+test('strictExitCode --repeat-only: a repeat card verifies on its own check and its own source', () => {
   const base = { unknown: ['git'], handBacksReadable: true };
+  const A = 'tests-unit-a-test-mjs-aaaaaaaa';
+  const B = 'tests-unit-b-test-mjs-bbbbbbbb';
   assert.equal(H.strictExitCode({ ...base, confirmed: [LANDED_NONE], repeatOnly: true }), 0, 'another class being breached does not keep a fixed check red');
   assert.equal(H.strictExitCode({ ...base, confirmed: [LANDED_NONE, REPEAT], repeatOnly: true }), 1);
-  assert.equal(H.strictExitCode({ confirmed: [], handBacksReadable: false, repeatOnly: true }), 1, 'never verified on notes nobody read');
+  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [B] }), 1, 'quiet for a few hours but still at the card count: not shown fixed');
+  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [B], repeatCheck: A }), 0, "check A's card verifies while check B still refuses cards");
+  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [A, B], repeatCheck: A }), 1);
+  assert.equal(H.strictExitCode({ confirmed: [], handBacksReadable: false, repeatOnly: true, repeatCheck: A }), 1, 'never verified on notes nobody read');
   assert.equal(H.strictExitCode({ ...base, confirmed: [LANDED_NONE] }), 1, 'the lane-wide verify is unchanged');
 });
 
-test('a failing test counts by its file: two tests of one guard file are one check and one card', () => {
+test('a filed repeat card stays open, and its verify red, until its check drops below the card count', () => {
+  const nowMs = Date.parse('2026-12-30T12:00:00Z');
+  const name = 'tests/unit/x.test.mjs::first';
+  // Three cards turned back 8 to 10 hours ago, then nothing (usage limit, empty queue): no breach now...
+  const handBacks = [8, 9, 10].map((hAgo, i) => ({ ms: nowMs - hAgo * 3600e3, card: `BRO-${i + 1}`, names: [name] }));
+  const { now, confirmed } = H.confirmedBreaches({ nowMs, landed: [], summaries: [], ghRuns: [], login: null, handBacks });
+  assert.deepEqual(confirmed.filter(H.isRepeatRejection), []);
+  // ...but the check is still counting, which is what the alarm keeps the card open on.
+  assert.deepEqual(now.repeatOpen, [H.checkSlug('tests/unit/x.test.mjs')]);
+  const later = H.codexLaneHealth({ nowMs: nowMs + 17 * 3600e3, handBacks });
+  assert.deepEqual(later.repeatOpen, [], 'a day after the notes, with no new one, it clears');
+  assert.deepEqual(H.codexLaneHealth({ nowMs, handBacks: null }).repeatOpen, []);
+  const src = readFileSync(join(ROOT, 'scripts/codex-lane-alarm.js'), 'utf8');
+  assert.match(src, /for \(const slug of now\.repeatOpen\) live\.add\(/, 'the alarm counts those as live before it resolves anything');
+});
+
+test('tests of one file share a card, but each must reach the card count on its own', () => {
   assert.equal(H.checkGroup('tests/unit/x.test.mjs::first'), 'tests/unit/x.test.mjs');
   assert.equal(H.checkGroup('tests/e2e/y.spec.ts::a::b'), 'tests/e2e/y.spec.ts');
   assert.equal(H.checkGroup('lint-workflows::live-data-lane'), 'lint-workflows::live-data-lane', 'a gate holds many unrelated rules');
@@ -120,10 +149,17 @@ test('a failing test counts by its file: two tests of one guard file are one che
   const nowMs = Date.parse('2026-12-30T12:00:00Z');
   const note = (card, names, hAgo = 1) => ({ ms: nowMs - hAgo * 3600e3, card, names });
   const two = ['tests/unit/x.test.mjs::first', 'tests/unit/x.test.mjs::second'];
-  const got = H.repeatRejections({ nowMs, handBacks: [note('BRO-1', two), note('BRO-2', [two[0]]), note('BRO-3', [two[1]])] });
+  const dec28 = [note('BRO-1', two), note('BRO-2', two), note('BRO-3', two)];
+  const got = H.repeatRejections({ nowMs, handBacks: dec28 });
   assert.equal(got.length, 1, 'one check, not two (Dec 28 2026: one cause would have filed two cards)');
   assert.deepEqual([got[0].name, got[0].cards, got[0].names], ['tests/unit/x.test.mjs', ['BRO-1', 'BRO-2', 'BRO-3'], two]);
-  const { now } = H.confirmedBreaches({ nowMs, landed: [], summaries: [], ghRuns: [], login: null, handBacks: [note('BRO-1', two), note('BRO-2', two), note('BRO-3', two)] });
+  // Three cards failing three unrelated tests of one big file: no test failed three cards, no check.
+  const unrelated = [note('BRO-1', ['tests/unit/big.test.mjs::a']), note('BRO-2', ['tests/unit/big.test.mjs::b']), note('BRO-3', ['tests/unit/big.test.mjs::c'])];
+  assert.deepEqual(H.repeatRejections({ nowMs, handBacks: unrelated }), []);
+  // A second test of the file that only two cards hit is not named on the card.
+  const mixed = H.repeatRejections({ nowMs, handBacks: [note('BRO-1', two), note('BRO-2', two), note('BRO-3', [two[0]])] });
+  assert.deepEqual([mixed.length, mixed[0].names], [1, [two[0]]]);
+  const { now } = H.confirmedBreaches({ nowMs, landed: [], summaries: [], ghRuns: [], login: null, handBacks: dec28 });
   const repeats = now.breaches.filter(H.isRepeatRejection);
   assert.equal(repeats.length, 1);
   assert.match(repeats[0].why, /tests\/unit\/x\.test\.mjs \[first; second\] \(cards BRO-1, BRO-2, BRO-3;/);
@@ -136,7 +172,7 @@ test('every breach class is either armed or listed as watch-only with a reason',
   const src = readFileSync(join(ROOT, 'scripts/lib/codex-lane-health.js'), 'utf8');
   const calls = [...src.matchAll(/\bbreach\(\s*'[a-z]+',\s*(`[^`]*`|'[^']*')/g)].map((m) => m[1]);
   assert.ok(calls.length >= 10, `found the breach() calls (${calls.length})`);
-  assert.equal(calls.length, (src.match(/\bbreach\(\s*['"`]/g) || []).length, 'every breach() call names its lane and class as literals this test can read');
+  assert.equal(calls.length, (src.match(/\bbreach\(/g) || []).length, 'every breach( in the module is a call naming its lane and class as literals this test can read (a variable lane or class would hide a new class from it)');
   const classes = calls.map((c) => (c.startsWith('`') ? c.slice(1, -1).replace(/\$\{REPEAT_REJECTION\}.*/, H.REPEAT_REJECTION) : c.slice(1, -1)));
   for (const cls of classes) {
     const armed = H.isArmedClass(cls);
@@ -167,7 +203,10 @@ test('the alarm script takes its mode and plan from the health module and gives 
   assert.match(src, /alarmMode\(\{ armed: flag\('armed'\), alert: flag\('alert'\), env: process\.env \}\)/);
   assert.match(src, /alertPlan\(\{/);
   assert.match(src, /repeatOnly: flag\('repeat-only'\)/);
-  const verify = /const VERIFY_REPEAT = 'VERIFY: node --test ([^']+)'/.exec(src);
+  const verify = /const verifyRepeat = \(slug\) => `VERIFY: node --test --test-name-pattern=\$\{slug\} ([^`]+)`/.exec(src);
   assert.ok(verify && existsSync(join(ROOT, verify[1])), 'the repeat cards\' VERIFY file exists');
-  assert.match(readFileSync(join(ROOT, verify[1]), 'utf8'), /'--strict', '--repeat-only'/);
+  const live = readFileSync(join(ROOT, verify[1]), 'utf8');
+  assert.match(live, /'--strict', slug \? `--repeat-only=\$\{slug\}` : '--repeat-only'/, 'and checks the one check its name filter names');
+  // A slug is safe as a shell word and as a name pattern (no quoting on the VERIFY line).
+  assert.match(H.checkSlug('tests/unit/Café weird (name).test.mjs'), /^[a-z0-9-]+$/);
 });
