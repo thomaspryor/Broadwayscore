@@ -66,9 +66,9 @@ function costCards(d) {
       : note('Nothing last week: no unusual charges, no new suppliers, no missed bills.')]),
     d.charged.length > 0 && card('cost-charged', 'Charged last week', '', [table(['Supplier', 'Charges', 'Amount'], d.charged.map((v) => [v.vendor, n0(v.count), usd2(v.amount)]))]),
     d.upcoming.length > 0 && card('cost-upcoming', 'Bills due in the next 7 days', `From ${dayLong(d.from)}, based on when each one usually arrives.`, [table(['Date', 'Supplier', 'Usual amount'], d.upcoming.map((u) => [day(u.date), u.vendor, usd2(u.amount)]))]),
-    s.metrics.length > 0 && card('scraping-week', 'Scraping last week', `The services’ own readings, newest ${s.newestDay ? dayLong(s.newestDay) : 'none'}.`, [
+    s.metrics.length > 0 && card('scraping-week', 'Scraping last week', `Usage as each service reports it, which can differ from its bills. Newest reading: ${s.newestDay ? dayLong(s.newestDay) : 'none'}.`, [
       table(['', 'Last week', 'Usual'], s.metrics.map((m) => [{ v: m.label, p: verdictPill(m.judge, true) }, f(m, m.value), m.judge.mean == null ? '–' : { v: f(m, m.judge.mean), s: range(m.judge, (v) => f(m, v)) }])),
-      s.plans.length > 0 && table(['Plan allowance', 'Used so far', 'By renewal'], s.plans.map((p) => [
+      s.plans.length > 0 && table(['Plan allowance', 'Used so far', 'Expected by renewal'], s.plans.map((p) => [
         { v: p.name, s: p.renews ? `${p.cancelled ? 'Cancelled, ends' : 'Renews'} ${day(p.renews)}` : p.cancelled ? 'Cancelled' : undefined },
         p.cancelled ? '–' : `${p.usedPct}%`,
         p.cancelled ? (p.week ? { v: n0(p.week), s: 'credits last week', p: pill('Should be zero', 'bad') } : 'Not used')
@@ -80,7 +80,7 @@ function costCards(d) {
 
 // ---- social
 
-const SOURCES = { posts: 'Posts', reddit: 'Your Reddit', search: 'Google' };
+const SOURCES = { posts: 'Our posts', reddit: 'Your Reddit', search: 'Google' };
 const mark = (t) => (t === 'up' ? pill('▲ Up', 'good') : t === 'down' ? pill('▼ Down', 'bad') : undefined);
 
 /** The weekly social report kept to what the cards show. Post links are left out: their ids look like people's. */
@@ -120,7 +120,7 @@ function socialSection(d, end) {
         tile('Site visits from posts', 'people'), tile('Site visits from your Reddit posts', 'reddit'),
         ...(posts ? [['Tapped a ticket link, from posts', n0(posts.week.buyers), posts.weeks ? n1(posts.eight.buyers / posts.weeks) : '–']] : []),
       ]),
-      note(d.followers.known ? `${n0(d.followers.total)} followers${d.followers.change == null ? '' : `, ${d.followers.change >= 0 ? 'up' : 'down'} ${n0(Math.abs(d.followers.change))} on the week before`}, on the networks that show a count.${d.followers.missing.length ? ` ${d.followers.missing.join(' and ')} could not be read.` : ''}` : 'Follower counts could not be read last week.'),
+      note(d.followers.known ? `${n0(d.followers.total)} followers${d.followers.change == null ? '' : `, ${d.followers.change >= 0 ? 'up' : 'down'} ${n0(Math.abs(d.followers.change))} on the week before`}, on the networks that show a count.${d.followers.missing.length ? ` ${d.followers.missing.join(' and ')} followers could not be read.` : ''}` : 'Follower counts could not be read last week.'),
     ]),
     card('social-next', 'What to try next on social', '', [d.next.length ? { type: 'list', tone: 'blue', items: d.next.map((t, i) => { const at = t.indexOf('. ') + 1 || t.length; return { id: `social-next-${i}`, title: t.slice(0, at), text: t.slice(at).trim() }; }) } : note('Nothing cleared the bar for a change, so keep the current mix.')]),
     reach.length > 1 && card('social-views', 'Views each week', 'All networks except Bluesky, which shares no view counts.', [chart('bar', reach.map((w) => day(w.week)), [['Views', reach.map((w) => w.n)]], 'int', 'Social views each week')]),
@@ -131,12 +131,12 @@ function socialSection(d, end) {
       n.reach == null ? 'Not shared' : { v: n0(n.reach), s: n.reachJudge && n.reachJudge.mean != null ? `usual ${n0(n.reachJudge.mean)}` : undefined },
       { v: rate(n.rate), s: n.rateUsual == null ? undefined : `usual ${rate(n.rateUsual)}` },
       { v: n0(n.people), s: n.peopleJudge && n.peopleJudge.mean != null ? `usual ${n0(n.peopleJudge.mean)}` : undefined }]))]),
-    d.types.length > 0 && card('social-types', 'What kind of post works', 'The 8 weeks before. “Reach” is views against other posts on the same network; a dash means nothing to compare with.', [table(['Type', 'Posts', 'Reach', 'Engagement'], d.types.map((t) => [t.name, n0(t.posts),
+    d.types.length > 0 && card('social-types', 'What kind of post works', 'The 8 weeks before last week. “Reach” is views against other posts on the same network. A dash means there is nothing to compare with.', [table(['Type', 'Posts', 'Reach', 'Engagement'], d.types.map((t) => [t.name, n0(t.posts),
       t.index == null ? '–' : { v: x1(t.index), p: t.strong ? pill('Better', 'good') : t.weak ? pill('Worse', 'bad') : mark(t.trend) }, rate(t.rate)]))]),
-    fun.length > 0 && card('social-actions', 'What those visitors did', 'People last week, then what share of the 8 weeks before did each thing. Up or down: the later 4 weeks against the earlier 4, by more than chance.', [table(['', ...fun.map((f) => SOURCES[f.group] || f.group)], [
+    fun.length > 0 && card('social-actions', 'What visitors from social and Google did', 'People are last week’s. The percentages cover the 8 weeks before it, and Up or Down is a real change within those weeks.', [table(['', ...fun.map((f) => SOURCES[f.group] || f.group)], [
       ['People', ...fun.map((f) => ({ v: n0(f.week.people), s: f.usual == null ? undefined : `usual ${n0(f.usual)}`, p: f.judge && ['up', 'down'].includes(f.judge.verdict) ? verdictPill(f.judge) : undefined }))],
       ['Opened 2 or more pages', ...fun.map((f) => share(f, 'multi'))], ['Came back another day', ...fun.map((f) => share(f, 'back'))], ['Tapped a ticket link', ...fun.map((f) => share(f, 'buyers'))]])]),
-    fun.length === 0 && card('social-actions', 'What those visitors did', '', [note('The website numbers for these visitors could not be read last week.')]),
+    fun.length === 0 && card('social-actions', 'What visitors from social and Google did', '', [note('The website numbers for these visitors could not be read last week.')]),
   ].filter(Boolean);
   return { id: 'social', nav: 'Social', title: 'How social is doing', sub: 'Weeks run Monday to Sunday, UTC. A visit counts a person once a day.', cards: old ? cards.map((c) => ({ ...c, stale: old })) : cards };
 }

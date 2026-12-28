@@ -484,6 +484,7 @@ test('a new receipt or social report makes a page out of date, and a bad or old 
   fs.rmSync(path.join(dir, 'data'), { recursive: true }); assert.equal(B.isCurrent(page, dir, today), true);
   put('analytics/social-history.json', { lastReport: { week: '2026-12-14' } }); assert.equal(B.isCurrent(page, dir, today), false, 'a new social report');
   const broken = await at('2026-12-22'); assert.equal(broken.view.sections.some((s) => s.id === 'social'), false); assert.equal(broken.cache.socialWeek.since, today, 'a report it cannot read is counted as failing');
+  for (const bad of [{}, { week: 7 }, { ...require('./social-channels-report').buildChannelsReport({ posts: [], now: Date.parse('2026-12-22T14:00:00Z') }).report, funnel: [{ group: 'posts' }] }]) { put('analytics/social-history.json', { lastReport: bad }); const p = await at('2026-12-22'); assert.equal(p.view.sections.some((s) => s.id === 'social'), false); }
   put('analytics/social-history.json', { lastReport: { week: '2026-12-07' } }); assert.ok((await at('2026-12-23')).cache.socialWeek.since);
   put('analytics/social-history.json', { lastReport: { week: '2026-11-30' } }); assert.equal((await at('2026-12-23')).cache.socialWeek, undefined, 'an old report gives way to the daily card');
 });

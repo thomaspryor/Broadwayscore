@@ -18,7 +18,7 @@ const S = require('./lib/ceo-dashboard/sources');
 const crypto = require('crypto');
 const M = require('./lib/ceo-dashboard/model');
 const { buildView, SOURCE_NAMES } = require('./lib/ceo-dashboard/view');
-const { costWeekModel, socialModel } = require('./lib/ceo-dashboard/owner-reports');
+const { costWeekModel, socialModel, socialSection } = require('./lib/ceo-dashboard/owner-reports');
 const { windowFor, addDays, dayIndex, nyDay } = require('./lib/ceo-dashboard/dates');
 
 const PAYLOAD = 'analytics/ceo-dashboard.json';
@@ -57,15 +57,14 @@ async function refresh(jobs, cache, today, log) {
 /** Changes when a cost, a payment or a new weekly social report was saved, so a page built before that is not current. */
 function savedStamp(dataDir) {
   const h = crypto.createHash('sha1');
-  for (const f of ['expense-ledger.json', 'revenue-ledger.json']) { const l = readJson(path.join(dataDir, 'data/finances', f), []); h.update(JSON.stringify(Array.isArray(l) ? l : l.rows || [])); }
-  const social = readJson(path.join(dataDir, SOCIAL), {}).lastReport;
-  return h.update(social ? social.week : '').digest('hex').slice(0, 10);
+  for (const f of ['expense-ledger.json', 'revenue-ledger.json', 'review-queue.json']) { const l = readJson(path.join(dataDir, 'data/finances', f), []); h.update(JSON.stringify(Array.isArray(l) ? l : l.rows || [])); }
+  return h.update(JSON.stringify(readJson(path.join(dataDir, SOCIAL), {}).lastReport || '')).digest('hex').slice(0, 10);
 }
 const isCurrent = (prev, dataDir, today) => !!prev && prev.day === today && prev.stamp === savedStamp(dataDir) && !Object.values(prev.cache || {}).some((c) => c.since);
 /** The saved social report: this week's, or last week's while Monday's email is still on its way. Older ones give way to the daily card. */
 function savedSocial(dataDir, end) {
   const r = readJson(path.join(dataDir, SOCIAL), {}).lastReport;
-  return r && dayIndex(end) - dayIndex(addDays(r.week, 6)) <= 7 ? r : null;
+  return r && /^\d{4}-\d\d-\d\d$/.test(r.week) && dayIndex(end) - dayIndex(addDays(r.week, 6)) <= 7 ? r : null;
 }
 const staleSources = (kept, today) => Object.entries(kept).filter(([, k]) => k.since && dayIndex(today) - dayIndex(k.since) >= STALE_DAYS).map(([n]) => n);
 
@@ -97,7 +96,7 @@ async function build({ now = new Date(), dataDir, auditDir = path.join(__dirname
     subscribers: (known) => src.gatherSubscribers(end, known || {}),
     social: () => src.gatherSocial(end),
     // Written by the Monday social email. Still last week's after Monday means that email is not going out.
-    ...(report && { socialWeek: () => { if (addDays(report.week, 6) < end && dayIndex(today) - dayIndex(end) > 2) throw new Error('out of date'); return socialModel(report); } }),
+    ...(report && { socialWeek: () => { if (addDays(report.week, 6) < end && dayIndex(today) - dayIndex(end) > 2) throw new Error('out of date'); const d = socialModel(report); socialSection(d, end); return d; } }),
     app: async () => { const q = await src.runQueries(src.appQueries(end, ownerIds)); return q.days.length ? M.appModel(end, q) : null; }, // no rows at all is a fault, not a quiet app
     appStore: () => src.gatherAppStore(),
   }, (prev && prev.cache) || {}, today, log);
