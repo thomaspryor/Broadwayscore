@@ -1,0 +1,60 @@
+{
+  "issueNumber": "bro-10020",
+  "planId": "4b559925-8dbe-4bfe-8e60-16627662b356",
+  "status": "pending",
+  "createdAt": "2026-12-28T03:00:01.085Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10020: ingest the six census evidence reviews gather-reviews missed for four newly added Off-Broadway shows",
+    "steps": [
+      "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+      "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+      "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+      "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+      "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+      "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=blooming-in-dry-season-off-broadway-2026 --url=https://www.offoffonline.com/offoffonline/2026/5/30/blooming-in-dry-season"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=blooming-in-dry-season-off-broadway-2026 --url=https://stageandcinema.com/2026/06/08/blooming-in-dry-season-review-wp-theatre/"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=the-bad-daters-off-broadway-2026 --url=https://www.offoffonline.com/offoffonline/2026/4/25/the-bad-daters"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=the-door-slams-a-glass-trembles-off-broadway-2026 --url=https://exeuntnyc.com/reviews/review-the-door-slams-a-glass-trembles-at-la-mama/"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=the-door-slams-a-glass-trembles-off-broadway-2026 --url=https://thefrontrowcenter.com/2026/04/the-door-slams-a-glass-trembles/"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10020: census evidence URL gather-reviews did not ingest (local dry run extracted full text and byline).",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=the-approach-off-broadway-2026 --url=https://www.offoffonline.com/offoffonline/2026/4/12/the-approach"
+      }
+    ]
+  }
+}
