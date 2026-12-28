@@ -3,11 +3,25 @@
   "description": "London-region, non-isDualMarket outlets carrying NYC reviews. Tier 3/untiered Broadway hits are advisory isDualMarket candidates; Tier 1/2 Broadway hits are CI errors; off-Broadway hits are tolerated warnings.",
   "outlets": [
     {
+      "outletId": "theatre-news",
+      "displayName": "Theatre News",
+      "tier": 4,
+      "broadwayCount": 1,
+      "offBroadwayCount": 1,
+      "broadwayShows": [
+        "galileo-2026"
+      ],
+      "offBroadwayShows": [
+        "kenrex-sheffield-regional-2024"
+      ],
+      "disposition": "advisory-isDualMarket-candidate"
+    },
+    {
       "outletId": "thereviewshub",
       "displayName": "The Reviews Hub",
       "tier": 2,
       "broadwayCount": 0,
-      "offBroadwayCount": 192,
+      "offBroadwayCount": 194,
       "broadwayShows": [],
       "offBroadwayShows": [
         "101-dalmatians-uk-tour-regional-2024",
@@ -150,6 +164,7 @@
         "the-bodyguard-uk-tour-regional-2023",
         "the-borrowers-hull-truck-regional-2024",
         "the-boy-at-the-back-of-the-class-uk-tour-regional-2024",
+        "the-car-man-uk-tour-regional-2026",
         "the-color-purple-uk-tour-regional-2022",
         "the-commitments-uk-tour-regional-2022",
         "the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026",
@@ -194,6 +209,7 @@
         "to-have-and-to-hold-hull-truck-regional-2025",
         "to-kill-a-mockingbird-uk-tour-regional-2025",
         "twelfth-night-crucible-regional-2026",
+        "twelfth-night-royal-shakespeare-regional-2025",
         "twelve-angry-men-uk-tour-regional-2023",
         "unexpected-twist-uk-tour-regional-2023",
         "waiting-for-godot-citizens-regional-2026",
@@ -210,7 +226,7 @@
       "displayName": "West End Best Friend",
       "tier": 3,
       "broadwayCount": 0,
-      "offBroadwayCount": 184,
+      "offBroadwayCount": 185,
       "broadwayShows": [],
       "offBroadwayShows": [
         "101-dalmatians-uk-tour-regional-2024",
@@ -359,6 +375,7 @@
         "the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026",
         "the-full-monty-uk-tour-regional-2023",
         "the-government-inspector-chichester-festival-regional-2025",
+        "the-great-gatsby-pitlochry-festival-regional-2025",
         "the-karate-kid-uk-tour-regional-2026",
         "the-kings-speech-uk-tour-regional-2026",
         "the-ladies-football-club-crucible-regional-2026",
@@ -484,7 +501,6 @@
         "mary-poppins-uk-tour-regional-2024",
         "measure-for-measure-royal-shakespeare-regional-2025",
         "mel-brooks-young-frankenstein-hope-mill-regional-2025",
-        "metamorphosis-uk-tour-regional-2023",
         "midsomer-murders-the-killings-at-badgers-drift-uk-tour-regional-2025",
         "miss-saigon-uk-tour-regional-2025",
         "moulin-rouge-the-musical-uk-tour-regional-2025",
@@ -523,6 +539,7 @@
         "the-bodyguard-uk-tour-regional-2023",
         "the-boy-at-the-back-of-the-class-uk-tour-regional-2024",
         "the-boy-who-harnessed-the-wind-royal-shakespeare-regional-2026",
+        "the-car-man-uk-tour-regional-2026",
         "the-cherry-orchard-royal-shakespeare-regional-2026",
         "the-color-purple-uk-tour-regional-2022",
         "the-commitments-uk-tour-regional-2022",
@@ -562,7 +579,7 @@
       "displayName": "British Theatre Guide",
       "tier": 2,
       "broadwayCount": 0,
-      "offBroadwayCount": 113,
+      "offBroadwayCount": 116,
       "broadwayShows": [],
       "offBroadwayShows": [
         "1984-citizens-regional-2026",
@@ -620,6 +637,7 @@
         "mary-poppins-uk-tour-regional-2024",
         "mean-girls-uk-tour-regional-2026",
         "measure-for-measure-royal-shakespeare-regional-2025",
+        "metamorphosis-uk-tour-regional-2023",
         "middlemarch-rsc-regional-2026",
         "midsomer-murders-the-killings-at-badgers-drift-uk-tour-regional-2025",
         "miss-saigon-uk-tour-regional-2025",
@@ -648,6 +666,7 @@
         "the-39-steps-hull-truck-regional-2026",
         "the-accountants-aviva-studios-regional-2024",
         "the-bfg-royal-shakespeare-regional-2025",
+        "the-car-man-uk-tour-regional-2026",
         "the-constant-wife-york-royal-regional-2026",
         "the-grand-babylon-hotel-hull-truck-regional-2026",
         "the-house-party-leeds-regional-2025",
@@ -672,6 +691,7 @@
         "top-hat-chichester-festival-regional-2025",
         "tristan-and-yseult-royal-bath-regional-2026",
         "twelfth-night-crucible-regional-2026",
+        "twelfth-night-royal-shakespeare-regional-2025",
         "waiting-for-godot-citizens-regional-2026",
         "waitress-uk-tour-regional-2026",
         "what-im-here-for-tron-regional-2026",
@@ -686,7 +706,7 @@
       "displayName": "Theatre and Tonic",
       "tier": 3,
       "broadwayCount": 0,
-      "offBroadwayCount": 70,
+      "offBroadwayCount": 71,
       "broadwayShows": [],
       "offBroadwayShows": [
         "1984-citizens-regional-2026",
@@ -758,6 +778,7 @@
         "top-hat-chichester-festival-regional-2025",
         "treasure-island-bristol-old-vic-regional-2025",
         "twelfth-night-crucible-regional-2026",
+        "twelfth-night-royal-shakespeare-regional-2025",
         "waiting-for-godot-citizens-regional-2026"
       ],
       "disposition": "tolerated-off-broadway"
@@ -843,7 +864,7 @@
       "displayName": "Fairy Powered Productions",
       "tier": 4,
       "broadwayCount": 0,
-      "offBroadwayCount": 36,
+      "offBroadwayCount": 37,
       "broadwayShows": [],
       "offBroadwayShows": [
         "a-christmas-carol-a-ghost-story-birmingham-rep-regional-2024",
@@ -870,6 +891,7 @@
         "the-39-steps-hull-truck-regional-2026",
         "the-bfg-royal-shakespeare-regional-2025",
         "the-borrowers-hull-truck-regional-2024",
+        "the-car-man-uk-tour-regional-2026",
         "the-constant-wife-york-royal-regional-2026",
         "the-jungle-book-octagon-regional-2024",
         "the-long-drop-citizens-regional-2026",
@@ -882,6 +904,47 @@
         "twelfth-night-crucible-regional-2026",
         "war-horse-lowry-regional-2024",
         "withnail-and-i-birmingham-rep-regional-2024"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
+      "outletId": "a-youngish-perspective",
+      "displayName": "A Youngish Perspective",
+      "tier": 4,
+      "broadwayCount": 0,
+      "offBroadwayCount": 30,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "a-man-for-all-seasons-royal-bath-regional-2025",
+        "abigails-party-royal-exchange-regional-2025",
+        "attachment-liverpool-everyman-regional-2026",
+        "dancing-at-lughnasa-crucible-regional-2025",
+        "death-of-a-salesman-liverpool-everyman-regional-2026",
+        "escaped-alone-tron-regional-2024",
+        "how-to-win-against-history-bristol-old-vic-regional-2025",
+        "i-can-die-too-pitlochry-festival-regional-2026",
+        "jekyll-and-hyde-liverpool-everyman-regional-2026",
+        "lanny-bristol-old-vic-regional-2026",
+        "once-pitlochry-festival-regional-2026",
+        "private-lives-royal-exchange-regional-2026",
+        "return-to-the-forest-aviva-studios-regional-2026",
+        "saint-joan-citizens-regional-2026",
+        "scots-the-musical-dundee-rep-regional-2026",
+        "shaun-the-sheeps-circus-show-aviva-studios-regional-2025",
+        "singin-in-the-rain-royal-exchange-regional-2025",
+        "small-acts-of-love-citizens-regional-2025",
+        "small-hotel-royal-bath-regional-2025",
+        "the-car-man-uk-tour-regional-2026",
+        "the-glass-menagerie-dundee-rep-regional-2025",
+        "the-long-drop-citizens-regional-2026",
+        "the-long-shadow-of-alois-brunner-aviva-studios-regional-2024",
+        "the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026",
+        "the-surge-aviva-studios-regional-2026",
+        "the-trials-tron-regional-2026",
+        "these-are-our-neighbours-citizens-regional-2026",
+        "through-the-shortbread-tin-tron-regional-2025",
+        "waiting-for-godot-citizens-regional-2026",
+        "wiping-my-mothers-arse-pitlochry-festival-regional-2026"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -927,51 +990,11 @@
       "disposition": "tolerated-off-broadway"
     },
     {
-      "outletId": "a-youngish-perspective",
-      "displayName": "A Youngish Perspective",
-      "tier": 4,
-      "broadwayCount": 0,
-      "offBroadwayCount": 29,
-      "broadwayShows": [],
-      "offBroadwayShows": [
-        "a-man-for-all-seasons-royal-bath-regional-2025",
-        "abigails-party-royal-exchange-regional-2025",
-        "attachment-liverpool-everyman-regional-2026",
-        "dancing-at-lughnasa-crucible-regional-2025",
-        "death-of-a-salesman-liverpool-everyman-regional-2026",
-        "escaped-alone-tron-regional-2024",
-        "how-to-win-against-history-bristol-old-vic-regional-2025",
-        "i-can-die-too-pitlochry-festival-regional-2026",
-        "jekyll-and-hyde-liverpool-everyman-regional-2026",
-        "lanny-bristol-old-vic-regional-2026",
-        "once-pitlochry-festival-regional-2026",
-        "private-lives-royal-exchange-regional-2026",
-        "return-to-the-forest-aviva-studios-regional-2026",
-        "saint-joan-citizens-regional-2026",
-        "scots-the-musical-dundee-rep-regional-2026",
-        "shaun-the-sheeps-circus-show-aviva-studios-regional-2025",
-        "singin-in-the-rain-royal-exchange-regional-2025",
-        "small-acts-of-love-citizens-regional-2025",
-        "small-hotel-royal-bath-regional-2025",
-        "the-glass-menagerie-dundee-rep-regional-2025",
-        "the-long-drop-citizens-regional-2026",
-        "the-long-shadow-of-alois-brunner-aviva-studios-regional-2024",
-        "the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026",
-        "the-surge-aviva-studios-regional-2026",
-        "the-trials-tron-regional-2026",
-        "these-are-our-neighbours-citizens-regional-2026",
-        "through-the-shortbread-tin-tron-regional-2025",
-        "waiting-for-godot-citizens-regional-2026",
-        "wiping-my-mothers-arse-pitlochry-festival-regional-2026"
-      ],
-      "disposition": "tolerated-off-broadway"
-    },
-    {
       "outletId": "theatre-weekly",
       "displayName": "Theatre Weekly",
       "tier": 3,
       "broadwayCount": 0,
-      "offBroadwayCount": 28,
+      "offBroadwayCount": 27,
       "broadwayShows": [],
       "offBroadwayShows": [
         "13-going-on-30-manchester-regional-2025",
@@ -990,7 +1013,6 @@
         "i-daniel-blake-uk-tour-regional-2023",
         "i-should-be-so-lucky-uk-tour-regional-2023",
         "king-lear-crucible-regional-2026",
-        "metamorphosis-uk-tour-regional-2023",
         "now-thats-what-i-call-a-musical-uk-tour-regional-2024",
         "sunny-afternoon-uk-tour-regional-2025",
         "sylvia-uk-tour-regional-2026",
@@ -1026,13 +1048,13 @@
         "lear-pitlochry-festival-regional-2026",
         "macbeth-royal-shakespeare-regional-2025",
         "magic-chichester-festival-regional-2026",
-        "metamorphosis-uk-tour-regional-2023",
         "middlemarch-rsc-regional-2026",
         "my-fair-lady-chichester-festival-regional-2026",
         "oh-what-a-lovely-war-uk-tour-regional-2023",
         "sunny-afternoon-uk-tour-regional-2025",
         "sweeney-todd-birmingham-rep-regional-2026",
         "the-birthday-party-royal-bath-regional-2024",
+        "the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026",
         "the-two-gentlemen-of-verona-royal-shakespeare-regional-2025",
         "the-way-old-friends-do-uk-tour-regional-2023",
         "top-hat-chichester-festival-regional-2025"
@@ -1141,7 +1163,7 @@
       "displayName": "The Real Chris Parkle",
       "tier": 4,
       "broadwayCount": 0,
-      "offBroadwayCount": 19,
+      "offBroadwayCount": 20,
       "broadwayShows": [],
       "offBroadwayShows": [
         "all-is-but-fantasy-royal-shakespeare-regional-2026",
@@ -1162,7 +1184,8 @@
         "the-two-gentlemen-of-verona-royal-shakespeare-regional-2025",
         "the-unlikely-pilgrimage-of-harold-fry-chichester-festival-regional-2025",
         "the-winters-tale-royal-shakespeare-regional-2025",
-        "titus-andronicus-royal-shakespeare-regional-2025"
+        "titus-andronicus-royal-shakespeare-regional-2025",
+        "twelfth-night-royal-shakespeare-regional-2025"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1171,7 +1194,7 @@
       "displayName": "North West End",
       "tier": 3,
       "broadwayCount": 0,
-      "offBroadwayCount": 15,
+      "offBroadwayCount": 16,
       "broadwayShows": [],
       "offBroadwayShows": [
         "anything-goes-regional-2026",
@@ -1183,6 +1206,7 @@
         "our-brother-oran-mor-regional-2025",
         "shed-exploded-view-royal-exchange-regional-2024",
         "the-borrowers-hull-truck-regional-2024",
+        "the-car-man-uk-tour-regional-2026",
         "the-ladies-football-club-crucible-regional-2026",
         "the-last-pearl-tron-regional-2024",
         "the-legend-of-davie-mckenzie-oran-mor-regional-2026",
@@ -1197,7 +1221,7 @@
       "displayName": "On: Yorkshire Magazine",
       "tier": 4,
       "broadwayCount": 0,
-      "offBroadwayCount": 11,
+      "offBroadwayCount": 12,
       "broadwayShows": [],
       "offBroadwayShows": [
         "aladdin-stephen-joseph-regional-2024",
@@ -1208,6 +1232,7 @@
         "noises-off-stephen-joseph-regional-2025",
         "oliver-twist-hull-truck-regional-2025",
         "sleeping-beauty-york-royal-regional-2025",
+        "the-car-man-uk-tour-regional-2026",
         "the-constant-wife-york-royal-regional-2026",
         "the-crucible-crucible-regional-2024",
         "the-psychic-york-royal-regional-2026"
@@ -1219,7 +1244,7 @@
       "displayName": "East Midlands Theatre",
       "tier": 3,
       "broadwayCount": 0,
-      "offBroadwayCount": 10,
+      "offBroadwayCount": 11,
       "broadwayShows": [],
       "offBroadwayShows": [
         "dancing-at-lughnasa-crucible-regional-2025",
@@ -1229,9 +1254,31 @@
         "present-laughter-royal-bath-regional-2026",
         "the-39-steps-hull-truck-regional-2026",
         "the-bfg-royal-shakespeare-regional-2025",
+        "the-car-man-uk-tour-regional-2026",
         "titus-andronicus-royal-shakespeare-regional-2025",
         "twelfth-night-crucible-regional-2026",
         "withnail-and-i-birmingham-rep-regional-2024"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
+      "outletId": "jadar",
+      "displayName": "JADAR",
+      "tier": 4,
+      "broadwayCount": 0,
+      "offBroadwayCount": 10,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "abigails-party-royal-exchange-regional-2025",
+        "bank-of-dave-the-musical-lowry-regional-2026",
+        "cock-53two-regional-2024",
+        "glorious-hope-mill-regional-2025",
+        "ideal-lowry-regional-2025",
+        "king-lear-royal-exchange-regional-2026",
+        "pig-heart-boy-crucible-regional-2025",
+        "private-lives-royal-exchange-regional-2026",
+        "the-car-man-uk-tour-regional-2026",
+        "the-surge-aviva-studios-regional-2026"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1257,31 +1304,11 @@
       "disposition": "tolerated-off-broadway"
     },
     {
-      "outletId": "jadar",
-      "displayName": "JADAR",
-      "tier": 4,
-      "broadwayCount": 0,
-      "offBroadwayCount": 9,
-      "broadwayShows": [],
-      "offBroadwayShows": [
-        "abigails-party-royal-exchange-regional-2025",
-        "bank-of-dave-the-musical-lowry-regional-2026",
-        "cock-53two-regional-2024",
-        "glorious-hope-mill-regional-2025",
-        "ideal-lowry-regional-2025",
-        "king-lear-royal-exchange-regional-2026",
-        "pig-heart-boy-crucible-regional-2025",
-        "private-lives-royal-exchange-regional-2026",
-        "the-surge-aviva-studios-regional-2026"
-      ],
-      "disposition": "tolerated-off-broadway"
-    },
-    {
       "outletId": "harry-theatre-life",
       "displayName": "Harry Theatre Life",
       "tier": 4,
       "broadwayCount": 0,
-      "offBroadwayCount": 8,
+      "offBroadwayCount": 9,
       "broadwayShows": [],
       "offBroadwayShows": [
         "king-lear-crucible-regional-2026",
@@ -1290,6 +1317,7 @@
         "little-shop-of-horrors-crucible-regional-2025",
         "spitfire-girls-birmingham-rep-regional-2025",
         "the-39-steps-hull-truck-regional-2026",
+        "the-car-man-uk-tour-regional-2026",
         "the-penelopiad-york-royal-regional-2026",
         "twelfth-night-crucible-regional-2026"
       ],
@@ -1300,7 +1328,7 @@
       "displayName": "Theqr",
       "tier": 3,
       "broadwayCount": 0,
-      "offBroadwayCount": 8,
+      "offBroadwayCount": 9,
       "broadwayShows": [],
       "offBroadwayShows": [
         "happy-days-pitlochry-festival-regional-2026",
@@ -1308,6 +1336,7 @@
         "jack-and-the-beanstalk-dundee-rep-regional-2025",
         "oor-wullie-dundee-rep-regional-2024",
         "small-acts-of-love-citizens-regional-2025",
+        "the-car-man-uk-tour-regional-2026",
         "the-only-way-out-is-in-pitlochry-festival-regional-2026",
         "the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026",
         "to-save-the-sea-tron-regional-2024"
@@ -1319,7 +1348,7 @@
       "displayName": "Elemental Theatre",
       "tier": 3,
       "broadwayCount": 0,
-      "offBroadwayCount": 6,
+      "offBroadwayCount": 7,
       "broadwayShows": [],
       "offBroadwayShows": [
         "all-male-as-you-like-it-regional-2026",
@@ -1327,7 +1356,8 @@
         "henry-v-royal-shakespeare-regional-2026",
         "little-shop-of-horrors-crucible-regional-2025",
         "road-royal-exchange-regional-2026",
-        "the-39-steps-hull-truck-regional-2026"
+        "the-39-steps-hull-truck-regional-2026",
+        "the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1379,6 +1409,22 @@
         "safe-space-chichester-festival-regional-2025",
         "the-government-inspector-chichester-festival-regional-2025",
         "the-promise-chichester-festival-regional-2024"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
+      "outletId": "allthingstheatre",
+      "displayName": "All Things Theatre",
+      "tier": 3,
+      "broadwayCount": 0,
+      "offBroadwayCount": 5,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "becoming-nancy-birmingham-rep-regional-2024",
+        "little-shop-of-horrors-crucible-regional-2025",
+        "measure-for-measure-royal-shakespeare-regional-2025",
+        "noises-off-uk-tour-regional-2023",
+        "othello-royal-shakespeare-regional-2024"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1443,21 +1489,6 @@
         "my-fair-lady-chichester-festival-regional-2026",
         "peak-stuff-chichester-festival-regional-2024",
         "present-laughter-royal-bath-regional-2026"
-      ],
-      "disposition": "tolerated-off-broadway"
-    },
-    {
-      "outletId": "allthingstheatre",
-      "displayName": "All Things Theatre",
-      "tier": 3,
-      "broadwayCount": 0,
-      "offBroadwayCount": 4,
-      "broadwayShows": [],
-      "offBroadwayShows": [
-        "becoming-nancy-birmingham-rep-regional-2024",
-        "little-shop-of-horrors-crucible-regional-2025",
-        "measure-for-measure-royal-shakespeare-regional-2025",
-        "othello-royal-shakespeare-regional-2024"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1551,6 +1582,20 @@
       "disposition": "tolerated-off-broadway"
     },
     {
+      "outletId": "i-paper",
+      "displayName": "The i",
+      "tier": 1,
+      "broadwayCount": 0,
+      "offBroadwayCount": 3,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "assassins-chichester-festival-regional-2023",
+        "boys-from-the-blackstuff-regional-2023",
+        "loves-labours-lost-royal-shakespeare-regional-2024"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
       "outletId": "jackstage",
       "displayName": "Jackstage",
       "tier": 3,
@@ -1579,6 +1624,20 @@
       "disposition": "tolerated-off-broadway"
     },
     {
+      "outletId": "nowthenmagazine",
+      "displayName": "Now Then Magazine",
+      "tier": 3,
+      "broadwayCount": 0,
+      "offBroadwayCount": 3,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "lines-crucible-regional-2024",
+        "the-car-man-uk-tour-regional-2026",
+        "the-crucible-crucible-regional-2024"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
       "outletId": "number9reviews",
       "displayName": "Number 9",
       "tier": 3,
@@ -1593,16 +1652,16 @@
       "disposition": "tolerated-off-broadway"
     },
     {
-      "outletId": "revstanstheatreblog",
-      "displayName": "Rev Stan's Theatre Blog",
-      "tier": 4,
+      "outletId": "quays-life",
+      "displayName": "Quays Life",
+      "tier": 3,
       "broadwayCount": 0,
       "offBroadwayCount": 3,
       "broadwayShows": [],
       "offBroadwayShows": [
-        "hamlet-royal-shakespeare-regional-2025",
-        "kenrex-sheffield-regional-2024",
-        "loves-labours-lost-royal-shakespeare-regional-2024"
+        "king-lear-royal-exchange-regional-2026",
+        "liberation-royal-exchange-regional-2025",
+        "the-car-man-uk-tour-regional-2026"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1617,20 +1676,6 @@
         "all-male-as-you-like-it-regional-2026",
         "lanny-bristol-old-vic-regional-2026",
         "middlemarch-rsc-regional-2026"
-      ],
-      "disposition": "tolerated-off-broadway"
-    },
-    {
-      "outletId": "standard",
-      "displayName": "Evening Standard",
-      "tier": 1,
-      "broadwayCount": 0,
-      "offBroadwayCount": 3,
-      "broadwayShows": [],
-      "offBroadwayShows": [
-        "42nd-street-uk-tour-regional-2023",
-        "hamlet-hail-to-the-thief-aviva-studios-regional-2025",
-        "metamorphosis-uk-tour-regional-2023"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1689,19 +1734,6 @@
       "disposition": "tolerated-off-broadway"
     },
     {
-      "outletId": "i-paper",
-      "displayName": "The i",
-      "tier": 1,
-      "broadwayCount": 0,
-      "offBroadwayCount": 2,
-      "broadwayShows": [],
-      "offBroadwayShows": [
-        "boys-from-the-blackstuff-regional-2023",
-        "loves-labours-lost-royal-shakespeare-regional-2024"
-      ],
-      "disposition": "tolerated-off-broadway"
-    },
-    {
       "outletId": "louder-than-war",
       "displayName": "Louder Than War",
       "tier": 3,
@@ -1728,28 +1760,15 @@
       "disposition": "tolerated-off-broadway"
     },
     {
-      "outletId": "nowthenmagazine",
-      "displayName": "Now Then Magazine",
-      "tier": 3,
+      "outletId": "revstanstheatreblog",
+      "displayName": "Rev Stan's Theatre Blog",
+      "tier": 4,
       "broadwayCount": 0,
       "offBroadwayCount": 2,
       "broadwayShows": [],
       "offBroadwayShows": [
-        "lines-crucible-regional-2024",
-        "the-crucible-crucible-regional-2024"
-      ],
-      "disposition": "tolerated-off-broadway"
-    },
-    {
-      "outletId": "quays-life",
-      "displayName": "Quays Life",
-      "tier": 3,
-      "broadwayCount": 0,
-      "offBroadwayCount": 2,
-      "broadwayShows": [],
-      "offBroadwayShows": [
-        "king-lear-royal-exchange-regional-2026",
-        "liberation-royal-exchange-regional-2025"
+        "hamlet-royal-shakespeare-regional-2025",
+        "loves-labours-lost-royal-shakespeare-regional-2024"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1806,6 +1825,19 @@
       "disposition": "tolerated-off-broadway"
     },
     {
+      "outletId": "standard",
+      "displayName": "Evening Standard",
+      "tier": 1,
+      "broadwayCount": 0,
+      "offBroadwayCount": 2,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "42nd-street-uk-tour-regional-2023",
+        "hamlet-hail-to-the-thief-aviva-studios-regional-2025"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
       "outletId": "sunday-telegraph",
       "displayName": "Sunday Telegraph",
       "tier": 3,
@@ -1854,6 +1886,19 @@
       "offBroadwayShows": [
         "a-midsummer-nights-dream-royal-shakespeare-regional-2024",
         "loves-labours-lost-royal-shakespeare-regional-2024"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
+      "outletId": "yorkshire-post",
+      "displayName": "The Yorkshire Post",
+      "tier": 3,
+      "broadwayCount": 0,
+      "offBroadwayCount": 2,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "frankenstein-leeds-regional-2024",
+        "the-penelopiad-york-royal-regional-2026"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -1950,6 +1995,18 @@
       "broadwayShows": [],
       "offBroadwayShows": [
         "maggie-and-me-tron-regional-2024"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
+      "outletId": "cheeky-little-matinee",
+      "displayName": "Cheeky Little Matinee",
+      "tier": 4,
+      "broadwayCount": 0,
+      "offBroadwayCount": 1,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "the-car-man-uk-tour-regional-2026"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -2098,6 +2155,18 @@
       "disposition": "tolerated-off-broadway"
     },
     {
+      "outletId": "pinkprincetheatre",
+      "displayName": "Pink Prince Theatre",
+      "tier": 4,
+      "broadwayCount": 0,
+      "offBroadwayCount": 1,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "the-car-man-uk-tour-regional-2026"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
       "outletId": "rolandcat",
       "displayName": "Rolandcat Reviews",
       "tier": 4,
@@ -2146,6 +2215,18 @@
       "disposition": "tolerated-off-broadway"
     },
     {
+      "outletId": "the-bucks-herald",
+      "displayName": "The Bucks Herald",
+      "tier": 3,
+      "broadwayCount": 0,
+      "offBroadwayCount": 1,
+      "broadwayShows": [],
+      "offBroadwayShows": [
+        "the-car-man-uk-tour-regional-2026"
+      ],
+      "disposition": "tolerated-off-broadway"
+    },
+    {
       "outletId": "the-mancunion",
       "displayName": "The Mancunion",
       "tier": 4,
@@ -2170,14 +2251,14 @@
       "disposition": "tolerated-off-broadway"
     },
     {
-      "outletId": "theatre-news",
-      "displayName": "Theatre News",
-      "tier": 4,
+      "outletId": "the-tls",
+      "displayName": "The Times Literary Supplement",
+      "tier": 3,
       "broadwayCount": 0,
       "offBroadwayCount": 1,
       "broadwayShows": [],
       "offBroadwayShows": [
-        "kenrex-sheffield-regional-2024"
+        "twelfth-night-royal-shakespeare-regional-2025"
       ],
       "disposition": "tolerated-off-broadway"
     },
@@ -2245,18 +2326,6 @@
       "outletId": "york-calling",
       "displayName": "York Calling",
       "tier": 4,
-      "broadwayCount": 0,
-      "offBroadwayCount": 1,
-      "broadwayShows": [],
-      "offBroadwayShows": [
-        "the-penelopiad-york-royal-regional-2026"
-      ],
-      "disposition": "tolerated-off-broadway"
-    },
-    {
-      "outletId": "yorkshire-post",
-      "displayName": "The Yorkshire Post",
-      "tier": 3,
       "broadwayCount": 0,
       "offBroadwayCount": 1,
       "broadwayShows": [],
