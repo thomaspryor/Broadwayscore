@@ -156,4 +156,18 @@ function recordProductionMismatch(urlData, showId, url, now = Date.now()) {
   urlData._productionMismatchAt[showId] = new Date(now).toISOString().slice(0, 10);
 }
 
-module.exports = { findDuplicateUrls, findConflictingShowId, isShowScoreNotFoundPage, decideDeadUrlAction, isProductionMismatch, isLapsedProductionMismatch, recordProductionMismatch, MISMATCH_RECHECK_DAYS };
+/**
+ * BRO-10168: is this archived page the one already recorded as another production's for this show, while
+ * the map now points at a different page? Then the archive just has not been refetched since the mapping
+ * was corrected and says nothing about the new page; judging by it would unmap the right one. Compared
+ * by slug: Show Score ignores the section in an address.
+ */
+function isArchiveOfReplacedPage(html, known, mappedUrl) {
+  if (!html || !known || !mappedUrl) return false;
+  const slug = (u) => String(u || '').toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
+  const { canonicalUrlsOf } = require('./show-score-canonical');
+  const page = canonicalUrlsOf(html).filter((u) => /-shows\//.test(u)).map(slug)[0];
+  return !!page && page !== slug(mappedUrl) && recordedUrls(known).some((u) => slug(u) === page);
+}
+
+module.exports = { isArchiveOfReplacedPage, findDuplicateUrls, findConflictingShowId, isShowScoreNotFoundPage, decideDeadUrlAction, isProductionMismatch, isLapsedProductionMismatch, recordProductionMismatch, MISMATCH_RECHECK_DAYS };

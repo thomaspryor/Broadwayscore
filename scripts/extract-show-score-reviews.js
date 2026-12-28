@@ -26,9 +26,10 @@ const { detectSiblingMisfile } = require('./lib/sibling-misfile');
 const { parseJsonLd } = require('./lib/jsonld');
 const { makeArchiveShowChecker } = require('./lib/archive-cache-guard');
 const { isUkPageForShow } = require('./lib/show-score-canonical');
-const { checkShowScoreProduction, checkPageRun, extractPageRun, extractPageDates, exemptionFor } = require('./lib/show-score-production-window');
+const { checkShowScoreProduction, checkPageFacts } = require('./lib/show-score-production-window');
 const { filterToLiveShowIds } = require('./lib/live-show-ids');
 const { unmapRecordedWrongProduction } = require('./lib/show-score-wrong-production');
+const { isArchiveOfReplacedPage } = require('./lib/show-score-url-map');
 
 const archivePath = path.join(__dirname, '../data/aggregator-archive/show-score');
 const urlsPath = path.join(__dirname, '../data/show-score-urls.json');
@@ -281,7 +282,7 @@ function extractShowData(html, showId, sourceUrl) {
   if (!result._rejectAll && showsById[showId]) {
     let window = checkShowScoreProduction(result.criticReviews.map(r => r.date), showsById[showId], sourceUrl);
     // BRO-10153: too few critic dates to judge by; the page's own stated run may still settle it.
-    if (window.ok && !exemptionFor(showsById[showId], sourceUrl)) window = checkPageRun(extractPageRun(html), extractPageDates(html), showsById[showId]);
+    if (window.ok) window = checkPageFacts(html, showsById[showId], sourceUrl);
     if (!window.ok) {
       result.rejectedCriticUrls = result.criticReviews.map(r => r.url || r.author || 'unknown');
       result.criticReviews = [];
@@ -380,6 +381,13 @@ function main() {
       const wrongShow = archiveShowChecker(html, showId);
       if (wrongShow) {
         console.log(`  SKIP: archive is another show's page (${wrongShow.reason})`);
+        failCount++;
+        continue;
+      }
+
+      // BRO-10168: the mapping was corrected and the archive has not been refetched since.
+      if (isArchiveOfReplacedPage(html, urlData._productionMismatch?.[showId], sourceUrl)) {
+        console.log(`  SKIP: archive still holds the page this mapping replaced`);
         failCount++;
         continue;
       }

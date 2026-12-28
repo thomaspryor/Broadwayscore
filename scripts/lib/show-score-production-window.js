@@ -119,6 +119,9 @@ const SAME_PRODUCTION = {
   'the-dead-1904-off-broadway-2026': 'Irish Rep production remounted at the same venue; no rows for 2016-18',
   'a-christmas-carol-the-musical-off-broadway-2026': 'annual Players Theatre remount; no rows for earlier seasons',
   'the-boy-at-the-back-of-the-class-west-end-2026': 'same touring production; no row for the 2024 run',
+  'quarter-rican-off-broadway-2026': 'same hip-hop musical remounted; no row for the 2023 Puerto Rican Traveling Theater run',
+  'yippee-ki-yay-off-west-end-2026': "Richard Marsh's touring solo show; no row for the 2023 Wilton's run",
+  'stick-man-off-west-end-2026': 'annual Christmas remount of the same staging; no row for the 2022 run',
 };
 
 function slugTokens(text) {
@@ -205,13 +208,61 @@ function checkPageRun(run, dateStrings, show) {
   return { ok: false, reason: `page is for a run at ${run.theatre} from ${isoDay(runMs)}, over ${LATE_SLACK_DAYS} days after this production closed ${isoDay(closeMs)}: another production's page` };
 }
 
-function checkPageProductionWindow(html, show, url) {
+// A page's run that ended this long before ours began is an older production, not a return
+// engagement: Hair (2009) came back a year later and shares its page.
+const EARLIER_RUN_DAYS = 3 * 365;
+
+/**
+ * BRO-10168: the mirror of checkPageRun, for any show. Show Score ignores the section in an address
+ * (/uk/london/west-end-shows/fences serves Broadway's /broadway-shows/fences), so a guessed slug lands
+ * on an older production's page. A page with no written reviews has only its own two run dates, below
+ * MIN_DATES: Putnam County (New World Stages, 2025) showed the 2005 Broadway run's 149 ratings, its own
+ * page has 2,263. Needs all three: the page's run closed over three years before our start, at a
+ * different venue, and nothing on the page dates from our run or a declared earlier one.
+ */
+function checkEarlierPageRun(run, dateStrings, show) {
+  const ok = { ok: true, reason: 'page run not judged' };
+  if (!run || !show || !run.theatre || !show.venue) return ok;
+  const closedMs = toMs(run.closed);
+  const startMs = toMs(show.previewsStartDate || show.openingDate);
+  if (closedMs == null || startMs == null || closedMs >= startMs - EARLIER_RUN_DAYS * DAY_MS) return ok;
+  const { sameHouse } = require('./show-score-venue-match');
+  // Regional rows carry the city ("Keegan Theatre, Washington, DC"); the page does not.
+  if (sameHouse(run.theatre, show) || sameHouse(run.theatre, { ...show, venue: show.venue.split(',')[0] })) return ok;
+  const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+  const ours = (ms) => ms >= startMs - EARLY_SLACK_DAYS * DAY_MS
+    || isWithinPriorRun(new Date(ms), show.priorRuns) || isWithinTourLeg(new Date(ms), show.tourLegs);
+  if ((dateStrings || []).map(toMs).some((ms) => ms != null && ours(ms))) return ok;
+  return { ok: false, reason: `page is for a run at ${run.theatre} that closed ${isoDay(closedMs)}, over three years before this production's start ${isoDay(startMs)}: another production's page` };
+}
+
+/**
+ * BRO-10168: a London show served a New York page (the page's own canonical address says so). The
+ * opposite direction is isUkPageForShow in show-score-canonical.js.
+ */
+function checkPageMarket(html, show) {
+  const { isLondonMarket } = require('./venue-classification');
+  const { canonicalUrlsOf } = require('./show-score-canonical');
+  const nyc = show && isLondonMarket(show.category)
+    && canonicalUrlsOf(html).find((u) => /show-score\.com\/(?:off-){0,2}broadway-shows\//i.test(u));
+  return nyc ? { ok: false, reason: `page is Show Score's New York page ${nyc}, this is a London production: another production's page` }
+    : { ok: true, reason: 'page market not in conflict' };
+}
+
+/** Everything the page states about itself (its run, its market) against the show; exemptions apply. */
+function checkPageFacts(html, show, url) {
+  if (exemptionFor(show, url)) return { ok: true, reason: 'exempt' };
   const dates = extractPageDates(html);
-  const byDates = checkShowScoreProduction(dates, show, url);
+  const run = extractPageRun(html);
+  return [checkPageRun(run, dates, show), checkEarlierPageRun(run, dates, show), checkPageMarket(html, show)].find((r) => !r.ok)
+    || { ok: true, reason: 'page facts fit' };
+}
+
+function checkPageProductionWindow(html, show, url) {
+  const byDates = checkShowScoreProduction(extractPageDates(html), show, url);
   if (!byDates.ok) return byDates;
-  const byRun = checkPageRun(extractPageRun(html), dates, show);
-  if (byRun.ok || exemptionFor(show, url)) return byDates;
-  return byRun;
+  const byFacts = checkPageFacts(html, show, url);
+  return byFacts.ok ? byDates : byFacts;
 }
 
 module.exports = {
@@ -219,6 +270,9 @@ module.exports = {
   checkShowScoreProduction,
   checkPageProductionWindow,
   checkPageRun,
+  checkEarlierPageRun,
+  checkPageMarket,
+  checkPageFacts,
   extractPageRun,
   exemptionFor,
   slugNamesVenue,

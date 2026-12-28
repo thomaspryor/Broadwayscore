@@ -194,3 +194,17 @@ test('unmapRecordedWrongProduction heals a mapping even when Show Score redirect
   assert.deepEqual(unmapRecordedWrongProduction({ ...f, showsById }).map((h) => h.showId), [show.id]);
   assert.equal(f.urlData.shows[show.id], undefined);
 });
+
+test('BRO-10168: an archive of the page a corrected mapping replaced does not unmap the right one (Putnam 2025)', () => {
+  const s = { id: 'putnam-off-broadway-2025', title: 'Putnam', category: 'off-broadway', status: 'closed', openingDate: '2025-11-17', closingDate: '2026-10-11', venue: 'New World Stages' };
+  const oldUrl = 'https://www.show-score.com/off-broadway-shows/putnam';
+  const newUrl = 'https://www.show-score.com/off-broadway-shows/putnam-new-world-stages';
+  // Archived from the off-broadway address; Show Score's own canonical names the Broadway section.
+  const archive = '<link rel="canonical" href="https://www.show-score.com/broadway-shows/putnam"><dt>Theatre</dt><dd>Circle in the Square</dd><dt>Opened</dt><dd>May 2, 2005</dd><dt>Closed</dt><dd>January 20, 2008</dd>';
+  const plan = (url, mismatch) => planWrongProductionPurge({
+    urlData: { shows: { [s.id]: url }, _productionMismatch: mismatch }, showScoreData: { shows: {} }, audienceBuzz: { shows: {} }, showsById: { [s.id]: s }, readArchive: () => archive,
+  }).map((h) => h.showId);
+  assert.deepEqual(plan(oldUrl), [s.id], 'the wrong page is found');
+  assert.deepEqual(plan(newUrl, { [s.id]: oldUrl }), [], 'corrected: the old archive is no evidence');
+  assert.deepEqual(plan(oldUrl, { [s.id]: oldUrl }), [s.id], 'mapped back to the wrong page: still found');
+});
