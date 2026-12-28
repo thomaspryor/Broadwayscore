@@ -32,7 +32,8 @@
  * Exit: 0 no new failures | 1 new failures (printed) | 2 usage | 3 not ready (tracked
  *       changes, under 4 GB free disk (BRO-7186, BRO-7467), no common history with origin/main even after bounded
  *       --deepen rounds on a shallow clone (BRO-7731: prints the cut-new-branch recipe), or no local core data) | 4 skipped
- *       (mutex wait timed out) | 124 incomplete (25 minute budget exhausted)
+ *       (mutex wait timed out; lint of changed src files and related tests still run outside the mutex
+ *       and exit 1 on a confirmed failure, BRO-10038) | 124 incomplete (25 minute budget exhausted)
  */
 'use strict';
 
@@ -800,8 +801,14 @@ function main(argv = process.argv.slice(2)) {
     });
   } catch (e) {
     if (!(e instanceof MutexTimeout)) throw e;
-    console.error(`land-local-check: SKIPPED, waited ${Math.round(opts.maxWaitMs / 60_000)} min for the land-check mutex. Pushing now means land.yml is the only check.`);
-    return 4;
+    console.error(`land-local-check: waited ${Math.round(opts.maxWaitMs / 60_000)} min for the land-check mutex; running only lint and the related tests outside it (BRO-10038)`);
+    const { runMutexFallback, fallbackBudgetMs } = require('./land-local-mutex-fallback.js');
+    const code = runMutexFallback({ root: ROOT, base, head, env, budgetMs: fallbackBudgetMs(LOCAL_BUDGET_MS, process.uptime() * 1000) });
+    restorePrebuildResidue(ROOT);
+    console.error(code === 1
+      ? 'land-local-check: NEW FAILURES in the lint/related-test fallback, fix them before pushing land/'
+      : 'land-local-check: SKIPPED, the full gates did not run. Pushing now means land.yml is the only full check.');
+    return code;
   }
 }
 
