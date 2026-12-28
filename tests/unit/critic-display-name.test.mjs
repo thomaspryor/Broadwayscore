@@ -58,6 +58,8 @@ test('placeholders from the 2026 audit are not critics → null', () => {
     ['BWW News Desk', 'BroadwayWorld', undefined],
     ['Posted By', 'MD Theatre Guide', undefined],
     ['Uncredited', 'The Times', undefined],
+    ['Author Unknown', 'Hampstead Highgate Express', undefined],
+    ['Critic Unknown', undefined, undefined],
     ['Time Out', 'Time Out New York', entry('timeout')],
     ['Variety Staff', 'Variety', entry('variety')],
     ['Guardian Stage', 'The Guardian', undefined],
