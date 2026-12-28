@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const h = require('../../scripts/lib/outlet-listing-helpers.js');
 const poller = require('../../scripts/outlet-listing-poller.js');
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
 
 const lefty = { id: 'clifford-odets-waiting-for-lefty-off-broadway-2026', title: 'Clifford Odets’ Waiting for Lefty', openingDate: '2026-11-03', closingDate: null, status: 'open', category: 'off-broadway', creativeTeam: [{ name: 'Clifford Odets', role: 'Playwright' }] };
 const tristan = { id: 'tristan-and-yseult-off-broadway-2026', title: 'Tristan & Yseult', openingDate: '2026-11-02', closingDate: null, status: 'open', category: 'off-broadway', creativeTeam: [] };
@@ -49,6 +50,8 @@ const credit = (name) => [{ name, role: 'Director' }];
 const iawl = { id: 'its-a-wonderful-life-a-live-radio-play-2026', title: 'It’s A Wonderful Life: A Live Radio Play', category: 'broadway', market: 'broadway', status: 'open', previewsStartDate: '2026-11-04', openingDate: '2026-11-23', closingDate: '2027-01-03', venue: 'Broadhurst Theatre', creativeTeam: credit('Broadway Director') };
 const iawlLondon = { id: 'its-a-wonderful-life-off-west-end-2026', title: "It's a Wonderful Life", category: 'off-west-end', market: 'west-end', status: 'open', previewsStartDate: '2026-11-19', openingDate: '2026-11-24', closingDate: '2027-01-10', venue: 'Jermyn Street Theatre', creativeTeam: credit('London Director') };
 const penelope = { id: 'penelope-an-epic-new-musical-off-broadway-2026', title: 'Penelope: An Epic New Musical', category: 'off-broadway', market: 'broadway', status: 'open', previewsStartDate: '2026-12-10', openingDate: '2026-12-11', closingDate: '2027-01-21', venue: 'Classic Stage Company', creativeTeam: [] };
+
+process.on('exit', useShowsFixture([lefty, tristan, parcel, iawl, iawlLondon, penelope])); // title-form uniqueness reads the show registry
 
 // The real filing decision with the real outlet config; the page check is pageConfirmsShow on `page`.
 async function file(outletId, it, shows, now, page) {
