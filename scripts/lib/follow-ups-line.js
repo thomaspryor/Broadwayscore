@@ -27,8 +27,8 @@ const AUTOMATED_CLOSE_LINE = '\n\nFOLLOW-UPS: none (automated close)';
 // The line for a job that knows what it left over (the Codex runner): the cards its leftovers were filed on,
 // else none. unfiled: how many optional items its note lists without a card.
 function followUpsLine({ cards = [], unfiled = 0 } = {}) {
-  if (cards.length) return `\n\nFOLLOW-UPS: ${cards.join(', ')}`;
-  return unfiled ? `\n\nFOLLOW-UPS: none, ${unfiled} optional item(s) listed above were not filed` : AUTOMATED_CLOSE_LINE;
+  if (!cards.length && !unfiled) return AUTOMATED_CLOSE_LINE;
+  return `\n\nFOLLOW-UPS: ${cards.join(', ') || 'none'}${unfiled ? `, ${unfiled} optional item(s) listed above were not filed` : ''}`;
 }
 
 function stripFences(t) {

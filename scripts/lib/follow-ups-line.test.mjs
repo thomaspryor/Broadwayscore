@@ -46,11 +46,11 @@ test('automated closers carry a passing line', async () => {
   // on every close for a week. Every script is read now; a close whose state is a variable counts when the file names 'Done'.
   const { readFileSync, readdirSync } = await import('node:fs');
   const dir = new URL('../', import.meta.url).pathname;
-  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js') && !/\.test\.|(?:^|\/)(?:node_modules|tests)\//.test(f));
+  const files = readdirSync(dir, { recursive: true }).filter((f) => /\.[cm]?js$/.test(f) && !/\.test\.|(?:^|\/)(?:node_modules|tests)\//.test(f));
   const HAS = /AUTO_FU|AUTOMATED_CLOSE_LINE|followUpsLine\(/;
   const bad = []; const closers = new Set();
   for (const f of files) {
-    const src = readFileSync(dir + f, 'utf8');
+    const src = readFileSync(dir + f, 'utf8').replace(/('--state',|\bmoveCard\([^,()]+,)\s+'Done',?\s*/g, "$1 'Done', ");
     for (const line of src.split('\n').filter((l) => !/^\s*(?:\/\/|\*)/.test(l) && /'--state', 'Done'|\bmoveCard\([^,]+, 'Done'/.test(l))) {
       closers.add(f);
       if (!HAS.test(line)) bad.push(`${f}: ${line.trim().slice(0, 160)}`);

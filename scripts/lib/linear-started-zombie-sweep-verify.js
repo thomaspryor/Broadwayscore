@@ -26,7 +26,7 @@ const { parseSessionReportStatus, HEADLESS_END_MARKER } = require('./linear-sess
 const { DISPATCH_COMMENT_CORRELATION_RE, isCompletePrEvidence } = require('./linear-dispatch.js');
 const { BYPASS_LINE_PREFIX } = require('./linear-gate-bypass-ledger.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
-const { AUTOMATED_CLOSE_LINE } = require('./follow-ups-line.js'); // BRO-9330
+const { AUTOMATED_CLOSE_LINE, lastFollowUpsLine } = require('./follow-ups-line.js'); // BRO-9330
 const { ZOMBIE_RESET_MARKER, REOWN_MARKER, COMMENT_PAGE_CAP, sortedComments } = require('./linear-started-zombie-sweep.js');
 
 // A person on the thread this recently blocks any state change. Older
@@ -165,10 +165,11 @@ function decideZombieAction({
 // Both write-back comments carry ZOMBIE_RESET_MARKER: linear-brain.js posts the
 // comment BEFORE the state move, so a half-failed write must be recognisable
 // on the next tick (decideZombieAction -> own-reset-attempt-unconfirmed).
-function buildZombieActionComment({ action, identifier, jobId, cmd, sha } = {}) {
+// threadComments: a FOLLOW-UPS line the worker already wrote stands, so a leftover it named still holds the close (BRO-10145).
+function buildZombieActionComment({ action, identifier, jobId, cmd, sha, threadComments = [] } = {}) {
   const head = `${ZOMBIE_RESET_MARKER}: ${identifier}'s most recent dispatch (job ${jobId || '(unknown)'}) finished cleanly but never reported back.`;
   if (action === 'done') {
-    return `${head} Its acceptance command passes on origin/main${sha ? ` @ ${String(sha).slice(0, 9)}` : ''} and a commit on main names the card, so it is closed as Done.\nVERIFY: ${cmd}${AUTOMATED_CLOSE_LINE}`;
+    return `${head} Its acceptance command passes on origin/main${sha ? ` @ ${String(sha).slice(0, 9)}` : ''} and a commit on main names the card, so it is closed as Done.\nVERIFY: ${cmd}${lastFollowUpsLine({ existingComments: threadComments }) === null ? AUTOMATED_CLOSE_LINE : ''}`;
   }
   return `${head} Its acceptance command fails on origin/main on two consecutive sweeps, so the work did not land. Moved to Todo so the watchdog re-dispatches it.\nFailing command: ${cmd}`;
 }

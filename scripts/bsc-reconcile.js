@@ -1232,7 +1232,7 @@ async function sweepLinearStartedZombies({ dryRun = false, deps = {} } = {}) {
           reportFn({ kind: 'linear-zombie-reset-stale', identifier: cand.identifier, detail: `re-check before write found "${fresh.action}: ${fresh.reason}" — something changed since the first read, refusing this tick` });
           continue;
         }
-        const comment = verifyLib.buildZombieActionComment({ action: decision.action, identifier: cand.identifier, jobId: cand.jobId, cmd: decision.cmd, sha: checkout && checkout.sha });
+        const comment = verifyLib.buildZombieActionComment({ action: decision.action, identifier: cand.identifier, jobId: cand.jobId, cmd: decision.cmd, sha: checkout && checkout.sha, threadComments: require('./lib/linear-started-zombie-sweep.js').sortedComments(freshIssue).map((c) => String((c && c.body) || '')) });
         const applied = applyFn({ action: decision.action, identifier: cand.identifier, comment });
         if (!applied.ok) {
           appendLinearZombieLedger({ event: 'card-fail', ...row, reason: `apply-failed:${decision.action}`, detail: applied.stderr }, ledgerPath);

@@ -18,7 +18,8 @@ test('a runner closing note passes the real gate, whatever the reports in it quo
 });
 
 test('the line says what is left: filed cards, or optional items nobody filed', () => {
-  assert.equal(passes(`x${followUpsLine({ cards: ['BRO-1', 'BRO-2'], unfiled: 1 })}`).value, 'BRO-1, BRO-2');
+  assert.equal(passes(`x${followUpsLine({ cards: ['BRO-1', 'BRO-2'] })}`).value, 'BRO-1, BRO-2');
+  assert.match(passes(`x${followUpsLine({ cards: ['BRO-1'], unfiled: 1 })}`).value, /^BRO-1, 1 optional/);
   const r = passes(`x${followUpsLine({ unfiled: 2 })}`);
   assert.equal(r.ok, true);
   assert.match(r.value, /^none, 2 optional/);
@@ -27,6 +28,9 @@ test('the line says what is left: filed cards, or optional items nobody filed', 
 test('the zombie sweep close passes too, and is known as an automated closer', () => {
   const c = buildZombieActionComment({ action: 'done', identifier: 'BRO-1', jobId: 'j', cmd: 'node --test a.test.mjs', sha: 'abcdef1234' });
   assert.equal(passes(c).ok, true);
+  const args = { action: 'done', identifier: 'BRO-1', cmd: 'node --test a.test.mjs' };
+  const left = ['Done.\nFOLLOW-UPS: do X later'];
+  assert.equal(passes(buildZombieActionComment({ ...args, threadComments: left }), left).ok, false, 'a leftover the worker named still holds the card');
   assert.match(c, /^VERIFY: node --test a\.test\.mjs$/m);
   assert.equal(require('../../scripts/lib/red-cause-tag.js').isAutomatedClose(c), true);
 });
@@ -38,6 +42,7 @@ test('daily-runner: split owner cards reach the line; unreadable comments never 
   const settles = src.split('\n').map((l, i, a) => a.slice(Math.max(0, i - 2), i + 1).join('\n')).filter((l) => /await settleLanded\(id, stats/.test(l.split('\n').pop()));
   const fn = src.slice(src.indexOf('async function partialLanding('), src.indexOf('async function finishLanding('));
   assert.equal((fn.match(/return null; \}/g) || []).length, 2, 'both Linear reads answer null when they fail');
+  assert.match(fn, /listIssueComments\(\[id\]\)\.catch\(\(\) => null\)/);
   assert.equal(settles.length, 2);
   for (const s of settles) assert.match(s, /if \(partial === null\) continue;/);
 });
