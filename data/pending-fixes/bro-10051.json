@@ -10,17 +10,17 @@
   "plan": {
     "summary": "Credit both critics on the combined Billy Elliot article, which contains two separately attributed reviews.",
     "steps": [
-      "billy-elliot-the-musical-regional-2021/around-the-town-chicago--unknown.json: criticName"
+      "billy-elliot-the-musical-regional-2021/around-the-town-chicago--frank-meccia.json: criticName from Frank Meccia to Frank Meccia and Al Bresloff"
     ],
     "riskLevel": "low",
     "actions": [
       {
         "type": "review-field-edit",
-        "file": "billy-elliot-the-musical-regional-2021/around-the-town-chicago--unknown.json",
+        "file": "billy-elliot-the-musical-regional-2021/around-the-town-chicago--frank-meccia.json",
         "field": "criticName",
-        "oldValue": "Unknown",
+        "oldValue": "Frank Meccia",
         "newValue": "Frank Meccia and Al Bresloff",
-        "description": "billy-elliot-the-musical-regional-2021/around-the-town-chicago--unknown.json: criticName"
+        "description": "billy-elliot-the-musical-regional-2021/around-the-town-chicago--frank-meccia.json: criticName from Frank Meccia to Frank Meccia and Al Bresloff"
       }
     ]
   }
