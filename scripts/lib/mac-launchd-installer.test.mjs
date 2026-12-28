@@ -138,3 +138,17 @@ test('a real copy refuses to overwrite an existing plist', (t) => {
   assert.equal(out.failed.length, 1);
   assert.equal(fs.readFileSync(path.join(dir, 'com.a.x.plist'), 'utf8'), 'hand-installed');
 });
+
+test('findUntrackedInstalled lists installed jobs with no tracked plist, skipping retired, switched-off and foreign ones', () => {
+  const out = inst.findUntrackedInstalled({
+    agentFiles: ['com.broadwayscore.b.plist', 'com.broadwayscorecard.a.plist', 'com.bwsc.tracked.plist', 'com.broadwayscore.gone.plist', 'com.broadwayscore.off.plist.disabled-1', 'com.apple.x.plist'],
+    repoFiles: ['com.bwsc.tracked.plist'],
+    retiredLabels: new Set(['com.broadwayscore.gone']),
+  });
+  assert.deepEqual(out, ['com.broadwayscore.b', 'com.broadwayscorecard.a']);
+});
+
+test('checkout-sync-post runs the untracked-plist check', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts', 'checkout-sync-post.js'), 'utf8');
+  assert.match(src, /\['untracked', untracked\]/);
+});

@@ -119,4 +119,24 @@ function findBareCommandsWithoutPath(plistText) {
   return findings;
 }
 
-module.exports = { findBareCommandsWithoutPath, BARE_COMMANDS, REQUIRED_PATH_ENTRY };
+// This repo is PUBLIC and installed plists carry live tokens (BRO-4117: three
+// held a Claude OAuth token), so a plain `cp` into scripts/launchd/ leaks them.
+const SECRET_KEY_RE = /(TOKEN|SECRET|PASSWORD|API_?KEY)$/i;
+const SECRET_VALUE_RE = /sk-(ant-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|lin_api_[A-Za-z0-9]{20,}/;
+
+/**
+ * @param {string} plistText raw .plist file content (comments included)
+ * @returns {string[]} names of what is embedded (never the values); [] when clean.
+ */
+function findEmbeddedSecrets(plistText) {
+  const found = [];
+  const re = /<key>\s*([^<]*?)\s*<\/key>\s*<string>([^<]*)<\/string>/g;
+  let m;
+  while ((m = re.exec(plistText)) !== null) {
+    if (SECRET_KEY_RE.test(m[1]) && m[2].trim()) found.push(m[1]);
+  }
+  if (SECRET_VALUE_RE.test(plistText)) found.push('token-shaped value');
+  return found;
+}
+
+module.exports = { findEmbeddedSecrets, findBareCommandsWithoutPath, BARE_COMMANDS, REQUIRED_PATH_ENTRY };

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { findBareCommandsWithoutPath } = require('./launchd-plist-lint.js');
+const { findBareCommandsWithoutPath, findEmbeddedSecrets } = require('./launchd-plist-lint.js');
 
 const OLD_WSJ = `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
@@ -100,4 +100,19 @@ test('every scripts/launchd/*.plist in the repo passes', () => {
     if (f.length) bad.push(`${n}: ${f[0].text}`);
   }
   assert.deepEqual(bad, []);
+});
+
+test('flags an embedded credential by key name or token shape, never echoing the value', () => {
+  const env = (k, v) => `<dict><key>${k}</key>\n<string>${v}</string></dict>`;
+  assert.deepEqual(findEmbeddedSecrets(env('CLAUDE_CODE_OAUTH_TOKEN', 'x1')), ['CLAUDE_CODE_OAUTH_TOKEN']);
+  assert.deepEqual(findEmbeddedSecrets(env('CMUX_SOCKET_PASSWORD', 'x1')), ['CMUX_SOCKET_PASSWORD']);
+  assert.deepEqual(findEmbeddedSecrets(`<!-- sk-ant-${'a'.repeat(24)} -->`), ['token-shaped value']);
+  assert.deepEqual(findEmbeddedSecrets(env('PATH', '/opt/homebrew/bin')), []);
+});
+
+test('no scripts/launchd/*.plist embeds a credential', () => {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'launchd');
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.plist'))) {
+    assert.deepEqual(findEmbeddedSecrets(fs.readFileSync(path.join(dir, f), 'utf8')), [], f);
+  }
 });

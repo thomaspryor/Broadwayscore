@@ -81,6 +81,29 @@ function install() {
   if (st) postStatus(INSTALL_CONTEXT, st.state, st.description);
 }
 
+// Installed jobs with no tracked plist get a card (BRO-4117). No email.
+async function untracked() {
+  const dir = rec.launchAgentsDir();
+  if (!fs.existsSync(dir)) return;
+  const labels = installer.findUntrackedInstalled({
+    agentFiles: fs.readdirSync(dir),
+    repoFiles: fs.readdirSync(path.join(ROOT, 'scripts', 'launchd')),
+    retiredLabels: installer.readRetiredLabels(path.join(ROOT, 'config', 'mac-retired.json')),
+  });
+  const conditionKey = 'mac:launchd-untracked';
+  if (labels.length) log(`[mac-launchd-untracked] installed but not in scripts/launchd/: ${labels.join(', ')}`);
+  if (DRY) return;
+  const { routeAlert, resolveCondition } = require('./lib/owner-alert-router.js');
+  if (!labels.length) { resolveCondition(conditionKey); return; }
+  await routeAlert({
+    conditionKey,
+    title: 'Mac launchd jobs installed with no tracked plist',
+    description: `MAC-ONLY. In ~/Library/LaunchAgents but not in scripts/launchd/: ${labels.join(', ')}. Commit a copy of each WITHOUT secrets (the repo is public), or retire it in config/mac-retired.json.`,
+    severity: 'warning',
+    disposition: 'auto',
+  });
+}
+
 function postStatus(context, state, description) {
   try {
     const git = (...a) => gitGuard.runGitOrThrow(a, { cwd: ROOT, encoding: 'utf8', timeout: 15000 }).trim();
@@ -116,8 +139,10 @@ function heartbeat() {
   }
 }
 
-for (const [name, fn] of [['reconcile', reconcile], ['install', install], ['heartbeat', heartbeat]]) {
-  if (name === 'heartbeat' && args.has('--no-heartbeat')) continue;
-  try { fn(); } catch (err) { log(`[checkout-sync-post] ${name} failed (non-fatal): ${err.message}`); }
-}
-process.exit(0);
+(async () => {
+  for (const [name, fn] of [['reconcile', reconcile], ['install', install], ['untracked', untracked], ['heartbeat', heartbeat]]) {
+    if (name === 'heartbeat' && args.has('--no-heartbeat')) continue;
+    try { await fn(); } catch (err) { log(`[checkout-sync-post] ${name} failed (non-fatal): ${err.message}`); }
+  }
+  process.exit(0);
+})();

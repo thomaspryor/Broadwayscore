@@ -124,6 +124,20 @@ function readRetiredLabels(configFile) {
   return new Set(cfg.entries.map((e) => e && e.label).filter(Boolean));
 }
 
+// The reverse gap (BRO-3635, BRO-4117): a job installed by hand whose plist was
+// never committed has no recovery path if the Mac is lost.
+const TRACKABLE_PREFIXES = [...OUR_PREFIXES, 'com.broadwayscorecard.'];
+
+/** Labels with a <label>.plist in LaunchAgents and none in scripts/launchd/. */
+function findUntrackedInstalled({ agentFiles = [], repoFiles = [], retiredLabels = new Set() }) {
+  const tracked = new Set(repoFiles);
+  return agentFiles
+    .filter((f) => f.endsWith('.plist') && !tracked.has(f) && TRACKABLE_PREFIXES.some((p) => f.startsWith(p)))
+    .map((f) => f.slice(0, -'.plist'.length))
+    .filter((label) => !retiredLabels.has(label))
+    .sort();
+}
+
 function killSwitchOn(home = process.env.HOME) {
   return fs.existsSync(path.join(home, KILL_SWITCH));
 }
@@ -160,4 +174,4 @@ function outcomeStatus({ done, failed }) {
   return null;
 }
 
-module.exports = { planInstall, plistLabel, plistDisabled, twinLabels, gitAddedAt, readRepoPlists, readRetiredLabels, killSwitchOn, applyInstall, outcomeStatus, KILL_SWITCH, AUTO_INSTALL_SINCE };
+module.exports = { findUntrackedInstalled, planInstall, plistLabel, plistDisabled, twinLabels, gitAddedAt, readRepoPlists, readRetiredLabels, killSwitchOn, applyInstall, outcomeStatus, KILL_SWITCH, AUTO_INSTALL_SINCE };

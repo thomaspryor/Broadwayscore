@@ -15,7 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { findBareCommandsWithoutPath } = require('./lib/launchd-plist-lint.js');
+const { findBareCommandsWithoutPath, findEmbeddedSecrets } = require('./lib/launchd-plist-lint.js');
 
 function main() {
   const dirArg = process.argv.find((a) => a.startsWith('--dir='));
@@ -26,6 +26,13 @@ function main() {
   for (const name of files) {
     const text = fs.readFileSync(path.join(dir, name), 'utf8');
     for (const f of findBareCommandsWithoutPath(text)) offenders.push({ file: name, ...f });
+  }
+
+  const leaks = files.flatMap((name) => findEmbeddedSecrets(fs.readFileSync(path.join(dir, name), 'utf8')).map((what) => `${name}: ${what}`));
+  if (leaks.length) {
+    console.error('::error::launchd-plist-secret: tracked plist embeds a credential (this repo is public). Delete it and read it at runtime (~/.claude/bin/with-claude-token.sh, scripts/lib/cmux-socket-auth.js):');
+    for (const l of leaks) console.error(`  ${l}`);
+    process.exit(1);
   }
 
   if (offenders.length) {
