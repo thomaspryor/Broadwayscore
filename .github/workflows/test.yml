@@ -3396,6 +3396,7 @@ on:
       # above; this top-level orchestrator + its colocated test do not, so
       # they're path-listed here so a solo edit triggers CI (task #1745 gap).
       - 'scripts/sweep-open-backlog-acceptance.js'
+      - 'scripts/handle-dead-end-cards.js'
       # BRO-4135: the BRO-3913 RECHECK command. Reads scripts/lib/linear-
       # drain-throughput.js (rides the 'scripts/lib/**' glob above) plus
       # scripts/lib/backlog-inflow-ratio.js and scripts/lib/linear-client.js

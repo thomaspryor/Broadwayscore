@@ -192,11 +192,19 @@ test('private values never reach the CLI output, shared report or job summary', 
   // Only a temporary, disconnected checkout. Shell commands, credentials and real tasks never enter it.
   const stub = (name, text) => fs.writeFileSync(path.join(wt, 'scripts/lib', name + '.js'),
     'const secret=' + JSON.stringify(marker) + ', mode=process.env.CASE;\n' + text);
+  stub('linear-usage-ledger', 'module.exports = require(' + JSON.stringify(require.resolve('./lib/linear-usage-ledger.js')) + ')');
   stub('cli-help', 'exports.hasHelpFlag = () => false');
   stub('pii-scan', 'exports.redactEmails = s => s');
   stub('autonomous-triage-core', 'exports.findClaimedTask = () => null');
   stub('autonomous-recheck-core', 'exports.selectOpenBacklogSweepCandidates = ({ issues }) => issues');
-  stub('linear-open-backlog-source', "exports.fetchOpenBacklogSweepCandidates = async () => { console.warn(secret); if (mode === 'fatal') throw Error(secret); return mode === 'fetch' ? { error: secret } : { candidates: [{ cardId:'BRO-1', name:secret, verifyCmd:'node --test scripts/lib/safe.test.mjs' }, { cardId:'BRO-2', name:secret, verifyCmd:secret }] } }");
+  stub('linear-open-backlog-source', [
+    "exports.fetchOpenBacklogSweepCandidates = async () => {",
+    "if (mode === 'normal') {",
+    "  await require('./linear-usage-ledger').trackedFetch('offline:', {body:secret}, 'query Open { issues { nodes { id } } }', async () => ({status:200}));",
+    "  console.error('[linear-request] ' + secret);",
+    "}",
+    "console.warn(secret); if (mode === 'fatal') throw Error(secret); return mode === 'fetch' ? { error: secret } : { candidates: [{ cardId:'BRO-1', name:secret, verifyCmd:'node --test scripts/lib/safe.test.mjs' }, { cardId:'BRO-2', name:secret, verifyCmd:secret }] } }",
+  ].join('\n'));
   stub('acceptance-check-core', "exports.CHECK_TIMEOUT_MS=200; exports.makeFreshCheckout = () => { if(mode==='checkout')throw Error(secret); return {wt:process.cwd(), sha:process.env.SHA, prepared:true} }; exports.runVerify = (wt, cmd) => ({status:cmd===secret?'fail':'pass',detail:secret}); exports.removeCheckout = () => console.error(secret)");
   stub('stuck-card-closer', 'module.exports = require(' + JSON.stringify(require.resolve('./lib/stuck-card-closer.js')) + ')');
   stub('verify-prepass-guard', 'module.exports = require(' + JSON.stringify(require.resolve('./lib/verify-prepass-guard.js')) + ')');
@@ -211,8 +219,10 @@ test('private values never reach the CLI output, shared report or job summary', 
     const f = path.join(wt, 'data/audit/open-backlog-acceptance-sweep.json');
     if (fs.existsSync(f)) fs.unlinkSync(f);
     const flags = mode === 'dry' ? ['--dry-run'] : mode === 'args' ? ['--time-budget-min', marker] : ['--mark-prepassed'];
+    const usage = path.join(wt, 'usage-' + mode);
     const child = spawnSync(process.execPath, [script, ...flags], {
-      cwd: wt, env: { ...env, CASE: mode, SHA: sha, GITHUB_STEP_SUMMARY: summary }, encoding: 'utf8', timeout: 15000,
+      cwd: wt, encoding: 'utf8', timeout: 15000,
+      env: { ...env, CASE: mode, SHA: sha, GITHUB_STEP_SUMMARY: summary, GITHUB_ACTIONS: 'true', LINEAR_USAGE_LEDGER_FILE: usage },
     });
     assert.ifError(child.error);
     assert.ok(![child.stdout, child.stderr].some(s => s.includes(marker)), mode);
@@ -220,6 +230,15 @@ test('private values never reach the CLI output, shared report or job summary', 
     assert.equal(fs.existsSync(f), ['normal', 'markfail', 'checkout', 'fetch'].includes(mode));
     const checked = mode === 'normal' || mode === 'markfail';
     assert.equal(fs.existsSync(summary), checked);
+    if (mode === 'normal') {
+      const { parseLedgerLines } = require('./linear-usage-report.js');
+      for (const stream of [child.stderr, fs.readFileSync(summary, 'utf8'), fs.readFileSync(usage, 'utf8')]) {
+        assert.ok(!stream.includes(marker));
+        assert.deepEqual(parseLedgerLines(stream).map(r => [r.caller, r.requests]), [['sweep-open-backlog-acceptance.js|local', 1]]);
+      }
+      const events = child.stderr.split('\n').filter(l => l.startsWith('[linear-request] '));
+      assert.deepEqual(events.map(l => JSON.parse(l.slice(17)).operation), ['query Open']);
+    }
     const comment = path.join(wt, 'private-comment.json');
     assert.equal(fs.existsSync(comment), mode === 'normal');
     if (mode === 'normal') {

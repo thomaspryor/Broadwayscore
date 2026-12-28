@@ -162,7 +162,7 @@ function flush(ledger, { env = process.env, appendFile = fs.appendFileSync, log 
       // CI runners are ephemeral: the log line and the step summary are the
       // durable channels (scripts/linear-usage-report.js parses either), so
       // they are emitted before, and independently of, the file append.
-      log(ledger.summaryLine());
+      try { log(ledger.summaryLine()); } catch { /* still write the summary and ledger */ }
       try { if (env.GITHUB_STEP_SUMMARY) appendFile(env.GITHUB_STEP_SUMMARY, ledger.summaryLine() + '\n'); } catch { /* fail open */ }
     }
     try { appendFile(ledgerFile(env), JSON.stringify(snap) + '\n'); } catch { wrote = false; }
@@ -175,13 +175,25 @@ function flush(ledger, { env = process.env, appendFile = fs.appendFileSync, log 
 // ── process-wide singleton shared by both transports ───────────────────────
 let shared = null;
 let exitHooked = false;
+let diagnosticSink;
+
+// For CLIs that suppress nested logs containing private board data. Only
+// ledger-generated lines use this writer. Other callers keep console.error.
+function setDiagnosticSink(write) {
+  if (typeof write !== 'function') throw new TypeError('Expected a diagnostic writer');
+  diagnosticSink = write;
+}
+
+function flushShared() {
+  flush(shared, { log: diagnosticSink });
+}
 
 function getSharedLedger() {
   if (!shared) shared = createLedger();
   if (!exitHooked && process.env.LINEAR_USAGE_LEDGER_DISABLED !== '1') {
     exitHooked = true;
     // 'exit' fires for process.exit() too; appendFileSync is allowed there.
-    process.on('exit', () => flush(shared));
+    process.on('exit', flushShared);
   }
   return shared;
 }
@@ -193,7 +205,8 @@ function recordRequest(info) {
     ledger.record(info);
     if (process.env.LINEAR_USAGE_LEDGER_DISABLED !== '1') {
       const snap = ledger.snapshot();
-      console.error('[linear-request] ' + JSON.stringify({
+      const write = diagnosticSink || console.error;
+      write('[linear-request] ' + JSON.stringify({
         caller: snap.caller,
         requests: snap.requests,
         status: info?.status ?? 'error',
@@ -230,11 +243,14 @@ function recordRateLimitedBody(query) {
 }
 
 function resetSharedLedgerForTests() {
+  process.off('exit', flushShared);
+  diagnosticSink = undefined;
   shared = null;
   exitHooked = false;
 }
 
 module.exports = {
+  setDiagnosticSink,
   callerKey,
   operationName,
   createLedger,

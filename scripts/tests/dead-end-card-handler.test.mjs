@@ -4,6 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -283,4 +285,196 @@ test('isOwnerCall: "not recoverable" stays an owner call; surfacing never rewrit
   const next = H.surfacedDescription(stored, H.extractDecisionBlock(LIVE['BRO-6380']));
   assert.ok(next.endsWith('Keep \\*this\\* escape.'), 'the body is untouched');
   assert.match(next, /DECISION NEEDED: add SUPABASE_SERVICE_ROLE_KEY/);
+});
+
+// Exercise the real CLI in its own process. Only the private services are
+// replaced. In particular, fileRouteBatch must still recognize the private
+// console.error marker, even with the public console restricted.
+function installOfflineClients() {
+  const { appendFileSync } = require('node:fs');
+  const { CASE, LEDGER } = process.env;
+  const privateText = 'fixture-value $123.45\n::warning::fixture-value';
+  const record = (...args) => appendFileSync(LEDGER, JSON.stringify(args) + '\n');
+  const replace = (file, exports) => {
+    const id = require.resolve(process.cwd() + '/scripts/lib/' + file);
+    require.cache[id] = { id, filename: id, loaded: true, exports };
+  };
+  const item = n => ({
+    id: 'fixture-id-' + n, identifier: 'BRO-990' + n, title: privateText, priority: 3,
+    state: { type: 'backlog', name: 'Paused' }, labels: { nodes: [] },
+    description: privateText, comments: { nodes: [] },
+  });
+  const usage = require(process.cwd() + '/scripts/lib/linear-usage-ledger.js');
+  const operation = 'query Check { issues { nodes { id } } }';
+  const request = () => usage.trackedFetch('offline:', { body: privateText }, operation, async () => ({ status: 200 }));
+  let first = true;
+  const paused = item(1);
+  paused.comments.nodes = [50, 60, 70].map(d => ({
+    createdAt: new Date(Date.now() - d * 86400000).toISOString(),
+    body: '**Session report (paused)** The scraper keys absent in the cloud lane, needs the Mac. ' + privateText,
+  }));
+  const review = { ...item(2), state: { name: 'In Review' }, description: 'CLASS-GUARD: scripts/lib/exit-flushed.test.mjs' };
+  replace('linear-client.js', {
+    async graphql(query) {
+      if (first) {
+        first = false;
+        await request();
+        usage.recordRateLimitedBody(operation);
+        console.log('[linear-ledger] ' + privateText);
+        console.error('[linear-request] ' + privateText);
+      }
+      console.warn(privateText);
+      if (CASE === 'read') throw new Error(privateText);
+      if (query.includes('issue(id:')) return { issue: item(3) };
+      const nodes = query.includes('In Review') ? [review] : [paused];
+      return { issues: { nodes: CASE === 'fatal' ? [null] : nodes, pageInfo: {} } };
+    },
+    getIssue: () => CASE === 'changed' ? null : paused,
+    getTeam: () => ({ id: 'team', states: { nodes: [{ id: 'todo', name: 'Todo', type: 'unstarted' }] } }),
+    updateIssue: (...args) => record('update', ...args),
+    findOrCreateLabel() { if (CASE === 'errors') throw new Error(privateText); return { id: 'label' }; },
+    addLabelToIssue: (...args) => record('label', ...args),
+    createComment(...args) {
+      if (CASE === 'partial' && args[0] === paused.id) throw new Error(privateText);
+      if (CASE === 'errors' && args[0] === review.id) throw new Error(privateText);
+      record('comment', ...args);
+    },
+    searchIssues: () => CASE === 'existing' ? item(4) : null,
+  });
+  replace('linear-recheck-source.js', { fetchRecentlyCompletedLinearCandidates: () => ({ cards: [{ id: 'fixture-id-3' }] }) });
+  const route = require(process.cwd() + '/scripts/lib/recheck-route.js');
+  const file = route.fileRouteBatch;
+  route.fileRouteBatch = opts => file({
+    ...opts, timeoutMs: CASE === 'late' ? 10 : 5000,
+    linearBrainMain: async args => {
+      record('batch', args);
+      console.log(privateText);
+      if (CASE === 'errors') throw new Error(privateText);
+      if (CASE === 'late') {
+        await new Promise(resolve => setTimeout(resolve, 60));
+        console.error(privateText);
+        await request();
+        record('late');
+        process.exit(2);
+      }
+      console.error('__BOARD_CARD_ID__=BRO-9904 ' + privateText);
+      if (CASE === 'unconfirmed') throw ''; // Actual router returns filed:false with an id and a falsy error.
+      process.exit(0);
+    },
+  });
+}
+
+function runHandler(t, scenario, args = ['--apply']) {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'dead-end-cli-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const setup = path.join(dir, 'clients.cjs');
+  const summary = path.join(dir, 'summary.md');
+  const ledger = path.join(dir, 'changes');
+  const usage = path.join(dir, 'usage');
+  fs.writeFileSync(setup, '(' + installOfflineClients.toString() + ')();');
+  const child = spawnSync(process.execPath, ['--require', setup, 'scripts/handle-dead-end-cards.js', ...args], {
+    cwd: REPO, encoding: 'utf8', timeout: 15000,
+    env: {
+      CASE: scenario, LEDGER: ledger, GITHUB_STEP_SUMMARY: summary, GITHUB_ACTIONS: 'true',
+      LINEAR_USAGE_LEDGER_FILE: usage, GITHUB_WORKFLOW: 'Offline',
+    },
+  });
+  assert.ifError(child.error);
+  let md = fs.existsSync(summary) ? fs.readFileSync(summary, 'utf8') : '';
+  const writes = fs.existsSync(ledger) ? fs.readFileSync(ledger, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
+  const usageText = fs.existsSync(usage) ? fs.readFileSync(usage, 'utf8') : '';
+  for (const stream of [child.stdout, child.stderr, md, usageText]) {
+    assert.doesNotMatch(stream, /fixture-|BRO-\d+|\$123|node --test|\.test\.mjs|__BOARD_CARD_ID__/);
+  }
+  const { parseLedgerLines } = require('../linear-usage-report.js');
+  const requests = scenario === 'late' ? 2 : 1;
+  const caller = 'handle-dead-end-cards.js|Offline';
+  for (const stream of [child.stderr, md, usageText]) {
+    assert.deepEqual(parseLedgerLines(stream).map(r => [r.caller, r.requests, r.rateLimited]), [[caller, requests, 1]]);
+  }
+  const lines = child.stderr.trimEnd().split('\n');
+  const attempts = lines.filter(l => l.startsWith('[linear-request] ')).map(l => JSON.parse(l.slice(17)));
+  assert.deepEqual(attempts.map(r => r.requests), requests === 2 ? [1, 1, 2] : [1, 1]);
+  assert.ok(attempts.every(r => r.caller === caller && r.operation === 'query Check'));
+  const total = lines.find(l => l.startsWith('[linear-ledger] '));
+  assert.ok(md.endsWith(total + '\n'));
+  md = md.slice(0, -(total.length + 1));
+  const warnings = lines.filter(l => l !== '[dead-end] dependency diagnostic withheld' &&
+    l !== total && !l.startsWith('[linear-request] ')).map(l => l + '\n').join('');
+  if (scenario === 'read' || scenario === 'fatal') {
+    assert.deepEqual([child.status, child.stdout, md, writes], [3, '', '', []]);
+    assert.match(warnings, /^\[dead-end\] (could not read Linear|handler failed)\n$/);
+    return;
+  }
+  assert.equal(child.status, 0, child.stderr);
+  const report = JSON.parse(child.stdout);
+  assert.equal(md, '\n### Dead-end card handler\n```json\n' + child.stdout + '```\n');
+  return { report, writes, warnings };
+}
+
+test('public output contains only typed counts in plan, census and apply, with private writes unchanged', t => {
+  for (const args of [[], ['--apply', '--census'], ['--apply']]) {
+    const { report, writes, warnings } = runHandler(t, 'ok', args);
+    const active = args.includes('--apply') && !args.includes('--census');
+    const applied = Number(active);
+    assert.equal(warnings, '');
+    assert.equal(new Date(report.generatedAt).toISOString(), report.generatedAt);
+    assert.deepEqual(report, {
+      generatedAt: report.generatedAt, apply: args.includes('--apply'), census: args.includes('--census'),
+      paused: { open: 1, planned: 1, deferred: 0, park: 1, rescope: 0, surface: 0 },
+      inReview: { total: 1, noEvidence: 1, derivable: 1, underivable: 0 },
+      done: { dropped: 1, derivable: 0, hasPrEvidence: 0, underivable: 1 },
+      applied: { park: applied, surface: 0, rescope: 0, verify: applied, batch: applied, batchExists: 0, changed: 0 },
+      failed: 0, partialParks: 0, labelWarnings: 0, batchErrors: 0, batchUncertain: 0,
+    });
+    if (!active) { assert.deepEqual(writes, []); continue; }
+    assert.deepEqual(writes.map(w => w[0]), ['update', 'label', 'comment', 'comment', 'batch', 'comment']);
+    assert.equal(writes[0][2].stateId, 'todo');
+    assert.match(writes[3][2], /^VERIFY: node --test scripts\/lib\/exit-flushed\.test\.mjs/);
+    assert.ok(writes[4][1].some(a => a.includes('fixture-value')));
+    assert.equal(writes[5][2], H.BATCHED_MARKER + ': BRO-9904.');
+  }
+});
+
+test('read and fatal errors stay nonzero without echoing private diagnostics', t => {
+  runHandler(t, 'read');
+  runHandler(t, 'fatal');
+});
+
+test('operation, label and routing errors stay visible without exposing raw text', t => {
+  const { report, writes, warnings } = runHandler(t, 'errors');
+  assert.equal(report.labelWarnings, 1);
+  assert.equal(report.batchErrors, 1);
+  assert.equal(report.failed, 2);
+  assert.deepEqual([report.applied.verify, report.applied.batch, report.applied.park], [0, 0, 1]);
+  assert.equal(warnings.match(/^::warning::dead-end /gm)?.length, 3);
+  assert.equal(writes.filter(w => w[0] === 'comment').length, 1);
+});
+
+test('timed-out filing is uncertain, never retried or marked, even if the client exits late', t => {
+  const { report, writes, warnings } = runHandler(t, 'late');
+  assert.deepEqual([report.applied.batch, report.batchUncertain, report.batchErrors], [0, 1, 0]);
+  assert.match(warnings, /^::warning::dead-end .*uncertain/);
+  assert.deepEqual(writes.slice(4).map(w => w[0]), ['batch', 'late']);
+  const existing = runHandler(t, 'existing');
+  assert.equal(existing.report.applied.batchExists, 1);
+  assert.equal(existing.writes.length, 4);
+  const changed = runHandler(t, 'changed');
+  assert.equal(changed.report.applied.changed, 1);
+  assert.deepEqual(changed.writes.map(w => w[0]), ['comment', 'batch', 'comment']);
+});
+
+test('partial parks and an id printed before an unsuccessful exit are not full successes', t => {
+  const { report, writes } = runHandler(t, 'partial');
+  assert.deepEqual([report.applied.park, report.partialParks, report.failed], [0, 1, 1]);
+  assert.equal(writes.filter(w => w[0] === 'update').length, 1);
+  const uncertain = runHandler(t, 'unconfirmed');
+  assert.deepEqual([uncertain.report.applied.batch, uncertain.report.batchUncertain], [0, 1]);
+  assert.deepEqual(uncertain.writes.slice(4).map(w => w[0]), ['batch']);
+});
+
+test('importing the handler leaves the caller console alone', () => {
+  const original = { ...console };
+  require('../handle-dead-end-cards.js');
+  for (const name of ['log', 'info', 'warn', 'error', 'debug']) assert.equal(console[name], original[name]);
 });

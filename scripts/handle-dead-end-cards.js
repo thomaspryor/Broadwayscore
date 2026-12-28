@@ -4,7 +4,7 @@
  * Rules and why: scripts/lib/dead-end-card-handler.js.
  *
  *   node scripts/handle-dead-end-cards.js --census   counts only (before/after numbers)
- *   node scripts/handle-dead-end-cards.js            plan, print what it WOULD do, write nothing
+ *   node scripts/handle-dead-end-cards.js            plan, print counts only, write nothing
  *   node scripts/handle-dead-end-cards.js --apply    park/re-scope paused-repeatedly cards, comment derived
  *                                                    VERIFY lines, file one close-out batch (capped per run)
  *   --only BRO-N   consider one card (a by-hand first run)
@@ -14,6 +14,16 @@
  */
 
 'use strict';
+
+// Board clients can echo private titles, comments and raw errors. Reserve a
+// separate console for the public report before loading them. The batch router
+// still wraps console.error to read its private marker. Never change an importer.
+const output = new console.Console(process.stdout, process.stderr);
+if (require.main === module) {
+  require('./lib/linear-usage-ledger.js').setDiagnosticSink(output.error.bind(output));
+  const hidden = () => output.error('[dead-end] dependency diagnostic withheld');
+  for (const method of ['log', 'info', 'debug', 'warn', 'error']) console[method] = hidden;
+}
 
 const fs = require('fs');
 const path = require('path');
@@ -61,9 +71,9 @@ async function findDroppedDone(graphql) {
 }
 
 async function main(argv = process.argv.slice(2)) {
-  if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
+  if (hasHelpFlag(argv)) { output.log(USAGE); return 0; }
   if (['1', 'true'].includes(process.env.DEAD_END_HANDLER_DISABLED)) {
-    console.log('[dead-end] DEAD_END_HANDLER_DISABLED set, skipping');
+    output.log('[dead-end] DEAD_END_HANDLER_DISABLED set, skipping');
     return 0;
   }
   const apply = argv.includes('--apply');
@@ -73,22 +83,30 @@ async function main(argv = process.argv.slice(2)) {
   const linear = require('./lib/linear-client.js');
   const { decideSweep } = require('./lib/stuck-card-closer.js');
   const nowMs = Date.now();
-  const out = { generatedAt: new Date(nowMs).toISOString(), apply, paused: {}, inReview: {}, done: {}, applied: [] };
+  const out = {
+    generatedAt: new Date(nowMs).toISOString(), apply, census,
+    applied: { park: 0, surface: 0, rescope: 0, verify: 0, batch: 0, batchExists: 0, changed: 0 },
+    failed: 0, partialParks: 0, labelWarnings: 0, batchErrors: 0, batchUncertain: 0,
+  };
 
   let paused; let inReview; let dropped;
   try {
     paused = await pages(linear.graphql, PAUSED_QUERY);
     inReview = await pages(linear.graphql, IN_REVIEW_QUERY);
     dropped = await findDroppedDone(linear.graphql);
-  } catch (err) {
-    console.error(`[dead-end] could not read Linear: ${String(err.message).slice(0, 200)}`);
+  } catch {
+    output.error('[dead-end] could not read Linear');
     return 3;
   }
   if (only) { paused = paused.filter((i) => i.identifier === only); inReview = inReview.filter((i) => i.identifier === only); dropped = dropped.filter((i) => i.identifier === only); }
 
   // Population 1.
   const plan = H.planPaused(paused, nowMs);
-  out.paused = { open: paused.length, counts: plan.counts, planned: plan.actions.length, deferred: plan.deferred };
+  const planned = action => plan.actions.filter(a => a.action === action).length;
+  out.paused = {
+    open: paused.length, planned: plan.actions.length, deferred: plan.deferred,
+    park: planned('park'), rescope: planned('rescope'), surface: planned('surface'),
+  };
 
   // Population 2: In Review cards the closer leaves as 'no-evidence', plus the recheck's DROPPED Done cards.
   const reviewIssues = inReview.map((i) => ({ ...i, comments: i.comments.nodes, labels: i.labels.nodes }));
@@ -98,25 +116,24 @@ async function main(argv = process.argv.slice(2)) {
   out.inReview = { total: inReview.length, noEvidence: noEvidence.length, derivable: reviewPlan.derive.length, underivable: reviewPlan.underivable.length };
   out.done = { dropped: dropped.length, derivable: donePlan.derive.length, hasPrEvidence: donePlan.hasEvidence, underivable: donePlan.underivable.length };
 
-  for (const a of plan.actions) console.log(`  ${a.action.toUpperCase()} ${a.issue.identifier} (${a.kind}${a.pauses ? `, ${a.pauses} pauses` : ''}) ${String(a.issue.title).slice(0, 70)}`);
-  for (const d of [...reviewPlan.derive, ...donePlan.derive]) console.log(`  VERIFY ${d.card.identifier} -> ${d.cmd}`);
-  for (const u of [...reviewPlan.underivable, ...donePlan.underivable]) console.log(`  BATCH ${u.identifier} ${String(u.title).slice(0, 70)}`);
-
   if (apply && !census) {
-    const note = (kind, id, extra = '') => out.applied.push({ kind, id, ...(extra ? { extra } : {}) });
-    const fail = (what, err) => { out.failed = (out.failed || 0) + 1; console.error(`::warning::dead-end ${what} failed: ${String(err && err.message || err).slice(0, 160)}`); };
+    const fail = (operation) => {
+      out.failed++;
+      output.error('::warning::dead-end ' + operation + ' failed');
+    };
     let todoStateId = null; let teamId = null;
     for (const a of plan.actions) {
+      let parked = false;
       try {
         // Re-read right before writing: another actor (owner-hold-sweep, unpark drain, recheck handoff) may have
         // changed the card since the snapshot, and a stale description write would undo it.
         const fresh = await linear.getIssue(a.issue.identifier);
         const type = fresh && fresh.state && fresh.state.type;
         const wasParked = H.hasParkMarker(fresh && fresh.description);
-        if (!fresh || !['backlog', 'unstarted'].includes(type) || (wasParked && a.action !== 'surface')) { note('changed-since-plan', a.issue.identifier); continue; }
+        if (!fresh || !['backlog', 'unstarted'].includes(type) || (wasParked && a.action !== 'surface')) { out.applied.changed++; continue; }
         if (a.action === 'surface') {
           const next = H.surfacedDescription(fresh.description, a.block);
-          if (next === fresh.description) { note('changed-since-plan', a.issue.identifier); continue; }
+          if (next === fresh.description) { out.applied.changed++; continue; }
           await linear.updateIssue(fresh.id, { description: next });
         } else if (a.action === 'park') {
           const input = { description: H.parkedDescription(fresh.description, a.kind, a.block, a.macTerm) };
@@ -131,48 +148,78 @@ async function main(argv = process.argv.slice(2)) {
             input.stateId = todoStateId;
           }
           await linear.updateIssue(fresh.id, input);
+          parked = true;
           if (H.parkGoesToMacLane(a.kind)) {
             // Best effort: the MAC-ONLY line alone already keeps the cloud picker off it (mac-only-marker.js).
             try { const label = await linear.findOrCreateLabel(teamId, 'mac-only'); await linear.addLabelToIssue(fresh.id, label.id || label); }
-            catch (err) { console.error(`::warning::dead-end mac-only label on ${a.issue.identifier} failed: ${String(err && err.message || err).slice(0, 160)}`); }
+            catch {
+              out.labelWarnings++;
+              output.error('::warning::dead-end mac-only label failed');
+            }
           }
           await linear.createComment(fresh.id, H.buildParkComment({ kind: a.kind, pauses: a.pauses, lastPauseBody: a.lastPauseBody }));
         } else {
           await linear.createComment(fresh.id, H.buildRescopeComment({ pauses: a.pauses, lastPauseBody: a.lastPauseBody }));
         }
-        note(a.action, a.issue.identifier, a.kind);
-      } catch (err) { fail(`${a.action} ${a.issue.identifier}`, err); }
+        if (a.action === 'surface') out.applied.surface++;
+        else if (a.action === 'park') out.applied.park++;
+        else out.applied.rescope++;
+      } catch {
+        if (parked) out.partialParks++;
+        fail(parked ? 'park comment' : 'paused task');
+      }
     }
     for (const d of [...reviewPlan.derive, ...donePlan.derive]) {
-      try { await linear.createComment(d.card.id, H.buildVerifyComment({ cmd: d.cmd })); note('verify', d.card.identifier, d.cmd); }
-      catch (err) { fail(`verify ${d.card.identifier}`, err); }
+      try { await linear.createComment(d.card.id, H.buildVerifyComment({ cmd: d.cmd })); out.applied.verify++; }
+      catch { fail('verify'); }
     }
     const underivable = [...reviewPlan.underivable, ...donePlan.underivable];
     if (underivable.length) {
       try {
         const open = await linear.searchIssues(H.BATCH_TITLE_PREFIX);
-        if (open) note('batch-exists', open.identifier);
+        if (open) out.applied.batchExists++;
         else {
           const { fileRouteBatch } = require('./lib/recheck-route.js');
           const b = H.buildCloseOutBatch(underivable);
           const r = await fileRouteBatch({ ...b, source: 'dead-end-handler', newAnywayReason: 'cards already listed in an earlier batch carry a marker comment and are skipped' });
-          note('batch', r.identifier || 'none', r.error || '');
-          // The per-card ledger: a card listed once is never listed again, even after the batch closes.
-          if (!r.error) for (const c of underivable) { try { await linear.createComment(c.id, `${H.BATCHED_MARKER}: ${r.identifier || 'batch'}.`); } catch (err) { fail(`batch marker ${c.identifier}`, err); } }
+          if (r.maybeFiled || (!r.error && (r.filed !== true || !r.identifier))) {
+            // The next run checks for an existing batch before filing.
+            out.batchUncertain++;
+            output.error('::warning::dead-end batch result uncertain');
+          } else if (r.error) {
+            out.batchErrors++;
+            fail('batch');
+          } else {
+            out.applied.batch++;
+            // Once marked, a card is never listed again, even after the batch closes.
+            for (const c of underivable) {
+              try { await linear.createComment(c.id, H.BATCHED_MARKER + ': ' + r.identifier + '.'); }
+              catch { fail('batch marker'); }
+            }
+          }
         }
-      } catch (err) { fail('batch', err); }
+      } catch { out.batchErrors++; fail('batch'); }
     }
   }
 
-  console.log(JSON.stringify(out, null, 1));
+  const report = JSON.stringify(out, null, 1);
+  output.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {
-    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n### Dead-end card handler\n\`\`\`json\n${JSON.stringify(out, null, 1)}\n\`\`\`\n`); } catch { /* summary is best effort */ }
+    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n### Dead-end card handler\n\`\`\`json\n${report}\n\`\`\`\n`); } catch { /* summary is best effort */ }
   }
   return 0;
 }
 
 if (require.main === module) {
   const { exitFlushed } = require('./lib/exit-flushed');
-  main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(3); });
+  const exit = process.exit;
+  const finish = (code) => {
+    if (process.exit === exit) return exitFlushed(code);
+    // A timed-out batch still traps process.exit until the client settles.
+    // Let the report flush without invoking that trap from a stream callback.
+    process.exitCode = code;
+    setTimeout(() => exit(code), 10_000).unref();
+  };
+  main().then(finish, () => { output.error('[dead-end] handler failed'); finish(3); });
 }
 module.exports = { main };

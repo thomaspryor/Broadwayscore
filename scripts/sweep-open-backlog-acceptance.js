@@ -50,6 +50,7 @@ const { randomUUID } = require('node:crypto');
 // Importing the module must leave the caller's console untouched.
 const output = new console.Console(process.stdout, process.stderr);
 if (require.main === module) {
+  require('./lib/linear-usage-ledger.js').setDiagnosticSink(output.error.bind(output));
   const hidden = () => output.error('[open-backlog-sweep] dependency diagnostic withheld');
   for (const method of ['log', 'info', 'debug', 'warn', 'error']) console[method] = hidden;
 }
