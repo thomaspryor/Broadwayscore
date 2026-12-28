@@ -10,7 +10,7 @@
   "wordCount": 255,
   "collectedAt": "2026-04-14T04:18:06.226Z",
   "fileName": "7273655080711146794.json",
-  "showId": null,
+  "showId": "the-tempest-off-broadway-2023",
   "showTitle": "The Tempest",
   "reviewType": "review",
   "classificationConfidence": "high",
@@ -19,5 +19,14 @@
   "scoreable": false,
   "rejection": "Wrong show",
   "reasoning": "This review is about 'The Tempest' at Shakespeare in the Park, not 'Classified'. The transcript discusses a Public Theater production starring Renee Elise Goldsberry, with no mention of the target show 'Classified'.",
-  "scoredAt": "2026-04-14T04:50:33.125Z"
+  "scoredAt": "2026-04-14T04:50:33.125Z",
+  "rematch": {
+    "candidates": [
+      "the-tempest-off-broadway-2023"
+    ],
+    "result": "the-tempest-off-broadway-2023",
+    "reason": "The transcript explicitly describes seeing the Public Theater's production of The Tempest at the Delacorte Theater in Central Park, matching the listed production's venue, city, and dates (posted 2023-09-01, within the run closing 2023-09-03).",
+    "checkedAt": "2026-12-28T13:19:59.808Z"
+  },
+  "showIdSource": "rematch"
 }

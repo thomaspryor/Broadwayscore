@@ -15,5 +15,13 @@
   "reviewType": "review",
   "classificationConfidence": "medium",
   "classificationReason": "Review of a London pantomime production, but pantomimes are not included in the provided Broadway/West End list",
-  "classifiedAt": "2026-04-15T02:55:46.607Z"
+  "classifiedAt": "2026-04-15T02:55:46.607Z",
+  "rematch": {
+    "candidates": [
+      "peter-pan-west-end-2023"
+    ],
+    "result": null,
+    "reason": "The video was posted on 2024-01-15, one day after the listed production closed on 2024-01-14, and pantomimes are explicitly excluded from the provided list per the classifier note.",
+    "checkedAt": "2026-12-28T13:20:03.960Z"
+  }
 }

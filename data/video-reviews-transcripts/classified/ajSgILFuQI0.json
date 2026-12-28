@@ -10,8 +10,8 @@
   "wordCount": 6156,
   "collectedAt": "2026-04-13T02:47:39.169Z",
   "fileName": "ajSgILFuQI0.json",
-  "showId": null,
-  "showTitle": "SHUCKED",
+  "showId": "shucked-off-west-end-2025",
+  "showTitle": "Shucked",
   "reviewType": "review",
   "classificationConfidence": "high",
   "classificationReason": "Creator reviewed the London transfer of the Broadway musical, but this show is not on the provided list",
@@ -25,10 +25,12 @@
   "scoringModel": "claude-sonnet-4-20250514",
   "rematch": {
     "candidates": [
-      "shucked-tour-2024"
+      "shucked-tour-2024",
+      "shucked-off-west-end-2025"
     ],
-    "result": null,
-    "reason": "The creator reviewed the London transfer at Regent's Park Open Air Theatre, not the North American touring production.",
-    "checkedAt": "2026-10-24T22:10:30.431Z"
-  }
+    "result": "shucked-off-west-end-2025",
+    "reason": "The transcript explicitly mentions Regent's Park Open Air Theatre in London, matching production #2.",
+    "checkedAt": "2026-12-28T13:22:21.422Z"
+  },
+  "showIdSource": "rematch"
 }

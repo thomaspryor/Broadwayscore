@@ -10,18 +10,20 @@
   "wordCount": 5192,
   "collectedAt": "2026-04-15T00:38:41.027Z",
   "fileName": "AbmFsVczIKs.json",
-  "showId": null,
-  "showTitle": "Guys & Dolls (Bridge Theatre West End Revival)",
+  "showId": "guys-and-dolls-off-west-end-2023",
+  "showTitle": "Guys and Dolls",
   "reviewType": "review",
   "classificationConfidence": "high",
   "classificationReason": "Creator is a professional theater critic who was invited back to review the new cast of the West End Guys & Dolls revival at the Bridge Theatre. First-hand opinion throughout. However, Guys & Dolls does not appear in the provided show list, so showId is null.",
   "classifiedAt": "2026-04-19T06:21:56.651Z",
   "rematch": {
     "candidates": [
-      "guys-and-dolls-regional-2024"
+      "guys-and-dolls-regional-2024",
+      "guys-and-dolls-off-west-end-2023"
     ],
-    "result": null,
-    "reason": "The video reviews the West End revival at the Bridge Theatre in London, not the US regional production at Drury Lane in Oakbrook Terrace, IL.",
-    "checkedAt": "2026-11-02T13:42:22.351Z"
-  }
+    "result": "guys-and-dolls-off-west-end-2023",
+    "reason": "The creator explicitly reviews the West End revival of Guys and Dolls at the Bridge Theatre in London, matching production #2 in both venue and location.",
+    "checkedAt": "2026-12-28T13:20:50.346Z"
+  },
+  "showIdSource": "rematch"
 }
