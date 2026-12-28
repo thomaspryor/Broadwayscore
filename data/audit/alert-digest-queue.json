@@ -594,6 +594,33 @@
     "queuedAt": "2026-12-28T20:42:48.795Z"
   },
   {
+    "conditionKey": "feedback-outcomes:2026-12-28T20:49:10.278060+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nSuffs — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Suffs has the incorrect show-score reviews. It has the reviews from the off-broadway show instead of the 2000+ reviews it should have from the Broadway production.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1262",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52382695327",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-28T20:53:19.035Z"
+  },
+  {
     "conditionKey": "land:land/bro-9749-dash-cards",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-9749-dash-cards",
     "description": "land.yml did not land land/bro-9749-dash-cards: the scripts-lib-tests gate went red at e27db48f61. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52378271203",
