@@ -406,5 +406,32 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-28T19:24:34.734Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty#807e81079a",
+    "title": "Test red on main: dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure]",
+    "description": "scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8077-my7k9akv. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52365389520",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52365389520"
+      }
+    ],
+    "queuedAt": "2026-12-28T19:42:08.757Z"
   }
 ]
