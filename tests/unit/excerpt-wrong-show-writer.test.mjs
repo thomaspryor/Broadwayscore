@@ -7,6 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -55,4 +57,22 @@ test('the opening-night WET discovery yields no excerpt text to copy', () => {
   const rows = parseWetRenderedBlocks('<div><h3 class="reviewnewpubhead">The Stage</h3><p class="reviewnewstars">★★★★</p><p>Quote text.</p></div>');
   assert.equal(rows.length, 1);
   assert.equal(rows[0].excerpt, undefined);
+});
+
+test('the sweep writer, run for real, writes nothing from the wrong round-up', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10053-'));
+  try {
+    const script = `
+      const { writePageRows } = require(${JSON.stringify(path.join(root, 'scripts/sweep-we-aggregators.js'))});
+      const rows = ${JSON.stringify(producersRows)}.map(r => ({ ...r, showId: ${JSON.stringify(show.id)},
+        outletId: 'times-uk', outlet: 'The Times', criticName: 'A Critic', source: 'westendtheatre' }));
+      rows.pageTitle = 'The Producers reviews round-up';
+      process.stdout.write('WROTE=' + writePageRows(rows, ${JSON.stringify(show)}, 'WET'));
+    `;
+    const out = execFileSync(process.execPath, ['-e', script], { env: { ...process.env, REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
+    assert.match(out, /WROTE=0$/);
+    assert.deepEqual(fs.readdirSync(dir), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
