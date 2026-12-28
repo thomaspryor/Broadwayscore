@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9345-e",
+  "planId": "1e95baab-b6f7-4b8e-9619-da278bf83376",
+  "status": "pending",
+  "createdAt": "2026-12-28T01:43:26.574Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Stop a podcast directory page counting as a Rent review",
+    "steps": [
+      "Not a review: a podcast network show directory page (broadwaypodcastnetwork.com/shows/rent), no text",
+      "Not a review: a podcast network show directory page (broadwaypodcastnetwork.com/shows/rent), no text"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "rent-off-broadway-2011/broadwaypodcastnetwork--broadway-podcast-network.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Not a review: a podcast network show directory page (broadwaypodcastnetwork.com/shows/rent), no text"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-off-broadway-2011/broadwaypodcastnetwork--broadway-podcast-network.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "manual (BRO-9345): Not a review: a podcast network show directory page (broadwaypodcastnetwork.com/shows/rent), no text",
+        "description": "Not a review: a podcast network show directory page (broadwaypodcastnetwork.com/shows/rent), no text"
+      }
+    ]
+  }
+}
