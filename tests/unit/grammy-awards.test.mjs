@@ -47,6 +47,7 @@ test('findUnlinkedAlbums: catches a null link when the album and show titles dif
     { id: 'hp', title: 'Harry Potter and the Cursed Child', openingDate: '2018-04-22' },
     { id: 'utopia', title: "David Byrne's American Utopia", openingDate: '2019-10-20' },
     { id: 'sunset', title: 'Sunset Boulevard', openingDate: '1994-11-17' },
+    { id: 'carousel', title: 'Carousel', openingDate: '1994-03-24' },
     { id: 'the-act', title: 'The Act', openingDate: '1977-10-29' },
     { id: 'old-cabaret', title: 'Cabaret', openingDate: '1987-10-22' },
     { id: 'undated', title: 'Oklahoma!', openingDate: null },
@@ -56,6 +57,7 @@ test('findUnlinkedAlbums: catches a null link when the album and show titles dif
   assert.deepEqual(find(2020, HP), ['hp']);
   assert.deepEqual(find(2021, 'American Utopia on Broadway'), ['utopia']);
   assert.deepEqual(find(1995, 'Sunset Blvd.'), ['sunset']);
+  assert.deepEqual(find(1995, "Rodgers and Hammerstein's Carousel"), ['carousel']);
   // Settled ones, other eras, undated shows and one shared word are left alone.
   assert.deepEqual(find(2020, HP, { showId: 'hp' }), []);
   assert.deepEqual(find(2020, HP, { unlinkedReason: 'studio album' }), []);

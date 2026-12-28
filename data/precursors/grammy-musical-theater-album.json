@@ -2,7 +2,7 @@
   "_meta": {
     "source": "Wikipedia, Grammy Award for Best Musical Theater Album (category page, wikitext), pulled 2026-12-12",
     "purpose": "Grammy Best Musical Theater Album winners and nominees, each keyed to an explicit shows.json id. Shown on the Awards Scorecard (web) and the app awards card. Counted lightly in the Award Score (scripts/lib/grammy-awards.js).",
-    "matching": "showId points to the production whose cast recorded the album (Original Broadway Cast -> original production; \"YYYY Broadway Cast\"/\"New Broadway Cast\" -> that revival; London cast -> the West End production). null when the production is not tracked or the album is a studio, concert, film or TV recording. A play's score or a concert show's album goes to the Broadway production it was made from (Harry Potter and the Cursed Child, American Utopia). When a null album shares its title with a tracked show that opened in the few years before, unlinkedReason must say why it is not linked; grammy-awards-data.test.mjs fails otherwise.",
+    "matching": "showId points to the production whose cast recorded the album (Original Broadway Cast -> original production; \"YYYY Broadway Cast\"/\"New Broadway Cast\" -> that revival; London cast -> the West End production). null when the production is not tracked or the album is a studio, concert, film or TV recording. A play's score or a concert show's album goes to the Broadway production it was made from (Harry Potter and the Cursed Child, American Utopia). An American premiere recording goes to the Broadway run it led to (Evita, Sunset Blvd.). When a null album shares its title with a tracked show that opened in the few years before, unlinkedReason must say why it is not linked; grammy-awards-data.test.mjs fails otherwise.",
     "yearNote": "year = ceremony year. 1959 holds both the 1st (May) and 2nd (November) ceremonies. The latest year may list nominees before the ceremony; winner stays false until it is held.",
     "annualUpdate": "Nominees are announced in November, winners in early February: add or update that year's entry by hand."
   },
@@ -815,7 +815,8 @@
         {
           "album": "West Side Story",
           "winner": true,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "Studio recording conducted by Leonard Bernstein (Kiri Te Kanawa, José Carreras)."
         },
         {
           "album": "Big River: The Adventures of Huckleberry Finn",
@@ -845,7 +846,8 @@
         {
           "album": "Follies in Concert",
           "winner": true,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "1985 concert at Lincoln Center, not a tracked production."
         },
         {
           "album": "Me and My Girl (Original Cast Album)",
@@ -926,7 +928,8 @@
         {
           "album": "Show Boat",
           "winner": false,
-          "showId": null
+          "showId": null,
+          "unlinkedReason": "1988 EMI studio recording."
         }
       ]
     },
@@ -1105,8 +1108,7 @@
         {
           "album": "Sunset Blvd.",
           "winner": false,
-          "showId": null,
-          "unlinkedReason": "American Premiere Cast, from the 1993 Los Angeles production, which is not tracked and had a different cast from Broadway."
+          "showId": "sunset-boulevard-1994"
         }
       ]
     },

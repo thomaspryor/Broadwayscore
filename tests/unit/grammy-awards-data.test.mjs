@@ -60,7 +60,7 @@ test('albums whose title differs from the show title are linked (BRO-10176)', ()
   const by = buildGrammyByShow(source.data);
   for (const [id, year] of [
     ['harry-potter-2021', 2020], ['american-utopia-2019', 2021], ['mamma-mia-west-end-2021', 2002], ['sarafina-1988', 1990],
-    ['leader-of-the-pack-1985', 1986], ['beatlemania-1977', 1979], ['my-fair-lady-1976', 1977],
+    ['leader-of-the-pack-1985', 1986], ['beatlemania-1977', 1979], ['my-fair-lady-1976', 1977], ['sunset-boulevard-1994', 1995],
   ]) assert.ok(by[id]?.nominatedFor.includes(grammyLabel(year)), `${id} is missing its ${year} nomination`);
 });
 
