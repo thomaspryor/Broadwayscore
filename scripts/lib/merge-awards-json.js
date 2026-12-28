@@ -26,7 +26,15 @@
 // reconciliation sits on top of — no timestamp exists to break the tie any
 // more precisely).
 
-function mergeAwardsJson(ours, remote) {
+//
+// Deletes (BRO-10106): given the merge base, a slug or ceremony that remote
+// still holds exactly as the base had it, and ours lacks, is one OUR side
+// removed (an award credited to the wrong production) and stays removed. With no
+// base the two-way union above applies.
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function mergeAwardsJson(ours, remote, base) {
   ours = ours || { shows: {} };
   remote = remote || { shows: {} };
   const oursShows = ours.shows || {};
@@ -34,18 +42,26 @@ function mergeAwardsJson(ours, remote) {
   const merged = { ...ours };
   merged.shows = { ...oursShows };
 
-  let added = 0, ceremoniesAdded = 0, kept = 0;
+  const baseShows = (base && base.shows) || {};
+  let added = 0, ceremoniesAdded = 0, kept = 0, deletesHonored = 0;
   const allSlugs = new Set([...Object.keys(oursShows), ...Object.keys(remoteShows)]);
   for (const slug of allSlugs) {
     const o = oursShows[slug];
     const r = remoteShows[slug];
-    if (!o && r) { merged.shows[slug] = r; added++; continue; }
+    const b = baseShows[slug];
+    if (!o && r) {
+      if (b && same(b, r)) { deletesHonored++; continue; }
+      merged.shows[slug] = r; added++; continue;
+    }
     if (o && !r) { kept++; continue; }
     if (!o && !r) continue;
 
     // Both sides have the slug — deep-union ceremony keys.
+    const deleted = Object.keys(r).filter((k) => !(k in o) && b && k in b && same(b[k], r[k]));
     const combined = { ...r, ...o }; // ours wins on a shared ceremony key
-    const remoteOnlyKeys = Object.keys(r).filter((k) => !(k in o));
+    for (const k of deleted) delete combined[k];
+    deletesHonored += deleted.length;
+    const remoteOnlyKeys = Object.keys(r).filter((k) => !(k in o) && !deleted.includes(k));
     if (remoteOnlyKeys.length) ceremoniesAdded += remoteOnlyKeys.length;
     merged.shows[slug] = combined;
   }
@@ -56,7 +72,11 @@ function mergeAwardsJson(ours, remote) {
     merged._meta = { ...(ours._meta || {}), ...(remote._meta || {}), lastUpdated: remoteT > oursT ? remote._meta.lastUpdated : ours._meta.lastUpdated };
   }
 
-  return { merged, stats: { added, ceremoniesAdded, kept, totalSlugs: allSlugs.size } };
+  return { merged, stats: { added, ceremoniesAdded, kept, deletesHonored, totalSlugs: allSlugs.size } };
 }
+
+// Never hand this a post-rebase merge-base (it equals remote and would read every
+// concurrent addition as our delete): see reconcile-merged-json.js, BRO-4484.
+mergeAwardsJson.requiresTrueBase = true;
 
 module.exports = { mergeAwardsJson };

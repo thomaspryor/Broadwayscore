@@ -78,6 +78,7 @@ function cellShowTitles(cell, opts = {}) {
       .replace(/\s*\[\d+\]\s*$/, '')  // strip trailing Wikipedia citation
       .trim();
     if (!cleaned) return null;
+    if (/^no awards?\b/i.test(cleaned)) return null;
     if (/^(?:year|production|musical|play|nominee|winner)s?$/i.test(cleaned)) return null;
     return cleaned;
   };
@@ -175,6 +176,19 @@ function parseYearTable(yearTable, opts, ensureYear) {
 
     const yearEntry = ensureYear(currentYear);
 
+    // A winner row that names a person (bold, no italics) then a show: keep the
+    // pair, so a tie credits every winner and not just the first (BRO-10106).
+    const personCell = nomineeCells[0];
+    if (personCell && !personCell.querySelector('i') && personCell.querySelector('b')) {
+      const person = cellShowTitles(personCell, { allowBoldFallback: true })[0];
+      const won = isWinnerCell(personCell, rowBgHighlight) || /[‡†]/.test(personCell.textContent || '')
+        || nomineeCells.slice(1).some((c) => isWinnerCell(c, false));
+      const pairs = (yearEntry.pairs ||= []);
+      for (const show of won && person ? nomineeCells.slice(1).flatMap((c) => cellShowTitles(c)) : []) {
+        if (!pairs.some((p) => p.person === person && p.show === show)) pairs.push({ person, show });
+      }
+    }
+
     for (let ci = 0; ci < nomineeCells.length; ci++) {
       const cell = nomineeCells[ci];
       // Bold-only fallback only on the first nominee cell — that's where the
@@ -245,7 +259,7 @@ function parseCategoryPage(html, opts = {}) {
 
   const byYear = new Map();
   function ensureYear(y) {
-    if (!byYear.has(y)) byYear.set(y, { year: y, winner: null, nomineeSet: new Map() });
+    if (!byYear.has(y)) byYear.set(y, { year: y, winner: null, nomineeSet: new Map(), pairs: [] });
     return byYear.get(y);
   }
 
@@ -262,12 +276,16 @@ function parseCategoryPage(html, opts = {}) {
   }
 
   return Array.from(byYear.values())
-    .map(({ year, winner, nomineeSet }) => {
+    .map(({ year, winner, nomineeSet, pairs }) => {
       const nominees = Array.from(nomineeSet.values());
       // Ensure winner is in nominees (Wikipedia layouts sometimes list the
       // winner only in the "winner" cell separate from the nominee list).
       if (winner && !nominees.some((n) => n.toLowerCase() === winner.toLowerCase())) {
         nominees.unshift(winner);
+      }
+      if (pairs.length > 1) {
+        // Same shape as the year-page scraper: winner = show, people alongside.
+        return { year, winner: pairs[0].show, nominees, winnerPersonName: pairs[0].person, winnerEntries: pairs };
       }
       return { year, winner, nominees };
     })

@@ -32,17 +32,17 @@ const { JSDOM } = require('jsdom');
 const { assertTableSchema, TableSchemaError } = require('./table-schema-assertion');
 
 const ES_BASE_URL = 'https://en.wikipedia.org/wiki/Evening_Standard_Theatre_Award_for_';
+const ES_OVERVIEW_URL = 'https://en.wikipedia.org/wiki/Evening_Standard_Theatre_Awards';
 const FIRST_CEREMONY_YEAR = 1955; // 1st ceremony was in 1955
 
 const SHOW_COL_BY_CATEGORY = {
   'Best Play': 0,
-  'Best Musical': 0,
   'Best Actor': 1,
   'Best Actress': 1,
 };
 
 function fetchESPage(slug) {
-  const url = ES_BASE_URL + slug;
+  const url = slug === 'overview' ? ES_OVERVIEW_URL : ES_BASE_URL + slug;
   return new Promise((resolve, reject) => {
     https
       .get(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0 (data ingestion)' } }, (res) => {
@@ -269,7 +269,47 @@ function extractCategoryEntries(html, category, minYear = 1990) {
   return entries;
 }
 
+/**
+ * Parse one category from the overview article, where awards without their own
+ * page are kept as a list: "2018 – <i>Hamilton</i>" or "2018 – Marianne Elliott
+ * for <i>Company</i>". (Best Musical's own URL redirects there and holds no table,
+ * so it silently returned nothing until BRO-10106.) The italic text is the show;
+ * several italics on one line are joint winners.
+ */
+function extractOverviewEntries(html, category, minYear = 1990) {
+  const doc = new JSDOM(html).window.document;
+  const heading = Array.from(doc.querySelectorAll('h2, h3, h4'))
+    .find((h) => h.textContent.replace(/\[edit\]/i, '').trim() === category);
+  if (!heading) throw new Error(`Evening Standard overview has no "${category}" section`);
+  const items = [];
+  for (let el = heading.closest('.mw-heading') || heading; (el = el.nextElementSibling);) {
+    if (el.matches('.mw-heading, h2, h3, h4') || el.querySelector('h2, h3, h4')) break;
+    const lists = el.matches('ul') ? [el] : Array.from(el.querySelectorAll('ul')).filter((u) => !u.parentElement.closest('li'));
+    for (const ul of lists) items.push(...Array.from(ul.children).filter((c) => c.tagName === 'LI'));
+  }
+  const entries = [];
+  for (const li of items) {
+    for (const sub of li.querySelectorAll('ul')) sub.remove();
+    const m = li.textContent.trim().match(/^(\d{4})\s*[–—-]/);
+    if (!m) continue;
+    const year = Number(m[1]);
+    const shows = [...new Set(Array.from(li.querySelectorAll('i')).map((i) => i.textContent.replace(/\s+/g, " ").trim()).filter((t) => t && !/^no award$/i.test(t)))];
+    if (year < minYear || shows.length === 0) continue; // "no award" lines carry no italics
+    entries.push({ year, winner: shows[0], ...(shows.length > 1 ? { winners: shows } : {}), nominees: shows });
+  }
+  if (entries.length === 0) throw new Error(`Evening Standard overview: "${category}" section parsed to nothing`);
+  return entries.sort((a, b) => a.year - b.year);
+}
+
+/** Awards read from the overview article (no usable page of their own). */
+const OVERVIEW_CATEGORIES = [
+  'Best Musical', 'Best Musical Performance', 'Best Director', 'Best Designer',
+  'Best Revival of the Year', 'Most Promising Playwright',
+];
+
 module.exports = {
+  extractOverviewEntries,
+  OVERVIEW_CATEGORIES,
   fetchESPage,
   extractCategoryEntries,
   parseOrdinal,
