@@ -17,7 +17,17 @@ import { spawnSync } from 'node:child_process';
 const filter = (process.execArgv.find((a) => a.startsWith('--test-name-pattern=')) || '').slice('--test-name-pattern='.length);
 const slug = /^[a-z0-9-]+$/.test(filter) ? filter : '';
 
-test(`repeat-rejection ${slug || 'any check'}: no longer turning back several different Codex cards`, () => {
+// The notes live in Linear. Where there is no Linear key nothing can be read, so the test is
+// skipped there, never failed: the landing checks run every changed test file without one, and
+// the unattended acceptance runner strips every token (autonomous-checks.js checksEnv). That
+// runner reports a run with zero passing tests as "cannot tell", never as a pass, which is the
+// honest verdict there. A session with the key (a worker, a person) gets the real answer.
+// The date is the same convention as the lane-wide file: not checkable before it went live.
+const CHECKABLE_FROM = Date.parse('2026-12-29T03:00:00Z');
+const skip = (Date.now() < CHECKABLE_FROM && 'not checkable before the alarm change is live')
+  || (!process.env.LINEAR_API_KEY && 'no LINEAR_API_KEY here: the hand-back notes cannot be read');
+
+test(`repeat-rejection ${slug || 'any check'}: no longer turning back several different Codex cards`, { skip }, () => {
   const r = spawnSync(process.execPath, ['scripts/codex-lane-alarm.js', '--strict', slug ? `--repeat-only=${slug}` : '--repeat-only'], { encoding: 'utf8' });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
 });
