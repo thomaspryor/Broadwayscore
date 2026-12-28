@@ -6,6 +6,7 @@
  * show-import.ts re-exports them for the import flow.
  */
 import { isSameRun } from '@/lib/run-choice';
+import { withoutTourTown } from './diary-tour';
 
 // ---------------------------------------------------------------------------
 // Diary catalog merge (shared by ImportShows matching + the My Shows Add-show
@@ -71,7 +72,7 @@ export function mergeDiaryShows<T extends MergeableShow>(baseShows: T[], diarySh
       for (const p of s.prods) {
         const venue = p.v || '';
         if (venue && !covered(sameTitle, venue)) {
-          merged.push({ id: p.id, title: s.title, slug: p.id, status: s.status || 'closed', venue, category: p.cat, city: p.ci, dy: true } as unknown as T);
+          merged.push(withoutTourTown({ id: p.id, title: s.title, slug: p.id, status: s.status || 'closed', venue, category: p.cat, city: p.ci, dy: true }) as unknown as T);
         }
       }
       continue;
@@ -80,7 +81,7 @@ export function mergeDiaryShows<T extends MergeableShow>(baseShows: T[], diarySh
     if (!s.venue && sameTitle) continue;
     // Skip if same venue already covered by a scored base-catalog show
     if (s.venue && covered(sameTitle, s.venue, s.od)) continue;
-    merged.push(s as unknown as T);
+    merged.push(withoutTourTown(s) as unknown as T);
   }
   return merged;
 }

@@ -113,9 +113,9 @@ test('a show known only from diaries gets its real market, from the category and
   assert.equal(diaryMarketLabel(null), 'Regional');
   for (const venue of ['UK TOUR', 'Tour - Mayflower Theatre', 'Marlowe Theatre (tour)']) {
     assert.equal(diaryMarketLabel('uk-regional', venue), 'UK Tour', venue);
-    assert.equal(withoutTourTown({ category: 'uk-regional', venue, city: 'Bristol' } as never)?.city, null, venue);
+    assert.equal(withoutTourTown({ category: 'uk-regional', venue, city: 'Bristol' } as { category: string; venue: string; city: string | null })?.city, null, venue);
   }
-  assert.equal(withoutTourTown({ category: 'uk-regional', venue: 'Bristol Old Vic', city: 'Bristol' } as never)?.city, 'Bristol');
+  assert.equal(withoutTourTown({ category: 'uk-regional', venue: 'Bristol Old Vic', city: 'Bristol' } as { category: string; venue: string; city: string | null })?.city, 'Bristol');
   const client = readFileSync(new URL('../../src/app/diary-show/[id]/DiaryShowClient.tsx', import.meta.url), 'utf8');
   assert.match(client, /marketLabel\(show\.category, show\.venue\)/);
 });
