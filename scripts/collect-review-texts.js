@@ -708,6 +708,7 @@ const { clearFailureFlags } = require('./lib/clear-failure-flags');
 const { clearAutomatedTextRejectionOnRefetch, isRejectedRefetchOnHold } = require('./lib/stale-automated-text-verdict');
 const { neutralizeStaleFlagsOnBodyReplacement } = require('./lib/stale-flag-neutralization');
 const { emitStage } = require('./lib/stage-latency');
+const { shouldArchiveFirst, pinLiveFirst, isLiveFirst } = require('./lib/archive-first');
 
 // Outlet-specific Playwright wait configurations
 // Some outlets render content via JS and need specific selectors/waits
@@ -3478,11 +3479,13 @@ function buildTierContext(review) {
   // NOT scraper_garbage — many got garbage FROM archive.org, so archive-first creates a loop
   const forceArchiveFirst = ['paywall', 'partial_text'].includes(reason);
   // Only skip direct scrapers for paywall if we DON'T have cookies (cookies = try Playwright first)
-  const skipDirectScrapers = reason === 'paywall' && !getPaywallCredentials(url)?.email;
+  const skipDirectScrapers = reason === 'paywall' && !getPaywallCredentials(url)?.email && !isLiveFirst(url, hasCookiesLoaded);
   const enableBrowserbase = reason === 'bot_blocked' || reason === 'url_content_mismatch' || reason === 'route_capped';
 
-  const isArchiveFirst = forceArchiveFirst || (!archiveOrgDisabledForBatch &&
-    ((!archiveFirstExplicitlyDisabled && isArchiveFirstSite) || (CONFIG.archiveFirst && isOldReview)));
+  const isArchiveFirst = shouldArchiveFirst({
+    url, hasCookiesLoaded, forceArchiveFirst, archiveOrgDisabledForBatch,
+    archiveFirstExplicitlyDisabled, isArchiveFirstSite, archiveFirstDefault: CONFIG.archiveFirst, isOldReview,
+  });
   const hasPaywallCreds = !!getPaywallCredentials(url)?.email;
 
   return {
@@ -3933,6 +3936,8 @@ async function fetchReviewText(review) {
   try {
     chain = pinBrowserbaseFirst(chain, new URL(url).hostname, builtChain);
   } catch {}
+  // Cookie-walled outlets read the live page before any Wayback teaser (BRO-10005).
+  chain = pinLiveFirst(chain, url, ctx.hasCookiesLoaded);
 
   const attempts = [];
   let bestResult = null; // Track longest non-empty text from garbage tiers
