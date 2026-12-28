@@ -1,7 +1,7 @@
 {
   "outletId": "nyt-theater",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:50:55.268Z",
+  "generatedAt": "2026-12-28T22:09:34.318Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,22 +16,23 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 356,
-      "not-review": 158,
-      "held-unmatched": 22,
-      "catalog-gap": 51,
-      "out-of-window": 77,
+      "held": 369,
+      "not-review": 157,
+      "held-unmatched": 24,
+      "catalog-gap": 50,
+      "out-of-window": 62,
       "held-alt-url": 2,
       "held-other-market": 1,
-      "gap": 8,
+      "gap": 10,
       "ambiguous": 1
     },
     "viaTitleVariant": {
       "held": 20,
-      "gap": 1
+      "gap": 1,
+      "not-review": 1
     },
-    "recall": 0.978,
-    "recallWithCatalog": 0.859
+    "recall": 0.974,
+    "recallWithCatalog": 0.861
   },
   "seasons": {
     "2026-27": {
@@ -52,33 +53,33 @@
       "held-unmatched": 3
     },
     "2024-25": {
-      "out-of-window": 13,
+      "out-of-window": 12,
       "catalog-gap": 7,
       "not-review": 23,
-      "held": 61,
-      "gap": 1,
+      "held": 63,
       "held-alt-url": 1,
       "held-unmatched": 4
     },
     "2023-24": {
-      "not-review": 35,
+      "not-review": 34,
       "catalog-gap": 7,
-      "gap": 2,
-      "held": 55,
-      "held-unmatched": 11,
-      "out-of-window": 16
+      "gap": 3,
+      "held": 58,
+      "held-unmatched": 13,
+      "out-of-window": 11
     },
     "2022-23": {
-      "out-of-window": 14,
-      "catalog-gap": 12,
-      "held": 62,
+      "held": 66,
+      "catalog-gap": 11,
+      "out-of-window": 9,
       "not-review": 23,
+      "gap": 2,
       "ambiguous": 1
     },
     "2021-22": {
       "not-review": 34,
-      "out-of-window": 18,
-      "held": 48,
+      "held": 52,
+      "out-of-window": 14,
       "held-unmatched": 2,
       "catalog-gap": 14
     },
@@ -90,7 +91,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 580,
+    "rowsInWindow": 608,
     "heldExcludedRows": 0,
     "notEnumerated": 21,
     "noUrl": 3,
@@ -269,7 +270,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -308,17 +313,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://newyorktheater.me/2025/08/18/jeff-ross-take-a-banana-for-the-road-broadway-review/",
-      "headline": "Jeff Ross Take a Banana for the Ride Broadway Review",
-      "publishDate": "2025-08-18",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "jeff-ross-take-a-banana-for-the-ride-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://newyorktheater.me/2024/08/12/once-upon-a-mattress-broadway-review/",
       "headline": "Once Upon A Mattress Broadway Review",
       "publishDate": "2024-08-12",
@@ -341,6 +335,47 @@
         "the-wiz-2024"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://newyorktheater.me/2024/02/22/jellys-last-jam-encores-review-and-videos/",
+      "headline": "Jelly’s Last Jam Encores Review and Videos",
+      "publishDate": "2024-02-22",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "jellys-last-jam-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "jellys-last-jam-1992"
+      ]
+    },
+    {
+      "url": "https://newyorktheater.me/2023/02/27/the-sign-in-sidney-brusteins-window-review-lorraine-hansberrys-greenwich-village/",
+      "headline": "The Sign in Sidney Brustein’s Window Review. Lorraine Hansberry’s Greenwich Village",
+      "publishDate": "2023-02-27",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-sign-in-sidney-brusteins-window-2023",
+        "the-sign-in-sidney-brusteins-window-1972"
+      ]
+    },
+    {
+      "url": "https://newyorktheater.me/2022/10/25/a-raisin-in-the-sun-review/",
+      "headline": "A Raisin in the Sun Review: Lorraine Hansberry’s classic with some added scenes and characters",
+      "publishDate": "2022-10-25",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-raisin-in-the-sun-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "a-raisin-in-the-sun-2014",
+        "a-raisin-in-the-sun-2004"
+      ]
     }
   ],
   "heldAltUrl": [
@@ -543,6 +578,20 @@
       ]
     },
     {
+      "url": "https://newyorktheater.me/2024/05/07/here-there-are-blueberries-theater-review/",
+      "headline": "Here There Are Blueberries Theater Review. The Holocaust through a different lens",
+      "publishDate": "2024-05-07",
+      "via": null,
+      "held": [
+        "here-there-are-blueberries-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026",
+        "here-there-are-blueberries-off-broadway-2024"
+      ]
+    },
+    {
       "url": "https://newyorktheater.me/2024/04/21/cabaret-broadway-review/",
       "headline": "Cabaret Broadway Review",
       "publishDate": "2024-04-21",
@@ -605,6 +654,17 @@
       "outOfWindow": [
         "amid-falling-walls-tsvishn-falndike-vent-off-broadway-2023"
       ]
+    },
+    {
+      "url": "https://newyorktheater.me/2023/10/15/job-review-tech-twisted-into-horror/",
+      "headline": "Job Review. Tech, Twisted into Horror",
+      "publishDate": "2023-10-15",
+      "via": null,
+      "held": [
+        "job-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": []
     },
     {
       "url": "https://newyorktheater.me/2022/05/11/a-case-for-the-existence-of-god-theater-review/",
@@ -875,15 +935,6 @@
       "url": "https://newyorktheater.me/2023/02/27/becomes-a-woman-review/",
       "headline": "Becomes A Woman Review",
       "publishDate": "2023-02-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://newyorktheater.me/2023/01/25/without-you-review-anthony-rapp-looks-back-at-rent-and-grief/",
-      "headline": "Without You Review. Anthony Rapp looks back at Rent and grief",
-      "publishDate": "2023-01-25",
       "via": null,
       "held": [],
       "matched": [],
@@ -1218,21 +1269,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "pericles-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2025/08/21/twelfth-night-at-the-delacorte-review/",
-      "headline": "Twelfth Night at the Delacorte Review",
-      "publishDate": "2025-08-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "pericles-off-broadway-2024",
+        "pericles-off-broadway-2016"
       ]
     },
     {
@@ -1382,18 +1420,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-humans-2016"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2024/06/21/titanic-encores-review/",
-      "headline": "Titanic Encores Review",
-      "publishDate": "2024-06-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
+        "the-humans-2016",
+        "the-humans-off-broadway-2015"
       ]
     },
     {
@@ -1405,17 +1433,6 @@
       "matched": [],
       "outOfWindow": [
         "small-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2024/05/07/here-there-are-blueberries-theater-review/",
-      "headline": "Here There Are Blueberries Theater Review. The Holocaust through a different lens",
-      "publishDate": "2024-05-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
       ]
     },
     {
@@ -1437,18 +1454,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-humans-2016"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2024/02/22/jellys-last-jam-encores-review-and-videos/",
-      "headline": "Jelly’s Last Jam Encores Review and Videos",
-      "publishDate": "2024-02-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
+        "the-humans-2016",
+        "the-humans-off-broadway-2015"
       ]
     },
     {
@@ -1498,28 +1505,6 @@
       ]
     },
     {
-      "url": "https://newyorktheater.me/2023/12/13/death-let-me-do-my-show-review/",
-      "headline": "Death, Let Me Do My Show Review. Rachel Bloom’s Crazy Existential Riff",
-      "publishDate": "2023-12-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "death-let-me-do-my-show-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2023/11/19/hells-kitchen-review/",
-      "headline": "Hell’s Kitchen Review: An Alicia Keys musical",
-      "publishDate": "2023-11-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
       "url": "https://newyorktheater.me/2023/11/05/poor-yella-rednecks-review-vietgones-vietnamese-refugees-chapter-two/",
       "headline": "Poor Yella Rednecks Review:  Vietgone’s Vietnamese refugees, chapter two",
       "publishDate": "2023-11-05",
@@ -1539,17 +1524,6 @@
       "matched": [],
       "outOfWindow": [
         "the-dinner-party-2000"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2023/08/30/the-tempest-review-renee-elise-goldsberry-as-prospero-in-a-public-works-musical/",
-      "headline": "The Tempest Review: Renée Elise Goldsberry as Prospero in A Public Works Musical",
-      "publishDate": "2023-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tempest-1995"
       ]
     },
     {
@@ -1575,48 +1549,6 @@
       ]
     },
     {
-      "url": "https://newyorktheater.me/2023/06/28/hamlet-at-shakespeare-in-the-park-review/",
-      "headline": "Hamlet at Shakespeare in the Park Review",
-      "publishDate": "2023-06-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2023/02/28/the-seagull-woodstock-ny-review/",
-      "headline": "The Seagull/Woodstock NY Review",
-      "publishDate": "2023-02-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-seagull-2008",
-        "the-seagull-1992"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2023/02/27/the-sign-in-sidney-brusteins-window-review-lorraine-hansberrys-greenwich-village/",
-      "headline": "The Sign in Sidney Brustein’s Window Review. Lorraine Hansberry’s Greenwich Village",
-      "publishDate": "2023-02-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972"
-      ]
-    },
-    {
       "url": "https://newyorktheater.me/2023/02/11/lucy-review-motherhood-as-bleak-class-struggle/",
       "headline": "Lucy Review. Motherhood as Bleak Class Struggle",
       "publishDate": "2023-02-11",
@@ -1625,6 +1557,17 @@
       "matched": [],
       "outOfWindow": [
         "class-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://newyorktheater.me/2023/01/25/without-you-review-anthony-rapp-looks-back-at-rent-and-grief/",
+      "headline": "Without You Review. Anthony Rapp looks back at Rent and grief",
+      "publishDate": "2023-01-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "rent-off-broadway-2011"
       ]
     },
     {
@@ -1672,18 +1615,6 @@
       ]
     },
     {
-      "url": "https://newyorktheater.me/2022/10/25/a-raisin-in-the-sun-review/",
-      "headline": "A Raisin in the Sun Review: Lorraine Hansberry’s classic with some added scenes and characters",
-      "publishDate": "2022-10-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
-      ]
-    },
-    {
       "url": "https://newyorktheater.me/2022/10/18/wuthering-heights-review-emily-bronte-to-a-rock-beat/",
       "headline": "Wuthering Heights Review. Emily Bronte to a Rock Beat",
       "publishDate": "2022-10-18",
@@ -1692,29 +1623,6 @@
       "matched": [],
       "outOfWindow": [
         "wuthering-heights-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/09/19/sesame-street-the-musical-review/",
-      "headline": "Sesame Street The Musical Review. Aiming for Muppet loving first-time theatergoers.",
-      "publishDate": "2022-09-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "sesame-street-the-musical-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/08/30/as-you-like-it-review/",
-      "headline": "As You Like It Review. 5 Reasons to Love Shaina Taub’s Version of Shakespeare’s Comedy About Love",
-      "publishDate": "2022-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
       ]
     },
     {
@@ -1737,17 +1645,6 @@
       "matched": [],
       "outOfWindow": [
         "fat-ham-2023"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/03/30/oratorio-for-living-things-review/",
-      "headline": "Oratorio for Living Things Review: Heather Christian’s Hip Religious Experience",
-      "publishDate": "2022-03-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "oratorio-for-living-things-off-broadway-2026"
       ]
     },
     {
@@ -1774,17 +1671,6 @@
       ]
     },
     {
-      "url": "https://newyorktheater.me/2022/02/03/the-tap-dance-kid-at-encores-review/",
-      "headline": "The Tap Dance Kid at Encores! Review",
-      "publishDate": "2022-02-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tap-dance-kid-1983"
-      ]
-    },
-    {
       "url": "https://newyorktheater.me/2022/02/01/antisemitism-on-stage-prayer-for-the-french-republic-and-the-garden-of-the-finzi-continis-reviews/",
       "headline": "Antisemitism on Stage: Prayer for the French Republic and The Garden of the Finzi-Continis Reviews",
       "publishDate": "2022-02-01",
@@ -1793,17 +1679,6 @@
       "matched": [],
       "outOfWindow": [
         "prayer-for-the-french-republic-2024"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2022/01/16/%ef%bf%bctheater-reviews-witness-and-this-beautiful-future-two-takes-on-the-holocaust-indirectly/",
-      "headline": "￼Theater Reviews: Witness and This Beautiful Future. Two takes on the Holocaust, indirectly",
-      "publishDate": "2022-01-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "this-beautiful-future-off-broadway-2022"
       ]
     },
     {

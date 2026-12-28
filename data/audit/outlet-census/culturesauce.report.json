@@ -1,7 +1,7 @@
 {
   "outletId": "culturesauce",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:41:50.883Z",
+  "generatedAt": "2026-12-28T21:58:59.040Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,21 +17,21 @@
   "summary": {
     "counts": {
       "not-review": 26,
-      "held": 182,
-      "held-alt-url": 208,
+      "held": 181,
+      "held-alt-url": 210,
       "held-unmatched": 5,
-      "gap": 16,
+      "gap": 26,
       "catalog-gap": 73,
-      "out-of-window": 38,
+      "out-of-window": 27,
       "ambiguous": 2
     },
     "viaTitleVariant": {
       "held": 13,
-      "gap": 4,
+      "gap": 5,
       "held-alt-url": 14
     },
-    "recall": 0.961,
-    "recallWithCatalog": 0.814
+    "recall": 0.938,
+    "recallWithCatalog": 0.798
   },
   "seasons": {
     "2026-27": {
@@ -50,34 +50,34 @@
       "out-of-window": 2
     },
     "2024-25": {
-      "out-of-window": 10,
-      "held-alt-url": 70,
+      "held-alt-url": 71,
       "gap": 2,
       "catalog-gap": 21,
+      "out-of-window": 9,
       "held": 22,
       "not-review": 7,
       "ambiguous": 1
     },
     "2023-24": {
-      "held-alt-url": 51,
+      "held-alt-url": 52,
       "catalog-gap": 19,
       "held": 25,
-      "gap": 1,
+      "gap": 5,
       "ambiguous": 1,
-      "out-of-window": 12,
+      "out-of-window": 7,
       "not-review": 2
     },
     "2022-23": {
-      "out-of-window": 7,
+      "gap": 13,
       "held-alt-url": 1,
-      "held": 37,
+      "held": 36,
       "catalog-gap": 17,
-      "gap": 9,
+      "out-of-window": 4,
       "not-review": 3
     },
     "2021-22": {
-      "out-of-window": 7,
-      "gap": 3,
+      "gap": 5,
+      "out-of-window": 5,
       "held": 2,
       "not-review": 2,
       "catalog-gap": 4
@@ -87,9 +87,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 416,
+    "rowsInWindow": 420,
     "heldExcludedRows": 0,
-    "notEnumerated": 216,
+    "notEnumerated": 219,
     "noUrl": 0,
     "samples": [
       {
@@ -368,7 +368,9 @@
       "matched": [
         "the-dead-1904-off-broadway-2026"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "the-dead-1904-off-broadway-2016"
+      ]
     },
     {
       "url": "https://culturesauce.com/cole-escola-oh-mary-broadway-review/",
@@ -381,6 +383,84 @@
       ],
       "outOfWindow": [
         "oh-mary-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://culturesauce.com/here-there-are-blueberries-off-broadway-review/",
+      "headline": "‘Here There Are Blueberries’ captures the banality of evil in memorable pictures (Off Broadway review)",
+      "publishDate": "2024-05-13",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "here-there-are-blueberries-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
+      "url": "https://culturesauce.com/jellys-last-jam-off-broadway-review/",
+      "headline": "‘Jelly’s Last Jam’ should jelly-roll right to Broadway (Off Broadway review)",
+      "publishDate": "2024-02-23",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "jellys-last-jam-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "jellys-last-jam-1992"
+      ]
+    },
+    {
+      "url": "https://culturesauce.com/hells-kitchen-alicia-keys-review/",
+      "headline": "‘Hell’s Kitchen’ will have you fallin’ for Alicia Keys as a major stage composer (Off Broadway review)",
+      "publishDate": "2023-11-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
+    },
+    {
+      "url": "https://culturesauce.com/great-gatsby-musical-off-broadway-review/",
+      "headline": "‘The Great Gatsby’ remade as a glossy but soulless musical melodrama (Off Broadway Review)",
+      "publishDate": "2023-10-23",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "the-great-gatsby-the-immersive-show-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-great-gatsby-2024"
+      ]
+    },
+    {
+      "url": "https://culturesauce.com/the-tempest-2023-review-public-theater/",
+      "headline": "‘The Tempest’ lets Renée Elise Goldsberry prosper as Prospero (Off Broadway review)",
+      "publishDate": "2023-08-30",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-tempest-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-tempest-1995"
+      ]
+    },
+    {
+      "url": "https://culturesauce.com/shucked-huskily-embraces-children-of-the-corn-broadway-review/",
+      "headline": "‘Shucked’ huskily embraces children of the corn (Broadway review)",
+      "publishDate": "2023-04-04",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "shucked-2023"
+      ],
+      "outOfWindow": [
+        "the-children-2017"
       ]
     },
     {
@@ -417,6 +497,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://culturesauce.com/seagull-woodstock-parker-posey-chekhov-off-broadway-review/",
+      "headline": "‘The Seagull/Woodstock, NY’ treats Chekhov as a sendup of modern theater (Off Broadway review)",
+      "publishDate": "2023-02-28",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-seagull-woodstock-ny-off-broadway-2023"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://culturesauce.com/a-sari-clad-love-triangle-in-elyria-off-broadway-review/",
       "headline": "A sari-clad love triangle in ‘Elyria’ (Off Broadway review)",
       "publishDate": "2023-02-27",
@@ -426,6 +517,20 @@
         "elyria-off-broadway-2023"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://culturesauce.com/oscar-isaac-brosnahan-sign-in-sidney-brusteins-window-review-lorraine-hansberry/",
+      "headline": "Oscar Isaac shines in Lorraine Hansberry’s ‘The Sign in Sidney Brustein’s Window’ (Off Broadway review)",
+      "publishDate": "2023-02-27",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-sign-in-sidney-brusteins-window-2023",
+        "the-sign-in-sidney-brusteins-window-1972"
+      ]
     },
     {
       "url": "https://culturesauce.com/daniel-radcliffe-and-jonathan-groff-are-back-for-merrily-we-roll-along-off-broadway-review/",
@@ -438,7 +543,8 @@
       ],
       "outOfWindow": [
         "merrily-we-roll-along-2023",
-        "merrily-we-roll-along-1981"
+        "merrily-we-roll-along-1981",
+        "merrily-we-roll-along-off-broadway-2019"
       ]
     },
     {
@@ -486,6 +592,21 @@
       "outOfWindow": []
     },
     {
+      "url": "https://culturesauce.com/as-you-like-it-gets-a-musical-update-at-shakespeare-in-the-park-review/",
+      "headline": "‘As You Like It’ gets a musical update at Shakespeare in the Park (Review)",
+      "publishDate": "2022-08-31",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "as-you-like-it-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "as-you-like-it-1974",
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012"
+      ]
+    },
+    {
       "url": "https://culturesauce.com/into-the-woods-broadway-review/",
       "headline": "‘Into the Woods’ springs back to joyous life (Broadway Review)",
       "publishDate": "2022-07-10",
@@ -497,7 +618,31 @@
       "outOfWindow": [
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
+      ]
+    },
+    {
+      "url": "https://culturesauce.com/off-broadway-review-hamlet-alex-lawther/",
+      "headline": "‘Hamlet’ Review: Alex Lawther Plays a Very Modern Prince in Robert Icke’s Revival",
+      "publishDate": "2022-06-30",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -1971,20 +2116,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/twelfth-night-delacorte-2025-off-broadway-review/",
-      "headline": "A starry, breezy ‘Twelfth Night’ reopens Central Park’s Delacorte Theater (Off Broadway review)",
-      "publishDate": "2025-08-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/gospel-at-colonus-off-broadway-review/",
       "headline": "‘The Gospel at Colonus’ lifts every voice in mashup of gospel and Greek tragedy (Off Broadway review)",
       "publishDate": "2025-07-13",
@@ -2034,7 +2165,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -2047,7 +2179,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -2121,28 +2254,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/titanic-musical-encores-revival-off-broadway-review/",
-      "headline": "‘Titanic’ sails again in epic Encores! revival (Off Broadway review)",
-      "publishDate": "2024-06-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/here-there-are-blueberries-off-broadway-review/",
-      "headline": "‘Here There Are Blueberries’ captures the banality of evil in memorable pictures (Off Broadway review)",
-      "publishDate": "2024-05-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/cabaret-eddie-redmayne-kit-kat-club-broadway-review/",
       "headline": "Eddie Redmayne goes clubbing in a stylishly immersive ‘Cabaret’ (Broadway review)",
       "publishDate": "2024-04-21",
@@ -2163,17 +2274,6 @@
       "matched": [],
       "outOfWindow": [
         "ghost-the-musical-2012"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/jellys-last-jam-off-broadway-review/",
-      "headline": "‘Jelly’s Last Jam’ should jelly-roll right to Broadway (Off Broadway review)",
-      "publishDate": "2024-02-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
       ]
     },
     {
@@ -2201,28 +2301,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/hells-kitchen-alicia-keys-review/",
-      "headline": "‘Hell’s Kitchen’ will have you fallin’ for Alicia Keys as a major stage composer (Off Broadway review)",
-      "publishDate": "2023-11-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/great-gatsby-musical-off-broadway-review/",
-      "headline": "‘The Great Gatsby’ remade as a glossy but soulless musical melodrama (Off Broadway Review)",
-      "publishDate": "2023-10-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/job-off-broadway-review-peter-friedman-friedlich/",
       "headline": "‘Job’ pits a boomer therapist against a Gen Z patient from hell (Off Broadway review)",
       "publishDate": "2023-09-18",
@@ -2231,17 +2309,6 @@
       "matched": [],
       "outOfWindow": [
         "job-2024"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/the-tempest-2023-review-public-theater/",
-      "headline": "‘The Tempest’ lets Renée Elise Goldsberry prosper as Prospero (Off Broadway review)",
-      "publishDate": "2023-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tempest-1995"
       ]
     },
     {
@@ -2267,30 +2334,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/seagull-woodstock-parker-posey-chekhov-off-broadway-review/",
-      "headline": "‘The Seagull/Woodstock, NY’ treats Chekhov as a sendup of modern theater (Off Broadway review)",
-      "publishDate": "2023-02-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-seagull-2008",
-        "the-seagull-1992"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/oscar-isaac-brosnahan-sign-in-sidney-brusteins-window-review-lorraine-hansberry/",
-      "headline": "Oscar Isaac shines in Lorraine Hansberry’s ‘The Sign in Sidney Brustein’s Window’ (Off Broadway review)",
-      "publishDate": "2023-02-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/endgame-irish-rep-bill-irwin-john-douglas-thompson/",
       "headline": "Put this ‘Endgame’ on your Beckett bucket list (Off Broadway review)",
       "publishDate": "2023-02-04",
@@ -2313,18 +2356,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/as-you-like-it-gets-a-musical-update-at-shakespeare-in-the-park-review/",
-      "headline": "‘As You Like It’ gets a musical update at Shakespeare in the Park (Review)",
-      "publishDate": "2022-08-31",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/danai-gurira-in-muddled-richard-iii-in-central-park-review/",
       "headline": "Danai Gurira in a muddled ‘Richard III’ in Central Park (Review)",
       "publishDate": "2022-07-11",
@@ -2333,24 +2364,6 @@
       "matched": [],
       "outOfWindow": [
         "richard-iii-2013"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/off-broadway-review-hamlet-alex-lawther/",
-      "headline": "‘Hamlet’ Review: Alex Lawther Plays a Very Modern Prince in Robert Icke’s Revival",
-      "publishDate": "2022-06-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2369,7 +2382,10 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2023"
       ]
     },
     {

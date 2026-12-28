@@ -1,28 +1,28 @@
 {
   "outletId": "theater-pizzazz",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:11:56.463Z",
+  "generatedAt": "2026-12-28T22:04:34.314Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 424,
-    "inWindow": 424,
+    "enumerated": 425,
+    "inWindow": 425,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "ambiguous": 2,
-      "gap": 32,
-      "held": 53,
+      "not-review": 135,
+      "held": 55,
+      "gap": 38,
       "held-other-market": 1,
-      "not-review": 134,
-      "out-of-window": 80,
-      "catalog-gap": 109,
+      "out-of-window": 75,
+      "catalog-gap": 107,
+      "ambiguous": 1,
       "held-alt-url": 12,
       "held-unmatched": 1
     },
@@ -31,16 +31,15 @@
       "held": 2,
       "held-alt-url": 1
     },
-    "recall": 0.67,
+    "recall": 0.638,
     "recallWithCatalog": 0.316
   },
   "seasons": {
     "2026-27": {
-      "ambiguous": 1,
+      "not-review": 4,
+      "held": 4,
       "gap": 1,
-      "held": 3,
-      "held-other-market": 1,
-      "not-review": 3
+      "held-other-market": 1
     },
     "2025-26": {
       "held": 1,
@@ -61,17 +60,17 @@
     },
     "2022-23": {
       "held": 3,
-      "out-of-window": 3,
-      "gap": 3,
+      "out-of-window": 2,
+      "gap": 4,
       "catalog-gap": 2,
       "not-review": 2
     },
     "2021-22": {
-      "held": 40,
+      "held": 41,
       "not-review": 107,
-      "catalog-gap": 96,
-      "out-of-window": 65,
-      "gap": 26,
+      "catalog-gap": 94,
+      "out-of-window": 61,
+      "gap": 31,
       "held-alt-url": 12,
       "held-unmatched": 1
     },
@@ -83,9 +82,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 454,
+    "rowsInWindow": 482,
     "heldExcludedRows": 0,
-    "notEnumerated": 279,
+    "notEnumerated": 280,
     "noUrl": 0,
     "samples": [
       {
@@ -376,6 +375,44 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterpizzazz.com/as-you-like-it-the-public-works-musical/",
+      "headline": "As You Like It – The Public Works Musical",
+      "publishDate": "2022-09-04",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "as-you-like-it-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "as-you-like-it-1974",
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012"
+      ]
+    },
+    {
+      "url": "https://theaterpizzazz.com/hamlet-at-the-park-avenue-armory/",
+      "headline": "Hamlet at the Park Avenue Armory",
+      "publishDate": "2022-07-09",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2023"
+      ]
+    },
+    {
       "url": "https://theaterpizzazz.com/circle-jerk-honors-pride/",
       "headline": "Circle Jerk Honors Pride",
       "publishDate": "2022-06-17",
@@ -454,6 +491,19 @@
       ],
       "outOfWindow": [
         "the-audience-2015"
+      ]
+    },
+    {
+      "url": "https://theaterpizzazz.com/austin-pendleton-joins-this-beautiful-future/",
+      "headline": "Austin Pendleton Joins This Beautiful Future",
+      "publishDate": "2022-01-07",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "this-beautiful-future-theaterlab-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "this-beautiful-future-off-broadway-2022"
       ]
     },
     {
@@ -595,6 +645,19 @@
       ]
     },
     {
+      "url": "https://theaterpizzazz.com/girl-from-the-north-country-on-broadway/",
+      "headline": "GIRL FROM THE NORTH COUNTRY ON BROADWAY",
+      "publishDate": "2021-11-04",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "girl-from-the-north-country-2020"
+      ],
+      "outOfWindow": [
+        "girl-from-the-north-country-2022"
+      ]
+    },
+    {
       "url": "https://theaterpizzazz.com/lackawanna-blues/",
       "headline": "Lackawanna Blues",
       "publishDate": "2021-10-21",
@@ -604,6 +667,19 @@
         "lackawanna-blues-2021"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://theaterpizzazz.com/freestyle-love-supreme-2/",
+      "headline": "Freestyle Love Supreme",
+      "publishDate": "2021-10-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "freestyle-love-supreme-2021"
+      ],
+      "outOfWindow": [
+        "freestyle-love-supreme-2019"
+      ]
     },
     {
       "url": "https://theaterpizzazz.com/photos-aint-too-proud-opening-night/",
@@ -648,6 +724,19 @@
         "chicken-and-biscuits-2021"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://theaterpizzazz.com/freestyle-love-supreme-reopens-on-broadway/",
+      "headline": "Freestyle Love Supreme ReOpens on Broadway",
+      "publishDate": "2021-10-08",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "freestyle-love-supreme-2021"
+      ],
+      "outOfWindow": [
+        "freestyle-love-supreme-2019"
+      ]
     },
     {
       "url": "https://theaterpizzazz.com/pass-over-3/",
@@ -845,20 +934,6 @@
     }
   ],
   "ambiguous": [
-    {
-      "url": "https://theaterpizzazz.com/wild-rose-glasgow-heart-nashville-soul/",
-      "headline": "Wild Rose: Glasgow Heart. Nashville Soul",
-      "publishDate": "2026-12-24",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-heart-off-broadway-2026",
-        "wild-rose-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "the-heart-2027"
-      ]
-    },
     {
       "url": "https://theaterpizzazz.com/floyd-collins-the-american-dream-realized-for-a-price/",
       "headline": "“Floyd Collins” – The American Dream Realized for a Price",
@@ -1678,15 +1753,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://theaterpizzazz.com/freestyle-love-supreme-2/",
-      "headline": "Freestyle Love Supreme",
-      "publishDate": "2021-10-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://theaterpizzazz.com/american-utopia/",
       "headline": "American Utopia",
       "publishDate": "2021-10-13",
@@ -1699,15 +1765,6 @@
       "url": "https://theaterpizzazz.com/letters-of-suresh/",
       "headline": "Letters of Suresh",
       "publishDate": "2021-10-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterpizzazz.com/freestyle-love-supreme-reopens-on-broadway/",
-      "headline": "Freestyle Love Supreme ReOpens on Broadway",
-      "publishDate": "2021-10-08",
       "via": null,
       "held": [],
       "matched": [],
@@ -1982,18 +2039,6 @@
       ]
     },
     {
-      "url": "https://theaterpizzazz.com/as-you-like-it-the-public-works-musical/",
-      "headline": "As You Like It – The Public Works Musical",
-      "publishDate": "2022-09-04",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
-      ]
-    },
-    {
       "url": "https://theaterpizzazz.com/richard-iii-shakespeare-in-the-park/",
       "headline": "Richard III – Shakespeare in the Park",
       "publishDate": "2022-07-11",
@@ -2002,24 +2047,6 @@
       "matched": [],
       "outOfWindow": [
         "richard-iii-2013"
-      ]
-    },
-    {
-      "url": "https://theaterpizzazz.com/hamlet-at-the-park-avenue-armory/",
-      "headline": "Hamlet at the Park Avenue Armory",
-      "publishDate": "2022-07-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2114,7 +2141,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -2147,7 +2175,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "cymbeline-2007"
+        "cymbeline-2007",
+        "cymbeline-off-broadway-2015"
       ]
     },
     {
@@ -2217,7 +2246,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -2293,7 +2323,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -2396,7 +2430,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -2421,17 +2456,6 @@
       "outOfWindow": [
         "all-the-way-2014",
         "a-class-act-2001"
-      ]
-    },
-    {
-      "url": "https://theaterpizzazz.com/the-tap-dance-kid/",
-      "headline": "THE TAP DANCE KID",
-      "publishDate": "2022-02-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tap-dance-kid-1983"
       ]
     },
     {
@@ -2464,7 +2488,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "sesame-street-the-musical-off-broadway-2023"
+        "sesame-street-the-musical-off-broadway-2023",
+        "sesame-street-the-musical-off-broadway-2022"
       ]
     },
     {
@@ -2520,17 +2545,6 @@
       "matched": [],
       "outOfWindow": [
         "swept-away-2024"
-      ]
-    },
-    {
-      "url": "https://theaterpizzazz.com/austin-pendleton-joins-this-beautiful-future/",
-      "headline": "Austin Pendleton Joins This Beautiful Future",
-      "publishDate": "2022-01-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "this-beautiful-future-off-broadway-2022"
       ]
     },
     {
@@ -2641,17 +2655,6 @@
       ]
     },
     {
-      "url": "https://theaterpizzazz.com/girl-from-the-north-country-on-broadway/",
-      "headline": "GIRL FROM THE NORTH COUNTRY ON BROADWAY",
-      "publishDate": "2021-11-04",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "girl-from-the-north-country-2022"
-      ]
-    },
-    {
       "url": "https://theaterpizzazz.com/twilight-los-angeles-1992/",
       "headline": "Twilight: Los Angeles, 1992",
       "publishDate": "2021-11-01",
@@ -2705,7 +2708,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "songs-for-a-new-world-off-broadway-1995"
+        "songs-for-a-new-world-off-broadway-1995",
+        "songs-for-a-new-world-off-broadway-2018"
       ]
     },
     {
@@ -2762,7 +2766,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "friends-the-musical-parody-off-broadway-2022"
+        "friends-the-musical-parody-off-broadway-2022",
+        "friends-the-musical-parody-off-broadway-2017"
       ]
     },
     {

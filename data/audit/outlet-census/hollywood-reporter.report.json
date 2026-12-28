@@ -1,22 +1,22 @@
 {
   "outletId": "hollywood-reporter",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:45:07.510Z",
+  "generatedAt": "2026-12-28T22:04:16.075Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1551,
-    "inWindow": 1551,
+    "enumerated": 1552,
+    "inWindow": 1552,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1488,
+      "not-review": 1489,
       "held-other-market": 9,
       "held-unmatched": 21,
       "held": 25,
@@ -32,7 +32,7 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 108,
+      "not-review": 109,
       "held-other-market": 2,
       "held-unmatched": 1
     },
@@ -76,20 +76,14 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 491,
+    "rowsInWindow": 520,
     "heldExcludedRows": 0,
-    "notEnumerated": 15,
-    "noUrl": 2,
+    "notEnumerated": 16,
+    "noUrl": 3,
     "samples": [
       {
         "showId": "a-life-in-the-theatre-2010",
         "url": "http://www.hollywoodreporter.com/hr/film-reviews/a-life-in-the-theatre-theater-review-1004120521.story",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "accent-on-youth-2009",
-        "url": "https://www.hollywoodreporter.com/hr/film-reviews/theater-review-accent-on-youth-1003967803.story",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -112,8 +106,20 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "grease-2007",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
+      },
+      {
         "showId": "julius-caesar-off-broadway-2017",
         "url": "http://www.hollywoodreporter.com/review/julius-caesar-1012271",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "la-cage-aux-folles-2010",
+        "url": "https://www.hollywoodreporter.com/movies/movie-reviews/la-cage-aux-folles-theater-29498/",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -158,6 +164,12 @@
         "url": null,
         "publishDate": null,
         "why": "no-url"
+      },
+      {
+        "showId": "the-merchant-of-venice-2010",
+        "url": "http://www.hollywoodreporter.com/review/merchant-venice-starring-al-pacino-45210",
+        "publishDate": null,
+        "why": "not-enumerated"
       },
       {
         "showId": "the-outsiders-2024",
@@ -351,7 +363,8 @@
       "outOfWindow": [
         "merrily-we-roll-along-2023",
         "merrily-we-roll-along-1981",
-        "merrily-we-roll-along-off-broadway-2022"
+        "merrily-we-roll-along-off-broadway-2022",
+        "merrily-we-roll-along-off-broadway-2019"
       ]
     },
     {
@@ -415,7 +428,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -568,7 +582,8 @@
         "a-streetcar-named-desire-1973",
         "a-streetcar-named-desire-2005",
         "kowalski-off-broadway-2025",
-        "a-streetcar-named-desire-off-broadway-2025"
+        "a-streetcar-named-desire-off-broadway-2025",
+        "a-streetcar-named-desire-off-broadway-2016"
       ]
     },
     {
@@ -603,7 +618,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     }
   ],

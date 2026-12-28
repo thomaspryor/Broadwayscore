@@ -1,7 +1,7 @@
 {
   "outletId": "theatre-reviews-limited",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:12:22.086Z",
+  "generatedAt": "2026-12-28T22:04:59.017Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -18,17 +18,17 @@
     "counts": {
       "held": 211,
       "not-review": 55,
-      "out-of-window": 11,
+      "out-of-window": 9,
       "held-unmatched": 2,
-      "gap": 5,
+      "gap": 7,
       "catalog-gap": 30
     },
     "viaTitleVariant": {
       "held": 10,
       "gap": 1
     },
-    "recall": 0.977,
-    "recallWithCatalog": 0.858
+    "recall": 0.968,
+    "recallWithCatalog": 0.851
   },
   "seasons": {
     "2026-27": {
@@ -54,14 +54,14 @@
       "held": 26,
       "held-unmatched": 1,
       "catalog-gap": 3,
-      "out-of-window": 1
+      "gap": 1
     },
     "2022-23": {
       "held": 39,
       "not-review": 11,
       "catalog-gap": 8,
-      "gap": 1,
-      "out-of-window": 3
+      "gap": 2,
+      "out-of-window": 2
     },
     "2021-22": {
       "held": 17,
@@ -75,7 +75,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 317,
+    "rowsInWindow": 326,
     "heldExcludedRows": 0,
     "notEnumerated": 1,
     "noUrl": 0,
@@ -112,6 +112,19 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.theatrereviews.com/off-broadway-review-hells-kitchen-at-the-publics-newman-theater-through-sunday-january-7-2024/",
+      "headline": "Off-Broadway Review: “Hell’s Kitchen” at the Public’s Newman Theater (Closed Sunday, January 7, 2024 and Opens on Broadway Saturday, April 20, 2024)",
+      "publishDate": "2023-12-26",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
+    },
+    {
       "url": "https://www.theatrereviews.com/__trashed/",
       "headline": "Broadway Review: “A Beautiful Noise” at the Broadhurst Theatre (Currently On)",
       "publishDate": "2023-01-26",
@@ -121,6 +134,20 @@
         "a-beautiful-noise-the-neil-diamond-musical-2022"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatrereviews.com/off-broadway-review-a-raisin-in-the-sun-at-the-public-theaters-newman-theater-extended-through-sunday-november-20-2022/",
+      "headline": "Off-Broadway Review: “A Raisin in the Sun” at the Public Theater’s Newman Theater (Closed on Sunday, November 20, 2022)",
+      "publishDate": "2022-11-14",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-raisin-in-the-sun-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "a-raisin-in-the-sun-2014",
+        "a-raisin-in-the-sun-2004"
+      ]
     },
     {
       "url": "https://www.theatrereviews.com/broadway-review-take-me-out-at-second-stages-helen-hayes-theatre-through-sunday-june-11-2022/",
@@ -491,17 +518,6 @@
       ]
     },
     {
-      "url": "https://www.theatrereviews.com/off-broadway-review-hells-kitchen-at-the-publics-newman-theater-through-sunday-january-7-2024/",
-      "headline": "Off-Broadway Review: “Hell’s Kitchen” at the Public’s Newman Theater (Closed Sunday, January 7, 2024 and Opens on Broadway Saturday, April 20, 2024)",
-      "publishDate": "2023-12-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
       "url": "https://www.theatrereviews.com/regional-theatre-news-preview-million-dollar-quartet-debuts-at-bucks-county-playhouse-through-sunday-january-1-2023/",
       "headline": "Regional Theatre Review: “Million Dollar Quartet Christmas” at Bucks County Playhouse (Closed Sunday, January 1, 2023)",
       "publishDate": "2022-12-01",
@@ -510,18 +526,6 @@
       "matched": [],
       "outOfWindow": [
         "million-dollar-quartet-2010"
-      ]
-    },
-    {
-      "url": "https://www.theatrereviews.com/off-broadway-review-a-raisin-in-the-sun-at-the-public-theaters-newman-theater-extended-through-sunday-november-20-2022/",
-      "headline": "Off-Broadway Review: “A Raisin in the Sun” at the Public Theater’s Newman Theater (Closed on Sunday, November 20, 2022)",
-      "publishDate": "2022-11-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
       ]
     },
     {
@@ -563,7 +567,9 @@
       "outOfWindow": [
         "much-ado-about-nothing-1984",
         "much-ado-about-nothing-1972",
-        "much-ado-about-nothing-2026"
+        "much-ado-about-nothing-2026",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {

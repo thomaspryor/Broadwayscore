@@ -1,7 +1,7 @@
 {
   "outletId": "variety",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:42:49.700Z",
+  "generatedAt": "2026-12-28T22:01:56.749Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,22 +16,22 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 156,
+      "held": 159,
       "held-other-market": 41,
       "not-review": 29,
-      "held-alt-url": 20,
+      "held-alt-url": 19,
       "out-of-window": 30,
-      "held-unmatched": 8,
+      "held-unmatched": 7,
       "catalog-gap": 9,
-      "gap": 2
+      "gap": 1
     },
     "viaTitleVariant": {
       "held": 14,
       "held-other-market": 1,
       "held-alt-url": 3
     },
-    "recall": 0.989,
-    "recallWithCatalog": 0.941
+    "recall": 0.994,
+    "recallWithCatalog": 0.947
   },
   "seasons": {
     "2026-27": {
@@ -53,32 +53,31 @@
       "held-unmatched": 1
     },
     "2023-24": {
-      "held": 29,
+      "held": 30,
       "out-of-window": 5,
       "held-unmatched": 4,
       "held-other-market": 11,
       "catalog-gap": 1,
       "not-review": 9,
-      "held-alt-url": 1,
-      "gap": 1
+      "held-alt-url": 1
     },
     "2022-23": {
-      "held": 40,
+      "held": 41,
       "held-other-market": 9,
-      "held-alt-url": 4,
+      "held-alt-url": 3,
       "gap": 1,
       "out-of-window": 4,
       "not-review": 6,
       "catalog-gap": 3
     },
     "2021-22": {
-      "out-of-window": 17,
+      "held": 28,
       "catalog-gap": 3,
-      "held": 27,
+      "out-of-window": 17,
       "not-review": 8,
       "held-other-market": 9,
       "held-alt-url": 7,
-      "held-unmatched": 3
+      "held-unmatched": 2
     },
     "2020-21": {
       "held": 1,
@@ -89,11 +88,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 748,
+    "rowsInWindow": 771,
     "heldExcludedRows": 0,
-    "notEnumerated": 44,
+    "notEnumerated": 43,
     "noUrl": 8,
     "samples": [
+      {
+        "showId": "13-2008",
+        "url": "https://www.variety.com/review/VE1117938615.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
       {
         "showId": "a-christmas-carol-1991",
         "url": null,
@@ -128,6 +133,12 @@
         "showId": "accent-on-youth-2009",
         "url": "https://www.variety.com/review/VE1117940157.html?categoryid=33&cs=1",
         "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "american-utopia-2021",
+        "url": "https://variety.com/2021/legit/news/david-byrne-american-utopia-theater-review-1235091364/",
+        "publishDate": "2021-10-18",
         "why": "not-enumerated"
       },
       {
@@ -173,12 +184,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "dear-evan-hansen-off-broadway-2016",
-        "url": "http://variety.com/2016/legit/reviews/dear-evan-hansen-review-broadway-1201933338/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "death-of-a-salesman-2026",
         "url": "https://variety.com/2026/legit/news/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf-lead-disappointing-revival-1236711360/",
         "publishDate": "2026-04-07",
@@ -200,18 +205,6 @@
         "showId": "fallen-angels-2026",
         "url": "https://variety.com/2026/legit/news/fallen-angels-broadway-review-rose-byrne-kelli-ohara-lackluster-noel-coward-revival-1236725348/",
         "publishDate": "2026-04-19",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "golden-boy-2012",
-        "url": "http://www.variety.com/review/VE1117948879",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "good-people-2011",
-        "url": "http://www.variety.com/review/VE1117944758",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -333,23 +326,16 @@
         "url": "https://variety.com/2024/legit/reviews/swept-away-review-broadway-1236221067/",
         "publishDate": "2024-11-19",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "the-american-plan-2009",
+        "url": "https://www.variety.com/review/VE1117939437.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
-    {
-      "url": "https://variety.com/2023/legit/reviews/melissa-etheridge-my-window-review-broadway-1235739446/",
-      "headline": "‘Melissa Etheridge: My Window’ Review: A Broadway Memoir, Confession and Concert That’s Worthy of Applause",
-      "publishDate": "2023-09-28",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "melissa-etheridge-my-window-2023"
-      ],
-      "outOfWindow": [
-        "a-broadway-musical-1978"
-      ]
-    },
     {
       "url": "https://variety.com/2023/legit/reviews/dancin-review-broadway-1235559028/",
       "headline": "‘Bob Fosse’s Dancin” Review: A Rapturous Broadway Homage to a Great Choreographer",
@@ -482,17 +468,6 @@
       ],
       "heldUrls": [
         "https://variety.com/2023/legit/reviews/grey-house-review-broadway-1235624373/"
-      ]
-    },
-    {
-      "url": "https://variety.com/2022/legit/reviews/the-collaboration-review-broadway-paul-bettany-jeremy-pope-1235466873/",
-      "headline": "‘The Collaboration’ Review: Paul Bettany and Jeremy Pope Play Art-World Icons on Broadway",
-      "publishDate": "2022-12-20",
-      "matched": [
-        "the-collaboration-2022"
-      ],
-      "heldUrls": [
-        "https://variety.com/2022/legit/reviews/the-collaboration-review-paul-bettany-jeremy-pope-warhol-basquiat-1235190563/"
       ]
     },
     {
@@ -663,19 +638,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2022/legit/reviews/the-collaboration-review-paul-bettany-jeremy-pope-warhol-basquiat-1235190563/",
-      "headline": "‘The Collaboration’ Review: Paul Bettany and Jeremy Pope Can’t Make Drama Out of This Bio",
-      "publishDate": "2022-02-25",
-      "via": null,
-      "held": [
-        "the-collaboration-2022"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "the-collaboration-2022"
-      ]
-    },
-    {
       "url": "https://variety.com/2022/legit/reviews/mj-review-michael-jackson-broadway-musical-1235168798/",
       "headline": "‘MJ’ Review: Flashy Michael Jackson Musical Packs in the Hits, but Struggles to Get Behind the Music",
       "publishDate": "2022-02-01",
@@ -837,7 +799,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "jellys-last-jam-1992"
+        "jellys-last-jam-1992",
+        "jellys-last-jam-off-broadway-2024"
       ]
     },
     {
@@ -916,18 +879,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2022/legit/reviews/as-you-like-it-review-public-works-central-park-shaina-taub-1235354601/",
-      "headline": "‘As You Like It’ Review: A Joyful Musical Closes Out the Summer in Central Park",
-      "publishDate": "2022-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
-      ]
-    },
-    {
       "url": "https://variety.com/2022/legit/reviews/the-old-man-and-the-pool-review-1235335037/",
       "headline": "‘Mike Birbiglia: The Old Man and the Pool’ Review: Young Man, There’s No Need to Feel Down",
       "publishDate": "2022-08-05",
@@ -946,7 +897,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "freestyle-love-supreme-2019"
+        "freestyle-love-supreme-2019",
+        "freestyle-love-supreme-2021"
       ]
     },
     {
@@ -1023,6 +975,17 @@
       ]
     },
     {
+      "url": "https://variety.com/2022/legit/reviews/the-collaboration-review-paul-bettany-jeremy-pope-warhol-basquiat-1235190563/",
+      "headline": "‘The Collaboration’ Review: Paul Bettany and Jeremy Pope Can’t Make Drama Out of This Bio",
+      "publishDate": "2022-02-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-collaboration-2022"
+      ]
+    },
+    {
       "url": "https://variety.com/2021/legit/reviews/cabaret-review-eddie-redmayne-1235131905/",
       "headline": "‘Cabaret’ Review: Eddie Redmayne Dazzles in Triumphant West End Revival",
       "publishDate": "2021-12-13",
@@ -1085,7 +1048,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -1103,7 +1067,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -1143,7 +1111,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     }
   ],

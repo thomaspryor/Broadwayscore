@@ -1,7 +1,7 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:53:24.002Z",
+  "generatedAt": "2026-12-28T22:11:54.952Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -19,27 +19,28 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 683,
+      "not-review": 682,
       "catalog-gap": 121,
-      "held": 151,
+      "held": 152,
       "ambiguous": 1,
       "held-unmatched": 8,
       "held-alt-url": 8,
-      "out-of-window": 31,
-      "gap": 3
+      "out-of-window": 28,
+      "gap": 5,
+      "misfile": 1
     },
     "viaTitleVariant": {
       "held-alt-url": 2,
       "held": 10
     },
-    "recall": 0.981,
-    "recallWithCatalog": 0.562
+    "recall": 0.964,
+    "recallWithCatalog": 0.557
   },
   "seasons": {
     "2026-27": {
-      "not-review": 91,
+      "not-review": 90,
       "catalog-gap": 3,
-      "held": 21,
+      "held": 22,
       "ambiguous": 1,
       "held-unmatched": 2,
       "held-alt-url": 3,
@@ -50,16 +51,17 @@
       "not-review": 34,
       "held": 12,
       "held-alt-url": 1,
-      "out-of-window": 1
+      "gap": 1
     },
     "2025-26": {
       "not-review": 161,
       "held": 61,
       "catalog-gap": 7,
-      "gap": 2,
+      "gap": 1,
       "out-of-window": 2,
       "held-unmatched": 2,
-      "held-alt-url": 1
+      "held-alt-url": 1,
+      "misfile": 1
     },
     "2024-25": {
       "not-review": 323,
@@ -72,8 +74,9 @@
       "held-unmatched": 3,
       "catalog-gap": 53,
       "not-review": 43,
-      "out-of-window": 16,
-      "held": 10
+      "gap": 2,
+      "held": 10,
+      "out-of-window": 14
     },
     "2022-23": {
       "held": 3,
@@ -89,10 +92,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 702,
+    "rowsInWindow": 738,
     "heldExcludedRows": 0,
-    "notEnumerated": 158,
-    "noUrl": 3,
+    "notEnumerated": 162,
+    "noUrl": 2,
     "samples": [
       {
         "showId": "1776-2022",
@@ -107,6 +110,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "a-behanding-in-spokane-2010",
+        "url": "https://newyork.timeout.com/articles/theater/83480/a-behanding-in-spokane-at-gerald-schoenfeld-theatre-theater-review",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "a-bright-new-boise-off-broadway-2023",
         "url": "https://www.timeout.com/newyork/theater/bright-new-boise-review-signature",
         "publishDate": "2023-03-06",
@@ -114,9 +123,9 @@
       },
       {
         "showId": "a-christmas-carol-2022",
-        "url": null,
+        "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-18",
         "publishDate": "2022-11-22",
-        "why": "no-url"
+        "why": "not-enumerated"
       },
       {
         "showId": "a-dolls-house-2023",
@@ -128,6 +137,12 @@
         "showId": "a-free-man-of-color-2010",
         "url": "http://newyork.timeout.com/arts-culture/theater/600539/a-free-man-of-color",
         "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-raisin-in-the-sun-off-broadway-2022",
+        "url": "https://www.timeout.com/newyork/theater/raisin-in-the-sun-review-off-broadway-public-theater",
+        "publishDate": "2022-10-25",
         "why": "not-enumerated"
       },
       {
@@ -321,18 +336,6 @@
         "url": "https://www.timeout.com/newyork/theater/dracula-a-comedy-of-terrors-review-off-broadway-vampires",
         "publishDate": "2023-09-19",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "elyria-off-broadway-2023",
-        "url": "https://www.timeout.com/newyork/theater/elyria-review",
-        "publishDate": "2023-02-27",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "fat-ham-2023",
-        "url": "https://www.timeout.com/newyork/theater/fat-ham-broadway-review",
-        "publishDate": "2023-04-13",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -351,17 +354,6 @@
       ]
     },
     {
-      "url": "https://www.timeout.com/newyork/theater/oratorio-for-living-things",
-      "headline": "Review: Oratorio for Living Things (★★★★★)",
-      "publishDate": "2025-11-06",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "oratorio-for-living-things-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.timeout.com/newyork/theater/wicked-on-broadway-tickets-and-information",
       "headline": "Wicked on Broadway: Tickets, reviews and video",
       "publishDate": "2021-08-25",
@@ -371,6 +363,66 @@
         "wicked-2003"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.timeout.com/newyork/news/alicia-keys-well-reviewed-musical-hells-kitchen-will-officially-transfer-to-broadway-120523",
+      "headline": "Alicia Keys's well-reviewed musical 'Hell's Kitchen' will officially transfer to Broadway",
+      "publishDate": "2023-12-05",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
+    },
+    {
+      "url": "https://www.timeout.com/newyork/theater/fat-ham-review-public-theater-james-ijames-hamlet-pulitzer",
+      "headline": "Review: Fat Ham at the Public Theater (★★★★★)",
+      "publishDate": "2022-06-06",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "fat-ham-2023",
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2023"
+      ]
+    },
+    {
+      "url": "https://www.timeout.com/newyork/theater/hamlet-review-alex-lawther",
+      "headline": "Review: Alex Lawther is thrillingly tormented in Hamlet (★★★★)",
+      "publishDate": "2022-07-01",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2023"
+      ]
     }
   ],
   "heldAltUrl": [
@@ -463,7 +515,23 @@
       ]
     }
   ],
-  "misfiles": [],
+  "misfiles": [
+    {
+      "url": "https://www.timeout.com/newyork/theater/oratorio-for-living-things",
+      "headline": "Review: Oratorio for Living Things (★★★★★)",
+      "publishDate": "2025-11-06",
+      "via": "poller-matcher",
+      "held": [
+        "oratorio-for-living-things-off-broadway-2022"
+      ],
+      "matched": [
+        "oratorio-for-living-things-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "oratorio-for-living-things-off-broadway-2022"
+      ]
+    }
+  ],
   "heldUnmatched": [
     {
       "url": "https://www.timeout.com/newyork/news/theater-review-waiting-for-lefty-takes-a-swing-for-workers-110426",
@@ -1741,7 +1809,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -1776,54 +1845,6 @@
       "matched": [],
       "outOfWindow": [
         "ghosts-1982"
-      ]
-    },
-    {
-      "url": "https://www.timeout.com/newyork/news/alicia-keys-well-reviewed-musical-hells-kitchen-will-officially-transfer-to-broadway-120523",
-      "headline": "Alicia Keys's well-reviewed musical 'Hell's Kitchen' will officially transfer to Broadway",
-      "publishDate": "2023-12-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/fat-ham-review-public-theater-james-ijames-hamlet-pulitzer",
-      "headline": "Review: Fat Ham at the Public Theater (★★★★★)",
-      "publishDate": "2022-06-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "fat-ham-2023",
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/hamlet-review-alex-lawther",
-      "headline": "Review: Alex Lawther is thrillingly tormented in Hamlet (★★★★)",
-      "publishDate": "2022-07-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1928,7 +1949,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -1950,7 +1972,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "hells-kitchen-2024"
+        "hells-kitchen-2024",
+        "hells-kitchen-off-broadway-2023"
       ]
     },
     {
@@ -2021,7 +2044,9 @@
       "outOfWindow": [
         "much-ado-about-nothing-1984",
         "much-ado-about-nothing-1972",
-        "much-ado-about-nothing-2026"
+        "much-ado-about-nothing-2026",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {

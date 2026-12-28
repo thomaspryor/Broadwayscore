@@ -1,7 +1,7 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:50:26.721Z",
+  "generatedAt": "2026-12-28T22:09:19.527Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,22 +16,22 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 824,
-      "not-review": 246,
-      "held-other-market": 9,
+      "held": 840,
+      "not-review": 244,
+      "held-other-market": 12,
       "catalog-gap": 41,
-      "held-unmatched": 24,
-      "out-of-window": 160,
-      "held-alt-url": 13,
-      "gap": 4
+      "held-unmatched": 28,
+      "out-of-window": 135,
+      "held-alt-url": 15,
+      "gap": 6
     },
     "viaTitleVariant": {
-      "held": 60,
-      "held-other-market": 1,
+      "held": 61,
+      "held-other-market": 2,
       "held-alt-url": 4
     },
-    "recall": 0.995,
-    "recallWithCatalog": 0.949
+    "recall": 0.993,
+    "recallWithCatalog": 0.948
   },
   "seasons": {
     "2026-27": {
@@ -52,37 +52,41 @@
       "not-review": 18
     },
     "2024-25": {
-      "out-of-window": 26,
-      "held": 176,
+      "held": 178,
       "gap": 3,
       "held-unmatched": 5,
-      "not-review": 40,
+      "out-of-window": 24,
+      "not-review": 39,
       "catalog-gap": 10,
-      "held-other-market": 2,
+      "held-other-market": 3,
       "held-alt-url": 2
     },
     "2023-24": {
-      "held": 140,
-      "not-review": 30,
-      "held-unmatched": 6,
-      "out-of-window": 33,
+      "held": 146,
+      "not-review": 29,
+      "held-unmatched": 7,
+      "out-of-window": 25,
       "catalog-gap": 11,
-      "held-alt-url": 4
+      "held-alt-url": 5,
+      "held-other-market": 1
     },
     "2022-23": {
-      "out-of-window": 45,
+      "held": 132,
       "catalog-gap": 6,
-      "not-review": 75,
-      "held": 128,
-      "held-alt-url": 3
+      "out-of-window": 35,
+      "not-review": 76,
+      "held-other-market": 1,
+      "gap": 2,
+      "held-alt-url": 4,
+      "held-unmatched": 1
     },
     "2021-22": {
-      "not-review": 73,
-      "out-of-window": 43,
+      "not-review": 72,
+      "held": 95,
       "catalog-gap": 8,
-      "held": 91,
+      "out-of-window": 38,
       "gap": 1,
-      "held-unmatched": 4,
+      "held-unmatched": 6,
       "held-alt-url": 1
     },
     "2020-21": {
@@ -92,7 +96,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1052,
+    "rowsInWindow": 1092,
     "heldExcludedRows": 0,
     "notEnumerated": 1,
     "noUrl": 2,
@@ -140,7 +144,9 @@
       "matched": [
         "the-dead-1904-off-broadway-2026"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "the-dead-1904-off-broadway-2016"
+      ]
     },
     {
       "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
@@ -151,7 +157,46 @@
       "matched": [
         "the-dead-1904-off-broadway-2026"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "the-dead-1904-off-broadway-2016"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2023/06/28/hamlet-to-see-or-not-to-see/",
+      "headline": "Hamlet: To See Or Not To See?",
+      "publishDate": "2023-06-28",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2022/10/25/a-raisin-in-the-sun-a-classic-overbaked-but-with-radiant-performances/",
+      "headline": "A Raisin in the Sun: A Classic Overbaked, but with Radiant Performances",
+      "publishDate": "2022-10-25",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-raisin-in-the-sun-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "a-raisin-in-the-sun-2014",
+        "a-raisin-in-the-sun-2004"
+      ]
     },
     {
       "url": "https://nystagereview.com/2022/07/11/between-the-lines-targeting-that-wicked-audience/",
@@ -260,6 +305,17 @@
       ]
     },
     {
+      "url": "https://nystagereview.com/2023/11/19/hells-kitchen-alicia-keys-tries-her-hand-at-theater/",
+      "headline": "Hell’s Kitchen: Alicia Keys Tries Her Hand at Theater",
+      "publishDate": "2023-11-19",
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2023/11/19/hells-kitchen-a-musical-neighborhood-worth-visiting/"
+      ]
+    },
+    {
       "url": "https://nystagereview.com/2023/11/14/danny-and-the-deep-blue-sea-stale-pretzels-cheap-beer-and-dive-bar-dreams/",
       "headline": "Danny and the Deep Blue Sea: Stale Pretzels, Cheap Beer, and Dive-Bar Dreams",
       "publishDate": "2023-11-14",
@@ -280,6 +336,17 @@
       "heldUrls": [
         "https://nystagereview.com/2022/11/17/juliet-shakespeare-reimagined-with-earworm-heavy-pop-hits/",
         "https://nystagereview.com/2022/11/17/juliet-candy-colored-glitter-bomb-musical-romp/"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2023/02/27/the-sign-in-sidney-brusteins-window-lorraine-hansberrys-largely-forgotten-play-shows-signs-of-life/",
+      "headline": "The Sign in Sidney Brustein’s Window: Lorraine Hansberry’s Largely Forgotten Play Shows Signs of Life",
+      "publishDate": "2023-02-27",
+      "matched": [
+        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2023/02/27/the-sign-in-sidney-brusteins-window-an-opaque-revival-of-an-obscure-american-play/"
       ]
     },
     {
@@ -557,6 +624,33 @@
       "outOfWindow": []
     },
     {
+      "url": "https://nystagereview.com/2023/09/18/job-therapist-patient-in-trouble-play-requires-patience/",
+      "headline": "Job: Therapist-Patient-in-Trouble Play Requires Patience",
+      "publishDate": "2023-09-18",
+      "via": null,
+      "held": [
+        "job-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "job-2024"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2023/02/28/the-seagull-not-your-great-great-great-grandmothers-chekhov/",
+      "headline": "The Seagull: Not Your Great-Great-Great-Grandmother’s Chekhov",
+      "publishDate": "2023-02-28",
+      "via": null,
+      "held": [
+        "the-seagull-woodstock-ny-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-seagull-2008",
+        "the-seagull-1992"
+      ]
+    },
+    {
       "url": "https://nystagereview.com/2022/02/01/mj-michael-jackson-jukebox-musical-is-very-smooth-somewhat-criminal/",
       "headline": "MJ: Michael Jackson Jukebox Musical Is Very Smooth, Somewhat Criminal",
       "publishDate": "2022-02-01",
@@ -577,6 +671,31 @@
       ],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://nystagereview.com/2021/10/17/american-utopia-david-byrne-and-his-merry-band-lift-us-back-to-our-feet/",
+      "headline": "American Utopia: David Byrne and His Merry Band Lift Us Back to Our Feet",
+      "publishDate": "2021-10-17",
+      "via": null,
+      "held": [
+        "american-utopia-2021"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://nystagereview.com/2021/10/17/american-utopia-the-joyous-theatrical-concert-we-still-need/",
+      "headline": "American Utopia: The Joyous Theatrical Concert We Still Need",
+      "publishDate": "2021-10-17",
+      "via": null,
+      "held": [
+        "american-utopia-2021"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
+      ]
     },
     {
       "url": "https://nystagereview.com/2021/10/03/six-hold-on-to-your-heads-with-cheers-and-huzzahs/",
@@ -1086,34 +1205,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2025/08/21/twelfth-night-come-for-the-verse-stay-for-the-vibes/",
-      "headline": "Twelfth Night: Come for the Verse, Stay for the Vibes",
-      "publishDate": "2025-08-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/08/21/twelfth-night-moonlit-enchantment-as-shakespeare-returns-to-the-park/",
-      "headline": "Twelfth Night: Moonlit Enchantment As Shakespeare Returns to the Park",
-      "publishDate": "2025-08-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2025/07/27/gene-gilda-the-late-great-comedians-brought-to-vivid-life/",
       "headline": "Gene & Gilda: The Late Great Comedians Brought To Vivid Life",
       "publishDate": "2025-07-27",
@@ -1226,7 +1317,8 @@
       "matched": [],
       "outOfWindow": [
         "touch-off-broadway-2026",
-        "venus-off-broadway-2017"
+        "venus-off-broadway-2017",
+        "touch-off-broadway-2016"
       ]
     },
     {
@@ -1250,7 +1342,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "cymbeline-2007"
+        "cymbeline-2007",
+        "cymbeline-off-broadway-2015"
       ]
     },
     {
@@ -1298,7 +1391,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -1387,7 +1481,8 @@
         "medea-1994",
         "medea-1973",
         "medea-1982",
-        "medea-off-broadway-2026"
+        "medea-off-broadway-2026",
+        "medea-off-broadway-2020"
       ]
     },
     {
@@ -1459,28 +1554,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2024/06/12/titanic-a-tale-of-doomed-dreams-and-hubris-rises-anew/",
-      "headline": "Titanic: A Tale of Doomed Dreams and Hubris Rises Anew",
-      "publishDate": "2024-06-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2024/06/12/titanic-smooth-sailing-as-the-band-plays-on/",
-      "headline": "Titanic: Smooth Sailing as the Band Plays On",
-      "publishDate": "2024-06-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2024/05/23/molly-sweeney-brian-friels-play-about-sight-and-shortsidedness-insightfully-revived/",
       "headline": "Molly Sweeney: Brian Friel’s Play About Sight and Shortsidedness Insightfully Revived",
       "publishDate": "2024-05-23",
@@ -1500,17 +1573,6 @@
       "matched": [],
       "outOfWindow": [
         "molly-sweeney-off-broadway-2019"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2024/05/13/here-there-are-blueberries-a-new-invaluable-holocaust-stage-documentary/",
-      "headline": "Here There Are Blueberries: A New, Invaluable Holocaust Stage Documentary",
-      "publishDate": "2024-05-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
       ]
     },
     {
@@ -1592,17 +1654,6 @@
       "matched": [],
       "outOfWindow": [
         "ghost-the-musical-2012"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2024/02/22/jellys-last-jam-exuberant-jelly-roll-morton-musical-revived-with-a-significant-hitch/",
-      "headline": "Jelly’s Last Jam: Exuberant Jelly Roll Morton Musical Revived with a Significant Hitch",
-      "publishDate": "2024-02-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
       ]
     },
     {
@@ -1689,28 +1740,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2023/11/19/hells-kitchen-a-musical-neighborhood-worth-visiting/",
-      "headline": "Hell’s Kitchen: A Musical Neighborhood Worth Visiting",
-      "publishDate": "2023-11-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/11/19/hells-kitchen-alicia-keys-tries-her-hand-at-theater/",
-      "headline": "Hell’s Kitchen: Alicia Keys Tries Her Hand at Theater",
-      "publishDate": "2023-11-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2023/11/05/the-frogs-theyre-back-and-bouncier-than-ever/",
       "headline": "The Frogs: They’re Back and Bouncier Than Ever",
       "publishDate": "2023-11-05",
@@ -1745,28 +1774,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/",
-      "headline": "The Great Gatsby: Fitzgerald’s Classic, Impressively Staged, Once Again Defies Translation",
-      "publishDate": "2023-10-24",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/09/18/job-therapist-patient-in-trouble-play-requires-patience/",
-      "headline": "Job: Therapist-Patient-in-Trouble Play Requires Patience",
-      "publishDate": "2023-09-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "job-2024"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2023/09/11/santino-fontana-at-54-below-guy-next-door-charm-leading-man-chops/",
       "headline": "Santino Fontana at 54 Below: Guy-Next-Door Charm, Leading Man Chops",
       "publishDate": "2023-09-11",
@@ -1778,17 +1785,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2023/08/30/the-tempest-conjuring-and-singing-under-the-stars/",
-      "headline": "The Tempest: Conjuring and Singing Under the Stars",
-      "publishDate": "2023-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tempest-1995"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2023/08/20/el-mago-pop-illusionist-antonio-diaz-has-the-magic-touch/",
       "headline": "El Mago Pop: Illusionist Antonio Díaz Has the Magic Touch",
       "publishDate": "2023-08-20",
@@ -1796,7 +1792,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "touch-off-broadway-2026"
+        "touch-off-broadway-2026",
+        "touch-off-broadway-2016"
       ]
     },
     {
@@ -1820,37 +1817,6 @@
       "outOfWindow": [
         "still-off-broadway-2024",
         "still-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/07/16/from-london-immersive-guys-dolls-comes-alive/",
-      "headline": "From London: Immersive Guys & Dolls Comes Alive",
-      "publishDate": "2023-07-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "guys-and-dolls-2009",
-        "guys-and-dolls-1992",
-        "guys-and-dolls-1976"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/07/13/the-motive-and-the-cue-excellent-and-entertaining-look-at-the-burton-gielgud-hamlet/",
-      "headline": "From London: Excellent Look at Motives and Cues of the Burton-Gielgud Hamlet",
-      "publishDate": "2023-07-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1878,24 +1844,6 @@
         "uncle-vanya-1995",
         "uncle-vanya-1973",
         "uncle-vanya-2000"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/06/28/hamlet-to-see-or-not-to-see/",
-      "headline": "Hamlet: To See Or Not To See?",
-      "publishDate": "2023-06-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1969,54 +1917,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2023/02/28/the-seagull-not-your-great-great-great-grandmothers-chekhov/",
-      "headline": "The Seagull: Not Your Great-Great-Great-Grandmother’s Chekhov",
-      "publishDate": "2023-02-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-seagull-2008",
-        "the-seagull-1992"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/02/28/the-seagull-woodstock-ny-the-chekhov-updating-you-didnt-need/",
-      "headline": "The Seagull/Woodstock, NY: The Chekhov Updating You Didn’t Need",
-      "publishDate": "2023-02-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-seagull-2008",
-        "the-seagull-1992"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/02/27/the-sign-in-sidney-brusteins-window-lorraine-hansberrys-largely-forgotten-play-shows-signs-of-life/",
-      "headline": "The Sign in Sidney Brustein’s Window: Lorraine Hansberry’s Largely Forgotten Play Shows Signs of Life",
-      "publishDate": "2023-02-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/02/27/the-sign-in-sidney-brusteins-window-an-opaque-revival-of-an-obscure-american-play/",
-      "headline": "The Sign in Sidney Brustein’s Window: An Opaque Revival of an Obscure American Play",
-      "publishDate": "2023-02-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2023/02/26/fall-river-fishing-black-comedy-with-a-side-of-bolognese/",
       "headline": "Fall River Fishing: Black Comedy With a Side of Bolognese",
       "publishDate": "2023-02-26",
@@ -2049,7 +1949,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -2227,17 +2128,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2022/11/02/the-year-of-magical-thinking-kathleen-chalfant-brings-joan-didion-back-to-life/",
-      "headline": "The Year of Magical Thinking: Kathleen Chalfant Brings Joan Didion Back to Life",
-      "publishDate": "2022-11-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-year-of-magical-thinking-2007"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2022/10/27/the-unbelieving-agnostics-anonymous-renegade-preachers-confess-their-doubts/",
       "headline": "The Unbelieving: Agnostics Anonymous — Renegade Preachers Confess Their Doubts",
       "publishDate": "2022-10-27",
@@ -2257,18 +2147,6 @@
       "matched": [],
       "outOfWindow": [
         "straight-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2022/10/25/a-raisin-in-the-sun-a-classic-overbaked-but-with-radiant-performances/",
-      "headline": "A Raisin in the Sun: A Classic Overbaked, but with Radiant Performances",
-      "publishDate": "2022-10-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
       ]
     },
     {
@@ -2320,18 +2198,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2022/08/30/as-you-like-it-a-pastoral-musical-comedy-delight/",
-      "headline": "As You Like It: A Pastoral Musical Comedy Delight",
-      "publishDate": "2022-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2022/08/11/on-that-day-in-amsterdam-strangers-find-romance-and-guilt-far-from-home/",
       "headline": "On That Day in Amsterdam: Strangers Find Romance, and Guilt, Far From Home",
       "publishDate": "2022-08-11",
@@ -2375,24 +2241,6 @@
       "matched": [],
       "outOfWindow": [
         "richard-iii-2013"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2022/06/29/hamlet-the-william-shakespeare-classic-declassified-and-the-rest-is-silence/",
-      "headline": "Hamlet: The William Shakespeare Classic Declassified, and the Rest Is Silence",
-      "publishDate": "2022-06-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2487,7 +2335,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -2595,7 +2444,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -2608,7 +2458,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -2620,28 +2471,6 @@
       "matched": [],
       "outOfWindow": [
         "best-friend-1976"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2022/02/03/the-tap-dance-kid-taps-10-direction-8-score-5-book-4/",
-      "headline": "The Tap Dance Kid: Taps 10, Direction 8, Score 5, Book 4",
-      "publishDate": "2022-02-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tap-dance-kid-1983"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2022/02/03/the-tap-dance-kid-a-boy-and-his-tap-shoes/",
-      "headline": "The Tap Dance Kid: A Boy and His Tap Shoes",
-      "publishDate": "2022-02-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tap-dance-kid-1983"
       ]
     },
     {
@@ -2795,18 +2624,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2021/10/17/american-utopia-the-joyous-theatrical-concert-we-still-need/",
-      "headline": "American Utopia: The Joyous Theatrical Concert We Still Need",
-      "publishDate": "2021-10-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "still-off-broadway-2024",
-        "still-off-broadway-2025"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2021/10/15/the-fever-wallace-shawn-wags-his-finger-again/",
       "headline": "The Fever: Wallace Shawn Wags His Finger, Again",
       "publishDate": "2021-10-15",
@@ -2848,7 +2665,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-tempest-1995"
+        "the-tempest-1995",
+        "the-tempest-off-broadway-2023"
       ]
     },
     {

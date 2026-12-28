@@ -1,7 +1,7 @@
 {
   "outletId": "vulture",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:34:25.644Z",
+  "generatedAt": "2026-12-28T21:50:45.934Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap-years",
@@ -16,14 +16,14 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2390,
-      "held": 332,
+      "not-review": 2387,
+      "held": 339,
       "catalog-gap": 26,
-      "held-unmatched": 36,
-      "out-of-window": 162,
-      "gap": 6,
+      "held-unmatched": 39,
+      "out-of-window": 152,
+      "gap": 10,
       "held-alt-url": 15,
-      "misfile": 3,
+      "misfile": 2,
       "ambiguous": 1
     },
     "viaTitleVariant": {
@@ -32,16 +32,17 @@
       "held-alt-url": 2,
       "misfile": 1
     },
-    "recall": 0.975,
-    "recallWithCatalog": 0.908
+    "recall": 0.967,
+    "recallWithCatalog": 0.903
   },
   "seasons": {
     "2021-22": {
       "not-review": 496,
-      "held": 43,
+      "held": 45,
       "catalog-gap": 9,
       "held-unmatched": 5,
-      "out-of-window": 24
+      "out-of-window": 21,
+      "gap": 1
     },
     "2020-21": {
       "not-review": 134,
@@ -51,28 +52,27 @@
       "catalog-gap": 2
     },
     "2022-23": {
-      "not-review": 383,
-      "held-unmatched": 5,
-      "held": 52,
-      "gap": 1,
-      "out-of-window": 16,
+      "not-review": 381,
+      "held-unmatched": 7,
+      "held": 53,
+      "gap": 2,
+      "out-of-window": 14,
       "catalog-gap": 6,
       "held-alt-url": 2
     },
     "2023-24": {
-      "not-review": 423,
-      "out-of-window": 33,
-      "held": 70,
+      "not-review": 422,
+      "out-of-window": 29,
+      "held": 73,
       "catalog-gap": 3,
-      "held-unmatched": 4,
-      "gap": 2,
-      "held-alt-url": 3,
-      "misfile": 1
+      "gap": 4,
+      "held-unmatched": 5,
+      "held-alt-url": 3
     },
     "2024-25": {
       "not-review": 464,
-      "held": 65,
-      "out-of-window": 50,
+      "held": 66,
+      "out-of-window": 49,
       "gap": 2,
       "held-unmatched": 10,
       "held-alt-url": 2,
@@ -100,9 +100,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 813,
+    "rowsInWindow": 850,
     "heldExcludedRows": 0,
-    "notEnumerated": 79,
+    "notEnumerated": 81,
     "noUrl": 4,
     "samples": [
       {
@@ -126,12 +126,6 @@
       {
         "showId": "a-little-night-music-2009",
         "url": "http://nymag.com/arts/theater/reviews/62707/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-time-to-kill-2013",
-        "url": "http://www.vulture.com/2013/10/theater-review-a-time-to-kill.html?utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+thr%2Fvulture+(The+Hollywood+Reporter+-+Vulture+Inbound)",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -173,7 +167,7 @@
       },
       {
         "showId": "bloody-bloody-andrew-jackson-2010",
-        "url": "https://nymag.com/daily/entertainment/2010/10/theater_review_andrew_jackson.html",
+        "url": "https://www.vulture.com/2010/10/theater_review_andrew_jackson.html",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -344,6 +338,12 @@
         "url": "https://nymag.com/daily/entertainment/2011/12/theater-review-lysistrata-jones.html",
         "publishDate": null,
         "why": "not-enumerated"
+      },
+      {
+        "showId": "macbeth-off-broadway-2026",
+        "url": "https://www.vulture.com/article/the-mets-macbeth-is-a-bubbling-cauldron-of-operatic-fun.html",
+        "publishDate": "2026-09-23",
+        "why": "not-enumerated"
       }
     ]
   },
@@ -360,15 +360,63 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.vulture.com/2023/09/theater-review-melissa-etheridge-my-window.html",
-      "headline": "theater review melissa etheridge my window",
-      "publishDate": "2023-09-29",
+      "url": "https://www.vulture.com/2022/06/theater-review-robert-icke-shakespeare-hamlet-nyc.html",
+      "headline": "theater review robert icke shakespeare hamlet nyc",
+      "publishDate": "2022-06-30",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "melissa-etheridge-my-window-2023"
+        "hamlet-off-broadway-2022"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2023"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/2023/11/theater-review-alicia-keyss-hells-kitchen.html",
+      "headline": "theater review alicia keyss hells kitchen",
+      "publishDate": "2023-11-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/article/hamlet-kenny-leon-shakespeare-in-the-park-review.html",
+      "headline": "hamlet kenny leon shakespeare in the park review",
+      "publishDate": "2023-06-28",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022"
+      ]
     },
     {
       "url": "https://www.vulture.com/article/review-disneys-lifeless-bland-mufasa-the-lion-king.html",
@@ -392,6 +440,32 @@
       ],
       "outOfWindow": [
         "once-upon-a-mattress-1996"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/article/theater-review-here-there-are-blueberries.html",
+      "headline": "theater review here there are blueberries",
+      "publishDate": "2024-05-14",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "here-there-are-blueberries-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/article/theater-review-cole-escola-oh-mary-lincoln.html",
+      "headline": "theater review cole escola oh mary lincoln",
+      "publishDate": "2024-02-08",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "oh-mary-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "oh-mary-2024"
       ]
     },
     {
@@ -590,21 +664,6 @@
   ],
   "misfiles": [
     {
-      "url": "https://www.vulture.com/article/theater-review-cole-escola-oh-mary-lincoln.html",
-      "headline": "theater review cole escola oh mary lincoln",
-      "publishDate": "2024-02-08",
-      "via": "poller-matcher",
-      "held": [
-        "oh-mary-2024"
-      ],
-      "matched": [
-        "oh-mary-off-broadway-2024"
-      ],
-      "outOfWindow": [
-        "oh-mary-2024"
-      ]
-    },
-    {
       "url": "https://www.vulture.com/article/theater-reviews-elizabeth-mcgovern-ava-gardner-frank-maya-morgan-bassichis.html",
       "headline": "theater reviews elizabeth mcgovern ava gardner frank maya morgan bassichis",
       "publishDate": "2025-08-08",
@@ -681,6 +740,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.vulture.com/2022/11/theater-review-christmas-carol-jefferson-mays-2022.html",
+      "headline": "theater review christmas carol jefferson mays 2022",
+      "publishDate": "2022-11-21",
+      "via": null,
+      "held": [
+        "a-christmas-carol-2022"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.vulture.com/2022/10/theater-review-man-of-no-importance-jim-parsons.html",
       "headline": "theater review man of no importance jim parsons",
       "publishDate": "2022-10-31",
@@ -750,12 +820,34 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.vulture.com/2023/09/theater-review-max-wolf-friedlichs-job.html",
+      "headline": "theater review max wolf friedlichs job",
+      "publishDate": "2023-09-18",
+      "via": null,
+      "held": [
+        "job-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.vulture.com/2023/03/theater-review-dolls-house-ibsen-herzog-chastain-broadway.html",
       "headline": "theater review dolls house ibsen herzog chastain broadway",
       "publishDate": "2023-03-09",
       "via": null,
       "held": [
         "a-dolls-house-2023"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.vulture.com/2023/02/theater-review-the-woodstock-ny-parker-posey.html",
+      "headline": "theater review the woodstock ny parker posey",
+      "publishDate": "2023-02-28",
+      "via": null,
+      "held": [
+        "the-seagull-woodstock-ny-off-broadway-2023"
       ],
       "matched": [],
       "outOfWindow": []
@@ -1559,24 +1651,6 @@
       ]
     },
     {
-      "url": "https://www.vulture.com/2022/06/theater-review-robert-icke-shakespeare-hamlet-nyc.html",
-      "headline": "theater review robert icke shakespeare hamlet nyc",
-      "publishDate": "2022-06-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
-      ]
-    },
-    {
       "url": "https://www.vulture.com/2022/06/kfcs-jack-harlow-meal-review-price-merch-details.html",
       "headline": "kfcs jack harlow meal review price merch details",
       "publishDate": "2022-06-24",
@@ -1685,17 +1759,6 @@
       ]
     },
     {
-      "url": "https://www.vulture.com/2022/03/theater-review-oratorio-for-living-things.html",
-      "headline": "theater review oratorio for living things",
-      "publishDate": "2022-03-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "oratorio-for-living-things-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.vulture.com/2022/03/theater-reviews-hart-island-debate-baldwin-vs-buckley-man-cave-song-of-songs.html",
       "headline": "theater reviews hart island debate baldwin vs buckley man cave song of songs",
       "publishDate": "2022-03-14",
@@ -1727,7 +1790,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -1741,18 +1805,6 @@
         "the-price-2017",
         "the-price-1999",
         "the-price-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/2022/01/theater-review-nyc-this-beautiful-future-ectoplasm.html",
-      "headline": "theater review nyc this beautiful future ectoplasm",
-      "publishDate": "2022-01-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "ectoplasm-off-broadway-2026",
-        "this-beautiful-future-off-broadway-2022"
       ]
     },
     {
@@ -1812,17 +1864,6 @@
       ]
     },
     {
-      "url": "https://www.vulture.com/2023/11/theater-review-alicia-keyss-hells-kitchen.html",
-      "headline": "theater review alicia keyss hells kitchen",
-      "publishDate": "2023-11-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
       "url": "https://www.vulture.com/article/monarch-legacy-of-monsters-apple-godzilla-series-review.html",
       "headline": "monarch legacy of monsters apple godzilla series review",
       "publishDate": "2023-11-15",
@@ -1879,17 +1920,6 @@
       ]
     },
     {
-      "url": "https://www.vulture.com/2023/08/theater-review-shakespeares-the-tempest-at-the-delacorte.html",
-      "headline": "theater review shakespeares the tempest at the delacorte",
-      "publishDate": "2023-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tempest-1995"
-      ]
-    },
-    {
       "url": "https://www.vulture.com/article/last-call-hbo-max-docuseries-review.html",
       "headline": "last call hbo max docuseries review",
       "publishDate": "2023-07-07",
@@ -1898,24 +1928,6 @@
       "matched": [],
       "outOfWindow": [
         "last-call-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/hamlet-kenny-leon-shakespeare-in-the-park-review.html",
-      "headline": "hamlet kenny leon shakespeare in the park review",
-      "publishDate": "2023-06-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -2298,7 +2310,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "touch-off-broadway-2026"
+        "touch-off-broadway-2026",
+        "touch-off-broadway-2016"
       ]
     },
     {
@@ -2367,7 +2380,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "touch-off-broadway-2026"
+        "touch-off-broadway-2026",
+        "touch-off-broadway-2016"
       ]
     },
     {
@@ -2416,17 +2430,6 @@
       ]
     },
     {
-      "url": "https://www.vulture.com/article/theater-review-encores-titanic-musical.html",
-      "headline": "theater review encores titanic musical",
-      "publishDate": "2024-06-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
-    },
-    {
       "url": "https://www.vulture.com/article/review-the-first-omen-is-actually-a-good-omen-movie.html",
       "headline": "review the first omen is actually a good omen movie",
       "publishDate": "2024-05-30",
@@ -2435,17 +2438,6 @@
       "matched": [],
       "outOfWindow": [
         "the-first-1981"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-here-there-are-blueberries.html",
-      "headline": "theater review here there are blueberries",
-      "publishDate": "2024-05-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
       ]
     },
     {
@@ -2493,17 +2485,6 @@
         "frozen-2018",
         "frozen-2004",
         "empire-the-musical-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-jellys-last-jam-encores.html",
-      "headline": "theater review jellys last jam encores",
-      "publishDate": "2024-02-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
       ]
     },
     {
@@ -2628,20 +2609,6 @@
       "matched": [],
       "outOfWindow": [
         "the-years-de-jaren-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/twelfth-night-shakespeare-in-the-park-review.html",
-      "headline": "twelfth night shakespeare in the park review",
-      "publishDate": "2025-08-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -2865,7 +2832,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {

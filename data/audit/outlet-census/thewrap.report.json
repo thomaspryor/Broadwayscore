@@ -1,7 +1,7 @@
 {
   "outletId": "thewrap",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:42:14.845Z",
+  "generatedAt": "2026-12-28T21:59:24.159Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,20 +17,20 @@
   "summary": {
     "counts": {
       "not-review": 170,
-      "held": 255,
+      "held": 258,
       "held-unmatched": 8,
       "held-alt-url": 2,
       "catalog-gap": 43,
-      "gap": 7,
-      "out-of-window": 32
+      "out-of-window": 26,
+      "gap": 10
     },
     "viaTitleVariant": {
       "held": 24,
       "held-alt-url": 1,
       "gap": 2
     },
-    "recall": 0.973,
-    "recallWithCatalog": 0.837
+    "recall": 0.963,
+    "recallWithCatalog": 0.831
   },
   "seasons": {
     "2026-27": {
@@ -47,32 +47,32 @@
     },
     "2024-25": {
       "not-review": 29,
-      "gap": 1,
+      "held": 39,
       "out-of-window": 2,
-      "held": 38,
       "held-unmatched": 2,
       "catalog-gap": 1
     },
     "2023-24": {
       "not-review": 17,
       "held-unmatched": 2,
-      "held": 42,
-      "out-of-window": 5,
+      "held": 43,
+      "out-of-window": 2,
+      "gap": 2,
       "catalog-gap": 7
     },
     "2022-23": {
       "held": 60,
       "not-review": 23,
-      "out-of-window": 11,
+      "out-of-window": 10,
       "catalog-gap": 17,
-      "gap": 4
+      "gap": 5
     },
     "2021-22": {
-      "out-of-window": 14,
+      "gap": 3,
       "not-review": 22,
-      "held": 36,
+      "held": 37,
+      "out-of-window": 12,
       "catalog-gap": 16,
-      "gap": 2,
       "held-alt-url": 1,
       "held-unmatched": 1
     },
@@ -81,9 +81,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 573,
+    "rowsInWindow": 594,
     "heldExcludedRows": 0,
-    "notEnumerated": 41,
+    "notEnumerated": 42,
     "noUrl": 0,
     "samples": [
       {
@@ -297,6 +297,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-seagull-woodstock-ny-off-broadway-2023",
+        "url": "https://www.thewrap.com/the-seagull-woodstock-ny-off-broadway-review-parker-posey/",
+        "publishDate": "2023-02-28",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-seat-of-our-pants-off-broadway-2025",
         "url": "https://www.thewrap.com/the-seat-of-our-pants-off-broadway-review-musical/",
         "publishDate": "2025-11-14",
@@ -319,26 +325,35 @@
         "url": "https://www.thewrap.com/thoughts-of-a-colored-man-broadway-review-keenan-scott/",
         "publishDate": "2021-10-13",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "waiting-for-godot-2025",
-        "url": "https://www.thewrap.com/waiting-for-godot-broadway-review-keanu-reeves-alex-winters-samuel-beckett/",
-        "publishDate": "2025-09-28",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
     {
-      "url": "https://www.thewrap.com/jeff-ross-take-a-banana-for-the-road-broadway-review/",
-      "headline": "‘Jeff Ross: Take a Banana for the Ride’ Broadway Review: The Roastmaster General Packs Little Sizzle",
-      "publishDate": "2025-08-18",
+      "url": "https://www.thewrap.com/here-there-are-blueberries-off-broadway-review/",
+      "headline": "‘Here There Are Blueberries’ Off Broadway Review: Revisiting Another ‘Zone of Interest’",
+      "publishDate": "2024-05-13",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "jeff-ross-take-a-banana-for-the-ride-2025"
+        "here-there-are-blueberries-off-broadway-2024"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
+      "url": "https://www.thewrap.com/hells-kitchen-alicia-keys-off-broadway-review-manhattan-pla/",
+      "headline": "‘Hell’s Kitchen’ Off Broadway Review: Alicia Keys Celebrates a Big Apartment Complex",
+      "publishDate": "2023-11-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
     },
     {
       "url": "https://www.thewrap.com/dark-disabled-stories-off-broadway-review/",
@@ -376,6 +391,22 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.thewrap.com/raisin-in-the-sun-review-robert-ohara-tonya-pinkins/",
+      "headline": "‘A Raisin in the Sun’ Off Broadway Review: Robert O’Hara Rethinks a Classic to Brilliant Effect",
+      "publishDate": "2022-10-25",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-raisin-in-the-sun-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "a-raisin-in-the-sun-2014",
+        "a-raisin-in-the-sun-2004",
+        "the-effect-off-broadway-2024",
+        "the-effect-off-broadway-2016"
+      ]
+    },
+    {
       "url": "https://www.thewrap.com/remember-this-off-broadway-review-david-strathairn-proves-bearing-witness-can-be-heroic/",
       "headline": "‘Remember This’ Off Broadway Review: David Strathairn Proves Bearing Witness Can Be Heroic",
       "publishDate": "2022-09-15",
@@ -385,6 +416,21 @@
         "remember-this-the-lesson-of-jan-karski-off-broadway-2022"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.thewrap.com/as-you-like-it-off-broadway-review-the-bards-comedy-gets-a-musical-update/",
+      "headline": "‘As You Like It’ Off Broadway Review: The Bard’s Comedy Gets a Musical Update",
+      "publishDate": "2022-08-30",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "as-you-like-it-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "as-you-like-it-1974",
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012"
+      ]
     },
     {
       "url": "https://www.thewrap.com/what-the-end-will-be-off-broadway-review-3-generations-of-gay-men-in-one-family-dramedy/",
@@ -415,7 +461,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     }
   ],
@@ -772,8 +819,8 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.thewrap.com/american-televisions-off-broadway-review-victor-cazares/",
-      "headline": "‘American (Tele)visions’ Off Broadway Review: Why the Tube Is Bad for Our Health",
+      "url": "https://www.thewrap.com/weightless-off-broadway-review-the-kilbanes-musical/",
+      "headline": "‘Weightless’ Off Broadway Review: The Kilbanes Give 2 Mythic Greek Sisters an Indie-Rock Lift",
       "publishDate": "2022-09-29",
       "via": null,
       "held": [],
@@ -781,8 +828,8 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.thewrap.com/weightless-off-broadway-review-the-kilbanes-musical/",
-      "headline": "‘Weightless’ Off Broadway Review: The Kilbanes Give 2 Mythic Greek Sisters an Indie-Rock Lift",
+      "url": "https://www.thewrap.com/american-televisions-off-broadway-review-victor-cazares/",
+      "headline": "‘American (Tele)visions’ Off Broadway Review: Why the Tube Is Bad for Our Health",
       "publishDate": "2022-09-29",
       "via": null,
       "held": [],
@@ -976,39 +1023,6 @@
       ]
     },
     {
-      "url": "https://www.thewrap.com/here-there-are-blueberries-off-broadway-review/",
-      "headline": "‘Here There Are Blueberries’ Off Broadway Review: Revisiting Another ‘Zone of Interest’",
-      "publishDate": "2024-05-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
-    {
-      "url": "https://www.thewrap.com/jellys-last-jam-off-broadway-review-billy-porter/",
-      "headline": "‘Jelly’s Last Jam’ Off Broadway Review: How Jazz Was Born, or Was it?",
-      "publishDate": "2024-02-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
-      ]
-    },
-    {
-      "url": "https://www.thewrap.com/hells-kitchen-alicia-keys-off-broadway-review-manhattan-pla/",
-      "headline": "‘Hell’s Kitchen’ Off Broadway Review: Alicia Keys Celebrates a Big Apartment Complex",
-      "publishDate": "2023-11-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
       "url": "https://www.thewrap.com/pal-joey-off-broadway-review-rodgers-hart-musical-savion-glover-tony-goldwyn/",
       "headline": "‘Pal Joey’ Off Broadway Review: Bewitched, Bothered and Completely Misbegotten",
       "publishDate": "2023-11-01",
@@ -1110,19 +1124,6 @@
       ]
     },
     {
-      "url": "https://www.thewrap.com/raisin-in-the-sun-review-robert-ohara-tonya-pinkins/",
-      "headline": "‘A Raisin in the Sun’ Off Broadway Review: Robert O’Hara Rethinks a Classic to Brilliant Effect",
-      "publishDate": "2022-10-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004",
-        "the-effect-off-broadway-2024"
-      ]
-    },
-    {
       "url": "https://www.thewrap.com/montag-off-broadway-review-soho-rep-kate-tarker/",
       "headline": "‘Montag’ Off Broadway Review: An Onstage Thriller About 2 Women in a State of Siege",
       "publishDate": "2022-10-25",
@@ -1146,18 +1147,6 @@
       ]
     },
     {
-      "url": "https://www.thewrap.com/as-you-like-it-off-broadway-review-the-bards-comedy-gets-a-musical-update/",
-      "headline": "‘As You Like It’ Off Broadway Review: The Bard’s Comedy Gets a Musical Update",
-      "publishDate": "2022-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
-      ]
-    },
-    {
       "url": "https://www.thewrap.com/richard-iii-off-broadway-review-danai-gurira/",
       "headline": "‘Richard III’ Off Broadway Review: Danai Gurira Leads a Muddled Revival in Central Park",
       "publishDate": "2022-07-11",
@@ -1166,24 +1155,6 @@
       "matched": [],
       "outOfWindow": [
         "richard-iii-2013"
-      ]
-    },
-    {
-      "url": "https://www.thewrap.com/hamlet-off-broadway-review-alex-lawther-leads-a-brilliant-modern-take-on-the-bard/",
-      "headline": "‘Hamlet’ Off Broadway Review: Alex Lawther Leads a Brilliant Modern Take on the Bard",
-      "publishDate": "2022-06-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -1202,7 +1173,10 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2023"
       ]
     },
     {

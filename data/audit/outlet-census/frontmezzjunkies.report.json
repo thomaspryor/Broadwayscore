@@ -1,7 +1,7 @@
 {
   "outletId": "frontmezzjunkies",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:53:54.087Z",
+  "generatedAt": "2026-12-28T22:12:24.581Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,30 +16,30 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 243,
-      "gap": 39,
-      "held-alt-url": 25,
+      "held": 246,
+      "held-alt-url": 26,
       "ambiguous": 13,
-      "out-of-window": 68,
-      "catalog-gap": 112,
+      "out-of-window": 63,
+      "gap": 41,
+      "catalog-gap": 111,
       "not-review": 61,
       "held-unmatched": 5
     },
     "viaTitleVariant": {
       "gap": 5,
-      "held": 15,
+      "held": 16,
       "held-alt-url": 5
     },
-    "recall": 0.873,
-    "recallWithCatalog": 0.64
+    "recall": 0.869,
+    "recallWithCatalog": 0.642
   },
   "seasons": {
     "2026-27": {
-      "held": 14,
-      "gap": 8,
-      "held-alt-url": 2,
+      "held": 15,
+      "held-alt-url": 3,
       "ambiguous": 1,
       "out-of-window": 1,
+      "gap": 6,
       "catalog-gap": 4
     },
     "2025-26": {
@@ -53,30 +53,30 @@
       "held-unmatched": 2
     },
     "2024-25": {
-      "held": 59,
+      "held": 60,
       "catalog-gap": 31,
       "held-alt-url": 3,
-      "gap": 7,
       "out-of-window": 13,
       "not-review": 16,
+      "gap": 6,
       "ambiguous": 3
     },
     "2023-24": {
-      "held": 51,
-      "gap": 4,
-      "catalog-gap": 19,
-      "out-of-window": 12,
+      "held": 52,
+      "gap": 6,
+      "catalog-gap": 18,
+      "out-of-window": 10,
       "not-review": 14,
       "held-alt-url": 2,
       "ambiguous": 2
     },
     "2022-23": {
       "held": 44,
-      "out-of-window": 6,
+      "out-of-window": 3,
       "catalog-gap": 8,
+      "gap": 4,
       "not-review": 7,
       "ambiguous": 2,
-      "gap": 1,
       "held-alt-url": 2,
       "held-unmatched": 1
     },
@@ -95,9 +95,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 407,
+    "rowsInWindow": 426,
     "heldExcludedRows": 0,
-    "notEnumerated": 8,
+    "notEnumerated": 7,
     "noUrl": 0,
     "samples": [
       {
@@ -110,12 +110,6 @@
         "showId": "buena-vista-social-club-2025",
         "url": "https://frontmezzjunkies.com/2025/03/31/buena-vista-social-club-broadway/",
         "publishDate": "2025-03-31",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "cosi-fan-tutte-off-broadway-2026",
-        "url": "https://frontmezzjunkies.com/2026/10/08/cosi-fan-tutte-has-me-questioning-the-wisdom-of-testing-love/",
-        "publishDate": "2026-10-08",
         "why": "not-enumerated"
       },
       {
@@ -151,17 +145,6 @@
     ]
   },
   "gaps": [
-    {
-      "url": "https://frontmezzjunkies.com/2026/12/23/222-a-ghost-story-keeps-time-but-does-it-keep-you-up-at-night/",
-      "headline": "“2:22 – A Ghost Story” Keeps Time, but Does It Keep You Up at Night?",
-      "publishDate": "2026-12-23",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "222-a-ghost-story-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
     {
       "url": "https://frontmezzjunkies.com/2026/11/28/wanted-rides-on-a-wave-of-magnificent-voices/",
       "headline": "“Wanted” Rides on a Wave of Magnificent Voices",
@@ -203,17 +186,6 @@
       "outOfWindow": [
         "kramerfauci-off-broadway-2026"
       ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2026/10/20/222-a-ghost-story-is-coming-to-off-broadway-and-im-already-watching-that-damn-clock/",
-      "headline": "“2:22 – A Ghost Story” Is Coming to Off-Broadway, and I’m Already Watching that Damn Clock",
-      "publishDate": "2026-10-20",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "222-a-ghost-story-off-broadway-2026"
-      ],
-      "outOfWindow": []
     },
     {
       "url": "https://frontmezzjunkies.com/2026/10/16/good-time-charlie-knows-everyone-loves-a-one-act-play/",
@@ -266,7 +238,11 @@
         "hamlet-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -399,17 +375,6 @@
       ]
     },
     {
-      "url": "https://frontmezzjunkies.com/2025/08/24/broadways-jeff-ross-slips-on-his-take-a-banana-for-the-ride/",
-      "headline": "Broadway’s Jeff Ross Slips on his “Take a Banana for the Ride”",
-      "publishDate": "2025-08-24",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "jeff-ross-take-a-banana-for-the-ride-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://frontmezzjunkies.com/2025/07/10/acton-says-color-me-stoked-heathers-the-musical-at-new-world-stages/",
       "headline": "Acton Says: Color Me Stoked: “Heathers the Musical” at New World Stages",
       "publishDate": "2025-07-10",
@@ -418,7 +383,9 @@
       "matched": [
         "heathers-the-musical-off-broadway-2025"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "heathers-the-musical-off-broadway-2014"
+      ]
     },
     {
       "url": "https://frontmezzjunkies.com/2025/06/10/vive-la-farce-the-imaginary-invalid-at-red-bull-theater/",
@@ -447,7 +414,8 @@
         "a-streetcar-named-desire-1992",
         "a-streetcar-named-desire-1988",
         "a-streetcar-named-desire-1973",
-        "a-streetcar-named-desire-2005"
+        "a-streetcar-named-desire-2005",
+        "a-streetcar-named-desire-off-broadway-2016"
       ]
     },
     {
@@ -526,15 +494,78 @@
       "outOfWindow": []
     },
     {
-      "url": "https://frontmezzjunkies.com/2023/10/03/broadway-melissa-etheridge-my-window/",
-      "headline": "On Broadway: Melissa Etheridge Rocks Us All; Pulling Us In and Out of “My Window”",
-      "publishDate": "2023-10-03",
+      "url": "https://frontmezzjunkies.com/2023/12/19/public-hells-kitchen/",
+      "headline": "“Hell’s Kitchen” is on Fire, Igniting the Genre Masterfully as it Elevates the Girl from The Public to Broadway",
+      "publishDate": "2023-12-19",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "melissa-etheridge-my-window-2023"
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2023/11/19/all-the-devils-are-here-how-shakespeare-invented-the-villain/",
+      "headline": "“All The Devils Are Here: How Shakespeare Invented The Villain” Magnificently Explored Page by Patrick Page",
+      "publishDate": "2023-11-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2023/10/25/the-great-gatsby-musical-paper-mill-playhouse/",
+      "headline": "“The Great Gatsby” – The New Musical Finds Vocal Power at Paper Mill Playhouse, But Misplaces its Narrator",
+      "publishDate": "2023-10-25",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "the-great-gatsby-the-immersive-show-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-great-gatsby-2024"
+      ]
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2023/08/02/shakespeare-in-the-park-hamlet/",
+      "headline": "Shakespeare in the Park’s  “Hamlet” Modernly Harmonizes",
+      "publishDate": "2023-08-02",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022"
+      ]
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2023/04/16/the-new-groups-the-seagull-woodstock-ny-and-soulpeppers-the-seagull/",
+      "headline": "The New Group’s “The Seagull/Woodstock, NY” and Soulpepper’s “The Seagull” Flies Out With Force in Uniquely Different Ways Over a Vastly Different Lake",
+      "publishDate": "2023-04-16",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-seagull-woodstock-ny-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-seagull-2008",
+        "the-seagull-1992"
+      ]
     },
     {
       "url": "https://frontmezzjunkies.com/2023/04/13/how-to-defend-yourself-punches-strong-at-nytw/",
@@ -546,6 +577,20 @@
         "how-to-defend-yourself-off-broadway-2023"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2022/11/15/public-theater-raisin-in-the-sun/",
+      "headline": "Public Theater’s Dynamic A Raisin in the Sun Demolishes the Happy Ending",
+      "publishDate": "2022-11-15",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-raisin-in-the-sun-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "a-raisin-in-the-sun-2014",
+        "a-raisin-in-the-sun-2004"
+      ]
     },
     {
       "url": "https://frontmezzjunkies.com/2022/05/30/the-little-prince/",
@@ -653,6 +698,17 @@
       ],
       "heldUrls": [
         "https://frontmezzjunkies.com/2026/11/16/downstate-opens-on-broadway-and-im-ready-to-enter-that-difficult-house-again/"
+      ]
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2026/10/20/222-a-ghost-story-is-coming-to-off-broadway-and-im-already-watching-that-damn-clock/",
+      "headline": "“2:22 – A Ghost Story” Is Coming to Off-Broadway, and I’m Already Watching that Damn Clock",
+      "publishDate": "2026-10-20",
+      "matched": [
+        "222-a-ghost-story-off-broadway-2026"
+      ],
+      "heldUrls": [
+        "https://frontmezzjunkies.com/2026/12/23/222-a-ghost-story-keeps-time-but-does-it-keep-you-up-at-night/"
       ]
     },
     {
@@ -1089,7 +1145,9 @@
         "hells-kitchen-2024",
         "water-for-elephants-2024"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "hells-kitchen-off-broadway-2023"
+      ]
     },
     {
       "url": "https://frontmezzjunkies.com/2024/04/21/broadway-water-for-elephants-and-the-outsiders-musicals/",
@@ -1910,15 +1968,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://frontmezzjunkies.com/2023/11/19/all-the-devils-are-here-how-shakespeare-invented-the-villain/",
-      "headline": "“All The Devils Are Here: How Shakespeare Invented The Villain” Magnificently Explored Page by Patrick Page",
-      "publishDate": "2023-11-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://frontmezzjunkies.com/2023/11/09/is-59e59s-pair-an-entertaining-pear-or-an-iconic-spoon-with-a-cherry-on-top/",
       "headline": "Is 59E59 Theaters’ “Pair” an Entertaining Pear or an Iconic Spoon with a Cherry on Top?",
       "publishDate": "2023-11-09",
@@ -2733,7 +2782,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -2746,28 +2796,6 @@
       "outOfWindow": [
         "cabaret-2014",
         "cabaret-1987"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2023/12/19/public-hells-kitchen/",
-      "headline": "“Hell’s Kitchen” is on Fire, Igniting the Genre Masterfully as it Elevates the Girl from The Public to Broadway",
-      "publishDate": "2023-12-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2023/10/25/the-great-gatsby-musical-paper-mill-playhouse/",
-      "headline": "“The Great Gatsby” – The New Musical Finds Vocal Power at Paper Mill Playhouse, But Misplaces its Narrator",
-      "publishDate": "2023-10-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
       ]
     },
     {
@@ -2818,36 +2846,6 @@
       ]
     },
     {
-      "url": "https://frontmezzjunkies.com/2023/08/02/shakespeare-in-the-park-hamlet/",
-      "headline": "Shakespeare in the Park’s  “Hamlet” Modernly Harmonizes",
-      "publishDate": "2023-08-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2023/04/16/the-new-groups-the-seagull-woodstock-ny-and-soulpeppers-the-seagull/",
-      "headline": "The New Group’s “The Seagull/Woodstock, NY” and Soulpepper’s “The Seagull” Flies Out With Force in Uniquely Different Ways Over a Vastly Different Lake",
-      "publishDate": "2023-04-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-seagull-2008",
-        "the-seagull-1992"
-      ]
-    },
-    {
       "url": "https://frontmezzjunkies.com/2022/12/24/becky-nurse-of-salem/",
       "headline": "“Becky Nurse of Salem” Fires Up The Stakes, But Fizzles Out Soon After",
       "publishDate": "2022-12-24",
@@ -2867,18 +2865,6 @@
       "matched": [],
       "outOfWindow": [
         "downstate-2026"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2022/11/15/public-theater-raisin-in-the-sun/",
-      "headline": "Public Theater’s Dynamic A Raisin in the Sun Demolishes the Happy Ending",
-      "publishDate": "2022-11-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
       ]
     },
     {
@@ -2928,7 +2914,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {

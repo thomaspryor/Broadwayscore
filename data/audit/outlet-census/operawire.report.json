@@ -1,7 +1,7 @@
 {
   "outletId": "operawire",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:49:42.994Z",
+  "generatedAt": "2026-12-28T22:08:35.505Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,19 +16,19 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1197,
-      "out-of-window": 270,
+      "not-review": 1198,
+      "out-of-window": 268,
       "held": 30,
       "catalog-gap": 59,
       "held-other-market": 2,
-      "gap": 2
+      "gap": 3
     },
     "viaTitleVariant": {
       "not-review": 6,
       "held": 1
     },
-    "recall": 0.938,
-    "recallWithCatalog": 0.33
+    "recall": 0.909,
+    "recallWithCatalog": 0.326
   },
   "seasons": {
     "2026-27": {
@@ -54,12 +54,13 @@
     },
     "2023-24": {
       "not-review": 197,
-      "out-of-window": 44,
-      "catalog-gap": 15
+      "out-of-window": 43,
+      "catalog-gap": 15,
+      "gap": 1
     },
     "2022-23": {
-      "not-review": 190,
-      "out-of-window": 53,
+      "not-review": 191,
+      "out-of-window": 52,
       "catalog-gap": 11,
       "held": 2
     },
@@ -75,7 +76,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 35,
+    "rowsInWindow": 36,
     "heldExcludedRows": 0,
     "notEnumerated": 0,
     "noUrl": 0,
@@ -104,6 +105,19 @@
       ],
       "outOfWindow": [
         "parsifal-off-broadway-2027"
+      ]
+    },
+    {
+      "url": "https://operawire.com/new-york-city-center-encores-2024-review-titanic/",
+      "headline": "New York City Center Encores! 2024 Review: Titanic",
+      "publishDate": "2024-06-27",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "titanic-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "titanic-1997"
       ]
     }
   ],
@@ -858,7 +872,8 @@
       "matched": [],
       "outOfWindow": [
         "porgy-and-bess-1976",
-        "porgy-and-bess-off-broadway-2025"
+        "porgy-and-bess-off-broadway-2025",
+        "porgy-and-bess-off-broadway-2019"
       ]
     },
     {
@@ -1002,7 +1017,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -1151,7 +1167,8 @@
         "a-midsummer-nights-dream-1996",
         "a-midsummer-nights-dream-1971",
         "a-midsummer-nights-dream-off-broadway-2025",
-        "a-midsummer-nights-dream-off-broadway-2017"
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
       ]
     },
     {
@@ -1187,7 +1204,8 @@
         "a-midsummer-nights-dream-1996",
         "a-midsummer-nights-dream-1971",
         "a-midsummer-nights-dream-off-broadway-2025",
-        "a-midsummer-nights-dream-off-broadway-2017"
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
       ]
     },
     {
@@ -1334,7 +1352,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -1454,7 +1473,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -1474,7 +1494,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -1500,7 +1521,8 @@
       "matched": [],
       "outOfWindow": [
         "porgy-and-bess-1976",
-        "porgy-and-bess-off-broadway-2025"
+        "porgy-and-bess-off-broadway-2025",
+        "porgy-and-bess-off-broadway-2019"
       ]
     },
     {
@@ -1542,7 +1564,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -1596,7 +1619,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -1674,7 +1701,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -1767,7 +1795,8 @@
         "a-midsummer-nights-dream-1996",
         "a-midsummer-nights-dream-1971",
         "a-midsummer-nights-dream-off-broadway-2025",
-        "a-midsummer-nights-dream-off-broadway-2017"
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
       ]
     },
     {
@@ -1808,7 +1837,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -1895,7 +1928,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -2106,7 +2140,8 @@
       "matched": [],
       "outOfWindow": [
         "porgy-and-bess-1976",
-        "porgy-and-bess-off-broadway-2025"
+        "porgy-and-bess-off-broadway-2025",
+        "porgy-and-bess-off-broadway-2019"
       ]
     },
     {
@@ -2336,7 +2371,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -2430,17 +2469,6 @@
       "matched": [],
       "outOfWindow": [
         "the-doctor-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://operawire.com/new-york-city-center-encores-2024-review-titanic/",
-      "headline": "New York City Center Encores! 2024 Review: Titanic",
-      "publishDate": "2024-06-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
       ]
     },
     {
@@ -2636,7 +2664,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -2656,7 +2685,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -2803,7 +2833,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -2865,7 +2896,8 @@
         "a-midsummer-nights-dream-1996",
         "a-midsummer-nights-dream-1971",
         "a-midsummer-nights-dream-off-broadway-2025",
-        "a-midsummer-nights-dream-off-broadway-2017"
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
       ]
     },
     {
@@ -2910,7 +2942,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -2933,24 +2966,6 @@
       "matched": [],
       "outOfWindow": [
         "rusalka-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://operawire.com/komische-oper-berlin-2022-23-review-hamlet/",
-      "headline": "Komische Oper Berlin 2022-23 Review: Hamlet",
-      "publishDate": "2023-05-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -3108,7 +3123,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -3128,7 +3147,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -3148,7 +3168,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -3725,7 +3746,8 @@
         "medea-1973",
         "medea-1982",
         "medea-off-broadway-2026",
-        "medea-off-broadway-2022"
+        "medea-off-broadway-2022",
+        "medea-off-broadway-2020"
       ]
     },
     {
@@ -3767,7 +3789,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {

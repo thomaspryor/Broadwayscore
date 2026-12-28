@@ -1,7 +1,7 @@
 {
   "outletId": "front-row-center",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:30:57.022Z",
+  "generatedAt": "2026-12-28T22:23:50.130Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
@@ -16,22 +16,22 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "catalog-gap": 1065,
-      "held": 527,
-      "gap": 38,
-      "held-alt-url": 27,
-      "out-of-window": 243,
-      "held-unmatched": 19,
+      "catalog-gap": 1057,
+      "held": 546,
+      "gap": 41,
+      "held-alt-url": 30,
+      "out-of-window": 226,
+      "held-unmatched": 20,
       "not-review": 32,
-      "held-other-market": 2
+      "held-other-market": 1
     },
     "viaTitleVariant": {
       "held-alt-url": 7,
       "held": 24,
-      "gap": 5
+      "gap": 6
     },
-    "recall": 0.936,
-    "recallWithCatalog": 0.334
+    "recall": 0.934,
+    "recallWithCatalog": 0.344
   },
   "seasons": {
     "2026-27": {
@@ -43,49 +43,48 @@
       "held-unmatched": 3
     },
     "2025-26": {
-      "out-of-window": 45,
+      "out-of-window": 47,
       "gap": 11,
-      "held": 156,
-      "catalog-gap": 146,
+      "held": 159,
+      "catalog-gap": 142,
       "held-alt-url": 7,
       "held-unmatched": 5,
-      "not-review": 6,
-      "held-other-market": 1
+      "not-review": 6
     },
     "2024-25": {
-      "out-of-window": 46,
-      "catalog-gap": 169,
-      "held": 92,
-      "held-unmatched": 3,
+      "out-of-window": 45,
+      "catalog-gap": 168,
+      "held": 93,
+      "held-unmatched": 4,
       "not-review": 6,
       "gap": 5,
       "held-alt-url": 1
     },
     "2023-24": {
-      "catalog-gap": 287,
+      "catalog-gap": 285,
       "not-review": 3,
-      "out-of-window": 59,
-      "held": 88,
+      "out-of-window": 52,
+      "held": 93,
       "held-unmatched": 4,
-      "held-alt-url": 2,
-      "gap": 9,
+      "held-alt-url": 4,
+      "gap": 11,
       "held-other-market": 1
     },
     "2022-23": {
       "catalog-gap": 251,
-      "held": 67,
-      "gap": 2,
-      "out-of-window": 40,
+      "held": 71,
+      "gap": 3,
+      "out-of-window": 35,
       "held-alt-url": 3,
       "held-unmatched": 2,
       "not-review": 3
     },
     "2021-22": {
-      "out-of-window": 39,
-      "catalog-gap": 155,
+      "held": 56,
+      "catalog-gap": 154,
       "not-review": 12,
-      "held": 50,
-      "held-alt-url": 11,
+      "out-of-window": 33,
+      "held-alt-url": 12,
       "gap": 3,
       "held-unmatched": 2
     },
@@ -96,14 +95,20 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 778,
+    "rowsInWindow": 824,
     "heldExcludedRows": 0,
-    "notEnumerated": 2,
+    "notEnumerated": 3,
     "noUrl": 0,
     "samples": [
       {
         "showId": "oslo-off-broadway-2016",
         "url": "http://thefrontrowcenter.com/2016/07/oslo/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "significant-other-off-broadway-2015",
+        "url": "https://thefrontrowcenter.com/2015/06/significant/",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -410,6 +415,19 @@
       "outOfWindow": []
     },
     {
+      "url": "https://thefrontrowcenter.com/2024/05/here-there-are-blueberries/",
+      "headline": "Here There Are Blueberries",
+      "publishDate": "2024-05-13",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "here-there-are-blueberries-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
       "url": "https://thefrontrowcenter.com/2024/04/35138/",
       "headline": "STALKER",
       "publishDate": "2024-04-01",
@@ -445,7 +463,8 @@
         "medea-1994",
         "medea-1973",
         "medea-1982",
-        "medea-off-broadway-2026"
+        "medea-off-broadway-2026",
+        "medea-off-broadway-2020"
       ]
     },
     {
@@ -510,8 +529,20 @@
         "medea-1994",
         "medea-1973",
         "medea-1982",
-        "medea-off-broadway-2026"
+        "medea-off-broadway-2026",
+        "medea-off-broadway-2020"
       ]
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2023/10/all-the-devils-are-here/",
+      "headline": "All The Devils Are Here",
+      "publishDate": "2023-10-20",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://thefrontrowcenter.com/2023/08/the-shark-is-broken/",
@@ -523,6 +554,29 @@
         "the-shark-is-broken-2023"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2023/06/hamlet-at-the-delacorte/",
+      "headline": "Hamlet at the Delacorte",
+      "publishDate": "2023-06-29",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022"
+      ]
     },
     {
       "url": "https://thefrontrowcenter.com/2023/02/who-murdered-love/",
@@ -718,6 +772,28 @@
       ]
     },
     {
+      "url": "https://thefrontrowcenter.com/2024/02/broadways-hells-kitchen-establishes-comprehensive-fellowship-program/",
+      "headline": "BROADWAY’S HELL’S KITCHEN  ESTABLISHES COMPREHENSIVE FELLOWSHIP PROGRAM",
+      "publishDate": "2024-02-02",
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "heldUrls": [
+        "https://thefrontrowcenter.com/2023/11/hells-kitchen/"
+      ]
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2023/09/the-tempest-another-rave/",
+      "headline": "The Tempest – Another Rave Review!",
+      "publishDate": "2023-09-01",
+      "matched": [
+        "the-tempest-off-broadway-2023"
+      ],
+      "heldUrls": [
+        "https://thefrontrowcenter.com/2023/09/the-tempest-3/"
+      ]
+    },
+    {
       "url": "https://thefrontrowcenter.com/2023/05/naatco-presents-romeo-and-juliet/",
       "headline": "NAATCO Presents Romeo and Juliet",
       "publishDate": "2023-05-15",
@@ -850,6 +926,17 @@
       ]
     },
     {
+      "url": "https://thefrontrowcenter.com/2022/01/girl-from-the-north-country-sets-closing-date-possible-reopening-in-the-spring/",
+      "headline": "Girl From The North Country Sets Closing Date – Possible reopening in the Spring",
+      "publishDate": "2022-01-14",
+      "matched": [
+        "girl-from-the-north-country-2020"
+      ],
+      "heldUrls": [
+        "https://thefrontrowcenter.com/2020/03/girl-from-the-north-country-2/"
+      ]
+    },
+    {
       "url": "https://thefrontrowcenter.com/2021/12/hamilton-and-other-broadway-shows-cancel-performances-until-after-christmas/",
       "headline": "HAMILTON and Other Broadway Shows Cancel Performances Until After Christmas",
       "publishDate": "2021-12-21",
@@ -955,6 +1042,17 @@
       "via": null,
       "held": [
         "art-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2025/08/take-a-banana-for-the-ride/",
+      "headline": "Take a Banana for the Ride",
+      "publishDate": "2025-08-18",
+      "via": null,
+      "held": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
       ],
       "matched": [],
       "outOfWindow": []
@@ -1802,15 +1900,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2026/05/the-bad-daters/",
-      "headline": "The Bad Daters",
-      "publishDate": "2026-05-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2026/05/heroic-at-alice-tully-hall-the-aco-ignites-lincoln-center/",
       "headline": "Heroic at Alice Tully Hall: The ACO Ignites Lincoln Center",
       "publishDate": "2026-05-07",
@@ -1832,15 +1921,6 @@
       "url": "https://thefrontrowcenter.com/2026/05/my-lord-what-a-night/",
       "headline": "My Lord, What a Night",
       "publishDate": "2026-05-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/04/the-door-slams-a-glass-trembles/",
-      "headline": "The Door Slams, A Glass Trembles",
-      "publishDate": "2026-04-29",
       "via": null,
       "held": [],
       "matched": [],
@@ -1928,15 +2008,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2026/04/the-approach/",
-      "headline": "The Approach",
-      "publishDate": "2026-04-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2026/04/moe-angelos-this-used-to-be-gay-below-14th-street/",
       "headline": "MOE ANGELOS’ THIS USED TO BE GAY/below 14th Street",
       "publishDate": "2026-04-10",
@@ -1976,15 +2047,6 @@
       "url": "https://thefrontrowcenter.com/2026/03/killing-an-evening-with-edgar-allan-poe/",
       "headline": "Killing an Evening with Edgar Allan Poe",
       "publishDate": "2026-03-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/03/heaven-hell-and-everything-in-between-mastervoices-triumphs-with-sins-and-grace/",
-      "headline": "Heaven Hell and Everything in Between: MasterVoices Triumphs with Sins and Grace",
-      "publishDate": "2026-03-25",
       "via": null,
       "held": [],
       "matched": [],
@@ -2795,15 +2857,6 @@
       "url": "https://thefrontrowcenter.com/2025/08/the-butterfly-lovers/",
       "headline": "The Butterfly Lovers",
       "publishDate": "2025-08-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2025/08/take-a-banana-for-the-ride/",
-      "headline": "Take a Banana for the Ride",
-      "publishDate": "2025-08-18",
       "via": null,
       "held": [],
       "matched": [],
@@ -6311,15 +6364,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2023/10/all-the-devils-are-here/",
-      "headline": "All The Devils Are Here",
-      "publishDate": "2023-10-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2023/10/norbert-leo-butz-sings-torch-songs-for-a-pandemic/",
       "headline": "Norbert Leo Butz Sings Torch Songs For A Pandemic",
       "publishDate": "2023-10-20",
@@ -6475,15 +6519,6 @@
     {
       "url": "https://thefrontrowcenter.com/2023/09/9-kinds-of-silence/",
       "headline": "9 Kinds of Silence",
-      "publishDate": "2023-09-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2023/09/job/",
-      "headline": "JOB",
       "publishDate": "2023-09-19",
       "via": null,
       "held": [],
@@ -10127,15 +10162,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2021/10/david-byrnes-american-utopia/",
-      "headline": "David Byrne’s American Utopia",
-      "publishDate": "2021-10-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2021/10/letters-of-suresh/",
       "headline": "Letters of Suresh",
       "publishDate": "2021-10-15",
@@ -10781,7 +10807,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -10866,7 +10896,8 @@
         "a-midsummer-nights-dream-1996",
         "a-midsummer-nights-dream-1971",
         "a-midsummer-nights-dream-off-broadway-2025",
-        "a-midsummer-nights-dream-off-broadway-2017"
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
       ]
     },
     {
@@ -10911,7 +10942,9 @@
       "matched": [],
       "outOfWindow": [
         "as-you-like-it-1974",
-        "as-you-like-it-1986"
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012",
+        "as-you-like-it-off-broadway-2022"
       ]
     },
     {
@@ -11090,6 +11123,17 @@
       ]
     },
     {
+      "url": "https://thefrontrowcenter.com/2026/03/heaven-hell-and-everything-in-between-mastervoices-triumphs-with-sins-and-grace/",
+      "headline": "Heaven Hell and Everything in Between: MasterVoices Triumphs with Sins and Grace",
+      "publishDate": "2026-03-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "grace-2012"
+      ]
+    },
+    {
       "url": "https://thefrontrowcenter.com/2026/03/antigone-in-analysis/",
       "headline": "Antigone in Analysis",
       "publishDate": "2026-03-25",
@@ -11128,7 +11172,9 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -11162,7 +11208,8 @@
       "matched": [],
       "outOfWindow": [
         "cabaret-2014",
-        "cabaret-1987"
+        "cabaret-1987",
+        "grace-2012"
       ]
     },
     {
@@ -11249,6 +11296,17 @@
         "a-christmas-carol-1991",
         "a-christmas-carol-off-broadway-2026",
         "a-christmas-carol-the-musical-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2025/12/its-a-wonderful-life-a-live-radio-play/",
+      "headline": "It’s a Wonderful Life: A Live Radio Play",
+      "publishDate": "2025-12-11",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "its-a-wonderful-life-a-live-radio-play-2026"
       ]
     },
     {
@@ -11392,20 +11450,6 @@
       "outOfWindow": [
         "the-island-1974",
         "shelter-1973"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2025/08/twelfth-night-6/",
-      "headline": "Twelfth Night",
-      "publishDate": "2025-08-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -11622,7 +11666,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "touch-off-broadway-2026"
+        "touch-off-broadway-2026",
+        "touch-off-broadway-2016"
       ]
     },
     {
@@ -11712,7 +11757,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "cymbeline-2007"
+        "cymbeline-2007",
+        "cymbeline-off-broadway-2015"
       ]
     },
     {
@@ -11772,7 +11818,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -11829,7 +11876,9 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -11901,7 +11950,8 @@
         "medea-1994",
         "medea-1973",
         "medea-1982",
-        "medea-off-broadway-2026"
+        "medea-off-broadway-2026",
+        "medea-off-broadway-2020"
       ]
     },
     {
@@ -12002,7 +12052,9 @@
       "outOfWindow": [
         "much-ado-about-nothing-1984",
         "much-ado-about-nothing-1972",
-        "much-ado-about-nothing-2026"
+        "much-ado-about-nothing-2026",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {
@@ -12061,17 +12113,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2024/05/here-there-are-blueberries/",
-      "headline": "Here There Are Blueberries",
-      "publishDate": "2024-05-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2024/05/twelfth-night-5/",
       "headline": "Twelfth Night",
       "publishDate": "2024-05-13",
@@ -12082,7 +12123,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -12130,17 +12172,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2024/02/jellys-last-jam/",
-      "headline": "Jelly’s Last Jam",
-      "publishDate": "2024-02-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2024/02/king-lear-3/",
       "headline": "King Lear Presented By Frog and Peach Theatre Company",
       "publishDate": "2024-02-12",
@@ -12162,17 +12193,6 @@
       "matched": [],
       "outOfWindow": [
         "the-river-2014"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2024/02/broadways-hells-kitchen-establishes-comprehensive-fellowship-program/",
-      "headline": "BROADWAY’S HELL’S KITCHEN  ESTABLISHES COMPREHENSIVE FELLOWSHIP PROGRAM",
-      "publishDate": "2024-02-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
       ]
     },
     {
@@ -12297,18 +12317,9 @@
       "matched": [],
       "outOfWindow": [
         "as-you-like-it-1974",
-        "as-you-like-it-1986"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2023/12/rachel-bloom-death-let-me-do-my-show/",
-      "headline": "Rachel Bloom: Death, Let Me Do My Show",
-      "publishDate": "2023-12-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "death-let-me-do-my-show-off-broadway-2023"
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012",
+        "as-you-like-it-off-broadway-2022"
       ]
     },
     {
@@ -12379,17 +12390,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2023/11/hells-kitchen/",
-      "headline": "Hell’s Kitchen",
-      "publishDate": "2023-11-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2023/11/angel-of-many-signs/",
       "headline": "Angel of Many Signs",
       "publishDate": "2023-11-20",
@@ -12408,7 +12408,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-tempest-1995"
+        "the-tempest-1995",
+        "the-tempest-off-broadway-2023"
       ]
     },
     {
@@ -12441,7 +12442,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "titanic-1997"
+        "titanic-1997",
+        "titanic-off-broadway-2024"
       ]
     },
     {
@@ -12534,28 +12536,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2023/09/the-tempest-another-rave/",
-      "headline": "The Tempest – Another Rave Review!",
-      "publishDate": "2023-09-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tempest-1995"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2023/09/the-tempest-3/",
-      "headline": "The Tempest",
-      "publishDate": "2023-09-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tempest-1995"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2023/07/how-to-find-a-husband-in-37-years-or-longer/",
       "headline": "How To Find a Husband in 37 Years (Or Longer…)",
       "publishDate": "2023-07-13",
@@ -12564,35 +12544,6 @@
       "matched": [],
       "outOfWindow": [
         "the-years-de-jaren-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2023/06/hamlet-at-the-delacorte/",
-      "headline": "Hamlet at the Delacorte",
-      "publishDate": "2023-06-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2023/06/the-great-gatsby-the-immersive-show/",
-      "headline": "THE GREAT GATSBY – THE IMMERSIVE SHOW",
-      "publishDate": "2023-06-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
       ]
     },
     {
@@ -12697,18 +12648,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2023/03/the-seagull-woodstock-ny/",
-      "headline": "The Seagull/Woodstock, NY",
-      "publishDate": "2023-03-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-seagull-2008",
-        "the-seagull-1992"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2023/02/ann-talman-elizabeth-taylor-and-the-shadow-of-her-smile/",
       "headline": "Ann Talman: Elizabeth Taylor and The Shadow of Her Smile",
       "publishDate": "2023-02-28",
@@ -12766,7 +12705,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -12893,17 +12833,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2022/11/the-year-of-magical-thinking/",
-      "headline": "The Year of Magical Thinking",
-      "publishDate": "2022-11-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-year-of-magical-thinking-2007"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2022/10/our-voices-our-time/",
       "headline": "Our Voices, Our Time",
       "publishDate": "2022-10-30",
@@ -12937,18 +12866,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2022/10/a-raisin-in-the-sun/",
-      "headline": "A Raisin In The Sun",
-      "publishDate": "2022-10-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2022/10/chekhovs-first-play/",
       "headline": "Chekhov’s First Play",
       "publishDate": "2022-10-25",
@@ -12975,7 +12892,9 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -13025,19 +12944,8 @@
         "players-1978",
         "a-midsummer-nights-dream-1971",
         "a-midsummer-nights-dream-off-broadway-2025",
-        "a-midsummer-nights-dream-off-broadway-2017"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2022/08/as-you-like-it-4/",
-      "headline": "AS YOU LIKE IT",
-      "publishDate": "2022-08-31",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
       ]
     },
     {
@@ -13219,17 +13127,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2022/04/oratorio-for-living-things/",
-      "headline": "Oratorio for Living Things",
-      "publishDate": "2022-04-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "oratorio-for-living-things-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2022/04/to-my-girls-an-audience-member-chimes-in/",
       "headline": "To My Girls – An Audience Member Chimes In",
       "publishDate": "2022-04-22",
@@ -13319,17 +13216,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2022/02/the-tap-dance-kid/",
-      "headline": "The Tap Dance Kid – Encores! at City Center",
-      "publishDate": "2022-02-04",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tap-dance-kid-1983"
-      ]
-    },
-    {
       "url": "https://thefrontrowcenter.com/2022/01/six-the-musical-an-audience-member-weighs-in/",
       "headline": "SIX The Musical – An Audience Member Weighs In",
       "publishDate": "2022-01-31",
@@ -13338,28 +13224,6 @@
       "matched": [],
       "outOfWindow": [
         "the-audience-2015"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2022/01/this-beautiful-future/",
-      "headline": "This Beautiful Future",
-      "publishDate": "2022-01-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "this-beautiful-future-off-broadway-2022"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2022/01/girl-from-the-north-country-sets-closing-date-possible-reopening-in-the-spring/",
-      "headline": "Girl From The North Country Sets Closing Date – Possible reopening in the Spring",
-      "publishDate": "2022-01-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "girl-from-the-north-country-2022"
       ]
     },
     {
@@ -13409,18 +13273,6 @@
       "outOfWindow": [
         "mornings-at-seven-2002",
         "mornings-at-seven-1980"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2021/11/the-truth-and-the-heart-of-freestyle-love-supreme/",
-      "headline": "THE TRUTH AND THE HEART OF FREESTYLE LOVE SUPREME",
-      "publishDate": "2021-11-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-heart-off-broadway-2026",
-        "the-heart-2027"
       ]
     },
     {
@@ -13546,7 +13398,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "fun-home-2015"
+        "fun-home-2015",
+        "fun-home-off-broadway-2013"
       ]
     },
     {

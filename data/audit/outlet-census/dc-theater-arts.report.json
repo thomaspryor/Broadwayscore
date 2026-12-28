@@ -1,73 +1,75 @@
 {
   "outletId": "dc-theater-arts",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:48:42.182Z",
+  "generatedAt": "2026-12-28T22:07:55.781Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1802,
-    "inWindow": 1802,
+    "enumerated": 1803,
+    "inWindow": 1803,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "out-of-window": 657,
-      "not-review": 1039,
-      "held-other-market": 69,
-      "catalog-gap": 35,
-      "gap": 2
+      "not-review": 1035,
+      "out-of-window": 652,
+      "held-other-market": 70,
+      "catalog-gap": 42,
+      "gap": 4
     },
     "viaTitleVariant": {
-      "not-review": 21
+      "gap": 1,
+      "not-review": 20
     },
     "recall": 0,
     "recallWithCatalog": 0
   },
   "seasons": {
     "2026-27": {
-      "out-of-window": 31,
       "not-review": 51,
+      "out-of-window": 31,
       "held-other-market": 30,
-      "catalog-gap": 2
+      "catalog-gap": 2,
+      "gap": 1
     },
     "2025-26": {
-      "not-review": 166,
-      "held-other-market": 28,
-      "out-of-window": 126,
-      "catalog-gap": 6
+      "not-review": 164,
+      "held-other-market": 29,
+      "out-of-window": 124,
+      "catalog-gap": 9
     },
     "2024-25": {
-      "not-review": 202,
+      "not-review": 201,
       "out-of-window": 132,
       "held-other-market": 10,
       "catalog-gap": 5,
-      "gap": 1
+      "gap": 2
     },
     "2023-24": {
-      "not-review": 232,
-      "out-of-window": 148,
-      "catalog-gap": 10,
+      "not-review": 231,
+      "out-of-window": 146,
+      "catalog-gap": 13,
       "held-other-market": 1
     },
     "2022-23": {
-      "not-review": 236,
+      "not-review": 235,
       "out-of-window": 140,
-      "catalog-gap": 8,
+      "catalog-gap": 9,
       "gap": 1
     },
     "2021-22": {
-      "out-of-window": 80,
-      "not-review": 152,
+      "out-of-window": 79,
+      "not-review": 153,
       "catalog-gap": 4
     }
   },
   "corpusSide": {
-    "rowsInWindow": 133,
+    "rowsInWindow": 134,
     "heldExcludedRows": 0,
     "notEnumerated": 39,
     "noUrl": 0,
@@ -310,6 +312,30 @@
   },
   "gaps": [
     {
+      "url": "https://dctheaterarts.org/2026/11/22/its-a-wonderful-life-is-a-heartwarming-radio-play-at-compass-rose-theater/",
+      "headline": "‘It’s a Wonderful Life’ is a heartwarming radio play at Compass Rose Theater",
+      "publishDate": "2026-11-22",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "its-a-wonderful-life-a-live-radio-play-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://dctheaterarts.org/2025/03/01/sci-fi-spoof-little-shop-of-horrors-is-hilarious-at-compass-rose-theater/",
+      "headline": "Sci-fi spoof ‘Little Shop of Horrors’ is hilarious at Compass Rose Theater",
+      "publishDate": "2025-03-01",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "little-shop-of-horrors-off-broadway-2019"
+      ],
+      "outOfWindow": [
+        "little-shop-of-horrors-2003"
+      ]
+    },
+    {
       "url": "https://dctheaterarts.org/2024/11/25/why-wicked-the-movie-is-better-than-the-broadway-musical/",
       "headline": "Why ‘Wicked’ the movie is better than the Broadway musical",
       "publishDate": "2024-11-25",
@@ -405,9 +431,36 @@
       "outOfWindow": []
     },
     {
+      "url": "https://dctheaterarts.org/2026/02/16/profound-emotion-in-pop-culture-classic-rent-at-compass-rose-theater/",
+      "headline": "Profound emotion in pop culture classic ‘RENT’ at Compass Rose Theater",
+      "publishDate": "2026-02-16",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://dctheaterarts.org/2025/12/21/effervescent-one-woman-artistry-creates-in-clay-at-signature-theatre/",
       "headline": "Effervescent one-woman artistry creates ‘In Clay’ at Signature Theatre",
       "publishDate": "2025-12-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://dctheaterarts.org/2025/11/17/pride-and-prejudice-is-a-theatrical-masterpiece-at-compass-rose-theater/",
+      "headline": "‘Pride and Prejudice’ is a theatrical masterpiece at Compass Rose Theater",
+      "publishDate": "2025-11-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://dctheaterarts.org/2025/09/28/annie-abounds-with-optimism-at-compass-rose-theater/",
+      "headline": "‘Annie’ abounds with optimism at Compass Rose Theater",
+      "publishDate": "2025-09-28",
       "via": null,
       "held": [],
       "matched": [],
@@ -504,6 +557,15 @@
       "outOfWindow": []
     },
     {
+      "url": "https://dctheaterarts.org/2024/03/17/putnam-county-spelling-bee-spells-must-see-at-compass-rose-theater/",
+      "headline": "‘Putnam County Spelling Bee’ spells must-see at Compass Rose Theater",
+      "publishDate": "2024-03-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://dctheaterarts.org/2024/03/15/waiting-mate-gets-her-say-in-spellbinding-penelope-at-signature-theatre/",
       "headline": "Waiting mate gets her say in spellbinding ‘Penelope’ at Signature Theatre",
       "publishDate": "2024-03-15",
@@ -531,6 +593,15 @@
       "outOfWindow": []
     },
     {
+      "url": "https://dctheaterarts.org/2023/11/13/two-teens-connect-in-heartfelt-i-and-you-at-compass-rose-theater/",
+      "headline": "Two teens connect in heartfelt ‘I and You’  at Compass Rose Theater",
+      "publishDate": "2023-11-13",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://dctheaterarts.org/2023/11/10/how-sweet-it-is-the-men-of-soul-at-signature-theatre-is-a-soul-music-revue-supreme/",
       "headline": "‘how sweet it is: the men of soul’ at Signature Theatre is a music revue supreme",
       "publishDate": "2023-11-10",
@@ -549,6 +620,15 @@
       "outOfWindow": []
     },
     {
+      "url": "https://dctheaterarts.org/2023/10/01/charming-comedy-sylvia-is-a-delight-at-compass-rose-theater/",
+      "headline": "Charming comedy ‘Sylvia’ is a delight at Compass Rose Theater",
+      "publishDate": "2023-10-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://dctheaterarts.org/2023/06/21/same-sex-love-gets-a-prom-date-at-montgomery-college-summer-dinner-theatre/",
       "headline": "Same-sex love gets a ‘Prom’ date at Montgomery College Summer Dinner Theatre",
       "publishDate": "2023-06-21",
@@ -561,6 +641,15 @@
       "url": "https://dctheaterarts.org/2023/06/14/a-fun-fable-about-greed-in-the-fisherman-and-his-wife-at-adventure-theatre-mtc/",
       "headline": "A fun fable about greed in ‘The Fisherman and His Wife’ at Adventure Theatre MTC",
       "publishDate": "2023-06-14",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://dctheaterarts.org/2023/04/22/a-joyous-and-song-filled-wizard-of-oz-bewitches-at-compass-rose-theater/",
+      "headline": "A joyous and song-filled ‘Wizard of Oz’ bewitches at Compass Rose Theater",
+      "publishDate": "2023-04-22",
       "via": null,
       "held": [],
       "matched": [],
@@ -725,7 +814,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "dr-seuss-how-the-grinch-stole-christmas-2007"
+        "dr-seuss-how-the-grinch-stole-christmas-2007",
+        "dr-seuss-how-the-grinch-stole-christmas-2006"
       ]
     },
     {
@@ -747,7 +837,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "titanic-1997"
+        "titanic-1997",
+        "titanic-off-broadway-2024"
       ]
     },
     {
@@ -899,7 +990,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-tempest-1995"
+        "the-tempest-1995",
+        "the-tempest-off-broadway-2023"
       ]
     },
     {
@@ -917,7 +1009,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -976,7 +1072,8 @@
         "youre-a-good-man-charlie-brown-1999",
         "youre-a-good-man-charlie-brown-1971",
         "youre-a-good-man-charlie-brown-off-broadway-2026",
-        "youre-a-good-man-charlie-brown-off-broadway-2027"
+        "youre-a-good-man-charlie-brown-off-broadway-2027",
+        "youre-a-good-man-charlie-brown-off-broadway-2016"
       ]
     },
     {
@@ -990,7 +1087,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -1039,7 +1137,9 @@
       "outOfWindow": [
         "much-ado-about-nothing-1984",
         "much-ado-about-nothing-1972",
-        "much-ado-about-nothing-2026"
+        "much-ado-about-nothing-2026",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {
@@ -1110,7 +1210,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -1130,7 +1231,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -1236,7 +1338,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -1259,7 +1362,9 @@
       "matched": [],
       "outOfWindow": [
         "as-you-like-it-1974",
-        "as-you-like-it-1986"
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012",
+        "as-you-like-it-off-broadway-2022"
       ]
     },
     {
@@ -1270,7 +1375,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "cymbeline-2007"
+        "cymbeline-2007",
+        "cymbeline-off-broadway-2015"
       ]
     },
     {
@@ -1282,7 +1388,8 @@
       "matched": [],
       "outOfWindow": [
         "indecent-2017",
-        "waiting-in-the-wings-1999"
+        "waiting-in-the-wings-1999",
+        "indecent-off-broadway-2016"
       ]
     },
     {
@@ -1473,7 +1580,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-tempest-1995"
+        "the-tempest-1995",
+        "the-tempest-off-broadway-2023"
       ]
     },
     {
@@ -1510,7 +1618,9 @@
         "much-ado-about-nothing-1984",
         "fools-1981",
         "much-ado-about-nothing-1972",
-        "much-ado-about-nothing-2026"
+        "much-ado-about-nothing-2026",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {
@@ -1677,7 +1787,9 @@
       "matched": [],
       "outOfWindow": [
         "as-you-like-it-1974",
-        "as-you-like-it-1986"
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012",
+        "as-you-like-it-off-broadway-2022"
       ]
     },
     {
@@ -1691,7 +1803,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -1879,7 +1992,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -1928,7 +2042,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -2061,7 +2176,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "irving-berlins-white-christmas-2009"
+        "irving-berlins-white-christmas-2009",
+        "irving-berlins-white-christmas-2008"
       ]
     },
     {
@@ -2130,7 +2246,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-humans-2016"
+        "the-humans-2016",
+        "the-humans-off-broadway-2015"
       ]
     },
     {
@@ -2256,20 +2373,6 @@
       ]
     },
     {
-      "url": "https://dctheaterarts.org/2025/10/31/twelfth-night-turns-up-in-a-1980s-high-school-at-george-washington-university/",
-      "headline": "‘Twelfth Night’ turns up in a 1980s high school at George Washington University",
-      "publishDate": "2025-10-31",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
-      ]
-    },
-    {
       "url": "https://dctheaterarts.org/2025/10/27/great-dramatic-moments-triumph-in-aida-at-kennedy-center/",
       "headline": "Great dramatic moments triumph in ‘Aida’ at Kennedy Center",
       "publishDate": "2025-10-27",
@@ -2300,7 +2403,9 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-peculiar-patriot-off-broadway-2026"
+        "the-peculiar-patriot-off-broadway-2026",
+        "the-peculiar-patriot-off-broadway-2017",
+        "the-peculiar-patriot-off-broadway-2018"
       ]
     },
     {
@@ -2451,18 +2556,6 @@
       "outOfWindow": [
         "mark-twain-tonight-2005",
         "mark-twain-tonight-1977"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2025/09/21/electrifying-damn-yankees-at-arena-stage-hits-it-out-of-the-park/",
-      "headline": "Electrifying ‘Damn Yankees’ at Arena Stage hits it out of the park",
-      "publishDate": "2025-09-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "damn-yankees-1994",
-        "damn-yankees-2027"
       ]
     },
     {
@@ -2684,7 +2777,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "sesame-street-the-musical-off-broadway-2023"
+        "sesame-street-the-musical-off-broadway-2023",
+        "sesame-street-the-musical-off-broadway-2022"
       ]
     },
     {
@@ -2708,7 +2802,9 @@
       "outOfWindow": [
         "much-ado-about-nothing-1984",
         "much-ado-about-nothing-1972",
-        "much-ado-about-nothing-2026"
+        "much-ado-about-nothing-2026",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {
@@ -2815,7 +2911,8 @@
       "matched": [],
       "outOfWindow": [
         "porgy-and-bess-1976",
-        "porgy-and-bess-off-broadway-2025"
+        "porgy-and-bess-off-broadway-2025",
+        "porgy-and-bess-off-broadway-2019"
       ]
     },
     {
@@ -2863,7 +2960,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -2881,7 +2979,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -3230,7 +3332,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -3293,7 +3399,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -3431,7 +3538,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-effect-off-broadway-2024"
+        "the-effect-off-broadway-2024",
+        "the-effect-off-broadway-2016"
       ]
     },
     {
@@ -3442,7 +3550,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "hand-to-god-2015"
+        "hand-to-god-2015",
+        "hand-to-god-off-broadway-2014"
       ]
     },
     {
@@ -3678,7 +3787,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "fabulation-or-the-re-education-of-undine-off-broadway-2024"
+        "fabulation-or-the-re-education-of-undine-off-broadway-2024",
+        "fabulation-or-the-re-education-of-undine-off-broadway-2018"
       ]
     },
     {
@@ -3814,7 +3924,9 @@
       "matched": [],
       "outOfWindow": [
         "as-you-like-it-1974",
-        "as-you-like-it-1986"
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012",
+        "as-you-like-it-off-broadway-2022"
       ]
     },
     {
@@ -3867,7 +3979,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -3929,7 +4042,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -3982,7 +4099,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -4061,7 +4179,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "sojourners-off-broadway-2016"
+        "sojourners-off-broadway-2016",
+        "sojourners-off-broadway-2017"
       ]
     },
     {
@@ -4230,7 +4349,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -4274,7 +4397,31 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/23/hot-in-the-heights-excites-at-montgomery-college-summer-dinner-theatre/",
+      "headline": "‘In the Heights’ excites at Montgomery College Summer Dinner Theatre",
+      "publishDate": "2024-07-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "in-the-heights-2008",
+        "in-the-heights-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2024/07/23/guac-at-the-logan-festival-of-solo-performance-at-1st-stage/",
+      "headline": "‘GUAC’ at the Logan Festival of Solo Performance at 1st Stage",
+      "publishDate": "2024-07-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "guac-off-broadway-2026"
       ]
     }
   ],

@@ -1,13 +1,15 @@
 {
   "outletId": "dailybeast",
   "market": "nyc",
-  "generatedAt": "2026-12-27T10:00:56.847Z",
+  "generatedAt": "2026-12-28T22:19:58.445Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
-    "status": "complete",
-    "notes": [],
-    "incomplete": false,
+    "status": "incomplete",
+    "notes": [
+      "child https://www.thedailybeast.com/arc/outboundfeeds/sitemap3/2023-02-17?outputType=xml: The operation was aborted due to timeout"
+    ],
+    "incomplete": true,
     "enumerated": 809,
     "inWindow": 809,
     "undated": 0,
@@ -20,12 +22,12 @@
   "summary": {
     "counts": {
       "not-review": 668,
-      "held": 111,
+      "held": 110,
       "held-unmatched": 17,
       "out-of-window": 9,
       "gap": 1,
       "catalog-gap": 2,
-      "held-alt-url": 1
+      "held-alt-url": 2
     },
     "viaTitleVariant": {
       "held": 7,
@@ -60,9 +62,9 @@
     "2022-23": {
       "not-review": 144,
       "catalog-gap": 2,
-      "held": 35,
+      "held": 34,
       "out-of-window": 2,
-      "held-alt-url": 1
+      "held-alt-url": 2
     },
     "2021-22": {
       "not-review": 136,
@@ -75,10 +77,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 305,
+    "rowsInWindow": 318,
     "heldExcludedRows": 0,
-    "notEnumerated": 54,
-    "noUrl": 3,
+    "notEnumerated": 58,
+    "noUrl": 4,
     "samples": [
       {
         "showId": "and-juliet-2022",
@@ -159,6 +161,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "hamlet-off-broadway-2023",
+        "url": "https://www.thedailybeast.com/review-thrilling-hamlet-in-central-park-is-hiding-a-hollywood-star",
+        "publishDate": "2023-06-29",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "here-lies-love-2023",
         "url": "https://www.thedailybeast.com/review-david-byrnes-here-lies-love-is-a-weird-dictatorship-song-and-dance",
         "publishDate": "2023-07-20",
@@ -186,6 +194,12 @@
         "showId": "i-can-get-it-for-you-wholesale-off-broadway-2023",
         "url": "https://www.thedailybeast.com/review-i-can-get-it-for-you-wholesale-launched-barbra-streisand-now-its-gloriously-revived",
         "publishDate": "2023-10-30",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "job-off-broadway-2023",
+        "url": "https://www.thedailybeast.com/job-review-when-a-therapy-session-becomes-a-hostage-situation",
+        "publishDate": "2023-09-18",
         "why": "not-enumerated"
       },
       {
@@ -307,18 +321,6 @@
         "url": "https://www.thedailybeast.com/obsessed/his-punch-killed-their-son-then-they-helped-him/",
         "publishDate": "2025-09-29",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "purlie-victorious-2023",
-        "url": "https://www.thedailybeast.com/review-purlie-victorious-skewers-racism-with-passionand-laughter",
-        "publishDate": "2023-09-27",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "saturday-church-off-broadway-2025",
-        "url": "https://www.thedailybeast.com/obsessed/saturday-church-review-the-fabulous-black-jesus-taking-new-york-by-storm/",
-        "publishDate": "2025-09-19",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -345,6 +347,17 @@
       ],
       "heldUrls": [
         "https://www.thedailybeast.com/kpop-on-broadway-is-a-flashy-concert-in-search-of-a-fuller-story/?ref=home"
+      ]
+    },
+    {
+      "url": "https://www.thedailybeast.com/topdogunderdog-is-the-sharpest-show-on-broadway",
+      "headline": "Review: ‘Topdog/Underdog’ Is the Sharpest Show on Broadway",
+      "publishDate": "2022-10-21",
+      "matched": [
+        "topdog-underdog-2022"
+      ],
+      "heldUrls": [
+        "(no url)"
       ]
     }
   ],

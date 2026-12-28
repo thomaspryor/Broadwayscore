@@ -1,73 +1,73 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:41:18.099Z",
+  "generatedAt": "2026-12-28T21:58:32.912Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1972,
-    "inWindow": 1972,
+    "enumerated": 2032,
+    "inWindow": 2032,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1119,
-      "held": 559,
-      "held-unmatched": 12,
-      "catalog-gap": 49,
-      "held-alt-url": 160,
+      "not-review": 1170,
+      "held": 569,
+      "held-unmatched": 13,
+      "catalog-gap": 48,
       "gap": 55,
-      "out-of-window": 18
+      "held-alt-url": 160,
+      "out-of-window": 17
     },
     "viaTitleVariant": {
       "held": 26,
       "held-alt-url": 7,
-      "gap": 3,
+      "gap": 4,
       "not-review": 1
     },
-    "recall": 0.929,
-    "recallWithCatalog": 0.874
+    "recall": 0.93,
+    "recallWithCatalog": 0.876
   },
   "seasons": {
     "2026-27": {
-      "not-review": 135,
-      "held": 110,
-      "held-unmatched": 2,
+      "not-review": 194,
+      "held": 112,
+      "held-unmatched": 3,
       "catalog-gap": 4,
-      "held-alt-url": 8,
-      "gap": 2
+      "gap": 2,
+      "held-alt-url": 6
     },
     "2025-26": {
-      "held": 174,
+      "held": 175,
       "held-unmatched": 2,
-      "not-review": 154,
+      "not-review": 153,
       "gap": 25,
       "catalog-gap": 12,
       "out-of-window": 2,
       "held-alt-url": 42
     },
     "2024-25": {
-      "not-review": 185,
+      "not-review": 184,
       "held-unmatched": 3,
-      "held": 94,
-      "gap": 16,
+      "held": 95,
+      "held-alt-url": 47,
+      "gap": 15,
       "catalog-gap": 6,
-      "held-alt-url": 46,
       "out-of-window": 4
     },
     "2023-24": {
-      "not-review": 199,
-      "held": 75,
+      "not-review": 194,
+      "held": 80,
       "held-unmatched": 2,
-      "held-alt-url": 27,
-      "catalog-gap": 10,
-      "out-of-window": 5,
-      "gap": 9
+      "held-alt-url": 28,
+      "catalog-gap": 9,
+      "out-of-window": 4,
+      "gap": 10
     },
     "2022-23": {
       "not-review": 210,
@@ -79,8 +79,8 @@
       "catalog-gap": 11
     },
     "2021-22": {
-      "not-review": 204,
-      "held": 35,
+      "not-review": 203,
+      "held": 36,
       "held-unmatched": 2,
       "catalog-gap": 6,
       "held-alt-url": 6
@@ -91,9 +91,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 923,
+    "rowsInWindow": 962,
     "heldExcludedRows": 0,
-    "notEnumerated": 115,
+    "notEnumerated": 118,
     "noUrl": 0,
     "samples": [
       {
@@ -111,7 +111,7 @@
       {
         "showId": "a-christmas-carol-2022",
         "url": "https://theaterscene.org/2022/12/a-christmas-carol/",
-        "publishDate": null,
+        "publishDate": "2022-12-01",
         "why": "not-enumerated"
       },
       {
@@ -377,7 +377,11 @@
         "hamlet-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -518,7 +522,9 @@
       "matched": [
         "oratorio-for-living-things-off-broadway-2026"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "oratorio-for-living-things-off-broadway-2022"
+      ]
     },
     {
       "url": "https://theaterscene.com/reviews/pygmalion/",
@@ -659,17 +665,6 @@
       "held": [],
       "matched": [
         "saturday-church-off-broadway-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterscene.com/reviews/jeff-ross-take-a-banana-for-the-ride/",
-      "headline": "Jeff Ross: Take a Banana for the Ride",
-      "publishDate": "2025-08-28",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "jeff-ross-take-a-banana-for-the-ride-2025"
       ],
       "outOfWindow": []
     },
@@ -910,7 +905,8 @@
       ],
       "outOfWindow": [
         "merrily-we-roll-along-1981",
-        "merrily-we-roll-along-off-broadway-2022"
+        "merrily-we-roll-along-off-broadway-2022",
+        "merrily-we-roll-along-off-broadway-2019"
       ]
     },
     {
@@ -951,6 +947,17 @@
         "translations-2007",
         "translations-1995"
       ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/all-the-devils-are-here/",
+      "headline": "All the Devils are Here",
+      "publishDate": "2023-10-30",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://theaterscene.com/reviews/purlie-victorious-a-non-confederate-romp-through-the-cotton-patch/",
@@ -999,17 +1006,6 @@
   ],
   "heldAltUrl": [
     {
-      "url": "https://theaterscene.com/reviews/inter-alia/",
-      "headline": "Inter Alia",
-      "publishDate": "2026-12-26",
-      "matched": [
-        "inter-alia-2026"
-      ],
-      "heldUrls": [
-        "https://www.theaterscene.net/plays/broadway-plays/inter-alia/joseph-pisano/"
-      ]
-    },
-    {
       "url": "https://theaterscene.com/reviews/mountain-girl/",
       "headline": "Mountain Girl",
       "publishDate": "2026-11-16",
@@ -1029,18 +1025,6 @@
       ],
       "heldUrls": [
         "https://www.theaterscene.net/plays/broadway-plays/other-desert-cities/joseph-pisano/"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/the-unbelievers/",
-      "headline": "The Unbelievers",
-      "publishDate": "2026-11-08",
-      "matched": [
-        "the-unbelievers-off-broadway-2026"
-      ],
-      "heldUrls": [
-        "https://theaterscene.org/2026/11/the-unbelievers/",
-        "https://www.theaterscene.net/plays/offbway-plays/the-unbelievers/victor-gluck/"
       ]
     },
     {
@@ -1557,6 +1541,19 @@
       ]
     },
     {
+      "url": "https://theaterscene.com/reviews/jeff-ross-take-a-banana-for-the-ride/",
+      "headline": "Jeff Ross: Take a Banana for the Ride",
+      "publishDate": "2025-08-28",
+      "matched": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
+      ],
+      "heldUrls": [
+        "https://theaterscene.org/2025/08/jeff-ross-take-a-banana-for-the-ride/",
+        "https://www.theaterscene.net/plays/broadway-plays/jeff-ross-take-a-banana-for-the-ride/joseph-pisano/",
+        "https://theaterscene.com/Banana-DD.html"
+      ]
+    },
+    {
       "url": "https://theaterscene.com/reviews/ava-the-secret-conversations/",
       "headline": "AVA: The Secret Conversations",
       "publishDate": "2025-08-08",
@@ -1668,10 +1665,32 @@
         "https://www.theaterscene.net/plays/broadway-plays/purpose/victor-gluck/",
         "https://theaterscene.com/Purpose-DD.html"
       ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/pirates-the-penzance-musical/",
+      "headline": "Pirates! The Penzance Musical",
+      "publishDate": "2025-05-05",
+      "matched": [
+        "pirates-the-penzance-musical-2025"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/musicals/broadway/pirates-the-penzance-musical/victor-gluck/"
+      ]
     }
   ],
   "misfiles": [],
   "heldUnmatched": [
+    {
+      "url": "https://www.theaterscene.net/plays/offbway-plays/waiting-for-lefty/victor-gluck/",
+      "headline": "Waiting for Lefty",
+      "publishDate": "2026-11-26",
+      "via": null,
+      "held": [
+        "clifford-odets-waiting-for-lefty-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://www.theaterscene.net/plays/broadway-plays/860/samuel-l-leiter/",
       "headline": "860",
@@ -2085,15 +2104,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://theaterscene.com/reviews/all-the-devils-are-here/",
-      "headline": "All the Devils are Here",
-      "publishDate": "2023-10-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://theaterscene.com/reviews/anne-being-frank/",
       "headline": "Anne Being Frank",
       "publishDate": "2023-10-23",
@@ -2302,7 +2312,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -2349,17 +2360,6 @@
       "matched": [],
       "outOfWindow": [
         "n-a-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/titanic/",
-      "headline": "Titanic",
-      "publishDate": "2024-07-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
       ]
     },
     {
@@ -2415,7 +2415,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "pericles-off-broadway-2024"
+        "pericles-off-broadway-2024",
+        "pericles-off-broadway-2016"
       ]
     },
     {

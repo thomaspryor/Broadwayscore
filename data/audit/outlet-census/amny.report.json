@@ -1,7 +1,7 @@
 {
   "outletId": "amny",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:45:48.373Z",
+  "generatedAt": "2026-12-28T22:04:49.905Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,12 +16,12 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 126,
-      "not-review": 302,
-      "held-unmatched": 15,
+      "held": 130,
+      "not-review": 301,
+      "held-unmatched": 16,
       "held-alt-url": 3,
-      "gap": 3,
-      "out-of-window": 15,
+      "gap": 4,
+      "out-of-window": 10,
       "catalog-gap": 6
     },
     "viaTitleVariant": {
@@ -29,8 +29,8 @@
       "gap": 1,
       "held": 12
     },
-    "recall": 0.977,
-    "recallWithCatalog": 0.935
+    "recall": 0.971,
+    "recallWithCatalog": 0.93
   },
   "seasons": {
     "2026-27": {
@@ -56,25 +56,25 @@
       "held-alt-url": 1
     },
     "2023-24": {
-      "not-review": 61,
-      "held": 14,
+      "not-review": 60,
+      "held": 16,
       "catalog-gap": 1,
-      "out-of-window": 2,
+      "out-of-window": 1,
       "held-unmatched": 2
     },
     "2022-23": {
       "not-review": 48,
-      "held": 26,
-      "out-of-window": 4,
+      "held": 27,
+      "out-of-window": 2,
+      "held-unmatched": 2,
       "catalog-gap": 2,
-      "held-unmatched": 1,
       "held-alt-url": 1
     },
     "2021-22": {
-      "out-of-window": 6,
+      "gap": 2,
       "not-review": 78,
-      "held": 21,
-      "gap": 1,
+      "held": 22,
+      "out-of-window": 4,
       "held-unmatched": 5
     },
     "2020-21": {
@@ -84,21 +84,15 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 488,
+    "rowsInWindow": 517,
     "heldExcludedRows": 0,
-    "notEnumerated": 52,
+    "notEnumerated": 51,
     "noUrl": 5,
     "samples": [
       {
         "showId": "a-dolls-house-2023",
         "url": "https://www.amny.com/entertainment/broadway/jessica-chastain-leads-fresh-bare-broadway-revival-a-dolls-house/",
         "publishDate": "2023-03-09",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-man-for-all-seasons-2008",
-        "url": "http://www.amny.com/entertainment/am-man1008,0,7431943.story",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -120,12 +114,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "an-act-of-god-2015",
-        "url": "https://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.10484615",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "art-2025",
         "url": "https://www.amny.com/entertainment/broadway/review-art-starry-cast-blank-canvas/",
         "publishDate": "2025-09-16",
@@ -140,6 +128,12 @@
       {
         "showId": "bonnie-and-clyde-2011",
         "url": "https://www.amny.com/urbanite-1.812039/theater-review-bonnie-clyde-2-5-stars-1.3360411",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "breakfast-at-tiffanys-2013",
+        "url": "https://www.amny.com/urbanite-1.812039/theater-review-breakfast-at-tiffany-s-1-5-stars-1.4851837",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -180,12 +174,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "desire-under-the-elms-2009",
-        "url": "https://weblogs.amny.com/entertainment/stage/blog/2009/04/theater_review_of_desire_under_1.html",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "dont-dress-for-dinner-2012",
         "url": "https://www.amny.com/urbanite-1.812039/theater-review-don-t-dress-for-dinner-1-star-1.3684910",
         "publishDate": null,
@@ -213,6 +201,12 @@
         "showId": "gypsy-2024",
         "url": "https://www.amny.com/entertainment/broadway/review-audra-mcdonald-stuns-and-soars-in-gypsy/",
         "publishDate": "2024-12-19",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "harvey-2012",
+        "url": "https://www.amny.com/urbanite-1.812039/theater-review-harvey-3-5-stars-1.3783132",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -294,12 +288,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "oh-mary-2024",
-        "url": "https://www.amny.com/entertainment/broadway/oh-mary-broadway-cole-escola/",
-        "publishDate": "2024-12-08",
-        "why": "not-enumerated"
-      },
-      {
         "showId": "once-upon-a-one-more-time-2023",
         "url": "https://www.amny.com/entertainment/broadway/britney-spears-musical-is-a-hot-mess/",
         "publishDate": "2023-06-22",
@@ -327,6 +315,18 @@
         "showId": "paranormal-activity-2026",
         "url": "https://www.amny.com/entertainment/broadway/review-paranormal-activity/",
         "publishDate": "2026-08-25",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "pirates-the-penzance-musical-2025",
+        "url": "https://www.amny.com/entertainment/broadway/review-pirates-the-penzance-musical/",
+        "publishDate": "2025-04-25",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "rain-2010",
+        "url": "https://www.amny.com/urbanite-1.812039/rain-not-such-a-fab-four-1.2404286",
+        "publishDate": null,
         "why": "not-enumerated"
       }
     ]
@@ -357,6 +357,21 @@
       ]
     },
     {
+      "url": "https://www.amny.com/entertainment/theater/review-as-you-like-it-2022/",
+      "headline": "Review | ‘As You Like It’ jubilantly redefines ‘community’ theater",
+      "publishDate": "2022-08-30",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "as-you-like-it-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "as-you-like-it-1974",
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012"
+      ]
+    },
+    {
       "url": "https://www.amny.com/entertainment/broadway/review-macbeth-hits-broadway-with-daniel-craig-and-weird-direction/",
       "headline": "Review | ‘Macbeth’ hits Broadway with Daniel Craig and weird direction",
       "publishDate": "2022-04-29",
@@ -374,7 +389,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     }
   ],
@@ -513,6 +529,21 @@
       ],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.amny.com/entertainment/theater/lorraine-hansberrys-follow-up-to-a-raisin-in-the-sun-remains-mess/",
+      "headline": "Review | 60 years later, Lorraine Hansberry’s follow-up to ‘A Raisin in the Sun’ remains a muddled mess",
+      "publishDate": "2023-02-27",
+      "via": null,
+      "held": [
+        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "a-raisin-in-the-sun-2014",
+        "a-raisin-in-the-sun-2004",
+        "a-raisin-in-the-sun-off-broadway-2022"
+      ]
     },
     {
       "url": "https://www.amny.com/new-york/review-jim-parsons-leads-off-broadway-revival-of-great-importance/",
@@ -679,17 +710,6 @@
       ]
     },
     {
-      "url": "https://www.amny.com/news/review-titanic-revival-city-center/",
-      "headline": "Review | ‘Titanic’ sets sail concert-style at City Center",
-      "publishDate": "2024-06-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
-    },
-    {
       "url": "https://www.amny.com/news/review-cabaret-revival-2024/",
       "headline": "Review | Come for the preshow, stay for the ‘Cabaret’",
       "publishDate": "2024-04-21",
@@ -725,41 +745,6 @@
       ]
     },
     {
-      "url": "https://www.amny.com/entertainment/theater/lorraine-hansberrys-follow-up-to-a-raisin-in-the-sun-remains-mess/",
-      "headline": "Review | 60 years later, Lorraine Hansberry’s follow-up to ‘A Raisin in the Sun’ remains a muddled mess",
-      "publishDate": "2023-02-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
-      ]
-    },
-    {
-      "url": "https://www.amny.com/entertainment/theater/review-send-it-back-to-sesame-street/",
-      "headline": "Review | Send it back to Sesame Street",
-      "publishDate": "2022-09-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "sesame-street-the-musical-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://www.amny.com/entertainment/theater/review-as-you-like-it-2022/",
-      "headline": "Review | ‘As You Like It’ jubilantly redefines ‘community’ theater",
-      "publishDate": "2022-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
-      ]
-    },
-    {
       "url": "https://www.amny.com/entertainment/theater/an-inclusive-but-unwieldy-richard-iii/",
       "headline": "Review | An inclusive but unwieldy ‘Richard III’",
       "publishDate": "2022-07-11",
@@ -781,18 +766,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
-      ]
-    },
-    {
-      "url": "https://www.amny.com/entertainment/theater/review-encores-returns-to-city-center-with-tap-dance-kid/",
-      "headline": "Review | Encores! returns to City Center with ‘Tap Dance Kid’",
-      "publishDate": "2022-02-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tap-dance-kid-1983"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {

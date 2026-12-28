@@ -1,7 +1,7 @@
 {
   "outletId": "thestage",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:55:39.858Z",
+  "generatedAt": "2026-12-28T22:14:35.481Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -16,19 +16,19 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "out-of-window": 6,
+      "out-of-window": 3,
       "catalog-gap": 4,
       "not-review": 7,
       "held-other-market": 2,
-      "held-unmatched": 4,
-      "held": 55,
-      "gap": 1
+      "held-unmatched": 5,
+      "held": 56,
+      "gap": 2
     },
     "viaTitleVariant": {
       "held": 1
     },
-    "recall": 0.982,
-    "recallWithCatalog": 0.917
+    "recall": 0.966,
+    "recallWithCatalog": 0.903
   },
   "seasons": {
     "2026-27": {
@@ -47,16 +47,16 @@
     },
     "2023-24": {
       "held": 25,
-      "gap": 1,
+      "gap": 2,
       "not-review": 1,
-      "out-of-window": 1,
       "held-other-market": 1,
       "catalog-gap": 2,
       "held-unmatched": 3
     },
     "2022-23": {
-      "out-of-window": 4,
-      "held": 10,
+      "out-of-window": 2,
+      "held": 11,
+      "held-unmatched": 1,
       "catalog-gap": 1
     },
     "2021-22": {
@@ -64,17 +64,11 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 137,
+    "rowsInWindow": 138,
     "heldExcludedRows": 0,
-    "notEnumerated": 8,
+    "notEnumerated": 7,
     "noUrl": 0,
     "samples": [
-      {
-        "showId": "a-christmas-carol-off-broadway-2026",
-        "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-continues-review",
-        "publishDate": "2026-12-14",
-        "why": "not-enumerated"
-      },
       {
         "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
         "url": "https://www.thestage.co.uk/reviews/for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-review",
@@ -131,6 +125,20 @@
         "orlando-off-broadway-2026"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.thestage.co.uk/reviews/hells-kitchen-review-at-public-theater-new-york-by-alicia-keys-and-kristoffer-diaz",
+      "headline": "hells kitchen review at public theater new york by alicia keys and kristoffer diaz",
+      "publishDate": "2023-11-21",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
     }
   ],
   "heldAltUrl": [],
@@ -193,6 +201,31 @@
       "outOfWindow": [
         "the-comeuppance-off-broadway-2026"
       ]
+    },
+    {
+      "url": "https://www.thestage.co.uk/reviews/hamlet-review-at-park-avenue-armory-new-york-robert-icke-alex-lawther",
+      "headline": "hamlet review at park avenue armory new york robert icke alex lawther",
+      "publishDate": "2022-12-06",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "hamlet-off-broadway-2022"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
+      ]
     }
   ],
   "ambiguous": [],
@@ -253,18 +286,6 @@
       ]
     },
     {
-      "url": "https://www.thestage.co.uk/reviews/hells-kitchen-review-at-public-theater-new-york-by-alicia-keys-and-kristoffer-diaz",
-      "headline": "hells kitchen review at public theater new york by alicia keys and kristoffer diaz",
-      "publishDate": "2023-11-21",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
       "url": "https://www.thestage.co.uk/reviews/three-tall-women-review-at-golden-theatre-new-york-spellbinding-performances",
       "headline": "three tall women review at golden theatre new york spellbinding performances",
       "publishDate": "2023-06-15",
@@ -274,39 +295,6 @@
       "matched": [],
       "outOfWindow": [
         "three-tall-women-2018"
-      ]
-    },
-    {
-      "url": "https://www.thestage.co.uk/reviews/the-sign-in-sidney-brusteins-window-review-bam-harvey-theater-new-york-oscar-isaac-rachel-brosnahan-anne-kauffman-lorraine-hansberry",
-      "headline": "the sign in sidney brusteins window review bam harvey theater new york oscar isaac rachel brosnahan anne kauffman lorraine hansberry",
-      "publishDate": "2023-03-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "harvey-2012",
-        "the-sign-in-sidney-brusteins-window-1972"
-      ]
-    },
-    {
-      "url": "https://www.thestage.co.uk/reviews/hamlet-review-at-park-avenue-armory-new-york-robert-icke-alex-lawther",
-      "headline": "hamlet review at park avenue armory new york robert icke alex lawther",
-      "publishDate": "2022-12-06",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {

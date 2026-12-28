@@ -1,7 +1,7 @@
 {
   "outletId": "broadwaynews",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:49:52.801Z",
+  "generatedAt": "2026-12-28T22:08:45.787Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -21,19 +21,19 @@
     "counts": {
       "not-review": 42,
       "out-of-window": 1,
-      "held": 61,
+      "held": 72,
       "held-alt-url": 52,
-      "gap": 12,
-      "catalog-gap": 5,
-      "held-unmatched": 4
+      "gap": 1,
+      "held-unmatched": 5,
+      "catalog-gap": 4
     },
     "viaTitleVariant": {
-      "gap": 3,
-      "held": 2,
+      "gap": 1,
+      "held": 4,
       "held-alt-url": 3
     },
-    "recall": 0.904,
-    "recallWithCatalog": 0.869
+    "recall": 0.992,
+    "recallWithCatalog": 0.961
   },
   "seasons": {
     "2026-27": {
@@ -44,9 +44,9 @@
       "not-review": 4
     },
     "2024-25": {
-      "held": 25,
-      "gap": 10,
-      "catalog-gap": 1,
+      "held": 34,
+      "gap": 1,
+      "held-unmatched": 1,
       "not-review": 3,
       "held-alt-url": 1
     },
@@ -64,9 +64,8 @@
     },
     "2023-24": {
       "not-review": 11,
-      "held": 28,
-      "held-unmatched": 3,
-      "gap": 2
+      "held": 30,
+      "held-unmatched": 3
     },
     "2020-21": {
       "held-alt-url": 1,
@@ -74,7 +73,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 232,
+    "rowsInWindow": 247,
     "heldExcludedRows": 0,
     "notEnumerated": 75,
     "noUrl": 2,
@@ -323,19 +322,6 @@
   },
   "gaps": [
     {
-      "url": "https://www.broadwaynews.com/the-broadway-review-dead-outlaw-makes-beautiful-music-in-the-dark/",
-      "headline": "The Broadway Review: ‘Dead Outlaw’ makes beautiful music in the dark",
-      "publishDate": "2025-04-28",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "dead-outlaw-2025"
-      ],
-      "outOfWindow": [
-        "dead-outlaw-off-broadway-2024"
-      ]
-    },
-    {
       "url": "https://www.broadwaynews.com/the-broadway-review-just-in-time-is-safe-swoonful-concert-style-theater/",
       "headline": "The Broadway Review: ‘Just in Time’ is safe, swoonful concert-style theater",
       "publishDate": "2025-04-28",
@@ -343,122 +329,6 @@
       "held": [],
       "matched": [
         "just-in-time-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-in-floyd-collins-a-truth-stranger-and-scarier-than-fiction/",
-      "headline": "The Broadway Review: In ‘Floyd Collins,’ a truth stranger and scarier than fiction",
-      "publishDate": "2025-04-22",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "floyd-collins-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-john-proctor-is-the-villain-humbles-a-canonical-hero/",
-      "headline": "The Broadway Review: ‘John Proctor Is the Villain’ humbles a canonical hero",
-      "publishDate": "2025-04-15",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "john-proctor-is-the-villain-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-boop-the-musical-is-a-big-broadway-joy-bomb/",
-      "headline": "The Broadway Review: ‘Boop! The Musical’ is a big Broadway joy bomb",
-      "publishDate": "2025-04-08",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "boop-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-glengarry-glen-ross-wont-sell-first-timers-on-mamet/",
-      "headline": "The Broadway Review: ‘Glengarry Glen Ross’ won’t sell first-timers on Mamet",
-      "publishDate": "2025-04-01",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "glengarry-glen-ross-2025"
-      ],
-      "outOfWindow": [
-        "glengarry-glen-ross-2012",
-        "glengarry-glen-ross-2005",
-        "glengarry-glen-ross-1984"
-      ]
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-the-picture-of-dorian-gray-is-a-queer-requiem-for-oscar-wilde-2/",
-      "headline": "The Broadway Review: ‘The Picture of Dorian Gray’ is a queer requiem for Oscar Wilde",
-      "publishDate": "2025-03-28",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-picture-of-dorian-gray-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-buena-vista-social-club-brings-ebullient-trova-music-to-broadway-but-leaves-history-behind/",
-      "headline": "The Broadway Review: ‘Buena Vista Social Club’ brings ebullient trova music to Broadway but leaves history behind",
-      "publishDate": "2025-03-20",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "buena-vista-social-club-2025"
-      ],
-      "outOfWindow": [
-        "buena-vista-social-club-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-redwood-is-a-good-natured-but-mundane-musical/",
-      "headline": "The Broadway Review: ‘Redwood’ is a good-natured but mundane musical",
-      "publishDate": "2025-02-14",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "redwood-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-yellow-face-is-the-only-valid-reason-to-perform-race/",
-      "headline": "The Broadway Review: ‘Yellow Face’ is the only valid reason to perform race",
-      "publishDate": "2024-10-02",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "yellow-face-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-home-is-melodious-poetry-in-motion/",
-      "headline": "The Broadway Review:  ‘Home’ is melodious poetry in motion",
-      "publishDate": "2024-06-06",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "home-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-clearing-the-fog-from-melissa-etheridge-my-window/",
-      "headline": "The Broadway Review: Clearing the fog from ‘Melissa Etheridge: My Window’",
-      "publishDate": "2023-09-29",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "melissa-etheridge-my-window-2023"
       ],
       "outOfWindow": []
     }
@@ -1041,6 +911,17 @@
   "misfiles": [],
   "heldUnmatched": [
     {
+      "url": "https://www.broadwaynews.com/the-broadway-review-old-friends-offers-new-memories-for-lifelong-sondheim-fans-and-first-timers-alike/",
+      "headline": "The Broadway Review: ‘Old Friends’ offers new memories for lifelong Sondheim fans and first-timers alike",
+      "publishDate": "2025-04-09",
+      "via": null,
+      "held": [
+        "stephen-sondheims-old-friends-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.broadwaynews.com/the-broadway-review-anxiety-riddled-job-is-a-thriller-of-combatting-mindsets-and-morals/",
       "headline": "The Broadway Review: Anxiety-riddled ‘Job’ is a thriller of combatting mindsets and morals",
       "publishDate": "2024-07-31",
@@ -1090,15 +971,6 @@
   ],
   "ambiguous": [],
   "catalogGaps": [
-    {
-      "url": "https://www.broadwaynews.com/the-broadway-review-old-friends-offers-new-memories-for-lifelong-sondheim-fans-and-first-timers-alike/",
-      "headline": "The Broadway Review: ‘Old Friends’ offers new memories for lifelong Sondheim fans and first-timers alike",
-      "publishDate": "2025-04-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
     {
       "url": "https://www.broadwaynews.com/review-in-el-mago-pop-illusionist-antonio-diazs-multimedia-wonders-never-cease/",
       "headline": "Review: In “El Mago Pop” illusionist Antonio Díaz’s multimedia wonders never cease",

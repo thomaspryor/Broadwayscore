@@ -1,7 +1,7 @@
 {
   "outletId": "broadway-and-me",
   "market": "nyc",
-  "generatedAt": "2026-12-27T10:03:57.652Z",
+  "generatedAt": "2026-12-28T22:22:51.765Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -18,17 +18,17 @@
     "counts": {
       "not-review": 82,
       "gap": 2,
-      "held": 39,
+      "held": 41,
       "held-unmatched": 17,
-      "out-of-window": 13,
+      "out-of-window": 11,
       "catalog-gap": 3,
       "misfile": 1
     },
     "viaTitleVariant": {
       "held": 6
     },
-    "recall": 0.929,
-    "recallWithCatalog": 0.867
+    "recall": 0.932,
+    "recallWithCatalog": 0.872
   },
   "seasons": {
     "2026-27": {
@@ -52,15 +52,15 @@
     "2023-24": {
       "not-review": 12,
       "catalog-gap": 2,
-      "held": 7,
-      "out-of-window": 4,
+      "held": 8,
+      "out-of-window": 3,
       "held-unmatched": 3
     },
     "2022-23": {
-      "held": 9,
+      "held": 10,
       "not-review": 15,
       "held-unmatched": 6,
-      "out-of-window": 4
+      "out-of-window": 3
     },
     "2021-22": {
       "not-review": 19,
@@ -74,10 +74,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 122,
+    "rowsInWindow": 133,
     "heldExcludedRows": 0,
     "notEnumerated": 0,
-    "noUrl": 2,
+    "noUrl": 5,
     "samples": [
       {
         "showId": "a-strange-loop-2022",
@@ -86,9 +86,27 @@
         "why": "no-url"
       },
       {
+        "showId": "glengarry-glen-ross-2025",
+        "url": null,
+        "publishDate": "2025-04-05",
+        "why": "no-url"
+      },
+      {
         "showId": "mr-saturday-night-2022",
         "url": null,
         "publishDate": "2022-04-30",
+        "why": "no-url"
+      },
+      {
+        "showId": "othello-2025",
+        "url": null,
+        "publishDate": "2025-04-05",
+        "why": "no-url"
+      },
+      {
+        "showId": "the-picture-of-dorian-gray-2025",
+        "url": null,
+        "publishDate": "2025-04-05",
         "why": "no-url"
       }
     ]
@@ -422,21 +440,6 @@
       ]
     },
     {
-      "url": "https://broadwayandme.blogspot.com/2024/06/in-concert-with-titanic-and-follies.html",
-      "headline": "in concert with titanic and follies",
-      "publishDate": "2024-06-22",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "follies-2011",
-        "titanic-1997",
-        "follies-1971",
-        "follies-2001"
-      ]
-    },
-    {
       "url": "https://broadwayandme.blogspot.com/2024/06/following-paper-trail-to-this-years.html",
       "headline": "following paper trail to this years",
       "publishDate": "2024-06-10",
@@ -471,19 +474,6 @@
       "matched": [],
       "outOfWindow": [
         "class-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://broadwayandme.blogspot.com/2023/03/the-sign-in-sidney-brusteins-window-is.html",
-      "headline": "the sign in sidney brusteins window is",
-      "publishDate": "2023-03-04",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972"
       ]
     },
     {

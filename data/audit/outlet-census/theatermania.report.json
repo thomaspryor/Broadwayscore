@@ -1,7 +1,7 @@
 {
   "outletId": "theatermania",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:33:23.363Z",
+  "generatedAt": "2026-12-28T21:49:44.610Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,24 +16,24 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 160,
-      "held-other-market": 28,
-      "held": 575,
-      "catalog-gap": 282,
-      "out-of-window": 278,
-      "held-unmatched": 21,
-      "gap": 12,
-      "held-alt-url": 87
+      "not-review": 161,
+      "held-other-market": 31,
+      "held": 580,
+      "catalog-gap": 281,
+      "out-of-window": 257,
+      "held-unmatched": 22,
+      "gap": 21,
+      "held-alt-url": 90
     },
     "viaTitleVariant": {
-      "held": 31,
-      "held-other-market": 1,
+      "held": 32,
+      "held-other-market": 2,
       "held-alt-url": 12,
       "not-review": 2,
-      "gap": 1
+      "gap": 2
     },
-    "recall": 0.982,
-    "recallWithCatalog": 0.692
+    "recall": 0.97,
+    "recallWithCatalog": 0.689
   },
   "seasons": {
     "2026-27": {
@@ -51,15 +51,15 @@
       "not-review": 15,
       "gap": 4,
       "catalog-gap": 36,
-      "held-other-market": 14,
-      "out-of-window": 31,
+      "held-other-market": 16,
+      "out-of-window": 29,
       "held-unmatched": 5
     },
     "2024-25": {
-      "out-of-window": 59,
+      "out-of-window": 58,
       "catalog-gap": 66,
       "gap": 4,
-      "held": 127,
+      "held": 128,
       "held-unmatched": 4,
       "not-review": 23,
       "held-other-market": 2,
@@ -67,29 +67,31 @@
     },
     "2023-24": {
       "not-review": 22,
-      "catalog-gap": 59,
-      "out-of-window": 55,
-      "held": 106,
-      "held-unmatched": 4,
-      "held-other-market": 2,
-      "gap": 3,
+      "catalog-gap": 58,
+      "out-of-window": 49,
+      "held": 109,
+      "gap": 5,
+      "held-unmatched": 5,
+      "held-other-market": 3,
       "held-alt-url": 2
     },
     "2022-23": {
-      "out-of-window": 63,
+      "gap": 5,
       "not-review": 40,
       "catalog-gap": 66,
-      "held": 48,
+      "out-of-window": 55,
+      "held": 49,
       "held-other-market": 1,
-      "held-alt-url": 40,
+      "held-alt-url": 42,
       "held-unmatched": 1
     },
     "2021-22": {
-      "not-review": 51,
-      "out-of-window": 64,
+      "not-review": 52,
+      "gap": 2,
       "held": 18,
+      "out-of-window": 60,
       "catalog-gap": 48,
-      "held-alt-url": 37
+      "held-alt-url": 38
     },
     "2020-21": {
       "held-alt-url": 2,
@@ -99,9 +101,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1101,
+    "rowsInWindow": 1143,
     "heldExcludedRows": 0,
-    "notEnumerated": 104,
+    "notEnumerated": 108,
     "noUrl": 1,
     "samples": [
       {
@@ -150,12 +152,6 @@
         "showId": "a-strange-loop-2022",
         "url": "https://www.theatermania.com/broadway/reviews/review-a-strange-loop-michael-r-jackson-broadway_93704.html",
         "publishDate": "2022-04-26",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-tale-of-two-cities-2008",
-        "url": "https://www.theatermania.com/news/a-tale-of-two-cities_15288/",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -343,6 +339,12 @@
         "url": "https://www.theatermania.com/broadway/reviews/review-flying-over-sunset_93118.html",
         "publishDate": "2021-12-13",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
+        "url": "https://www.theatermania.com/broadway/news/review-for-colored-girls-broadway-revival_93677.html",
+        "publishDate": "2022-04-20",
+        "why": "not-enumerated"
       }
     ]
   },
@@ -405,16 +407,19 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.theatermania.com/news/review-jeff-ross-take-a-banana-for-the-ride-on-broadway-when-life-gives-you-lemons-roast-them_1797652/",
-      "headline": "Review: Jeff Ross: Take a Banana for the Ride on Broadway—When Life Gives You Lemons, Roast Them",
-      "publishDate": "2025-08-18",
+      "url": "https://www.theatermania.com/news/review-twelfth-night-reopens-shakespeare-in-the-park_1798191/",
+      "headline": "Review: Twelfth Night Reopens Shakespeare in the Park",
+      "publishDate": "2025-08-21",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "jeff-ross-take-a-banana-for-the-ride-2025"
+        "twelfth-night-off-broadway-2025"
       ],
       "outOfWindow": [
-        "the-roast-1980"
+        "twelfth-night-2013",
+        "twelfth-night-1998",
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -444,7 +449,8 @@
         "a-streetcar-named-desire-1992",
         "a-streetcar-named-desire-1988",
         "a-streetcar-named-desire-1973",
-        "a-streetcar-named-desire-2005"
+        "a-streetcar-named-desire-2005",
+        "a-streetcar-named-desire-off-broadway-2016"
       ]
     },
     {
@@ -457,6 +463,19 @@
         "mcneal-2024"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-here-there-are-blueberries-depicts-nazis-at-play-in-auschwitz_1740241/",
+      "headline": "Review: Here There Are Blueberries Depicts Nazis at Play in Auschwitz",
+      "publishDate": "2024-05-13",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "here-there-are-blueberries-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
     },
     {
       "url": "https://www.theatermania.com/news/review-water-for-elephants-is-broadways-first-fully-integrated-circus-musical_1735237/",
@@ -485,15 +504,122 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-pass-the-psilocybin-and-come-over-to-melissa-etheridges-new-broadway-concert_1716032/",
-      "headline": "Review: Pass the Psilocybin and Come Over to Melissa Etheridge’s New Broadway Concert",
-      "publishDate": "2023-09-28",
+      "url": "https://www.theatermania.com/news/review-hells-kitchen-a-coming-of-age-musical-set-in-alicia-keyss-new-york_1721623/",
+      "headline": "Review: Hell’s Kitchen, a Coming-of-Age Musical Set in Alicia Keys’s New York",
+      "publishDate": "2023-11-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hells-kitchen-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-patrick-page-conjures-shakespeares-villains-in-his-solo-show-all-the-devils-are-here_1717986/",
+      "headline": "Review: Patrick Page Conjures Shakespeare’s Villains in His Solo Show All the Devils Are Here",
+      "publishDate": "2023-10-16",
       "via": "title-variant",
       "held": [],
       "matched": [
-        "melissa-etheridge-my-window-2023"
+        "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-the-tempest-makes-timid-landfall-as-the-delacortes-send-off-production_1713605/",
+      "headline": "Review: The Tempest Makes Timid Landfall as the Delacorte’s Send-Off Production",
+      "publishDate": "2023-08-31",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-tempest-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-tempest-1995"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-the-great-gatsby-is-a-trip-back-to-the-roaring-20s_1706563/",
+      "headline": "Review: The Great Gatsby Is a Trip Back to the Roaring ’20s",
+      "publishDate": "2023-06-26",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "the-great-gatsby-the-immersive-show-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-great-gatsby-2024"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-parker-posey-as-a-theater-diva-in-chekhov-update-the-seagull-woodstock-ny_94919/",
+      "headline": "Review: Parker Posey as a Theater Diva in Chekhov Update The Seagull/Woodstock, NY",
+      "publishDate": "2023-02-28",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-seagull-woodstock-ny-off-broadway-2023"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-oscar-isaac-and-rachel-brosnahan-in-lorraine-hansberrys-thrilling-sign-in-sidney-brusteins-window_94908/",
+      "headline": "Review: Oscar Isaac and Rachel Brosnahan in Lorraine Hansberry's Thrilling Sign in Sidney Brustein's Window",
+      "publishDate": "2023-02-27",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-sign-in-sidney-brusteins-window-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-sign-in-sidney-brusteins-window-2023",
+        "the-sign-in-sidney-brusteins-window-1972"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-a-raisin-in-the-sun-and-the-ghost-of-a-happy-ending_94472/",
+      "headline": "Review: A Raisin in the Sun and the Ghost of a Happy Ending",
+      "publishDate": "2022-10-25",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-raisin-in-the-sun-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "a-raisin-in-the-sun-2014",
+        "ghost-the-musical-2012",
+        "a-raisin-in-the-sun-2004"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-as-you-like-it-finds-healing-properties-in-art-and-arden_94224/",
+      "headline": "Review: As You Like It Finds Healing Properties in Art and Arden",
+      "publishDate": "2022-08-30",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "as-you-like-it-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "as-you-like-it-1974",
+        "as-you-like-it-1986",
+        "as-you-like-it-off-broadway-2012"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-the-tap-dance-kid-taps-its-way-back-to-new-york-in-encores-revival_93321/",
+      "headline": "Review: The Tap Dance Kid Taps Its Way Back to New York in Encores! Revival",
+      "publishDate": "2022-02-03",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-tap-dance-kid-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "the-tap-dance-kid-1983"
+      ]
     }
   ],
   "heldAltUrl": [
@@ -872,6 +998,17 @@
       ]
     },
     {
+      "url": "https://www.theatermania.com/news/review-emotion-is-kept-at-a-sensible-distance-in-joan-didions-the-year-of-magical-thinking_94508/",
+      "headline": "Review: Emotion Is Kept at a Sensible Distance in Joan Didion's The Year of Magical Thinking",
+      "publishDate": "2022-11-02",
+      "matched": [
+        "the-year-of-magical-thinking-off-broadway-2022"
+      ],
+      "heldUrls": [
+        "https://www.theatermania.com/off-broadway/reviews/the-year-of-magical-thinking-keen-chalfant_94508.html"
+      ]
+    },
+    {
       "url": "https://www.theatermania.com/news/review-jim-parsons-stars-in-a-charming-revival-of-a-man-of-no-importance_94490/",
       "headline": "Review: Jim Parsons Stars in a Charming Revival of A Man of No Importance",
       "publishDate": "2022-10-30",
@@ -1015,6 +1152,17 @@
       ]
     },
     {
+      "url": "https://www.theatermania.com/news/review-elmo-cookie-monster-grover-and-more-star-in-sweet-shabby-sesame-street-musical_94313/",
+      "headline": "Review: Elmo, Cookie Monster, Grover, and More Star in Sweet, Shabby Sesame Street Musical",
+      "publishDate": "2022-09-19",
+      "matched": [
+        "sesame-street-the-musical-off-broadway-2022"
+      ],
+      "heldUrls": [
+        "https://www.theatermania.com/off-broadway/reviews/review-sesame-street-the-musical_94313.html"
+      ]
+    },
+    {
       "url": "https://www.theatermania.com/news/review-david-strathairn-recreates-a-famous-testimonial-in-remember-this-the-lesson-of-jan-karski_94298/",
       "headline": "Review: David Strathairn Recreates a Famous Testimonial in Remember This: The Lesson of Jan Karski",
       "publishDate": "2022-09-15",
@@ -1133,28 +1281,6 @@
       ],
       "heldUrls": [
         "https://www.theatermania.com/broadway/news/review-potus-broadway_93706.html"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-a-strange-loop-champions-the-individual-in-a-culture-obsessed-with-group-identity_93704/",
-      "headline": "Review: A Strange Loop Champions the Individual in a Culture Obsessed With Group Identity",
-      "publishDate": "2022-04-26",
-      "matched": [
-        "a-strange-loop-2022"
-      ],
-      "heldUrls": [
-        "https://www.theatermania.com/broadway/reviews/review-a-strange-loop-michael-r-jackson-broadway_93704.html"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-a-new-jersey-family-survives-an-ice-age-and-more-in-the-skin-of-our-teeth_93694/",
-      "headline": "Review: A New Jersey Family Survives an Ice Age and More in The Skin of Our Teeth",
-      "publishDate": "2022-04-25",
-      "matched": [
-        "the-skin-of-our-teeth-2022"
-      ],
-      "heldUrls": [
-        "https://www.theatermania.com/broadway/reviews/the-skin-of-our-teeth_93694.html"
       ]
     }
   ],
@@ -1400,6 +1526,20 @@
       "matched": [],
       "outOfWindow": [
         "amid-falling-walls-tsvishn-falndike-vent-off-broadway-2023"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-job-is-a-millennial-vs-boomer-death-match-in-the-form-of-a-therapy-session_1715120/",
+      "headline": "Review: Job Is a Millennial Vs. Boomer Death Match in the Form of a Therapy Session",
+      "publishDate": "2023-09-18",
+      "via": null,
+      "held": [
+        "job-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "job-2024",
+        "match-2004"
       ]
     },
     {
@@ -2787,15 +2927,6 @@
     {
       "url": "https://www.theatermania.com/news/review-salesman-%e4%b9%8b%e6%ad%bb-tells-the-story-of-arthur-miller-in-china_1717817/",
       "headline": "Review: Salesman 之死 Tells the Story of Arthur Miller in China",
-      "publishDate": "2023-10-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-patrick-page-conjures-shakespeares-villains-in-his-solo-show-all-the-devils-are-here_1717986/",
-      "headline": "Review: Patrick Page Conjures Shakespeare’s Villains in His Solo Show All the Devils Are Here",
       "publishDate": "2023-10-16",
       "via": null,
       "held": [],
@@ -4248,17 +4379,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-paddington-the-musical-marmalade-and-musical-heaven_1813757/",
-      "headline": "Review: Paddington the Musical: Marmalade and Musical Heaven",
-      "publishDate": "2025-12-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "paddington-the-musical-2026"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-theres-blood-sweat-and-tears-in-the-fabric-in-caroline-guiela-nguyens-lacrima_1809595/",
       "headline": "Review: There’s Blood, Sweat, and Tears in the Fabric in Caroline Guiela Nguyen’s Lacrima",
       "publishDate": "2025-10-28",
@@ -4305,7 +4425,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "slam-frank-off-broadway-2026"
+        "slam-frank-off-broadway-2026",
+        "hamilton-off-broadway-2015"
       ]
     },
     {
@@ -4317,18 +4438,6 @@
       "matched": [],
       "outOfWindow": [
         "are-the-bennet-girls-ok-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-arena-stages-reinvented-damn-yankees-is-a-grand-slam_1804467/",
-      "headline": "Review: Arena Stage’s Reinvented Damn Yankees Is a Grand Slam",
-      "publishDate": "2025-09-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "damn-yankees-1994",
-        "damn-yankees-2027"
       ]
     },
     {
@@ -4364,21 +4473,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "pericles-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-twelfth-night-reopens-shakespeare-in-the-park_1798191/",
-      "headline": "Review: Twelfth Night Reopens Shakespeare in the Park",
-      "publishDate": "2025-08-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "pericles-off-broadway-2024",
+        "pericles-off-broadway-2016"
       ]
     },
     {
@@ -4501,7 +4597,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -4514,7 +4614,9 @@
       "outOfWindow": [
         "much-ado-about-nothing-1984",
         "much-ado-about-nothing-1972",
-        "much-ado-about-nothing-2026"
+        "much-ado-about-nothing-2026",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {
@@ -4743,7 +4845,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "cymbeline-2007"
+        "cymbeline-2007",
+        "cymbeline-off-broadway-2015"
       ]
     },
     {
@@ -4843,7 +4946,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -5007,7 +5111,8 @@
         "medea-1994",
         "medea-1973",
         "medea-1982",
-        "medea-off-broadway-2026"
+        "medea-off-broadway-2026",
+        "medea-off-broadway-2020"
       ]
     },
     {
@@ -5169,7 +5274,8 @@
         "a-midsummer-nights-dream-1996",
         "a-midsummer-nights-dream-1971",
         "a-midsummer-nights-dream-off-broadway-2025",
-        "a-midsummer-nights-dream-off-broadway-2017"
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
       ]
     },
     {
@@ -5209,17 +5315,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-titanic-gets-a-first-class-concert-revival-with-a-30-piece-orchestra-at-encores_1742759/",
-      "headline": "Review: Titanic Gets a First-Class Concert Revival With a 30-Piece Orchestra at Encores!",
-      "publishDate": "2024-06-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-bye-bye-birdie-flies-into-kennedy-center-with-plenty-of-fun_1742606/",
       "headline": "Review: Bye Bye Birdie Flies Into Kennedy Center With Plenty of Fun",
       "publishDate": "2024-06-10",
@@ -5240,7 +5335,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "jellys-last-jam-1992"
+        "jellys-last-jam-1992",
+        "jellys-last-jam-off-broadway-2024"
       ]
     },
     {
@@ -5263,17 +5359,6 @@
       "matched": [],
       "outOfWindow": [
         "the-island-1974"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-here-there-are-blueberries-depicts-nazis-at-play-in-auschwitz_1740241/",
-      "headline": "Review: Here There Are Blueberries Depicts Nazis at Play in Auschwitz",
-      "publishDate": "2024-05-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
       ]
     },
     {
@@ -5348,17 +5433,6 @@
         "a-view-from-the-bridge-2010",
         "a-view-from-the-bridge-1983",
         "a-view-from-the-bridge-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-jellys-last-jam-not-only-blows-the-roof-off-city-center-it-obliterates-it_1731046/",
-      "headline": "Review: Jelly’s Last Jam Not Only Blows the Roof Off City Center, It Obliterates It",
-      "publishDate": "2024-02-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
       ]
     },
     {
@@ -5449,7 +5523,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "titanic-1997"
+        "titanic-1997",
+        "titanic-off-broadway-2024"
       ]
     },
     {
@@ -5580,17 +5655,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-hells-kitchen-a-coming-of-age-musical-set-in-alicia-keyss-new-york_1721623/",
-      "headline": "Review: Hell’s Kitchen, a Coming-of-Age Musical Set in Alicia Keys’s New York",
-      "publishDate": "2023-11-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-pal-joey-becomes-a-rodgers-and-hart-jukebox-musical-at-new-york-city-center_1720064/",
       "headline": "Review: Pal Joey Becomes a Rodgers and Hart Jukebox Musical at New York City Center",
       "publishDate": "2023-11-02",
@@ -5615,17 +5679,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/",
-      "headline": "Review: The Great Gatsby Reflects the Excesses of the Roaring Twenties in All the Wrong Ways",
-      "publishDate": "2023-10-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-video-thrills-and-musical-stars-in-killer-revival-of-sunset-boulevard_1718372/",
       "headline": "Review: Video Thrills and Musical Stars in Killer Revival of Sunset Boulevard",
       "publishDate": "2023-10-25",
@@ -5646,7 +5699,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "titanic-1997"
+        "titanic-1997",
+        "titanic-off-broadway-2024"
       ]
     },
     {
@@ -5674,18 +5728,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-job-is-a-millennial-vs-boomer-death-match-in-the-form-of-a-therapy-session_1715120/",
-      "headline": "Review: Job Is a Millennial Vs. Boomer Death Match in the Form of a Therapy Session",
-      "publishDate": "2023-09-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "job-2024",
-        "match-2004"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-a-heart-affirming-every-brilliant-thing-with-daniel-k-isaac_1715065/",
       "headline": "Review: A Heart-Affirming Every Brilliant Thing With Daniel K. Isaac",
       "publishDate": "2023-09-18",
@@ -5706,17 +5748,6 @@
       "outOfWindow": [
         "cabaret-2014",
         "cabaret-1987"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-the-tempest-makes-timid-landfall-as-the-delacortes-send-off-production_1713605/",
-      "headline": "Review: The Tempest Makes Timid Landfall as the Delacorte’s Send-Off Production",
-      "publishDate": "2023-08-31",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tempest-1995"
       ]
     },
     {
@@ -5763,7 +5794,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "fun-home-2015"
+        "fun-home-2015",
+        "fun-home-off-broadway-2013"
       ]
     },
     {
@@ -5778,25 +5810,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-a-hamlet-brought-into-the-present-in-theory-at-least_1707027/",
-      "headline": "Review: A Hamlet Brought Into the Present…in Theory, at Least",
-      "publishDate": "2023-06-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-present-2017",
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-jonathan-larsons-genius-comes-to-life-in-new-production-of-tick-tickboom_1707067/",
       "headline": "Review: Jonathan Larson’s Genius Comes to Life in New Production of Tick, Tick…BOOM!",
       "publishDate": "2023-06-28",
@@ -5805,17 +5818,6 @@
       "matched": [],
       "outOfWindow": [
         "tick-tick-boom-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-the-great-gatsby-is-a-trip-back-to-the-roaring-20s_1706563/",
-      "headline": "Review: The Great Gatsby Is a Trip Back to the Roaring ’20s",
-      "publishDate": "2023-06-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
       ]
     },
     {
@@ -5985,7 +5987,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "pericles-off-broadway-2024"
+        "pericles-off-broadway-2024",
+        "pericles-off-broadway-2016"
       ]
     },
     {
@@ -6022,18 +6025,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-parker-posey-as-a-theater-diva-in-chekhov-update-the-seagull-woodstock-ny_94919/",
-      "headline": "Review: Parker Posey as a Theater Diva in Chekhov Update The Seagull/Woodstock, NY",
-      "publishDate": "2023-02-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-seagull-2008",
-        "the-seagull-1992"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-the-secret-garden-almost-blooms-in-a-new-revival_94918/",
       "headline": "Review: The Secret Garden Almost Blooms in a New Revival",
       "publishDate": "2023-02-28",
@@ -6056,18 +6047,6 @@
         "betrayal-2013",
         "betrayal-1980",
         "betrayal-2000"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-oscar-isaac-and-rachel-brosnahan-in-lorraine-hansberrys-thrilling-sign-in-sidney-brusteins-window_94908/",
-      "headline": "Review: Oscar Isaac and Rachel Brosnahan in Lorraine Hansberry's Thrilling Sign in Sidney Brustein's Window",
-      "publishDate": "2023-02-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-sign-in-sidney-brusteins-window-2023",
-        "the-sign-in-sidney-brusteins-window-1972"
       ]
     },
     {
@@ -6163,7 +6142,8 @@
         "a-streetcar-named-desire-1988",
         "a-streetcar-named-desire-1973",
         "a-streetcar-named-desire-2005",
-        "a-streetcar-named-desire-off-broadway-2025"
+        "a-streetcar-named-desire-off-broadway-2025",
+        "a-streetcar-named-desire-off-broadway-2016"
       ]
     },
     {
@@ -6226,17 +6206,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-emotion-is-kept-at-a-sensible-distance-in-joan-didions-the-year-of-magical-thinking_94508/",
-      "headline": "Review: Emotion Is Kept at a Sensible Distance in Joan Didion's The Year of Magical Thinking",
-      "publishDate": "2022-11-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-year-of-magical-thinking-2007"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-a-holy-hoot-tammy-faye-should-be-bringing-a-religious-rumble-to-broadway_94486/",
       "headline": "Review: A Holy Hoot – Tammy Faye Should Be Bringing a Religious Rumble to Broadway",
       "publishDate": "2022-10-28",
@@ -6256,19 +6225,6 @@
       "matched": [],
       "outOfWindow": [
         "straight-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-a-raisin-in-the-sun-and-the-ghost-of-a-happy-ending_94472/",
-      "headline": "Review: A Raisin in the Sun and the Ghost of a Happy Ending",
-      "publishDate": "2022-10-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "ghost-the-musical-2012",
-        "a-raisin-in-the-sun-2004"
       ]
     },
     {
@@ -6381,7 +6337,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -6428,7 +6385,8 @@
       "matched": [],
       "outOfWindow": [
         "jagged-little-pill-2019",
-        "the-effect-off-broadway-2024"
+        "the-effect-off-broadway-2024",
+        "the-effect-off-broadway-2016"
       ]
     },
     {
@@ -6443,29 +6401,6 @@
         "fiddler-on-the-roof-1990",
         "fiddler-on-the-roof-2004",
         "fiddler-on-the-roof-1976"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-elmo-cookie-monster-grover-and-more-star-in-sweet-shabby-sesame-street-musical_94313/",
-      "headline": "Review: Elmo, Cookie Monster, Grover, and More Star in Sweet, Shabby Sesame Street Musical",
-      "publishDate": "2022-09-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "sesame-street-the-musical-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-as-you-like-it-finds-healing-properties-in-art-and-arden_94224/",
-      "headline": "Review: As You Like It Finds Healing Properties in Art and Arden",
-      "publishDate": "2022-08-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "as-you-like-it-1974",
-        "as-you-like-it-1986"
       ]
     },
     {
@@ -6568,7 +6503,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -6580,24 +6516,6 @@
       "matched": [],
       "outOfWindow": [
         "richard-iii-2013"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-robert-ickes-hamlet-is-simultaneously-innovative-and-too-predictable_93987/",
-      "headline": "Review: Robert Icke's Hamlet Is Simultaneously Innovative and Too Predictable",
-      "publishDate": "2022-06-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
@@ -6727,7 +6645,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -6842,18 +6761,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-heather-christians-oratorio-for-living-things-and-the-joys-of-the-unknown_93579/",
-      "headline": "Review: Heather Christian's Oratorio for Living Things and the Joys of the Unknown",
-      "publishDate": "2022-03-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-unknown-off-broadway-2026",
-        "oratorio-for-living-things-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-holland-taylor-returns-to-her-now-legendary-role-as-a-former-texas-governor-in-ann_93575/",
       "headline": "Review: Holland Taylor Returns to Her Now Legendary Role as a Former Texas Governor in Ann",
       "publishDate": "2022-03-29",
@@ -6958,7 +6865,8 @@
       "outOfWindow": [
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -6970,17 +6878,6 @@
       "matched": [],
       "outOfWindow": [
         "class-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-the-tap-dance-kid-taps-its-way-back-to-new-york-in-encores-revival_93321/",
-      "headline": "Review: The Tap Dance Kid Taps Its Way Back to New York in Encores! Revival",
-      "publishDate": "2022-02-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tap-dance-kid-1983"
       ]
     },
     {

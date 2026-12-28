@@ -1,15 +1,15 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:47:05.825Z",
+  "generatedAt": "2026-12-28T22:06:19.722Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2229,
-    "inWindow": 2229,
+    "enumerated": 2230,
+    "inWindow": 2230,
     "undated": 0,
     "meta": null
   },
@@ -18,39 +18,39 @@
     "counts": {
       "not-review": 980,
       "held-other-market": 271,
-      "held": 143,
-      "gap": 22,
-      "out-of-window": 723,
-      "catalog-gap": 84,
+      "held": 147,
+      "out-of-window": 725,
+      "catalog-gap": 82,
+      "gap": 19,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
     "viaTitleVariant": {
+      "not-review": 76,
       "held-other-market": 71,
-      "not-review": 75,
       "held": 9
     },
-    "recall": 0.869,
-    "recallWithCatalog": 0.579
+    "recall": 0.888,
+    "recallWithCatalog": 0.598
   },
   "seasons": {
     "2026-27": {
-      "not-review": 87,
+      "not-review": 88,
       "held-other-market": 91,
-      "held": 41,
-      "gap": 3,
+      "held": 43,
       "out-of-window": 39,
       "catalog-gap": 4,
+      "gap": 1,
       "held-unmatched": 2
     },
     "2025-26": {
-      "not-review": 293,
+      "not-review": 292,
       "held-other-market": 127,
-      "held": 81,
-      "catalog-gap": 32,
+      "held": 83,
+      "catalog-gap": 31,
       "held-alt-url": 3,
-      "out-of-window": 177,
-      "gap": 4,
+      "out-of-window": 179,
+      "gap": 2,
       "held-unmatched": 1
     },
     "2024-25": {
@@ -65,9 +65,9 @@
       "not-review": 157,
       "out-of-window": 160,
       "held-other-market": 10,
-      "catalog-gap": 10,
+      "catalog-gap": 9,
       "held": 2,
-      "gap": 2
+      "gap": 3
     },
     "2022-23": {
       "out-of-window": 80,
@@ -89,7 +89,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 209,
+    "rowsInWindow": 215,
     "heldExcludedRows": 0,
     "notEnumerated": 36,
     "noUrl": 0,
@@ -314,28 +314,6 @@
   },
   "gaps": [
     {
-      "url": "https://stageandcinema.com/2026/12/17/christmas-eve-in-dikanka-theatre-now-review/",
-      "headline": "Off-Off-Broadway Review: CHRISTMAS EVE IN DIKANKA (Theatre Now New York / Theatre 154)",
-      "publishDate": "2026-12-17",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "christmas-eve-in-dikanka-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://stageandcinema.com/2026/11/16/here-there-are-blueberries-broadway-review/",
-      "headline": "Broadway Review: Tectonic Theater Project’s HERE THERE ARE BLUEBERRIES (Ethel Barrymore)",
-      "publishDate": "2026-11-16",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "here-there-are-blueberries-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://stageandcinema.com/2026/11/11/class-ear-out-playhouse-review/",
       "headline": "Off-Off-Broadway Review: CLASS (Ear Out Playhouse / Ear Inn)",
       "publishDate": "2026-11-11",
@@ -358,17 +336,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://stageandcinema.com/2026/06/08/blooming-in-dry-season-review-wp-theatre/",
-      "headline": "Off-Broadway Review: BLOOMING IN DRY SEASON (Woodie King Jr.’s New Federal Theatre & North Carolina Black Repertory Company / WP Theater)",
-      "publishDate": "2026-06-08",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "blooming-in-dry-season-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://stageandcinema.com/2026/04/10/the-pushover-review-chain-theatre/",
       "headline": "Off-Broadway Review: THE PUSHOVER (John Patrick Shanley World Premiere, Chain Theatre)",
       "publishDate": "2026-04-10",
@@ -376,17 +343,6 @@
       "held": [],
       "matched": [
         "the-pushover-by-john-patrick-shanley-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://stageandcinema.com/2025/11/15/little-bear-ridge-road-booth/",
-      "headline": "Broadway Review: LITTLE BEAR RIDGE ROAD (Booth)",
-      "publishDate": "2025-11-15",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "little-bear-ridge-road-2025"
       ],
       "outOfWindow": []
     },
@@ -505,6 +461,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://stageandcinema.com/2024/01/18/review-all-the-devils-are-here/",
+      "headline": "Off-Broadway Review: ALL THE DEVILS ARE HERE: HOW SHAKESPEARE INVENTED THE VILLAIN (Patrick Page at DR2)",
+      "publishDate": "2024-01-18",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://stageandcinema.com/2023/10/16/bway-review-merrily-we-roll-along/",
       "headline": "Broadway Review: MERRILY WE ROLL ALONG (Hudson Theater)",
       "publishDate": "2023-10-16",
@@ -515,7 +482,8 @@
       ],
       "outOfWindow": [
         "merrily-we-roll-along-1981",
-        "merrily-we-roll-along-off-broadway-2022"
+        "merrily-we-roll-along-off-broadway-2022",
+        "merrily-we-roll-along-off-broadway-2019"
       ]
     },
     {
@@ -830,15 +798,6 @@
       "url": "https://stageandcinema.com/2026/01/26/brownstone-open-fist-theatre-review/",
       "headline": "Theater Review: BROWNSTONE (Open Fist Theatre Company at Atwater Village)",
       "publishDate": "2026-01-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://stageandcinema.com/2026/01/17/all-the-devils-are-here-broadstage-patrick-page/",
-      "headline": "Theater Review: ALL THE DEVILS ARE HERE: HOW SHAKESPEARE INVENTED THE VILLAIN (Patrick Page at BroadStage)",
-      "publishDate": "2026-01-17",
       "via": null,
       "held": [],
       "matched": [],
@@ -1277,15 +1236,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://stageandcinema.com/2024/01/18/review-all-the-devils-are-here/",
-      "headline": "Off-Broadway Review: ALL THE DEVILS ARE HERE: HOW SHAKESPEARE INVENTED THE VILLAIN (Patrick Page at DR2)",
-      "publishDate": "2024-01-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://stageandcinema.com/2024/01/11/review-the-wiz-pre-broadway/",
       "headline": "Theater Review: THE WIZ (Pre-Broadway Tour)",
       "publishDate": "2024-01-11",
@@ -1543,7 +1493,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -1663,7 +1617,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -1756,7 +1711,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -1987,7 +1943,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -2091,7 +2048,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "hells-kitchen-2024"
+        "hells-kitchen-2024",
+        "hells-kitchen-off-broadway-2023"
       ]
     },
     {
@@ -2114,7 +2072,8 @@
       "matched": [],
       "outOfWindow": [
         "dracula-1977",
-        "dracula-the-musical-2004"
+        "dracula-the-musical-2004",
+        "dracula-off-broadway-2011"
       ]
     },
     {
@@ -2465,7 +2424,8 @@
         "les-liaisons-dangereuses-2016",
         "les-liaisons-dangereuses-2008",
         "the-tempest-1995",
-        "les-liaisons-dangereuses-1987"
+        "les-liaisons-dangereuses-1987",
+        "the-tempest-off-broadway-2023"
       ]
     },
     {
@@ -2553,6 +2513,17 @@
         "sunset-boulevard-2024",
         "sunset-boulevard-2017",
         "sunset-boulevard-1994"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2026/03/16/fairview-rogue-machine/",
+      "headline": "Theater Review: FAIRVIEW (Rogue Machine Theatre)",
+      "publishDate": "2026-03-16",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "fairview-off-broadway-2018"
       ]
     },
     {
@@ -2889,7 +2860,8 @@
         "a-streetcar-named-desire-1988",
         "a-streetcar-named-desire-1973",
         "a-streetcar-named-desire-2005",
-        "a-streetcar-named-desire-off-broadway-2025"
+        "a-streetcar-named-desire-off-broadway-2025",
+        "a-streetcar-named-desire-off-broadway-2016"
       ]
     },
     {
@@ -2919,7 +2891,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -2991,6 +2967,17 @@
       "outOfWindow": [
         "players-1978",
         "hms-pinafore-1976"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2026/01/17/all-the-devils-are-here-broadstage-patrick-page/",
+      "headline": "Theater Review: ALL THE DEVILS ARE HERE: HOW SHAKESPEARE INVENTED THE VILLAIN (Patrick Page at BroadStage)",
+      "publishDate": "2026-01-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023"
       ]
     },
     {
@@ -3127,7 +3114,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -3227,7 +3215,9 @@
       "outOfWindow": [
         "much-ado-about-nothing-1984",
         "much-ado-about-nothing-1972",
-        "much-ado-about-nothing-2026"
+        "much-ado-about-nothing-2026",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {
@@ -3251,7 +3241,8 @@
       "outOfWindow": [
         "heisenberg-2016",
         "skylight-2015",
-        "skylight-1996"
+        "skylight-1996",
+        "heisenberg-off-broadway-2015"
       ]
     },
     {
@@ -3262,7 +3253,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "fun-home-2015"
+        "fun-home-2015",
+        "fun-home-off-broadway-2013"
       ]
     },
     {
@@ -3527,7 +3519,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "cymbeline-2007"
+        "cymbeline-2007",
+        "cymbeline-off-broadway-2015"
       ]
     },
     {
@@ -3651,7 +3644,8 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024",
-        "macbeth-ethel-barrymore-2013"
+        "macbeth-ethel-barrymore-2013",
+        "macbeth-off-broadway-2012"
       ]
     },
     {
@@ -3709,7 +3703,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -3838,7 +3833,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "indecent-2017"
+        "indecent-2017",
+        "indecent-off-broadway-2016"
       ]
     },
     {
@@ -4179,7 +4175,8 @@
         "a-streetcar-named-desire-1988",
         "a-streetcar-named-desire-1973",
         "a-streetcar-named-desire-2005",
-        "a-streetcar-named-desire-off-broadway-2025"
+        "a-streetcar-named-desire-off-broadway-2025",
+        "a-streetcar-named-desire-off-broadway-2016"
       ]
     },
     {
@@ -4296,7 +4293,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "titanic-1997"
+        "titanic-1997",
+        "titanic-off-broadway-2024"
       ]
     },
     {
@@ -4376,7 +4374,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "twelfth-night-off-broadway-2027",
+        "twelfth-night-off-broadway-2025"
       ]
     },
     {
@@ -4782,7 +4781,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "here-there-are-blueberries-2026"
+        "here-there-are-blueberries-2026",
+        "here-there-are-blueberries-off-broadway-2024"
       ]
     },
     {
@@ -4807,7 +4807,8 @@
         "a-midsummer-nights-dream-1996",
         "a-midsummer-nights-dream-1971",
         "a-midsummer-nights-dream-off-broadway-2025",
-        "a-midsummer-nights-dream-off-broadway-2017"
+        "a-midsummer-nights-dream-off-broadway-2017",
+        "a-midsummer-nights-dream-off-broadway-2015"
       ]
     },
     {
@@ -4836,7 +4837,11 @@
         "hamlet-by-william-shakespeare-off-broadway-2026",
         "hamlet-off-broadway-2024",
         "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022",
+        "hamlet-off-broadway-2023"
       ]
     },
     {
@@ -4907,7 +4912,8 @@
         "into-the-woods-2022",
         "into-the-woods-2002",
         "into-the-woods-1997",
-        "into-the-woods-1987"
+        "into-the-woods-1987",
+        "into-the-woods-off-broadway-2012"
       ]
     },
     {
@@ -4932,30 +4938,6 @@
       "outOfWindow": [
         "cabaret-2014",
         "cabaret-1987"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/23/the-unraveling-ghost-road/",
-      "headline": "Theater Review: THE UNRAVELING (Ghost Road Theatre)",
-      "publishDate": "2025-03-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "ghost-the-musical-2012",
-        "the-unraveling-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/18/how-to-succeed-revolution-stage/",
-      "headline": "Theater Review: HOW TO SUCCEED IN BUSINESS WITHOUT REALLY TRYING (Revolution Stage Company in Palm Springs)",
-      "publishDate": "2025-03-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "how-to-succeed-in-business-without-really-trying-2011",
-        "how-to-succeed-in-business-without-really-trying-1995"
       ]
     }
   ],

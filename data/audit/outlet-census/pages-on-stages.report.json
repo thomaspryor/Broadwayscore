@@ -1,40 +1,40 @@
 {
   "outletId": "pages-on-stages",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:20:14.608Z",
+  "generatedAt": "2026-12-28T22:12:04.374Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 375,
-    "inWindow": 375,
+    "enumerated": 376,
+    "inWindow": 376,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "not-review": 79,
       "held": 156,
-      "gap": 11,
-      "not-review": 78,
-      "catalog-gap": 23,
-      "held-unmatched": 24,
-      "out-of-window": 35,
+      "gap": 16,
+      "catalog-gap": 22,
+      "held-unmatched": 25,
+      "out-of-window": 30,
       "held-alt-url": 48
     },
     "viaTitleVariant": {
       "held-alt-url": 1
     },
-    "recall": 0.949,
-    "recallWithCatalog": 0.857
+    "recall": 0.927,
+    "recallWithCatalog": 0.843
   },
   "seasons": {
     "2026-27": {
+      "not-review": 2,
       "held": 25,
       "gap": 3,
-      "not-review": 1,
       "catalog-gap": 1,
       "held-unmatched": 3,
       "out-of-window": 3
@@ -49,12 +49,12 @@
       "catalog-gap": 3
     },
     "2024-25": {
-      "out-of-window": 19,
-      "held-unmatched": 12,
+      "out-of-window": 18,
+      "held-unmatched": 13,
       "held": 53,
-      "catalog-gap": 7,
+      "gap": 4,
       "not-review": 43,
-      "gap": 3,
+      "catalog-gap": 6,
       "held-alt-url": 9
     },
     "2023-24": {
@@ -62,12 +62,12 @@
       "held-alt-url": 30,
       "catalog-gap": 12,
       "not-review": 14,
-      "gap": 2,
-      "out-of-window": 7,
+      "gap": 4,
+      "out-of-window": 5,
       "held-unmatched": 2
     },
     "2022-23": {
-      "out-of-window": 2,
+      "gap": 2,
       "not-review": 1,
       "held-alt-url": 6
     },
@@ -77,7 +77,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 238,
+    "rowsInWindow": 239,
     "heldExcludedRows": 0,
     "notEnumerated": 58,
     "noUrl": 0,
@@ -347,7 +347,9 @@
       ],
       "outOfWindow": [
         "much-ado-about-nothing-1984",
-        "much-ado-about-nothing-1972"
+        "much-ado-about-nothing-1972",
+        "much-ado-about-nothing-off-broadway-2014",
+        "much-ado-about-nothing-off-broadway-2019"
       ]
     },
     {
@@ -400,6 +402,23 @@
       "outOfWindow": []
     },
     {
+      "url": "https://pagesonstages.com/2025/08/24/twelfth-night/",
+      "headline": "Play On",
+      "publishDate": "2025-08-24",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "twelfth-night-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "twelfth-night-2013",
+        "play-on-1997",
+        "twelfth-night-1998",
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
+      ]
+    },
+    {
       "url": "https://pagesonstages.com/2025/02/08/300-paintings/",
       "headline": "I Can Do Anything Better than You",
       "publishDate": "2025-02-08",
@@ -424,7 +443,8 @@
         "medea-1994",
         "medea-1973",
         "medea-1982",
-        "medea-off-broadway-2026"
+        "medea-off-broadway-2026",
+        "medea-off-broadway-2020"
       ]
     },
     {
@@ -460,6 +480,69 @@
       ],
       "outOfWindow": [
         "hadestown-off-broadway-2016"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/06/08/here-there-are-blueberries/",
+      "headline": "Here There are Helferin",
+      "publishDate": "2024-06-08",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "here-there-are-blueberries-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/02/23/jellys-last-jam/",
+      "headline": "The Shelf Life of Jam",
+      "publishDate": "2024-02-23",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "jellys-last-jam-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "jellys-last-jam-1992"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2023/08/29/the-tempest-public-theater/",
+      "headline": "An Island Melting Pot of Tempestuous Ideology",
+      "publishDate": "2023-08-29",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-tempest-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "the-tempest-1995",
+        "the-island-1974"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2023/07/22/side-by-side-analysis-fat-hamlet/",
+      "headline": "SIDE BY SIDE ANALYSIS: Fat HamLET",
+      "publishDate": "2023-07-22",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "hamlet-off-broadway-2023"
+      ],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027",
+        "hamlet-off-broadway-2008",
+        "hamlet-off-broadway-2015",
+        "hamlet-off-broadway-2022"
       ]
     }
   ],
@@ -1117,6 +1200,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://pagesonstages.com/2025/08/18/jeff-ross-banana-ride/",
+      "headline": "Big Banana Energy",
+      "publishDate": "2025-08-18",
+      "via": null,
+      "held": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://pagesonstages.com/2025/06/15/sexual-misconduct-middle-classes/",
       "headline": "Implied Consent",
       "publishDate": "2025-06-15",
@@ -1303,15 +1397,6 @@
       "url": "https://pagesonstages.com/2025/10/03/and-then-we-were-no-more/",
       "headline": "Breath Taking",
       "publishDate": "2025-10-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://pagesonstages.com/2025/08/18/jeff-ross-banana-ride/",
-      "headline": "Big Banana Energy",
-      "publishDate": "2025-08-18",
       "via": null,
       "held": [],
       "matched": [],
@@ -1577,22 +1662,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "pericles-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2025/08/24/twelfth-night/",
-      "headline": "Play On",
-      "publishDate": "2025-08-24",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "play-on-1997",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "pericles-off-broadway-2024",
+        "pericles-off-broadway-2016"
       ]
     },
     {
@@ -1693,7 +1764,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "cymbeline-2007"
+        "cymbeline-2007",
+        "cymbeline-off-broadway-2015"
       ]
     },
     {
@@ -1752,7 +1824,8 @@
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
         "the-merchant-1977",
-        "the-merchant-of-venice-1973"
+        "the-merchant-of-venice-1973",
+        "the-merchant-of-venice-off-broadway-2010"
       ]
     },
     {
@@ -1789,17 +1862,6 @@
       ]
     },
     {
-      "url": "https://pagesonstages.com/2024/06/08/here-there-are-blueberries/",
-      "headline": "Here There are Helferin",
-      "publishDate": "2024-06-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
-    {
       "url": "https://pagesonstages.com/2024/04/26/cabaret-op-ed/",
       "headline": "Maybe Next Time: What Cabaret’s Critics Missed",
       "publishDate": "2024-04-26",
@@ -1809,17 +1871,6 @@
       "outOfWindow": [
         "cabaret-2014",
         "cabaret-1987"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2024/02/23/jellys-last-jam/",
-      "headline": "The Shelf Life of Jam",
-      "publishDate": "2024-02-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
       ]
     },
     {
@@ -1865,37 +1916,8 @@
       "matched": [],
       "outOfWindow": [
         "titanic-1997",
-        "don-quixote-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2023/08/29/the-tempest-public-theater/",
-      "headline": "An Island Melting Pot of Tempestuous Ideology",
-      "publishDate": "2023-08-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-tempest-1995",
-        "the-island-1974"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2023/07/22/side-by-side-analysis-fat-hamlet/",
-      "headline": "SIDE BY SIDE ANALYSIS: Fat HamLET",
-      "publishDate": "2023-07-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
+        "don-quixote-off-broadway-2026",
+        "titanic-off-broadway-2024"
       ]
     }
   ],

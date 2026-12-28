@@ -1,38 +1,41 @@
 {
   "outletId": "theater-life",
   "market": "nyc",
-  "generatedAt": "2026-12-27T09:41:32.503Z",
+  "generatedAt": "2026-12-28T21:58:47.199Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 782,
-    "inWindow": 782,
+    "enumerated": 783,
+    "inWindow": 783,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 460,
-      "gap": 8,
-      "not-review": 147,
-      "out-of-window": 58,
+      "held-alt-url": 43,
+      "held": 470,
+      "gap": 7,
+      "not-review": 146,
+      "out-of-window": 49,
       "held-unmatched": 13,
-      "held-alt-url": 41,
       "catalog-gap": 55
     },
     "viaTitleVariant": {
       "held": 25,
-      "held-alt-url": 4
+      "held-alt-url": 4,
+      "gap": 1,
+      "not-review": 1
     },
-    "recall": 0.984,
-    "recallWithCatalog": 0.888
+    "recall": 0.987,
+    "recallWithCatalog": 0.892
   },
   "seasons": {
     "2026-27": {
+      "held-alt-url": 1,
       "held": 34,
       "gap": 1,
       "not-review": 3,
@@ -50,35 +53,34 @@
     },
     "2024-25": {
       "catalog-gap": 8,
-      "gap": 2,
-      "out-of-window": 9,
-      "held": 92,
+      "held": 95,
       "held-unmatched": 2,
       "not-review": 34,
-      "held-alt-url": 12
+      "held-alt-url": 12,
+      "out-of-window": 8
     },
     "2023-24": {
-      "held": 91,
+      "held": 95,
       "held-unmatched": 6,
       "catalog-gap": 10,
-      "not-review": 29,
-      "out-of-window": 12,
-      "gap": 3,
+      "not-review": 28,
+      "out-of-window": 8,
+      "gap": 4,
       "held-alt-url": 7
     },
     "2022-23": {
-      "held": 80,
+      "held": 82,
       "catalog-gap": 13,
-      "out-of-window": 10,
+      "out-of-window": 8,
       "held-alt-url": 4,
       "not-review": 21
     },
     "2021-22": {
       "not-review": 29,
-      "out-of-window": 15,
+      "out-of-window": 13,
       "catalog-gap": 14,
-      "held": 57,
-      "held-alt-url": 6,
+      "held": 58,
+      "held-alt-url": 7,
       "held-unmatched": 3
     },
     "2020-21": {
@@ -89,10 +91,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 875,
+    "rowsInWindow": 902,
     "heldExcludedRows": 0,
     "notEnumerated": 6,
-    "noUrl": 1,
+    "noUrl": 2,
     "samples": [
       {
         "showId": "angry-alan-off-broadway-2025",
@@ -105,6 +107,12 @@
         "url": "https://theaterlife.com/chicken-biscuits/",
         "publishDate": "2021-10-14",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "hamlet-off-broadway-2022",
+        "url": null,
+        "publishDate": "2022-07-04",
+        "why": "no-url"
       },
       {
         "showId": "holiday-inn-the-new-irving-berlin-musical-2016",
@@ -175,37 +183,30 @@
       ]
     },
     {
-      "url": "https://theaterlife.com/jeff-ross-take-a-banana-for-the-ride/",
-      "headline": "Jeff Ross: Take a Banana for the Ride ****",
-      "publishDate": "2025-08-31",
+      "url": "https://theaterlife.com/here-there-are-blueberries-2/",
+      "headline": "Here There Are Blueberries ****",
+      "publishDate": "2024-05-24",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "jeff-ross-take-a-banana-for-the-ride-2025"
+        "here-there-are-blueberries-off-broadway-2024"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
     },
     {
-      "url": "https://theaterlife.com/jeff-ross-take-a-banana-for-a-ride/",
-      "headline": "Jeff Ross: Take A Banana For The Ride ****",
-      "publishDate": "2025-08-18",
+      "url": "https://theaterlife.com/here-there-are-blueberries/",
+      "headline": "Here There Are Blueberries ****",
+      "publishDate": "2024-05-18",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "jeff-ross-take-a-banana-for-the-ride-2025"
+        "here-there-are-blueberries-off-broadway-2024"
       ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterlife.com/hells-kitchen/",
-      "headline": "Hell’s Kitchen ****",
-      "publishDate": "2024-05-07",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "hells-kitchen-2024"
-      ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
     },
     {
       "url": "https://theaterlife.com/munich-meda-happy-family/",
@@ -221,22 +222,35 @@
         "medea-1994",
         "medea-1973",
         "medea-1982",
-        "medea-off-broadway-2026"
+        "medea-off-broadway-2026",
+        "medea-off-broadway-2020"
       ]
     },
     {
-      "url": "https://theaterlife.com/melissa-etheridge-my-window/",
-      "headline": "Melissa Etheridge: My Window ****",
-      "publishDate": "2023-10-08",
-      "via": "poller-matcher",
+      "url": "https://theaterlife.com/all-the-devils-are-here-2/",
+      "headline": "All the Devils Are Here *****",
+      "publishDate": "2023-12-04",
+      "via": "title-variant",
       "held": [],
       "matched": [
-        "melissa-etheridge-my-window-2023"
+        "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023"
       ],
       "outOfWindow": []
     }
   ],
   "heldAltUrl": [
+    {
+      "url": "https://theaterlife.com/inter-alia-2/",
+      "headline": "Inter Alia ****",
+      "publishDate": "2026-12-28",
+      "matched": [
+        "inter-alia-2026"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/inter-alia-1-2/",
+        "https://theaterlife.com/inter-alia/"
+      ]
+    },
     {
       "url": "https://theaterlife.com/shakespeare-in-the-parks-romeo-and-juliet/",
       "headline": "Shakespeare in the Park’s Romeo and Juliet ***",
@@ -626,6 +640,18 @@
       ]
     },
     {
+      "url": "https://theaterlife.com/hamlet-4/",
+      "headline": "Hamlet ***",
+      "publishDate": "2022-07-01",
+      "matched": [
+        "hamlet-off-broadway-2022"
+      ],
+      "heldUrls": [
+        "(no url)",
+        "https://theaterlife.com/hamlet-5/"
+      ]
+    },
+    {
       "url": "https://theaterlife.com/harmony-1-2-2/",
       "headline": "Harmony ****1/2",
       "publishDate": "2022-05-10",
@@ -688,8 +714,8 @@
         "long-days-journey-into-night-off-broadway-2022"
       ],
       "heldUrls": [
-        "https://theaterlife.com/long-days-journey-into-night-2/",
-        "(no url)"
+        "(no url)",
+        "https://theaterlife.com/long-days-journey-into-night-2/"
       ]
     },
     {
@@ -1411,7 +1437,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "cagney-off-broadway-2016"
+        "cagney-off-broadway-2016",
+        "cagney-off-broadway-2015"
       ]
     },
     {
@@ -1471,20 +1498,6 @@
         "tartuffe-1996",
         "tartuffe-1977",
         "tartuffe-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/twelfth-night-2/",
-      "headline": "Twelfth Night **",
-      "publishDate": "2025-08-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1556,7 +1569,8 @@
         "medea-1994",
         "medea-1973",
         "medea-1982",
-        "medea-off-broadway-2026"
+        "medea-off-broadway-2026",
+        "medea-off-broadway-2020"
       ]
     },
     {
@@ -1591,39 +1605,6 @@
       "outOfWindow": [
         "master-class-2011",
         "master-class-1995"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/titanic-1-2/",
-      "headline": "Titanic ****1/2",
-      "publishDate": "2024-06-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/here-there-are-blueberries-2/",
-      "headline": "Here There Are Blueberries ****",
-      "publishDate": "2024-05-24",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/here-there-are-blueberries/",
-      "headline": "Here There Are Blueberries ****",
-      "publishDate": "2024-05-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
       ]
     },
     {
@@ -1692,17 +1673,6 @@
       "outOfWindow": [
         "the-night-of-the-iguana-1988",
         "the-night-of-the-iguana-1976"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/hells-kitchen-1-2/",
-      "headline": "Hell’s Kitchen ***1/2",
-      "publishDate": "2023-11-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
       ]
     },
     {
@@ -1814,30 +1784,6 @@
       ]
     },
     {
-      "url": "https://theaterlife.com/a-raisin-in-the-sun-1-2/",
-      "headline": "A Raisin In The Sun ****1/2",
-      "publishDate": "2022-10-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/a-raisin-in-the-sun-2/",
-      "headline": "A Raisin In The Sun ***",
-      "publishDate": "2022-10-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-raisin-in-the-sun-2014",
-        "a-raisin-in-the-sun-2004"
-      ]
-    },
-    {
       "url": "https://theaterlife.com/ragtime-2/",
       "headline": "Ragtime *****",
       "publishDate": "2022-08-24",
@@ -1875,42 +1821,6 @@
       "matched": [],
       "outOfWindow": [
         "richard-iii-2013"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/hamlet-5/",
-      "headline": "Hamlet ****",
-      "publishDate": "2022-07-04",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://theaterlife.com/hamlet-4/",
-      "headline": "Hamlet ***",
-      "publishDate": "2022-07-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
       ]
     },
     {
