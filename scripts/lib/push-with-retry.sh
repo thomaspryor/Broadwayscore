@@ -195,6 +195,16 @@ PUSH_OP_MIN_TIMEOUT_SEC=${PUSH_OP_MIN_TIMEOUT_SEC:-20}
 # "05" is 5 (base 10), not the default.
 case "$PUSH_OP_MIN_TIMEOUT_SEC" in ''|*[!0-9]*) PUSH_OP_MIN_TIMEOUT_SEC=20 ;; *) PUSH_OP_MIN_TIMEOUT_SEC=$((10#$PUSH_OP_MIN_TIMEOUT_SEC)) ;; esac
 [ "$PUSH_OP_MIN_TIMEOUT_SEC" -eq 0 ] && PUSH_OP_MIN_TIMEOUT_SEC=20
+# BRO-9632: ~40 steps lower GIT_NET_TIMEOUT_SEC to 30 so a stalled connection
+# does not burn 90s. But the FIRST shallow fetch of a long job legitimately takes
+# 25-55s, so with a 30s cap every attempt was killed at the same point and none
+# could succeed (Scrape New Aggregators run 52154460252: 7 of 7 fetches rc=124;
+# the next step fetched the same range in 53s under the default cap). After one
+# fetch timeout, later FETCHES in this run get this cap instead. Only ever
+# raises, pushes keep the caller's cap, and the deadline clamp still applies.
+PUSH_FETCH_TIMEOUT_ESCALATED_SEC=${PUSH_FETCH_TIMEOUT_ESCALATED_SEC:-90}
+case "$PUSH_FETCH_TIMEOUT_ESCALATED_SEC" in ''|*[!0-9]*) PUSH_FETCH_TIMEOUT_ESCALATED_SEC=90 ;; *) PUSH_FETCH_TIMEOUT_ESCALATED_SEC=$((10#$PUSH_FETCH_TIMEOUT_ESCALATED_SEC)) ;; esac
+_FETCH_TIMEOUT_SEC="$GIT_NET_TIMEOUT_SEC"
 _PWR_IN_LOOP=0
 # The cap the most recent fetch/push actually ran under, for log lines (a
 # clamped op dies at its own cap, not GIT_NET_TIMEOUT_SEC — printing the wrong
@@ -229,17 +239,18 @@ _timeout() {  # _timeout <secs> <cmd...> — fail-open (run directly) if no bina
 # Sets _LAST_NET_TIMEOUT (no subshell, so the value is visible to the log lines
 # afterwards). Any oddity (non-numeric GIT_NET_TIMEOUT_SEC/PUSH_DEADLINE_SEC)
 # falls back to GIT_NET_TIMEOUT_SEC unchanged.
-_set_net_op_timeout() {
-  _LAST_NET_TIMEOUT="$GIT_NET_TIMEOUT_SEC"
+_set_net_op_timeout() {  # _set_net_op_timeout [cap], default GIT_NET_TIMEOUT_SEC
+  local cap="${1:-$GIT_NET_TIMEOUT_SEC}"
+  _LAST_NET_TIMEOUT="$cap"
   [ "$_PWR_IN_LOOP" = "1" ] || return 0
-  case "$GIT_NET_TIMEOUT_SEC$PUSH_DEADLINE_SEC" in ''|*[!0-9]*) return 0 ;; esac
+  case "$cap$PUSH_DEADLINE_SEC" in ''|*[!0-9]*) return 0 ;; esac
   local left=$(( PUSH_DEADLINE_SEC - SECONDS ))
   [ "$left" -lt "$PUSH_OP_MIN_TIMEOUT_SEC" ] && left="$PUSH_OP_MIN_TIMEOUT_SEC"
-  [ "$left" -lt "$GIT_NET_TIMEOUT_SEC" ] && _LAST_NET_TIMEOUT="$left"
+  [ "$left" -lt "$cap" ] && _LAST_NET_TIMEOUT="$left"
   return 0
 }
 git_fetch() {
-  _set_net_op_timeout  # BRO-2800: kept above the waiver comment, which must stay adjacent to the fetch
+  _set_net_op_timeout "$_FETCH_TIMEOUT_SEC"  # BRO-2800: kept above the waiver comment, which must stay adjacent to the fetch
   # unbounded-fetch-ok: this is the transport WRAPPER, not a call site. Every
   # invocation passes its own depth bound through "$@" (FETCH_DEPTH_ARGS below,
   # computed by scripts/lib/shallow-fetch-args.js whenever the checkout is
@@ -897,7 +908,7 @@ record_push_failure() {
   # commit-dropped-post-push mid-loop (a later attempt may still land), so
   # neither carries an unpushed-file list; the EXIT trap computes it if the
   # run really ends nonzero.
-  case "$reason" in autostash-conflict|commit-dropped-post-push) ;; *) compute_unpushed_files ;; esac
+  case "$reason" in autostash-conflict|commit-dropped-post-push*) ;; *) compute_unpushed_files ;; esac
   local ts remote workflow
   ts=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)
   remote=$(git remote get-url origin 2>/dev/null | sed -E 's#.*[/:]##; s#\.git$##' || echo unknown)
@@ -2650,9 +2661,19 @@ for i in $(seq 1 "$MAX_RETRIES"); do
     echo "  fetch(explicit-refspec) OK in $((SECONDS - fetch_start))s"
   else
     explicit_fetch_rc=$?
+    [ "$explicit_fetch_rc" -eq 137 ] && explicit_fetch_rc=124  # `timeout -k` had to SIGKILL: still a timeout
     echo "  fetch(explicit-refspec) FAILED in $((SECONDS - fetch_start))s (rc=$explicit_fetch_rc)"
     if [ "$explicit_fetch_rc" -eq 124 ]; then
       echo "  Skipping bare-form fallback fetch: explicit form timed out (rc=124) — retrying the identical fetch under the same slow network condition would likely also burn the full ${_LAST_NET_TIMEOUT}s for nothing (task #464). Backing off to next retry attempt instead."
+      case "$_FETCH_TIMEOUT_SEC" in
+        ''|*[!0-9]*) ;;
+        *)
+          if [ "$_FETCH_TIMEOUT_SEC" -lt "$PUSH_FETCH_TIMEOUT_ESCALATED_SEC" ]; then
+            echo "  fetch cap raised ${_FETCH_TIMEOUT_SEC}s -> ${PUSH_FETCH_TIMEOUT_ESCALATED_SEC}s for the remaining attempts (BRO-9632)"
+            _FETCH_TIMEOUT_SEC="$PUSH_FETCH_TIMEOUT_ESCALATED_SEC"
+          fi
+          ;;
+      esac
     else
       # The explicit form failed FAST (not a timeout). When we passed a shallow
       # bound, the BOUND may be exactly what the remote rejected — e.g. git

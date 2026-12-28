@@ -1972,7 +1972,7 @@ function extractListingUrls(html, domain, { altHeadline = false } = {}) {
 // newest matching item is old while reviews.json still shows the outlet alive.
 const OUTLET_FEED_HEALTH_REL = 'data/audit/outlet-feed-health.json';
 const FEED_STALE_DAYS = 45;
-const OUTLET_ALIVE_DAYS = 30;
+const { OUTLET_ALIVE_DAYS } = require('./outlet-feed-health-lists');
 
 /** Newest `publishDate` (YYYY-MM-DD string) among items, or null when none is dated. */
 function newestItemDate(items) {

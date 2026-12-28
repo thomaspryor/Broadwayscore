@@ -81,6 +81,7 @@ const { mergeDailyTotalsFile, serializeDailyTotals } = require('./daily-totals-c
 const {
   mergeRecoverRatingsState, mergeVerifyAllScoredState, mergeScorePublicSince, mergePruneCandidates,
   mergeOrphanMarker, mergeGeneratedAt, mergeTimestamped, mergeRunReport,
+  mergeLastPromotion, mergeOutletFeedHealth, mergePageConfirmCache, mergeTourPageClasses,
   mergeStampText, mergeAppendOnlyLog, mergeRotatingLog,
 } = require('./merge-state-files');
 const { mergeGuardEscalationState } = require('./merge-guard-escalation-state');
@@ -322,6 +323,16 @@ const CORE_DATA_MERGE_REGISTRY = [
     ['audit/tour-sweep.json', mergeGeneratedAt],
     ['audit/recover-ratings-state.json', mergeRecoverRatingsState, { newline: false }],
     ['audit/recover-ratings-report.json', mergeRunReport, { newline: false }],
+    // BRO-9632: two writer workflows each, in different concurrency groups. The
+    // fallback refused them, so scrape-new-aggregators and the outlet pollers lost
+    // whole commits to lost races (runs 52154460252, 52130144794).
+    ['audit/last-promotion-ids.json', mergeLastPromotion],
+    ['audit/ob-aggregator-rejections.json', mergeGeneratedAt, { newline: false }],
+    ['audit/ob-promotion-log.jsonl', mergeAppendOnlyLog, { format: 'text' }],
+    ['audit/outlet-feed-health.json', mergeOutletFeedHealth],
+    ['audit/outlet-page-confirm-unconfirmed.json', mergePageConfirmCache],
+    // Not under audit/, so the fallback would overlay it whole; people edit it too.
+    ['tour-page-classes.json', mergeTourPageClasses],
     ['audit/landings.jsonl', mergeAppendOnlyLog, { format: 'text' }],
     ['audit/stage-latency.jsonl', mergeRotatingLog, { format: 'text' }],
     ['audit/pipeline-health/*.last-success', mergeStampText, { format: 'text' }],
@@ -1406,6 +1417,22 @@ const CORE_DATA_MERGE_REGISTRY = [
     concurrencyGroup: 'scrape-new-aggregators',
     verifiedBy: '2026-10-12 (BRO-3608): written by scrape-playbill-verdict.js Step 3; only scrape-new-aggregators.yml stages it (git-add-existing.sh list beside playbill-verdict-sitemap-seen.json), group scrape-new-aggregators (cancel-in-progress: false).',
   },
+  // BRO-9632: all written and staged only by scrape-new-aggregators.yml.
+  ...[
+    'audit/tic-daily-seen.json', 'audit/tic-daily-added.json',
+    'audit/tic-daily-seen-dc.json', 'audit/tic-daily-added-dc.json',
+    'audit/tic-daily-seen-la.json', 'audit/tic-daily-added-la.json',
+    'audit/hub-run-dates.json', 'audit/lortel-last-success.json',
+    'audit/tour-roundup-candidates.json', 'audit/tour-autocreate.json',
+    'audit/tour-page-votes.json', 'audit/tour-page-vote-backtest.json',
+  ].map((file) => ({
+    file,
+    surface: 'public-repo',
+    status: 'single-writer',
+    apiFallbackSafe: true,
+    concurrencyGroup: 'scrape-new-aggregators',
+    verifiedBy: '2026-12-28 (BRO-9632): findWritingWorkflows() against real .github/workflows/*.yml: 1 writer (scrape-new-aggregators.yml), group scrape-new-aggregators (cancel-in-progress: false).',
+  })),
   {
     file: 'audit/playbill-verdict-unmatched.json',
     surface: 'public-repo',
@@ -2057,23 +2084,8 @@ const CORE_DATA_MERGE_REGISTRY = [
   //     (check-seo-health.yml: seo-health, weekly; opening-night-
   //     broadcast.yml: broadcast-send, daily; update-show-status.yml:
   //     shows-json-writer, daily).
-  //   data/audit/last-promotion-ids.json, data/audit/ob-promotion-log.jsonl
-  //     — add-requested-show.yml (workflow_dispatch only, dedicated group
-  //     but a DIFFERENT one — see that workflow's own comment on why it's
-  //     not shared with scrape-new-aggregators.yml) + scrape-new-
-  //     aggregators.yml (daily cron, group scrape-new-aggregators).
-  //   data/audit/ob-aggregator-rejections.json — audit-cross-production-
-  //     weekly.yml (weekly, group shows-json-writer) + scrape-new-
-  //     aggregators.yml (daily, group scrape-new-aggregators) — different
-  //     groups.
-  //   data/audit/stage-latency.jsonl — opening-night-checklist.yml (hourly,
-  //     group opening-night-checklist) + update-deploy-watermark.yml (fires
-  //     on every production deploy, group deploy-watermark-update) —
-  //     different groups, and the highest-cadence of the six (bursty
-  //     deploys can fire several times/day). Bundled with audit/deploy-
-  //     watermark.json (now apiFallbackSafe, see above) in the same commit
-  //     step; the step was split so deploy-watermark.json's own push isn't
-  //     defeated by this file staying on the slow path.
+  //   (last-promotion-ids, ob-promotion-log, ob-aggregator-rejections and
+  //     stage-latency have since been given merges: BRO-9632, BRO-9916.)
   // NOT added, deliberately: data/audit/opening-night-latency-YYYY-MM-DD.json
   // — filename is date-stamped, and BOTH places that check apiFallbackSafe
   // membership (push-with-retry.sh's inline disqualifier and audit-push-

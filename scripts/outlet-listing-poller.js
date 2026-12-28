@@ -119,6 +119,7 @@ const {
 
 const SHOWS_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 const REVIEWS_PATH = path.join(__dirname, '..', 'data', 'reviews.json');
+const { feedHealthLists, FEED_FAIL_STREAK } = require('./lib/outlet-feed-health-lists');
 const FEED_HEALTH_PATH = path.join(__dirname, '..', OUTLET_FEED_HEALTH_REL);
 const REGISTRY_PATH = path.join(__dirname, '..', 'data', 'outlet-registry.json');
 const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
@@ -1995,16 +1996,9 @@ function buildFeedHealthReport(feedHealth, allReviews, { now = Date.now(), previ
     const failStreak = h.error ? (holdStreak && !windowOnly ? prevStreak : prevStreak + 1) : 0;
     outlets[outletId] = { ...h, latestReviewDate, stale, failStreak, checkedAt };
   }
-  const stale = Object.keys(outlets).filter(id => outlets[id].stale).sort();
-  // Feeds that errored (SERP fallback took over) while the outlet is alive: the
-  // same silent gap, so listed beside stale[] (alive = review within aliveDays).
-  // FEED_FAIL_STREAK consecutive runs, so one flaky fetch does not warn.
-  const aliveCutoff = new Date(now - OUTLET_ALIVE_DAYS * 86400000).toISOString().slice(0, 10);
-  const failing = Object.keys(outlets).filter(id => outlets[id].error && outlets[id].failStreak >= FEED_FAIL_STREAK && outlets[id].latestReviewDate && outlets[id].latestReviewDate >= aliveCutoff).sort();
+  const { stale, failing } = feedHealthLists(outlets, now);
   return { generatedAt: checkedAt, staleDays: FEED_STALE_DAYS, aliveDays: OUTLET_ALIVE_DAYS, stale, failing, outlets };
 }
-
-const FEED_FAIL_STREAK = 3;
 
 function reportFeedHealth(feedHealth, allReviews, opts) {
   if (Object.keys(feedHealth).length === 0) return;
