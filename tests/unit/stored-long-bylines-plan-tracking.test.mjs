@@ -60,7 +60,7 @@ test('the byline acceptance command runs without a private review checkout', () 
     }
     // Keep the linked helpers' __dirname inside the fixture so registry reads
     // use the small catalog above, never the real checkout's data directory.
-    const result = spawnSync(process.execPath, ['--preserve-symlinks', '--test', acceptance], {
+    const result = spawnSync(process.execPath, ['--preserve-symlinks', '--test', '--test-reporter=tap', acceptance], {
       cwd: fixture, encoding: 'utf8', timeout: 30_000,
       env: Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'NODE_TEST_CONTEXT')),
     });
