@@ -15,15 +15,16 @@ function fixture() {
   const other = path.join(root, 'other');
   for (const dir of [guarded, other]) execFileSync('git', ['init', '-q', dir]);
   fs.mkdirSync(path.join(guarded, 'scripts/lib'), { recursive: true });
-  fs.writeFileSync(path.join(guarded, 'scripts/lib/transcript-scan.mjs'), '');
+  fs.writeFileSync(path.join(guarded, 'scripts/lib/transcript-scan.mjs'),
+    'console.log(process.argv.includes("--query=push-ingress") ? JSON.stringify({ isPush: true }) : "{}");');
   // Stub decision layer: everything that reaches it is refused.
   fs.writeFileSync(path.join(guarded, 'scripts/lib/review-gate.mjs'), 'console.log(JSON.stringify({ allowed: false }));');
   fs.writeFileSync(path.join(root, 'transcript.jsonl'), '{}\n');
   return { root, guarded, other };
 }
 
-function run({ root, guarded }, command) {
-  return spawnSync('bash', [hook], {
+function run({ root, guarded }, command, script = hook) {
+  return spawnSync('bash', [script], {
     cwd: guarded,
     env: { ...process.env, HOME: root, CLAUDE_LOG_DIR: root, REVIEW_GATE_DISABLE: '' },
     input: JSON.stringify({ tool_name: 'Bash', tool_input: { command }, transcript_path: path.join(root, 'transcript.jsonl'), session_id: 's' }),
@@ -52,4 +53,16 @@ test('without command-repo.mjs a second cd back into the guarded repo is still r
   const f = fixture();
   try { assert.equal(run(f, `cd ${f.other} && cd ${f.guarded} && git checkout main && git merge topic`).status, 2); }
   finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('push gate without command-repo.mjs exempts only a push that is in another repo', () => {
+  const f = fixture();
+  const push = path.join(import.meta.dirname, '../../.claude/hooks/pre-push-review-gate.sh');
+  try {
+    const elsewhere = run(f, `cd ${f.other} && git push origin HEAD:main`, push);
+    assert.equal(elsewhere.status, 0, elsewhere.stderr);
+    for (const command of ['git push origin HEAD:main', `cd ${f.other} && cd ${f.guarded} && git push origin HEAD:main`]) {
+      assert.equal(run(f, command, push).status, 2, command);
+    }
+  } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
 });
