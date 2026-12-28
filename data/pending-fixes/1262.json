@@ -1,0 +1,37 @@
+{
+  "issueNumber": 1262,
+  "planId": "536639f0-fc9b-4c94-b724-3063c127e174",
+  "status": "pending",
+  "createdAt": "2026-12-28T20:56:41.504Z",
+  "diagnosis": {
+    "fixType": "not-a-bug",
+    "confidence": "high",
+    "showId": "suffs-2024",
+    "showSlug": "suffs",
+    "showIds": [
+      "suffs-2024",
+      "suffs-tour-2025",
+      "suffs-off-broadway-2022"
+    ]
+  },
+  "submitter": {
+    "name": null,
+    "email": null,
+    "show": "Suffs",
+    "message": ""
+  },
+  "plan": {
+    "summary": "No fix is needed. The Broadway production (suffs-2024) has 30 correctly attributed Broadway reviews from 2024, and the off-Broadway production (suffs-off-broadway-2022) has 23 correctly attributed off-Broadway reviews from 2022. The data is accurate and the two productions are properly separated.",
+    "steps": [
+      "Confirm no action is required — all review records are correctly assigned to their respective productions with matching dates and URLs."
+    ],
+    "riskLevel": "Low",
+    "actions": []
+  },
+  "verification": {
+    "passed": true,
+    "skipped": false,
+    "issues": [],
+    "confidence": "high"
+  }
+}
