@@ -15,7 +15,7 @@ function run({ lintStatus = 0, testRuns = [{ status: 0 }], busy = false, budgetM
     const newFailures = (t.fail || []).map((file) => ({ gate: 'unit-tests-node', file, name: 'x' }));
     return { status: t.status, stdout: `progress\n${JSON.stringify({ newFailures }, null, 2)}` };
   };
-  const code = runMutexFallback({ root: '.', base: 'B', head: 'H', env: {}, budgetMs, spawn, lock: () => (busy ? null : () => {}), log: (m) => lines.push(m) });
+  const code = runMutexFallback({ root: '.', base: 'B', head: 'H', env: {}, budgetMs, spawn, exists: (f) => !f.includes('gone'), lock: () => (busy ? null : () => {}), log: (m) => lines.push(m) });
   return { code, calls, out: lines.join('\n') };
 }
 
@@ -24,6 +24,11 @@ test('an expired wait still lints changed src files and runs the related tests',
   assert.equal(r.code, 4);
   assert.deepEqual(r.calls[1].slice(1), ['src/a.ts']); // only src/, as `npm run lint`
   assert.ok(r.calls[2].includes('scripts/lib/land-fast-tests.js'));
+});
+
+test('lint covers .mjs and leaves out files that are gone', () => {
+  const r = run({ changed: 'src/a.mjs\nsrc/gone.ts\n' });
+  assert.deepEqual(r.calls[1].slice(1), ['src/a.mjs']);
 });
 
 test('a repeated test failure is reported and exits 1', () => {
@@ -45,7 +50,7 @@ test('a first failure that cannot be repeated is shown but does not refuse', () 
 
 test('a fractional budget never reaches spawnSync as a fractional timeout', () => {
   const timeouts = [];
-  runMutexFallback({ root: '.', base: 'B', head: 'H', env: {}, budgetMs: 80_000.544, lock: () => () => {}, log: () => {},
+  runMutexFallback({ root: '.', base: 'B', head: 'H', env: {}, budgetMs: 80_000.544, lock: () => () => {}, exists: () => true, log: () => {},
     spawn: (cmd, args, opts) => { timeouts.push(opts.timeout); return { status: 0, stdout: cmd === 'git' ? 'src/a.ts\n' : '{}' }; } });
   assert.equal(timeouts.length, 3);
   assert.ok(timeouts.every(Number.isInteger), String(timeouts));
@@ -67,5 +72,5 @@ test('inconclusive results, a busy fallback lock and a spent budget stay skipped
 
 test('the CLI calls the fallback when the mutex wait expires', () => {
   const src = require('fs').readFileSync(require.resolve('../../scripts/lib/land-local-check.js'), 'utf8');
-  assert.match(src, /instanceof MutexTimeout[\s\S]*runMutexFallback\(/);
+  assert.match(src, /instanceof MutexTimeout[\s\S]*const code = runMutexFallback\([\s\S]*return code;/);
 });

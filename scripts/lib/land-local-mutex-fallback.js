@@ -5,6 +5,7 @@
  * via land-fast-tests.js, which re-runs red files on the base so old failures are not counted.
  * Exit 1 only for a confirmed failure; everything else stays 4 (skipped: land.yml is the only check).
  */
+const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -12,7 +13,7 @@ const { spawnSync } = require('child_process');
 const CAP_MS = 4 * 60_000;
 const MIN_MS = 60_000;
 const RESERVE_MS = 30_000; // room to report before the CLI's 25 minute supervisor kills us
-const LINTABLE = /^src\/.*\.(js|jsx|ts|tsx)$/;
+const LINTABLE = /^src\/.*\.(js|jsx|mjs|cjs|ts|tsx)$/;
 const LOCK = path.join(os.tmpdir(), 'land-local-mutex-fallback.lock');
 
 const fallbackBudgetMs = (totalMs, usedMs) => Math.min(CAP_MS, totalMs - usedMs - RESERVE_MS);
@@ -23,8 +24,8 @@ function parseJson(stdout) {
   try { return JSON.parse(stdout.slice(at)); } catch { return null; }
 }
 
-function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, lock = require('./file-lock.js').tryAcquireFileLock, lockPath = LOCK, log = (m) => console.log(m) }) {
-  if (budgetMs < MIN_MS) { log('land-local-check: no time left for the lint and related-test fallback'); return 4; }
+function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, exists = (f) => fs.existsSync(path.join(root, f)), lock = require('./file-lock.js').tryAcquireFileLock, lockPath = LOCK, log = (m) => console.log(m) }) {
+  if (!(budgetMs >= MIN_MS)) { log('land-local-check: no time left for the lint and related-test fallback'); return 4; }
   const release = lock(lockPath);
   if (!release) { log('land-local-check: another waiting check is already running the fallback; not adding load'); return 4; }
   const deadline = Date.now() + budgetMs;
@@ -33,7 +34,7 @@ function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, 
   try {
     let failed = false;
     const diff = sh('git', ['diff', '--name-only', '--diff-filter=d', base, head], 30_000);
-    const lintable = diff.status === 0 ? diff.stdout.split('\n').filter((f) => LINTABLE.test(f)) : [];
+    const lintable = diff.status === 0 ? diff.stdout.split('\n').filter((f) => LINTABLE.test(f) && exists(f)) : []; // a file gone since `head` would void the whole lint
     if (lintable.length) {
       const l = sh(process.execPath, ['node_modules/eslint/bin/eslint.js', ...lintable], Math.min(90_000, left()));
       if (l.status === 1) { failed = true; log(`land-local-check: fallback LINT FAILED\n${l.stdout}`); }
@@ -48,7 +49,7 @@ function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, 
     const first = tests();
     const names = (t) => (t.out?.newFailures || []).map((f) => `${f.gate}: ${f.file}::${f.name}`);
     let red = first.status === 1 ? names(first) : [];
-    if (first.status === 1) {
+    if (red.length) {
       // Outside the mutex the machine is loaded, so a failure must repeat to count.
       const again = tests();
       if (again.status === 0) { red = []; log('land-local-check: fallback test failures did not repeat (load flake)'); }
@@ -57,7 +58,7 @@ function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, 
       if (red.length) failed = true;
     }
     if (red.length) log(`land-local-check: fallback TESTS FAILED\n  ${red.join('\n  ')}`);
-    else log(`land-local-check: fallback related tests: ${first.status === 0 || first.status === 1 ? 'no confirmed new failures' : 'inconclusive'}`);
+    else log(`land-local-check: fallback related tests: ${first.status === 0 ? 'no new failures' : first.status === 1 && names(first).length ? 'no confirmed new failures' : 'inconclusive'}`);
     return failed ? 1 : 4;
   } finally { release(); }
 }
