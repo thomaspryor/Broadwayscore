@@ -353,7 +353,9 @@ function coveredBySibling(rescuedRaw, siblings, showId, deps = {}) {
   if (!a) return false;
   // Lazy: the gate requires modules this library's CLI `rescue` path does not need.
   const { canonicalArticleKey, normalizeCritic } = require('./review-normalization');
-  const isLive = deps.isLive || require('../validate-added-review-ownership')._isLiveSameShowCopy;
+  const gate = require('../validate-added-review-ownership');
+  const isLive = deps.isLive || gate._isLiveSameShowCopy;
+  if (!gate._isOwnableUrl(a.url)) return false;
   const { isReviewTextFile } = require('./review-text-sidecars');
   const key = canonicalArticleKey(a.url);
   if (!key) return false;
@@ -476,7 +478,14 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
   };
   const autoMain = (p) => autoOn && verdictFor(p).decision === 'main';
   const siblings = new Map(); // show dir -> raw JSON of every review main holds there
+  // Fails closed: an error here keeps the file on the restore path instead of failing the whole branch.
   const covered = (p) => {
+    try { return isCovered(p); } catch (e) {
+      console.log(`::warning::push-rescue: sibling check failed for ${p}: ${annotate(String(e && e.message || e).slice(0, 200))}`);
+      return false;
+    }
+  };
+  const isCovered = (p) => {
     if (!autoOn) return false;
     const raw = show(sha, p);
     if (!placeholderStub(raw)) return false; // most rescues: skip reading the whole show

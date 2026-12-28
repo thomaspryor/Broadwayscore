@@ -457,4 +457,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { decideOwnershipDrops, listNewReviewFiles, listAddedReviewFiles, listDeletedReviewUrls, sharedPhraseRatio, _isLiveSameShowCopy };
+module.exports = { decideOwnershipDrops, listNewReviewFiles, listAddedReviewFiles, listDeletedReviewUrls, sharedPhraseRatio, _isLiveSameShowCopy, _isOwnableUrl };

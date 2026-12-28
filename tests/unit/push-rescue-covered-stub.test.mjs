@@ -37,6 +37,11 @@ test('a sibling the gate would not count as an owner covers nothing', () => {
   assert.equal(covered(j({ ...stub, wrongProduction: true }), [j({ ...full, wrongProduction: true })]), false);
 });
 
+test('a URL the gate would not treat as one article covers nothing', () => {
+  const bad = 'https://example.com/undefined';
+  assert.equal(covered(j({ ...stub, url: bad }), [j({ ...full, url: bad })]), false);
+});
+
 test('replayPlan skips a covered stub instead of restoring it', () => {
   const plan = replayPlan({ adds: ['s/o--unknown.json'], mainBlob: new Map(), touchedOnMain: new Set(), rescueBlob: new Map(), covered: () => true });
   assert.deepEqual(plan.restore, []);
