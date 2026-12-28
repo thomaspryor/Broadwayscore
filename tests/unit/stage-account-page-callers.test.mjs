@@ -115,13 +115,13 @@ const COVERED = {
   'scripts/scrape-thestage-roundups.js': 'roundupPageOrThrow',
   'scripts/lib/thestage-fetch.js': 'roundupPageOrThrow',
 };
-// Load cookies but never save or log a Stage page.
+// Load cookies but never save or log a Stage page. Named relative to scripts/.
 const EXEMPT = new Set([
-  'scripts/check-cookie-health.js', 'scripts/renew-cookies.js', 'scripts/lib/cookie-browser-probe.js', // detect the page themselves
-  'scripts/export-cookies.js', 'scripts/lib/cookie-loader.js', 'scripts/lib/cookie-redirect-walk.js', 'scripts/lib/fetch-plain.js', // transport
-  'scripts/newspapers-com-extract.js', 'scripts/wsj-crawl-theater-review-index.js', 'scripts/recover-wsj-browser.js', 'scripts/recover-wsj-subscriber.js',
-  'scripts/recover-nyt-browser.js', 'scripts/recover-newyorker-browser.js', 'scripts/recover-wapo-browser.js', 'scripts/recover-thetimes-browser.js', // other outlets
-  'scripts/visual-qa.mjs', 'scripts/visual-identical.mjs', 'scripts/visual-record.mjs', // our own site
+  'check-cookie-health.js', 'renew-cookies.js', 'lib/cookie-browser-probe.js', // detect the page themselves
+  'export-cookies.js', 'lib/cookie-loader.js', 'lib/cookie-redirect-walk.js', 'lib/fetch-plain.js', // transport
+  'newspapers-com-extract.js', 'wsj-crawl-theater-review-index.js', 'recover-wsj-browser.js', 'recover-wsj-subscriber.js',
+  'recover-nyt-browser.js', 'recover-newyorker-browser.js', 'recover-wapo-browser.js', 'recover-thetimes-browser.js', // other outlets
+  'visual-qa.mjs', 'visual-identical.mjs', 'visual-record.mjs', // our own site
 ]);
 
 test('each script that reads with its own cookies refuses the page at the read', () => {
@@ -134,6 +134,6 @@ test('a new cookie-loading script must say how it refuses the account page', () 
     .map((f) => `scripts/${String(f).replaceAll('\\', '/')}`)
     .filter((f) => /\.(js|mjs|ts)$/.test(f) && !/\.test\.|\/node_modules\//.test(f))
     .filter((f) => loads.test(readFileSync(join(ROOT, f), 'utf8')))
-    .filter((f) => !PINNED[f] && !COVERED[f] && !EXEMPT.has(f));
+    .filter((f) => !PINNED[f] && !COVERED[f] && !EXEMPT.has(f.slice('scripts/'.length)));
   assert.deepEqual(unknown, [], 'add refuseStageAccountHtml() where the page is read, then list the file in PINNED');
 });
