@@ -42,6 +42,10 @@ const PAGE_ALIASES = Object.freeze({
     path: '/broadway-shows/wolf-hall-parts-1-and-2',
     title: 'Wolf Hall Parts 1 and 2',
   }),
+  'encores-the-wild-party-off-broadway-2026': Object.freeze({
+    path: '/off-broadway-shows/the-wild-party-new-york-city-center',
+    title: 'The Wild Party (New York City Center)',
+  }),
 });
 
 const SS_HOSTS = new Set(['www.show-score.com', 'show-score.com']);
