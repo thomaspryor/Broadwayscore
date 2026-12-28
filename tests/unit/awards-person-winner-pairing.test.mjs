@@ -331,3 +331,39 @@ describe('Precursor → awards.json: no silent winner drops (Lost Boys invariant
     }
   }
 });
+
+describe('BRO-10106: no person win sits on a show the source never paired it with', () => {
+  // The old matcher slid a win past an untracked show to the next nominee, so
+  // about 270 shows carried a win they lost. Every stored winner the source also
+  // names must be paired there with this show's title.
+  const { normalizeTitle } = require('../../scripts/lib/title-match.js');
+  const titles = new Map(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'shows.json'), 'utf8')).shows.map((s) => [s.id, normalizeTitle(s.title)]));
+  const same = (a, b) => a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `);
+  for (const [file, key] of [['drama-desk.json', 'dramadesk'], ['outer-critics.json', 'outerCriticsCircle'], ['drama-league.json', 'dramaLeague'], ['lortel.json', 'lortel']]) {
+    it(key, () => {
+      const pairs = new Map();
+      for (const [category, rows] of Object.entries(loadPrecursor(file).data)) {
+        for (const row of rows) {
+          const names = (row.nominees || []).map(normalizeTitle);
+          const at = names.indexOf(normalizeTitle(row.winner || ''));
+          const won = row.winnerEntries || (row.winnerPersonName ? [{ person: row.winnerPersonName, show: row.winner }]
+            : row.winner ? [{ person: row.winner, show: names[at + 1] || '' }] : []);
+          for (const { person, show } of won) {
+            const k = `${canonicalizeAwardCategory(key, category)}|${normalizeTitle(person)}`;
+            pairs.set(k, [...(pairs.get(k) || []), normalizeTitle(show)]);
+          }
+        }
+      }
+      const wrong = [];
+      for (const [id, entry] of Object.entries(shows)) {
+        for (const [category, people] of Object.entries(entry[key]?.winnerNames || {})) {
+          for (const person of people) {
+            const paired = pairs.get(`${category}|${normalizeTitle(person)}`);
+            if (paired && titles.has(id) && !paired.some((t) => same(t, titles.get(id)))) wrong.push(`${id}: ${category} (${person})`);
+          }
+        }
+      }
+      assert.deepEqual(wrong, []);
+    });
+  }
+});

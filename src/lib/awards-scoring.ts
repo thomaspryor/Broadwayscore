@@ -111,6 +111,11 @@ export function classifyCategory(category: string): { tier: CategoryTier; reviva
   if (/best (actor|actress) in a (play|musical)|outstanding (actor|actress) in a (play|musical)/.test(c)) return { tier: 'A', revival: false };
   // Olivier "Best Actor" / "Best Actress" — Olivier play acting awards have no "in a play" qualifier
   if (/^best (actor|actress)$/.test(c)) return { tier: 'A', revival: false };
+  // Olivier names from before 1985, and its awards outside the usual acting and craft lists (BRO-10106)
+  if (/^(actor|actress) of the year in a (new play|revival)$/.test(c)) return { tier: 'A', revival: false };
+  if (/^(best (comedy|company) performance|best entertainment or comedy play|supporting artist of the year)$/.test(c)) return { tier: 'B', revival: false };
+  if (/^outstanding (achievement in a musical|achievement in an affiliate theatre|musical contribution)$/.test(c)) return { tier: 'B', revival: false };
+  if (/^(best newcomer in a play|most promising performer)$/.test(c)) return { tier: 'C', revival: false };
   // Evening Standard's one award for a musical lead (2013 on)
   if (/^best musical performance$/.test(c)) return { tier: 'A', revival: false };
   // Lead Performance (DD 70th+) / Lead Performer (OCC) / Lead Actor|Actress (Lortel) in a [Broadway|Off-Broadway] [play|musical]

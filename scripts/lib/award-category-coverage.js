@@ -7,7 +7,6 @@
 
 /** Every body whose article links one page per category. Reasons are shown when a skip is questioned. */
 const DANCE_OR_OPERA = 'dance or opera, which the site does not cover';
-const OLIVIER_NEXT = 'collection is in progress (BRO-10106 second batch)';
 const BODIES = [
   {
     name: 'Drama Desk',
@@ -34,27 +33,6 @@ const BODIES = [
       Best_New_Opera_Production: DANCE_OR_OPERA,
       Outstanding_Achievement_in_Dance: DANCE_OR_OPERA,
       Outstanding_Achievement_in_Opera: DANCE_OR_OPERA,
-      Actor_of_the_Year_in_a_New_Play: OLIVIER_NEXT,
-      Actor_of_the_Year_in_a_Revival: OLIVIER_NEXT,
-      Actress_of_the_Year_in_a_New_Play: OLIVIER_NEXT,
-      Actress_of_the_Year_in_a_Revival: OLIVIER_NEXT,
-      Best_Comedy_Performance: OLIVIER_NEXT,
-      Best_Company_Performance: OLIVIER_NEXT,
-      Best_Director_of_a_Musical: OLIVIER_NEXT,
-      Best_Director_of_a_Play: OLIVIER_NEXT,
-      Best_Entertainment_or_Comedy_Play: OLIVIER_NEXT,
-      Best_Family_Show: OLIVIER_NEXT,
-      Best_Newcomer_in_a_Play: OLIVIER_NEXT,
-      Best_Performance_in_a_Musical: OLIVIER_NEXT,
-      Best_Performance_in_a_Supporting_Role: OLIVIER_NEXT,
-      Best_Performance_in_a_Supporting_Role_in_a_Musical: OLIVIER_NEXT,
-      Best_Set_Designer: OLIVIER_NEXT,
-      Most_Promising_Performer: OLIVIER_NEXT,
-      Most_Promising_Playwright: OLIVIER_NEXT,
-      Outstanding_Achievement_in_a_Musical: OLIVIER_NEXT,
-      Outstanding_Achievement_in_an_Affiliate_Theatre: OLIVIER_NEXT,
-      Outstanding_Musical_Contribution: OLIVIER_NEXT,
-      Supporting_Artist_of_the_Year: OLIVIER_NEXT,
     },
   },
 ];
