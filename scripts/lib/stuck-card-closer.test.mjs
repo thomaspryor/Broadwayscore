@@ -285,6 +285,50 @@ test('buildBounceComment carries the marker and count, and no gate-evidence keyw
   assert.doesNotMatch(body, /VERIFY:|PR-EVIDENCE:|^Dispatched|PARKED:/m);
 });
 
+test('BRO-9886: an app-repo card whose check is not in this repo is told so, never "failed on main"', () => {
+  const missing = { cmd: 'node --test scripts/feedback/visual-gate.test.mjs', failDetail: 'acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/feedback/visual-gate.test.mjs' };
+  const appIssue = { title: 'Screenshots', description: 'MAC-ONLY, repo BroadwayScorecard-app.', comments: [] };
+  const say = (candidate, issue) => buildBounceComment({ candidate, priorBounces: 0, auditGeneratedAt: 'T', issue });
+  const body = say(missing, appIssue);
+  assert.ok(body.startsWith(`${BOUNCE_MARKER} (1 of ${MAX_BOUNCES})`));
+  assert.doesNotMatch(body, /failed twice on main/);
+  assert.match(body, /BroadwayScorecard-app/);
+  assert.doesNotMatch(body, /VERIFY:|PR-EVIDENCE:|^Dispatched|PARKED:/m);
+  // A web card with an unlanded test, or an app card whose check really ran and failed, keeps the plain wording.
+  assert.match(say(missing, { title: 'Web fix', description: '', comments: [] }), /failed twice on main/);
+  assert.match(say({ ...missing, failDetail: 'exit 1: 2 failing' }, appIssue), /failed twice on main/);
+});
+
+test('BRO-9886: the CLI passes the card to both bounce comments', async () => {
+  const { main } = require('../close-stuck-verified-cards.js');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'closer-app-'));
+  const now = Date.now();
+  const cmd = 'node --test scripts/feedback/visual-gate.test.mjs';
+  const auditPath = path.join(dir, 'audit.json');
+  fs.writeFileSync(auditPath, JSON.stringify({ generatedAt: new Date(now - 3600e3).toISOString(), results: [
+    failRow({ id: 'BRO-1', cmd, failDetail: 'acceptance command names a path absent from this checkout, not evidence the fix broke: x' }),
+  ] }));
+  const row = (id) => ({ identifier: id, title: 'Screenshots', priority: 2, state: { name: 'In Review', type: 'started' }, labels: { nodes: [] },
+    createdAt: new Date(now - 10 * DAY).toISOString(), updatedAt: new Date(now - 5 * DAY).toISOString(),
+    description: `repo BroadwayScorecard-app\n## Acceptance criteria\n\`${cmd}\` passes` });
+  const linear = { graphql: async (_q, { id }) => ({ issue: { ...row(id), comments: { nodes: [] } } }), listOpenIssues: async () => [row('BRO-2')] };
+  const comments = {};
+  const spawn = (_n, a) => { // the Done gate refuses the sweep's close (exit 5)
+    if (a[4] === 'Done') return { status: 5, stdout: '', stderr: 'refused' };
+    comments[a[2]] = a[a.indexOf('--comment') + 1];
+    return { status: 0, stdout: '' };
+  };
+  const { log, error } = console;
+  console.log = console.error = () => {};
+  try {
+    await main(['--apply'], { linear, commitsTouching: async () => [], spawn, auditPath, outPath: path.join(dir, 'out.json') });
+  } finally { Object.assign(console, { log, error }); }
+  assert.match(comments['BRO-1'] || '', /run it on that repo's main first/);
+  assert.match(comments['BRO-2'] || '', /run it on that repo's main first/);
+});
+
 test('CLI --apply moves failing In Review cards to Todo, capped per run; dry run only reports', async () => {
   const fs = require('node:fs');
   const os = require('node:os');

@@ -193,7 +193,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       continue;
     }
     if (bounced >= MAX_BOUNCES_PER_RUN) { count('bounce:over-run-cap'); continue; }
-    const comment = buildBounceComment({ candidate, priorBounces: decision.priorBounces, auditGeneratedAt: report.generatedAt });
+    const comment = buildBounceComment({ candidate, priorBounces: decision.priorBounces, auditGeneratedAt: report.generatedAt, issue });
     const r = (deps.spawn || spawnSync)('node', [path.join(__dirname, 'linear-brain.js'), 'update', candidate.id, '--state', 'Todo', '--comment', comment],
       { cwd: REPO, encoding: 'utf8', timeout: CLOSE_TIMEOUT_MS });
     if (r.status === 0) {
@@ -342,7 +342,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
         }
       }
       const r = (deps.spawn || spawnSync)('node', [path.join(__dirname, 'linear-brain.js'), 'update', id, '--state', 'Todo',
-        '--comment', buildSweepBounceComment({ priorBounces: decision.priorBounces })],
+        '--comment', buildSweepBounceComment({ priorBounces: decision.priorBounces, issue })],
       { cwd: REPO, encoding: 'utf8', timeout: CLOSE_TIMEOUT_MS });
       if (r.status === 0) {
         bounced++;
