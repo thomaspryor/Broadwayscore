@@ -9,8 +9,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 
-// node hands the name filter to the test process; a slug is [a-z0-9-] only. If a future node
-// stops doing that, the filter matches no test and the VERIFY fails loudly instead of passing.
+// node hands the name filter to the test process (checked on node 22); a slug is [a-z0-9-] only.
+// If a node stops doing that, the test below is named "any check", the filter matches nothing and
+// zero tests run. The acceptance runner counts zero passing tests as a failure
+// (scripts/lib/acceptance-check-core.js zeroPassingTests); a bare `node --test` by hand would
+// exit 0 there, so read the "# pass" line when running a card's VERIFY yourself.
 const filter = (process.execArgv.find((a) => a.startsWith('--test-name-pattern=')) || '').slice('--test-name-pattern='.length);
 const slug = /^[a-z0-9-]+$/.test(filter) ? filter : '';
 

@@ -208,5 +208,15 @@ test('the alarm script takes its mode and plan from the health module and gives 
   const live = readFileSync(join(ROOT, verify[1]), 'utf8');
   assert.match(live, /'--strict', slug \? `--repeat-only=\$\{slug\}` : '--repeat-only'/, 'and checks the one check its name filter names');
   // A slug is safe as a shell word and as a name pattern (no quoting on the VERIFY line).
-  assert.match(H.checkSlug('tests/unit/Café weird (name).test.mjs'), /^[a-z0-9-]+$/);
+  const slug = H.checkSlug('tests/unit/Café weird (name) with a very long name that goes on and on.test.mjs');
+  assert.match(slug, /^[a-z0-9-]+$/);
+  // The line the card carries must be one the acceptance gates will run: a refused shape files the
+  // card unarmed (the first version of this line was refused, and no test here asked).
+  const { isSafeCheckCommand, extractCheckPaths } = require('../../scripts/lib/check-paths.js');
+  const line = `node --test --test-name-pattern=${slug} ${verify[1]}`;
+  assert.equal(isSafeCheckCommand(line), true, line);
+  assert.deepEqual(extractCheckPaths(line), [verify[1]]);
+  assert.equal(isSafeCheckCommand(`node --test --test-name-pattern=${slug} tests/unit/anything-else.test.mjs`), false, 'the name filter is admitted for this one file only');
+  assert.equal(isSafeCheckCommand(`node --test --test-name-pattern=a;rm tests/live/codex-repeat-rejection-clean.test.mjs`), false);
+  assert.equal(isSafeCheckCommand('node --test tests/live/codex-lane-alarm-clean.test.mjs'), true, 'the lane-wide cards keep their line');
 });

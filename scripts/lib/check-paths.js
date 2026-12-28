@@ -216,6 +216,12 @@ const SAFE_CHECK_FORMS = [
   // BRO-7568: a West End season backfill's acceptance (BRO-6503 had none it could file).
   // Read-only by its header: prints pass/fail per check, writes nothing; exit 1 on SEASON FAIL.
   { re: /^node scripts\/audit-we-historical-season\.js --season=\d{4}-\d{4}$/ },
+  // BRO-10173: a "one check keeps turning back Codex cards" card verifies on ITS check: the name
+  // filter carries that check's slug, and tests/live/codex-repeat-rejection-clean.test.mjs reads
+  // it. One fixed file (read-only: a bare run of the lane alarm files nothing) and a slug of
+  // [a-z0-9-] only, so there is nothing to inject. Without this form the card's line was refused
+  // as a shape and every such card was filed unarmed.
+  { re: /^node --test --test-name-pattern=[a-z0-9-]{1,80}( tests\/live\/codex-repeat-rejection-clean\.test\.mjs)$/, pathsGroup: 1, pathPrefix: ['tests/'] },
   // .test.mjs/.test.js run via plain `node --test`. A file that imports a TS
   // module via the `@/` path alias (e.g. `@/lib/gate-logic`), or a plain TS
   // module whose OWN internal imports are extensionless (moduleResolution
