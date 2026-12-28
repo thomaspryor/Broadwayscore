@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: runs the real lane runner, which reads data/critic-registry.json and data/shows.json (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-10143).
 // BRO-10143: two shadow redos (beaches-2026, other-desert-cities-2026) lost the New York Times review. The lane fetched
 // an empty paywall page and fell back to the BWW excerpt, then the card check counted that excerpt as text a byline could
 // be read from, held the row three passes for a critic name it could never find, and dropped it unscored.
