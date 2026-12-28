@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { fileWeeklyCard, fileListCard } = require('../../scripts/lib/catalog-gap-weekly-card');
-const { verifyHandled } = require('../../scripts/catalog-gap-weekly');
+const { verifyHandled, heldNow } = require('../../scripts/catalog-gap-weekly');
 const { proposeCatalogGapShows, findDisposition } = require('../../scripts/lib/catalog-gap-promote');
 const { evaluateVerifiability, isSafeCheckCommand } = require('../../scripts/lib/verify-gate');
 
@@ -47,17 +47,25 @@ test('trailing headline article finds a disposition while exact decisions win', 
   assert.equal(findDisposition({ 'every kind of light': decision }, 'every kind of light another'), undefined);
 });
 
-test('a blind week with zero candidates does not verify', () => {
+test('a blind week or titles over the cap do not verify', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-gap-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const out = path.join(dir, 'weekly.json');
   const shows = path.join(dir, 'shows.json');
   fs.writeFileSync(shows, '[]');
-  const run = (health) => {
-    fs.writeFileSync(out, JSON.stringify({ candidates: [], health }));
+  const run = (health, capped = []) => {
+    fs.writeFileSync(out, JSON.stringify({ candidates: [], capped, health }));
     return verifyHandled({ out, shows, dispositions: path.join(dir, 'none.json') }).ok;
   };
   assert.equal(run({ ok: false, problems: ['no reports read'] }), false);
   assert.equal(run(undefined), false);
   assert.equal(run({ ok: true, problems: [] }), true);
-  fs.rmSync(dir, { recursive: true, force: true });
+  assert.equal(run({ ok: true, problems: [] }, [{ title: 'Left over' }]), false);
+  assert.equal(findDisposition({}, 'constructor'), undefined);
+});
+
+test('an added show is handled despite a trailing "the" or a December opening', () => {
+  const c = { phrase: 'every kind of light the', firstReview: '2026-01-05' };
+  assert.equal(heldNow(c, [{ title: 'Every Kind of Light', openingDate: '2025-12-20' }]), true);
+  assert.equal(heldNow(c, [{ title: 'Every Kind of Light', openingDate: '2024-03-01' }]), false);
 });

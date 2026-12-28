@@ -127,7 +127,7 @@ function alreadyHeld(phrase, firstReview, held) {
 
 // Prefer an exact decision, then allow a trailing headline article.
 function findDisposition(dispositions, phrase) {
-  const get = (key) => dispositions instanceof Map ? dispositions.get(key) : dispositions[key];
+  const get = (key) => dispositions instanceof Map ? dispositions.get(key) : (Object.hasOwn(dispositions, key) ? dispositions[key] : undefined);
   return get(phrase) || (/ the$/.test(phrase) ? get(phrase.slice(0, -4)) : undefined);
 }
 
