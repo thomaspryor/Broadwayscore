@@ -1,0 +1,44 @@
+{
+  "issueNumber": "bro-10051-b",
+  "planId": "dad7756e-01f5-4dbe-b2f2-15d6cf4b5318",
+  "status": "pending",
+  "createdAt": "2026-12-28T21:03:57.154Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Move the AP review of Falsettos (2016) from the 1992 production to the 2016 one.",
+    "steps": [
+      "Show Score excerpt names Spencer Liff's choreography (2016 revival); private history holds this file under falsettos-2016 until the 2026-04 wrongShow purge.",
+      "Show Score excerpt names Spencer Liff's choreography (2016 revival); private history holds this file under falsettos-2016 until the 2026-04 wrongShow purge.",
+      "AP review of the 2016 revival is filed under falsettos-1992. Show Score excerpt names Spencer Liff's choreography (2016 revival); private history holds this file under falsettos-2016 until the 2026-04 wrongShow purge."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "falsettos-1992/ap--jennifer-farrar.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Show Score excerpt names Spencer Liff's choreography (2016 revival); private history holds this file under falsettos-2016 until the 2026-04 wrongShow purge."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "falsettos-1992/ap--jennifer-farrar.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Show Score excerpt names Spencer Liff's choreography (2016 revival); private history holds this file under falsettos-2016 until the 2026-04 wrongShow purge."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "falsettos-1992/ap--jennifer-farrar.json",
+        "destPath": "falsettos-2016/ap--jennifer-farrar.json",
+        "description": "AP review of the 2016 revival is filed under falsettos-1992. Show Score excerpt names Spencer Liff's choreography (2016 revival); private history holds this file under falsettos-2016 until the 2026-04 wrongShow purge."
+      }
+    ]
+  }
+}

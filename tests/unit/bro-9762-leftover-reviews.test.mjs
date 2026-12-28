@@ -5,12 +5,12 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { applyReviewFieldEdit } = require('../../scripts/lib/review-field-edit.js');
 
-// Falsettos 2016 AP: the supplied corpus has no standalone AP review or
-// pending record. The AP mention in nytg--unknown.json is a roundup excerpt,
-// not the missing review; its stored archive path is also absent.
-// Anything Goes 2011 NorthJersey: no review or pending record matches the
-// canonical outlet ID northjerseycom. This worker cannot ingest or restore
-// missing private review files. Both require an authorized private-data ingest.
+// Falsettos 2016 AP: the file sat under falsettos-1992 flagged wrongProduction;
+// data/pending-fixes/bro-10051-b.json clears the flag and moves it to falsettos-2016.
+// Anything Goes 2011 NorthJersey: not recoverable. No file exists in review-texts or
+// its history under that show, no aggregator archive page for the show names the
+// outlet, and the only trace found is a three-word pull quote for Robert Feldberg on
+// newyorktheatreguide.com, with no article URL and no rating. Nothing to ingest.
 // Billy Elliot: the existing article has separate signed assessments by Frank
 // Meccia and Al Bresloff. The collector renamed the unknown file to
 // around-the-town-chicago--frank-meccia.json and credited only Meccia.
