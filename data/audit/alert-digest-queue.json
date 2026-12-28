@@ -408,6 +408,21 @@
     "queuedAt": "2026-12-28T19:24:34.734Z"
   },
   {
+    "conditionKey": "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
+    "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts\" in tests/unit/review-pullquotes-live-data.test.mjs is red against the live corpus.\n\n1 review(s) have a usable excerpt in review-texts but no pullQuote in reviews.json — run scripts/backfill-missing-pullquotes.js\n+ actual - expected\n\n+ [\n+   {\n+     criticName: null,\n+     outletId: 'timeout',\n+     showId: 'heathers-the-musical-off-broadway-2014'\n+   }\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
+    "fields": [],
+    "queuedAt": "2026-12-28T19:46:17.793Z"
+  },
+  {
     "conditionKey": "land-preexisting:scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty#807e81079a",
     "title": "Test red on main: dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure]",
     "description": "scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8077-my7k9akv. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52365389520",

@@ -22894,22 +22894,20 @@
       "resolvedAt": "2026-10-20T22:22:57.440Z"
     },
     "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
       "firstSeen": "2026-10-20T21:59:17.665Z",
-      "incidentOpenedAt": "2026-12-26T04:35:15.238Z",
+      "incidentOpenedAt": "2026-12-28T19:46:17.792Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:15.238Z",
-      "lastNotifiedAt": "2026-12-26T04:35:15.238Z",
-      "lastSurfacedAt": "2026-12-26T04:35:15.238Z",
-      "notifyCount": 23,
+      "lastSeen": "2026-12-28T19:46:17.792Z",
+      "lastNotifiedAt": "2026-12-28T19:46:17.792Z",
+      "lastSurfacedAt": "2026-12-28T19:46:17.792Z",
+      "notifyCount": 24,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
-      "sweptTracker": "BRO-7012",
-      "resolvedAt": "2026-12-26T05:37:55.318Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-7012"
     },
     "land:land/bro-5776-commercial-coverage": {
       "status": "resolved",
@@ -39415,13 +39413,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T18:55:15.422Z",
+      "lastSeen": "2026-12-28T19:46:17.735Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.738Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.738Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -45997,13 +45995,13 @@
       "firstSeen": "2026-11-18T13:11:44.559Z",
       "incidentOpenedAt": "2026-12-28T16:41:48.549Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T18:55:15.341Z",
+      "lastSeen": "2026-12-28T19:46:17.668Z",
       "lastNotifiedAt": "2026-12-28T16:41:48.549Z",
       "lastSurfacedAt": "2026-12-28T16:41:48.549Z",
       "notifyCount": 15,
       "cardId": null,
       "linearIdentifier": "BRO-10147",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -56360,13 +56358,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T18:55:15.461Z",
+      "lastSeen": "2026-12-28T19:46:17.762Z",
       "lastNotifiedAt": "2026-12-28T06:18:11.719Z",
       "lastSurfacedAt": "2026-12-28T06:18:11.719Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -66548,13 +66546,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T18:55:15.383Z",
+      "lastSeen": "2026-12-28T19:46:17.703Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.694Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.694Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
