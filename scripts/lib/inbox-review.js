@@ -806,6 +806,21 @@ function holdsSlot(issue) {
   return ['unstarted', 'started'].includes(issue?.state?.type);
 }
 
+/**
+ * RULE21 BRO-9981: the key is only the topic words, and unrelated tracker findings
+ * (a blank return estimate, an unconfirmed deposit) got the same ones, so a worker
+ * was told an earlier fix had failed when it had not. PURE.
+ */
+function cameBackNote(gen, cameBack) {
+  if (gen.key !== 'private-tracker') return `This came back after ${cameBack} was closed, so that fix did not hold. Find out why before patching again.`;
+  return `This came back after ${cameBack} was closed, matched by topic words only: tracker findings about different shows or items can share them. Read that card first. If it is a different problem, its fix is not in question and this is a new one.`;
+}
+
+/** A newly filed card's status in the owner's note: a topic-only tracker match is not claimed as "came back" (BRO-9981). PURE. */
+function filedStatus(email, cameBack) {
+  return cameBack && generatorFor(email).key !== 'private-tracker' ? 'came-back' : 'filed';
+}
+
 /** Title and notes for the card that fixes one reported problem. found: {issue, quote, area, title, key, email}. PURE. */
 function issueCardFor(found, { cameBack = null } = {}) {
   const gen = generatorFor(found.email);
@@ -829,7 +844,7 @@ function issueCardFor(found, { cameBack = null } = {}) {
   const notes = [
     `${KEY_PREFIX}-key: ${found.key}`,
     '',
-    ...(cameBack ? [`This came back after ${cameBack} was closed, so that fix did not hold. Find out why before patching again.`, ''] : []),
+    ...(cameBack ? [cameBackNote(gen, cameBack), ''] : []),
     `The daily inbox reviewer (scripts/inbox-review.js) read the owner's automated emails and found a problem they report. He should not have to spot it himself or ask a session about it.`,
     '',
     `Problem: ${redact(found.issue)}`,
@@ -907,7 +922,7 @@ module.exports = {
   knownTopics,
   htmlToLines,
   ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
-  issueKey, isIssueCard, issueCardFor, holdsSlot, problemLine, reportNote,
+  issueKey, isIssueCard, filedStatus, issueCardFor, holdsSlot, problemLine, reportNote,
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
   generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,

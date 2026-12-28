@@ -264,7 +264,7 @@ async function fileCards(problems, prior, { workKnown = true } = {}) {
         noVerify: 'the daily inbox reviewer re-reads every report and files a new card if this comes back' }));
       p.filed = issue.identifier;
       p.cameBack = d.cameBack;
-      p.status = d.cameBack ? 'came-back' : 'filed';
+      p.status = R.filedStatus(p.email, d.cameBack);
       open += 1;
       // Two problems with the same key in one run: the second sees this card as open.
       mine.push({ identifier: issue.identifier, description: card.notes, state: { type: 'unstarted' } });

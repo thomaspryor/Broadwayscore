@@ -45,6 +45,8 @@ test('a recurring tracker finding names the closed card and retains its fix loca
   assert.equal(decision.cameBack, 'BRO-9559');
   const card = R.issueCardFor(found, decision);
   assert.match(card.notes, /came back after BRO-9559 was closed/);
+  assert.match(card.notes, /matched by topic words only/);
+  assert.doesNotMatch(card.notes, /that fix did not hold/);
   assertPrivateLocation(card.notes);
 });
 
@@ -64,4 +66,9 @@ test('public money reports and unknown senders are not assigned to the private t
     assert.doesNotMatch(card.notes, /Fix location: the private tracker/);
     assert.match(card.notes, /Example Show has a missing return estimate/);
   }
+});
+
+test('a topic-only tracker match is not reported to the owner as came back', () => {
+  assert.equal(R.filedStatus({ subject: 'Broadway tracker updated: weekly' }, 'BRO-9559'), 'filed');
+  assert.equal(R.filedStatus({ subject: 'Morning digest' }, 'BRO-9704'), 'came-back');
 });
