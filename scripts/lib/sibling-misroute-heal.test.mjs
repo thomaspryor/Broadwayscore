@@ -185,4 +185,9 @@ test('an excerpt counts as text, and a held copy or a poorer target keeps the re
   put(tour.id, 'artsdesk--a.json', { outletId: 'artsdesk', url: LYRIC_URL, publishDate: '2024-02-07', originalScore: '4/5' });
   put(lyric.id, 'artsdesk--b.json', { outletId: 'artsdesk', url: LYRIC_URL, bwwExcerpt: 'A fine evening at the Lyric Hammersmith.' });
   assert.equal(healPlan([h], [tour, lyric], dir).flags.length, 0, 'the scored copy is not hidden behind a stub');
+  for (const only of [{ aggregatorStars: 4 }, { originalScoreNormalized: 80 }, { bwwExcerpt: 'At the Lyric Hammersmith.' }]) {
+    put(tour.id, 'artsdesk--a.json', { outletId: 'artsdesk', url: LYRIC_URL, publishDate: '2024-02-07', ...only });
+    put(lyric.id, 'artsdesk--b.json', { outletId: 'artsdesk', url: LYRIC_URL });
+    assert.equal(healPlan([h], [tour, lyric], dir).flags.length, 0, Object.keys(only)[0]);
+  }
 });

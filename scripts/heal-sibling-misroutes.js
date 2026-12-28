@@ -17,6 +17,7 @@ const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { healProof, houseHadAnotherRun } = require('./lib/sibling-misroute-heal');
 const { plan, applyMoves } = require('./rehome-listed-reviews');
+const { EXCERPT_FIELDS } = require('./lib/excerpt-fields');
 const { urlKey } = require('./lib/orphan-production-clusters');
 const { isIncludableForRebuild, shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
@@ -37,12 +38,14 @@ function targetCounts(dir, target, review) {
     try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return false; }
     // Never hide the richer copy behind a stub: the one that stays must hold at least as much text and a score if this one does.
     return !!d.url && urlKey(d.url) === urlKey(review.url) && !d.duplicateOf && isIncludableForRebuild(d, target, file)
-      && textLength(d) >= textLength(review) && (!scored(review) || scored(d));
+      && textLength(d) >= textLength(review) && (!scored(review) || scored(d))
+      && (!excerpted(review) || excerpted(d) || textLength(d) > 0);
   });
 }
 
 const textLength = (d) => String(d.fullText || '').trim().length;
-const scored = (d) => d.originalScore != null || d.assignedScore != null || !!d.llmScore;
+const scored = (d) => d.originalScore != null || d.originalScoreNormalized != null || !!d.aggregatorStars || d.assignedScore != null || !!d.llmScore;
+const excerpted = (d) => [d.excerpt, ...EXCERPT_FIELDS.map((f) => d[f])].some(Boolean);
 
 /** Files in the same folder marked as a duplicate of `rel`. Moving `rel` alone would leave them pointing at nothing. */
 function localCopies(dir, rel) {
