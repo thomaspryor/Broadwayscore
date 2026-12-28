@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { parseSpektrixEvents, parseTribeEvents, mergeByTitle } = require('./ob-listing-platforms.js');
-const { parseLondonEvidence, validateLondonShow } = require('./london-venue-validation.js');
+const { parseLondonEvidence, validateLondonShow, rowOwningPlaybillPage } = require('./london-venue-validation.js');
 
 const QUARTET = [
   { id: 'a', name: '2026: Quartet in Autumn', firstInstanceDateTime: '2026-05-07T19:30:00', lastInstanceDateTime: '2026-06-20T19:30:00' },
@@ -79,4 +79,41 @@ test('a page listing both runs is matched to the run that has only a previews da
   const ev = (startDate, endDate) => ({ '@context': 'https://schema.org', '@type': 'TheaterEvent', name: 'Quartet in Autumn', startDate, endDate, location: { name: 'Arcola Theatre' } });
   const html = `<script type="application/ld+json">${JSON.stringify([ev('2026-05-07', '2026-06-20'), ev('2027-03-04', '2027-04-10')])}</script>`;
   assert.equal(parseLondonEvidence(html, RUN_2027).dates.openingDate, '2027-03-04');
+});
+
+// BRO-8432, Dec 28 2026: two false "wrong production" failures in the nightly venue audit.
+const DR2 = { title: 'The Very Hungry Caterpillar Show', venue: 'DR2 Theatre', category: 'off-broadway' };
+const DR2_2023 = { ...DR2, id: 'the-very-hungry-caterpillar-show-off-broadway-2023', previewsStartDate: '2023-02-10', openingDate: '2023-02-27', closingDate: '2023-05-28' };
+const DR2_2026 = { ...DR2, id: 'the-very-hungry-caterpillar-show-off-broadway-2026', previewsStartDate: '2026-06-27', openingDate: '2026-06-27', closingDate: '2027-01-10' };
+const DR2_PAGE = { titleParse: { venue: 'DR2 Theatre', year: 2023 }, dates: { openingDate: '2023-02-27', closingDate: '2023-05-28' } };
+const URL_2023 = 'https://playbill.com/production/the-very-hungry-caterpillar-show-off-broadway-dr2-theatre-2023';
+const pinned = { [DR2_2023.id]: URL_2023 };
+const owning = (show, rows, over = {}) => rowOwningPlaybillPage(show, DR2_PAGE, rows, { url: URL_2023, pinned, ...over })?.id ?? null;
+
+test("a return to the same house is not held to the page the earlier run's row owns", () => {
+  const rows = [DR2_2023, DR2_2026];
+  assert.equal(owning(DR2_2026, rows), DR2_2023.id);
+  assert.equal(owning(DR2_2023, rows), null, 'its own page stays its own');
+  assert.equal(owning(DR2_2026, rows, { pinned: {} }), null, 'a shared title alone is not a link');
+  const linked = { ...DR2_2026, priorRuns: [{ id: DR2_2023.id }] };
+  assert.equal(owning(linked, [DR2_2023, linked], { pinned: {} }), null, 'priorRuns stay with compareShow');
+  assert.equal(owning(DR2_2026, [{ ...DR2_2023, title: 'Another Show' }]), null, 'another title');
+  const duplicate = { ...DR2_2026, previewsStartDate: '2023-04-20', openingDate: '2023-04-20', closingDate: '2023-09-01' };
+  assert.equal(owning(duplicate, [DR2_2023, duplicate]), null, 'overlapping rows still fail');
+});
+
+const PARTY = { id: 'mamma-mia-the-party-off-west-end-2019', title: 'Mamma Mia! The Party', venue: 'The O2 Arena', category: 'off-west-end', status: 'open', previewsStartDate: '2019-08-29', openingDate: null, closingDate: null, officialUrl: 'https://www.theo2.co.uk/' };
+const party = (over, startDate, endDate, house = 'The O2 arena') => validateLondonShow({ ...PARTY, evidenceUrls: [], ...over }, {
+  fetchPage: async () => ({ content: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Event', name: PARTY.title, startDate, endDate, location: { name: house } })}</script>` }),
+  serpQuery: async () => [],
+});
+
+test('the next night of an open-ended run is not its opening year', async () => {
+  assert.equal((await party({}, '2026-12-31', '2026-12-31')).result, 'match');
+  const year = r => r.mismatches.map(m => m.field);
+  assert.deepEqual(year(await party({}, '2026-12-01', '2026-12-31')), ['opening-year'], 'a span is a run and still counts');
+  assert.deepEqual(year(await party({ previewsStartDate: null }, '2026-12-31', '2026-12-31')), ['opening-year'], 'no recorded start');
+  assert.deepEqual(year(await party({ status: 'closed' }, '2026-12-31', '2026-12-31')), ['opening-year'], 'not running');
+  const elsewhere = await party({}, '2026-12-31', '2026-12-31', 'Skeppsholmen, Stockholm');
+  assert.deepEqual(year(elsewhere), ['venue', 'opening-year'], 'another house keeps its dates');
 });

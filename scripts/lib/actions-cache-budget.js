@@ -77,7 +77,8 @@ module.exports = { auditCacheEntries, keyPrefix, DEFAULTS, LIMIT_BYTES };
 // the cap between looks and the SERP-eviction probe went red again (BRO-6322,
 // BRO-6826, BRO-6993). This is the self-heal half. ALLOW-list, not deny-list:
 // only families GitHub rebuilds on its own may be evicted; anything else
-// (bd-serp-cache-*, digest-*, money-monthly-baseline-* ...) is never touched.
+// (bd-serp-cache-*, digest-*, money-monthly-baseline-* ...) is never touched here
+// (search caches past their 24h lifetime go through selectDeadSearchCaches below).
 const HEAL_TARGET_BYTES = 6 * GIB;
 const EVICTABLE_PREFIXES = ['nextjs-cache-', 'node-cache-', 'playwright-'];
 const MAX_EVICTIONS_PER_RUN = 50;
@@ -91,7 +92,7 @@ function selectEntriesToEvict(
   const rows = Array.isArray(entries) ? entries : [];
   const size = (e) => Number(e.sizeInBytes) || 0;
   // Pass the authoritative total (actions/cache/usage) when known: the listing
-  // is capped at 1000 rows and can undercount.
+  // can undercount.
   let total = Number.isFinite(totalBytes) ? totalBytes : rows.reduce((n, e) => n + size(e), 0);
   if (total <= targetBytes) return [];
   const ts = (e) => new Date(e.lastAccessedAt || e.createdAt || 0).getTime() || 0;
@@ -123,6 +124,30 @@ function selectEntriesToEvict(
 }
 
 module.exports.selectEntriesToEvict = selectEntriesToEvict;
+
+// BRO-8432 (Dec 28 2026): the never-touched search caches were the ones filling the repo. 434
+// gather shards alone held 2.06 GiB, so the heal above evicted a live Next.js build cache on every
+// run and still ended at 8.15 GiB. serp-cache.js ignores a file older than 24 hours, and an entry
+// holds nothing newer than its own save, so past that age it can answer no search. The newest
+// entry per family and ref stays whatever its age. The poller's other memos in these entries
+// live 24 hours or less too.
+const SEARCH_CACHE_RE = /^(bd-serp-cache|serp-cache)-/;
+const SEARCH_CACHE_DEAD_HOURS = 26; // the 24h lifetime plus slack for a slow save
+const MAX_DEAD_PER_RUN = 100; // the hourly step has 240s; one delete takes about a second
+
+function selectDeadSearchCaches(entries, { now = Date.now(), max = MAX_DEAD_PER_RUN } = {}) {
+  const created = (e) => new Date(e.createdAt || NaN).getTime();
+  const rows = (Array.isArray(entries) ? entries : []).filter((e) => SEARCH_CACHE_RE.test(String(e.key || '')) && Number.isFinite(created(e)));
+  const family = (e) => `${e.ref}|${keyPrefix(e.key)}`;
+  const newest = new Map();
+  for (const e of rows) if (!newest.has(family(e)) || created(e) > created(newest.get(family(e)))) newest.set(family(e), e);
+  return rows
+    .filter((e) => newest.get(family(e)) !== e && now - created(e) > SEARCH_CACHE_DEAD_HOURS * 3600e3)
+    .sort((a, b) => (Number(b.sizeInBytes) || 0) - (Number(a.sizeInBytes) || 0))
+    .slice(0, max);
+}
+
+module.exports.selectDeadSearchCaches = selectDeadSearchCaches;
 module.exports.HEAL_TARGET_BYTES = HEAL_TARGET_BYTES;
 module.exports.EVICTABLE_PREFIXES = EVICTABLE_PREFIXES;
 

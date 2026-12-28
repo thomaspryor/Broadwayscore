@@ -225,15 +225,46 @@ function parseLondonEvidence(html, show) {
  * while this show's own dates are both far off. An unlinked same-title row is not enough: a
  * duplicate or a bad stub must still read as a mismatch.
  */
-function rowForOtherRun(show, parsed, catalogue) {
+function rowForOtherRun(show, parsed, catalogue, linked = linkedByPriorRuns) {
   const page = parsed?.dates || {};
   const pageVenue = parsed?.titleParse?.venue;
   const near = row => [[row.previewsStartDate, page.openingDate], [row.openingDate, page.openingDate], [row.closingDate, page.closingDate]]
     .some(([a, b]) => { const d = daysBetween(a, b); return d !== null && d <= DATE_DELTA_DAYS; });
-  const lists = (row, id) => (row.priorRuns || []).some(run => run && run.id === id);
   if (near(show)) return null;
-  return (catalogue || []).find(row => row && row.id !== show.id && (lists(row, show.id) || lists(show, row.id))
+  return (catalogue || []).find(row => row && row.id !== show.id && linked(row, show)
     && (!pageVenue || venuesMatch(pageVenue, row.venue || '')) && near(row)) || null;
+}
+
+function linkedByPriorRuns(row, show) {
+  const lists = (a, id) => (a.priorRuns || []).some(run => run && run.id === id);
+  return lists(row, show.id) || lists(show, row.id);
+}
+
+/**
+ * The Playbill path's version (BRO-8432): the other row already owns this exact Playbill page
+ * (`pinned` is data/playbill-urls.json's shows map). The Very Hungry Caterpillar's 2026 return to
+ * the DR2 drew the 2023 run's page and failed the nightly audit. Only for the same title, with
+ * both runs dated and not overlapping, so a duplicate row still fails. priorRuns links are left to
+ * compareShow, which already explains those fields and keeps the match.
+ */
+function rowOwningPlaybillPage(show, parsed, catalogue, { url, pinned }) {
+  const start = row => row.previewsStartDate || row.openingDate;
+  const before = (a, b) => Boolean(a.closingDate && start(b) && a.closingDate < start(b));
+  return rowForOtherRun(show, parsed, catalogue, row => Boolean(url) && (pinned || {})[row.id] === url
+    && titleMatches(row.title, show.title) && (before(row, show) || before(show, row)));
+}
+
+/**
+ * Does the page print one performance of a run shows.json has as still open with no end date?
+ * (BRO-8432.) Mamma Mia! The Party has run at The O2 since 2019 and the venue's page names only
+ * its next bookable night (31 December 2026), so the audit read 2026 as the run's opening year.
+ * A single night inside an open-ended run says nothing about when that run opened. A page that
+ * prints a span, or a night before the recorded start, still counts.
+ */
+function isNightOfOpenRun(show, parsed) {
+  const { openingDate: night, closingDate: end } = parsed?.dates || {};
+  const start = show.previewsStartDate || show.openingDate;
+  return show.status === 'open' && !show.closingDate && Boolean(night && start) && night === end && start < night;
 }
 
 async function validateLondonShow(show, {
@@ -288,6 +319,10 @@ async function validateLondonShow(show, {
           comparison.mismatches.push({ field: 'opening-year', shows: Number(expectedYear), playbill: Number(sourceYear) });
         }
       }
+      // Only when the page names our own house: elsewhere the dates are what tells the runs apart.
+      if (comparison.venueCheck === 'match' && isNightOfOpenRun(show, parsed)) {
+        comparison.mismatches = comparison.mismatches.filter(m => !['opening-year', 'openingDate', 'closingDate'].includes(m.field));
+      }
       // BRO-8432: the Playbill path drops a page that describes another production (other
       // venue AND a year or more away, BRO-7737/8915); this path never did, so a same-title
       // revival listing (August: Osage County 2008 vs a 2027 Noel Coward run, Ballad Lines
@@ -340,4 +375,4 @@ async function validateLondonShow(show, {
   return rejected.length ? { ...base, result, rejectedWrongPage: rejected[0] } : { ...base, result };
 }
 
-module.exports = { rowForOtherRun, dropListingOpeningDateMismatch, isLondonShow, routeVenueValidation, londonSources, parseLondonEvidence, validateLondonShow };
+module.exports = { rowForOtherRun, rowOwningPlaybillPage, isNightOfOpenRun, dropListingOpeningDateMismatch, isLondonShow, routeVenueValidation, londonSources, parseLondonEvidence, validateLondonShow };

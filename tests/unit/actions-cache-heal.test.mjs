@@ -51,3 +51,32 @@ test('the newest staging-ref entry per family is kept like main (preview builds 
   ];
   assert.deepEqual(selectEntriesToEvict(r, { totalBytes: 9 * GIB }).map((e) => e.id), [2]);
 });
+
+// BRO-8432: search caches nobody could read any more held 2 GiB while live build caches were evicted.
+test('search caches past their 24h lifetime go, the newest of each family stays', () => {
+  const { selectDeadSearchCaches } = require('../../scripts/lib/actions-cache-budget.js');
+  const now = Date.parse('2026-12-28T02:30:00Z');
+  const row = (key, hours, sizeInBytes = 1, ref = 'refs/heads/main') => ({ key, ref, sizeInBytes, createdAt: new Date(now - hours * 3600e3).toISOString() });
+  const rows = [
+    row('bd-serp-cache-52000000001-gather-0', 90, 5), row('bd-serp-cache-52000000001-gather-1', 90, 9),
+    row('bd-serp-cache-52000000002-gather-0', 30), // newest of its family: stays though old
+    row('bd-serp-cache-52000000001-merged-1', 27), row('bd-serp-cache-52000000003-merged-1', 25), row('bd-serp-cache-52000000004-merged-1', 1),
+    row('serp-cache-collect-single-52000000001-1', 40), row('serp-cache-collect-single-52000000002-1', 2),
+    row('nextjs-cache-Linux-abc-52000000001', 200), row('digest-pager-ran-2026-12-01', 600), row('app-watch-state-52000000001-1', 90),
+    { key: 'bd-serp-cache-52000000009-merged-1', ref: 'refs/heads/main', sizeInBytes: 9 }, // no date: left alone
+  ];
+  assert.deepEqual(selectDeadSearchCaches(rows, { now }).map((e) => e.key), [
+    'bd-serp-cache-52000000001-gather-1', 'bd-serp-cache-52000000001-gather-0',
+    'bd-serp-cache-52000000001-merged-1', 'serp-cache-collect-single-52000000001-1',
+  ]);
+  assert.equal(selectDeadSearchCaches(rows, { now, max: 1 }).length, 1);
+  assert.deepEqual(selectDeadSearchCaches(null), []);
+});
+
+test('26 hours really is past the search cache lifetime everywhere', () => {
+  assert.match(rd('scripts/lib/serp-cache.js'), /BD_SERP_CACHE_TTL_HOURS \|\| 24\)/);
+  const dir = new URL('../../.github/workflows/', import.meta.url);
+  for (const f of fs.readdirSync(dir)) {
+    if (/\.ya?ml$/.test(f)) assert.doesNotMatch(rd(`.github/workflows/${f}`), /BD_SERP_CACHE_TTL_HOURS/, `${f} changes the lifetime: raise SEARCH_CACHE_DEAD_HOURS with it`);
+  }
+});

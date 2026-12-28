@@ -120,7 +120,7 @@ const { openPlaybillUrls, logSaveResult } = require('./lib/playbill-urls-store')
 const { venueSearchToken } = require('./lib/venue-search-token');
 const { isCrossMarketPlaybillUrl } = require('./lib/playbill-url-market');
 const { classifyNamedShowRun } = require('./lib/named-show-verdict');
-const { routeVenueValidation, validateLondonShow } = require('./lib/london-venue-validation');
+const { routeVenueValidation, validateLondonShow, rowOwningPlaybillPage } = require('./lib/london-venue-validation');
 const { validateWithVenueOpeningNight, prioritizeVenueOpeningChecks } = require('./lib/venue-opening-night-date');
 
 const ROOT = path.join(__dirname, '..');
@@ -778,7 +778,7 @@ async function validateOne(show, log, { skipSearchForExempt = false, catalogue =
         row.mismatches.forEach(m => log(`    - ${m.field}: shows=${m.shows} source=${m.playbill}`));
         return row;
       },
-      playbill: s => validatePlaybillShow(s, log, { skipSearchForExempt }),
+      playbill: s => validatePlaybillShow(s, log, { skipSearchForExempt, catalogue }),
     }),
   });
 }
@@ -851,9 +851,12 @@ async function validatePlaybillShow(show, log, opts = {}) {
   // BRO-7737: the nearest same-titled page was another run (other market, years away). That is
   // "no page for this show", not a list of mismatches: no-playbill-url is the existing
   // definitive, non-blocking outcome, and it can never clear a recorded mismatch.
-  const wrongPage = wrongProductionPage({ mismatches, venueCheck, category: show.category });
+  // BRO-8432: a return to the same house gets the earlier run's page, so the venue agrees and
+  // wrongProductionPage keeps it. The earlier run's own row owning that page settles it.
+  const otherRun = mismatches.length ? rowOwningPlaybillPage(show, parsed, opts.catalogue, { url: urlResult.url, pinned: loadPlaybillUrlCache().shows }) : null;
+  const wrongPage = otherRun ? `run of ${otherRun.id}` : wrongProductionPage({ mismatches, venueCheck, category: show.category });
   if (wrongPage) {
-    log(`  ⚠ page rejected: describes a different production (${wrongPage} far off): ${urlResult.url}`);
+    log(`  ⚠ page rejected: describes a different production (${wrongPage}${otherRun ? '' : ' far off'}): ${urlResult.url}`);
     return {
       id: show.id, title: show.title, venue: show.venue,
       result: 'no-playbill-url', urlSource: urlResult.source, mismatches: [], playbillUrl: null, parsed: null,
