@@ -40095,7 +40095,7 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
@@ -40108,7 +40108,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
-      "sweptTracker": "BRO-8225"
+      "sweptTracker": "BRO-8225",
+      "resolvedAt": "2026-12-28T21:20:24.584Z",
+      "resolveReason": "step passed"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -67150,13 +67152,13 @@
       "firstSeen": "2026-12-28T20:35:16.789Z",
       "incidentOpenedAt": "2026-12-28T20:35:16.789Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T21:09:04.137Z",
+      "lastSeen": "2026-12-28T21:20:24.637Z",
       "lastNotifiedAt": "2026-12-28T20:35:16.789Z",
       "lastSurfacedAt": "2026-12-28T20:35:16.789Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-10153-batb": {
       "status": "open",
