@@ -16,9 +16,10 @@ const isLiveFirst = (url, hasCookiesLoaded) => !!hasCookiesLoaded && LIVE_FIRST_
  * The learned per-domain order (domain-tier-order.json) lists archive-cdx-final
  * first for thestage.co.uk, so the boolean below is not enough on its own.
  */
-function pinLiveFirst(chain, url, hasCookiesLoaded) {
+function pinLiveFirst(chain, url, hasCookiesLoaded, builtChain = chain) {
   if (!isLiveFirst(url, hasCookiesLoaded)) return chain;
-  const live = chain.filter(t => t.id === 'playwright');
+  // From builtChain, so a learned skip list cannot drop the logged-in browser.
+  const live = builtChain.filter(t => t.id === 'playwright');
   return live.length ? [...live, ...chain.filter(t => t.id !== 'playwright')] : chain;
 }
 

@@ -3937,7 +3937,7 @@ async function fetchReviewText(review) {
     chain = pinBrowserbaseFirst(chain, new URL(url).hostname, builtChain);
   } catch {}
   // Cookie-walled outlets read the live page before any Wayback teaser (BRO-10005).
-  chain = pinLiveFirst(chain, url, ctx.hasCookiesLoaded);
+  chain = pinLiveFirst(chain, url, ctx.hasCookiesLoaded, builtChain);
 
   const attempts = [];
   let bestResult = null; // Track longest non-empty text from garbage tiers

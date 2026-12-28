@@ -35,3 +35,8 @@ test('the learned tier order cannot put Wayback ahead of the logged-in browser',
   assert.deepEqual([...out].sort(), [...order].sort());
   assert.deepEqual(pinLiveFirst(chain, stage, false), chain);
 });
+
+test('a learned skip of playwright is restored for live-first URLs', () => {
+  const built = [{ id: 'archive-cdx-final' }, { id: 'playwright' }];
+  assert.deepEqual(pinLiveFirst([built[0]], stage, true, built).map(t => t.id), ['playwright', 'archive-cdx-final']);
+});
