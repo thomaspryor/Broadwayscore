@@ -1,32 +1,21 @@
 {
-  "updatedAt": "2026-12-28T14:30:49.371Z",
-  "processed": 47,
-  "failed": 63,
-  "successRate": "42.7%",
+  "updatedAt": "2026-12-28T14:44:23.826Z",
+  "processed": 104,
+  "failed": 78,
+  "successRate": "57.1%",
   "tierBreakdown": {
-    "playwright": 26,
+    "playwright": 65,
     "amp": 1,
-    "browserbase": 16,
+    "browserbase": 19,
     "directCookies": 0,
-    "scrapingdog": 6,
+    "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 11,
-    "archive": 7
+    "brightdata": 10,
+    "archiveToday": 16,
+    "archive": 9
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 16,
   "recentActivity": [
-    {
-      "t": "2026-12-28T13:46:01.094Z",
-      "event": "bb-session",
-      "session": "ed894c00",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=MA%20"
-    },
-    {
-      "t": "2026-12-28T13:46:01.208Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
     {
       "t": "2026-12-28T13:47:17.238Z",
       "event": "bb-session",
@@ -125,6 +114,18 @@
       "t": "2026-12-28T14:05:09.474Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-28T14:16:51.981Z",
+      "event": "bb-session",
+      "session": "ca6efa53",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-28T14:23:41.809Z",
+      "event": "bb-session",
+      "session": "7b8f2cac",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
