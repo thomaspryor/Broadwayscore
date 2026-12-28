@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10092",
   "planId": "d333ddc1-35a7-40ea-8312-c0f3280d5a0a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-28T01:21:30.049Z",
   "submitter": {
     "name": null,
@@ -239,5 +239,134 @@
         "description": "BRO-10092: Taboola is advertising page chrome, not a critic; the stored roundup does not establish one unambiguous byline."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-28T08:24:33.237Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-flea-in-her-ear-west-end-2010/independent--reviewed.json criticName: \"Reviewed\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-taste-of-honey-west-end-2019/closeupculture--read-more-from.json criticName: \"Read More From\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bagdad-cafe-west-end-2021/mail-on-sunday--revies-by-robert.json duplicateOf: null -> \"mail-on-sunday--robert-gore-langton.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "camp-siegfried-west-end-2021/closeupculture--read-more-from.json criticName: \"Read More From\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "emilia-west-end-2019/the-jewish-chronicle--at-the-end-of-morgan-lloyd-malcolms.json criticName: \"At the end of Morgan Lloyd Malcolm’s\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "farinelli-and-the-king-west-end-2015/telegraph--performance-seen-to-acclaim-at.json duplicateOf: null -> \"telegraph--dominic-cavendish.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fly-more-than-you-fall-off-west-end-2024/londontheatre1--lighting-designer.json criticName: \"Lighting Designer\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "freestyle-love-supreme-2019/ny1--roma-torre.json duplicateTextOf: \"ny1--published-935-pm-et-oct-02-2019.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "freestyle-love-supreme-2019/ny1--published-935-pm-et-oct-02-2019.json duplicateOf: null -> \"ny1--roma-torre.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "goodnight-mister-tom-west-end-2015/times-uk--composer-matthew-scott.json duplicateOf: null -> \"times-uk--kate-bassett.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-desert-cities-west-end-2014/sunday-express--ambassador-named-lyman-with-michael-arditti.json criticName: \"ambassador named Lyman with Michael Arditti\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/the-business-press--rick-mauch-and-photo-by-matthew-murphy-and-evan-zimmerman.json criticName: \"Rick Mauch and Photo by Matthew Murphy and Evan Zimmerman\" -> \"Rick Mauch\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "superhoe-west-end-2019/timeout-london--nicole-lecky-is-a-serious-name-to.json duplicateOf: null -> \"timeout-london--andrzej-lukowski.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-seagull-off-west-end-2025/broadwayworld--not-everyone-was-an-enthusiast.json criticName: \"Not everyone was an enthusiast\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tosca-english-national-opera-west-end-2026/closeupculture--read-more-from.json criticName: \"Read More From\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "treasure-island-west-end-2014/sunday-times--robert-louis-stevensons.json duplicateOf: null -> \"sunday-times--patricia-nlcol.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "private-lives-west-end-2013/daily-mail--henry-hitchings.json duplicateOf: null -> \"daily-mail--quentin-letts.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "farinelli-and-the-king-west-end-2015/the-jewish-chronicle--rachel-halliburton.json duplicateOf: null -> \"the-jewish-chronicle--john-nathan.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "treasure-island-west-end-2014/sunday-times--patricia-nlcol.json criticName: \"Patricia Nlcol\" -> \"Patricia Nicol\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "photograph-51-west-end-2015/timeout-london--camilla-summerfield.json isNonReviewReason: null -> \"manual (not a review): Time Out reader review; excluded from professional CriticScore (BRO-10092).\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "photograph-51-west-end-2015/timeout-london--camilla-summerfield.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "house-of-ife-off-west-end-2022/independent--taboola.json criticName: \"Taboola\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-breach-off-west-end-2022/independent--taboola.json criticName: \"Taboola\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "south-pacific-off-west-end-2022/independent--taboola.json criticName: \"Taboola\" -> \"Unknown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-fellowship-off-west-end-2022/independent--taboola.json criticName: \"Taboola\" -> \"Unknown\""
+    }
+  ],
+  "executedIn": "ci"
 }
