@@ -296,9 +296,10 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           MODE: ${{ inputs.newsletters }}
-          REPLACEMENT: ${{ inputs.redispatched }}
         run: |
-          if [ "$EVENT" = "workflow_dispatch" ] && [ "$REPLACEMENT" != "true" ]; then
+          # A replacement for a late cron (redispatched) stays off here: GitHub's own run still comes that day, and two
+          # live reads of one bad Monday would count as two bad weeks (BRO-9749).
+          if [ "$EVENT" = "workflow_dispatch" ]; then
             if [ "$MODE" = "dry-run" ] || [ "$MODE" = "live" ]; then echo "mode=$MODE" >> "$GITHUB_OUTPUT"; else echo "mode=off" >> "$GITHUB_OUTPUT"; fi
           elif [ "$(date -u +%u)" = "1" ]; then
             echo "mode=live" >> "$GITHUB_OUTPUT"
