@@ -90,9 +90,10 @@ function extrasProblems(dir, manifest) {
   const read = (f) => { try { return fs.readFileSync(path.join(dir, 'schema', f), 'utf8'); } catch { return ''; } };
   const pre = read('pre.sql');
   for (const name of Object.keys(manifest.tables || {})) {
-    if (!pre.includes(`create table public.${name} (`)) problems.push(`${name}: not in the saved schema`);
+    if (!pre.includes(`create table public.${name} (`) && !pre.includes(`create table public."${name}" (`)) problems.push(`${name}: not in the saved schema`);
   }
   if (manifest.schema.counts.triggers !== (read('post.sql').match(/^CREATE (CONSTRAINT )?TRIGGER /gm) || []).length) problems.push('saved triggers differ from the manifest');
+  for (const [why, n] of Object.entries(manifest.files.failed || {})) problems.push(`${n} private files not saved: ${why}`);
   const tree = treeSize(path.join(dir, 'files'));
   if (tree.files !== manifest.files.saved || tree.bytes !== manifest.files.bytes) problems.push('private files differ from the manifest');
   return problems;

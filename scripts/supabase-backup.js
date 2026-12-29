@@ -76,8 +76,8 @@ async function main() {
   } catch (e) { manifest.schema = { error: e.message }; console.error('schema not saved:', e.message); }
   try {
     manifest.buckets = (await catalog('select id from storage.buckets order by 1')).map((b) => b.id);
-    manifest.files = await saveFiles(url, headers, await catalog(core.OBJECTS_SQL), path.join(out, 'files'));
-    console.log(`private files: ${manifest.files.saved} saved, ${manifest.files.gone} deleted while running`);
+    manifest.files = await saveFiles(url, headers, () => catalog(core.OBJECTS_SQL), path.join(out, 'files'));
+    console.log(`private files: ${manifest.files.saved} saved, ${manifest.files.deleted} deleted while running, failed ${JSON.stringify(manifest.files.failed)}`);
   } catch (e) { manifest.files = { error: e.message }; console.error('private files not saved:', e.message); }
 
   fs.writeFileSync(path.join(out, 'BACKUP_MANIFEST.json'), JSON.stringify(manifest, null, 2));
