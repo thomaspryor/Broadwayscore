@@ -69,3 +69,13 @@ test('schema snapshot puts triggers last, resets grants first and refuses an emp
   assert.deepStrictEqual(r.unsupported, ['type mood']);
   await assert.rejects(snapshotSchema(async () => []), /missing tables/);
 });
+
+test('sign-in settings keep everything except secret values, which are only named', () => {
+  const { splitSignInSettings } = require('./supabase-backup-core');
+  const r = splitSignInSettings({ site_url: 'https://x', external_google_secret: 'S1', smtp_pass: 'S2', sms_twilio_auth_token: 'S3',
+    sms_vonage_api_key: null, password_min_length: 8, hook_custom_access_token_uri: 'u', hook_send_email_secrets: 'S4', rate_limit_token_refresh: 150 });
+  assert.deepStrictEqual(Object.keys(r.settings).sort(), ['hook_custom_access_token_uri', 'password_min_length', 'rate_limit_token_refresh', 'site_url']);
+  assert.deepStrictEqual(r.leftOut, ['external_google_secret', 'smtp_pass', 'sms_twilio_auth_token', 'hook_send_email_secrets']);
+  assert.ok(!JSON.stringify(r).match(/S[1-4]/));
+  assert.throws(() => splitSignInSettings({ message: 'Unauthorized' }), /unexpected/);
+});

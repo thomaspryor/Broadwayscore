@@ -187,7 +187,8 @@ test('schema and private files must be in the archive and match the manifest', t
   fs.writeFileSync(path.join(dir, 'schema', 'pre.sql'), 'create table public.reviews (id uuid);\n');
   fs.writeFileSync(path.join(dir, 'schema', 'post.sql'), 'CREATE TRIGGER a BEFORE INSERT ON public.reviews;\n');
   fs.writeFileSync(path.join(dir, 'files', 'diary-photos', 'u', 'p.jpg'), 'abc');
-  const good = { created: '2027-01-05T00:00:00Z', tables: { reviews: {} }, schema: { counts: { triggers: 1 } }, files: { saved: 1, bytes: 3 } };
+  const good = { created: '2027-01-05T00:00:00Z', tables: { reviews: {} }, schema: { counts: { triggers: 1 } }, files: { saved: 1, bytes: 3 }, sign_in: { saved: 1 } };
+  fs.writeFileSync(path.join(dir, 'sign-in-settings.json'), '{"settings":{"site_url":"x"},"leftOut":[]}');
   const check = (over) => d.extrasProblems(dir, { ...good, ...over });
   assert.deepEqual(check({}), []);
   assert.match(check({ tables: { reviews: {}, push_log: {} } })[0], /push_log/);
@@ -197,6 +198,10 @@ test('schema and private files must be in the archive and match the manifest', t
   assert.match(check({ files: { saved: 0, bytes: 0, failed: {} } })[0], /listing came back empty/);
   assert.match(check({ files: { error: 'HTTP 500' } })[0], /files not saved: HTTP 500/);
   assert.equal(check({ schema: undefined, files: undefined }).length, 2);
+  assert.match(check({ sign_in: undefined })[0], /sign-in settings not saved: missing/);
+  assert.match(check({ sign_in: { error: 'HTTP 500' } })[0], /sign-in settings not saved: HTTP 500/);
+  assert.match(check({ sign_in: { saved: 9 } })[0], /sign-in settings not saved/);
+  assert.deepEqual(check({ sign_in: undefined, created: '2026-12-29T03:51:19Z' }), []);
   assert.deepEqual(check({ schema: undefined, files: undefined, created: '2026-12-20T00:00:00Z' }), []);
   assert.equal(check({ schema: { error: 'x' }, files: undefined, created: '2026-12-29T00:00:00Z' }).length, 2);
 });

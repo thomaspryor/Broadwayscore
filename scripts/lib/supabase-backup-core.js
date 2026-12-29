@@ -97,5 +97,26 @@ const OBJECTS_SQL = `select bucket_id b, name n, coalesce((metadata->>'size')::b
 
 const COVERAGE_NOTE = 'Covers every public base table (all columns) and auth.users records (id, email, phone, metadata, timestamps, identities). Also the public schema as SQL (schema/) and the files of the buckets marked copy (files/). Excludes password hashes, MFA factors, sessions, other buckets and edge function code (in the repo).';
 
-module.exports = { TABLES_SQL, PAGE_SIZE, parseTableRows, keysetParams, countTolerance, compareCounts, projectRefFromUrl, listTables, catalogQuery,
+// BRO-9944: sign-in settings (providers, allowed addresses, sign-in emails) live only in the
+// Supabase dashboard, not in the database. Secrets are left out and listed by name: they are
+// re-entered by hand on a rebuild.
+const SETTING_SECRET = /secret|_pass$|_key$|_api_key|auth_token|access_key|private/i;
+function splitSignInSettings(config) {
+  if (!config || typeof config !== 'object' || !('site_url' in config)) throw new Error('unexpected sign-in settings answer');
+  const settings = {}; const leftOut = [];
+  for (const [k, v] of Object.entries(config)) {
+    if (!SETTING_SECRET.test(k)) settings[k] = v;
+    else if (v !== null && v !== '' && v !== false) leftOut.push(k);
+  }
+  return { settings, leftOut };
+}
+async function signInSettings(ref, token) {
+  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/config/auth`, {
+    headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(60000),
+  });
+  if (!res.ok) throw new Error(`sign-in settings: HTTP ${res.status}`);
+  return splitSignInSettings(await res.json());
+}
+
+module.exports = { splitSignInSettings, signInSettings, TABLES_SQL, PAGE_SIZE, parseTableRows, keysetParams, countTolerance, compareCounts, projectRefFromUrl, listTables, catalogQuery,
   BUCKETS, unlistedBuckets, copiedBuckets, OBJECTS_SQL, COVERAGE_NOTE };
