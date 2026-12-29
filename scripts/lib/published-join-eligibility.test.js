@@ -51,3 +51,18 @@ test('BRO-5927: another byline is not judged when a rated duplicate carries the 
   const dup = { criticName: 'Alice Saville', duplicateOf: 'a.json', originalScore: '4/5 stars' };
   assert.strictEqual(publishedJoinMode(dup, pub, [unrated, dup, sameCriticDup]), 'shadowed');
 });
+
+// BRO-8973: the three false "published score outside the critic's rating" rows live on 2026-12-29.
+test('BRO-8973: a rating from a bundled page with disagreeing stars does not bind the published row', () => {
+  const pub = { score: 66, criticName: 'Robert Gore-Langton' };
+  const twin = { criticName: 'Revies by Robert', originalScore: '5/5 stars', fullText: 'Hymn ★★★★★\n\nBagdad Cafe ★★★☆☆' };
+  assert.strictEqual(canJudgePublished(twin, pub, [twin]), false);
+  assert.strictEqual(canJudgePublished({ ...twin, fullText: 'Bagdad Cafe ★★★★★' }, pub, []), true);
+});
+
+test('BRO-8973: a twin cannot restore a rating cleared as junk on the published critic\'s file', () => {
+  const pub = { score: 25, criticName: 'Adam Feldman' };
+  const own = { criticName: 'Adam Feldman', originalScore: null, originalScoreCleared: true };
+  const twin = { criticName: 'David Cote', duplicateOf: 'x.json', originalScore: '4/5' };
+  assert.strictEqual(canJudgePublished(twin, pub, [own, twin]), false);
+});

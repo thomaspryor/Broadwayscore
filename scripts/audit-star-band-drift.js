@@ -61,7 +61,7 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
   if (!d.url) continue;
   const k = `${path.basename(path.dirname(f))}|${canonicalizeUrlForDedup(d.url)}`;
   if (!siblingsByKey.has(k)) siblingsByKey.set(k, []);
-  siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating });
+  siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating, originalScoreCleared: d.originalScoreCleared });
 }
 
 const out = { scanned: 0, alreadyQueued: 0, unanchored: [], outOfBand: [], publishedJoined: 0, publishedOutOfBand: [], publishedQueued: [] };
@@ -102,10 +102,13 @@ const bySource = {};
 for (const r of out.publishedOutOfBand) bySource[r.source] = (bySource[r.source] || 0) + 1;
 console.log(`scanned=${out.scanned} alreadyQueued=${out.alreadyQueued} unanchored=${out.unanchored.length} outOfBand=${out.outOfBand.length}`);
 console.log(`published: joined=${out.publishedJoined} outOfBand=${out.publishedOutOfBand.length} queuedForRescore=${out.publishedQueued.length} bySource=${JSON.stringify(bySource)}`);
+// The last run's counts file (committed daily) is the alert's memory of what it saw (BRO-8973).
+let previousRowKeys = null;
 if (countsArg) {
+  try { previousRowKeys = JSON.parse(fs.readFileSync(countsArg.split('=')[1], 'utf8')).rowKeys || null; } catch { /* no history yet */ }
   const kinds = {};
   for (const r of out.publishedOutOfBand) kinds[r.kind] = (kinds[r.kind] || 0) + 1;
-  fs.writeFileSync(countsArg.split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), publishedJoined: out.publishedJoined, publishedOutOfBand: out.publishedOutOfBand.length, queuedForRescore: out.publishedQueued.length, bySource, kinds }, null, 2) + '\n');
+  fs.writeFileSync(countsArg.split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), publishedJoined: out.publishedJoined, publishedOutOfBand: out.publishedOutOfBand.length, queuedForRescore: out.publishedQueued.length, bySource, kinds, rowKeys: out.publishedOutOfBand.map(require('./lib/star-band-drift-alert').rowKey) }, null, 2) + '\n');
 }
 if (jsonArg) fs.writeFileSync(jsonArg.split('=')[1], JSON.stringify(out, null, 2));
 const strictFail = process.argv.includes('--strict') && (out.publishedOutOfBand.length || out.publishedJoined === 0);
@@ -115,7 +118,7 @@ const strictFail = process.argv.includes('--strict') && (out.publishedOutOfBand.
   if (process.argv.includes('--alert')) {
     const { decideStarBandAlerts } = require('./lib/star-band-drift-alert');
     const { routeAuditDecisions } = require('./lib/audit-alert');
-    await routeAuditDecisions(decideStarBandAlerts(out), 'audit-star-band-drift');
+    await routeAuditDecisions(decideStarBandAlerts(out, { previousRowKeys }), 'audit-star-band-drift');
   }
   process.exitCode = strictFail ? 1 : 0;
 })().catch((err) => {

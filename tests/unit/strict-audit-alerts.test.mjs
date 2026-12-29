@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
 const { buildAuditAlert, routeAuditDecisions, clampCardValue } = require('../../scripts/lib/audit-alert.js');
-const { decideStarBandAlerts, NO_JOIN_KEY, OUT_OF_BAND_KEY } = require('../../scripts/lib/star-band-drift-alert.js');
+const { decideStarBandAlerts, rowKey, NO_JOIN_KEY, OUT_OF_BAND_KEY } = require('../../scripts/lib/star-band-drift-alert.js');
 const { decideSyndicatedPairAlert, PAIR_ALERT_KEY } = require('../../scripts/audit-syndicated-critic-pairs.js');
 const { decideDefaultCriticAlert, DIVERSITY_ALERT_KEY } = require('../../scripts/lib/default-critic-diversity.js');
 const { findStrictAdvisoryWithoutAlert } = require('../../scripts/lib/audit-workflow-hygiene-rules.js');
@@ -288,4 +288,14 @@ test('BRO-7182 workflows run each audit with --alert and stage the router state 
     assert.deepEqual(findMissingLedgerCommits(text, callers), [], f);
     assert.doesNotMatch(text, /strict-alert-exempt: BRO-/, f);
   }
+});
+
+test('BRO-8973: a finding files a card only once two runs in a row see it', () => {
+  const row = { file: 'show/outlet--critic.json', score: 40, source: 'llm', kind: 'star-band', detail: 'star 4/5 band 71-90' };
+  const out = { publishedJoined: 100, publishedOutOfBand: [row] };
+  // first sighting: no card filed and the open one is not resolved
+  assert.deepEqual(decideStarBandAlerts(out, { previousRowKeys: [] }).map((d) => d.conditionKey), [NO_JOIN_KEY]);
+  const second = decideStarBandAlerts(out, { previousRowKeys: [rowKey(row)] });
+  assert.equal(second[1].alert.conditionKey, OUT_OF_BAND_KEY);
+  assert.equal(second[1].action, 'route');
 });

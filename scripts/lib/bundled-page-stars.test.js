@@ -1,0 +1,25 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { extractScore } = require('./score-extractors');
+
+// BRO-8973: Mail on Sunday prints two shows on one page; Bagdad Cafe was given Hymn's 5/5.
+const PAGE = `Hymn, Almeida Theatre, London Until August 13 ★★★★★\n\nBagdad Cafe, The Old Vic, London Until August 21 ★★★☆☆\n\n${'Lester sings and dances. '.repeat(20)}`;
+
+test('bundled Mail page: the star is attributed by title', () => {
+  assert.strictEqual(extractScore('', PAGE, 'mail-on-sunday', 'Bagdad Cafe').originalScore, '3/5 stars');
+  assert.strictEqual(extractScore('', PAGE, 'daily-mail', 'Hymn').originalScore, '5/5 stars');
+});
+
+test('bundled Mail page: no title match means no rating, never the first one', () => {
+  assert.strictEqual(extractScore('', PAGE, 'mail-on-sunday', 'Constellations'), null);
+});
+
+test('the newsletter advert between heading and stars does not hide the heading', () => {
+  const page = `People, Places And Things\nTrafalgar Theatre, London Until August 10, 2hrs 20mins\n\nYour weekly entertainment guide to the best TV, direct to your inbox\n\n★★★★★\n\nHamlet\nYoung Vic, London\n\n★★☆☆☆\n\n${'Words. '.repeat(40)}`;
+  assert.strictEqual(extractScore('', page, 'mail-on-sunday', 'People, Places and Things').originalScore, '5/5 stars');
+});
+
+test('a single-rating Mail page still reads its star', () => {
+  assert.strictEqual(extractScore('', `Bagdad Cafe ★★★☆☆\n\n${'Fine. '.repeat(50)}`, 'mail-on-sunday', 'Bagdad Cafe').originalScore, '3/5 stars');
+});

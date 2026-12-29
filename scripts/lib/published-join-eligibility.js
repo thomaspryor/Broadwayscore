@@ -8,6 +8,7 @@
  */
 const { sameCritic } = require('./cloned-excerpt-guard');
 const { hasPrimaryRating } = require('./published-score-star-band');
+const { hasConflictingStarGroups } = require('./score-extractors');
 
 const unknownCritic = (n) => !n || /^(unknown|staff|n\/a)$/i.test(String(n).trim());
 
@@ -31,6 +32,16 @@ function excludedEvidence(data) {
 }
 
 /**
+ * BRO-8973: a shadowed file's rating is only evidence when it can be pinned on the published review. Not when its
+ * page prints disagreeing star rows (another show's verdict), nor when the published critic's own file had its
+ * rating cleared as junk (the twin scraped the same page).
+ */
+function unattributableRating(data, pub, siblings) {
+  if (hasConflictingStarGroups(data.fullText)) return true;
+  return siblings.some((s) => s && s !== data && s.originalScoreCleared === true && !differentCritic(s.criticName, pub.criticName));
+}
+
+/**
  * How review-text file `data` may be judged against the published row `pub`:
  *   null        no join (no published row, or a shadowed file that cannot stand for it)
  *   'own'       the file is the published record (same critic, not a duplicate): every test applies
@@ -47,6 +58,7 @@ function publishedJoinMode(data, pub, siblings = []) {
   const shadowed = data.duplicateOf || otherByline;
   if (!shadowed) return 'own';
   if (excludedEvidence(data)) return null;
+  if (unattributableRating(data, pub, siblings)) return null;
   // For another critic's byline, a rated duplicate carrying the published critic's byline stands in too: it is that
   // critic's rating, this file's is not (BRO-5927 Devil Wears Prada: an Alice Saville 2/5 twin, a "Louis Chilton" 4/5).
   const standIn = siblings.some((s) => s && s !== data && !excludedEvidence(s) && (!s.duplicateOf || otherByline)
