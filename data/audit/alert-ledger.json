@@ -15165,19 +15165,23 @@
       "resolveReason": "stale-signature"
     },
     "test-yml:red:Design Token Drift Guard:621920d2": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "main test.yml red: Design Token Drift Guard / Lint design tokens",
       "firstSeen": "2026-10-11T06:47:48.163Z",
-      "incidentOpenedAt": "2026-10-11T06:47:48.163Z",
-      "lastSeen": "2026-10-11T06:47:48.163Z",
-      "lastNotifiedAt": "2026-10-11T06:47:48.163Z",
+      "incidentOpenedAt": "2026-12-29T14:03:44.805Z",
+      "lastSeen": "2026-12-29T14:03:44.805Z",
+      "lastNotifiedAt": "2026-12-29T14:03:44.805Z",
       "lastSurfacedAt": null,
-      "notifyCount": 1,
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": "BRO-5037",
-      "resolvedAt": "2026-10-11T08:39:21.885Z",
-      "resolveReason": "job-green"
+      "linearIdentifier": "BRO-10256",
+      "dispatch": {
+        "requestedAt": "2026-12-29T14:03:44.805Z",
+        "mode": "dispatch-at-filing",
+        "runId": "52519767151",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52519767151"
+      }
     },
     "land:land/bro-5022-strict-google-images": {
       "status": "resolved",
@@ -67961,6 +67965,25 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "test-yml:red:E2E Tests:2a2181ba": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/my-shows-signed-out-device.spec.ts › My Shows signed out: shows saved on this device (390px) › lists saved shows (open first, unknown id skipped) above the sign-in pitch\"",
+      "firstSeen": "2026-12-29T14:03:47.132Z",
+      "incidentOpenedAt": "2026-12-29T14:03:47.132Z",
+      "lastSeen": "2026-12-29T14:03:47.132Z",
+      "lastNotifiedAt": "2026-12-29T14:03:47.132Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-10257",
+      "dispatch": {
+        "requestedAt": "2026-12-29T14:03:47.132Z",
+        "mode": "dispatch-at-filing",
+        "runId": "52519767151",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52519767151"
+      }
     }
   }
 }
