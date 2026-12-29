@@ -1,0 +1,106 @@
+{
+  "issueNumber": "bro-10282-c",
+  "planId": "c87fbc47-e1dd-4297-8433-1b313f8d9356",
+  "status": "pending",
+  "createdAt": "2026-12-29T21:38:57.104Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct regional shows from the theatres' own pages, add The Interestings and Legally Blonde tour casts, retire one-night events (part 3 of 3)",
+    "steps": [
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retitle-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retire-show",
+        "id": "unhappily-married-in-valencia-regional-2027",
+        "expectTitle": "Unhappily Married in Valencia",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://www.broadwayworld.com/san-francisco/regional/Unhappily-Married-in-Valencia",
+        "reason": "Listed for 2027-01-18 only: a one-night event, not a run (BRO-10282)"
+      },
+      {
+        "type": "retire-show",
+        "id": "the-music-of-mothers-regional-2027",
+        "expectTitle": "The Music of Mothers",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://www.broadwayworld.com/san-francisco/regional/The-Music-of-Mothers",
+        "reason": "Listed for 2027-02-15 only: a one-night event, not a run (BRO-10282)"
+      },
+      {
+        "type": "retire-show",
+        "id": "the-arrangement-regional-2027",
+        "expectTitle": "The Arrangement",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://www.broadwayworld.com/san-francisco/regional/The-Arrangement",
+        "reason": "Listed for 2027-03-15 only: a one-night event, not a run (BRO-10282)"
+      },
+      {
+        "type": "retire-show",
+        "id": "houdinis-last-escape-regional-2027",
+        "expectTitle": "Houdini's Last Escape",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://www.broadwayworld.com/san-francisco/regional/Houdini-s-Last-Escape",
+        "reason": "Listed for 2027-01-18 only: a one-night event, not a run (BRO-10282)"
+      },
+      {
+        "type": "retire-show",
+        "id": "the-garbologists-regional-2027",
+        "expectTitle": "The Garbologists",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://www.broadwayworld.com/san-diego/regional/The-Garbologists",
+        "reason": "Listed for 2027-02-22 only: a one-night event, not a run (BRO-10282)"
+      },
+      {
+        "type": "retire-show",
+        "id": "seven-realms-of-attar-regional-2027",
+        "expectTitle": "Seven Realms of Attar",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://www.broadwayworld.com/san-francisco/regional/Seven-Realms-of-Attar",
+        "reason": "Listed for 2027-01-23 only: a one-night event, not a run (BRO-10282)"
+      },
+      {
+        "type": "retire-show",
+        "id": "the-art-of-the-oud-regional-2027",
+        "expectTitle": "The Art of the Oud",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://www.broadwayworld.com/san-francisco/regional/The-Art-of-the-Oud",
+        "reason": "Listed for 2027-01-30 only: a one-night event, not a run (BRO-10282)"
+      },
+      {
+        "type": "retire-show",
+        "id": "the-legend-of-john-lally-regional-2027",
+        "expectTitle": "The Legend of John Lally",
+        "regionalNonProduction": true,
+        "kind": "not-a-production",
+        "evidenceUrl": "https://ci.ovationtix.com/35067/production/1296290",
+        "reason": "Listed for 2027-02-19 only: a one-night event, not a run (BRO-10282)"
+      },
+      {
+        "type": "retitle-show",
+        "id": "alfred-hitchc-cks-north-by-northwest-regional-2027",
+        "expectTitle": "Alfred HitchC*CK's North by Northwest",
+        "newTitle": "Alfred Hitchcock's North by Northwest",
+        "reason": "the listing site censored the name"
+      }
+    ]
+  }
+}
