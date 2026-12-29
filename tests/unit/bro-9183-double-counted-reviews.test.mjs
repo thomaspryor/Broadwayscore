@@ -94,3 +94,59 @@ test('a pair proved separate leaves the unexplained list and is still counted', 
   assert.equal(unexplained.length, 0);
   assert.deepEqual(separate.map((p) => p.outlets), [['one', 'two']]);
 });
+
+// A hand row has no review file, so the rebuild's file-based reprint check never saw it (Paranormal Activity, San Francisco).
+const { mergeManualEntries } = require('../../scripts/lib/manual-entry-merge.js');
+const row = (outletId, extra = {}) => ({
+  showId: 'x-2026', outletId, criticName: 'Jean Schiffman', assignedScore: 80, contentTier: 'complete',
+  url: `https://${outletId}.example/a`, ...extra,
+});
+const hand = (outletId, extra = {}) => row(outletId, { manualEntry: true, manualEntryReason: 'typed from the page', ...extra });
+const mergeInto = (reviews, manual, opts = {}) => ({ reviews, ...mergeManualEntries(reviews, manual, (u) => u, { baseline: new Set(), ...opts }) });
+const outlets = (r) => r.reviews.map((x) => x.outletId);
+
+test('a hand-entered reprint gives way to the original, and stays held on every later rebuild', () => {
+  const first = mergeInto([row('localnewsmatters')], [hand('piedmontexedra')]);
+  assert.deepEqual(outlets(first), ['localnewsmatters']);
+  assert.deepEqual(first.held.map((x) => x.outletId), ['piedmontexedra']);
+  const second = mergeInto([row('localnewsmatters')], [], { priorHeld: first.held });
+  assert.deepEqual(outlets(second), ['localnewsmatters']);
+  assert.equal(second.held.length, 1);
+  // The original goes away: the held copy publishes again.
+  assert.deepEqual(outlets(mergeInto([], [], { priorHeld: second.held })), ['piedmontexedra']);
+});
+
+test('a hand-entered original replaces the pipeline reprint, in either entry order', () => {
+  assert.deepEqual(outlets(mergeInto([row('piedmontexedra')], [hand('localnewsmatters')])), ['localnewsmatters']);
+  const both = mergeInto([], [hand('piedmontexedra'), hand('localnewsmatters')]);
+  assert.deepEqual(outlets(both), ['localnewsmatters']);
+  assert.deepEqual(both.held.map((x) => x.outletId), ['piedmontexedra']);
+});
+
+test('hand rows by another critic, another show or an unscored original are left alone', () => {
+  assert.equal(mergeInto([row('localnewsmatters', { criticName: 'Someone Else' })], [hand('piedmontexedra')]).reviews.length, 2);
+  assert.equal(mergeInto([row('localnewsmatters', { showId: 'y-2026' })], [hand('piedmontexedra')]).reviews.length, 2);
+  assert.equal(mergeInto([row('localnewsmatters', { assignedScore: null })], [hand('piedmontexedra')]).reviews.length, 2);
+});
+
+test('the per-show primary swap applies to hand rows (Chris Jones on a New York opening)', () => {
+  const show = { category: 'broadway', openingDate: '2026-06-01' };
+  const opts = { showById: { 'x-2026': show } };
+  const jones = { criticName: 'Chris Jones' };
+  assert.deepEqual(outlets(mergeInto([row('nydailynews', jones)], [hand('chicagotribune', jones)], opts)), ['nydailynews']);
+  assert.deepEqual(outlets(mergeInto([row('chicagotribune', jones)], [hand('nydailynews', jones)])), ['chicagotribune']);
+});
+
+test('a Yahoo copy entered by hand gives way to the original outlet', () => {
+  assert.deepEqual(outlets(mergeInto([row('variety')], [hand('yahoo')])), ['variety']);
+});
+
+test('a complete hand-entered reprint beats a cut-off original', () => {
+  assert.deepEqual(outlets(mergeInto([row('localnewsmatters', { contentTier: 'excerpt' })], [hand('piedmontexedra')])), ['piedmontexedra']);
+});
+
+test('the rebuild hands the merge its show list (a missing one loses the New York primary swap)', () => {
+  const src = fs.readFileSync(new URL('../../scripts/rebuild-all-reviews.js', import.meta.url), 'utf8');
+  assert.match(src, /mergeManualEntries\(allReviews,[^;]*showById \}\)/);
+  assert.ok(src.indexOf('const showById = {}') < src.indexOf('mergeManualEntries(allReviews'));
+});
