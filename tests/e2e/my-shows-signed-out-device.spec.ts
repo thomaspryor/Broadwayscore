@@ -58,7 +58,8 @@ test.describe('My Shows signed out: shows saved on this device (390px)', () => {
     await expect(section.getByRole('heading', { name: /saved on this device/i })).toBeVisible();
     await expect(section).toContainText('3 shows');
 
-    const cards = section.getByRole('link');
+    // The posters only: the section also links to the trip planner (BRO-10257).
+    const cards = section.getByTestId('my-shows-grid').getByRole('link');
     await expect(cards).toHaveCount(3);
     await expect(cards.nth(0)).toHaveAttribute('aria-label', `View ${open[0].t}`);
     await expect(cards.nth(1)).toHaveAttribute('aria-label', `View ${open[1].t}`);
