@@ -15167,14 +15167,14 @@
       "disposition": "auto",
       "title": "main test.yml red: Design Token Drift Guard / Lint design tokens",
       "firstSeen": "2026-10-11T06:47:48.163Z",
-      "incidentOpenedAt": "2026-12-29T15:05:48.276Z",
-      "lastSeen": "2026-12-29T16:47:35.525Z",
-      "lastNotifiedAt": "2026-12-29T15:05:48.276Z",
+      "incidentOpenedAt": "2026-12-29T14:43:52.795Z",
+      "lastSeen": "2026-12-29T16:56:14.005Z",
+      "lastNotifiedAt": "2026-12-29T14:43:52.795Z",
       "lastSurfacedAt": null,
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-10256",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5022-strict-google-images": {
       "status": "resolved",
@@ -67917,7 +67917,7 @@
       "linearIdentifier": null
     },
     "test-yml:red:E2E Tests:2a2181ba": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/my-shows-signed-out-device.spec.ts › My Shows signed out: shows saved on this device (390px) › lists saved shows (open first, unknown id skipped) above the sign-in pitch\"",
       "firstSeen": "2026-12-29T15:05:48.513Z",
@@ -67928,7 +67928,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-10257",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-29T16:56:13.761Z",
+      "resolveReason": "job-green"
     },
     "live-wrong-production:settler-stuck": {
       "status": "open",
