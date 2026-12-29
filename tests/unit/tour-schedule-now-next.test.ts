@@ -90,3 +90,12 @@ test('tourStops keeps the current era only: after the launch, up to the closing'
   assert.equal(late[0].city, 'Fayetteville, AR');
   assert.equal(tourStops({ id: 'x-tour-2019', openingDate: '2019-06-01' }, html, new Date('2024-10-05T00:00:00Z')), null, 'an old tour never takes a new company\'s schedule');
 });
+
+test('two companies playing two cities the same week: the review gets no city rather than a wrong one (BRO-10189)', () => {
+  const two: TourStop[] = [
+    { city: 'Boston, MA', venue: 'Boston Opera House', start: '2018-09-18', end: '2018-11-18' },
+    { city: 'Charlotte, NC', venue: 'Belk Theater', start: '2018-10-10', end: '2018-11-04' },
+  ];
+  assert.equal(stopForReview(two, '2018-10-12'), null);
+  assert.equal(stopForReview(two, '2018-09-20')?.city, 'Boston, MA');
+});

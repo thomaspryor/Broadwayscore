@@ -34,7 +34,7 @@ const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
 const OUT_PATH = path.join(ROOT, 'data', 'tour-schedules.json');
 const OVERRIDES_PATH = path.join(ROOT, 'data', 'tour-stop-overrides.json');
-const { validateOverrides, applyStopOverrides, applyAllOverrides } = require('./lib/tour-stop-overrides');
+const { validateOverrides, applyStopOverrides, applyAllOverrides, isAllCompanies, withAddedStops } = require('./lib/tour-stop-overrides');
 
 const iso = d => d.toISOString().slice(0, 10);
 // Tours To You answered 429 to 3 of 13 back-to-back requests (BRO-4601).
@@ -87,6 +87,15 @@ function latestEraSegment(segments, tour, now = new Date()) {
 function tourStops(tour, html, now = new Date(), opts = {}) {
   const parsed = parseTourSchedule(html);
   const segments = segmentTourRows(parsed);
+  // Several companies on one page of ours: keep every stop between its launch and its close,
+  // across the 2020-21 shutdown too (BRO-10189). A closed tour only, so a new company never joins.
+  if (opts.allCompanies && tour.openingDate && tour.closingDate) {
+    const close = Date.parse(`${String(tour.closingDate).slice(0, 10)}T00:00:00Z`);
+    const all = rowsFromLaunch(segments.flatMap(s => s.rows), tour).filter(r => r.start.getTime() <= close);
+    // The source has the same dates twice for one city under two houses (Detroit 2019): the first stands.
+    const once = all.filter((r, i) => !all.slice(0, i).some(x => x.city === r.city && +x.start === +r.start && +x.end === +r.end));
+    return once.length ? once.map(r => ({ city: r.city, venue: r.venue, start: iso(r.start), end: iso(r.end) })) : null;
+  }
   for (const d of unparsedForTour(parsed.unparsedDates, tour)) console.log(`::warning::${tour.id}: could not read date "${d}"; that stop is missing`);
   // The segment holding the launch; else the one running now, when it began
   // after the launch (Wicked's page starts in Oct 2021, after its Aug 2021
@@ -182,8 +191,8 @@ async function main() {
     if (budget.exceeded()) { console.log(`Time budget reached; ${targets.length - i} tour(s) keep their saved stops until tomorrow`); break; }
     if (i > 0) await sleep(PAUSE_MS);
     const { url, html } = await fetchSchedule(tour, null, { budget });
-    const raw = url ? tourStops(tour, html, new Date(), { maxLayoffDays: layoffFor(overrides.layoffAllowances, tour.id), latestEra: (overrides.latestEraTours || []).some(x => x.tourId === tour.id) }) : null;
-    const stops = fetchedStops(tour, raw, overrides.overrides, { report: reportOverride, onDrop: warnDropped });
+    const raw = url ? tourStops(tour, html, new Date(), { maxLayoffDays: layoffFor(overrides.layoffAllowances, tour.id), allCompanies: isAllCompanies(overrides, tour.id), latestEra: (overrides.latestEraTours || []).some(x => x.tourId === tour.id) }) : null;
+    const stops = fetchedStops(tour, raw && withAddedStops(tour.id, raw, overrides.addStops), overrides.overrides, { report: reportOverride, onDrop: warnDropped });
     if (!stops) { failed++; console.log(`${tour.id}: no schedule (kept ${out.tours[tour.id] ? 'previous' : 'none'})`); continue; }
     // Another show's table on this page (BRO-4601: Come From Away's page showed
     // Operation Mincemeat's tour) must not become this tour's schedule.
@@ -205,7 +214,7 @@ async function main() {
     }
     const prev = out.tours[tour.id];
     if (prev && prev.source === url && JSON.stringify(prev.stops) === JSON.stringify(stops)) { console.log(`${tour.id}: unchanged`); continue; }
-    out.tours[tour.id] = { source: url, updatedAt: new Date().toISOString(), stops };
+    out.tours[tour.id] = { source: url, updatedAt: new Date().toISOString(), ...(isAllCompanies(overrides, tour.id) ? { allCompanies: true } : {}), stops };
     changed++;
     console.log(`${tour.id}: ${stops.length} stops, ${stops[0].city} ${stops[0].start} .. ${stops[stops.length - 1].city} ${stops[stops.length - 1].end}`);
   }

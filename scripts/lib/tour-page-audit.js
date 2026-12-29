@@ -298,7 +298,8 @@ function checkTourData({ show, parent, schedule, tickets = [], others = {}, toda
       if (!s.city || !/,\s*[A-Z]{2}$/.test(s.city)) out.push(finding('warn', 'stop-city-format', w, `stop city "${s.city}" is not "City, ST"`));
       if (!s.venue) out.push(finding('error', 'stop-no-venue', w, `stop ${s.city} ${s.start} has no venue`));
       if (i && s.start < stops[i - 1].start) out.push(finding('error', 'stops-unsorted', w, `stops out of date order at ${s.city} ${s.start}`));
-      if (i && s.start <= stops[i - 1].end && s.city !== stops[i - 1].city) {
+      // One page for several companies at once (tour-stop-overrides.json allCompaniesTours) overlaps by design.
+      if (i && !schedule.allCompanies && s.start <= stops[i - 1].end && s.city !== stops[i - 1].city) {
         out.push(finding('error', 'stops-overlap', w, `${stops[i - 1].city} (${stops[i - 1].start}..${stops[i - 1].end}) overlaps ${s.city} (${s.start}..${s.end}): two companies merged into one schedule?`));
       }
     }

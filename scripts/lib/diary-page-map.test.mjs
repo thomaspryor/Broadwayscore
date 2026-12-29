@@ -124,3 +124,16 @@ test('a subtitle only one of the two prints is the same run at the same theatre 
   // Two different subtitles are two shows.
   assert.equal(to(row('e', 'Death of England: Delroy', 'Soho Place', 'London', 'west-end', '2024-08-28')), null);
 });
+
+test('January 1 is an import saying only the year: the theatre that year settles it, two runs do not (BRO-10189)', () => {
+  const m = buildPageMap({
+    shows: [page('deh-tour-2018', 'Dear Evan Hansen', 'North American Tour', 'tour', '2018-09-25', '2023-07-02'),
+      page('rent-a', 'Rent', 'Goodman Theatre, Chicago, IL', 'regional', '2018-02-01', '2018-03-01'), page('rent-b', 'Rent', 'Goodman Theatre, Chicago, IL', 'regional', '2018-10-01', '2018-11-01')],
+    tours: { 'deh-tour-2018': { stops: [{ city: 'San Francisco, CA', venue: 'Curran Theater', start: '2018-12-05', end: '2018-12-30' }] } },
+  });
+  const deh = row('x', 'Dear Evan Hansen', 'Curran Theatre', 'San Francisco', 'us-regional', null);
+  assert.deepEqual(m.pageForVisit(deh, '2018-01-01'), { id: 'deh-tour-2018', reason: 'same-theatre-that-year' });
+  assert.equal(m.pageForVisit(deh, '2017-01-01'), null); // no tour yet that year
+  assert.equal(m.pageForVisit(deh, '2018-03-04'), null); // a real date before the tour began
+  assert.equal(m.pageForVisit(row('y', 'Rent', 'Goodman Theatre', 'Chicago', 'us-regional', null), '2018-01-01'), null);
+});

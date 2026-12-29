@@ -41,8 +41,12 @@ export function stopForReview(stops: TourStop[], publishDate: string | null | un
   // The stop actually playing wins: stops are usually 1-3 days apart, so the
   // grace window alone would file a new city's opening-night reviews under
   // the city before (code review, BRO-4601).
-  const playing = stops.find(s => s.start <= d && d <= s.end);
-  if (playing) return playing;
+  const running = stops.filter(s => s.start <= d && d <= s.end);
+  // Several companies on the road at once (Hamilton 2017-2024): the date alone
+  // can't say which city the critic was in, so no city beats a wrong one.
+  // One stop closing the day the next opens is one company moving on.
+  if (running.length > 1 && running.some((s, i) => i > 0 && s.start < running[i - 1].end && s.city !== running[i - 1].city)) return null;
+  if (running.length) return running[0];
   const justClosed = stops.find(s => s.end < d && d <= addDays(s.end, 3));
   if (justClosed) return justClosed;
   const started = stops.filter(s => s.start <= d);

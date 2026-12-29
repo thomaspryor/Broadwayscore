@@ -10,6 +10,10 @@
  * `was` (required) holds the fetched value of each field in `set`. If upstream
  * now shows something else (it fixed the date itself, or the stop moved) the
  * override is DRIFTED: skipped, and reported so it can be deleted or updated.
+ *
+ * allCompaniesTours: [{ tourId, reason }] - one page for a closed tour that several companies played
+ *   at once (Hamilton 2017-2024): every listed stop from its launch to its close is kept (BRO-10189).
+ * addStops: [{ tourId, city, venue, start, end, reason }] - a real engagement Tours To You leaves out.
  */
 const SETTABLE = ['city', 'venue', 'start', 'end'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -48,6 +52,17 @@ function validateOverrides(doc) {
     if (!a || !a.tourId) errs.push(`${at}: tourId required`);
     if (!a || !a.reason) errs.push(`${at}: reason required`);
   });
+  (doc.allCompaniesTours || []).forEach((a, i) => {
+    const at = `allCompaniesTours[${i}]`;
+    if (!a || !a.tourId) errs.push(`${at}: tourId required`);
+    if (!a || !a.reason) errs.push(`${at}: reason required`);
+  });
+  (doc.addStops || []).forEach((a, i) => {
+    const at = `addStops[${i}]`;
+    for (const k of ['tourId', 'venue', 'reason']) if (!a || !a[k]) errs.push(`${at}: ${k} required`);
+    if (!a || !/,\s*[A-Z]{2}$/.test(a.city || '')) errs.push(`${at}: city must be "City, ST"`);
+    if (!a || !DATE.test(a.start || '') || !DATE.test(a.end || '') || a.end < a.start) errs.push(`${at}: start and end must be YYYY-MM-DD, in order`);
+  });
   // No two overrides may target the same stop or chain (one's result = another's selector).
   const seen = new Map();
   doc.overrides.forEach((o, i) => {
@@ -82,6 +97,18 @@ function applyStopOverrides(tourId, stops, overrides, report) {
   return out;
 }
 
+/** The tour is one page for several companies playing at once. Pure. */
+const isAllCompanies = (doc, tourId) => ((doc && doc.allCompaniesTours) || []).some(a => a && a.tourId === tourId);
+
+/** Stops with this tour's hand-added engagements put in date order; one the source now lists is not doubled. Pure. */
+function withAddedStops(tourId, stops, addStops) {
+  const extra = (addStops || []).filter(a => a.tourId === tourId
+    && !stops.some(s => s.city === a.city && s.start <= a.end && a.start <= s.end));
+  if (!extra.length) return stops;
+  return [...stops, ...extra.map(({ city, venue, start, end }) => ({ city, venue, start, end }))]
+    .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+}
+
 /** Apply to every tour in a `tours` map in place; returns ids whose stops changed. */
 function applyAllOverrides(tours, overrides, report) {
   const changed = [];
@@ -96,4 +123,4 @@ function applyAllOverrides(tours, overrides, report) {
   return changed;
 }
 
-module.exports = { validateOverrides, applyStopOverrides, applyAllOverrides };
+module.exports = { isAllCompanies, withAddedStops, validateOverrides, applyStopOverrides, applyAllOverrides };

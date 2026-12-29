@@ -35,5 +35,41 @@
       "tourId": "spamilton-an-american-parody-tour-2018",
       "reason": "BRO-8456: launched 2018 but Tours To You lists rows only from Dec 2021; the page's latest multi-stop leg is this tour's current run, which no launch-date match can pick."
     }
+  ],
+  "allCompaniesTours": [
+    {
+      "tourId": "hamilton-tour-2017",
+      "reason": "BRO-10189: the Angelica, Philip, And Peggy and Eliza companies toured at once from 2017 to 2024 and Tours To You lists them in one table. Readers' diaries name a city and theatre, never a company, so they share one page."
+    },
+    {
+      "tourId": "dear-evan-hansen-tour-2018",
+      "reason": "BRO-10189: one tour in two legs around the 2020-21 shutdown (Denver, Sept 2018 to Columbia, July 2023); the 21-month pause otherwise cuts it at March 2020."
+    }
+  ],
+  "addStops": [
+    {
+      "tourId": "hamilton-tour-2017",
+      "city": "San Juan, PR",
+      "venue": "Centro de Bellas Artes Luis A. Ferré",
+      "start": "2019-01-12",
+      "end": "2019-01-27",
+      "reason": "BRO-10189: And Peggy company, https://ovrtur.com/production/2902924/tour-schedule; missing from Tours To You."
+    },
+    {
+      "tourId": "hamilton-tour-2017",
+      "city": "San Francisco, CA",
+      "venue": "Orpheum Theatre",
+      "start": "2019-02-12",
+      "end": "2020-03-11",
+      "reason": "BRO-10189: And Peggy company's 13-month stay, https://ovrtur.com/production/2902924/tour-schedule and SF Chronicle Datebook (previews Feb 12, 2019, last performance Mar 11, 2020); missing from Tours To You."
+    },
+    {
+      "tourId": "hamilton-tour-2017",
+      "city": "Los Angeles, CA",
+      "venue": "Pantages Theatre",
+      "start": "2021-08-17",
+      "end": "2022-03-20",
+      "reason": "BRO-10189: Eliza company, https://playbill.com/article/las-hamilton-closes-at-the-hollywood-pantages-march-20; missing from Tours To You."
+    }
   ]
 }

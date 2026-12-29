@@ -168,9 +168,25 @@ function buildPageMap({ shows, tours = {} }) {
     return only(same.filter(p => p.category === 'tour' && running(p, t, 10, 3) && stopsAt(p, row, t)), 'tour-stop');
   }
 
+  /**
+   * January 1 is how an import writes "some time in 2018" (theatres are dark or the date is
+   * unknown). The year settles it when one tour, or one run at that theatre, fits the whole year.
+   */
+  function pageForYear(row, year) {
+    const from = Date.parse(`${year}-01-01`);
+    const to = Date.parse(`${year}-12-31`);
+    const open = (pages.get(titleKey(row.title)) || []).filter(p => start(p) <= to && end(p) >= from);
+    const here = open.filter(p => !isTour(p) && row.venue && samePlace(p, row) && sameBuilding(p.venue, row.venue, null, row.city));
+    const tour = row.category !== 'us-regional' || !row.city || !row.venue ? [] : open.filter(p => p.category === 'tour'
+      && ((tours[p.id] || {}).stops || []).some(s => town(s.city) === town(row.city) && sameBuilding(s.venue, row.venue, null, row.city)
+        && time(s.start) <= to && time(s.end) >= from));
+    return only([...here, ...tour], 'same-theatre-that-year');
+  }
+
   function pageForVisit(row, dateSeen) {
     if (!row || pageIds.has(row.id)) return null;
     const at = time(dateSeen);
+    if (!row.openingDate && /^\d{4}-01-01/.test(String(dateSeen || ''))) return pageForUndated(row, at) || pageForYear(row, String(dateSeen).slice(0, 4));
     if (!row.openingDate) return Number.isNaN(at) ? null : pageForUndated(row, at);
     const own = pageForRow(row);
     // A visit outside the page's run is a wrong date or another run: leave it alone.
