@@ -15,8 +15,8 @@
  *   SCRAPINGBEE_API_KEY - Fallback for Reddit API
  */
 
-require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/refuse-under-bare-node-test.js'); // BRO-7984: exits 0 if the node --test runner picked this file up
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const path = require('path');
 const { searchAllPosts, collectCommentsFromPosts } = require('./lib/reddit-api');
 const { classifyAllComments } = require('./lib/buzz-classifier');

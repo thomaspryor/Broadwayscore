@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -52,8 +53,10 @@ test('red fixtures: each parser style is caught, directly or through a require',
     assert.deepEqual(scan.unguardedPaidScripts(new Map([lib, ['scripts/x.js', src]])), ['scripts/x.js'], name);
     const guarded = `require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);\n${src}`;
     assert.deepEqual(scan.unguardedPaidScripts(new Map([lib, ['scripts/x.js', guarded]])), [], `${name} guarded`);
-    const commentedOut = `// ${guarded}`;
-    assert.deepEqual(scan.unguardedPaidScripts(new Map([lib, ['scripts/x.js', commentedOut]])), ['scripts/x.js'], `${name} commented out`);
+    const [guard] = guarded.split('\n');
+    for (const [why, bad] of Object.entries({
+      'commented out': `// ${guarded}`, 'in a block comment': `/*\n${guard}\n*/\n${src}`, 'after the work': `${src}main();\n${guard}\n`,
+    })) assert.deepEqual(scan.unguardedPaidScripts(new Map([lib, ['scripts/x.js', bad]])), ['scripts/x.js'], `${name}: guard ${why}`);
   }
   const free = new Map([['scripts/x.js', styles.literal]]);
   assert.deepEqual(scan.unguardedPaidScripts(free), [], 'no paid provider: out of scope');
@@ -63,7 +66,9 @@ test('bareShowFlagError: refuses the space form only', () => {
   assert.match(bareShowFlagError(['--dry-run', '--show', 'hamilton-2015']), /--show=hamilton-2015/);
   assert.match(bareShowFlagError(['--shows']), /--shows=VALUE/);
   assert.match(bareShowFlagError(['--show', '--dry-run']), /--show=VALUE/);
-  for (const ok of [[], ['--show=x'], ['--show='], ['--shows=a,b'], ['--show-id', 'x'], ['--dry-run']]) assert.equal(bareShowFlagError(ok), null, ok.join(' '));
+  assert.match(bareShowFlagError(['--show=', 'hamilton-2015']), /--show=hamilton-2015/);
+  assert.match(bareShowFlagError(['--show', 'x', '--help']), /--show=x/, '--help must not bypass it');
+  for (const ok of [[], ['--show=x'], ['--show='], ['--show=', '--dry-run'], ['--shows=', ''], ['--shows=a,b'], ['--show-id', 'x'], ['--dry-run']]) assert.equal(bareShowFlagError(ok), null, ok.join(' '));
 });
 
 test('no npm script ends in a bare --show for a guarded script', () => {
@@ -73,11 +78,24 @@ test('no npm script ends in a bare --show for a guarded script', () => {
   assert.deepEqual(bad, []);
 });
 
-// Real processes: CommonJS, nested directory and ES module. No API keys in env, so
-// even a broken guard could not spend.
+test('npm run llm:score:show joins the ID and keeps the other flags', () => {
+  const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  // npm appends the arguments to the command; echo stands in for the paid scorer.
+  const cmd = scripts['llm:score:show'].replace('npx ts-node', 'echo');
+  const run = (extra) => spawnSync('sh', ['-c', `${cmd} ${extra}`], { encoding: 'utf8' });
+  assert.match(run('hamilton-2015 --dry-run --limit=1').stdout, /index\.ts --show=hamilton-2015 --dry-run --limit=1\n$/);
+  assert.notEqual(run('').status, 0);
+});
+
+// Real processes: CommonJS, nested directory and ES module. Run from an empty directory
+// with no API keys, and only once the static check has seen the guard, so a removed
+// guard cannot start a paid run (dotenv reads .env from the working directory).
 for (const file of ['scripts/scrape-london-box-office-roundups.js', 'scripts/video-reviews/score-video-reviews.js', 'scripts/generate-critic-consensus.js']) {
-  test(`${file} --show ID exits 2 before doing anything`, () => {
-    const r = spawnSync(process.execPath, [file, '--show', 'hamilton-2015'], { cwd: ROOT, encoding: 'utf8', timeout: 60000, env: { PATH: process.env.PATH, HOME: process.env.HOME } });
+  test(`${file} --show ID exits 2 before doing anything`, (t) => {
+    assert.ok(scan.hasGuard(sources.get(file)), `${file} has no guard`);
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'show-flag-guard-'));
+    t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+    const r = spawnSync(process.execPath, [path.join(ROOT, file), '--show', 'hamilton-2015'], { cwd, encoding: 'utf8', timeout: 60000, env: { PATH: process.env.PATH, HOME: process.env.HOME } });
     assert.equal(r.status, 2, r.stderr);
     assert.match(r.stderr, /--show=hamilton-2015/);
     assert.equal(r.stdout, '');

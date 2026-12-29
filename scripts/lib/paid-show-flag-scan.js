@@ -12,6 +12,7 @@ const path = require('path');
 
 /** Scripts where a bare --show/--shows is read properly, so the guard would break them. */
 const HANDLES_BARE_FLAG = {
+  'scripts/admin/compute-composite.js': 'takes the first plain word as the show, so --show ID works; one show per run',
   'scripts/audit-show-review-gap.js': 'refuses every unknown or space-form argument itself (audit-gap-args.js)',
   'scripts/audit-we-reviews.js': 'reads --show ID',
   'scripts/codex/held-automation-patch.js': '--show is an on/off switch',
@@ -53,7 +54,18 @@ function readsShowFilter(src, file) {
   return new RegExp(`${base}[^\\n]*--shows?(?![\\w-])`).test(src);
 }
 
-const hasGuard = (src) => GUARD_RE.test(src);
+/** PURE. True when the guard runs before anything but imports and requires: one in a comment, or after main(), protects nothing. */
+function hasGuard(src) {
+  const m = GUARD_RE.exec(src);
+  if (!m) return false;
+  const before = src.slice(0, m.index)
+    .replace(/^#!.*$/m, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+    .replace(/^['"]use strict['"];?/gm, '')
+    .replace(/^import\s(?:[^;'"]*?from\s*)?['"][^'"]+['"];?.*$/gm, '')
+    .replace(/^(?:const (?:\w+|\{[^}]*\}) = )?require\(['"][^'"]+['"]\)(?:\.\w+)?;.*$/gm, '')
+    .replace(/^const \{[^}]*\} = \w+;$/gm, ''); // names taken off a default import
+  return before.trim() === '';
+}
 
 function loadSources(root) {
   const sources = new Map();
