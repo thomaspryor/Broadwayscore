@@ -121,6 +121,12 @@ jobs:
             node scripts/scrape-broadway-com-audience.js $BASE_ARGS $LIMIT_ARG
           fi
 
+      - name: Drop ratings that belong to a later production
+        # BRO-10182. Broadway.com keeps one page per title; the rules live in broadway-com-audience-match.js.
+        # Before the written reviews, so those are never collected for a production that lost its page.
+        if: always() && inputs.dry_run != true
+        run: node scripts/recalculate-audience-buzz.js
+
       - name: Collect written audience reviews from Broadway.com (Audience Take)
         # BRO-9266. Writes audience-text/broadway-com/ in the core-data checkout; the
         # push-core-data step below commits it. Own time budget, never fails the job.
