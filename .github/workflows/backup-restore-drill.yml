@@ -8,11 +8,20 @@ name: Backup Restore Drill
 # Logs print file names, ref names and row counts only, never row contents or secrets.
 # Read-only against R2. The alarm is staleness in check-cron-health.yml (warning
 # severity sends nothing by itself).
+# BRO-9944: dispatching with hosted_target=<ref of a temporary restore-drill-* branch>
+# skips the hour of git bundles and imports the daily export into that branch instead. The
+# script refuses the live project and anything that is not such a branch. Create the branch
+# (its schema too: the export holds rows only) and delete it afterwards by hand.
 
 on:
   schedule:
     - cron: '23 9 2 * *'  # 2nd of each month, 09:23 UTC
   workflow_dispatch:
+    inputs:
+      hosted_target:
+        description: 'Ref of a temporary restore-drill-* branch to import into (blank = normal monthly drill)'
+        required: false
+        default: ''
 
 concurrency:
   group: backup-restore-drill
@@ -40,6 +49,8 @@ jobs:
             scripts/backup-restore-drill.js
             scripts/lib/backup-drill.js
             scripts/lib/supabase-restore-plan.js
+            scripts/lib/supabase-backup-core.js
+            scripts/supabase-backup-restore.js
             scripts/lib/cli-help.js
             scripts/lib/discord-notify.js
             .github/actions/notify-failure
@@ -75,6 +86,7 @@ jobs:
           echo "daily set:  $DAILY"
 
       - name: Restore weekly git bundles (download, sha256, decrypt, clone, check main)
+        if: inputs.hosted_target == ''
         run: |
           W="$RUNNER_TEMP/drill/weekly"; mkdir -p "$W"; cd "$W"
           aws s3 cp "s3://${R2_BUCKET}/${WEEKLY_PREFIX}/MANIFEST.sha256" MANIFEST.sha256 --endpoint-url "$R2_ENDPOINT" --only-show-errors
@@ -127,6 +139,14 @@ jobs:
           else
             echo "::warning::Offline import plan unconfirmed. Check export compatibility and resource limits before recovery."
           fi
+
+      - name: Import into the temporary branch (manual drill only)
+        if: inputs.hosted_target != ''
+        env:
+          HOSTED_TARGET: ${{ inputs.hosted_target }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: node scripts/backup-restore-drill.js hosted "$RUNNER_TEMP/drill/supabase/data" "$HOSTED_TARGET"
 
       - name: Remove decrypted data
         if: always()

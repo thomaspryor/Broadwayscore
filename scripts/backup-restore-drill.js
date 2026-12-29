@@ -2,6 +2,7 @@
 // BRO-5963: helpers for backup-restore-drill.yml. Prints names and counts only.
 //   pick <weekly|daily> <listing-file>   print the newest complete set's R2 prefix
 //   supabase <unpacked-dir> [outer-manifest]   recount the export against its manifest
+//   hosted <unpacked-dir> <branch-ref>   import into a temporary branch, then prove a repeat is refused
 'use strict';
 
 // Only inspect the drill's own unpacked archive. Keep paths, records and
@@ -33,11 +34,44 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const drill = require('./lib/backup-drill');
 
 if (hasHelpFlag(argv) || !argv.length) {
-  console.log('Usage: node scripts/backup-restore-drill.js pick <weekly|daily> <listing-file>\n       node scripts/backup-restore-drill.js supabase <dir> [outer-manifest]\n       node scripts/backup-restore-drill.js plan   (offline advisory for RUNNER_TEMP/drill/supabase/data)');
+  console.log('Usage: node scripts/backup-restore-drill.js pick <weekly|daily> <listing-file>\n       node scripts/backup-restore-drill.js supabase <dir> [outer-manifest]\n       node scripts/backup-restore-drill.js plan   (offline advisory for RUNNER_TEMP/drill/supabase/data)\n       node scripts/backup-restore-drill.js hosted <dir> <branch-ref>');
   process.exit(hasHelpFlag(argv) ? 0 : 2);
 }
 
-try {
+// BRO-9944. The importer itself prints table names and counts only.
+async function hosted(dir, target) {
+  const { spawnSync } = require('node:child_process');
+  const prod = process.env.SUPABASE_PROJECT_REF?.trim();
+  const get = async (p) => {
+    const res = await fetch('https://api.supabase.com/v1/projects/' + p, {
+      headers: { Authorization: 'Bearer ' + process.env.SUPABASE_ACCESS_TOKEN }, signal: AbortSignal.timeout(60000),
+    });
+    if (!res.ok) throw new Error(`Supabase API HTTP ${res.status}`);
+    return res.json();
+  };
+  const problem = drill.hostedTargetProblem(target, prod, await get(`${prod}/branches`));
+  if (problem) throw new Error(`refusing hosted import: ${problem}`);
+  const key = (await get(`${target}/api-keys?reveal=true`)).find((k) => k.name === 'service_role')?.api_key;
+  if (!key) throw new Error('no service key for the target branch');
+  if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${key}`);
+  const run = () => spawnSync(process.execPath, [require('node:path').join(__dirname, 'supabase-backup-restore.js'), dir,
+    '--target-url', `https://${target}.supabase.co`, '--include-auth', '--skip-kick-config', '--apply'],
+  { encoding: 'utf8', timeout: 20 * 60000, env: { PATH: process.env.PATH, SUPABASE_PROJECT_REF: prod, RESTORE_SERVICE_ROLE_KEY: key } });
+  const started = Date.now();
+  const first = run();
+  console.log(first.stdout + first.stderr);
+  if (first.status !== 0) throw new Error('hosted import failed; discard the branch');
+  console.log(`hosted import finished in ${Math.round((Date.now() - started) / 1000)}s`);
+  const again = run();
+  if (again.status !== 1 || !/must be empty on a fresh target/.test(again.stderr) || /Partial writes/.test(again.stderr)) {
+    throw new Error('a repeat import was not refused before writing');
+  }
+  console.log('repeat import refused with no writes');
+}
+
+if (argv[0] === 'hosted') {
+  hosted(argv[1], argv[2]).catch((e) => { console.error('restore drill failed:', e.message); process.exitCode = 1; });
+} else try {
   const [cmd, a, b] = argv;
   if (cmd === 'pick') {
     const set = drill.pickLatestSet(a, fs.readFileSync(b, 'utf8'));

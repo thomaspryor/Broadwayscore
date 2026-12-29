@@ -95,4 +95,19 @@ function recountExport(dir, outerManifest) {
   return { counts, problems };
 }
 
-module.exports = { WEEKLY_FILES, DAILY_FILES, MAX_AGE_DAYS, pickLatestSet, countLines, recountExport };
+// BRO-9944: the only database a hosted drill may write to is a temporary, data-less
+// branch of the live project. Takes Supabase's own branch list; returns null when safe,
+// otherwise the reason. The live project is refused by name AND by not being a branch.
+function hostedTargetProblem(target, prod, branches) {
+  if (!/^[a-z0-9]{20}$/.test(target || '')) return 'target is not a project ref';
+  if (!/^[a-z0-9]{20}$/.test(prod || '')) return 'live project ref is missing';
+  if (target === prod) return 'target is the live project';
+  if (!Array.isArray(branches)) return 'branch list unavailable';
+  const b = branches.find((x) => x && x.project_ref === target);
+  if (!b) return 'target is not a branch of the live project';
+  if (b.is_default || b.persistent !== false || b.parent_project_ref !== prod) return 'target is not a temporary branch';
+  if (!/^restore-drill-/.test(b.name || '')) return 'branch is not named restore-drill-*';
+  return null;
+}
+
+module.exports = { hostedTargetProblem, WEEKLY_FILES, DAILY_FILES, MAX_AGE_DAYS, pickLatestSet, countLines, recountExport };

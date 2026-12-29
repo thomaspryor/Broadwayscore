@@ -142,3 +142,19 @@ test('offline plan only reads the fixed drill directory and reports a generic fa
   fs.symlinkSync(moved, dir, 'junction');
   checkPlan(temp, false);
 });
+
+test('hosted drill only accepts a temporary restore-drill branch of the live project', () => {
+  const prod = 'a'.repeat(20); const target = 'b'.repeat(20);
+  const branch = { name: 'restore-drill-1', project_ref: target, parent_project_ref: prod, is_default: false, persistent: false };
+  const main = { name: 'main', project_ref: prod, parent_project_ref: prod, is_default: true, persistent: true };
+  const check = (b, t = target, p = prod) => d.hostedTargetProblem(t, p, b);
+  assert.equal(check([main, branch]), null);
+  assert.match(check([main, branch], prod), /live project/);
+  assert.match(check([main]), /not a branch/);
+  assert.match(check({ message: 'nope' }), /unavailable/);
+  assert.match(check([branch], ''), /not a project ref/);
+  assert.match(check([branch], target, ''), /missing/);
+  for (const change of [{ is_default: true }, { persistent: true }, { persistent: undefined }, { parent_project_ref: 'c'.repeat(20) }, { name: 'preview' }]) {
+    assert.ok(check([{ ...branch, ...change }]), JSON.stringify(change));
+  }
+});
