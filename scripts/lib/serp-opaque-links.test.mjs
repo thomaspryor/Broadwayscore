@@ -155,3 +155,12 @@ test('chain: an all-token Bright Data answer is not cached as an empty answer', 
   assert.ok(calls.length > 0, 'asked live again, no cached empty');
   assert.deepEqual(again.results.map((x) => x.url), ['https://live.com/now']);
 });
+
+test('BRO-10236: results Bright Data hid reach hiddenRows too, once each', async () => {
+  sdOrganic = [{ link: OPAQUE, title: 'Shared headline' }];
+  bdOrganic = [{ link: GOTO, title: 'Only on Bright Data' }, { link: GOTO, title: 'Shared headline' }];
+  const hiddenRows = [];
+  const r = await ud.serpQuery(`"Hidden Rows Probe" cast ${n++}`, { scrapingBeeKey: 'sb-key', brightDataKey: 'bd-key', hiddenRows, log });
+  assert.deepEqual(r, []);
+  assert.deepEqual(hiddenRows.map((x) => x.title).sort(), ['Only on Bright Data', 'Shared headline']);
+});

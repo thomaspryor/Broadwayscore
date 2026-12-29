@@ -30,6 +30,7 @@ const https = require('https');
 require('./lib/load-env').loadEnv();
 
 const { serpQuery } = require('./lib/url-discovery');
+const { worthResolving, PER_SEARCH_MAX } = require('./lib/serp-opaque-resolve');
 const { isLondonMarket } = require('./lib/venue-classification');
 const {
   castWebSkipReason,
@@ -119,7 +120,7 @@ function httpRequest(url, options = {}) {
 // SERP search via ScrapingBee
 // ============================================================================
 
-async function searchCast(show, shows) {
+async function searchCast(show, shows, { serp = serpQuery } = {}) {
   const { title, category } = show;
   const year = (show.openingDate || show.previewsStartDate || '').slice(0, 4);
   const isWestEnd = isLondonMarket(category);
@@ -128,8 +129,16 @@ async function searchCast(show, shows) {
   // Broad query — no site: filters (they eliminate too many valid results for OB/WE)
   const query = `"${title}" cast ${year || ''} ${location}`.trim();
 
-  const results = await serpQuery(query);
-  if (!results) return [];
+  // BRO-10236: Scrapingdog hides ~8 in 10 links behind Google tokens. Ask for them to be opened, and
+  // count the ones about this show that stay hidden: a search we could not read proves nothing.
+  const hidden = [];
+  const results = await serp(query, { resolveOpaque: true, hiddenRows: hidden });
+  if (!results) throw new Error('every search provider failed');
+  // Headlines drop the subtitle ("Heated Rivalry parody cast"), so match on the part before it.
+  const shortTitle = title.split(/:\s|\s[–—-]\s/)[0];
+  // When a full set of links did open, the rest is Google's long tail: the pages read decide.
+  const opened = results.filter(r => r.tokenResolved).length;
+  const hiddenRelevant = opened >= PER_SEARCH_MAX ? 0 : hidden.filter(r => worthResolving(r, `"${shortTitle}"`)).length;
 
   // Score via shared lib so tests can verify historical bad URLs would be
   // rejected (see tests/unit/cast-extraction-guards.test.mjs). Pass year +
@@ -137,11 +146,12 @@ async function searchCast(show, shows) {
   // fire (added 2026-05-24).
   const scored = results.map(r => scoreSerpResult(r, { ...show, year }, shows));
 
-  return scored
+  const picked = scored
     .filter(r => r.score >= SERP_MIN_SCORE && r.url)
     .sort((a, b) => b.score - a.score)
     .slice(0, 4)
     .map(r => ({ url: r.url, title: r.title }));
+  return Object.assign(picked, { hiddenRelevant });
 }
 
 // ============================================================================
@@ -344,13 +354,15 @@ async function processShow(show, shows = [], services = {}) {
     return { fetchFailed: true, cast: [] };
   }
 
+  // Set by searchCast: results about this show whose link the provider hid (BRO-10236).
+  const hiddenRelevant = searchResults.hiddenRelevant || 0;
   if (searchResults.length === 0) {
-    console.log(`  No search results found`);
-    return { fetchFailed: false, cast: [] };
+    console.log(hiddenRelevant ? `  No readable results, ${hiddenRelevant} about this show had a hidden link` : `  No search results found`);
+    return { fetchFailed: hiddenRelevant > 0, cast: [] };
   }
 
   // Step 2: Fetch page text and extract cast
-  let anyTransientFailure = false;
+  let anyTransientFailure = hiddenRelevant > 0;
 
   for (const sr of searchResults) {
     const sourceCheck = validateCastSourceUrl(sr.url, show, shows);
@@ -434,6 +446,8 @@ async function processShow(show, shows = [], services = {}) {
 }
 
 async function main() {
+  // No rush here, so open hidden Google links slowly enough not to be blocked (BRO-10236).
+  process.env.SERP_OPAQUE_RESOLVE_GAP_MS ||= '12000';
   console.log('='.repeat(60));
   console.log('BACKFILL CAST DATA VIA WEB SEARCH');
   console.log('='.repeat(60));
@@ -696,7 +710,7 @@ async function main() {
   }
 }
 
-module.exports = { processShow };
+module.exports = { processShow, searchCast };
 
 if (require.main === module) {
   main().catch(e => {

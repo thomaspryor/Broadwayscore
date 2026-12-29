@@ -85,6 +85,10 @@ ignored when reading the checkpoint.
      site before that date (G = `Working on it`, H says "waiting for <date>"); with no date, check the
      announcement for one, and if it has none treat it as effective now. Not verifiable: G = `Working on it` and H asks for a better source. A row with no link is not
      checked: write in H that it needs one.
+   No push access to Broadwayscore in this session: attach it with `add_repo` (push) and make the fix. If that
+   fails, file it with `linear-brain.js create "<show>: <correction>" --dispatch --notes "<row, correction, both sources>"`,
+   start it with `node scripts/linear-next.js --id BRO-N`, and put the card in the report.
+   Never leave a verified correction as a line in the report only (BRO-10236).
    Never copy an unverified claim into show data.
 7. Draft, never send, a Gmail message to the volunteer (the non-owner editor in the sheet's sharing list):
    subject `Shows to check: <Mon D>`, the sheet link, how many rows, what got fixed from her last round. If the two evergreen tabs have rows she has not answered or
