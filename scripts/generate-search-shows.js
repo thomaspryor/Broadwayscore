@@ -145,7 +145,7 @@ for (const show of visibleShows) {
 const archive = headerArchiveShows(shows, { visibleIds, isCategoryEnabled })
   .map(show => {
     const entry = { id: show.id, title: show.title, slug: show.slug, status: show.status, archived: true };
-    if (show.status !== 'closed' && show.venue) entry.venue = show.venue; // a live local show: say where it plays
+    if (show.status !== 'closed' && show.venue) entry.venue = show.venue; // a live local show: say where it plays. venue-write-guard-ok: copies the stored venue into the search index, never writes show data
     if (show.category && show.category !== 'broadway') entry.category = show.category;
     if (show.type === 'opera') entry.type = 'opera';
     if (Array.isArray(show.akaTitles) && show.akaTitles.length) entry.akaTitles = show.akaTitles;
