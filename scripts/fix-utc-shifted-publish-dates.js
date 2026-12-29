@@ -37,6 +37,8 @@ const DAY = 86400000;
 // because a later refetch moves textFetchedAt but keeps an old page date.
 const PAGE_DATE_SOURCES = new Set(['html-page', 'html-archive']);
 const LOCAL_DAY_READER_SINCE = '2026-10-17';
+/** The day came from the timezone-aware page reader. ingest-review-from-url.js (fetchMethod url-ingest) uses it but stores no dateSource. */
+const dayReadOffPage = (rec) => PAGE_DATE_SOURCES.has(rec.dateSource) || (!rec.dateSource && rec.fetchMethod === 'url-ingest');
 
 /** Pure: the corrected date for one review record, or null when the evidence is not there. */
 function utcShiftCorrection(rec) {
@@ -49,7 +51,7 @@ function utcShiftCorrection(rec) {
   const sc = rec.source === 'ingest-urls' && /^https?:\/\/(?:[^/]+\.)?stageandcinema\.com\//i.test(String(rec.url || ''));
   if (!UTC_STAMPING_SOURCES.has(rec.source) && !sc) return null;
   // BRO-9922: the Globe, the Post and NY1 file some posts under the day before the date they print.
-  if (PAGE_DATE_SOURCES.has(rec.dateSource) && String(rec.firstSeenAt || '') >= LOCAL_DAY_READER_SINCE) return null;
+  if (dayReadOffPage(rec) && String(rec.firstSeenAt || '') >= LOCAL_DAY_READER_SINCE) return null;
   // A record a plan already edited (approvedFixes) carries a human decision.
   if (Array.isArray(rec.approvedFixes) && rec.approvedFixes.length) return null;
   // BRO-7565: NPR permalinks carry the broadcast/air date, not the post date; the page's own datePublished (explicit -04:00 offset) is the publish day.

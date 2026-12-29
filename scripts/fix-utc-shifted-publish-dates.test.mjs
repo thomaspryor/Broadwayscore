@@ -53,3 +53,11 @@ test('BRO-9922: a day read off the page by the timezone-aware reader is the prin
   assert.equal(utcShiftCorrection({ ...rec, firstSeenAt: undefined }), '2019-09-26');
   assert.equal(utcShiftCorrection({ ...rec, dateSource: undefined }), '2019-09-26');
 });
+
+test('BRO-9922: a review added from its link (url-ingest) used the same page reader, though it stores no date source', () => {
+  const rec = { publishDate: '2025-06-28', source: 'submit-review-form', fetchMethod: 'url-ingest', firstSeenAt: '2026-12-29T05:12:15.393Z', url: 'https://www.x.com/2025/06/27/a/' };
+  assert.equal(utcShiftCorrection(rec), null);
+  assert.equal(utcShiftCorrection({ ...rec, firstSeenAt: '2026-10-01T03:00:00.000Z' }), '2025-06-27');
+  assert.equal(utcShiftCorrection({ ...rec, fetchMethod: 'rss' }), '2025-06-27');
+  assert.equal(utcShiftCorrection({ ...rec, dateSource: 'roundup-article' }), '2025-06-27');
+});
