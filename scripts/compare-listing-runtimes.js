@@ -9,7 +9,7 @@
  *
  * A missing runtime is filled; one more than 10 minutes off is held until settle-long-runtimes.js confirms it on another
  * site (rules: scripts/lib/listing-runtime.js). Dry run by default. Free direct requests only. London pages changed in
- * the last 10 days are read, or every one with --all. If more than 40% of 50+ comparisons differ, the page layout has
+ * the last 10 days are read, or with --all those of every show the site has not given a runtime yet. If more than 40% of 50+ comparisons differ, the page layout has
  * probably changed: nothing is written, exit 1.
  */
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -19,7 +19,7 @@ const USAGE = `compare-listing-runtimes.js: compare stored runtimes with Playbil
 Usage:
   node scripts/compare-listing-runtimes.js [--apply] [--all] [--source=playbill|olt] [--time-budget-min=N]
 
-  Without --apply nothing is written. --all reads every London page, not only the recently changed ones.`;
+  Without --apply nothing is written. --all reads the page of every London show it could still help, not only the recently changed ones.`;
 
 const WORKERS = 6;
 const RECENT_DAYS = 10;
@@ -68,9 +68,11 @@ async function main() {
       const maps = [...(await xml(OLT_INDEX)).matchAll(/<loc>([^<]*show-sitemap[^<]*)<\/loc>/g)].map((m) => m[1]);
       const since = argv.includes('--all') ? 0 : Date.now() - RECENT_DAYS * 864e5;
       const pages = new Set();
+      // --all is the catch-up: only pages that could fill or check a runtime this site has not given us yet.
+      const useful = L.londonPageFilter(since ? london : london.filter((s) => !String(s.runtimeSource || '').includes('officiallondontheatre.com') && !(s.runtimeCheck && s.runtimeCheck.done)));
       await each(maps, async (m) => {
         for (const [, loc, mod] of (await xml(m).catch(() => '')).matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g)) {
-          if (/\/show\/[^/]+/.test(loc) && !(Date.parse(mod) < since)) pages.add(loc);
+          if (/\/show\/[^/]+/.test(loc) && !(Date.parse(mod) < since) && useful(loc)) pages.add(loc);
         }
       });
       if (!maps.length) console.log('::warning::Official London Theatre sitemap could not be read; no London runtimes compared');

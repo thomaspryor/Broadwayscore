@@ -49,6 +49,18 @@ function oltShowPage(html) {
 const titleKey = (t) => stripSuffix(normalizeTitle(String(t || ''))).replace(/\s+/g, '');
 const daysApart = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
 
+/**
+ * London page addresses end in a number (/show/the-lion-king-111/): could this page be about one of these titles?
+ * Lets the caller skip pages of shows we don't list, or that already carry this site's runtime.
+ */
+function londonPageFilter(shows) {
+  const keys = new Set(shows.map((s) => titleKey(String(s.title || '').replace(/['’]/g, ''))));
+  return (url) => {
+    const slug = (/\/show\/([^/]+)/.exec(url) || [])[1];
+    return !!slug && keys.has(titleKey(slug.replace(/-\d+$/, '').replace(/-/g, ' ')));
+  };
+}
+
 /** The London show whose run this page describes: same title, closing within CLOSING_WINDOW_DAYS; null when unsure. */
 function matchLondonShow(page, shows) {
   if (!page.title || !page.closing) return null;
@@ -93,4 +105,4 @@ function independentUrls(urls, held) {
   return site ? urls.filter((u) => siteOf(u) !== site) : urls;
 }
 
-module.exports = { TOLERANCE_MINUTES, leadingMinutes, playbillRuntime, oltShowPage, matchLondonShow, applyListingRuntime, independentUrls };
+module.exports = { TOLERANCE_MINUTES, leadingMinutes, playbillRuntime, oltShowPage, londonPageFilter, matchLondonShow, applyListingRuntime, independentUrls };

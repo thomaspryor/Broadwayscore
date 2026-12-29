@@ -64,3 +64,11 @@ test('the listing cannot confirm itself', () => {
   assert.deepEqual(L.independentUrls(urls, { value: '1h 50m', source: 'https://playbill.com/production/redwood' }), [urls[1]]);
   assert.deepEqual(L.independentUrls(urls, { value: '5h' }), urls);
 });
+
+test('only pages whose address names one of our shows are read', () => {
+  const ok = L.londonPageFilter([{ title: "Abigail's Party" }, { title: 'The Lion King' }]);
+  assert.equal(ok('https://officiallondontheatre.com/show/abigails-party-111431759/'), true);
+  assert.equal(ok('https://officiallondontheatre.com/show/lion-king-12/'), true);
+  assert.equal(ok('https://officiallondontheatre.com/show/10-nights-111431759/'), false);
+  assert.equal(ok('https://officiallondontheatre.com/venue/x/'), false);
+});
