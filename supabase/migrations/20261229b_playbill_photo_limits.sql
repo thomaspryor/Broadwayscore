@@ -3,10 +3,10 @@
 -- scanning a drawer of Playbills must not use up their Theatr import, or
 -- everyone's. Each row says which kind it was, and each kind counts alone.
 --
--- Safe before or after the code that goes with it: the function the
--- previous code calls keeps working and counts Theatr calls only.
--- Rollback: redeploy the previous theatr-screenshot-import, re-run section 4 of
--- 20261224b_visitor_table_limits.sql, then drop reserve_photo_read_call.
+-- Apply before the code that goes with it, which calls reserve_photo_read_call.
+-- The function the previous code calls keeps working and counts Theatr calls only.
+-- Rollback: redeploy the previous theatr-screenshot-import and leave the database as it
+-- is. The older limit query counts every row, so Playbill scans would use up Theatr's.
 
 BEGIN;
 

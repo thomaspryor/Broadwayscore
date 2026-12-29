@@ -78,8 +78,8 @@ async function read(label, buf) {
   const text = res.content.find((c) => c.type === 'text');
   if (res.stop_reason !== 'end_turn' || !text) throw new Error(`stop_reason=${res.stop_reason}`);
   const raw = JSON.parse(text.text);
-  const { shows, dropped } = normalizePlaybillShows(raw, today);
-  console.log(`\n${label}\n  ${((Date.now() - started) / 1000).toFixed(1)}s, ${res.usage.input_tokens} in / ${res.usage.output_tokens} out, unreadable ${raw.unreadable_images}, dropped ${dropped}`);
+  const { shows, dropped, unnamed } = normalizePlaybillShows(raw, today);
+  console.log(`\n${label}\n  ${((Date.now() - started) / 1000).toFixed(1)}s, ${res.usage.input_tokens} in / ${res.usage.output_tokens} out, unreadable ${raw.unreadable_images}, unnamed ${unnamed}, dropped ${dropped}`);
   for (const s of shows) console.log(`  - ${JSON.stringify(s)}`);
 }
 

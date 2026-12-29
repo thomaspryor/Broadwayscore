@@ -38,25 +38,9 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@0.131.0';
 import { validateImages, normalizeExtraction } from './normalize.mjs';
 import { MODEL, SYSTEM_PROMPT, OUTPUT_SCHEMA } from './prompt.mjs';
-import { PLAYBILL_OUTPUT_SCHEMA, PLAYBILL_SYSTEM_PROMPT, normalizePlaybillShows, playbillAsk } from './playbill.mjs';
+import { PLAYBILL_OUTPUT_SCHEMA, PLAYBILL_SYSTEM_PROMPT, kindOf, normalizePlaybillShows, playbillAsk, reservationArgs } from './playbill.mjs';
 
-// Clients send at most 30 screenshots per import in batches of 6 (5 calls),
-// so 15 leaves room for a retry or two.
-const MAX_CALLS_PER_HOUR = 15;
-// One account cannot use up the site-wide day on its own (60 calls = 360 screenshots).
-const MAX_CALLS_PER_USER_PER_DAY = 60;
-// Global spend ceiling: ~$0.05-0.10 per 6-image call, so 300/day caps a
-// runaway at roughly $30/day while covering ~60 full imports.
-const MAX_CALLS_PER_DAY = 300;
-
-// Each kind counts on its own (20261229b_playbill_photo_limits.sql), so scanning
-// a drawer of Playbills never blocks a Theatr import. Scans are mostly one photo
-// per call (about $0.01-0.02), hence more calls for a smaller daily bill.
-const LIMITS = {
-  theatr: { hourly: MAX_CALLS_PER_HOUR, daily: MAX_CALLS_PER_USER_PER_DAY, all: MAX_CALLS_PER_DAY },
-  playbill: { hourly: 40, daily: 120, all: 600 },
-};
-type Kind = keyof typeof LIMITS;
+type Kind = 'theatr' | 'playbill';
 
 const ALLOWED_ORIGINS = [
   'https://broadwayscorecard.com',
@@ -110,14 +94,7 @@ async function checkAndLogRateLimit(userId: string, imageCount: number, kind: Ki
   const res = await fetch(`${base}/rest/v1/rpc/reserve_photo_read_call`, {
     method: 'POST',
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      p_user_id: userId,
-      p_image_count: imageCount,
-      p_user_hourly: LIMITS[kind].hourly,
-      p_user_daily: LIMITS[kind].daily,
-      p_all_daily: LIMITS[kind].all,
-      p_kind: kind,
-    }),
+    body: JSON.stringify(reservationArgs(userId, imageCount, kind)),
   });
   if (!res.ok) throw new Error(`rate-limit reserve failed: ${res.status}`);
   const answer = await res.json();
@@ -134,8 +111,7 @@ Deno.serve(async (req) => {
     const validated = validateImages(body);
     if (!validated.ok) return json(req, { ok: false, error: validated.error });
 
-    // Theatr callers send no kind; a kind this version doesn't know is refused, not guessed.
-    const kind: Kind | null = body?.kind === undefined ? 'theatr' : body.kind === 'playbill' ? 'playbill' : null;
+    const kind: Kind | null = kindOf(body);
     if (!kind) return json(req, { ok: false, error: 'invalid_images' });
     const isPlaybill = kind === 'playbill';
 
@@ -205,8 +181,8 @@ Deno.serve(async (req) => {
       : 0;
 
     if (isPlaybill) {
-      const { shows, dropped } = normalizePlaybillShows(extraction, today);
-      return json(req, { ok: true, shows, unreadableImages: unreadable, dropped });
+      const { shows, dropped, unnamed } = normalizePlaybillShows(extraction, today);
+      return json(req, { ok: true, shows, unreadableImages: unreadable, unnamed, dropped });
     }
     const { entries, dropped } = normalizeExtraction(extraction, today);
     return json(req, { ok: true, entries, unreadableImages: unreadable, dropped });
