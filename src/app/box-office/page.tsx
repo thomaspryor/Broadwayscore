@@ -8,6 +8,7 @@ import { ThisWeekTable, AllTimeTable } from '@/components/SortableBoxOfficeTable
 import { featureFlags } from '@/config/feature-flags';
 import { getBoxOfficeMarketPage } from '@/lib/data-commercial';
 import { thisWeekRows, allTimeLeaderRows } from '@/lib/box-office-this-week';
+import { boxOfficeTableRow } from '@/lib/ticket-table-show';
 import MarketOverview from '@/components/box-office/MarketOverview';
 import { MarketMovers, PerSeatRanking, Standouts, PriceMapSection } from '@/components/box-office/MarketStories';
 import NewMusicalsChart from '@/components/box-office/NewMusicalsChart';
@@ -73,15 +74,15 @@ export default function BoxOfficePage() {
   // Get shows with grosses data, sorted by this week's gross
   // Include any show with thisWeek data (not just 'open' — shows that closed during
   // the reporting week still have valid grosses for that week)
-  const showsWithGrosses = thisWeekRows(allShows, getShowGrosses);
+  const showsWithGrosses = thisWeekRows(allShows, getShowGrosses).map(boxOfficeTableRow);
 
   // All-time leaders (including closed shows), each title once (BRO-5012).
-  const allTimeLeaders = allTimeLeaderRows(allShows, getShowGrosses);
+  const allTimeLeaders = allTimeLeaderRows(allShows, getShowGrosses).map(boxOfficeTableRow);
 
   // Box Office v3 market page (unreleased): computed only when both flags are on.
   const market = featureFlags.commercial && featureFlags.boxOfficeV2 ? getBoxOfficeMarketPage() : null;
   // v3 lists every show that reported this week, previews included.
-  const marketWeekRows = market ? thisWeekRows(allShows, getShowGrosses, new Set(Object.keys(market.table))) : showsWithGrosses;
+  const marketWeekRows = market ? thisWeekRows(allShows, getShowGrosses, new Set(Object.keys(market.table))).map(boxOfficeTableRow) : showsWithGrosses;
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -245,7 +246,7 @@ export default function StandingRoomPage() {
         <div className="mb-8">
           <h2 className="text-lg font-bold text-white mb-3">All Standing Room</h2>
           {showsWithSRO.length > 0 ? (
-            <StandingRoomTable data={showsWithSRO.map(item => ({ show: item.show, sroData: item.sroData! }))} />
+            <StandingRoomTable data={showsWithSRO.map(item => ({ show: ticketTableShow(item.show, 'standing-room'), sroData: item.sroData! }))} />
           ) : (
             <p className="text-sm text-fg-muted">No standing-room information in our database right now. Call the box office directly if the show you want is sold out. Many theaters offer SRO that we don&apos;t have on file.</p>
           )}

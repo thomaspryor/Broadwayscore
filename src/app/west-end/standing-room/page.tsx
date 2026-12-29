@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getWestEndShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -230,7 +231,7 @@ export default function WestEndStandingRoomPage() {
           <h2 className="text-lg font-bold text-white mb-3">All Standing Room</h2>
           {showsWithSRO.length > 0 ? (
             <StandingRoomTable
-              data={showsWithSRO.map(item => ({ show: item.show, sroData: item.sroData! }))}
+              data={showsWithSRO.map(item => ({ show: ticketTableShow(item.show, 'standing-room'), sroData: item.sroData! }))}
               market="west-end"
             />
           ) : (
