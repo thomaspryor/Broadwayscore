@@ -101,7 +101,7 @@ async function readPageOnce(file, show, voters) {
   const votes = await castVote(voters, V.buildPrompt({ title: show.title, outlet: d.outlet || d.outletId, critic: d.criticName, view: v.view }), V.parseReply);
   const got = V.decide(votes.map((x) => x.verdict), v.view);
   if (got.result !== 'rating') return { ...base, result: got.result };
-  const shown = P.shownScale(got.scale, got.evidence, v.view);
+  const shown = P.shownScale(got.scale, got.evidence, v.view, got.rating);
   return { ...base, result: 'rating', rating: got.rating, ...(shown ? { shownScale: shown } : {}), ...(P.iconsOnly(got.evidence, shown) ? { iconsOnly: true } : {}), evidence: got.evidence.slice(0, 60) };
 }
 

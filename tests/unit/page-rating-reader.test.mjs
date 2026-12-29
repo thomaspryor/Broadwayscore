@@ -84,6 +84,20 @@ test('the scale counts only when the page shows it', () => {
   assert.equal(P.shownScale(4, 'reviewRating 3.5', 'reviewRating 3.5 (best 4) of "Misery"'), 4);
 });
 
+test('a photo counter or a date is not what a rating is out of (Daily Herald, The Royale)', () => {
+  const view = 'Show Caption 1 of 10 Hugo Hentoff “The Royale” ― 3.5 stars Winning costs. 1 of 5';
+  assert.equal(P.shownScale(10, '“The Royale” ― 3.5 stars', view, 3.5), null);
+  assert.equal(P.shownScale(null, '“The Royale” ― 3.5 stars', view, 3.5), null);
+  assert.equal(P.shownScale(null, '★★★★', 'Vaudeville Theatre 3/5/2026 ★★★★ (4 filled) until 09/10', 4), null);
+  assert.equal(P.shownScale(null, '★★★', 'opened 3/4/2026 ★★★ (3 filled)', 3), null);
+  assert.equal(P.shownScale(5, 'Rating: 4/5.', 'at is. Rating: 4/5.', 4), 5);
+  assert.equal(P.shownScale(null, '3 of 5 stars', 'Rating 3 of 5 stars', 3), 5);
+  assert.equal(P.shownScale(4, '**** ', '**** (4 asterisks) /4', 4), 4);
+  assert.equal(P.shownScale(null, 'four stars out of five', 'We give it four stars out of five', 4), 5);
+  const stat = { read: 24, printed: 24, lastRead: 0, scales: { 5: 1 }, top: 4, iconValues: new Set() };
+  assert.deepEqual(P.storable({ rating: 4 }, stat), { hold: 'scale-unknown' }, 'one stray 3/5 does not make a paper that never goes above four a five-star one');
+});
+
 test('storing: outlet scale, four-star papers, icons that never vary, averages, unset widgets', () => {
   const stat = (o) => ({ read: 5, printed: 5, lastRead: 0, scales: {}, top: 0, iconValues: new Set(), ...o });
   assert.deepEqual(P.storable({ rating: 4 }, stat({ top: 5 })), { value: '4/5 stars', normalized: 80 });
