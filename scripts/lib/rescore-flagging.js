@@ -64,7 +64,7 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // getBestTextForScoring picks fullText for all 11 files the regex can reach, before and after (checked).
 // BRO-7702: stripTimesFooter trailer change, repinned without a CHANGED_AT bump: no excerpt-scored file flips to
 // fullText under it (old vs new selector compared over all 976 excerpt-scored complete files).
-const TEXT_SELECTOR_SOURCE_SHA256 = '2ac1202eb0a4d647ac18a8360262c2966f8e57fbaaab5f0f1ebc203a81e7ddd1';
+const TEXT_SELECTOR_SOURCE_SHA256 = '32ae22d998f8c4a589aa7355c727fa5a59a0be81d6de1e73a8a488f98adb8118';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks
