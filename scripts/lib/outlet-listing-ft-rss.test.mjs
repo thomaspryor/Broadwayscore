@@ -95,6 +95,7 @@ async function ftFiles(item, show) {
 
 test('BRO-8034: a sentence headline whose standfirst or headline names the show\'s house is filed', async () => {
   assert.deepEqual(await ftFiles(CINDERELLA_ITEM, cinderella), [cinderella.id]);
+  assert.deepEqual(await ftFiles(ftItem(CINDERELLA_ITEM.headline, 'After its 1997 premiere elsewhere, this revival at Sadler’s Wells speaks to our times and recalls classic musicals', '2026-12-10'), cinderella), [cinderella.id]);
   // Stored openings run late or early: the day before it, and 11 days after it, still count.
   assert.deepEqual(await ftFiles(CINDERELLA_ITEM, { ...cinderella, openingDate: '2026-12-11', previewsStartDate: '2026-12-01' }), [cinderella.id]);
   assert.deepEqual(await ftFiles({ ...CINDERELLA_ITEM, publishDate: '2026-12-12' }, cinderella), [cinderella.id]);
@@ -115,6 +116,7 @@ test('BRO-8034: features, other houses and out-of-window pieces naming the show 
     ftItem('5 festive ballets to see: Matthew Bourne’s Cinderella', at, '2026-12-10'),
     ftItem('Matthew Bourne’s Cinderella takes audiences behind its wartime setting', 'The choreographer discusses his production at Sadler’s Wells', '2026-12-10'),
     ftItem('Matthew Bourne’s Cinderella finds a new audience in Paris', 'Following its run at Sadler’s Wells, the production is now at Théâtre du Châtelet', '2026-12-10'),
+    ftItem('Matthew Bourne’s Cinderella finds romance in Paris', 'The production, previously staged at Sadler’s Wells, is now at Théâtre du Châtelet', '2026-12-10'),
     ftItem(CINDERELLA_ITEM.headline, 'At the Edinburgh Festival Theatre, this production nods to classic musicals', '2026-12-10'),
     ftItem(CINDERELLA_ITEM.headline, '', '2026-12-10'),
     ftItem(CINDERELLA_ITEM.headline, CINDERELLA_ITEM.description, '2026-11-25'),
