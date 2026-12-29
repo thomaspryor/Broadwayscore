@@ -465,7 +465,7 @@ export default function ImportShows({
     // results. Excludes the show already assigned as entry.match so a
     // dateSuspect row doesn't just re-offer its own current match.
     const currentMatchId = entry.match?.id;
-    const ownShows = productionsOfTitle(showsRef.current, entry.sourceTitle).filter(s => s.id !== currentMatchId);
+    const ownShows = productionsOfTitle(showsRef.current, entry.sourceTitle, entry.sourceDate).filter(s => s.id !== currentMatchId);
     const ownIds = new Set(ownShows.map(s => s.id));
     const ownCandidates: FindItCandidate[] = ownShows.map(show => ({ source: 'catalog', show }));
 

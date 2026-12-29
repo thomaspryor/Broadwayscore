@@ -32,7 +32,7 @@ const titleKey = t => foldDiacritics(String(t || '')).toLowerCase()
   .replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|a|an) (?=.)/, '')
   .replace(/(?<=.) (the|a|a new|the new) musical$/, '');
 /** "CrazySexyCool: The TLC Musical" and "Caroline (Play, 2025)" without the extra words. Same cut as src/lib/run-choice.ts; short-title-match.test.mjs compares them. */
-const withoutSubtitle = t => String(t || '').replace(/ at the kit kat club$/i, '').split(/:| \(| [\u2013\u2014-] /)[0].trim();
+const withoutSubtitle = t => String(t || '').replace(/ at the kit kat club$/i, '').split(/:(?!\d)| \((?=[^)]*\)?$)| [\u2013\u2014-] /)[0].trim();
 const coreKey = t => titleKey(withoutSubtitle(t));
 // Same run, but the diary has another title or a wrong opening date. Each checked by hand (BRO-10189).
 const CHECKED = {

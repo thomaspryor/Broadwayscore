@@ -106,6 +106,11 @@ const isNotable = (c: RunCandidate) => {
   return !c.diaryOnly || (c.ratingsCount ?? 0) >= NOTABLE_RATINGS;
 };
 
+/** A show page of ours. Unscored ones arrive through the diary catalog, whose own rows never have a closing date. */
+export const hasPage = (c: RunCandidate) => !c.diaryOnly || !!c.closingDate;
+
+const isMajor = (c: RunCandidate) => isNotable(hasPage(c) ? { ...c, diaryOnly: false } : c);
+
 function playedIn(c: RunCandidate, year: number): boolean {
   const from = yearOf(c.openingDate);
   if (from === null) return false;
@@ -130,9 +135,9 @@ export function narrowByHints<T extends RunCandidate>(candidates: T[], hints: Ru
   return out;
 }
 
-/** "Doubt: A Parable" is Doubt. The Kit Kat Club is spelled out because "at the" can't be a rule ("Picnic at Hanging Rock" isn't Picnic). */
+/** "Doubt: A Parable" is Doubt; "2:22" and "The (Very Gay) Christmas Prince" have no subtitle. The Kit Kat Club is spelled out because "at the" can't be a rule ("Picnic at Hanging Rock" isn't Picnic). */
 export const withoutSubtitle = (title: string): string =>
-  title.replace(/ at the kit kat club$/i, '').split(/:| \(| [–—-] /)[0].trim();
+  title.replace(/ at the kit kat club$/i, '').split(/:(?!\d)| \((?=[^)]*\)?$)| [–—-] /)[0].trim();
 
 /**
  * BRO-10230: a source says "Cats" for the show we list as "CATS: The Jellicle Ball", and the exact-title
@@ -152,15 +157,15 @@ export function withSubtitled<T extends RunCandidate>(asWritten: T[], subtitled:
     && (!hints.market || inMarket(c, hints.market))
     && (!hints.year || playedIn(c, hints.year))
     && (seen !== null ? fit(c, seen).tier < 2 || aheadUndated(c) || maybeRunning(c) : !hints.notAfter || openedBy(c, hints.notAfter));
-  const pages = asWritten.filter(c => !c.diaryOnly && fits(c));
+  const pages = asWritten.filter(c => hasPage(c) && fits(c));
   // Regent's Park's "Cats" opened 66 days after a June visit to the Jellicle Ball: too early for its previews.
-  const running = seen !== null && subtitled.some(c => isNotable(c) && fit(c, seen).tier === 0);
+  const running = seen !== null && subtitled.some(c => isMajor(c) && fit(c, seen).tier === 0);
   const tooEarly = (c: RunCandidate) => running && time(c.openingDate)! - seen! > USUAL_PREVIEW_DAYS * DAY;
-  if (pages.some(c => isNotable(c) && !tooEarly(c))) return asWritten;
-  if (atTheater) return pages.length > 0 ? [...asWritten, ...subtitled.filter(isNotable)] : [...asWritten, ...subtitled];
+  if (pages.some(c => isMajor(c) && !tooEarly(c))) return asWritten;
+  if (atTheater) return pages.length > 0 ? [...asWritten, ...subtitled.filter(isMajor)] : [...asWritten, ...subtitled];
   // Something must vouch for it: the date, the printed year, or a printed market the title as written has no run in.
   const vouched = hints.planned || seen !== null || !!hints.year || (!!hints.market && !asWritten.some(c => inMarket(c, hints.market!)));
-  return vouched ? [...asWritten, ...subtitled.filter(c => isNotable(c) && time(c.openingDate) !== null && fits(c))] : asWritten;
+  return vouched ? [...asWritten, ...subtitled.filter(c => isMajor(c) && time(c.openingDate) !== null && fits(c))] : asWritten;
 }
 
 /** Real show pages first, Broadway first among them, then the latest to open. */

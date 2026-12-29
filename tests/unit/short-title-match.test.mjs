@@ -43,6 +43,14 @@ test('a major run of the title as written keeps its visits', () => {
   assert.equal(pick('Cats', 'North Shore Center for the Performing Arts', '2026-03-20'), 'cats-skokie');
 });
 
+test('an unscored show page (diary flag, closing date) is a major run too', () => {
+  const rows = [
+    s('sor-we', 'School of Rock', 'Gillian Lynne Theatre', '2016-11-14', '2020-03-01', 'west-end', { dy: true }),
+    s('sor-bway', 'School of Rock: The Musical', 'Winter Garden Theatre', '2015-12-06', '2019-01-20'),
+  ];
+  assert.equal(matchCatalogShow(rows, none, 'School of Rock', undefined, { dateSeen: '2018-06-01' }).match.id, 'sor-we');
+});
+
 test('without a theater, a subtitled show needs dates that agree with the row', () => {
   const rows = [
     s('diana-we', 'Diana', 'Eventim Apollo', '2023-12-04', undefined, 'west-end', { dy: true, status: 'closed' }),
@@ -69,9 +77,14 @@ test('the full title at its theater keeps its page, though nobody recorded its c
 
 test('the "Find it" list offers the subtitled production, and the diary page map cuts titles the same way', () => {
   assert.deepEqual(productionsOfTitle(SHOWS, 'Cats').map(x => x.id), ['cats-1982', 'cats-2016', 'cats-skokie', 'cats-london', 'cats-jellicle']);
+  assert.equal(withoutSubtitle('2:22 - A Ghost Story'), '2:22');
+  assert.equal(withoutSubtitle('The (Very Gay) Christmas Prince'), 'The (Very Gay) Christmas Prince');
+  assert.equal(productionsOfTitle(SHOWS, 'Cats', '2009-03-01')[0].id, 'cats-2016');
+  assert.equal(productionsOfTitle(SHOWS, 'Picnic: A Play')[0].id, 'picnic-2013');
+  assert.equal(productionsOfTitle([...SHOWS, SHOWS[0]], 'Cats').length, 5);
   const tour = s('cats-tour', 'Cats', 'Fisher Theatre', '2019-01-15', undefined, undefined, { dy: true });
   assert.equal(productionsOfTitle([tour, ...SHOWS], 'Cats').at(-1).id, 'cats-tour'); // tour stops never bury a page
-  for (const t of ['CATS: The Jellicle Ball', 'Cabaret at the Kit Kat Club', 'Caroline (Play, 2025)', 'Ghost – The Musical', 'Revolution(s)', 'Spider-Man']) {
+  for (const t of ['CATS: The Jellicle Ball', 'Cabaret at the Kit Kat Club', 'Caroline (Play, 2025)', 'Ghost – The Musical', '2:22 - A Ghost Story', 'The (Very Gay) Christmas Prince', 'Revolution(s)', 'Spider-Man']) {
     assert.equal(pageMapCut(t), withoutSubtitle(t));
   }
 });

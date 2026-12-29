@@ -5,7 +5,7 @@
  * decided by run-choice.ts, the same file in both.
  */
 import { localToday } from '@/lib/date-utils';
-import { chooseRun, endedLongBefore, inMarket, openedBy, withSubtitled, withoutSubtitle, type RunCandidate, type RunHints } from '@/lib/run-choice';
+import { chooseRun, endedLongBefore, inMarket, openedBy, hasPage, withoutSubtitle, withSubtitled, type RunCandidate, type RunHints } from '@/lib/run-choice';
 import type { RawImportEntry } from '@/lib/show-import';
 
 export interface CatalogShow {
@@ -110,11 +110,28 @@ function titleIndex<T extends CatalogShow>(shows: T[]): TitleIndex<T> {
   return index as TitleIndex<T>;
 }
 
-/** Every production a source's title could mean, for the "Find it" list. Shows with a page come first: "Cats" has some 100 tour stops. */
-export function productionsOfTitle<T extends CatalogShow>(shows: T[], name: string): T[] {
+/**
+ * Every production a source's title could mean, for the "Find it" list: with a subtitle we have and the source
+ * doesn't, or the reverse. Shows with a page come first, nearest the date seen ("Cats" has some 100 tour stops).
+ */
+export function productionsOfTitle<T extends CatalogShow & { id: string }>(shows: T[], name: string, dateSeen?: string | null): T[] {
   const { byTitle, byCore } = titleIndex(shows);
-  const all = [...(byTitle.get(normTitle(name)) ?? []), ...(byCore.get(normTitle(name)) ?? [])];
-  return [...all.filter(s => !s.dy), ...all.filter(s => s.dy)];
+  const full = normTitle(name);
+  const core = normTitle(withoutSubtitle(name));
+  const all = [byTitle.get(full), byCore.get(full), core === full ? null : byTitle.get(core)].flatMap(l => l ?? []);
+  const once = [...new Map(all.map(s => [s.id, s])).values()];
+  const seen = Date.parse(dateSeen ?? '');
+  const gap = (s: T) => (Number.isNaN(seen) ? 0 : daysOutside(s, seen));
+  const page = (s: T) => hasPage({ diaryOnly: s.dy, closingDate: s.cd });
+  return [...once.filter(page).sort((a, b) => gap(a) - gap(b)), ...once.filter(s => !page(s))];
+}
+
+/** How far `at` falls outside the run; unknown dates go last. */
+function daysOutside(s: CatalogShow, at: number): number {
+  const od = Date.parse(s.od ?? '');
+  if (Number.isNaN(od)) return Number.MAX_SAFE_INTEGER;
+  const cd = s.cd ? Date.parse(s.cd) : s.status === 'closed' ? od : Infinity;
+  return Math.max(0, od - at, at - cd);
 }
 
 export function matchCatalogShow<T extends CatalogShow>(
