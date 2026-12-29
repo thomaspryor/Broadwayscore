@@ -322,7 +322,7 @@ const PLAIN_HEALTH = [
   // BRO-8152: this queue is cleared by the daily automatic check (commercial-pending-daily.yml), never a person.
   [/^Commercial pending-review queue/, () => 'Profitability research results are waiting for the daily automatic check'],
   [/^Commercial: rows held for a person/, () => 'Some profitability research results need a closer look; a fix worker is settling them'],
-  [/^Commercial model: Boring Waltz fit/, () => 'The recoupment model fits one show poorly'],
+  [/^Commercial model: Boring Waltz fit/, () => 'The weekly analyst check on the recoupment model needs a look'],
   [/^Commercial model: running-show bar revisit/, () => 'Some running shows\u2019 recoupment estimates need a fresh look'],
   [/^Commercial: season share cards/, () => 'Season share cards for the commercial page are out of date'],
   [/^Cookies: expiration/, () => 'A scraper login cookie is about to expire'],

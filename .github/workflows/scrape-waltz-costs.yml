@@ -4,8 +4,9 @@ on:
   schedule:
     # His weekly post goes up Tuesday about 18:00-22:00 UTC, sometimes early
     # Wednesday UTC (20 posts Jul-Dec 2026). A Monday-only run read each post
-    # six days late (owner, 2026-12-15). Free to run: archive fetch, no paid
-    # calls, writes only when a figure changed. Monday stays as a backstop.
+    # six days late (owner, 2026-12-15). The archive is free. When it is down or
+    # behind, each run also reads him through Bright Data (BRO-10135, about 25
+    # records at $1.50 per 1,000). Monday stays as a backstop.
     - cron: '30 23 * * 2'  # Tuesday night UTC, after the usual post
     - cron: '30 13 * * 3,4'  # Wednesday/Thursday: late posts, archive lag, GitHub delays
     - cron: '0 14 * * 1'  # Monday backstop
@@ -45,6 +46,10 @@ jobs:
           configure-git: 'true'
 
       - name: Run Waltz cost scraper
+        env:
+          # scripts/lib/analyst-posts.js, used only when the archive is down.
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
         run: |
           # --record-history stores his dated weekly costs as costHistory
           # anchors for the live musical model (BRO-5604, was shadow BRO-4989).

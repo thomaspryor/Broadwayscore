@@ -5,6 +5,10 @@
     "retiredAt": "2026-11-11",
     "reason": "Reddit closed free access (unauthenticated JSON 403, RSS ends 2026-11-13, new API approvals closed) and every paid route is too expensive. Owner decision 2026-11-11, BRO-7337.",
     "frozenData": "data/audience-buzz.json sources.reddit stays as is and keeps weighting existing audience grades",
+    "analystReader": {
+      "enabled": true,
+      "note": "Exception, owner decision 2026-12-29 (BRO-10135): scripts/lib/analyst-posts.js reads one weekly analyst's r/Broadway posts through Bright Data's Reddit dataset, about 25 records a run, no Reddit login. Set enabled to false to stop it."
+    },
     "watchers": [
       { "file": "scripts/check-reddit-freshness.js", "note": "returns early and resolves condition reddit-sentiment:stale while retired" },
       { "file": "scripts/lib/digest-snapshots.js", "note": "redditDigest snapshot entry removed so the morning digest shows no stale banner" },

@@ -386,7 +386,7 @@ const AUTO_FIX_PLAYBOOK = [
 
   // BRO-5027. Advisory: only stale/missing/drift warns reach the digest.
   { match: /^Commercial model: Boring Waltz fit$/, urgency: 'this-week',
-    ownerText: "Boring Waltz is a Reddit user who posts weekly profit estimates for each show. Our profit model now agrees with his estimates much less often than usual, or this weekly comparison stopped updating. Nothing on the site changes by itself. Nothing is needed from you.",
+    ownerText: "Boring Waltz is a Reddit user who posts weekly profit estimates for each show. Our profit model now agrees with his estimates much less often than usual, or we could not read his newest posts. Our own model keeps running either way. Nothing is needed from you.",
     workerInstruction: "Check the Boring Waltz fit warning in the health digest and find out what changed." },
 
   // BRO-5073. Warns only when the revisit bar is met.
@@ -2534,7 +2534,7 @@ function checkCommercialModelDrift() {
       let file = null;
       try { file = readJSON(path.join(AUDIT_DIR, 'waltz-model-fit.json')); } catch { /* missing or corrupt: warn below */ }
       const result = waltzFitCheckStatus(file);
-      return { name, ...result, hint: result.status === 'pass' ? undefined : 'Stale or missing: check the Monday scrape-waltz-costs.yml run. Drift: a model change or a shift in his numbers; compare with node scripts/backtest-recoupment-ground-truth.js before changing anything' };
+      return { name, ...result, hint: result.status === 'pass' ? undefined : 'No source: both the Arctic Shift archive and the Bright Data reader (scripts/lib/analyst-posts.js) failed or he did not post; find a working source now, do not park this until the archive returns. Stale or missing: check the scrape-waltz-costs.yml runs. Drift: a model change or a shift in his numbers; compare with node scripts/backtest-recoupment-ground-truth.js before changing anything' };
     }),
     // BRO-5073: every announced recoupment is a dated check of the model.
     // Running-show "% returned" bars stay off until >= 10 strong rows are

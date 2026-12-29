@@ -48,7 +48,9 @@ function validate(h) {
 
 function archiveStatus(source, posts, now) {
   if (source === 'unavailable' || source === 'empty') return source;
-  check(source === 'archive');
+  // 'reader': the same posts read another way (scripts/lib/analyst-posts.js).
+  // Their rows keep via 'archive', which means read from the post itself.
+  check(source === 'archive' || source === 'reader');
   if (!posts.length) return 'no-relevant-posts';
   return posts.every(p => Date.parse(now) - p.created_utc * 1000 > STALE_MS) ? 'stale' : 'ok';
 }
@@ -169,4 +171,4 @@ function saveHistory(root, input) {
   });
 }
 
-module.exports = { archiveStatus, nextHistory, saveHistory };
+module.exports = { archiveStatus, nextHistory, saveHistory, checkPrivate };

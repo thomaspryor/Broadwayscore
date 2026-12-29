@@ -13,7 +13,7 @@ const SCRIPTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 
 // Paid endpoints only: page fetch (/request) and SERP (/serp/req). The
 // /zone*, /customer/balance billing reads are free.
-const PAID_BD_RE = /api\.brightdata\.com\/(?:request|serp\/req)\b/;
+const PAID_BD_RE = /api\.brightdata\.com\/(?:request|serp\/req|datasets\/v3)\b/;
 const TELEMETRY_RE = /\brecord(?:Bd|Provider)Call\b/;
 
 const ALLOWED = new Map([
