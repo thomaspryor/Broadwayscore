@@ -30,12 +30,13 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10200-settled-'));
 fs.mkdirSync(path.join(dir, 'data'));
 fs.writeFileSync(path.join(dir, 'data', 'shows.json'), JSON.stringify({ shows: [{ id: 'the-widow-regional-2026', title: 'The Widow', category: 'regional', openingDate: '2026-11-22' }] }));
 const filePath = path.join(dir, 'broadwayworld--pat-doe.json');
-// The save path also reads the repo's own shows.json and outlet byline ledger by absolute path: give it the fixture instead.
+// The save path also reads the repo's own shows, outlets and byline ledger by absolute path: give it fixtures instead.
 const REPO_DATA = path.resolve(import.meta.dirname, '../../data');
 fs.writeFileSync(path.join(dir, 'empty.json'), '{}');
+fs.writeFileSync(path.join(dir, 'outlets.json'), JSON.stringify({ outlets: { broadwayworld: { displayName: 'BroadwayWorld', tier: 3, aliases: ['broadwayworld'], domain: 'broadwayworld.com' } } }));
 const fsc = require('node:fs');
 const realRead = fsc.readFileSync;
-const redirect = { [path.join(REPO_DATA, 'shows.json')]: path.join(dir, 'data', 'shows.json'), [path.join(REPO_DATA, 'audit/outlet-corpus-critics.json')]: path.join(dir, 'empty.json') };
+const redirect = { [path.join(REPO_DATA, 'shows.json')]: path.join(dir, 'data', 'shows.json'), [path.join(REPO_DATA, 'audit/outlet-corpus-critics.json')]: path.join(dir, 'empty.json'), [path.join(REPO_DATA, 'outlet-registry.json')]: path.join(dir, 'outlets.json') };
 fsc.readFileSync = (p, ...rest) => realRead(redirect[String(p)] || p, ...rest);
 const cwd = process.cwd();
 process.chdir(dir); // the collector reads data/shows.json relative to cwd
