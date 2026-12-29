@@ -40098,7 +40098,7 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
@@ -40112,7 +40112,9 @@
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-29T17:45:35.442Z",
+      "resolveReason": "step passed"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -41812,13 +41814,13 @@
       "firstSeen": "2026-11-10T15:36:09.363Z",
       "incidentOpenedAt": "2026-12-29T16:59:15.359Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T17:12:43.081Z",
+      "lastSeen": "2026-12-29T17:45:35.496Z",
       "lastNotifiedAt": "2026-12-29T16:33:14.326Z",
       "lastSurfacedAt": "2026-12-29T16:33:14.326Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "test-yml:data-validation-red:run-bro-3092-addams-wsj-dedup-acceptance-test-needs-review-texts": {
       "status": "resolved",
