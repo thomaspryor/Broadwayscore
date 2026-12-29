@@ -59,6 +59,14 @@ test('without a theater, a subtitled show needs dates that agree with the row', 
   assert.equal(at('Idiots Assemble', { dateSeen: '2024-09-01' }).score, 0.85);
 });
 
+test('the full title at its theater keeps its page, though nobody recorded its closing date', () => {
+  const rows = [
+    s('dd-page', 'Dirty Dancing: The Classic Story on Stage', 'Capital Theatre', '2026-10-16', undefined, 'west-end', { status: 'closed' }),
+    s('dd-diary', 'Dirty Dancing', 'Capital Theatre', '2026-11-06', undefined, 'west-end', { dy: true, status: 'closed' }),
+  ];
+  assert.equal(matchCatalogShow(rows, none, 'Dirty Dancing: The Classic Story on Stage', 'Capital Theatre', { dateSeen: '2026-10-26' }).match.id, 'dd-page');
+});
+
 test('the "Find it" list offers the subtitled production, and the diary page map cuts titles the same way', () => {
   assert.deepEqual(productionsOfTitle(SHOWS, 'Cats').map(x => x.id), ['cats-1982', 'cats-2016', 'cats-skokie', 'cats-london', 'cats-jellicle']);
   const tour = s('cats-tour', 'Cats', 'Fisher Theatre', '2019-01-15', undefined, undefined, { dy: true });
