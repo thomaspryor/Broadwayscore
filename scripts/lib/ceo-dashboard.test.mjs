@@ -46,13 +46,20 @@ test('iPhone reports follow merged people through sign-in, including the owner a
   assert.doesNotMatch(S.appQueries(END, []).days, /user_id/);
 });
 
-test('the dashboard and Monday brief only count saved stars as ratings', async () => {
+test('the Monday brief filters the owner on both queries and counts stars like the dashboard', async () => {
   const queries = [];
   const { gatherApp } = require('./weekly-brief-gather');
   await gatherApp({ start: iso(6), end: END }, {
     phQuery: async sql => { queries.push(sql); return { results: [] }; },
     fetchImpl: async () => { throw new Error('offline'); },
   });
+  assert.equal(queries.length, 2);
+  for (const sql of queries) {
+    // The app and website can have different PostHog people but share a sign-in.
+    assert.match(sql, /person_id NOT IN \(SELECT person_id FROM events\s+WHERE properties\.\$lib='posthog-react-native'/);
+    assert.match(sql, /user_id\) IN \(SELECT toString\(properties\.user_id\).*?'is_owner'.*?= 'true'/s);
+    assert.equal(sql.match(/length\(toString\(properties\.user_id\)\) >= 20/g)?.length, 2);
+  }
   for (const sql of [S.appQueries(END, []).counts, S.funnelQueries(END).actions, queries[0]]) {
     assert.match(sql, /toFloat\(properties\.rating\)\s*>=\s*0\.5/);
     assert.doesNotMatch(sql, /post_rating_sheet_action/);
