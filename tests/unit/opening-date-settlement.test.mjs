@@ -171,10 +171,24 @@ describe('a stated "opening" that is really the first preview (BRO-10192)', () =
   it('reopen puts the replaced date back, never over a person\'s', () => {
     const settled = { ...cyrano, openingDate: '2019-11-27', openingDateSource: S.SETTLED_SOURCE, openingDateCheck: { value: '2019-11-27', done: true, was: '2019-12-07', wasSource: 'inferred-from-reviews' } };
     const row = { ...settled };
-    assert.equal(S.reopen(row), true);
+    assert.equal(S.reopen(row, reviews), true);
     assert.deepEqual(row, cyrano);
-    assert.equal(S.reopen({ ...settled, humanCorrectedOpeningDate: true }), false);
-    assert.equal(S.reopen({ ...cyrano }), false);
+    assert.equal(S.reopen({ ...settled, humanCorrectedOpeningDate: true }, reviews), false);
+    assert.equal(S.reopen({ ...cyrano }, reviews), false);
+    // The date before was too early as well, or had no label: the first review's day, marked as an estimate.
+    for (const check of [{ was: '2019-11-25', wasSource: 'whatsonstage-first-performance' }, { was: '2019-12-07', wasSource: null }]) {
+      const r = { ...settled, openingDateCheck: { value: '2019-11-27', done: true, ...check } };
+      S.reopen(r, reviews);
+      assert.deepEqual([r.openingDate, r.openingDateSource], ['2019-12-09', S.EARLIER_REVIEW_SOURCE]);
+    }
+  });
+  it('finds the rows to check again and keeps a listing\'s first performance on record', () => {
+    const { tooSoonIds } = require('../../scripts/settle-opening-dates.js');
+    const row = { id: 'x', title: 'X', category: 'off-broadway', openingDate: '2019-12-01', openingDateSource: 'showscore' };
+    const evidence = () => ({ run: reviews });
+    assert.deepEqual([...tooSoonIds([row, { ...row, id: 'y', openingDate: '2019-12-08' }, { ...row, id: 'z', humanCorrectedOpeningDate: true }], S, evidence, '2026-01-01')], ['x']);
+    assert.equal(S.applyOpening(row, '2019-12-08', [row], S.SETTLED_SOURCE, true), null);
+    assert.deepEqual([row.openingDate, row.previewsStartDate], ['2019-12-08', '2019-12-01']);
   });
   it('measures London, Off-Broadway and our own votes, never an official Broadway opening', () => {
     const { datedByCritics } = require('../../scripts/settle-opening-dates.js');

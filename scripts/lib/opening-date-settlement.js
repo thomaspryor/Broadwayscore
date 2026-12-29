@@ -104,12 +104,16 @@ function looksLikeFirstPreview(show, date, run) {
   return diffDays(first, date) > (NIGHTLY_CRITICS.has(show.category) ? MAX_DAYS_TO_FIRST_REVIEW : MAX_DAYS_TO_FIRST_REVIEW_ELSEWHERE);
 }
 
-/** Put back the date a vote replaced, so the show is checked again. Mutates show. */
-function reopen(show) {
-  const c = show.openingDateCheck;
-  if (show.humanCorrectedOpeningDate || show.openingDateSource !== SETTLED_SOURCE || !c || !c.done || !isDay(c.was) || !c.wasSource) return false;
-  show.openingDate = c.was;
-  show.openingDateSource = c.wasSource;
+/**
+ * A vote that took the first preview: go back to the date it replaced, or to the first review's day (an estimate again)
+ * when that one was too early as well or was never labelled. Mutates show.
+ */
+function reopen(show, run) {
+  if (show.humanCorrectedOpeningDate || show.openingDateSource !== SETTLED_SOURCE || !looksLikeFirstPreview(show, show.openingDate, run)) return false;
+  const { was, wasSource } = show.openingDateCheck || {};
+  const usable = isDay(was) && wasSource && !looksLikeFirstPreview(show, was, run);
+  show.openingDate = usable ? was : run.map((r) => r.date).sort()[0];
+  show.openingDateSource = usable ? wasSource : EARLIER_REVIEW_SOURCE;
   delete show.openingDateCheck;
   return true;
 }
@@ -276,9 +280,10 @@ function decide(show, votes, sources, firstReview, run = []) {
  * Write a settled date onto the row, unless it would break a rule every shows.json writer must keep (validate-data's
  * date gates and same-title sibling error, the write guard's duplicate rule). Mutates show only when it returns null.
  * @param {string} [source] the label to store; EARLIER_REVIEW_SOURCE keeps the date an estimate
+ * @param {boolean} [wasFirstPreview] the stored date is known to be the first performance, whatever its label
  * @returns {string|null} why it was refused
  */
-function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
+function applyOpening(show, opening, shows, source = SETTLED_SOURCE, wasFirstPreview = false) {
   const { newDuplicateFindings } = require('./shows-duplicate-rule');
   const changes = [{ field: 'openingDate', old: show.openingDate, new: opening }];
   // The night is before the "first preview": that date was the same wrong one, and nothing says when previews really began.
@@ -294,7 +299,7 @@ function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
   const dup = newDuplicateFindings([show, ...namesakes], [moved, ...namesakes])[0];
   if (dup) return 'would look like a duplicate row';
   // The first performance stays on record, or a review from the preview weeks would look like another production's.
-  if (estimateKind(show) === 'first-performance' && !show.previewsStartDate && opening > show.openingDate) show.previewsStartDate = show.openingDate;
+  if ((wasFirstPreview || estimateKind(show) === 'first-performance') && !show.previewsStartDate && opening > show.openingDate) show.previewsStartDate = show.openingDate;
   if (clearPreviews) show.previewsStartDate = null;
   show.openingDate = opening;
   show.openingDateSource = source;

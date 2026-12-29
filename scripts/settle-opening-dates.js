@@ -71,6 +71,10 @@ const pickFields = (show) => Object.fromEntries(SAVED_FIELDS.map((k) => [k, show
  *  Broadway's official opening stands whatever the critics did: Elf 2012 opened November 9 and was reviewed from the 11th on. */
 const datedByCritics = (show, S) => show.openingDateSource === S.SETTLED_SOURCE || (S.NIGHTLY_CRITICS.has(show.category) && show.category !== 'broadway');
 
+/** Stored nights too long before the first critic to be the press night. */
+const tooSoonIds = (shows, S, evidence, today) => new Set(shows.filter((s) => !s.humanCorrectedOpeningDate && s.openingDate && s.openingDate <= today
+  && datedByCritics(s, S) && S.looksLikeFirstPreview(s, s.openingDate, evidence(s).run)).map((s) => s.id));
+
 async function main() {
   if (process.env.OPENING_DATE_SETTLER_DISABLED === 'true') { console.log('OPENING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }
   const APPLY = argv.includes('--apply');
@@ -99,21 +103,14 @@ async function main() {
   // BRO-7895: a date with a trusted label can be wrong too. When most critics reviewed before it, it is checked like an estimate.
   const disproved = new Map(contradiction.scanOpeningDateContradictions(shows.filter((s) => picked(s) && !s.humanCorrectedOpeningDate), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
   // The other way round: a "night" too long before the first critic is the first preview. One of ours is put back and checked
-  // again; a listing's is checked like an estimate.
-  const tooSoon = new Set();
-  const reopened = [];
-  for (const s of shows) {
-    if (!picked(s) || s.humanCorrectedOpeningDate || !s.openingDate || s.openingDate > today || !datedByCritics(s, S)) continue;
-    if (!S.looksLikeFirstPreview(s, s.openingDate, heldEvidence(s, contradiction.readShowReviewFiles(REVIEW_TEXTS, s.id), contradiction).run)) continue;
-    const before = pickFields(s);
-    if (S.reopen(s)) { reopened.push({ show: s, before }); console.log(`  ${s.id}: ${before.openingDate} was the first preview, back to ${s.openingDate} to be checked again`); }
-    tooSoon.add(s.id);
-  }
+  // again (BRO-10192); a listing's is checked like an estimate.
+  const evidence = (s) => heldEvidence(s, contradiction.readShowReviewFiles(REVIEW_TEXTS, s.id), contradiction);
+  const tooSoon = tooSoonIds(shows.filter(picked), S, evidence, today);
   const candidates = shows.filter((s) => S.isCandidate(s, today) || disproved.has(s.id) || tooSoon.has(s.id));
   // Two critics at the venue wrote before the stored date: those go first, anchored on the earlier review.
   const contradicted = new Map(contradiction.scanReviewsBeforeOpening(candidates.filter(picked), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
   const early = (s) => contradicted.has(s.id) || disproved.has(s.id) || tooSoon.has(s.id);
-  const due = candidates.filter((s) => picked(s) && (only.size || S.isDue(s))) // a show named by hand is always checked
+  const due = candidates.filter((s) => picked(s) && (only.size || S.isDue(s) || (tooSoon.has(s.id) && s.openingDateSource === S.SETTLED_SOURCE))) // a show named by hand is always checked
     // Shows running now first, then never-tried before retries, then the newest.
     .sort((a, b) => Number(early(b)) - Number(early(a)) || Number(b.status === 'open') - Number(a.status === 'open')
       || Number(!!a.openingDateCheck) - Number(!!b.openingDateCheck) || b.openingDate.localeCompare(a.openingDate));
@@ -129,7 +126,7 @@ async function main() {
   const tally = { moved: 0, confirmed: 0, 'earlier review': 0, 'night before reviews': 0, 'not found': 0, 'not counted': 0, refused: 0, waiting: 0, outages: 0 };
 
   // The write guard refuses a whole save over one bad row: put this batch's rows back and carry on with the rest.
-  let unsaved = reopened;
+  let unsaved = [];
   let failedSaves = 0;
   const save = () => {
     if (!APPLY || !unsaved.length) return;
@@ -137,7 +134,7 @@ async function main() {
     unsaved = [];
     try { saveShows(data); } catch (e) {
       failedSaves++;
-      for (const { show, before } of rows.reverse()) { for (const k of SAVED_FIELDS) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } }
+      for (const { show, before } of rows) { for (const k of SAVED_FIELDS) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } }
       console.log(`::warning::${rows.length} checked show(s) not saved: ${e.message.split('\n')[0]}`);
     }
   };
@@ -167,7 +164,12 @@ async function main() {
   try {
     await pool(batch, WORKERS, async (show) => {
       if (totalUsd() >= MAX_USD || !budget.canStartItem(MIN_REMAINING_MS_TO_START)) { tally.waiting++; return; }
-      const held = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
+      const before = pickFields(show);
+      const restore = () => { for (const k of SAVED_FIELDS) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } };
+      // Put back only here, one row at a time: a row this run never reaches, or gets no answer for, stays as it was.
+      const reopened = tooSoon.has(show.id) && S.reopen(show, evidence(show).run);
+      if (reopened) console.log(`  ${show.id}: ${before.openingDate} was the first preview, back to ${show.openingDate} and checked again`);
+      const held = evidence(show);
       const { docs, run } = held;
       const firstReview = anchorDay(show, held, [contradicted.get(show.id), disproved.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null]);
       let d = await ask(show, docs, firstReview, run);
@@ -178,14 +180,14 @@ async function main() {
       }
       if (d.outage) tally.outages++;
       const stored = show.openingDate;
-      const before = pickFields(show);
-      const refused = d.none ? null : S.applyOpening(show, d.opening, shows);
-      if (!read && d.none) { tally['not counted']++; console.log(`  ${show.id}: search or models did not answer; tried again next run`); return; }
+      const storedSource = show.openingDateSource;
+      const refused = d.none ? null : S.applyOpening(show, d.opening, shows, S.SETTLED_SOURCE, tooSoon.has(show.id) && !reopened);
+      if (!read && d.none) { restore(); tally['not counted']++; console.log(`  ${show.id}: search or models did not answer; tried again next run`); return; }
       const settled = !d.none && !refused;
       const earlier = fallbackNight(show, contradicted, today, S, held);
       if (d.none && read && earlier && !S.applyOpening(show, earlier, shows, S.EARLIER_REVIEW_SOURCE)) {
         tally['earlier review']++;
-        show.openingDateCheck = { value: earlier, at, attempts: 1, done: false, result: 'moved to the first review', was: stored, wasSource: before.openingDateSource || null };
+        show.openingDateCheck = { value: earlier, at, attempts: 1, done: false, result: 'moved to the first review', was: stored, wasSource: storedSource || null };
         console.log(`  ${show.id}: ${stored} -> ${earlier} (first review at the venue; the night itself is not stated)`);
         unsaved.push({ show, before });
         if (unsaved.length >= SAVE_EVERY) save();
@@ -194,7 +196,7 @@ async function main() {
       const eve = d.none && read && !earlier && S.nightBeforeWave(show, run);
       if (eve && !S.applyOpening(show, eve, shows, S.WAVE_SOURCE)) {
         tally['night before reviews']++;
-        show.openingDateCheck = { value: eve, at, attempts: 1, done: false, result: 'moved to the night before the reviews', was: stored, wasSource: before.openingDateSource || null };
+        show.openingDateCheck = { value: eve, at, attempts: 1, done: false, result: 'moved to the night before the reviews', was: stored, wasSource: storedSource || null };
         console.log(`  ${show.id}: ${stored} -> ${eve} (the night before most reviews; the night itself is not stated)`);
         unsaved.push({ show, before });
         if (unsaved.length >= SAVE_EVERY) save();
@@ -203,7 +205,7 @@ async function main() {
       const result = settled ? (d.opening === stored ? 'confirmed' : 'moved') : refused ? 'refused' : 'not found';
       tally[result]++;
       const attempts = (show.openingDateCheck && show.openingDateCheck.value === stored ? show.openingDateCheck.attempts || 0 : 0) + 1;
-      show.openingDateCheck = { value: settled ? d.opening : stored, at, attempts, done: settled || !!refused, result: refused ? `refused: ${refused}` : result, ...(settled ? { was: stored, wasSource: before.openingDateSource || null, source: d.source.url } : {}) };
+      show.openingDateCheck = { value: settled ? d.opening : stored, at, attempts, done: settled || !!refused, result: refused ? `refused: ${refused}` : result, ...(settled ? { was: stored, wasSource: storedSource || null, source: d.source.url } : {}) };
       console.log(`  ${show.id}: ${stored}${settled ? ` -> ${d.opening} (${d.source.url})` : ` stays, ${refused || d.reason}`}`);
       unsaved.push({ show, before });
       if (unsaved.length >= SAVE_EVERY) save();
@@ -224,4 +226,4 @@ if (require.main === module) {
   if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
   main().then(() => process.exit(process.exitCode || 0)).catch((e) => { console.error(e); process.exit(1); });
 }
-module.exports = { datedByCritics, heldEvidence, anchorDay, fallbackNight };
+module.exports = { datedByCritics, tooSoonIds, heldEvidence, anchorDay, fallbackNight };
