@@ -37,6 +37,12 @@ import dynamic from 'next/dynamic';
 import { createLazyChunk, LazyChunkBoundary, LAZY_PANEL_ERROR_MESSAGE } from '@/components/ui/LazyChunk';
 import { AddShowCard, ShowSearchDropdown } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
+import YearAgoLine from '@/components/my-shows/YearAgoLine';
+import OwnShowSheet from '@/components/my-shows/OwnShowSheet';
+import { useOwnShows } from '@/hooks/useOwnShows';
+import { createOwnShow } from '@/lib/own-shows-store';
+import { OWN_CATEGORY, isOwnShowId, type OwnShow, type OwnShowFields } from '@/lib/own-shows';
+import { pickYearAgo } from '@/lib/stats';
 import { TitleTabs, DiarySegmented } from '@/components/my-shows/MyShowsNav';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
 import { selectUnratedLoggedEntries } from '@/lib/unrated';
@@ -214,7 +220,7 @@ export default function MyShowsClient() {
     if (tab === 'diary') setDiaryView(mode); else setWatchlistView(mode);
     try { localStorage.setItem(tab === 'diary' ? 'bsc_diary_view' : 'bsc_watchlist_view', mode); } catch { /* ignore */ }
   }, []);
-  const [showMap, setShowMap] = useState<ShowMap>({});
+  const [catalogMap, setCatalogMap] = useState<ShowMap>({});
   const [showMapLoaded, setShowMapLoaded] = useState(false);
 
   const { user, profile, isAuthenticated, loading: authLoading, signIn } = useAuth();
@@ -250,6 +256,9 @@ export default function MyShowsClient() {
     setRatingTarget({ id: show.id, title: show.title, ...opts });
   }, []);
 
+  // Adding a show no catalog has: name it here, then rate it or put it on To See.
+  const [ownSheet, setOwnSheet] = useState<{ title: string; context: 'diary' | 'watchlist' } | null>(null);
+
   // In mock mode, bypass loading/auth and inject fake data
   const [mockData, setMockData] = useState<{ reviews: UserReview[]; watchlist: WatchlistEntry[]; seenUnrated: SeenUnratedRow[]; showMap: ShowMap } | null>(null);
   useEffect(() => {
@@ -281,6 +290,10 @@ export default function MyShowsClient() {
   const reviews = isMockMode && mockData ? mockData.reviews : realReviews;
   const watchlist = isMockMode && mockData ? mockData.watchlist : realWatchlist;
   const seenUnrated = isMockMode && mockData ? mockData.seenUnrated : realSeenUnrated;
+  // Shows this person added by hand (BRO-10232), laid over the public catalog.
+  const showIds = useMemo(() => [...reviews.map(r => r.show_id), ...watchlist.map(w => w.show_id)], [reviews, watchlist]);
+  const { map: ownMap, add: addOwnShow, shows: ownShows } = useOwnShows(userId, showIds);
+  const showMap = useMemo<ShowMap>(() => (Object.keys(ownMap).length > 0 ? { ...catalogMap, ...ownMap } : catalogMap), [catalogMap, ownMap]);
   const loading = isMockMode ? !mockData : (authLoading || reviewsLoading || watchlistLoading);
   // Latches after the first successful load so refetches never blank the page.
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
@@ -366,6 +379,38 @@ export default function MyShowsClient() {
 
   const effectiveAddToWatchlist = isMockMode ? mockAddToWatchlist : addToWatchlist;
 
+  const addToSeeWithPrompt = async (showId: string, title?: string) => {
+    await effectiveAddToWatchlist(showId);
+    // The just-added prompt (rendered below) confirms the add AND
+    // offers the date in place — quick-add used to require finding
+    // the entry on the watchlist to date it (owner, 2026-07-19).
+    // Set BEFORE the refresh: a rejected refetch used to throw past
+    // the feedback line, so the add silently succeeded with none.
+    // Title comes from the tapped search row — for live-lookup adds
+    // showMap's setState hasn't committed yet, so reading it here
+    // showed the raw show ID (code-review finding, 2026-07-19).
+    setJustAdded({ showId, title: title || showMap[showId]?.title || showId });
+    if (!isMockMode) await getWatchlist(true).catch(() => {});
+  };
+
+  // Throws when the show could not be saved, which keeps the sheet open.
+  const handleOwnShowSubmit = async (fields: OwnShowFields) => {
+    if (!ownSheet) return;
+    const show: OwnShow = isMockMode || !user
+      ? { id: `own-${crypto.randomUUID()}`, ...fields }
+      : await createOwnShow(user.id, fields);
+    addOwnShow(show);
+    if (ownSheet.context === 'diary') {
+      openRatingEditor({ id: show.id, title: show.title });
+    } else if (watchlist.some(w => w.show_id === show.id)) {
+      setJustAdded({ showId: show.id, title: show.title });
+    } else {
+      await addToSeeWithPrompt(show.id, show.title);
+    }
+    setOwnSheet(null);
+  };
+
+
   // Save handler for the inline rating modal (diary-only shows). Simpler than
   // ShowHeroRedesign's handleSaveReview — no auth-gating needed since /my-shows
   // already requires sign-in to reach this component at all.
@@ -415,7 +460,7 @@ export default function MyShowsClient() {
           const show = decodeShow(raw);
           map[show.id] = show;
         }
-        setShowMap(map);
+        setCatalogMap(map);
         setShowMapLoaded(true);
       })
       .catch(() => {
@@ -427,7 +472,7 @@ export default function MyShowsClient() {
   // Inject mock showMap when loaded
   useEffect(() => {
     if (isMockMode && mockData) {
-      setShowMap(mockData.showMap);
+      setCatalogMap(mockData.showMap);
       setShowMapLoaded(true);
     }
   }, [isMockMode, mockData]);
@@ -442,7 +487,7 @@ export default function MyShowsClient() {
   useEffect(() => {
     if (isMockMode || !showMapLoaded || diaryLookupTriedRef.current) return;
     const referenced = new Set([...reviews.map(r => r.show_id), ...watchlist.map(w => w.show_id), ...seenUnrated.map(u => u.show_id)]);
-    const missing = Array.from(referenced).filter(id => !showMap[id]);
+    const missing = Array.from(referenced).filter(id => !catalogMap[id] && !isOwnShowId(id));
     if (missing.length === 0) return;
     diaryLookupTriedRef.current = true;
     const missingSet = new Set(missing);
@@ -457,7 +502,7 @@ export default function MyShowsClient() {
           const show = decodeShow(raw);
           if (missingSet.has(show.id)) additions[show.id] = show;
         }
-        if (Object.keys(additions).length > 0) setShowMap(prev => ({ ...additions, ...prev }));
+        if (Object.keys(additions).length > 0) setCatalogMap(prev => ({ ...additions, ...prev }));
       } catch {
         diaryLookupFailed = true;
       }
@@ -474,7 +519,7 @@ export default function MyShowsClient() {
       // failed to load).
       const stillMissing = Array.from(missingSet).filter(id => !additions[id]);
       const stubAdditions = stillMissing.length > 0 ? await fetchShowStubs(stillMissing) : {};
-      if (Object.keys(stubAdditions).length > 0) setShowMap(prev => ({ ...stubAdditions, ...prev }));
+      if (Object.keys(stubAdditions).length > 0) setCatalogMap(prev => ({ ...stubAdditions, ...prev }));
 
       // Transient diary-lookup.json failure: allow the next effect run to
       // retry rather than stranding raw-ID rows until a full reload
@@ -482,7 +527,7 @@ export default function MyShowsClient() {
       // best-effort and retries naturally next time missing IDs change.
       if (diaryLookupFailed) diaryLookupTriedRef.current = false;
     })();
-  }, [isMockMode, showMapLoaded, reviews, watchlist, seenUnrated, showMap]);
+  }, [isMockMode, showMapLoaded, reviews, watchlist, seenUnrated, catalogMap]);
 
   // Load user data when authenticated. (Lists loads its own data in ListsTab;
   // the page no longer shows a lists count, BRO-6170.)
@@ -518,6 +563,8 @@ export default function MyShowsClient() {
         return sorted;
     }
   }, [reviews, diarySort]);
+
+  const yearAgo = useMemo(() => pickYearAgo(reviews.filter(r => showMap[r.show_id]), localToday()), [reviews, showMap]);
 
   // Upcoming shows (future date_seen)
   const upcomingReviews = sortedReviews.filter(r => {
@@ -793,30 +840,20 @@ export default function MyShowsClient() {
           <AddShowSearch
             context={activeTab === 'watchlist' ? 'watchlist' : 'diary'}
             userId={isMockMode ? null : (user?.id ?? null)}
-            onAddToWatchlist={async (showId: string, title?: string) => {
-              await effectiveAddToWatchlist(showId);
-              // The just-added prompt (rendered below) confirms the add AND
-              // offers the date in place — quick-add used to require finding
-              // the entry on the watchlist to date it (owner, 2026-07-19).
-              // Set BEFORE the refresh: a rejected refetch used to throw past
-              // the feedback line, so the add silently succeeded with none.
-              // Title comes from the tapped search row — for live-lookup adds
-              // showMap's setState hasn't committed yet, so reading it here
-              // showed the raw show ID (code-review finding, 2026-07-19).
-              setJustAdded({ showId, title: title || showMap[showId]?.title || showId });
-              if (!isMockMode) await getWatchlist(true).catch(() => {});
-            }}
+            onAddToWatchlist={addToSeeWithPrompt}
             onRateDiaryOnly={(show) => openRatingEditor(show)}
             existingWatchlistIds={new Set(watchlist.map(w => w.show_id))}
             existingReviewIds={new Set(reviews.map(r => r.show_id))}
-            onLiveShowAdded={(show) => setShowMap(prev => ({ ...prev, [show.id]: show }))}
+            onAddOwn={(title) => setOwnSheet({ title, context: activeTab === 'watchlist' ? 'watchlist' : 'diary' })}
+            ownShows={ownShows}
+            onLiveShowAdded={(show) => setCatalogMap(prev => ({ ...prev, [show.id]: show }))}
           />
         )}
       </div>
 
       {/* Just-added prompt — in-place date capture for search quick-adds */}
       {justAdded && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-brand/[0.06] border border-brand/20" data-testid="just-added-prompt">
+        <div className={`mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-brand/[0.06] border border-brand/20 ${isOwnShowId(justAdded.showId) ? 'ph-no-capture' : ''}`} data-testid="just-added-prompt">
           <svg className="w-4 h-4 flex-shrink-0 text-brand" fill="currentColor" viewBox="0 0 24 24">
             <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
           </svg>
@@ -985,6 +1022,13 @@ export default function MyShowsClient() {
             />
           ) : (
             <>
+              {yearAgo && (
+                <YearAgoLine
+                  years={yearAgo.years}
+                  shows={yearAgo.entries.map(r => ({ id: r.id, title: showMap[r.show_id].title, href: getShowHref(showMap[r.show_id].slug, showMap[r.show_id].diaryOnly), rating: r.rating }))}
+                />
+              )}
+
               {/* To Be Rated — at top so users notice it */}
               {toBeRatedEntries.length > 0 && (
                 <ToBeRatedSection
@@ -1010,6 +1054,7 @@ export default function MyShowsClient() {
                             key={`wl-${entry.id}`}
                             href={entryHref}
                             posterUrl={entryShow?.posterUrl}
+                            noImageComing={entryShow?.category === OWN_CATEGORY}
                             title={entryTitle}
                             venue={entryShow?.venue}
                             plannedDate={entry.planned_date}
@@ -1037,6 +1082,7 @@ export default function MyShowsClient() {
                             key={`wl-grid-${entry.id}`}
                             href={entryHref}
                             posterUrl={entryShow?.posterUrl}
+                            noImageComing={entryShow?.category === OWN_CATEGORY}
                             date={entry.planned_date ? formatPillDate(entry.planned_date) : null}
                             title={entryShow?.title || entry.show_id}
                           />
@@ -1339,6 +1385,14 @@ export default function MyShowsClient() {
         </div>
       )}
 
+      {ownSheet && (
+        <OwnShowSheet
+          initial={{ title: ownSheet.title }}
+          submitLabel={ownSheet.context === 'diary' ? 'Continue to rating' : 'Add to To See'}
+          onSubmit={handleOwnShowSubmit}
+          onClose={() => setOwnSheet(null)}
+        />
+      )}
       {sharePlansOpen && (
         <LazyChunkBoundary onError={() => { sharePlansChunk.reset(); setSharePlansOpen(false); showToast?.(LAZY_PANEL_ERROR_MESSAGE, 'error'); }}>
         <Suspense fallback={null}>
@@ -1487,7 +1541,7 @@ function DiaryCard({ review, show, onDelete, onRate }: { review: UserReview; sho
   );
 
   return (
-    <div data-testid="diary-card" className="group/diary relative flex items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors">
+    <div data-testid="diary-card" className={`group/diary relative flex items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors ${show?.category === OWN_CATEGORY ? 'ph-no-capture' : ''}`}>
       {/* Link overlay for the whole card — getShowHref always returns a URL
           (diary-only shows link to /diary-show/[id]); the `href &&` guard is
           defensive only. */}
@@ -1495,7 +1549,7 @@ function DiaryCard({ review, show, onDelete, onRate }: { review: UserReview; sho
 
       {/* Poster — square thumbnail to match homepage cards */}
       <div className="relative z-[1] pointer-events-none flex-shrink-0 w-14 sm:w-16 aspect-square rounded-lg overflow-hidden bg-surface-overlay">
-        <Poster url={show?.posterUrl} />
+        <Poster url={show?.posterUrl} noImageComing={show?.category === OWN_CATEGORY} />
       </div>
 
       {/* Info — date above review text, consistent font sizes */}
@@ -1561,6 +1615,7 @@ function DiaryGridCard({ review, show, showYear = false }: { review: UserReview;
     <PosterGridCard
       href={href}
       posterUrl={show?.posterUrl}
+      noImageComing={show?.category === OWN_CATEGORY}
       date={review.date_seen ? formatPillDate(review.date_seen.slice(0, 10), { year: showYear }) : null}
       title={title}
       ariaLabel={`View ${title}`}
@@ -1633,6 +1688,7 @@ function WatchlistCard({ entry, show, onRate }: {
       <PosterGridCard
         href={href}
         posterUrl={show?.posterUrl}
+        noImageComing={show?.category === OWN_CATEGORY}
         date={entry.planned_date ? formatPillDate(entry.planned_date, { countdown: isFutureDated }) : null}
         title={title}
         ariaLabel={`View ${title}`}
@@ -1738,11 +1794,11 @@ function WatchlistListItem({ entry, show, onDateChange, onRemove, onRate }: {
     : null;
 
   return (
-    <div className="group/wl relative flex items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors" data-watchlist-future-dated={isFutureDated}>
+    <div className={`group/wl relative flex items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors ${show?.category === OWN_CATEGORY ? 'ph-no-capture' : ''}`} data-watchlist-future-dated={isFutureDated}>
       {href && <Link href={href} className="absolute inset-0 z-0" aria-label={`View ${title}`} />}
 
       <div className="relative z-[1] flex-shrink-0 w-14 sm:w-16 aspect-square rounded-lg overflow-hidden bg-surface-overlay">
-        <Poster url={show?.posterUrl} />
+        <Poster url={show?.posterUrl} noImageComing={show?.category === OWN_CATEGORY} />
       </div>
 
       <div className="relative z-[1] flex-1 min-w-0">
@@ -1770,7 +1826,7 @@ function WatchlistListItem({ entry, show, onDateChange, onRemove, onRate }: {
         />
         {/* No showtime picker here: Matinee/Evening/Custom live on the show
             page only (owner, 2026-10-03: they pushed the list down). */}
-        <AddToCalendarButtons event={buildPlannedShowEvent(show ?? { id: entry.show_id, title, slug }, entry)} />
+        <AddToCalendarButtons event={buildPlannedShowEvent(show ?? { id: entry.show_id, title, slug }, entry)} privateTitle={isOwnShowId(entry.show_id)} />
         {/* Rate + Remove row — same tappable 5-star affordance as the grid
             strip and To-Be-Rated rows; the old '☆ Rate' text link was a
             second visual treatment for the identical action (flagged by the
@@ -1839,6 +1895,8 @@ function AddShowSearch({
   existingWatchlistIds,
   existingReviewIds,
   onLiveShowAdded,
+  onAddOwn,
+  ownShows,
 }: {
   context: 'diary' | 'watchlist';
   /** Gates the live Mezzanine catalog search — signed out / mock mode never
@@ -1854,6 +1912,10 @@ function AddShowSearch({
    *  metadata in showMap immediately (before the nightly resolver promotes
    *  it) so the card the user just added renders correctly right away. */
   onLiveShowAdded: (show: ShowLookup) => void;
+  /** Add a show no catalog has. The sheet lives in the page, not here: this
+   *  search closes on any tap outside it, which would take the sheet with it. */
+  onAddOwn: (title: string) => void;
+  ownShows: readonly OwnShow[];
 }) {
   const router = useRouter();
   const { showToast } = useToastSafe();
@@ -1950,6 +2012,8 @@ function AddShowSearch({
         includeDiary
         enableLiveLookup={!!userId}
         onLiveSelect={handleLiveSelect}
+        onAddOwn={(title) => { setIsOpen(false); onAddOwn(title); }}
+        ownShows={ownShows}
         isDisabled={(show) => addingId === show.id}
         renderAction={(show) => {
           if (context === 'diary') {
@@ -2003,6 +2067,7 @@ function ToBeRatedSection({ entries, showMap, idPrefix }: {
               key={`rate-${entry.id}`}
               href={`${href}?${entry.edit ? 'edit' : 'rate'}=1`}
               posterUrl={show?.posterUrl}
+              noImageComing={show?.category === OWN_CATEGORY}
               date={entry.planned_date ? formatPillDate(entry.planned_date) : 'Date not set'}
               title={title}
               ariaLabel={entry.planned_date ? `Rate ${title}` : `Rate ${title}, date not set`}

@@ -1,5 +1,6 @@
 'use client';
 
+import { OWN_CATEGORY } from '@/lib/own-shows';
 import Link from 'next/link';
 import { diaryDetailText } from '@/lib/review-showtime';
 import MiniStars from '@/components/user/Stars';
@@ -65,7 +66,7 @@ function EntryCard({ entry, show, onOpenPhoto, uploads }: {
   const block = review.date_seen ? dayMonth(review.date_seen) : null;
 
   return (
-    <article className="rounded-xl bg-white/[0.02] border border-white/[0.06] p-3 sm:p-4">
+    <article className={`rounded-xl bg-white/[0.02] border border-white/[0.06] p-3 sm:p-4 ${show?.category === OWN_CATEGORY ? 'ph-no-capture' : ''}`}>
       <div className="flex items-center gap-2.5 sm:gap-3">
         {block && (
           <div className="flex-shrink-0 w-8 text-center">
@@ -75,7 +76,7 @@ function EntryCard({ entry, show, onOpenPhoto, uploads }: {
           </div>
         )}
         <Link href={href} tabIndex={-1} aria-hidden="true" className="flex-shrink-0 w-10 h-14 rounded-lg overflow-hidden bg-surface-overlay">
-          <Poster url={show?.posterUrl} />
+          <Poster url={show?.posterUrl} noImageComing={show?.category === OWN_CATEGORY} />
         </Link>
         <div className="flex-1 min-w-0">
           <h3 className="font-bold text-white text-base leading-snug truncate">

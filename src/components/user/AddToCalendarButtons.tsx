@@ -24,6 +24,8 @@ interface AddToCalendarButtonsProps {
   quiet?: boolean;
   /** Called when a calendar is chosen in the sheet (analytics). */
   onAdd?: (method: CalendarMethod) => void;
+  /** A show the reader added by hand: its name stays out of click analytics and replays. */
+  privateTitle?: boolean;
 }
 
 /**
@@ -40,7 +42,7 @@ interface AddToCalendarButtonsProps {
  * rule lives here, not in each caller, so no page can show a button whose
  * download 404s.
  */
-export default function AddToCalendarButtons({ event, compact, quiet, onAdd }: AddToCalendarButtonsProps) {
+export default function AddToCalendarButtons({ event, compact, quiet, onAdd, privateTitle }: AddToCalendarButtonsProps) {
   const [open, setOpen] = useState(false);
   if (!event) return null;
   if (!isCalendarEventOffered(event, featureFlags.calendarExport)) return null;
@@ -69,16 +71,17 @@ export default function AddToCalendarButtons({ event, compact, quiet, onAdd }: A
         {!compact && <CalendarPlusIcon className="w-4 h-4 shrink-0" />}
         Add to calendar
       </button>
-      <CalendarSheet event={event} isOpen={open} onClose={() => setOpen(false)} onAdd={onAdd} />
+      <CalendarSheet event={event} isOpen={open} onClose={() => setOpen(false)} onAdd={onAdd} privateTitle={privateTitle} />
     </>
   );
 }
 
-function CalendarSheet({ event, isOpen, onClose, onAdd }: {
+function CalendarSheet({ event, isOpen, onClose, onAdd, privateTitle }: {
   event: PerformanceEvent;
   isOpen: boolean;
   onClose: () => void;
   onAdd?: (method: CalendarMethod) => void;
+  privateTitle?: boolean;
 }) {
   const icsHref = `/api/calendar.ics?${encodeEventParams(event).toString()}`;
   // Close AFTER the link's own navigation: unmounting the <a> inside its click
@@ -90,7 +93,7 @@ function CalendarSheet({ event, isOpen, onClose, onAdd }: {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="sm" bottomSheet ariaLabel="Add to your calendar">
-      <div className="p-card-lg" data-testid="calendar-sheet">
+      <div className={`p-card-lg ${privateTitle ? 'ph-no-capture' : ''}`} data-testid="calendar-sheet">
         <div className="flex items-start justify-between gap-3 mb-1">
           <h2 className="text-lg font-bold text-white">Add to your calendar</h2>
           <ModalCloseButton onClick={onClose} />

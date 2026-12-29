@@ -9,6 +9,7 @@ import StarRating from './StarRating';
 import { sanitizeRating } from '@/lib/rating';
 import DatePickerButton from './DatePickerButton';
 import { localToday } from '@/lib/date-utils';
+import { isOwnShowId } from '@/lib/own-shows';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { buildShowtimeSeatPatch, normalizeSeat, SEAT_MAX_CHARS, type ShowtimeSeat } from '@/lib/review-showtime';
 
@@ -111,6 +112,8 @@ export default function RatingEditor({
   stagePhotos = false,
   analytics,
 }: RatingEditorProps) {
+  // The reader typed this name themselves and was told only they can see it: keep it out of click analytics and replays.
+  const privateTitle = !!showId && isOwnShowId(showId);
   const today = localToday();
   // Cap only at today. Do NOT cap at the show's closing date: users log return
   // engagements/Encores runs against the same entry, and diary imports can map
@@ -528,9 +531,9 @@ export default function RatingEditor({
       zIndex={60}
       closeOnBackdrop={!saving}
       closeOnEscape={!saving}
-      ariaLabel={`Rate ${showTitle}`}
+      ariaLabel={privateTitle ? 'Rate this show' : `Rate ${showTitle}`}
     >
-      <div className="p-4 sm:p-5">{content}</div>
+      <div className={`p-4 sm:p-5 ${privateTitle ? 'ph-no-capture' : ''}`}>{content}</div>
     </Modal>
   );
 }

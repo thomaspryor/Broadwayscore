@@ -34,15 +34,17 @@ const ShowPageWatchlistButton = dynamic(() => import('@/components/user/ShowPage
 const ratingEditorChunk = createLazyChunk(() => import('@/components/user/RatingEditor'));
 
 // useSearchParams requires a Suspense boundary (mirrors ShowHeroRedesign).
-export default function DiaryShowClient({ show }: { show: DiaryShowDetail }) {
+// `onEditDetails` marks a show the reader added by hand (BRO-10232): private to
+// them, so it says so and lets them correct it.
+export default function DiaryShowClient({ show, onEditDetails }: { show: DiaryShowDetail; onEditDetails?: () => void }) {
   return (
     <Suspense fallback={null}>
-      <Inner show={show} />
+      <Inner show={show} onEditDetails={onEditDetails} />
     </Suspense>
   );
 }
 
-function Inner({ show }: { show: DiaryShowDetail }) {
+function Inner({ show, onEditDetails }: { show: DiaryShowDetail; onEditDetails?: () => void }) {
   const { user, isAuthenticated, loading: authLoading, showSignIn } = useAuth();
   const { reviews, error: reviewsError, getReviewsForShow, deleteReview } = useUserReviews(user?.id || null);
   const { showToast } = useToastSafe();
@@ -253,7 +255,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   if (leaving) return null;
 
   return (
-    <div className="ph-mask max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16">
+    <div className={`${onEditDetails ? 'ph-no-capture' : 'ph-mask'} max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16`}>
       <Link href="/my-shows" className="text-sm text-fg-muted hover:text-white transition-colors inline-flex items-center gap-1 mb-4">
         ← My Shows
       </Link>
@@ -264,7 +266,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
             sources={[show.posterUrl]}
             alt={show.title}
             sizes="(min-width: 640px) 128px, 96px"
-            fallback={<PosterPlaceholder />}
+            fallback={<PosterPlaceholder title={onEditDetails ? show.title : undefined} noImageComing={!!onEditDetails} />}
             className="w-full h-full object-cover"
           />
         </div>
@@ -272,17 +274,25 @@ function Inner({ show }: { show: DiaryShowDetail }) {
           <h1 className="text-xl sm:text-2xl font-extrabold text-white">{show.title}</h1>
           {show.venue && <p className="text-sm text-gray-400 mt-1">{show.venue}</p>}
           {marketDetail && <p className="text-sm text-fg-muted mt-0.5">{marketDetail}</p>}
-          <p className="text-xs text-fg-muted mt-1">
-            {show.openingDate
-              ? `Opened ${formatShowDate(show.openingDate)}`
-              : 'Opening date unknown'}
-          </p>
+          {onEditDetails ? (
+            <button type="button" onClick={onEditDetails} className="mt-2 min-h-[44px] sm:min-h-0 text-sm text-gray-300 hover:text-white underline underline-offset-2" data-testid="edit-own-show">
+              Edit show details
+            </button>
+          ) : (
+            <p className="text-xs text-fg-muted mt-1">
+              {show.openingDate
+                ? `Opened ${formatShowDate(show.openingDate)}`
+                : 'Opening date unknown'}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Honest empty state — no critic coverage, never a broken-looking page */}
       <div className="card px-4 py-3 mb-6 text-sm text-gray-400">
-        We don&apos;t have critic reviews for this production. It&apos;s outside Broadway Scorecard&apos;s coverage area.
+        {onEditDetails
+          ? 'You added this show. Only you can see it.'
+          : <>We don&apos;t have critic reviews for this production. It&apos;s outside Broadway Scorecard&apos;s coverage area.</>}
       </div>
 
       {latestReview ? (
