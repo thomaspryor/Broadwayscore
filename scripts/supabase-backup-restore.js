@@ -34,6 +34,7 @@ const usage = [
   'REST writes are not atomic. Discard a partial target before trying again.',
 ].join('\n');
 
+// secret-optional: SUPABASE_PROJECT_REF importing the readback helpers and dry runs need no source reference. Only CLI --apply reads it and fails closed below.
 function options(argv) {
   const flags = new Map();
   let dir;
@@ -72,11 +73,11 @@ function options(argv) {
   };
 }
 
-function client(origin, key) {
+function client(origin, key, send = fetch) {
   return async (path, body, prefer) => {
     const headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
     if (prefer) headers.Prefer = prefer;
-    const res = await fetch(origin + path, {
+    const res = await send(origin + path, {
       method: body ? 'POST' : 'GET', headers, redirect: 'error', signal: AbortSignal.timeout(60000),
       body: body && JSON.stringify(body),
     });
@@ -98,6 +99,8 @@ async function getPage(request, name, offset, limit, select) {
   return rows;
 }
 
+class OccupiedTarget extends RestoreError {}
+
 async function preflightTarget(request, plan) {
   // Selected destinations must be empty, including ALWAYS identity tables.
   // A second import into a populated target would duplicate the generated rows.
@@ -109,7 +112,7 @@ async function preflightTarget(request, plan) {
     // column or grant then fails here, before the first account is created.
     const first = plan.tables.find(t => t.name === name)?.rows[0];
     const page = await getPage(request, name, 0, 1, first && Object.keys(first).join(','));
-    ensure(!page.length, name === CONFIG ? 'remove the signup integration from the isolated target first'
+    if (page.length) throw new OccupiedTarget(name === CONFIG ? 'remove the signup integration from the isolated target first'
       : name + ' must be empty on a fresh target');
   }
   for (const name of plan.external) {
@@ -162,7 +165,7 @@ function verifyBatch(name, sent, received, regenerated, at) {
   return returned;
 }
 
-async function restoreTable(request, { name, rows }) {
+async function restoreTable(request, { name, rows }, report = console.log) {
   const endpoint = '/rest/v1/' + name;
   let regenerated = false;
   const generatedRows = new Map();
@@ -176,7 +179,7 @@ async function restoreTable(request, { name, rows }) {
       res = await request(endpoint, batch, 'return=representation');
       if (i === 0 && !res.ok && res.status === 400 && res.result?.code === '428C9' && mayRegenerate(name)) {
         regenerated = true;
-        console.log('table ' + name + ' regenerating unreferenced log IDs');
+        report('table ' + name + ' regenerating unreferenced log IDs');
       }
     }
     if (regenerated) res = await request(endpoint, batch.map(withoutId), 'return=representation');
@@ -212,6 +215,18 @@ async function verifyRestored(request, name, expected) {
   ensure(!remaining.size, name + ' read-back missing rows');
 }
 
+// Shared with the manual hosted snapshot check after target isolation and preflight.
+// The caller must discard this target if any step fails.
+async function importAndReadBack(request, plan, report = console.log) {
+  if (plan.users) await restoreAuth(request, plan.users);
+  for (const table of plan.tables) {
+    const generated = await restoreTable(request, table, report);
+    if (generated) plan.indexes.set(table.name, generated);
+  }
+  if (plan.users) await verifyRestored(request, AUTH, plan.indexes.get(AUTH));
+  for (const { name } of plan.tables) await verifyRestored(request, name, plan.indexes.get(name));
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) return console.log(usage);
@@ -237,13 +252,7 @@ async function main() {
     const request = client(opt.url, process.env.RESTORE_SERVICE_ROLE_KEY);
     await preflightTarget(request, plan);
     writing = true;
-    if (plan.users) await restoreAuth(request, plan.users);
-    for (const table of plan.tables) {
-      const generated = await restoreTable(request, table);
-      if (generated) plan.indexes.set(table.name, generated);
-    }
-    if (plan.users) await verifyRestored(request, AUTH, plan.indexes.get(AUTH));
-    for (const { name } of plan.tables) await verifyRestored(request, name, plan.indexes.get(name));
+    await importAndReadBack(request, plan);
     console.log('Selected rows verified by read-back. Verify access, storage and sequence state separately.');
   } catch (err) {
     console.error('Restore failed:', err instanceof RestoreError ? err.message : 'request or archive error');
@@ -252,4 +261,5 @@ async function main() {
   }
 }
 
-main();
+if (require.main === module) main();
+module.exports = { client, preflightTarget, importAndReadBack, OccupiedTarget };

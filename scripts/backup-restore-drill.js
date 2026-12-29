@@ -2,6 +2,7 @@
 // BRO-5963: helpers for backup-restore-drill.yml. Prints names and counts only.
 //   pick <weekly|daily> <listing-file>   print the newest complete set's R2 prefix
 //   supabase <unpacked-dir> [outer-manifest]   recount the export against its manifest
+//   hosted <unpacked-dir> snapshot:<daily-prefix>:<sha256>   explicit whole-snapshot rehearsal
 //   hosted <unpacked-dir> <branch-ref>   import into a temporary branch, then prove a repeat is refused
 'use strict';
 
@@ -34,7 +35,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const drill = require('./lib/backup-drill');
 
 if (hasHelpFlag(argv) || !argv.length) {
-  console.log('Usage: node scripts/backup-restore-drill.js pick <weekly|daily> <listing-file>\n       node scripts/backup-restore-drill.js supabase <dir> [outer-manifest]\n       node scripts/backup-restore-drill.js plan   (offline advisory for RUNNER_TEMP/drill/supabase/data)\n       node scripts/backup-restore-drill.js hosted <dir> <branch-ref>');
+  console.log('Usage: node scripts/backup-restore-drill.js pick <weekly|daily> <listing-file>\n       node scripts/backup-restore-drill.js supabase <dir> [outer-manifest]\n       node scripts/backup-restore-drill.js plan   (offline advisory for RUNNER_TEMP/drill/supabase/data)\n       node scripts/backup-restore-drill.js hosted <dir> <branch-ref|snapshot:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256>');
   process.exit(hasHelpFlag(argv) ? 0 : 2);
 }
 
@@ -42,6 +43,10 @@ if (hasHelpFlag(argv) || !argv.length) {
 // secret-optional: SUPABASE_PROJECT_REF only the hosted command reads it, and it stops without it
 // secret-optional: SUPABASE_ACCESS_TOKEN only the hosted command reads it, and the API refuses without it
 async function hosted(dir, target) {
+  if (target?.startsWith('snapshot:')) {
+    const { runSnapshot } = require('./lib/hosted-snapshot');
+    return runSnapshot({ dir, selector: target });
+  }
   const { spawnSync } = require('node:child_process');
   const prod = process.env.SUPABASE_PROJECT_REF?.trim();
   if (!prod) throw new Error('SUPABASE_PROJECT_REF is not set');
@@ -52,8 +57,12 @@ async function hosted(dir, target) {
     if (!res.ok) throw new Error(`Supabase API HTTP ${res.status}`);
     return res.json();
   };
-  const problem = drill.hostedTargetProblem(target, prod, await get(`${prod}/branches`));
+  const branches = await get(`${prod}/branches`);
+  const problem = drill.hostedTargetProblem(target, prod, branches);
   if (problem) throw new Error(`refusing hosted import: ${problem}`);
+  if (branches.some(b => b.project_ref === target && b.name.startsWith('restore-drill-snapshot-'))) {
+    throw new Error('reserved for the pinned snapshot command');
+  }
   const key = (await get(`${target}/api-keys?reveal=true`)).find((k) => k.name === 'service_role')?.api_key;
   if (!key) throw new Error('no service key for the target branch');
   if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${key}`);
