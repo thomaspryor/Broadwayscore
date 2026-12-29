@@ -25,9 +25,17 @@ const known = (...ds) => ds.map(time).find(t => !Number.isNaN(t));
 
 /** Straight quotes, no accents, "&" spelled out, no leading article or trailing "the Musical". */
 const titleKey = t => foldDiacritics(String(t || '')).toLowerCase()
+  // Sold and reviewed as one show in two parts; the diary has a row for each.
+  .replace(/^(harry potter and the cursed child)\W+parts? (one|two|1|2)$/, '$1')
   .replace(/[\u2018\u2019\u201a\u2032'"\u201c\u201d]/g, '').replace(/&/g, ' and ')
+  .replace(/\(musical\)\s*$/, '') // "Redwood (Musical)"
   .replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|a|an) (?=.)/, '')
   .replace(/(?<=.) (the|a|a new|the new) musical$/, '');
+// Same run, but the diary has another title or a wrong opening date. Each checked by hand (BRO-10189).
+const CHECKED = {
+  '44-the-musical-us-regional-2025': '44-the-obama-musical-regional-2025',
+  'the-sound-of-music-us-regional-2022': 'the-sound-of-music-paper-mill-playhouse-regional-2022', // opened December, not January
+};
 
 // Words that name a kind of room or are left out by one source.
 const FILLER = new Set(['the', 'theatre', 'theater', 'theatres', 'theaters', 'theatr', 'at', 'of', 'and', 'for', 'arts', 'performing',
@@ -45,30 +53,31 @@ function buildingOf(venue, city) {
 }
 // The same house under a sponsor's name or its initials.
 const HOUSE_NAMES = [[/\bcitizens (bank )?opera\b/g, 'boston opera'], [/\bppac\b/g, 'providence performing arts center'],
-  [/\b(arts )?loeb drama center\b/g, 'american repertory']];
+  [/\b(arts )?loeb drama center\b/g, 'american repertory'], [/\btpac\b/g, 'tennessee performing arts center'],
+  [/^.*\bcalderwood\b.*$/g, 'calderwood'], [/\brep\b/g, 'repertory']];
 const houseWords = v => words(HOUSE_NAMES.reduce((t, [re, to]) => t.replace(re, to), words(v).join(' ')));
 /** A venue's names: "Judi Dench Theatre (formerly Shaftesbury Theatre)" has two. */
 const namesOf = v => [String(v || ''), ...[...String(v || '').matchAll(/\(([^)]*)\)/g)].map(m => m[1].replace(/^\s*formerly\s+/i, ''))];
 /** Same building: every telling word of the shorter name is in the longer one. */
 function sameBuilding(a, b, cityA, cityB) {
-  const key = (v, c) => {
+  const key = (v, c, whole) => {
     const b0 = buildingOf(v, c);
     const all = houseWords(findCanonical(b0.trim()) || b0);
     const telling = all.filter(w => !FILLER.has(w));
-    return telling.length ? telling : all;
+    return telling.length || !whole ? telling : all; // "(Main Stage)" in brackets names no house
   };
   const match = (x, y) => {
     if (!x.length || !y.length) return false;
     const [s, l] = x.length <= y.length ? [x, new Set(y)] : [y, new Set(x)];
     return s.every(w => l.has(w));
   };
-  const xs = namesOf(a).map(v => key(v, cityA || cityB));
-  const ys = namesOf(b).map(v => key(v, cityB || cityA));
+  const xs = namesOf(a).map((v, i) => key(v, cityA || cityB, i === 0));
+  const ys = namesOf(b).map((v, i) => key(v, cityB || cityA, i === 0));
   return xs.some(x => ys.some(y => match(x, y)));
 }
 
 // A suburb the diary catalogue files under its city.
-const TOWNS = { 'la jolla': 'san diego' };
+const TOWNS = { 'la jolla': 'san diego', haddam: 'east haddam' };
 const town = (c) => { const t = words(String(c || '').split(',')[0]).join(' '); return TOWNS[t] || t; };
 const isUkTour = p => /\((uk|uk and ireland) tour\)/i.test(p.venue || '');
 const isTour = p => p.category === 'tour' || isUkTour(p);
@@ -79,17 +88,17 @@ const running = (p, t, before = 0, after = 0) => start(p) !== undefined && t >= 
 
 const LONDON = /^(off-)?west-end$/;
 const NYC = /^(broadway|off-broadway)$/;
-/** A page and a diary row must be in the same place, as far as each says where it is. */
+/** A page and a diary row must be in the same place. A row that names no town is never sure. */
 function samePlace(page, row) {
-  if (row.city && LONDON.test(page.category)) return /^london$/i.test(row.city);
-  if (row.city && NYC.test(page.category)) return /new york|manhattan|brooklyn/i.test(row.city);
+  if (!row.city) return false;
+  if (LONDON.test(page.category)) return /^london$/i.test(row.city);
+  if (NYC.test(page.category)) return /new york|manhattan|brooklyn/i.test(row.city);
   if (page.category === 'regional') {
-    if (!row.city) return false;
     // "Theater, City, ST" names its town; a bare theatre name has to match on the building alone.
     return /,\s*\S/.test(page.venue || '') ? page.venue.split(',').slice(1).some(part => town(part) === town(row.city))
       : words(page.venue).join(' ') === words(row.venue).join(' ');
   }
-  return true;
+  return false;
 }
 
 /**
@@ -112,7 +121,7 @@ function buildPageMap({ shows, tours = {} }) {
   const only = (list, reason) => (list.length === 1 ? { id: list[0].id, reason } : null);
 
   function stopsAt(page, row, t) {
-    return ((tours[page.id] || {}).stops || []).some(s => town(s.city) === town(row.city)
+    return ((tours[page.id] || {}).stops || []).some(s => town(s.city) === town(row.city) && sameBuilding(s.venue, row.venue, null, row.city)
       && t >= time(s.start) - 10 * DAY && t <= time(s.end) + 3 * DAY);
   }
 
@@ -134,6 +143,7 @@ function buildPageMap({ shows, tours = {} }) {
 
   function pageForRow(row) {
     if (!row || pageIds.has(row.id)) return null; // already a page
+    if (pageIds.has(CHECKED[row.id])) return { id: CHECKED[row.id], reason: 'checked-by-hand' };
     const same = pages.get(titleKey(row.title)) || [];
     const t = time(row.openingDate);
     if (!same.length || Number.isNaN(t)) return null;
@@ -144,7 +154,7 @@ function buildPageMap({ shows, tours = {} }) {
       return only(exact.length ? exact : here, 'same-run');
     }
     // A US tour page whose published stop this is.
-    if (row.category !== 'us-regional' || !row.city) return null;
+    if (row.category !== 'us-regional' || !row.city || !row.venue) return null;
     return only(same.filter(p => p.category === 'tour' && running(p, t, 10, 3) && stopsAt(p, row, t)), 'tour-stop');
   }
 

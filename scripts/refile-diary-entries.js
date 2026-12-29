@@ -48,23 +48,27 @@ async function main() {
     entries.push(...(await selectAllRows(table, `select=${columns}&order=id.asc`)).map(r => ({ ...r, table })));
   }
   const onCopies = entries.filter(e => diaryById.has(e.show_id) && !slugOf.has(e.show_id));
-  const moves = planRefiles(onCopies, diaryById, map);
+  const recorded = new Set((await selectAllRows('diary_refiles', 'select=source_table,row_id&order=id.asc')).map(r => `${r.source_table}:${r.row_id}`));
+  // Each entry moves once. One the reader or an operator put back stays put.
+  const moves = planRefiles(onCopies, diaryById, map).filter(m => !recorded.has(`${m.table}:${m.id}`));
   console.log(`${entries.length} entries read, ${onCopies.length} on diary-only shows, ${moves.length} have a page`);
 
   const apply = flag('apply');
-  if (apply && moves.length > NIGHTLY_LIMIT && !flag('allow-many')) {
+  const limit = Number(arg('limit')) || moves.length;
+  if (apply && Math.min(limit, moves.length) > NIGHTLY_LIMIT && !flag('allow-many')) {
     throw new Error(`${moves.length} moves in one run is over the limit of ${NIGHTLY_LIMIT}; read the list, then use --allow-many`);
   }
   const live = new Map();
   const tally = {};
-  const batch = `${new Date().toISOString().slice(0, 16)}`;
-  for (const m of moves.slice(0, Number(arg('limit')) || undefined)) {
+  const batch = `${new Date().toISOString().slice(0, 19)}-${process.pid}`;
+  if (apply) console.log(`Batch ${batch} (undo: --undo=${batch})`);
+  for (const m of moves.slice(0, limit)) {
     const slug = slugOf.get(m.to);
     if (!live.has(slug)) live.set(slug, await isLive(slug));
     let result = live.get(slug) ? 'would-move' : 'page-not-live';
     if (apply && live.get(slug)) {
       result = await rpc('refile_diary_entry', {
-        p_batch: batch, p_table: m.table, p_row: m.id, p_from: m.from, p_to: m.to, p_reason: m.reason,
+        p_batch: batch, p_table: m.table, p_row: m.id, p_from: m.from, p_to: m.to, p_reason: m.reason, p_seen: m.dateSeen,
       });
     }
     tally[result] = (tally[result] || 0) + 1;

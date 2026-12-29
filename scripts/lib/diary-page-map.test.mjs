@@ -62,6 +62,16 @@ test('a visit outside the run stays where the reader put it', () => {
   assert.equal(visit(row('a', 'Hershey Felder: The Piano and Me', '59E59 - Theater A', 'New York', 'off-broadway', '2026-07-10'), '2024-01-01'), null);
 });
 
+test('a local staging in a tour week, or a row that names no town, is left alone', () => {
+  assert.equal(map.pageForRow(row('g', 'Clue', 'Keegan Theatre', 'Washington', 'us-regional', '2026-01-29')), null);
+  assert.equal(map.pageForRow(row('h', 'Hamilton', 'Richard Rodgers Theatre', null, 'broadway', '2015-08-06')), null);
+});
+
+test('a two-part show has one page for both diary rows', () => {
+  const hp = buildPageMap({ shows: [page('hp-sf', 'Harry Potter and the Cursed Child', 'Curran Theatre, San Francisco, CA', 'regional', '2019-12-01', '2020-03-11', { previewsStartDate: '2019-10-23' })] });
+  for (const p of ['Part One', 'Part Two']) assert.equal(hp.pageForRow(row(p, `Harry Potter and the Cursed Child, ${p}`, 'Curran Theatre', 'San Francisco', 'us-regional', '2019-12-01'))?.id, 'hp-sf');
+});
+
 test('a row that already is a page is never moved', () => {
   assert.equal(map.pageForRow({ ...shows[0], city: 'New York' }), null);
 });
@@ -69,6 +79,9 @@ test('a row that already is a page is never moved', () => {
 test('theatres that share one word are different houses', () => {
   assert.equal(sameBuilding('Theatre Royal Haymarket', 'Theatre Royal Drury Lane'), false);
   assert.equal(sameBuilding('Citizens Bank Opera House', 'Boston Opera House'), true);
+  assert.equal(sameBuilding('Huntington Theatre Company (Calderwood Pavilion)', 'BCA Calderwood - Wimberly Theatre'), true);
+  assert.equal(sameBuilding('Seattle Repertory Theatre', 'Seattle Rep'), true);
+  assert.equal(sameBuilding('Royal Court Theatre (Upstairs)', 'Soho Theatre (Upstairs)'), false);
 });
 
 test('planRefiles names the entry, the page and why, and skips the rest', () => {
@@ -80,8 +93,8 @@ test('planRefiles names the entry, the page and why, and skips the rest', () => 
     { table: 'reviews', id: 'r2', show_id: 'six-2021', date_seen: '2023-01-01' },
   ], diary, map);
   assert.deepEqual(plan, [
-    { table: 'reviews', id: 'r1', from: 'e', to: 'moulin-tour', reason: 'tour-out-that-day' },
-    { table: 'list_items', id: 'l1', from: 'a', to: 'piano-ob-2026', reason: 'same-run' },
+    { table: 'reviews', id: 'r1', from: 'e', to: 'moulin-tour', reason: 'tour-out-that-day', dateSeen: '2022-09-25' },
+    { table: 'list_items', id: 'l1', from: 'a', to: 'piano-ob-2026', reason: 'same-run', dateSeen: null },
   ]);
 });
 

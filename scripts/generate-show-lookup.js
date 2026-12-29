@@ -37,12 +37,12 @@ try {
   console.warn('⚠ shows.json not found or invalid — generating empty show-lookup.json');
 }
 
-// Only include shows that users might rate (not ancient closed shows without data).
+// Every show with a page: a diary entry can sit on any of them, and My Shows prints the raw id
+// for one this file leaves out (386 closed runs with no closing date did, BRO-10189).
 // Web-only file (My Shows, shared lists), so it follows the website gate: a
 // category shown on the site (tour, launched BRO-4211) must resolve here too.
 const relevantShows = shows.filter(show =>
-  isPublishedShowFile(show.category) &&
-  (show.status !== 'closed' || show.closingDate)
+  isPublishedShowFile(show.category)
 );
 
 // Build minimal lookup entries — strip null values for size

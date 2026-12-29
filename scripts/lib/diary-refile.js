@@ -6,7 +6,7 @@
  * @param entries [{ table, id, show_id, date_seen? }]
  * @param diaryById Map of diary-catalogue id -> row
  * @param map from buildPageMap()
- * @returns [{ table, id, from, to, reason }]
+ * @returns [{ table, id, from, to, reason, dateSeen }]
  */
 function planRefiles(entries, diaryById, map) {
   const out = [];
@@ -15,7 +15,7 @@ function planRefiles(entries, diaryById, map) {
     if (!row) continue;
     // A want-to-see or a list entry has no visit date to go by.
     const hit = e.table === 'reviews' ? map.pageForVisit(row, e.date_seen) : map.pageForRow(row);
-    if (hit) out.push({ table: e.table, id: e.id, from: e.show_id, to: hit.id, reason: hit.reason });
+    if (hit) out.push({ table: e.table, id: e.id, from: e.show_id, to: hit.id, reason: hit.reason, dateSeen: e.date_seen || null });
   }
   return out;
 }

@@ -14,6 +14,13 @@ const ALLOWLIST = {
   'blue-man-group-us-regional-1997': 'open-ended attraction in Chicago, no single run to score',
   'twisted-the-untold-story-of-a-royal-vizier-us-regional-mzyfDNHg8nyO': 'a student group online release; three nights on stage in 2013',
   'the-last-five-years-us-regional-mzBHJEbAuHGI': 'one night at the Hollywood Bowl',
+  'hairspray-us-regional-2022': 'one week of a national tour, not its own production',
+  'tootsie-us-regional-2021': 'one week of a national tour, not its own production',
+  'the-wiz-us-regional-2023': 'one week of the tour before Broadway; the 2024 Broadway page covers the production',
+  'pretty-woman-the-musical-us-regional-2021': 'the engagement was cancelled',
+  'the-guy-who-didnt-like-musicals-us-regional-2025': 'StarKid fan run; no critic reviewed it',
+  'nerdy-prudes-must-die-us-regional-mzyZrWtGqxb8': 'StarKid fan run; no critic reviewed it',
+  'cinderellas-castle-us-regional-mzhoUcZpPFDM': 'StarKid fan run; no critic reviewed it',
   'shear-madness-us-regional-1980': 'open-ended attraction in Boston, no single run to score',
 };
 

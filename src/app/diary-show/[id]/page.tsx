@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { getDiaryShowById, getShowStubById } from '@/lib/diary-show';
 import DiaryShowClient from './DiaryShowClient';
@@ -32,8 +32,5 @@ export default async function DiaryShowPage(props: { params: Promise<{ id: strin
   // must still resolve, not 404 until tomorrow.
   const show = getDiaryShowById(params.id) || (await getShowStubById(params.id));
   if (!show) notFound();
-  // The same production has a real page: nobody should read "we don't have reviews" here.
-  // Temporary, because the page it maps to can change.
-  if (show.pageSlug) redirect(`/show/${show.pageSlug}`);
   return <DiaryShowClient show={show} />;
 }

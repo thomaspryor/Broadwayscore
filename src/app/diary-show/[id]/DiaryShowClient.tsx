@@ -3,7 +3,7 @@
 import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { diaryDetailText } from '@/lib/review-showtime';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserReviews } from '@/hooks/useUserReviews';
@@ -68,6 +68,17 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   const reviewsSynced = !!user && reviewsSyncedFor === user.id;
 
   const latestReview = reviews[0] || null;
+
+  // This production has a real page (BRO-10189): go there. Not while the reader's own rating is still
+  // here, or when a link asked to rate or edit it, since the show page would not have it.
+  const router = useRouter();
+  const deepLinked = searchParams.get('rate') === '1' || searchParams.get('edit') === '1';
+  const ownEntryHere = deepLinked || !!localRating || !!latestReview || ratePanelOpen;
+  const leaving = !!show.pageSlug && !ownEntryHere;
+  const settled = !authLoading && (!isAuthenticated || reviewsSynced);
+  useEffect(() => {
+    if (leaving && settled) router.replace(`/show/${show.pageSlug}`);
+  }, [leaving, settled, router, show.pageSlug]);
 
   // Signed-out ratings just moved into the account: show them without a reload.
   useEffect(() => {
@@ -235,6 +246,8 @@ function Inner({ show }: { show: DiaryShowDetail }) {
 
   const unrated = !latestReview && !localRating;
   const marketDetail = [show.city, marketLabel(show.category, show.venue)].filter(Boolean).join(' · ');
+
+  if (leaving) return null;
 
   return (
     <div className="ph-mask max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16">

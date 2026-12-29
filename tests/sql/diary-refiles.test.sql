@@ -13,11 +13,12 @@ INSERT INTO public.watchlist (id, user_id, show_id) VALUES
 INSERT INTO public.list_items (id, list_id, show_id) VALUES ('30000000-0000-4000-8000-000000000001', :'u', 'copy');
 
 SET ROLE service_role;
-SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000001', 'copy', 'page', 'same-run') = 'moved', 'a visit moves');
+SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000001', 'copy', 'page', 'same-run', '2021-01-01') = 'gone', 'not if the visit date changed since the page was chosen');
+SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000001', 'copy', 'page', 'same-run', '2022-09-25') = 'moved', 'a visit moves');
 SELECT t.ok((SELECT show_id = 'page' AND rating = 4.5 AND review_text = 'my note' AND date_seen = '2022-09-25' FROM public.reviews WHERE id = '10000000-0000-4000-8000-000000000001'), 'rating, note and date untouched');
-SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000002', 'copy', 'page', 'same-run') = 'has-page-already', 'the same visit is not doubled');
-SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000004', 'copy', 'page', 'same-run') = 'moved', 'a second visit on another day moves');
-SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000009', 'copy', 'page', 'same-run') = 'gone', 'a deleted entry');
+SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000002', 'copy', 'page', 'same-run', '2022-09-26') = 'has-page-already', 'the same visit is not doubled');
+SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000004', 'copy', 'page', 'same-run', '2022-10-01') = 'moved', 'a second visit on another day moves');
+SELECT t.ok(public.refile_diary_entry('b1', 'reviews', '10000000-0000-4000-8000-000000000009', 'copy', 'page', 'same-run', '2022-10-01') = 'gone', 'a deleted entry');
 SELECT t.ok(public.refile_diary_entry('b1', 'watchlist', '20000000-0000-4000-8000-000000000001', 'copy', 'page', 'same-run') = 'moved', 'a wish-list row moves');
 SELECT t.ok(public.refile_diary_entry('b1', 'watchlist', '20000000-0000-4000-8000-000000000002', 'copy', 'page', 'same-run') = 'has-page-already', 'a wish-list row is not doubled');
 SELECT t.ok(public.refile_diary_entry('b1', 'list_items', '30000000-0000-4000-8000-000000000001', 'copy', 'page', 'same-run') = 'moved', 'a list row moves');
@@ -26,12 +27,13 @@ SELECT t.ok((SELECT count(*) = 4 FROM public.diary_refiles), 'one record per mov
 
 -- The reader puts it back: it stays put.
 UPDATE public.reviews SET show_id = 'copy' WHERE id = '10000000-0000-4000-8000-000000000004';
-SELECT t.ok(public.refile_diary_entry('b2', 'reviews', '10000000-0000-4000-8000-000000000004', 'copy', 'page', 'same-run') = 'moved-before', 'never moved twice');
+SELECT t.ok(public.refile_diary_entry('b2', 'reviews', '10000000-0000-4000-8000-000000000004', 'copy', 'page', 'same-run', '2022-10-01') = 'moved-before', 'never moved twice');
 
 -- Undo leaves what the reader changed.
-SELECT t.ok(public.undo_diary_refiles('b1') = 3, 'undo puts three back');
+INSERT INTO public.watchlist (user_id, show_id) VALUES (:'u', 'copy');
+SELECT t.ok(public.undo_diary_refiles('b1') = 2, 'undo puts back what it can; one clash does not stop the rest');
 SELECT t.ok((SELECT show_id = 'copy' FROM public.reviews WHERE id = '10000000-0000-4000-8000-000000000001'), 'undone');
-SELECT t.ok(public.refile_diary_entry('b3', 'reviews', '10000000-0000-4000-8000-000000000001', 'copy', 'page', 'same-run') = 'moved', 'may be tried again after an undo');
+SELECT t.ok(public.refile_diary_entry('b3', 'reviews', '10000000-0000-4000-8000-000000000001', 'copy', 'page', 'same-run', '2022-09-25') = 'moved-before', 'an undo outlasts the next nightly run');
 RESET ROLE;
 
 -- Readers cannot see or call any of it.

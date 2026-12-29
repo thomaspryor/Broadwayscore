@@ -25,14 +25,14 @@ GRANT SELECT, INSERT, UPDATE ON public.diary_refiles TO service_role;
 
 -- One entry. Returns 'moved', 'has-page-already', 'moved-before' or 'gone'.
 CREATE OR REPLACE FUNCTION public.refile_diary_entry(
-  p_batch TEXT, p_table TEXT, p_row UUID, p_from TEXT, p_to TEXT, p_reason TEXT
+  p_batch TEXT, p_table TEXT, p_row UUID, p_from TEXT, p_to TEXT, p_reason TEXT, p_seen DATE DEFAULT NULL
 ) RETURNS TEXT LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
 DECLARE
   n INTEGER := 0;
 BEGIN
-  -- A reader who changed a moved entry back is right; an operator's undo may be tried again.
+  -- Once only: a reader who changed it back is right, and an undo must outlast the next nightly run.
   IF EXISTS (SELECT 1 FROM public.diary_refiles d
-             WHERE d.source_table = p_table AND d.row_id = p_row AND d.from_show_id = p_from AND d.undone_at IS NULL) THEN
+             WHERE d.source_table = p_table AND d.row_id = p_row AND d.from_show_id = p_from) THEN
     RETURN 'moved-before';
   END IF;
 
@@ -42,7 +42,8 @@ BEGIN
                WHERE a.id = p_row AND a.show_id = p_from) THEN
       RETURN 'has-page-already';
     END IF;
-    UPDATE public.reviews SET show_id = p_to WHERE id = p_row AND show_id = p_from;
+    -- p_seen: the date the page was chosen by. If the reader changed it since, choose again tomorrow.
+    UPDATE public.reviews SET show_id = p_to WHERE id = p_row AND show_id = p_from AND date_seen IS NOT DISTINCT FROM p_seen;
   ELSIF p_table = 'watchlist' THEN
     IF EXISTS (SELECT 1 FROM public.watchlist a JOIN public.watchlist b ON b.user_id = a.user_id AND b.show_id = p_to
                WHERE a.id = p_row AND a.show_id = p_from) THEN
@@ -77,9 +78,13 @@ DECLARE
   total INTEGER := 0;
 BEGIN
   FOR d IN SELECT * FROM public.diary_refiles WHERE batch = p_batch AND undone_at IS NULL LOOP
-    EXECUTE format('UPDATE public.%I SET show_id = $1 WHERE id = $2 AND show_id = $3', d.source_table)
-      USING d.from_show_id, d.row_id, d.to_show_id;
-    GET DIAGNOSTICS n = ROW_COUNT;
+    BEGIN
+      EXECUTE format('UPDATE public.%I SET show_id = $1 WHERE id = $2 AND show_id = $3', d.source_table)
+        USING d.from_show_id, d.row_id, d.to_show_id;
+      GET DIAGNOSTICS n = ROW_COUNT;
+    EXCEPTION WHEN unique_violation THEN
+      n := 0; -- the reader has added the old one again: leave this entry, carry on
+    END;
     IF n > 0 THEN
       UPDATE public.diary_refiles SET undone_at = now() WHERE id = d.id;
       total := total + 1;
@@ -88,9 +93,9 @@ BEGIN
   RETURN total;
 END $$;
 
-REVOKE ALL ON FUNCTION public.refile_diary_entry(TEXT, TEXT, UUID, TEXT, TEXT, TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.refile_diary_entry(TEXT, TEXT, UUID, TEXT, TEXT, TEXT, DATE) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.undo_diary_refiles(TEXT) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.refile_diary_entry(TEXT, TEXT, UUID, TEXT, TEXT, TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION public.refile_diary_entry(TEXT, TEXT, UUID, TEXT, TEXT, TEXT, DATE) TO service_role;
 GRANT EXECUTE ON FUNCTION public.undo_diary_refiles(TEXT) TO service_role;
 
 COMMIT;
