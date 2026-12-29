@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7976-t1229",
   "planId": "236ea4ea-b922-4a1f-ba0a-c595e0410f16",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T00:43:38.776Z",
   "submitter": {
     "name": null,
@@ -144,5 +144,74 @@
         "description": "shows.json: the-music-man-tour-2026.officialUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T01:00:42.620Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for mean-girls-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for the-kings-speech-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for the-other-side-of-murder-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for mrs-doubtfire-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for burlesque-the-musical-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for the-silence-of-the-lambs-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for annie-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for oh-zeus-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for operation-mincemeat-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for legally-blonde-uk-tour-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for mamma-mia-uk-tour-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for the-music-man-tour-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
