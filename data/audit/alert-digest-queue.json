@@ -1589,5 +1589,36 @@
       }
     ],
     "queuedAt": "2026-12-29T06:17:18.831Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-10179-cast",
+    "title": "Landing blocked: rebase red on land/job/linear-BRO-10179-cast",
+    "description": "land.yml did not land land/job/linear-BRO-10179-cast: the rebase gate went red at edfff7570c. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-10179-cast @ edfff7570c (origin/land/job/linear-BRO-10179-cast) → origin/main @ 546195108d REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 5e0429180f: Rebasing (1/1) error: could not apply edfff7570c6... fix(BRO-10201): the cast check counts a performer once, so Data Validation goes green hint: Resolve all conflicts manually, mark them as resolved wit Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52455261034",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-10179-cast"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "edfff7570c6e1b3b206508b991587c70b412713f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52455261034"
+      }
+    ],
+    "queuedAt": "2026-12-29T06:39:49.770Z"
   }
 ]

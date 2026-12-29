@@ -46,7 +46,8 @@ const { classifyContentTier } = require('./lib/content-quality');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { assessClearSafety } = require('./lib/reverify-clear-guards');
+const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
+const { applyClearVote, createClearVoter } = require('./lib/nonreview-clear-vote');
 
 const USAGE = `reverify-nulled-cv-promoted.js — re-verify reviews excluded by a CV-promoted
 flag (wrongShow / wrongProduction / isNonReview) whose fullText was nulled entirely
@@ -146,7 +147,9 @@ async function main() {
   console.log(`${nulledFindings.length} nulled-fullText findings: ${recoverable.length + alreadyDone} recoverable (${alreadyDone} already reverified), ${lost} with no wrongFullText (skipped, not touched by this script)`);
   console.log(`Processing ${todo.length}${dryRun ? ' (DRY RUN)' : ''}\n`);
 
-  const stats = { cleared: 0, confirmedStillExcluded: 0, protected: 0, skippedNoText: 0, errors: 0 };
+  const stats = { cleared: 0, confirmedStillExcluded: 0, protected: 0, skippedNoText: 0, unanswered: 0, errors: 0 };
+
+  const confirmClear = createClearVoter();
 
   for (const f of todo) {
     const filePath = path.join(REVIEW_TEXTS_DIR, f.showId, f.file);
@@ -201,11 +204,22 @@ async function main() {
       // contrary evidence in the verdict's own reasoning, and manufacturing a
       // same-URL duplicate. Guarded here too rather than waiting for it to fire.
       const safety = assessClearSafety({ filePath, data, show, result, showTitle });
-      if (!safety.safe) {
-        for (const r of safety.refusals) console.log(`  [REFUSED:${r.code}] ${r.detail}`);
-      }
-      const clean = result.isValid && !result.wrongArticle && !result.wrongProduction
+      let clean = result.isValid && !result.wrongArticle && !result.wrongProduction
         && !result.isFilmTv && safety.safe;
+      // BRO-10200: one model's word is not enough to take an exclusion off, whichever flag it is:
+      // the vote asks whether this is a review of THIS production.
+      if (clean && (data.isNonReview !== true || (result.articleTypeConfidence || result.confidence) === 'high')) {
+        const vote = await confirmClear(show || { title: showTitle }, { ...data, fullText: data.wrongFullText }, showsData.shows);
+        console.log(`  Second opinion: ${vote.outcome} (${vote.detail})`);
+        const step = applyClearVote(vote, safety);
+        if (step === 'leave-queued') {
+          console.log('  Not written: too few models answered the second opinion; stays queued');
+          stats.unanswered++;
+          continue;
+        }
+        clean = step === 'clear';
+      }
+      for (const r of safety.refusals) console.log(`  [REFUSED:${r.code}] ${r.detail}`);
       const articleConfidence = result.articleTypeConfidence || result.confidence;
 
       // Per-family clearability, decided BEFORE any mutation. A family that
@@ -235,6 +249,8 @@ async function main() {
           ...result,
           verifiedAt: new Date().toISOString(),
           reverifiedFrom: 'wrongFullText',
+          // A refused clean verdict must not overrule the label in the rebuild (as in the stale sweep).
+          ...(safety.refusals.length ? { clearRefusal: { guardVersion: CLEAR_GUARD_VERSION, codes: safety.refusals.map((r) => r.code), at: new Date().toISOString() } } : {}),
           previousVerification: data.contentVerification ? {
             issues: data.contentVerification.issues,
             reasoning: data.contentVerification.reasoning,

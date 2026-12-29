@@ -2142,6 +2142,7 @@ on:
       # triggers CI — there is no scripts/lib/** or scripts/** broad glob.
       - 'tests/unit/reverify-clear-guards.test.mjs'
       - 'tests/unit/cv-promoted-nonreview-backlog.test.mjs'
+      - 'tests/unit/cv-promoted-nonreview-reflagged.test.mjs'
       - 'scripts/lib/cv-promoted-nonreview-selector.js'
       - 'scripts/reverify-stale-cv-promoted.js'
       - 'scripts/reclassify-invalid-reviews.js'

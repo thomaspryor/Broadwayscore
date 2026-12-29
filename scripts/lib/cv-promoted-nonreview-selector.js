@@ -15,6 +15,31 @@ const path = require('path');
 const CV_PROMOTED_NON_REVIEW_PREFIX = 'CV-promoted (not a review):';
 const MIN_TEXT_LENGTH = 200;
 
+// A "this is a review" note these scripts wrote themselves. A refetch can put the
+// label back after such a clear; read as a human hold it hid the review for good
+// (Guardian's 45 Years, cleared Nov 1 2026 and re-flagged Nov 9).
+const AUTOMATED_OVERRIDE_RE = /^(?:reverify-(?:stale|nulled)-cv-promoted\.js|collect-review-texts|Auto-recovered)\b/;
+
+function isAutomatedNonReviewOverride(value) {
+  return AUTOMATED_OVERRIDE_RE.test(String(value || ''));
+}
+
+const OTHER_EXCLUSIONS = ['wrongShow', 'wrongProduction', 'duplicateOf', 'rejectedAt', 'isRoundupArticle', 'wrongAttribution', 'isSyndicatedDuplicate'];
+function hasOtherExclusion(d) {
+  return OTHER_EXCLUSIONS.some((k) => Boolean(d[k]));
+}
+
+// No usable model answer (providers down, or JSON that would not parse): verifyContent
+// falls back to a keyword heuristic. Stored as a re-check, it retires the row for good.
+function isUnansweredVerdict(result) {
+  return !result || !(result.verifiedBy === 'skip-short' || String(result.verifiedBy || '').startsWith('llm:'));
+}
+
+/** @returns {number} 1 when three or more rows were tried and no model answered any (one odd reply is not an outage). */
+function reverifyExitCode({ tried, unanswered = 0, errors = 0 }) {
+  return tried >= 3 && unanswered + errors >= tried ? 1 : 0;
+}
+
 // Same human-adjudication gates as reverify-stale-cv-promoted.js isProtected().
 function isHumanProtected(d) {
   return Boolean(
@@ -24,14 +49,28 @@ function isHumanProtected(d) {
     d.humanReviewedWrongProduction === false ||
     d._locked === true ||
     d.manualContentTier === 'complete' ||
-    d.nonReviewOverride
+    (d.nonReviewOverride && !isAutomatedNonReviewOverride(d.nonReviewOverride))
   );
+}
+
+// The older classifier (classify-non-reviews.js) and some early scripts set the label
+// with no reason at all: one model's opinion, or nobody's. Its own re-check mode was never
+// scheduled, so a wrong label hid the review for good. A written reason, a publisher tag
+// or a manual method is someone's judgement and stays out.
+// So does an owner-approved fix (some old stamps carry no value, so approvalHolds misses
+// them) and a nonReviewFlag row, which stays hidden after a clear of isNonReview alone.
+function isUnexplainedNonReview(d) {
+  if (d.isNonReviewReason || d.nonReviewReason || d.rejectionDetail || d.nonReviewFlag === true) return false;
+  if (/manual/i.test([d.nonReviewClassifiedBy, d.nonReviewMethod, d.rejectedBy].join(' '))) return false;
+  if ([].concat(d.approvedFixes || []).some((f) => f && f.field === 'isNonReview')) return false;
+  return !require('./guardian-publication').isPublisherTaggedNonReview(d);
 }
 
 function isCvPromotedNonReviewCandidate(d) {
   if (!d || d.isNonReview !== true) return false;
-  if (typeof d.isNonReviewReason !== 'string') return false;
-  if (!d.isNonReviewReason.startsWith(CV_PROMOTED_NON_REVIEW_PREFIX)) return false;
+  const reason = d.isNonReviewReason;
+  const cvPromoted = typeof reason === 'string' && reason.startsWith(CV_PROMOTED_NON_REVIEW_PREFIX);
+  if (!cvPromoted && !isUnexplainedNonReview(d)) return false;
   if (typeof d.fullText !== 'string' || d.fullText.length < MIN_TEXT_LENGTH) return false;
   return !isHumanProtected(d);
 }
@@ -39,13 +78,20 @@ function isCvPromotedNonReviewCandidate(d) {
 /**
  * @param {string} reviewTextsDir
  * @param {Array<{id:string, openingDate?:string}>} shows
- * @param {{openedSince?:string}} opts  ISO date; shows opened before it are skipped
+ * @param {{openedSince?:string, includeOlderPure?:boolean}} opts  openedSince: ISO date; shows
+ *   opened before it are skipped, unless includeOlderPure (BRO-10200): then their rows whose ONLY
+ *   exclusion is the "not a review" label are taken too. An older row that also carries
+ *   wrongShow/wrongProduction stays out (clearing it stamps a permanent override), and
+ *   so does a rejected, duplicate or round-up row (still hidden after a clear, so a wasted call).
  * @returns {Array<{showId:string, file:string}>}
  */
-function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince } = {}) {
+function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince, includeOlderPure = false } = {}) {
   const out = [];
-  for (const show of shows) {
-    if (openedSince && !(show.openingDate && show.openingDate >= openedSince)) continue;
+  // Newest first, so a capped weekly run reaches new labels before an old backlog.
+  const ordered = [...shows].sort((a, b) => String(b.openingDate || '').localeCompare(String(a.openingDate || '')));
+  for (const show of ordered) {
+    const older = Boolean(openedSince) && !(show.openingDate && show.openingDate >= openedSince);
+    if (older && !includeOlderPure) continue;
     const dir = path.join(reviewTextsDir, show.id);
     let files;
     try { files = fs.readdirSync(dir); } catch { continue; }
@@ -54,6 +100,7 @@ function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince } = {}) 
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
       if (!isCvPromotedNonReviewCandidate(d)) continue;
+      if (older && hasOtherExclusion(d)) continue;
       if (alreadyReverified(d)) continue;
       out.push({
         showId: show.id,
@@ -100,26 +147,25 @@ function planClear(data, result, clean) {
 // holds now. A refetch replaces fullText, so a verdict hashed on the old body
 // (or with no hash at all) says nothing about the new one: re-select it, or a
 // "not a review" label formed on a cookie banner outlives the real review.
-// verifyContent strips a leading consent layer before it hashes (content-verifier
-// verifyContent: stripConsentLayerPrefix then contentHash), so compare against
-// that text too, or every WhatsOnStage consent-prefixed file is re-paid weekly.
+// verifyContent hashes the cleaned text (judgedText), so compare against that
+// too, or every file with a stripped prefix or footer is re-paid weekly.
 function alreadyReverified(d) {
   const cv = d?.contentVerification;
   if (cv?.reverifiedFrom !== 'stored-fullText') return false;
   if (typeof d.fullText !== 'string') return false;
+  if (cv.verifiedBy === 'heuristic') return false; // stored by an earlier outage (BRO-10200)
   // BRO-6745: a clean, confident verdict on a row that kept its label means a
   // clear guard refused it (title-mismatch false positives held real Guardian /
   // The Stage reviews). Re-select it so a fixed guard gets another look; the
   // re-check pays a fresh verdict, never reuses this one.
   if (storedVerdictCleanButHeld(d)) return false;
-  const { stripConsentLayerPrefix } = require('./text-cleaning');
-  const judged = stripConsentLayerPrefix(d.fullText);
+  // lazy: content-verifier pulls in the LLM client
+  const { contentHash, judgedText } = require('./content-verifier');
+  const judged = judgedText(d.fullText);
   // verifyContent's skip-short verdict carries no hash; it stays done while the
   // judged text is still too short to verify.
   if (cv.verifiedBy === 'skip-short') return judged.length < MIN_TEXT_LENGTH;
   if (!cv.contentHash) return false;
-  // lazy: content-verifier pulls in the LLM client
-  const { contentHash } = require('./content-verifier');
   return contentHash(judged) === cv.contentHash || contentHash(d.fullText) === cv.contentHash;
 }
 
@@ -139,6 +185,10 @@ function storedVerdictCleanButHeld(d) {
 }
 
 module.exports = {
+  isUnexplainedNonReview,
+  isUnansweredVerdict,
+  reverifyExitCode,
+  isAutomatedNonReviewOverride,
   planClear,
   alreadyReverified,
   storedVerdictCleanButHeld,
