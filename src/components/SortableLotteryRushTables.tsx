@@ -1,7 +1,8 @@
 'use client';
 
-import { Fragment, useState, useMemo } from 'react';
+import { Fragment, useId, useState, useMemo } from 'react';
 import Link from 'next/link';
+import CompactTableThumbnail from '@/components/CompactTableThumbnail';
 import { ScoreBadge } from '@/components/show-cards';
 import { ensureHttps } from '@/lib/url-utils';
 import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
@@ -34,6 +35,46 @@ function ChevronIcon({ open }: { open: boolean }) {
     >
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
     </svg>
+  );
+}
+
+// Keep the phone subtitle inside the title's 44px tap area. The chevron
+// stays outside the link so a tap there still expands the row.
+function TicketShowCell({ show, subtitle, detailsId, onToggle, expanded }: {
+  show: { slug: string; title: string; thumbnail?: string };
+  subtitle?: string | null;
+  detailsId: string;
+  onToggle?: () => void;
+  expanded: boolean;
+}) {
+  return (
+    <td className="py-2 pl-1.5 pr-0 sm:py-3 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
+      <div className="flex items-center sm:gap-1.5">
+        <Link
+          href={`/show/${show.slug}`}
+          className="text-white hover:text-brand transition-colors font-medium sm:truncate max-sm:flex max-sm:flex-1 max-sm:items-center max-sm:gap-2"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <CompactTableThumbnail sources={[show.thumbnail]} />
+          <span className="max-sm:min-w-0 max-sm:leading-tight max-sm:[overflow-wrap:anywhere]">
+            {show.title}
+            {subtitle && <span className="mt-0.5 block text-xs font-normal text-fg-muted sm:hidden">{subtitle}</span>}
+          </span>
+        </Link>
+        {onToggle && (
+          <button
+            type="button"
+            className="shrink-0 rounded-sm max-sm:flex max-sm:h-11 max-sm:w-11 max-sm:items-center max-sm:justify-center"
+            aria-label={`Ticket details for ${show.title}`}
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={(e) => { e.stopPropagation(); onToggle(); }}
+          >
+            <ChevronIcon open={expanded} />
+          </button>
+        )}
+      </div>
+    </td>
   );
 }
 
@@ -100,6 +141,7 @@ interface ShowLotteryData {
   show: {
     id: string;
     slug: string;
+    thumbnail?: string;
     title: string;
     status: string;
     criticScore?: { score?: number | null; reviewCount?: number | null } | null;
@@ -117,6 +159,7 @@ interface LotteryTableProps {
 export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
   const [sortColumn, setSortColumn] = useState<LotteryColumn>('score');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const tableId = useId();
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
 
   const handleSort = (column: LotteryColumn) => {
@@ -174,7 +217,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
-              <th className="text-left py-3 px-2 sm:px-4 text-gray-400 font-medium">#</th>
+              <th className="text-left py-3 pl-2 pr-0.5 sm:px-4 text-gray-400 font-medium">#</th>
               <th className={`text-left ${headerClass}`} onClick={() => handleSort('show')}>
                 Show
                 <SortIcon direction={sortDirection} active={sortColumn === 'show'} />
@@ -202,44 +245,32 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
               const score = item.show.criticScore?.score;
               const isExpanded = expandedSlug === item.show.slug;
               const hasDetails = !!(lottery || special);
+              const detailsId = `${tableId}-details-${item.show.slug}`;
+              const onToggle = hasDetails ? () => setExpandedSlug(isExpanded ? null : item.show.slug) : undefined;
 
               return (
                 <Fragment key={item.show.slug}>
                   <tr
                     className={`border-b border-white/5 transition-colors ${hasDetails ? 'cursor-pointer hover:bg-white/5' : ''} ${isExpanded ? 'border-b-0' : ''}`}
-                    onClick={() => hasDetails && setExpandedSlug(isExpanded ? null : item.show.slug)}
-                    onKeyDown={(e) => {
-                      if (!hasDetails || e.target !== e.currentTarget) return;
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setExpandedSlug(isExpanded ? null : item.show.slug);
-                      }
-                    }}
-                    tabIndex={hasDetails ? 0 : undefined}
-                    aria-expanded={hasDetails ? isExpanded : undefined}
+                    onClick={onToggle}
                   >
-                  <td className="py-3 px-2 sm:px-4">
-                    <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+                  <td className="py-2 pl-2 pr-0.5 sm:py-3 sm:px-4">
+                    <span className={`inline-flex items-center justify-center size-5 sm:size-6 rounded-full text-xs font-bold ${
                       index < 3 ? 'bg-accent-gold text-gray-900' : 'text-fg-muted'
                     }`}>
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
-                    <div className="flex items-center gap-1.5">
-                      <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
-                        {item.show.title}
-                      </Link>
-                      {hasDetails && <span className="flex-shrink-0"><ChevronIcon open={isExpanded} /></span>}
-                    </div>
-                    {(() => {
-                      const platform = lottery?.platform || special?.platform;
-                      return platform ? <span className="block text-xs text-fg-muted sm:hidden truncate">{platform}</span> : null;
-                    })()}
-                  </td>
-                  <td className="py-3 px-2 sm:px-4 text-right">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 font-semibold">
-                      <TicketIcon className="w-3.5 h-3.5" />
+                  <TicketShowCell
+                    show={item.show}
+                    subtitle={lottery?.platform || special?.platform}
+                    detailsId={detailsId}
+                    onToggle={onToggle}
+                    expanded={isExpanded}
+                  />
+                  <td className="py-2 pl-0 pr-2 sm:py-3 sm:px-4 text-right">
+                    <span className="inline-flex items-center whitespace-nowrap gap-1 px-2 sm:gap-1.5 sm:px-2.5 py-1 max-sm:text-[13px] rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 font-semibold">
+                      <TicketIcon className="w-3.5 h-3.5 max-[350px]:hidden" />
                       {formatTicketPrice(price, market)}
                     </span>
                   </td>
@@ -288,7 +319,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                   </td>
                   </tr>
                   {hasDetails && (
-                  <tr hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
+                  <tr id={detailsId} hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
                       <td colSpan={6} className="px-4 py-2">
                         <div className="flex flex-col sm:flex-row gap-2">
                           {lottery && (
@@ -377,6 +408,7 @@ interface ShowSROData {
   show: {
     id: string;
     slug: string;
+    thumbnail?: string;
     title: string;
     status: string;
     criticScore?: { score?: number | null; reviewCount?: number | null } | null;
@@ -396,6 +428,7 @@ interface StandingRoomTableProps {
 export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTableProps) {
   const [sortColumn, setSortColumn] = useState<SROColumn>('price');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const tableId = useId();
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
 
   const handleSort = (column: SROColumn) => {
@@ -449,7 +482,7 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
-              <th className="text-left py-3 px-2 sm:px-4 text-gray-400 font-medium">#</th>
+              <th className="text-left py-3 pl-2 pr-0.5 sm:px-4 text-gray-400 font-medium">#</th>
               <th className={`text-left ${headerClass}`} onClick={() => handleSort('show')}>
                 Show
                 <SortIcon direction={sortDirection} active={sortColumn === 'show'} />
@@ -472,41 +505,32 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
               const score = item.show.criticScore?.score;
               const isExpanded = expandedSlug === item.show.slug;
               const hasDetails = !!sro;
+              const detailsId = `${tableId}-details-${item.show.slug}`;
+              const onToggle = hasDetails ? () => setExpandedSlug(isExpanded ? null : item.show.slug) : undefined;
 
               return (
                 <Fragment key={item.show.slug}>
                   <tr
                     className={`border-b border-white/5 transition-colors ${hasDetails ? 'cursor-pointer hover:bg-white/5' : ''} ${isExpanded ? 'border-b-0' : ''}`}
-                    onClick={() => hasDetails && setExpandedSlug(isExpanded ? null : item.show.slug)}
-                    onKeyDown={(e) => {
-                      if (!hasDetails || e.target !== e.currentTarget) return;
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setExpandedSlug(isExpanded ? null : item.show.slug);
-                      }
-                    }}
-                    tabIndex={hasDetails ? 0 : undefined}
-                    aria-expanded={hasDetails ? isExpanded : undefined}
+                    onClick={onToggle}
                   >
-                  <td className="py-3 px-2 sm:px-4">
-                    <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+                  <td className="py-2 pl-2 pr-0.5 sm:py-3 sm:px-4">
+                    <span className={`inline-flex items-center justify-center size-5 sm:size-6 rounded-full text-xs font-bold ${
                       index < 3 ? 'bg-accent-gold text-gray-900' : 'text-fg-muted'
                     }`}>
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
-                    <div className="flex items-center gap-1.5">
-                      <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
-                        {item.show.title}
-                      </Link>
-                      {hasDetails && <span className="flex-shrink-0"><ChevronIcon open={isExpanded} /></span>}
-                    </div>
-                    {item.show.venue && <span className="block text-xs text-fg-muted sm:hidden truncate">{item.show.venue}</span>}
-                  </td>
-                  <td className="py-3 px-2 sm:px-4 text-right">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-500/15 border border-white/15 text-gray-300 font-semibold">
-                      <TicketIcon className="w-3.5 h-3.5" />
+                  <TicketShowCell
+                    show={item.show}
+                    subtitle={item.show.venue}
+                    detailsId={detailsId}
+                    onToggle={onToggle}
+                    expanded={isExpanded}
+                  />
+                  <td className="py-2 pl-0 pr-2 sm:py-3 sm:px-4 text-right">
+                    <span className="inline-flex items-center whitespace-nowrap gap-1 px-2 sm:gap-1.5 sm:px-2.5 py-1 max-sm:text-[13px] rounded-lg bg-gray-500/15 border border-white/15 text-gray-300 font-semibold">
+                      <TicketIcon className="w-3.5 h-3.5 max-[350px]:hidden" />
                       {formatTicketPrice(price, market)}
                     </span>
                   </td>
@@ -525,7 +549,7 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
                   </td>
                   </tr>
                   {sro && (
-                    <tr hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
+                    <tr id={detailsId} hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
                       <td colSpan={5} className="px-4 py-2">
                         <div className="flex flex-col sm:flex-row gap-2">
                           <div className="flex-1 bg-gray-500/10 border border-white/10 rounded-lg p-3">
@@ -593,6 +617,7 @@ interface ShowRushData {
   show: {
     id: string;
     slug: string;
+    thumbnail?: string;
     title: string;
     status: string;
     criticScore?: { score?: number | null; reviewCount?: number | null } | null;
@@ -611,6 +636,7 @@ interface RushTableProps {
 export function RushTable({ data, market = 'broadway' }: RushTableProps) {
   const [sortColumn, setSortColumn] = useState<RushColumn>('score');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const tableId = useId();
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
 
   const handleSort = (column: RushColumn) => {
@@ -676,7 +702,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
-              <th className="text-left py-3 px-2 sm:px-4 text-gray-400 font-medium">#</th>
+              <th className="text-left py-3 pl-2 pr-0.5 sm:px-4 text-gray-400 font-medium">#</th>
               <th className={`text-left ${headerClass}`} onClick={() => handleSort('show')}>
                 Show
                 <SortIcon direction={sortDirection} active={sortColumn === 'show'} />
@@ -713,41 +739,32 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
               const score = item.show.criticScore?.score;
               const isExpanded = expandedSlug === item.show.slug;
               const hasDetails = !!(rush || digital || student);
+              const detailsId = `${tableId}-details-${item.show.slug}`;
+              const onToggle = hasDetails ? () => setExpandedSlug(isExpanded ? null : item.show.slug) : undefined;
 
               return (
                 <Fragment key={item.show.slug}>
                   <tr
                     className={`border-b border-white/5 transition-colors ${hasDetails ? 'cursor-pointer hover:bg-white/5' : ''} ${isExpanded ? 'border-b-0' : ''}`}
-                    onClick={() => hasDetails && setExpandedSlug(isExpanded ? null : item.show.slug)}
-                    onKeyDown={(e) => {
-                      if (!hasDetails || e.target !== e.currentTarget) return;
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setExpandedSlug(isExpanded ? null : item.show.slug);
-                      }
-                    }}
-                    tabIndex={hasDetails ? 0 : undefined}
-                    aria-expanded={hasDetails ? isExpanded : undefined}
+                    onClick={onToggle}
                   >
-                  <td className="py-3 px-2 sm:px-4">
-                    <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+                  <td className="py-2 pl-2 pr-0.5 sm:py-3 sm:px-4">
+                    <span className={`inline-flex items-center justify-center size-5 sm:size-6 rounded-full text-xs font-bold ${
                       index < 3 ? 'bg-accent-gold text-gray-900' : 'text-fg-muted'
                     }`}>
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
-                    <div className="flex items-center gap-1.5">
-                      <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
-                        {item.show.title}
-                      </Link>
-                      {hasDetails && <span className="flex-shrink-0"><ChevronIcon open={isExpanded} /></span>}
-                    </div>
-                    <span className="block text-xs text-fg-muted sm:hidden truncate">{rushType}</span>
-                  </td>
-                  <td className="py-3 px-2 sm:px-4 text-right">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">
-                      <TicketIcon className="w-3.5 h-3.5" />
+                  <TicketShowCell
+                    show={item.show}
+                    subtitle={rushType}
+                    detailsId={detailsId}
+                    onToggle={onToggle}
+                    expanded={isExpanded}
+                  />
+                  <td className="py-2 pl-0 pr-2 sm:py-3 sm:px-4 text-right">
+                    <span className="inline-flex items-center whitespace-nowrap gap-1 px-2 sm:gap-1.5 sm:px-2.5 py-1 max-sm:text-[13px] rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">
+                      <TicketIcon className="w-3.5 h-3.5 max-[350px]:hidden" />
                       {formatTicketPrice(cheapestPrice, market)}
                     </span>
                   </td>
@@ -797,7 +814,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                   </td>
                   </tr>
                   {hasDetails && (
-                  <tr hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
+                  <tr id={detailsId} hidden={!isExpanded} className="bg-white/[0.02] border-b border-white/5">
                       <td colSpan={6} className="px-4 py-2">
                         <div className="flex flex-col sm:flex-row gap-2">
                           {rush && (

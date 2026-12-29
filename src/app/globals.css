@@ -982,3 +982,41 @@ body.btc-standalone > div > main {
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
+
+/* The three trailing columns occupy the extra scroll width. Show gets
+   the remaining phone width, leaving Gross fully visible before a swipe.
+   Capacity needs room for both the value and the week-on-week change. */
+@media (width < 640px) {
+  .compact-grosses {
+    --fourth: 92px;
+    --fifth: 112px;
+    --sixth: 100px;
+    table-layout: fixed;
+    width: calc(100% + var(--fourth) + var(--fifth) + var(--sixth));
+  }
+  .compact-grosses.compact-grosses-week {
+    --fourth: 156px;
+    --fifth: 80px;
+    --sixth: 100px;
+  }
+  .compact-grosses th:nth-child(4) { width: var(--fourth); }
+  .compact-grosses th:nth-child(5) { width: var(--fifth); }
+  .compact-grosses th:nth-child(6) { width: var(--sixth); }
+  .compact-grosses td { padding-block: 8px; }
+  .compact-grosses :is(th, td):first-child { width: 30px; padding-inline: 8px 2px; }
+  .compact-grosses td:first-child > span { width: 20px; height: 20px; }
+  .compact-grosses :is(th, td):nth-child(2) { padding-inline: 6px 4px; }
+  .compact-grosses td:nth-child(2) a { min-width: 0; min-height: 44px; gap: 8px; }
+  .compact-grosses td:nth-child(2) a > span {
+    display: block;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  .compact-grosses :is(th, td):nth-child(3) { width: 84px; padding-inline: 3px 8px; }
+  .compact-grosses-week td:nth-child(3) > span {
+    display: block;
+    width: auto;
+    margin: 1px 0 0;
+    text-align: right;
+  }
+}

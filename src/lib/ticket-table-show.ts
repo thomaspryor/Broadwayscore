@@ -1,6 +1,6 @@
 import type { ComputedShow, CriticScoreResult } from '@/lib/engine';
 
-type TicketShow = Pick<ComputedShow, 'id' | 'slug' | 'title' | 'status' | 'venue' | 'officialUrl'> & {
+type TicketShow = Pick<ComputedShow, 'id' | 'slug' | 'title' | 'status' | 'venue' | 'officialUrl' | 'images'> & {
   criticScore: Pick<CriticScoreResult, 'score' | 'reviewCount'> | null;
 };
 
@@ -8,7 +8,9 @@ type TicketShow = Pick<ComputedShow, 'id' | 'slug' | 'title' | 'status' | 'venue
 // reviews. Keep the original show for server cards and project only at the table.
 export function ticketTableShow(show: TicketShow, kind: 'lottery' | 'rush' | 'standing-room') {
   const { id, slug, title, status, criticScore } = show;
+  const thumbnail = show.images?.thumbnail || show.images?.poster;
   const row = {
+    ...(thumbnail && { thumbnail }),
     id,
     slug,
     title,

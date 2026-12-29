@@ -136,9 +136,10 @@ export default function BoxOfficePage() {
           <section className="mb-12">
             <h2 className="text-xl font-bold text-white mb-4">This Week&apos;s Top Grossers</h2>
             <p className="text-gray-400 text-sm mb-4">
-              Click any column header to sort. Shows are ranked by weekly gross by default.
+              <span className="hidden sm:inline">Click any column header to sort. Shows are ranked by weekly gross by default.</span>
+              <span className="sm:hidden">Tap a heading to sort. Swipe sideways for more columns.</span>
             </p>
-            <ThisWeekTable data={showsWithGrosses} />
+            <ThisWeekTable data={showsWithGrosses} compactMobile />
             <p className="text-xs text-fg-muted mt-3">
               <span aria-hidden="true">*</span> Capacity above 100% reflects extra performances or premium pricing reported by The Broadway League.
             </p>
@@ -149,8 +150,9 @@ export default function BoxOfficePage() {
             <h2 className="text-xl font-bold text-white mb-4">All-Time Box Office Leaders</h2>
             <p className="text-gray-400 text-sm mb-4">
               Cumulative Broadway gross over entire run. The Lion King holds the all-time record at over $2 billion.
+              <span className="block sm:hidden">Swipe sideways for more columns.</span>
             </p>
-            <AllTimeTable data={allTimeLeaders} />
+            <AllTimeTable data={allTimeLeaders} compactMobile />
           </section>
           </>
         )}
