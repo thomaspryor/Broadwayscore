@@ -7,6 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 const core = require('./lib/supabase-backup-core');
+const { saveFiles } = require('./lib/supabase-backup-files');
+const { snapshotSchema } = require('./lib/supabase-schema-snapshot');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 if (hasHelpFlag(process.argv.slice(2))) {
@@ -21,6 +23,7 @@ async function main() {
   if (!out) { console.error('usage: supabase-backup.js <outDir>'); process.exit(2); }
   const url = need('NEXT_PUBLIC_SUPABASE_URL').replace(/\/$/, '');
   const key = need('SUPABASE_SERVICE_ROLE_KEY');
+  const catalog = (sql) => core.catalogQuery(need('SUPABASE_PROJECT_REF'), need('SUPABASE_ACCESS_TOKEN'), sql);
   const tables = await core.listTables(need('SUPABASE_PROJECT_REF'), need('SUPABASE_ACCESS_TOKEN'));
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
   fs.mkdirSync(path.join(out, 'tables'), { recursive: true });
@@ -59,6 +62,23 @@ async function main() {
   fs.closeSync(afd);
   console.log(`auth users: ${manifest.auth_users}`);
   if (manifest.auth_users === 0) throw new Error('auth user export returned 0 users; refusing to publish an empty backup');
+
+  // Schema and private files (BRO-9944). The verify step reports anything left out.
+  // A failure here is recorded, not thrown: the rows above must still be uploaded, and the
+  // verify step (which runs after the upload) then fails the job.
+  try {
+    const schema = await snapshotSchema(catalog);
+    fs.mkdirSync(path.join(out, 'schema'), { recursive: true });
+    fs.writeFileSync(path.join(out, 'schema', 'pre.sql'), schema.pre);
+    fs.writeFileSync(path.join(out, 'schema', 'post.sql'), schema.post);
+    manifest.schema = { counts: schema.counts, unsupported: schema.unsupported };
+    console.log(`schema: ${schema.counts.tables} tables, ${schema.counts.policies} policies, ${schema.counts.functions} functions, ${schema.counts.triggers} triggers`);
+  } catch (e) { manifest.schema = { error: e.message }; console.error('schema not saved:', e.message); }
+  try {
+    manifest.buckets = (await catalog('select id from storage.buckets order by 1')).map((b) => b.id);
+    manifest.files = await saveFiles(url, headers, await catalog(core.OBJECTS_SQL), path.join(out, 'files'));
+    console.log(`private files: ${manifest.files.saved} saved, ${manifest.files.gone} deleted while running`);
+  } catch (e) { manifest.files = { error: e.message }; console.error('private files not saved:', e.message); }
 
   fs.writeFileSync(path.join(out, 'BACKUP_MANIFEST.json'), JSON.stringify(manifest, null, 2));
 }

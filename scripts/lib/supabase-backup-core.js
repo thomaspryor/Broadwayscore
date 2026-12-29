@@ -61,18 +61,47 @@ function projectRefFromUrl(u) {
   try { const m = new URL(u).hostname.toLowerCase().match(/^([a-z0-9]+)\.supabase\.co$/); return m ? m[1] : null; } catch { return null; }
 }
 
-// Management API list of tables + PKs. Shared by the exporter and the verifier.
-async function listTables(ref, token) {
+// Read-only catalog query through the Management API.
+async function catalogQuery(ref, token, query) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: TABLES_SQL }),
+    body: JSON.stringify({ query, read_only: true }),
     signal: AbortSignal.timeout(60000),
   });
-  if (!res.ok) throw new Error(`table list HTTP ${res.status}`);
-  return parseTableRows(await res.json());
+  if (!res.ok) throw new Error(`catalog query HTTP ${res.status}`);
+  return res.json();
 }
 
-const COVERAGE_NOTE = 'Covers every public base table (all columns) and auth.users records (id, email, phone, metadata, timestamps, identities). Excludes password hashes, MFA factors, sessions, storage objects and edge function code: for those use the Supabase provider backups.';
+// List of tables + PKs. Shared by the exporter and the verifier.
+async function listTables(ref, token) {
+  return parseTableRows(await catalogQuery(ref, token, TABLES_SQL));
+}
 
-module.exports = { TABLES_SQL, PAGE_SIZE, parseTableRows, keysetParams, countTolerance, compareCounts, projectRefFromUrl, listTables, COVERAGE_NOTE };
+// BRO-9944. Every storage bucket is either copied or skipped for a stated reason, so a new
+// one cannot be missed silently (Supabase's own database backups never include files).
+const BUCKETS = {
+  'diary-photos': 'copy', // readers' private photos, no other copy exists
+  'critic-photos': 'copy', // uploaded by critics, no other copy exists
+  'social-cards': 'rebuilt by the social jobs',
+  'social-briefs': 'rebuilt by the social jobs',
+  'social-videos': 'rebuilt by the social jobs',
+  'live-scores': 'rebuilt from reviews.json',
+  'show-refresh': 'rebuilt by the show refresh lane',
+};
+const unlistedBuckets = (names) => names.filter((n) => !Object.hasOwn(BUCKETS, n));
+const copiedBuckets = (names) => names.filter((n) => BUCKETS[n] === 'copy');
+
+// Object names come from readers' uploads. Only plain relative paths may touch the disk.
+function safeObjectPath(name) {
+  return typeof name === 'string' && name.length < 500 && /^[A-Za-z0-9._\/-]+$/.test(name)
+    && name.split('/').every((part) => part && part !== '.' && part !== '..');
+}
+
+const OBJECTS_SQL = `select bucket_id b, name n, coalesce((metadata->>'size')::bigint, -1) s from storage.objects where bucket_id in (${
+  copiedBuckets(Object.keys(BUCKETS)).map((b) => `'${b}'`).join(', ')}) order by 1, 2`;
+
+const COVERAGE_NOTE = 'Covers every public base table (all columns) and auth.users records (id, email, phone, metadata, timestamps, identities). Also the public schema as SQL (schema/) and the files of the buckets marked copy (files/). Excludes password hashes, MFA factors, sessions, other buckets and edge function code (in the repo).';
+
+module.exports = { TABLES_SQL, PAGE_SIZE, parseTableRows, keysetParams, countTolerance, compareCounts, projectRefFromUrl, listTables, catalogQuery,
+  BUCKETS, unlistedBuckets, copiedBuckets, safeObjectPath, OBJECTS_SQL, COVERAGE_NOTE };

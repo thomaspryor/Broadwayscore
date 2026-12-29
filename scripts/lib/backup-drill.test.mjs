@@ -179,3 +179,22 @@ test('a partial (hosted) drill never resets the monthly staleness alarm', () => 
   assert.equal(outcome([{ ...full, conclusion: 'success' }]), 'success');
   assert.equal(outcome([]), 'missing');
 });
+
+test('schema and private files must be in the archive and match the manifest', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'extras-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'schema')); fs.mkdirSync(path.join(dir, 'files', 'diary-photos', 'u'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'schema', 'pre.sql'), 'create table public.reviews (id uuid);\n');
+  fs.writeFileSync(path.join(dir, 'schema', 'post.sql'), 'CREATE TRIGGER a BEFORE INSERT ON public.reviews;\n');
+  fs.writeFileSync(path.join(dir, 'files', 'diary-photos', 'u', 'p.jpg'), 'abc');
+  const good = { created: '2027-01-05T00:00:00Z', tables: { reviews: {} }, schema: { counts: { triggers: 1 } }, files: { saved: 1, bytes: 3 } };
+  const check = (over) => d.extrasProblems(dir, { ...good, ...over });
+  assert.deepEqual(check({}), []);
+  assert.match(check({ tables: { reviews: {}, push_log: {} } })[0], /push_log/);
+  assert.match(check({ schema: { counts: { triggers: 2 } } })[0], /triggers/);
+  assert.match(check({ files: { saved: 1, bytes: 9 } })[0], /private files/);
+  assert.match(check({ files: { error: 'HTTP 500' } })[0], /files not saved: HTTP 500/);
+  assert.equal(check({ schema: undefined, files: undefined }).length, 2);
+  assert.deepEqual(check({ schema: undefined, files: undefined, created: '2026-12-20T00:00:00Z' }), []);
+  assert.equal(check({ schema: { error: 'x' }, files: undefined, created: '2026-12-29T00:00:00Z' }).length, 2);
+});

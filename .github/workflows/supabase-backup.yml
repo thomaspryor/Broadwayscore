@@ -1,6 +1,7 @@
 name: Supabase Backup to R2
 
-# BRO-5884: daily encrypted export of every public table + auth users to the R2
+# BRO-5884: daily encrypted export of every public table + auth users, the database's schema
+# as SQL and readers' private photo files (BRO-9944), to the R2
 # cold-backup bucket, then a verify step that downloads the upload, decrypts it and
 # compares row counts to live. Complements Supabase's own daily physical backups
 # (7 days, no PITR, not downloadable) and r2-cold-backup.yml (git repos only).
@@ -48,6 +49,8 @@ jobs:
             scripts/supabase-backup.js
             scripts/supabase-backup-verify.js
             scripts/lib/supabase-backup-core.js
+            scripts/lib/supabase-schema-snapshot.js
+            scripts/lib/supabase-backup-files.js
             scripts/lib/backup-drill.js
             scripts/lib/cli-help.js
             .github/actions/notify-failure
