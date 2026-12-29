@@ -59,3 +59,28 @@ test('BRO-10073: a resident UK regional show added without a city is refused; a 
   assert.deepEqual(problems({ venue: 'Roslyn Packer Theatre, Sydney, NSW' }), []);
   assert.deepEqual(problems({ category: 'west-end', venue: 'Novello Theatre' }), []);
 });
+
+test('BRO-7976: a running UK tour added without its own site is refused; a closed one, or one with a link, is fine', () => {
+  const problems = (over, more = []) => checks.pendingPlanProblems('t', {
+    status: 'pending', planId: 'x', issueNumber: 't',
+    plan: { actions: [{ type: 'add-show', show: { id: 'mean-girls-uk-tour-regional-2026', title: 'Mean Girls', category: 'regional', status: 'open', venue: 'Opera House, Manchester (UK and Ireland Tour)', ...over } }, ...more] },
+  }).filter((p) => /ticket button/.test(p));
+  assert.equal(problems({}).length, 1);
+  assert.equal(problems({ officialUrl: ' ' }).length, 1);
+  assert.equal(problems({ status: 'upcoming' }).length, 1);
+  assert.deepEqual(problems({ officialUrl: 'https://meangirlsmusical.com/' }), []);
+  assert.deepEqual(problems({ ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/x' }] }), []);
+  assert.equal(problems({ ticketLinks: [{}] }).length, 1);
+  assert.equal(problems({ ticketLinks: [{ platform: 'StubHub', url: 'https://www.stubhub.com/x' }] }).length, 1);
+  assert.equal(problems({ officialUrl: 'http://meangirlsmusical.com/' }).length, 1);
+  assert.deepEqual(problems({ status: 'closed' }), []);
+  assert.deepEqual(problems({ status: 'announced' }), []);
+  assert.deepEqual(problems({ venue: 'Opera House, Manchester' }), []);
+  const edit = (field, newValue) => ({ type: 'data-edit', file: 'shows.json', showId: 'mean-girls-uk-tour-regional-2026', field, oldValue: null, newValue });
+  const site = 'https://meangirlsmusical.com/';
+  assert.deepEqual(problems({}, [edit('officialUrl', site)]), []);
+  assert.deepEqual(problems({}, [edit('ticketLinks', [{ platform: 'TodayTix', url: 'https://www.todaytix.com/x' }])]), []);
+  // The executor refuses an http link, and a later edit can clear a good one.
+  assert.equal(problems({}, [edit('officialUrl', 'http://meangirlsmusical.com/')]).length, 1);
+  assert.equal(problems({}, [edit('officialUrl', site), edit('officialUrl', null)]).length, 1);
+});

@@ -163,9 +163,42 @@ function planCityProblems(name, plan) {
   return problems;
 }
 
+/** A UK tour's links as a plan leaves them: the add-show row, then each later edit of the field, in order. */
+function plannedValue(actions, from, field) {
+  let value = actions[from].show[field];
+  for (const b of actions.slice(from + 1)) {
+    if (b && b.type === 'data-edit' && b.file === 'shows.json' && b.showId === actions[from].show.id && b.field === field) value = b.newValue;
+  }
+  return value;
+}
+
+/**
+ * BRO-7976: 12 running UK tours were added with no `officialUrl`, so their pages had no ticket button. The TodayTix
+ * tour file covers US tours only and no fill job had reached them, so refuse the plan until it names a link the page
+ * will show (StubHub alone never renders, src/lib/ticket-utils.ts). A tour only announced may have no site yet.
+ */
+function planTourLinkProblems(name, plan) {
+  const actions = isPending(plan) && plan.plan && plan.plan.actions;
+  if (!Array.isArray(actions)) return [];
+  const { isUkTourVenue } = require('./market-label');
+  const { officialUrlValueProblem } = require('./feedback-pipeline-fields');
+  const problems = [];
+  actions.forEach((a, i) => {
+    const show = a && a.type === 'add-show' && a.show;
+    if (!show || ['closed', 'announced'].includes(show.status) || !isUkTourVenue(show.venue)) return;
+    const url = plannedValue(actions, i, 'officialUrl');
+    const why = url ? officialUrlValueProblem(url) : 'no officialUrl';
+    if (!why) return;
+    const links = plannedValue(actions, i, 'ticketLinks');
+    if (Array.isArray(links) && links.some((l) => l && l.url && l.platform && l.platform !== 'StubHub')) return;
+    problems.push(`${name}: ${show.id} is a running UK tour with no usable ticket link (${why}), so its page gets no ticket button; add the tour's own site as officialUrl`);
+  });
+  return problems;
+}
+
 /** Every problem that would stop a pending plan applying. */
 function pendingPlanProblems(name, plan) {
-  return [...planShapeProblems(name, plan), ...planWordingProblems(name, plan), ...planSynopsisProblems(name, plan), ...planCityProblems(name, plan)];
+  return [...planShapeProblems(name, plan), ...planWordingProblems(name, plan), ...planSynopsisProblems(name, plan), ...planCityProblems(name, plan), ...planTourLinkProblems(name, plan)];
 }
 
 /**
