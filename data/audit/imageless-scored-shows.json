@@ -1,427 +1,217 @@
 {
-  "generatedAt": "2026-12-28T18:47:46.430Z",
+  "generatedAt": "2026-12-29T02:54:16.580Z",
   "thresholdHours": 24,
   "cooldownHours": 12,
   "escalateAfterAttempts": 3,
   "maxDispatchesPerRun": 30,
   "flagged": [
     {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "the-chairs-off-west-end-2022",
-      "title": "The Chairs"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "two-billion-beats-off-west-end-2022",
-      "title": "Two Billion Beats"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "saturday-night-fever-off-west-end-2022",
-      "title": "Saturday Night Fever"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "dirty-dancing-west-end-2022",
-      "title": "Dirty Dancing"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "ava-the-secret-conversations-off-west-end-2022",
-      "title": "Ava – The Secret Conversations"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "the-4th-country-off-west-end-2022",
-      "title": "The 4th Country"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "statements-after-an-arrest-under-the-immorality-act-off-west-end-2021",
-      "title": "Statements After an Arrest Under the Immorality Act"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "anything-goes-off-west-end-2021",
-      "title": "Anything Goes"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "the-two-character-play-off-west-end-2021",
-      "title": "The Two Character Play"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "the-invisible-hand-off-west-end-2021",
-      "title": "The Invisible Hand"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "bach-and-sons-off-west-end-2021",
-      "title": "Bach & Sons"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "my-sons-a-queer-but-what-can-you-do-off-west-end-2021",
-      "title": "My Son's a Queer but What Can You Do"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "happy-days-off-west-end-2021",
-      "title": "Happy Days"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "the-death-of-a-black-man-off-west-end-2021",
-      "title": "The Death of a Black Man"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "reasons-you-should-nt-love-me-off-west-end-2021",
-      "title": "Reasons You Should(n't) Love Me"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "nine-lessons-and-carols-stories-for-a-long-winter-off-west-end-2020",
-      "title": "Nine Lessons and Carols – Stories for a Long Winter"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "a-christmas-carol-off-west-end-2020",
-      "title": "A Christmas Carol"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "strange-fruit-off-west-end-2019",
-      "title": "Strange Fruit"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "a-midsummer-nights-dream-off-west-end-2019",
-      "title": "A Midsummer Night's Dream"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "class-off-west-end-2019",
-      "title": "Class"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "the-half-god-of-rainfall-off-west-end-2019",
-      "title": "The Half God of Rainfall"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "a-german-life-off-west-end-2019",
-      "title": "A German Life"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "mouthpiece-off-west-end-2019",
-      "title": "Mouthpiece"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "going-through-off-west-end-2019",
-      "title": "Going Through"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "little-miss-sunshine-off-west-end-2019",
-      "title": "Little Miss Sunshine"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "alys-always-off-west-end-2019",
-      "title": "Alys Always"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "the-son-off-west-end-2019",
-      "title": "The Son"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "and-the-rest-of-me-floats-off-west-end-2019",
-      "title": "And The Rest of Me Floats"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
-      "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "gently-down-the-stream-off-west-end-2019",
-      "title": "Gently Down the Stream"
-    },
-    {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
       "dispatchAttempts": 1,
-      "lastDispatchedAt": "2026-12-28T18:47:46.430Z",
-      "id": "the-door-slams-a-glass-trembles-off-broadway-2026",
-      "title": "The Door Slams, A Glass Trembles"
-    },
-    {
-      "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "the-hunt-off-west-end-2019",
       "title": "The Hunt"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "napoli-brooklyn-off-west-end-2019",
       "title": "Napoli Brooklyn"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "while-the-sun-shines-off-west-end-2019",
       "title": "While the Sun Shines"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "wife-off-west-end-2019",
       "title": "Wife"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "the-glass-menagerie-off-west-end-2019",
       "title": "The Glass Menagerie"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "out-of-water-off-west-end-2019",
       "title": "Out of Water"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "jude-off-west-end-2019",
       "title": "Jude"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "three-sisters-off-west-end-2019",
       "title": "Three Sisters"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "sweet-charity-off-west-end-2019",
       "title": "Sweet Charity"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "intra-muros-off-west-end-2019",
       "title": "Intra Muros"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "cry-havoc-off-west-end-2019",
       "title": "Cry Havoc"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "the-phlebotomist-off-west-end-2019",
       "title": "The Phlebotomist"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "the-trick-off-west-end-2019",
       "title": "The Trick"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "i-and-you-off-west-end-2018",
       "title": "I and You"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "the-wild-duck-off-west-end-2018",
       "title": "The Wild Duck"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "mythic-off-west-end-2018",
       "title": "Mythic"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "measure-for-measure-off-west-end-2018",
       "title": "Measure for Measure"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "the-other-place-off-west-end-2018",
       "title": "The Other Place"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "holy-sh-t-off-west-end-2018",
       "title": "Holy Sh!t"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "heathers-the-musical-west-end-2018",
       "title": "Heathers – The Musical"
     },
     {
       "firstFlaggedAt": "2026-12-26T23:42:44.869Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "eugenius-off-west-end-2018",
       "title": "Eugenius!"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "my-sons-a-queer-but-what-can-you-do-west-end-2022",
       "title": "My Son's a Queer but What Can You Do"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "the-sugar-syndrome-off-west-end-2020",
       "title": "The Sugar Syndrome"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "persona-off-west-end-2020",
       "title": "Persona"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "snowflake-off-west-end-2019",
       "title": "Snowflake"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "teenage-dick-off-west-end-2019",
       "title": "Teenage Dick"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "fitter-off-west-end-2019",
       "title": "Fitter"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "the-duchess-of-malfi-off-west-end-2019",
       "title": "The Duchess of Malfi"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "ravens-spassky-vs-fischer-off-west-end-2019",
       "title": "Ravens: Spassky Vs. Fischer"
     },
     {
       "firstFlaggedAt": "2026-12-27T04:58:00.710Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-12-29T02:54:16.580Z",
       "id": "candida-off-west-end-2019",
       "title": "Candida"
     },
@@ -2956,13 +2746,6 @@
       "firstFlaggedAt": "2026-12-28T05:26:27.159Z",
       "dispatchAttempts": 0,
       "lastDispatchedAt": null,
-      "id": "the-taming-of-the-shrew-west-end-2016",
-      "title": "The Taming of the Shrew"
-    },
-    {
-      "firstFlaggedAt": "2026-12-28T05:26:27.159Z",
-      "dispatchAttempts": 0,
-      "lastDispatchedAt": null,
       "id": "the-rocky-horror-show-west-end-2015",
       "title": "The Rocky Horror Show"
     },
@@ -3098,6 +2881,34 @@
       "lastDispatchedAt": null,
       "id": "42nd-street-2001",
       "title": "42nd Street"
+    },
+    {
+      "firstFlaggedAt": "2026-12-29T02:54:16.580Z",
+      "dispatchAttempts": 0,
+      "lastDispatchedAt": null,
+      "id": "meetings-off-west-end-2023",
+      "title": "Meetings"
+    },
+    {
+      "firstFlaggedAt": "2026-12-29T02:54:16.580Z",
+      "dispatchAttempts": 0,
+      "lastDispatchedAt": null,
+      "id": "the-unicorn-off-west-end-2023",
+      "title": "The Unicorn"
+    },
+    {
+      "firstFlaggedAt": "2026-12-29T02:54:16.580Z",
+      "dispatchAttempts": 0,
+      "lastDispatchedAt": null,
+      "id": "macbeth-ethel-barrymore-2013",
+      "title": "Macbeth"
+    },
+    {
+      "firstFlaggedAt": "2026-12-29T02:54:16.580Z",
+      "dispatchAttempts": 0,
+      "lastDispatchedAt": null,
+      "id": "a-bronx-tale-2007",
+      "title": "A Bronx Tale"
     },
     {
       "firstFlaggedAt": "2026-12-26T20:02:13.404Z",
