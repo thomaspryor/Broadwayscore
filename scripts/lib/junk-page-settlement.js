@@ -126,6 +126,26 @@ function isRemovedLink(existing, url) {
   return !!(url && a && a.cleared && a.cleared.url && a.cleared.url === hashOf(url));
 }
 
+const PAGE_VERDICT_RE = /^(?:manual \(not a review\)|BRO-\d+):\s*(?:the )?(?:stored |saved )?(?:body|page) is\b/i;
+const LIVE_SETTLER = 'live-wrong-production-settler';
+
+/**
+ * Is the "not a review" on this record a verdict about the stored page, not about the review? Two kinds say so: the live
+ * settler's model vote (it reads only the page; on Dec 27-29 2026 it hid again reviews this settler had just brought back
+ * on their quote, Ghost by the Faster Times among them), and a plan whose reason names the stored page.
+ * Every approval in force must be of that kind and tied to that page (boundTo), so it ends when the page is set aside, and
+ * the record's reason must be the approved one: a reason written since is somebody's later verdict.
+ */
+function verdictNamesThePage(d) {
+  if (!d || d.isNonReview !== true || !Array.isArray(d.approvedFixes)) return false;
+  const { approvedFixStillBound } = require('./approved-fix-flag');
+  const inForce = d.approvedFixes.filter((f) => f && f.field === 'isNonReview' && f.newValue === true && approvedFixStillBound(f, d));
+  const reasonOf = (f) => (d.approvedFixes.find((r) => r && r.field === 'isNonReviewReason' && r.fixId === f.fixId) || {}).newValue;
+  return inForce.length > 0
+    && inForce.every((f) => f.boundTo && f.boundTo.contentHash !== 'excerpt-only' && (f.by === LIVE_SETTLER || PAGE_VERDICT_RE.test(String(reasonOf(f) || ''))))
+    && inForce.some((f) => reasonOf(f) === d.isNonReviewReason);
+}
+
 /**
  * Is this file hidden on the strength of a page that is not the review?
  * @param {object} d  review record
@@ -138,9 +158,13 @@ function junkPageCase(d, { rule, sharedBody = false } = {}) {
   if (!d || typeof d !== 'object') return no('no data');
   if (!PAGE_RULES.has(rule) && !LINK_RULES.has(rule) && !sharedBody) return no('hidden by another rule or live');
   if (d.duplicateOf || d.isRoundupArticle || d.fabricatedEntry === true || d.wrongAttribution === true || d.wrongProduction === true) return no('another verdict stands');
-  if (require('./error-page-verdict').hasHumanOwner(d)) return no('set by hand');
+  // A verdict that says itself it was about the stored page ("stored body is a travel advertorial") is the case this settler
+  // exists for: the page is wrong, the quoted review is not. It is asked about the quote like any other row.
+  const aboutThePage = verdictNamesThePage(d);
+  if (require('./error-page-verdict').hasHumanOwner(aboutThePage ? { ...d, isNonReviewReason: null } : d)) return no('set by hand');
   const { hasApprovedFlag } = require('./approved-fix-flag');
-  if (['isNonReview', 'nonReviewFlag', 'wrongShow', 'isNotReview'].some((f) => hasApprovedFlag(d, f))) return no('an approved fix hid it');
+  const flagged = ['isNonReview', 'nonReviewFlag', 'wrongShow', 'isNotReview'].filter((f) => hasApprovedFlag(d, f));
+  if (flagged.length && !(aboutThePage && flagged.every((f) => f === 'isNonReview'))) return no('an approved fix hid it');
   if (require('./legacy-web-search').isLegacyWebSearchOnly(d)) return no('no listing behind it');
   const quotes = listedQuotes(d);
   if (!quotes.length) return no('no listed quote');
@@ -298,6 +322,6 @@ function withoutArrivingPage(incoming, existing) {
 
 module.exports = {
   STAMP, ASIDE, SETTLER, MAX_FAILURES, PAGE_RULES, LINK_RULES, FLAG_FIELDS, BODY_FIELDS, LISTED_QUOTE_FIELDS,
-  listedQuotes, quoteInBody, quoteBinding, settled, votedWithoutVenueNames, junkPageCase, buildQuotePrompt, decide, setJunkPageAside, dropJunkLink, stampVerdict, releasedBefore, isRemovedLink,
+  listedQuotes, quoteInBody, quoteBinding, settled, votedWithoutVenueNames, junkPageCase, verdictNamesThePage, buildQuotePrompt, decide, setJunkPageAside, dropJunkLink, stampVerdict, releasedBefore, isRemovedLink,
   junkPageClearedField, refusesArrivingPage, withoutArrivingPage, textHash, parseVerdict,
 };
