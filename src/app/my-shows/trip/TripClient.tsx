@@ -407,7 +407,8 @@ function ShowRow({ row, day, busy, onPick }: { row: TripRow; day: string; busy: 
         <Poster url={show.poster} sizes="48px" />
       </Link>
       <div className="flex-1 min-w-0">
-        <Link href={`/show/${show.slug}`} className="font-bold text-white text-base leading-tight line-clamp-2 break-words hover:text-brand transition-colors">{show.title}</Link>
+        <Link // design-lint-ok[clamped-link]: globals.css gives links in a list item no 44px minimum height, so the title sits right on its line
+          href={`/show/${show.slug}`} className="font-bold text-white text-base leading-tight line-clamp-2 break-words hover:text-brand transition-colors">{show.title}</Link>
         {/* The plan takes the theater's line rather than adding one, so rows keep their height when a time is tapped. */}
         <p className={`text-xs truncate mt-0.5 ${row.plannedFor ? 'text-brand' : 'text-fg-muted'}`}>{row.plannedFor ? `Planned for ${shortDay(row.plannedFor)}` : show.venue}</p>
         <div className={`flex flex-wrap gap-2 mt-2 ${busy ? 'opacity-60' : ''}`}>
