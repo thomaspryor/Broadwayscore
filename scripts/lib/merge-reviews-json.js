@@ -205,13 +205,14 @@ function heldRowsOf(snapshot) {
  * Plans both halves from exact row versions, since one key can have an old held copy next to a re-entered live row:
  *   - isHeldAgain(row): a live hand row to take out again. Only a hold made since base counts (an older one may sit beside
  *     a row re-entered with --reason), and only on rows unchanged since base. A hold names the exact row it took off,
- *     or, when that row was edited since base first, every base version of its key.
+ *     or, when that row was edited since base first, its base version (same key and url).
  *   - held: the three-way merged held list. An entry base had and one side removed stays removed. Where the sides hold
- *     different versions of one key, the one edited since base wins, then the newer snapshot's.
+ *     different versions of one row, the one edited since base wins, then the newer snapshot's.
  * No base: no row is taken out and the lists are unioned.
  */
 function planHeldRows(ours, remote, base, oursNewer) {
   const version = r => JSON.stringify(r);
+  const rowId = r => `${manualEntryKey(r)}|${r.url || ''}`; // with the url: two articles under one key are two rows
   const baseLive = new Set((base && Array.isArray(base.reviews) ? base.reviews : []).filter(r => r && r.manualEntry === true).map(version));
   const baseHeld = new Set(heldRowsOf(base).map(version));
   const inBase = v => baseLive.has(v) || baseHeld.has(v);
@@ -220,24 +221,24 @@ function planHeldRows(ours, remote, base, oursNewer) {
   const b = side(remote);
 
   const heldVersions = new Set();
-  const heldKeys = new Set();
+  const heldIds = new Set();
   if (baseLive.size) {
     for (const [v, r] of [...a, ...b]) {
       if (baseHeld.has(v)) continue;
       if (baseLive.has(v)) heldVersions.add(v);
-      else heldKeys.add(manualEntryKey(r));
+      else heldIds.add(rowId(r));
     }
   }
   const isHeldAgain = r => {
-    if (!r || r.manualEntry !== true || !(heldVersions.size || heldKeys.size)) return false;
+    if (!r || r.manualEntry !== true || !(heldVersions.size || heldIds.size)) return false;
     const v = version(r);
-    return heldVersions.has(v) || (heldKeys.has(manualEntryKey(r)) && baseLive.has(v));
+    return heldVersions.has(v) || (heldIds.has(rowId(r)) && baseLive.has(v));
   };
 
   const pick = (mine, theirs, mineNewer) => [...mine].filter(([v, r]) => {
     if (theirs.has(v)) return true;
     if (baseHeld.has(v)) return false; // the other side removed it
-    return ![...theirs].some(([w, t]) => !mine.has(w) && !baseHeld.has(w) && manualEntryKey(t) === manualEntryKey(r)
+    return ![...theirs].some(([w, t]) => !mine.has(w) && !baseHeld.has(w) && rowId(t) === rowId(r)
       && (inBase(v) === inBase(w) ? !mineNewer : inBase(v)));
   });
   const held = new Map([...pick(a, b, oursNewer !== false), ...pick(b, a, oursNewer === false)]);

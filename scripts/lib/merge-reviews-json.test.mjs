@@ -898,3 +898,14 @@ test('mergeReviewsJson: a correction made and held since base beats the stale co
   }
   assert.equal(reprint.assignedScore, 78);
 });
+
+test('mergeReviewsJson: two hand rows under one key but with different urls are never confused (BRO-9183 review)', () => {
+  const { reprint: a, live } = heldFixture();
+  const b = { ...a, url: 'https://example.com/second' };
+  const base = live('2026-12-29T13:04:00Z', [a, b]);
+  const side = (at, rows, held) => { const s = live(at, rows); s._meta.heldManualEntries = held; return s; };
+  const edited = mergeReviewsJson(side('2026-12-29T13:22:00Z', [a], [{ ...b, assignedScore: 50 }]), live('2026-12-29T13:20:00Z', [a]), base).merged;
+  assert.deepEqual(edited.reviews.map((r) => r.url), [a.url], 'editing and holding one leaves the other live');
+  const both = mergeReviewsJson(side('2026-12-29T13:22:00Z', [b], [a]), side('2026-12-29T13:20:00Z', [a], [b]), base).merged;
+  assert.deepEqual(both._meta.heldManualEntries.map((r) => r.url).sort(), [a.url, b.url].sort(), 'each side held a different one: both copies kept');
+});
