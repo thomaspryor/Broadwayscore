@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const lib = require('./lib/reddit-opening-post');
 const { isOwnerReaderEnabled } = require('./lib/reddit-status');
-const { knownPostIds, readOwnerPosts } = require('./lib/owner-posts');
+const { knownThreads, readOwnerPosts } = require('./lib/owner-posts');
 const { ownerReadDue } = require('./lib/reddit-detection-alert');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -203,8 +203,9 @@ async function checkOwnerPosts(drafts) {
     const posts = await fetchRecentOwnerPosts();
     return { posts, tried: true, ownerReadAt };
   }
-  if (DRY_RUN || !ownerReadDue(ownerReadAt)) return { posts: null, tried: false, ownerReadAt };
-  const posts = await readOwnerPosts({ knownIds: knownPostIds(drafts.drafts) });
+  // --show is an owner's resend, so it always checks first.
+  if (DRY_RUN || !(FORCE_SHOW || ownerReadDue(ownerReadAt))) return { posts: null, tried: false, ownerReadAt };
+  const posts = await readOwnerPosts({ known: knownThreads(drafts.drafts) });
   console.log(posts ? `  read ${posts.length} of the owner's posts` : "  posted-detection skipped (owner posts unavailable); drafts stay as they are");
   return { posts, tried: true, ownerReadAt: new Date().toISOString() };
 }
@@ -244,8 +245,8 @@ async function main() {
   // a year if they've been quiet. Falls back to the static style guide examples.
   let examples = lib.pickRecentExamples(posts || [], { maxAgeDays: 120 });
   if (examples.length < 2) examples = lib.pickRecentExamples(posts || [], { maxAgeDays: 365 });
-  // Runs between paid reads keep the voice of the last one.
-  if (!posts && drafts._meta.voiceExamples) examples = drafts._meta.voiceExamples;
+  // Without any (a run between paid reads, a quiet month) keep the last ones.
+  if (!examples.length && drafts._meta.voiceExamples) examples = drafts._meta.voiceExamples;
   console.log(`  voice examples: ${examples.map(e => `${e.date} (${e.upvotes})`).join(', ') || 'none, using built-in'}`);
 
   const candidates = lib.selectCandidates({

@@ -44,27 +44,29 @@ function normalizeOwnerPost(record) {
   };
 }
 
-/** Post ids of recent threads we know are up. A read that shows none of them is not a read. */
-function knownPostIds(drafts, nowMs = Date.now()) {
+/** Recent threads we know are up: a read reaching back that far must show at least one. */
+function knownThreads(drafts, nowMs = Date.now()) {
   return Object.values(drafts || {})
     .filter((d) => d.status === 'posted' && nowMs - Date.parse(d.postedAt) < CANARY_DAYS * 86400_000)
-    .map((d) => /\/comments\/([a-z0-9]+)/i.exec(d.postedUrl || '')?.[1])
-    .filter(Boolean);
+    .map((d) => ({ id: /\/comments\/([a-z0-9]+)/i.exec(d.postedUrl || '')?.[1], at: Date.parse(d.postedAt) }))
+    .filter((t) => t.id);
 }
 
 /** The owner's newest posts, or null when the read failed. Never throws. */
-async function readOwnerPosts({ token = process.env.BRIGHTDATA_TOKEN, knownIds = [], enabled = isOwnerReaderEnabled(), runJob = runDatasetJob } = {}) {
-  if (!token || !enabled) return null;
+async function readOwnerPosts({ token = process.env.BRIGHTDATA_TOKEN, known = [], isEnabled = isOwnerReaderEnabled, runJob = runDatasetJob } = {}) {
+  if (!token) return null;
   let records = [];
   try {
-    for (let i = 0; i < EMPTY_TRIES && !records.length; i++) records = await runJob(token, QUERY, INPUT, JOB_TIMEOUT_MS);
+    for (let i = 0; i < EMPTY_TRIES && !records.length && isEnabled(); i++) records = await runJob(token, QUERY, INPUT, JOB_TIMEOUT_MS);
   } catch { return null; }
   const posts = records.map(normalizeOwnerPost).filter(Boolean);
-  if (!posts.length || (knownIds.length && !posts.some((p) => knownIds.includes(p.id)))) {
+  const oldest = Math.min(...posts.map((p) => p.created_utc * 1000));
+  const expected = known.filter((t) => t.at >= oldest);
+  if (!posts.length || (expected.length && !expected.some((t) => posts.some((p) => p.id === t.id)))) {
     console.warn('  owner posts: the read came back without any thread we know is up');
     return null;
   }
   return posts;
 }
 
-module.exports = { normalizeOwnerPost, knownPostIds, readOwnerPosts };
+module.exports = { normalizeOwnerPost, knownThreads, readOwnerPosts };

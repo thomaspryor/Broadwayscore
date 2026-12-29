@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { knownPostIds, normalizeOwnerPost, readOwnerPosts } = require('./owner-posts.js');
+const { knownThreads, normalizeOwnerPost, readOwnerPosts } = require('./owner-posts.js');
 const { ownerReadDue } = require('./reddit-detection-alert.js');
 const { isOwnerReaderEnabled } = require('./reddit-status.js');
 const lib = require('./reddit-opening-post.js');
@@ -16,7 +16,8 @@ const record = (over = {}) => ({
   description: 'Mostly raves', description_markdown: '\n   Mostly raves&#xA0;\n   [More here](https://broadwayscorecard.com/show/alpha)\n',
   date_posted: '2026-12-10T12:00:00.000Z', num_upvotes: 42, ...over,
 });
-const on = { token: 't', enabled: true };
+const on = { token: 't', isEnabled: () => true };
+const thread = (id, day = '2026-12-10T12:00:00Z') => ({ id, at: Date.parse(day) });
 
 test('a read post marks its draft posted by the page link', () => {
   const post = normalizeOwnerPost(record());
@@ -25,8 +26,8 @@ test('a read post marks its draft posted by the page link', () => {
   const { alpha } = lib.applyPostedDetection({ drafts: { alpha: draft } }, [post]).drafts;
   assert.equal(alpha.status, 'posted');
   assert.equal(alpha.postedUrl, 'https://www.reddit.com/r/Broadway/comments/abc123/reviews_are_in/');
-  assert.deepEqual(knownPostIds({ alpha }, Date.parse('2026-12-12')), ['abc123']);
-  assert.deepEqual(knownPostIds({ alpha }, Date.parse('2027-02-12')), []);
+  assert.deepEqual(knownThreads({ alpha }, Date.parse('2026-12-12')).map((t) => t.id), ['abc123']);
+  assert.deepEqual(knownThreads({ alpha }, Date.parse('2027-02-12')), []);
 });
 test('only the owner\'s records count', () => {
   for (const bad of [{ user_posted: 'other' }, { error: 'x' }, { url: 'https://example.com/r/Broadway/comments/abc123/x/' }, { date_posted: 'soon' }]) {
@@ -36,13 +37,15 @@ test('only the owner\'s records count', () => {
 test('off, failed, empty or without a thread we know is up: not a read', async () => {
   const calls = [];
   const runJob = (result) => async (...args) => { calls.push(args); if (result instanceof Error) throw result; return result; };
-  assert.equal(await readOwnerPosts({ ...on, enabled: false, runJob: runJob([record()]) }), null);
+  assert.equal(await readOwnerPosts({ ...on, isEnabled: () => false, runJob: runJob([record()]) }), null);
   assert.equal(await readOwnerPosts({ ...on, token: '', runJob: runJob([record()]) }), null);
   assert.equal(calls.length, 0, 'nothing is bought while it is off');
   assert.equal(await readOwnerPosts({ ...on, runJob: runJob(new Error('x')) }), null);
   assert.equal(await readOwnerPosts({ ...on, runJob: runJob([]) }), null);
-  assert.equal(await readOwnerPosts({ ...on, knownIds: ['zzz999'], runJob: runJob([record()]) }), null);
-  assert.equal((await readOwnerPosts({ ...on, knownIds: ['zzz999', 'abc123'], runJob: runJob([record()]) })).length, 1);
+  assert.equal(await readOwnerPosts({ ...on, known: [thread('zzz999')], runJob: runJob([record()]) }), null);
+  assert.equal((await readOwnerPosts({ ...on, known: [thread('zzz999'), thread('abc123')], runJob: runJob([record()]) })).length, 1);
+  // A known thread older than everything returned has only scrolled off the end.
+  assert.equal((await readOwnerPosts({ ...on, known: [thread('zzz999', '2026-12-01T12:00:00Z')], runJob: runJob([record()]) })).length, 1);
   assert.match(calls[0][1], /limit_per_input=14\b/);
 });
 test('an empty answer is asked again, a failure is not', async () => {
