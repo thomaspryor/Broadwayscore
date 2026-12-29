@@ -38,7 +38,7 @@ const PERSON_NAMED = new Set([
   'sondheim', 'stephen-sondheim', 'noel-coward', 'harold-pinter', 'august-wilson', 'james-earl-jones',
   'todd-haimes', 'brooks-atkinson', 'ethel-barrymore', 'john-golden', 'neil-simon', 'samuel-j-friedman',
   'richard-rodgers', 'eugene-oneill', 'lena-horne', 'gerald-schoenfeld', 'bernard-b-jacobs', 'walter-kerr',
-  'helen-hayes', 'tom-stoppard', 'gillian-lynne', 'sam-wanamaker', 'vivian-beaumont', 'goodman', 'crucible',
+  'helen-hayes', 'tom-stoppard', 'judi-dench', 'gillian-lynne', 'sam-wanamaker', 'vivian-beaumont', 'goodman', 'crucible',
 ]);
 
 // One physical building / campus under several names. A URL naming any member is not foreign to a

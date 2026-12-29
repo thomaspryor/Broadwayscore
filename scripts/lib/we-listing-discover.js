@@ -122,7 +122,8 @@ const WE_SLUG_MIN_LENGTH = 5;
 // it carries no real collision risk.
 const WE_SLUG_GENERIC_EXCLUDE = new Set(['playhouse', 'cambridge', 'lyric', 'coliseum', 'queens']);
 const VENUE_SLUG_ENTRIES = [...WEST_END_VENUES]
-  .map(v => ({ venue: v, slug: v.replace(/[.']/g, '').replace(/\s+/g, '-') }))
+  // "judi-dench-i-remember-it-well" is about the actress; only the full theater name is the venue.
+  .map(v => ({ venue: v, slug: v === 'judi dench' ? 'judi-dench-theatre' : v.replace(/[.']/g, '').replace(/\s+/g, '-') }))
   .filter(e => e.slug.length >= WE_SLUG_MIN_LENGTH && !WE_SLUG_GENERIC_EXCLUDE.has(e.slug))
   .sort((a, b) => b.slug.length - a.slug.length);
 
