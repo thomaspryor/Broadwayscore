@@ -38,6 +38,8 @@ function fixture({ vercel = true } = {}) {
   const origin = path.join(dir, 'origin.git'), seed = path.join(dir, 'seed'), clone = path.join(dir, 'clone');
   fs.mkdirSync(seed, { recursive: true });
   g(dir, 'init', '-q', '--bare', '-b', 'main', origin);
+  // The nulled global config above hides CI's settings: keep receive-pack from spawning maintenance.
+  for (const [k, v] of [['gc.auto', '0'], ['gc.autoDetach', 'false'], ['maintenance.auto', 'false'], ['receive.autogc', 'false']]) g(origin, 'config', k, v);
   g(origin, 'config', 'uploadpack.allowFilter', 'true');
   g(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true');
   g(seed, 'init', '-q', '-b', 'main'); g(seed, 'remote', 'add', 'origin', origin);
