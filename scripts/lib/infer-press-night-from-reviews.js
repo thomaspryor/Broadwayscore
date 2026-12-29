@@ -29,7 +29,7 @@
 
 const { isUnconfirmedDateSource } = require('./date-source-confidence');
 const { SEEDED_SOURCES, REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
-const { estimatePressNight, pressNightFromReviewDay } = require('./opening-signal');
+const { pressWaveNight, pressNightFromReviewDay } = require('./opening-signal');
 const { MODE_INFERENCE_SOURCE, NO_PRESS_NIGHT_FOUND_SOURCE } = require('./we-historical-dates');
 const { normalizeDate } = require('./date-utils');
 const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
@@ -192,14 +192,15 @@ function findDominantCluster(entries) {
   return {
     anchorIso,
     anchorMs: new Date(anchorIso).getTime(),
+    windowStartMs: Date.parse(best.windowStart),
     clusterSize: best.clusterSize,
     rowCount: best.rowCount,
   };
 }
 
 /** The busiest day of a wave, turned into the night: in London the day before it (opening-signal.js, BRO-10192). */
-const pressNightOfWave = (show, dates) => pressNightFromReviewDay(show, estimatePressNight(dates));
-const waveFrom = (dates, startMs) => dates.filter((d) => Date.parse(d) >= startMs && Date.parse(d) <= startMs + WAVE_DAYS * DAY_MS);
+const pressNightOfWave = (show, entries) => pressNightFromReviewDay(show, pressWaveNight(entries, 1));
+const waveFrom = (entries, startMs) => entries.filter((e) => Date.parse(e.date) >= startMs && Date.parse(e.date) <= startMs + WAVE_DAYS * DAY_MS);
 
 /**
  * Infer press-night dates from review-publish clustering.
@@ -281,9 +282,10 @@ function inferPressNightFromReviews({ candidateShows, reviews, enabled = true, s
     // dayPrecisionDate (see above): month-only values ('2015-07') cannot anchor
     // a press night in either direction, and timezone offsets cannot shift the
     // day (BRO-2489; the forward branch used raw new Date() before).
-    const showDates = showReviews
-      .map(r => dayPrecisionDate(r.publishDate))
-      .filter(Boolean);
+    const entries = showReviews
+      .map(r => ({ date: dayPrecisionDate(r.publishDate), outlet: r.outlet || r.outletId || r.url || 'unknown' }))
+      .filter(e => e.date);
+    const showDates = entries.map(e => e.date);
 
     // --- Direction 1 (original): review cluster AFTER the stored date ---
     const afterDates = showDates.filter(d => new Date(d).getTime() > openingMs).sort();
@@ -294,7 +296,7 @@ function inferPressNightFromReviews({ candidateShows, reviews, enabled = true, s
       const minGapDays = isCollapsed ? COLLAPSED_MIN_GAP_DAYS : DEFAULT_MIN_GAP_DAYS;
 
       if (gapDays >= minGapDays && gapDays <= MAX_GAP_DAYS) {
-        const pressNightIso = pressNightOfWave(show, waveFrom(afterDates, afterCluster.earliestMs));
+        const pressNightIso = pressNightOfWave(show, waveFrom(entries, afterCluster.earliestMs));
 
         inferred.push({
           id: show.id,
@@ -341,9 +343,8 @@ function inferPressNightFromReviews({ candidateShows, reviews, enabled = true, s
     // in this codebase makes the same exemption (date-guard.js:92,
     // date-plausibility.js:92) — omitting it here would let a returning
     // production's earlier run overwrite the current run's opening date.
-    const beforeEntries = showReviews
-      .map(r => ({ date: dayPrecisionDate(r.publishDate), outlet: r.outlet || r.outletId || r.url || 'unknown' }))
-      .filter(e => e.date && new Date(e.date).getTime() < openingMs)
+    const beforeEntries = entries
+      .filter(e => new Date(e.date).getTime() < openingMs)
       .filter(e => !isWithinPriorRun(e.date, show.priorRuns) && !isWithinTourLeg(e.date, show.tourLegs))
       .sort((a, b) => a.date.localeCompare(b.date));
 
@@ -380,7 +381,7 @@ function inferPressNightFromReviews({ candidateShows, reviews, enabled = true, s
     if (gapDays > MAX_GAP_DAYS) continue;
 
     // The stored previews date is the wrong date being replaced, so it does not bound the night.
-    const pressNightIso = pressNightOfWave({ ...show, previewsStartDate: null }, waveFrom(beforeEntries.map((e) => e.date), cluster.anchorMs));
+    const pressNightIso = pressNightOfWave({ ...show, previewsStartDate: null }, waveFrom(beforeEntries, cluster.windowStartMs));
 
     // The old openingDate was the collapsed first-performance date, which is
     // now AFTER the inferred press night — keeping it as previewsStartDate

@@ -28,6 +28,8 @@ const PASSAGE_PAD = 180;
 const SETTLED_SOURCE = 'opening-night-vote';
 // Nobody states the night, but two critics at the venue wrote before the stored date: their first day is the better estimate.
 const EARLIER_REVIEW_SOURCE = 'first-review-date';
+/** The stored night came from a whole wave of reviews: two early write-ups do not outweigh it. */
+const fromWave = (show) => REVIEW_WAVE_SOURCES.has(show.openingDateSource);
 // Estimates that are a run's first performance, not its press night. The London and New York enrichers own the rest
 // (ibdb, playbill schedules): this settler leaves those alone.
 const FIRST_PERFORMANCE_SOURCES = new Set([...PLACEHOLDER_SOURCES,
@@ -74,13 +76,15 @@ function isCandidate(show, today) {
 /**
  * Nobody states the night: the better estimate for a London row that stores a review day is the night before its busiest
  * review day (BRO-10192). Null when there is no wave, the row already holds that night, or it is not such a row.
+ * Never a night the first review came out well before: ingest would then hold that review back.
  * @param {Array<{date: string, outlet: string}>} run this run's reviews
  */
 function nightBeforeWave(show, run) {
   if (!REVIEW_WAVE_SOURCES.has(show.openingDateSource) || show.openingDateSource === MODE_INFERENCE_SOURCE) return null;
   const day = pressWaveNight(run);
   const night = pressNightFromReviewDay(show, day);
-  return night && night !== day && night !== show.openingDate && Math.abs(diffDays(night, show.openingDate)) <= MAX_WAVE_MOVE_DAYS ? night : null;
+  if (!night || night === day || night === show.openingDate || Math.abs(diffDays(night, show.openingDate)) > MAX_WAVE_MOVE_DAYS) return null;
+  return dateProblem(show, night, run.map((r) => r.date).sort()[0]) ? null : night;
 }
 
 /** A finished check covers the stored date it looked at; a new date is checked again. */
@@ -269,4 +273,4 @@ function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
   return null;
 }
 
-module.exports = { SETTLED_SOURCE, EARLIER_REVIEW_SOURCE, WAVE_SOURCE: MODE_INFERENCE_SOURCE, nightBeforeWave, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };
+module.exports = { SETTLED_SOURCE, EARLIER_REVIEW_SOURCE, WAVE_SOURCE: MODE_INFERENCE_SOURCE, nightBeforeWave, fromWave, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };

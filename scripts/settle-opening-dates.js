@@ -55,7 +55,7 @@ function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue })
 }
 
 /** Only an estimate gives way to a first review when nobody states the night; a listing's date needs a stated one (BRO-7895). */
-const fallbackNight = (show, contradicted, today, { isCandidate }) => (isCandidate(show, today) && contradicted.get(show.id)) || null;
+const fallbackNight = (show, contradicted, today, { isCandidate, fromWave }) => (isCandidate(show, today) && !fromWave(show) && contradicted.get(show.id)) || null;
 
 async function main() {
   if (process.env.OPENING_DATE_SETTLER_DISABLED === 'true') { console.log('OPENING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }

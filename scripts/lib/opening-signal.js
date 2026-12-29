@@ -608,10 +608,11 @@ function openingDateFixForOpenShow(show, items, isDateReached) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(stored) || !REVIEW_DERIVED_SOURCES.has(show.openingDateSource)) return null;
   const waveDay = pressWaveNight(run, CONTRADICT_MIN_OUTLETS);
   const date = pressNightFromReviewDay(show, waveDay);
-  if (!date || date === stored || !isDateReached(date) || !inBounds(date)) return null;
+  if (!date || date === stored || !isDateReached(waveDay) || !inBounds(date)) return null;
   const gap = Math.abs(Date.parse(date + 'T00:00:00Z') - Date.parse(stored + 'T00:00:00Z')) / 86400000;
   if (!(gap <= CONTRADICT_MAX_DAYS)) return null;
-  const storedOutlets = new Set(run.filter((i) => i.date === stored).map((i) => i.outlet)).size;
+  // In London the reviews backing the stored night are dated the morning after it: weekend papers must not outvote them.
+  const storedOutlets = new Set(run.filter((i) => i.date === stored || pressNightFromReviewDay(show, i.date) === stored).map((i) => i.outlet)).size;
   if (storedOutlets > 1) return null;
   return { date, kind: 'correct', reviewDay: waveDay, outlets: new Set(run.filter((i) => i.date === waveDay).map((i) => i.outlet)).size };
 }

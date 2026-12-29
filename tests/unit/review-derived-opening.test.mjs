@@ -10,7 +10,8 @@ const S = require('../../scripts/lib/opening-date-settlement');
 const { pressNightFromReviewDay, openingDateFixForOpenShow, openingDateCorrectionFromCluster, chooseOpeningDateBackfill, REVIEW_DERIVED_SOURCES } = require('../../scripts/lib/opening-signal');
 const { decideOpeningRefresh } = require('../../scripts/lib/ibdb-opening-refresh');
 const { MODE_INFERENCE_SOURCE } = require('../../scripts/lib/we-historical-dates');
-const { heldEvidence } = require('../../scripts/settle-opening-dates');
+const { heldEvidence, fallbackNight } = require('../../scripts/settle-opening-dates');
+const { inferPressNightFromReviews } = require('../../scripts/lib/infer-press-night-from-reviews');
 
 const on = (day) => (d) => d <= day;
 const wave = (day, outlets = ['a', 'b', 'c']) => outlets.map((outlet) => ({ date: day, outlet }));
@@ -51,6 +52,21 @@ test('no writer stores the review day itself for a London show', () => {
   assert.equal(openingDateFixForOpenShow({ ...base, status: 'open', openingDate: night, openingDateSource: 'review-derived-press-night' }, wave(day), on('2026-03-06')), null);
 });
 
+test('weekend papers do not outvote the morning-after reviews behind a stored London night', () => {
+  const show = { category: 'west-end', status: 'open', previewsStartDate: '2026-09-20', openingDate: '2026-10-06', openingDateSource: 'review-derived-press-night' };
+  const items = [...wave('2026-10-07', ['a', 'b', 'c', 'd']), ...wave('2026-10-11', ['e', 'f', 'g', 'h', 'i'])];
+  assert.equal(openingDateFixForOpenShow(show, items, on('2026-10-12')), null);
+  assert.equal(openingDateFixForOpenShow({ ...show, openingDate: '2026-10-01' }, wave('2026-10-08'), on('2026-10-07')), null, 'a wave dated tomorrow moves nothing');
+});
+
+test('reverse inference counts outlets inside the wave it validated, not copies or the days after', () => {
+  const show = { id: 'r', title: 'R', slug: 'r', category: 'west-end', openingDate: '2025-11-28', previewsStartDate: '2025-11-28', openingDateSource: 'todaytix' };
+  const reviews = [['2025-11-11', 'a'], ['2025-11-12', 'b'], ['2025-11-12', 'c'], ['2025-11-12', 'd'], ['2025-11-13', 'e'], ['2025-11-13', 'e'], ['2025-11-13', 'e'], ['2025-11-13', 'e']]
+    .map(([publishDate, outlet]) => ({ showId: 'r', publishDate, outlet }));
+  const [fix] = inferPressNightFromReviews({ candidateShows: [show], reviews, now: Date.parse('2026-01-01') });
+  assert.equal(fix.changes.find((c) => c.field === 'openingDate').new, '2025-11-11');
+});
+
 test('with no stated night the settler moves a London review day to the night before, once', () => {
   const show = { id: 'x-west-end-2026', title: 'X', category: 'west-end', previewsStartDate: '2026-02-20', openingDate: '2026-03-05', openingDateSource: 'inferred-from-reviews' };
   const run = wave('2026-03-05');
@@ -58,6 +74,9 @@ test('with no stated night the settler moves a London review day to the night be
   assert.equal(S.nightBeforeWave({ ...show, openingDate: '2026-03-03' }, run), '2026-03-04', 'the first straggler day gives way to the wave');
   assert.equal(S.nightBeforeWave({ ...show, openingDate: '2026-03-04' }, run), null);
   assert.equal(S.nightBeforeWave({ ...show, openingDate: '2026-02-01' }, run), null, 'a far wave may be another run');
+  const late = [...wave('2026-03-05', ['a', 'b']), ...wave('2026-03-11')];
+  assert.equal(S.nightBeforeWave(show, late), null, 'never a night days after reviews already out');
+  assert.equal(fallbackNight(show, new Map([[show.id, '2026-02-25']]), '2026-12-29', S), null, 'two early write-ups do not outweigh a wave');
   assert.equal(S.nightBeforeWave(show, wave('2026-03-05', ['a'])), null, 'one outlet is no wave');
   assert.equal(S.nightBeforeWave({ ...show, category: 'off-broadway' }, run), null);
   assert.equal(S.nightBeforeWave({ ...show, openingDateSource: 'theatremonkey' }, run), null);
