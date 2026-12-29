@@ -124,8 +124,8 @@ export default function ShowtimesCard({ schedule, currentMonday, showStatus, tic
   const hasTicketLink = !!primaryLink;
   const isTodayTixPrimary = primaryLink?.platform === 'TodayTix' && !!todaytixShowtimes;
 
-  // Schedule data source: Broadway uses bwayrush, WE/OB uses TodayTix
-  const isBwayrushSchedule = !market || market === 'broadway';
+  // Schedule data source: Broadway uses bwayrush, WE/OB (and a Broadway show bwayrush lacks) uses TodayTix
+  const isBwayrushSchedule = (!market || market === 'broadway') && !schedule.fromSeller;
 
   /** Build a deep-link URL for a specific time slot, or fall back to the generic ticket page */
   function getTicketUrl(dayIndex: number, slot: 'm' | 'e'): string | undefined {

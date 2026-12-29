@@ -7,6 +7,7 @@
  *   public/data/browse/index.json + browse/<slug>.json (native Collections:
  *     /browse/<slug>, /best/<category> as best-<category>, ranked /guides/<slug> as guide-<slug>)
  *   public/data/whats-playing/index.json (native What's playing screen, BRO-9637)
+ *   public/data/trip/index.json + trip/<city>.json (trip planner, web and app, BRO-10206)
  *   public/data/gold/index.json + gold/<type>.json (native Gold Lists, every season)
  *
  * The rows come from the same TS functions the web pages call
@@ -233,6 +234,32 @@ function buildWhatsPlayingFeed({ generatedAt = new Date().toISOString() } = {}) 
 }
 
 /**
+ * Shortens a trip file until it fits the app's download budget, a week at a time from the far
+ * end. The days it loses read as "times not posted yet"; without it, a busy season would push the
+ * file over the budget and stop the build (London was at 95% of it the day this was written).
+ */
+function trimTripFile(file, maxGzip) {
+  const { addDays } = require('../src/lib/whats-playing.js');
+  let { index } = file;
+  const today = file.generatedAt.slice(0, 10);
+  while (sizes(JSON.stringify({ ...file, index })).gzip > maxGzip && index.last > addDays(today, 60)) {
+    const last = addDays(index.last, -7);
+    index = { ...index, last, days: Object.fromEntries(Object.entries(index.days).filter(([day]) => day <= last)) };
+  }
+  return { ...file, index };
+}
+
+/** Trip planner (BRO-10206): one file per city, read by /my-shows/trip and the app's screen. */
+function buildTripFeed({ generatedAt = new Date().toISOString() } = {}) {
+  const { BUDGET_GZIP_BYTES } = require('./check-mobile-json-budget');
+  const { buildTripCityFile } = require('../src/lib/trip-data.ts');
+  const { TRIP_CITIES } = require('../src/lib/trip-plan.ts');
+  const files = new Map(TRIP_CITIES.map(({ value }) => [value, trimTripFile(buildTripCityFile(value, generatedAt), BUDGET_GZIP_BYTES - 1024)]));
+  const cities = TRIP_CITIES.map(({ value, label }) => ({ slug: value, label, shows: files.get(value).shows.length }));
+  return { index: { v: 1, generatedAt, path: '/my-shows/trip', cities }, files };
+}
+
+/**
  * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
  * Writes a staging directory first and swaps it in only when every file is written, so a
  * failure part way never leaves an index that lists files which are missing.
@@ -289,7 +316,7 @@ function main() {
         console.log(`[mobile-collections] ${name}: ${counts}; ${raw} B raw, ${gzip} B gzip -9`);
       }
     }),
-    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed], ['critics-index', buildCriticsIndexFeed], ['cast-changes', buildCastChangesFeed], ['whats-playing', buildWhatsPlayingFeed]].map(([dir, build]) => runGroup(dir, () => {
+    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed], ['critics-index', buildCriticsIndexFeed], ['cast-changes', buildCastChangesFeed], ['whats-playing', buildWhatsPlayingFeed], ['trip', buildTripFeed]].map(([dir, build]) => runGroup(dir, () => {
       const r = writeFeedDir(path.join(OUT_DIR, dir), build());
       console.log(`[mobile-collections] ${dir}/: index + ${r.count} files; index ${r.index.raw} B raw, ${r.index.gzip} B gzip; `
         + `largest ${r.largest.name} ${r.largest.raw} B raw, ${r.largest.gzip} B gzip -9`);
@@ -298,7 +325,7 @@ function main() {
   if (ok.includes(false)) process.exit(1);
 }
 
-module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, buildCriticsIndexFeed, buildCastChangesFeed, buildWhatsPlayingFeed, writeFeedDir, sizes };
+module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, buildCriticsIndexFeed, buildCastChangesFeed, buildWhatsPlayingFeed, buildTripFeed, trimTripFile, writeFeedDir, sizes };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {

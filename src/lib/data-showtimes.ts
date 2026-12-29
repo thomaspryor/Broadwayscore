@@ -11,6 +11,8 @@ interface ScheduleFile {
   source: string;
   currentMonday: string;
   shows: Record<string, ShowSchedule>;
+  /** Shows whose times came from a ticket seller, not the Broadway schedule source. */
+  supplements?: Record<string, unknown>;
 }
 
 const schedules = scheduleData as unknown as ScheduleFile;
@@ -20,7 +22,9 @@ const schedules = scheduleData as unknown as ScheduleFile;
  */
 export function getShowSchedule(showId: string): ShowSchedule | undefined {
   // hasOwn: ids like "constructor" or "__proto__" would otherwise return Object internals.
-  return Object.hasOwn(schedules.shows, showId) ? schedules.shows[showId] : undefined;
+  if (!Object.hasOwn(schedules.shows, showId)) return undefined;
+  const schedule = schedules.shows[showId];
+  return schedules.supplements && Object.hasOwn(schedules.supplements, showId) ? { ...schedule, fromSeller: true } : schedule;
 }
 
 /**
