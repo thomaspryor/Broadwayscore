@@ -44,9 +44,7 @@ function buildWrongProductionUserPrompt({ show, result, reviewData, revivals }) 
   }).join('\n');
 
   const text = reviewData.fullText
-    || reviewData.bwwExcerpt
-    || reviewData.dtliExcerpt
-    || reviewData.showScoreExcerpt
+    || require('./excerpt-fields').getLongestExcerpt(reviewData)
     || reviewData.pullQuote
     || '';
 
