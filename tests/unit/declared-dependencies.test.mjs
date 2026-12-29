@@ -2,7 +2,7 @@
 // BRO-6398: js-yaml was required by 37 files but only present through transitive
 // hoisting, so an npm override that changed the tree broke every one of them with
 // MODULE_NOT_FOUND. Declared-vs-hoisted is invisible to `npm ci` and to
-// scripts/audit-missing-deps.js (which only checks workflow-invoked eager requires).
+// scripts/lib/missing-deps.js (which only checks workflow-invoked eager requires).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -25,6 +25,19 @@ const ALLOWLIST = {
   googleapis: 'workflows `npm install` it at run time before the scripts that need it run',
   puppeteer: 'legacy scripts/scrape-show-score.js; fetchPage() is the supported path and the script is run by hand only',
 };
+
+// BRO-10276: the restore workflow installs a verified tarball into a
+// networkless engine. The website never installs or loads it. Unlike a
+// package-wide allowance, this declaration cannot cover another consumer.
+const ENGINE = 'scripts/lib/offline-restore-db.js';
+const ENGINE_PACKAGE = '@electric-sql/pglite';
+const ENGINE_IMPORTS = [
+  ENGINE_PACKAGE,
+  '@electric-sql/pglite/contrib/pgcrypto',
+  '@electric-sql/pglite/contrib/uuid_ossp',
+];
+const engineSeen = [];
+const suppliedByDrill = (file, spec) => file === ENGINE && ENGINE_IMPORTS.includes(spec);
 
 // Specifiers that resolve without an npm package of that name.
 const IGNORED_PREFIXES = ['@/', '~/'];
@@ -73,7 +86,8 @@ function scan() {
   const used = new Map(); // package -> first file
   for (const d of SCAN_DIRS) {
     for (const file of walk(join(ROOT, d))) {
-      if (FIXTURE_FILES.has(relative(ROOT, file))) continue;
+      const rel = relative(ROOT, file);
+      if (FIXTURE_FILES.has(rel)) continue;
       const src = readFileSync(file, 'utf8')
         .split('\n')
         .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
@@ -82,8 +96,12 @@ function scan() {
         re.lastIndex = 0;
         let m;
         while ((m = re.exec(src))) {
-          const name = packageName(m[1]);
-          if (name && !used.has(name)) used.set(name, relative(ROOT, file));
+          if (suppliedByDrill(rel, m[1])) {
+            engineSeen.push(m[1]);
+          } else {
+            const name = packageName(m[1]);
+            if (name && !used.has(name)) used.set(name, rel);
+          }
         }
       }
     }
@@ -109,6 +127,19 @@ test('every imported package is declared in package.json', () => {
     .filter(([name]) => !declared.has(name) && !(name in ALLOWLIST))
     .map(([name, file]) => `${name} (first seen in ${file})`);
   assert.deepEqual(missing, [], `undeclared imports (hoisted transitively, will break when the tree changes):\n  ${missing.join('\n  ')}\nAdd to package.json or to ALLOWLIST with a reason.`);
+});
+
+test('only the offline engine can rely on these workflow-supplied imports', () => {
+  assert.deepEqual([...engineSeen].sort(), [...ENGINE_IMPORTS].sort(), 'expected each isolated import exactly once');
+  assert.ok(!used.has(ENGINE_PACKAGE), 'unexpected database import in ' + used.get(ENGINE_PACKAGE));
+  assert.ok(!declared.has(ENGINE_PACKAGE) && !(ENGINE_PACKAGE in ALLOWLIST));
+  assert.equal(suppliedByDrill('src/app/page.tsx', ENGINE_PACKAGE), false);
+  assert.equal(suppliedByDrill(ENGINE, ENGINE_PACKAGE + '/package.json'), false);
+  const workflow = readFileSync(join(ROOT, '.github/workflows/backup-restore-drill.yml'), 'utf8');
+  const step = workflow.split(/^      - /m).find(part => part.startsWith('name: Prepare isolated database'));
+  assert.ok(step && step.includes('offline-restore-db'));
+  assert.ok(step.includes('https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.6.4.tgz -o "$E/module.tgz"'));
+  assert.match(step, /"[a-f0-9]{64}  \$E\/module\.tgz" \| sha256sum -c -\s+tar -xzf "\$E\/module\.tgz" --strip-components=1 -C "\$E\/node_modules\/@electric-sql\/pglite"/);
 });
 
 test('ALLOWLIST entries are still imported and still undeclared', () => {
