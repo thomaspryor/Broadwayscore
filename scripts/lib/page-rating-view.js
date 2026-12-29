@@ -47,6 +47,8 @@ function ratingToken($, el) {
   return `⟦${parts.join(' ')}⟧`;
 }
 
+const isStarIcon = (el) => /(?:^|\s)fa-star(?:\s|-half|$)/.test((el.attribs || {}).class || '');
+
 /** Ratings in the page's structured data, each with the thing it says it rates. */
 function structuredRatings(html) {
   const out = [];
@@ -113,7 +115,9 @@ function ratingView(html, title) {
     if (!tok) return;
     // A wrapper around one icon ("rating-star-container" > img "Star") would double the count.
     const kids = $(n).children();
-    if (kids.length === 1 && ratingToken($, kids[0]) && !/filled=|label=/.test(tok)) return;
+    // Two Font Awesome stars are two stars even when one sits inside the other (London Theatre Reviews leaves a tag
+    // unclosed, which read 9 of 55 ratings one star short).
+    if (kids.length === 1 && ratingToken($, kids[0]) && !/filled=|label=/.test(tok) && !(isStarIcon(n) && isStarIcon(kids[0]))) return;
     tokens++; $(n).before(` ${tok} `);
   });
   $('p,div,li,h1,h2,h3,h4,h5,br,tr').after('\n');

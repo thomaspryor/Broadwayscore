@@ -108,7 +108,7 @@ jobs:
     name: LLM enrichment of review-texts
     runs-on: ubuntu-latest
     # +20 below for the BRO-9893 scheduled all-pending drain (it runs after the open one)
-    timeout-minutes: ${{ inputs.held_out_backfill == 'true' && 240 || 170 }}  # +10 for the BRO-10085 junk-page settler step, +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step
+    timeout-minutes: ${{ inputs.held_out_backfill == 'true' && 252 || 182 }}  # +12 for the BRO-10182 page-rating step, +10 for the BRO-10085 junk-page settler step, +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step
 
     steps:
       - name: Checkout repository
@@ -334,6 +334,21 @@ jobs:
         run: node scripts/settle-unnamed-show-reviews.js --apply 2>&1 | tee -a /tmp/locked-skip.log
         continue-on-error: true
         timeout-minutes: 6
+
+      # BRO-10182: a review saved without a star whose own page prints one, at any outlet. Two models must read the same
+      # rating off the page (direct requests only); the two star steps below then re-anchor the score. An outlet that
+      # prints none is only sampled. Two voters on purpose: this pair was checked against 444 known ratings.
+      - name: Store ratings printed on review pages (cross-model vote)
+        id: settle-page-ratings
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AUDIT_OPENAI_MODEL: gpt-5.6-luna
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: node scripts/settle-page-ratings.js --apply --max-usd=0.5 --time-budget-min=8 2>&1 | grep '^\[page-ratings\]' | tee -a /tmp/locked-skip.log
+        continue-on-error: true
+        timeout-minutes: 12
 
       # Self-healing late-star re-anchor (no API — pure local flag pass).
       # Opening-night race: a WE/OWE review is LLM-scored UNANCHORED (llm-v6) before
@@ -580,6 +595,7 @@ jobs:
             settle-rating-disputes=${{ steps.settle-rating-disputes.outcome }}
             settle-review-submissions=${{ steps.settle-review-submissions.outcome }}
             settle-unnamed-show=${{ steps.settle-unnamed-show.outcome }}
+            settle-page-ratings=${{ steps.settle-page-ratings.outcome }}
         run: |
           crashed=""
           for kv in $OUTCOMES; do

@@ -49,6 +49,28 @@ function wantsRead(d, stat, now = Date.now(), version = null) {
 }
 
 /**
+ * Reading order: each outlet's first SAMPLE_PAGES come from across its years, the rest newest first. Four newest pages
+ * alone called Theatre's Leiter Side silent (it drew stars until 2019), and its 49 older ratings were never read.
+ * @param {object[]} files  sorted newest first
+ */
+function sampleFirst(files, outletOf) {
+  const byOutlet = new Map();
+  for (const f of files) {
+    const o = outletOf(f);
+    if (byOutlet.has(o)) byOutlet.get(o).push(f); else byOutlet.set(o, [f]);
+  }
+  const first = new Set();
+  for (const list of byOutlet.values()) {
+    for (let i = 0; i < SAMPLE_PAGES; i++) first.add(list[Math.round((i * (list.length - 1)) / (SAMPLE_PAGES - 1))]);
+  }
+  return [...files.filter((f) => first.has(f)), ...files.filter((f) => !first.has(f))];
+}
+
+/** A site that turned away this many pages in a row is refusing us: leave the rest of it for another run. */
+const REFUSALS = 8;
+const hostRefuses = (streak) => streak >= REFUSALS;
+
+/**
  * Readings kept as "unproven", to be judged again now that more of the outlet's pages are known.
  * @param {{d:object}[]} files  live reviews that still have no rating
  */
@@ -126,4 +148,4 @@ function storable(check, stat, registryScale) {
   return { value, normalized };
 }
 
-module.exports = { SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, waitingReads, shownScale, iconsOnly, outletScale, storable };
+module.exports = { SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };

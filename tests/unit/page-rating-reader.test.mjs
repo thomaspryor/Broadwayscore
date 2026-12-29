@@ -41,6 +41,14 @@ test('a rating box in a utility class called bg-body-secondary is kept (WhatsOnS
   assert.match(view, /star-grey\.png/);
 });
 
+test('a star icon drawn inside another star icon counts as its own (London Theatre Reviews, Darkling)', () => {
+  const S = '<i class="fa fa-star"> </i>';
+  const nested = `<h3>${S}${S}${S}<i class="fa fa-star">${S} </i></h3>`;
+  assert.match(ratingView(page({ after: nested }), 'Backstroke').view, /fa-star⟧\(×5\)/);
+  const half = `<h3>${S}<i class="fa fa-star"><i class="fa fa-star-half-o"> </i> </i></h3>`;
+  assert.match(ratingView(page({ after: half }), 'Backstroke').view, /fa-star⟧\(×2\) ⟦i class=fa-star-half-o⟧/);
+});
+
 test('runs are counted for the models', () => {
   assert.match(countRuns('Verdict: ★★★★½'), /\(4\.5 filled\)/);
   assert.match(countRuns('Our rating: *** '), /\(3 asterisks\)/);
@@ -102,6 +110,17 @@ test('an outlet that prints ratings is read in full; a silent one is only sample
   const seen = { ...file, pageRatingCheck: { result: 'none', url: file.url, at: '2026-12-01' } };
   assert.equal(P.wantsRead(seen, st({ read: 9, printed: 9 }), now), false);
   assert.equal(P.wantsRead({ ...seen, url: 'https://x.org/2' }, st({ read: 9, printed: 9 }), now), true, 'a corrected link is read again');
+});
+
+test('the first pages read span an outlet\'s years, and a refusing site is left alone', () => {
+  const files = Array.from({ length: 10 }, (_, i) => ({ o: 'leiter', n: i })).concat({ o: 'tiny', n: 0 });
+  const order = P.sampleFirst(files, (f) => f.o);
+  assert.deepEqual(order.slice(0, 5).map((f) => `${f.o}${f.n}`), ['leiter0', 'leiter3', 'leiter6', 'leiter9', 'tiny0']);
+  assert.equal(order.length, files.length);
+  assert.equal(new Set(order).size, files.length);
+  assert.deepEqual(P.sampleFirst([], (f) => f.o), []);
+  assert.equal(P.hostRefuses(P.REFUSALS - 1), false);
+  assert.equal(P.hostRefuses(P.REFUSALS), true);
 });
 
 test('a stored percentage is held to within 5 points, not to a star band', () => {

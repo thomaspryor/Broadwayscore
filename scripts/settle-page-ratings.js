@@ -131,7 +131,7 @@ async function main() {
   const when = (f) => toDateMs(f.d.publishDate) || 0;
   unrated.sort((a, b) => when(b) - when(a));
   const cutoff = recentDays ? Date.now() - recentDays * 864e5 : 0;
-  const queue = unrated.filter((f) => when(f) >= cutoff);
+  const queue = P.sampleFirst(unrated.filter((f) => when(f) >= cutoff), (f) => f.d.outletId);
 
   if (!(shard >= 1 && shard <= shards)) throw new Error(`--shard must be I/N, got ${arg('shard')}`);
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
@@ -180,12 +180,14 @@ async function main() {
 
   const planned = {}; // reads handed out this run, so sampling stops at SAMPLE_PAGES
   const busy = {};
+  const refusals = {}; // pages in a row a host would not give us
   let started = 0; // counts reads under way too, so --limit is never overshot by the other workers
   const host = (f) => { try { return new URL(f.d.url).hostname; } catch { return ''; } };
   const take = () => {
     if (started >= LIMIT || totalUsd() >= MAX_USD || budget.exceeded()) return null;
     for (let i = 0; i < queue.length; i++) {
       const f = queue[i];
+      if (P.hostRefuses(refusals[host(f)] || 0)) { queue.splice(i, 1); i--; continue; } // not marked as read: due again next run
       if ((busy[host(f)] || 0) >= PER_HOST) continue;
       const st = stats[f.d.outletId];
       const pending = planned[f.d.outletId] || 0;
@@ -215,6 +217,8 @@ async function main() {
       planned[o] = (planned[o] || 0) + 1;
       const check = detach(await readPage(f, shows.get(f.showId), voters));
       busy[h]--;
+      refusals[h] = check.result === 'nopage' ? (refusals[h] || 0) + 1 : 0;
+      if (check.result === 'nopage' && refusals[h] === P.REFUSALS) console.log(`[page-ratings] ${h} is refusing us; its other pages wait for another run`);
       planned[o]--;
       const s = P.outletStats([{ outletId: o, pageRatingCheck: check }])[o];
       stats[o].read += s.read; stats[o].printed += s.printed; stats[o].lastRead = Math.max(stats[o].lastRead, s.lastRead);
