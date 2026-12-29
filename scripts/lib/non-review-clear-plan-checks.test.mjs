@@ -28,7 +28,7 @@ function run(record, edits, { planFile = 'a.json', diskFile = 'a.json' } = {}) {
     const actions = edits.map(([field, oldValue, newValue]) => ({ type: 'review-field-edit', file: `fixture-show-2026/${planFile}`, field, oldValue, newValue }));
     fs.writeFileSync(plan, JSON.stringify({ issueNumber: 'bro-test', status: 'pending', plan: { actions } }));
     const logs = [];
-    const { failed } = preflight([plan], { reviewTextsDir: rt, log: (m) => logs.push(m) });
+    const { failed } = preflight([plan], { reviewTextsDir: rt, coreDataDir: root, log: (m) => logs.push(m) });
     return { failed, logs: logs.join('\n') };
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
