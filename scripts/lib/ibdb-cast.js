@@ -139,6 +139,19 @@ function parseCastSection(sectionEl) {
  * @param {string} url - IBDB production URL
  * @returns {Promise<{openingNightCast: Array, currentCast: Array|null, ibdbUrl: string}>}
  */
+/**
+ * PURE. The production title an IBDB page prints. IBDB dropped h1.iblock for h3.title-label by Dec 2026, and every show
+ * found by search then lost its cast unseen (BRO-10182), so the <title> ("Carmen Jones – Broadway Musical – Original |
+ * IBDB") is the last resort.
+ */
+function ibdbPageTitle(doc) {
+  const el = doc.querySelector('h1.iblock, h3.title-label');
+  const printed = el ? el.textContent.trim() : '';
+  if (printed) return printed;
+  const m = /^\s*(.+?)\s+[\u2013\u2014-]\s+Broadway\b/.exec(doc.title || '');
+  return m ? m[1].trim() : null;
+}
+
 async function extractCastFromIBDBPage(url) {
   console.log(`  📄 Fetching IBDB cast: ${url}`);
 
@@ -193,8 +206,7 @@ async function extractCastFromIBDBPage(url) {
   }
 
   // Extract production title for validation
-  const titleEl = doc.querySelector('h1.iblock');
-  result.pageTitle = titleEl ? titleEl.textContent.trim() : null;
+  result.pageTitle = ibdbPageTitle(doc);
   // An original-run <title> has no "N Revival|Original" year, so fall back to the page's own
   // "Opening Date" (same label ibdb-dates.js trusts). Without it a 1928 play of the same title
   // recorded productionYear:null and the year guard waved it through (wanted-2022).
@@ -437,8 +449,9 @@ async function lookupIBDBCast(title, options = {}) {
     const usingStoredUrl = !!options.ibdbUrl;
     if (!castData.pageTitle) {
       if (!usingStoredUrl) {
-        console.log(`  ⚠️  Could not extract IBDB page title — rejecting to prevent mismatch`);
-        return { ...notFound, ibdbUrl: bestMatch.url, titleMismatch: true };
+        // The page has a cast, so this is our parser missing the title: retry later, never stamp the show as castless.
+        console.log(`::error::IBDB page ${bestMatch.url} has a cast but no readable title (page layout changed?); cast not used`);
+        return { ...notFound, ibdbUrl: bestMatch.url, fetchFailed: true };
       }
       console.log(`  ℹ️  Could not extract page title — skipping title check (pre-known URL)`);
     }
@@ -511,5 +524,6 @@ module.exports = {
   parseCastSection,
   extractCastFromIBDBPage,
   lookupIBDBCast,
+  ibdbPageTitle,
   RATE_LIMIT_MS
 };
