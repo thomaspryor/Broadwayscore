@@ -665,20 +665,6 @@
     "queuedAt": "2026-12-28T21:02:12.680Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-28.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-28T21:23:33.645Z"
-  },
-  {
     "conditionKey": "test-yml:data-validation-red:run-data-validation",
     "title": "Data audit failing: Run data validation — already tracked at BRO-9295",
     "description": "This condition already has an open tracker (BRO-9295); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Run data validation\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
@@ -1362,5 +1348,33 @@
       }
     ],
     "queuedAt": "2026-12-29T05:02:55.036Z"
+  },
+  {
+    "conditionKey": "corpus-drift:award-category-coverage",
+    "title": "Corpus drift: award category we do not collect or score, or an award article that could not be read",
+    "description": "check-corpus-drift.js audit \"award-category-coverage\" (node scripts/audit-award-category-coverage.js) has been drifting. Latest output:\n\nDrama Desk: 49 categories listed\nDrama League: 2 categories listed\nOlivier: 43 categories listed\nTony: 35 categories listed\n86 source pages looked up\n1 award category problem(s):\n  awards.json was not made by the current rules: run update-precursor-awards.yml",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T05:02:53.743Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-29.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T05:02:53.756Z"
   }
 ]
