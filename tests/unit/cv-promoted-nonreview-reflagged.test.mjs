@@ -4,10 +4,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
-const { selectCvPromotedNonReview, isCvPromotedNonReviewCandidate, isUnansweredVerdict, reverifyExitCode, alreadyReverified } = require('../../scripts/lib/cv-promoted-nonreview-selector.js');
+const { selectCvPromotedNonReview, isCvPromotedNonReviewCandidate, isUnansweredVerdict, reverifyExitCode, alreadyReverified, lastModelVerdict, previousVerificationOf, splitNulledFindings } = require('../../scripts/lib/cv-promoted-nonreview-selector.js');
 const { contentHash, callWithFallback } = require('../../scripts/lib/content-verifier.js');
 const { isStuckCvPromotedNonReview } = require('../../scripts/lib/unadjudicated-cv-flags.js');
 
@@ -74,11 +75,40 @@ test('a recheck leaves out the vendor that gave the verdict, and a cut-off reply
   assert.equal((await callWithFallback('p', { chain, avoidFamilyOf: 'heuristic' })).provider, 'gemini', 'no vendor to avoid');
 });
 
-test('both sweeps ask another vendor, and neither stores a verdict no model gave', () => {
+test('a keyword verdict does not hide which model gave the label', () => {
+  const haiku = { verifiedBy: 'llm:claude-haiku', reasoning: 'r' };
+  const cv = { verifiedBy: 'heuristic', previousVerification: haiku };
+  assert.equal(lastModelVerdict(cv), haiku);
+  assert.equal(previousVerificationOf(cv).verifiedBy, 'llm:claude-haiku');
+  assert.equal(lastModelVerdict({ verifiedBy: 'llm:gemini', previousVerification: haiku }).verifiedBy, 'llm:gemini');
+  assert.equal(lastModelVerdict({ verifiedBy: 'heuristic' }).verifiedBy, 'heuristic');
+  assert.equal(previousVerificationOf(undefined), null);
+});
+
+test('a quarantined review stays queued until a second vendor has judged it', (t) => {
+  const dir = makeTmpDir(t, 'bro10200-nulled-');
+  fs.mkdirSync(path.join(dir, 'show-2024'));
+  const put = (file, cv, extra = {}) => fs.writeFileSync(path.join(dir, 'show-2024', file), JSON.stringify({ ...base, fullText: null, wrongFullText: 'x'.repeat(300),
+    contentVerificationPromoted: 'rebuild', nulledTextReverifiedAt: '2026-10-10', contentVerification: cv, ...extra }));
+  const haiku = { verifiedBy: 'llm:claude-haiku', contentHash: 'a' };
+  put('never--rechecked.json', haiku, { nulledTextReverifiedAt: undefined });
+  put('same--vendor.json', { ...haiku, previousVerification: haiku });
+  put('keyword--verdict.json', { verifiedBy: 'heuristic' });
+  put('two--vendors.json', { verifiedBy: 'llm:gemini', contentHash: 'a', previousVerification: haiku });
+  put('human--hold.json', haiku, { wrongProductionManualClear: true });
+  const out = execFileSync(process.execPath, ['-e', "console.log(JSON.stringify(require('./scripts/audit-stale-cv-hash.js').audit().nulledFindings))"],
+    { cwd: new URL('../../', import.meta.url), env: { ...process.env, REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
+  const { recoverable, alreadyDone } = splitNulledFindings(JSON.parse(out.trim().split('\n').pop()));
+  assert.deepEqual(recoverable.map((f) => f.file).sort(), ['keyword--verdict.json', 'never--rechecked.json', 'same--vendor.json']);
+  assert.equal(alreadyDone, 2);
+});
+
+test('both sweeps ask another vendor, never store a verdict no model gave, and fail when none answers', () => {
+  const src = (f) => fs.readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8');
+  assert.match(src('reverify-stale-cv-promoted.js'), /avoidFamilyOf: args\.includes\('--cv-promoted-nonreview'\) \? lastModelVerdict\(data\.contentVerification\)\?\.verifiedBy : null/);
+  assert.match(src('reverify-nulled-cv-promoted.js'), /avoidFamilyOf: lastModelVerdict\(data\.contentVerification\)\?\.verifiedBy/);
   for (const f of ['reverify-stale-cv-promoted.js', 'reverify-nulled-cv-promoted.js']) {
-    const src = fs.readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8');
-    assert.match(src, /avoidFamilyOf: [^\n]*data\.contentVerification\?\.verifiedBy/, f);
-    assert.match(src, /if \(isUnansweredVerdict\(result\)\) \{/, f);
+    for (const re of [/if \(isUnansweredVerdict\(result\)\) \{/, /stats\.tried\+\+/, /if \(reverifyExitCode\(stats\)\) \{/, /previousVerification: previousVerificationOf\(/]) assert.match(src(f), re, f);
   }
 });
 

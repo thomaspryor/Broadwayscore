@@ -48,7 +48,7 @@ const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
 const { applyClearVote, createClearVoter } = require('./lib/nonreview-clear-vote');
-const { isUnansweredVerdict } = require('./lib/cv-promoted-nonreview-selector');
+const { isUnansweredVerdict, reverifyExitCode, isHumanProtected, lastModelVerdict, previousVerificationOf, splitNulledFindings } = require('./lib/cv-promoted-nonreview-selector');
 
 const USAGE = `reverify-nulled-cv-promoted.js — re-verify reviews excluded by a CV-promoted
 flag (wrongShow / wrongProduction / isNonReview) whose fullText was nulled entirely
@@ -76,19 +76,6 @@ function marketFor(showId, show) {
   if (showId.includes('west-end')) return 'west-end';
   if (showId.includes('off-broadway')) return 'off-broadway';
   return 'broadway';
-}
-
-// Same gates reverify-stale-cv-promoted.js uses: never re-touch a file a human
-// already adjudicated or that's mid-recovery.
-function isProtected(d) {
-  return Boolean(
-    d.wrongProductionManualClear === true ||
-    d.wrongProductionOverride === true ||
-    d.wrongShowOverride === true ||
-    d.humanReviewedWrongProduction === false ||
-    d._locked === true ||
-    d.manualContentTier === 'complete'
-  );
 }
 
 // Quarantine bookkeeping fields the four collect-review-texts.js null branches
@@ -141,16 +128,14 @@ async function main() {
 
   const { nulledFindings } = audit();
   // BRO-10200: done only once two vendors' models have judged the text; the first pass mostly asked the labeller again.
-  const done = (f) => Boolean(f.nulledTextReverifiedAt && f.secondModelLooked);
-  const recoverable = nulledFindings.filter(f => f.hasWrongFullText && !done(f));
-  const alreadyDone = nulledFindings.filter(f => f.hasWrongFullText && done(f)).length;
+  const { recoverable, alreadyDone } = splitNulledFindings(nulledFindings);
   const lost = nulledFindings.filter(f => !f.hasWrongFullText).length;
   const todo = recoverable.slice(0, Number.isFinite(limit) ? limit : recoverable.length);
 
   console.log(`${nulledFindings.length} nulled-fullText findings: ${recoverable.length + alreadyDone} recoverable (${alreadyDone} already reverified), ${lost} with no wrongFullText (skipped, not touched by this script)`);
   console.log(`Processing ${todo.length}${dryRun ? ' (DRY RUN)' : ''}\n`);
 
-  const stats = { cleared: 0, confirmedStillExcluded: 0, protected: 0, skippedNoText: 0, unanswered: 0, errors: 0 };
+  const stats = { cleared: 0, confirmedStillExcluded: 0, protected: 0, skippedNoText: 0, tried: 0, unanswered: 0, errors: 0 };
 
   const confirmClear = createClearVoter();
 
@@ -165,7 +150,7 @@ async function main() {
       continue;
     }
 
-    if (isProtected(data)) {
+    if (isHumanProtected(data)) {
       console.log(`  [PROTECTED] ${f.showId}/${f.file} — skipping`);
       stats.protected++;
       continue;
@@ -183,6 +168,7 @@ async function main() {
     console.log(`Verifying: ${f.showId}/${f.file}`);
     console.log(`  flags: wrongShow=${f.wrongShow} wrongProduction=${f.wrongProduction} isNonReview=${f.isNonReview} | old cvArticleType=${f.cvArticleType} wrongFullTextLen=${data.wrongFullText.length}`);
 
+    stats.tried++;
     try {
       const result = await verifyContent({
         scrapedText: data.wrongFullText, // verify the quarantined text — restoring it IS the candidate change
@@ -198,7 +184,7 @@ async function main() {
         publishDate: verificationPublishDate({ storedDate: data.publishDate, textFetchedAt: data.textFetchedAt, show, today: new Date().toISOString().slice(0, 10) }),
         url: data.url || null,
         show,
-        avoidFamilyOf: data.contentVerification?.verifiedBy, // BRO-10200: ask another vendor's model
+        avoidFamilyOf: lastModelVerdict(data.contentVerification)?.verifiedBy, // BRO-10200: ask another vendor's model
       });
 
       if (isUnansweredVerdict(result)) {
@@ -261,12 +247,7 @@ async function main() {
           reverifiedFrom: 'wrongFullText',
           // A refused clean verdict must not overrule the label in the rebuild (as in the stale sweep).
           ...(safety.refusals.length ? { clearRefusal: { guardVersion: CLEAR_GUARD_VERSION, codes: safety.refusals.map((r) => r.code), at: new Date().toISOString() } } : {}),
-          previousVerification: data.contentVerification ? {
-            issues: data.contentVerification.issues,
-            reasoning: data.contentVerification.reasoning,
-            verifiedBy: data.contentVerification.verifiedBy,
-            verifiedAt: data.contentVerification.verifiedAt,
-          } : null,
+          previousVerification: previousVerificationOf(data.contentVerification),
         };
 
         if (fullyClean) {
@@ -349,6 +330,10 @@ async function main() {
 
   console.log('=== SUMMARY ===');
   console.log(JSON.stringify(stats, null, 2));
+  if (reverifyExitCode(stats)) {
+    console.error('No model answered any row: nothing was rechecked');
+    process.exitCode = 1;
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

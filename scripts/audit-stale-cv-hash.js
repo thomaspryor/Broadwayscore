@@ -43,7 +43,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 // changes (e.g. the 2500-char window), a local copy would silently audit a
 // different population while claiming parity with rebuild's guard.
 const { contentHash } = require('./lib/content-verifier');
-const { secondModelLooked } = require('./lib/cv-promoted-nonreview-selector');
+const { secondModelLooked, isHumanProtected } = require('./lib/cv-promoted-nonreview-selector');
 
 const REVIEW_TEXTS_DIR = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
 
@@ -145,6 +145,7 @@ function audit() {
             cvVerifiedAt: cv.verifiedAt || null,
             nulledTextReverifiedAt: d.nulledTextReverifiedAt || null,
             secondModelLooked: secondModelLooked(cv),
+            humanProtected: isHumanProtected(d),
           });
         }
         continue;

@@ -44,7 +44,7 @@ const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
 const { applyClearVote, createClearVoter } = require('./lib/nonreview-clear-vote');
-const { selectCvPromotedNonReview, planClear, isUnansweredVerdict, reverifyExitCode } = require('./lib/cv-promoted-nonreview-selector');
+const { selectCvPromotedNonReview, planClear, isUnansweredVerdict, reverifyExitCode, lastModelVerdict, previousVerificationOf } = require('./lib/cv-promoted-nonreview-selector');
 const { parseFileSpecs, fileModeHoldReason } = require('./lib/reverify-file-mode');
 const { selectUrlPlaceUnjudged, loadAcks, urlPlaceMayStoreExclusion, buildUrlPlaceHeld, shouldStampUrlPlaceHeld } = require('./lib/url-place-included');
 
@@ -205,7 +205,7 @@ async function main() {
         url: data.url || null,
         show,
         // BRO-10200: same text, so the model that gave the label would only repeat it. Ask another vendor's.
-        avoidFamilyOf: args.includes('--cv-promoted-nonreview') ? data.contentVerification?.verifiedBy : null,
+        avoidFamilyOf: args.includes('--cv-promoted-nonreview') ? lastModelVerdict(data.contentVerification)?.verifiedBy : null,
       });
 
       console.log(`  New: isValid=${result.isValid} wrongArticle=${result.wrongArticle} articleType=${result.articleType}/${result.articleTypeConfidence} wrongProduction=${result.wrongProduction} isFilmTv=${result.isFilmTv} confidence=${result.confidence}`);
@@ -286,12 +286,7 @@ async function main() {
           // BRO-6745: a refused clean verdict must not overrule the label in the rebuild
           // (isNonReviewDemotedByFreshCV) nor be re-paid every week (the selector).
           ...(safety.safe ? {} : { clearRefusal: { guardVersion: CLEAR_GUARD_VERSION, codes: safety.refusals.map(r => r.code), at: new Date().toISOString() } }),
-          previousVerification: data.contentVerification ? {
-            issues: data.contentVerification.issues,
-            reasoning: data.contentVerification.reasoning,
-            verifiedBy: data.contentVerification.verifiedBy,
-            verifiedAt: data.contentVerification.verifiedAt,
-          } : null,
+          previousVerification: previousVerificationOf(data.contentVerification),
         };
         // clearWrongProductionFlags deletes wrongShowReason/wrongProductionReason
         // outright — preserve them here first so a later audit of a clear that

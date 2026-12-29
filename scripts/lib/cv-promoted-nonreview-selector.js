@@ -182,6 +182,26 @@ function secondModelLooked(cv) {
   return Boolean(now && before && now !== before);
 }
 
+// The verdict a recheck must not simply repeat. A keyword verdict stands in for a model that
+// never answered, so the model verdict before it is the one that counts.
+function lastModelVerdict(cv) {
+  const { familyOf } = require('./content-verifier');
+  const prev = cv?.previousVerification;
+  return cv && !familyOf(cv.verifiedBy) && familyOf(prev?.verifiedBy) ? prev : cv || null;
+}
+
+function previousVerificationOf(cv) {
+  const last = lastModelVerdict(cv);
+  return last && { issues: last.issues, reasoning: last.reasoning, verifiedBy: last.verifiedBy, verifiedAt: last.verifiedAt };
+}
+
+/** Quarantined bodies (audit-stale-cv-hash.js nulledFindings) still owed a second vendor's look. */
+function splitNulledFindings(findings) {
+  const withText = findings.filter((f) => f.hasWrongFullText);
+  const owed = (f) => !f.humanProtected && !(f.nulledTextReverifiedAt && f.secondModelLooked);
+  return { recoverable: withText.filter(owed), alreadyDone: withText.length - withText.filter(owed).length };
+}
+
 function storedVerdictCleanButHeld(d) {
   const cv = d?.contentVerification;
   if (!cv || d.isNonReview !== true) return false;
@@ -199,6 +219,10 @@ function storedVerdictCleanButHeld(d) {
 
 module.exports = {
   secondModelLooked,
+  lastModelVerdict,
+  previousVerificationOf,
+  splitNulledFindings,
+  isHumanProtected,
   isUnexplainedNonReview,
   isUnansweredVerdict,
   reverifyExitCode,
