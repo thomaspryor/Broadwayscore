@@ -43,9 +43,9 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-28T18:24:20.001Z",
+    "at": "2026-12-29T16:13:47.304Z",
     "gateOk": true,
-    "open": 15,
+    "open": 19,
     "splitFinal": 0,
     "rechecksLeft": 0
   },
@@ -383,5 +383,35 @@
     "outcome": "decided",
     "answer": "the-ferryman-west-end-2017",
     "via": "model vote"
+  },
+  "regional:dirty-dancing-uk-tour-regional-2026:dirty-dancing-2027": {
+    "at": "2026-12-29T16:13:23.629Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "dirty-dancing-uk-tour-regional-2026>dirty-dancing-2027"
+    ]
+  },
+  "regional:the-sound-of-music-curve-leicester-regional-2025:the-sound-of-music-2027": {
+    "at": "2026-12-29T16:13:23.629Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "the-sound-of-music-curve-leicester-regional-2025>the-sound-of-music-2027"
+    ]
+  },
+  "regional:beetlejuice-regional-2018:beetlejuice-2022,beetlejuice-2025": {
+    "at": "2026-12-29T16:13:34.611Z",
+    "outcome": "split"
+  },
+  "regional:ragtime-signature-theatre-regional-2023:ragtime-2025": {
+    "at": "2026-12-29T16:13:37.417Z",
+    "outcome": "split"
+  },
+  "regional:john-proctor-is-the-villain-regional-2024:john-proctor-is-the-villain-2025": {
+    "at": "2026-12-29T16:13:46.129Z",
+    "outcome": "split"
   }
 }
