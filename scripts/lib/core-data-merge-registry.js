@@ -73,6 +73,7 @@ const { mergeShowScheduleHistory } = require('./merge-show-schedule-history');
 const { mergeReviewsJson } = require('./merge-reviews-json');
 const { mergeExpressRetryQueue } = require('./merge-express-retry-queue');
 const { mergeExpressCompleted } = require('./merge-express-completed');
+const { keyedMapMergers } = require('./merge-keyed-maps');
 const { mergeObVenueCandidates } = require('./merge-ob-venue-candidates');
 const { mergeAlertLedger } = require('./merge-alert-ledger');
 const { mergeAlertDigestQueue } = require('./merge-alert-digest-queue');
@@ -91,6 +92,8 @@ const { mergeNewsletterState } = require('./merge-newsletter-state');
 const { mergeTriageItem } = require('./merge-triage-item');
 const { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger, mergeNytCriticsPicks } = require('./merge-newest-stamp');
 const { registryPathMatches } = require('./registry-path-match');
+
+const showScoreUrlMergers = keyedMapMergers(['shows', '_discoveryAttempts', '_productionMismatch', '_productionMismatchAt']);
 
 const CORE_DATA_MERGE_REGISTRY = [
   // ── public-repo surface (push-with-retry.sh) ──────────────────────────────
@@ -269,14 +272,32 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'show-score-urls.json',
     surface: 'public-repo',
     status: 'active',
-    merge: mergeExpressCompleted,
+    merge: showScoreUrlMergers.merge,
     format: 'json',
     newline: true,
     alwaysReconcile: true,
     optInReconcile: false,
-    localReconcile: { mode: 'additions-only', under: 'shows' },
+    localReconcile: showScoreUrlMergers.reconcile,
     apiFallbackMerge: true,
   },
+  // BRO-10202 cousin audit: accumulating maps with independent bot writers.
+  // image-sources: fetch-all-image-formats and fetch-tour-schedules;
+  // playbill-urls: fetch-all-image-formats and the shows-json-writer group;
+  // commercial progress: batch-commercial-research and commercial-weekly.
+  // Their shared push helper must reconcile even after a clean -X theirs.
+  ...[
+    ['image-sources.json', null],
+    ['playbill-urls.json', 'shows'],
+    ['commercial-batch-progress.json', 'shows'],
+  ].map(([file, under]) => {
+    const mergers = keyedMapMergers([under]);
+    return {
+      file, surface: 'public-repo', status: 'active',
+      merge: mergers.merge, localReconcile: mergers.reconcile,
+      format: 'json', newline: true, alwaysReconcile: true,
+      optInReconcile: false, apiFallbackMerge: true,
+    };
+  }),
   {
     file: 'audit/opening-night-express-completed.json',
     surface: 'public-repo',

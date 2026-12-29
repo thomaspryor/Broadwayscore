@@ -187,6 +187,7 @@ test('alwaysReconcile selects exactly the files push-with-retry.sh reconciled be
     'audit/express-retry-queue.json', 'audit/opening-night-express-completed.json',
     'llm-scoring-runs.json', // BRO-9632: tail appends lost to clean `rebase -X theirs`
     'show-score-urls.json', // BRO-10202: concurrent Show Score additions
+    'image-sources.json', 'playbill-urls.json', 'commercial-batch-progress.json', // BRO-10202: accumulating multi-writer cousins
   ];
   assert.deepEqual(alwaysReconcileEntriesFor('public-repo').map((e) => e.file).sort(), expected.slice().sort());
   assert.deepEqual(alwaysReconcileEntriesFor('private-core-data'), []);

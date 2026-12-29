@@ -155,7 +155,8 @@ function explicitMergerFor(file) {
   // format 'text' (BRO-9916) is for the API fallback's byte merge only; these
   // JSON callers keep treating such a file as having no merger.
   if (!entry || !entry.merge || entry.format === 'text') return null;
-  const merge = entry.localReconcile && entry.localReconcile.mode === 'additions-only'
+  const merge = typeof entry.localReconcile === 'function' ? entry.localReconcile
+    : entry.localReconcile && entry.localReconcile.mode === 'additions-only'
     ? additionsOnly(entry.localReconcile.under)
     : entry.merge;
   return { file, merge, ...(entry.format === 'jsonl' ? { format: 'jsonl' } : { newline: entry.newline }), ...(entry.serialize ? { serialize: entry.serialize } : {}) };
