@@ -64846,7 +64846,7 @@
       "resolvedAt": "2026-12-22T23:11:15.875Z"
     },
     "reddit-drafts:posted-detection-down": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Reddit drafts: posted-detection has been failing for a day or more",
       "firstSeen": "2026-12-22T23:02:58.345Z",
@@ -64857,7 +64857,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-9796",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-29T10:40:30.262Z",
+      "resolveReason": "posted detection succeeded"
     },
     "land:land/bro-9787-show-states": {
       "status": "resolved",
