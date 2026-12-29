@@ -208,7 +208,7 @@ const FIGURE_LINE_RE = /\*{3}|(?:Operating|Running)\s+Cost|Less[-\s]*Fees|Estima
 const figureLines = (text) => String(text || '').split('\n').filter((line) => FIGURE_LINE_RE.test(line)).join('\n');
 
 /** Replace the private copy whole; staged in .git so an interrupted write is never pushed. */
-function savePosts(root, posts, now = Date.now()) {
+function savePosts(root, posts, now = Date.now(), check = checkPrivate) {
   const kept = posts.filter((p) => isRelevantPost(p) && now - p.created_utc * 1000 <= KEEP_DAYS * 86400_000)
     .map(({ id, title, selftext, created_utc, permalink, url }) => ({
       id, author: AUTHOR, subreddit: 'Broadway', title, selftext: figureLines(selftext), created_utc,
@@ -216,7 +216,7 @@ function savePosts(root, posts, now = Date.now()) {
     })).filter(validStored);
   const data = JSON.stringify({ version: 1, posts: kept }) + '\n';
   if (Buffer.byteLength(data) > MAX_BYTES) throw new Error('Private post copy too large');
-  checkPrivate(root);
+  check(root);
   const temp = path.join(root, '.git', 'weekly-analyst-posts.next');
   fs.mkdirSync(path.join(root, 'analytics'), { recursive: true });
   fs.writeFileSync(temp, data, { mode: 0o600 });

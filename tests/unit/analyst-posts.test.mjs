@@ -4,8 +4,6 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -102,31 +100,44 @@ describe('readNewPosts', () => {
   });
 });
 
-test('the reader is off unless the config says on', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-'));
-  const file = path.join(dir, 'c.json');
+// Files in memory: nothing is written, so there is nothing to clean up.
+function memoryFiles(t) {
+  const files = new Map();
+  t.mock.method(fs, 'readFileSync', (file) => {
+    if (!files.has(file)) throw new Error('ENOENT');
+    return files.get(file);
+  });
+  t.mock.method(fs, 'writeFileSync', (file, data) => { files.set(file, data); });
+  t.mock.method(fs, 'mkdirSync', () => {});
+  t.mock.method(fs, 'renameSync', (from, to) => { files.set(to, files.get(from)); files.delete(from); });
+  return files;
+}
+
+test('the reader is off unless the config says on', (t) => {
+  const files = memoryFiles(t);
+  const file = '/config.json';
   assert.equal(isAnalystReaderEnabled({ file }), false);
   for (const [cfg, on] of [[{ reddit: {} }, false], [{ reddit: { analystReader: { enabled: false } } }, false], [{ reddit: { analystReader: { enabled: true } } }, true]]) {
-    fs.writeFileSync(file, JSON.stringify(cfg));
+    files.set(file, JSON.stringify(cfg));
     assert.equal(isAnalystReaderEnabled({ file }), on);
   }
 });
 
-test('the private copy survives a round trip, drops old posts and keeps the newest read of each', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posts-'));
-  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
-  git('init');
-  assert.throws(() => reader.savePosts(root, [], NOW), 'only our private data repository may hold it');
-  git('remote', 'add', 'origin', 'https://github.com/thomaspryor/broadway-scorecard-data.git');
+test('the private copy survives a round trip, drops old posts and keeps the newest read of each', (t) => {
+  const files = memoryFiles(t);
+  const root = '/checkout';
+  assert.throws(() => reader.savePosts(os.tmpdir(), [], NOW), 'only our private data repository may hold it');
+  assert.equal(files.size, 0);
   assert.deepEqual(reader.loadPosts(root), []);
   const post = reader.normalizeCollectedPost(record(), NOW);
   const old = { ...post, id: 'old111', created_utc: post.created_utc - 300 * 86400 };
   const edited = { ...post, selftext: post.selftext.replaceAll('$800k/week', '$850k/week') };
-  assert.equal(reader.savePosts(root, reader.mergePosts([post, old], [edited]), NOW), 1);
+  assert.equal(reader.savePosts(root, reader.mergePosts([post, old], [edited]), NOW, () => {}), 1);
   const [kept, ...rest] = reader.loadPosts(root);
   assert.equal(rest.length, 0);
   assert.deepEqual(extractWeeklyFinancialsFromPost(kept.selftext), extractWeeklyFinancialsFromPost(edited.selftext));
   assert.deepEqual(extractCostsFromPost(kept.selftext).map((c) => c.cost), [850000, 850000, 850000]);
-  assert.doesNotMatch(fs.readFileSync(path.join(root, 'analytics/weekly-analyst-posts.json'), 'utf8'), /read into it|Back up again/, 'no commentary is stored');
-  assert.equal(fs.existsSync(path.join(root, '.git/weekly-analyst-posts.next')), false);
+  // One file, in its place: the staged copy is gone.
+  assert.deepEqual([...files.keys()], ['/checkout/analytics/weekly-analyst-posts.json']);
+  assert.doesNotMatch([...files.values()][0], /read into it|Back up again/, 'no commentary is stored');
 });
