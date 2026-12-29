@@ -220,3 +220,15 @@ test('manual reports do not cover up a missed or failing dashboard refresh', () 
 test('the normal dashboard and the opt-in report use the same order pagination', () => {
   assert.equal(require('./ceo-dashboard/sources').gatherOrders, require('./ceo-dashboard/orders').gatherOrders);
 });
+
+test('a quiet slice with no orders does not fail the run; no orders at all does', async () => {
+  const input = fixture();
+  let calls = 0;
+  const report = await build({ ...input, fetchRange: async () => (calls++ ? [] : [order()]) });
+  assert.equal(report.totalActions, 1);
+  await assert.rejects(build({ ...input, fetchRange: async () => [] }));
+});
+
+test('the Android Google app counts as Google', () => {
+  assert.match(query({ start, end }), /OR ref='com\.google\.android\.googlequicksearchbox'/);
+});

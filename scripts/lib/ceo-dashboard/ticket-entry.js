@@ -18,7 +18,7 @@ const seller = v => clean(v).toLowerCase();
 // silent row truncation as well as a cap hit.
 function query({ start, end }) {
   return `SELECT toString(dt) AS dayUTC,
-   multiIf(nPage=0 OR NOT match(ref, '^(www[.])?google[.]([a-z]{2,3}|co[.][a-z]{2}|com[.][a-z]{2})$'), -1,
+   multiIf(nPage=0 OR NOT (match(ref, '^(www[.])?google[.]([a-z]{2,3}|co[.][a-z]{2}|com[.][a-z]{2})$') OR ref='com.google.android.googlequicksearchbox'), -1,
      entry IN ('/best/highest-rated','/best/highest-rated/'), 1,
      entry IN ('/browse/best-off-broadway-shows','/browse/best-off-broadway-shows/'), 2,
      entry IN ('/browse/best-west-end-musicals','/browse/best-west-end-musicals/'), 3,
@@ -110,7 +110,8 @@ async function ordersFor({ start, end }, fetchRange) {
   const actions = await gatherOrders(day(start), new Date(end - DAY), {
     fetchRange: async (...args) => {
       const rows = await fetchRange(...args);
-      check(Array.isArray(rows) && rows.length);
+      // A quiet slice (the 3-day tail) is normal; an empty total still fails.
+      check(Array.isArray(rows));
       for (const a of rows) {
         const fingerprint = JSON.stringify(order(a));
         check(!seen.has(a.Id) || seen.get(a.Id) === fingerprint);
