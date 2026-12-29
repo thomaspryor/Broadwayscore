@@ -177,6 +177,17 @@ if [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] || [ -n "${TMP_REAP_ROOT:-}" ]; then
       | while IFS= read -r _str_line; do echo "[$(date -u '+%Y-%m-%d %H:%M:%S')] $_str_line"; done | tee -a "$LOG" || true
   fi
 fi
+# BRO-10266: half-written git packs from a died fetch/repack (4.5GB in one file).
+# Idle 6h and held by nothing. Skipped under the fixture seam like the passes above.
+if [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/reap-git-tmp-packs.js" ]; then
+  _gtp_args=()
+  for _gtp_repo in "$PRIMARY_REPO" "$HOME/BroadwayScorecard-app" "$HOME/broadway-scorecard-data" "$HOME/broadway-review-texts"; do
+    [ -d "$_gtp_repo/.git" ] && _gtp_args+=(--repo "$_gtp_repo")
+  done
+  [ "$DRY_RUN" = "1" ] && _gtp_args+=(--dry-run)
+  node "$SCRIPT_DIR/lib/reap-git-tmp-packs.js" ${_gtp_args[@]+"${_gtp_args[@]}"} 2>&1 \
+    | while IFS= read -r _gtp_line; do echo "[$(date -u '+%Y-%m-%d %H:%M:%S')] $_gtp_line"; done | tee -a "$LOG" || true
+fi
 gc_lock_acquired=0
 if mkdir "$GC_LOCK_DIR" 2>/dev/null; then
   gc_lock_acquired=1

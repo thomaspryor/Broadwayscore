@@ -110,6 +110,28 @@ function git(repo, args) {
   return execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 16 * 1024 * 1024, env: GIT_ENV });
 }
 
+const NETWORK_CLONE_RE = /\tclone: from (?:(?:https?|ssh|git):\/\/|[\w.-]+@[\w.-]+:)\S*$/;
+
+/**
+ * BRO-10266: a `git clone --no-checkout` nobody used. `git status` there lists
+ * every tracked file as a staged deletion, and a shallow fetch can leave the
+ * cloned tip "on no remote"; neither is local work (18GB of 2.4GB test clones
+ * kept for 7d). True only when the folder holds nothing but .git, there is no
+ * index or stash, HEAD only ever recorded a network clone, and every local
+ * branch and tag still sits on the commit that clone handed out.
+ */
+function isUnusedNoCheckoutClone(repo) {
+  try {
+    if (fs.readdirSync(repo).join() !== '.git' || fs.existsSync(path.join(repo, '.git', 'index'))) return false;
+    const log = fs.readFileSync(path.join(repo, '.git', 'logs', 'HEAD'), 'utf8').split('\n').filter(Boolean);
+    if (log.length !== 1 || !NETWORK_CLONE_RE.test(log[0])) return false;
+    const tip = log[0].split(' ')[1];
+    // for-each-ref covers refs/stash too.
+    return git(repo, ['for-each-ref', '--format=%(objectname)', 'refs/heads', 'refs/tags', 'refs/stash'])
+      .split('\n').filter(Boolean).every((sha) => sha === tip);
+  } catch { return false; }
+}
+
 /**
  * Local work in one checkout. Returns null (none), or {files:[abs paths],
  * unique:bool, unknown:bool}. Commits on no remote (unpushed branch, branch
@@ -117,6 +139,7 @@ function git(repo, args) {
  */
 function gitLocalWork(repo) {
   try {
+    if (isUnusedNoCheckoutClone(repo)) return null;
     // -z: raw paths (no quoting/octal escapes); -uall: every untracked file,
     // so an edit inside an untracked dir is seen. Rename entries carry the
     // source path as an extra NUL field, which lstat just skips if gone.

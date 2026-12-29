@@ -389,3 +389,69 @@ test('BRO-9646 $TMPDIR pass: only idle Maestro leftovers go; other apps\' entrie
     assert.match(out, /^\/private\/var\/folders\//);
   }
 });
+
+test('BRO-10266 stale tmp: an unused --no-checkout clone is not local work; anything made in it still is', () => {
+  const r = root();
+  const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
+  const g = (cwd, ...a) => execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'] });
+  const src = path.join(r, 'src');
+  fs.mkdirSync(src);
+  g(src, 'init', '-q', '-b', 'main');
+  fs.writeFileSync(path.join(src, 'a.txt'), 'a');
+  g(src, 'add', '.');
+  g(src, 'commit', '-qm', 'one');
+  // The reflog must name a network URL, as a real clone's does.
+  const clone = (name) => {
+    const c = path.join(r, name);
+    g(r, 'clone', '-q', '--no-checkout', src, c);
+    const log = path.join(c, '.git', 'logs', 'HEAD');
+    fs.writeFileSync(log, fs.readFileSync(log, 'utf8').replace(/clone: from .*/, 'clone: from https://example.invalid/x.git'));
+    return c;
+  };
+  const unused = clone('unused');
+  assert.equal(S.gitLocalWork(unused), null);
+  // Same clone with its remote-tracking refs gone (the shallow re-fetch case).
+  g(unused, 'update-ref', '-d', 'refs/remotes/origin/main');
+  assert.equal(S.gitLocalWork(unused), null);
+
+  const branch = clone('branch');
+  const made = g(branch, 'commit-tree', '-m', 'mine', 'HEAD^{tree}').trim();
+  g(branch, 'update-ref', 'refs/heads/mine', made);
+  assert.notEqual(S.gitLocalWork(branch), null);
+
+  const staged = clone('staged');
+  g(staged, 'read-tree', 'HEAD');
+  assert.notEqual(S.gitLocalWork(staged), null);
+
+  const file = clone('file');
+  fs.writeFileSync(path.join(file, 'notes.txt'), 'x');
+  assert.notEqual(S.gitLocalWork(file), null);
+
+  const local = path.join(r, 'local');
+  g(r, 'clone', '-q', '--no-checkout', src, local);
+  assert.notEqual(S.gitLocalWork(local), null);
+});
+
+test('BRO-10266 git temp packs: only idle, unopened tmp_pack files go; lsof failure and dry-run keep all', () => {
+  const { reapGitTmpPacks } = require('./reap-git-tmp-packs.js');
+  const r = root();
+  execFileSync('git', ['init', '-q', r]);
+  const dir = fs.realpathSync(path.join(r, '.git', 'objects', 'pack'));
+  const old = new Date(Date.now() - 7 * 3600e3);
+  const file = (name, aged = true) => {
+    const p = path.join(dir, name);
+    fs.writeFileSync(p, 'x');
+    if (aged) fs.utimesSync(p, old, old);
+    return p;
+  };
+  const dead = file('tmp_pack_dead01');
+  const held = file('tmp_pack_held01');
+  const fresh = file('tmp_pack_new001', false);
+  const real = file('pack-abc.pack');
+  const run = (o = {}) => reapGitTmpPacks({ repos: [r], snapshotFn: () => [held], ...o });
+  assert.equal(run({ snapshotFn: () => null }).removed, 0);
+  assert.equal(run({ dryRun: true }).removed, 1);
+  assert.equal(fs.existsSync(dead), true);
+  assert.equal(run().removed, 1);
+  assert.deepEqual([dead, held, fresh, real].map((p) => fs.existsSync(p)), [false, true, true, true]);
+});
