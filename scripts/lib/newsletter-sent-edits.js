@@ -18,6 +18,8 @@
 //
 // Pure: no I/O. Tests: scripts/newsletter/sent-edits.test.mjs.
 
+const crypto = require('crypto');
+
 const LEDE_START = '<!-- LEDE_START -->';
 const LEDE_END = '<!-- LEDE_END -->';
 
@@ -67,6 +69,34 @@ function extractSentLede(html) {
   return m ? (htmlToText(m[1]) || null) : null;
 }
 
+/** Stamp of the opening the generator put in a draft; generate.mjs writes it beside LEDE_START. */
+const ledeStamp = (htmlOrText) => crypto.createHash('sha1').update(normalizeLede(htmlToText(htmlOrText))).digest('hex').slice(0, 12);
+
+/**
+ * What the owner retyped on an unsent draft. The draft carries its own record
+ * of what the generator put there (the SUBJECT comment and the LEDE_STAMP), so
+ * a ledger that missed a refresh can never make the generator's own words look
+ * typed. Only a draft from before the stamp existed is compared with the
+ * ledger's `draftLede`. The lede keeps italics as *markers*, the form
+ * generate.mjs takes. null = untouched or unknown.
+ */
+function draftEdits(issue, broadcast) {
+  const out = { subject: null, lede: null };
+  if (!broadcast) return out;
+  const html = String(broadcast.html || '');
+  const typedSubject = String(broadcast.subject || '').trim();
+  const madeSubject = (html.match(/<!-- SUBJECT: ([\s\S]*?) -->/) || [])[1] || (issue && issue.subject);
+  if (typedSubject && madeSubject && typedSubject !== String(madeSubject).trim()) out.subject = typedSubject;
+  const lede = extractSentLede(html);
+  if (!lede) return out;
+  const stamp = (html.match(/<!-- LEDE_STAMP:([0-9a-f]{12}) -->/) || [])[1];
+  const untouched = stamp ? stamp === ledeStamp(lede)
+    : !(issue && issue.draftLede) || normalizeLede(lede) === normalizeLede(issue.draftLede);
+  // A title with its own * (F*cking) cannot carry markers.
+  if (!untouched) out.lede = extractSentLede(html.replace(/<(em|i)\b[^>]*>([^*]*?)<\/\1>/gi, '*$2*'));
+  return out;
+}
+
 /**
  * Record the sent copy on an issue entry in place. Returns true when anything
  * changed (so the caller knows to write the file).
@@ -95,7 +125,7 @@ function draftOf(issue) {
   const ai = (issue && issue.ai) || {};
   return {
     subject: ai.writerSubject || ai.subject || (issue && issue.subject) || null,
-    lede: normalizeLede((issue && issue.draftLede) || ai.lede || '') || null,
+    lede: normalizeLede((issue && (issue.writerLede || issue.draftLede)) || ai.lede || '') || null,
   };
 }
 
@@ -184,6 +214,8 @@ function carrySentFields(from, to) {
 }
 
 module.exports = {
+  draftEdits,
+  ledeStamp,
   LEDE_START, LEDE_END, SENT_FIELDS,
   htmlToText, normalizeLede, extractSentLede, recordSentCopy, draftOf,
   ownerEditPairs, ownerEditsPromptBlock, editDiffReport, carrySentFields,

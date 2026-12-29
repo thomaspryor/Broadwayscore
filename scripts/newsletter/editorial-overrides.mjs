@@ -28,6 +28,17 @@ export function waivesFreshRunGate(active, showId) {
   return (active || []).some(o => o.showId === showId && o.waiveFreshRunGate === true);
 }
 
+/**
+ * The owner says this production is back, though at a different theatre (which
+ * isReturnRun reads as a transfer). Same production, so not a revival either.
+ */
+export function applyReopened(active, show) {
+  if (!(active || []).some(o => o.showId === show.id && o.reopened === true)) return show;
+  show.returnRun = true;
+  show.isRevival = false;
+  return show;
+}
+
 // Every email card prints the venue under the title, so a stored title that
 // ends in " - <its own venue>" (a disambiguator from discovery, e.g.
 // "Pride - Bridge Theatre") reads doubled. Strip it; only an exact match

@@ -68,15 +68,49 @@ test('resolveOwnerWording: stored words win; a pending subject beats a Resend ha
   assert.deepEqual(r.next.pending, ['subject'], 'generate never clears pending; --applied does');
 });
 
-test('resolveOwnerWording: once applied, a subject Tom types in Resend wins and drops ours', () => {
+test('resolveOwnerWording: once applied, a subject Tom types in Resend wins and replaces ours', () => {
   const r = W.resolveOwnerWording({ subject: 'Mine', updatedAt: '2026-12-21T01:00:00Z' }, { subject: null, preheader: null, lede: 'L' }, 'Tom typed this', '2026-12-21T05:00:00Z');
   assert.equal(r.next.updatedAt, '2026-12-21T05:00:00Z', 'newer stamp so a stale copy with our subject loses a merge');
   assert.equal(r.subject, 'Tom typed this');
   assert.equal(r.used.subject, true, 'his subject is used even when the AI writer is off');
-  assert.equal(r.next.subject, undefined);
+  assert.equal(r.next.subject, 'Tom typed this', 'stored, so the next refresh keeps it');
   // Same subject in Resend as ours (the normal case): ours stays.
   const same = W.resolveOwnerWording({ subject: 'Mine' }, { subject: null, preheader: null, lede: 'L' }, null);
   assert.equal(same.subject, 'Mine');
+});
+
+test('an opening Tom types in Resend is found, kept with its italics, and survives the next refresh', () => {
+  const { draftEdits } = require_('../lib/newsletter-sent-edits.js');
+  const issue = { subject: 'Generated', draftLede: 'SIX holds 82/100. Juliet leaves.' };
+  const html = (l) => `<div><!-- LEDE_START -->${l}<!-- LEDE_END --></div>`;
+  assert.deepEqual(draftEdits(issue, { subject: 'Generated', html: html('<em>SIX</em> holds 82/100. Juliet leaves.') }), { subject: null, lede: null }, 'untouched draft');
+  assert.deepEqual(draftEdits(issue, null), { subject: null, lede: null });
+  const e = draftEdits(issue, { subject: 'Tom subject', html: html('Broadway farewells SIX and <em>&amp; Juliet</em>. Others end too.') });
+  assert.deepEqual(e, { subject: 'Tom subject', lede: 'Broadway farewells SIX and *& Juliet*. Others end too.' });
+  const cur = { subject: null, preheader: null, lede: 'Writer lede.' };
+  const first = W.resolveOwnerWording(undefined, cur, e.subject, '2026-12-29T03:00:00Z', e.lede);
+  assert.equal(first.lede, e.lede);
+  assert.equal(first.subject, 'Tom subject');
+  assert.equal(first.preheader, 'Broadway farewells SIX and & Juliet. Others end too.', 'preview follows the new opening');
+  // Next refresh: the draft now matches the ledger, so nothing looks typed.
+  const again = W.resolveOwnerWording(first.next, cur, null, '2027-01-03T12:00:00Z', null);
+  assert.equal(again.lede, e.lede);
+  assert.equal(again.subject, 'Tom subject');
+  // The draft's own stamp decides, not a ledger that missed a refresh.
+  const { ledeStamp } = require_('../lib/newsletter-sent-edits.js');
+  const stamped = (made, now) => `<!-- SUBJECT: New generated --><div><!-- LEDE_STAMP:${ledeStamp(made)} --><!-- LEDE_START -->${now}<!-- LEDE_END --></div>`;
+  assert.deepEqual(draftEdits(issue, { subject: 'New generated', html: stamped('<em>SIX</em> is at 83.', '<em>SIX</em> is at 83.') }), { subject: null, lede: null });
+  assert.equal(draftEdits(issue, { subject: 'New generated', html: stamped('SIX is at 83.', 'SIX is leaving.') }).lede, 'SIX is leaving.');
+  const star = 'This week <em>F*cking Men</em> opens.';
+  assert.equal(draftEdits(issue, { subject: 'New generated', html: stamped(star, star) }).lede, null, 'a title with its own * is not an edit');
+  // "(clear)" on a hand-typed draft goes back to the generated words, until applied.
+  const cs = { issues: [{ weekStart: '2026-12-14', edition: 'broadway' }] };
+  W.setOwnerWording(cs, { weekStart: '2026-12-14', edition: 'broadway', lede: '(clear)' });
+  assert.equal(W.resolveOwnerWording(cs.issues[0].ownerWording, cur, null, 'x', 'Typed').used.lede, undefined);
+  assert.equal(W.markOwnerWordingApplied(cs, '2026-12-14', 'broadway'), true);
+  assert.equal(W.resolveOwnerWording(cs.issues[0].ownerWording, cur, null, 'x', 'Typed').lede, 'Typed');
+  // A newer request that has not reached the draft yet still wins.
+  assert.equal(W.resolveOwnerWording({ lede: 'Asked', pending: ['lede'] }, cur, null, 'x', 'Typed').lede, 'Asked');
 });
 
 test('a new opening without its own preview line previews its first two sentences', () => {

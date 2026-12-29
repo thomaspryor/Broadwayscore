@@ -73,3 +73,16 @@ test('a transfer to a different theatre is still an opening', () => {
   assert.match(text, /Opened \w+,? Aug 26/);
   assert.doesNotMatch(text, /Reopened/i);
 });
+
+// 2026-12-29: Tim and Scrooge (Dec 21 to 27) led the draft until its status
+// flipped to closed, then vanished; the previous week's shows led instead.
+test('a run that opened and closed this week keeps its card, above last week\'s catch-ups', () => {
+  const SHORT = show('fx-short', 'Fixture Short', '2026-08-25', { status: 'closed', closingDate: '2026-08-30' });
+  const CATCHUP = show('fx-catchup', 'Fixture Catchup', '2026-08-19');
+  const GONE = show('fx-gone', 'Fixture Gone', '2026-08-18', { status: 'closed', closingDate: '2026-08-22' });
+  const { text } = generate([CATCHUP, GONE, SHORT]);
+  const body = text.slice(text.indexOf('Opened Off-Broadway'));
+  assert.match(body, /Fixture Short[\s\S]*Fixture Catchup/);
+  assert.doesNotMatch(body, /Fixture Gone/);
+  assert.match(body, /Closed (&nbsp;)?Aug(&nbsp;| )30/, 'a finished run is not still closing');
+});

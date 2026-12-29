@@ -1,5 +1,5 @@
 {
-  "_comment": "Owner-approved, one-week editorial exceptions for the weekly newsletter. Each entry applies only to its own weekStart and edition, so it expires by itself. waiveFreshRunGate lets a returning production through the fresh-run gate (BRO-3822) when the owner has decided to feature it anyway. See editorial-overrides.mjs.",
+  "_comment": "Owner-approved, one-week editorial exceptions for the weekly newsletter. Each entry applies only to its own weekStart and edition, so it expires by itself. waiveFreshRunGate lets a returning production through the fresh-run gate (BRO-3822) when the owner has decided to feature it anyway. reopened labels a returning production Reopened (not Revival) when it came back to a different theatre. See editorial-overrides.mjs.",
   "overrides": [
     {
       "weekStart": "2026-11-09",
@@ -8,6 +8,13 @@
       "displayTitle": "Pride",
       "waiveFreshRunGate": true,
       "approvedBy": "owner, 2026-11-15 (BRO-7547)"
+    },
+    {
+      "weekStart": "2026-12-21",
+      "edition": "broadway",
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "reopened": true,
+      "approvedBy": "owner, 2026-12-29 (BRO-10186): back in London after closing at the Arts Theatre in January"
     }
   ]
 }
