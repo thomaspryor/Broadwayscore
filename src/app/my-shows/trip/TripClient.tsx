@@ -324,7 +324,7 @@ function jumpTo(day: string) {
   heading.closest('section')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
-/** The trip's days in a row that stays on screen: tap one to jump to it; a check marks a day with a plan. */
+/** The trip's days in a row (the day strip of What's Playing) that stays on screen: tap one to jump to it; a check marks a day with a plan. */
 function DayJump({ days }: { days: { day: string; rows: TripRow[] }[] }) {
   return (
     <nav data-sticky-nav aria-label="Days of your trip" data-testid="trip-day-jump" className="sticky top-16 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 mb-3 bg-surface overflow-x-auto scrollbar-hide">
@@ -338,13 +338,13 @@ function DayJump({ days }: { days: { day: string; rows: TripRow[] }[] }) {
                 type="button"
                 aria-label={`${shortDay(day)}: ${rows.length} ${rows.length === 1 ? 'show' : 'shows'}${planned ? `, ${planned} planned` : ''}`}
                 onClick={() => jumpTo(day)}
-                className={`flex flex-col items-center justify-center w-full min-w-[60px] sm:min-w-0 h-10 px-2 sm:px-0 rounded-lg ring-1 ring-inset transition-colors hover:bg-white/10 ${planned ? 'ring-brand bg-brand/10' : 'ring-white/10 bg-white/[0.06]'}`}
+                className={`flex flex-col items-center justify-center w-14 sm:w-full h-12 rounded-xl border transition-colors hover:border-white/20 ${planned ? 'bg-brand/10 border-brand' : 'bg-surface-raised border-white/10'}`}
               >
-                <span className="flex items-center gap-1 text-xs leading-4 text-fg-muted">
-                  {planned > 0 && <CheckMark className="w-3 h-3 text-brand" />}
+                <span className={`flex items-center gap-0.5 text-xs leading-4 font-semibold uppercase tracking-wider ${planned ? 'text-brand' : 'text-fg-muted'}`}>
+                  {planned > 0 && <CheckMark className="w-3 h-3" />}
                   {weekday}
                 </span>
-                <span className={`text-sm sm:text-xs leading-[18px] font-semibold ${rows.length ? 'text-white' : 'text-fg-muted'}`}>{date}</span>
+                <span className={`text-lg leading-6 font-bold ${rows.length ? 'text-white' : 'text-fg-muted'}`}>{date.split(' ')[1]}</span>
               </button>
             </li>
           );
@@ -378,7 +378,7 @@ function DaySection({ day, rows, unknown, city, busy, onPick }: {
   const first = rows.filter((r, i) => i < ROWS_PER_DAY || r.plan || kept.has(r.show.id));
   const shown = open ? rows : first;
   return (
-    <section className="mb-5 scroll-mt-[124px]" aria-labelledby={`day-${day}`} data-testid="trip-day">
+    <section className="mb-5 scroll-mt-32" aria-labelledby={`day-${day}`} data-testid="trip-day">
       <SectionBand title={shortDay(day)} id={`day-${day}`} as="h2" count={rows.length || undefined} noun="show" hint={planned > 0 && <span className="ml-2 text-brand normal-case tracking-normal">{planned} planned</span>} />
       {rows.length === 0 ? (
         <p className="text-sm text-gray-400">
