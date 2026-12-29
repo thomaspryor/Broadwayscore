@@ -1,13 +1,80 @@
 {
-  "generatedAt": "2026-12-29T21:41:22.937Z",
+  "generatedAt": "2026-12-29T22:54:51.102Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 334,
-  "clean": 334,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 330,
+  "defective": 4,
+  "byType": {
+    "score-drift": 4
+  },
+  "shows": [
+    {
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.48 vs local 79.34 (Δ0.14)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 29,
+      "deployedCount": 29,
+      "firstDefectAt": "2026-12-29T22:54:43.350Z"
+    },
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 66.98 vs local 67.08 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 18,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-29T22:54:43.350Z"
+    },
+    {
+      "showId": "sophies-surprise-christmas-party-off-west-end-2026",
+      "title": "Sophie's Surprise Christmas Party",
+      "openingDate": "2026-11-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.61 vs local 85.76 (Δ0.15)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 16,
+      "deployedCount": 16,
+      "firstDefectAt": "2026-12-29T22:54:43.350Z"
+    },
+    {
+      "showId": "the-cherry-orchard-west-end-2026",
+      "title": "The Cherry Orchard",
+      "openingDate": "2026-10-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.19 vs local 74.07 (Δ0.12)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 49,
+      "deployedCount": 49,
+      "firstDefectAt": "2026-12-29T22:54:43.350Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
