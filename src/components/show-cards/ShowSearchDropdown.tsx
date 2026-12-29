@@ -225,7 +225,7 @@ export default function ShowSearchDropdown({
                 </div>
               )}
               {onAddOwn && (!enableLiveLookup || liveState === 'empty' || liveState === 'error') && (
-                <button type="button" onClick={() => onAddOwn(query.trim())} className="btn-secondary text-sm mt-3" data-testid="add-own-show">
+                <button type="button" onClick={() => onAddOwn(query.trim())} className="btn-primary text-sm mt-3" data-testid="add-own-show">
                   Add it yourself
                 </button>
               )}
