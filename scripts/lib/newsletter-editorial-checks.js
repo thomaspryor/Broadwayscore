@@ -175,11 +175,11 @@ function returnRunFindings({ meta, shows, decisions }) {
     if (!city || !s.openingDate || s.type === 'opera' || decided.has(s.id) || isReturnRun(s)) continue;
     const runs = (shows || []).filter((o) => o.id !== s.id && cityOf(o.category) === city && plain(o) === plain(s));
     const prior = [...runs, ...(s.priorRuns || [])]
-      .map((r) => ({ venue: r.venue, closed: r.closingDate, gap: day(s.openingDate) - day(r.closingDate) }))
+      .map((r) => ({ theatre: r.venue, closed: r.closingDate, gap: day(s.openingDate) - day(r.closingDate) }))
       // Under three months at another theatre is a transfer.
-      .filter((r) => r.gap <= 400 && r.gap >= (venueKey(s.venue) && venueKey(r.venue) === venueKey(s.venue) ? 0 : 90))
+      .filter((r) => r.gap <= 400 && r.gap >= (venueKey(s.venue) && venueKey(r.theatre) === venueKey(s.venue) ? 0 : 90))
       .sort((a, b) => a.gap - b.gap)[0];
-    if (prior) asks.push(`"${escapeHtml(s.title)}" (${s.id}; earlier run at ${escapeHtml(prior.venue || 'an unknown theatre')} closed ${prior.closed})`);
+    if (prior) asks.push(`"${escapeHtml(s.title)}" (${s.id}; earlier run at ${escapeHtml(prior.theatre || 'an unknown theatre')} closed ${prior.closed})`);
   }
   if (!asks.length) return [];
   return [`Says Opened, but an earlier run closed within about a year: ${asks.join(', ')}. Add each to the "reopened" list in scripts/newsletter/editorial-overrides.json as {showId, reopened, approvedBy}: true if the same production came back, false for a transfer or a new staging.`];
