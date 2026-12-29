@@ -43,6 +43,7 @@ const { safeWriteReview } = require('./lib/review-write-guard');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
+const { createClearVoter } = require('./lib/nonreview-clear-vote');
 const { selectCvPromotedNonReview, planClear, isUnansweredVerdict, reverifyExitCode } = require('./lib/cv-promoted-nonreview-selector');
 const { parseFileSpecs, fileModeHoldReason } = require('./lib/reverify-file-mode');
 const { selectUrlPlaceUnjudged, loadAcks, urlPlaceMayStoreExclusion, buildUrlPlaceHeld, shouldStampUrlPlaceHeld } = require('./lib/url-place-included');
@@ -156,6 +157,8 @@ async function main() {
 
   const stats = { cleared: 0, confirmed: 0, protected: 0, skippedNoText: 0, errors: 0, tried: 0, unanswered: 0, refused: 0, refusalsByCode: {} };
 
+  const confirmClear = createClearVoter();
+
   for (const f of todo) {
     const filePath = path.join(REVIEW_TEXTS_DIR, f.showId, f.file);
     let data;
@@ -222,8 +225,23 @@ async function main() {
       // Refusals are logged individually so a later audit of a stranded review
       // can see which guard held it and why. See scripts/lib/reverify-clear-guards.js.
       const safety = assessClearSafety({ filePath, data, show, result, showTitle });
-      const clean = result.isValid && !result.wrongArticle && !result.wrongProduction
+      let clean = result.isValid && !result.wrongArticle && !result.wrongProduction
         && !result.isFilmTv && safety.safe;
+      // BRO-10200: one model's "review" is not enough to take a "not a review" label off.
+      if (clean && data.isNonReview === true) {
+        const vote = await confirmClear(show, data, showsData.shows);
+        console.log(`  Second opinion: ${vote.outcome} (${vote.detail})`);
+        if (vote.outcome === 'unanswered') {
+          console.log('  Not written: too few models answered the second opinion; stays queued');
+          stats.unanswered++;
+          continue;
+        }
+        if (vote.outcome === 'refused') {
+          clean = false;
+          safety.safe = false;
+          safety.refusals.push({ code: 'second-opinion', detail: `another model does not call this page a review (${vote.detail})` });
+        }
+      }
       if (!safety.safe) {
         for (const r of safety.refusals) {
           console.log(`  [REFUSED:${r.code}] ${r.detail}`);
