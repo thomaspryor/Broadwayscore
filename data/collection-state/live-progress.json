@@ -1,119 +1,131 @@
 {
-  "updatedAt": "2026-12-29T08:01:42.766Z",
-  "processed": 29,
-  "failed": 57,
-  "successRate": "33.7%",
+  "updatedAt": "2026-12-29T08:18:54.019Z",
+  "processed": 48,
+  "failed": 112,
+  "successRate": "30.0%",
   "tierBreakdown": {
-    "playwright": 17,
-    "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 5,
+    "playwright": 35,
+    "amp": 1,
+    "browserbase": 4,
+    "directCookies": 1,
+    "scrapingdog": 2,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 34,
+    "brightdata": 12,
+    "archiveToday": 51,
     "archive": 1
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 23,
   "recentActivity": [
     {
-      "t": "2026-12-29T07:11:28.516Z",
-      "event": "bb-session",
-      "session": "ac229417",
-      "url": "https://www.nytimes.com/2018/05/30/theater/review-jagged-little-pill-musical.htm"
+      "t": "2026-12-29T07:50:10.537Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
     },
     {
-      "t": "2026-12-29T07:11:29.187Z",
+      "t": "2026-12-29T07:56:39.971Z",
+      "event": "bb-session",
+      "session": "e982969e",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/hercules-09-02-19"
+    },
+    {
+      "t": "2026-12-29T07:56:40.615Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-29T07:57:00.245Z",
+      "event": "bb-session",
+      "session": "1af51c36",
+      "url": "https://variety.com/legit/reviews/king-lear-3-1117948308"
+    },
+    {
+      "t": "2026-12-29T07:57:50.209Z",
+      "event": "bb-session",
+      "session": "d02c60ea",
+      "url": "https://www.wsj.com/articles/king-lear-review-every-inch-a-king-11554424200"
+    },
+    {
+      "t": "2026-12-29T07:57:50.865Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-29T08:00:44.518Z",
+      "event": "bb-session",
+      "session": "6c68a566",
+      "url": "https://www.wsj.com/arts-culture/books/unearthing-the-secret-garden-review-franc"
+    },
+    {
+      "t": "2026-12-29T08:00:45.105Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-29T08:05:39.225Z",
+      "event": "bb-session",
+      "session": "2de1caff",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/life-of-pi-04-24-23"
+    },
+    {
+      "t": "2026-12-29T08:05:39.846Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-29T08:06:10.651Z",
+      "event": "bb-session",
+      "session": "1a667347",
+      "url": "https://www.indiewire.com/criticism/culture/life-of-pi-review-ang-lees-gorgeous-"
+    },
+    {
+      "t": "2026-12-29T08:06:19.334Z",
+      "event": "bb-session",
+      "session": "2d0a6b97",
+      "url": "https://www.indiewire.com/criticism/culture/life-of-pi-review-ang-lees-gorgeous-"
+    },
+    {
+      "t": "2026-12-29T08:11:18.760Z",
+      "event": "bb-session",
+      "session": "a82a92e9",
+      "url": "https://www.newyorker.com/culture/culture-desk/the-sound-of-music-and-the-antici"
+    },
+    {
+      "t": "2026-12-29T08:11:19.425Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-29T08:17:03.308Z",
+      "event": "bb-session",
+      "session": "d3e9384d",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/guys-and-dolls"
+    },
+    {
+      "t": "2026-12-29T08:17:03.965Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-29T08:17:23.532Z",
+      "event": "bb-session",
+      "session": "5c3f31f2",
+      "url": "https://www.nytimes.com/theater/guys-and-dolls-bridge-theatre-london"
+    },
+    {
+      "t": "2026-12-29T08:17:24.127Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T07:12:33.246Z",
+      "t": "2026-12-29T08:18:43.488Z",
       "event": "bb-session",
-      "session": "2eb6e193",
-      "url": "https://www.washingtonpost.com/entertainment/theater_dance/once-upon-a-one-more-"
+      "session": "9607e648",
+      "url": "https://www.wsj.com/articles/guys-and-dolls-review-big-fun-in-a-trim-staging-144"
     },
     {
-      "t": "2026-12-29T07:12:33.891Z",
+      "t": "2026-12-29T08:18:44.075Z",
       "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2026-12-29T07:15:10.048Z",
-      "event": "bb-session",
-      "session": "bbb0ca56",
-      "url": "https://www.washingtonpost.com/entertainment/theater_dance/2023/01/23/ride-cyclo"
-    },
-    {
-      "t": "2026-12-29T07:15:10.610Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2026-12-29T07:24:28.611Z",
-      "event": "bb-session",
-      "session": "28a61bad",
-      "url": "https://www.nytimes.com/2025/06/30/theater/review-wrinkle-in-time-dc.html"
-    },
-    {
-      "t": "2026-12-29T07:24:29.344Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-29T07:25:30.281Z",
-      "event": "bb-session",
-      "session": "a76aaa5b",
-      "url": "https://www.washingtonpost.com/entertainment/theater/2025/06/27/a-wrinkle-in-tim"
-    },
-    {
-      "t": "2026-12-29T07:25:31.004Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2026-12-29T07:30:52.427Z",
-      "event": "bb-session",
-      "session": "76c3815c",
-      "url": "https://www.washingtonpost.com/entertainment/theater/2025/02/18/the-bedwetter-ar"
-    },
-    {
-      "t": "2026-12-29T07:30:53.068Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2026-12-29T07:31:51.963Z",
-      "event": "bb-session",
-      "session": "6a752b2f",
-      "url": "https://www.washingtonpost.com/entertainment/theater/2025/02/03/schmigadoon-kenn"
-    },
-    {
-      "t": "2026-12-29T07:31:52.521Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2026-12-29T07:36:32.856Z",
-      "event": "bb-session",
-      "session": "76805519",
-      "url": "https://www.washingtonpost.com/entertainment/theater/2024/06/11/bye-bye-birdie-k"
-    },
-    {
-      "t": "2026-12-29T07:36:33.497Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2026-12-29T07:40:59.087Z",
-      "event": "bb-session",
-      "session": "b6784e81",
-      "url": "https://www.washingtonpost.com/entertainment/theater_dance/2024/03/15/penelope-s"
-    },
-    {
-      "t": "2026-12-29T07:40:59.791Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
+      "domain": "wsj.com"
     }
   ]
 }
