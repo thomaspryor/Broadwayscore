@@ -116,6 +116,9 @@ test('the "needs a person" dead end is lifted when work is left, in its old word
     const g = fakes(); g.ok = false;
     assert.equal((await run([card({ description })], say(reply('WORK-LEFT')), g)).failed, 1);
     assert.equal(g.calls.at(-1)[2], description);
+    const h = fakes(); h.linear.createComment = async () => { throw new Error('Linear is down'); };
+    assert.equal((await run([card({ description })], say(reply('OUTSIDE', { routesTried: true })), h)).failed, 1);
+    assert.equal(h.calls.at(-1)[2], description);
     // It waits for ever whatever its date says, so an old report with a past date, or none, still counts.
     for (const body of ['**Session report (paused)**\nStuck.', '**Session report (paused)**\nRECHECK-AFTER: 2026-12-10']) {
       assert.equal(J.candidates([card({ description, comments: [{ createdAt: ago(20), body }] })], { nowMs: NOW }).length, 1);

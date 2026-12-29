@@ -231,22 +231,28 @@ async function sweep({ cards, rowHistory, linear, apply, models, handoff = requi
     out.ids.push(c.card.identifier);
     if (!apply) continue;
     if (out.moved >= MAX_PER_RUN) { out.deferred++; continue; }
+    let undo = null;
     try {
       // The models took a minute or more: a card someone has moved, held or reported on since then is left alone.
       const fresh = await linear.getIssue(c.card.identifier);
       if (!stillTheSame(c, fresh, { rowHistory, nowMs })) { out.changed++; continue; }
       const before = String(fresh.description || '');
       const after = withoutFutureStamp(c.deadEnd ? withoutNoProgress(before) : before, nowMs);
-      if (after !== before) await linear.updateIssue(fresh.id, { description: after });
+      if (after !== before) {
+        await linear.updateIssue(fresh.id, { description: after });
+        undo = () => linear.updateIssue(fresh.id, { description: before });
+      }
       if (short) { await linear.createComment(fresh.id, short.body); out.moved++; continue; }
       const parked = c.untilMs === null ? 'This was parked with no way back to a worker.' : `This was parked until ${isoDay(c.untilMs)}, but waiting does not solve it.`;
       const why = `${parked} ${d.why}${c.fact ? ` The daily check still listed it on ${c.fact.day}, ${c.fact.days} days after the last report.` : ''}`;
       const r = await handoff({ identifier: c.card.identifier, by: BY, why, ask: askFor(d) });
-      if (r.handedOff) { out.moved++; continue; }
+      if (!r.handedOff) throw new Error('not handed over');
+      out.moved++;
+    } catch {
       out.failed++;
-      // Not handed over: put the park line back, so the next run finds the card as it was.
-      if (after !== before) await linear.updateIssue(fresh.id, { description: before });
-    } catch { out.failed++; }
+      // Put the park line back, so the next run finds the card as it was.
+      if (undo) await undo().catch(() => {});
+    }
   }
   return out;
 }
