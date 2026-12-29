@@ -15,8 +15,8 @@
  *   3. Saves drafts to data/audit/reddit-post-drafts.json. The next step,
  *      send-reddit-post-email.js, emails each new draft on its own with a
  *      "post it" link that opens Reddit with title + body filled in.
- *   4. Checks the owner's recent Reddit posts (Arctic Shift archive, no Reddit
- *      credentials needed) and marks drafts posted so the email stops asking.
+ *   4. Checks the owner's recent Reddit posts (scripts/lib/owner-posts.js while
+ *      its approval lasts, else the Arctic Shift archive; no Reddit login) and marks drafts posted so the email stops asking.
  *
  * Usage:
  *   node scripts/draft-reddit-opening-posts.js              # draft + save
@@ -37,6 +37,9 @@ const { openaiChatBody } = require('./lib/llm-batch');
 const fs = require('fs');
 const path = require('path');
 const lib = require('./lib/reddit-opening-post');
+const { isOwnerReaderEnabled } = require('./lib/reddit-status');
+const { knownThreads, readOwnerPosts } = require('./lib/owner-posts');
+const { ownerReadDue } = require('./lib/reddit-detection-alert');
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
@@ -188,6 +191,25 @@ async function fetchRecentOwnerPosts() {
   }
 }
 
+/**
+ * The owner's posts (null when this run has none), whether a read was tried,
+ * and when a paid read last started. A run inside the gap between paid reads
+ * has not checked, so "Updated" emails wait for the next read (the due gate in
+ * reddit-opening-posts-due.js starts it).
+ */
+async function checkOwnerPosts(drafts) {
+  const { ownerReadAt = null } = drafts._meta || {};
+  if (!isOwnerReaderEnabled()) {
+    const posts = await fetchRecentOwnerPosts();
+    return { posts, tried: true, ownerReadAt };
+  }
+  // --show is an owner's resend, so it always checks first.
+  if (DRY_RUN || !(FORCE_SHOW || ownerReadDue(ownerReadAt))) return { posts: null, tried: false, ownerReadAt };
+  const posts = await readOwnerPosts({ known: knownThreads(drafts.drafts) });
+  console.log(posts ? `  read ${posts.length} of the owner's posts` : "  posted-detection skipped (owner posts unavailable); drafts stay as they are");
+  return { posts, tried: true, ownerReadAt: new Date().toISOString() };
+}
+
 // ── Main ────────────────────────────────────────────────────────────────────
 
 const USAGE = `draft-reddit-opening-posts.js: draft Reddit "reviews are in" posts for Broadway, WE/OWE/OB openings (BRO-4333).
@@ -205,11 +227,12 @@ async function main() {
   const seenLookup = lib.makeSeenLookup(loadJSON(SEEN_PATH, { shows: [] }), { sinceYear: Number(TODAY.slice(0, 4)) - 1 });
   let drafts = loadJSON(DRAFTS_PATH, null) || { _meta: {}, drafts: {} };
 
-  const posts = await fetchRecentOwnerPosts();
+  const { posts, tried, ownerReadAt } = await checkOwnerPosts(drafts);
   // The email step holds back "Updated" emails when this run could not check
-  // for the owner's post (archive down), so a posted draft is not updated (BRO-5879).
+  // for the owner's post, so a posted draft is not updated (BRO-5879).
   const detAlert = require('./lib/reddit-detection-alert');
-  const failingSince = detAlert.nextFailingSince(drafts._meta && drafts._meta.postedDetectionFailingSince, !!posts, new Date().toISOString());
+  const failingBefore = (drafts._meta && drafts._meta.postedDetectionFailingSince) || null;
+  const failingSince = tried ? detAlert.nextFailingSince(failingBefore, !!posts, new Date().toISOString()) : failingBefore;
   drafts._meta = { ...drafts._meta, postedDetection: posts ? 'ok' : 'skipped' };
   if (posts) {
     const before = Object.values(drafts.drafts).filter(d => d.status === 'posted').length;
@@ -222,6 +245,8 @@ async function main() {
   // a year if they've been quiet. Falls back to the static style guide examples.
   let examples = lib.pickRecentExamples(posts || [], { maxAgeDays: 120 });
   if (examples.length < 2) examples = lib.pickRecentExamples(posts || [], { maxAgeDays: 365 });
+  // Without any (a run between paid reads, a quiet month) keep the last ones.
+  if (!examples.length && drafts._meta.voiceExamples) examples = drafts._meta.voiceExamples;
   console.log(`  voice examples: ${examples.map(e => `${e.date} (${e.upvotes})`).join(', ') || 'none, using built-in'}`);
 
   const candidates = lib.selectCandidates({
@@ -303,6 +328,8 @@ async function main() {
   drafts._meta = {
     postedDetection: drafts._meta.postedDetection,
     postedDetectionFailingSince: failingSince,
+    ownerReadAt,
+    voiceExamples: examples,
     description: 'Reddit "reviews are in" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.',
     lastRun: new Date().toISOString(),
   };

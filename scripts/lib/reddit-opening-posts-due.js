@@ -3,6 +3,9 @@
 
 const lib = require('./reddit-opening-post');
 const { dueEmails } = require('./reddit-post-email');
+// The gate job installs no packages: require nothing here that needs node_modules.
+const { ownerReadDue } = require('./reddit-detection-alert');
+const { isOwnerReaderEnabled } = require('./reddit-status');
 
 const RETRY_GAP_HOURS = 6;
 const MISMATCH_WARNING_HOURS = 2;
@@ -37,11 +40,16 @@ const cell = value => String(value).replace(/\|/g, '&#124;').replace(/[\r\n]/g, 
  * The age is time since the last send, NOT the duration of the mismatch: a
  * read-only gate cannot know when a review landed between scheduled runs.
  * No network, LLM calls or changes to selection/sending policy (BRO-6987).
+ * Emails held only because the owner's posts were not read make the run due
+ * once a new read is allowed, or nothing would ever release them (BRO-10135).
  */
 function buildDueReport(options) {
-  const { slims, drafts, nowMs = Date.now() } = options;
+  const { slims, drafts, nowMs = Date.now(), ownerReader = isOwnerReaderEnabled({ now: nowMs }) } = options;
   const ids = dueShows({ ...options, nowMs });
   const emails = dueEmails(drafts, nowMs);
+  const meta = (drafts && drafts._meta) || {};
+  const heldByDetection = ownerReader && meta.postedDetection === 'skipped' && ownerReadDue(meta.ownerReadAt, nowMs)
+    && dueEmails({ ...drafts, _meta: { ...meta, postedDetection: 'ok' } }, nowMs).length > 0;
   const prevs = (drafts && drafts.drafts) || {};
   const active = new Set(lib.activeDrafts(drafts, nowMs));
   const showIds = new Set([...ids, ...Object.keys(prevs).filter(id => active.has(prevs[id]))]);
@@ -82,7 +90,7 @@ function buildDueReport(options) {
     ...warnings.map(w => `\nWarning: ${cell(w)}`),
     '',
   ].join('\n');
-  return { ids, emails, rows, warnings, summary, due: ids.length > 0 || emails.length > 0 };
+  return { ids, emails, rows, warnings, summary, due: ids.length > 0 || emails.length > 0 || heldByDetection };
 }
 
 module.exports = { dueShows, buildDueReport };

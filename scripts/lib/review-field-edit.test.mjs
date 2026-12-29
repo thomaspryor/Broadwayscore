@@ -1122,6 +1122,16 @@ test('url edit (BRO-7326 review): scheme/case/path changes are not tracking stri
 // then checked and found right (EW's C- on a pan published as 25). The plan clears the
 // adjudication so the star stands; the write guard must keep the clear, and the rebuild
 // must stop publishing the adjudicated score.
+test('BRO-10200: an auto-accepted score with no model score behind it may be cleared without a rating', () => {
+  const made = { fullText: null, adjudicatedScore: 65, adjudicationNote: 'Auto-accepted after 3 uncertain adjudications - LLM original score retained' };
+  const clear = { field: 'adjudicatedScore', oldValue: 65, newValue: null };
+  const res = applyReviewFieldEdit(made, clear, fixStamp);
+  assert.equal(res.ok, true, res.reason);
+  assert.equal(res.record.adjudicatedScore, null);
+  assert.equal(applyReviewFieldEdit({ ...made, llmScore: { score: 65 } }, clear, fixStamp).ok, false, 'a kept model score is real');
+  assert.equal(applyReviewFieldEdit({ ...made, adjudicationNote: 'Auto-adjudicated (high confidence): x' }, clear, fixStamp).ok, false);
+});
+
 test('adjudicatedScore: clear only, on a stored rating, through the write guard', async () => {
   const fs = await import('node:fs');
   const os = await import('node:os');

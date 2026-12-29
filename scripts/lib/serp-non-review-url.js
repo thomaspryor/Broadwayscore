@@ -18,11 +18,22 @@ const ANNOUNCEMENT = /(^|[/-])(announces?|announced|cast-revealed|tickets-on-sal
 // groundhog-day-cd). "album-review" only at a segment start: "the-family-album-review" is a show.
 const CAST_RECORDING = /(?:^|[/_-])cd[-_]reviews?(?:$|[/_.-])|(?:^|\/)album[-_]reviews?[-_]|cast[-_]recording|[/-]cd\/?$/i;
 
-function isNonReviewUrl(url) {
+/**
+ * The host half of isNonReviewUrl: a film-fan, book-shop or record site never carries a
+ * stage review. Safe to apply to rows already on file; the announcement slugs below are
+ * not (theatrereviews.com titles real reviews "...-tickets-on-sale-through-...").
+ */
+function isNonReviewHost(url) {
   let u;
   try { u = new URL(url); } catch { return false; }
   const host = u.hostname.toLowerCase();
-  if (NON_REVIEW_HOSTS.test(`${host}/`) || NON_REVIEW_HOSTS.test(host)) return true;
+  return NON_REVIEW_HOSTS.test(`${host}/`) || NON_REVIEW_HOSTS.test(host);
+}
+
+function isNonReviewUrl(url) {
+  let u;
+  try { u = new URL(url); } catch { return false; }
+  if (isNonReviewHost(url)) return true;
   let path = u.pathname;
   try { path = decodeURIComponent(path); } catch { /* keep the raw path on a bad % escape */ }
   path = path.toLowerCase();
@@ -56,7 +67,7 @@ function isNonReviewSectionUrl(url) {
   return segs.slice(0, -1).some((x) => NON_REVIEW_SECTIONS.has(x));
 }
 
-module.exports = { isNonReviewUrl, isNonReviewSectionUrl };
+module.exports = { isNonReviewUrl, isNonReviewHost, isNonReviewSectionUrl };
 
 // BRO-7963: the Sunday Times printed an Ian McKellen feature interview under
 // culture/tv-radio, a section that also holds real Times theatre reviews, so the

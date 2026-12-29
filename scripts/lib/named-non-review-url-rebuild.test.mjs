@@ -30,6 +30,27 @@ test('predicate: unvetted SERP record on a curated non-review URL shape', () => 
   assert.equal(isNamedNonReviewUrlRecord(null), false);
 });
 
+test('BRO-10200: a film-fan or book-shop site is never a stage review, whichever source found it', () => {
+  const fan = {
+    showId: 'skylight-west-end-2014', outletId: 'letterboxd', criticName: 'Pat Example', source: 'serp-discovery',
+    url: 'https://letterboxd.com/someone/film/national-theatre-live-skylight/',
+    fullText: 'A long enough body of review text. '.repeat(40), publishDate: '2014-07-19',
+  };
+  for (const source of ['serp-discovery', 'opening-night-discovery', 'show-score', undefined]) {
+    // wrongProductionOverride is what the recheck stamps when it clears a row.
+    const row = { ...fan, source, wrongProductionOverride: true, wrongArticleManualClear: true };
+    assert.equal(explainExclusion(row, { id: fan.showId }), 'namedNonReviewUrl', String(source));
+  }
+  assert.equal(isNamedNonReviewUrlRecord({ ...fan, url: 'https://timesbookshop.co.uk/a-play-9781839044472/' }), true);
+  assert.equal(isNamedNonReviewUrlRecord({ ...fan, allowNonReviewUrl: true }), false);
+  assert.equal(isNamedNonReviewUrlRecord({ ...fan, namedNonReviewUrlManualClear: true }), false);
+  // Only the host decides for rows on file: these slugs read like announcements but the first is a real review.
+  for (const url of [
+    'http://www.theatrereviews.com/allegiance-at-the-longacre-theatre-tickets-on-sale-through-sunday-september-25-2016/',
+    'https://www.example-outlet.com/2015/09/21/first-listen-cast-recording-a-show',
+  ]) assert.equal(isNamedNonReviewUrlRecord({ ...fan, source: 'show-score', url }), false, url);
+});
+
 test('explainExclusion and the predicate agree', () => {
   // main's listing-page URL rule (blockedReviewUrl, audit S1-T0) now runs
   // earlier and also catches this /news/ shape; either reason means excluded.

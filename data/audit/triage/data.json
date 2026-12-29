@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-28T10:00:03.950Z",
+  "lastChecked": "2026-12-29T09:49:50.331Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -84,7 +84,7 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "2 of 291 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9411 Social: switch on Opera Scorecard Buffer channels once the owner connects all five"
+      "message": "4 of 291 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9977 Send only the fields used on seven ticket and box office tables"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
@@ -94,32 +94,32 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 2 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 11 with a blocked URL (0 published on the site), across 897 current shows"
+      "message": "Unexplained: 2 review(s) with no usable text, 15 rejected although verified as a review, 4 never scored; 12 with a blocked URL (0 published on the site), across 897 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
-      "status": "warn",
-      "message": "3 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 64035 checked"
+      "status": "pass",
+      "message": "No published review score contradicts the critic's rating (64813 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "26 early publish date(s) awaiting recheck (limit 40); 288 already attempted and not yet confirmed"
+      "message": "27 early publish date(s) awaiting recheck (limit 40); 293 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "warn",
-      "message": "2 unexplained approved-fix drift(s) across 8227 files with approvals"
+      "message": "2 unexplained approved-fix drift(s) across 8534 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
-      "status": "pass",
-      "message": "duplicate-flag inheritance audit is within its committed floor"
+      "status": "warn",
+      "message": "scripts/audit-duplicate-flag-inheritance.js failed: Found 3 live duplicate-of-inherited-flag leak(s) (floor: 2)."
     },
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 416 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 412 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",

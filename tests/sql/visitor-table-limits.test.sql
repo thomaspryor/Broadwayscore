@@ -45,6 +45,16 @@ SELECT t.ok(public.reserve_theatr_screenshot_call('00000000-0000-4000-8000-00000
 SELECT t.ok(public.reserve_theatr_screenshot_call('00000000-0000-4000-8000-000000000003', 1, 2, 3, 3) = 'unauthorized', 'a deleted account gets nothing');
 RESET ROLE;
 SELECT t.ok((SELECT count(*) = 3 FROM public.theatr_screenshot_log), 'refused calls leave no row');
+-- Playbill scans count on their own (BRO-10205): Theatr is at every limit here, and neither blocks the other.
+SET ROLE service_role;
+SELECT t.ok(public.reserve_photo_read_call('00000000-0000-4000-8000-000000000001', 1, 1, 3, 2, 'playbill') = 'ok', 'a Playbill scan works after the Theatr limit');
+SELECT t.ok(public.reserve_photo_read_call('00000000-0000-4000-8000-000000000001', 1, 1, 3, 2, 'playbill') = 'rate_limited', 'Playbill scans have an hourly limit');
+SELECT t.ok(public.reserve_theatr_screenshot_call('00000000-0000-4000-8000-000000000001', 6, 3, 3, 4) = 'ok', 'a Playbill scan does not use up a Theatr call');
+SELECT t.fails($q$SELECT public.reserve_photo_read_call('00000000-0000-4000-8000-000000000001', 1, 9, 9, 9, 'other')$q$, 'an unknown kind is refused');
+RESET ROLE;
+SET ROLE authenticated;
+SELECT t.fails($q$SELECT public.reserve_photo_read_call('00000000-0000-4000-8000-000000000001', 1, 9, 9, 9, 'playbill')$q$, 'a visitor cannot call the photo reservation');
+RESET ROLE;
 -- Deleting an account moves its recent rows to the zero id; that update must pass.
 UPDATE public.theatr_screenshot_log SET user_id = '00000000-0000-0000-0000-000000000000' WHERE user_id = '00000000-0000-4000-8000-000000000002';
 SET ROLE authenticated;

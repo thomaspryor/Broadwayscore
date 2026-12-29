@@ -1,7 +1,31 @@
 {
-  "generatedAt": "2026-12-29T08:23:47.984Z",
+  "generatedAt": "2026-12-29T10:37:39.964Z",
   "windowDays": 45,
   "showsScanned": 255,
-  "gaps": [],
+  "gaps": [
+    {
+      "showId": "the-last-victorian-regional-2026",
+      "title": "The Last Victorian",
+      "openingDate": "2026-11-22",
+      "file": "broadwayworld--morgan-musselman.json",
+      "outletId": "broadwayworld",
+      "tier": 2,
+      "type": "unscored",
+      "dispatchable": true,
+      "skipReason": null,
+      "fetchAbandoned": false,
+      "recoverable": false,
+      "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-LAST-VICTORIAN-at-Washington-Stage-Guild-20261124",
+      "recovery": null,
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "gh workflow run \"LLM Ensemble Score Reviews\" -f show_id=the-last-victorian-regional-2026",
+      "firstSeen": "2026-11-25T21:04:46.376Z",
+      "fileAgeHours": 805.5481727777777,
+      "gapSeenAt": "2026-12-29T10:37:39.964Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
+    }
+  ],
   "contradictions": []
 }

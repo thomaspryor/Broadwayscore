@@ -247,6 +247,8 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           RESEND_SHOWS: ${{ inputs.resend_shows }}
+          # scripts/lib/owner-posts.js: at most one read every 3 hours, until its end date (BRO-10135).
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           # BRO-7210: persistent posted-detection outage files a worker card
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

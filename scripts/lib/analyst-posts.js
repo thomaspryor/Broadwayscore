@@ -4,7 +4,7 @@
 // archive (BRO-10135). Reddit blocked that archive in December 2026 and the
 // cost import stopped with it. The owner approved reading this one author's
 // posts through Bright Data's Reddit dataset (2026-12-29); Reddit stays
-// retired for everything else. Off switch: reddit.analystReader in
+// retired for everything else but the owner's own posts (owner-posts.js). Off switch: reddit.analystReader in
 // config/retired-sources.json (scripts/lib/reddit-status.js).
 //
 // Three parts: normalize a dataset record to the archive's post shape, find
@@ -107,7 +107,7 @@ async function api(token, url, options = {}) {
  * Run one dataset job to its end. Throws a fixed message on any failure: the
  * upstream text never reaches the public Actions log.
  */
-async function runDatasetJob(token, query, inputs) {
+async function runDatasetJob(token, query, inputs, timeoutMs = JOB_TIMEOUT_MS) {
   if (!consultBrightData({ zone: 'datasets' }).allowed) {
     console.warn('  reader: Bright Data capped');
     throw new Error('Reader job failed');
@@ -117,7 +117,7 @@ async function runDatasetJob(token, query, inputs) {
     const job = await api(token, `${API}/trigger?dataset_id=${DATASET}&include_errors=true${query}`,
       { method: 'POST', body: JSON.stringify(inputs) });
     if (!/^[\w-]+$/.test(job?.snapshot_id || '')) throw new Error('no job');
-    const deadline = Date.now() + JOB_TIMEOUT_MS;
+    const deadline = Date.now() + timeoutMs;
     for (;;) {
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
       // One failed poll must not abandon a job already billed.
@@ -225,5 +225,5 @@ function savePosts(root, posts, now = Date.now(), check = checkPrivate) {
 }
 
 module.exports = {
-  AUTHOR, normalizeCollectedText, normalizeCollectedPost, mergePosts, readNewPosts, loadPosts, savePosts,
+  AUTHOR, normalizeCollectedText, normalizeCollectedPost, mergePosts, readNewPosts, loadPosts, savePosts, runDatasetJob,
 };

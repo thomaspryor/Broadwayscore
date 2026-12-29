@@ -5,6 +5,11 @@
  * Activity feed (dates, reactions, the user's reviews and written scores) or
  * the Collection lists.
  *
+ * Also reads photos of Playbills and programmes for the iOS app's "Scan a
+ * Playbill" (BRO-10205): body { kind: 'playbill', images } answers
+ * {ok:true, shows, unreadableImages, dropped} (playbill.mjs). It lives here so
+ * both share one key, one image check and one spend log.
+ *
  * Why screenshots: Theatr has no data export, and its profile pages and API
  * all require a Theatr login (probed 2026-10-04). Reading the user's own
  * screenshots needs nothing from Theatr and no credentials of theirs.
@@ -33,15 +38,9 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@0.131.0';
 import { validateImages, normalizeExtraction } from './normalize.mjs';
 import { MODEL, SYSTEM_PROMPT, OUTPUT_SCHEMA } from './prompt.mjs';
+import { PLAYBILL_OUTPUT_SCHEMA, PLAYBILL_SYSTEM_PROMPT, kindOf, normalizePlaybillShows, playbillAsk, reservationArgs } from './playbill.mjs';
 
-// Clients send at most 30 screenshots per import in batches of 6 (5 calls),
-// so 15 leaves room for a retry or two.
-const MAX_CALLS_PER_HOUR = 15;
-// One account cannot use up the site-wide day on its own (60 calls = 360 screenshots).
-const MAX_CALLS_PER_USER_PER_DAY = 60;
-// Global spend ceiling: ~$0.05-0.10 per 6-image call, so 300/day caps a
-// runaway at roughly $30/day while covering ~60 full imports.
-const MAX_CALLS_PER_DAY = 300;
+type Kind = 'theatr' | 'playbill';
 
 const ALLOWED_ORIGINS = [
   'https://broadwayscorecard.com',
@@ -84,24 +83,18 @@ function userIdFromJwt(req: Request): string | null {
   }
 }
 
-/** Check and log in one database step (reserve_theatr_screenshot_call), so
+/** Check and log in one database step (reserve_photo_read_call), so
  *  calls sent at the same moment see each other. Refused calls leave no row:
  *  the global daily count would otherwise let one user's refused retries lock
  *  everyone out. Any failure fails CLOSED (throw → 500). */
-async function checkAndLogRateLimit(userId: string, imageCount: number): Promise<'ok' | 'rate_limited' | 'busy' | 'unauthorized'> {
+async function checkAndLogRateLimit(userId: string, imageCount: number, kind: Kind): Promise<'ok' | 'rate_limited' | 'busy' | 'unauthorized'> {
   const base = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!base || !key) throw new Error('missing service credentials');
-  const res = await fetch(`${base}/rest/v1/rpc/reserve_theatr_screenshot_call`, {
+  const res = await fetch(`${base}/rest/v1/rpc/reserve_photo_read_call`, {
     method: 'POST',
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      p_user_id: userId,
-      p_image_count: imageCount,
-      p_user_hourly: MAX_CALLS_PER_HOUR,
-      p_user_daily: MAX_CALLS_PER_USER_PER_DAY,
-      p_all_daily: MAX_CALLS_PER_DAY,
-    }),
+    body: JSON.stringify(reservationArgs(userId, imageCount, kind)),
   });
   if (!res.ok) throw new Error(`rate-limit reserve failed: ${res.status}`);
   const answer = await res.json();
@@ -118,6 +111,10 @@ Deno.serve(async (req) => {
     const validated = validateImages(body);
     if (!validated.ok) return json(req, { ok: false, error: validated.error });
 
+    const kind: Kind | null = kindOf(body);
+    if (!kind) return json(req, { ok: false, error: 'invalid_images' });
+    const isPlaybill = kind === 'playbill';
+
     const userId = userIdFromJwt(req);
     if (!userId) return json(req, { ok: false, error: 'unauthorized' });
 
@@ -126,9 +123,9 @@ Deno.serve(async (req) => {
       console.error('theatr-screenshot-import: ANTHROPIC_API_KEY is not set');
       return json(req, { ok: false, error: 'not_configured' });
     }
-    const limit = await checkAndLogRateLimit(userId, validated.images.length);
+    const limit = await checkAndLogRateLimit(userId, validated.images.length, kind);
     if (limit !== 'ok') {
-      if (limit === 'busy') console.error('theatr-screenshot-import: global daily cap reached');
+      if (limit === 'busy') console.error('theatr-screenshot-import: ' + kind + ' global daily cap reached');
       return json(req, { ok: false, error: limit });
     }
 
@@ -143,7 +140,9 @@ Deno.serve(async (req) => {
     }));
     content.push({
       type: 'text',
-      text: `List every show on ${validated.images.length === 1 ? 'this screenshot' : `these ${validated.images.length} screenshots`}.`,
+      text: isPlaybill
+        ? playbillAsk(validated.images.length)
+        : `List every show on ${validated.images.length === 1 ? 'this screenshot' : `these ${validated.images.length} screenshots`}.`,
     });
 
     // fallbacks: 'default' re-runs a safety-classifier decline on a fallback
@@ -153,11 +152,11 @@ Deno.serve(async (req) => {
       fallbacks: 'default',
       model: MODEL,
       max_tokens: 16000,
-      system: SYSTEM_PROMPT,
+      system: isPlaybill ? PLAYBILL_SYSTEM_PROMPT : SYSTEM_PROMPT,
       // Transcription, not reasoning: low effort keeps a 6-image batch fast.
       output_config: {
         effort: 'low',
-        format: { type: 'json_schema', schema: OUTPUT_SCHEMA },
+        format: { type: 'json_schema', schema: isPlaybill ? PLAYBILL_OUTPUT_SCHEMA : OUTPUT_SCHEMA },
       },
       messages: [{ role: 'user', content }],
     });
@@ -176,12 +175,16 @@ Deno.serve(async (req) => {
     if (!extraction) return json(req, { ok: false, error: 'internal' });
 
     const today = new Date().toISOString().slice(0, 10);
-    const { entries, dropped } = normalizeExtraction(extraction, today);
     const rawUnreadable = (extraction as { unreadable_images?: unknown }).unreadable_images;
     const unreadable = typeof rawUnreadable === 'number' && Number.isFinite(rawUnreadable)
       ? Math.max(0, Math.min(validated.images.length, Math.trunc(rawUnreadable)))
       : 0;
 
+    if (isPlaybill) {
+      const { shows, dropped, unnamed } = normalizePlaybillShows(extraction, today);
+      return json(req, { ok: true, shows, unreadableImages: unreadable, unnamed, dropped });
+    }
+    const { entries, dropped } = normalizeExtraction(extraction, today);
     return json(req, { ok: true, entries, unreadableImages: unreadable, dropped });
   } catch (e) {
     console.error('theatr-screenshot-import error:', e);

@@ -243,6 +243,7 @@
 const fs = require('fs');
 const { readWorkflowFilesOrFailClosed } = require('./lib/workflow-glob-guard.js');
 const path = require('path');
+const { scheduledCheckoutAdvisory } = require('./lib/root-checkout-retry.js');
 const https = require('https');
 const { findNeverRunWorkflows, hasNeverRunOkMarker, findRunRetentionHorizon } = require('./lib/workflow-run-coverage');
 const {
@@ -1112,6 +1113,7 @@ async function main() {
   const bareAuditGlobFindings = [];
   // Rule (o) is advisory too (same posture; see its doc comment).
   const fullBlobCheckoutFindings = [];
+  const rootCheckoutFindings = [];
   const shortCoreDataTimeoutFindings = [];
   // Rule (y2) (BRO-8012) landed advisory (CLAUDE.md §19); BLOCKING since BRO-8013
   // (every rebuild call was fixed, so it lands at zero): cold rebuild, no memo.
@@ -1150,6 +1152,15 @@ async function main() {
 
   for (const file of files) {
     const raw = fs.readFileSync(path.join(WORKFLOW_DIR, file), 'utf8');
+
+    // BRO-10190: root checkout happens before local composite actions exist.
+    // Inventory scheduled jobs here; rollout and a live timeout rehearsal are
+    // separate work. Findings never contribute to the blocking total.
+    try {
+      rootCheckoutFindings.push(...scheduledCheckoutAdvisory(file, raw));
+    } catch {
+      rootCheckoutFindings.push(`${file}: root checkout audit could not parse workflow YAML`);
+    }
 
     // ── Rule (a): notify-failure ──────────────────────────────────────────────
     if (
@@ -1429,6 +1440,12 @@ async function main() {
       console.log(`   • ${file}`);
       for (const h of hits) console.log(`       line ${h.lineNum}: ${h.text.trim()}`);
     }
+  }
+
+  // BRO-10190: report the inventory without changing the audit's exit status.
+  if (rootCheckoutFindings.length) {
+    console.log(`Root checkout retry audit (advisory): ${rootCheckoutFindings.length} scheduled job finding(s). Verify a real Actions timeout/retry before rollout (BRO-10190).`);
+    for (const finding of rootCheckoutFindings) console.log(`   ${finding}`);
   }
 
   // ── Rule (y2): cold rebuilds, no fingerprint memo (BLOCKING since BRO-8013) ─

@@ -9,6 +9,11 @@
       "enabled": true,
       "note": "Exception, owner decision 2026-12-29 (BRO-10135): scripts/lib/analyst-posts.js reads one weekly analyst's r/Broadway posts through Bright Data's Reddit dataset, about 25 records a run, no Reddit login. Set enabled to false to stop it."
     },
+    "ownerReader": {
+      "enabled": true,
+      "endsOn": "2027-01-31",
+      "note": "Exception, owner decision 2026-12-29 (BRO-10135): scripts/lib/owner-posts.js reads the owner's own public posts, at most 14 records every 3 hours, no Reddit login. The owner approved it through this date only; ask again before moving it. After it, posted detection goes back to the free archive, which Reddit has blocked since December 2026, so \"Updated\" draft emails would be held again."
+    },
     "watchers": [
       { "file": "scripts/check-reddit-freshness.js", "note": "returns early and resolves condition reddit-sentiment:stale while retired" },
       { "file": "scripts/lib/digest-snapshots.js", "note": "redditDigest snapshot entry removed so the morning digest shows no stale banner" },

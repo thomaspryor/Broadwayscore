@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -95,6 +96,27 @@ test('missing current numbers, review holds and skipped detection are explicit',
   const held = buildDueReport(options({ prev: { ...draft, heldGap: { reason: 'test' } }, meta: { postedDetection: 'skipped' } }));
   assert.match(held.summary, /review gap hold; posted detection skipped/);
   assert.equal(held.warnings.length, 1, 'explain why an allowed update could still be held');
+});
+
+test('updates held by a failed read of the owner\'s posts come due once a new read is allowed', () => {
+  const at = '2026-11-05T00:32:05.765Z';
+  const liveFacts = lib.buildFacts(show, newSlim, []);
+  const refreshed = lib.carryOverState(draft, {
+    ...draft, ...lib.templateDraft(liveFacts), score: liveFacts.score, reviewCount: liveFacts.reviewCount,
+  }, '2026-11-05T00:20:00Z');
+  const due = (ownerReadAt, ownerReader = true) => buildDueReport({ ...options({ prev: refreshed, at, meta: { postedDetection: 'skipped', ownerReadAt } }), ownerReader }).due;
+  assert.equal(due('2026-11-04T20:00:00Z'), true);
+  assert.equal(due(undefined), true);
+  assert.equal(due('2026-11-05T00:00:00Z'), false, 'no second paid read inside the gap');
+  assert.equal(due('2026-11-04T20:00:00Z', false), false, 'without the reader nothing would change');
+});
+
+test('the due gate loads with no packages installed, as its workflow job runs it', () => {
+  const src = `const M = require('module'); const load = M._load;
+    M._load = (id, ...rest) => { if (!/^[./]|^node:/.test(id) && !M.builtinModules.includes(id)) throw new Error('needs package ' + id); return load(id, ...rest); };
+    require('./scripts/reddit-opening-posts-due.js');`;
+  const run = spawnSync(process.execPath, ['-e', src], { cwd: new URL('../..', import.meta.url), encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
 });
 
 test('an unsent new draft stays due without a stale-email warning', () => {
