@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10236",
   "planId": "a1b40c34-538b-495f-99c9-1d28ae169ed3",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T12:28:28.472Z",
   "submitter": {
     "name": null,
@@ -96,5 +96,20 @@
         "description": "shows.json: heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026.creativeTeam"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T16:09:33.040Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast already [{\"name\":\"Jay Armstrong Johnson\",\"role\":\"Ilya Rozanov\"},{\"name\":\"Troy Iwata\",\"role\":\"Shane Hollander\"},{\"name\":\"Ryann Redmond\",\"role\":\"Main Susan & Others\"},{\"name\":\"Shelby Acosta\",\"role\":\"Shane's Mom & Others\"},{\"name\":\"Ryan Duncan\",\"role\":\"Ilya's Dad & Others\"}], pins refreshed for heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
