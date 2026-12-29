@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-29T01:44:24.901Z",
+  "generatedAt": "2026-12-29T02:58:04.981Z",
   "windowDays": 1095,
-  "targets": 7,
-  "auditedThisRun": 7,
-  "carriedForward": 3490,
+  "targets": 17,
+  "auditedThisRun": 17,
+  "carriedForward": 3480,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 735,
-    "missingCurrentRun": 1948,
+    "missingCurrentRun": 1947,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 905,
     "totalRecoverable": 43,
     "totalRecovered": 285,
     "humanExcluded": 62,
-    "automatedExcluded": 937,
+    "automatedExcluded": 936,
     "automatedExcludedListed": 740,
-    "priorProductionCitations": 10240
+    "priorProductionCitations": 10237
   },
   "results": [
     {
@@ -10351,7 +10351,6 @@
       "previewsStartDate": "2026-11-20",
       "aggregatorArticles": [
         "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
         "https://playbill.com/article/what-are-the-reviews-for-andy-karl-in-a-christmas-carol-off-broadway"
       ],
       "aggregatorListedUrls": [
@@ -10374,7 +10373,7 @@
         "https://upperwestside.macaronikid.com/events/6902599fe71916a0011559d2/a-christmas-carol-at-pac-nyc",
         "https://ilovemanchester.com/a-christmas-carol-goes-wrong-opera-house"
       ],
-      "dirFiles": 79,
+      "dirFiles": 80,
       "dirClean": 5,
       "inReviewsJson": 5,
       "missing": [
@@ -10399,10 +10398,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
           ],
           "priorRun": true,
@@ -10419,10 +10414,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
           ]
         },
@@ -10430,18 +10421,14 @@
           "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
-          ]
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
         },
         {
           "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
@@ -10466,10 +10453,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
           ]
         },
@@ -10587,10 +10570,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
           ],
           "reverify": false
@@ -10662,14 +10641,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 506,
+        "count": 196,
         "byReason": {
-          "not-http-url": 93,
+          "non-review-host": 43,
+          "non-stage-review": 4,
+          "aggregator-internal-nav": 96,
+          "not-http-url": 25,
           "production-database-listing": 19,
-          "aggregator-section-root": 13,
-          "aggregator-internal-nav": 308,
-          "non-review-host": 69,
-          "non-stage-review": 4
+          "aggregator-section-root": 9
         }
       },
       "dedupedVariants": [],
@@ -10677,10 +10656,6 @@
         {
           "url": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
           "publishDate": "2025-12-05"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
-          "publishDate": "2025-12-04"
         }
       ],
       "automatedExcludedListed": 1,
@@ -10919,7 +10894,7 @@
         "liveCount": 2,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "a-christmas-carol-regional-2025",
@@ -13778,9 +13753,16 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-29",
       "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-of-jefferson-mays-alone-onstage-in-a-christmas-carol-at-geffen-playhouse",
+        "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays",
         "https://playbill.com/article/what-are-the-reviews-for-andy-karl-in-a-christmas-carol-off-broadway"
       ],
       "aggregatorListedUrls": [
+        "https://variety.com/2018/legit/reviews/a-christmas-carol-review-jefferson-mays-geffen-playhouse-1203023213/",
+        "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+        "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
+        "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+        "https://www.theatretalkboston.com/post/christmas-carol-streaming",
         "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
         "http://www.nytimes.com/2009/12/11/arts/11bkids.html",
         "http://www.theaterscene.net/musicals/a-christmas-carol-players-theatre/darryl-reilly/",
@@ -13812,6 +13794,71 @@
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
+        {
+          "url": "https://variety.com/2018/legit/reviews/a-christmas-carol-review-jefferson-mays-geffen-playhouse-1203023213/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-of-jefferson-mays-alone-onstage-in-a-christmas-carol-at-geffen-playhouse"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+          "host": "dcmetrotheaterarts.com",
+          "knownOutletId": "dc-theater-arts",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatretalkboston.com/post/christmas-carol-streaming",
+          "host": "theatretalkboston.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
           "host": "timeout.com",
@@ -14278,20 +14325,66 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 97,
+        "count": 349,
         "byReason": {
-          "not-http-url": 20,
-          "production-database-listing": 9,
-          "aggregator-section-root": 5,
-          "aggregator-internal-nav": 40,
-          "non-review-host": 21,
-          "non-stage-review": 2
+          "non-review-host": 61,
+          "non-stage-review": 6,
+          "roundup-page": 50,
+          "aggregator-internal-nav": 156,
+          "not-http-url": 33,
+          "production-database-listing": 30,
+          "aggregator-section-root": 13
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-of-jefferson-mays-alone-onstage-in-a-christmas-carol-at-geffen-playhouse",
+          "publishDate": "2018-11-09"
+        },
+        {
+          "url": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays",
+          "publishDate": "2020-11-30"
+        }
+      ],
       "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://variety.com/2018/legit/reviews/a-christmas-carol-review-jefferson-mays-geffen-playhouse-1203023213/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+          "host": "dcmetrotheaterarts.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatretalkboston.com/post/christmas-carol-streaming",
+          "host": "theatretalkboston.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
           "host": "patlauner.com",
@@ -14351,24 +14444,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
-          "host": "timeout.com",
-          "outletId": "timeout",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "timeout-listing-capsule",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1 is a Time Out listing capsule, not a review (lib/timeout-capsule.js). Expected rejection; no action needed unless Time Out later publishes a full review at this URL, which a later audit will then ingest."
-        },
-        {
-          "url": "https://lilithia.net/a-christmas-carol-play",
-          "host": "lilithia.net",
-          "outletId": "lilithia",
+          "url": "https://quayslife.com/reviews/a-christmas-carol-the-musical-review/",
+          "host": "quayslife.com",
+          "outletId": "quays-life",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -14378,27 +14456,12 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://lilithia.net/a-christmas-carol-play dated 2022-11-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://quayslife.com/reviews/a-christmas-carol-the-musical-review/ dated 2024-12-14, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://lilithia.net/a-christmas-carol-play/",
-          "host": "lilithia.net",
-          "outletId": "lilithia",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://lilithia.net/a-christmas-carol-play/ dated 2022-11-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://playstosee.com/reviews/international-reviews/a-christmas-carol-4/",
-          "host": "playstosee.com",
-          "outletId": "plays-to-see",
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol/",
+          "host": "aroundthetownchicago.com",
+          "outletId": "around-the-town-chicago",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -14408,49 +14471,79 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with plays-to-see--unknown.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-12-05\",\n  \"incomingPublishDate\": \"2017-12-05\",\n  \"diffDays\": 3287,\n  \"existingUrl\": null,\n  \"incomingUrl\": \"https://playstosee.com/reviews/international-reviews/a-christmas-carol-4/\"\n}\n\nManual remediation required: rename or clear the existing file."
-        },
-        {
-          "url": "https://exeuntnyc.com/reviews/review-a-christmas-carol-at-lyceum-theatre/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://exeuntnyc.com/reviews/review-a-christmas-carol-at-lyceum-theatre/ dated 2019-11-30, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://quayslife.com/reviews/a-christmas-carol-the-musical-review/",
-          "host": "quayslife.com",
-          "outletId": "quays-life"
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol/",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago"
-        },
-        {
-          "url": "https://www.letsplaytheatricalreview.com/blog/a-christmas-carol",
-          "host": "letsplaytheatricalreview.com",
-          "outletId": "letsplaytheatricalreview"
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical/",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago"
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--frank-meccia.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-11-22\",\n  \"incomingPublishDate\": \"2010-11-29\",\n  \"diffDays\": 5837,\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/\",\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol/\"\n}\n\nManual remediation required: rename or clear the existing file."
         },
         {
           "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol",
           "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago"
+          "outletId": "around-the-town-chicago",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--frank-meccia.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-11-22\",\n  \"incomingPublishDate\": \"2010-11-29\",\n  \"diffDays\": 5837,\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/\",\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol\"\n}\n\nManual remediation required: rename or clear the existing file."
+        },
+        {
+          "url": "https://www.letsplaytheatricalreview.com/blog/a-christmas-carol",
+          "host": "letsplaytheatricalreview.com",
+          "outletId": "letsplaytheatricalreview",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with letsplaytheatricalreview--rick-mccain.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-11-23\",\n  \"incomingPublishDate\": \"2023-11-26\",\n  \"diffDays\": 1093,\n  \"existingUrl\": \"https://www.letsplaytheatricalreview.com/blog/a-christmas-carol-3\",\n  \"incomingUrl\": \"https://www.letsplaytheatricalreview.com/blog/a-christmas-carol\"\n}\n\nManual remediation required: rename or clear the existing file."
+        },
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical/",
+          "host": "aroundthetownchicago.com",
+          "outletId": "around-the-town-chicago",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--frank-meccia.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-11-22\",\n  \"incomingPublishDate\": \"2013-11-18\",\n  \"diffDays\": 4752,\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/\",\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical/\"\n}\n\nManual remediation required: rename or clear the existing file."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
+          "host": "timeout.com",
+          "outletId": "timeout"
+        },
+        {
+          "url": "https://lilithia.net/a-christmas-carol-play",
+          "host": "lilithia.net",
+          "outletId": "lilithia"
+        },
+        {
+          "url": "https://lilithia.net/a-christmas-carol-play/",
+          "host": "lilithia.net",
+          "outletId": "lilithia"
+        },
+        {
+          "url": "https://playstosee.com/reviews/international-reviews/a-christmas-carol-4/",
+          "host": "playstosee.com",
+          "outletId": "plays-to-see"
+        },
+        {
+          "url": "https://exeuntnyc.com/reviews/review-a-christmas-carol-at-lyceum-theatre/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine"
         }
       ],
       "listedGapSince": {},
@@ -14780,7 +14873,7 @@
         "liveCount": 0,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "a-christmas-carol-west-end-2023",
@@ -73057,7 +73150,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "babe-off-broadway-2024",
@@ -91913,7 +92006,7 @@
         "liveCount": 6,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "bill-bailey-vaudevillean-off-west-end-2026",
@@ -116105,23 +116198,28 @@
         "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
         "https://ew.com/theater/theater-reviews/peter-pan-goes-wrong-review/",
         "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
-        "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
-        "https://fairypoweredproductions.com/christmas-carol-goes-wrong-review-2/",
-        "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
+        "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
+        "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+        "https://www.timeout.com/london/theatre/a-christmas-carol-goes-wrong-review",
+        "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review",
+        "https://www.broadwayworld.com/westend/article/Review-Roundups-CHRISTMAS-CAROL-GOES-WRONG-Opens-At-The-Apollo-Theatre-20251215",
         "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
+        "https://theatreandtonic.co.uk/blog/christmas-carol-goes-wrong-apollo-theatre-review",
+        "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
+        "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+        "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
+        "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
         "https://www.cardifftheater.co.uk/reviews/christmas-carol-goes-wrong",
         "https://www.aylesbury-theatre.co.uk/reviews/christmas-carol-goes-wrong",
         "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong/",
         "https://www.manchester-theatre.co.uk/reviews/customer-reviews/christmas-carol-goes-wrong",
         "https://www.manchester-theatre.co.uk/reviews/christmas-carol-goes-wrong",
         "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
-        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
-        "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
         "https://northernartsreview.co.uk/central-north/review-christmas-carol-goes-wrong-at-opera-house-manchester/",
         "https://www.theguardian.com/stage/2025/dec/15/christmas-carol-goes-wrong-review-apollo-mischief-theatre",
         "https://www.standard.co.uk/culture/theatre/christmas-carol-goes-wrong-apollo-theatre-review-b1262590.html",
         "https://www.thetimes.com/culture/theatre-dance/article/christmas-carol-goes-wrong-review-apollo-shaftsbury-lbgtdhfk3",
-        "https://www.timeout.com/london/theatre/a-christmas-carol-goes-wrong-review",
         "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/",
         "https://www.telegraph.co.uk/theatre/what-to-see/christmas-carol-goes-wrong-mischief-review/"
       ],
@@ -116157,8 +116255,8 @@
           ]
         },
         {
-          "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
-          "host": "thesecretbookreview.co.uk",
+          "url": "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
+          "host": "miltonkeynes-theatre.co.uk",
           "knownOutletId": null,
           "serpCensus": true,
           "sources": [
@@ -116169,8 +116267,23 @@
           ]
         },
         {
-          "url": "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
-          "host": "miltonkeynes-theatre.co.uk",
+          "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+          "host": "raysofadventure.com",
+          "knownOutletId": "raysofadventure",
+          "publishDate": "2025-11-17",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "pending-file-date:2025-11-17",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
+          "host": "thesecretbookreview.co.uk",
           "knownOutletId": null,
           "serpCensus": true,
           "sources": [
@@ -116364,68 +116477,6 @@
           "reverify": false
         },
         {
-          "url": "https://fairypoweredproductions.com/christmas-carol-goes-wrong-review-2/",
-          "host": "fairypoweredproductions.com",
-          "knownOutletId": "fairypoweredproductions",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "fairypoweredproductions--adam-craddock.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://fairypoweredproductions.com/christmas-carol-goes-wrong-review-2/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "ensemble-3-agree"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
-          "host": "jadar.uk",
-          "knownOutletId": "jadar",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "jadar--joyce0405.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
-        {
           "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
           "host": "jadar.uk",
           "knownOutletId": "jadar",
@@ -116455,6 +116506,52 @@
           "reverify": true
         },
         {
+          "url": "https://www.timeout.com/london/theatre/a-christmas-carol-goes-wrong-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "timeout-london--anya-ryan.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.timeout.com/london/theatre/a-christmas-carol-goes-wrong-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "liveInReviews": true,
+          "priorRun": true,
+          "priorRunSource": "sibling-held:christmas-carol-goes-wrong-apollo-west-end-2025",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            },
+            {
+              "source": "westendtheatre",
+              "sourceUrl": "https://www.westendtheatre.com/327931/news/reviews/reviews-of-christmas-carol-goes-wrong-at-the-apollo-theatre-london-reviews-round-up/"
+            },
+            {
+              "source": "lbo-roundup",
+              "sourceUrl": "https://www.londonboxoffice.co.uk/news/post/review-round-up-christmas-carol-goes-wrong-apollo-theatre"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": [
+            "westendtheatre",
+            "lbo-roundup"
+          ],
+          "weRefStars": 4,
+          "weRefStarsSource": "westendtheatre",
+          "reverify": false
+        },
+        {
           "url": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
           "host": "theatrereviewsnorth.com",
           "knownOutletId": "theatrereviewsnorth",
@@ -116468,6 +116565,35 @@
               "file": "theatrereviewsnorth--chris-charles.json",
               "flag": "wrongProduction",
               "urlInDir": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
+          "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
+          "host": "jadar.uk",
+          "knownOutletId": "jadar",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "jadar--joyce0405.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong"
             }
           ],
           "exclusion": "automatedExcluded",
@@ -116644,68 +116770,25 @@
           "reverify": false
         },
         {
-          "url": "https://www.timeout.com/london/theatre/a-christmas-carol-goes-wrong-review",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "timeout-london--anya-ryan.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.timeout.com/london/theatre/a-christmas-carol-goes-wrong-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "liveInReviews": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:christmas-carol-goes-wrong-apollo-west-end-2025",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/327931/news/reviews/reviews-of-christmas-carol-goes-wrong-at-the-apollo-theatre-london-reviews-round-up/"
-            },
-            {
-              "source": "lbo-roundup",
-              "sourceUrl": "https://www.londonboxoffice.co.uk/news/post/review-round-up-christmas-carol-goes-wrong-apollo-theatre"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": [
-            "westendtheatre",
-            "lbo-roundup"
-          ],
-          "weRefStars": 4,
-          "weRefStarsSource": "westendtheatre",
-          "reverify": false
-        },
-        {
           "url": "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/",
           "host": "whatsonstage.com",
           "knownOutletId": "whatsonstage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
+          "recoverable": true,
+          "recoverableFile": "whatsonstage--alun-hood.json",
+          "recoverableOutletId": "whatsonstage",
+          "recoverableCritic": "Alun Hood",
           "recoverableCount": 0,
           "dirFlags": [
             {
               "file": "whatsonstage--alun-hood.json",
-              "flag": "wrongShow",
-              "urlInDir": "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/"
+              "flag": "emptyBody",
+              "urlInDir": "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-to-return-to-the-west-end-and-tour_1719611/"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
-            "wrongShow"
+            "noTextOrScoreSignal"
           ],
-          "liveInReviews": true,
           "priorRun": true,
           "priorRunSource": "sibling-held:christmas-carol-goes-wrong-apollo-west-end-2025",
           "sources": [
@@ -116783,17 +116866,127 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Christmas Carol Goes Wrong\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Christmas Carol Goes Wrong\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Christmas Carol Goes Wrong\" review wyndham",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null,
+            "hidden": 4
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 10,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 15,
         "byReason": {
-          "non-review-host": 1,
+          "non-review-host": 5,
+          "show-listing-page": 1,
+          "no-review-evidence": 1,
+          "bare-host": 2,
+          "census-junk-host": 1,
+          "non-stage-review": 1,
           "roundup-page": 4
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+          "host": "everything-theatre.co.uk",
+          "knownOutletId": "everything-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-16"
+        },
+        {
+          "url": "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+          "host": "matineemouse.substack.com",
+          "knownOutletId": "matineemouse",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-17"
+        },
+        {
+          "url": "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review",
+          "host": "enjoy-things.com",
+          "knownOutletId": "enjoy-things",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-11-11"
+        },
+        {
+          "url": "https://www.broadwayworld.com/westend/article/Review-Roundups-CHRISTMAS-CAROL-GOES-WRONG-Opens-At-The-Apollo-Theatre-20251215",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-16"
+        },
+        {
+          "url": "https://theatreandtonic.co.uk/blog/christmas-carol-goes-wrong-apollo-theatre-review",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-15"
+        }
+      ],
       "automatedExcludedListed": 5,
       "unextractable": [],
       "weIngestBlocked": [
@@ -116812,15 +117005,22 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
-          "host": "thesecretbookreview.co.uk",
+          "url": "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
+          "host": "miltonkeynes-theatre.co.uk",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
-          "url": "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
-          "host": "miltonkeynes-theatre.co.uk",
+          "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+          "host": "raysofadventure.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
+          "host": "thesecretbookreview.co.uk",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
@@ -116877,18 +117077,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "thesecretbookreview.co.uk",
-            "outlet": "thesecretbookreview.co.uk",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong"
-          },
-          {
             "outletId": "miltonkeynes-theatre.co.uk",
             "outlet": "miltonkeynes-theatre.co.uk",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong"
+          },
+          {
+            "outletId": "thesecretbookreview.co.uk",
+            "outlet": "thesecretbookreview.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong"
           },
           {
             "outletId": "cardifftheater.co.uk",
@@ -116937,13 +117137,6 @@
             "outlet": "jadar",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/"
-          },
-          {
-            "outletId": "jadar",
-            "outlet": "jadar",
-            "critic": "Unknown",
-            "stars": null,
             "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong"
           },
           {
@@ -116952,6 +117145,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong"
+          },
+          {
+            "outletId": "jadar",
+            "outlet": "jadar",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/"
           },
           {
             "outletId": "northernartsreview",
@@ -116970,15 +117170,15 @@
             "firstSeenAt": "2026-12-18T11:24:03.405Z"
           },
           {
-            "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
-            "outletId": "thesecretbookreview.co.uk",
+            "url": "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
+            "outletId": "miltonkeynes-theatre.co.uk",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-21T12:09:29.786Z"
           },
           {
-            "url": "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
-            "outletId": "miltonkeynes-theatre.co.uk",
+            "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
+            "outletId": "thesecretbookreview.co.uk",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-21T12:09:29.786Z"
@@ -117026,13 +117226,6 @@
             "firstSeenAt": "2026-12-23T02:40:35.844Z"
           },
           {
-            "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
-            "outletId": "jadar",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-19T15:28:35.412Z"
-          },
-          {
             "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
             "outletId": "jadar",
             "state": "IN_FLIGHT",
@@ -117047,6 +117240,13 @@
             "firstSeenAt": "2026-12-20T07:34:46.095Z"
           },
           {
+            "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
+            "outletId": "jadar",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-19T15:28:35.412Z"
+          },
+          {
             "url": "https://northernartsreview.co.uk/central-north/review-christmas-carol-goes-wrong-at-opera-house-manchester/",
             "outletId": "northernartsreview",
             "state": "IN_FLIGHT",
@@ -117057,6 +117257,31 @@
         "censusSchema": 4,
         "excluded": [
           {
+            "url": "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+            "host": "everything-theatre.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+            "host": "matineemouse.substack.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review",
+            "host": "enjoy-things.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.broadwayworld.com/westend/article/Review-Roundups-CHRISTMAS-CAROL-GOES-WRONG-Opens-At-The-Apollo-Theatre-20251215",
+            "host": "broadwayworld.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/christmas-carol-goes-wrong-apollo-theatre-review",
+            "host": "theatreandtonic.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
             "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
             "host": "thestage.co.uk",
             "reason": "collected-and-excluded"
@@ -117065,17 +117290,12 @@
             "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
             "host": "thestage.co.uk",
             "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://fairypoweredproductions.com/christmas-carol-goes-wrong-review-2/",
-            "host": "fairypoweredproductions.com",
-            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 1,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "christmas-day-off-west-end-2025",
@@ -117749,18 +117969,6 @@
           ]
         },
         {
-          "url": "https://www.thetheatreflyer.co.uk/review-cinderella-buttons-undone-at-charing-cross-theatre-december-2026",
-          "host": "thetheatreflyer.co.uk",
-          "knownOutletId": "thetheatreflyer-co-uk",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://mustseetheatre.com/cinderella-buttons-undone-review-classic-panto-given-filthy-fabulous-twist/",
           "host": "mustseetheatre.com",
           "knownOutletId": null,
@@ -117808,8 +118016,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -117853,7 +118060,21 @@
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
-      "unextractable": [],
+      "unextractable": [
+        {
+          "url": "https://www.thetheatreflyer.co.uk/review-cinderella-buttons-undone-at-charing-cross-theatre-december-2026",
+          "host": "thetheatreflyer.co.uk",
+          "knownOutletId": "thetheatreflyer-co-uk",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "zeroCharAttempts": 3
+        }
+      ],
       "weIngestBlocked": [
         {
           "url": "https://liamrudden.substack.com/review-cinderella-buttons-undone",
@@ -117949,13 +118170,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://liamrudden.substack.com/review-cinderella-buttons-undone"
-          },
-          {
-            "outletId": "thetheatreflyer-co-uk",
-            "outlet": "thetheatreflyer-co-uk",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thetheatreflyer.co.uk/review-cinderella-buttons-undone-at-charing-cross-theatre-december-2026"
           },
           {
             "outletId": "mustseetheatre.com",
@@ -118188,13 +118402,6 @@
             "firstSeenAt": "2026-12-06T13:00:03.429Z"
           },
           {
-            "url": "https://www.thetheatreflyer.co.uk/review-cinderella-buttons-undone-at-charing-cross-theatre-december-2026",
-            "outletId": "thetheatreflyer-co-uk",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-06T13:00:03.429Z"
-          },
-          {
             "url": "https://mustseetheatre.com/cinderella-buttons-undone-review-classic-panto-given-filthy-fabulous-twist/",
             "outletId": "mustseetheatre.com",
             "state": "GAP",
@@ -118212,9 +118419,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 27,
-        "candidateCount": 32
+        "candidateCount": 31
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "cinderella-chichester-festival-regional-2024",
@@ -278859,7 +279066,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -279380,7 +279588,7 @@
         "liveCount": 17,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026",
@@ -292794,7 +293002,7 @@
     {
       "showId": "jumpers-off-west-end-2026",
       "title": "Jumpers",
-      "openingDate": "2026-11-25",
+      "openingDate": "2026-12-07",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-25",
@@ -293069,6 +293277,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -293337,7 +293546,7 @@
         "liveCount": 24,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-24T14:49:00.199Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "jungle-book-aviva-studios-regional-2024",
@@ -295664,12 +295873,12 @@
       "candidatesRejected": {
         "count": 110,
         "byReason": {
+          "non-review-host": 20,
+          "non-stage-review": 2,
+          "aggregator-internal-nav": 67,
           "not-http-url": 6,
           "production-database-listing": 11,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 67,
-          "non-review-host": 20,
-          "non-stage-review": 2
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -295826,7 +296035,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -309596,7 +309805,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -416382,8 +416591,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -416430,7 +416638,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "pepper-slit-live-in-her-living-room-off-broadway-2026",
@@ -477031,12 +477239,81 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Standing On the Corner\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Standing On the Corner\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Standing On the Corner\" review cherry",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 5,
+          "write-path-blocked": 1,
+          "non-stage-review": 1,
+          "aggregator-internal-nav": 1,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -477093,7 +477370,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-28T06:22:05.619Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "stargazers-off-broadway-2024",
@@ -504087,10 +504364,10 @@
       "previewsStartDate": "2026-12-11",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.allthatdazzles.co.uk/post/review-the-animals-come-to-the-table-sam-wanamaker-playhouse",
+        "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
         "https://www.londonboxoffice.co.uk/news/post/the-animals-come-to-the-table-sam-wanamaker-playhouse-review",
         "https://www.londontheatre.co.uk/reviews/the-animals-come-to-the-table-review-shakespeares-globe",
-        "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
-        "https://www.allthatdazzles.co.uk/post/review-the-animals-come-to-the-table-sam-wanamaker-playhouse",
         "https://www.theartsdispatch.com/the-animals-come-to-the-table-review",
         "https://ayoungishperspective.co.uk/2026/12/19/review-the-animals-come-to-the-table/",
         "https://www.theupcoming.co.uk/2026/12/18/the-animals-come-to-the-table-at-sam-wanamaker-playhouse-theatre-review/",
@@ -504115,7 +504392,7 @@
         "https://www.britishtheatreguide.info/reviews/the-animals-com-shakespeare-s-g-26337",
         "https://www.ft.com/content/ac7a02a7-4ede-49af-b722-3a00ea065b1e"
       ],
-      "dirFiles": 30,
+      "dirFiles": 31,
       "dirClean": 23,
       "inReviewsJson": 23,
       "missing": [
@@ -504258,8 +504535,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -504302,12 +504578,79 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The Animals Come to the Table\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Animals Come to the Table\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Animals Come to the Table\" review wanamaker",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "show-hub": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -504382,6 +504725,18 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.allthatdazzles.co.uk/post/review-the-animals-come-to-the-table-sam-wanamaker-playhouse",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T13:38:06.694Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T10:00:12.677Z"
+          },
+          {
             "url": "https://www.londonboxoffice.co.uk/news/post/the-animals-come-to-the-table-sam-wanamaker-playhouse-review",
             "outletId": "londonboxoffice.co.uk",
             "state": "live",
@@ -504392,18 +504747,6 @@
             "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-18T23:57:13.068Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-22T10:00:12.677Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-the-animals-come-to-the-table-sam-wanamaker-playhouse",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T13:38:06.694Z"
           },
           {
             "url": "https://www.theartsdispatch.com/the-animals-come-to-the-table-review",
@@ -504553,7 +504896,7 @@
         "liveCount": 20,
         "candidateCount": 23
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "the-antiquities-off-broadway-2025",
@@ -520608,14 +520951,14 @@
       "candidatesRejected": {
         "count": 391,
         "byReason": {
-          "not-http-url": 69,
-          "production-database-listing": 8,
-          "aggregator-section-root": 9,
-          "aggregator-internal-nav": 259,
           "non-review-host": 38,
+          "bare-host": 1,
           "non-stage-review": 2,
-          "roundup-page": 5,
-          "bare-host": 1
+          "roundup-page": 2,
+          "aggregator-internal-nav": 263,
+          "not-http-url": 68,
+          "production-database-listing": 8,
+          "aggregator-section-root": 9
         }
       },
       "dedupedVariants": [],
@@ -520797,7 +521140,7 @@
         "liveCount": 14,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "the-cook-regional-2026",
@@ -525454,7 +525797,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -549099,14 +549442,9 @@
       "category": "west-end",
       "previewsStartDate": "2026-11-13",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-Disneys-THE-JUNGLE-BOOK-Opens-at-Chicagos-Goodman-Theatre-20130702",
         "https://www.broadwayworld.com/westend/article/Review-Roundup-What-Did-The-Critics-Think-of-National-Theatres-THE-JUNGLE-BOOK-20261201"
       ],
       "aggregatorListedUrls": [
-        "http://www.timeoutchicago.com/arts-culture/theater/16327931/the-jungle-book-at-goodman-theatre-theater-review",
-        "http://variety.com/2013/legit/reviews/legit-review-the-jungle-book-1200503587/",
-        "http://www.ew.com/ew/article/0,,20364394_20713919,00.html",
-        "http://www.nwitimes.com/entertainment/columnists/offbeat/offbeat-goodman-jungle-book-a-magnificent-stage-menagerie-musical/article_b38a0838-ccf2-5f7b-b197-3e88f7068ac9.html",
         "https://www.londontheatre.co.uk/reviews/the-jungle-book-review-national-theatre",
         "https://www.thetimes.com/culture/theatre-dance/article/the-jungle-book-review-national-theatre-6t832xskm",
         "https://www.whatsonstage.com/news/the-jungle-book-review-more-spectacle-than-spirit-at-the-national-theatre_1738623/",
@@ -549131,50 +549469,10 @@
         "https://observer.co.uk/culture/theatre/article/the-nationals-jungle-book-struggles-to-find-its-rhythm",
         "https://www.ft.com/content/efa55066-9526-43c6-afb6-533044113993"
       ],
-      "dirFiles": 57,
-      "dirClean": 37,
+      "dirFiles": 58,
+      "dirClean": 38,
       "inReviewsJson": 38,
-      "missing": [
-        {
-          "url": "http://www.timeoutchicago.com/arts-culture/theater/16327931/the-jungle-book-at-goodman-theatre-theater-review",
-          "host": "timeoutchicago.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Disneys-THE-JUNGLE-BOOK-Opens-at-Chicagos-Goodman-Theatre-20130702"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://variety.com/2013/legit/reviews/legit-review-the-jungle-book-1200503587/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Disneys-THE-JUNGLE-BOOK-Opens-at-Chicagos-Goodman-Theatre-20130702"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.nwitimes.com/entertainment/columnists/offbeat/offbeat-goodman-jungle-book-a-magnificent-stage-menagerie-musical/article_b38a0838-ccf2-5f7b-b197-3e88f7068ac9.html",
-          "host": "nwitimes.com",
-          "knownOutletId": "nwi-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Disneys-THE-JUNGLE-BOOK-Opens-at-Chicagos-Goodman-Theatre-20130702"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "ayoungishperspective.co.uk",
@@ -549213,6 +549511,10 @@
           "count": 1
         },
         {
+          "host": "readaboutstuff.com",
+          "count": 1
+        },
+        {
           "host": "thejc.com",
           "count": 1
         },
@@ -549233,38 +549535,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "http://www.ew.com/ew/article/0,,20364394_20713919,00.html",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "ew--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.ew.com/ew/article/0,,20364394_20713919,00.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "previewPlaceholder"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Disneys-THE-JUNGLE-BOOK-Opens-at-Chicagos-Goodman-Theatre-20130702"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 46,
@@ -549336,50 +549607,18 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 584,
+        "count": 295,
         "byReason": {
-          "not-http-url": 99,
-          "aggregator-section-root": 8,
-          "aggregator-internal-nav": 420,
-          "non-review-host": 52,
-          "roundup-page": 4,
-          "write-path-blocked": 1
+          "non-review-host": 25,
+          "roundup-page": 2,
+          "aggregator-internal-nav": 219,
+          "not-http-url": 45,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Disneys-THE-JUNGLE-BOOK-Opens-at-Chicagos-Goodman-Theatre-20130702",
-          "publishDate": "2013-07-02"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "http://www.timeoutchicago.com/arts-culture/theater/16327931/the-jungle-book-at-goodman-theatre-theater-review",
-          "host": "timeoutchicago.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/2013/legit/reviews/legit-review-the-jungle-book-1200503587/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.nwitimes.com/entertainment/columnists/offbeat/offbeat-goodman-jungle-book-a-magnificent-stage-menagerie-musical/article_b38a0838-ccf2-5f7b-b197-3e88f7068ac9.html",
-          "host": "nwitimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
@@ -549530,7 +549769,7 @@
         "liveCount": 22,
         "candidateCount": 22
       },
-      "computedAt": "2026-12-28T13:55:46.185Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "the-karate-kid-the-musical-west-end-2026",
@@ -632753,7 +632992,6 @@
       "category": "regional",
       "aggregatorArticles": [
         "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park",
-        "https://playbill.com/article/read-reviews-for-fiascos-twelfth-night-off-broadway",
         "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
       ],
       "aggregatorListedUrls": [
@@ -632774,11 +633012,6 @@
         "https://observer.com/2025/08/review-shakespeare-in-the-park-twelfth-night-sandra-oh-peter-dinklage/",
         "https://www.theatermania.com/news/review-twelfth-night-reopens-shakespeare-in-the-park_1798191/",
         "https://www.wsj.com/articles/twelfth-night-review-greatness-thrust-upon-central-park-742db9c3",
-        "http://www.nytimes.com/2017/12/14/theater/review-twelfth-night-fiasco-theater-classic-stage-company.html",
-        "http://www.vulture.com/2017/12/theater-an-enticing-twelfth-night-for-both-newbies-and-pros.html",
-        "http://www.newyorktheatreguide.com/reviews/review-of-fiasco-theaters-twelfth-night-at-classic-stage-company",
-        "http://www.timeout.com/newyork/theater/twelfth-night-or-what-you-will-2",
-        "http://t2conline.com/he-says-twelfth-night-a-fun-and-festive-fiasco/",
         "https://exeuntnyc.com/reviews/review-twelfth-night-at-the-delacorte-theater/",
         "https://www.soz6.com/news/twelfth-night-review-mathew-horne-oozes-arrogance-as-a-brilliantly-buttoned-up-malvolio",
         "https://www.theguardian.com/stage/2026/oct/18/twelfth-night-review-crucible-sheffield-mathew-horne",
@@ -632809,6 +633042,8 @@
           "url": "https://1minutecritic.com/twelfth-night-lupita-nyongo-free-shakespeare-in-the-park-review/",
           "host": "1minutecritic.com",
           "knownOutletId": "one-minute-critic",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -632818,27 +633053,27 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://cititour.com/NYC_Broadway/Twelfth-Night/1320",
           "host": "cititour.com",
           "knownOutletId": "cititour",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://culturesauce.com/2025/08/21/twelfth-night-delacorte-2025-off-broadway-review/",
           "host": "culturesauce.com",
           "knownOutletId": "culturesauce",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -632848,9 +633083,7 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://www.thedailybeast.com/obsessed/shakespeare-in-the-park-peter-dinklage-shines-in-new-twelfth-night/",
@@ -632869,14 +633102,14 @@
           "url": "https://thefrontrowcenter.com/2025/08/twelfth-night-6/",
           "host": "thefrontrowcenter.com",
           "knownOutletId": "front-row-center",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://lavocedinewyork.com/en/new-york/2025/08/22/twelfth-night-at-the-delacorte-stars-in-a-play-that-doesnt-quite-shine-bright/",
@@ -632895,6 +633128,8 @@
           "url": "https://www.vulture.com/article/twelfth-night-shakespeare-in-the-park-review.html",
           "host": "vulture.com",
           "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -632904,14 +633139,14 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://nystagereview.com/2025/08/21/twelfth-night-moonlit-enchantment-as-shakespeare-returns-to-the-park/",
           "host": "nystagereview.com",
           "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -632921,14 +633156,14 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://nystagereview.com/2025/08/21/twelfth-night-come-for-the-verse-stay-for-the-vibes/",
           "host": "nystagereview.com",
           "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -632938,9 +633173,7 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://www.nysun.com/article/a-happy-place-for-theater-lovers-central-parks-delacorte-theater-reopens-with-a-giddy-new-production-of-twelfth-night",
@@ -632959,6 +633192,8 @@
           "url": "https://newyorktheater.me/2025/08/21/twelfth-night-at-the-delacorte-review/",
           "host": "newyorktheater.me",
           "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -632968,14 +633203,14 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://www.newyorktheatreguide.com/reviews/twelfth-night-review-shakespeare-in-the-park",
           "host": "newyorktheatreguide.com",
           "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -632985,14 +633220,14 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -633002,9 +633237,7 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://www.newyorker.com/magazine/2025/09/01/twelfth-night-theatre-review",
@@ -633023,6 +633256,8 @@
           "url": "https://observer.com/2025/08/review-shakespeare-in-the-park-twelfth-night-sandra-oh-peter-dinklage/",
           "host": "observer.com",
           "knownOutletId": "observer",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
@@ -633032,9 +633267,7 @@
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://www.theatermania.com/news/review-twelfth-night-reopens-shakespeare-in-the-park_1798191/",
@@ -633057,71 +633290,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.nytimes.com/2017/12/14/theater/review-twelfth-night-fiasco-theater-classic-stage-company.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-fiascos-twelfth-night-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.vulture.com/2017/12/theater-an-enticing-twelfth-night-for-both-newbies-and-pros.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-fiascos-twelfth-night-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.newyorktheatreguide.com/reviews/review-of-fiasco-theaters-twelfth-night-at-classic-stage-company",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-fiascos-twelfth-night-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.timeout.com/newyork/theater/twelfth-night-or-what-you-will-2",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-fiascos-twelfth-night-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://t2conline.com/he-says-twelfth-night-a-fun-and-festive-fiasco/",
-          "host": "t2conline.com",
-          "knownOutletId": "times-square-chronicles",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-fiascos-twelfth-night-off-broadway"
             }
           ],
           "priorRun": true,
@@ -633203,15 +633371,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 551,
+        "count": 405,
         "byReason": {
-          "non-stage-review": 4,
-          "non-review-host": 73,
-          "aggregator-internal-nav": 323,
-          "roundup-page": 50,
-          "not-http-url": 64,
-          "production-database-listing": 25,
-          "aggregator-section-root": 12
+          "non-review-host": 47,
+          "non-stage-review": 2,
+          "aggregator-internal-nav": 280,
+          "not-http-url": 57,
+          "production-database-listing": 11,
+          "aggregator-section-root": 8
         }
       },
       "dedupedVariants": [],
@@ -633219,10 +633386,6 @@
         {
           "url": "https://playbill.com/article/what-do-the-reviews-say-about-twelfth-night-at-free-shakespeare-in-the-park",
           "publishDate": "2025-08-22"
-        },
-        {
-          "url": "https://playbill.com/article/read-reviews-for-fiascos-twelfth-night-off-broadway",
-          "publishDate": "2017-12-15"
         },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Star-Studded-TWELFTH-NIGHT-Opens-at-Shakespeare-in-the-Park-20250821",
@@ -633352,41 +633515,6 @@
           "censusGateOn": true
         },
         {
-          "url": "http://www.nytimes.com/2017/12/14/theater/review-twelfth-night-fiasco-theater-classic-stage-company.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.vulture.com/2017/12/theater-an-enticing-twelfth-night-for-both-newbies-and-pros.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.newyorktheatreguide.com/reviews/review-of-fiasco-theaters-twelfth-night-at-classic-stage-company",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.timeout.com/newyork/theater/twelfth-night-or-what-you-will-2",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://t2conline.com/he-says-twelfth-night-a-fun-and-festive-fiasco/",
-          "host": "t2conline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://exeuntnyc.com/reviews/review-twelfth-night-at-the-delacorte-theater/",
           "host": "exeuntnyc.com",
           "priorRun": true,
@@ -633426,6 +633554,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -633582,7 +633711,7 @@
         "liveCount": 16,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-22T02:59:18.023Z"
+      "computedAt": "2026-12-29T02:58:04.981Z"
     },
     {
       "showId": "twelfth-night-off-broadway-2025",
@@ -666199,20 +666328,22 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-29T01:44:24.900Z",
+    "at": "2026-12-29T02:58:04.980Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-body-of-water-regional-2026"
+      "christmas-carol-goes-wrong-west-end-2026",
+      "the-jungle-book-west-end-2026",
+      "cinderella-buttons-undone-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "into-the-woods-noel-coward-west-end-2026"
+      "la-fanciulla-del-west-off-broadway-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "a-body-of-water-regional-2026",
-      "computedAt": "2026-11-29T01:38:47.351Z",
-      "ageHours": 720
+      "showId": "twelfth-night-crucible-regional-2026",
+      "computedAt": "2026-12-22T02:59:18.023Z",
+      "ageHours": 167.8
     },
     "oldestDueRowAfterRun": null
   }
