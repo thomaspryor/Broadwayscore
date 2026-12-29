@@ -19,6 +19,7 @@ This repo is public. Keep entries about the product: no reader details, no priva
 | Tables | Flat rows, one fact per cell. On phones, swipe sideways with a hint | New extra lines stacked inside a cell; turning rows into stacked cards on phones. Existing phone-only lines that stand in for a hidden column stay | review |
 | Status tags | Keep the clear colored tag (for example RECOUPED), even when a heading says the same | Dropping the tag to save space. Shorten the text lines instead | review |
 | Best Musicals list page (guides) | Poster size, corners and spacing as they are today, chosen on an adjustable mockup in Dec 2026 | Larger, smaller and rounder versions. Do not offer them again | review |
+| Year picture (My 2026 in theater) | Approved from finished screenshots, Dec 29 2026: dark Story-shaped picture with a poster wall, shows and theaters, top show with yellow stars, critic agreed with most, site name at the bottom. Neutral "Share my 2026" button at the top of Stats, one gold button in the sheet. Site and app draw the same picture | None shown | `tests/unit/stats-year-recap.test.mjs` |
 | Emails to readers | The site's real pieces: square number badge for critics, bookmark icon for To See, the site's star yellow | Look-alike pieces drawn for the email, and a "+" for To See | review |
 
 ## Adding to it
