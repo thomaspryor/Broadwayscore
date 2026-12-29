@@ -1186,6 +1186,37 @@
     "queuedAt": "2026-12-29T01:32:12.658Z"
   },
   {
+    "conditionKey": "land:land/bro-10184-sibling",
+    "title": "Landing blocked: colocated-tests red on land/bro-10184-sibling",
+    "description": "land.yml did not land land/bro-10184-sibling: the colocated-tests gate went red at 35462617a0. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10184-sibling @ 35462617a0 (origin/land/bro-10184-sibling) → origin/main @ d3ea22b585 [land] attempt 1/3: rebased onto 4414a069b8, 2 file(s) changed — running checks [land] verified-base: main moved 69684ac3fa → 4414a069b8 across 303 file(s), substantive — re-checking on the merged tree (+7 test file(s) changed on main since the verified base); small re-check: only mergeable ledger Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52423115635",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10184-sibling"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "35462617a0550a27103ffdafca186a8b2c8c53cb"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52423115635"
+      }
+    ],
+    "queuedAt": "2026-12-29T01:41:21.542Z"
+  },
+  {
     "conditionKey": "dispatch-launch-refusals",
     "title": "Dispatch paused: the Mac keeps refusing new workers (still open — BRO-9331)",
     "description": "Still firing after 28 notifications since it was filed. Tracked at BRO-9331.\n\nlaunch refusals: the last 3 launches were all refused by the runner (newest 2026-12-29T01:12:30.691Z: disk-pressure: Storage deferred: 28.8 GiB free, 36.0 GiB needed (3 this job + 18 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
