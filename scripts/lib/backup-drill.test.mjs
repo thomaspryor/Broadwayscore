@@ -200,8 +200,9 @@ test('schema and private files must be in the archive and match the manifest', t
   assert.equal(check({ schema: undefined, files: undefined }).length, 2);
   assert.match(check({ sign_in: undefined })[0], /sign-in settings not saved: missing/);
   assert.match(check({ sign_in: { error: 'HTTP 500' } })[0], /sign-in settings not saved: HTTP 500/);
+  assert.equal(check({ sign_in: { error: 'x' }, tables: { push_log: {} } }).length, 2); // never hides other problems
   assert.match(check({ sign_in: { saved: 9 } })[0], /sign-in settings not saved/);
   assert.deepEqual(check({ sign_in: undefined, created: '2026-12-29T03:51:19Z' }), []);
-  assert.deepEqual(check({ schema: undefined, files: undefined, created: '2026-12-20T00:00:00Z' }), []);
+  assert.deepEqual(check({ schema: undefined, files: undefined, sign_in: undefined, created: '2026-12-20T00:00:00Z' }), []);
   assert.equal(check({ schema: { error: 'x' }, files: undefined, created: '2026-12-29T00:00:00Z' }).length, 2);
 });

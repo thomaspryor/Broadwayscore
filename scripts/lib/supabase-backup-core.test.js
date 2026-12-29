@@ -72,10 +72,18 @@ test('schema snapshot puts triggers last, resets grants first and refuses an emp
 
 test('sign-in settings keep everything except secret values, which are only named', () => {
   const { splitSignInSettings } = require('./supabase-backup-core');
-  const r = splitSignInSettings({ site_url: 'https://x', external_google_secret: 'S1', smtp_pass: 'S2', sms_twilio_auth_token: 'S3',
+  const base = { site_url: 'https://x', uri_allow_list: 'https://x/**', mailer_templates_magic_link_content: '<p>', smtp_host: 'h' };
+  const r = splitSignInSettings({ ...base, external_google_secret: 'S1', smtp_pass: 'S2', external_apple_enabled: true, external_apple_secret: '', external_github_enabled: false, external_github_secret: '', sms_twilio_auth_token: 'S3',
     sms_vonage_api_key: null, password_min_length: 8, hook_custom_access_token_uri: 'u', hook_send_email_secrets: 'S4', rate_limit_token_refresh: 150 });
-  assert.deepStrictEqual(Object.keys(r.settings).sort(), ['hook_custom_access_token_uri', 'password_min_length', 'rate_limit_token_refresh', 'site_url']);
-  assert.deepStrictEqual(r.leftOut, ['external_google_secret', 'smtp_pass', 'sms_twilio_auth_token', 'hook_send_email_secrets']);
+  assert.deepStrictEqual(Object.keys(r.settings).filter((k) => !(k in base)).sort(), ['external_apple_enabled', 'external_github_enabled', 'hook_custom_access_token_uri', 'password_min_length', 'rate_limit_token_refresh']);
+  assert.deepStrictEqual(r.leftOut, ['external_google_secret', 'smtp_pass', 'external_apple_secret', 'sms_twilio_auth_token', 'hook_send_email_secrets']);
   assert.ok(!JSON.stringify(r).match(/S[1-4]/));
   assert.throws(() => splitSignInSettings({ message: 'Unauthorized' }), /unexpected/);
+  assert.throws(() => splitSignInSettings({ ...base, uri_allow_list: null }), /unexpected/);
+  assert.throws(() => splitSignInSettings(null), /unexpected/);
+});
+
+test('an unreadable settings answer never quotes the answer', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('"SECRETVALUE" oops', { status: 200 }));
+  await assert.rejects(require('./supabase-backup-core').signInSettings('r', 'k'), (e) => /unreadable/.test(e.message) && !/SECRET/.test(e.message));
 });
