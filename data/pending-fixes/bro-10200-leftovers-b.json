@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10200-leftovers-b",
   "planId": "54f7ba39-91e8-416c-b1f0-7ac7dc244134",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T09:02:09.241Z",
   "submitter": {
     "name": null,
@@ -68,5 +68,44 @@
         "description": "the-rat-trap-off-west-end-2026/timeout-london--unknown.json: isNonReview"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T09:23:31.425Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "merrily-we-roll-along-off-broadway-2019/off-script-with-dan-dwyer--dan-dwyer.json isNonReview: true -> false",
+      "reviewUrl": "https://www.offscriptdandwyer.com/single-post/2019/02/20/MERRILY-WE-ROLL-ALONG---Roundabout-Theatre-Company"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "indecent-2017/stagebuddy--emily-gawlak.json isNonReview: true -> false",
+      "reviewUrl": "https://stagebuddy.com/theater/theater-review/review-indecent"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "youre-a-good-man-charlie-brown-off-broadway-2016/dc-theater-arts--richard-seff.json isNonReview: true -> false",
+      "reviewUrl": "http://dcmetrotheaterarts.com/2016/06/10/review-youre-good-man-charlie-brown-theater-80/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "looped-2010/nydailynews--joe-dziemianowicz.json isNonReview: true -> false",
+      "reviewUrl": "http://www.nydailynews.com/entertainment/music/2010/03/14/2010-03-14_valerie_harper_star_of_matthew_lombardos_looped_saves_tallulah_bankhead_from_car.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-rat-trap-off-west-end-2026/timeout-london--unknown.json isNonReviewReason: null -> \"manual (not a review): Time Out listing blurb published before opening, not a review\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-rat-trap-off-west-end-2026/timeout-london--unknown.json isNonReview: false -> true",
+      "reviewUrl": "https://www.timeout.com/london/theatre/the-rat-trap"
+    }
+  ],
+  "executedIn": "ci"
 }
