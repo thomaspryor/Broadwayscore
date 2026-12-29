@@ -119,6 +119,9 @@ function realUsersWhere(extraFingerprints = []) {
   AND NOT (${all.map(fingerprintClause).join(' OR ')})`;
 }
 const REAL_USERS_WHERE = realUsersWhere();
+const IPHONE_RELEASE_WHERE = "properties.$lib='posthog-react-native' AND properties.$app_namespace='com.broadwayscorecard.app' AND properties.$device_name LIKE 'iPhone%' AND properties.$app_build IS NOT NULL AND toString(properties.$app_build) NOT IN ('','1','null')";
+// Marking a show Seen without stars also emits rating_submitted.
+const HAS_STARS = 'toFloat(properties.rating) >= 0.5';
 
 async function authCheck() {
   const res = await fetch(`${API_BASE}/api/projects/${PROJECT_ID}/`, {
@@ -311,6 +314,8 @@ module.exports = {
   phQuery,
   phQueryFull,
   REAL_USERS_WHERE,
+  IPHONE_RELEASE_WHERE,
+  HAS_STARS,
   authCheck,
   tracked,
   getTopPages,

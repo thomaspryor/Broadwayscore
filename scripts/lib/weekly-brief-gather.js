@@ -123,18 +123,19 @@ async function gatherDemand(end, n, { fetchImpl = fetch } = {}) {
 }
 
 /**
- * The iPhone app, last Monday-Sunday week: PostHog events from release builds (owner and bots
- * left out by the Real Users lens), App Store rating count, and Apple's first-time downloads
+ * The iPhone app, last Monday-Sunday week. The Real Users lens removes owner-stamped events.
+ * This job lacks the dashboard's private account lookup, so unmarked owner activity can remain.
+ * Also includes the App Store rating count and Apple's first-time downloads
  * from the app repo's daily app-downloads artifact (needs APP_REPO_TOKEN; best effort).
  */
 async function gatherApp(win, { phQuery = require('./posthog-query').phQueryFull, fetchImpl = fetch } = {}) {
   const out = {};
   try {
-    const { REAL_USERS_WHERE } = require('./posthog-query');
-    const A = `properties.$lib = 'posthog-react-native' AND properties.$app_build NOT IN ('', '1') AND properties.$app_build IS NOT NULL AND ${REAL_USERS_WHERE}`;
+    const { REAL_USERS_WHERE, IPHONE_RELEASE_WHERE, HAS_STARS } = require('./posthog-query');
+    const A = `${IPHONE_RELEASE_WHERE} AND ${REAL_USERS_WHERE}`;
     const W = `timestamp >= toDateTime('${win.start} 00:00:00', '${TZ}') AND timestamp < toDateTime('${addDays(win.end, 1)} 00:00:00', '${TZ}')`;
     const r1 = await phQuery(`SELECT count(DISTINCT person_id), count(DISTINCT if(properties.user_id IS NOT NULL AND properties.user_id != '', person_id, NULL)),
-      count(DISTINCT if(event IN ('rating_submitted', 'post_rating_sheet_action'), person_id, NULL)),
+      count(DISTINCT if(event = 'rating_submitted' AND ${HAS_STARS}, person_id, NULL)),
       count(DISTINCT if(event = 'watchlist_add', person_id, NULL)),
       count(DISTINCT if(event IN ('ticket_tapped', 'ticket_browser_opened'), person_id, NULL))
       FROM events WHERE ${A} AND ${W}`);
