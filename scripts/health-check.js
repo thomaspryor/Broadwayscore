@@ -4916,7 +4916,7 @@ function backlogForecastResults(rows, now = Date.now()) {
       ? [{ name: 'Backlog forecast: not measured', status: 'warn', message: 'The nightly ran but published no backlog forecast (it failed or the Mac runs old code)', hint: 'Check the gap-recovery nightly log for "backlog forecast skipped" (BRO-8949).' }]
       : [];
   }
-  const writeOff = standingWriteOffResults(ran); // measured on its own: a broken forecast must not hide it
+  const writeOff = standingWriteOffResults(ran, now); // measured on its own: a broken forecast must not hide it
   const ageH = Math.round((now - Date.parse(last.ts)) / 36e5);
   const latest = ran[ran.length - 1];
   // A newer row without a forecast (the forecast threw) or an old forecast row: the verdicts below may be stale.
@@ -4932,21 +4932,23 @@ function backlogForecastResults(rows, now = Date.now()) {
     const what = BACKLOG_FORECAST_PLAIN[f.name] || f.name;
     const name = `Backlog forecast: ${what}`;
     const size = f.size === null || f.size === undefined ? '' : `${f.size} left, `;
-    if (f.ok) return { name, status: 'pass', message: `${size}finishes within the limit${f.daysToEmpty !== null && f.daysToEmpty !== undefined ? ` (about ${Math.round(f.daysToEmpty)} days)` : ''}${f.parked ? `; ${f.parked} more have no route left` : ''} (nightly row ${ageH}h old)` };
+    if (f.ok) return { name, status: 'pass', message: `${size}finishes within the limit${f.daysToEmpty !== null && f.daysToEmpty !== undefined ? ` (about ${Math.round(f.daysToEmpty)} days)` : ''}${f.parked ? `; ${f.parked} more are parked with nothing to try now` : ''} (nightly row ${ageH}h old)` };
     const why = f.verdict === 'slow' ? (f.daysToEmpty === null || f.daysToEmpty === undefined ? 'never empties at the current pace' : `about ${Math.round(f.daysToEmpty)} days at the current pace`)
       : f.verdict === 'stalled' ? 'no net progress in the last day' : f.verdict === 'exhausted' ? 'budget used up' : 'nothing scheduled to drain it';
-    return { name, status: 'error', message: `FAIL: ${size}${why}, over the 14-day limit${f.name === 'gap-recovery-open' ? ` (${recovered7d} recovered in 7 days${f.parked ? `; ${f.parked} more have no route left` : ''})` : ''} (nightly row ${ageH}h old)`, hint: 'Run node scripts/backlog-forecast.js on the Mac; fix the slow drainer (BRO-8949).' };
+    return { name, status: 'error', message: `FAIL: ${size}${why}, over the 14-day limit${f.name === 'gap-recovery-open' ? ` (${recovered7d} recovered in 7 days${f.parked ? `; ${f.parked} more are parked with nothing to try now` : ''})` : ''} (nightly row ${ageH}h old)`, hint: 'Run node scripts/backlog-forecast.js on the Mac; fix the slow drainer (BRO-8949).' };
   }));
 }
 // BRO-9198: the nightly closer of reviews no route can find failed five nights running (2026-12-24 to 12-28: one group over
 // the per-run cap, refused whole each time) and only the row's exit code said so. Two failed nights in a row is an error.
-function standingWriteOffResults(ran) {
+// Judged only on a fresh newest night that ran the step: switched off (null) or a stopped nightly adds no row here.
+function standingWriteOffResults(ran, now = Date.now()) {
   const name = 'Backlog forecast: closing unfindable reviews';
-  const withS = ran.filter((r) => r.standingWriteOff && Number.isFinite(Date.parse(r.ts))).sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
-  if (!withS.length) return [];
+  const nights = ran.filter((r) => Date.parse(r.ts) > now - 7 * 864e5).sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  const newest = nights[nights.length - 1];
+  if (!newest || !newest.standingWriteOff || now - Date.parse(newest.ts) > BACKLOG_FORECAST_STALE_H * 36e5) return [];
   const failedDays = new Set();
-  for (let i = withS.length - 1; i >= 0 && withS[i].standingWriteOff.exit !== 0; i--) failedDays.add(String(withS[i].ts).slice(0, 10));
-  const last = withS[withS.length - 1].standingWriteOff;
+  for (let i = nights.length - 1; i >= 0 && nights[i].standingWriteOff && nights[i].standingWriteOff.exit !== 0; i--) failedDays.add(String(nights[i].ts).slice(0, 10));
+  const last = newest.standingWriteOff;
   if (failedDays.size < 2) return [{ name, status: 'pass', message: failedDays.size ? 'failed last night only' : `ran; ${last.written || 0} closed last night` }];
   const why = (last.refused || []).map((r) => `group ${r.group}: ${r.count} qualify, cap ${r.cap}`).join('; ');
   return [{ name, status: 'error', message: `FAIL: the step failed ${failedDays.size} nights in a row (exit ${last.exit}${why ? `; ${why}` : ''}), so reviews every route gave up on stay counted as missing`, hint: 'Log: "standing write-offs" in gap-recovery-nightly.log. Over the cap: inspect who qualifies, then add a dated STANDING_INSPECTED allowance in scripts/lib/gap-terminal.js (BRO-9198).' }];
