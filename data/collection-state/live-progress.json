@@ -1,61 +1,21 @@
 {
-  "updatedAt": "2026-12-29T01:50:41.756Z",
-  "processed": 168,
-  "failed": 92,
-  "successRate": "64.6%",
+  "updatedAt": "2026-12-29T02:21:12.935Z",
+  "processed": 244,
+  "failed": 146,
+  "successRate": "62.6%",
   "tierBreakdown": {
-    "playwright": 112,
+    "playwright": 167,
     "amp": 3,
-    "browserbase": 15,
+    "browserbase": 17,
     "directCookies": 0,
-    "scrapingdog": 27,
+    "scrapingdog": 34,
     "scrapingbee": 0,
-    "brightdata": 12,
-    "archiveToday": 16,
-    "archive": 20
+    "brightdata": 18,
+    "archiveToday": 21,
+    "archive": 25
   },
-  "browserbaseSessions": 7,
+  "browserbaseSessions": 11,
   "recentActivity": [
-    {
-      "t": "2026-12-28T20:28:55.412Z",
-      "event": "bb-session",
-      "session": "853bfa94",
-      "url": "http://www.hollywoodreporter.com/review/a-streetcar-named-desire-theater-721866"
-    },
-    {
-      "t": "2026-12-28T20:29:52.172Z",
-      "event": "bb-session",
-      "session": "9b6a2607",
-      "url": "https://www.wsj.com/articles/a-streetcar-named-desire-review-tennessee-williams-"
-    },
-    {
-      "t": "2026-12-28T20:29:53.005Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-28T20:30:55.369Z",
-      "event": "bb-session",
-      "session": "d0d586b9",
-      "url": "https://bachtrack.com/review-a-streetcar-named-desire-scottish-ballet-glasgow-ap"
-    },
-    {
-      "t": "2026-12-28T20:42:34.721Z",
-      "event": "bb-session",
-      "session": "990cdb9c",
-      "url": "https://www.newyorker.com/magazine/2015/02/09/hamiltons-america"
-    },
-    {
-      "t": "2026-12-28T20:42:35.542Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-28T20:44:51.343Z",
-      "event": "bb-session",
-      "session": "ff51f273",
-      "url": "http://deadline.com/2015/02/musical-hamilton-opens-public-theater-1201375233/"
-    },
     {
       "t": "2026-12-28T20:46:23.914Z",
       "event": "bb-session",
@@ -130,6 +90,45 @@
       "event": "bb-session",
       "session": "573941f5",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-29T01:52:16.142Z",
+      "event": "bb-session",
+      "session": "1a4eef2b",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-29T01:56:02.700Z",
+      "event": "bb-session",
+      "session": "27ac4de1",
+      "url": "https://www.nytimes.com/2015/08/30/theater/exploring-hamilton-and-hip-hop-steepe"
+    },
+    {
+      "t": "2026-12-29T01:56:03.211Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T01:56:54.142Z",
+      "event": "bb-session",
+      "session": "9bc46645",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T01:56:54.549Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-29T01:57:11.121Z",
+      "event": "bb-session",
+      "session": "08c6cd8a",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T01:57:11.587Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
