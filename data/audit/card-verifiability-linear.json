@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-29T12:25:49.311Z",
-  "total": 297,
-  "armedCount": 294,
+  "generatedAt": "2026-12-29T13:51:29.818Z",
+  "total": 304,
+  "armedCount": 301,
   "refusedCount": 3,
   "byKind": {
     "shape": 2,
@@ -42,8 +42,8 @@
     "BRO-4745"
   ],
   "ownerJudgmentLimbo": {
-    "total": 118,
-    "checked": 118,
+    "total": 117,
+    "checked": 117,
     "complete": true,
     "cards": [
       {
@@ -78,6 +78,33 @@
   },
   "missingCheckPaths": [
     {
+      "id": "BRO-10248",
+      "name": "Measure which Google entry pages lead to partner ticket orders without exposing private data",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10248/measure-which-google-entry-pages-lead-to-partner-ticket-orders-without",
+      "cmd": "node --test scripts/lib/ceo-dashboard/ticket-entry.test.mjs",
+      "missingPaths": [
+        "scripts/lib/ceo-dashboard/ticket-entry.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10244",
+      "name": "Count co-nominees at Drama Desk, Outer Critics, Drama League, Lortel, WhatsOnStage",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10244/count-co-nominees-at-drama-desk-outer-critics-drama-league-lortel",
+      "cmd": "node --test tests/unit/award-nomination-counts.test.mjs",
+      "missingPaths": [
+        "tests/unit/award-nomination-counts.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10240",
+      "name": "88 shows on stage have no cast: find casts without relying on Google search",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10240/88-shows-on-stage-have-no-cast-find-casts-without-relying-on-google",
+      "cmd": "node --test scripts/lib/cast-direct-sources.test.mjs",
+      "missingPaths": [
+        "scripts/lib/cast-direct-sources.test.mjs"
+      ]
+    },
+    {
       "id": "BRO-10235",
       "name": "Fix wrong counts and cut-off text a picture review found (stats, awards, lotteries, box office note)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10235/fix-wrong-counts-and-cut-off-text-a-picture-review-found-stats-awards",
@@ -90,18 +117,10 @@
       "id": "BRO-10234",
       "name": "Test one isolated restore of the expanded reader backup and confirm cleanup",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10234/test-one-isolated-restore-of-the-expanded-reader-backup-and-confirm",
-      "cmd": "node --test scripts/restore-backup.test.mjs",
+      "cmd": "node --test scripts/lib/hosted-snapshot.test.mjs scripts/lib/backup-drill.test.mjs scripts/lib/supabase-restore.test.mjs scripts/lib/supabase-backup-core.test.js scripts/lib/hosted-snapshot-sql.test.mjs",
       "missingPaths": [
-        "scripts/restore-backup.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10233",
-      "name": "Ship the approved compact phone layouts for ticket listings and both box office tables",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10233/ship-the-approved-compact-phone-layouts-for-ticket-listings-and-both",
-      "cmd": "node --test tests/unit/phone-ticket-layouts.test.mjs",
-      "missingPaths": [
-        "tests/unit/phone-ticket-layouts.test.mjs"
+        "scripts/lib/hosted-snapshot.test.mjs",
+        "scripts/lib/hosted-snapshot-sql.test.mjs"
       ]
     },
     {
@@ -138,15 +157,6 @@
       "cmd": "node --test scripts/lib/outlet-feed-reconcile-noise.test.mjs",
       "missingPaths": [
         "scripts/lib/outlet-feed-reconcile-noise.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10228",
-      "name": "Make ChatGPT and Gemini review every new screen, not only ones with a reference design",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10228/make-chatgpt-and-gemini-review-every-new-screen-not-only-ones-with-a",
-      "cmd": "node --test scripts/lib/visual-finished-review.test.mjs",
-      "missingPaths": [
-        "scripts/lib/visual-finished-review.test.mjs"
       ]
     },
     {
@@ -363,15 +373,6 @@
       "cmd": "node --test scripts/compare-show-facts.test.mjs",
       "missingPaths": [
         "scripts/compare-show-facts.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10180",
-      "name": "Mac Studio: warn early when the fseventsd memory leak returns, and stop advising a restart",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10180/mac-studio-warn-early-when-the-fseventsd-memory-leak-returns-and-stop",
-      "cmd": "node --test scripts/lib/mac-disk-digest.test.mjs",
-      "missingPaths": [
-        "scripts/lib/mac-disk-digest.test.mjs"
       ]
     },
     {
