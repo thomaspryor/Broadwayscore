@@ -161,7 +161,7 @@ function RecapSheet({ recap, shows, waiting, onClose }: { recap: YearRecap; show
                 data-testid={`stats-recap-pick-${id}`}
                 aria-pressed={id === favoriteId}
                 onClick={() => setPicked(id)}
-                className={`${pressableClass} flex-shrink-0 max-w-[180px] truncate rounded-full border px-3.5 min-h-[44px] text-sm ${
+                className={`${pressableClass} flex-shrink-0 max-w-[280px] truncate rounded-full border px-3.5 min-h-[44px] text-sm ${
                   id === favoriteId ? 'bg-white/15 border-white/40 text-white font-semibold' : 'bg-white/5 border-white/10 text-gray-300 hover:text-white'
                 }`}
               >
