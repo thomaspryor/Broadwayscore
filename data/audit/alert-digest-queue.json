@@ -1400,5 +1400,19 @@
       }
     ],
     "queuedAt": "2026-12-29T23:40:16.991Z"
+  },
+  {
+    "conditionKey": "ugc:error-spike",
+    "title": "Accounts features are throwing errors",
+    "description": "In the last 24 hours the accounts features logged 11 errors on 9 devices (offline and expired-session errors not counted).",
+    "severity": "error",
+    "url": "https://broadwayscorecard.com/admin/accounts",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T23:44:21.338Z"
   }
 ]

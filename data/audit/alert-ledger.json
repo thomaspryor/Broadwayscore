@@ -22268,21 +22268,18 @@
       "resolvedAt": "2026-10-20T00:51:23.465Z"
     },
     "ugc:error-spike": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Accounts features are throwing errors",
       "firstSeen": "2026-10-20T00:24:38.831Z",
-      "incidentOpenedAt": "2026-12-07T08:37:01.991Z",
-      "lastSeen": "2026-12-07T22:57:13.987Z",
-      "lastNotifiedAt": "2026-12-07T08:37:01.991Z",
-      "lastSurfacedAt": "2026-12-07T08:37:01.991Z",
-      "notifyCount": 4,
+      "incidentOpenedAt": "2026-12-29T23:44:21.333Z",
+      "lastSeen": "2026-12-29T23:44:21.333Z",
+      "lastNotifiedAt": "2026-12-29T23:44:21.333Z",
+      "lastSurfacedAt": "2026-12-29T23:44:21.333Z",
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-08T11:01:07.262Z",
-      "resolveReason": "condition cleared"
+      "linearIdentifier": null
     },
     "land:land/bro-5728-outlet-names": {
       "status": "resolved",
@@ -67684,13 +67681,13 @@
       "title": "Sign-ups from \"Sign-in button (top of page)\" fell by more than half",
       "firstSeen": "2026-12-29T07:14:49.904Z",
       "incidentOpenedAt": "2026-12-29T07:14:49.904Z",
-      "lastSeen": "2026-12-29T17:20:55.750Z",
+      "lastSeen": "2026-12-29T23:44:21.391Z",
       "lastNotifiedAt": "2026-12-29T07:14:49.904Z",
       "lastSurfacedAt": "2026-12-29T07:14:49.904Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:scripts/lib/vetted-rating-extractor-agreement.live.test.mjs::real corpus (when present): no vetted rating is contradicted by the real extractor": {
       "status": "resolved",
