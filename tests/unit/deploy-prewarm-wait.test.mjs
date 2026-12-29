@@ -120,11 +120,11 @@ test('watchdog: a pre-warm run is not mistaken for its own deploy dispatch', () 
   assert.equal(wd.findDispatchedRun(runs, { workflow: 'vercel-deploy.yml', showId: 'x', sinceMs: since }).displayTitle, 'Deploy to Vercel');
 });
 
-test('a pre-warm run gets the wait cap on top of the normal 45-min job budget', () => {
+test('a pre-warm run gets the wait cap on top of the normal 60-min job budget', () => {
   const vd = wf('vercel-deploy.yml');
-  const m = /timeout-minutes: \$\{\{ inputs\.wait_for_run && (\d+) \|\| 45 \}\}/.exec(vd);
+  const m = /timeout-minutes: \$\{\{ inputs\.wait_for_run && (\d+) \|\| 60 \}\}/.exec(vd);
   assert.ok(m, 'deploy job timeout must depend on wait_for_run');
-  assert.ok(Number(m[1]) >= 45 + H.CAP_MIN + 3, 'setup (~3 min) + wait cap + the old budget');
+  assert.ok(Number(m[1]) >= 60 + H.CAP_MIN + 3, 'setup (~3 min) + wait cap + the old budget');
 });
 
 test('only a definite "no push" stops quietly; doubt hands off, a failed hand-off fails loudly', () => {

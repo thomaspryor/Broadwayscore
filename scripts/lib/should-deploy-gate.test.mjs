@@ -376,7 +376,8 @@ test('BRO-8028: urgent lane is explicit sources only; empty/land/unknown are rou
 test('BRO-9983: only routine checks can use a scripts-only checkout', (t) => {
   const { jobs } = require('js-yaml').load(fs.readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8'));
   const steps = jobs['should-deploy'].steps;
-  const checkouts = steps.filter(s => s.uses?.startsWith('actions/checkout@'));
+  // Each checkout is followed by its bounded retry (BRO-10190); root-checkout-retry.test.mjs pins the pairs.
+  const checkouts = steps.filter(s => s.uses?.startsWith('actions/checkout@') && !/ \(retry\)$/.test(s.name));
   assert.equal(checkouts.length, 2);
   const [checkout, full] = checkouts;
   const select = steps.find(s => s.id === 'gate-files');
@@ -417,7 +418,7 @@ test('BRO-9983: only routine checks can use a scripts-only checkout', (t) => {
   assert.doesNotMatch(steps.map(s => s.run).join('\n'), /--meta-args/);
   for (const step of [...steps, ...jobs.deploy.steps]) {
     if (step !== gate) assert.equal(step.env?.GIT_NO_LAZY_FETCH, undefined);
-    if (step !== checkout) assert.equal(step.with?.['sparse-checkout'], undefined);
+    if (step !== checkout && step.name !== `${checkout.name} (retry)`) assert.equal(step.with?.['sparse-checkout'], undefined);
   }
 });
 

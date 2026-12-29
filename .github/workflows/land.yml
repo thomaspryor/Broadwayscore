@@ -2121,7 +2121,7 @@ jobs:
           ref: main
       - name: Checkout main (retry)
         if: steps.root_checkout.outcome != 'success'
-        timeout-minutes: 5
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main

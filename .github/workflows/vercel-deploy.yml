@@ -242,7 +242,8 @@ jobs:
     # + 30s backoff = ~28.5 min, plus Build's 720s. Normal runs take ~9 min.
     # BRO-7766: a pre-warm run also waits up to 25 min for the rebuild (CAP_MIN in
     # scripts/lib/deploy-prewarm-wait.js) before the 45-min budget above applies.
-    timeout-minutes: ${{ inputs.wait_for_run && 75 || 45 }}
+    # 45->60 and 75->90 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: ${{ inputs.wait_for_run && 90 || 60 }}
     concurrency:
       # per-run group intended: GH concurrency queue depth is 1, so a shared
       # "vercel-production-deploy" group cancelled 5+ queued deploys on Beaches

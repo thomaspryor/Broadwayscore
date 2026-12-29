@@ -28,11 +28,14 @@ export function loadSteps(path = '../../.github/workflows/vercel-deploy.yml') {
 const isAdvisory = (s) => s['continue-on-error'] === true;
 const allowed = (s) => Object.keys(PRE_DEPLOY_ADVISORY_ALLOWLIST).some((p) => String(s.name).startsWith(p));
 
+// Not advisory: the retry right after it has no continue-on-error (BRO-10190, root-checkout-retry.test.mjs).
+const isFirstCheckout = (s) => s.id === 'root_checkout';
+
 /** Names of advisory steps that run before the deploy and are not allowlisted. */
 export function misplacedAdvisories(steps) {
   const at = steps.findIndex((s) => s.name === DEPLOY);
   if (at < 0) return ['<no Deploy to Production step>'];
-  return steps.slice(0, at).filter((s) => isAdvisory(s) && !allowed(s)).map((s) => s.name);
+  return steps.slice(0, at).filter((s) => isAdvisory(s) && !allowed(s) && !isFirstCheckout(s)).map((s) => s.name);
 }
 
 test('no un-allowlisted advisory step runs before Deploy to Production', () => {

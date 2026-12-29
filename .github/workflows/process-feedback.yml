@@ -33,7 +33,8 @@ jobs:
     # backoff) can alone eat ~15 min under main-branch contention. On 2026-07-07
     # (run 28876301784) that timed the job out as "cancelled" before issue
     # creation ran, silently swallowing a diagnosed bug report.
-    timeout-minutes: 30
+    # 30->45 (BRO-10190): room for a hung first checkout and its retry on top of the old budget.
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository

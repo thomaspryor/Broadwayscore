@@ -54,7 +54,8 @@ concurrency:
 jobs:
   enrich:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 20->35 (BRO-10190): room for a hung first checkout and its retry on top of the old budget.
+    timeout-minutes: 35
     steps:
       - name: Checkout
         # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
@@ -62,10 +63,14 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 300
       - name: Checkout (retry)
         if: steps.root_checkout.outcome != 'success'
-        timeout-minutes: 5
+        timeout-minutes: 10
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 300
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:

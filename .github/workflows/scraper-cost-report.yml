@@ -27,7 +27,8 @@ jobs:
     # 30 min: the 10-min limit timeout-cancelled EVERY weekly run May 25 - Jul 13
     # 2026 (log-scanning outgrew it), and cancelled runs are invisible to the
     # failure digest. Also registered in check-cron-health.yml CRITICAL_CRONS.
-    timeout-minutes: 30
+    # 30->45 (BRO-10190): room for a hung first checkout and its retry on top of the old budget.
+    timeout-minutes: 45
     steps:
       - name: Checkout
         # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.

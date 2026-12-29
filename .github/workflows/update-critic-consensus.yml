@@ -158,7 +158,8 @@ jobs:
     needs: update-consensus
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 30->45 (BRO-10190): room for a hung first checkout and its retry on top of the old budget.
+    timeout-minutes: 45
     continue-on-error: true
     steps:
       - name: Checkout code

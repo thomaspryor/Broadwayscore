@@ -185,6 +185,8 @@ test('lint-workflows gates reference the real, unconditional deps step (BRO-2906
   const wrongRef = steps
     .filter((s) => /steps\.[A-Za-z0-9_-]+\.outcome/.test(String(s.if || '')))
     .filter((s) => !/steps\.deps\.outcome/.test(String(s.if || '')))
+    // The checkout retry is setup, not an audit; root-checkout-retry.test.mjs pins its shape (BRO-10190).
+    .filter((s) => !/^actions\/checkout@/.test(s.uses || ''))
     .map((s) => `${s.name}: ${s.if}`);
   assert.deepEqual(
     wrongRef,

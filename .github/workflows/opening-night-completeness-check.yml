@@ -72,7 +72,8 @@ jobs:
     # into a silent `cancelled` conclusion that skips both `if: failure()`
     # (Notify on failure) and notify-failure's own cancelled-conclusion
     # exclusion.
-    timeout-minutes: 25
+    # 25->40 (BRO-10190): room for a hung first checkout and its retry on top of the old budget.
+    timeout-minutes: 40
 
     steps:
       - name: Checkout

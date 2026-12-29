@@ -24,7 +24,8 @@ jobs:
   capture:
     name: Photograph base and head
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 60->85 (BRO-10190): room for a hung first checkout and its retry on top of the old budget.
+    timeout-minutes: 85
     env:
       HOLD_BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
       FEATURES: "criticPages,castPages,westEnd,offBroadway,tonyPeople,tonyPredictions,userAccounts"
