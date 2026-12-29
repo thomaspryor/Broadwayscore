@@ -1158,5 +1158,36 @@
       }
     ],
     "queuedAt": "2026-12-29T17:06:26.730Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10240-venue-guard",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10240-venue-guard",
+    "description": "land.yml did not land land/bro-10240-venue-guard: the scripts-lib-tests gate went red at b9efc046e5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52570990718",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10240-venue-guard"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "b9efc046e52b44993d5779d4d453c4fad005e18d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52570990718"
+      }
+    ],
+    "queuedAt": "2026-12-29T17:37:00.774Z"
   }
 ]
