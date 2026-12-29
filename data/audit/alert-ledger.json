@@ -65436,7 +65436,7 @@
       "resolveReason": "Dependabot PR no longer open (closed or merged)"
     },
     "pending-open-growth": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "_pending open stubs rose week over week: 2015-24 12->57",
       "firstSeen": "2026-12-25T03:06:56.005Z",
@@ -65447,7 +65447,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9893",
-      "silentRefires": 24
+      "silentRefires": 24,
+      "resolvedAt": "2026-12-29T07:05:46.663Z",
+      "resolveReason": "drain healthy on the latest sweep"
     },
     "land:land/bro-9748-timeout-bare": {
       "status": "resolved",
