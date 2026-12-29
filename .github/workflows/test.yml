@@ -3849,6 +3849,8 @@ on:
       - 'scripts/cloud-worker-pick.js'
       - 'scripts/owed-gathers.js'
       - 'scripts/prune-stale-land-refs.js'
+      # BRO-10134: imported by scripts/lib/prune-audit-baselines.test.mjs
+      - 'scripts/prune-audit-baselines.js'
   pull_request:
     branches: [main]
   schedule:
