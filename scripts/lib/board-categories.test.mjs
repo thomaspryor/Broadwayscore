@@ -550,3 +550,67 @@ test('BRO-9560: the digest headline counter also treats a passed quiet-window ca
   assert.equal(bs.summarizeAwaitingCheck([c], { now: NOW }).overdue, 1);
   assert.equal(bs.summarizeAwaitingCheck([c], { now: NOW, lastRecheckStatusById: new Map([[c.identifier, 'pass']]) }).overdue, 0);
 });
+
+// BRO-10062: the digest said "6 failed the test on its date" while some had only been checked too early
+// and others had been re-fixed since the run that failed them.
+const DAY_1 = '2026-11-01T09:00:00Z';
+const paused = (comments) => card({ state: { name: 'Paused', type: 'backlog' }, comments: { nodes: comments } });
+const fail = { event: 'recheck', cardId: 'BRO-1', status: 'fail', sha: 'x', ts: '2026-11-04T09:00:00Z' };
+const rowsFor = (issue, entries) => {
+  const s = bc.lastRecheckStatuses(entries, Date.parse('2026-11-05T12:00:00Z'));
+  const r = bc.categorizeBoard([issue], { now: new Date('2026-11-05T12:00:00Z'), lastRecheckStatusById: s });
+  const n = (k) => r.categories.find((c) => c.key === k).overlap;
+  return { failed: n('dated-past-failed'), past: n('dated-past'), future: n('dated-future') };
+};
+
+test('BRO-10062: a failed check on a passed date still counts as failed', () => {
+  const issue = paused([{ createdAt: DAY_1, body: 'RECHECK-AFTER: 2026-11-03' }]);
+  issue.identifier = 'BRO-1';
+  assert.deepEqual(rowsFor(issue, [fail]), { failed: 1, past: 0, future: 0 });
+});
+
+test('BRO-10062: a fail the nightly held as too early is waiting, not failed', () => {
+  const issue = paused([{ createdAt: DAY_1, body: 'RECHECK-AFTER: 2026-11-03' }]);
+  issue.identifier = 'BRO-1';
+  const held = { event: 'recheck-handoff-held', cardId: 'BRO-1', ts: '2026-11-04T09:00:01Z' };
+  assert.deepEqual(rowsFor(issue, [fail, held]), { failed: 0, past: 0, future: 1 });
+});
+
+test('BRO-10062: a fail older than the card\'s newest RECHECK-AFTER comment is not counted', () => {
+  const issue = paused([
+    { createdAt: DAY_1, body: 'RECHECK-AFTER: 2026-11-03' },
+    { createdAt: '2026-11-04T15:00:00Z', body: 'fixed again. RECHECK-AFTER: 2026-11-04' },
+  ]);
+  issue.identifier = 'BRO-1';
+  assert.deepEqual(rowsFor(issue, [fail]), { failed: 0, past: 1, future: 0 });
+});
+
+test('BRO-10062: the hold lasts past 30h, ends when a newer run fails without one, and reads "due" once the window opens', () => {
+  const f = { ...fail, earliestPass: { at: '2026-11-20T00:00:00Z' } };
+  const held = { event: 'recheck-handoff-held', cardId: 'BRO-1', ts: '2026-11-04T09:00:01Z' };
+  const at = (entries, now) => bc.lastRecheckStatuses(entries, Date.parse(now)).get('BRO-1');
+  assert.equal(at([f, held], '2026-11-09T12:00:00Z'), 'held');
+  assert.equal(at([f, held], '2026-11-21T12:00:00Z'), 'due');
+  assert.equal(at([f, held, { ...f, ts: '2026-11-05T09:00:00Z' }], '2026-11-05T12:00:00Z'), 'fail');
+});
+
+test('BRO-10062: a later comment quoting the failed date does not hide the failure', () => {
+  const issue = paused([
+    { createdAt: DAY_1, body: 'RECHECK-AFTER: 2026-11-03' },
+    { createdAt: '2026-11-04T15:00:00Z', body: 'still broken, the RECHECK-AFTER: 2026-11-03 check failed' },
+  ]);
+  issue.identifier = 'BRO-1';
+  assert.deepEqual(rowsFor(issue, [fail]), { failed: 1, past: 0, future: 0 });
+});
+
+test('BRO-10062: quoting the date on the day it failed does not hide it, and the headline honours a hold older than 30h', () => {
+  const issue = paused([
+    { createdAt: DAY_1, body: 'RECHECK-AFTER: 2026-11-04' },
+    { createdAt: '2026-11-04T15:00:00Z', body: 'still broken, the RECHECK-AFTER: 2026-11-04 check failed' },
+  ]);
+  issue.identifier = 'BRO-1';
+  assert.deepEqual(rowsFor(issue, [fail]), { failed: 1, past: 0, future: 0 });
+  const { summarizeAwaitingCheck } = require('./board-summary.js');
+  const out = summarizeAwaitingCheck([issue], { now: new Date('2026-11-09T12:00:00Z'), lastRecheckStatusById: new Map([['BRO-1', 'held']]) });
+  assert.deepEqual([out.waiting, out.overdue], [1, 0]);
+});

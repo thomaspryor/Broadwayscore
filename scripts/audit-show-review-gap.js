@@ -156,6 +156,7 @@ const REVIEW_TEXTS_DIR = process.env.REVIEW_TEXTS_DIR
 const AUDIT_PATH = path.join(ROOT, 'data', 'audit', 'show-review-gap.json');
 const UNKNOWN_OUTLETS_PATH = path.join(ROOT, 'data', 'audit', 'unknown-aggregator-outlets.json');
 
+const { gapAuditArgError } = require('./lib/audit-gap-args');
 const args = process.argv.slice(2);
 const showFilter = args.find(a => a.startsWith('--show='))?.split('=')[1]; // one id or a,b,c
 const windowDays = parseInt(args.find(a => a.startsWith('--window='))?.split('=')[1] || '21', 10);
@@ -2780,6 +2781,8 @@ function recoverEmptyBodyFlaggedMiss(showId, m, openingDate = null, show = null,
 // actions off the module-level parse, not the passed argv.
 async function main(argv = process.argv.slice(2)) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return; }
+  const argError = gapAuditArgError(argv);
+  if (argError) { console.error(`${argError}\n\n${USAGE}`); process.exitCode = 2; return; }
 
   // Precondition, checked ONCE before any show is audited: can the SERP census
   // actually run? Without a key, url-discovery's serpSearch early-returns null

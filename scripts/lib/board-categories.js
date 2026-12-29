@@ -21,7 +21,7 @@
 
 const { findOwnerDecisions, ownerDecisionClosedReason } = require('./owner-decision-notify.js');
 const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen } = require('./headless-dispatchability.js');
-const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
+const { parseRecheckAfter, parseRecheckAfterFromCard } = require('./recheck-stamp.js');
 const { TERMINAL_STATE_TYPES_GQL } = require('./linear-state-types.js');
 const { recheckVerdict } = require('./check-env-cause.js');
 const { skipReason, historySkipReason, pausedHistorySkipReason } = require('./cloud-worker-pick.js');
@@ -172,11 +172,20 @@ function quietWindowHold(issue, nowMs) {
   } catch { return false; }
 }
 
+/** BRO-10062. PURE. True when the card was re-paused after `atMs`: a later comment dates a recheck later than the one that run judged. */
+function stampedSince(comments, atMs, notes) {
+  if (!atMs) return false;
+  const judged = parseRecheckAfterFromCard({ comments: comments.filter((c) => Date.parse(c.createdAt) <= atMs).map((c) => c.body), notes });
+  // A later comment merely quoting the failed date is not a re-pause.
+  const floor = judged == null ? utcDayStart(atMs) - 1 : judged;
+  return comments.some((c) => Date.parse(c.createdAt) > atMs && parseRecheckAfter(c.body) > floor);
+}
+
 /**
  * PURE. Every trait one card has, and why it is in "Other" when it lands there.
  * -> { traits: Set<key>, reason }
  */
-function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = {}) {
+function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null, lastRecheckAt = null } = {}) {
   const traits = new Set(['other']);
   const comments = sortedComments(issue);
   const bodies = comments.map((c) => String(c.body || ''));
@@ -209,8 +218,10 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
     ? parseRecheckAfterFromCard({ comments: bodies, notes: description }) : null;
   if (stamp != null) {
     if (stamp >= utcDayStart(nowMs)) traits.add('dated-future');
-    // A failed check always shows, held or not: nothing else surfaces it.
-    else if (lastRecheckStatus === 'fail') traits.add('dated-past-failed');
+    else if (lastRecheckStatus === 'held') { traits.add('dated-future'); quietHeld = true; }
+    // A failed check always shows, held or not: nothing else surfaces it. BRO-10062: unless a newer
+    // stamp comment re-paused the card after that run; the verdict is about the work before it.
+    else if (lastRecheckStatus === 'fail' && !stampedSince(comments, lastRecheckAt, description)) traits.add('dated-past-failed');
     // BRO-7689: the nightly recheck still runs a held card's test, but never hands it to a worker,
     // and a card already handed off is the worker's. Neither is "waiting for its check": it falls
     // through to its parked-* row (owner-hold-sweep can then act on it) or Paused. Same rule as the
@@ -279,7 +290,8 @@ function categorizeBoard(issues, { now = new Date(), secret = null, lastRecheckS
     let reason;
     let dueMs = null;
     try {
-      ({ traits, reason, dueMs } = cardTraits(issue, { nowMs, secret, lastRecheckStatus: lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) || null }));
+      ({ traits, reason, dueMs } = cardTraits(issue, { nowMs, secret, lastRecheckStatus: lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) || null,
+        lastRecheckAt: lastRecheckStatusById && lastRecheckStatusById.atById && lastRecheckStatusById.atById.get(issue.identifier) || null }));
     } catch (err) {
       // One malformed card must not blank the whole report.
       traits = new Set(['other']);
@@ -388,14 +400,28 @@ function compareReports(prev, cur) {
  * check, so it never overwrites an earlier verdict. Rows are read oldest first.
  * -> Map<identifier, 'pass'|'fail'|'unverifiable'|...>
  */
-function lastRecheckStatuses(entries) {
+function lastRecheckStatuses(entries, nowMs = Date.now()) {
   const out = new Map();
+  // When each verdict was written, so cardTraits can drop one older than the card's newest pause (BRO-10062).
+  out.atById = new Map();
+  out.passAtById = new Map();
   // Sorted by ts so an appended retry of an older run cannot overwrite a newer verdict.
   const rows = (entries || []).filter(Boolean).slice().sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || '')));
   for (const e of rows) {
     if (!e || e.event !== 'recheck' || !/^BRO-\d+$/.test(String(e.cardId || '')) || !e.status) continue;
     // BRO-7138: a check that could not run on the recheck machine did not fail.
     out.set(e.cardId, recheckVerdict(e).status);
+    out.atById.set(e.cardId, Date.parse(e.ts || '') || 0);
+    out.passAtById.set(e.cardId, e.earliestPass && e.earliestPass.at || null);
+  }
+  // BRO-10062: the nightly held this "fail" because its check could not pass yet (quiet window). The hold
+  // belongs to that verdict, however long until the card's next turn (the nightly rotates cards).
+  const handoff = new Map();
+  for (const e of rows) if (e && e.cardId && (e.event === 'recheck-handoff-held' || e.event === 'recheck-handoff')) handoff.set(e.cardId, e);
+  for (const [id, e] of handoff) {
+    if (e.event !== 'recheck-handoff-held' || out.get(id) !== 'fail' || !(Date.parse(e.ts || '') >= out.atById.get(id))) continue;
+    // Window still shut: waiting for a date. Window open now: waiting for its next check.
+    out.set(id, Date.parse(out.passAtById.get(id) || '') <= nowMs ? 'due' : 'held');
   }
   return out;
 }
