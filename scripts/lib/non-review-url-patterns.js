@@ -1114,7 +1114,11 @@ function classifyReviewUrl(url) {
   // category pages, not reviews, but the keyword regex alone matches them —
   // task #361 gap-audit finding).
   if (h === 'playbill.com' || h === 'broadwayworld.com') {
-    if (!/\/(review|reviews|theater|theatre|news|stage|culture|arts)/i.test(url)) {
+    // BRO-10262: BroadwayWorld's own Broadway reviews sit at /article/BWW-Review-<title>-<date>
+    // (root path only: /<city>/article/ is another city's). Read as navigation,
+    // 204 live ones looked like bad links, and link searches swapped some for other cities' articles.
+    if (!/\/(review|reviews|theater|theatre|news|stage|culture|arts)/i.test(url)
+        && !/broadwayworld\.com\/article\/bww-reviews?-(?!round-?up)/i.test(url)) {
       return { ok: false, reason: 'aggregator-internal-nav' };
     }
     try {

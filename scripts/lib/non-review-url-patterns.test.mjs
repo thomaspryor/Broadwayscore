@@ -1030,3 +1030,15 @@ test('listingPageUrlReason: DC Theatre Scene /show/<slug> listing pages are refu
   assert.equal(listingPageUrlReason('https://dctheatrescene.com/2026/11/20/washington-national-opera-madama-butterfly/'), null);
   assert.equal(listingPageUrlReason('https://dctheatrescene.com/reviews/some-review/'), null);
 });
+
+test("BRO-10262: BroadwayWorld's own Broadway reviews at /article/BWW-Review-… are review urls, its other articles are not", () => {
+  const { classifyReviewUrl } = require('./non-review-url-patterns.js');
+  const base = 'https://www.broadwayworld.com/article/';
+  for (const slug of ['BWW-Review-Brooks-Ashmanskas-Gives-a-Classic-Musical-Comedy-Star-Turn-in-Hilarious-and-Touching-THE-PROM-20181116', 'BWW-Reviews-VIOLET-is-an-Underappreciated-Musical-Gem-20140420']) {
+    assert.equal(classifyReviewUrl(base + slug).ok, true, slug);
+  }
+  assert.equal(classifyReviewUrl(`${base}BWW-TV-Whats-THE-PROM-All-About-20181008`).ok, false);
+  assert.equal(classifyReviewUrl(`${base}Review-Roundup-Did-Critics-Have-A-Night-To-Remember-At-THE-PROM-20181115`).ok, false);
+  assert.equal(classifyReviewUrl(`${base}BWW-Review-Roundup-THE-PROM-20181115`).ok, false);
+  assert.equal(classifyReviewUrl('https://www.broadwayworld.com/seattle/article/BWW-Review-THE-PROM-at-5th-Avenue-20190101').ok, false, "another city's hub");
+});

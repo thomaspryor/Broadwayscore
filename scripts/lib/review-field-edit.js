@@ -269,7 +269,9 @@ function undoesSwapVotedDown(record, v) {
 function undoesOutOfRunSwap(record, v, ctx) {
   const swap = record._urlChangedClear;
   if (!v || !ctx.folder || !record.urlDiscoveryMethod || record.previousUrl !== v) return false;
-  if (!swap || swap.from !== v || swap.to !== record.url || /^approved fix/.test(String(record.urlCorrectedReason || ''))) return false;
+  // Swaps from before the _urlChangedClear stamp existed (Feb 2026) carry only what the discovery wrote: previousUrl + urlDiscoveredAt.
+  if (swap ? (swap.from !== v || swap.to !== record.url) : !record.urlDiscoveredAt) return false;
+  if (/^approved fix/.test(String(record.urlCorrectedReason || ''))) return false;
   const file = require('path').join(ctx.folder, ctx.file || 'review.json');
   return require('./review-write-guard').isRegressedUrlSwap(file, { url: v, outletId: record.outletId }, record.url);
 }

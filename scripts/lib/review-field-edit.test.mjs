@@ -1315,3 +1315,31 @@ test('url repair (BRO-10262): a discovery swap to an article dated outside the r
   assert.notEqual(after.wrongProduction, true, 'the flag was about the other article');
   assert.equal(after.needsRefetch, true);
 });
+
+test('url repair (BRO-10262): a swap from before the _urlChangedClear stamp may be undone when the discovery stamped previousUrl itself', (t) => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const guard = require('./review-write-guard.js');
+  const { executeReviewFieldEditIn } = require('./review-field-edit.js');
+  const own = 'https://www.broadwayworld.com/article/BWW-Review-Brooks-Ashmanskas-Gives-a-Classic-Musical-Comedy-Star-Turn-in-Hilarious-and-Touching-THE-PROM-20181116';
+  const other = 'https://www.broadwayworld.com/phoenix/article/Review-THE-PROM-at-The-Phoenix-Theatre-Company-20230618';
+  const show = { id: 'the-prom-test-fixture', title: 'The Prom', venue: 'Longacre Theatre', category: 'broadway', market: 'broadway', openingDate: '2018-11-15', closingDate: '2019-08-11' };
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'url-old-swap-undo-'));
+  guard._setShowsCacheForTest(new Map([[show.id, show]]));
+  t.after(() => { guard._setShowsCacheForTest(null); fs.rmSync(root, { recursive: true, force: true }); });
+  const file = `${show.id}/broadwayworld--michael-dale.json`;
+  const rec = { showId: show.id, outletId: 'broadwayworld', criticName: 'Michael Dale', url: other, previousUrl: own,
+    urlDiscoveryMethod: 'google-serp', urlDiscoveredAt: '2026-02-10T20:41:23.718Z', wrongProduction: true };
+  const run = (over) => {
+    fs.mkdirSync(path.join(root, show.id), { recursive: true });
+    fs.writeFileSync(path.join(root, file), JSON.stringify({ ...rec, ...over }));
+    return executeReviewFieldEditIn(root, { file, field: 'url', oldValue: other, newValue: own }, stamp);
+  };
+  assert.equal(run({ urlDiscoveredAt: undefined }).ok, false, 'nothing says the discovery wrote previousUrl');
+  assert.equal(run({ _urlChangedClear: { from: `${own}-x`, to: other } }).ok, false, 'a stamp that names another swap still refuses');
+  const res = run({});
+  assert.equal(res.ok, true, res.reason);
+  const after = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+  assert.equal(after.url, own);
+  assert.notEqual(after.wrongProduction, true);
+});
