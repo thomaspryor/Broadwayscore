@@ -26,6 +26,7 @@ import { localToday, scopeSuffix, type ScopeOption } from '@/lib/stats-ui/scope'
 import { reviewerDetail, type Reviewer } from '@/lib/stats-ui/aisle-mates';
 import { formatHours, formatMonth, houseShortName } from '@/lib/stats-ui/format';
 import ScopePill from './ScopePill';
+import YearRecapShare from './YearRecapShare';
 import HeroTiles, { type HeroTile } from './HeroTiles';
 import ShowsPerYear from './ShowsPerYear';
 import TheaterTracker, { type HouseRecord } from './TheaterTracker';
@@ -426,7 +427,16 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
 
   return (
     <div className="space-y-4" data-testid="stats-tab">
-      <ScopePill scopes={bundle.scopes} active={active} onChange={setScope} />
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <ScopePill scopes={bundle.scopes} active={active} onChange={setScope} />
+        <YearRecapShare
+          bundle={bundle}
+          shows={shows}
+          statsReviews={statsReviews}
+          reviewsLoading={reviewsLoad.status === 'loading'}
+          today={today}
+        />
+      </div>
       <HeroTiles bundle={bundle} onOpen={openHero} />
       <ShowsPerYear bundle={bundle} today={today} onSelectYear={selectYear} onOpenMonth={openMonth} onOpenRecord={openRecord} />
       <TheaterTracker
