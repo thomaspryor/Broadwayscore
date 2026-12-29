@@ -693,6 +693,33 @@
     "queuedAt": "2026-12-29T12:27:37.640Z"
   },
   {
+    "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
+    "title": "Data audit failing: Audit outlet-registry gaps",
+    "description": "The \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52522883472",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Audit outlet-registry gaps"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52522883472)"
+      }
+    ],
+    "queuedAt": "2026-12-29T13:59:16.552Z"
+  },
+  {
     "conditionKey": "audit-reverse-discovery:validate-failed",
     "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed — still happening after 7 days",
     "description": "Filed BRO-10243: this has been happening for 7+ days without clearing.\n\nvalidate-data.js failed in the scheduled run. The audit candidates and review evidence were still committed; only the roundup date backfill was skipped. Persistent failures repeat every 6 hours.",
