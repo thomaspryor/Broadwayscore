@@ -227,8 +227,10 @@ async function main() {
       const safety = assessClearSafety({ filePath, data, show, result, showTitle });
       let clean = result.isValid && !result.wrongArticle && !result.wrongProduction
         && !result.isFilmTv && safety.safe;
-      // BRO-10200: one model's "review" is not enough to take a "not a review" label off.
-      if (planClear(data, result, clean).clearNonReview) {
+      // BRO-10200: one model's word is not enough to take an exclusion off, whichever flag it is:
+      // the vote asks whether this is a review of THIS production.
+      const wouldClear = planClear(data, result, clean);
+      if (wouldClear.clearNonReview || wouldClear.clearWrong) {
         const vote = await confirmClear(show || { title: showTitle }, data, showsData.shows);
         console.log(`  Second opinion: ${vote.outcome} (${vote.detail})`);
         const step = applyClearVote(vote, safety);

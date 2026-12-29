@@ -1,6 +1,6 @@
 'use strict';
 /**
- * nonreview-clear-vote.js (BRO-10200): a second opinion before a "not a review" label comes off.
+ * nonreview-clear-vote.js (BRO-10200): a second opinion before a "not a review", wrong-show or wrong-production label comes off.
  *
  * The re-verify sweeps cleared the label on ONE model's "review/high". On Dec 29 2026 that model
  * passed 61 rows; asked the settlers' stricter question, other models said 12 were plainly not
@@ -59,7 +59,7 @@ function applyClearVote(vote, safety) {
   if (vote.outcome === 'confirmed') return 'clear';
   if (vote.outcome !== 'refused') return 'leave-queued';
   safety.safe = false;
-  safety.refusals.push({ code: 'second-opinion', detail: `another model does not call this page a review (${vote.detail})` });
+  safety.refusals.push({ code: 'second-opinion', detail: `another model does not call this a review of this production (${vote.detail})` });
   return 'keep';
 }
 

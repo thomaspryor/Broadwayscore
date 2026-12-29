@@ -206,8 +206,9 @@ async function main() {
       const safety = assessClearSafety({ filePath, data, show, result, showTitle });
       let clean = result.isValid && !result.wrongArticle && !result.wrongProduction
         && !result.isFilmTv && safety.safe;
-      // BRO-10200: one model's "review" is not enough to take a "not a review" label off.
-      if (clean && data.isNonReview === true && (result.articleTypeConfidence || result.confidence) === 'high') {
+      // BRO-10200: one model's word is not enough to take an exclusion off, whichever flag it is:
+      // the vote asks whether this is a review of THIS production.
+      if (clean && (data.isNonReview !== true || (result.articleTypeConfidence || result.confidence) === 'high')) {
         const vote = await confirmClear(show || { title: showTitle }, { ...data, fullText: data.wrongFullText }, showsData.shows);
         console.log(`  Second opinion: ${vote.outcome} (${vote.detail})`);
         const step = applyClearVote(vote, safety);
