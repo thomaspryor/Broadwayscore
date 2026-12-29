@@ -16,6 +16,7 @@
  * and habits are judged from its own pages. --recent-days reads only reviews published that recently. Prints file names and ratings only,
  * never review text (public CI logs). Exit 1 when a write was refused, 2 when the corpus is missing.
  */
+const { toDateMs } = require('./lib/date-utils');
 require('./lib/llm-usage-install');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
@@ -127,7 +128,7 @@ async function main() {
   const stats = P.outletStats(files.map((f) => f.d));
   const unrated = files.filter((f) => f.unrated);
   // Newest reviews first: they are the ones being read today.
-  const when = (f) => Date.parse(f.d.publishDate) || 0;
+  const when = (f) => toDateMs(f.d.publishDate) || 0;
   unrated.sort((a, b) => when(b) - when(a));
   const cutoff = recentDays ? Date.now() - recentDays * 864e5 : 0;
   const queue = unrated.filter((f) => when(f) >= cutoff);
