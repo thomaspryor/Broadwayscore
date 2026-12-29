@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const { runSnapshot, checkBranch, checkArchive } = require('./hosted-snapshot');
@@ -295,4 +296,171 @@ test('only the manual hosted step receives project access and it refuses either 
     await assert.rejects(run(), /stopped at branch/);
     assert.deepEqual(trace, []);
   }
+});
+
+test('the offline test stages IDs and application bytes without auth records, secrets or integration settings', async t => {
+  const { stage } = require('./offline-snapshot');
+  const f = fixture(t);
+  const staged = path.join(f.env.RUNNER_TEMP, 'drill/replay');
+  const env = { ...f.env, HOSTED_TARGET: f.selector.replace('snapshot:', 'offline:') };
+  await assert.rejects(stage({ ...env, GITHUB_EVENT_NAME: 'schedule' }));
+  await assert.rejects(stage({ ...env, GITHUB_REF: 'refs/heads/elsewhere' }));
+  await assert.rejects(stage({ ...env, HOSTED_TARGET: f.selector }));
+  await assert.rejects(stage({ ...env, HOSTED_TARGET: env.HOSTED_TARGET.slice(0, -1) }));
+  assert.ok(!fs.existsSync(staged));
+  await stage(env);
+  const input = JSON.parse(fs.readFileSync(path.join(staged, 'input.json')));
+  assert.deepEqual(input.ids, [owner]);
+  assert.deepEqual(fs.readdirSync(staged).sort(), ['0.jpg', 'critic_profiles.ndjson', 'input.json',
+    'profiles.ndjson', 'reviews.ndjson', 'user_review_photos.ndjson']);
+  assert.deepEqual(fs.readFileSync(path.join(staged, '0.jpg')), bytes);
+  for (const file of fs.readdirSync(staged)) {
+    const data = fs.readFileSync(path.join(staged, file), 'utf8');
+    for (const marker of [user.email, 'fake-token', 'fake-integration', 'smtp_host', 'fixture.invalid']) {
+      assert.ok(!data.includes(marker));
+    }
+  }
+  await assert.rejects(stage(env)); // no reuse after a failed or interrupted test
+});
+
+test('only the fixed aggregate receipt with matching values can confirm a rehearsal', async t => {
+  const { stage, report } = require('./offline-snapshot');
+  const f = fixture(t), root = path.join(f.env.RUNNER_TEMP, 'drill');
+  await stage({ ...f.env, HOSTED_TARGET: f.selector.replace('snapshot:', 'offline:') });
+  const { expected } = JSON.parse(fs.readFileSync(path.join(root, 'expected.json')));
+  const logs = [], errors = [];
+  t.mock.method(console, 'log', s => logs.push(s));
+  t.mock.method(console, 'error', s => errors.push(s));
+  for (const bad of [null, {}, { failed: 'unsanitized' }, { failed: 'roles' },
+    ['unsanitized', ...expected.slice(1)], expected.slice(1), [...expected, 1], [8, ...expected.slice(1)]]) {
+    fs.writeFileSync(path.join(root, 'result'), JSON.stringify(bad));
+    assert.throws(() => report(root, '0'));
+  }
+  assert.equal(logs.length, 0);
+  assert.deepEqual(errors, ['Offline database check stopped at roles']);
+  fs.writeFileSync(path.join(root, 'result'), JSON.stringify(expected));
+  // The database may have finished writing just before a timeout or cleanup error.
+  for (const status of ['1', '124', '137', '', undefined]) {
+    assert.throws(() => report(root, status));
+  }
+  assert.equal(logs.length, 0);
+  report(root, '0');
+  assert.match(logs.join(' '), /No hosted sign-in/);
+});
+
+test('actual network extension statement alone can be omitted and table names must be reviewed', async () => {
+  const { compatible, loadTable } = require('./offline-restore-db');
+  const network = 'create extension if not exists pg_net with schema extensions;';
+  assert.equal(compatible(network + '\nnext;'), '\nnext;');
+  assert.throws(() => compatible(network.replace('pg_net', 'another')));
+  assert.throws(() => compatible(network + '\n' + network));
+  for (const name of ['money_welcome_kick_config', '../auth', 'arbitrary";', 'bad-name']) {
+    await assert.rejects(loadTable({}, '', { name }), /rehearsal mismatch/);
+  }
+});
+
+test('manual offline mode pins the input and engine and cannot reach hosted credentials or notifications', () => {
+  const workflow = fs.readFileSync(path.join(import.meta.dirname, '../../.github/workflows/backup-restore-drill.yml'), 'utf8');
+  const parts = workflow.split(/^      - /m);
+  const hosted = parts.find(s => s.startsWith('name: Import into the temporary branch'));
+  const local = parts.find(s => s.startsWith('name: Restore application rows'));
+  const prepare = parts.find(s => s.startsWith('name: Prepare isolated database'));
+  const archive = parts.find(s => s.startsWith('name: Restore daily Supabase'));
+  const cleanup = parts.find(s => s.startsWith('name: Remove decrypted data'));
+  const alert = parts.find(s => s.startsWith('name: Notify on failure'));
+  assert.ok(parts.indexOf(prepare) < parts.indexOf(archive) && parts.indexOf(archive) < parts.indexOf(local));
+  assert.ok(archive.indexOf('HOSTED_TARGET="snapshot:') > 0 &&
+    archive.indexOf('HOSTED_TARGET="snapshot:') < archive.indexOf('digest=$(sha256sum') &&
+    archive.indexOf('Snapshot differs') < archive.indexOf('--decrypt'));
+  for (const step of [hosted, alert]) assert.ok(step.includes("!startsWith(inputs.hosted_target, 'offline:')"));
+  for (const step of [local, prepare]) {
+    assert.ok(step.includes("if: startsWith(inputs.hosted_target, 'offline:')"));
+    assert.doesNotMatch(step, /secrets\.|continue-on-error|upload-artifact/);
+  }
+  assert.ok(prepare.indexOf('sha256sum -c') > 0 && prepare.indexOf('sha256sum -c') < prepare.indexOf('tar -xzf'));
+  assert.match(archive, /set -euo pipefail/);
+  assert.match(local, /offline-snapshot\.js report "\$status"/);
+  assert.match(cleanup, /if: always\(\)/);
+  const erase = cleanup.indexOf('rm -rf "$RUNNER_TEMP/drill"');
+  assert.ok(erase > 0 && cleanup.indexOf('offline-replay.sh clean') < erase);
+  assert.ok(cleanup.lastIndexOf('offline-replay.sh clean') > erase);
+  const shell = fs.readFileSync(path.join(import.meta.dirname, 'offline-replay.sh'), 'utf8');
+  for (const flag of ['--network=none', '--cap-drop=ALL', 'no-new-privileges', '--read-only',
+    '--log-driver=none', '--memory-swap=3g', '--pull=never', '--pids-limit=64', '/input:ro', "trap 'clean || exit 1' EXIT"]) {
+    assert.ok(shell.includes(flag), flag);
+  }
+  assert.match(shell, /debian@sha256:[0-9a-f]{64}/);
+  const { replay, originalDiary } = require('./offline-restore-db');
+  const sequence = replay.toString();
+  assert.ok(sequence.indexOf('checkDiaryPaths(db, images)') > sequence.indexOf('verifyCatalog(db, counts)') &&
+    sequence.indexOf('checkDiaryPaths(db, images)') < sequence.indexOf('db.exec(sql.lock)'));
+  assert.match(originalDiary, /bucket_id='diary-photos'/);
+  assert.match(originalDiary, /set local role anon;/);
+  // A rule using auth.role() needs the same claim as an anonymous API read.
+  assert.match(originalDiary, /request\.jwt\.claims.*"role":"anon"/);
+  assert.match(originalDiary, /auth\.role\(\) is distinct from 'anon' or auth\.uid\(\) is not null/);
+  assert.match(originalDiary, /'[a-f0-9-]{36}\/[a-f0-9-]{36}\/[a-f0-9-]{36}\.jpg'/);
+  assert.match(originalDiary, /rollback;$/);
+  assert.doesNotMatch(originalDiary, /snapshot_no_anon|set public=false/);
+  assert.doesNotMatch(shell, /--privileged|--env-file|docker\.sock|--volume "\$dir:/);
+});
+
+test('anonymous check includes each exported diary path before the extra lock, even unlinked photos', async () => {
+  const { originalDiary, checkDiaryPaths } = require('./offline-restore-db');
+  const photos = [
+    { bucket: 'diary-photos', name: "first/one's.jpg", linked: false },
+    { bucket: 'critic-photos', name: 'critic/portrait.jpg' },
+    { bucket: 'diary-photos', name: 'second/other.jpg', linked: true },
+  ];
+  const calls = [];
+  let inserted = 2;
+  const db = {
+    async exec(statement) { calls.push(statement); },
+    async query(statement, values) {
+      calls.push('insert');
+      assert.match(statement, /insert into storage\.objects/);
+      assert.match(statement, /unnest\(\$1::text\[\]\)/);
+      assert.ok(!statement.includes(photos[0].name));
+      assert.deepEqual(values, [[photos[0].name, photos[2].name]]);
+      return { rows: [{ v: inserted }] };
+    },
+  };
+  assert.equal(await checkDiaryPaths(db, photos), 2);
+  assert.deepEqual(calls, ['begin;', 'insert', originalDiary]);
+  await assert.rejects(checkDiaryPaths(db, [photos[1]]), /rehearsal mismatch/);
+  inserted = 1;
+  await assert.rejects(checkDiaryPaths(db, photos), /rehearsal mismatch/);
+  assert.equal(calls.at(-1), 'insert');
+});
+
+test('cleanup can find its labelled database after cancellation and refuses an unconfirmed cleanup', t => {
+  const temp = fs.mkdtempSync(path.join(tmpdir(), 'offline-clean-'));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const dir = path.join(temp, 'drill'), script = path.join(import.meta.dirname, 'offline-replay.sh');
+  const tag = '00000000-0000-4000-8000-000000000011', id = 'a'.repeat(64);
+  fs.mkdirSync(dir);
+  const tagfile = path.join(temp, 'offline-replay.label');
+  fs.writeFileSync(tagfile, tag);
+  const stub = path.join(temp, 'docker');
+  fs.writeFileSync(stub, `#!/bin/bash
+set -eu
+if [[ "$1" == ps ]]; then
+  [[ "$*" == *"label=scorecard.compatibility.rehearsal=${tag}"* ]] || exit 6
+  if [[ ! -f "$RUNNER_TEMP/removed" || "$STUCK" == yes ]]; then echo ${id}; fi
+elif [[ "$*" == "rm -f ${id}" ]]; then
+  touch "$RUNNER_TEMP/removed"
+else exit 7; fi
+`, { mode: 0o700 });
+  const run = stuck => spawnSync('bash', [script, 'clean'], {
+    env: { PATH: temp + ':/usr/bin:/bin', RUNNER_TEMP: temp, STUCK: stuck }, timeout: 5000,
+  }).status;
+  assert.notEqual(run('yes'), 0);
+  fs.rmdirSync(dir); // The workflow always erases the decrypted data before retrying.
+  assert.ok(fs.existsSync(tagfile));
+  assert.ok(fs.existsSync(path.join(temp, 'removed')));
+  fs.unlinkSync(path.join(temp, 'removed'));
+  assert.equal(run('no'), 0);
+  assert.ok(fs.existsSync(path.join(temp, 'removed')));
+  assert.ok(!fs.existsSync(tagfile));
+  assert.equal(run('no'), 0);
 });

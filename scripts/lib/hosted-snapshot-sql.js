@@ -153,4 +153,4 @@ ${SEQUENCES}
 commit;`;
 }
 
-module.exports = { EMPTY, setup, structure, privacy, finish };
+module.exports = { EMPTY, lock, setup, structure, privacy, finish };
