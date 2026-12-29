@@ -486,7 +486,7 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
     }
   };
   const isCovered = (p) => {
-    if (!autoOn) return false;
+    if (!autoOn || !isReviewFilePath(p)) return false; // the gate judges no _pending/ file
     const raw = show(sha, p);
     if (!placeholderStub(raw)) return false; // most rescues: skip reading the whole show
     const dir = `${p.slice(0, p.lastIndexOf('/'))}/`;
