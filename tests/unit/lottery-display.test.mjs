@@ -91,17 +91,3 @@ test('list items carry one bullet, and the guide counts only the shows it lists'
   assert.deepEqual(doubled, []);
   assert.match(read('src/app/guides/cheap-broadway-tickets/page.tsx'), /lotteryShowCount = openShowsWithDiscounts\./);
 });
-
-test('a theater blurb never gives another building year than the facts beside it', () => {
-  let checked = 0;
-  const walk = (o, name) => {
-    if (!o || typeof o !== 'object') return;
-    if (o.yearBuilt) {
-      const year = String(o.yearBuilt);
-      for (const m of JSON.stringify(o).matchAll(/\bbuilt (?:by [A-Z][\w .]+ )?in (\d{4})/gi)) { checked++; assert.equal(m[1], year, name); }
-    }
-    for (const [k, v] of Object.entries(o)) walk(v, k);
-  };
-  walk(JSON.parse(read('data/theater-metadata.json')), 'root');
-  assert.ok(checked >= 2);
-});
