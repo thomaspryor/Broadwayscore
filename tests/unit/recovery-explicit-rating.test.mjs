@@ -16,6 +16,8 @@ test('BRO-10117: a review the rebuild scored from its star rating counts as scor
 test('it does not vouch for a file the rebuild did not score from that rating', () => {
   assert.equal(explicitRatingScore(file, 's', []), null);
   assert.equal(explicitRatingScore(file, 'other', [row]), null);
+  // Deliberately exact: a row under another URL may be another article, so it stays a failure.
+  assert.equal(explicitRatingScore(file, 's', [{ ...row, url: 'https://x.test/other' }]), null);
   assert.equal(explicitRatingScore({ url: file.url }, 's', [row]), null);
   assert.equal(explicitRatingScore(file, 's', [{ ...row, scoreSource: 'llm' }]), null);
   assert.equal(explicitRatingScore(file, 's', [{ ...row, assignedScore: null }]), null);
