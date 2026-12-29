@@ -164,8 +164,8 @@ test('it stops at its own budget and cannot push the run past the 25 minute limi
     const timeouts = [];
     const exec = (cmd, args, opts) => { timeouts.push(opts.timeout); throw Object.assign(new Error('exit 1'), { status: 1, stdout: 'not ok 1 - x\n' }); };
     const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec, env: sessionEnv(), budgetMs: 180_000, now: () => (clock += 50_000) });
-    assert.ok(timeouts.length >= 1 && timeouts.length < 4, `ran ${timeouts.length} command(s), not one per file`);
-    assert.ok(timeouts.every((ms) => ms <= 120_000 && ms > 0), 'each run is capped by what is left');
+    // deadline = 50 s + 180 s; each look at the clock costs 50 s: 130 s left (capped at 120), then 80, then 30, then none.
+    assert.deepEqual(timeouts, [120_000, 80_000, 30_000], 'each run gets at most what is left, and the fourth never starts');
     assert.ok(r.notJudged.length >= 1, 'files it never reached are reported as not judged');
     assert.equal(L.colocatedAdvisoryLines(r).some((l) => /hold up/.test(l)), false);
   } finally { f.done(); }
@@ -175,15 +175,47 @@ test('it stops at its own budget and cannot push the run past the 25 minute limi
   // No time left: it says so and runs nothing. A crash inside it is a line, never an exception or a verdict.
   const logs = [];
   let ran = 0;
-  assert.equal(L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 24.5 * 60_000, log: (l) => logs.push(l), run: () => { ran++; return { files: [] }; }, env: {} }), undefined);
+  assert.equal(L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 24.5 * 60_000, log: (l) => logs.push(l), run: () => { ran++; return { files: [] }; }, env: {}, tracked: () => '' }), undefined);
   assert.equal(ran, 0);
   assert.match(logs[0], /not tried the way the Land job runs them \(no time left in the budget\)/);
-  assert.equal(L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 0, log: (l) => logs.push(l), run: () => { throw new Error('boom'); }, env: {} }), undefined);
+  assert.equal(L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 0, log: (l) => logs.push(l), run: () => { throw new Error('boom'); }, env: {}, tracked: () => '' }), undefined);
   assert.match(logs[1], /was not tried here \(boom\)/);
   let budgetSeen = null;
-  L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 23.5 * 60_000, log: () => {}, run: (o) => { budgetSeen = o.budgetMs; return { files: [], warnings: [], notJudged: [] }; }, env: {} });
+  L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 23.5 * 60_000, log: () => {}, run: (o) => { budgetSeen = o.budgetMs; return { files: [], warnings: [], notJudged: [] }; }, env: {}, tracked: () => '' });
   assert.equal(budgetSeen, 30_000, 'the remaining budget is passed down');
   L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 0, log: () => { throw new Error('must not print'); }, run: () => { throw new Error('must not run'); }, env: { LAND_LOCAL_COLOCATED_DISABLE: '1' } });
+});
+
+test('a batch that could not be judged is never reported as holding up, even when each file passes alone', () => {
+  const f = fixture({ 'tests/unit/a.test.mjs': PASSES, 'tests/unit/b.test.mjs': PASSES });
+  try {
+    let n = 0;
+    const killed = [];
+    // The batch times out (two files that deadlock only together); each file alone passes.
+    const exec = (cmd, args, opts) => {
+      assert.equal(opts.detached, true, 'each run leads its own process group');
+      if (n++ === 0) throw Object.assign(new Error('timeout'), { code: 'ETIMEDOUT', pid: 4242 });
+      return '';
+    };
+    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec, kill: (pid, sig) => killed.push([pid, sig]), env: sessionEnv() });
+    assert.deepEqual(r.warnings, []);
+    assert.deepEqual(r.notJudged, ['the 2 files run together']);
+    assert.equal(L.colocatedAdvisoryLines(r).some((l) => /hold up/.test(l)), false);
+    assert.deepEqual(killed, [[-4242, 'SIGKILL']], 'the timed-out run\'s whole process group is killed, not only its first process');
+  } finally { f.done(); }
+});
+
+test('a test that rewrites a tracked file is reported, since these runs happen in the real checkout', () => {
+  const logs = [];
+  const states = [' M data/already-dirty.json\n', ' M data/already-dirty.json\n M data/shows.json\n'];
+  L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 0, log: (l) => logs.push(l), env: {}, tracked: () => states.shift(),
+    run: () => ({ files: ['t.test.mjs'], warnings: [], notes: [], notJudged: [] }) });
+  assert.equal(logs.length, 2);
+  assert.match(logs[1], /note, running the changed tests modified tracked file\(s\): data\/shows\.json\. Restore them/);
+  assert.doesNotMatch(logs[1], /already-dirty/, 'only what the step itself changed');
+  const quiet = [];
+  L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 0, log: (l) => quiet.push(l), env: {}, tracked: () => '', run: () => ({ files: ['t.test.mjs'], warnings: [], notes: [], notJudged: [] }) });
+  assert.equal(quiet.length, 1);
 });
 
 test('nothing changed that the Land job would run: no command, no lines', () => {
@@ -197,14 +229,14 @@ test('nothing changed that the Land job would run: no command, no lines', () => 
   assert.deepEqual(L.landColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', FT: { changedFiles: () => null, colocatedTests: () => { throw new Error('unreachable'); } } }).files, []);
 });
 
-test('the file list comes from land.js\'s own selection, and both paths of main call the step without touching the verdict', () => {
+test('the file list comes from land.js\'s own selection, and main calls the step without touching the verdict', () => {
   // Real selection on this repo: a changed never-CI live test and the test beside a changed lib file.
   const picked = realFT.colocatedTests(ROOT, ['tests/live/codex-lane-alarm-clean.test.mjs', 'scripts/lib/check-paths.js']).map((c) => c.file);
   assert.ok(picked.includes('tests/live/codex-lane-alarm-clean.test.mjs'), 'a changed test in no CI gate is selected');
   assert.ok(picked.includes('scripts/lib/check-paths.test.mjs'), 'the test beside a changed source file is selected');
   const src = fs.readFileSync(path.join(ROOT, 'scripts/lib/land-local-check.js'), 'utf8');
   const calls = src.match(/^\s+printColocatedAdvisory\(\{ root: ROOT, base, head, usedMs: process\.uptime\(\) \* 1000[^\n]*\);$/gm) || [];
-  assert.equal(calls.length, 2, 'the main path and the mutex-timeout fallback both call it, as bare statements (no value used)');
+  assert.equal(calls.length, 1, 'the main path calls it once, as a bare statement (no value used); the mutex-timeout fallback keeps its own load rules');
   const fn = src.slice(src.indexOf('function printColocatedAdvisory('), src.indexOf('// The synchronous checker cannot service a timer'));
   assert.doesNotMatch(fn, /return\s+\S/, 'it returns nothing, so no caller can turn it into a verdict');
 });
