@@ -13,6 +13,7 @@
  *
  *   other_production (every model that answered, 2+)      -> flag wrongProduction=true (an approvedFixes entry bound
  *                                                             to the url + body judged, like an applied fix plan)
+ *   nobody says "review" and the content check doubted it -> the same flag
  *   review / not_review                                   -> keep it live; stamped so it is not asked again
  *   not unanimous                                         -> a second round (BRO-9988): each model sees the others'
  *                                                             answers and reasons, unnamed, and answers again
@@ -68,7 +69,7 @@ function liveSettlement(d, now = Date.now()) {
   if (!s || typeof s !== 'object' || !s.verdict) return null;
   if (s.boundTo !== binding(d)) return null;
   if (s.recheckAfter && Date.parse(s.recheckAfter) <= now) return null;
-  if (notUnanimous(s.votes) && !(s.round >= 2)) return null; // voted before the second round existed: re-opened once
+  if (owesSecondRound(s)) return null; // voted before the second round existed: re-opened once
   return s;
 }
 
@@ -77,6 +78,9 @@ function notUnanimous(votes) {
   return Object.values(votes || {}).filter((n) => Number(n) > 0).length > 1;
 }
 
+/** A kept review whose first vote was split. A flag placed with nobody saying "review" owes nothing. */
+const owesSecondRound = (s) => s.verdict !== 'other_production' && notUnanimous(s.votes) && !(s.round >= 2);
+
 /**
  * When an earlier vote on this same body put the review back in the queue (its recheck date came, or it never had a
  * second round), or null. The daily sweep gives the vote its normal hours from here before calling the row unhandled.
@@ -84,7 +88,7 @@ function notUnanimous(votes) {
 function queuedAgainSince(d) {
   const s = d && d[STAMP];
   if (!s || typeof s !== 'object' || !s.verdict || s.boundTo !== binding(d)) return null;
-  if (notUnanimous(s.votes) && !(s.round >= 2)) return SECOND_ROUND_FROM;
+  if (owesSecondRound(s)) return SECOND_ROUND_FROM;
   const at = Date.parse(s.recheckAfter || '');
   return Number.isFinite(at) ? at : null;
 }
@@ -218,27 +222,19 @@ function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = 
     return { action: 'failed', stamp: stampOf(d, { verdict: null, failures: failureCount(d) + 1, answered: tally.answered }, now) };
   }
   const votes = tally.counts || {};
-  if (round < 2 && (tally.outcome === 'split' || notUnanimous(votes))) return { action: 'deliberate', needsDeliberation: true, votes };
-  if (tally.outcome === 'split') {
+  // BRO-9988: nobody says it is a review of this production, and the content check already said so: it does not belong
+  // here whether the models call it "another production" or "not a review" (a 2012 cutting of a different play was
+  // "not a review" to all of them, and stayed up).
+  const nobodyKeeps = !(votes.review > 0) && tally.answered >= 2 && !!d.contentVerification && d.contentVerification.wrongProduction === true;
+  if (!nobodyKeeps && round < 2 && (tally.outcome === 'split' || notUnanimous(votes))) return { action: 'deliberate', needsDeliberation: true, votes };
+  if (!nobodyKeeps && tally.outcome === 'split') {
     return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'models still disagreed after seeing each other\'s reasons; kept live (final for this text)' }) };
   }
   // Flagging needs every model that answered (at least 2) to say other_production, the held-out settler's bar: a
   // wrong flag takes a real review off the site, a wrong keep leaves today's site. Backtest (2 voters, 2026-12-13): 16
   // of 19 hand-flagged reviews flagged, 2 of 30 hand-cleared ones flagged.
-  if (tally.verdict === 'other_production' && (tally.counts || {}).other_production !== tally.answered) {
+  if (!nobodyKeeps && tally.verdict === 'other_production' && votes.other_production !== tally.answered) {
     return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'not every model said another production, after a second round; kept live (final for this text)' }) };
-  }
-  if (tally.verdict === 'other_production') {
-    const why = d.contentVerification && d.contentVerification.reviewedVenue
-      ? `reviews the production at ${String(d.contentVerification.reviewedVenue).slice(0, 120)}`
-      : 'reviews a different production';
-    return {
-      action: 'flag-wrong-production',
-      // lane-guarded: collectRows (settle-live-wrong-production.js) passes laneBypasses into cvWrongProductionPromotion; a lane row is carve-out:lane and never reaches here
-      edits: { wrongProduction: true, wrongProductionReason: `BRO-9286 model vote: ${why}` },
-      stamp: stamped({ verdict: 'other_production', votes }),
-      votes,
-    };
   }
   if (articleDoubt && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
     return {
@@ -246,6 +242,18 @@ function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = 
       // lane-guarded: collectRows hands whyNotRow laneHolds, and an article-doubt row on a lane review is carve-out:lane
       edits: { isNonReview: true, isNonReviewReason: 'BRO-10082 model vote: not a review of this show' },
       stamp: stamped({ verdict: 'not_review', votes }),
+      votes,
+    };
+  }
+  if (nobodyKeeps || tally.verdict === 'other_production') {
+    const why = !(votes.other_production > 0) ? 'does not review this production' : d.contentVerification && d.contentVerification.reviewedVenue
+      ? `reviews the production at ${String(d.contentVerification.reviewedVenue).slice(0, 120)}`
+      : 'reviews a different production';
+    return {
+      action: 'flag-wrong-production',
+      // lane-guarded: collectRows (settle-live-wrong-production.js) passes laneBypasses into cvWrongProductionPromotion; a lane row is carve-out:lane and never reaches here
+      edits: { wrongProduction: true, wrongProductionReason: `BRO-9286 model vote: ${why}` },
+      stamp: stamped({ verdict: 'other_production', votes }),
       votes,
     };
   }

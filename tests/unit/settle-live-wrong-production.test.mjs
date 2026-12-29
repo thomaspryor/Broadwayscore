@@ -88,8 +88,13 @@ test('a flag needs every answering model; a 2-1 or a review verdict keeps the re
   const keep = S.planRow(d, { tally: unanimous('review'), now: NOW });
   assert.equal(keep.action, 'kept-live');
   assert.ok(!keep.edits);
-  const notReview = S.planRow(d, { tally: unanimous('not_review'), now: NOW });
-  assert.equal(notReview.action, 'kept-live', 'not_review is not this settler\'s question');
+  // Nobody calls it a review of this production and the content check doubted it too (BRO-9988).
+  assert.equal(S.planRow(d, { tally: unanimous('not_review'), now: NOW }).action, 'flag-wrong-production');
+  assert.equal(S.planRow(d, { tally: { outcome: 'split', counts: { not_review: 1, other_production: 1 }, answered: 2 }, now: NOW }).action, 'flag-wrong-production');
+  const mixed = S.applyPlan(base(), S.planRow(d, { tally: { outcome: 'decided', verdict: 'other_production', counts: { not_review: 1, other_production: 2 }, answered: 3 }, now: NOW }), NOW);
+  assert.ok(S.liveSettlement(mixed, NOW), 'that flag is a settled ruling');
+  const undoubted = { ...d, contentVerification: { wrongProduction: false } };
+  assert.equal(S.planRow(undoubted, { tally: unanimous('not_review'), now: NOW }).action, 'kept-live', 'without the doubt, not_review is not this settler\'s question');
 });
 
 test('a kept verdict is bound to the body: it settles the row until the text changes or the recheck passes', () => {
