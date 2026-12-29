@@ -170,6 +170,19 @@
       "lastAt": "2026-12-29T16:54:10.819Z",
       "triedAt": "2026-12-29T16:54:10.819Z",
       "result": "distinct"
+    },
+    "jim-farber|jim-farmer": {
+      "attempts": 1,
+      "lastAt": "2026-12-29T22:45:29.418Z",
+      "triedAt": "2026-12-29T22:45:29.418Z",
+      "result": "retry",
+      "last": "split: unsure/different/different"
+    },
+    "eloise-marie-valadez|marie-valadez": {
+      "attempts": 1,
+      "lastAt": "2026-12-29T22:45:29.418Z",
+      "triedAt": "2026-12-29T22:45:29.418Z",
+      "result": "merged"
     }
   },
   "merges": [
@@ -196,7 +209,15 @@
       "spellings": [
         "Jean Schiffman"
       ]
+    },
+    {
+      "at": "2026-12-29T22:45:29.418Z",
+      "variant": "eloise-marie-valadez",
+      "canonical": "marie-valadez",
+      "spellings": [
+        "Eloise Marie Valadez"
+      ]
     }
   ],
-  "lastRunAt": "2026-12-29T18:19:20.092Z"
+  "lastRunAt": "2026-12-29T22:45:29.418Z"
 }
