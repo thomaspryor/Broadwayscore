@@ -932,5 +932,33 @@
       }
     ],
     "queuedAt": "2026-12-29T14:47:39.251Z"
+  },
+  {
+    "conditionKey": "corpus-drift:url-downgrade",
+    "title": "Corpus drift: maybeUpgradeUrl() swapped a review URL for a PRIOR production of the same revived show (#1416) — escalated after 22 notifications",
+    "description": "Filed BRO-10262 for owner triage after 22 repeats with no tracker.\n\ncheck-corpus-drift.js audit \"url-downgrade\" (node scripts/audit-url-downgrade.js --gate) has been drifting. Latest output:\n\n  [excluded] shucked-2023/broadwayworld--elizabeth-cortes.json — url dated 2025-03-14 (after_close, 418d)\n  [excluded] shucked-2023/broadwayworld--roy-berko.json — url dated 2025-04-24 (after_close, 459d)\n  [excluded] shucked-2023/broadwayworld--unknown.json — url dated 2024-10-25 (after_close, 278d)\n  [excluded] something-rotten-2015/washpost--nelson-pressley.json — url dated 2018-02-07 (after_close, 395d)\n  [LIVE] summer-stock-regional-2023/broadwayworld--unknown.json — url dated 2026-08-04 (after_close, 1066d)\n  [excluded] sunset-boulevard-1994/broadwayworld--michael-dale.json — url dated 2017-02-09 (after_close, 7257d)\n  [excluded] tammy-faye-2024/broadwayworld--cindy-marcolina.json — url dated 2022-10-26 (before_preview, 703d)\n  [excluded] the-book-of-mormon-west-end-2024/talkinbroadway--unknown.json — url dated undefined (forum-thread-url, undefinedd)\n  [excluded] the-book-of-mormon-west-end-2024/washpost--unknown.json — url dated 2011-03-24 (before_preview, 707d)\n  [excluded] the-color-purple-2015/broadwayworld--marina-kennedy.json — url dated 2018-10-01 (after_close, 624d)\n  [excluded] the-getaway-driver-regional-2026/deadline--jill-goldsmith.json — url dated 2025 (year-before-window, undefinedd)\n  [excluded] the-glass-menagerie-2005/broadwayworld--michael-dale.json — url dated 2013-09-26 (after_close, 3000d)\n  [excluded] the-hills-of-california-2024/guardian--arifa-akbar.json — url dated 2024-02-08 (before_preview, 195d)\n  [excluded] the-little-mermaid-the-musical-off-broadway-2026/broadwayworld--kaitlin-milligan.json — url dated 2019-11-05 (before_preview, 2279d)\n  [excluded] the-play-that-goes-wrong-off-broadway-2019/nytimes--ben-brantley.json — url dated 2017-04-02 (before_preview, 668d)\n  [excluded] the-sound-of-music-2027/broadwayworld--anikatrina-fageol.json — url dated 2026-02-18 (before_preview, 377d)\n  [excluded] the-sound-of-music-2027/broadwayworld--david-friscic.json — url dated 2025-09-15 (before_preview, 533d)\n  [excluded] the-sound-of-music-2027/broadwayworld--greg-dalton-white.json — url dated 2026-08-31 (before_preview, 183d)\n  [excluded] the-sound-of-music-2027/broadwayworld--jeffrey-kare.json — url dated 2025-10-08 (before_preview, 510d)\n  [excluded] the-sound-of-music-2027/broadwayworld--joni-lorraine.json — url dated 2026-02-04 (before_preview, 391d)\n  [excluded] the-sound-of-music-2027/broadwayworld--paul-batterson.json — url dated 2023-10-25 (before_preview, 1224d)\n  [excluded] the-sound-of-music-2027/broadwayworld--r-scott-reedy.json — url dated 2026-01-11 (before_preview, 415d)\n  [excluded] the-sound-of-music-2027/broadwayworld--tina-st-angelo.json — url dated 2025-10-25 (before_preview, 493d)\n  [excluded] the-sound-of-music-2027/broadwayworld--vickie-evans.json — url dated 2025-11-20 (before_preview, 467d)\n  [excluded] the-whos-tommy-tour-2026/deadline--greg-evans.json — url dated 2024 (year-before-window, undefinedd)\n  [excluded] the-wiz-2024/latimes--mary-mcnamara.json — url dated 2015-12-03 (before_preview, 3018d)\n  [excluded] to-kill-a-mockingbird-west-end-2026/chicagotribune--chris-jones.json — url dated 2022-05-19 (before_preview, 1477d)\n  [excluded] tosca-off-broadway-2026/broadwayworld--aliya-al-hassan.json — url dated 2026-06-29 (before_preview, 104d)\n  [excluded] tosca-off-broadway-2026/broadwayworld--dc-felton.json — url dated 2026-07-02 (before_preview, 101d)\n  [excluded] tosca-off-broadway-2026/broadwayworld--roger-catlin.json — url dated 2026-08-10 (before_preview, 62d)\n  [excluded] two-strangers-carry-a-cake-across-new-york-at-art-regional-2025/nypost--johnny-oleksinski.json — url dated 2025-11-20 (after_close, 123d)\n  [excluded] two-strangers-carry-a-cake-across-new-york-at-art-regional-2025/nypost--unknown.json — url dated 2025-11-20 (after_close, 123d)\n  [excluded] two-strangers-carry-a-cake-across-new-york-at-art-regional-2025/nysr--unknown.json — url dated 2025-11-20 (after_close, 123d)\n  [excluded] ulster-american-irish-repertory-theatre-off-broadway-2026/broadwayworld--unknown.json — url dated 2023-12-14 (before_preview, 792d)\n  [excluded] vanya-off-broadway-2025/washpost--unknown.json — url dated 2013-03-14 (before_preview, 4359d)\n  [excluded] west-side-story-2009/ew--leah-greenblatt.json — url dated 2020-02-20 (after_close, 3329d)\n  [excluded] whos-afraid-of-virginia-woolf-2005/broadwayworld--harker-jones.json — url dated 2022-05-03 (after_close, 6078d)\n\nFAIL: 1 file(s) carry a regressed (wrong-production) url with NO wrongProduction/wrongShow flag and no hand verification — live scoring exposure.\nFix by hand (verify the correct current-run url and restore it, flag wrongProduction, or, if the article really covers this production, set manuallyVerified: true with a written humanReviewNote saying why).",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10262",
+    "fields": [],
+    "queuedAt": "2026-12-29T15:01:58.756Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-29.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T15:01:58.824Z"
   }
 ]
