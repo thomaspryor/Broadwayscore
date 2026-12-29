@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([{ id: 'x-off-west-end-2026', title: 'X' }]));
 const { ratingView, countRuns } = require('../../scripts/lib/page-rating-view.js');
 const { parseReply, decide, evidenceOnPage } = require('../../scripts/lib/page-rating-vote.js');
 const P = require('../../scripts/lib/page-rating-policy.js');
@@ -122,6 +123,7 @@ test('only a live review with a page and no rating is read', () => {
   assert.equal(isUnrated(d, show, 'x.json'), true);
   assert.equal(isUnrated({ ...d, originalScore: '3/5 stars' }, show, 'x.json'), false);
   assert.equal(isUnrated({ ...d, originalScoreCleared: true }, show, 'x.json'), false, 'a deliberate clear stands');
+  assert.equal(isUnrated({ ...d, _locked: true }, show, 'x.json'), false, 'locked by hand');
   assert.equal(isUnrated({ ...d, wrongProduction: true }, show, 'x.json'), false);
   assert.equal(isUnrated({ ...d, outletId: 'london-theatre' }, show, 'x.json'), false, 'that site prints no critic rating');
 });
