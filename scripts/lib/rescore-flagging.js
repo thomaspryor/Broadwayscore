@@ -62,7 +62,9 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // BRO-5318: repinned without a CHANGED_AT bump: the picker change only drops invented excerpts of legacy web-search rows (3 scoreable, none excerpt-scored on a complete page); a bump would queue paid rescores.
 // BRO-9446: Guardian #gdnreview callout joins the topics-footer trailer; repinned without a CHANGED_AT bump:
 // getBestTextForScoring picks fullText for all 11 files the regex can reach, before and after (checked).
-const TEXT_SELECTOR_SOURCE_SHA256 = 'e0959cb352aeb63c03c84da182b5373ad3d52d806519279a9d4262a11eb7f859';
+// BRO-7702: stripTimesFooter trailer change, repinned without a CHANGED_AT bump: no excerpt-scored file flips to
+// fullText under it (old vs new selector compared over all 976 excerpt-scored complete files).
+const TEXT_SELECTOR_SOURCE_SHA256 = '2ac1202eb0a4d647ac18a8360262c2966f8e57fbaaab5f0f1ebc203a81e7ddd1';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks
