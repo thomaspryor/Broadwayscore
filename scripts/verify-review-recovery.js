@@ -336,9 +336,9 @@ console.log(`\n${BOLD}Step 4: LLM scoring${RESET}`);
 
 let scoredCount = 0;
 let unscoredIncludable = 0;
-// Empty when reviews.json is unreadable: step 5 reports that.
+// Empty when reviews.json is unreadable (step 5 reports that) and under --pre-merge, where it reflects main, not this branch.
 let publishedReviews = [];
-try { const j = JSON.parse(fs.readFileSync(REVIEWS_JSON, 'utf8')); publishedReviews = j.reviews || j; } catch { /* step 5 warns */ }
+if (!preMerge) { try { const j = JSON.parse(fs.readFileSync(REVIEWS_JSON, 'utf8')); publishedReviews = j.reviews || j; } catch { /* step 5 warns */ } }
 
 for (const [file, data] of parsed) {
   const fromRating = explicitRatingScore(data, showId, publishedReviews);
