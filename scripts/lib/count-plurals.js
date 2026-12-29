@@ -11,6 +11,9 @@ const BARE_COUNT = /\$?\{([^{}]+)\}(?:\{' '\}|&nbsp;|\s)+(shows|reviews)\b(?!\s*
 
 // File -> expression -> reason the count cannot render as 1.
 const ALLOWED = {
+  'src/lib/stats/year-recap.ts': {
+    'critic.shared': 'Critics are filtered to RISING_MIN_SHARED (5) or more shared shows before one is picked.',
+  },
   'src/components/best-of/BestOfYear.tsx': {
     'MARKETS[m].label': 'A market name ("Broadway", "Off-Broadway"), not a count: "the top Broadway shows".',
     label: 'A market name ("Broadway", "Off-Broadway"), not a count: "no other Off-Broadway shows".',
