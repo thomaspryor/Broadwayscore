@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10193-openings",
   "planId": "5615ba9d-1026-40fc-a1fe-1d34b9272cfe",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T01:48:30.265Z",
   "submitter": {
     "name": null,
@@ -104,5 +104,54 @@
         "description": "shows.json: balkan-erotic-epic-off-broadway-2026.previewsStartDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T02:12:16.104Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for high-school-musical-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for high-school-musical-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for jumpers-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for jumpers-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for julius-caesar-globe-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for julius-caesar-globe-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for balkan-erotic-epic-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for balkan-erotic-epic-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for balkan-erotic-epic-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
