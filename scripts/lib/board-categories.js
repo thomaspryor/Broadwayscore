@@ -218,7 +218,7 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null, las
     ? parseRecheckAfterFromCard({ comments: bodies, notes: description }) : null;
   if (stamp != null) {
     if (stamp >= utcDayStart(nowMs)) traits.add('dated-future');
-    else if (lastRecheckStatus === 'held') { traits.add('dated-future'); quietHeld = true; }
+    else if (lastRecheckStatus === 'held' && !pastDateHold(mapIssueToCard(issue), nowMs)) { traits.add('dated-future'); quietHeld = true; }
     // A failed check always shows, held or not: nothing else surfaces it. BRO-10062: unless a newer
     // stamp comment re-paused the card after that run; the verdict is about the work before it.
     else if (lastRecheckStatus === 'fail' && !stampedSince(comments, lastRecheckAt, description)) traits.add('dated-past-failed');
@@ -417,9 +417,14 @@ function lastRecheckStatuses(entries, nowMs = Date.now()) {
   // BRO-10062: the nightly held this "fail" because its check could not pass yet (quiet window). The hold
   // belongs to that verdict, however long until the card's next turn (the nightly rotates cards).
   const handoff = new Map();
-  for (const e of rows) if (e && e.cardId && (e.event === 'recheck-handoff-held' || e.event === 'recheck-handoff')) handoff.set(e.cardId, e);
+  const runOf = new Map();
+  for (const e of rows) {
+    if (!e || !e.cardId) continue;
+    if (e.event === 'recheck' && e.status) runOf.set(e.cardId, e.runId);
+    if (e.event === 'recheck-handoff-held' || e.event === 'recheck-handoff') handoff.set(e.cardId, e);
+  }
   for (const [id, e] of handoff) {
-    if (e.event !== 'recheck-handoff-held' || out.get(id) !== 'fail' || !(Date.parse(e.ts || '') >= out.atById.get(id))) continue;
+    if (e.event !== 'recheck-handoff-held' || out.get(id) !== 'fail' || e.runId !== runOf.get(id) || !(Date.parse(e.ts || '') >= out.atById.get(id))) continue;
     // Window still shut: waiting for a date. Window open now: waiting for its next check.
     out.set(id, Date.parse(out.passAtById.get(id) || '') <= nowMs ? 'due' : 'held');
   }

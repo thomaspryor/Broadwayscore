@@ -148,7 +148,7 @@ function summarizeAwaitingCheck(issues, { now = new Date(), days = DAYS, lastRec
       else if (hold === 'handed-off') out.handedOffPastDate++;
       else if (lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) === 'pass' && require('./board-categories.js').quietWindowHold(issue, nowMs)) out.waiting++; // BRO-9560: passed, inside the class quiet window
       else if (lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) === 'held') out.waiting++; // BRO-10062: same hold, however old
-      else if (earlyHeldIds && earlyHeldIds.has(issue.identifier)) out.waiting++; // BRO-8611: failed, but its quiet window is not over (decideHandoff held it)
+      else if (earlyHeldIds && earlyHeldIds.has(issue.identifier) && !(lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) === 'due')) out.waiting++; // BRO-8611: failed, but its quiet window is not over (decideHandoff held it)
       else out.overdue++;
       continue;
     }

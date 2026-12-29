@@ -10,6 +10,7 @@ const { gapAuditArgError, SWITCHES, VALUED } = require('../../scripts/lib/audit-
 test('BRO-10159: the space form of --show is refused, not treated as "audit everything"', () => {
   assert.match(gapAuditArgError(['--show', 'a-wonderful-life-regional-2026']), /--show=VALUE/);
   assert.match(gapAuditArgError(['--show=']), /--show=VALUE/);
+  assert.match(gapAuditArgError(['--show==x']), /--show=VALUE/);
   assert.match(gapAuditArgError(['a-wonderful-life-regional-2026']), /unrecognised/);
   assert.match(gapAuditArgError(['--dryrun']), /unrecognised/);
 });

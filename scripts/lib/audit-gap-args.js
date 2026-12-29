@@ -8,9 +8,12 @@ const VALUED = ['--show', '--window', '--census-window', '--ingest-cap', '--time
 function gapAuditArgError(argv) {
   for (const a of argv) {
     if (SWITCHES.includes(a)) continue;
-    const eq = a.indexOf('=');
-    if (eq > 0 && VALUED.includes(a.slice(0, eq)) && a.length > eq + 1) continue;
-    if (VALUED.includes(a) || (eq === a.length - 1 && VALUED.includes(a.slice(0, eq)))) return `${a.replace(/=$/, '')} needs its value joined by "=", e.g. ${a.replace(/=$/, '')}=VALUE`;
+    // Exactly one "=" with text after it: the audit reads split('=')[1], so "--show==x" would filter nothing.
+    const [flag, value, ...extra] = a.split('=');
+    if (VALUED.includes(flag)) {
+      if (value && !extra.length) continue;
+      return `${flag} needs its value joined by one "=", e.g. ${flag}=VALUE`;
+    }
     return `unrecognised argument: ${a}`;
   }
   return null;
