@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-29T02:30:19.093Z",
+  "generatedAt": "2026-12-29T03:07:00.083Z",
   "date": "2026-12-29",
   "logFile": "/home/runner/work/Broadwayscore/Broadwayscore/data/audit/stage-latency.jsonl",
-  "entryCount": 95354,
+  "entryCount": 95651,
   "shows": [
     {
       "showId": "hay-fever-west-end-2026",
@@ -501,7 +501,7 @@
     },
     {
       "showId": "wicked-2003",
-      "reviewCount": 25,
+      "reviewCount": 26,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
@@ -651,7 +651,7 @@
     },
     {
       "showId": "little-women-regional-2026",
-      "reviewCount": 4,
+      "reviewCount": 3,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
@@ -4746,22 +4746,17 @@
     {
       "showId": "galileo-2026",
       "reviewCount": 37,
-      "median_e2e_ms": 1408428710,
-      "p90_e2e_ms": 1747937429,
+      "median_e2e_ms": 938653075,
+      "p90_e2e_ms": 1408428710,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
-        "collected-to-scored": 322620,
-        "scored-to-rebuilt": 640037,
-        "rebuilt-to-deployed": 1430557328
+        "collected-to-scored": 319169,
+        "scored-to-rebuilt": 653643,
+        "rebuilt-to-deployed": 1403221811
       },
-      "reviews_over_15min": 3,
-      "reviews_over_60min": 3,
+      "reviews_over_15min": 2,
+      "reviews_over_60min": 2,
       "slowest_reviews": [
-        {
-          "reviewKey": "onstage-blog:chris-peterson:https://www.onstageblog.com/broadway/2026/12/8/would-you-buy-a-ticket-to-galileo-if-ral-esparza-werent-in-it",
-          "e2e_ms": 1747937429,
-          "stuck_at_stage": "rebuilt"
-        },
         {
           "reviewKey": "talkinbroadway:unknown:https://www.talkinbroadway.com/page/world/Galileo.html",
           "e2e_ms": 1408428710,
@@ -11151,7 +11146,7 @@
     },
     {
       "showId": "menopause-the-musical-tour-2026",
-      "reviewCount": 2,
+      "reviewCount": 1,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
@@ -12209,21 +12204,6 @@
         "collected-to-scored": 136472865,
         "scored-to-rebuilt": 1260691,
         "rebuilt-to-deployed": 288181236
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "hamilton-2015",
-      "reviewCount": 47,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -18159,21 +18139,6 @@
       "slowest_reviews": []
     },
     {
-      "showId": "nut-cracked-off-broadway-2026",
-      "reviewCount": 1,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
       "showId": "paranormal-activity-west-end-2025",
       "reviewCount": 24,
       "median_e2e_ms": null,
@@ -23507,21 +23472,6 @@
       "slowest_reviews": []
     },
     {
-      "showId": "jacob-mosley-one-night-off-broadway-2026",
-      "reviewCount": 2,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
       "showId": "my-neighbour-totoro-west-end-2025",
       "reviewCount": 11,
       "median_e2e_ms": null,
@@ -23786,21 +23736,6 @@
         "collected-to-scored": 27702275,
         "scored-to-rebuilt": 1342711,
         "rebuilt-to-deployed": 653112853
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "rowling-in-it-villain-in-progress-off-broadway-2026",
-      "reviewCount": 2,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": 747275,
-        "rebuilt-to-deployed": 346162740
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -24857,21 +24792,6 @@
       "slowest_reviews": []
     },
     {
-      "showId": "west-end-does-christmas-2026-off-west-end-2026",
-      "reviewCount": 1,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
       "showId": "scrooge-cirque-extravaganza-off-west-end-2026",
       "reviewCount": 1,
       "median_e2e_ms": null,
@@ -25532,6 +25452,21 @@
         "collected-to-scored": 3243142,
         "scored-to-rebuilt": 1030941,
         "rebuilt-to-deployed": 353123947
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "rowling-in-it-villain-in-progress-off-broadway-2026",
+      "reviewCount": 2,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 747275,
+        "rebuilt-to-deployed": 346162740
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -44654,6 +44589,21 @@
         "collected-to-scored": null,
         "scored-to-rebuilt": 1201466,
         "rebuilt-to-deployed": 5991871
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "degenerates-return-off-broadway-2026",
+      "reviewCount": 2,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": null,
+        "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
