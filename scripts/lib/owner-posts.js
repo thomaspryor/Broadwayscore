@@ -57,7 +57,7 @@ async function readOwnerPosts({ token = process.env.BRIGHTDATA_TOKEN, known = []
   if (!token) return null;
   let records = [];
   try {
-    for (let i = 0; i < EMPTY_TRIES && !records.length && isEnabled(); i++) records = await runJob(token, QUERY, INPUT, JOB_TIMEOUT_MS);
+    for (let i = 0; i < EMPTY_TRIES && records.every((r) => r?.error) && isEnabled(); i++) records = await runJob(token, QUERY, INPUT, JOB_TIMEOUT_MS);
   } catch { return null; }
   const posts = records.map(normalizeOwnerPost).filter(Boolean);
   const oldest = Math.min(...posts.map((p) => p.created_utc * 1000));

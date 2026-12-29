@@ -49,10 +49,10 @@ test('off, failed, empty or without a thread we know is up: not a read', async (
   assert.match(calls[0][1], /limit_per_input=14\b/);
 });
 test('an empty answer is asked again, a failure is not', async () => {
-  const answers = [[], [record()], [record()]];
+  const answers = [[], [{ error: 'x' }], [record()], [record()]];
   let n = 0;
   const posts = await readOwnerPosts({ ...on, runJob: async () => answers[n++] });
-  assert.deepEqual([posts.length, n], [1, 2]);
+  assert.deepEqual([posts.length, n], [1, 3]);
   n = 0;
   assert.equal(await readOwnerPosts({ ...on, runJob: async () => { n++; return []; } }), null);
   assert.equal(n, 3);
