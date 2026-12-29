@@ -27,7 +27,7 @@ function judgeClearVotes(votes) {
   return reviews === 0 ? 'refused' : 'split';
 }
 
-const tell = (votes) => votes.map((v) => `${v.model}=${v.verdict || 'no answer'}`).join(' ') || 'no voter has a key';
+const tell = (votes) => votes.map((v) => `${v.model}=${v.verdict || 'no answer'}`).join(' ');
 
 /**
  * @param {{maxUsd?:number, voters?:Array}} [opts] voters: injected in tests
@@ -38,6 +38,7 @@ function createClearVoter({ maxUsd = MAX_USD, voters = null } = {}) {
   let pool = voters;
   return async (show, record, allShows) => {
     if (!pool) pool = buildVoters({ maxUsd }).voters;
+    if (pool.length < MIN_ANSWERS) return { outcome: 'unanswered', detail: `${pool.length} voter(s) have a key, ${MIN_ANSWERS} needed` };
     const prompt = buildDisputePrompt(show, record, { siblings: siblingProductions(show, allShows) });
     const first = await castVote(pool, prompt, parseVerdict);
     const outcome = judgeClearVotes(first);
