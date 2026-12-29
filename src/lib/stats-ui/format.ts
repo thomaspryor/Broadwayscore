@@ -68,6 +68,13 @@ const HOUSE_SHORT_NAMES: Record<string, string> = {
   'Music Box Theatre': 'Music Box',
   'St. James Theatre': 'St. James',
   'Broadway Theatre': 'Broadway',
+  // West End
+  '@sohoplace': '@sohoplace',
+  'London Coliseum': 'Coliseum',
+  'London Palladium': 'Palladium',
+  'Theatre Royal Drury Lane': 'Drury Lane',
+  'Theatre Royal Haymarket': 'Haymarket',
+  'National Theatre': 'National',
 };
 
 export function houseShortName(name: string): string {
@@ -75,23 +82,40 @@ export function houseShortName(name: string): string {
 }
 
 export interface VenueGroup<T> {
+  key: string;
   venue: string;
   reviews: T[];
 }
 
-/** Group rows by venue, largest group first (ties alphabetical). */
+/**
+ * Checklist order: visited first, most visits first, then A to Z by the name
+ * on the chip ("Drury Lane", not "Theatre Royal Drury Lane").
+ */
+export function chipOrder<T extends { name: string; visited: boolean; count: number }>(houses: readonly T[]): T[] {
+  return [...houses].sort(
+    (a, b) =>
+      Number(b.visited) - Number(a.visited) || b.count - a.count || houseShortName(a.name).localeCompare(houseShortName(b.name)),
+  );
+}
+
+/**
+ * Group rows by venue, largest group first (ties alphabetical). `keyForShow`
+ * puts two spellings of one place together under the first one seen.
+ */
 export function groupByVenue<T extends { show_id: string }>(
   rows: T[],
   venueForShow: (showId: string) => string | null | undefined,
+  keyForShow: (showId: string) => string | null | undefined = venueForShow,
 ): VenueGroup<T>[] {
-  const groups = new Map<string, T[]>();
+  const groups = new Map<string, VenueGroup<T>>();
   for (const r of rows) {
     const venue = venueForShow(r.show_id) || 'Unknown venue';
-    const bucket = groups.get(venue);
-    if (bucket) bucket.push(r);
-    else groups.set(venue, [r]);
+    const key = keyForShow(r.show_id) || venue;
+    const group = groups.get(key);
+    if (group) group.reviews.push(r);
+    else groups.set(key, { key, venue, reviews: [r] });
   }
-  return Array.from(groups, ([venue, reviews]) => ({ venue, reviews })).sort(
+  return Array.from(groups.values()).sort(
     (a, b) => b.reviews.length - a.reviews.length || a.venue.localeCompare(b.venue),
   );
 }
@@ -102,4 +126,11 @@ export function initials(name: string): string {
   const first = parts[0]?.[0] ?? '?';
   const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? '' : '';
   return (first + last).toUpperCase();
+}
+
+/** "18 Broadway, 6 West End"; a market with none is left out, '' when both are. Breaks only after the comma on a narrow tile. */
+export function theaterSplit(d: { distinctBroadwayHouses: number; distinctWestEndHouses: number }): string {
+  if (d.distinctWestEndHouses === 0) return d.distinctBroadwayHouses ? `${d.distinctBroadwayHouses} Broadway` : '';
+  const westEnd = `${d.distinctWestEndHouses}\u00a0West\u00a0End`;
+  return d.distinctBroadwayHouses === 0 ? westEnd : `${d.distinctBroadwayHouses}\u00a0Broadway, ${westEnd}`;
 }

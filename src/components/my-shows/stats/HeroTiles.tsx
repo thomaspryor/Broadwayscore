@@ -5,7 +5,7 @@
  */
 
 import type { StatsBundle } from '@/lib/stats-ui/bundle';
-import { wholeHours } from '@/lib/stats-ui/format';
+import { theaterSplit, wholeHours } from '@/lib/stats-ui/format';
 import { periodTileLabel } from '@/lib/stats-ui/scope';
 import { ModuleHeader, StatTile, StatsCard } from './primitives';
 
@@ -38,7 +38,7 @@ export default function HeroTiles({ bundle, onOpen }: { bundle: StatsBundle; onO
             testId="stats-tile-theaters"
             value={String(diary.distinctTheaters)}
             label={diary.distinctTheaters === 1 ? 'Theater' : 'Theaters'}
-            sublabel={`${diary.distinctBroadwayHouses} Broadway`}
+            sublabel={theaterSplit(diary) || undefined}
             onClick={() => onOpen('theaters')}
           />
         </div>

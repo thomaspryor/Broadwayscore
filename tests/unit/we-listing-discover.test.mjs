@@ -119,3 +119,8 @@ test('matchWestEndVenueFromSlug: the real West End Savoy Theatre still matches',
   const m = matchWestEndVenueFromSlug('review-roundup-paddington-the-musical-savoy-theatre');
   assert.equal(m && m.venue, 'savoy');
 });
+
+test('matchWestEndVenueFromSlug: Judi Dench is the theater only when "theatre" follows', () => {
+  assert.equal(matchWestEndVenueFromSlug('judi-dench-i-remember-it-well-review'), null);
+  assert.equal(matchWestEndVenueFromSlug('grease-judi-dench-theatre-review')?.venue, 'judi dench');
+});

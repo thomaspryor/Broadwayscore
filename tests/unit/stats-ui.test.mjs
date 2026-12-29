@@ -341,7 +341,7 @@ test('computeStatsBundle: empty diary is a well-formed zero bundle', () => {
   assert.equal(b.diary.minutesInSeat, 0);
   assert.equal(b.distinctShows, 0);
   assert.equal(b.critics.comparable, 0);
-  assert.equal(b.theaters.visited, 0);
+  assert.equal(b.theaters.broadway.visited, 0);
   assert.equal(b.aisleMates, null, 'no stats-reviews yet');
   assert.equal(b.gold.total, 1);
   assert.equal(b.gold.seen, 0);
@@ -377,8 +377,8 @@ test('computeStatsBundle: unrated, undated and unknown shows never crash and lan
   assert.equal(b.histogram.unrated, 2);
   assert.ok(Number.isFinite(b.diary.minutesInSeat) && b.diary.minutesInSeat > 0);
   // Broadway houses: Booth (open-show) + Lyceum + Gershwin; the regional and the unknown show are not misses.
-  assert.equal(b.theaters.visited, 3);
-  assert.equal(b.theaters.operating, HOUSE_NAMES.length);
+  assert.equal(b.theaters.broadway.visited, 3);
+  assert.equal(b.theaters.broadway.operating, HOUSE_NAMES.length);
   // Critics: open-show (avg 4.5★=90 vs 80) and lyceum-show (60 vs 60) are comparable; the unknown show is not.
   assert.equal(b.critics.comparable, 2);
   assert.deepEqual(b.critics.alignedShowIds.sort(), ['lyceum-show', 'open-show']);
@@ -391,7 +391,7 @@ test('computeStatsBundle: unrated, undated and unknown shows never crash and lan
   const scoped = computeStatsBundle({ reviews, shows: SHOWS, canon: CANON, statsReviews, scope: y2025, today: TODAY });
   assert.equal(scoped.diary.total, 2);
   assert.deepEqual(scoped.reviewsInScope.map((r) => r.show_id).sort(), ['not-in-any-lookup', 'open-show']);
-  assert.equal(scoped.theaters.visited, 3, 'theaters are lifetime');
+  assert.equal(scoped.theaters.broadway.visited, 3, 'theaters are lifetime');
   assert.equal(scoped.critics.comparable, 1, 'critics are scoped');
 });
 

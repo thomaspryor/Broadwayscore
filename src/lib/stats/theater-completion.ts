@@ -12,8 +12,9 @@
  */
 
 import type { DiaryRow, ShowMetaIndex } from './types';
-import { buildHouseIndex, matchVenueToHouse, normalizeForMatch } from './venue-match';
+import { buildHouseIndex, matchVenueToHouse } from './venue-match';
 import type { HouseIndex, VenueAliasTable } from './venue-match';
+import { WEST_END_HOUSES, matchVenueToWestEndHouse, otherVenueKey, westEndCapacity } from './west-end-match';
 
 /** Only the fields this reducer reads out of data/theater-metadata.json. */
 export interface HouseMeta {
@@ -35,6 +36,8 @@ export interface HouseVisit {
 }
 
 export interface ExtraCreditVenue {
+  /** Same as theaterKey() for the venue, so spellings of one place count once. */
+  key: string;
   venue: string;
   count: number;
 }
@@ -52,6 +55,7 @@ export interface TheaterCompletion {
   /** Venues that matched no operating house, most-visited first. */
   extraCredit: ExtraCreditVenue[];
   records: {
+    /** Most visited; null until somewhere has been visited twice. */
     homeTheater: HouseVisit | null;
     biggest: HouseVisit | null;
     smallest: HouseVisit | null;
@@ -64,6 +68,10 @@ export interface TheaterCompletion {
 export interface TheaterCompletionOptions {
   houseIndex?: HouseIndex;
   extraAliases?: VenueAliasTable;
+  /** Replaces the Broadway matcher (the West End half uses this). */
+  match?: (venue: string, category: string | null | undefined) => string | null;
+  /** Seats for one visit, where a building has more than one stage. */
+  capacityOf?: (house: string, venue: string) => number | null;
 }
 
 function isHouseKey(key: string): boolean {
@@ -86,17 +94,22 @@ export function theaterCompletion(
     opts.houseIndex ?? buildHouseIndex(houseNames, opts.extraAliases ?? {}, formerNames);
 
   const visits = new Map<string, { count: number; first: string | null; last: string | null }>();
-  const extra = new Map<string, number>();
+  const extra = new Map<string, ExtraCreditVenue>();
   let totalAudience = 0;
 
   for (const row of rows) {
     const meta = showMeta[row.show_id];
     const venue = meta?.venue;
-    if (!venue || !normalizeForMatch(venue)) continue;
+    if (!venue || !otherVenueKey(venue)) continue;
 
-    const house = matchVenueToHouse(venue, index, { category: meta?.category });
+    const house = opts.match
+      ? opts.match(venue, meta?.category)
+      : matchVenueToHouse(venue, index, { category: meta?.category });
     if (!house) {
-      extra.set(venue, (extra.get(venue) ?? 0) + 1);
+      const key = otherVenueKey(venue);
+      const seen = extra.get(key);
+      if (seen) seen.count++;
+      else extra.set(key, { key, venue, count: 1 });
       continue;
     }
 
@@ -108,7 +121,9 @@ export function theaterCompletion(
     }
     visits.set(house, v);
 
-    const capacity = (theaterMetadata[house] as HouseMeta | undefined)?.capacity;
+    const capacity = opts.capacityOf
+      ? opts.capacityOf(house, venue)
+      : (theaterMetadata[house] as HouseMeta | undefined)?.capacity;
     if (typeof capacity === 'number' && Number.isFinite(capacity)) totalAudience += capacity;
   }
 
@@ -145,15 +160,49 @@ export function theaterCompletion(
     completion: houseNames.length ? visitedHouses.length / houseNames.length : 0,
     houses,
     unvisited: houses.filter((h) => !h.visited).map((h) => h.name),
-    extraCredit: Array.from(extra.entries())
-      .map(([venue, count]) => ({ venue, count }))
-      .sort((a, b) => b.count - a.count || a.venue.localeCompare(b.venue)),
+    extraCredit: Array.from(extra.values()).sort(
+      (a, b) => b.count - a.count || a.venue.localeCompare(b.venue)
+    ),
     records: {
-      homeTheater: visitedHouses[0] ?? null,
+      homeTheater: visitedHouses[0]?.count > 1 ? visitedHouses[0] : null,
       biggest: pick(withCapacity, (a, b) => (a.capacity ?? 0) > (b.capacity ?? 0)),
       smallest: pick(withCapacity, (a, b) => (a.capacity ?? 0) < (b.capacity ?? 0)),
       oldest: pick(withYear, (a, b) => (a.yearBuilt ?? 0) < (b.yearBuilt ?? 0)),
     },
     totalAudience,
   };
+}
+
+export interface TheaterMarkets {
+  broadway: TheaterCompletion;
+  westEnd: TheaterCompletion;
+  /** Venues in neither list (Off-Broadway, Off-West End, regional), most-visited first. */
+  elsewhere: ExtraCreditVenue[];
+}
+
+/** Both halves of the theater tracker, plus the venues that belong to neither. */
+export function theaterMarkets(
+  rows: DiaryRow[],
+  showMeta: ShowMetaIndex,
+  broadwayMetadata: TheaterMetadata,
+  opts: TheaterCompletionOptions = {}
+): TheaterMarkets {
+  const isWestEnd = (row: DiaryRow) => {
+    const meta = showMeta[row.show_id];
+    return !!matchVenueToWestEndHouse(meta?.venue, meta?.category);
+  };
+  const broadway = theaterCompletion(rows.filter((r) => !isWestEnd(r)), showMeta, broadwayMetadata, opts);
+  const westEnd = theaterCompletion(rows.filter(isWestEnd), showMeta, WEST_END_HOUSES as TheaterMetadata, {
+    match: matchVenueToWestEndHouse,
+    capacityOf: westEndCapacity,
+  });
+  return { broadway, westEnd, elsewhere: broadway.extraCredit };
+}
+
+export type TheaterMarket = 'broadway' | 'westEnd';
+
+/** The side the tracker opens on: more visits wins, Broadway on a tie. */
+export function busierTheaterMarket(t: TheaterMarkets): TheaterMarket {
+  const visits = (c: TheaterCompletion) => c.houses.reduce((n, h) => n + h.count, 0);
+  return visits(t.westEnd) > visits(t.broadway) ? 'westEnd' : 'broadway';
 }
