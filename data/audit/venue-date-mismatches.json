@@ -1,50 +1,33 @@
 {
-  "generatedAt": "2026-12-28T06:21:37.148Z",
+  "generatedAt": "2026-12-29T03:35:29.172Z",
   "filter": {
     "allProvisional": true,
     "limit": null
   },
   "timeBudgetMin": 25,
   "counts": {
-    "total": 193,
-    "match": 46,
-    "venueUnverified": 18,
+    "total": 161,
+    "match": 39,
+    "venueUnverified": 21,
     "mismatch": 0,
-    "unresolved": 129,
+    "unresolved": 101,
     "infraUnavailable": 0,
-    "deferred": 565,
-    "carriedForward": 565
+    "deferred": 597,
+    "carriedForward": 597
   },
   "results": [
     {
-      "id": "into-the-woods-noel-coward-west-end-2026",
-      "title": "Into the Woods",
-      "venue": "Noël Coward Theatre",
+      "id": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "venue": "Lyric Hammersmith Theatre",
       "validationSource": "london",
       "playbillUrl": null,
       "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Into The Woods",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2026-12-28",
-          "closingDate": null
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://officiallondontheatre.com/show/into-the-woods-111473840/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Noël Coward Theatre|2026-10-07|2027-01-09|true|Into the Woods|Bridge Theatre~2025-12-11~2026-05-30|west-end|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "mismatch"
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Lyric Hammersmith Theatre|2026-11-21|2027-01-03|false|Cinderella||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "jane-eyre-rose-kingston-off-west-end-2026",
@@ -55,8 +38,926 @@
       "mismatches": [],
       "parsed": null,
       "result": "no-london-url",
-      "fingerprint": "Rose Theatre Kingston|2026-10-15|2026-10-24|true|Jane Eyre||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "fingerprint": "Rose Theatre Kingston|2026-10-14|2026-10-24|true|Jane Eyre||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "sylvia-west-end-2023",
+      "title": "Sylvia",
+      "venue": "The Old Vic",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Old Vic|2023-02-14|2023-04-08|false|Sylvia||west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "speculations-off-west-end-2026",
+      "title": "Speculations",
+      "venue": "Marylebone Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Marylebone Theatre|2026-11-04|2027-01-17|false|Speculations||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "cranford-off-west-end-2026",
+      "title": "Cranford",
+      "venue": "Orange Tree Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Orange Tree Theatre|2026-11-13|2027-01-16|false|Cranford||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "fly-you-fools-off-west-end-2026",
+      "title": "Fly, You Fools!",
+      "venue": "Southwark Playhouse",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Southwark Playhouse|2026-11-27|2027-01-16|false|Fly, You Fools!||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "triumph-off-west-end-2026",
+      "title": "Triumph",
+      "venue": "Almeida Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Triumph",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2026-10-16",
+          "closingDate": "2026-10-23"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://almeida.co.uk/whats-on/triumph/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Almeida Theatre|2026-10-16|2026-10-23|false|Triumph||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "ancient-grease-off-west-end-2026",
+      "title": "Ancient Grease",
+      "venue": "The Vaults Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Vaults Theatre|2026-03-12|2026-05-30|false|Ancient Grease||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "top-gunchained-off-west-end-2026",
+      "title": "Top Gunchained",
+      "venue": "Wilton's Music Hall",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Wilton's Music Hall|2026-11-16|2026-11-21|false|Top Gunchained||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "stick-man-off-west-end-2026",
+      "title": "Stick Man",
+      "venue": "Bloomsbury Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Stick Man",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2026-12-29",
+          "closingDate": null
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://officiallondontheatre.com/show/stick-man-111448268/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Bloomsbury Theatre|2026-12-05|2027-01-03|true|Stick Man||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "venue": "Southwark Playhouse",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Southwark Playhouse|2026-12-15|2027-01-09|false|Sherlock's Last Tape||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026",
+      "title": "The Banality of Evil: Hannah Arendt, France 1940",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Arcola Theatre|2026-10-12|2026-11-07|false|The Banality of Evil: Hannah Arendt, France 1940||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "the-ugly-one-off-west-end-2026",
+      "title": "The Ugly One",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "The Ugly One",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2026-11-17",
+          "closingDate": "2026-12-19"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://www.arcolatheatre.com/event/the-ugly-one/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Arcola Theatre|2026-11-19|2026-12-19|true|The Ugly One||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "act-of-god-off-west-end-2026",
+      "title": "Act of God",
+      "venue": "Riverside Studios",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Riverside Studios|2026-11-10|2026-11-26|false|Act of God||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "are-you-even-indian-off-west-end-2026",
+      "title": "Are You Even Indian?",
+      "venue": "Riverside Studios",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "fetch-error",
+      "fingerprint": "Riverside Studios|2026-11-24|2026-11-29|false|Are You Even Indian?||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z"
+    },
+    {
+      "id": "in-my-own-little-world-off-west-end-2026",
+      "title": "In My Own Little World",
+      "venue": "Riverside Studios",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Riverside Studios|2026-11-23|2026-11-29|false|In My Own Little World||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "measure-for-measure-off-west-end-2026",
+      "title": "Measure for Measure",
+      "venue": "Riverside Studios",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Riverside Studios|2026-10-01|2026-10-03|false|Measure for Measure||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "tinderella-off-west-end-2026",
+      "title": "Tinderella",
+      "venue": "Riverside Studios",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Riverside Studios|2026-12-15|2026-12-30|false|Tinderella||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "stoker-wilde-off-west-end-2026",
+      "title": "Stoker Wilde",
+      "venue": "Wilton's Music Hall",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Wilton's Music Hall|2026-10-28|2026-10-31|false|Stoker Wilde||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "jerker-off-west-end-2026",
+      "title": "Jerker",
+      "venue": "Waterloo East Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Waterloo East Theatre|2026-09-29|2026-10-18|false|Jerker||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "dickens-christmas-off-west-end-2026",
+      "title": "A Dickens of a Christmas",
+      "venue": "Park Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Park Theatre|2026-12-18|2027-01-09|false|A Dickens of a Christmas||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "quartet-in-autumn-off-west-end-2026",
+      "title": "Quartet in Autumn",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Arcola Theatre|2026-05-20|2026-06-20|false|Quartet in Autumn||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "heathers-the-musical-off-west-end-2021",
+      "title": "Heathers The Musical",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|2022-09-13|2023-09-03|false|Heathers The Musical||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "babies-off-west-end-2024",
+      "title": "Babies",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|2024-06-12|2024-07-14|false|Babies||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "sister-act-off-west-end-2022",
+      "title": "Sister Act",
+      "venue": "Eventim Apollo",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Eventim Apollo|2022-07-27|2022-08-28|false|Sister Act||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "a-chorus-line-off-west-end-2024",
+      "title": "A Chorus Line",
+      "venue": "Sadler's Wells Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Sadler's Wells Theatre|2024-08-02|2024-08-25|false|A Chorus Line||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "the-spongebob-musical-off-west-end-2023",
+      "title": "The SpongeBob Musical",
+      "venue": "Queen Elizabeth Hall",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Queen Elizabeth Hall|2023-08-03|2023-08-27|false|The SpongeBob Musical||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "shrek-the-musical-off-west-end-2024",
+      "title": "Shrek The Musical",
+      "venue": "Eventim Apollo",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Eventim Apollo|2024-07-26|2024-08-31|false|Shrek The Musical||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "bring-it-on-the-musical-off-west-end-2021",
+      "title": "Bring It On The Musical",
+      "venue": "Queen Elizabeth Hall",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Queen Elizabeth Hall|2021-12-13|2022-01-22|false|Bring It On The Musical||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "the-choir-of-man-west-end-2022",
+      "title": "The Choir of Man",
+      "venue": "Arts Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Arts Theatre|2022-10-13|2024-12-31|false|The Choir of Man||west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "anything-goes-off-west-end-2022",
+      "title": "Anything Goes",
+      "venue": "Barbican Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Barbican Theatre|2022-07-13|2022-09-03|false|Anything Goes||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "scissorhandz-off-west-end-2025",
+      "title": "Scissorhandz",
+      "venue": "Southwark Playhouse Elephant",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Southwark Playhouse Elephant|2025-01-30|2025-03-29|false|Scissorhandz||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "mischief-movie-night-sadlers-wells-off-west-end-2024",
+      "title": "Mischief Movie Night",
+      "venue": "Sadler's Wells (Lilian Baylis Studio)",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Sadler's Wells (Lilian Baylis Studio)||2025-01-12|false|Mischief Movie Night|The Other Palace~2024-07-30~2024-09-01|off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "fantastically-great-women-who-changed-the-world-off-west-end-2024",
+      "title": "Fantastically Great Women Who Changed the World",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|2024-07-25|2024-09-08|false|Fantastically Great Women Who Changed the World||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "fantastically-great-women-who-changed-the-world-off-west-end-2022",
+      "title": "Fantastically Great Women Who Changed the World",
+      "venue": "Theatre Royal Stratford East",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Theatre Royal Stratford East|2022-06-22|2022-07-17|false|Fantastically Great Women Who Changed the World||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "much-ado-about-nothing-globe-off-west-end-2022",
+      "title": "Much Ado About Nothing",
+      "venue": "Shakespeare's Globe",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Shakespeare's Globe|2022-05-02|2022-10-23|false|Much Ado About Nothing||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "south-pacific-off-west-end-2022",
+      "title": "South Pacific",
+      "venue": "Sadler's Wells",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Sadler's Wells|2022-08-04|2022-08-28|false|South Pacific||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "doctor-who-time-fracture-off-west-end-2021",
+      "title": "Doctor Who: Time Fracture",
+      "venue": "Immersive LDN",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Immersive LDN|2021-06-16|2022-06-05|false|Doctor Who: Time Fracture||off-west-end|special",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "rehab-the-musical-off-west-end-2024",
+      "title": "Rehab: The Musical",
+      "venue": "Neon 194",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Neon 194|2024-01-17|2024-02-17|false|Rehab: The Musical|The Playground Theatre~2022-09-07~2022-09-17|off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "top-hat-off-west-end-2025",
+      "title": "Top Hat",
+      "venue": "Queen Elizabeth Hall",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Queen Elizabeth Hall|2025-12-16|2026-01-17|false|Top Hat||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "cry-baby-off-west-end-2025",
+      "title": "Cry-Baby",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Cry-Baby, The Musical",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2025-03-06",
+          "closingDate": "2025-04-12"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://www.arcolatheatre.com/event/cry-baby/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Arcola Theatre|2025-03-12|2025-04-12|false|Cry-Baby||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "our-town-off-west-end-2026",
+      "title": "Our Town",
+      "venue": "Rose Theatre Kingston",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Rose Theatre Kingston|2026-03-04|2026-03-28|false|Our Town||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "backstroke-off-west-end-2025",
+      "title": "Backstroke",
+      "venue": "Donmar Warehouse",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Donmar Warehouse|2025-02-20|2025-04-12|false|Backstroke||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "romans-a-novel-off-west-end-2025",
+      "title": "Romans, a novel",
+      "venue": "Almeida Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Almeida Theatre|2025-09-17|2025-10-11|false|Romans, a novel||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "ushers-the-front-of-house-musical-off-west-end-2024",
+      "title": "Ushers: The Front of House Musical",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|2024-04-17|2024-05-19|false|Ushers: The Front of House Musical||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "the-mad-ones-off-west-end-2025",
+      "title": "The Mad Ones",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|2025-05-10|2025-06-01|false|The Mad Ones||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "rhinoceros-off-west-end-2025",
+      "title": "Rhinoceros",
+      "venue": "Almeida Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Rhinoceros",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2025-03-25",
+          "closingDate": "2025-04-26"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://almeida.co.uk/whats-on/rhinoceros/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Almeida Theatre|2025-04-01|2025-04-26|false|Rhinoceros||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "stalled-off-west-end-2025",
+      "title": "Stalled",
+      "venue": "King's Head Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "King's Head Theatre|2025-02-17|2025-03-23|false|Stalled||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "christmas-day-off-west-end-2025",
+      "title": "Christmas Day",
+      "venue": "Almeida Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Christmas Day",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2025-12-09",
+          "closingDate": "2026-01-08"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://almeida.co.uk/whats-on/christmas-day/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Almeida Theatre|2025-12-16|2026-01-08|false|Christmas Day||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "metamorphosis-off-west-end-2024",
+      "title": "Metamorphosis",
+      "venue": "Lyric Hammersmith",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Lyric Hammersmith|2024-02-06|2024-03-02|false|Metamorphosis||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "otherland-off-west-end-2025",
+      "title": "Otherland",
+      "venue": "Almeida Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Otherland",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2025-02-12",
+          "closingDate": "2025-03-15"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://almeida.co.uk/whats-on/otherland/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Almeida Theatre|2025-02-20|2025-03-15|false|Otherland||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "the-ferryman-gielgud-west-end-2017",
+      "title": "The Ferryman",
+      "venue": "Gielgud Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Gielgud Theatre|2017-06-28|2018-05-19|false|The Ferryman|Royal Court~2017-05-03~2017-05-20|west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "the-caucasian-chalk-circle-off-west-end-2022",
+      "title": "The Caucasian Chalk Circle",
+      "venue": "Rose Theatre Kingston",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Rose Theatre Kingston|2022-10-06|2022-10-22|false|The Caucasian Chalk Circle||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "frank-and-percy-off-west-end-2023",
+      "title": "Frank and Percy",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|2023-09-26|2023-12-17|false|Frank and Percy||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "one-man-musical-off-west-end-2025",
+      "title": "One-Man Musical",
+      "venue": "Underbelly Boulevard",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Underbelly Boulevard|2025-01-23|2025-03-02|false|One-Man Musical||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "pippin-off-west-end-2025",
+      "title": "Pippin",
+      "venue": "Upstairs at the Gatehouse",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Upstairs at the Gatehouse|2025-12-19|2026-01-11|false|Pippin||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "mamma-mia-the-party-off-west-end-2019",
+      "title": "Mamma Mia! The Party",
+      "venue": "The O2 Arena",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The O2 Arena|2019-09-23||false|Mamma Mia! The Party||off-west-end|special",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "amelie-off-west-end-2019",
+      "title": "Amélie",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|2019-12-03|2020-02-01|false|Amélie||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "twelfth-night-regents-park-off-west-end-2024",
+      "title": "Twelfth Night",
+      "venue": "Regent's Park Open Air Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Regent's Park Open Air Theatre|2024-05-09|2024-06-08|false|Twelfth Night||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "winnie-the-pooh-the-new-musical-adaptation-off-west-end-2023",
+      "title": "Winnie the Pooh: The New Musical Adaptation",
+      "venue": "Riverside Studios",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Riverside Studios|2023-03-26|2023-05-21|false|Winnie the Pooh: The New Musical Adaptation||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "mother-goose-west-end-2022",
+      "title": "Mother Goose",
+      "venue": "Tom Stoppard Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Tom Stoppard Theatre|2022-12-19|2023-01-29|false|Mother Goose||west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "pantoland-at-the-palladium-west-end-2021",
+      "title": "Pantoland at The Palladium",
+      "venue": "London Palladium",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "London Palladium|2021-12-09|2022-01-09|false|Pantoland at The Palladium||west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "jack-and-the-beanstalk-west-end-2022",
+      "title": "Jack and the Beanstalk",
+      "venue": "London Palladium",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "London Palladium|2022-12-14|2023-01-15|false|Jack and the Beanstalk||west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "into-the-woods-noel-coward-west-end-2026",
+      "title": "Into the Woods",
+      "venue": "Noël Coward Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Noël Coward Theatre|2026-10-07|2027-01-09|true|Into the Woods|Bridge Theatre~2025-12-11~2026-05-30|west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -69,7 +970,7 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Orange Tree Theatre||2027-04-10|false|Richard II||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -81,8 +982,13 @@
       "mismatches": [],
       "parsed": null,
       "result": "no-london-url",
+      "rejectedWrongPage": {
+        "url": "https://officiallondontheatre.com/show/christmas-carol-goes-wrong-111474261/",
+        "reason": "run of christmas-carol-goes-wrong-west-end-2026",
+        "pageVenue": null
+      },
       "fingerprint": "Apollo Theatre|2025-12-14|2026-01-26|false|Christmas Carol Goes Wrong||west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -93,9 +999,9 @@
       "playbillUrl": null,
       "mismatches": [],
       "parsed": null,
-      "result": "no-london-url",
+      "result": "fetch-error",
       "fingerprint": "Hampstead Theatre|2025-12-15|2026-02-07|false|Indian Ink||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -105,10 +1011,26 @@
       "validationSource": "london",
       "playbillUrl": null,
       "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "American Psycho",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2026-01-23",
+          "closingDate": "2026-03-21"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://almeida.co.uk/whats-on/american-psycho-2026/",
+      "urlSource": "london",
+      "result": "venue-unverified",
       "fingerprint": "Almeida Theatre|2026-01-30|2026-03-14|false|American Psycho||off-west-end|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -121,7 +1043,7 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Southwark Playhouse Elephant|2026-01-29|2026-03-21|false|Ballad Lines||off-west-end|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -131,70 +1053,11 @@
       "validationSource": "london",
       "playbillUrl": null,
       "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Safe Haven",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2026-01-14",
-          "closingDate": "2026-02-07"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://www.arcolatheatre.com/event/safe-haven/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Arcola Theatre|2026-01-19|2026-02-07|false|Safe Haven||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "mismatch"
-    },
-    {
-      "id": "measure-for-measure-off-west-end-2026",
-      "title": "Measure for Measure",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
       "parsed": null,
       "result": "no-london-url",
-      "fingerprint": "Riverside Studios|2026-10-02|2026-10-03|false|Measure for Measure||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "fingerprint": "Arcola Theatre|2026-01-19|2026-02-07|false|Safe Haven||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
-    },
-    {
-      "id": "birdcatcher-off-west-end-2027",
-      "title": "Birdcatcher",
-      "venue": "Park Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Birdcatcher",
-          "market": "London",
-          "venue": "Park Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-03-02",
-          "closingDate": "2027-03-27"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://officiallondontheatre.com/london-theatre-archive/",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Park Theatre||2027-03-27|false|Birdcatcher||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
     },
     {
       "id": "august-osage-county-national-theatre-west-end-2008",
@@ -205,8 +1068,13 @@
       "mismatches": [],
       "parsed": null,
       "result": "no-london-url",
+      "rejectedWrongPage": {
+        "url": "https://www.londontheatre.co.uk/whats-on/opening-soon",
+        "reason": "date",
+        "pageVenue": "Noël Coward Theatre"
+      },
       "fingerprint": "Lyttelton Theatre|2008-11-26|2009-01-21|false|August: Osage County||west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -214,12 +1082,17 @@
       "title": "Cinderella the Musical",
       "venue": "The Players Theatre",
       "result": "no-playbill-url",
-      "urlSource": "none",
+      "urlSource": "serp",
       "mismatches": [],
       "playbillUrl": null,
       "parsed": null,
+      "rejectedWrongPage": {
+        "url": "https://playbill.com/production/cinderella-broadway-theatre-vault-0000013978",
+        "reason": "market",
+        "pageVenue": "Broadway Theatre"
+      },
       "fingerprint": "The Players Theatre||2027-04-04|false|Cinderella the Musical||off-broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -237,7 +1110,7 @@
         "pageVenue": "The Argyle Theatre"
       },
       "fingerprint": "Pitlochry Festival Theatre, Pitlochry|2025-06-23||false|Grease||regional|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -250,7 +1123,7 @@
       "playbillUrl": null,
       "parsed": null,
       "fingerprint": "Hull Truck Theatre, Hull|2026-10-01||true|The 39 Steps||regional|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -263,7 +1136,7 @@
       "playbillUrl": null,
       "parsed": null,
       "fingerprint": "Tron Theatre, Glasgow|2024-02-15||false|Escaped Alone||regional|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -281,7 +1154,7 @@
         "pageVenue": "Ford's Theatre"
       },
       "fingerprint": "Hope Mill Theatre, Manchester|2026-10-07||true|Little Shop of Horrors||regional|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -289,12 +1162,17 @@
       "title": "Sweeney Todd",
       "venue": "Birmingham Rep, Birmingham",
       "result": "no-playbill-url",
-      "urlSource": "none",
+      "urlSource": "serp",
       "mismatches": [],
       "playbillUrl": null,
       "parsed": null,
+      "rejectedWrongPage": {
+        "url": "https://playbill.com/production/sweeney-todd-regional-signature-theatre-2023",
+        "reason": "year",
+        "pageVenue": "Signature Theatre"
+      },
       "fingerprint": "Birmingham Rep, Birmingham|2026-07-15||false|Sweeney Todd||regional|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -302,12 +1180,17 @@
       "title": "Death of a Salesman",
       "venue": "Liverpool Everyman, Liverpool",
       "result": "no-playbill-url",
-      "urlSource": "none",
+      "urlSource": "serp",
       "mismatches": [],
       "playbillUrl": null,
       "parsed": null,
+      "rejectedWrongPage": {
+        "url": "https://playbill.com/production/death-of-a-salesman-regional-playmakers-repertory-company-2025",
+        "reason": "date",
+        "pageVenue": "PlayMakers Repertory Company"
+      },
       "fingerprint": "Liverpool Everyman, Liverpool|2026-09-25||true|Death of a Salesman||regional|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -325,7 +1208,7 @@
         "pageVenue": "Meadow Brook Theatre"
       },
       "fingerprint": "Stephen Joseph Theatre, Scarborough|2025-08-14||false|Noises Off||regional|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -343,7 +1226,7 @@
         "pageVenue": "A Noise Within Repertory Company"
       },
       "fingerprint": "Leeds Playhouse, Leeds|2025-03-14||false|Animal Farm||regional|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -361,7 +1244,7 @@
         "pageVenue": "Public Theater/Anspacher Theater"
       },
       "fingerprint": "East Village Basement||2027-01-17|false|Ally||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -379,7 +1262,7 @@
         "pageVenue": "DR2 Theatre"
       },
       "fingerprint": "DR2 Theatre|2026-06-27|2027-01-10|true|The Very Hungry Caterpillar Show|Manhattan Movement & Arts Center~2026-02-14~2026-06-14|off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "mismatch"
     },
     {
@@ -390,39 +1273,10 @@
       "playbillUrl": null,
       "mismatches": [],
       "parsed": null,
-      "result": "fetch-error",
+      "result": "no-london-url",
       "fingerprint": "Southwark Playhouse Borough||2020-01-11|false|Operation Mincemeat||off-west-end|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z"
-    },
-    {
-      "id": "mamma-mia-the-party-off-west-end-2019",
-      "title": "Mamma Mia! The Party",
-      "venue": "The O2 Arena",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Mamma Mia! The Party",
-          "market": "London",
-          "venue": "The O2 arena",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2026-12-31",
-          "closingDate": "2026-12-31"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.theo2.co.uk/events/detail/mamma-mia-the-party",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "The O2 Arena|||false|Mamma Mia! The Party||off-west-end|special",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "lost-atoms-off-west-end-2026",
@@ -432,9 +1286,9 @@
       "playbillUrl": null,
       "mismatches": [],
       "parsed": null,
-      "result": "fetch-error",
+      "result": "no-london-url",
       "fingerprint": "Lyric Hammersmith|2026-02-03|2026-02-28|false|Lost Atoms||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "no-london-url"
     },
     {
@@ -445,9 +1299,9 @@
       "playbillUrl": null,
       "mismatches": [],
       "parsed": null,
-      "result": "fetch-error",
+      "result": "no-london-url",
       "fingerprint": "Theatre Royal Stratford East|2026-03-31|2026-04-25|false|Choir Boy||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "no-london-url"
     },
     {
@@ -460,287 +1314,51 @@
       "parsed": null,
       "result": "fetch-error",
       "fingerprint": "Riverside Studios|2026-10-09|2026-10-10|false|The Virtuous Burglar||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "damage-control-off-west-end-2027",
-      "title": "DAMAGE CONTROL",
-      "venue": "Kiln Theatre",
+      "id": "noises-off-off-west-end-2027",
+      "title": "Noises Off",
+      "venue": "Theatre Royal Stratford East",
       "validationSource": "london",
       "playbillUrl": null,
       "mismatches": [],
       "parsed": {
         "titleParse": {
-          "rawTitle": "DAMAGE CONTROL",
-          "market": "London",
-          "venue": "Kiln Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-05-05",
-          "closingDate": null
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://kilntheatre.com/whats-on/damage-control/",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Kiln Theatre||2027-06-12|false|DAMAGE CONTROL||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
-      "id": "10-first-dates-off-west-end-2027",
-      "title": "10 First Dates",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "10 First Dates",
+          "rawTitle": "Noises Off",
           "market": "London",
           "venue": null,
           "year": null
         },
         "dates": {
-          "openingDate": "2027-02-13",
-          "closingDate": "2027-02-18"
+          "openingDate": "2027-02-05",
+          "closingDate": "2027-03-13"
         },
         "tagLine": null,
         "fromJsonLd": true
       },
       "explainedByPriorRun": [],
       "venueCheck": "unverified",
-      "sourceUrl": "https://riversidestudios.co.uk/whats-on/ui9-10-first-dates/",
+      "sourceUrl": "https://www.stratfordeast.com/whats-on/noises-off/",
       "urlSource": "london",
       "result": "venue-unverified",
-      "fingerprint": "Riverside Studios||2027-02-18|false|10 First Dates||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "fingerprint": "Theatre Royal Stratford East||2027-03-13|true|Noises Off||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "venue-unverified"
     },
     {
-      "id": "motorway-off-west-end-2027",
-      "title": "Motorway",
-      "venue": "New Diorama Theatre",
+      "id": "the-young-team-off-west-end-2027",
+      "title": "The Young Team",
+      "venue": "Lyric Hammersmith",
       "validationSource": "london",
       "playbillUrl": null,
       "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Motorway",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-02-16",
-          "closingDate": "2027-02-27"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://newdiorama.com/whats-on/motorway",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "New Diorama Theatre||2027-02-27|false|Motorway||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
-    },
-    {
-      "id": "crashtest-off-west-end-2027",
-      "title": "CRASH_TEST",
-      "venue": "New Diorama Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "CRASH_TEST",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-03-02",
-          "closingDate": "2027-03-20"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://newdiorama.com/whats-on/crashtest",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "New Diorama Theatre||2027-03-20|false|CRASH_TEST||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
-    },
-    {
-      "id": "potatopotatopotato-off-west-end-2027",
-      "title": "POTATOPOTATOPOTATO",
-      "venue": "New Diorama Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "POTATOPOTATOPOTATO",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-04-01",
-          "closingDate": "2027-04-03"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://newdiorama.com/whats-on/potato",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "New Diorama Theatre||2027-04-03|false|POTATOPOTATOPOTATO||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
-    },
-    {
-      "id": "nuns-off-west-end-2027",
-      "title": "Nuns!",
-      "venue": "New Diorama Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Nuns!",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-04-21",
-          "closingDate": "2027-05-08"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://newdiorama.com/whats-on/nuns",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "New Diorama Theatre||2027-05-08|false|Nuns!||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
-    },
-    {
-      "id": "carmen-jones-1943",
-      "title": "Carmen Jones",
-      "venue": "Broadway Theatre",
-      "result": "match",
-      "venueCheck": "match",
-      "playbillUrl": "https://playbill.com/production/carmen-jones-broadway-theatre-vault-0000012356",
-      "urlSource": "serp",
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Carmen Jones",
-          "market": "Broadway",
-          "venue": "Broadway Theatre",
-          "year": 1943
-        },
-        "dates": {
-          "firstPreview": null,
-          "openingDate": "1943-12-02",
-          "closingDate": "1945-02-10"
-        },
-        "tagLine": {
-          "tags": [
-            "Broadway",
-            "Original"
-          ],
-          "market": "Broadway",
-          "showType": null,
-          "revivalStatus": "original"
-        }
-      },
-      "mismatches": [],
-      "explainedByPriorRun": [],
-      "fingerprint": "Broadway Theatre|1943-12-02|1945-02-10|false|Carmen Jones||broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
-      "id": "the-approach-off-broadway-2026",
-      "title": "The Approach",
-      "venue": "Irish Repertory Studio Theatre",
-      "result": "match",
-      "venueCheck": "match",
-      "playbillUrl": "https://playbill.com/production/the-approach-off-broadway-irish-repertory-studio-theatre-2026",
-      "urlSource": "serp",
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "The Approach",
-          "market": "Off-Broadway",
-          "venue": "Irish Repertory Studio Theatre",
-          "year": 2026
-        },
-        "dates": {
-          "firstPreview": "2026-04-03",
-          "openingDate": "2026-04-12",
-          "closingDate": "2026-05-10"
-        },
-        "tagLine": {
-          "tags": [
-            "Off-Broadway",
-            "Play",
-            "Original"
-          ],
-          "market": "Off-Broadway",
-          "showType": "play",
-          "revivalStatus": "original"
-        }
-      },
-      "mismatches": [],
-      "explainedByPriorRun": [],
-      "fingerprint": "Irish Repertory Studio Theatre|2026-04-12|2026-05-10|false|The Approach||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
-      "id": "quartet-in-autumn-off-west-end-2027",
-      "title": "Quartet in Autumn",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Quartet in Autumn",
-          "market": "London",
-          "venue": "Arcola Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-03-04",
-          "closingDate": "2027-04-10"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.arcolatheatre.com/event/quartet-in-autumn-2027/",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Arcola Theatre||2027-04-10|false|Quartet in Autumn|Arcola Theatre~2026-05-21~2026-06-20|off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Lyric Hammersmith||2027-09-25|false|The Young Team||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "kramerfauci-st-anns-off-broadway-2026",
@@ -777,7 +1395,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "St. Ann's Warehouse|2026-10-04|2026-10-24|false|Kramer/Fauci|NYU Skirball Center for the Performing Arts~2026-02-11~2026-02-21|off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -814,7 +1432,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "American Irish Historical Society|2026-12-01|2027-01-03|true|The Dead, 1904|American Irish Historical Society~2024-11-26~2025-01-05;American Irish Historical Society~2016-12-01~2017-01-07|off-broadway|special",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -876,7 +1494,7 @@
         }
       ],
       "fingerprint": "West End Theatre|2026-11-07|2026-11-29|true|Othello (Bedlam)|West End Theatre~2026-05-03~2026-05-31|off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -914,7 +1532,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Atlantic Theater|2025-10-08|2025-11-22|false|Let's Love||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -951,7 +1569,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Vineyard Theatre|2026-11-08|2026-12-13|false|Ms. Blakk for President||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -988,7 +1606,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Signature Theatre Company/Alice Griffin Jewel Box Theater|2026-10-19|2026-11-15|false|King of the Yees||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1024,7 +1642,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Signature Theatre|2024-02-20|2024-03-10|false|Sunset Baby||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1059,7 +1677,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Signature Theatre|2024-04-21|2024-05-12|true|Orlando||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1094,7 +1712,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Signature Theatre|2024-05-20|2024-06-16|false|Three Houses||off-broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1129,7 +1747,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Signature Theatre|2024-10-28|2024-12-01|false|Bad Kreyòl||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1166,7 +1784,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Signature Theatre|2025-10-16|2025-11-23|false|Oratorio for Living Things|Greenwich House Theater~2022-03-30~2022-05-14|off-broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1203,7 +1821,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "MCC Theater|2025-09-30|2025-11-16|false|Caroline||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1239,7 +1857,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "MCC Theater|2025-06-24|2025-08-03|false|Trophy Boys||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1275,7 +1893,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "MCC Theater|2024-05-20|2024-06-09|false|The Lonely Few|Geffen Playhouse, Los Angeles, CA~2023-03-09~2023-04-30|off-broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1310,7 +1928,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "MCC Theater|2024-11-18|2024-12-15|false|Shit. Meet. Fan.||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1348,7 +1966,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Theatre 71|2026-04-30|2026-05-31|false|Broken Snow||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1383,7 +2001,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Lucille Lortel Theatre|2025-03-18|2025-05-11|false|Vanya||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1418,7 +2036,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "The Laura Pels Theatre at the Harold and Miriam Steinberg Center for Theatre|2023-05-25|2023-07-02|false|Primary Trust||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1455,7 +2073,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Lincoln Center Theater - Mitzi E. Newhouse Theater|2025-11-03|2025-11-30|false|Kyoto||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1492,7 +2110,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "BAM Fisher (Fishman Space)|2026-09-08|2026-09-20|false|The Ford/Hill Project||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1529,8 +2147,21 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Marquis Theatre|2027-04-20||true|Damn Yankees|Arena Stage, Washington, DC~2025-09-18~2025-11-09|broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "flush-off-west-end-2026",
+      "title": "Flush",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Arcola Theatre|2026-05-08|2026-06-06|false|Flush||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "arias-with-a-twist-off-broadway-2026",
@@ -1567,7 +2198,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "HERE Arts Center|2026-09-23|2026-12-20|true|Arias with a Twist||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1604,7 +2235,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "The Marjorie S. Deane Little Theater|2026-09-16|2026-11-29|false|Going Bacharach: The Songs of an Icon|The Marjorie S. Deane Little Theater~2026-01-12~2026-02-22|off-broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1642,7 +2273,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "The Flea Theater|2026-09-18|2026-10-28|false|Beyond the Stardust||off-broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1680,7 +2311,7 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "59E59 Theaters|2026-10-28|2026-11-14|false|Starstuff||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1718,21 +2349,8 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "59E59 Theaters|2026-11-08|2026-12-13|false|The Steel Man||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
-    },
-    {
-      "id": "the-turn-of-the-screw-off-west-end-2026",
-      "title": "The Turn of the Screw",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Arcola Theatre|2026-09-20||false|The Turn of the Screw||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "eric-and-ern-off-west-end-2027",
@@ -1760,7 +2378,7 @@
       "urlSource": "london",
       "result": "venue-unverified",
       "fingerprint": "Wilton's Music Hall||2027-02-20|false|Eric and Ern||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "venue-unverified"
     },
     {
@@ -1789,7 +2407,7 @@
       "urlSource": "london",
       "result": "venue-unverified",
       "fingerprint": "Wilton's Music Hall||2027-04-24|false|The Law of Mayhem||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "venue-unverified"
     },
     {
@@ -1824,21 +2442,94 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "Laura Pels Theatre|2022-11-06|2022-12-11|false|You Will Get Sick||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
-      "id": "noises-off-off-west-end-2027",
-      "title": "Noises Off",
-      "venue": "Theatre Royal Stratford East",
+      "id": "birdcatcher-off-west-end-2027",
+      "title": "Birdcatcher",
+      "venue": "Park Theatre",
       "validationSource": "london",
       "playbillUrl": null,
       "mismatches": [],
       "parsed": null,
-      "result": "fetch-error",
-      "fingerprint": "Theatre Royal Stratford East||2027-03-13|true|Noises Off||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
+      "result": "no-london-url",
+      "fingerprint": "Park Theatre||2027-03-27|false|Birdcatcher||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "bedlam-off-west-end-2027",
+      "title": "Bedlam",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Bedlam",
+          "market": "London",
+          "venue": "Arcola Theatre",
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-04-21",
+          "closingDate": "2027-05-15"
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "match",
+      "sourceUrl": "https://www.arcolatheatre.com/event/bedlam/",
+      "urlSource": "london",
+      "result": "match",
+      "fingerprint": "Arcola Theatre||2027-05-15|false|Bedlam||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "the-woolgatherer-off-west-end-2027",
+      "title": "The Woolgatherer",
+      "venue": "Finborough Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "The Woolgatherer",
+          "market": "London",
+          "venue": "Finborough Theatre",
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-01-05",
+          "closingDate": "2027-01-30"
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "match",
+      "sourceUrl": "https://www.finboroughtheatre.co.uk/productions/the-woolgatherer",
+      "urlSource": "london",
+      "result": "match",
+      "fingerprint": "Finborough Theatre||2027-01-30|false|The Woolgatherer||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "all-our-lives-off-west-end-2027",
+      "title": "All Our Lives",
+      "venue": "Finborough Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Finborough Theatre||2027-02-27|false|All Our Lives||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "divine-beyond-the-flamingos-off-broadway-2026",
@@ -1876,7 +2567,67 @@
       "mismatches": [],
       "explainedByPriorRun": [],
       "fingerprint": "The Marjorie S. Deane Little Theater at The West Side YMCA|2026-12-08|2027-01-17|false|Divine Beyond The Flamingos||off-broadway|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "mrs-macbeth-off-west-end-2027",
+      "title": "Mrs Macbeth",
+      "venue": "Riverside Studios",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Mrs Macbeth",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-01-02",
+          "closingDate": "2027-01-14"
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://riversidestudios.co.uk/whats-on/uSB-mrs-macbeth/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Riverside Studios||2027-01-14|false|Mrs Macbeth||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "dwelling-off-west-end-2027",
+      "title": "Dwelling",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Dwelling",
+          "market": "London",
+          "venue": "Arcola Theatre",
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-03-03",
+          "closingDate": "2027-04-03"
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "match",
+      "sourceUrl": "https://www.arcolatheatre.com/event/dwelling/",
+      "urlSource": "london",
+      "result": "match",
+      "fingerprint": "Arcola Theatre||2027-04-03|false|Dwelling||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -1905,7 +2656,37 @@
       "urlSource": "london",
       "result": "venue-unverified",
       "fingerprint": "Jermyn Street Theatre|2026-11-24|2027-01-10|false|It’s a Wonderful Life||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "jack-and-the-beanstalk-off-west-end-2027",
+      "title": "Jack and the Beanstalk",
+      "venue": "Theatre Royal Stratford East",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Jack and the Beanstalk",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-11-20",
+          "closingDate": "2027-12-31"
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://www.stratfordeast.com/whats-on/jack-and-the-beanstalk/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Theatre Royal Stratford East||2027-12-31|false|Jack and the Beanstalk||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "venue-unverified"
     },
     {
@@ -1935,8 +2716,21 @@
       "urlSource": "london",
       "result": "match",
       "fingerprint": "Menier Chocolate Factory||2027-05-15|false|One Man, Two Guvnors||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "32-peak-street-off-west-end-2027",
+      "title": "32 Peak Street",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Arcola Theatre||2027-07-31|false|32 Peak Street||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "eddari-off-west-end-2027",
@@ -1965,37 +2759,367 @@
       "urlSource": "london",
       "result": "match",
       "fingerprint": "Arcola Theatre||2027-09-04|false|Eddari||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
-      "id": "scissorhandz-off-west-end-2025",
-      "title": "Scissorhandz",
-      "venue": "Southwark Playhouse Elephant",
+      "id": "luna-gale-off-west-end-2027",
+      "title": "Luna Gale",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Arcola Theatre||2027-05-22|false|Luna Gale||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "van-gogh-and-me-off-west-end-2027",
+      "title": "Van Gogh & Me",
+      "venue": "Riverside Studios",
       "validationSource": "london",
       "playbillUrl": null,
       "mismatches": [],
       "parsed": {
         "titleParse": {
-          "rawTitle": "SCISSORHANDZ: A Musical Reinvented, Southwark Playhouse Elephant",
+          "rawTitle": "Van Gogh & Me",
           "market": "London",
-          "venue": "Southwark Playhouse Elephant",
+          "venue": null,
           "year": null
         },
         "dates": {
-          "openingDate": "2025-01-23",
-          "closingDate": "2025-03-29"
+          "openingDate": "2027-01-27",
+          "closingDate": "2027-01-31"
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://riversidestudios.co.uk/whats-on/u3j-van-gogh-me/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Riverside Studios||2027-01-31|false|Van Gogh & Me||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "damage-control-off-west-end-2027",
+      "title": "DAMAGE CONTROL",
+      "venue": "Kiln Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "DAMAGE CONTROL",
+          "market": "London",
+          "venue": "Kiln Theatre",
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-05-05",
+          "closingDate": null
         },
         "tagLine": null,
         "fromJsonLd": true
       },
       "explainedByPriorRun": [],
       "venueCheck": "match",
-      "sourceUrl": "https://www.londontheatre.co.uk/show/43477-scissorhandz-a-musical-reinvented",
+      "sourceUrl": "https://kilntheatre.com/whats-on/damage-control/",
       "urlSource": "london",
       "result": "match",
-      "fingerprint": "Southwark Playhouse Elephant|2025-01-31|2025-03-29|false|Scissorhandz||off-west-end|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "fingerprint": "Kiln Theatre||2027-06-12|false|DAMAGE CONTROL||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "10-first-dates-off-west-end-2027",
+      "title": "10 First Dates",
+      "venue": "Riverside Studios",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "10 First Dates",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-02-13",
+          "closingDate": "2027-02-18"
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://riversidestudios.co.uk/whats-on/ui9-10-first-dates/",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "Riverside Studios||2027-02-18|false|10 First Dates||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "motorway-off-west-end-2027",
+      "title": "Motorway",
+      "venue": "New Diorama Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Motorway",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-02-16",
+          "closingDate": "2027-02-27"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://newdiorama.com/whats-on/motorway",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "New Diorama Theatre||2027-02-27|false|Motorway||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "crashtest-off-west-end-2027",
+      "title": "CRASH_TEST",
+      "venue": "New Diorama Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "CRASH_TEST",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-03-02",
+          "closingDate": "2027-03-20"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://newdiorama.com/whats-on/crashtest",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "New Diorama Theatre||2027-03-20|false|CRASH_TEST||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "potatopotatopotato-off-west-end-2027",
+      "title": "POTATOPOTATOPOTATO",
+      "venue": "New Diorama Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "POTATOPOTATOPOTATO",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-04-01",
+          "closingDate": "2027-04-03"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://newdiorama.com/whats-on/potato",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "New Diorama Theatre||2027-04-03|false|POTATOPOTATOPOTATO||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "nuns-off-west-end-2027",
+      "title": "Nuns!",
+      "venue": "New Diorama Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Nuns!",
+          "market": "London",
+          "venue": null,
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-04-21",
+          "closingDate": "2027-05-08"
+        },
+        "tagLine": null
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "unverified",
+      "sourceUrl": "https://newdiorama.com/whats-on/nuns",
+      "urlSource": "london",
+      "result": "venue-unverified",
+      "fingerprint": "New Diorama Theatre||2027-05-08|false|Nuns!||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "venue-unverified"
+    },
+    {
+      "id": "high-spirits-off-broadway-2026",
+      "title": "High Spirits",
+      "venue": "New York City Center",
+      "result": "match",
+      "venueCheck": "match",
+      "playbillUrl": "https://playbill.com/production/high-spirits-off-broadway-new-york-city-center-2026",
+      "urlSource": "serp",
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "High Spirits",
+          "market": "Off-Broadway",
+          "venue": "New York City Center",
+          "year": 2026
+        },
+        "dates": {
+          "firstPreview": "2026-02-04",
+          "openingDate": "2026-02-04",
+          "closingDate": "2026-02-15"
+        },
+        "tagLine": {
+          "tags": [
+            "Off-Broadway",
+            "Comedy",
+            "Musical",
+            "Revival"
+          ],
+          "market": "Off-Broadway",
+          "showType": "musical",
+          "revivalStatus": "revival"
+        }
+      },
+      "mismatches": [],
+      "explainedByPriorRun": [],
+      "fingerprint": "New York City Center|2026-02-04|2026-02-15|true|High Spirits||off-broadway|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "carmen-jones-1943",
+      "title": "Carmen Jones",
+      "venue": "Broadway Theatre",
+      "result": "match",
+      "venueCheck": "match",
+      "playbillUrl": "https://playbill.com/production/carmen-jones-broadway-theatre-vault-0000012356",
+      "urlSource": "serp",
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Carmen Jones",
+          "market": "Broadway",
+          "venue": "Broadway Theatre",
+          "year": 1943
+        },
+        "dates": {
+          "firstPreview": null,
+          "openingDate": "1943-12-02",
+          "closingDate": "1945-02-10"
+        },
+        "tagLine": {
+          "tags": [
+            "Broadway",
+            "Original"
+          ],
+          "market": "Broadway",
+          "showType": null,
+          "revivalStatus": "original"
+        }
+      },
+      "mismatches": [],
+      "explainedByPriorRun": [],
+      "fingerprint": "Broadway Theatre|1943-12-02|1945-02-10|false|Carmen Jones||broadway|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "the-approach-off-broadway-2026",
+      "title": "The Approach",
+      "venue": "Irish Repertory Studio Theatre",
+      "result": "match",
+      "venueCheck": "match",
+      "playbillUrl": "https://playbill.com/production/the-approach-off-broadway-irish-repertory-studio-theatre-2026",
+      "urlSource": "serp",
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "The Approach",
+          "market": "Off-Broadway",
+          "venue": "Irish Repertory Studio Theatre",
+          "year": 2026
+        },
+        "dates": {
+          "firstPreview": "2026-04-03",
+          "openingDate": "2026-04-12",
+          "closingDate": "2026-05-10"
+        },
+        "tagLine": {
+          "tags": [
+            "Off-Broadway",
+            "Play",
+            "Original"
+          ],
+          "market": "Off-Broadway",
+          "showType": "play",
+          "revivalStatus": "original"
+        }
+      },
+      "mismatches": [],
+      "explainedByPriorRun": [],
+      "fingerprint": "Irish Repertory Studio Theatre|2026-04-12|2026-05-10|false|The Approach||off-broadway|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "quartet-in-autumn-off-west-end-2027",
+      "title": "Quartet in Autumn",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": {
+        "titleParse": {
+          "rawTitle": "Quartet in Autumn",
+          "market": "London",
+          "venue": "Arcola Theatre",
+          "year": null
+        },
+        "dates": {
+          "openingDate": "2027-03-04",
+          "closingDate": "2027-04-10"
+        },
+        "tagLine": null,
+        "fromJsonLd": true
+      },
+      "explainedByPriorRun": [],
+      "venueCheck": "match",
+      "sourceUrl": "https://www.arcolatheatre.com/event/quartet-in-autumn-2027/",
+      "urlSource": "london",
+      "result": "match",
+      "fingerprint": "Arcola Theatre||2027-04-10|false|Quartet in Autumn|Arcola Theatre~2026-05-21~2026-06-20|off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
     },
     {
@@ -2024,78 +3148,7 @@
       "urlSource": "london",
       "result": "venue-unverified",
       "fingerprint": "Almeida Theatre|2025-10-29|2025-11-29|false|The Line of Beauty||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
-    },
-    {
-      "id": "cry-baby-off-west-end-2025",
-      "title": "Cry-Baby",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Arcola Theatre|2025-03-14|2025-04-12|false|Cry-Baby||off-west-end|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "christmas-day-off-west-end-2025",
-      "title": "Christmas Day",
-      "venue": "Almeida Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Christmas Day",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2025-12-09",
-          "closingDate": "2026-01-08"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://almeida.co.uk/whats-on/christmas-day/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Almeida Theatre|2025-12-17|2026-01-08|false|Christmas Day||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
-    },
-    {
-      "id": "otherland-off-west-end-2025",
-      "title": "Otherland",
-      "venue": "Almeida Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Otherland",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2025-02-12",
-          "closingDate": "2025-03-15"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://almeida.co.uk/whats-on/otherland/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Almeida Theatre|2025-02-21|2025-03-15|false|Otherland||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "venue-unverified"
     },
     {
@@ -2125,8 +3178,242 @@
       "urlSource": "london",
       "result": "match",
       "fingerprint": "Underbelly Boulevard|2025-05-23|2025-07-13|false|Pop Off, Michelangelo!||off-west-end|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
       "lastDefinitiveResult": "match"
+    },
+    {
+      "id": "how-to-put-down-the-weight-of-your-past-off-broadway-2026",
+      "title": "How to Put Down the Weight of Your Past",
+      "venue": "The American Mime Theatre",
+      "result": "no-playbill-url",
+      "urlSource": "none",
+      "mismatches": [],
+      "playbillUrl": null,
+      "parsed": null,
+      "fingerprint": "The American Mime Theatre|2026-07-23|2026-08-09|false|How to Put Down the Weight of Your Past||off-broadway|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-playbill-url"
+    },
+    {
+      "id": "the-taming-of-the-shrew-off-broadway-2026",
+      "title": "The Taming of the Shrew",
+      "venue": "La MaMa Club",
+      "result": "no-playbill-url",
+      "urlSource": "none",
+      "mismatches": [],
+      "playbillUrl": null,
+      "parsed": null,
+      "fingerprint": "La MaMa Club|2026-07-09|2026-08-02|false|The Taming of the Shrew||off-broadway|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-playbill-url"
+    },
+    {
+      "id": "class-off-broadway-2026",
+      "title": "Class",
+      "venue": "Ear Inn",
+      "result": "no-playbill-url",
+      "urlSource": "none",
+      "mismatches": [],
+      "playbillUrl": null,
+      "parsed": null,
+      "fingerprint": "Ear Inn|2026-11-10|2026-11-22|false|Class||off-broadway|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-playbill-url"
+    },
+    {
+      "id": "brooklyns-bridge-off-broadway-2026",
+      "title": "Brooklyn's Bridge",
+      "venue": "The Space at Irondale",
+      "result": "no-playbill-url",
+      "urlSource": "none",
+      "mismatches": [],
+      "playbillUrl": null,
+      "parsed": null,
+      "fingerprint": "The Space at Irondale|2026-08-07|2026-08-23|false|Brooklyn's Bridge||off-broadway|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-playbill-url"
+    },
+    {
+      "id": "the-whole-sky-all-diamonds-off-broadway-2026",
+      "title": "The Whole Sky All Diamonds",
+      "venue": "Loft Story",
+      "result": "no-playbill-url",
+      "urlSource": "none",
+      "mismatches": [],
+      "playbillUrl": null,
+      "parsed": null,
+      "fingerprint": "Loft Story|2026-08-13|2026-08-22|false|The Whole Sky All Diamonds||off-broadway|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-playbill-url"
+    },
+    {
+      "id": "the-bathroom-attendant-off-broadway-2026",
+      "title": "The Bathroom Attendant",
+      "venue": "124 Bank Street Theater",
+      "result": "no-playbill-url",
+      "urlSource": "none",
+      "mismatches": [],
+      "playbillUrl": null,
+      "parsed": null,
+      "fingerprint": "124 Bank Street Theater|2026-08-19|2026-08-30|false|The Bathroom Attendant||off-broadway|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-playbill-url"
+    },
+    {
+      "id": "standing-at-the-skys-edge-west-end-2024",
+      "title": "Standing at the Sky's Edge",
+      "venue": "Gillian Lynne Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Gillian Lynne Theatre|2024-02-29|2024-08-03|false|Standing at the Sky's Edge||west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "arcadia-duke-of-yorks-west-end-2026",
+      "title": "Arcadia",
+      "venue": "Duke of York's Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Duke of York's Theatre|2026-07-01|2026-09-12|true|Arcadia|The Old Vic~2026-02-04~2026-03-21|west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "repro-eco-tomorrow-is-now-off-broadway-2026",
+      "title": "Repro Eco: Tomorrow Is Now",
+      "venue": "Theatre at the 14th Street Y",
+      "result": "no-playbill-url",
+      "urlSource": "none",
+      "mismatches": [],
+      "playbillUrl": null,
+      "parsed": null,
+      "fingerprint": "Theatre at the 14th Street Y|2026-09-16|2026-10-04|false|Repro Eco: Tomorrow Is Now||off-broadway|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-playbill-url"
+    },
+    {
+      "id": "shakespeare-unplugged-off-west-end-2026",
+      "title": "Shakespeare Unplugged",
+      "venue": "Marylebone Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Marylebone Theatre|||false|Shakespeare Unplugged||off-west-end|special",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "big-man-little-man-off-west-end-2026",
+      "title": "Big Man Little Man",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|2026-10-16||false|Big Man Little Man||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "not-quite-my-type-off-west-end-2026",
+      "title": "Not Quite My Type",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|||false|Not Quite My Type||off-west-end|special",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "monsters-a-killer-new-musical-comedy-off-west-end-2026",
+      "title": "Monsters A Killer New Musical Comedy",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|||false|Monsters A Killer New Musical Comedy||off-west-end|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "outrageous-what-the-frock-crystal-carrington-off-west-end-2026",
+      "title": "Outrageous What The Frock Crystal Carrington",
+      "venue": "The Other Palace",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "The Other Palace|||false|Outrageous What The Frock Crystal Carrington||off-west-end|special",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "wives-maids-off-west-end-2026",
+      "title": "Wives as They Were and Maids as They Are",
+      "venue": "Orange Tree Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Orange Tree Theatre|||false|Wives as They Were and Maids as They Are||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "tim-and-scrooge-off-broadway-2026",
+      "title": "Tim and Scrooge",
+      "venue": "59E59 Theaters",
+      "result": "no-playbill-url",
+      "urlSource": "none",
+      "mismatches": [],
+      "playbillUrl": null,
+      "parsed": null,
+      "fingerprint": "59E59 Theaters|2026-12-21|2026-12-27|false|Tim and Scrooge||off-broadway|musical",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-playbill-url"
+    },
+    {
+      "id": "the-master-builder-off-west-end-2026",
+      "title": "The Master Builder",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Arcola Theatre|2026-10-22|2026-11-21|false|The Master Builder||off-west-end|play",
+      "checkedAt": "2026-12-29T03:35:29.170Z",
+      "lastDefinitiveResult": "no-london-url"
+    },
+    {
+      "id": "the-turn-of-the-screw-off-west-end-2026",
+      "title": "The Turn of the Screw",
+      "venue": "Arcola Theatre",
+      "validationSource": "london",
+      "playbillUrl": null,
+      "mismatches": [],
+      "parsed": null,
+      "result": "no-london-url",
+      "fingerprint": "Arcola Theatre|2026-09-20||false|The Turn of the Screw||off-west-end|play",
+      "checkedAt": "2026-12-28T06:21:37.144Z",
+      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "scots-the-musical-dundee-rep-regional-2026",
@@ -2363,36 +3650,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "dwelling-off-west-end-2027",
-      "title": "Dwelling",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Dwelling",
-          "market": "London",
-          "venue": "Arcola Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-03-03",
-          "closingDate": "2027-04-03"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.arcolatheatre.com/event/dwelling/",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Arcola Theatre||2027-04-03|false|Dwelling||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
       "id": "13-going-on-30-manchester-regional-2025",
       "title": "13 Going on 30",
       "venue": "Manchester Opera House, Manchester",
@@ -2404,36 +3661,6 @@
       "fingerprint": "Manchester Opera House, Manchester|2025-09-30|2025-10-12|false|13 Going on 30||regional|musical",
       "checkedAt": "2026-12-28T06:21:37.144Z",
       "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "jack-and-the-beanstalk-off-west-end-2027",
-      "title": "Jack and the Beanstalk",
-      "venue": "Theatre Royal Stratford East",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Jack and the Beanstalk",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-11-20",
-          "closingDate": "2027-12-31"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://www.stratfordeast.com/whats-on/jack-and-the-beanstalk/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Theatre Royal Stratford East||2027-12-31|false|Jack and the Beanstalk||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
     },
     {
       "id": "an-ode-to-the-casting-director-off-west-end-2026",
@@ -2449,36 +3676,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "luna-gale-off-west-end-2027",
-      "title": "Luna Gale",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Luna Gale",
-          "market": "London",
-          "venue": "Arcola Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-04-16",
-          "closingDate": "2027-05-22"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.arcolatheatre.com/event/luna-gale/",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Arcola Theatre||2027-05-22|false|Luna Gale||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
       "id": "born-yesterday-off-west-end-2027",
       "title": "Born Yesterday",
       "venue": "King's Head Theatre",
@@ -2490,36 +3687,6 @@
       "fingerprint": "King's Head Theatre||2027-02-14|false|Born Yesterday||off-west-end|play",
       "checkedAt": "2026-12-28T06:21:37.144Z",
       "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "van-gogh-and-me-off-west-end-2027",
-      "title": "Van Gogh & Me",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Van Gogh & Me",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-01-27",
-          "closingDate": "2027-01-31"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://riversidestudios.co.uk/whats-on/u3j-van-gogh-me/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Riverside Studios||2027-01-31|false|Van Gogh & Me||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
     },
     {
       "id": "turings-law-off-west-end-2027",
@@ -3003,19 +4170,6 @@
       "lastDefinitiveResult": "no-playbill-url"
     },
     {
-      "id": "triumph-off-west-end-2026",
-      "title": "Triumph",
-      "venue": "Almeida Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Almeida Theatre|2026-10-18|2026-10-23|false|Triumph||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "monstering-the-rocketman-off-west-end-2026",
       "title": "Monstering the Rocketman",
       "venue": "Arcola Theatre",
@@ -3027,35 +4181,6 @@
       "fingerprint": "Arcola Theatre|2026-02-05|2026-02-21|false|Monstering the Rocketman||off-west-end|play",
       "checkedAt": "2026-12-28T06:21:37.144Z",
       "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "flush-off-west-end-2026",
-      "title": "Flush",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "FLUSH",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2026-05-06",
-          "closingDate": "2026-06-06"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://www.arcolatheatre.com/event/flush/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Arcola Theatre|2026-05-08|2026-06-06|false|Flush||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
     },
     {
       "id": "a-fine-idea-off-west-end-2026",
@@ -3080,49 +4205,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "White Bear Theatre|2026-05-21|2026-06-06|false|The Name||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "stick-man-off-west-end-2026",
-      "title": "Stick Man",
-      "venue": "Bloomsbury Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Stick Man",
-          "market": "London",
-          "venue": "Bloomsbury Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2026-12-28",
-          "closingDate": null
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.bloomsburytheatre.com/event/2026/12/stick-man",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Bloomsbury Theatre|2026-12-06|2027-01-03|true|Stick Man||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
-      "id": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "venue": "Southwark Playhouse",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Southwark Playhouse|2026-12-16|2027-01-09|false|Sherlock's Last Tape||off-west-end|play",
       "checkedAt": "2026-12-28T06:21:37.144Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -3153,61 +4235,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026",
-      "title": "The Banality of Evil: Hannah Arendt, France 1940",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Arcola Theatre|2026-10-13|2026-11-07|false|The Banality of Evil: Hannah Arendt, France 1940||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "the-ugly-one-off-west-end-2026",
-      "title": "The Ugly One",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "The Ugly One",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2026-11-17",
-          "closingDate": "2026-12-19"
-        },
-        "tagLine": null
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://www.arcolatheatre.com/event/the-ugly-one/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Arcola Theatre|2026-11-20|2026-12-19|true|The Ugly One||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
-    },
-    {
-      "id": "tinderella-off-west-end-2026",
-      "title": "Tinderella",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Riverside Studios|2026-12-14|2026-12-30|false|Tinderella||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "gianni-schicchi-off-west-end-2027",
       "title": "Gianni Schicchi",
       "venue": "Park Theatre",
@@ -3221,36 +4248,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "bedlam-off-west-end-2027",
-      "title": "Bedlam",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Bedlam",
-          "market": "London",
-          "venue": "Arcola Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-04-21",
-          "closingDate": "2027-05-15"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.arcolatheatre.com/event/bedlam/",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Arcola Theatre||2027-05-15|false|Bedlam||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
       "id": "springsteen-on-broadway-2021",
       "title": "Springsteen on Broadway",
       "venue": "St. James Theatre",
@@ -3262,79 +4259,6 @@
       "fingerprint": "St. James Theatre|2021-06-26|2021-09-04|true|Springsteen on Broadway|Walter Kerr Theatre~2017-10-12~2018-12-15|broadway|special",
       "checkedAt": "2026-12-28T06:21:37.144Z",
       "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "the-young-team-off-west-end-2027",
-      "title": "The Young Team",
-      "venue": "Lyric Hammersmith",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "fetch-error",
-      "fingerprint": "Lyric Hammersmith||2027-09-25|false|The Young Team||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "the-woolgatherer-off-west-end-2027",
-      "title": "The Woolgatherer",
-      "venue": "Finborough Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "The Woolgatherer",
-          "market": "London",
-          "venue": "Finborough Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-01-05",
-          "closingDate": "2027-01-30"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.finboroughtheatre.co.uk/productions/the-woolgatherer",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Finborough Theatre||2027-01-30|false|The Woolgatherer||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
-      "id": "all-our-lives-off-west-end-2027",
-      "title": "All Our Lives",
-      "venue": "Finborough Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "All Our Lives",
-          "market": "London",
-          "venue": "Finborough Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-02-02",
-          "closingDate": "2027-02-27"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.finboroughtheatre.co.uk/productions/all-our-lives",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Finborough Theatre||2027-02-27|false|All Our Lives||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
     },
     {
       "id": "shaun-the-sheeps-circus-show-aviva-studios-regional-2025",
@@ -3680,36 +4604,6 @@
       "lastDefinitiveResult": "no-playbill-url"
     },
     {
-      "id": "mrs-macbeth-off-west-end-2027",
-      "title": "Mrs Macbeth",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "Mrs Macbeth",
-          "market": "London",
-          "venue": null,
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-01-02",
-          "closingDate": "2027-01-14"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "unverified",
-      "sourceUrl": "https://riversidestudios.co.uk/whats-on/uSB-mrs-macbeth/",
-      "urlSource": "london",
-      "result": "venue-unverified",
-      "fingerprint": "Riverside Studios||2027-01-14|false|Mrs Macbeth||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "venue-unverified"
-    },
-    {
       "id": "nut-cracked-off-broadway-2026",
       "title": "Nut/Cracked",
       "venue": "92nd Street Y",
@@ -3734,36 +4628,6 @@
       "fingerprint": "Perelman Performing Arts Center||2027-08-08|false|Ceilidh||off-broadway|musical",
       "checkedAt": "2026-12-28T06:21:37.144Z",
       "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "32-peak-street-off-west-end-2027",
-      "title": "32 Peak Street",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "32 Peak Street",
-          "market": "London",
-          "venue": "Arcola Theatre",
-          "year": null
-        },
-        "dates": {
-          "openingDate": "2027-07-02",
-          "closingDate": "2027-07-31"
-        },
-        "tagLine": null,
-        "fromJsonLd": true
-      },
-      "explainedByPriorRun": [],
-      "venueCheck": "match",
-      "sourceUrl": "https://www.arcolatheatre.com/event/32-peak-street/",
-      "urlSource": "london",
-      "result": "match",
-      "fingerprint": "Arcola Theatre||2027-07-31|false|32 Peak Street||off-west-end|play",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
     },
     {
       "id": "how-to-get-sht-done-off-west-end-2026",
@@ -3818,44 +4682,6 @@
       "lastDefinitiveResult": "no-playbill-url"
     },
     {
-      "id": "high-spirits-off-broadway-2026",
-      "title": "High Spirits",
-      "venue": "New York City Center",
-      "result": "match",
-      "venueCheck": "match",
-      "playbillUrl": "https://playbill.com/production/high-spirits-off-broadway-new-york-city-center-2026",
-      "urlSource": "serp",
-      "parsed": {
-        "titleParse": {
-          "rawTitle": "High Spirits",
-          "market": "Off-Broadway",
-          "venue": "New York City Center",
-          "year": 2026
-        },
-        "dates": {
-          "firstPreview": "2026-02-04",
-          "openingDate": "2026-02-04",
-          "closingDate": "2026-02-15"
-        },
-        "tagLine": {
-          "tags": [
-            "Off-Broadway",
-            "Comedy",
-            "Musical",
-            "Revival"
-          ],
-          "market": "Off-Broadway",
-          "showType": "musical",
-          "revivalStatus": "revival"
-        }
-      },
-      "mismatches": [],
-      "explainedByPriorRun": [],
-      "fingerprint": "New York City Center|2026-02-04|2026-02-15|true|High Spirits||off-broadway|musical",
-      "checkedAt": "2026-12-28T06:21:37.144Z",
-      "lastDefinitiveResult": "match"
-    },
-    {
       "id": "show-trial-off-broadway-2026",
       "title": "Show Trial",
       "venue": "The Tank",
@@ -3891,19 +4717,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "The Arts at Marble Arch|2026-12-16|2027-03-07|true|The Choir of Man|New Wimbledon Theatre~2026-03-14~2026-03-21|off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "cinderella-lyric-hammersmith-off-west-end-2026",
-      "title": "Cinderella",
-      "venue": "Lyric Hammersmith Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Lyric Hammersmith Theatre|2026-11-21|2027-01-03|true|Cinderella||off-west-end|play",
       "checkedAt": "2026-12-28T00:30:57.760Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -4175,19 +4988,6 @@
       "lastDefinitiveResult": "no-playbill-url"
     },
     {
-      "id": "the-choir-of-man-west-end-2022",
-      "title": "The Choir of Man",
-      "venue": "Arts Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Arts Theatre|2022-10-14|2024-12-31|false|The Choir of Man||west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "mrs-president-off-west-end-2026",
       "title": "Mrs President",
       "venue": "Charing Cross Theatre",
@@ -4344,45 +5144,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "mischief-movie-night-sadlers-wells-off-west-end-2024",
-      "title": "Mischief Movie Night",
-      "venue": "Sadler's Wells (Lilian Baylis Studio)",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Sadler's Wells (Lilian Baylis Studio)||2025-01-12|false|Mischief Movie Night||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "fantastically-great-women-who-changed-the-world-off-west-end-2024",
-      "title": "Fantastically Great Women Who Changed the World",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace||2024-09-08|false|Fantastically Great Women Who Changed the World||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "fantastically-great-women-who-changed-the-world-off-west-end-2022",
-      "title": "Fantastically Great Women Who Changed the World",
-      "venue": "Theatre Royal Stratford East",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Theatre Royal Stratford East|2022-06-23|2022-07-17|false|Fantastically Great Women Who Changed the World||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "i-wish-you-well-the-gwyneth-paltrow-ski-trial-musical-west-end-2024",
       "title": "I Wish You Well: The Gwyneth Paltrow Ski-Trial Musical",
       "venue": "Criterion Theatre",
@@ -4409,19 +5170,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "much-ado-about-nothing-globe-off-west-end-2022",
-      "title": "Much Ado About Nothing",
-      "venue": "Shakespeare's Globe",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Shakespeare's Globe||2022-10-23|false|Much Ado About Nothing||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "intimate-apparel-off-west-end-2025",
       "title": "Intimate Apparel",
       "venue": "Donmar Warehouse",
@@ -4431,58 +5179,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Donmar Warehouse|2025-06-26|2025-08-09|false|Intimate Apparel||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "south-pacific-off-west-end-2022",
-      "title": "South Pacific",
-      "venue": "Sadler's Wells",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Sadler's Wells||2022-08-28|false|South Pacific||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "doctor-who-time-fracture-off-west-end-2021",
-      "title": "Doctor Who: Time Fracture",
-      "venue": "Immersive LDN",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Immersive LDN||2022-06-05|false|Doctor Who: Time Fracture||off-west-end|special",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "rehab-the-musical-off-west-end-2024",
-      "title": "Rehab: The Musical",
-      "venue": "Neon 194",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Neon 194|2024-01-19|2024-02-17|false|Rehab: The Musical|The Playground Theatre~2022-09-07~2022-09-17|off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "top-hat-off-west-end-2025",
-      "title": "Top Hat",
-      "venue": "Queen Elizabeth Hall",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Queen Elizabeth Hall|2025-12-17|2026-01-17|false|Top Hat||off-west-end|musical",
       "checkedAt": "2026-12-28T00:30:57.760Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -4513,45 +5209,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "our-town-off-west-end-2026",
-      "title": "Our Town",
-      "venue": "Rose Theatre Kingston",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Rose Theatre Kingston|2026-03-05|2026-03-28|false|Our Town||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "backstroke-off-west-end-2025",
-      "title": "Backstroke",
-      "venue": "Donmar Warehouse",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Donmar Warehouse|2025-02-21|2025-04-12|false|Backstroke||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "romans-a-novel-off-west-end-2025",
-      "title": "Romans, a novel",
-      "venue": "Almeida Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Almeida Theatre|2025-09-18|2025-10-11|false|Romans, a novel||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "untitled-fck-mss-sgon-play-off-west-end-2023",
       "title": "untitled f*ck m*ss s**gon play",
       "venue": "Young Vic",
@@ -4561,110 +5218,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Young Vic|2023-09-22|2023-11-04|false|untitled f*ck m*ss s**gon play||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "ushers-the-front-of-house-musical-off-west-end-2024",
-      "title": "Ushers: The Front of House Musical",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace||2024-05-19|false|Ushers: The Front of House Musical||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "the-mad-ones-off-west-end-2025",
-      "title": "The Mad Ones",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace||2025-06-01|false|The Mad Ones||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "rhinoceros-off-west-end-2025",
-      "title": "Rhinoceros",
-      "venue": "Almeida Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Almeida Theatre||2025-04-26|false|Rhinoceros||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "stalled-off-west-end-2025",
-      "title": "Stalled",
-      "venue": "King's Head Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "King's Head Theatre||2025-03-23|false|Stalled||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "metamorphosis-off-west-end-2024",
-      "title": "Metamorphosis",
-      "venue": "Lyric Hammersmith",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Lyric Hammersmith|2024-02-07|2024-03-02|false|Metamorphosis||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "the-ferryman-gielgud-west-end-2017",
-      "title": "The Ferryman",
-      "venue": "Gielgud Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Gielgud Theatre|2017-06-28|2018-05-19|false|The Ferryman||west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "the-caucasian-chalk-circle-off-west-end-2022",
-      "title": "The Caucasian Chalk Circle",
-      "venue": "Rose Theatre Kingston",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Rose Theatre Kingston|2022-10-07|2022-10-22|false|The Caucasian Chalk Circle||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "frank-and-percy-off-west-end-2023",
-      "title": "Frank and Percy",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace|2023-09-27|2023-12-17|false|Frank and Percy||off-west-end|play",
       "checkedAt": "2026-12-28T00:30:57.760Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -4708,19 +5261,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "one-man-musical-off-west-end-2025",
-      "title": "One-Man Musical",
-      "venue": "Underbelly Boulevard",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Underbelly Boulevard||2025-03-02|false|One-Man Musical||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "lovestuck-off-west-end-2025",
       "title": "Lovestuck",
       "venue": "Theatre Royal Stratford East",
@@ -4730,19 +5270,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Theatre Royal Stratford East|2025-06-17|2025-07-12|false|Lovestuck||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "pippin-off-west-end-2025",
-      "title": "Pippin",
-      "venue": "Upstairs at the Gatehouse",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Upstairs at the Gatehouse||2026-01-11|false|Pippin||off-west-end|musical",
       "checkedAt": "2026-12-28T00:30:57.760Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -4773,45 +5300,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "amelie-off-west-end-2019",
-      "title": "Amélie",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace||2020-02-01|false|Amélie||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "twelfth-night-regents-park-off-west-end-2024",
-      "title": "Twelfth Night",
-      "venue": "Regent's Park Open Air Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Regent's Park Open Air Theatre||2024-06-08|false|Twelfth Night||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "winnie-the-pooh-the-new-musical-adaptation-off-west-end-2023",
-      "title": "Winnie the Pooh: The New Musical Adaptation",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Riverside Studios||2023-05-21|false|Winnie the Pooh: The New Musical Adaptation||off-west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "austentatious-an-improvised-jane-austen-novel-west-end-2022",
       "title": "Austentatious: An Improvised Jane Austen Novel",
       "venue": "Arts Theatre",
@@ -4821,45 +5309,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Arts Theatre||2022-12-19|false|Austentatious: An Improvised Jane Austen Novel||west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "mother-goose-west-end-2022",
-      "title": "Mother Goose",
-      "venue": "Tom Stoppard Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Tom Stoppard Theatre||2023-01-29|false|Mother Goose||west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "pantoland-at-the-palladium-west-end-2021",
-      "title": "Pantoland at The Palladium",
-      "venue": "London Palladium",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "London Palladium||2022-01-09|false|Pantoland at The Palladium||west-end|musical",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "jack-and-the-beanstalk-west-end-2022",
-      "title": "Jack and the Beanstalk",
-      "venue": "London Palladium",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "London Palladium||2023-01-15|false|Jack and the Beanstalk||west-end|musical",
       "checkedAt": "2026-12-28T00:30:57.760Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -4955,19 +5404,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "act-of-god-off-west-end-2026",
-      "title": "Act of God",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Riverside Studios|2026-11-11|2026-11-26|false|Act of God||off-west-end|play",
-      "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "eurydice-off-broadway-2026",
       "title": "Eurydice",
       "venue": "Signature Theatre",
@@ -4991,24 +5427,6 @@
       "result": "no-london-url",
       "fingerprint": "Palace Theatre|2026-10-21||false|Harry Potter and the Cursed Child|Palace Theatre~2016-07-30~2026-09-20|west-end|play",
       "checkedAt": "2026-12-28T00:30:57.760Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "quartet-in-autumn-off-west-end-2026",
-      "title": "Quartet in Autumn",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "rejectedWrongPage": {
-        "url": "https://www.arcolatheatre.com/event/quartet-in-autumn-2027/",
-        "reason": "run of quartet-in-autumn-off-west-end-2027",
-        "pageVenue": "Arcola Theatre"
-      },
-      "fingerprint": "Arcola Theatre|2026-05-21|2026-06-20|false|Quartet in Autumn||off-west-end|play",
-      "checkedAt": "2026-12-27T02:16:20.949Z",
       "lastDefinitiveResult": "no-london-url"
     },
     {
@@ -6135,32 +6553,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "heathers-the-musical-off-west-end-2021",
-      "title": "Heathers The Musical",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace|2022-09-14|2023-09-03|false|Heathers The Musical||off-west-end|musical",
-      "checkedAt": "2026-12-27T00:24:49.971Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "babies-off-west-end-2024",
-      "title": "Babies",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace|2024-06-13|2024-07-14|false|Babies||off-west-end|musical",
-      "checkedAt": "2026-12-27T00:24:49.971Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "blooming-in-dry-season-off-broadway-2026",
       "title": "Blooming in Dry Season",
       "venue": "WP Theater",
@@ -6972,19 +7364,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "dickens-christmas-off-west-end-2026",
-      "title": "A Dickens of a Christmas",
-      "venue": "Park Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Park Theatre|2026-12-19|2027-01-09|false|A Dickens of a Christmas||off-west-end|play",
-      "checkedAt": "2026-12-27T00:24:49.971Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "let-the-whale-die-off-west-end-2027",
       "title": "Let the Whale Die",
       "venue": "Park Theatre",
@@ -7481,58 +7860,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "sister-act-off-west-end-2022",
-      "title": "Sister Act",
-      "venue": "Eventim Apollo",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Eventim Apollo|2022-07-28|2022-08-28|false|Sister Act||off-west-end|musical",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "a-chorus-line-off-west-end-2024",
-      "title": "A Chorus Line",
-      "venue": "Sadler's Wells Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Sadler's Wells Theatre|2024-08-03|2024-08-25|false|A Chorus Line||off-west-end|musical",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "the-spongebob-musical-off-west-end-2023",
-      "title": "The SpongeBob Musical",
-      "venue": "Queen Elizabeth Hall",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Queen Elizabeth Hall|2023-08-04|2023-08-27|false|The SpongeBob Musical||off-west-end|musical",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "shrek-the-musical-off-west-end-2024",
-      "title": "Shrek The Musical",
-      "venue": "Eventim Apollo",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Eventim Apollo|2024-07-27|2024-08-31|false|Shrek The Musical||off-west-end|musical",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "the-lion-the-witch-and-the-wardrobe-west-end-2022",
       "title": "The Lion, the Witch and the Wardrobe",
       "venue": "Gillian Lynne Theatre",
@@ -7594,19 +7921,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "The Other Palace|2025-12-11|2026-02-01|false|Kenrex||off-west-end|play",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "anything-goes-off-west-end-2022",
-      "title": "Anything Goes",
-      "venue": "Barbican Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Barbican Theatre|2022-07-14|2022-09-03|false|Anything Goes||off-west-end|musical",
       "checkedAt": "2026-12-26T00:45:44.772Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -7700,19 +8014,6 @@
       "fingerprint": "Lucille Lortel Theatre|2023-11-13|2024-01-13|true|Danny and the Deep Blue Sea||off-broadway|play",
       "checkedAt": "2026-12-26T00:45:44.772Z",
       "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "speculations-off-west-end-2026",
-      "title": "Speculations",
-      "venue": "Marylebone Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Marylebone Theatre|2026-11-05|2027-01-17|false|Speculations||off-west-end|play",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "cable-street-off-west-end-2026",
@@ -8092,32 +8393,6 @@
       "lastDefinitiveResult": "no-playbill-url"
     },
     {
-      "id": "cranford-off-west-end-2026",
-      "title": "Cranford",
-      "venue": "Orange Tree Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Orange Tree Theatre|2026-11-12|2027-01-16|false|Cranford||off-west-end|play",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "fly-you-fools-off-west-end-2026",
-      "title": "Fly, You Fools!",
-      "venue": "Southwark Playhouse",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Southwark Playhouse|2026-11-28|2027-01-16|false|Fly, You Fools!||off-west-end|play",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "two-halves-of-guinness-off-west-end-2026",
       "title": "Two Halves of Guinness",
       "venue": "Park Theatre",
@@ -8140,32 +8415,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "King's Head Theatre|2026-07-16|2026-08-16|false|Here Comes J. Edgar!||off-west-end|musical",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "ancient-grease-off-west-end-2026",
-      "title": "Ancient Grease",
-      "venue": "The Vaults Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Vaults Theatre|2026-03-13|2026-05-30|false|Ancient Grease||off-west-end|musical",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "top-gunchained-off-west-end-2026",
-      "title": "Top Gunchained",
-      "venue": "Wilton's Music Hall",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Wilton's Music Hall|2026-11-17|2026-11-21|false|Top Gunchained||off-west-end|play",
       "checkedAt": "2026-12-26T00:45:44.772Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -8469,19 +8718,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "stoker-wilde-off-west-end-2026",
-      "title": "Stoker Wilde",
-      "venue": "Wilton's Music Hall",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Wilton's Music Hall|2026-10-30|2026-10-31|false|Stoker Wilde||off-west-end|play",
-      "checkedAt": "2026-12-26T00:45:44.772Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "the-inequalities-trilogy-off-west-end-2027",
       "title": "The Inequalities Trilogy",
       "venue": "Almeida Theatre",
@@ -8725,19 +8961,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Gielgud Theatre|2018-10-17|2019-03-30|false|Company||west-end|musical",
-      "checkedAt": "2026-12-25T00:51:14.715Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "bring-it-on-the-musical-off-west-end-2021",
-      "title": "Bring It On The Musical",
-      "venue": "Queen Elizabeth Hall",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Queen Elizabeth Hall||2022-01-22|false|Bring It On The Musical||off-west-end|musical",
       "checkedAt": "2026-12-25T00:51:14.715Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -9137,19 +9360,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "jerker-off-west-end-2026",
-      "title": "Jerker",
-      "venue": "Waterloo East Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Waterloo East Theatre|2026-09-30|2026-10-18|false|Jerker||off-west-end|play",
-      "checkedAt": "2026-12-25T00:51:14.715Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
       "id": "the-unauthorized-hallmark-ish-parody-musical-tour-2026",
       "title": "The Unauthorized Hallmark(ish) Parody Musical",
       "venue": "North American Tour",
@@ -9523,19 +9733,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Garrick Theatre|2026-06-22|2026-06-22|false|Why I Stuck a Flare Up My Arse for England||west-end|play",
-      "checkedAt": "2026-12-24T00:59:23.180Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "are-you-even-indian-off-west-end-2026",
-      "title": "Are You Even Indian?",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Riverside Studios|2026-11-25|2026-11-29|false|Are You Even Indian?||off-west-end|play",
       "checkedAt": "2026-12-24T00:59:23.180Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -10403,19 +10600,6 @@
       "lastDefinitiveResult": "no-london-url"
     },
     {
-      "id": "tim-and-scrooge-off-broadway-2026",
-      "title": "Tim and Scrooge",
-      "venue": "59E59 Theaters",
-      "result": "no-playbill-url",
-      "urlSource": "none",
-      "mismatches": [],
-      "playbillUrl": null,
-      "parsed": null,
-      "fingerprint": "59E59 Theaters|2026-12-21|2026-12-27|false|Tim and Scrooge||off-broadway|musical",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
       "id": "standing-on-the-corner-off-broadway-2026",
       "title": "Standing On the Corner",
       "venue": "Cherry Lane Theatre",
@@ -10427,19 +10611,6 @@
       "fingerprint": "Cherry Lane Theatre|2026-12-17|2026-12-21|false|Standing On the Corner||off-broadway|special",
       "checkedAt": "2026-12-23T01:02:10.690Z",
       "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "the-master-builder-off-west-end-2026",
-      "title": "The Master Builder",
-      "venue": "Arcola Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Arcola Theatre|2026-10-22|2026-11-21|false|The Master Builder||off-west-end|play",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
     },
     {
       "id": "the-reckoning-off-west-end-2027",
@@ -10568,19 +10739,6 @@
       "parsed": null,
       "result": "no-london-url",
       "fingerprint": "Young Vic||2027-07-17|false|Gem of the Ocean||off-west-end|play",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "in-my-own-little-world-off-west-end-2026",
-      "title": "In My Own Little World",
-      "venue": "Riverside Studios",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Riverside Studios|2026-11-24|2026-11-29|false|In My Own Little World||off-west-end|play",
       "checkedAt": "2026-12-23T01:02:10.690Z",
       "lastDefinitiveResult": "no-london-url"
     },
@@ -11063,214 +11221,6 @@
       "parsed": null,
       "fingerprint": "BAM Harvey Theater|2025-03-11|2025-04-06|true|A Streetcar Named Desire|Phoenix Theatre~2023-03-20~2023-05-06|off-broadway|play",
       "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "brooklyns-bridge-off-broadway-2026",
-      "title": "Brooklyn's Bridge",
-      "venue": "The Space at Irondale",
-      "result": "no-playbill-url",
-      "urlSource": "none",
-      "mismatches": [],
-      "playbillUrl": null,
-      "parsed": null,
-      "fingerprint": "The Space at Irondale|2026-08-07|2026-08-23|false|Brooklyn's Bridge||off-broadway|musical",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "the-whole-sky-all-diamonds-off-broadway-2026",
-      "title": "The Whole Sky All Diamonds",
-      "venue": "Loft Story",
-      "result": "no-playbill-url",
-      "urlSource": "none",
-      "mismatches": [],
-      "playbillUrl": null,
-      "parsed": null,
-      "fingerprint": "Loft Story|2026-08-13|2026-08-22|false|The Whole Sky All Diamonds||off-broadway|play",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "the-bathroom-attendant-off-broadway-2026",
-      "title": "The Bathroom Attendant",
-      "venue": "124 Bank Street Theater",
-      "result": "no-playbill-url",
-      "urlSource": "none",
-      "mismatches": [],
-      "playbillUrl": null,
-      "parsed": null,
-      "fingerprint": "124 Bank Street Theater|2026-08-19|2026-08-30|false|The Bathroom Attendant||off-broadway|play",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "standing-at-the-skys-edge-west-end-2024",
-      "title": "Standing at the Sky's Edge",
-      "venue": "Gillian Lynne Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Gillian Lynne Theatre|2024-02-29|2024-08-03|false|Standing at the Sky's Edge||west-end|musical",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "arcadia-duke-of-yorks-west-end-2026",
-      "title": "Arcadia",
-      "venue": "Duke of York's Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Duke of York's Theatre|2026-07-01|2026-09-12|true|Arcadia|The Old Vic~2026-02-04~2026-03-21|west-end|play",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "repro-eco-tomorrow-is-now-off-broadway-2026",
-      "title": "Repro Eco: Tomorrow Is Now",
-      "venue": "Theatre at the 14th Street Y",
-      "result": "no-playbill-url",
-      "urlSource": "none",
-      "mismatches": [],
-      "playbillUrl": null,
-      "parsed": null,
-      "fingerprint": "Theatre at the 14th Street Y|2026-09-16|2026-10-04|false|Repro Eco: Tomorrow Is Now||off-broadway|play",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "sylvia-west-end-2023",
-      "title": "Sylvia",
-      "venue": "The Old Vic",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Old Vic|2023-02-15|2023-04-08|false|Sylvia||west-end|musical",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "shakespeare-unplugged-off-west-end-2026",
-      "title": "Shakespeare Unplugged",
-      "venue": "Marylebone Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Marylebone Theatre|||false|Shakespeare Unplugged||off-west-end|special",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "big-man-little-man-off-west-end-2026",
-      "title": "Big Man Little Man",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace|2026-10-16||false|Big Man Little Man||off-west-end|play",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "not-quite-my-type-off-west-end-2026",
-      "title": "Not Quite My Type",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace|||false|Not Quite My Type||off-west-end|special",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "monsters-a-killer-new-musical-comedy-off-west-end-2026",
-      "title": "Monsters A Killer New Musical Comedy",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace|||false|Monsters A Killer New Musical Comedy||off-west-end|musical",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "outrageous-what-the-frock-crystal-carrington-off-west-end-2026",
-      "title": "Outrageous What The Frock Crystal Carrington",
-      "venue": "The Other Palace",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "The Other Palace|||false|Outrageous What The Frock Crystal Carrington||off-west-end|special",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "wives-maids-off-west-end-2026",
-      "title": "Wives as They Were and Maids as They Are",
-      "venue": "Orange Tree Theatre",
-      "validationSource": "london",
-      "playbillUrl": null,
-      "mismatches": [],
-      "parsed": null,
-      "result": "no-london-url",
-      "fingerprint": "Orange Tree Theatre|||false|Wives as They Were and Maids as They Are||off-west-end|play",
-      "checkedAt": "2026-12-23T01:02:10.690Z",
-      "lastDefinitiveResult": "no-london-url"
-    },
-    {
-      "id": "how-to-put-down-the-weight-of-your-past-off-broadway-2026",
-      "title": "How to Put Down the Weight of Your Past",
-      "venue": "The American Mime Theatre",
-      "result": "no-playbill-url",
-      "urlSource": "none",
-      "mismatches": [],
-      "playbillUrl": null,
-      "parsed": null,
-      "fingerprint": "The American Mime Theatre|2026-07-23|2026-08-09|false|How to Put Down the Weight of Your Past||off-broadway|play",
-      "checkedAt": "2026-12-22T02:41:28.488Z",
-      "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "the-taming-of-the-shrew-off-broadway-2026",
-      "title": "The Taming of the Shrew",
-      "venue": "La MaMa Club",
-      "result": "no-playbill-url",
-      "urlSource": "none",
-      "mismatches": [],
-      "playbillUrl": null,
-      "parsed": null,
-      "fingerprint": "La MaMa Club|2026-07-09|2026-08-02|false|The Taming of the Shrew||off-broadway|play",
-      "checkedAt": "2026-12-22T02:41:28.488Z",
-      "lastDefinitiveResult": "no-playbill-url"
-    },
-    {
-      "id": "class-off-broadway-2026",
-      "title": "Class",
-      "venue": "Ear Inn",
-      "result": "no-playbill-url",
-      "urlSource": "none",
-      "mismatches": [],
-      "playbillUrl": null,
-      "parsed": null,
-      "fingerprint": "Ear Inn|2026-11-10|2026-11-22|false|Class||off-broadway|play",
-      "checkedAt": "2026-12-22T02:41:28.488Z",
       "lastDefinitiveResult": "no-playbill-url"
     }
   ]
