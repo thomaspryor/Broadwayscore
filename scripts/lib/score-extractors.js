@@ -1661,6 +1661,30 @@ function extractLeadEmojiStars(text) {
   };
 }
 
+/**
+ * What a matched "N stars" says it is out of: its own "/4" or a following "out of 4"; 5 when it says nothing.
+ * BRO-10182: every such rating used to be stored out of five, so the Toronto Star's "2.5 stars out of 4" became 2.5/5.
+ */
+function printedStarScale(match) {
+  const own = /\/\s*(\d)/.exec(match[0]);
+  const after = /^\s*(?:out\s+of|\/|of)\s*(4|four)(?:\.0)?\b(?![/.]\d)/i.exec(String(match.input).slice(match.index + match[0].length, match.index + match[0].length + 24));
+  const scale = own ? Number(own[1]) : after ? 4 : 5;
+  return scale >= 4 && scale <= 6 && parseFloat(match[1]) <= scale ? scale : 5;
+}
+
+let fourStarOutlets = null;
+/** A bare "3 stars" or "★★★" is out of four at an outlet the registry says rates out of four, unless the page says five. */
+function onOutletScale(result, outletId, ...sources) {
+  const m = /^(\d(?:\.\d)?)(?:\/5)?( stars)?$/.exec(result.originalScore);
+  if (!m || Number(m[1]) > 4) return result;
+  if (!fourStarOutlets) {
+    const { outlets } = require('../../data/outlet-registry.json');
+    fourStarOutlets = new Set(Object.keys(outlets).filter((id) => outlets[id].starScale === 4));
+  }
+  if (!fourStarOutlets.has(outletId) || sources.some((s) => /\d\s*\/\s*5(?![\d/])|\bout\s+of\s+(?:5|five)\b|★\s*☆/i.test(s || ''))) return result;
+  return { ...result, originalScore: `${m[1]}/4${m[2] || ''}`, normalizedScore: starsToNumeric(Number(m[1]), 4) };
+}
+
 function extractGenericStarRating(html, text) {
   const emojiLead = extractLeadEmojiStars(text);
   if (emojiLead) return emojiLead;
@@ -1714,9 +1738,10 @@ function extractGenericStarRating(html, text) {
       } else {
         const rating = parseFloat(match[1]);
         if (rating >= 1 && rating <= 5) {
+          const scale = printedStarScale(match);
           return {
-            originalScore: `${rating}/5`,
-            normalizedScore: starsToNumeric(rating, 5),
+            originalScore: `${rating}/${scale}`,
+            normalizedScore: starsToNumeric(rating, scale),
             source: 'numeric-stars'
           };
         }
@@ -2492,12 +2517,12 @@ function extractScore(html, text, outletId, showTitle) {
       }
       if (anchoredMatch) {
         const { filled, total } = anchoredMatch;
-        return {
+        return onOutletScale({
           originalScore: `${filled}/${total} stars`,
           normalizedScore: starsToNumeric(filled, total),
           source: 'unicode-stars-fallthrough',
           outlet: outletId
-        };
+        }, outletId, text);
       }
       // Found stars but all in middle 70% (likely pull-quote/ad), or 2+
       // anchored groups we couldn't attribute to this show — do not recover.
@@ -2529,7 +2554,7 @@ function extractScore(html, text, outletId, showTitle) {
     }
     const starResult = extractGenericStarRating(cleanedHtml, titleText);
     if (starResult) {
-      return { ...starResult, outlet: outletId };
+      return { ...onOutletScale(starResult, outletId, cleanedHtml, titleText), outlet: outletId };
     }
 
     // Try generic letter grade - TEXT ONLY

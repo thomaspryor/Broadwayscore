@@ -82,6 +82,7 @@ function waitingReads(files) {
 }
 
 const WORD = { 4: 'four', 5: 'five', 10: 'ten' };
+const WORD_OF = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
 /**
  * Does the page really show what the rating is out of? Models answer "4 of 4" for a bare "****", so the scale counts
  * only when the evidence, or the text right around it, states it or draws the unfilled marks.
@@ -94,14 +95,20 @@ function shownScale(scale, evidence, view, rating = null) {
   const word = WORD[scale] ? `|${WORD[scale]}` : '';
   // A bare "1 of 10" is a photo counter and "3/10" can be a date (the Daily Herald's 3.5 stars were read as out of 10),
   // so those forms count only with this rating, or drawn marks, in front.
-  const mine = typeof rating === 'number' ? `(?<![\\d./])${String(rating).replace('.', '\\.')}(?:\\.0)?` : '(?!)';
+  // A month or a counter can equal the rating ("until 4/5", "photo 4 of 5"), hence the words ruled out before it.
+  const whole = Math.floor(rating);
+  const half = rating % 1 === 0.5 ? `|${whole || ''}\\s*(?:½|1/2|&frac12;)` : '';
+  const said = Number.isInteger(rating) && WORD_OF[rating] ? `|\\b${WORD_OF[rating]}` : '';
+  const mine = typeof rating === 'number'
+    ? `(?<![\\d./])(?<!\\b(?:until|till?|through|thru|to|from|on|opens|opening|closes|closing|photo|image|slide|picture|page|show|part)\\s*)(?:${String(rating).replace('.', '\\.')}(?:\\.0)?${half}${said})`
+    : '(?!)';
   const forms = [`\\bout of\\s*(?:${scale}${word})\\b`, `\\bbest ${scale}\\b`, `\\bof\\s*(?:${scale}${word})[\\s-]*stars?\\b`,
-    `${mine}\\s*(?:stars?\\s*)?(?:/|\\bof)\\s*${scale}(?![\\d/.]\\d|\\d)`, `[★☆⭐*)]\\s*/\\s*${scale}(?![\\d/])`];
+    `${mine}\\s*(?:stars?\\s*)?(?:/|\\bof)\\s*(?:${scale}(?:\\.0)?${word})(?![\\d/.]\\d|\\d)`, `[★☆⭐*)]\\s*/\\s*${scale}(?![\\d/])`];
   if (new RegExp(forms.join('|'), 'i').test(near)) return scale;
   if (scale === 100 && /%/.test(near)) return scale;
   const runs = [...near.matchAll(/\((\d+)(\.5)? filled, (\d+) empty\)/g)];
   // "☆☆☆☆" with nothing filled is a site using that glyph for its stars, not a drawn scale (Theatre South East).
-  if (runs.some((m) => Number(m[1]) > 0 && Number(m[1]) + (m[2] ? 1 : 0) + Number(m[3]) === scale)) return scale;
+  if (runs.some((m) => (Number(m[1]) > 0 || m[2]) && Number(m[1]) + (m[2] ? 1 : 0) + Number(m[3]) === scale)) return scale;
   // Icons: filled and unfilled tokens side by side. Drawn marks are counted, so four of them never read as out of 5.
   if (scale === 5 && /⟦[^⟧]*(?:empty|grey|gray|outline|star-o\b|\bopen\b|no-?star|\boff\b(?!-))[^⟧]*⟧/i.test(near)) {
     const marks = [...near.matchAll(/⟦[^⟧]*star[^⟧]*⟧(?:\s*\(×(\d+)\))?/gi)].reduce((n, m) => n + Number(m[1] || 1), 0);

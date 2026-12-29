@@ -204,3 +204,20 @@ test('a drawn half star followed by an empty one counts to five; the article "A"
   assert.equal(evidenceShows('A', 'A stunning revival'), false);
   assert.equal(evidenceShows('A', 'Grade: A'), true);
 });
+
+test('the rating\'s own scale: halves, words, and dates or counters that match it (BRO-10182 review)', () => {
+  for (const [r, text, want] of [[3.5, '3½/4 stars', 4], [3.5, 'Rating: 3 1/2 of 4', 4], [4, 'four of five', 5], [4, '4/5.0', 5], [3.5, '3.5/4', 4]]) assert.equal(P.shownScale(null, text, text, r), want, text);
+  for (const text of ['until 4/5 ★★★★', 'photo 4 of 5 ★★★★']) assert.equal(P.shownScale(null, '★★★★', text, 4), null, text);
+  assert.equal(P.shownScale(null, '(0.5 filled, 4 empty)', '(0.5 filled, 4 empty)', 0.5), 5);
+});
+
+test('the text reader stores the scale a review prints, or its four-star outlet\'s (Toronto Star, Third Coast Review)', () => {
+  const { extractScore } = require('../../scripts/lib/score-extractors.js');
+  const read = (text, outlet) => extractScore('', text, outlet, 'X')?.originalScore;
+  assert.equal(read('2.5 stars out of 4', 'some-blog'), '2.5/4');
+  assert.equal(read('3/4 stars', 'some-blog'), '3/4');
+  assert.equal(read('3 stars', 'some-blog'), '3/5');
+  assert.equal(read('3 stars', 'third-coast-review'), '3/4');
+  assert.equal(read('Three stars', 'toronto-star'), '3/4 stars');
+  assert.equal(read('3 stars out of 5', 'toronto-star'), '3/5', 'the page itself says five');
+});
