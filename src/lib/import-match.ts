@@ -110,6 +110,13 @@ function titleIndex<T extends CatalogShow>(shows: T[]): TitleIndex<T> {
   return index as TitleIndex<T>;
 }
 
+/** Every production a source's title could mean, for the "Find it" list. Shows with a page come first: "Cats" has some 100 tour stops. */
+export function productionsOfTitle<T extends CatalogShow>(shows: T[], name: string): T[] {
+  const { byTitle, byCore } = titleIndex(shows);
+  const all = [...(byTitle.get(normTitle(name)) ?? []), ...(byCore.get(normTitle(name)) ?? [])];
+  return [...all.filter(s => !s.dy), ...all.filter(s => s.dy)];
+}
+
 export function matchCatalogShow<T extends CatalogShow>(
   shows: T[], fuzzy: FuzzyIndex<T> | null, name: string, venue?: string, hints: RunHints = {},
 ): CatalogMatch<T> {
@@ -148,7 +155,8 @@ export function matchCatalogShow<T extends CatalogShow>(
   }
   const join = (asWritten: T[], subtitled: T[], atTheater = false): T[] => {
     const wrap = (list: T[]) => list.map(s => ({ ...toRun(s), show: s }));
-    return withSubtitled(wrap(asWritten), wrap(subtitled), hints, atTheater).map(r => r.show);
+    // The prefix tier may have them already.
+    return withSubtitled(wrap(asWritten), wrap(subtitled.filter(s => !asWritten.includes(s))), hints, atTheater).map(r => r.show);
   };
   // The source may print a subtitle we leave out, too; only the theater makes that safe
   // ("Dracula: A Feminist Revenge Fantasy" isn't every Dracula).

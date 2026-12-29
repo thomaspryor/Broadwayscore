@@ -108,3 +108,19 @@ test('popular US runs without a page are listed; covered, tiny and one-night one
   ];
   assert.deepEqual(popularUsRunsWithoutPage(diary, shows, tours).map(d => d.id), ['hamilton-chicago']);
 });
+
+test('a subtitle only one of the two prints is the same run at the same theatre and dates, and nowhere else (BRO-10230)', () => {
+  const m = buildPageMap({ shows: [
+    page('csc', 'CrazySexyCool: The TLC Musical', 'Arena Stage, Washington, DC', 'regional', '2026-06-26', '2026-08-09'),
+    page('caroline', 'Caroline', 'MCC Theater', 'off-broadway', '2025-09-30', '2025-11-16'),
+    page('hanging-rock', 'Picnic at Hanging Rock', 'Greenwich House Theater', 'off-broadway', '2025-01-10', '2025-01-17'),
+    page('death-closing', 'Death of England: Closing Time', 'Soho Place', 'west-end', '2024-08-28', '2024-09-28'),
+  ] });
+  const to = r => m.pageForRow(r)?.id ?? null;
+  assert.equal(to(row('a', 'CrazySexyCool', 'Arena Stage', 'Washington', 'us-regional', '2026-06-26')), 'csc');
+  assert.equal(to(row('b', 'Caroline (Play, 2025)', 'MCC Theater', 'New York', 'off-broadway', '2025-09-30')), 'caroline');
+  assert.equal(to(row('c', 'CrazySexyCool', 'Fox Theatre', 'Atlanta', 'us-regional', '2026-07-01')), null);
+  assert.equal(to(row('d', 'Picnic', 'Greenwich House Theater', 'New York', 'off-broadway', '2025-01-10')), null);
+  // Two different subtitles are two shows.
+  assert.equal(to(row('e', 'Death of England: Delroy', 'Soho Place', 'London', 'west-end', '2024-08-28')), null);
+});
