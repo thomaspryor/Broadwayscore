@@ -12,7 +12,7 @@
  * that were never on the site, and each of those would have excused a different, really lost review.
  *
  * Not every clean-up runs as a plan (BRO-9844): a session's own sweep and the scorers' vote write straight to the
- * review file (Fosse 1999 4 to 0, The Dead 1904 5 to 0, The Heart 4 to 0). Those are read off the file: decidedOnFiles.
+ * review file (Fosse 1999, 4 to 0 on 2026-10-16). Those are read off the file: decidedOnFiles.
  */
 const fs = require('fs');
 const path = require('path');

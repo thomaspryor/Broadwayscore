@@ -15,7 +15,9 @@ function reviewAddress(r, showId = r && r.showId) {
   if (!r) return '';
   if (r.url) return String(r.url);
   const plain = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ''); // the rebuild tidies names: "MichaelArditti"
-  const who = [String(showId || '').toLowerCase(), String(r.outletId || '').toLowerCase(), plain(r.criticName)];
+  const critic = plain(r.criticName);
+  // The file says "Unknown" where the page has no byline (80 reviews on 2026-12-29).
+  const who = [String(showId || '').toLowerCase(), String(r.outletId || '').toLowerCase(), critic === 'unknown' ? '' : critic];
   return who[0] && who[1] ? `no-address:${who.join('|')}` : '';
 }
 

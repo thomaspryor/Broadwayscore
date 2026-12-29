@@ -165,11 +165,12 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
   try {
     const wrong = (why) => ({ wrongProduction: true, wrongProductionReason: why });
     const vote = (over = {}) => ({ wrongShow: true, rejectionReason: 'wrong_show', rejectedBy: 'ensemble-scoreability-check', rejectionAgreeCount: 3, rejectedAt: ran(3600e3), ...over });
-    // [page, reviews before, what each file says now, does the alarm name it]. The first three are real past cases.
+    // [page, reviews before, what each file says now, does the alarm name it]. Fosse is a real past case; the reasons are real ones.
     const cases = [
       ['fosse-1999', 4, () => wrong('BRO-5420: daily-mail 2000-02-09 review of a London production'), false],
-      ['the-dead-1904-off-broadway-2026', 5, () => wrong('BRO-8555: review of the November 2024 Irish Rep run'), false],
-      ['the-heart-off-broadway-2026', 4, () => vote(), false],
+      ['names-a-card', 5, () => wrong('BRO-8555: review of the November 2024 Irish Rep run'), false],
+      ['voted-off', 4, () => vote(), false],
+      ['no-byline', 4, () => vote(), false],
       ['guard', 5, () => ({ wrongProduction: true, wrongProductionNote: 'Date guard: review 2016-03-13 is 14266d after 1977-02-13' }), true],
       ['guard-naming-a-card', 5, () => ({ wrongShow: true, wrongShowReason: 'Write guard (BRO-4383): fullText never names it' }), true],
       ['one-model', 5, () => vote({ rejectionAgreeCount: 1 }), true],
@@ -186,9 +187,11 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
       for (const n of range(0, count)) {
         // Fosse's four were print notices with no web address: named by show, outlet and critic.
         const who = show === 'fosse-1999' ? { outletId: `paper${n}`, criticName: 'A. Critic' } : { url: url(`${show}${n}`) };
-        was.push({ showId: show, ...who });
+        // A review nobody signed: the page has no critic, its file says "Unknown" (The Heart, 2026-10-10).
+        const page = show === 'no-byline' ? { outletId: `paper${n}`, criticName: null } : who;
+        was.push({ showId: show, ...page });
         const rec = says(n);
-        if (rec) fs.writeFileSync(path.join(root, show, `${n}.json`), JSON.stringify({ ...who, ...rec }));
+        if (rec) fs.writeFileSync(path.join(root, show, `${n}.json`), JSON.stringify({ ...page, ...(page.criticName === null ? { criticName: 'Unknown' } : {}), ...rec }));
       }
     }
     const shows = cases.map(([id]) => ({ id, title: id }));
@@ -197,10 +200,10 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
     assert.deepEqual(named(loadPlannedRemovals(AT, path.join(root, 'none'), root)), cases.filter((c) => c[3]).map((c) => c[0]).sort());
     assert.deepEqual(named(loadPlannedRemovals(AT, path.join(root, 'none'))), cases.map((c) => c[0]).sort());
     // A second copy nobody hid means the review should still be on the page.
-    fs.writeFileSync(path.join(root, 'the-heart-off-broadway-2026', 'copy.json'), JSON.stringify({ url: url('the-heart-off-broadway-20260') }));
-    fs.writeFileSync(path.join(root, 'the-heart-off-broadway-2026', 'copy2.json'), JSON.stringify({ url: url('the-heart-off-broadway-20261') }));
-    assert.ok(named(loadPlannedRemovals(AT, path.join(root, 'none'), root)).includes('the-heart-off-broadway-2026') === false);
-    assert.equal(loadPlannedRemovals(AT, path.join(root, 'none'), root).onFile('the-heart-off-broadway-2026', require('./review-key.js').reviewKey(url('the-heart-off-broadway-20260'))), false);
+    fs.writeFileSync(path.join(root, 'voted-off', 'copy.json'), JSON.stringify({ url: url('voted-off0') }));
+    fs.writeFileSync(path.join(root, 'voted-off', 'copy2.json'), JSON.stringify({ url: url('voted-off1') }));
+    assert.ok(named(loadPlannedRemovals(AT, path.join(root, 'none'), root)).includes('voted-off') === false);
+    assert.equal(loadPlannedRemovals(AT, path.join(root, 'none'), root).onFile('voted-off', require('./review-key.js').reviewKey(url('voted-off0'))), false);
     // Decisions that go wrong in bulk still fire: the floor on the total excuses nothing.
     const { total } = reviewLosses(shows, [], { ...base, totalReviews: was.length }, loadPlannedRemovals(AT, path.join(root, 'none'), root));
     assert.deepEqual(total, { was: was.length, now: 0 });
