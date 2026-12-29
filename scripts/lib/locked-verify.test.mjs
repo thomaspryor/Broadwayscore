@@ -146,3 +146,12 @@ test('weakened test inside a locked VERIFY is flagged; one outside it is not', (
   assert.equal(typeof lockedVerifyWeakeningWarning, 'function');
   assert.equal(typeof analyzeDiff, 'function');
 });
+
+test('BRO-9018: adding --live to the health-row check is not drift; reverse, other row or other script still is', () => {
+  const base = 'node scripts/check-health-row-absent.js --row-b64 QUJD';
+  const run = (from, to) => lv.lockedVerifyCloseCheck({ description: `VERIFY: ${from}\n`, existingComments: [lv.buildLockComment(from), `VERIFY (correction): ${to}`], nowMs: AFTER });
+  assert.equal(run(base, `${base} --live`), null);
+  assert.equal(run(`${base} --live`, base).status, 'changed');
+  assert.equal(run(base, 'node scripts/check-health-row-absent.js --row-b64 WFla --live').status, 'changed');
+  assert.equal(lv.sameCheck(CMD, `${CMD} --live`), false);
+});

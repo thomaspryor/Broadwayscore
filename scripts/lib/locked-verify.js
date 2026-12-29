@@ -20,6 +20,11 @@ function buildLockComment(cmd) {
   return `LOCKED-VERIFY: \`${norm(cmd)}\`\nThis card's pass/fail check was locked at filing. To change it later, add a line "VERIFY-CHANGE: <why, 15+ chars>" first (BRO-9010).`;
 }
 
+// BRO-9018: the one edit that is not drift. Adding --live to the health-row check re-runs it live instead
+// of reading a snapshot, so it asks more of the close. One direction only, that script only.
+const LIVE_UPGRADE_RE = /^node scripts\/check-health-row-absent\.js --row-b64 [A-Za-z0-9_-]{1,200}$/;
+const sameCheck = (locked, current) => current === locked || (LIVE_UPGRADE_RE.test(locked) && current === `${locked} --live`);
+
 /** Lock commands in the texts, oldest first. */
 function parseLocks(texts) {
   const out = [];
@@ -53,7 +58,7 @@ function evaluateLock({ description = '', commentText = '', existingComments = [
   const afterLock = [...existing.slice(lockIdx + 1), commentText];
   const ev = (evaluate || require('./verify-gate.js').evaluateVerifiability)(description, comments);
   const current = ev.cmd ? norm(ev.cmd) : null;
-  if (current === locked) return { status: 'unchanged', locked, current };
+  if (sameCheck(locked, current)) return { status: 'unchanged', locked, current };
   if (findVerifyChange(afterLock)) return { status: 'exempt', locked, current };
   return { status: current ? 'changed' : 'removed', locked, current };
 }
@@ -85,4 +90,4 @@ function weakenedUnderLock(findings, lockedCmds) {
   return (findings || []).filter((f) => f && f.file && toks.some((t) => t === f.file || t === `./${f.file}`));
 }
 
-module.exports = { LOCK_BLOCKING_FROM, REASON_MIN_CHARS, norm, buildLockComment, parseLocks, findVerifyChange, evaluateLock, lockedVerifyCloseCheck, weakenedUnderLock };
+module.exports = { sameCheck, LOCK_BLOCKING_FROM, REASON_MIN_CHARS, norm, buildLockComment, parseLocks, findVerifyChange, evaluateLock, lockedVerifyCloseCheck, weakenedUnderLock };
