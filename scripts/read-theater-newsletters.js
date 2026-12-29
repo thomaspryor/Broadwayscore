@@ -229,8 +229,8 @@ async function processPosts(source, posts, { extract, shows, commercial, items, 
     issue.citeUrl = citeUrl;
     if (p.error) { issue.reason = p.error; bump(p.error); continue; }
     if (!p.text || p.text.length < src.MIN_ARTICLE_CHARS) { issue.reason = 'body-too-short'; bump(issue.reason); continue; }
-    // Chromolume's date is read off its URL, too weak to hide an alert by (CLAUDE.md §3).
-    const d = await processDocument({ label: source.label, subject: issue.subject, date: p.date, text: p.text, citeUrl, kind: 'issue', asOf: source.key === 'chromolume' ? null : p.date || null }, { extract, shows, commercial, items, bump });
+    // Chromolume's p.date is read off its URL, too weak to hide an alert by (CLAUDE.md §3): use the page's.
+    const d = await processDocument({ label: source.label, subject: issue.subject, date: p.date, text: p.text, citeUrl, kind: 'issue', asOf: source.key === 'chromolume' ? p.published || null : p.date || null }, { extract, shows, commercial, items, bump });
     Object.assign(issue, { facts: d.facts, accepted: d.accepted, status: d.status, reason: d.reason });
   }
   return issues;
@@ -309,7 +309,7 @@ async function readWebSource(source, { fetchImpl, args, state, readEmail }) {
   for (const p of toRead) {
     if (source.key === 'chromolume') {
       const page = await src.fetchPublicText(p.url, { fetchImpl, isAllowed: allowSourceUrl(source) });
-      posts.push(page.ok ? { ...p, title: p.url.split('/').pop(), text: src.articleText(page.body) } : { ...p, title: p.url.split('/').pop(), error: `post-${page.reason}` });
+      posts.push(page.ok ? { ...p, title: p.url.split('/').pop(), text: src.articleText(page.body), published: nf.publishedDate(page.body) } : { ...p, title: p.url.split('/').pop(), error: `post-${page.reason}` });
     } else if (viaEmail) {
       posts.push(p);
     } else if (viaApi) {

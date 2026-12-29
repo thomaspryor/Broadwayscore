@@ -147,7 +147,7 @@ Rules:
 - Include only show-level facts about a specific production, with field one of: ${FACT_FIELDS.join(', ')}.
   capitalization: total capitalization in whole US dollars (number). weeklyCost: weekly running cost / nut in whole US dollars (number).
   recouped: value is the string "recouped", only if the issue says in so many words that the production recouped its investment. profit: profit or loss in whole US dollars (number, negative for a loss).
-  investorReturn: a short statement of what investors got back. closing: a short statement only if the show is closing for financial reasons.
+  investorReturn: a short statement of what investors got back. closing: only if the show is closing for financial reasons; start with the final performance date as YYYY-MM-DD when the issue states it, then a short reason, and include no other date (not the announcement date).
 - broadway is true only for productions on Broadway. Set it false for Off-Broadway, West End, touring or international productions.
 - explicit is true only when the issue states the fact in so many words, not when you infer it from grosses or attendance.
 - Grosses, attendance, ticket prices and index scores are NOT business facts for this purpose. Skip them.

@@ -540,6 +540,10 @@ test('the publish date reaches the diff and the items from both readers', async 
   const cox = nf.WEB_SOURCES.find((x) => x.key === 'abroadway');
   assert.equal((await post(cox, 'https://gordoncox.substack.com/p/x', '2026-12-15')).length, 0);
   assert.equal((await post(CHROMO, 'https://chromolume.io/blog/composite-december-13-2026', '2026-12-13')).length, 1, 'a URL date hides nothing');
+  const items = [];
+  await processPosts(CHROMO, [{ url: 'https://chromolume.io/blog/composite-december-13-2026', date: '2026-12-13', published: '2026-12-13', text: LONG }], { extract: extractor(facts), shows, commercial: COMMERCIAL, items, bump: () => {} });
+  assert.equal(items.length, 0, 'the page own publish date counts');
+  assert.match(nf.buildExtractionPrompt({ senderLabel: 's', subject: 's', date: 'd', text: 't' }), /closing:[^\n]*YYYY-MM-DD[^\n]*no other date/);
   assert.equal(nf.publishedDate('{"datePublished": "2025-01-01"} {"datePublished":"2026-12-28"}'), '2026-12-28');
 });
 
