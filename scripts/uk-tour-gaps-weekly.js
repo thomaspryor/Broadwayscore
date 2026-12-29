@@ -100,7 +100,7 @@ function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays
   if (fresh < MIN_FRESH) problems.push(`only ${fresh} listings were refreshed in this run, at least ${MIN_FRESH} are needed`);
   // A decision covers the tour it was made about, not a later one of the same title.
   const decided = (t) => { const d = dispositions[t.key]; return !!d && (!d.decidedAt || t.first <= d.decidedAt); };
-  const all = problems.length ? [] : missingTours(rows, shows).filter((t) => t.last >= since && !decided(t));
+  const all = problems.length ? [] : missingTours(rows, shows, { reviews: reviews || [] }).filter((t) => t.last >= since && !decided(t));
   return { ok: problems.length === 0, problems, week: isoWeek(now), tours: all.slice(0, maxNew), capped: all.slice(maxNew).map((t) => t.title),
     // Its own health: an unreadable reviews.json must not hide a missing tour.
     reviewsUnread: !!reviews && !reviews.length,
@@ -121,6 +121,7 @@ function cardNotes(plan) {
   plan.tours.forEach((t, i) => {
     lines.push(`${i + 1}. ${t.title} (key: ${t.key}; ${t.outlets.length} outlets; ${t.first} to ${t.last}; seen at ${t.houses.slice(0, 5).join('; ')})`);
     if (t.stops.length) lines.push(`   same title already listed: ${t.stops.join(', ')}. If it is a stop on this tour, keep both pages, and move the reviews of other stops off it instead of sending them through ingest-urls.yml`);
+    if (t.short) lines.push(`   only ${t.outlets.length} of the outlets we list reviewed it on the road, and a score needs three. Before leaving it out, search the web for more reviews of the tour stops: regional sites and blogs count (Heathers had six more)`);
     const seen = new Set();
     for (const r of t.reviews) if (!seen.has(r.o)) { seen.add(r.o); lines.push(`   ${r.d} ${r.u}`); }
   });

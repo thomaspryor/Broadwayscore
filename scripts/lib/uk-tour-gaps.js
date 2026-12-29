@@ -8,8 +8,10 @@
  *
  * Signal: The Reviews Hub writes every headline as "Title – House, Town". One
  * title at three or more houses outside London, close in time, is a tour (two is
- * often two separate productions of a well-known title). Other outlets then join by title and date. A tour is worth a page once
- * three outlets have reviewed it (the regional score floor).
+ * often two separate productions of a well-known title). Other outlets then join by title and date. A page needs three
+ * outlets (the regional score floor), but the listings we read hold about 16 and most tour reviews are in regional papers
+ * and blogs. So a tour with fewer is listed as "short": search the web before leaving it out. Leaving them out silently
+ * dropped about 25 tours on 2026-12-27, Kinky Boots, Wicked and Back to the Future among them (BRO-10174).
  *
  * Pure functions, no network. Input rows: { o: outletId, d: YYYY-MM-DD, h: headline, u: url }.
  */
@@ -24,11 +26,11 @@ const BEFORE_DAYS = 45;
 const AFTER_DAYS = 90;
 
 // Not a play or a musical, or not a live tour. Concerts, dance, opera and stand-up have no page here.
-const NOT_THEATRE = /\b(ballet|opera north|opera\b(?! house)|orchestra|symphony|philharmonic|concert|tribute|in conversation|an evening with|live on stage|cirque|circus|motionhouse|dance|comedy (?:club|store)|stand ?up|pantomime|panto|jongleurs|candlelight|rambert|matthew bournes?|strictly|riverdance|film|festival of|swan lake|nutcracker|edward scissorhands|la boheme|la traviata|tosca|carmen|magic flute|don giovanni|cosi fan tutte|marriage of figaro|rigoletto|peter grimes|madama butterfly|a christmas carol|trockadero)\b/;
+const NOT_THEATRE = /\b(ballets?|brighton fringe|vampires rock|opera north|opera\b(?! house)|orchestra|symphony|philharmonic|concert|tribute|in conversation|an evening with|live on stage|cirque|circus|motionhouse|dance|comedy (?:club|store)|stand ?up|pantomime|panto|jongleurs|candlelight|rambert|matthew bournes?|strictly|riverdance|film|festival of|swan lake|nutcracker|edward scissorhands|la boheme|la traviata|tosca|carmen|magic flute|don giovanni|cosi fan tutte|marriage of figaro|rigoletto|peter grimes|madama butterfly|a christmas carol|trockadero)\b/;
 // Several companies stage these at once, so two houses in a season are usually two productions, not one on the road.
 const SHAKESPEARE = /^(hamlet|macbeth|othello|king lear|romeo and juliet|a? ?midsummer nights dream|tempest|twelfth night|as you like it|much ado about nothing|merchant of venice|winters tale|julius caesar|antony and cleopatra|coriolanus|cymbeline|pericles|measure for measure|alls well that ends well|comedy of errors|taming of the shrew|merry wives of windsor|loves labours lost|richard (?:ii|iii|2|3)|henry (?:iv|v|vi|viii)\b.*|titus andronicus|troilus and cressida|timon of athens)$/;
 const NOT_A_HOUSE = /\b(cinema|film festival|fringe|online|digital|edinburgh festival|assembly|pleasance|underbelly|gilded balloon|summerhall|bfi|channel|bbc|netflix|zoom|streaming)\b/;
-const PANTO = /^(aladdin|cinderella|snow white|sleeping beauty|jack and the beanstalk|dick whittington|peter pan|mother goose|beauty and the beast|robin hood|goldilocks|puss in boots)$/;
+const PANTO = /^(aladdin|cinderella|snow white|sleeping beauty|jack and the beanstalk|dick whittington|peter pan|mother goose|beauty and the beast|robin hood|goldilocks|puss in boots|rapunzel)$/;
 // A run of the same title that is not this tour: a West End house or the National.
 const LONDON_TOWN = /\blondon\b/;
 const LONDON_TOURING_HOUSE = /\b(new wimbledon|richmond theatre|churchill theatre|orchard|ashcroft|fairfield|sadlers wells|peacock theatre|troubadour|alexandra palace|rose theatre)\b/;
@@ -135,13 +137,57 @@ function catalogueMatch(tour, shows) {
   return out;
 }
 
-/** Tours with no uk-tour row, biggest first. */
-function missingTours(rows, shows, opts = {}) {
-  return findTours(rows, opts).map((t) => ({ ...t, ...catalogueMatch(t, shows) })).filter((t) => !t.tourRow && !t.origin);
-}
-
 const tidyHouse = (v) => norm(v).replace(/^the /, '');
 const urlKey = (u) => String(u || '').replace(/^https?:\/\/(?:www\.)?/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+
+// "Lyceum Theatre, Sheffield" -> sheffield; "Darlington Hippodrome" stands whole.
+const roadWords = (tour) => tour.houses.filter((h) => !isLondonOnly(h)).map((h) => tidyHouse(h.split(',').pop()));
+const holds = (text, words) => !!words && ` ${text} `.includes(` ${words} `);
+
+/**
+ * Whether a review was seen at this listed run of the same title. The words of the review decide first (its theatre or
+ * a town on the road), because reviews are filed on the wrong page (18 were on 2026-12-27) and a London review we have
+ * not filed yet is in no page's list. Only then does the page that holds it count.
+ */
+function seenAtRun(r, s, tour, heldBy) {
+  const opened = Date.parse(s.previewsStartDate || s.openingDate || '');
+  const closed = Date.parse(s.closingDate || '') || (s.status === 'closed' ? opened + 400 * DAY : Infinity);
+  if (!(time(r.d) >= opened - 45 * DAY && time(r.d) <= closed + 30 * DAY)) return false;
+  const [name = '', town = 'london'] = String(s.venue || '').replace(/\(.*?\)/g, '').split(',').map(norm);
+  if (r.house) {
+    const at = tidyHouse(r.house);
+    return at === tidyHouse(name) || (holds(at, tidyHouse(name)) && holds(at, town)) || (town === 'london' && LONDON_TOWN.test(at));
+  }
+  const text = norm(`${String(r.h || '').replace(/[-–—]/g, ' ')} ${String(r.u || '').replace(/^https?:\/\/[^/]+/, '').replace(/[-_/]/g, ' ')}`);
+  if (roadWords(tour).some((t) => t !== town && holds(text, t))) return false;
+  const short = tidyHouse(name).replace(/ theatre$/, '');
+  return (short.length >= 5 && holds(text, short)) || heldBy.get(urlKey(r.u)) === s.id;
+}
+
+/**
+ * The tour's reviews minus those of a run of the same title we already list. Six of Heathers' eight outlets (2026-W53)
+ * had reviewed the London run, as had most of High Society's and Choir of Man's, so the count and the links on the card
+ * were the wrong production's.
+ */
+function reviewsOfItsOwn(tour, shows, heldBy) {
+  const runs = shows.filter((s) => UK.has(s.category) && !(s.tags || []).includes('uk-tour') && !US_STATE.test(s.venue || '') && bare(clean(s.title)) === tour.key);
+  return tour.reviews.filter((r) => !runs.some((s) => seenAtRun(r, s, tour, heldBy)));
+}
+
+/** Tours with no uk-tour row, biggest first, at any outlet count (see `short`). `reviews` (our counted reviews) keeps a listed run's reviews out of the count. */
+function missingTours(rows, shows, { reviews = [] } = {}) {
+  const heldBy = new Map(reviews.filter((r) => r.url).map((r) => [urlKey(r.url), r.showId]));
+  const out = [];
+  for (const t of findTours(rows, { minOutlets: 1 })) {
+    const match = catalogueMatch(t, shows);
+    if (match.tourRow || match.origin) continue;
+    const own = reviewsOfItsOwn(t, shows, heldBy);
+    if (!own.length) continue;
+    const outlets = [...new Set(own.map((r) => r.o))];
+    out.push({ ...t, ...match, reviews: own, houses: [...new Set(own.filter((r) => r.house).map((r) => r.house))], outlets, short: outlets.length < MIN_OUTLETS, first: own[0].d, last: own[own.length - 1].d });
+  }
+  return out.sort((a, b) => b.outlets.length - a.outlets.length || b.houses.length - a.houses.length);
+}
 
 /**
  * Counted reviews of a tour stop that sit on the London page of the same title (18 did on 2026-12-27: Sheffield and
