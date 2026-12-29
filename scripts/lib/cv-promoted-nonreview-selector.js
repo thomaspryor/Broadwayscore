@@ -57,9 +57,12 @@ function isHumanProtected(d) {
 // with no reason at all: one model's opinion, or nobody's. Its own re-check mode was never
 // scheduled, so a wrong label hid the review for good. A written reason, a publisher tag
 // or a manual method is someone's judgement and stays out.
+// So does an owner-approved fix (some old stamps carry no value, so approvalHolds misses
+// them) and a nonReviewFlag row, which stays hidden after a clear of isNonReview alone.
 function isUnexplainedNonReview(d) {
-  if (d.isNonReviewReason || d.nonReviewReason) return false;
-  if (/manual/i.test(`${d.nonReviewClassifiedBy || ''} ${d.nonReviewMethod || ''}`)) return false;
+  if (d.isNonReviewReason || d.nonReviewReason || d.rejectionDetail || d.nonReviewFlag === true) return false;
+  if (/manual/i.test([d.nonReviewClassifiedBy, d.nonReviewMethod, d.rejectedBy].join(' '))) return false;
+  if ([].concat(d.approvedFixes || []).some((f) => f && f.field === 'isNonReview')) return false;
   return !require('./guardian-publication').isPublisherTaggedNonReview(d);
 }
 

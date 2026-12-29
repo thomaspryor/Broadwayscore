@@ -74,7 +74,13 @@ test('a "not a review" label with no written reason is re-checked, a human or ex
   assert.equal(isCvPromotedNonReviewCandidate({ ...bare, isNonReviewReason: 'manual: ticket page' }), false);
   assert.equal(isCvPromotedNonReviewCandidate({ ...bare, nonReviewMethod: 'manual-verified' }), false);
   assert.equal(isCvPromotedNonReviewCandidate({ ...bare, nonReviewClassifiedBy: 'manual-audit-2026-12-13' }), false);
-  assert.equal(isCvPromotedNonReviewCandidate({ ...bare, _locked: true }), false);
+  for (const held of [
+    { _locked: true },
+    { approvedFixes: [{ field: 'isNonReview' }] },
+    { nonReviewFlag: true },
+    { rejectionDetail: 'booking page' },
+    { rejectedBy: 'manual-contamination-triage' },
+  ]) assert.equal(isCvPromotedNonReviewCandidate({ ...bare, ...held }), false, JSON.stringify(held));
 });
 
 test('a page whose address says round-up is never cleared as a review, a plain review is', () => {
