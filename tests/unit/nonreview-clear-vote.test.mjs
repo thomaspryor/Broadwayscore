@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { createClearVoter, judgeClearVotes } = require('../../scripts/lib/nonreview-clear-vote.js');
+const { applyClearVote, createClearVoter, judgeClearVotes } = require('../../scripts/lib/nonreview-clear-vote.js');
 
 const show = { id: 'miss-julie-off-broadway-2026', title: 'Miss Julie', openingDate: '2026-12-10' };
 const record = { fullText: 'NextGen, a growing ensemble, has taken root.', url: 'https://theaterlife.com/interview-with-the-director/' };
@@ -29,6 +29,17 @@ test('a split gets one more round, and must end unanimous', async () => {
   assert.equal(await run(says('review', 'review'), says('not_review', 'not_review')), 'refused');
 });
 
+test('a "no" that drops out of the second round never turns into a yes', async () => {
+  assert.equal(await run(says('review', 'review'), says('review', 'review'), says('not_review')), 'unanswered');
+});
+
+test('only a confirmed vote clears; a refusal is recorded, an outage leaves the row alone', () => {
+  const at = (outcome) => { const safety = { safe: true, refusals: [] }; return [applyClearVote({ outcome, detail: 'x' }, safety), safety.safe, safety.refusals.map((r) => r.code)]; };
+  assert.deepEqual(at('confirmed'), ['clear', true, []]);
+  assert.deepEqual(at('refused'), ['keep', false, ['second-opinion']]);
+  assert.deepEqual(at('unanswered'), ['leave-queued', true, []]);
+});
+
 test('fewer than two answers is an outage, never a verdict', async () => {
   assert.equal(await run(says('review'), down), 'unanswered');
   assert.equal(await run(says('not_review'), down), 'unanswered');
@@ -41,6 +52,7 @@ test('both sweeps ask before clearing the label, and both workflows hold the vot
     const src = fs.readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8');
     const ask = src.indexOf('await confirmClear(');
     assert.ok(ask > 0 && ask < src.indexOf('data.isNonReview = false'), f);
+    assert.match(src.slice(ask), /applyClearVote\(vote, safety\)[\s\S]{0,400}?clean = step === 'clear';/, f);
   }
   for (const f of ['reverify-cv-promoted-weekly.yml', 'reverify-cv-promoted-nonreview.yml']) {
     const src = fs.readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8');

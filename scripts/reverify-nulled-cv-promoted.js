@@ -47,7 +47,7 @@ const { safeWriteReview } = require('./lib/review-write-guard');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
-const { createClearVoter } = require('./lib/nonreview-clear-vote');
+const { applyClearVote, createClearVoter } = require('./lib/nonreview-clear-vote');
 
 const USAGE = `reverify-nulled-cv-promoted.js — re-verify reviews excluded by a CV-promoted
 flag (wrongShow / wrongProduction / isNonReview) whose fullText was nulled entirely
@@ -207,18 +207,16 @@ async function main() {
       let clean = result.isValid && !result.wrongArticle && !result.wrongProduction
         && !result.isFilmTv && safety.safe;
       // BRO-10200: one model's "review" is not enough to take a "not a review" label off.
-      if (clean && data.isNonReview === true) {
-        const vote = await confirmClear(show, { ...data, fullText: data.wrongFullText }, showsData.shows);
+      if (clean && data.isNonReview === true && (result.articleTypeConfidence || result.confidence) === 'high') {
+        const vote = await confirmClear(show || { title: showTitle }, { ...data, fullText: data.wrongFullText }, showsData.shows);
         console.log(`  Second opinion: ${vote.outcome} (${vote.detail})`);
-        if (vote.outcome === 'unanswered') {
+        const step = applyClearVote(vote, safety);
+        if (step === 'leave-queued') {
           console.log('  Not written: too few models answered the second opinion; stays queued');
           stats.unanswered++;
           continue;
         }
-        if (vote.outcome === 'refused') {
-          clean = false;
-          safety.refusals.push({ code: 'second-opinion', detail: `another model does not call this page a review (${vote.detail})` });
-        }
+        clean = step === 'clear';
       }
       for (const r of safety.refusals) console.log(`  [REFUSED:${r.code}] ${r.detail}`);
       const articleConfidence = result.articleTypeConfidence || result.confidence;

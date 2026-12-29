@@ -43,9 +43,23 @@ function createClearVoter({ maxUsd = MAX_USD, voters = null } = {}) {
     const outcome = judgeClearVotes(first);
     if (outcome !== 'split') return { outcome, detail: tell(first) };
     const second = await castVote(pool, buildSecondRoundPrompt(prompt, first), parseVerdict);
-    const settled = judgeClearVotes(second);
+    // Every model that answered round one must answer again (as held-out-settlement.js does),
+    // or a "not a review" that dropped out would turn into a yes.
+    const settled = first.some((v, i) => v.verdict && !second[i].verdict) ? 'unanswered' : judgeClearVotes(second);
     return { outcome: settled === 'split' ? 'refused' : settled, detail: `${tell(first)}; second round ${tell(second)}` };
   };
 }
 
-module.exports = { judgeClearVotes, createClearVoter };
+/**
+ * What a vote does to one row. A refusal lands on `safety`, so the sweep logs and stamps it.
+ * @returns {'clear'|'keep'|'leave-queued'}
+ */
+function applyClearVote(vote, safety) {
+  if (vote.outcome === 'confirmed') return 'clear';
+  if (vote.outcome !== 'refused') return 'leave-queued';
+  safety.safe = false;
+  safety.refusals.push({ code: 'second-opinion', detail: `another model does not call this page a review (${vote.detail})` });
+  return 'keep';
+}
+
+module.exports = { applyClearVote, judgeClearVotes, createClearVoter };
