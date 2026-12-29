@@ -64,9 +64,14 @@ test('the off-broadway retry stays off where another production could slip in', 
   assert.equal(shouldRetryUndated({ ...b, hasSameTitleShow: true }), false);
   assert.equal(shouldRetryUndated({ ...b, startDate: '2027-03-01', closingDate: null }), false);
   assert.equal(shouldRetryUndated({ ...b, startDate: null }), false);
+  assert.equal(shouldRetryUndated({ ...b, hasPriorRuns: true }), false);
+  assert.equal(shouldRetryUndated({ ...b, env: { SERP_UNDATED_RETRY_DISABLED: '1' } }), false);
 });
 
 test('url discovery uses the retry rule', () => {
   const src = require('node:fs').readFileSync(require.resolve('../../scripts/lib/url-discovery'), 'utf8');
-  assert.match(src, /if \(shouldRetryUndated\(\{/);
+  const call = src.slice(src.indexOf('if (shouldRetryUndated({')).split('})) {')[0];
+  for (const arg of ['callerDateRange: !!options.dateRange', 'hasSameTitleShow: hasSameTitleShow(review.showId)', 'hasPriorRuns:', 'startDate:']) {
+    assert.ok(call.includes(arg), arg);
+  }
 });

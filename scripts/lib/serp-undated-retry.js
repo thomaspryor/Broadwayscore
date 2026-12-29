@@ -14,15 +14,17 @@
 // Without the window the guards against another production are weak, so the
 // off-Broadway retry also needs: the run has started (no review of it exists
 // before that), no other show shares the title, and the caller did not set its
-// own date window (the opening-night poller's 14 days).
+// own date window (the opening-night poller's 14 days), and the show declares no
+// earlier run. SERP_UNDATED_RETRY_DISABLED=1 turns the off-Broadway retry off.
 const DATE_FILTER_BLIND_OUTLETS = Object.freeze(['exeunt-magazine', 'stageandcinema', 'off-off-online']);
 const THREE_YEARS_MS = 3 * 365 * 24 * 3600 * 1000;
 
-function shouldRetryUndated({ outletId, category, closingDate, startDate, hasDateRange, callerDateRange = false, hasSameTitleShow = false, now = Date.now() }) {
+function shouldRetryUndated({ outletId, category, closingDate, startDate, hasDateRange, callerDateRange = false, hasSameTitleShow = false, hasPriorRuns = false, env = process.env, now = Date.now() }) {
   if (!hasDateRange) return false;
   // Shows closed over 3 years ago: every outlet (date filter unreliable for old articles).
   if (closingDate && now - new Date(closingDate).getTime() > THREE_YEARS_MS) return true;
-  if (callerDateRange || hasSameTitleShow) return false;
+  if (env.SERP_UNDATED_RETRY_DISABLED === '1') return false;
+  if (callerDateRange || hasSameTitleShow || hasPriorRuns) return false;
   if (!startDate || !(new Date(startDate).getTime() <= now)) return false;
   return category === 'off-broadway' && DATE_FILTER_BLIND_OUTLETS.includes(String(outletId || '').toLowerCase());
 }

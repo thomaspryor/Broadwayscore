@@ -3341,7 +3341,7 @@ function isStaleGenericHomepageWrongShow(data, show, { urlFiledUnderOtherShow = 
   if (!deepPath && !articleId) return false;
   const text = typeof data.fullText === 'string' ? data.fullText : '';
   if (text.length >= 500) return findShowKeywordInText(text, buildShowKeywordSet(show)) != null;
-  const excerpt = require('./excerpt-fields').getExcerpts(data)
+  const excerpt = require('./excerpt-fields').getAggregatorExcerpts(data)
     .find((x) => typeof x === 'string' && x.trim().length >= 80);
   return Boolean(excerpt);
 }
@@ -7361,7 +7361,11 @@ function hasAggregatorExcerpt(data) {
 // field and a short one (a photo caption sitting in one field) shouldn't hide
 // a substantial one in another.
 function bestAggregatorExcerptText(data) {
-  const texts = require('./excerpt-fields').getExcerpts(data).filter(t => typeof t === 'string' && t.trim().length > 0);
+  // Deliberately not every excerpt field: this overrides a not_a_review
+  // rejection, and West End round-up prose has passed for a critic's own words.
+  const fields = [data.bwwExcerpt, data.dtliExcerpt, data.showScoreExcerpt,
+    data.nycTheatreExcerpt, data.stagedoorExcerpt, data.lboRoundupExcerpt];
+  const texts = fields.filter(t => typeof t === 'string' && t.trim().length > 0);
   if (!texts.length) return null;
   return texts.reduce((a, b) => (b.length > a.length ? b : a));
 }
