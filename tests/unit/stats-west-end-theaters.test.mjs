@@ -154,10 +154,12 @@ test('the tracker opens on the city with more visits, Broadway on a tie', () => 
   assert.equal(open('nyPalace', 'olivier', 'dorfman'), 'westEnd');
 });
 
-test('the Theaters tile names only the cities you have been to', () => {
-  const split = (b, w) => theaterSplit({ distinctBroadwayHouses: b, distinctWestEndHouses: w }).replace(/\u00a0/g, ' ');
-  assert.equal(split(18, 0), '18 Broadway');
-  assert.equal(split(0, 0), '');
-  assert.equal(split(0, 6), '6 West End');
-  assert.equal(split(18, 6), '18 Broadway, 6 West End');
+test('the Theaters tile splits its number into parts that add up', () => {
+  const split = (total, b, w) => theaterSplit({ distinctTheaters: total, distinctBroadwayHouses: b, distinctWestEndHouses: w }).replace(/\u00a0/g, ' ');
+  assert.equal(split(18, 18, 0), '18 Broadway');
+  assert.equal(split(20, 18, 0), '18 Broadway, 2 other');
+  assert.equal(split(6, 0, 6), '6 West End');
+  assert.equal(split(3, 0, 0), '');
+  assert.equal(split(24, 18, 6), '18 Broadway, 6 West End');
+  assert.equal(split(51, 35, 9), '35 Broadway, 9 West End, 7 other');
 });

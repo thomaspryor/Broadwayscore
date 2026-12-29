@@ -128,9 +128,20 @@ export function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
-/** "18 Broadway, 6 West End"; a market with none is left out, '' when both are. Breaks only after the comma on a narrow tile. */
-export function theaterSplit(d: { distinctBroadwayHouses: number; distinctWestEndHouses: number }): string {
-  if (d.distinctWestEndHouses === 0) return d.distinctBroadwayHouses ? `${d.distinctBroadwayHouses} Broadway` : '';
-  const westEnd = `${d.distinctWestEndHouses}\u00a0West\u00a0End`;
-  return d.distinctBroadwayHouses === 0 ? westEnd : `${d.distinctBroadwayHouses}\u00a0Broadway, ${westEnd}`;
+/**
+ * "18 Broadway, 6 West End, 7 other": the parts always add up to the total
+ * above them. A part with none is left out; '' when there is nothing to split.
+ * Breaks only after a comma on a narrow tile.
+ */
+export function theaterSplit(d: { distinctTheaters: number; distinctBroadwayHouses: number; distinctWestEndHouses: number }): string {
+  const { distinctBroadwayHouses: broadway, distinctWestEndHouses: westEnd } = d;
+  if (!broadway && !westEnd) return '';
+  const other = d.distinctTheaters - broadway - westEnd;
+  return [
+    broadway > 0 && `${broadway}\u00a0Broadway`,
+    westEnd > 0 && `${westEnd}\u00a0West\u00a0End`,
+    other > 0 && `${other}\u00a0other`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
