@@ -45,16 +45,39 @@ test('is broken', () => { assert.equal(1, 2); });\n`;
 const PASSES = `import { test } from 'node:test';
 test('fine', () => {});\n`;
 
-test('a changed test that passes only with a session key is flagged needs-secret (the land/bro-10173 miss)', () => {
+/** execFileSync, recording each call's files and whether the session key reached it. */
+function spyExec(calls) {
+  const real = require('node:child_process').execFileSync;
+  return (cmd, args, opts) => {
+    calls.push({ files: args.filter((x) => /\.test\.mjs$/.test(x)), keyed: opts.env[SECRET] !== undefined });
+    return real(cmd, args, opts);
+  };
+}
+
+test('a changed never-CI test that needs a session key is flagged, and never handed the key (the land/bro-10173 miss)', () => {
   const f = fixture({ 'tests/live/needs-key.test.mjs': NEEDS_KEY, 'tests/unit/fine.test.mjs': PASSES });
+  const calls = [];
   try {
-    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, env: sessionEnv({ [SECRET]: 'yes' }) });
-    assert.deepEqual(r.warnings.map((w) => [w.file, w.kind]), [['tests/live/needs-key.test.mjs', 'needs-secret']]);
+    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec: spyExec(calls), env: sessionEnv({ [SECRET]: 'yes' }) });
+    assert.deepEqual(r.warnings.map((w) => [w.file, w.kind]), [['tests/live/needs-key.test.mjs', 'ungated']]);
     assert.match(r.warnings[0].detail, /reads the board/, 'the failing test is named');
-    assert.deepEqual(r.notJudged, []);
+    assert.deepEqual([r.notes, r.notJudged], [[], []]);
+    assert.equal(calls.some((c) => c.keyed), false, 'a test in no gate is never run with this session\'s keys');
     const lines = L.colocatedAdvisoryLines(r);
     assert.equal(lines.length, 1);
-    assert.match(lines[0], /WARNING, the Land job would likely refuse this branch: tests\/live\/needs-key\.test\.mjs passes here only because this session has keys/);
+    assert.match(lines[0], /WARNING, the Land job would likely refuse this branch: tests\/live\/needs-key\.test\.mjs fails with secrets stripped, belongs to no CI gate/);
+  } finally { f.done(); }
+});
+
+test('a gated test that passes only with a session key is flagged needs-secret', () => {
+  const name = 'tests/unit/needs-key.test.mjs';
+  const f = fixture({ [name]: NEEDS_KEY }, { gated: [name] });
+  const calls = [];
+  try {
+    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec: spyExec(calls), env: sessionEnv({ [SECRET]: 'yes' }) });
+    assert.deepEqual(r.warnings.map((w) => [w.file, w.kind]), [[name, 'needs-secret']]);
+    assert.deepEqual(calls.map((c) => c.keyed), [false, true], 'stripped first; the keyed re-run only because the gauntlet already runs gated tests that way');
+    assert.match(L.colocatedAdvisoryLines(r)[0], /passes here only because this session has keys the Land job strips/);
   } finally { f.done(); }
 });
 
@@ -62,23 +85,38 @@ test('the same test written to skip without its key is quiet', () => {
   const f = fixture({ 'tests/live/skips.test.mjs': SKIPS_WITHOUT_KEY });
   try {
     const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, env: sessionEnv({ [SECRET]: 'yes' }) });
-    assert.deepEqual(r.warnings, []);
+    assert.deepEqual([r.warnings, r.notes, r.notJudged], [[], [], []]);
     assert.deepEqual(L.colocatedAdvisoryLines(r), ['land-local-check: the 1 changed test file(s) hold up the way the Land job runs them (no secrets)']);
   } finally { f.done(); }
 });
 
-test('a test that fails either way is flagged only when no CI gate holds it', () => {
+test('a gated test that fails either way gets a note, and nothing claims the tests hold up', () => {
   const name = 'tests/unit/broken.test.mjs';
+  const gated = fixture({ [name]: ALWAYS_FAILS, 'tests/unit/fine.test.mjs': PASSES }, { gated: [name, 'tests/unit/fine.test.mjs'] });
   const ungated = fixture({ [name]: ALWAYS_FAILS });
-  const gated = fixture({ [name]: ALWAYS_FAILS }, { gated: [name] });
   try {
-    const u = L.landColocatedAdvisory({ root: ungated.root, base: 'B', head: 'H', FT: ungated.FT, env: sessionEnv() });
-    assert.deepEqual(u.warnings.map((w) => [w.file, w.kind]), [[name, 'ungated']]);
-    assert.match(L.colocatedAdvisoryLines(u)[0], /belongs to no CI gate, and the Land job runs every changed test/);
-    // In a gate: the gauntlet above compares it with the base (a machine-only failure is forgiven there).
+    // In a gate: the gauntlet compares it with the base (a machine-only failure is forgiven there); the Land job does not.
     const g = L.landColocatedAdvisory({ root: gated.root, base: 'B', head: 'H', FT: gated.FT, env: sessionEnv() });
     assert.deepEqual(g.warnings, []);
-  } finally { ungated.done(); gated.done(); }
+    assert.deepEqual(g.notes.map((n) => n.file), [name]);
+    const lines = L.colocatedAdvisoryLines(g);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /note, tests\/unit\/broken\.test\.mjs fails here with and without this session's keys/);
+    assert.equal(lines.some((l) => /hold up/.test(l)), false);
+    const u = L.landColocatedAdvisory({ root: ungated.root, base: 'B', head: 'H', FT: ungated.FT, env: sessionEnv() });
+    assert.deepEqual(u.warnings.map((w) => [w.file, w.kind]), [[name, 'ungated']]);
+  } finally { gated.done(); ungated.done(); }
+});
+
+test('a batch that fails only when run together is flagged, not reported as holding up', () => {
+  const f = fixture({ 'tests/unit/a.test.mjs': PASSES, 'tests/unit/b.test.mjs': PASSES });
+  try {
+    let n = 0;
+    const exec = () => { if (n++ === 0) throw Object.assign(new Error('exit 1'), { status: 1, stdout: 'not ok 1 - a and b share a port\n' }); return ''; };
+    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec, env: sessionEnv() });
+    assert.deepEqual(r.warnings.map((w) => w.kind), ['together']);
+    assert.match(L.colocatedAdvisoryLines(r)[0], /pass one at a time but fail when run together, as the Land job runs them \(.*share a port/);
+  } finally { f.done(); }
 });
 
 test('the first run gets the Land job environment: allowlisted, no keys, no main-checkout .env', () => {
@@ -86,7 +124,7 @@ test('the first run gets the Land job environment: allowlisted, no keys, no main
   const calls = [];
   const exec = (cmd, args, opts) => { calls.push({ cmd, args, opts }); return ''; };
   try {
-    L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec, env: { ...process.env, LINEAR_API_KEY: 'k', OPENAI_API_KEY: 'k', [SECRET]: 'yes', PATH: process.env.PATH } });
+    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec, env: { ...process.env, LINEAR_API_KEY: 'k', OPENAI_API_KEY: 'k', [SECRET]: 'yes', PATH: process.env.PATH } });
     assert.equal(calls.length, 1);
     const env = calls[0].opts.env;
     for (const k of ['LINEAR_API_KEY', 'OPENAI_API_KEY', SECRET]) assert.equal(env[k], undefined, `${k} must not reach the test`);
@@ -96,6 +134,12 @@ test('the first run gets the Land job environment: allowlisted, no keys, no main
     assert.deepEqual(calls[0].args.slice(0, 2), ['--test', '--test-reporter=tap']);
     assert.equal(calls[0].opts.cwd, f.root);
     assert.equal(fs.existsSync(env.HOME), false, 'the throwaway HOME is removed');
+    assert.equal(r.envFile, false);
+    // A .env in the checkout is still readable by a test: say so instead of claiming "no secrets" flatly.
+    fs.writeFileSync(path.join(f.root, '.env'), 'X=1\n');
+    const withEnvFile = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec: () => '', env: sessionEnv() });
+    assert.equal(withEnvFile.envFile, true);
+    assert.match(L.colocatedAdvisoryLines(withEnvFile).at(-1), /this checkout has a \.env, which a test can still read/);
   } finally { f.done(); }
 });
 
@@ -112,27 +156,55 @@ test('a timeout or a command that cannot start is "not judged", never a warning'
   } finally { f.done(); }
 });
 
+test('it stops at its own budget and cannot push the run past the 25 minute limit', () => {
+  const f = fixture({ 'tests/unit/a.test.mjs': PASSES, 'tests/unit/b.test.mjs': PASSES, 'tests/unit/c.test.mjs': PASSES });
+  try {
+    // A clock that jumps 100 s per look: the batch fails, then the budget is gone before the per-file runs finish.
+    let clock = 0;
+    const timeouts = [];
+    const exec = (cmd, args, opts) => { timeouts.push(opts.timeout); throw Object.assign(new Error('exit 1'), { status: 1, stdout: 'not ok 1 - x\n' }); };
+    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec, env: sessionEnv(), budgetMs: 180_000, now: () => (clock += 50_000) });
+    assert.ok(timeouts.length >= 1 && timeouts.length < 4, `ran ${timeouts.length} command(s), not one per file`);
+    assert.ok(timeouts.every((ms) => ms <= 120_000 && ms > 0), 'each run is capped by what is left');
+    assert.ok(r.notJudged.length >= 1, 'files it never reached are reported as not judged');
+    assert.equal(L.colocatedAdvisoryLines(r).some((l) => /hold up/.test(l)), false);
+  } finally { f.done(); }
+  assert.equal(L.colocatedBudgetMs(25 * 60_000, 5 * 60_000), 180_000);
+  assert.equal(L.colocatedBudgetMs(25 * 60_000, 23.5 * 60_000), 30_000);
+  assert.ok(L.colocatedBudgetMs(25 * 60_000, 24.5 * 60_000) < 15_000);
+  // No time left: it says so and runs nothing. A crash inside it is a line, never an exception or a verdict.
+  const logs = [];
+  let ran = 0;
+  assert.equal(L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 24.5 * 60_000, log: (l) => logs.push(l), run: () => { ran++; return { files: [] }; }, env: {} }), undefined);
+  assert.equal(ran, 0);
+  assert.match(logs[0], /not tried the way the Land job runs them \(no time left in the budget\)/);
+  assert.equal(L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 0, log: (l) => logs.push(l), run: () => { throw new Error('boom'); }, env: {} }), undefined);
+  assert.match(logs[1], /was not tried here \(boom\)/);
+  let budgetSeen = null;
+  L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 23.5 * 60_000, log: () => {}, run: (o) => { budgetSeen = o.budgetMs; return { files: [], warnings: [], notJudged: [] }; }, env: {} });
+  assert.equal(budgetSeen, 30_000, 'the remaining budget is passed down');
+  L.printColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', usedMs: 0, log: () => { throw new Error('must not print'); }, run: () => { throw new Error('must not run'); }, env: { LAND_LOCAL_COLOCATED_DISABLE: '1' } });
+});
+
 test('nothing changed that the Land job would run: no command, no lines', () => {
   let ran = 0;
   const FT = { changedFiles: () => ['README.md'], colocatedTests: () => [] };
   const r = L.landColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', FT, exec: () => { ran++; } });
-  assert.deepEqual(r, { files: [], warnings: [], notJudged: [] });
+  assert.deepEqual(r, { files: [], warnings: [], notes: [], notJudged: [], envFile: false });
   assert.equal(ran, 0);
   assert.deepEqual(L.colocatedAdvisoryLines(r), []);
   // A diff git could not compute (shallow clone) is the same: nothing to run.
   assert.deepEqual(L.landColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', FT: { changedFiles: () => null, colocatedTests: () => { throw new Error('unreachable'); } } }).files, []);
 });
 
-test('the file list comes from land.js\'s own selection, and the step never changes the verdict', () => {
+test('the file list comes from land.js\'s own selection, and both paths of main call the step without touching the verdict', () => {
   // Real selection on this repo: a changed never-CI live test and the test beside a changed lib file.
   const picked = realFT.colocatedTests(ROOT, ['tests/live/codex-lane-alarm-clean.test.mjs', 'scripts/lib/check-paths.js']).map((c) => c.file);
   assert.ok(picked.includes('tests/live/codex-lane-alarm-clean.test.mjs'), 'a changed test in no CI gate is selected');
   assert.ok(picked.includes('scripts/lib/check-paths.test.mjs'), 'the test beside a changed source file is selected');
   const src = fs.readFileSync(path.join(ROOT, 'scripts/lib/land-local-check.js'), 'utf8');
-  const at = src.indexOf("process.env.LAND_LOCAL_COLOCATED_DISABLE !== '1'");
-  assert.ok(at > 0, 'main calls the step behind its off switch');
-  const block = src.slice(at, src.indexOf('console.log(`land-local-check: ${clean ?', at));
-  assert.match(block, /colocatedAdvisoryLines\(landColocatedAdvisory\(\{ root: ROOT, base, head \}\)\)/);
-  assert.doesNotMatch(block, /clean\s*=|return\s+\d/, 'advisory: it prints, it never sets the verdict or returns');
-  assert.match(block, /catch \(e\)/, 'an error in the step cannot break the check');
+  const calls = src.match(/^\s+printColocatedAdvisory\(\{ root: ROOT, base, head, usedMs: process\.uptime\(\) \* 1000[^\n]*\);$/gm) || [];
+  assert.equal(calls.length, 2, 'the main path and the mutex-timeout fallback both call it, as bare statements (no value used)');
+  const fn = src.slice(src.indexOf('function printColocatedAdvisory('), src.indexOf('// The synchronous checker cannot service a timer'));
+  assert.doesNotMatch(fn, /return\s+\S/, 'it returns nothing, so no caller can turn it into a verdict');
 });

@@ -234,27 +234,41 @@ const LOCAL_BUDGET_MS = 25 * 60_000;
 // (and the x.test.mjs beside a changed x.js), CI-collected or not, with no baseline and with every
 // secret stripped (autonomous-checks.js checksEnv). A changed test that passes only because this
 // session has an API key, or that sits in no gate, was first exercised by the Land job, ~25 min in
-// (land/bro-10173: CLEAN here, refused there). This runs the same files the same way and WARNS in
-// the two cases nothing above judges:
-//   needs-secret  fails with secrets stripped, passes with this session's environment
-//   ungated       fails either way and belongs to no CI gate (the Land job still runs it)
-// A file that fails either way and IS in a gate is left to the gates above (red on the base is
-// forgiven there; replaying 20 landed branches, 2 had such a machine-only failure). Advisory on
-// purpose: the exit code never changes. Off: LAND_LOCAL_COLOCATED_DISABLE=1.
+// (land/bro-10173: CLEAN here, refused there). This runs the same files the same way and WARNS:
+//   ungated       fails without secrets and belongs to no CI gate (the Land job still runs it)
+//   needs-secret  in a gate, fails without secrets, passes with this session's environment
+//   together      the batch fails but every file passes alone (the Land job runs the batch)
+// A gated file that fails either way gets a note, not a warning: the gates above compare it with
+// the base (replaying 20 landed branches, 2 had such a machine-only failure), the Land job does not.
+// Only gated files are re-run with the session's environment, which the gauntlet above already
+// gave them; an ungated test never gets this session's keys from here.
+// Advisory on purpose: it prints, it never changes the exit code, and it stops at its own budget
+// so it cannot push the run past the 25 minute limit. Off: LAND_LOCAL_COLOCATED_DISABLE=1.
 const COLOCATED_TIMEOUT_MS = 120_000;
-/** -> { files: [..], warnings: [{ file, kind, detail }], notJudged: [file|group] }; files empty when nothing applies. */
-function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs = COLOCATED_TIMEOUT_MS,
+const COLOCATED_BUDGET_MS = 180_000;
+const COLOCATED_RESERVE_MS = 60_000;
+/** Time the advisory may use, given how long this process has run. <= 0: skip it. Pure. */
+const colocatedBudgetMs = (totalMs, usedMs) => Math.min(COLOCATED_BUDGET_MS, totalMs - usedMs - COLOCATED_RESERVE_MS);
+/**
+ * -> { files, warnings: [{ file, kind, detail }], notes: [{ file, detail }], notJudged: [file], envFile }
+ * files is empty when the Land job would run nothing for this diff.
+ */
+function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs = COLOCATED_TIMEOUT_MS, budgetMs = COLOCATED_BUDGET_MS, now = Date.now,
   FT = require('./land-fast-tests.js'), AC = require('./autonomous-checks.js'), exec = require('child_process').execFileSync } = {}) {
   const changed = FT.changedFiles(root, base, head);
   const picked = changed ? FT.colocatedTests(root, changed) : [];
-  const res = { files: picked.map((c) => c.file), warnings: [], notJudged: [] };
+  // A .env in this checkout is read by load-env.js whatever the environment says (the Land runner has none).
+  const res = { files: picked.map((c) => c.file), warnings: [], notes: [], notJudged: [], envFile: picked.length > 0 && fs.existsSync(path.join(root, '.env')) };
   if (!picked.length) return res;
+  const deadline = now() + budgetMs;
   const argvFor = (tsx, files) => (tsx ? ['npx', 'tsx', '--test', '--test-reporter=tap', ...files] : ['node', '--test', '--test-reporter=tap', ...files]);
-  // -> true pass | null not judged (this machine's problem, never a verdict on the test) | { detail } fail
+  // -> true pass | null not judged (this machine's problem or out of time, never a verdict on the test) | { detail } fail
   const tryRun = (tsx, files, runEnv) => {
+    const left = deadline - now();
+    if (left < 5_000) return null;
     const argv = argvFor(tsx, files);
     try {
-      exec(argv[0], argv.slice(1), { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: timeoutMs, env: runEnv, maxBuffer: 256 * 1024 * 1024 });
+      exec(argv[0], argv.slice(1), { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', timeout: Math.min(timeoutMs, left), env: runEnv, maxBuffer: 256 * 1024 * 1024 });
       return true;
     } catch (err) {
       if (err && (err.code === 'ETIMEDOUT' || err.code === 'ENOBUFS' || err.code === 'ENOENT' || err.killed)) return null;
@@ -263,8 +277,8 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
   };
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'land-local-colocated-home-'));
   try {
-    // BSC_REPO_ROOT: load-env.js falls back to the MAIN checkout's .env, which would hand the test
-    // the very keys checksEnv removed (the Land runner has no such file).
+    // BSC_REPO_ROOT: without it load-env.js falls back to the MAIN checkout's .env, which would hand
+    // the test the very keys checksEnv removed.
     const stripped = { ...AC.checksEnv({ env, home }), BSC_REPO_ROOT: root };
     let universe = null;
     for (const tsx of [false, true]) {
@@ -272,18 +286,21 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
       if (!files.length) continue;
       const all = tryRun(tsx, files, stripped);
       if (all === true) continue;
-      if (all === null) { res.notJudged.push(...files); continue; }
-      // Something failed without secrets. One file at a time: which, and does this session's environment save it?
+      // The batch failed, or could not be judged (the Land job allows it longer): one file at a time.
+      let failedAlone = 0;
       for (const file of files) {
         const alone = files.length === 1 ? all : tryRun(tsx, [file], stripped);
         if (alone === true) continue;
         if (alone === null) { res.notJudged.push(file); continue; }
-        const withEnv = tryRun(tsx, [file], env);
-        if (withEnv === null) { res.notJudged.push(file); continue; }
-        if (withEnv === true) { res.warnings.push({ file, kind: 'needs-secret', detail: alone.detail }); continue; }
+        failedAlone++;
         if (!universe) universe = FT.universeFor(root);
-        if (!FT.gateFor(file, universe)) res.warnings.push({ file, kind: 'ungated', detail: alone.detail });
+        if (!FT.gateFor(file, universe)) { res.warnings.push({ file, kind: 'ungated', detail: alone.detail }); continue; }
+        const withEnv = tryRun(tsx, [file], env);
+        if (withEnv === null) res.notJudged.push(file);
+        else if (withEnv === true) res.warnings.push({ file, kind: 'needs-secret', detail: alone.detail });
+        else res.notes.push({ file, detail: alone.detail });
       }
+      if (all && !failedAlone && files.length > 1 && !files.some((f) => res.notJudged.includes(f))) res.warnings.push({ file: files.join(' '), kind: 'together', detail: all.detail });
     }
   } finally {
     fs.rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
@@ -292,17 +309,33 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
 }
 
 /** The lines main prints for an advisory result. Pure. */
-function colocatedAdvisoryLines({ files, warnings, notJudged }) {
+function colocatedAdvisoryLines({ files, warnings, notes = [], notJudged, envFile = false }) {
   if (!files.length) return [];
   const out = [];
+  const head = 'land-local-check: WARNING, the Land job would likely refuse this branch:';
+  const tail = '(Advisory: not counted in the verdict below.)';
   for (const w of warnings) {
-    out.push(w.kind === 'needs-secret'
-      ? `land-local-check: WARNING, the Land job would likely refuse this branch: ${w.file} passes here only because this session has keys the Land job strips (${w.detail}). Make the test skip when its key is missing. (Advisory: not counted in the verdict below.)`
-      : `land-local-check: WARNING, the Land job would likely refuse this branch: ${w.file} fails here, belongs to no CI gate, and the Land job runs every changed test (${w.detail}). (Advisory: not counted in the verdict below.)`);
+    if (w.kind === 'needs-secret') out.push(`${head} ${w.file} passes here only because this session has keys the Land job strips (${w.detail}). Make the test skip when its key is missing. ${tail}`);
+    else if (w.kind === 'together') out.push(`${head} its changed tests pass one at a time but fail when run together, as the Land job runs them (${w.detail}). ${tail}`);
+    else out.push(`${head} ${w.file} fails with secrets stripped, belongs to no CI gate, and the Land job runs every changed test (${w.detail}). A test that needs a key must skip when the key is missing. ${tail}`);
   }
-  if (notJudged.length) out.push(`land-local-check: ${notJudged.length} changed test file(s) could not be tried the way the Land job runs them (timed out or could not start): ${notJudged.slice(0, 5).join(', ')}`);
-  if (!warnings.length && !notJudged.length) out.push(`land-local-check: the ${files.length} changed test file(s) hold up the way the Land job runs them (no secrets)`);
+  for (const n of notes) out.push(`land-local-check: note, ${n.file} fails here with and without this session's keys (${n.detail}). The gates above compare it with the base; the Land job does not, so check it is not this branch's doing.`);
+  if (notJudged.length) out.push(`land-local-check: ${notJudged.length} changed test file(s) could not be tried the way the Land job runs them (timed out, out of budget, or could not start): ${notJudged.slice(0, 5).join(', ')}`);
+  if (!warnings.length && !notes.length && !notJudged.length) out.push(`land-local-check: the ${files.length} changed test file(s) hold up the way the Land job runs them (no secrets)`);
+  if (envFile) out.push('land-local-check: this checkout has a .env, which a test can still read; a test that needs a key may pass here and fail in the Land job.');
   return out;
+}
+
+/** Run the advisory and print it. Never throws, never returns a verdict. */
+function printColocatedAdvisory({ root, base, head, usedMs, log = console.log, run = landColocatedAdvisory, env = process.env }) {
+  if (env.LAND_LOCAL_COLOCATED_DISABLE === '1') return;
+  try {
+    const budgetMs = colocatedBudgetMs(LOCAL_BUDGET_MS, usedMs);
+    if (budgetMs < 15_000) { log('land-local-check: the changed tests were not tried the way the Land job runs them (no time left in the budget)'); return; }
+    for (const line of colocatedAdvisoryLines(run({ root, base, head, budgetMs }))) log(line);
+  } catch (e) {
+    log(`land-local-check: the Land job's colocated-tests check was not tried here (${e.message})`);
+  }
 }
 
 // The synchronous checker cannot service a timer while a gauntlet is running.
@@ -867,10 +900,7 @@ function main(argv = process.argv.slice(2)) {
         console.log(`land-local-check: re-ran ${files.length} new-failure file(s) alone: ${again.code === 0 ? 'all pass (failed only under gauntlet load)' : 'still failing'}`);
         clean = again.code === 0;
       }
-      if (process.env.LAND_LOCAL_COLOCATED_DISABLE !== '1') {
-        try { for (const line of colocatedAdvisoryLines(landColocatedAdvisory({ root: ROOT, base, head }))) console.log(line); }
-        catch (e) { console.log(`land-local-check: the Land job's colocated-tests check was not tried here (${e.message})`); }
-      }
+      printColocatedAdvisory({ root: ROOT, base, head, usedMs: process.uptime() * 1000 });
       console.log(`land-local-check: ${clean ? (report !== d.stdout ? 'SCOPED, no new failures; dependency test gates skipped' : 'CLEAN, no new failures') : 'NEW FAILURES, fix them before pushing land/'} (${Math.round((Date.now() - t0) / 60_000)} min; logs in ${out})`);
       return clean ? 0 : 1;
     }, {
@@ -886,6 +916,7 @@ function main(argv = process.argv.slice(2)) {
     const { runMutexFallback, fallbackBudgetMs } = require('./land-local-mutex-fallback.js');
     const code = runMutexFallback({ root: ROOT, base, head, env, budgetMs: fallbackBudgetMs(LOCAL_BUDGET_MS, process.uptime() * 1000) });
     // No restorePrebuildResidue here: without the mutex it could revert files under another check's run.
+    printColocatedAdvisory({ root: ROOT, base, head, usedMs: process.uptime() * 1000, log: console.error });
     console.error(code === 1
       ? 'land-local-check: NEW FAILURES in the lint/related-test fallback, fix them before pushing land/'
       : 'land-local-check: SKIPPED, the full gates did not run. Pushing now means land.yml is the only full check.');
@@ -899,6 +930,8 @@ module.exports.makeWaiter = makeWaiter;
 module.exports.landColocatedAdvisory = landColocatedAdvisory;
 module.exports.colocatedAdvisoryLines = colocatedAdvisoryLines;
 module.exports.COLOCATED_TIMEOUT_MS = COLOCATED_TIMEOUT_MS;
+module.exports.colocatedBudgetMs = colocatedBudgetMs;
+module.exports.printColocatedAdvisory = printColocatedAdvisory;
 module.exports.MutexTimeout = MutexTimeout;
 if (require.main === module) {
   const argv = process.argv.slice(2);
