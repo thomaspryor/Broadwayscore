@@ -1310,6 +1310,33 @@
     "queuedAt": "2026-12-29T03:09:40.156Z"
   },
   {
+    "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
+    "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]",
+    "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10182-date-moves. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52439861145",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52439861145"
+      }
+    ],
+    "queuedAt": "2026-12-29T04:07:11.361Z"
+  },
+  {
     "conditionKey": "test-yml:data-validation-red:audit-review-contamination",
     "title": "Data audit failing: Audit review contamination",
     "description": "The \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
@@ -1335,32 +1362,5 @@
       }
     ],
     "queuedAt": "2026-12-29T04:05:33.613Z"
-  },
-  {
-    "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
-    "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]",
-    "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10191-preserve-calendars. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52440154387",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "test",
-        "value": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52440154387"
-      }
-    ],
-    "queuedAt": "2026-12-29T03:52:35.062Z"
   }
 ]
