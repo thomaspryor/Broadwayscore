@@ -24,7 +24,7 @@ on:
         required: false
         default: 'apply'
         type: choice
-        options: [apply, report-only, off]
+        options: [apply, report-only, 'off']
       due_check:
         description: 'Run only the hourly due check (and the drafter if a draft is due), as the hourly cron does. BRO-6987: the opening-night poller dispatches this after each verified deploy, because GitHub drops many hourly cron runs.'
         required: false
