@@ -253,13 +253,16 @@ const PLACED_FEATURE_RE = /^(?:the |these |this )?(?:(?:two|three|four|five|six|
 /**
  * BRO-10283: the app rewrites a card's inner "quotes" as 'quotes' when it reports the tap, so the owner's yes on
  * Put the "Cast box" page live? was never read and he was asked again. Undo exactly that, for a card tap only.
- * Apostrophes (show's, '26, 'til) never open or close a title, and a title holding or/keep/instead is left alone: those
- * words may be the card's own ("the '26 recap or keep the critics' page"). Anything unpaired stays as it came (no yes).
+ * Apostrophes (show's, '26, '90s, 'til) never open or close a title, and a span holding any holding word (or, before,
+ * email...) is left alone: those words may be the card's own, between two apostrophes. Unpaired stays as it came (no yes).
  */
-const TAPPED_TITLE_RE = /(^|[\s(])(?:'(?!\d\d\b|(?:tis|twas|til|em|n|cause|round)\b)([^\s'"“”][^"“”\n]*?)'|‘([^\s‘’"“”][^"“”\n]*?)’)(?=$|[\s?.,!;:)])/gi;
+const TAPPED_TITLE_RE = /(^|[\s(])(?:'([^\s'"“”][^"“”\n]*?)'|‘([^\s‘’"“”][^"“”\n]*?)’)(?=$|[\s?.,!;:)])/g;
+const ELISION_RE = /^(?:\d\ds?|tis|twas|til|em|n|cause|round|bout)\b/i;
+const notATitle = (t) => /\s$/.test(t) || ELISION_RE.test(t) || HOLDING_WORDS_RE.test(t) || HOLDING_TITLE_RE.test(t);
 export function asPosted(text) {
-  return String(text || '').replace(/\s+/g, ' ').trim()
-    .replace(TAPPED_TITLE_RE, (all, before, a, b) => (/\s$/.test(a || b) || /\b(?:or|keep|instead)\b/i.test(a || b) ? all : `${before}"${a || b}"`));
+  const flat = String(text || '').replace(/\s+/g, ' ').trim();
+  return flat.length > 320 ? flat : flat
+    .replace(TAPPED_TITLE_RE, (all, before, a, b) => (notATitle(a || b) ? all : `${before}"${a || b}"`));
 }
 const asTapped = (text) => asPosted(String(text || '').replace(/["“”]/g, "'"));
 
@@ -312,7 +315,7 @@ export function goLiveCardProblem({ question, options } = {}) {
   // Readable as written AND as the tap comes back (BRO-10283).
   if (labels.some((l) => visualCardAnswer(q, l) && visualCardAnswer(asTapped(question), asTapped(l)))) return null;
   return 'The landing check cannot read a yes on this card, so the owner would be asked twice. Keep your other options and use one of these forms: '
-    + '"Put these screens live?" or "Put the "<name of the page or feature>" page live on the website and app?" (it must end in page, screen, picture, section, tab, card or button, with no apostrophe in the name), with the yes option worded "Ship it".';
+    + '"Put these screens live?" or "Put the "<name of the page or feature>" page live on the website and app?" (it must end in page, screen, picture, section, tab, card or button, and the name must have no apostrophe and no word such as or, not, before, keep, list or email), with the yes option worded "Ship it".';
 }
 
 function unescapeXml(s) {

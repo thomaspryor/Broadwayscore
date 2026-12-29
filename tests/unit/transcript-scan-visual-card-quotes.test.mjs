@@ -26,6 +26,9 @@ test('nothing else becomes a yes', () => {
   for (const q of [
     "Put the 'hold' page live on the website?", "Put the 'wait for Friday' page live on the website?", "Put the 'not final' page live on the website?",
     "Put the '26 recap or keep the critics' page live on the website?", "Put the '26 recap instead of the critics' page live on the website?",
+    "Put the '26 preview and critics' page live on the website?", "Put the ‘26 email and critics’ page live on the website?",
+    "Put the '90s page before we email the critics' page live on the website?", "Put the 'bout page, then email the critics' page live on the website?",
+    "Put the '26 recap and critics' page live on the website?", "Put the '90s recap and critics' page live on the website?",
     "Put the critics' picks or the readers' page live on the website?", "Put the 'new or old' page live on the website?",
     "Put the 'Trip planner' page live on the iPhone app?", "Put the 'Trip planner' page live on the website after review?",
     "Put the 'Trip planner' database live on the website?", "Send the 'Trip planner' email?", "Put the 'Trip planner page live on the website?",
@@ -47,7 +50,7 @@ test('what the check lets through before posting is readable after the trip, and
   assert.equal(read(rendered(lost)), false, 'not readable once tapped');
   assert.match(card(lost), /no apostrophe/, 'so it is sent back before posting');
   for (const q of ['Put the "hold" layout live on the website?', 'Put the "Trip planner" page and the ads live on the website?', 'Put the "now or later" page live on the website?']) {
-    if (visualCardAnswer(q, 'Ship it')) assert.match(card(q), /cannot read/, q);
+    assert.match(card(q), /cannot read/, q);
     assert.equal(read(rendered(q)), false, q);
   }
 });
