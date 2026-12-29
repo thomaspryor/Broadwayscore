@@ -156,7 +156,7 @@ function misplacedAllTimeMoves(grossesShows, shows, { now = new Date(), history 
     const proven = playedIt(s) ? [] : siblings.filter(playedIt);
     if (proven.length === 1) {
       const target = proven[0].slug || proven[0].id;
-      moves.push({ slug, to: target, reason: `${target}'s weekly rows add up to this row's gross` });
+      moves.push({ slug, to: target, reason: `${target}'s weekly rows add up to this row's gross`, proven: ownRunTotals(history, proven[0], { now }) });
       continue;
     }
     const cap = runCapacity(s, nowMs);
@@ -178,6 +178,22 @@ function misplacedAllTimeMoves(grossesShows, shows, { now = new Date(), history 
 const EMPTY = () => ({ gross: null, performances: null, attendance: null });
 
 /**
+ * For a move proven by weekly rows: of the rows whose gross matches that sum,
+ * the one whose counts sit closest to it (a stale copy often carries another
+ * run's counts, and a larger total over several runs is not this run's). Counts
+ * the run could not have played are replaced by the weekly ones, or the next
+ * step would clear the whole figure.
+ */
+function provenRow(own, rows, capacity) {
+  const off = (row) => ['performances', 'attendance'].reduce((sum, k) =>
+    sum + (row[k] == null || !own[k] ? 1 : Math.abs(row[k] - own[k]) / own[k]), 0);
+  const best = rows.filter((r) => r && Math.abs((r.gross || 0) - own.gross) <= 1).sort((a, b) => off(a) - off(b))[0];
+  return best.performances && canHold(best.performances, capacity)
+    ? best
+    : { gross: best.gross, performances: own.performances, attendance: own.attendance };
+}
+
+/**
  * Apply both repairs to grosses.json `shows` in place: moves first (the larger
  * of the two rows, taken whole so fields from different scrapes never mix,
  * lands on the fitting production and the source is cleared), then
@@ -189,7 +205,9 @@ function applyAllTimeAttribution(grossesShows, shows, opts = {}) {
   for (const m of moves) {
     const from = grossesShows[m.slug].allTime;
     const into = grossesShows[m.to] && grossesShows[m.to].allTime;
-    const row = into && (into.gross || 0) > (from.gross || 0) ? into : from;
+    const row = m.proven
+      ? provenRow(m.proven, [from, into], runCapacity(shows.find((s) => (s.slug || s.id) === m.to), (opts.now || new Date()).getTime()))
+      : into && (into.gross || 0) > (from.gross || 0) ? into : from;
     const moved = { gross: row.gross ?? null, performances: row.performances ?? null, attendance: row.attendance ?? null };
     if (grossesShows[m.to]) grossesShows[m.to].allTime = moved;
     else grossesShows[m.to] = { allTime: moved };

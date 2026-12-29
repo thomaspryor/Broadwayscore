@@ -79,3 +79,24 @@ test('the winning row lands on the run whose weekly rows add up to it, not the c
   assert.equal(stored['macbeth-1981'].allTime.gross, null);
   assert.equal(stored['barrymore-2013']?.allTime?.gross ?? null, null);
 });
+
+const run = (target, source) => {
+  const rows = { 'macbeth-1981': { allTime: { ...source } } };
+  if (target) rows['macbeth-2022'] = { allTime: { ...target } };
+  applyAllTimeAttribution(rows, macbeths, { history, now: new Date('2026-12-30') });
+  return rows['macbeth-2022'].allTime;
+};
+
+test('a larger total over several runs does not beat the proven row', () => {
+  assert.deepEqual(run({ gross: 15000000, performances: 120, attendance: 110000 }, longacre2022), longacre2022);
+});
+
+test('a stale copy with another run\'s counts does not overwrite the better row', () => {
+  assert.deepEqual(run(longacre2022, mixed), longacre2022);
+});
+
+test('counts the proven run could not play are replaced, not cleared', () => {
+  const got = run(null, { gross: 14258010, performances: 181, attendance: 156964 });
+  assert.equal(got.gross, 14258010);
+  assert.equal(got.performances, 98);
+});
