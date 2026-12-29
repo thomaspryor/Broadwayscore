@@ -70,19 +70,20 @@ test('loading accepts both feed shapes and fails closed on missing or malformed 
 
 // Execute the actual CLI, with only I/O and date extraction replaced. This catches
 // a removed/misplaced filter, especially the unbounded stored-text dateline pass.
-async function runFixture(t, args, feed = { reviews: [row(), row({ url: 'https://paper.example/printed' })] }) {
+async function runFixture(t, args, feed = { reviews: [row(), row({ url: 'https://paper.example/printed' })] }, { shows = [], files = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'backfill-cli-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const dir = path.join(root, 'data', 'review-texts', 'show-a');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(root, 'data', 'reviews.json'), JSON.stringify(feed));
-  fs.writeFileSync(path.join(root, 'data', 'shows.json'), JSON.stringify({ shows: [] }));
+  fs.writeFileSync(path.join(root, 'data', 'shows.json'), JSON.stringify({ shows }));
   for (const [file, data] of Object.entries({
     'a-offsite.json': row({ url: 'https://paper.example/offsite' }),
     'b-live.json': row(),
     'c-printed-offsite.json': row({ url: 'https://paper.example/printed-offsite', printed: true }),
     'd-printed-live.json': row({ url: 'https://paper.example/printed', printed: true }),
     'e-attempted.json': row({ dateBackfillFreeAttempted: new Date().toISOString() }),
+    ...files,
   })) fs.writeFileSync(path.join(dir, file), JSON.stringify({ ...data, fullText: 'Fixture text. '.repeat(10) }));
   const output = [];
   const unexpected = () => { throw new Error('Unexpected network call or write'); };
@@ -157,4 +158,23 @@ test('CLI rejects incompatible rechecking and invalid live feed before processin
   const empty = await runFixture(t, ['--live-only'], { reviews: [] });
   assert.equal(empty.exitCode, 0);
   assert.match(empty.output, /Found 0 undated reviews/);
+});
+
+test('a run over recent shows reads live reviews first, overruled flags and old free-only markers included (BRO-9312)', async t => {
+  const shows = [{ id: 'show-a', openingDate: '2026-03-01' }];
+  const first = await runFixture(t, ['--opened-year=2026'], undefined, { shows });
+  assert.match(first.output, /Found 2 undated reviews/);
+  assert.match(first.output, /\[1\/1\] show-a\/b-live.json/); // a-offsite.json sorts first by name
+  const urls = ['overruled', 'flagged', 'buried'].map(u => `https://paper.example/${u}`);
+  const files = {
+    'f-overruled.json': row({ url: urls[0], wrongProduction: true, wrongProductionOverride: true }),
+    'g-flagged.json': row({ url: urls[1], wrongProduction: true }),
+    'h-buried.json': row({ url: urls[2], dateBackfillAttempted: '2026-08-19T17:25:01Z', dateBackfillAttemptReason: 'no-free-source' }),
+  };
+  const feed = { reviews: urls.map(url => row({ url })) };
+  const live = await runFixture(t, ['--live-only'], feed, { files });
+  assert.match(live.output, /Found 2 undated reviews/);
+  assert.match(live.output, /\[1\/1\] show-a\/f-overruled.json/);
+  const next = await runFixture(t, ['--live-only', '--offset=1'], feed, { files });
+  assert.match(next.output, /\[1\/1\] show-a\/h-buried.json/);
 });

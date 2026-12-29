@@ -45,7 +45,7 @@ const { fetchPage, verifyFetchedUrl } = require('./lib/scraper');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { runPublishDateBackfillTriage } = require('./lib/publish-date-backfill-triage');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { parseOpenedYears, showOpenedIn, freeAttemptFresh } = require('./lib/backfill-opened-year');
+const { parseOpenedYears, showOpenedIn, attemptBlocksSweep, flaggedOut } = require('./lib/backfill-opened-year');
 const { loadLiveUndatedFilter } = require('./lib/backfill-live-reviews');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -246,6 +246,16 @@ async function main() {
     }
   }
 
+  // BRO-9312: a run over recent shows (the daily 15-page sweep) spends its pages on reviews that are on the site
+  // first. In folder order six of seven pages went to files the site does not show.
+  let liveFirst = null;
+  if (openedYears && !recheckDates) {
+    try {
+      const { normalizeOutlet, normalizeCritic } = require('./lib/review-normalization');
+      liveFirst = isLiveUndated || loadLiveUndatedFilter(path.join(__dirname, '..', 'data', 'reviews.json'), { normalizeOutlet, normalizeCritic });
+    } catch (e) { console.log(`Live reviews not put first: ${e.message}`); }
+  }
+
   const candidates = [];
   const printed = [];
   let skippedDomain = 0;
@@ -262,7 +272,7 @@ async function main() {
         const wanted = recheckDates
           ? isDateRecheckCandidate(data, showById.get(show))
           : !data.publishDate;
-        if (wanted && data.url && !data.wrongProduction && !data.wrongShow) {
+        if (wanted && data.url && !(recheckDates ? (data.wrongProduction || data.wrongShow) : flaggedOut(data))) {
           // Filter both the unbounded printed-dateline pass and the fetched batch.
           if (isLiveUndated && !isLiveUndated(show, data)) { skippedNotLive++; continue; }
           if (!recheckDates && !domainMode) {
@@ -271,9 +281,8 @@ async function main() {
             else if (p) { printed.push({ show, file, filePath: path.join(dir, file), ...p }); continue; }
           }
           // Skip previously-attempted files unless --retry-failed is set
-          const attempted = recheckDates ? data.dateRecheckAttempted : data.dateBackfillAttempted;
+          const attempted = recheckDates ? data.dateRecheckAttempted : attemptBlocksSweep(data, { freeOnly });
           if (attempted && !retryFailed) { skippedAttempted++; continue; }
-          if (!recheckDates && freeOnly && !retryFailed && freeAttemptFresh(data.dateBackfillFreeAttempted)) { skippedAttempted++; continue; }
 
           let domain;
           try { domain = new URL(data.url).hostname.replace(/^www\./, ''); } catch { continue; }
@@ -290,7 +299,7 @@ async function main() {
           }
 
           const isHighYield = HIGH_YIELD_DOMAINS.has(domain);
-          candidates.push({ show, file, url: data.url, filePath: path.join(dir, file), domain, isHighYield });
+          candidates.push({ show, file, url: data.url, filePath: path.join(dir, file), domain, isHighYield, live: !!liveFirst && liveFirst(show, data) });
         }
       } catch (e) { /* skip invalid JSON */ }
     }
@@ -304,6 +313,8 @@ async function main() {
       return 0;
     });
   }
+
+  if (liveFirst) candidates.sort((a, b) => Number(b.live) - Number(a.live));
 
   console.log(`Found ${candidates.length} ${recheckDates ? 'early-dated reviews to recheck' : 'undated reviews'} with URLs`);
   if (liveOnly) console.log(`Live-only: skipped ${skippedNotLive} reviews absent or already dated in the live feed, or excluded locally`);

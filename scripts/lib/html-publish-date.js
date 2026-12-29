@@ -161,7 +161,19 @@ function fromTimeElement(html, pageUrl, opts) {
   return null;
 }
 
-function fromOutletDateline(html) {
+function fromOutletDateline(html, pageUrl) {
+  // BRO-9312: two outlets that print the day only in their own numeric stamp.
+  const host = (String(pageUrl || '').match(/^https?:\/\/(?:www\.)?([^/]+)/i) || [])[1];
+  if (/^4columns\.org$/i.test(host || '')) {
+    // <div class="column-date"><a href="/?date=2026-06-05">06.05.26</a>: the issue day, from the page's own archive link.
+    const issue = html.match(/class=["']column-date["'][^>]*>\s*<a\b[^>]*\bhref=["'][^"']*[?&]date=(\d{4})-(\d{2})-(\d{2})["']/i);
+    return issue ? ymd(issue[1], Number(issue[2]) - 1, issue[3]) : null;
+  }
+  if (/^weekendnotes\.(?:co\.uk|com)$/i.test(host || '')) {
+    // ">338543 - 2026-10-31 10:07:38<": article number and the time it was created. Exactly one, or null.
+    const made = [...html.matchAll(/>\s*\d{5,7} - (\d{4})-(\d{2})-(\d{2}) \d{2}:\d{2}:\d{2}\s*</g)];
+    return made.length === 1 ? ymd(made[0][1], Number(made[0][2]) - 1, made[0][3]) : null;
+  }
   // The Stage (thestage.co.uk): <span class="aos-ArticleDate...">Dec 1, 2025</span>
   const stage = html.match(/aos-ArticleDate[^>]*>((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+\d{1,2},\s*\d{4})/i);
   return stage ? parseWrittenDate(stage[1]) : null;
@@ -250,6 +262,19 @@ const NOT_PUBLISH_PREFIX = /\b(updated|modified|edited|revised|print|opening|ope
 
 const ANY_DATE = new RegExp(`(?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4}`, 'gi');
 
+const WRITTEN_DATE = `(?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4}`;
+// BRO-9312: the author's profile link, then the date with nothing else between: "<a href="/author/x">X</a> on
+// November 24, 2026" (SF Classical Voice), "</a></li><li>November 3, 2026" (Adrian Dimanlig), "Posted by
+// <a href=".../user/x/">Across the Arts</a> on October 4, 2026". Tried after the "By <Name>" byline.
+// "/user/" is Across the Arts only: elsewhere it is as likely a commenter's profile.
+const RUN_FOLLOWS = '(?!\\s*(?:[–—-]|(?:to|until|till|through)\\b))'; // "10 December 2026 to 3 January 2027" is a run
+const authorLinkDate = (sections) => new RegExp(`<a\\b[^>]*\\bhref=["'][^"']*/(?:${sections})/[^"']+["'][^>]*>[^<]{1,80}</a>\\s*(?:</?(?:li|span|div|p)\\b[^>]*>\\s*){0,4}(?:on|[|•·,–—-])?\\s*(?:<(?:li|span)\\b[^>]*>\\s*)?(${WRITTEN_DATE})${RUN_FOLLOWS}`, 'gi');
+const AUTHOR_LINK_DATE = authorLinkDate('authors?|contributors?');
+const ACROSS_THE_ARTS_DATE = authorLinkDate('user');
+const ACROSS_THE_ARTS_URL = /^https?:\/\/(?:www\.)?acrossthearts\.co\.uk\//i;
+/** The dateline sits this close under the headline; teaser cards further down the page repeat the shape. */
+const HEADLINE_REACH = 600;
+
 const LSA_URL = /^https?:\/\/(?:www\.)?lightingandsoundamerica\.com\//i;
 const RUN_WORD_AGAINST = /\b(?:until|through|from|runs?|opens?|closes?)\s*:?\s*$/i;
 const BLOCK_TAG = /<\/?(?:p|div|td|tr|table|li|ul|ol|h[1-6]|hr|section|article|main|blockquote)\b[^>]*>/i;
@@ -317,6 +342,26 @@ function fromVisibleDateline(html, pageUrl) {
   if (by) {
     const d = parseWrittenDate(by[1]);
     if (d) return { date: d, method: 'html-dateline-byline' };
+  }
+  // 5c-2. "REVIEWED BY SAM JORDAN · 10 DECEMBER 2026" (This Is All Things, BRO-9312). The separator is required.
+  const reviewed = text.match(new RegExp(`\\bReviewed by:?\\s+[a-z][\\w.'’-]*(?:\\s+[a-z][\\w.'’-]*){0,3}\\s*[·•|,–—-]\\s*(${WRITTEN_DATE})${RUN_FOLLOWS}`, 'i'));
+  if (reviewed) {
+    const d = parseWrittenDate(reviewed[1]);
+    if (d) return { date: d, method: 'html-dateline-byline' };
+  }
+  // 5c-3. The author's profile link followed directly by the date: the only pair right under the page's one <h1> (read
+  // from the whole page, SFCV prints its headline above <article>), else the article's only such pair. A list of
+  // related reviews is several pairs and is never read.
+  const page = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ');
+  const h1Ends = [...page.matchAll(/<\/h1>/gi)];
+  const under = h1Ends.length === 1 ? page.slice(h1Ends[0].index, h1Ends[0].index + HEADLINE_REACH) : '';
+  const linkDate = ACROSS_THE_ARTS_URL.test(String(pageUrl || '')) ? ACROSS_THE_ARTS_DATE : AUTHOR_LINK_DATE;
+  const underPairs = [...under.matchAll(linkDate)];
+  const inArticle = [...body.matchAll(linkDate)];
+  const pair = underPairs.length ? (underPairs.length === 1 ? underPairs[0] : null) : (inArticle.length === 1 ? inArticle[0] : null);
+  if (pair) {
+    const d = parseWrittenDate(pair[1]);
+    if (d) return { date: d, method: 'html-dateline-author-link' };
   }
   // 5d. "Published October 19, 2026" / "Posted on October 19, 2026" / "Review date: 18 Dec 2026" (Chortle).
   const label = new RegExp(`\\b(?:Published|Posted|Review date)(?:\\s+on)?:?\\s+((?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4})`, 'i');
@@ -394,7 +439,7 @@ function extractPublishDateDetailed(html, pageUrl) {
   if (!ambiguous && (d = fromJsonLd(html, pageUrl, opts))) return { date: d, method: 'json-ld' };
   if ((d = fromMeta(html, pageUrl, opts))) return { date: d, method: 'meta' };
   if (!ambiguous && (d = fromTimeElement(html, pageUrl, opts))) return { date: d, method: 'time-element' };
-  if ((d = fromOutletDateline(html))) return { date: d, method: 'outlet-dateline' };
+  if ((d = fromOutletDateline(html, pageUrl))) return { date: d, method: 'outlet-dateline' };
   return fromVisibleDateline(html, pageUrl);
 }
 

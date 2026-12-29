@@ -71,6 +71,55 @@ describe('extractPublishDateFromHtml: visible datelines (BRO-5674)', () => {
     assert.deepEqual(extractPublishDateDetailed(html, 'http://www.lightingandsoundamerica.com/news/story.asp?ID=-4J89Y8'), { date: '2026-05-06', method: 'html-dateline-signoff' });
   });
 
+  test('the author link followed by the date, right under the headline (SFCV, BRO-9312)', () => {
+    const teaser = (d) => `<article><h2>Other</h2><a href="/author/tom-jacobs">Tom Jacobs</a> - ${d}</article>`;
+    const html = `<html><body><h1 class="title">LA Opera</h1><a href="/author/jim-farber" hreflang="en">Jim Farber</a> on November 24, 2026.<article>${PAD.repeat(4)}</article>${teaser('November 9, 2026')}${teaser('October 20, 2026')}</body></html>`;
+    assert.deepEqual(extractPublishDateDetailed(html, 'https://www.sfcv.org/x'), { date: '2026-11-24', method: 'html-dateline-author-link' });
+    // Only the related list has pairs: whose date it is cannot be told, so none is taken.
+    const list = `<html><body><h1>LA Opera</h1>${PAD}${PAD}${PAD}${PAD}${teaser('November 9, 2026')}${teaser('October 20, 2026')}</body></html>`;
+    assert.equal(extractPublishDateFromHtml(list, 'https://www.sfcv.org/x'), null);
+  });
+
+  test('the only author link and date in the post, in a list or a "Posted by" line (BRO-9312)', () => {
+    const li = `<html><body><h2>Report</h2><ul class="post-by"><li><a href="https://www.adriandimanlig.com/author/drediman/">By&nbsp;drediman</a></li> <li>November 3, 2026</li></ul>${PAD}</body></html>`;
+    assert.equal(extractPublishDateFromHtml(li, 'https://www.adriandimanlig.com/x'), '2026-11-03');
+    const posted = `<html><body><div class="fl_postinfo">Posted by <a href="/news/artsblog/user/michaelcox/">Across the Arts</a> on October 4, 2026, at 11.40am</div>${PAD}<p>At Oran Mor until 3 October 2026.</p></body></html>`;
+    assert.equal(extractPublishDateFromHtml(posted, 'https://www.acrossthearts.co.uk/x'), '2026-10-04');
+  });
+
+  test('"REVIEWED BY <name> · 10 DECEMBER 2026", not the run dates beside it (BRO-9312)', () => {
+    const html = `<html><body><div>SOUTHWARK PLAYHOUSE · 25 NOVEMBER 2026 TO 16 JANUARY 2027</div>${PAD}<div>REVIEWED BY <!-- -->SAM JORDAN<!-- --> · 10 DECEMBER 2026</div></body></html>`;
+    assert.equal(extractPublishDateFromHtml(html, 'https://www.thisisallthings.com/reviews/x'), '2026-12-10');
+    const prose = `<html><body>${PAD}<p>Reviewed by our critic before 10 December 2026.</p></body></html>`;
+    assert.equal(extractPublishDateFromHtml(prose, 'https://example.com/x'), null);
+  });
+
+  test('a commenter profile link, or two pairs under the headline, gives no date (BRO-9312)', () => {
+    const comment = `<html><body><h1>Review</h1>${PAD}<p><a href="/user/bob/">Bob</a> on October 4, 2026</p></body></html>`;
+    assert.equal(extractPublishDateFromHtml(comment, 'https://example.com/x'), null);
+    const pair = (d) => `<div><a href="/author/tom-jacobs">Tom Jacobs</a> on ${d}</div>`;
+    const two = `<html><body><h1>Review</h1>${pair('November 9, 2026')}${pair('October 20, 2026')}${PAD}</body></html>`;
+    assert.equal(extractPublishDateFromHtml(two, 'https://example.com/x'), null);
+  });
+
+  test('a run that follows a reviewer or author name is not a publish date (BRO-9312)', () => {
+    for (const run of ['10 December 2026 to 3 January 2027', '10 December 2026 – 3 January 2027', '10 December 2026 until 3 January 2027']) {
+      const by = `<html><body>${PAD}<p>Reviewed by Sam Jordan, ${run}</p></body></html>`;
+      assert.equal(extractPublishDateFromHtml(by, 'https://example.com/x'), null, run);
+      const link = `<html><body>${PAD}<p><a href="/author/sam/">Sam Jordan</a>, ${run}</p></body></html>`;
+      assert.equal(extractPublishDateFromHtml(link, 'https://example.com/x'), null, run);
+    }
+  });
+
+  test('4Columns issue date and Weekend Notes article stamp, on those sites only (BRO-9312)', () => {
+    const four = `<html><body><div class="column-date"><a href="/?date=2026-06-05">06.05.26</a></div>${PAD}</body></html>`;
+    assert.equal(extractPublishDateFromHtml(four, 'https://www.4columns.org/cote-david/the-maids'), '2026-06-05');
+    assert.equal(extractPublishDateFromHtml(four, 'https://example.com/x'), null);
+    const notes = `<html><body>${PAD}!date 28/10/2026 -- 19/06/2027<div class="w3-small">338543 - 2026-10-31 10:07:38</div></body></html>`;
+    assert.equal(extractPublishDateFromHtml(notes, 'https://www.weekendnotes.co.uk/x/'), '2026-10-31');
+    assert.equal(extractPublishDateFromHtml(notes, 'https://example.com/x'), null);
+  });
+
   test('a run date alone in body text is not a dateline', () => {
     const html = `<html><body><article>${PAD}<p>Other Desert Cities runs through January 25, 2027 at the Booth Theatre.</p></article></body></html>`;
     assert.equal(extractPublishDateFromHtml(html, 'https://example.com/r'), null);

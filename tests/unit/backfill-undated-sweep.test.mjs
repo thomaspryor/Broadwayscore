@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { parseOpenedYears, showOpenedIn, freeAttemptFresh } = require('../../scripts/lib/backfill-opened-year.js');
+const { parseOpenedYears, showOpenedIn, freeAttemptFresh, attemptBlocksSweep, flaggedOut, READER_SINCE } = require('../../scripts/lib/backfill-opened-year.js');
 
 test('parseOpenedYears accepts years and rejects junk', () => {
   assert.deepEqual([...parseOpenedYears('2026')], ['2026']);
@@ -51,7 +51,7 @@ test('the sweep step carries cookie secrets but no paid scraper keys', () => {
 
 test('a free-only failure expires after 30 days and is ignored without a date', () => {
   const now = Date.parse('2026-12-15T00:00:00Z');
-  assert.equal(freeAttemptFresh('2026-12-01T00:00:00Z', now), true);
+  assert.equal(freeAttemptFresh('2026-12-01T00:00:00Z', now, '2026-11-01T00:00:00Z'), true);
   assert.equal(freeAttemptFresh('2026-10-01T00:00:00Z', now), false);
   assert.equal(freeAttemptFresh(undefined, now), false);
   assert.equal(freeAttemptFresh('garbage', now), false);
@@ -63,4 +63,36 @@ test('the sweep step is bounded so both sweeps fit the job timeout and a failed 
   assert.match(m[0], /--limit=15 /);
   assert.doesNotMatch(m[0], /continue-on-error/);
   assert.match(wf, /timeout-minutes: 90/);
+});
+
+test('an attempt made before the readers learned a new page shape is tried again', () => {
+  const now = Date.parse('2026-12-20T00:00:00Z');
+  const opts = { freeOnly: true, now, readerSince: '2026-12-15T00:00:00Z' };
+  assert.equal(attemptBlocksSweep({ dateBackfillFreeAttempted: '2026-12-10T00:00:00Z' }, opts), false);
+  assert.equal(attemptBlocksSweep({ dateBackfillFreeAttempted: '2026-12-16T00:00:00Z' }, opts), true);
+  assert.ok(Date.parse(READER_SINCE) <= Date.now(), 'READER_SINCE in the future would retry every page every day');
+});
+
+test('a free-only failure on the old paid marker blocks neither run for good', () => {
+  const now = Date.parse('2026-12-20T00:00:00Z');
+  const readerSince = '2026-01-01T00:00:00Z';
+  const legacy = { dateBackfillAttempted: '2026-08-19T17:25:01Z', dateBackfillAttemptReason: 'no-free-source' };
+  assert.equal(attemptBlocksSweep(legacy, { freeOnly: true, now, readerSince }), false);
+  assert.equal(attemptBlocksSweep(legacy, { freeOnly: false, now, readerSince }), false);
+  assert.equal(attemptBlocksSweep({ ...legacy, dateBackfillFreeAttempted: '2026-12-16T00:00:00Z' }, { freeOnly: true, now, readerSince }), true);
+  // A real paid failure still blocks; only a free run re-reads a page an older reader found no date on.
+  const paid = { dateBackfillAttempted: '2026-11-09T00:00:00Z', dateBackfillAttemptReason: 'no-date-in-html' };
+  assert.equal(attemptBlocksSweep(paid, { freeOnly: false, now, readerSince: '2026-12-01T00:00:00Z' }), true);
+  assert.equal(attemptBlocksSweep(paid, { freeOnly: true, now, readerSince: '2026-12-01T00:00:00Z' }), false);
+  assert.equal(attemptBlocksSweep(paid, { freeOnly: true, now, readerSince }), true);
+  assert.equal(attemptBlocksSweep({ ...paid, dateBackfillAttemptReason: 'page-date-implausible' }, { freeOnly: true, now, readerSince: '2026-12-01T00:00:00Z' }), true);
+});
+
+test('a flag a person overruled does not keep a live review undated', () => {
+  assert.equal(flaggedOut({ wrongProduction: true }), true);
+  assert.equal(flaggedOut({ wrongProduction: true, wrongProductionOverride: true }), false);
+  assert.equal(flaggedOut({ wrongProduction: true, wrongProductionManualClear: true }), false);
+  assert.equal(flaggedOut({ wrongShow: true, wrongProductionOverride: true }), true);
+  assert.equal(flaggedOut({ wrongShow: true, wrongShowManualClear: true }), false);
+  assert.equal(flaggedOut({}), false);
 });

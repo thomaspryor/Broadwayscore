@@ -1,0 +1,90 @@
+{
+  "issueNumber": "bro-9312-pages",
+  "planId": "23ee2052-9726-4d73-b4f2-6125fee68ae2",
+  "status": "pending",
+  "createdAt": "2026-12-29T19:13:49.425Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Three publish dates read on the review pages (4Columns, The List, London Box Office), and Vulture's July 2021 review of the Apple TV+ series taken off the Schmigadoon Broadway page",
+    "steps": [
+      "the-maids-off-broadway-2026/4columns--david-cote.json: publishDate",
+      "the-maids-off-broadway-2026/4columns--david-cote.json: dateSource",
+      "the-high-life-the-musical-still-living-it-dundee-rep-regional-2026/the-list--unknown.json: publishDate",
+      "the-high-life-the-musical-still-living-it-dundee-rep-regional-2026/the-list--unknown.json: dateSource",
+      "krapps-last-tape-godots-todo-list-west-end-2026/london-box-office--stuart-king.json: publishDate",
+      "krapps-last-tape-godots-todo-list-west-end-2026/london-box-office--stuart-king.json: dateSource",
+      "schmigadoon-2026/vulture--kathryn-vanarendonk.json: wrongProductionManualClear",
+      "schmigadoon-2026/vulture--kathryn-vanarendonk.json: wrongShow"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-maids-off-broadway-2026/4columns--david-cote.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-05",
+        "description": "the-maids-off-broadway-2026/4columns--david-cote.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-maids-off-broadway-2026/4columns--david-cote.json",
+        "field": "dateSource",
+        "oldValue": null,
+        "newValue": "page-date",
+        "description": "the-maids-off-broadway-2026/4columns--david-cote.json: dateSource"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-high-life-the-musical-still-living-it-dundee-rep-regional-2026/the-list--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-13",
+        "description": "the-high-life-the-musical-still-living-it-dundee-rep-regional-2026/the-list--unknown.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-high-life-the-musical-still-living-it-dundee-rep-regional-2026/the-list--unknown.json",
+        "field": "dateSource",
+        "oldValue": null,
+        "newValue": "page-date",
+        "description": "the-high-life-the-musical-still-living-it-dundee-rep-regional-2026/the-list--unknown.json: dateSource"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "krapps-last-tape-godots-todo-list-west-end-2026/london-box-office--stuart-king.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-19",
+        "description": "krapps-last-tape-godots-todo-list-west-end-2026/london-box-office--stuart-king.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "krapps-last-tape-godots-todo-list-west-end-2026/london-box-office--stuart-king.json",
+        "field": "dateSource",
+        "oldValue": null,
+        "newValue": "page-date",
+        "description": "krapps-last-tape-godots-todo-list-west-end-2026/london-box-office--stuart-king.json: dateSource"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "schmigadoon-2026/vulture--kathryn-vanarendonk.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": true,
+        "newValue": false,
+        "description": "schmigadoon-2026/vulture--kathryn-vanarendonk.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "schmigadoon-2026/vulture--kathryn-vanarendonk.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "schmigadoon-2026/vulture--kathryn-vanarendonk.json: wrongShow"
+      }
+    ]
+  }
+}
