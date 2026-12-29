@@ -14,6 +14,11 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { hasHelpFlag } = require('./lib/cli-help');
+if (hasHelpFlag(process.argv.slice(2))) {
+  console.log('Usage: node scripts/refile-diary-entries.js [--apply [--limit=N] [--allow-many]] | --undo=<batch>');
+  process.exit(0);
+}
 const { selectAllRows, rpc } = require('./lib/supabase-service-rest');
 const { partitionShowRows } = require('./lib/show-row-guard');
 const { isPublishedShowFile } = require('./lib/markets');
