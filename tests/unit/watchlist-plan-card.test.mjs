@@ -80,7 +80,7 @@ test('sheet has a primary Done button that closes it (BRO-7422)', () => {
   // Add to calendar is the quiet text look and Remove is red text.
   assert.equal((sheet.match(/btn-primary/g) || []).length, 1, 'exactly one primary button');
   assert.doesNotMatch(sheet, /btn btn-secondary/, 'no second filled button in the sheet');
-  assert.match(sheet, /<AddToCalendarButtons event=\{event\} quiet \/>/, 'calendar uses the quiet look');
+  assert.match(sheet, /<AddToCalendarButtons event=\{event\} quiet[ /]/, 'calendar uses the quiet look');
 });
 
 test('quiet text actions keep 44px targets and a keyboard focus ring (BRO-7422 ship-check)', () => {

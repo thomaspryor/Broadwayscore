@@ -39,9 +39,14 @@ for (const [file, fragment, what] of [
   ['src/components/my-shows/feed/FeedTab.tsx', '<div className="ph-no-capture">', 'the photo Feed'],
   ['src/components/my-shows/feed/PhotoLightbox.tsx', 'className="ph-no-capture relative bg-black"', 'the full-size photo view'],
   ['src/components/my-shows/feed/ReviewPhotosField.tsx', 'className="ph-no-capture mb-3"', "the rating editor's photo row"],
+  // Shows added by hand (BRO-10232): the typed name is private to the reader.
+  ['src/app/diary-show/[id]/OwnShowClient.tsx', '<div className="ph-no-capture">\n          <DiaryShowClient', 'the page of a show added by hand'],
+  ['src/components/my-shows/OwnShowSheet.tsx', "'ph-mask ph-no-capture w-full", 'the add-a-show form'],
+  ['src/components/user/PlanSheet.tsx', "${privateTitle ? 'ph-no-capture' : ''}", 'the plan sheet of a show added by hand'],
+  ['src/components/user/AddToCalendarButtons.tsx', "${privateTitle ? 'ph-no-capture' : ''}", 'the calendar sheet of a show added by hand'],
 ]) {
   test(`replays never record ${what}`, () => {
-    assert.ok(read(file).includes(fragment), `${file} lost its ph-no-capture class (private photos would reach session replays)`);
+    assert.ok(read(file).includes(fragment), `${file} lost its ph-no-capture class (private content would reach session replays)`);
   });
 }
 
