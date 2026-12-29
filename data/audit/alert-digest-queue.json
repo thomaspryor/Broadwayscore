@@ -1369,5 +1369,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-29T23:01:17.212Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10276-offline-drill",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10276-offline-drill",
+    "description": "land.yml did not land land/bro-10276-offline-drill: the unit-tests-node gate went red at 9310eb45ac. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52635170625",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10276-offline-drill"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "9310eb45acff73b3221b8f2529bbc95cd5cc0da9"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52635170625"
+      }
+    ],
+    "queuedAt": "2026-12-29T23:40:16.991Z"
   }
 ]
