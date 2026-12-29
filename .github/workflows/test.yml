@@ -3927,9 +3927,18 @@ jobs:
     # Tests, run 36750754558), which plus this job's ~2 min of work exceeds 10.
     # Every job's budget must cover its measured runtime + that stall — pinned
     # per job by tests/unit/test-yml-timeout-headroom.test.mjs.
-    timeout-minutes: 15
+    # 15->20 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: 20
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Install actionlint
         env:
@@ -4926,9 +4935,18 @@ jobs:
     # cancelled job turned the whole main run red. Budget = measured runtime +
     # the 9m14s worst observed checkout, pinned by
     # tests/unit/test-yml-timeout-headroom.test.mjs.
-    timeout-minutes: 15
+    # 15->20 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: 20
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Setup Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -4987,9 +5005,18 @@ jobs:
     # Timeouts only bound the worst case — a job that finishes in 4 minutes
     # still finishes in 4 minutes — so headroom is free and a too-tight bound
     # costs exactly what it cost here.
-    timeout-minutes: 15
+    # 15->20 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: 20
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Setup Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -5103,6 +5130,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Disable git auto-maintenance (global config)
         # Tests build scratch git repos and rm them in teardown; git's detached
@@ -6096,6 +6131,14 @@ jobs:
       SHARD_TOTAL: 4
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Disable git auto-maintenance (global config)
         # Same reason as unit-tests (BRO-4720/4749). Guard: tests/unit/ci-git-auto-maintenance-off.test.mjs.
@@ -6186,6 +6229,14 @@ jobs:
     timeout-minutes: 20  # review-texts checkout + npm ci dominate
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Checkout core data
@@ -6409,6 +6460,10 @@ jobs:
     continue-on-error: true
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # fetch-depth: 300 (task #466 root-cause fix, 2026-08-22): default
@@ -6450,6 +6505,12 @@ jobs:
           # recorded via review-gate.mjs --query=record-plan) rejected the
           # fetch-depth:0 option specifically because of the measurements
           # above.
+          fetch-depth: 300
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
           fetch-depth: 300
 
       - name: Checkout core data
@@ -7244,6 +7305,14 @@ jobs:
     timeout-minutes: 55
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
 
@@ -7434,6 +7503,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Checkout core data
@@ -7637,6 +7714,14 @@ jobs:
         # and "Commit alert-router ledger changes" fails too (no .git dir).
         # Discovered 2026-07-23 when this exact path went red on merge.
         if: "!cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule')"
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (for alert lib) (retry)
+        if: "(!cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule')) && steps.root_checkout.outcome != 'success'"
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       # BRO-3507: names WHICH sibling job(s) are failing right now, and

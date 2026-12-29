@@ -66,16 +66,29 @@ jobs:
     # 40->45 (BRO-2321): the advisory "Exclusion mirror vs rebuild census"
     # step adds its own 5-minute budget.
     # 45->52 (BRO-7841): the "Recheck recent review urls" step adds its own 6-minute budget.
-    timeout-minutes: 52
+    # 52->69 (BRO-10190): the checkout pair caps at 5+10 min; the push-budget audit needs 68.
+    timeout-minutes: 69
 
     steps:
       - name: Checkout repository
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 45-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 300
 
 

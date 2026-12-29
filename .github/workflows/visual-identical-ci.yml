@@ -37,6 +37,10 @@ jobs:
           git config --global http.lowSpeedTime 45
 
       - name: Checkout main (base, and the trusted scripts)
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -44,14 +48,35 @@ jobs:
           # blobs. Full blobs took 35-40 min and every run was cancelled (land.yml, BRO-423).
           fetch-depth: 0
           filter: blob:none
+      - name: Checkout main (base, and the trusted scripts) (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Checkout the held branch
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: head_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ env.HOLD_BRANCH }}
           path: head
           # BRO-8164: full commit graph (patch-id and the ancestry check need it) but no historical
           # blobs. Full blobs took 35-40 min and every run was cancelled (land.yml, BRO-423).
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout the held branch (retry)
+        if: steps.head_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.HOLD_BRANCH }}
+          path: head
           fetch-depth: 0
           filter: blob:none
 

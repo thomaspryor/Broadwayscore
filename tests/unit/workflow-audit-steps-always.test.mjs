@@ -211,7 +211,7 @@ test('nothing new sits ahead of the deps step that could skip it (BRO-2906)', ()
   // Anything before deps that FAILS leaves deps skipped, which re-masks all 31
   // audits while every other assertion here stays green. Keep that prefix an
   // explicit allowlist so adding to it is a deliberate, reviewed act.
-  const ALLOWED_PREFIX = ['Checkout', 'Install actionlint', 'Setup Node (for orphan-test audit)'];
+  const ALLOWED_PREFIX = ['Checkout', 'Checkout (retry)', 'Install actionlint', 'Setup Node (for orphan-test audit)'];
   const actual = steps.slice(0, depsIndex).map((s) => String(s.name || s.uses));
   assert.deepEqual(
     actual,

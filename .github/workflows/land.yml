@@ -114,7 +114,8 @@ jobs:
   dispatch-guard:
     name: Dispatch guard
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 5->10 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: 10
     # BRO-7324: the two-runner split. `shard` turns on the "Checks (shard 2/2)"
     # job; `base` is the main sha both runners rebase onto, so both parts judge
     # the same tree. An unreadable main turns the split off (A runs every gate
@@ -128,9 +129,20 @@ jobs:
     steps:
       - name: Checkout the guard
         if: github.event_name == 'workflow_dispatch'
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 3
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # The guard reuses the sweep's decideLandRetry, so it needs scripts/lib.
+          sparse-checkout: scripts/lib/
+          sparse-checkout-cone-mode: false
+      - name: Checkout the guard (retry)
+        if: (github.event_name == 'workflow_dispatch') && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 3
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
           sparse-checkout: scripts/lib/
           sparse-checkout-cone-mode: false
       - name: Refuse a dispatch that would compete with a live push run
@@ -233,6 +245,10 @@ jobs:
       press_hold_until_ms: ${{ steps.presshold.outputs.until_ms }}
     steps:
       - name: Checkout the land branch
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
@@ -240,6 +256,14 @@ jobs:
           # main) but NO historical blobs — this repo's data/*.json history
           # makes a plain fetch-depth: 0 take ~35 min (autonomous-merge.yml,
           # BRO-423). Blobs are fetched on demand for the trees touched.
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout the land branch (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
           fetch-depth: 0
           filter: blob:none
 
@@ -1127,6 +1151,18 @@ jobs:
     continue-on-error: ${{ vars.LAND_E2E_BROWSER_BLOCKING != '1' }}
     steps:
       - name: Checkout the land branch
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout the land branch (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
@@ -1469,12 +1505,25 @@ jobs:
           fi
 
       - name: Checkout main
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           # REVIEW_TEXTS_TOKEN, not GITHUB_TOKEN: land.js's `git push origin
           # HEAD:main` inherits this credential, and only a PAT push triggers
           # test.yml on main for the landed sha (see the header).
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout main (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           fetch-depth: 0
           filter: blob:none
@@ -2058,10 +2107,21 @@ jobs:
     needs: checks
     if: failure() && needs.checks.result == 'failure'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 10->20 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: 20
     steps:
       - name: Checkout main
         # main, not the land branch: the alert ledger is committed to main.
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout main (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 5
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -2145,6 +2205,19 @@ jobs:
       # Checks may already be over (a fast-fail refusal, or a re-run of failed
       # jobs only): then this part is not needed. Needs only scripts/lib.
       - name: Checkout the shard helper
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: helper_checkout
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
+          path: .land-shard-helper
+          sparse-checkout: scripts/lib/
+          sparse-checkout-cone-mode: false
+      - name: Checkout the shard helper (retry)
+        if: steps.helper_checkout.outcome != 'success'
+        timeout-minutes: 3
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
@@ -2165,6 +2238,10 @@ jobs:
 
       - name: Checkout the land branch
         if: steps.early.outputs.done != 'true'
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
@@ -2172,6 +2249,14 @@ jobs:
           # main) but NO historical blobs — this repo's data/*.json history
           # makes a plain fetch-depth: 0 take ~35 min (autonomous-merge.yml,
           # BRO-423). Blobs are fetched on demand for the trees touched.
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout the land branch (retry)
+        if: (steps.early.outputs.done != 'true') && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
           fetch-depth: 0
           filter: blob:none
 

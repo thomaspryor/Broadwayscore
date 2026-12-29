@@ -347,7 +347,11 @@ function blockEnd(lines, startIdx) {
 // { idx, inline } where inline is the trimmed same-line value (possibly '').
 function findChildKey(kids, key) {
   const re = new RegExp(`^${key}\\s*:\\s*(.*)$`);
+  // BRO-10190: direct children only. Without this a job with no timeout-minutes of its own
+  // was given the first `timeout-minutes` found on one of its steps.
+  const childIndent = kids.length ? indentOf(kids[0].line) : 0;
   for (const { idx, line } of kids) {
+    if (indentOf(line) !== childIndent) continue;
     const m = line.trim().match(re);
     if (m) return { idx, inline: m[1].trim() };
   }

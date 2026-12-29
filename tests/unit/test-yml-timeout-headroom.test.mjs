@@ -31,9 +31,10 @@ const { readWorkflowJobBlocks, jobTimeoutMinutes } = require('../../scripts/lib/
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEST_YML = path.join(__dirname, '..', '..', '.github', 'workflows', 'test.yml');
 
-// Worst observed actions/checkout duration on a test.yml job (run 36750754558,
-// Unit Tests, 2026-09-30). Raise it when a slower one is observed.
-const CHECKOUT_STALL_SEC = 554;
+// Worst observed actions/checkout duration on a test.yml job: 554 s (run 36750754558,
+// Unit Tests, 2026-09-30). Since BRO-10190 the first attempt is stopped at 300 s and retried,
+// so the same slow spell costs 300 + 554. Raise it when a slower one is observed.
+const CHECKOUT_STALL_SEC = 300 + 554;
 
 // Worst GREEN runtime per job (seconds), measured from main runs 2026-09-28..30
 // (e.g. run 36712608792 for the full job set; Unit Tests max over 25 runs).

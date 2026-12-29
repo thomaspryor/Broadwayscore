@@ -1,7 +1,10 @@
 'use strict';
 
-// BRO-10190: advisory only until a real Actions timeout/retry rehearsal passes.
-// This checks workflow structure, not the runner's cancellation semantics.
+// BRO-10190: a root checkout can hang in git fetch until the job dies. The fix is a short limit on
+// the first attempt plus one retry, proven on a real run (see .github/workflows/CLAUDE.md, "Root
+// checkout retry"). This checks workflow structure, not the runner's cancellation semantics. It lists
+// every scheduled workflow (advisory) and is asserted for the converted ones in
+// tests/unit/root-checkout-retry.test.mjs.
 const yaml = require('js-yaml');
 const { isDeepStrictEqual } = require('node:util');
 const path = require('node:path');
@@ -14,17 +17,53 @@ function isRootCheckout(step) {
     /^\$\{\{\s*github\.workspace\s*\}\}$/.test(destination || '');
 }
 
-function bounded(step) {
+const FIRST_LIMIT_MIN = 5;
+// Longer than the first: one healthy but slow checkout took 554 s (test-yml-timeout-headroom.test.mjs).
+const RETRY_LIMIT_MIN = 10;
+
+function bounded(step, limit) {
   const minutes = step?.['timeout-minutes'];
-  return typeof minutes === 'number' && minutes > 0 && minutes <= 5;
+  return typeof minutes === 'number' && minutes > 0 && minutes <= limit;
 }
 
-function retryCondition(condition, id) {
+function bareExpression(condition) {
+  return String(condition).trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, '$1').trim();
+}
+
+// A conditional first checkout is also "not success" when it was skipped, so its retry must repeat
+// the first step's own condition, in brackets, before testing the outcome.
+function retryCondition(condition, id, firstCondition) {
   if (typeof condition !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(id || '')) return false;
-  const expression = condition.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, '$1').trim();
+  const expression = bareExpression(condition);
+  if (firstCondition !== undefined) {
+    return expression === `(${bareExpression(firstCondition)}) && steps.${id}.outcome != 'success'`;
+  }
   // Deliberately narrow: an OR, failure(), or a conclusion comparison must
   // not hide a retry that skips a timeout or runs after a successful checkout.
   return new RegExp(`^(?:always\\(\\)\\s*&&\\s*|!cancelled\\(\\)\\s*&&\\s*)?steps\\.${id}\\.outcome\\s*!=\\s*'success'$`).test(expression);
+}
+
+// The step after a checkout is its retry, unless both are conditional alternatives (vercel-deploy's
+// two gate checkouts), where only a step naming the first one's id belongs to it.
+function retryOf(steps, index) {
+  const first = steps[index];
+  const next = steps[index + 1];
+  if (!isRootCheckout(next)) return null;
+  if (first.if !== undefined && !(first.id && String(next.if).includes(`steps.${first.id}.`))) return null;
+  return next;
+}
+
+// Every checkout that can be the job's first network hop: each conditional one, up to and including
+// the first unconditional one. Anything later is a refresh of a tree that already exists.
+function firstAttempts(steps) {
+  const found = [];
+  for (let i = 0; i < steps.length; i++) {
+    if (!isRootCheckout(steps[i])) continue;
+    found.push(i);
+    if (steps[i].if === undefined) break;
+    if (retryOf(steps, i)) i++;
+  }
+  return found;
 }
 
 function scanRootCheckoutRetries(raw) {
@@ -36,35 +75,36 @@ function scanRootCheckoutRetries(raw) {
   const roots = [];
   for (const [job, config] of Object.entries(workflow.jobs || {})) {
     const steps = config.steps || [];
-    const index = steps.findIndex(isRootCheckout);
-    if (index < 0) continue;
-    const first = steps[index];
-    const retry = steps[index + 1];
-    const reasons = [];
-    if (!bounded(first)) reasons.push('first attempt needs a timeout of at most 5 minutes');
-    if (!/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(first.id || '')) reasons.push('first attempt needs an id');
-    if (first['continue-on-error'] !== true) reasons.push('first attempt needs continue-on-error: true');
-    if (first.if !== undefined) reasons.push('conditional first checkout needs a separate retry review');
-    if (!/^actions\/checkout@[a-f0-9]{40}$/i.test(first.uses)) reasons.push('checkout must retain a fixed commit pin');
-    if (!isRootCheckout(retry)) {
-      reasons.push('missing adjacent root checkout retry');
-    } else {
-      if (!bounded(retry)) reasons.push('retry needs a timeout of at most 5 minutes');
-      if (!retryCondition(retry.if, first.id)) reasons.push("retry must test the first attempt outcome != 'success'");
-      if (retry['continue-on-error'] !== undefined && retry['continue-on-error'] !== false) {
-        reasons.push('final retry must not suppress errors');
+    for (const index of firstAttempts(steps)) {
+      const first = steps[index];
+      const retry = retryOf(steps, index);
+      const reasons = [];
+      if (!bounded(first, FIRST_LIMIT_MIN)) reasons.push(`first attempt needs a timeout of at most ${FIRST_LIMIT_MIN} minutes`);
+      if (!/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(first.id || '')) reasons.push('first attempt needs an id');
+      if (first['continue-on-error'] !== true) reasons.push('first attempt needs continue-on-error: true');
+      if (!/^actions\/checkout@[a-f0-9]{40}$/i.test(first.uses)) reasons.push('checkout must retain a fixed commit pin');
+      if (!retry) {
+        reasons.push('missing adjacent root checkout retry');
+      } else {
+        if (!bounded(retry, RETRY_LIMIT_MIN)) reasons.push(`retry needs a timeout of at most ${RETRY_LIMIT_MIN} minutes`);
+        if (!retryCondition(retry.if, first.id, first.if)) {
+          reasons.push(`retry must test the first attempt outcome != 'success'${first.if === undefined ? '' : ', after the first attempt\'s own condition in brackets'}`);
+        }
+        if (retry['continue-on-error'] !== undefined && retry['continue-on-error'] !== false) {
+          reasons.push('final retry must not suppress errors');
+        }
+        if (retry.uses !== first.uses || !isDeepStrictEqual(retry.with || {}, first.with || {}) ||
+            !isDeepStrictEqual(retry.env || {}, first.env || {})) {
+          reasons.push('retry must preserve the checkout pin, inputs and environment');
+        }
+        if (bounded(first, FIRST_LIMIT_MIN) && bounded(retry, RETRY_LIMIT_MIN) && typeof config['timeout-minutes'] === 'number' &&
+            config['timeout-minutes'] <= first['timeout-minutes'] + retry['timeout-minutes']) {
+          reasons.push('job timeout leaves no headroom after both checkout attempts');
+        }
       }
-      if (retry.uses !== first.uses || !isDeepStrictEqual(retry.with || {}, first.with || {}) ||
-          !isDeepStrictEqual(retry.env || {}, first.env || {})) {
-        reasons.push('retry must preserve the checkout pin, inputs and environment');
-      }
-      if (bounded(first) && bounded(retry) && typeof config['timeout-minutes'] === 'number' &&
-          config['timeout-minutes'] <= first['timeout-minutes'] + retry['timeout-minutes']) {
-        reasons.push('job timeout leaves no headroom after both checkout attempts');
-      }
+      if (first.id && steps.filter(step => step.id === first.id).length !== 1) reasons.push('first attempt id must be unique');
+      roots.push({ job, step: index + 1, reasons });
     }
-    if (first.id && steps.filter(step => step.id === first.id).length !== 1) reasons.push('first attempt id must be unique');
-    roots.push({ job, step: index + 1, reasons });
   }
   return { scheduled, roots, findings: roots.filter(root => root.reasons.length) };
 }
@@ -95,5 +135,5 @@ if (require.main === module) {
     scheduledFindings += rows.length;
     for (const row of rows) console.log(row);
   }
-  console.log(`Root checkout retry audit (advisory): ${roots} root checkouts; ${findings} need review; ${scheduledFindings} in scheduled workflows. No workflows changed.`);
+  console.log(`Root checkout retry audit (advisory): ${roots} root checkouts; ${findings} need review; ${scheduledFindings} in scheduled workflows.`);
 }

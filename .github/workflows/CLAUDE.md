@@ -106,6 +106,27 @@ Structural workflow linting runs in `test.yml` (`lint-workflows` job). Shellchec
 
 **A step-level `timeout-minutes` on an ORDINARY (non-composite) job step reports that step's conclusion as `cancelled`, not `failure`** (card #90, 2026-08-22) — any later `if: failure()` step in the same job (e.g. the `Notify on failure`/`Trigger investigation` pattern from the Failure Notifications section above) silently never fires for a timeout that used this mechanism, exactly backwards from what a "catch a hang and alert" fix needs. Use the same inline `status=0; timeout <seconds> cmd || status=$?; [ "$status" -ne 0 ] && { ...; exit 1; }` pattern as the composite-action case above even for ordinary workflow-file steps whenever the goal is "hang → loud failure that reaches the existing alert chain," not just "hang → bounded." **The `|| status=$?` guard is load-bearing, not stylistic** (BRO-3839, 2026-09-20): GHA's default shell is `bash -eo pipefail`, so a bare `status=$?` on its own line after a standalone `timeout` statement is dead code — a nonzero exit aborts the script under `-e` before that line ever runs, silently skipping the whole diagnostic block. `vercel-deploy.yml`'s Build step and `demo-alias-watchdog.yml`'s re-alias step are the reference implementations of the guarded form.
 
+## Root checkout retry
+
+`actions/checkout` can sit in `git fetch` with no output until the whole job times out (about 26 runs lost 2026-12-26..28, BRO-10190). `http.lowSpeed*` does not stop it, and a local composite action cannot help because the repo is not there yet. Bound the first attempt and try once more:
+```yaml
+      - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@<sha> # v5
+        with: { ref: main }
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@<sha> # v5   # same pin and same with:
+        with: { ref: main }
+```
+- First checkout has its own `if:`? The retry repeats it in brackets: `if: (<that if>) && steps.root_checkout.outcome != 'success'`.
+- The pair adds 15 min to the job's worst case: raise the job's `timeout-minutes` (`node scripts/audit-push-retry-budgets.js --fail-on-job-timeout`). Put the new keys above `uses:`.
+- If the retry hangs too, the job ends `failure` and `if: failure()` steps run (proven on run 52567383822).
+- Unconverted scheduled workflows: `node scripts/lib/root-checkout-retry.js`. Converted ones are pinned in `tests/unit/root-checkout-retry.test.mjs`; add yours there.
+
 ---
 
 ## Data Sync Architecture

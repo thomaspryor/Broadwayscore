@@ -1444,7 +1444,7 @@ async function main() {
 
   // BRO-10190: report the inventory without changing the audit's exit status.
   if (rootCheckoutFindings.length) {
-    console.log(`Root checkout retry audit (advisory): ${rootCheckoutFindings.length} scheduled job finding(s). Verify a real Actions timeout/retry before rollout (BRO-10190).`);
+    console.log(`Root checkout retry audit (advisory): ${rootCheckoutFindings.length} scheduled job(s) can hang on the root checkout until the job times out. Copy the bounded pair from .github/workflows/CLAUDE.md "Root checkout retry" (BRO-10190).`);
     for (const finding of rootCheckoutFindings) console.log(`   ${finding}`);
   }
 

@@ -66,7 +66,8 @@ jobs:
     #   parked-submission card sweep (BRO-7606, step timeout) 300s
     #   total ~2330s = ~39 min, leaving ~6 min under 45 min.
     # tests/unit/rebuild-fast-push-retry.test.mjs re-checks this arithmetic.
-    timeout-minutes: 45
+    # 45->55 (BRO-10190): the checkout pair caps at 5+10 min; the push-budget audit needs 48.
+    timeout-minutes: 55
     # BRO-8503 per-show row cache. Job-level so the commit step's redo
     # (rebuild-fast-redo.sh) uses the same mode as the first rebuild. Cron runs
     # and dispatches (press night) both restore the newest saved cache, replay
@@ -80,12 +81,24 @@ jobs:
 
     steps:
       - name: Checkout repository
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 45-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 300
 
       # BRO-7766: start the deploy now. Its setup (checkout, npm ci, vercel

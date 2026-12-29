@@ -142,7 +142,8 @@ jobs:
     # 173->190 (BRO-9270): fast_path rebuild step 15->25 adds 600s to the summed step budgets; (10380*0.85+600)/0.85 = ~11090s.
     # 190->198 (BRO-7117): readiness rebuild step 15->25 adds 600s; (11100*0.85+600)/0.85 = ~11806s.
     # 198->210 (BRO-9251): fast_path rebuild step 25->35 adds 600s; (11806*0.85+600)/0.85 = ~12512s, so 210min = 12600s.
-    timeout-minutes: 210
+    # 210->224 (BRO-10190): the checkout pair caps at 5+10 min; (12600*0.85+900)/0.85 = ~13380s audited worst case.
+    timeout-minutes: 224
     steps:
       # BRO-4231: this job checks out a blobless partial clone (filter: blob:none
       # on the checkout below), so rebase/diff/show fetch missing blobs over the
@@ -160,6 +161,10 @@ jobs:
           git config --global http.lowSpeedTime 45
 
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -179,6 +184,14 @@ jobs:
           # about half of each run, delaying reviews by ~30 min. Blobs the
           # job actually needs (working tree, rebase inputs) are fetched on
           # demand. Same setup as land.yml, which also pushes main.
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
           fetch-depth: 0
           filter: blob:none
 

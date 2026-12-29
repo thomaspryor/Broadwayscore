@@ -79,7 +79,8 @@ jobs:
   should-deploy:
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
-    timeout-minutes: 3
+    # 3->9 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: 9
     # BRO-9351: 2026-12-14 ~28 stacked dispatches (mostly source=land) each queued two jobs for a runner; an urgent run waited
     # ~25 min per job. Only CLEARLY routine triggers share a group (cron ticks and dispatches with source '' / land / deferred, which
     # the gate judges routine anyway): one gate runs, one waits, the newest pending replaces older ones. Every other trigger keeps a
@@ -125,6 +126,18 @@ jobs:
           esac
       - name: Checkout (routine checks)
         if: inputs.wait_for_run == '' && steps.gate-files.outputs.paths == 'scripts'
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout_scripts
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: scripts
+      - name: Checkout (routine checks) (retry)
+        if: (inputs.wait_for_run == '' && steps.gate-files.outputs.paths == 'scripts') && steps.root_checkout_scripts.outcome != 'success'
+        timeout-minutes: 3
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -133,6 +146,17 @@ jobs:
       # A disabled or skipped selector has no output. Default to the full tree.
       - name: Checkout (shallow — the gate fetches the live baseline commit itself)
         if: inputs.wait_for_run == '' && steps.gate-files.outputs.paths != 'scripts'
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Checkout (shallow — the gate fetches the live baseline commit itself) (retry)
+        if: (inputs.wait_for_run == '' && steps.gate-files.outputs.paths != 'scripts') && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 3
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -233,6 +257,14 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
 
@@ -1135,9 +1167,24 @@ jobs:
     needs: [deploy]
     if: failure() && vars.REPEAT_FAILURE_WATCH_DISABLED != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 5->10 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: 10
     steps:
       - name: Checkout the watcher
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/actions/notify-failure
+            scripts
+            src/lib
+      - name: Checkout the watcher (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 3
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main

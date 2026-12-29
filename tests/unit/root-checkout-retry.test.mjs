@@ -1,6 +1,5 @@
-// RULE21 BRO-10190: regression coverage for the advisory detector.
-// This does not certify rollout: the named workflows still need changes and
-// a linked live timeout/retry rehearsal before this card can close.
+// RULE21 BRO-10190: the converted workflows keep a bounded first checkout plus one
+// retry, and the detector behind that check (and the advisory audit) works.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -113,6 +112,11 @@ test('invalid limits, duplicate ids and insufficient job budget are reported', (
     workflow.jobs.build.steps[0]['timeout-minutes'] = minutes;
     assert.ok(scan(workflow).findings.length);
   }
+  const slow = fixture();
+  slow.jobs.build.steps[1]['timeout-minutes'] = 10;
+  assert.deepEqual(scan(slow).findings, []);
+  slow.jobs.build.steps[1]['timeout-minutes'] = 11;
+  assert.ok(scan(slow).findings[0].reasons.includes('retry needs a timeout of at most 10 minutes'));
   const workflow = fixture();
   workflow.jobs.build['timeout-minutes'] = 10;
   workflow.jobs.build.steps[1].id = 'checkout_first';
@@ -141,3 +145,65 @@ test('existing hygiene caller invokes the advisory without adding it to blocking
   assert.match(source, /rootCheckoutFindings\.push\(\.\.\.scheduledCheckoutAdvisory\(file, raw\)\)/);
   assert.doesNotMatch(source, /violations\.rootCheckout|total\s*\+=\s*rootCheckout/);
 });
+
+test('a conditional checkout needs its own retry that repeats the condition', () => {
+  const alternatives = () => {
+    const workflow = fixture();
+    const [first, retry] = workflow.jobs.build.steps;
+    const pair = (id, condition) => [
+      { ...structuredClone(first), id, if: condition },
+      { ...structuredClone(retry), if: `(${condition}) && steps.${id}.outcome != 'success'` },
+    ];
+    workflow.jobs.build.steps = [...pair('small', "inputs.x == 'a' || inputs.y"), ...pair('full', "inputs.x != 'a'")];
+    return workflow;
+  };
+  assert.equal(scan(alternatives()).roots.length, 2);
+  assert.deepEqual(scan(alternatives()).findings, []);
+  // Without the condition the retry would also run when the first one was skipped.
+  const loose = alternatives();
+  loose.jobs.build.steps[1].if = "steps.small.outcome != 'success'";
+  assert.match(scan(loose).findings[0].reasons.join(), /own condition in brackets/);
+  for (const index of [1, 3]) {
+    const workflow = alternatives();
+    workflow.jobs.build.steps.splice(index, 1);
+    assert.ok(scan(workflow).findings.some(row => row.reasons.includes('missing adjacent root checkout retry')));
+  }
+});
+
+// Lost runs to hung checkouts Dec 26 to 28, 2026, plus the two press-night workflows of the same shape.
+const CONVERTED = [
+  'enrich-off-broadway-dates', 'ingest-urls', 'land', 'lane-rehearsal', 'lane-rehearsal-recorded',
+  'opening-night-completeness-check', 'opening-night-express', 'opening-night-poller', 'owner-decision-emails',
+  'process-feedback', 'rebuild-fast', 'rebuild-reviews', 'scraper-cost-report', 'test',
+  'update-critic-consensus', 'vercel-deploy', 'visual-identical-ci',
+];
+const isCheckout = step => /^actions\/checkout@/.test(step?.uses || '');
+
+for (const name of CONVERTED) {
+  const load = () => yaml.load(readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), 'utf8'));
+
+  test(`${name}.yml: every root checkout is bounded and retried, and losing any retry is caught`, () => {
+    const roots = scan(load()).roots;
+    assert.ok(roots.length > 0);
+    assert.deepEqual(roots.filter(root => root.reasons.length), []);
+    for (const root of roots) {
+      const workflow = load();
+      workflow.jobs[root.job].steps.splice(root.step, 1);
+      assert.ok(scan(workflow).findings.some(row => row.job === root.job), `${root.job}: retry removed unnoticed`);
+    }
+  });
+
+  test(`${name}.yml: a checkout into a subfolder is bounded and retried too`, () => {
+    for (const [job, { steps = [] }] of Object.entries(load().jobs)) {
+      steps.forEach((step, i) => {
+        if (!isCheckout(step) || !step.with?.path || / \(retry\)$/.test(step.name)) return;
+        assert.ok(step['timeout-minutes'] <= 5 && step['continue-on-error'] === true, `${job}: ${step.name} is not bounded`);
+        const retry = steps[i + 1];
+        assert.equal(retry.if, `steps.${step.id}.outcome != 'success'`, `${job}: ${step.name} has no retry`);
+        assert.equal(retry.uses, step.uses);
+        assert.deepEqual(retry.with, step.with);
+        assert.ok(retry['timeout-minutes'] <= 10);
+      });
+    }
+  });
+}
