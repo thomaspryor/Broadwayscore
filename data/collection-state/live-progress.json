@@ -1,19 +1,133 @@
 {
-  "updatedAt": "2026-12-29T15:48:41.762Z",
-  "processed": 3,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-29T15:57:56.531Z",
+  "processed": 394,
+  "failed": 174,
+  "successRate": "69.4%",
   "tierBreakdown": {
-    "playwright": 2,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 289,
+    "amp": 5,
+    "browserbase": 32,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 35,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 32,
+    "archiveToday": 45,
+    "archive": 42
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 5,
+  "recentActivity": [
+    {
+      "t": "2026-12-29T14:12:32.235Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-29T14:07:28.622Z",
+      "event": "bb-session",
+      "session": "87508a73",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-29T14:07:29.409Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-29T14:09:22.967Z",
+      "event": "bb-session",
+      "session": "92d2f50d",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-29T14:10:50.568Z",
+      "event": "bb-session",
+      "session": "0f539c88",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-29T14:11:10.328Z",
+      "event": "bb-session",
+      "session": "2c2e8cb4",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-29T14:12:54.930Z",
+      "event": "bb-session",
+      "session": "fa05ec7d",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-29T14:17:56.634Z",
+      "event": "bb-session",
+      "session": "3aa32438",
+      "url": "https://www.nytimes.com/2015/08/30/theater/exploring-hamilton-and-hip-hop-steepe"
+    },
+    {
+      "t": "2026-12-29T14:17:57.517Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T14:18:49.396Z",
+      "event": "bb-session",
+      "session": "2d17dbdc",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T14:18:50.138Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-29T14:19:06.992Z",
+      "event": "bb-session",
+      "session": "764ef879",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T14:19:07.756Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-29T14:49:46.067Z",
+      "event": "bb-session",
+      "session": "5d2cc7fa",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-29T14:50:17.790Z",
+      "event": "bb-session",
+      "session": "b74e07e4",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-29T14:50:18.347Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-29T14:50:34.122Z",
+      "event": "bb-session",
+      "session": "a4b6c412",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-29T14:51:20.416Z",
+      "event": "bb-session",
+      "session": "4816f7b9",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-29T14:53:15.906Z",
+      "event": "bb-session",
+      "session": "7caf5729",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T14:53:16.446Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    }
+  ]
 }
