@@ -1,19 +1,54 @@
 {
-  "updatedAt": "2026-12-29T19:03:38.498Z",
-  "processed": 0,
-  "failed": 1,
-  "successRate": "0%",
+  "updatedAt": "2026-12-29T19:16:26.196Z",
+  "processed": 95,
+  "failed": 55,
+  "successRate": "63.3%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 57,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 25,
     "scrapingbee": 0,
-    "brightdata": 0,
+    "brightdata": 9,
     "archiveToday": 1,
-    "archive": 0
+    "archive": 14
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 4,
+  "recentActivity": [
+    {
+      "t": "2026-12-29T18:13:04.130Z",
+      "event": "bb-session",
+      "session": "7fcb5916",
+      "url": "https://www.nytimes.com/2020/01/17/arts/dance/porgy-and-bess-camille-a-brown.htm"
+    },
+    {
+      "t": "2026-12-29T18:13:05.041Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T18:19:16.377Z",
+      "event": "bb-session",
+      "session": "f10063cd",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-29T19:00:14.042Z",
+      "event": "bb-session",
+      "session": "6938ecf8",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-29T19:02:55.574Z",
+      "event": "bb-session",
+      "session": "7d5c0052",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-29T19:02:56.429Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
