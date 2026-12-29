@@ -1697,7 +1697,10 @@ function onOutletScale(result, outletId) {
 
 function extractGenericStarRating(html, text) {
   const emojiLead = extractLeadEmojiStars(text);
-  if (emojiLead) return emojiLead;
+  if (emojiLead) {
+    if (/(?:\/|\bof)\s*(?:5|five)\b/i.test(String(text).slice(0, 200))) scaleShown.add(emojiLead);
+    return emojiLead;
+  }
   // "X stars" and "X out of 5" are unambiguous — try them first
   const unambiguousPatterns = [
     // "4/5 stars" or "4.0/5.0 stars" — X/Y stars format, unambiguous with "stars" keyword
@@ -1739,7 +1742,7 @@ function extractGenericStarRating(html, text) {
         const hasEmpty = match[1].includes('☆');
         // If both filled and empty stars shown, total = filled + empty
         // If only filled stars (no ☆), assume /5 scale (standard for theatre reviews)
-        const total = hasEmpty ? match[1].length : 5;
+        const total = hasEmpty ? match[1].length : (scaleAfter(match) === 4 && filled <= 4 ? 4 : 5);
         const result = {
           originalScore: `${filled}/${total} stars`,
           normalizedScore: starsToNumeric(filled, total),
@@ -2528,14 +2531,16 @@ function extractScore(html, text, outletId, showTitle) {
         }
       }
       if (anchoredMatch) {
-        const { filled, total } = anchoredMatch;
+        const { filled } = anchoredMatch;
+        const beside = scaleAfter({ 0: anchoredMatch.raw, index: anchoredMatch.index, input: text });
+        const total = beside === 4 && filled <= 4 ? 4 : anchoredMatch.total;
         const result = {
           originalScore: `${filled}/${total} stars`,
           normalizedScore: starsToNumeric(filled, total),
           source: 'unicode-stars-fallthrough',
           outlet: outletId
         };
-        if (/☆/.test(text.slice(anchoredMatch.index, anchoredMatch.index + anchoredMatch.raw.length + 2)) || scaleAfter({ 0: anchoredMatch.raw, index: anchoredMatch.index, input: text }) === 5) scaleShown.add(result);
+        if (/☆/.test(text.slice(anchoredMatch.index, anchoredMatch.index + anchoredMatch.raw.length + 2)) || beside === 5) scaleShown.add(result);
         return onOutletScale(result, outletId);
       }
       // Found stars but all in middle 70% (likely pull-quote/ad), or 2+

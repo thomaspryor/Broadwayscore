@@ -221,6 +221,8 @@ test('the text reader stores the scale a review prints, or its four-star outlet\
   assert.equal(read('Three stars', 'toronto-star'), '3/4 stars');
   assert.equal(read('3.5 stars (out of 4)', 'some-blog'), '3.5/4');
   assert.equal(read('3 stars out of a possible 4', 'some-blog'), '3/4');
+  for (const o of ['some-blog', 'amny']) assert.equal(read('★★★ (out of 4)', o), '3/4 stars', o);
+  assert.match(read('⭐ 3.5/5 stars. A fine evening.', 'toronto-star'), /^3\.5\/5/);
   for (const t of ['3 stars. Performances until 12/5.', '3 stars. One out of five New Yorkers', '★★★ Runs through 4/5.']) assert.match(read(t, 'third-coast-review'), /^3\/4/, t);
   for (const t of ['3 stars out of 5', '3 stars of 5', '3 stars out of a possible 5', 'Rating: ★★★ of 5', '★★★☆☆', '★★★½☆', 'Three out of five stars', '3/5 stars']) assert.match(read(t, 'toronto-star'), /^3\/5/, `the page itself says five: ${t}`);
 });
