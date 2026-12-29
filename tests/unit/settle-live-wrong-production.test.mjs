@@ -93,6 +93,11 @@ test('a flag needs every answering model; a 2-1 or a review verdict keeps the re
   assert.equal(S.planRow(d, { tally: { outcome: 'split', counts: { not_review: 1, other_production: 1 }, answered: 2 }, now: NOW }).action, 'flag-wrong-production');
   const mixed = S.applyPlan(base(), S.planRow(d, { tally: { outcome: 'decided', verdict: 'other_production', counts: { not_review: 1, other_production: 2 }, answered: 3 }, now: NOW }), NOW);
   assert.ok(S.liveSettlement(mixed, NOW), 'that flag is a settled ruling');
+  const NR = unanimous('not_review');
+  const plan = (x, extra = {}) => S.planRow(x, { tally: NR, now: NOW, ...extra }).action;
+  assert.equal(plan({ ...d, fullText: 'x'.repeat(20000) }), 'kept-live', 'only the first part was read');
+  assert.equal(plan({ ...d, contentVerification: { ...d.contentVerification, contentHash: 'of-an-older-text' } }), 'kept-live', 'the doubt was about another text');
+  assert.equal(plan({ ...d, contentVerification: undefined }, { doubted: true }), 'flag-wrong-production', 'the doubt sits on the duplicate copy');
   const undoubted = { ...d, contentVerification: { wrongProduction: false } };
   assert.equal(S.planRow(undoubted, { tally: unanimous('not_review'), now: NOW }).action, 'kept-live', 'without the doubt, not_review is not this settler\'s question');
 });

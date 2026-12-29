@@ -127,6 +127,9 @@ function isCorroboratedTemporalOverride(data, show) {
  * opening-night checklist's ±2-day run sets aside only the two that leave nothing to decide
  * (settledForChecklist, BRO-9768) and still reports every other class.
  */
+/** The vote flagged it. If it still ships, the flag did not work: that must alarm, never read as "ruled". */
+const voteTookItDown = (data, s) => s.verdict === 'other_production' || data.wrongProduction === true || data.isNonReview === true;
+
 /**
  * BRO-9511: did the live wrong-production vote rule that this review stays, on this url + body and before its recheck
  * date? "Review of this production" does (at least 2 models). So does whatever stood after the second round
@@ -136,7 +139,7 @@ function isCorroboratedTemporalOverride(data, show) {
 function liveVoteKept(data, now) {
   const { liveSettlement } = require('../live-wrong-production-settlement');
   const s = liveSettlement(data, now);
-  if (!s || s.verdict === 'other_production') return false;
+  if (!s || voteTookItDown(data, s)) return false;
   const count = (v) => Number((s.votes || {})[v]) || 0;
   // A first-round not_review leaves the question to other guards (ship-check).
   return (s.verdict === 'review' && count('review') >= 2) || s.round >= 2;
@@ -162,7 +165,10 @@ function handledReason(data, show, filePath, opts = {}) {
   if (liveVoteKept(data, opts.now)) return 'live-vote-kept';
   // BRO-10082: a first check's doubt is stored for the vote alone, never for the rebuild, so any live vote on it is the
   // ruling: a split keeps the review live by design and is asked again on its recheck date.
-  if (cv.firstCheck && typeof cv.firstCheck === 'object' && require('../live-wrong-production-settlement').liveSettlement(data, opts.now)) return 'first-check-voted';
+  if (cv.firstCheck && typeof cv.firstCheck === 'object') {
+    const s = require('../live-wrong-production-settlement').liveSettlement(data, opts.now);
+    if (s && !voteTookItDown(data, s)) return 'first-check-voted';
+  }
   // BRO-9094: ANY rebuild exclusion counts, not only 'wrongProduction'. A same-url twin
   // flagged wrongProduction + isPreviewPlaceholder reports 'previewPlaceholder' first,
   // yet the shipped row it matched is its sibling's all the same.

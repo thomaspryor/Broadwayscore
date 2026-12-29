@@ -39,7 +39,7 @@
  * Pure (CLAUDE.md §15): scripts/settle-live-wrong-production.js reads files and casts votes.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
-const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS } = require('./coverage-hole-settlement');
+const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS, MAX_TEXT_CHARS } = require('./coverage-hole-settlement');
 const { buildSecondRoundPrompt } = require('./held-out-settlement');
 
 const STAMP = 'liveWrongProductionSettlement';
@@ -204,6 +204,11 @@ function rowInScope(show, d, { recentDays = DEFAULT_RECENT_DAYS, all = false, no
     || !!(d && d[STAMP] && typeof d[STAMP] === 'object'));
 }
 
+/** Does the stored content check say "another production" about the text stored now (not one fetched since)? */
+function contentCheckDoubts(d) {
+  return !!d.contentVerification && d.contentVerification.wrongProduction === true && !require('./review-guards').computeCvIsStale(d);
+}
+
 const recheck = (now, days) => new Date(now + days * 864e5).toISOString();
 function stampOf(d, fields, now) {
   return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
@@ -215,7 +220,7 @@ function stampOf(d, fields, now) {
  * @param {object|null} tally tallyVotes() output; null asks for a vote
  * @returns {{action:string, needsVote?:boolean, edits?:object, stamp?:object, votes?:object}}
  */
-function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = false, now = Date.now() } = {}) {
+function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = false, doubted = contentCheckDoubts(d), now = Date.now() } = {}) {
   const stamped = (fields) => stampOf(d, { ...fields, ...(round > 1 ? { round } : {}) }, now);
   if (!tally) return { action: 'vote', needsVote: true };
   if (tally.outcome === 'no-quorum') {
@@ -225,7 +230,8 @@ function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = 
   // BRO-9988: nobody says it is a review of this production, and the content check already said so: it does not belong
   // here whether the models call it "another production" or "not a review" (a 2012 cutting of a different play was
   // "not a review" to all of them, and stayed up).
-  const nobodyKeeps = !(votes.review > 0) && tally.answered >= 2 && !!d.contentVerification && d.contentVerification.wrongProduction === true;
+  // Only for a doubt about this very text, read whole: the prompt cuts a long page, and the review may sit past the cut.
+  const nobodyKeeps = !(votes.review > 0) && tally.answered >= 2 && doubted && String(d.fullText || '').length <= MAX_TEXT_CHARS;
   if (!nobodyKeeps && round < 2 && (tally.outcome === 'split' || notUnanimous(votes))) return { action: 'deliberate', needsDeliberation: true, votes };
   if (!nobodyKeeps && tally.outcome === 'split') {
     return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'models still disagreed after seeing each other\'s reasons; kept live (final for this text)' }) };
@@ -307,14 +313,14 @@ function decideStuckAlert(out) {
  * { action, next, changed, votes }; the input is not mutated. A flag is re-checked with `explain`: if the review is
  * still live after it, nothing is written and the attempt counts as a failure.
  */
-async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, now = Date.now() }) {
+async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, doubted = contentCheckDoubts(d), now = Date.now() }) {
   // Under two voters no vote can reach quorum: count the failure without paying for a call.
   const base = voterCount >= 2 ? prompt() : '';
   let votes = voterCount >= 2 ? await castVote(base) : [];
   // BRO-10082: an old show's kept verdict is settled for its body too: nothing about it changes, so asking again every 45
   // days would only re-bill the same answer across the whole back catalogue. A refetched body reopens it (binding).
   const settledForBody = venueRow || !inScope(show, { recentDays: KEPT_RECHECK_SHOW_DAYS, now });
-  let plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, articleDoubt, now });
+  let plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, articleDoubt, doubted, now });
   if (plan.needsDeliberation) {
     // Same second round, same rules as held-out-settlement.js settleRecord: everyone who answered must answer again, or
     // a dissenter lost to an error would leave a "unanimous" flag behind.
@@ -326,7 +332,7 @@ async function settleRecord(d, { show, filePath, explain, castVote, prompt, vote
       return { action: 'deferred (spend cap in second round)', changed: false, next: d, votes };
     }
     const tally = missing.length ? { outcome: 'no-quorum', answered: votes.filter((v) => v && VERDICTS.includes(v.verdict)).length } : tallyVotes(votes);
-    plan = planRow(d, { tally, round: 2, venueRow: settledForBody, articleDoubt, now });
+    plan = planRow(d, { tally, round: 2, venueRow: settledForBody, articleDoubt, doubted, now });
   }
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
   if (plan.action.startsWith('flag-') && explain(next, show, filePath) === null) {
@@ -370,5 +376,5 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
 
 module.exports = {
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SECOND_ROUND_FROM, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, notUnanimous, queuedAgainSince, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, contentCheckDoubts, queuedAgainSince, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
 };

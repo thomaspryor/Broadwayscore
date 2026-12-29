@@ -299,6 +299,6 @@ function applyPlan(d, plan, now = Date.now()) {
 }
 
 module.exports = {
-  STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, VERDICTS, CLEARING_RULES, TEASER_REASON_PREFIX,
+  STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, VERDICTS, CLEARING_RULES, TEASER_REASON_PREFIX, MAX_TEXT_CHARS,
   binding, liveSettlement, revoteDue, REVOTE_GRACE_HOURS, failureCount, tallyVotes, parseVerdict, buildDisputePrompt, planRow, planNeverScored, applyPlan, C_REVIEW_RECHECK_DAYS,
 };
