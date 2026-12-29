@@ -46,7 +46,9 @@ const { classifyContentTier } = require('./lib/content-quality');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { assessClearSafety } = require('./lib/reverify-clear-guards');
+const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
+const { applyClearVote, createClearVoter } = require('./lib/nonreview-clear-vote');
+const { isUnansweredVerdict, reverifyExitCode, isHumanProtected, lastModelVerdict, previousVerificationOf, splitNulledFindings } = require('./lib/cv-promoted-nonreview-selector');
 
 const USAGE = `reverify-nulled-cv-promoted.js — re-verify reviews excluded by a CV-promoted
 flag (wrongShow / wrongProduction / isNonReview) whose fullText was nulled entirely
@@ -74,19 +76,6 @@ function marketFor(showId, show) {
   if (showId.includes('west-end')) return 'west-end';
   if (showId.includes('off-broadway')) return 'off-broadway';
   return 'broadway';
-}
-
-// Same gates reverify-stale-cv-promoted.js uses: never re-touch a file a human
-// already adjudicated or that's mid-recovery.
-function isProtected(d) {
-  return Boolean(
-    d.wrongProductionManualClear === true ||
-    d.wrongProductionOverride === true ||
-    d.wrongShowOverride === true ||
-    d.humanReviewedWrongProduction === false ||
-    d._locked === true ||
-    d.manualContentTier === 'complete'
-  );
 }
 
 // Quarantine bookkeeping fields the four collect-review-texts.js null branches
@@ -138,15 +127,17 @@ async function main() {
   for (const s of showsData.shows) showById[s.id] = s;
 
   const { nulledFindings } = audit();
-  const recoverable = nulledFindings.filter(f => f.hasWrongFullText && !f.nulledTextReverifiedAt);
-  const alreadyDone = nulledFindings.filter(f => f.hasWrongFullText && f.nulledTextReverifiedAt).length;
+  // BRO-10200: done only once two vendors' models have judged the text; the first pass mostly asked the labeller again.
+  const { recoverable, alreadyDone } = splitNulledFindings(nulledFindings);
   const lost = nulledFindings.filter(f => !f.hasWrongFullText).length;
   const todo = recoverable.slice(0, Number.isFinite(limit) ? limit : recoverable.length);
 
   console.log(`${nulledFindings.length} nulled-fullText findings: ${recoverable.length + alreadyDone} recoverable (${alreadyDone} already reverified), ${lost} with no wrongFullText (skipped, not touched by this script)`);
   console.log(`Processing ${todo.length}${dryRun ? ' (DRY RUN)' : ''}\n`);
 
-  const stats = { cleared: 0, confirmedStillExcluded: 0, protected: 0, skippedNoText: 0, errors: 0 };
+  const stats = { cleared: 0, confirmedStillExcluded: 0, protected: 0, skippedNoText: 0, tried: 0, unanswered: 0, errors: 0 };
+
+  const confirmClear = createClearVoter();
 
   for (const f of todo) {
     const filePath = path.join(REVIEW_TEXTS_DIR, f.showId, f.file);
@@ -159,7 +150,7 @@ async function main() {
       continue;
     }
 
-    if (isProtected(data)) {
+    if (isHumanProtected(data)) {
       console.log(`  [PROTECTED] ${f.showId}/${f.file} — skipping`);
       stats.protected++;
       continue;
@@ -177,6 +168,7 @@ async function main() {
     console.log(`Verifying: ${f.showId}/${f.file}`);
     console.log(`  flags: wrongShow=${f.wrongShow} wrongProduction=${f.wrongProduction} isNonReview=${f.isNonReview} | old cvArticleType=${f.cvArticleType} wrongFullTextLen=${data.wrongFullText.length}`);
 
+    stats.tried++;
     try {
       const result = await verifyContent({
         scrapedText: data.wrongFullText, // verify the quarantined text — restoring it IS the candidate change
@@ -192,7 +184,14 @@ async function main() {
         publishDate: verificationPublishDate({ storedDate: data.publishDate, textFetchedAt: data.textFetchedAt, show, today: new Date().toISOString().slice(0, 10) }),
         url: data.url || null,
         show,
+        avoidFamilyOf: lastModelVerdict(data.contentVerification)?.verifiedBy, // BRO-10200: ask another vendor's model
       });
+
+      if (isUnansweredVerdict(result)) {
+        console.log('  Not written: no usable model answer; stays queued');
+        stats.unanswered++;
+        continue;
+      }
 
       // DETERMINISTIC REFUSAL GATE — shared with reverify-stale-cv-promoted.js.
       // This script has the same shape as its sibling (LLM verdict → clear an
@@ -201,11 +200,22 @@ async function main() {
       // contrary evidence in the verdict's own reasoning, and manufacturing a
       // same-URL duplicate. Guarded here too rather than waiting for it to fire.
       const safety = assessClearSafety({ filePath, data, show, result, showTitle });
-      if (!safety.safe) {
-        for (const r of safety.refusals) console.log(`  [REFUSED:${r.code}] ${r.detail}`);
-      }
-      const clean = result.isValid && !result.wrongArticle && !result.wrongProduction
+      let clean = result.isValid && !result.wrongArticle && !result.wrongProduction
         && !result.isFilmTv && safety.safe;
+      // BRO-10200: one model's word is not enough to take an exclusion off, whichever flag it is:
+      // the vote asks whether this is a review of THIS production.
+      if (clean && (data.isNonReview !== true || (result.articleTypeConfidence || result.confidence) === 'high')) {
+        const vote = await confirmClear(show || { title: showTitle }, { ...data, fullText: data.wrongFullText }, showsData.shows);
+        console.log(`  Second opinion: ${vote.outcome} (${vote.detail})`);
+        const step = applyClearVote(vote, safety);
+        if (step === 'leave-queued') {
+          console.log('  Not written: too few models answered the second opinion; stays queued');
+          stats.unanswered++;
+          continue;
+        }
+        clean = step === 'clear';
+      }
+      for (const r of safety.refusals) console.log(`  [REFUSED:${r.code}] ${r.detail}`);
       const articleConfidence = result.articleTypeConfidence || result.confidence;
 
       // Per-family clearability, decided BEFORE any mutation. A family that
@@ -235,12 +245,9 @@ async function main() {
           ...result,
           verifiedAt: new Date().toISOString(),
           reverifiedFrom: 'wrongFullText',
-          previousVerification: data.contentVerification ? {
-            issues: data.contentVerification.issues,
-            reasoning: data.contentVerification.reasoning,
-            verifiedBy: data.contentVerification.verifiedBy,
-            verifiedAt: data.contentVerification.verifiedAt,
-          } : null,
+          // A refused clean verdict must not overrule the label in the rebuild (as in the stale sweep).
+          ...(safety.refusals.length ? { clearRefusal: { guardVersion: CLEAR_GUARD_VERSION, codes: safety.refusals.map((r) => r.code), at: new Date().toISOString() } } : {}),
+          previousVerification: previousVerificationOf(data.contentVerification),
         };
 
         if (fullyClean) {
@@ -323,6 +330,10 @@ async function main() {
 
   console.log('=== SUMMARY ===');
   console.log(JSON.stringify(stats, null, 2));
+  if (reverifyExitCode(stats)) {
+    console.error('No model answered any row: nothing was rechecked');
+    process.exitCode = 1;
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

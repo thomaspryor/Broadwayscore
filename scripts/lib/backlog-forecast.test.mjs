@@ -223,3 +223,68 @@ test('BRO-8949: the daily health check FAILs a backlog the nightly row forecasts
   // Internal (agent work), not a visitor-facing row.
   assert.equal(require('./digest-audience.js').classifyHealthCheck({ name: 'Backlog forecast: missing review texts' }), 'internal');
 });
+
+test('BRO-9198: the open-review forecast projects rows that still have a route, and reports the rest beside it', () => {
+  const night = (d, openTotal, openLive) => ({ ts: `2026-12-${d}T08:00:00Z`, status: 'ran', openTotal, ...(openLive === undefined ? {} : { openLive }) });
+  const s = F.openSeries([night('26', 3631, 2296), night('27', 4265, 2901), night('28', 4861, 3484)]);
+  assert.equal(s.field, 'openLive');
+  assert.deepEqual(s.rows.at(-1), { ts: '2026-12-28T08:00:00Z', value: 3484, drainValue: 3484 + (1364 - 1335) + (1377 - 1364), parked: 1377 });
+  // never one series mixing the two measures: older rows without openLive drop out
+  assert.deepEqual(F.openSeries([night('03', 4878), night('04', 4807, 4801)]).rows.map((r) => r.value), [4801]);
+  assert.deepEqual(F.openSeries([night('03', 4878), null, night('04', 4830)]), { field: 'openTotal', rows: [{ ts: '2026-12-03T08:00:00Z', value: 4878, drainValue: 4878, parked: null }, { ts: '2026-12-04T08:00:00Z', value: 4830, drainValue: 4830, parked: null }] });
+  assert.deepEqual(F.openSeries(null).rows, []);
+  assert.equal(F.openSeries([night('21', 9, 5), night('20', 8, 4), { ts: 'x', openTotal: 1 }]).rows.at(-1).value, 5, 'newest by date, not position');
+  // not a looser limit: the same nights still fail
+  const t = F.trendRate(s.rows, { nowMs: Date.parse('2026-12-28T10:00:00Z') });
+  const r = F.forecast({ name: 'gap-recovery-open', size: 3484, ratePerHour: t.ratePerHour, rate24h: t.drained24h, phases: [{ hoursPerDay: 24, days: Infinity }] });
+  assert.equal(r.verdict, 'stalled');
+  // a backlog with only parked rows left finishes; counted in openTotal it could never reach 0
+  const done = F.openSeries([night('27', 1400, 20), night('28', 1380, 0)]);
+  assert.equal(F.forecast({ name: 'gap-recovery-open', size: done.rows.at(-1).value, ratePerHour: 1, phases: [{ hoursPerDay: 24, days: Infinity }] }).ok, true);
+  const src = fs.readFileSync(path.join(here, '..', 'backlog-forecast.js'), 'utf8');
+  assert.match(src, /F\.openSeries\(/);
+  assert.doesNotMatch(src, /value: j\.openTotal/);
+});
+
+test('BRO-9198: a write-off step failing night after night is an error row, one bad night is not', () => {
+  const H = require('../health-check.js');
+  const f = [{ name: 'gap-recovery-open', ok: false, verdict: 'stalled', size: 3484, daysToEmpty: null, parked: 1377 }];
+  const night = (d, exit, extra = {}) => ({ ts: `2026-12-${d}T08:00:00Z`, status: 'ran', recovered: 200, standingWriteOff: { exit, written: 0, ...extra }, backlogForecast: f });
+  const now = Date.parse('2026-12-28T10:00:00Z');
+  const row = (rows) => H.backlogForecastResults(rows, now).find((r) => /unfindable/.test(r.name));
+  const bad = row([night('23', 0), night('24', 1), night('25', 1), night('28', 1, { refused: [{ group: 'C', count: 317, cap: 300 }] })]);
+  assert.equal(bad.status, 'error');
+  assert.match(bad.message, /failed 3 nights in a row \(exit 1; group C: 317 qualify, cap 300\)/);
+  assert.equal(row([night('27', 0), night('28', 1)]).status, 'pass');
+  assert.equal(row([night('27', 1), night('28', 'killed')]).status, 'error');
+  assert.equal(row([night('26', 1), night('27', 1), night('28', 0)]).status, 'pass');
+  // a night whose forecast broke still reports the write-off step
+  assert.equal(row([night('27', 1), { ...night('28', 1), backlogForecast: undefined }]).status, 'error');
+  // switched off after failures (null), or an old row: nothing to report, never an error that cannot clear
+  assert.equal(row([night('26', 1), night('27', 1), { ...night('28', 1), standingWriteOff: null }]), undefined);
+  assert.equal(row([night('24', 1), night('25', 1)]), undefined);
+  // the same night recorded twice is one night
+  assert.equal(row([night('28', 1), night('28', 1)]).status, 'pass');
+  const open = H.backlogForecastResults([night('27', 0), night('28', 0)], now).find((r) => /missing review texts/.test(r.name));
+  assert.match(open.message, /^FAIL: 3484 left, no net progress in the last day, over the 14-day limit \(400 recovered in 7 days; 1377 more are parked with nothing to try now\)/);
+  const twice = H.backlogForecastResults([{ ...night('27', 0), runId: 'a' }, { ...night('27', 0), runId: 'a' }, { ...night('28', 0), runId: 'b' }], now).find((r) => /missing review texts/.test(r.name));
+  assert.match(twice.message, /\(400 recovered in 7 days/, 'a night recorded twice counts once');
+});
+
+test('BRO-9198: parking is not draining (real nights 2026-12-22 to 12-24: 942 fewer live, 40 recovered)', () => {
+  const os = require('node:os');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-'));
+  try {
+    const dir = path.join(home, '.broadwayscore-state', 'gap-recovery');
+    fs.mkdirSync(dir, { recursive: true });
+    const rows = [['22T07:55', 3188, 2797, 816], ['23T07:55', 3169, 2766, 819], ['24T07:38', 3137, 1824, 887]].map(([d, openTotal, openLive, terminal]) => ({ ts: `2026-12-${d}:00Z`, status: 'ran', openTotal, openLive, terminal }));
+    assert.deepEqual(F.openSeries(rows).rows.map((r) => r.drainValue), [2797, 2766 + 12 + 3, 1824 + 12 + 3 + 910 + 68]);
+    // 300 written off while 300 more park: net parked is flat, and neither is drain
+    assert.deepEqual(F.openSeries([{ ts: '2026-12-01', openTotal: 1500, openLive: 1000, terminal: 10 }, { ts: '2026-12-02', openTotal: 1200, openLive: 700, terminal: 310 }]).rows.map((r) => r.drainValue), [1000, 1000]);
+    fs.writeFileSync(path.join(dir, 'nightly.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n'));
+    const r = require('../backlog-forecast.js').build({ home, env: {}, now: Date.parse('2026-12-24T10:00:00Z') }).results.find((x) => x.name === 'gap-recovery-open');
+    assert.equal(r.size, 1824);
+    assert.equal(r.measured.drained24h, 942 - 910 - 68);
+    assert.equal(r.ok, false, r.line);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});

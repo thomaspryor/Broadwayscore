@@ -286,7 +286,8 @@ function namesShowVenue(combined, rawText, show, nowMs = Date.now()) {
   if (!REVIEW_WORD_RE.test(`${rawText || ''} ${combined}`)) return false;
   const forms = venueForms(show);
   if (!forms.length) return false;
-  const norm = forms.find((f) => ` ${combined} `.includes(` ${f} `));
+  const hay = ` ${combined} |${openedHay(rawText)}`; // BRO-9078: "Review: Fish (Royal Court Theatre)"
+  const norm = forms.find((f) => hay.includes(` ${f} `));
   if (!norm) return false;
   if (norm !== forms[0]) return true; // a house or stage form: always two or more words, see venueForms
   const tokens = norm.split(/\s+/);
@@ -514,7 +515,7 @@ function relatedTitles(a, b) {
 }
 // The headline or slug names this show's own house (a multi-word venue form: "Hackney Empire", not "Yard").
 function itemHay(headline, urlSlug) {
-  return pageHay(`${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`);
+  return openedHay(`${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`);
 }
 function itemNamesShowHouse(show, headline, urlSlug, hay = itemHay(headline, urlSlug)) {
   return venueForms(show).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `));
@@ -590,6 +591,20 @@ function listingHeadlineHouse(show, headline, outletId) {
     /^[\p{Lu}\d]/u.test(w) || /^(?:the|of|and|at|in|on|upon|under|de|la|le|du|&)$/.test(w)))) return '';
   return hyphenSpaced(places[0]);
 }
+/**
+ * BRO-9078: "Fish (Kiln Theatre)" puts the house in brackets; read it as "Fish at Kiln Theatre". Only when the whole
+ * bracket is a known London house: a company ("(English National Opera)"), an origin note ("(direct from the Young
+ * Vic)") or a subtitle stays deleted by normalizeTitle, as before. Nothing is opened when the headline names the
+ * show's own house, so "(Young Vic) – Adelphi Theatre" keeps the Adelphi run.
+ */
+function openHouseBrackets(show, headline) {
+  if (!headline.includes('(') || itemNamesShowHouse(show, headline, '')) return headline;
+  const vc = require('./venue-classification');
+  return headline.replace(/\s*\(([^()]*)\)/g, (whole, inner) => {
+    const v = inner.trim().replace(/\blyttlelton\b/i, 'Lyttelton'); // All That Dazzles' spelling
+    return vc.isWestEndVenue(v) || vc.isOffWestEndProducingHouse(v) ? ` at ${v} ` : whole;
+  });
+}
 function headlineNamesOtherHouse(show, headline, { outletId = null } = {}) {
   if (!show || !headline || !venuePhrase(show)) return false;
   const mine = venueWordsOf(show);
@@ -602,7 +617,7 @@ function headlineNamesOtherHouse(show, headline, { outletId = null } = {}) {
   // A spaced dash separates title and house like "at" does: The Reviews Hub's "<Show> – <House>, <Town>".
   // BRO-8820: a star rating glued between title and house ("PEMBERLEY★★★★Park Theatre", a WordPress RSS title
   // with its markup stripped) is a word break, or the house's first word sticks to the title's last.
-  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
+  const hay = ` ${hyphenSpaced(openHouseBrackets(show, decodeEntities(String(headline))).replace(RATING_GLYPHS_RE, ' ').replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
   for (const f of titleForms(show)) {
     const at = hay.indexOf(` ${f} `);
     if (at < 0) continue;
@@ -1250,16 +1265,27 @@ function pageText(html) {
  *   running now, for the shared-venue rule.
  */
 function pageHay(text) { return ` ${hyphenSpaced(String(text || '').replace(/[_/]+/g, ' '))} `; }
+/**
+ * BRO-9078: pageHay plus the same text with its brackets opened. normalizeTitle deletes "(...)", right for a title but
+ * not for a page: UK outlets print the house and the cast in brackets ("Review: The Lives of Others (Adelphi Theatre)",
+ * "a Stasi officer (Stephen Dillane)"), so the page check never saw them and answered "not confirmed". The bracket-less
+ * half stays: a title interrupted by a bracket still matches there. The "|" keeps a phrase from spanning the two halves.
+ */
+const BRACKETS_RE = /[()[\]]/;
+function openedHay(text) {
+  const t = String(text || '');
+  return BRACKETS_RE.test(t) ? `${pageHay(t)}|${pageHay(t.replace(/[()[\]]/g, ' '))}` : pageHay(t);
+}
 
 /** One spelling for theater/theatre, so a venue compares equal in either (BRO-8945). */
 const oneTheatreSpelling = (t) => t.replace(/\btheater(s?)\b/g, 'theatre$1');
 
 /** Does the page text carry one of the show's title forms at all? (A bot wall or paywall stub does not.) */
-function pageNamesTitle(text, show) { const hay = pageHay(text); return titleForms(show).some((f) => formInHay(f, hay)); }
+function pageNamesTitle(text, show) { const hay = openedHay(text); return titleForms(show).some((f) => formInHay(f, hay)); }
 
 const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
 function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], headline = '' } = {}) {
-  const hay = pageHay(text);
+  const hay = openedHay(text);
   if (!titleForms(show).some((f) => formInHay(f, hay))) return false;
   const credits = creditNames(show, nowMs);
   if (credits.length) return credits.some((n) => hay.includes(` ${n} `) || hay.includes(` ${n}s `));
@@ -1272,7 +1298,9 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
   // Speculations review. A form that is only part of a different venue's name ("Old Vic" in
   // "Bristol Old Vic") stays ambiguous whatever the page names, so it is still dropped.
   const rivals = otherShows.filter((o) => o.id !== show.id);
-  const named = (o) => titleForms(o).some((t) => formInHay(t, hay));
+  // A rival named only inside a bracket is a passing mention ("(last seen in Hamlet)"), so it voids nothing (BRO-9078).
+  const plainHay = pageHay(text);
+  const named = (o) => titleForms(o).some((t) => formInHay(t, plainHay));
   const houseForms = (o) => venueForms(o).map(oneTheatreSpelling);
   // Same house = the rival carries this exact form among its own ("Marylebone Theatre/Main Stage"
   // also yields "Marylebone Theatre"); then only a rival the page names voids it.
@@ -1285,7 +1313,7 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
   // BRO-8945: "Theater at St. Jean's" (our data) is "Theatre at St. Jean's" on the page; with no credits on file the
   // spelling alone refused Kilgallen.
   const venueHay = oneTheatreSpelling(hay);
-  const headHay = headline ? oneTheatreSpelling(pageHay(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/[.,;:!?)\]'"’”\s]+$/, ''))) : '';
+  const headHay = headline ? oneTheatreSpelling(openedHay(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/[.,;:!?)\]'"’”\s]+$/, ''))) : '';
   const headlineGivesHouse = (f) => headHay.trimEnd().endsWith(` ${f}`) || headHay.includes(` at ${f} `);
   const extraWords = (f, x) => x.split(/\s+/).filter((w) => w.length >= 3 && !f.split(/\s+/).includes(w));
   // Every run of the longer name's words that holds ours and more ("wembley park theatre", "troubadour wembley park theatre").

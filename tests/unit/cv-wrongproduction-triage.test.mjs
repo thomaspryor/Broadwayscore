@@ -80,7 +80,8 @@ test('a disclaimer with a long tail after it is still stripped', () => {
 
 test('content verifier applies the footer strip to its input', () => {
   const src = fs.readFileSync(path.join(ROOT, 'scripts/lib/content-verifier.js'), 'utf8');
-  assert.match(src, /scrapedText = stripWhatsOnStageFooter\(/);
+  assert.match(src, /scrapedText = judgedText\(scrapedText\)/);
+  assert.match(src, /function judgedText\(text\) \{\s*return stripWhatsOnStageFooter\(/);
 });
 
 test('a clear on the shipped file makes its flagged same-url copy a handled duplicate', () => {

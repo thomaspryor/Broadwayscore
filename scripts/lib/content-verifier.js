@@ -36,6 +36,9 @@ const { stripWhatsOnStageFooter } = require('./trailer-signatures');
 const { buildClassifySample, applySampleMarkerCarveout, isSampled } = require('./classify-sample');
 const { applyAttributionAbsenceCarveout } = require('./attribution-absence-carveout');
 
+// Room for the whole JSON verdict. At 400 about one reply in ten was cut off mid-sentence (BRO-10200).
+const VERDICT_MAX_TOKENS = 1000;
+
 /**
  * Extract a sensible publication year from a URL path.
  *
@@ -213,7 +216,7 @@ function callGemini(prompt) {
       // thinkingBudget:0 — gemini-2.5-flash is a thinking model; without this it
       // spends the whole maxOutputTokens budget on internal thinking and returns
       // empty/truncated text (memory: feedback_gemini_thinking_token_budget).
-      generationConfig: { temperature: 0.1, maxOutputTokens: 400, thinkingConfig: geminiThinkingOff(GEMINI_FLASH) }
+      generationConfig: { temperature: 0.1, maxOutputTokens: VERDICT_MAX_TOKENS, thinkingConfig: geminiThinkingOff(GEMINI_FLASH) }
     });
 
     const req = https.request(url, {
@@ -254,7 +257,7 @@ function callOpenAI(prompt) {
     const body = JSON.stringify(openaiChatBody({
       model: GPT4O_MINI,
       messages: [{ role: 'user', content: prompt }],
-      maxTokens: 400,
+      maxTokens: VERDICT_MAX_TOKENS,
       temperature: 0.1
     }));
 
@@ -301,7 +304,7 @@ function callAnthropic(model, { timeoutMs, onUsage } = {}) {
 
     return new Promise((resolve, reject) => {
       // BRO-7527: per-model shape (Haiku 5.5: thinking off, no sampling params).
-      const body = JSON.stringify(buildMessagesBody({ model, maxTokens: 400, prompt }));
+      const body = JSON.stringify(buildMessagesBody({ model, maxTokens: VERDICT_MAX_TOKENS, prompt }));
 
       const req = https.request('https://api.anthropic.com/v1/messages', {
         method: 'POST',
@@ -370,23 +373,39 @@ function getProviderChain() {
   return providers;
 }
 
+// 'llm:claude-haiku' and 'claude-sonnet' are both claude: one vendor's models share blind spots.
+const familyOf = (name) => (String(name || '').match(/claude|gemini|openai/) || [null])[0];
+
+/** The JSON verdict in a model reply, or null when it was cut off, malformed or gives no verdict. */
+function verdictJson(text) {
+  const m = String(text || '').match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try { const v = JSON.parse(m[0]); return 'isValid' in v ? v : null; } catch { return null; }
+}
+
 /**
- * Call LLM with automatic fallback through provider chain
+ * Call LLM with automatic fallback through provider chain. A reply with no readable verdict
+ * counts as a failed provider (BRO-10200: Haiku ran out of room on 45 of 466 rows, and each
+ * was then judged by keywords, or never judged, on every run).
+ * @param {string} prompt
+ * @param {{chain?: Array<{name:string, call:Function}>, avoidFamilyOf?: string|null}} [opts]
+ *   avoidFamilyOf: a verifiedBy value; that vendor's models are left out, for a recheck of its own verdict.
  * @returns {{ text: string, provider: string }}
  */
-async function callWithFallback(prompt) {
-  const chain = getProviderChain();
-  if (chain.length === 0) return null;
+async function callWithFallback(prompt, { chain = getProviderChain(), avoidFamilyOf = null } = {}) {
+  const avoid = familyOf(avoidFamilyOf);
+  const usable = chain.filter((p) => !avoid || familyOf(p.name) !== avoid);
 
-  for (let i = 0; i < chain.length; i++) {
-    const { name, call } = chain[i];
+  for (let i = 0; i < usable.length; i++) {
+    const { name, call } = usable[i];
     try {
       const text = await call(prompt);
+      if (!verdictJson(text)) throw new Error(`no readable verdict in the reply (${String(text || '').length} chars)`);
       return { text, provider: name };
     } catch (e) {
       console.log(`    ${name} verify error: ${e.message}`);
-      if (i < chain.length - 1) {
-        console.log(`    Falling back to ${chain[i + 1].name}...`);
+      if (i < usable.length - 1) {
+        console.log(`    Falling back to ${usable[i + 1].name}...`);
       }
     }
   }
@@ -427,6 +446,7 @@ async function callPinnedProvider({ name, call }, prompt) {
  * @param {string} [params.url] - Review URL. Used to surface URL-year-vs-publishDate conflicts
  *   to the LLM (issue #4). Per CLAUDE.md rule 3 the URL year is not authoritative but it's a
  *   useful signal when publishDate disagrees by multiple years.
+ * @param {string} [params.avoidFamilyOf] - An earlier verdict's verifiedBy: a recheck asks another vendor (BRO-10200).
  * @param {{name: string, call: (prompt: string) => Promise<string>}} [params.provider] - Pin one
  *   model instead of the default provider chain (BRO-4603).
  * @returns {Object} { isValid, confidence, issues, truncated, wrongArticle, wrongProduction, isFilmTv, reasoning, verifiedBy, urlYearConflict }
@@ -439,12 +459,17 @@ function applyStructuralListicle(v, scrapedText, showTitle, show) {
     issues: [...(v.issues || []), `Structural listicle (BRO-8600): ${l.reason}`] };
 }
 
-async function verifyContent({ scrapedText, excerpt, showTitle, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url, bwwRoundupUrl, otherShowTitles, show, provider }) {
+/** The text verifyContent actually judges and hashes. Compare stored hashes against this (BRO-10200). */
+function judgedText(text) {
+  return stripWhatsOnStageFooter(stripLeadingJsonBlob(stripConsentLayerPrefix(text)));
+}
+
+async function verifyContent({ scrapedText, excerpt, showTitle, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url, bwwRoundupUrl, otherShowTitles, show, provider, avoidFamilyOf }) {
   // Judge the article, not a consent layer captured ahead of it: the prompt
   // shows only the first 2,500 chars, which for WhatsOnStage captures was
   // entirely IAB consent text (BRO-4185 A).
   // BRO-7842: and not the WhatsOnStage footer promo for another show after it.
-  scrapedText = stripWhatsOnStageFooter(stripLeadingJsonBlob(stripConsentLayerPrefix(scrapedText)));
+  scrapedText = judgedText(scrapedText);
   if (!scrapedText || scrapedText.length < 200) {
     return {
       isValid: false,
@@ -470,7 +495,7 @@ async function verifyContent({ scrapedText, excerpt, showTitle, outletName, crit
   // chain — audit-wrong-article.js --adjudicate (BRO-4603) asks Opus about
   // suspects the default chain already passed. A failed call returns null and
   // falls to the heuristic below (verifiedBy 'heuristic'), never a fake verdict.
-  const result = provider ? await callPinnedProvider(provider, prompt) : await callWithFallback(prompt);
+  const result = provider ? await callPinnedProvider(provider, prompt) : await callWithFallback(prompt, { avoidFamilyOf });
 
   if (!result) {
     // No LLM providers available — fall back to heuristics
@@ -1256,6 +1281,7 @@ function isCvVerdictFromTruncatedFetch(cv, text, url) {
 }
 
 module.exports = {
+  judgedText,
   buildVerificationPrompt,
   // Exported so verify-existing-reviews.js can name the model a call would reach (BRO-7536).
   getProviderChain,
@@ -1274,6 +1300,8 @@ module.exports = {
   // unit-testable without mocking the LLM call. See card 34c637c5-416f-812b.
   buildVerificationPrompt,
   buildPriorRunHint,
+  callWithFallback,
+  familyOf,
   // BRO-8591: URL-year extraction that skips the show's own title years.
   _extractUrlYear,
   // Generic prompt→text providers, exported so other verifiers (e.g. the

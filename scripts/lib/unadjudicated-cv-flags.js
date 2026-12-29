@@ -11,6 +11,7 @@
  */
 
 const { cvNonReviewHumanCleared } = require('./review-guards');
+const { isAutomatedNonReviewOverride } = require('./cv-promoted-nonreview-selector');
 
 const CV_NOT_A_REVIEW_RE = /not a review \((preview|feature|news|interview)/i;
 
@@ -55,7 +56,7 @@ function isStuckCvPromotedNonReview(record) {
   if (record.wrongProduction === true || record.wrongShow === true || record.isRoundupArticle === true) return false;
   if (record.duplicateOf || record.rejectedAt || record._locked === true) return false;
   if (record.manualReviewedBy || record.manualNonReviewSet === true || record.manualNonReviewBy
-    || record.nonReviewOverride || record.wrongShowOverride === true || cvNonReviewHumanCleared(record)) return false;
+    || (record.nonReviewOverride && !isAutomatedNonReviewOverride(record.nonReviewOverride)) || record.wrongShowOverride === true || cvNonReviewHumanCleared(record)) return false;
   if (typeof record.isNonReviewReason === 'string' && /^manual \(not a review\)/i.test(record.isNonReviewReason)) return false;
   const body = typeof record.fullText === 'string' ? record.fullText : '';
   return body.length >= 300;

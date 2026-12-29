@@ -8,7 +8,8 @@
  *   node scripts/compare-listing-runtimes.js [--apply] [--all] [--source=playbill|olt] [--time-budget-min=N]
  *
  * A missing runtime is filled; one more than 10 minutes off is held until settle-long-runtimes.js confirms it on another
- * site (rules: scripts/lib/listing-runtime.js). Dry run by default. Free direct requests only. London pages changed in
+ * site (rules: scripts/lib/listing-runtime.js). Dry run by default. Free direct requests, or one Scrapingdog credit for a
+ * London page the site refuses. London pages changed in
  * the last 10 days are read, or with --all those of every show the site has not given a runtime yet. If more than 40% of 50+ comparisons differ, the page layout has
  * probably changed: nothing is written, exit 1.
  */
@@ -23,6 +24,7 @@ Usage:
 
 const WORKERS = 6;
 const RECENT_DAYS = 10;
+const MAX_PAID_PAGES = 400;
 const DRIFT_RATE = 0.4;
 const DRIFT_MIN = 50;
 const OLT_INDEX = 'https://officiallondontheatre.com/sitemap_index.xml';
@@ -30,7 +32,7 @@ const OLT_INDEX = 'https://officiallondontheatre.com/sitemap_index.xml';
 async function main() {
   const L = require('./lib/listing-runtime');
   const { loadShows, saveShows } = require('./lib/shows-write-guard');
-  const { fetchPage, cleanup } = require('./lib/scraper');
+  const { fetchPage, fetchWithScrapingdog, cleanup } = require('./lib/scraper');
   const { createRunBudget, parseTimeBudgetMin } = require('./lib/run-budget');
   const { loadPlaybillUrls } = require('./lib/playbill-urls-store');
   const argv = process.argv.slice(2);
@@ -44,8 +46,26 @@ async function main() {
   const byId = new Map(shows.map((s) => [s.id, s]));
   const london = shows.filter((s) => s.category === 'west-end' || s.category === 'off-west-end');
   const get = async (url) => (await fetchPage(url, { directOnly: true, source: 'compare-listing-runtimes' })).content;
+  // Official London Theatre refuses GitHub's machines, so what it refuses is read through Scrapingdog (one credit a page).
   // Sitemaps are XML: fetchPage checks for an HTML page, so they are read plainly.
-  const xml = async (url) => { const r = await fetch(url, { signal: AbortSignal.timeout(30_000) }); return r.ok ? r.text() : ''; };
+  const viaProxy = async (url) => (await fetchWithScrapingdog(url, { renderJs: false }))?.content || '';
+  const free = async (url) => { try { const r = await fetch(url, { signal: AbortSignal.timeout(30_000) }); return r.ok ? await r.text() : ''; } catch { return ''; } };
+  const xml = async (url) => { const direct = await free(url); return /<loc>/.test(direct) ? direct : viaProxy(url); };
+  let refused = 0; // in a row
+  let paid = 0;
+  const londonPage = async (url) => {
+    if (refused < 3) {
+      try { const html = await get(url); refused = 0; return html; } catch (e) {
+        // Only a refusal is worth paying for: a removed show is a 404 or redirects to the home page.
+        if (!/failed: (403|429)|empty or blocked/.test(e.message)) throw e;
+        refused++;
+      }
+    }
+    if (++paid > MAX_PAID_PAGES) throw new Error('paid page limit reached');
+    const html = await viaProxy(url);
+    if (!html) throw new Error('no page');
+    return html;
+  };
   const each = async (items, fn) => {
     let i = 0;
     await Promise.all(Array.from({ length: WORKERS }, async () => { while (i < items.length && !budget.exceeded()) await fn(items[i++]); }));
@@ -76,17 +96,21 @@ async function main() {
           if (/\/show\/[^/]+/.test(loc) && !(Date.parse(mod) < since) && useful(loc)) pages.add(loc);
         }
       });
-      if (!maps.length) console.log('::warning::Official London Theatre sitemap could not be read; no London runtimes compared');
       const claims = new Map(); // show id -> [{minutes, url}], a page per booking is common
       await each([...pages], async (url) => {
         try {
-          const page = L.oltShowPage(await get(url));
+          const page = L.oltShowPage(await londonPage(url));
           read.olt++;
           const show = page.minutes && L.matchLondonShow(page, london);
           if (show) claims.set(show.id, [...(claims.get(show.id) || []), { minutes: page.minutes, url }]);
         } catch { read.failed++; }
       });
       for (const [id, c] of claims) if (Math.max(...c.map((x) => x.minutes)) - Math.min(...c.map((x) => x.minutes)) <= L.TOLERANCE_MINUTES) listings.set(id, c[0]);
+      if (!read.olt && !budget.exceeded()) {
+        // Red run: as a warning this went unseen, and no London show was compared (BRO-10182). What Playbill gave is still saved.
+        console.error(`::error::No Official London Theatre page could be read (${maps.length} sitemaps, ${pages.size} pages); no London runtimes compared`);
+        process.exitCode = 1;
+      }
     }
   } finally { await cleanup().catch(() => {}); }
 

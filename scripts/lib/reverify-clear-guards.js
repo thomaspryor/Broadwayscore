@@ -39,6 +39,11 @@ const path = require('path');
 const { canonicalizeUrlForDedup, isIncludableForRebuild } = require('./review-guards');
 const { normalizeTitle } = require('./title-match');
 const { canRecoverReview } = require('./approved-fix-writer-guards');
+const { ROUNDUP_RE } = require('./outlet-listing-census');
+
+function urlPath(url) {
+  try { return new URL(String(url)).pathname; } catch { return ''; }
+}
 
 /**
  * Contrast cues that mark a quoted title in LLM reasoning as being held up
@@ -432,6 +437,17 @@ function assessClearSafety({ filePath, data, show, result, showTitle, fsImpl }) 
     refusals.push({
       code: 'article-type-not-review',
       detail: `verdict articleType=${articleType} contradicts its clean booleans`,
+    });
+  }
+
+  // GUARD 8 (BRO-10200): the page's own address says it is a round-up of critics. The
+  // model reads one as "a valid opening-week review" (As You Like It at bestoftheatre,
+  // Hamilton and Les Miserables at The Stage). No CLEAR_GUARD_VERSION bump: this guard
+  // only refuses more, so it cannot free a row an older version held.
+  if (data && data.isNonReview === true && ROUNDUP_RE.test(urlPath(data.url))) {
+    refusals.push({
+      code: 'roundup-url',
+      detail: `the page's address names a round-up of critics (${urlPath(data.url)})`,
     });
   }
 

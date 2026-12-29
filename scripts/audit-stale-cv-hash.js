@@ -43,6 +43,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 // changes (e.g. the 2500-char window), a local copy would silently audit a
 // different population while claiming parity with rebuild's guard.
 const { contentHash } = require('./lib/content-verifier');
+const { secondModelLooked, isHumanProtected } = require('./lib/cv-promoted-nonreview-selector');
 
 const REVIEW_TEXTS_DIR = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
 
@@ -113,10 +114,11 @@ function audit() {
       const cv = d.contentVerification;
       if (!cv) continue;
       stats.withContentVerification++;
-      if (!cv.contentHash) continue;
-      stats.withContentHash++;
-
       const text = d.fullText || '';
+      // A keyword verdict carries no hash; with the body nulled, that must not hide the row from the re-check (BRO-10200).
+      if (!cv.contentHash && (text || cv.verifiedBy !== 'heuristic')) continue;
+      if (cv.contentHash) stats.withContentHash++;
+
       if (!text) {
         // A nulled body is the worst sub-class of this bug — the verdict that
         // suppressed the review outlives the text it judged entirely — so count
@@ -142,6 +144,8 @@ function audit() {
             cvConfidence: cv.confidence || null,
             cvVerifiedAt: cv.verifiedAt || null,
             nulledTextReverifiedAt: d.nulledTextReverifiedAt || null,
+            secondModelLooked: secondModelLooked(cv),
+            humanProtected: isHumanProtected(d),
           });
         }
         continue;

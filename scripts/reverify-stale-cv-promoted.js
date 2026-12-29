@@ -43,7 +43,8 @@ const { safeWriteReview } = require('./lib/review-write-guard');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
-const { selectCvPromotedNonReview, planClear } = require('./lib/cv-promoted-nonreview-selector');
+const { applyClearVote, createClearVoter } = require('./lib/nonreview-clear-vote');
+const { selectCvPromotedNonReview, planClear, isUnansweredVerdict, reverifyExitCode, lastModelVerdict, previousVerificationOf } = require('./lib/cv-promoted-nonreview-selector');
 const { parseFileSpecs, fileModeHoldReason } = require('./lib/reverify-file-mode');
 const { selectUrlPlaceUnjudged, loadAcks, urlPlaceMayStoreExclusion, buildUrlPlaceHeld, shouldStampUrlPlaceHeld } = require('./lib/url-place-included');
 
@@ -60,6 +61,7 @@ Usage:
   node scripts/reverify-stale-cv-promoted.js --cv-promoted-nonreview --opened-since=2026-07-01
                                                          select CV-promoted isNonReview files (any hash state)
                                                          on shows opened since the date instead of stale-hash findings
+                                                         (--include-older adds older shows' rows whose only flag is that label)
   node scripts/reverify-stale-cv-promoted.js --url-place [--limit=N] [--dry-run]   (BRO-8449: included reviews whose url names another place, no fresh verdict)
   node scripts/reverify-stale-cv-promoted.js --file=<show-id>/<file>.json[,...] --dry-run
                                                          re-verify just these unflagged files' stored text;
@@ -146,14 +148,16 @@ async function main() {
       console.error(`--opened-since must be YYYY-MM-DD, got "${openedSince}"`);
       process.exit(1);
     }
-    findings = selectCvPromotedNonReview(REVIEW_TEXTS_DIR, showsData.shows, { openedSince });
+    findings = selectCvPromotedNonReview(REVIEW_TEXTS_DIR, showsData.shows, { openedSince, includeOlderPure: args.includes('--include-older') });
   } else {
     ({ findings } = audit());
   }
   const todo = findings.slice(0, Number.isFinite(limit) ? limit : findings.length);
   console.log(`${findings.length} CV-promoted findings; processing ${todo.length}${dryRun ? ' (DRY RUN)' : ''}\n`);
 
-  const stats = { cleared: 0, confirmed: 0, protected: 0, skippedNoText: 0, errors: 0, refused: 0, refusalsByCode: {} };
+  const stats = { cleared: 0, confirmed: 0, protected: 0, skippedNoText: 0, errors: 0, tried: 0, unanswered: 0, refused: 0, refusalsByCode: {} };
+
+  const confirmClear = createClearVoter();
 
   for (const f of todo) {
     const filePath = path.join(REVIEW_TEXTS_DIR, f.showId, f.file);
@@ -184,6 +188,7 @@ async function main() {
     console.log(`Verifying: ${f.showId}/${f.file}`);
     console.log(`  flags: wrongShow=${f.wrongShow} wrongProduction=${f.wrongProduction} isNonReview=${f.isNonReview} | old cvArticleType=${f.cvArticleType} cvWrongArticle=${f.cvWrongArticle}`);
 
+    stats.tried++;
     try {
       const result = await verifyContent({
         scrapedText: data.fullText, // KEY: verify the STORED text, so the new hash always matches it
@@ -199,10 +204,20 @@ async function main() {
         publishDate: verificationPublishDate({ storedDate: data.publishDate, textFetchedAt: data.textFetchedAt, show, today: new Date().toISOString().slice(0, 10) }),
         url: data.url || null,
         show,
+        // BRO-10200: same text, so the model that gave the label would only repeat it. Ask another vendor's.
+        avoidFamilyOf: args.includes('--cv-promoted-nonreview') ? lastModelVerdict(data.contentVerification)?.verifiedBy : null,
       });
 
       console.log(`  New: isValid=${result.isValid} wrongArticle=${result.wrongArticle} articleType=${result.articleType}/${result.articleTypeConfidence} wrongProduction=${result.wrongProduction} isFilmTv=${result.isFilmTv} confidence=${result.confidence}`);
       if (fileArg) console.log(`  issues=${JSON.stringify(result.issues || [])} reasoning=${String(result.reasoning || '').slice(0, 400)}`);
+
+      // Models down: verifyContent answers with its keyword heuristic. Stored, that would
+      // count as a re-check and the row would never be looked at again (BRO-10200).
+      if (isUnansweredVerdict(result)) {
+        console.log('  Not written: no usable model answer; stays queued');
+        stats.unanswered++;
+        continue;
+      }
 
       // DETERMINISTIC REFUSAL GATE (2026-08-15 incident, six CI errors incl. a
       // manufactured same-URL duplicate). The LLM's booleans are a NECESSARY
@@ -212,8 +227,22 @@ async function main() {
       // Refusals are logged individually so a later audit of a stranded review
       // can see which guard held it and why. See scripts/lib/reverify-clear-guards.js.
       const safety = assessClearSafety({ filePath, data, show, result, showTitle });
-      const clean = result.isValid && !result.wrongArticle && !result.wrongProduction
+      let clean = result.isValid && !result.wrongArticle && !result.wrongProduction
         && !result.isFilmTv && safety.safe;
+      // BRO-10200: one model's word is not enough to take an exclusion off, whichever flag it is:
+      // the vote asks whether this is a review of THIS production.
+      const wouldClear = planClear(data, result, clean);
+      if (wouldClear.clearNonReview || wouldClear.clearWrong) {
+        const vote = await confirmClear(show || { title: showTitle }, data, showsData.shows);
+        console.log(`  Second opinion: ${vote.outcome} (${vote.detail})`);
+        const step = applyClearVote(vote, safety);
+        if (step === 'leave-queued') {
+          console.log('  Not written: too few models answered the second opinion; stays queued');
+          stats.unanswered++;
+          continue;
+        }
+        clean = step === 'clear';
+      }
       if (!safety.safe) {
         for (const r of safety.refusals) {
           console.log(`  [REFUSED:${r.code}] ${r.detail}`);
@@ -257,12 +286,7 @@ async function main() {
           // BRO-6745: a refused clean verdict must not overrule the label in the rebuild
           // (isNonReviewDemotedByFreshCV) nor be re-paid every week (the selector).
           ...(safety.safe ? {} : { clearRefusal: { guardVersion: CLEAR_GUARD_VERSION, codes: safety.refusals.map(r => r.code), at: new Date().toISOString() } }),
-          previousVerification: data.contentVerification ? {
-            issues: data.contentVerification.issues,
-            reasoning: data.contentVerification.reasoning,
-            verifiedBy: data.contentVerification.verifiedBy,
-            verifiedAt: data.contentVerification.verifiedAt,
-          } : null,
+          previousVerification: previousVerificationOf(data.contentVerification),
         };
         // clearWrongProductionFlags deletes wrongShowReason/wrongProductionReason
         // outright — preserve them here first so a later audit of a clear that
@@ -367,6 +391,10 @@ async function main() {
 
   console.log('=== SUMMARY ===');
   console.log(JSON.stringify(stats, null, 2));
+  if (reverifyExitCode(stats)) {
+    console.error('No model answered any row: nothing was re-verified.');
+    process.exitCode = 1;
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

@@ -600,3 +600,14 @@ test('pickTextTwinSibling: short or different bodies never match', () => {
   const a = { file: 'a.json', data: { outletId: 'o', fullText: 'a'.repeat(600) } };
   assert.equal(pickTextTwinSibling(a, 't.json', [{ file: 'b.json', data: { outletId: 'o', fullText: 'b'.repeat(600) } }], () => false), null);
 });
+
+test('BRO-10069: approvedOnly restores a pointer a plan approved once its target is valid again, and no other', () => {
+  const { approvedFixBinding } = require('./approved-fix-flag.js');
+  const cleared = { ...loser(), url: DUP_URL, duplicateOf: null, duplicateClearReason: buildHealClearReason('2026-10-12', 'b.json', 'r') };
+  const target = { file: 'b.json', data: { fullText: REAL_TEXT, url: DUP_URL } };
+  const approved = { ...cleared, approvedFixes: [{ field: 'duplicateOf', newValue: 'b.json', at: '2026-10-11T23:25:30.123Z', ...approvedFixBinding(cleared) }] };
+  const only = (data, t = target) => findUnjustifiedHealClears([{ file: 'a.json', data }, t], { approvedOnly: true }).map((o) => o.loserFile);
+  assert.deepEqual(only(approved), ['a.json']);
+  assert.deepEqual(only(cleared), [], 'an unapproved clear needs a person or the manual mode');
+  assert.deepEqual(only(approved, { file: 'b.json', data: { ...target.data, nonReviewFlag: true } }), [], 'target still flagged');
+});

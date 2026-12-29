@@ -31,7 +31,7 @@ const { humanScoreOutsideStarBand } = require('./lib/human-score-star-guard');
 const { shouldUseAnchoredMode, adjudicationStandsAgainstRating } = require('./lib/star-reliability');
 const { publishedScoreViolation } = require('./lib/published-score-star-band');
 const { canonicalizeUrlForDedup } = require('./lib/review-guards');
-const { publishedJoinMode } = require('./lib/published-join-eligibility');
+const { publishedJoinMode, isOwnPublishedRow } = require('./lib/published-join-eligibility');
 
 const ROOT = path.join(__dirname, '..');
 const tolArg = process.argv.find(a => a.startsWith('--tol='));
@@ -48,7 +48,9 @@ const published = new Map();
 try {
   const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'reviews.json'), 'utf8'));
   for (const r of doc.reviews || []) {
-    if (!r || !r.showId || !r.url || typeof r.assignedScore !== 'number') continue;
+    // A row carried over from an earlier run is that run's file; this folder's own copy of the page is hidden, so its
+    // stars say nothing about the published score (BRO-10065: My Son's a Queer 2026 shows the 2022 file's 4/5).
+    if (!isOwnPublishedRow(r)) continue;
     published.set(`${r.showId}|${canonicalizeUrlForDedup(r.url)}`, { score: r.assignedScore, source: r.scoreSource || 'unknown', criticName: r.criticName });
   }
 } catch { /* no reviews.json: the published check reports 0 joined rows, which the summary line makes visible */ }
@@ -61,7 +63,7 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
   if (!d.url) continue;
   const k = `${path.basename(path.dirname(f))}|${canonicalizeUrlForDedup(d.url)}`;
   if (!siblingsByKey.has(k)) siblingsByKey.set(k, []);
-  siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating });
+  siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating, originalScoreSource: d.originalScoreSource, originalScoreCleared: d.originalScoreCleared });
 }
 
 const out = { scanned: 0, alreadyQueued: 0, unanchored: [], outOfBand: [], publishedJoined: 0, publishedOutOfBand: [], publishedQueued: [] };
@@ -102,10 +104,13 @@ const bySource = {};
 for (const r of out.publishedOutOfBand) bySource[r.source] = (bySource[r.source] || 0) + 1;
 console.log(`scanned=${out.scanned} alreadyQueued=${out.alreadyQueued} unanchored=${out.unanchored.length} outOfBand=${out.outOfBand.length}`);
 console.log(`published: joined=${out.publishedJoined} outOfBand=${out.publishedOutOfBand.length} queuedForRescore=${out.publishedQueued.length} bySource=${JSON.stringify(bySource)}`);
+// The last run's counts file (committed daily) is the alert's memory of what it saw (BRO-8973).
+let previousRowKeys = null;
 if (countsArg) {
+  try { previousRowKeys = JSON.parse(fs.readFileSync(countsArg.split('=')[1], 'utf8')).rowKeys || null; } catch { /* no history yet */ }
   const kinds = {};
   for (const r of out.publishedOutOfBand) kinds[r.kind] = (kinds[r.kind] || 0) + 1;
-  fs.writeFileSync(countsArg.split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), publishedJoined: out.publishedJoined, publishedOutOfBand: out.publishedOutOfBand.length, queuedForRescore: out.publishedQueued.length, bySource, kinds }, null, 2) + '\n');
+  fs.writeFileSync(countsArg.split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), publishedJoined: out.publishedJoined, publishedOutOfBand: out.publishedOutOfBand.length, queuedForRescore: out.publishedQueued.length, bySource, kinds, rowKeys: out.publishedJoined ? out.publishedOutOfBand.map(require('./lib/star-band-drift-alert').rowKey) : (previousRowKeys || []) }, null, 2) + '\n');
 }
 if (jsonArg) fs.writeFileSync(jsonArg.split('=')[1], JSON.stringify(out, null, 2));
 const strictFail = process.argv.includes('--strict') && (out.publishedOutOfBand.length || out.publishedJoined === 0);
@@ -115,7 +120,7 @@ const strictFail = process.argv.includes('--strict') && (out.publishedOutOfBand.
   if (process.argv.includes('--alert')) {
     const { decideStarBandAlerts } = require('./lib/star-band-drift-alert');
     const { routeAuditDecisions } = require('./lib/audit-alert');
-    await routeAuditDecisions(decideStarBandAlerts(out), 'audit-star-band-drift');
+    await routeAuditDecisions(decideStarBandAlerts(out, { previousRowKeys }), 'audit-star-band-drift');
   }
   process.exitCode = strictFail ? 1 : 0;
 })().catch((err) => {

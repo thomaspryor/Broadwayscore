@@ -1504,5 +1504,255 @@
       }
     ],
     "queuedAt": "2026-12-29T05:42:34.413Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (#747923f5b9",
+    "title": "Test red on main: BRO-3792: one-night WE show is closed with closingDate (not audited) [testCodeFailure]",
+    "description": "tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (not audited) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9944-signin-settings. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52455819545",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (not audited) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52455819545"
+      }
+    ],
+    "queuedAt": "2026-12-29T06:06:08.942Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not We#5f4a26b7db",
+    "title": "Test red on main: London opera show pages read as Opera in the nav, not West End [testCodeFailure]",
+    "description": "tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10172-sweeney-links. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52457748259",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52457748259"
+      }
+    ],
+    "queuedAt": "2026-12-29T06:11:47.370Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10065-column-stars",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10065-column-stars",
+    "description": "land.yml did not land land/bro-10065-column-stars: the unit-tests-node gate went red at 6642d65fdb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52455248453",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10065-column-stars"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "6642d65fdbd43a6028ba5a4ed9c8d7e8e09d7f14"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52455248453"
+      }
+    ],
+    "queuedAt": "2026-12-29T06:17:18.831Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-10179-cast",
+    "title": "Landing blocked: rebase red on land/job/linear-BRO-10179-cast",
+    "description": "land.yml did not land land/job/linear-BRO-10179-cast: the rebase gate went red at edfff7570c. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-10179-cast @ edfff7570c (origin/land/job/linear-BRO-10179-cast) → origin/main @ 546195108d REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 5e0429180f: Rebasing (1/1) error: could not apply edfff7570c6... fix(BRO-10201): the cast check counts a performer once, so Data Validation goes green hint: Resolve all conflicts manually, mark them as resolved wit Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52455261034",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-10179-cast"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "edfff7570c6e1b3b206508b991587c70b412713f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52455261034"
+      }
+    ],
+    "queuedAt": "2026-12-29T06:39:49.770Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-8973-my8axi3t",
+    "title": "Landing blocked: scripts-lib-tests red on land/job/linear-BRO-8973-my8axi3t",
+    "description": "land.yml did not land land/job/linear-BRO-8973-my8axi3t: the scripts-lib-tests gate went red at 29996fcbfe. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52463701526",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8973-my8axi3t"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "29996fcbfeaf08530973ad95ebaf581499f874a4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52463701526"
+      }
+    ],
+    "queuedAt": "2026-12-29T06:55:49.959Z"
+  },
+  {
+    "conditionKey": "ugc:signup-source-drop:header",
+    "title": "Sign-ups from \"Sign-in button (top of page)\" fell by more than half",
+    "description": "3 people finished signing up from \"Sign-in button (top of page)\" in the last 7 days, against an average of 6.5 a week over the 4 weeks before. Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).",
+    "severity": "error",
+    "url": "https://broadwayscorecard.com/admin/accounts",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T07:14:49.906Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"jagged-little-pill-regional-2018/patriot-ledger--iris-fanger.json\",\n\"criticName\": \"Iris Fanger\",\n\"defaultCriticOf\": [\n\"edge-boston\"\n],\n\"source\": \"bww-roundup\",\n\"url\": \"http://www.patriotledger.com/entertainmentlife/20180525/theater-review-you-oughta-see-jagged-little-pill-musical\"\n},\n{\n\"file\": \"moby-dick-regional-2019/metro-west-daily--iris-fanger.json\",\n\"criticName\": \"Iris Fanger\",\n\"defaultCriticOf\": [\n\"edge-boston\"\n],\n\"source\": \"bww-roundup\",\n\"url\": \"https://www.metrowestdailynews.com/entertainmentlife/20191213/theater-review-arts-moby-dick-is-testament-to-melvilles---and-our---times/1\"\n}\n]\n\n2 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "fields": [],
+    "queuedAt": "2026-12-29T07:56:13.838Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/vetted-rating-extractor-agreement.live.test.mjs::real corpus (when present): no vetted rating is contradicted by the real extractor",
+    "title": "Live-data test failing: real corpus (when present): no vetted rating is contradicted by the real extractor (scripts/lib/vetted-rating-extractor-agreement.live.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"real corpus (when present): no vetted rating is contradicted by the real extractor\" in scripts/lib/vetted-rating-extractor-agreement.live.test.mjs is red against the live corpus.\n\nextractor bug behind a hand-corrected rating is still live\n+ actual - expected\n\n+ [\n+   {\n+     extractor: '4/5 stars',\n+     key: 'young-frankenstein-west-end-2017/times-uk--david-jays.json',\n+     source: 'unicode-stars',\n+     vetted: '3/5 stars'\n+   }\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/vetted-rating-extractor-agreement.live.test.mjs::real corpus (when present): no vetted rating is contradicted by the real extractor",
+    "fields": [],
+    "queuedAt": "2026-12-29T07:56:13.917Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (not audited)",
+    "title": "Live-data test failing: BRO-3792: one-night WE show is closed with closingDate (not audited) (tests/unit/audit-we-closing-dates.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"BRO-3792: one-night WE show is closed with closingDate (not audited)\" in tests/unit/audit-we-closing-dates.test.mjs is red against the live corpus.\n\nExpected values to be strictly equal:\n+ actual - expected\n\n+ '2026-06-21'\n- '2026-06-22'\n^\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (not audited)",
+    "fields": [],
+    "queuedAt": "2026-12-29T07:56:14.019Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)",
+    "title": "Live-data test failing: classify-market-routing parity vs committed baseline (95 samples) (tests/unit/classify-market-routing-parity.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"classify-market-routing parity vs committed baseline (95 samples)\" in tests/unit/classify-market-routing-parity.test.mjs is red against the live corpus.\n\nParity regression: 1 diff(s) vs data/audit/classify-parity-baseline.json.\nFirst 1:\n- [decision-mismatch] beetlejuice-2022\nurl: https://www.abqjournal.com/lifestyle/national-tour-of-broadways-beetlejuice-takes-popejoy-audience-on-a-roller-coaster-of-emotions/article_dcaaf37c-0d00-11ef-8904-033a710ec94e.html\nbaseline: {\"action\":\"accept\"}\ncurrent:  {\"action\":\"accept\",\"flag\":\"wrongProduction\",\"reason\":\"ambiguous-production\",\"signalsByCandidate\":[{\"id\":\"beetlejuice-regional-2018\",\"signals\":[\"venue-substring\"]},{\"id\":\"beetlejuice-2022\",\"signals\":[]},{\"id\":\"beetlejuice-2025\",\"signals\":[]},{\"id\":\"beetlejuice-2019\",\"signals\":[]}]}\n\nIf this change is intentional:\n1. Add an entry to ALLOWED_DIFFS in this test with a justification comment, OR\n2. Regenerate the baseline (re-run the one-shot generator from plan task S3-T2) and commit it together with the policy change.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)",
+    "fields": [],
+    "queuedAt": "2026-12-29T07:56:14.125Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End",
+    "title": "Live-data test failing: London opera show pages read as Opera in the nav, not West End (tests/unit/west-end-opera-section.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"London opera show pages read as Opera in the nav, not West End\" in tests/unit/west-end-opera-section.test.mjs is red against the live corpus.\n\ngianni-schicchi-off-west-end-2027 missing from OPERA_SHOW_ID_PREFIXES",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End",
+    "fields": [],
+    "queuedAt": "2026-12-29T07:56:14.159Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-29.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T08:20:46.041Z"
   }
 ]

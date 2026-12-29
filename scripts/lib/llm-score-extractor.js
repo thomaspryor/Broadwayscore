@@ -633,6 +633,7 @@ async function extractExplicitScore(opts) {
 }
 
 module.exports = {
+  resolveStarScaleFromRegistry,
   extractExplicitScore,
   extractFromJsonLd,
   matchCriticRatingValue,

@@ -18,7 +18,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { multiVerdictStarStatus, MULTI_VERDICT_OUTLETS } = require('./lib/multi-verdict-sections');
+const { multiVerdictStarStatus } = require('./lib/multi-verdict-sections');
 const { MAX_PLAN_ACTIONS } = require('./lib/pending-fix-limits.js');
 
 const USAGE = `audit-multi-verdict-stars.js: stored stars on multi-review articles that belong to another show's section.
@@ -37,13 +37,17 @@ function scan() {
     const showDir = path.join(REVIEW_DIR, dir);
     for (const file of fs.readdirSync(showDir)) {
       if (!file.endsWith('.json') || file.startsWith('_')) continue;
-      if (![...MULTI_VERDICT_OUTLETS].some((o) => file.startsWith(`${o}--`))) continue;
+      // Every outlet: a heading row that opens with the show's title is read wherever it is printed (BRO-10065).
       let data;
-      try { data = JSON.parse(fs.readFileSync(path.join(showDir, file), 'utf8')); } catch { continue; }
+      try {
+        const raw = fs.readFileSync(path.join(showDir, file), 'utf8');
+        if (!/[★☆]/.test(raw)) continue;
+        data = JSON.parse(raw);
+      } catch { continue; }
       const res = multiVerdictStarStatus(data, data.showTitle || require('./lib/known-show-titles').showTitleForId(dir));
       if (res.kind === 'single') continue;
       rows.push({ file: `${dir}/${file}`, kind: res.kind, stored: res.stored ?? null, want: res.want || null,
-        sections: res.verdict.sections, mentions: res.verdict.mentions });
+        sections: res.verdict.sections, mentions: res.verdict.mentions, heading: res.verdict.heading === true });
     }
   }
   return rows;
@@ -59,7 +63,7 @@ function buildPlan(issue, rows) {
     createdAt: new Date().toISOString(),
     submitter: { name: null, email: null },
     plan: {
-      summary: `${issue}: ${fixes.length} FT multi-review columns store another show's section star; set each to its own section's star (scripts/lib/multi-verdict-sections.js).`,
+      summary: `${issue}: ${fixes.length} multi-review columns store another show's section star; set each to its own section's star (scripts/lib/multi-verdict-sections.js).`,
       steps: [
         'Each originalScore is the star run that ends the section naming this show (audit-multi-verdict-stars.js).',
         'verified-original-score.js writes the rating set; late-star-anchor re-anchors the stale band on the next cron.',
@@ -67,7 +71,9 @@ function buildPlan(issue, rows) {
       riskLevel: 'low',
       actions: fixes.map((r) => ({
         type: 'review-field-edit', file: r.file, field: 'originalScore', oldValue: r.stored, newValue: r.want,
-        description: `${r.file}: multi-review FT column; the section naming this show ends ${r.want}, stored ${r.stored} is another section's star (mentions per section ${JSON.stringify(r.mentions)}).`,
+        description: r.heading
+          ? `${r.file}: multi-review column; the row headed with this show's title prints ${r.want}, stored ${r.stored} is another show's star.`
+          : `${r.file}: multi-review FT column; the section naming this show ends ${r.want}, stored ${r.stored} is another section's star (mentions per section ${JSON.stringify(r.mentions)}).`,
       })),
     },
   };
@@ -96,4 +102,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { buildPlan };
+module.exports = { buildPlan, scan };

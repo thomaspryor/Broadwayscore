@@ -19,6 +19,9 @@ Each run has its own fresh container, so the checkout is yours. In /home/user/Br
    the prefix returns 'visitors' from `classifyHealthCheck({name})` in scripts/lib/digest-audience.js. Also
    keep any card whose title says landing or tests are red ("Landing blocked", "Test red", "unit-tests-node
    red", "rebase red"): those block every fix.
+   Also keep the "Auto-filed by owner-alert-router" cards whose alarm is about what a visitor sees (a star,
+   score, byline, date, duplicate or missing review). They sit in Backlog with their own check command, no
+   worker takes them, and the title filter above misses them: 7 were untouched for 3 days on 2026-12-29.
 2. Stalled means no real progress for 48 hours. Real progress is a commit naming the card on main, a
    non-machine comment reporting work, or a state change by a person or session. Skip a card another
    session claimed or reported on in the last 24 hours.

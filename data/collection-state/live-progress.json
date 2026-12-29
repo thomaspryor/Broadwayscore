@@ -1,134 +1,131 @@
 {
-  "updatedAt": "2026-12-29T05:34:58.236Z",
-  "processed": 468,
-  "failed": 253,
-  "successRate": "64.9%",
+  "updatedAt": "2026-12-29T09:08:22.809Z",
+  "processed": 92,
+  "failed": 154,
+  "successRate": "37.4%",
   "tierBreakdown": {
-    "playwright": 323,
-    "amp": 3,
-    "browserbase": 24,
-    "directCookies": 0,
-    "scrapingdog": 53,
+    "playwright": 67,
+    "amp": 2,
+    "browserbase": 5,
+    "directCookies": 1,
+    "scrapingdog": 7,
     "scrapingbee": 0,
-    "brightdata": 35,
-    "archiveToday": 36,
-    "archive": 57
+    "brightdata": 18,
+    "archiveToday": 69,
+    "archive": 2
   },
-  "browserbaseSessions": 10,
+  "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2026-12-29T02:39:27.371Z",
+      "t": "2026-12-29T08:11:18.760Z",
+      "event": "bb-session",
+      "session": "a82a92e9",
+      "url": "https://www.newyorker.com/culture/culture-desk/the-sound-of-music-and-the-antici"
+    },
+    {
+      "t": "2026-12-29T08:11:19.425Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-29T08:17:03.308Z",
+      "event": "bb-session",
+      "session": "d3e9384d",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/guys-and-dolls"
+    },
+    {
+      "t": "2026-12-29T08:17:03.965Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-29T08:17:23.532Z",
+      "event": "bb-session",
+      "session": "5c3f31f2",
+      "url": "https://www.nytimes.com/theater/guys-and-dolls-bridge-theatre-london"
+    },
+    {
+      "t": "2026-12-29T08:17:24.127Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T02:42:34.699Z",
+      "t": "2026-12-29T08:18:43.488Z",
       "event": "bb-session",
-      "session": "4c3bd47e",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+      "session": "9607e648",
+      "url": "https://www.wsj.com/articles/guys-and-dolls-review-big-fun-in-a-trim-staging-144"
     },
     {
-      "t": "2026-12-29T02:50:04.601Z",
-      "event": "bb-session",
-      "session": "93e300cf",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-29T02:50:05.411Z",
+      "t": "2026-12-29T08:18:44.075Z",
       "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
+      "domain": "wsj.com"
     },
     {
-      "t": "2026-12-29T03:54:26.103Z",
+      "t": "2026-12-29T08:19:59.436Z",
       "event": "bb-session",
-      "session": "6214c20d",
-      "url": "http://www.publictheater.org/"
+      "session": "fe7adcbe",
+      "url": "https://www.washingtonpost.com/theater-dance/2022/10/10/guys-and-dolls-kennedy-c"
     },
     {
-      "t": "2026-12-29T03:58:59.733Z",
-      "event": "bb-session",
-      "session": "f94a4757",
-      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
-    },
-    {
-      "t": "2026-12-29T04:27:41.955Z",
-      "event": "bb-session",
-      "session": "a9ac9c90",
-      "url": "https://www.ft.com/content/793deb01-35f9-40f5-9ac4-36bcd4354dfa?syn-25a6b1a6=1"
-    },
-    {
-      "t": "2026-12-29T04:27:42.434Z",
+      "t": "2026-12-29T08:19:59.964Z",
       "event": "bb-cookie-inject",
-      "domain": "ft.com"
+      "domain": "washingtonpost.com"
     },
     {
-      "t": "2026-12-29T04:29:37.856Z",
+      "t": "2026-12-29T08:20:44.781Z",
       "event": "bb-session",
-      "session": "307d8414",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+      "session": "b0175a9e",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/sing-street-01-06-20"
     },
     {
-      "t": "2026-12-29T04:30:17.260Z",
-      "event": "bb-session",
-      "session": "a598d2e3",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-29T04:30:32.361Z",
-      "event": "bb-session",
-      "session": "cff93960",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-29T04:30:32.779Z",
+      "t": "2026-12-29T08:20:45.348Z",
       "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
+      "domain": "newyorker.com"
     },
     {
-      "t": "2026-12-29T04:31:17.704Z",
+      "t": "2026-12-29T08:21:23.281Z",
       "event": "bb-session",
-      "session": "9503c142",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+      "session": "bfb9f378",
+      "url": "https://www.indiewire.com/criticism/culture/review-john-carneys-terrific-and-joy"
     },
     {
-      "t": "2026-12-29T04:32:06.263Z",
+      "t": "2026-12-29T08:21:34.479Z",
       "event": "bb-session",
-      "session": "5f34f1e9",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+      "session": "0b4ad09c",
+      "url": "https://www.indiewire.com/criticism/culture/review-john-carneys-terrific-and-joy"
     },
     {
-      "t": "2026-12-29T04:32:06.660Z",
+      "t": "2026-12-29T08:21:57.611Z",
+      "event": "bb-session",
+      "session": "6cdaa028",
+      "url": "https://www.wsj.com/articles/sing-street-review-a-boy-meets-girl-band-1460656682"
+    },
+    {
+      "t": "2026-12-29T08:21:58.193Z",
       "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
+      "domain": "wsj.com"
     },
     {
-      "t": "2026-12-29T04:32:22.867Z",
+      "t": "2026-12-29T08:24:38.773Z",
       "event": "bb-session",
-      "session": "29d8967f",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+      "session": "660c4a81",
+      "url": "https://www.nytimes.com/2022/04/07/theater/the-wanderer-dion-musical-review.html"
     },
     {
-      "t": "2026-12-29T04:32:23.291Z",
+      "t": "2026-12-29T08:24:39.479Z",
       "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
+      "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T04:38:31.718Z",
+      "t": "2026-12-29T08:35:47.134Z",
       "event": "bb-session",
-      "session": "f51ceba0",
-      "url": "https://littlelondonwhispers.substack.com/p/london-theatre-review-hay-fever"
+      "session": "9553dda3",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/a-strange-loop-06-03-19"
     },
     {
-      "t": "2026-12-29T04:41:11.071Z",
-      "event": "bb-session",
-      "session": "9bacf0ea",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-29T04:41:59.977Z",
-      "event": "bb-session",
-      "session": "69a08215",
-      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+      "t": "2026-12-29T08:35:47.737Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
     }
   ]
 }

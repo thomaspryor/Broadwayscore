@@ -72,6 +72,7 @@ import ShowHeroRedesign from '@/components/show-page/ShowHeroRedesign';
 import CallTheScore, { CallResultStrip } from '@/components/show-page/CallTheScore';
 import { nyToday } from '@/lib/score-call';
 import { shouldShowReviewsSyncing } from '../../../../scripts/lib/show-page-provisional-state';
+import { coverageStartYear, openedBeforeCoverage } from '../../../../scripts/lib/show-page-lines';
 import ShowTrustLines from '@/components/show-page/ShowTrustLines';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import { RedesignOn, RedesignOff } from '@/components/show-page/RedesignGate';
@@ -983,8 +984,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
 
         {/* Historical Production banner — for old closed shows with no reviews */}
         {show.status === 'closed' && (!show.criticScore || show.criticScore.reviewCount === 0) && (() => {
-          const bannerYear = show.openingDate ? parseInt(show.openingDate.substring(0, 4)) : null;
-          if (bannerYear === null || bannerYear >= 2024) return null;
+          if (!openedBeforeCoverage(show)) return null;
           return (
             <div className="card p-4 sm:p-5 mb-6 border border-blue-500/20 bg-blue-500/5">
               <div className="flex items-start gap-3">
@@ -996,7 +996,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                 <div>
                   <p className="text-sm font-semibold text-blue-300">Historical Production</p>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {`${isOpera ? 'Opera Scorecard' : isWestEnd ? 'West End Scorecard' : isOffBroadway ? 'Off-Broadway Scorecard' : 'Broadway Scorecard'}'s critic review coverage begins in ${isWestEnd ? '2020' : '2005'}. Cast, creative team, and production details are available for this historical production.`}
+                    {`${isOpera ? 'Opera Scorecard' : isWestEnd ? 'West End Scorecard' : isOffBroadway ? 'Off-Broadway Scorecard' : 'Broadway Scorecard'}'s critic review coverage begins in ${coverageStartYear(show.category)}. Cast, creative team, and production details are available for this historical production.`}
                   </p>
                 </div>
               </div>

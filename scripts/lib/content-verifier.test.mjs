@@ -137,7 +137,7 @@ test('verifyContent threads show.priorRuns / show.tourLegs into the prompt build
   // verifyContent calls an LLM, so assert the wiring at the call site: the
   // collector passes `show`, and verifyContent must forward its runs.
   const src = fs.readFileSync(path.join(__dirname, 'content-verifier.js'), 'utf8');
-  const call = src.slice(src.indexOf('async function verifyContent('), src.indexOf('const result = await callWithFallback(prompt)'));
+  const call = src.slice(src.indexOf('async function verifyContent('), src.indexOf('await callWithFallback(prompt, {'));
   assert.match(call, /priorRuns:\s*show && show\.priorRuns/);
   assert.match(call, /tourLegs:\s*show && show\.tourLegs/);
 });

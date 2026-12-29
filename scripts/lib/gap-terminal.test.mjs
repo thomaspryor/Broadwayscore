@@ -215,7 +215,7 @@ test('BRO-8949/BRO-9365: the standing approval covers groups A, B and C, and its
 test('BRO-9365: the standing cap is per group, so one spike never blocks the others', () => {
   const items = (n) => Array.from({ length: n }, (_, i) => ({ row: { reviewKey: `s/${i}.json` } }));
   assert.deepEqual(GT.standingPlan({ PAYWALL_NO_ACCESS: items(2), URL_DEAD_NO_ARCHIVE: items(301), NOT_FINDABLE: items(5) }, 300),
-    { apply: ['PAYWALL_NO_ACCESS', 'NOT_FINDABLE'], refused: [{ group: 'URL_DEAD_NO_ARCHIVE', count: 301 }] });
+    { apply: ['PAYWALL_NO_ACCESS', 'NOT_FINDABLE'], refused: [{ group: 'URL_DEAD_NO_ARCHIVE', count: 301, cap: 300 }] });
   assert.deepEqual(GT.standingPlan({}, 300), { apply: [], refused: [] });
   assert.deepEqual(GT.standingPlan({ NOT_FINDABLE: items(300) }, 300), { apply: ['NOT_FINDABLE'], refused: [] }, 'at the cap is allowed');
   const review = { outletId: 'alive', url: null };
@@ -232,4 +232,33 @@ test('BRO-8949 ship-check: the standing run has a per-run cap and the CLI honour
   assert.equal(GT.standingMayWrite({ textUnrecoverableClearReason: 'owner reversed it (2026-12-08)' }), false);
   assert.equal(GT.standingMayWrite({ url: null }), true);
   assert.match(src, /honorClears: true/);
+});
+
+test('BRO-9198: an inspected spike closes under a dated, bounded allowance; anything else over the cap still refuses', () => {
+  const items = (n) => Array.from({ length: n }, (_, i) => ({ row: { reviewKey: `s/${i}.json` } }));
+  const at = (iso) => (g) => GT.standingCapFor(g, { now: Date.parse(iso) });
+  // 2026-12-24 to 12-28: 317 in group C against the 300 cap, refused whole every night.
+  assert.deepEqual(GT.standingPlan({ NOT_FINDABLE: items(317) }, 300).apply, []);
+  assert.deepEqual(GT.standingPlan({ NOT_FINDABLE: items(317) }, at('2026-12-30T07:00:00Z')).apply, ['NOT_FINDABLE']);
+  // the allowance is for that group, up to its max, until its date
+  assert.deepEqual(GT.standingPlan({ URL_DEAD_NO_ARCHIVE: items(301) }, at('2026-12-30T07:00:00Z')).refused, [{ group: 'URL_DEAD_NO_ARCHIVE', count: 301, cap: 300 }]);
+  assert.equal(GT.standingPlan({ NOT_FINDABLE: items(451) }, at('2026-12-30T07:00:00Z')).refused.length, 1);
+  assert.equal(GT.standingPlan({ NOT_FINDABLE: items(317) }, at('2027-02-01T07:00:00Z')).refused.length, 1);
+  assert.equal(GT.standingPlan({ NOT_FINDABLE: items(1) }, 0).refused.length, 1, 'a cap of 0 closes nothing');
+  assert.equal(GT.standingPlan({ NOT_FINDABLE: items(1) }, NaN).refused.length, 1, 'an unreadable cap refuses');
+  for (const a of GT.STANDING_INSPECTED) {
+    assert.ok(GT.STANDING_APPROVAL.groups.includes(a.group) && a.max <= 500 && /BRO-\d+/.test(a.why), JSON.stringify(a));
+    const days = (Date.parse(a.until) - Date.parse((/20\d\d-\d\d-\d\d/.exec(a.why) || [])[0])) / 864e5;
+    assert.ok(days > 0 && days <= 21, `allowance must name its inspection date and expire within 21 days: ${JSON.stringify(a)}`);
+  }
+});
+
+test('BRO-9198: the refusal the CLI prints is the one the nightly parses onto its row', () => {
+  const { refused } = GT.standingPlan({ NOT_FINDABLE: Array(317).fill({}) }, 300);
+  const line = GT.standingRefusalLine('C', refused[0]);
+  assert.deepEqual(GT.parseStandingRefusals(`noise\n${line}\n`), [{ group: 'C', count: 317, cap: 300 }]);
+  assert.deepEqual(GT.parseStandingRefusals(null), []);
+  const fs = require('fs');
+  assert.match(fs.readFileSync(require.resolve('../gap-terminal.js'), 'utf8'), /console\.error\(GT\.standingRefusalLine\(/);
+  assert.match(fs.readFileSync(require.resolve('../gap-recovery-nightly.js'), 'utf8'), /refused: require\('\.\/lib\/gap-terminal'\)\.parseStandingRefusals\(gt\.stderr\)/);
 });

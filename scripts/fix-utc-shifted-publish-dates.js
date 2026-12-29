@@ -32,6 +32,11 @@ const UTC_STAMPING_SOURCES = new Set([
   'serp-discovery', 'outlet-serp-discovery', 'broad-web-serp', 'web-search', 'bww-roundup', 'playbill-verdict',
 ]);
 const DAY = 86400000;
+// From this day the page readers convert a timestamp to the publisher's own calendar day (lib/local-date.js, BRO-5499),
+// so a page date on a file created since then is the page's printed day, not a truncated UTC stamp. The file's creation,
+// because a later refetch moves textFetchedAt but keeps an old page date.
+const PAGE_DATE_SOURCES = new Set(['html-page', 'html-archive']);
+const LOCAL_DAY_READER_SINCE = '2026-10-17';
 
 /** Pure: the corrected date for one review record, or null when the evidence is not there. */
 function utcShiftCorrection(rec) {
@@ -43,6 +48,8 @@ function utcShiftCorrection(rec) {
   // BRO-7565: Stage and Cinema pages carry a UTC stamp whichever tool ingested them (88 ingest-urls files, West Coast and other US regional posts).
   const sc = rec.source === 'ingest-urls' && /^https?:\/\/(?:[^/]+\.)?stageandcinema\.com\//i.test(String(rec.url || ''));
   if (!UTC_STAMPING_SOURCES.has(rec.source) && !sc) return null;
+  // BRO-9922: the Globe, the Post and NY1 file some posts under the day before the date they print.
+  if (PAGE_DATE_SOURCES.has(rec.dateSource) && String(rec.firstSeenAt || '') >= LOCAL_DAY_READER_SINCE) return null;
   // A record a plan already edited (approvedFixes) carries a human decision.
   if (Array.isArray(rec.approvedFixes) && rec.approvedFixes.length) return null;
   // BRO-7565: NPR permalinks carry the broadcast/air date, not the post date; the page's own datePublished (explicit -04:00 offset) is the publish day.

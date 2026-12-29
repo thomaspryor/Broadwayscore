@@ -12,7 +12,8 @@
  *   wayback-prefix-queue  CDX calls left in ~/.broadwayscore-state/wayback-prefix/queue/*.json, rate from the lane lines in
  *                         gap-url-find-sweep.log + gap-recovery-nightly.log; schedule = the sweep's final drain
  *                         (SWEEP_DRAIN_H, while the sweep is unfinished or draining) then the nightly lane (WAYBACK_LANE_MIN).
- *   gap-recovery-open     openTotal from ~/.broadwayscore-state/gap-recovery/nightly.jsonl, net decline over 7 days.
+ *   gap-recovery-open     openLive (rows with a route left) from ~/.broadwayscore-state/gap-recovery/nightly.jsonl, net decline
+ *                         over 7 days; parked rows are reported beside it and moving there is not drain (BRO-9198).
  *   paid-fetch-queue      reviews waiting on PAID_FETCH (plan.json) x 2 tries / the nightly's BD budget (BRO-8949).
  *   sweep-serp-budget     latest "est. spend serp>=N" against the sweep's "caps serp X".
  * Env: BACKLOG_FORECAST_DAYS (14). Advisory inside gap-url-find-sweep.js (forecastLines never throws).
@@ -178,18 +179,18 @@ function build({ extraRows = [], env = process.env, now = Date.now(), sweepSrc =
   }
 
   // ---- gap-recovery open reviews ----
-  const rows = (readSafe(path.join(state, 'gap-recovery', 'nightly.jsonl')) || '').split('\n').filter(Boolean)
-    .map((l) => { try { const j = JSON.parse(l); return { ts: j.ts, value: j.openTotal }; } catch { return null; } })
+  const { field: openField, rows } = F.openSeries((readSafe(path.join(state, 'gap-recovery', 'nightly.jsonl')) || '').split('\n').filter(Boolean)
+    .map((l) => { try { return JSON.parse(l); } catch { return null; } })
     // BRO-8949: the nightly passes its own row (not appended yet), so tonight's counts are in tonight's forecast.
-    .concat((extraRows || []).map((j) => ({ ts: j.ts, value: j.openTotal })))
-    .filter((r) => r && Number.isFinite(r.value));
+    .concat(extraRows || []));
   if (rows.length) {
-    const t = F.trendRate(rows, { nowMs: now, windowDays: 7 });
-    const latest = rows[rows.length - 1].value;
+    const t = F.trendRate(rows.map((r) => ({ ts: r.ts, value: r.drainValue })), { nowMs: now, windowDays: 7 });
+    const { value: latest, parked } = rows[rows.length - 1];
     // A nightly row is >36h old: the series has stopped, so the last-24h decline is unknown, not 0.
     const r = F.forecast({ name: 'gap-recovery-open', size: latest, ratePerHour: t.ratePerHour || 0, rate24h: t.drained24h, phases: [{ label: 'all drainers (net)', hoursPerDay: 24, days: Infinity }], thresholdDays: threshold, unit: 'open reviews' });
-    r.measured = { from: t.from, to: t.to, days: t.days, drained24h: t.drained24h, netPerDay: t.ratePerHour === null ? null : Math.round(t.ratePerHour * 24) };
-    r.line += `; net ${t.from}->${t.to} over ${t.days}d (${r.measured.netPerDay}/day)`;
+    r.parked = parked;
+    r.measured = { field: openField, from: t.from, to: t.to, days: t.days, drained24h: t.drained24h, netPerDay: t.ratePerHour === null ? null : Math.round(t.ratePerHour * 24) };
+    r.line += `; net drain ${r.measured.netPerDay}/day over ${t.days}d${parked ? `; ${parked} more are parked (nothing to try now; parking is not counted as drain)` : ''}`;
     results.push(r);
   } else notes.push('no gap-recovery nightly summaries');
 

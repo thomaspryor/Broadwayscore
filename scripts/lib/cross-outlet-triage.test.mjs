@@ -159,3 +159,13 @@ test('BRO-9811: a review waiting for a score is vouched for by the critic\'s one
   // Reviews at another outlet, or by another critic, prove nothing.
   assert.equal(writes([row('smart-people', 'diandra-reviews-it-all'), row('smart-people', 'nytg', 'Someone Else')], 'these-paper-bullets'), false);
 });
+
+test('BRO-10147: a byline the enricher read off the outlet\'s own page confirms the pairing, off-site or unread does not', () => {
+  const { enrichedPageConfirmsByline } = require('./cross-outlet-triage.js');
+  const registry = { outlets: { newsday: { displayName: 'Newsday', domain: 'newsday.com' } } };
+  const d = { criticName: 'Pat Example', outletId: 'newsday', url: 'https://www.newsday.com/entertainment/theater/x', criticEnrichedFrom: 'page-byline:http-fetch' };
+  assert.equal(enrichedPageConfirmsByline(d, registry), true);
+  assert.equal(enrichedPageConfirmsByline({ ...d, url: 'https://www.nydailynews.com/x' }, registry), false);
+  assert.equal(enrichedPageConfirmsByline({ ...d, criticEnrichedFrom: 'show-score' }, registry), false);
+  assert.equal(enrichedPageConfirmsByline({ ...d, criticEnrichedFrom: undefined }, registry), false);
+});
