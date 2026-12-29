@@ -223,6 +223,16 @@ test.describe('a show no catalog has (BRO-10232)', () => {
     await sheet.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { name: 'Our Town', exact: true })).toBeVisible();
     expect(ownRows(be)[0].title).toBe('Our Town');
+
+    // A second visit: the search knows it, so it isn't typed in again.
+    await page.goto('/my-shows');
+    await expect(page.getByRole('link', { name: 'View Our Town' }).first()).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Add a show to Seen' }).click();
+    await page.getByPlaceholder(/^Search to/).fill('our tow');
+    await page.getByRole('button', { name: /Our Town.*Northwood High School/ }).click();
+    await expect(editor).toBeVisible({ timeout: 30_000 });
+    await expect(editor).toContainText('Our Town');
+    expect(ownRows(be)).toHaveLength(1);
   });
 
   test('adding the same show again on To See reuses it', async ({ page }) => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanOwnShow, findSameOwnShow, isOwnShowId, ownShowToDetail, ownShowToLookup, OWN_CATEGORY } from '../../src/lib/own-shows';
+import { cleanOwnShow, findSameOwnShow, isOwnShowId, searchOwnShows, ownShowToDetail, ownShowToLookup, OWN_CATEGORY } from '../../src/lib/own-shows';
 import { toSharedDiaryEntries } from '../../src/lib/shared-diary/select';
 import { toSharedEntries } from '../../src/lib/shared-plans/select';
 import { marketLabel } from '../../src/lib/diary-show-types';
@@ -42,4 +42,10 @@ test('no market, status or theater is claimed for a hand-added show', () => {
   assert.equal(bookabilityLabel(look), null, 'no Open or Closed badge');
   assert.equal(seasonOpenings([], [look], { seasonStart: '2026-05-25', today: '2026-12-29' }).total, 0);
   assert.equal(isBroadwayHouseCandidate(look.category), false, 'a typed "Gershwin Theatre" never ticks off the real one');
+});
+
+test('a hand-added show is found again by part of its name', () => {
+  assert.deepEqual(searchOwnShows([own], ' our t').map((s) => s.id), [ID]);
+  assert.deepEqual(searchOwnShows([own], 'o'), []);
+  assert.deepEqual(searchOwnShows([own], 'Hamilton'), []);
 });

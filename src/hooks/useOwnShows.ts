@@ -24,7 +24,7 @@ export function useOwnShows(userId: string | null, showIds: readonly string[]) {
   // One request per set of unknown ids: an id added on another device asks again.
   const triedRef = useRef('');
   useEffect(() => {
-    if (!userId || !missingKey) return;
+    if (!userId || !missingKey) return; // ownIds is new each time the rows are read again, which retries a failed read.
     const key = `${userId}|${missingKey}`;
     if (triedRef.current === key) return;
     triedRef.current = key;
@@ -37,9 +37,9 @@ export function useOwnShows(userId: string | null, showIds: readonly string[]) {
           return { userId, shows: [...rows, ...kept] };
         });
       })
-      // Let the next change try again; the page shows the stand-in name meanwhile.
+      // The next read of the diary or To See tries again; the page shows the stand-in name meanwhile.
       .catch(() => { if (triedRef.current === key) triedRef.current = ''; });
-  }, [userId, missingKey]);
+  }, [userId, missingKey, ownIds]);
 
   const add = useCallback((show: OwnShow) => {
     setState((prev) => ({
@@ -55,5 +55,5 @@ export function useOwnShows(userId: string | null, showIds: readonly string[]) {
     return m;
   }, [ownIds, shows]);
 
-  return { map, add };
+  return { map, add, shows };
 }

@@ -66,7 +66,7 @@ function EntryCard({ entry, show, onOpenPhoto, uploads }: {
   const block = review.date_seen ? dayMonth(review.date_seen) : null;
 
   return (
-    <article className="rounded-xl bg-white/[0.02] border border-white/[0.06] p-3 sm:p-4">
+    <article className={`rounded-xl bg-white/[0.02] border border-white/[0.06] p-3 sm:p-4 ${show?.category === OWN_CATEGORY ? 'ph-no-capture' : ''}`}>
       <div className="flex items-center gap-2.5 sm:gap-3">
         {block && (
           <div className="flex-shrink-0 w-8 text-center">

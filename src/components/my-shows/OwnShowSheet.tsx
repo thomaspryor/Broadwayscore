@@ -57,7 +57,8 @@ export default function OwnShowSheet({
             <h2 className="text-lg font-bold text-white">{heading}</h2>
             <p className="text-sm text-gray-400 mt-0.5">Only you can see it.</p>
           </div>
-          <ModalCloseButton onClick={onClose} />
+          {/* As with Escape and the backdrop: closing mid-save would not stop it. */}
+          <ModalCloseButton onClick={() => { if (!saving) onClose(); }} />
         </div>
         {FIELDS.map(({ key, label, placeholder, max }) => (
           <label key={key} className="block mb-4">

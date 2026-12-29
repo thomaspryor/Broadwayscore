@@ -2,6 +2,7 @@
 
 // The "your plans" bottom sheet, split from WatchlistPlanCard so the show page's
 // first-load JS carries only the tappable row (BRO-7486). Loaded on first tap.
+import { isOwnShowId } from '@/lib/own-shows';
 import { useState } from 'react';
 import { Modal, ModalCloseButton } from '@/components/show-cards';
 import DatePickerButton from './DatePickerButton';
@@ -18,6 +19,7 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
   // One write at a time: rapid Matinee→Evening taps would otherwise race
   // (ship-check 2026-08-17). Every control in the sheet honours it.
   const [saving, setSaving] = useState(false);
+  const privateTitle = isOwnShowId(showId);
   const { data: scheduleData, failed: scheduleFailed } = useShowSchedule(showId, isOpen);
   // Until the real schedule is here, no slot is offered: a generic 2:00 / 7:00
   // PM could be saved for a day the show is dark (BRO-9241). "Other" still works.
@@ -53,8 +55,8 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="sm" bottomSheet ariaLabel={`Your plans for ${showTitle}`}>
-      <div className="p-card-lg" data-testid="watchlist-plan-sheet">
+    <Modal isOpen={isOpen} onClose={onClose} maxWidth="sm" bottomSheet ariaLabel={privateTitle ? 'Your plans' : `Your plans for ${showTitle}`}>
+      <div className={`p-card-lg ${privateTitle ? 'ph-no-capture' : ''}`} data-testid="watchlist-plan-sheet">
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-white truncate">{showTitle}</h2>
@@ -133,7 +135,7 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
           {/* Done is the only filled button. Calendar and Remove are quiet
               44px text actions (owner, 2026-11-12: "just one main CTA"). */}
           <div className="flex items-center justify-center gap-2 flex-wrap">
-            <AddToCalendarButtons event={event} quiet />
+            <AddToCalendarButtons event={event} quiet privateTitle={privateTitle} />
             <button
               type="button"
               disabled={saving}

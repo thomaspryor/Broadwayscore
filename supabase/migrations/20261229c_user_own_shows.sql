@@ -3,9 +3,9 @@
 -- user_show_stubs, which anyone can read.
 --
 -- reviews.show_id and watchlist.show_id hold the 'own-<uuid>' id. Additive and
--- safe before the code that uses it. Rollback: re-run the get_shared_diary and
--- get_shared_plans definitions named below, DROP TABLE public.user_own_shows,
--- DROP FUNCTION public.guard_user_own_shows().
+-- safe before the code that uses it. Rollback: roll back the code only. Keep the
+-- table (diaries point at its rows) and the NOT LIKE lines in the two share
+-- functions (without them, share links would show these private entries).
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.user_own_shows (

@@ -48,6 +48,12 @@ export function findSameOwnShow(existing: readonly OwnShow[], fields: OwnShowFie
   return existing.find((e) => sameKey(e) === sameKey(fields)) ?? null;
 }
 
+/** Hand-added shows whose name contains what was typed, for the add-a-show search. */
+export function searchOwnShows(shows: readonly OwnShow[], query: string): OwnShow[] {
+  const q = query.trim().toLowerCase();
+  return q.length < 2 ? [] : shows.filter((s) => s.title.toLowerCase().includes(q));
+}
+
 export function ownShowToDetail(s: OwnShow): DiaryShowDetail {
   return {
     id: s.id,

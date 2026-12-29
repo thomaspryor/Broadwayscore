@@ -276,7 +276,7 @@ export default function MyShowsClient() {
   const seenUnrated = isMockMode && mockData ? mockData.seenUnrated : realSeenUnrated;
   // Shows this person added by hand (BRO-10232), laid over the public catalog.
   const showIds = useMemo(() => [...reviews.map(r => r.show_id), ...watchlist.map(w => w.show_id)], [reviews, watchlist]);
-  const { map: ownMap, add: addOwnShow } = useOwnShows(userId, showIds);
+  const { map: ownMap, add: addOwnShow, shows: ownShows } = useOwnShows(userId, showIds);
   const showMap = useMemo<ShowMap>(() => (Object.keys(ownMap).length > 0 ? { ...catalogMap, ...ownMap } : catalogMap), [catalogMap, ownMap]);
   const loading = isMockMode ? !mockData : (authLoading || reviewsLoading || watchlistLoading);
   // Latches after the first successful load so refetches never blank the page.
@@ -386,7 +386,9 @@ export default function MyShowsClient() {
     addOwnShow(show);
     if (ownSheet.context === 'diary') {
       openRatingEditor({ id: show.id, title: show.title });
-    } else if (!watchlist.some(w => w.show_id === show.id)) {
+    } else if (watchlist.some(w => w.show_id === show.id)) {
+      setJustAdded({ showId: show.id, title: show.title });
+    } else {
       await addToSeeWithPrompt(show.id, show.title);
     }
     setOwnSheet(null);
@@ -826,6 +828,7 @@ export default function MyShowsClient() {
             existingWatchlistIds={new Set(watchlist.map(w => w.show_id))}
             existingReviewIds={new Set(reviews.map(r => r.show_id))}
             onAddOwn={(title) => setOwnSheet({ title, context: activeTab === 'watchlist' ? 'watchlist' : 'diary' })}
+            ownShows={ownShows}
             onLiveShowAdded={(show) => setCatalogMap(prev => ({ ...prev, [show.id]: show }))}
           />
         )}
@@ -833,7 +836,7 @@ export default function MyShowsClient() {
 
       {/* Just-added prompt — in-place date capture for search quick-adds */}
       {justAdded && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-brand/[0.06] border border-brand/20" data-testid="just-added-prompt">
+        <div className={`mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-brand/[0.06] border border-brand/20 ${isOwnShowId(justAdded.showId) ? 'ph-no-capture' : ''}`} data-testid="just-added-prompt">
           <svg className="w-4 h-4 flex-shrink-0 text-brand" fill="currentColor" viewBox="0 0 24 24">
             <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
           </svg>
@@ -1804,7 +1807,7 @@ function WatchlistListItem({ entry, show, onDateChange, onRemove, onRate }: {
         />
         {/* No showtime picker here: Matinee/Evening/Custom live on the show
             page only (owner, 2026-10-03: they pushed the list down). */}
-        <AddToCalendarButtons event={buildPlannedShowEvent(show ?? { id: entry.show_id, title, slug }, entry)} />
+        <AddToCalendarButtons event={buildPlannedShowEvent(show ?? { id: entry.show_id, title, slug }, entry)} privateTitle={isOwnShowId(entry.show_id)} />
         {/* Rate + Remove row — same tappable 5-star affordance as the grid
             strip and To-Be-Rated rows; the old '☆ Rate' text link was a
             second visual treatment for the identical action (flagged by the
@@ -1874,6 +1877,7 @@ function AddShowSearch({
   existingReviewIds,
   onLiveShowAdded,
   onAddOwn,
+  ownShows,
 }: {
   context: 'diary' | 'watchlist';
   /** Gates the live Mezzanine catalog search — signed out / mock mode never
@@ -1892,6 +1896,7 @@ function AddShowSearch({
   /** Add a show no catalog has. The sheet lives in the page, not here: this
    *  search closes on any tap outside it, which would take the sheet with it. */
   onAddOwn: (title: string) => void;
+  ownShows: readonly OwnShow[];
 }) {
   const router = useRouter();
   const { showToast } = useToastSafe();
@@ -1989,6 +1994,7 @@ function AddShowSearch({
         enableLiveLookup={!!userId}
         onLiveSelect={handleLiveSelect}
         onAddOwn={(title) => { setIsOpen(false); onAddOwn(title); }}
+        ownShows={ownShows}
         isDisabled={(show) => addingId === show.id}
         renderAction={(show) => {
           if (context === 'diary') {

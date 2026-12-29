@@ -9,6 +9,7 @@ import { useShowSearch } from '@/hooks/useShowSearch';
 import { searchPillMarket } from '../../../scripts/lib/market-badge';
 import { getRegionalLabel } from '@/lib/market-utils';
 import { searchMezzanineCatalog, MEZZANINE_SEARCH_ERROR_COPY, type MezzanineCandidate } from '@/lib/mezzanine-search';
+import { OWN_CATEGORY, searchOwnShows, type OwnShow } from '@/lib/own-shows';
 import PosterPlaceholder from './PosterPlaceholder';
 
 interface SearchShow {
@@ -49,6 +50,8 @@ interface ShowSearchDropdownProps {
   onLiveSelect?: (candidate: MezzanineCandidate) => void | boolean | Promise<void | boolean>;
   /** Offer to add the show by hand once search has come up short (BRO-10232). */
   onAddOwn?: (title: string) => void;
+  /** The reader's hand-added shows, matched by name and listed first. */
+  ownShows?: readonly OwnShow[];
 }
 
 type LiveLookupState = 'idle' | 'searching' | 'results' | 'error' | 'empty';
@@ -65,10 +68,15 @@ export default function ShowSearchDropdown({
   enableLiveLookup = false,
   onLiveSelect,
   onAddOwn,
+  ownShows,
 }: ShowSearchDropdownProps) {
-  const { query, setQuery, results, ensureData } = useShowSearch<SearchShow>({
+  const { query, setQuery, results: catalogResults, ensureData } = useShowSearch<SearchShow>({
     mergeDataUrl: includeDiary ? '/data/diary-search.json' : undefined,
   });
+  const results: SearchShow[] = [
+    ...searchOwnShows(ownShows ?? [], query).map((s) => ({ id: s.id, slug: s.id, title: s.title, venue: s.venue ?? '', status: '', category: OWN_CATEGORY, dy: true })),
+    ...catalogResults,
+  ];
   const inputRef = useRef<HTMLInputElement>(null);
   const [liveState, setLiveState] = useState<LiveLookupState>('idle');
   const [liveCandidates, setLiveCandidates] = useState<MezzanineCandidate[]>([]);
@@ -128,7 +136,7 @@ export default function ShowSearchDropdown({
               if (e.key === 'Enter' && results.length > 0 && !(isDisabled?.(results[0]) ?? false)) onSelect(results[0]);
             }}
             placeholder={placeholder}
-            className="w-full sm:w-52 px-3 py-2 sm:py-1.5 pl-8 text-base sm:text-xs bg-white/5 border border-white/10 rounded-lg text-white placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand/50"
+            className="ph-mask w-full sm:w-52 px-3 py-2 sm:py-1.5 pl-8 text-base sm:text-xs bg-white/5 border border-white/10 rounded-lg text-white placeholder-fg-placeholder focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand/50"
           />
           <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -151,12 +159,13 @@ export default function ShowSearchDropdown({
           {results.length > 0 ? results.map(show => {
             const disabled = isDisabled?.(show) ?? false;
             const market = searchPillMarket(show.category, show.type === 'opera');
+            const own = show.category === OWN_CATEGORY;
             return (
               <button
                 key={show.id}
                 onClick={() => !disabled && onSelect(show)}
                 disabled={disabled}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-white/5 transition-colors disabled:opacity-50"
+                className={`w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-white/5 transition-colors disabled:opacity-50 ${own ? 'ph-no-capture' : ''}`}
               >
                 {show.images?.thumbnail ? (
                   <img src={show.images.thumbnail} alt="" className="w-9 h-9 rounded object-cover flex-shrink-0" />
@@ -165,7 +174,7 @@ export default function ShowSearchDropdown({
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-white truncate">{show.title}</div>
-                  <div className="text-[10px] text-fg-muted flex items-center gap-1.5">
+                  {own ? <div className="text-xs text-fg-muted truncate">{show.venue || 'Added by you'}</div> : <div className="text-[10px] text-fg-muted flex items-center gap-1.5">
                     <span className={`px-1 py-0.5 rounded font-medium ${
                       show.status === 'open' ? 'bg-green-500/20 text-green-400' :
                       show.status === 'previews' ? 'bg-yellow-500/20 text-yellow-400' :
@@ -193,7 +202,7 @@ export default function ShowSearchDropdown({
                     {show.dy && (
                       <span className="px-1 py-0.5 rounded font-medium bg-gray-500/20 text-fg-muted">No critic score</span>
                     )}
-                  </div>
+                  </div>}
                 </div>
                 <div className="flex-shrink-0 text-[10px] text-fg-muted">
                   {renderAction(show)}
@@ -201,7 +210,7 @@ export default function ShowSearchDropdown({
               </button>
             );
           }) : (
-            <div className="px-3 py-4 text-center text-xs text-fg-muted">
+            <div className="ph-mask px-3 py-4 text-center text-xs text-fg-muted">
               <p>No shows found for &ldquo;{query}&rdquo;</p>
               {enableLiveLookup && liveState === 'idle' && (
                 <button
