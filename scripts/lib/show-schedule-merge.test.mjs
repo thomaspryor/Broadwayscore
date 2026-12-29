@@ -300,7 +300,10 @@ test('limited or failed seller during a handoff keeps only the prior observed ti
 });
 
 const MATCH_STUB = `
-  exports.loadShows = () => require('../../data/shows.json').shows;
+  const { readFileSync } = require('node:fs');
+  const { join } = require('node:path');
+  // Read the throwaway catalogue next to this generated fixture, never the checkout.
+  exports.loadShows = () => JSON.parse(readFileSync(join(__dirname, '../../data/shows.json'), 'utf8')).shows;
   exports.matchTitleToShow = (title, shows) => ({ show: shows.find(s => s.title === title), confidence: 'high' });
 `;
 const API_STUB = `
