@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-29T05:17:52.593Z",
+  "generatedAt": "2026-12-29T06:17:22.418Z",
   "windowDays": 1095,
-  "targets": 34,
-  "auditedThisRun": 34,
-  "carriedForward": 3488,
+  "targets": 38,
+  "auditedThisRun": 38,
+  "carriedForward": 3507,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 742,
-    "missingCurrentRun": 1962,
+    "withGap": 744,
+    "missingCurrentRun": 1968,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 908,
+    "totalFlaggedMisses": 907,
     "totalRecoverable": 43,
     "totalRecovered": 285,
     "humanExcluded": 63,
-    "automatedExcluded": 939,
-    "automatedExcludedListed": 743,
-    "priorProductionCitations": 10383
+    "automatedExcluded": 937,
+    "automatedExcludedListed": 742,
+    "priorProductionCitations": 10435
   },
   "results": [
     {
@@ -710,10 +710,10 @@
         "count": 98,
         "byReason": {
           "not-http-url": 5,
-          "production-database-listing": 10,
-          "aggregator-section-root": 4,
           "aggregator-internal-nav": 54,
+          "aggregator-section-root": 4,
           "non-review-host": 20,
+          "production-database-listing": 10,
           "non-stage-review": 4,
           "bare-host": 1
         }
@@ -857,7 +857,7 @@
         "liveCount": 6,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-28T18:01:27.142Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -23479,16 +23479,12 @@
         "http://variety.com/2013/legit/reviews/off-broadway-review-julie-taymors-a-midsummer-nights-dream-1200785807/",
         "http://www.newsday.com/entertainment/theater/a-midsummer-night-s-dream-review-julie-taymor-brings-magic-to-brooklyn-1.6364071",
         "http://www.nydailynews.com/entertainment/music-arts/midsummer-night-dream-theater-review-article-1.1504232",
-        "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
         "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
-        "https://www.washingtonblade.com/midsummer-nights-dream-theater-review",
-        "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-        "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
         "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review"
       ],
-      "dirFiles": 10,
-      "dirClean": 8,
-      "inReviewsJson": 8,
+      "dirFiles": 11,
+      "dirClean": 9,
+      "inReviewsJson": 9,
       "missing": [
         {
           "url": "http://www.nytimes.com/2013/11/04/theater/reviews/taymors-midsummer-nights-dream-opens-brooklyn-theater.html",
@@ -23580,47 +23576,13 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.washingtonblade.com/midsummer-nights-dream-theater-review",
-          "host": "washingtonblade.com",
-          "knownOutletId": "washingtonblade",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:a-midsummer-nights-dream-jentes-regional-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-          "host": "letsplaytheatricalreview.com",
-          "knownOutletId": "letsplaytheatricalreview",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
         }
       ],
       "dirOnly": [
+        {
+          "host": "broadwayworld.com",
+          "count": 1
+        },
         {
           "host": "dctheaterarts.org",
           "count": 1
@@ -23631,6 +23593,10 @@
         },
         {
           "host": "mdtheatreguide.com",
+          "count": 1
+        },
+        {
+          "host": "metroweekly.com",
           "count": 1
         },
         {
@@ -23680,94 +23646,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Midsummer Night's Dream\" review harman",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"A Midsummer Night's Dream\" Shakespeare review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 9
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 293,
+        "count": 281,
         "byReason": {
-          "non-review-host": 29,
-          "aggregator-internal-nav": 211,
-          "no-review-evidence": 1,
           "not-http-url": 44,
+          "aggregator-internal-nav": 208,
           "aggregator-section-root": 4,
-          "live-under-other-show": 1,
-          "news-roundup-site": 1,
-          "census-junk-host": 2
+          "non-review-host": 25
         }
       },
       "dedupedVariants": [],
@@ -23828,66 +23716,14 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.washingtonblade.com/midsummer-nights-dream-theater-review",
-          "host": "washingtonblade.com",
-          "outletId": "washingtonblade",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-        },
-        {
-          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-          "host": "letsplaytheatricalreview.com",
-          "outletId": "letsplaytheatricalreview",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-midsummer-nights-dream-harman-regional-2026: https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream is already owned by a-midsummer-nights-dream-jentes-regional-2026 — one of the two is contaminated. Inspect data/review-texts/a-midsummer-nights-dream-jentes-regional-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "washingtonblade",
-            "outlet": "washingtonblade",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.washingtonblade.com/midsummer-nights-dream-theater-review"
-          },
-          {
-            "outletId": "letsplaytheatricalreview",
-            "outlet": "letsplaytheatricalreview",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream"
-          },
           {
             "outletId": "metrmag",
             "outlet": "metrmag",
@@ -23899,30 +23735,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-28T17:09:16.802Z"
-          },
-          {
             "url": "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
             "outletId": "morristheatredc.com",
             "state": "live",
             "firstSeenAt": "2026-12-24T11:32:37.233Z"
-          },
-          {
-            "url": "https://www.washingtonblade.com/midsummer-nights-dream-theater-review",
-            "outletId": "washingtonblade",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T17:09:16.802Z"
-          },
-          {
-            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-            "outletId": "letsplaytheatricalreview",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T17:09:16.802Z"
           },
           {
             "url": "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review",
@@ -23934,10 +23750,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 2,
-        "candidateCount": 5
+        "liveCount": 1,
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "a-midsummer-nights-dream-jentes-regional-2026",
@@ -37454,78 +37270,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 9
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players\" review hollywood",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players Theatre West, West Hollywood, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players Theatre West, West Hollywood, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players Theatre West, West Hollywood, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null,
-            "hidden": 0
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "aggregator-internal-nav": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -37548,7 +37298,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "act-of-god-off-west-end-2026",
@@ -56267,7 +56017,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "an-oak-tree-off-west-end-2025",
@@ -81842,6 +81592,46 @@
         "candidateCount": 24
       },
       "computedAt": "2026-12-06T06:00:32.615Z"
+    },
+    {
+      "showId": "becoming-a-man-regional-2024",
+      "title": "Becoming a Man",
+      "openingDate": "2024-02-21",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-02-16",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "becoming-a-man-regional-2026",
@@ -113944,6 +113734,46 @@
       "computedAt": "2026-11-01T03:53:58.113Z"
     },
     {
+      "showId": "ceilidh-regional-2025",
+      "title": "Ceilidh",
+      "openingDate": "2025-09-10",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-09-06",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "ceilidh-the-musical-off-west-end-2026",
       "title": "Ceilidh The Musical",
       "openingDate": "2026-10-29",
@@ -143418,6 +143248,62 @@
         "candidateCount": 16
       },
       "computedAt": "2026-11-01T05:20:32.260Z"
+    },
+    {
+      "showId": "data-regional-2024",
+      "title": "Data",
+      "openingDate": "2024-11-07",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-10-31",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-DATA-Opens-Off-Broadway-20260126"
+      ],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 301,
+        "byReason": {
+          "not-http-url": 66,
+          "aggregator-internal-nav": 205,
+          "aggregator-section-root": 4,
+          "non-review-host": 26
+        }
+      },
+      "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-DATA-Opens-Off-Broadway-20260126",
+          "ownerShowId": "data-off-broadway-2026",
+          "owned": 0,
+          "total": 4,
+          "reason": "same-title-new-york-run"
+        }
+      ],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "david-a-new-musical-off-broadway-2024",
@@ -200387,16 +200273,15 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/chicago/article/Review-FLYING-MONKEYS-at-Redtwist-Theatre-20261208",
-        "https://www.chicagotribune.com/2026/12/09",
         "https://splashmags.com/2026/12/redtwists-flying-monkeys-a-stark-take-on-a-remote-corner-of-our-reality/",
         "https://www.conversationswithedtracy.com/picksinsix/2026/12/8/picksinsix-review-flying-monkeys-redtwist-theatre",
         "https://chicagoreader.com/theater-review/flying-monkeys-redtwist-theatre",
         "https://chicago.suntimes.com/theater/2026/12/09/flying-monkeys-chicago-theater-bob-falls-red-twist-review",
         "https://aroundthetownchicago.com/theatre-reviews/flying-monkeys-reviewed-by-frank-meccia-and-a-second-from-paul-lisnek-curtain-call-chicago/"
       ],
-      "dirFiles": 17,
-      "dirClean": 12,
-      "inReviewsJson": 12,
+      "dirFiles": 18,
+      "dirClean": 13,
+      "inReviewsJson": 13,
       "missing": [],
       "dirOnly": [
         {
@@ -200412,7 +200297,15 @@
           "count": 1
         },
         {
+          "host": "chicagotribune.com",
+          "count": 1
+        },
+        {
           "host": "entertainingchicago.com",
+          "count": 1
+        },
+        {
+          "host": "stageandcinema.com",
           "count": 1
         },
         {
@@ -200420,127 +200313,24 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/09",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "chicagotribune--unknown.json",
-              "flag": "emptyBody",
-              "urlInDir": "https://www.chicagotribune.com/2026/12/09"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "noTextOrScoreSignal"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Flying Monkeys\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Flying Monkeys\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Flying Monkeys\" review redtwist",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 9
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 8
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/09"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -200578,21 +200368,14 @@
             "outletId": "aroundthetownchicago.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T17:30:27.129Z"
-          },
-          {
-            "url": "https://www.chicagotribune.com/2026/12/09",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T17:09:16.802Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 6,
-        "candidateCount": 7
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "follow-the-signs-tobacco-factory-regional-2024",
@@ -202324,7 +202107,7 @@
         "liveCount": 17,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-28T18:01:27.142Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -204085,6 +203868,46 @@
         "candidateCount": 1
       },
       "computedAt": "2026-10-31T23:26:39.769Z"
+    },
+    {
+      "showId": "freak-the-mighty-regional-2026",
+      "title": "Freak The Mighty",
+      "openingDate": "2026-08-05",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2026-07-30",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "freddie-a-girl-regional-2026",
@@ -263668,6 +263491,143 @@
       "computedAt": "2026-10-31T17:07:08.919Z"
     },
     {
+      "showId": "huzzah-regional-2025",
+      "title": "Huzzah!",
+      "openingDate": "2025-09-25",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-09-13",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-HUZZAH-at-San-Diegos-Old-Globe-20250929"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.sandiegouniontribune.com/2025/09/26/review-old-globes-huzzah-a-wacky-renaissance-fair-adventure/",
+        "https://www.sdjewishworld.com/2025/09/28/old-globes-huzzah-sisters-battle-for-control-of-a-renaissance-faire/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.sandiegouniontribune.com/2025/09/26/review-old-globes-huzzah-a-wacky-renaissance-fair-adventure/",
+          "host": "sandiegouniontribune.com",
+          "knownOutletId": "san-diego-union-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HUZZAH-at-San-Diegos-Old-Globe-20250929"
+            }
+          ]
+        },
+        {
+          "url": "https://www.sdjewishworld.com/2025/09/28/old-globes-huzzah-sisters-battle-for-control-of-a-renaissance-faire/",
+          "host": "sdjewishworld.com",
+          "knownOutletId": "san-diego-jewish-world",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HUZZAH-at-San-Diegos-Old-Globe-20250929"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 334,
+        "byReason": {
+          "not-http-url": 100,
+          "aggregator-internal-nav": 206,
+          "aggregator-section-root": 4,
+          "non-review-host": 24
+        }
+      },
+      "dedupedVariants": [],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.sandiegouniontribune.com/2025/09/26/review-old-globes-huzzah-a-wacky-renaissance-fair-adventure/",
+          "host": "sandiegouniontribune.com",
+          "outletId": "san-diego-union-tribune",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://www.sdjewishworld.com/2025/09/28/old-globes-huzzah-sisters-battle-for-control-of-a-renaissance-faire/",
+          "host": "sdjewishworld.com",
+          "outletId": "san-diego-jewish-world",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "san-diego-union-tribune",
+            "outlet": "san-diego-union-tribune",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.sandiegouniontribune.com/2025/09/26/review-old-globes-huzzah-a-wacky-renaissance-fair-adventure/"
+          },
+          {
+            "outletId": "san-diego-jewish-world",
+            "outlet": "san-diego-jewish-world",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.sdjewishworld.com/2025/09/28/old-globes-huzzah-sisters-battle-for-control-of-a-renaissance-faire/"
+          }
+        ],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://www.sandiegouniontribune.com/2025/09/26/review-old-globes-huzzah-a-wacky-renaissance-fair-adventure/",
+            "outletId": "san-diego-union-tribune",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T06:17:22.418Z"
+          },
+          {
+            "url": "https://www.sdjewishworld.com/2025/09/28/old-globes-huzzah-sisters-battle-for-control-of-a-renaissance-faire/",
+            "outletId": "san-diego-jewish-world",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T06:17:22.418Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 2
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "hymn-regional-2025",
       "title": "Hymn",
       "openingDate": "2025-05-04",
@@ -263939,6 +263899,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-09T19:32:25.338Z"
+    },
+    {
+      "showId": "i-and-you-the-musical-regional-2025",
+      "title": "I & You: The Musical",
+      "openingDate": "2025-09-19",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-09-13",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "i-became-we-off-broadway-2026",
@@ -269155,6 +269155,46 @@
         "candidateCount": 1
       },
       "computedAt": "2026-12-28T12:34:16.822Z"
+    },
+    {
+      "showId": "in-clay-regional-2025",
+      "title": "In Clay",
+      "openingDate": "2025-12-17",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-12-09",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "in-his-hands-regional-2024",
@@ -278399,6 +278439,46 @@
       "computedAt": "2026-11-03T01:31:50.133Z"
     },
     {
+      "showId": "iraq-but-funny-regional-2025",
+      "title": "Iraq, But Funny",
+      "openingDate": "2025-06-07",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-05-29",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "irishtown-off-broadway-2025",
       "title": "Irishtown",
       "openingDate": "2025-04-13",
@@ -279156,7 +279236,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -291758,6 +291838,62 @@
       "computedAt": "2026-11-18T05:38:31.511Z"
     },
     {
+      "showId": "john-proctor-is-the-villain-regional-2024",
+      "title": "John Proctor Is the Villain",
+      "openingDate": "2024-02-16",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-02-08",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-JOHN-PROCTOR-IS-THE-VILLAIN-Opens-On-Broadway-20250414"
+      ],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 281,
+        "byReason": {
+          "not-http-url": 40,
+          "aggregator-internal-nav": 212,
+          "aggregator-section-root": 4,
+          "non-review-host": 25
+        }
+      },
+      "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-JOHN-PROCTOR-IS-THE-VILLAIN-Opens-On-Broadway-20250414",
+          "ownerShowId": "john-proctor-is-the-villain-2025",
+          "owned": 0,
+          "total": 20,
+          "reason": "same-title-new-york-run"
+        }
+      ],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "john-proctor-is-the-villain-regional-2026",
       "title": "John Proctor is the Villain",
       "openingDate": "2026-11-19",
@@ -294405,6 +294541,232 @@
         "candidateCount": 0
       },
       "computedAt": "2026-08-13T04:13:42.713Z"
+    },
+    {
+      "showId": "judgment-day-regional-2024",
+      "title": "Judgment Day",
+      "openingDate": "2024-04-23",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-judgment-day-at-park-avenue-armory-starring-luke-kirby",
+        "https://www.broadwayworld.com/article/Review-Roundup-JUDGMENT-DAY-at-Park-Avenue-Armory-Read-the-Reviews-20191212"
+      ],
+      "aggregatorListedUrls": [
+        "http://nystagereview.com/2019/12/11/judgment-day-odon-von-horvaths-1937-anti-mob-rule-play-rules/",
+        "http://nystagereview.com/2019/12/11/judgment-day-the-roar-and-lure-of-the-crowd/",
+        "https://www.nytimes.com/2019/12/11/theater/judgment-day-review.html",
+        "https://observer.com/2019/12/judgment-day-park-avenue-armory-theater-review/",
+        "https://www.thewrap.com/judgment-day-theater-christopher-shinn-nazis-richard-jones/",
+        "https://nystagereview.com/2019/12/11/judgment-day-the-roar-and-lure-of-the-crowd/",
+        "https://nystagereview.com/2019/12/11/judgment-day-odon-von-horvaths-1937-anti-mob-rule-play-rules/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "http://nystagereview.com/2019/12/11/judgment-day-odon-von-horvaths-1937-anti-mob-rule-play-rules/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-judgment-day-at-park-avenue-armory-starring-luke-kirby"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://nystagereview.com/2019/12/11/judgment-day-the-roar-and-lure-of-the-crowd/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-judgment-day-at-park-avenue-armory-starring-luke-kirby"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2019/12/11/theater/judgment-day-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-judgment-day-at-park-avenue-armory-starring-luke-kirby"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-JUDGMENT-DAY-at-Park-Avenue-Armory-Read-the-Reviews-20191212"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://observer.com/2019/12/judgment-day-park-avenue-armory-theater-review/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-judgment-day-at-park-avenue-armory-starring-luke-kirby"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-JUDGMENT-DAY-at-Park-Avenue-Armory-Read-the-Reviews-20191212"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/judgment-day-theater-christopher-shinn-nazis-richard-jones/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-judgment-day-at-park-avenue-armory-starring-luke-kirby"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-JUDGMENT-DAY-at-Park-Avenue-Armory-Read-the-Reviews-20191212"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2019/12/11/judgment-day-the-roar-and-lure-of-the-crowd/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-JUDGMENT-DAY-at-Park-Avenue-Armory-Read-the-Reviews-20191212"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2019/12/11/judgment-day-odon-von-horvaths-1937-anti-mob-rule-play-rules/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-JUDGMENT-DAY-at-Park-Avenue-Armory-Read-the-Reviews-20191212"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 440,
+        "byReason": {
+          "not-http-url": 74,
+          "aggregator-internal-nav": 247,
+          "aggregator-section-root": 8,
+          "non-review-host": 46,
+          "production-database-listing": 11,
+          "non-stage-review": 4,
+          "roundup-page": 50
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-judgment-day-at-park-avenue-armory-starring-luke-kirby",
+          "publishDate": "2019-12-12"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-JUDGMENT-DAY-at-Park-Avenue-Armory-Read-the-Reviews-20191212",
+          "publishDate": "2019-12-12"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://nystagereview.com/2019/12/11/judgment-day-odon-von-horvaths-1937-anti-mob-rule-play-rules/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://nystagereview.com/2019/12/11/judgment-day-the-roar-and-lure-of-the-crowd/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2019/12/11/theater/judgment-day-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2019/12/judgment-day-park-avenue-armory-theater-review/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/judgment-day-theater-christopher-shinn-nazis-richard-jones/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2019/12/11/judgment-day-the-roar-and-lure-of-the-crowd/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2019/12/11/judgment-day-odon-von-horvaths-1937-anti-mob-rule-play-rules/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "judys-lifes-work-regional-2024",
@@ -309894,77 +310256,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" review apollinaire",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 9
-          },
-          {
-            "arm": "naive-p0",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p1",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p2",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 7
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -309979,7 +310276,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -378337,6 +378634,45 @@
       "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
+      "showId": "my-best-friends-wedding-regional-2024",
+      "title": "My Best Friend’s Wedding",
+      "openingDate": "2024-09-26",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "my-brothers-a-genius-sheffield-regional-2026",
       "title": "My Brother's a Genius",
       "openingDate": "2026-01-31",
@@ -419293,6 +419629,45 @@
       "computedAt": "2026-12-28T19:10:13.305Z"
     },
     {
+      "showId": "penelope-regional-2024",
+      "title": "Penelope",
+      "openingDate": "2024-03-05",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "people-of-the-book-off-broadway-2024",
       "title": "People of the Book",
       "openingDate": "2024-10-10",
@@ -424849,7 +425224,7 @@
     {
       "showId": "pinocchio-globe-off-west-end-2026",
       "title": "Pinocchio - Globe",
-      "openingDate": "2026-12-06",
+      "openingDate": "2026-12-05",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-28",
@@ -425223,7 +425598,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-28T18:01:27.142Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -437971,6 +438346,74 @@
       "computedAt": "2026-11-09T07:55:47.387Z"
     },
     {
+      "showId": "purpose-regional-2024",
+      "title": "Purpose",
+      "openingDate": "2024-03-24",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-03-14",
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-purpose-on-broadway",
+        "https://www.broadwayworld.com/article/Review-Roundup-Phylicia-Rashad-Directs-PURPOSE-By-Branden-Jacobs-Jenkins-On-Broadway-20250317"
+      ],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 385,
+        "byReason": {
+          "not-http-url": 43,
+          "aggregator-internal-nav": 273,
+          "aggregator-section-root": 8,
+          "non-review-host": 46,
+          "production-database-listing": 11,
+          "non-stage-review": 2,
+          "bare-host": 1,
+          "write-path-blocked": 1
+        }
+      },
+      "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://playbill.com/article/read-the-reviews-for-purpose-on-broadway",
+          "ownerShowId": "purpose-2025",
+          "owned": 0,
+          "total": 20,
+          "reason": "same-title-new-york-run"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Phylicia-Rashad-Directs-PURPOSE-By-Branden-Jacobs-Jenkins-On-Broadway-20250317",
+          "ownerShowId": "purpose-2025",
+          "owned": 0,
+          "total": 20,
+          "reason": "same-title-new-york-run"
+        }
+      ],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "purpose-regional-2026",
       "title": "Purpose",
       "openingDate": "2026-09-16",
@@ -442989,6 +443432,183 @@
       "computedAt": "2026-12-29T05:17:52.593Z"
     },
     {
+      "showId": "reefer-madness-regional-2024",
+      "title": "Reefer Madness",
+      "openingDate": "2024-05-30",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-Critics-Sound-Off-On-Los-Angeles-Revival-of-REEFER-MADNESS-20240617"
+      ],
+      "aggregatorListedUrls": [
+        "https://variety.com/2024/legit/reviews/reefer-madness-musical-hollywood-whitley-stage-review-1236039370/",
+        "https://weliveentertainment.com/we-live-entertainment/theater-review-reefer-madness-musical-indeed-comically-crazy-entertaining-madness/",
+        "https://stageraw.com/reefer-madness/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://variety.com/2024/legit/reviews/reefer-madness-musical-hollywood-whitley-stage-review-1236039370/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Critics-Sound-Off-On-Los-Angeles-Revival-of-REEFER-MADNESS-20240617"
+            }
+          ]
+        },
+        {
+          "url": "https://weliveentertainment.com/we-live-entertainment/theater-review-reefer-madness-musical-indeed-comically-crazy-entertaining-madness/",
+          "host": "weliveentertainment.com",
+          "knownOutletId": "weliveentertainment",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Critics-Sound-Off-On-Los-Angeles-Revival-of-REEFER-MADNESS-20240617"
+            }
+          ]
+        },
+        {
+          "url": "https://stageraw.com/reefer-madness/",
+          "host": "stageraw.com",
+          "knownOutletId": "stage-raw",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Critics-Sound-Off-On-Los-Angeles-Revival-of-REEFER-MADNESS-20240617"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 300,
+        "byReason": {
+          "not-http-url": 64,
+          "aggregator-internal-nav": 208,
+          "aggregator-section-root": 4,
+          "non-review-host": 24
+        }
+      },
+      "dedupedVariants": [],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://variety.com/2024/legit/reviews/reefer-madness-musical-hollywood-whitley-stage-review-1236039370/",
+          "host": "variety.com",
+          "outletId": "variety",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://weliveentertainment.com/we-live-entertainment/theater-review-reefer-madness-musical-indeed-comically-crazy-entertaining-madness/",
+          "host": "weliveentertainment.com",
+          "outletId": "weliveentertainment",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://stageraw.com/reefer-madness/",
+          "host": "stageraw.com",
+          "outletId": "stage-raw",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "variety",
+            "outlet": "variety",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://variety.com/2024/legit/reviews/reefer-madness-musical-hollywood-whitley-stage-review-1236039370/"
+          },
+          {
+            "outletId": "weliveentertainment",
+            "outlet": "weliveentertainment",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://weliveentertainment.com/we-live-entertainment/theater-review-reefer-madness-musical-indeed-comically-crazy-entertaining-madness/"
+          },
+          {
+            "outletId": "stage-raw",
+            "outlet": "stage-raw",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://stageraw.com/reefer-madness/"
+          }
+        ],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://variety.com/2024/legit/reviews/reefer-madness-musical-hollywood-whitley-stage-review-1236039370/",
+            "outletId": "variety",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T06:17:22.418Z"
+          },
+          {
+            "url": "https://weliveentertainment.com/we-live-entertainment/theater-review-reefer-madness-musical-indeed-comically-crazy-entertaining-madness/",
+            "outletId": "weliveentertainment",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T06:17:22.418Z"
+          },
+          {
+            "url": "https://stageraw.com/reefer-madness/",
+            "outletId": "stage-raw",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T06:17:22.418Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 3
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "reel-life-off-west-end-2026",
       "title": "Reel Life",
       "openingDate": "2026-06-17",
@@ -443062,6 +443682,180 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-03T21:16:47.546Z"
+    },
+    {
+      "showId": "regency-girls-regional-2025",
+      "title": "Regency Girls",
+      "openingDate": "2025-04-10",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-04-02",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Bound-REGENCY-GIRLS-Opens-at-The-Old-Globe-20250414"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.sandiegouniontribune.com/2025/04/11/review-old-globes-regency-girls-a-smart-funny-and-naughty-girl-power-romp/",
+        "https://sdnews.com/uproarious-musical-regency-girls-tackles-reproductive-healthcare-in-1810-and-today/",
+        "https://stageandcinema.com/2025/04/12/regency-girls-old-globe/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.sandiegouniontribune.com/2025/04/11/review-old-globes-regency-girls-a-smart-funny-and-naughty-girl-power-romp/",
+          "host": "sandiegouniontribune.com",
+          "knownOutletId": "san-diego-union-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Bound-REGENCY-GIRLS-Opens-at-The-Old-Globe-20250414"
+            }
+          ]
+        },
+        {
+          "url": "https://sdnews.com/uproarious-musical-regency-girls-tackles-reproductive-healthcare-in-1810-and-today/",
+          "host": "sdnews.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Bound-REGENCY-GIRLS-Opens-at-The-Old-Globe-20250414"
+            }
+          ]
+        },
+        {
+          "url": "https://stageandcinema.com/2025/04/12/regency-girls-old-globe/",
+          "host": "stageandcinema.com",
+          "knownOutletId": "stageandcinema",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Bound-REGENCY-GIRLS-Opens-at-The-Old-Globe-20250414"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 280,
+        "byReason": {
+          "not-http-url": 51,
+          "aggregator-internal-nav": 200,
+          "aggregator-section-root": 4,
+          "non-review-host": 25
+        }
+      },
+      "dedupedVariants": [],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://sdnews.com/uproarious-musical-regency-girls-tackles-reproductive-healthcare-in-1810-and-today/",
+          "host": "sdnews.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [
+        {
+          "url": "https://www.sandiegouniontribune.com/2025/04/11/review-old-globes-regency-girls-a-smart-funny-and-naughty-girl-power-romp/",
+          "host": "sandiegouniontribune.com",
+          "outletId": "san-diego-union-tribune",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://stageandcinema.com/2025/04/12/regency-girls-old-globe/",
+          "host": "stageandcinema.com",
+          "outletId": "stageandcinema",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://sdnews.com/uproarious-musical-regency-girls-tackles-reproductive-healthcare-in-1810-and-today/": "2026-12-29T06:17:22.416Z"
+      },
+      "censusVerdict": {
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "san-diego-union-tribune",
+            "outlet": "san-diego-union-tribune",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.sandiegouniontribune.com/2025/04/11/review-old-globes-regency-girls-a-smart-funny-and-naughty-girl-power-romp/"
+          },
+          {
+            "outletId": "sdnews.com",
+            "outlet": "sdnews.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://sdnews.com/uproarious-musical-regency-girls-tackles-reproductive-healthcare-in-1810-and-today/"
+          },
+          {
+            "outletId": "stageandcinema",
+            "outlet": "stageandcinema",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://stageandcinema.com/2025/04/12/regency-girls-old-globe/"
+          }
+        ],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://www.sandiegouniontribune.com/2025/04/11/review-old-globes-regency-girls-a-smart-funny-and-naughty-girl-power-romp/",
+            "outletId": "san-diego-union-tribune",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T06:17:22.418Z"
+          },
+          {
+            "url": "https://sdnews.com/uproarious-musical-regency-girls-tackles-reproductive-healthcare-in-1810-and-today/",
+            "outletId": "sdnews.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T06:17:22.418Z"
+          },
+          {
+            "url": "https://stageandcinema.com/2025/04/12/regency-girls-old-globe/",
+            "outletId": "stageandcinema",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T06:17:22.418Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 3
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "rehab-the-musical-off-west-end-2024",
@@ -444703,8 +445497,6 @@
         "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
         "https://www.whatsonstage.com/news/rent-review-gaten-matarazzo-makes-his-west-end-debut-in-an-uplifting-revival_1734663/",
         "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
-        "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
-        "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
         "https://www.sfchronicle.com/entertainment/theater/article/sf-playhouse-rent-review-22560767.php",
         "https://broadwaywithaj.com/2026/12/19/review-rent-at-san-francisco-playhouse",
         "https://mountainx.com/arts/theater/review_of_rent/",
@@ -444712,6 +445504,7 @@
         "https://www.flatrocktogether.com/rent-review-missy",
         "https://isolatednation.com/articles/musical-review-rent",
         "https://scotsgayarts.com/2026/11/16/rent-the-tom-stoppard-theatre-london-review/",
+        "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
         "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
         "https://www.timeout.com/london/theatre/rent-5-review",
         "https://oazis.app/en/event/rent-san-francisco"
@@ -444888,39 +445681,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
-          "host": "picturethispost.com",
-          "knownOutletId": "picture-this-post",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "picture-this-post--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
           "host": "marinij.com",
           "knownOutletId": "marin-independent-journal",
@@ -445040,80 +445800,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Rent\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Rent\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 1
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Rent\" review francisco",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 1,
-            "error": null,
-            "hidden": 9
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 302,
+        "count": 291,
         "byReason": {
-          "non-review-host": 32,
-          "aggregator-internal-nav": 212,
-          "not-http-url": 53,
+          "not-http-url": 52,
+          "aggregator-internal-nav": 211,
           "aggregator-section-root": 4,
-          "non-stage-review": 1
+          "non-review-host": 24
         }
       },
       "dedupedVariants": [],
@@ -445369,17 +446065,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
-            "host": "picturethispost.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 2,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "rent-west-end-2026",
@@ -459027,6 +459717,46 @@
       "computedAt": "2026-11-14T13:05:12.268Z"
     },
     {
+      "showId": "senior-class-regional-2025",
+      "title": "Senior Class",
+      "openingDate": "2025-05-22",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-05-16",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "sense-and-sensibility-pitlochry-festival-regional-2024",
       "title": "Sense and Sensibility",
       "openingDate": "2024-06-27",
@@ -472295,6 +473025,46 @@
       "computedAt": "2026-11-01T05:20:32.260Z"
     },
     {
+      "showId": "small-town-regional-2026",
+      "title": "Small Town",
+      "openingDate": "2026-10-03",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2026-10-01",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "smart-people-off-broadway-2016",
       "title": "Smart People",
       "openingDate": "2016-02-11",
@@ -485296,7 +486066,7 @@
     {
       "showId": "stick-man-off-west-end-2026",
       "title": "Stick Man",
-      "openingDate": "2026-12-06",
+      "openingDate": "2026-12-05",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-03",
@@ -485528,8 +486298,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -485797,7 +486566,7 @@
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "stiletto-off-west-end-2025",
@@ -498677,6 +499446,830 @@
       "computedAt": "2026-10-31T22:30:56.337Z"
     },
     {
+      "showId": "sweeney-todd-regional-2026",
+      "title": "Sweeney Todd",
+      "openingDate": "2026-06-12",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2026-06-05",
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford",
+        "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.bloomberg.com/news/articles/2023-03-27/sweeney-todd-josh-groban-and-annaleigh-ashford-broadway-review",
+        "https://cititour.com/NYC_Broadway/Sweeney-Todd-The-Demon-Barber-of-Fleet-Street/1094",
+        "https://www.thedailybeast.com/sweeney-todd-review-josh-groban-and-annaleigh-ashford-shine-in-broadway-revival",
+        "https://deadline.com/2023/03/sweeney-todd-broadway-review-josh-groban-annaleigh-ashford-stephen-sondheim-1235310162/",
+        "https://ew.com/theater/sweeney-todd-the-demon-barber-of-fleet-street-review-josh-groban-annaleigh-ashford/",
+        "https://www.nydailynews.com/entertainment/broadway/ny-broadway-sweeney-todd-review-20230327-evqibkjo6vb5vhtzavhi2b3vdy-story.html",
+        "https://nypost.com/2023/03/26/sweeney-todd-review-josh-groban-a-gentle-demon-on-broadway/",
+        "https://nystagereview.com/2023/03/26/sweeney-todd-god-thats-great/",
+        "https://nystagereview.com/2023/03/26/sweeney-todd-a-bloody-good-treat-for-sondheim-fans/",
+        "https://www.nysun.com/article/josh-grobans-turn-as-sweeney-todd-should-silence-the-doubters",
+        "https://www.newyorktheatreguide.com/reviews/sweeney-todd-broadway-review-josh-groban-annaleigh-ashford",
+        "https://www.nytimes.com/2023/03/26/theater/sweeney-todd-broadway-review-josh-groban.html",
+        "https://www.queerty.com/josh-groban-and-annaleigh-ashford-lead-a-gloriously-gruesome-revival-of-sweeney-todd-20230326",
+        "https://www.slantmagazine.com/theater/sweeney-todd-the-demon-barber-of-fleet-street-em-review-josh-groban/",
+        "https://www.timeout.com/newyork/theater/sweeney-todd-broadway-review-revival-josh-groban-annaleigh-ashford-stephen-sondheim",
+        "https://www.theatrely.com/post/a-ravishingly-conducted-sweeney-todd-review",
+        "https://www.theatermania.com/news/review-sweeney-todd-stars-josh-groban-and-annaleigh-ashford-as-a-match-made-in-hell_1439874/",
+        "https://www.theaterpizzazz.com/sweeney-todd/",
+        "https://www.usatoday.com/story/entertainment/music/2023/03/27/sweeney-todd-2023-broadway-review-josh-groban/11534358002/",
+        "https://variety.com/2023/legit/reviews/sweeney-todd-review-josh-groban-broadway-annaleigh-ashford-1235564843/",
+        "https://www.vulture.com/2023/03/theater-review-sweeney-todd-broadway-revival.html",
+        "https://www.wsj.com/articles/sweeney-todd-review-josh-grobans-boyish-demon-barber-151e79dc",
+        "https://www.washingtonpost.com/theater-dance/2023/03/26/groban-ashford-sweeney-todd-sondheim/",
+        "https://www.thewrap.com/sweeney-todd-broadway-review-josh-groban/",
+        "http://www.amny.com/entertainment/sweeney-todd-review-show-sacrifices-story-score-for-gimmick-1.13196397",
+        "http://ew.com/theater/2017/03/01/sweeney-todd-ew-stage-review/",
+        "http://www.thedailybeast.com/articles/2017/03/01/review-treat-yourself-to-sweeney-todd-s-brilliant-feast-of-blood-pie-and-mash.html",
+        "https://dctheatrescene.com/2017/03/01/sweeney-todd-review-murder-pie-shop-gets-tasty-side-pie/",
+        "http://www.hollywoodreporter.com/review/sweeney-todd-demon-barber-fleet-street-theater-review-981597",
+        "http://www.nbcnewyork.com/entertainment/the-scene/Review-Sweeney-Todd-Sondheim-Tooting-415025753.html",
+        "http://www.newsday.com/entertainment/theater/sweeney-todd-review-bloody-good-sondheim-with-pie-if-you-dare-1.13194856",
+        "http://www.nj.com/entertainment/index.ssf/2017/03/review_sweeney_todd_linda_the_penitent_off_broadwa.html",
+        "http://www.nydailynews.com/entertainment/theater-arts/sweeney-todd-fine-boys-wakey-wakey-theater-review-article-1.2985734",
+        "https://www.nytimes.com/2017/03/01/theater/sweeney-todd-review.html",
+        "https://www.timeout.com/newyork/blog/theater-review-sweeney-todd-in-its-site-specific-pie-shop-staging-is-bloody-brilliant-030117 ",
+        "http://www.vulture.com/2017/03/theater-review-a-close-up-sweeney-todd-gets-extra-demonic.html"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.bloomberg.com/news/articles/2023-03-27/sweeney-todd-josh-groban-and-annaleigh-ashford-broadway-review",
+          "host": "bloomberg.com",
+          "knownOutletId": "bloomberg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://cititour.com/NYC_Broadway/Sweeney-Todd-The-Demon-Barber-of-Fleet-Street/1094",
+          "host": "cititour.com",
+          "knownOutletId": "cititour",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thedailybeast.com/sweeney-todd-review-josh-groban-and-annaleigh-ashford-shine-in-broadway-revival",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://deadline.com/2023/03/sweeney-todd-broadway-review-josh-groban-annaleigh-ashford-stephen-sondheim-1235310162/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://ew.com/theater/sweeney-todd-the-demon-barber-of-fleet-street-review-josh-groban-annaleigh-ashford/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nydailynews.com/entertainment/broadway/ny-broadway-sweeney-todd-review-20230327-evqibkjo6vb5vhtzavhi2b3vdy-story.html",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://nypost.com/2023/03/26/sweeney-todd-review-josh-groban-a-gentle-demon-on-broadway/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/03/26/sweeney-todd-god-thats-great/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/03/26/sweeney-todd-a-bloody-good-treat-for-sondheim-fans/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nysun.com/article/josh-grobans-turn-as-sweeney-todd-should-silence-the-doubters",
+          "host": "nysun.com",
+          "knownOutletId": "new-york-sun",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/sweeney-todd-broadway-review-josh-groban-annaleigh-ashford",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2023/03/26/theater/sweeney-todd-broadway-review-josh-groban.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.queerty.com/josh-groban-and-annaleigh-ashford-lead-a-gloriously-gruesome-revival-of-sweeney-todd-20230326",
+          "host": "queerty.com",
+          "knownOutletId": "queerty",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/sweeney-todd-the-demon-barber-of-fleet-street-em-review-josh-groban/",
+          "host": "slantmagazine.com",
+          "knownOutletId": "slantmagazine",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/sweeney-todd-broadway-review-revival-josh-groban-annaleigh-ashford-stephen-sondheim",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatrely.com/post/a-ravishingly-conducted-sweeney-todd-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-sweeney-todd-stars-josh-groban-and-annaleigh-ashford-as-a-match-made-in-hell_1439874/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theaterpizzazz.com/sweeney-todd/",
+          "host": "theaterpizzazz.com",
+          "knownOutletId": "theater-pizzazz",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/music/2023/03/27/sweeney-todd-2023-broadway-review-josh-groban/11534358002/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2023/legit/reviews/sweeney-todd-review-josh-groban-broadway-annaleigh-ashford-1235564843/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/2023/03/theater-review-sweeney-todd-broadway-revival.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.wsj.com/articles/sweeney-todd-review-josh-grobans-boyish-demon-barber-151e79dc",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.washingtonpost.com/theater-dance/2023/03/26/groban-ashford-sweeney-todd-sondheim/",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/sweeney-todd-broadway-review-josh-groban/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford"
+            }
+          ]
+        },
+        {
+          "url": "http://www.amny.com/entertainment/sweeney-todd-review-show-sacrifices-story-score-for-gimmick-1.13196397",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://ew.com/theater/2017/03/01/sweeney-todd-ew-stage-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thedailybeast.com/articles/2017/03/01/review-treat-yourself-to-sweeney-todd-s-brilliant-feast-of-blood-pie-and-mash.html",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://dctheatrescene.com/2017/03/01/sweeney-todd-review-murder-pie-shop-gets-tasty-side-pie/",
+          "host": "dctheatrescene.com",
+          "knownOutletId": "dctheatrescene",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/sweeney-todd-demon-barber-fleet-street-theater-review-981597",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-Sweeney-Todd-Sondheim-Tooting-415025753.html",
+          "host": "nbcnewyork.com",
+          "knownOutletId": "nbcny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/sweeney-todd-review-bloody-good-sondheim-with-pie-if-you-dare-1.13194856",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2017/03/review_sweeney_todd_linda_the_penitent_off_broadwa.html",
+          "host": "nj.com",
+          "knownOutletId": "njcom",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/sweeney-todd-fine-boys-wakey-wakey-theater-review-article-1.2985734",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2017/03/01/theater/sweeney-todd-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.timeout.com/newyork/blog/theater-review-sweeney-todd-in-its-site-specific-pie-shop-staging-is-bloody-brilliant-030117 ",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.vulture.com/2017/03/theater-review-a-close-up-sweeney-todd-gets-extra-demonic.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 228,
+        "byReason": {
+          "not-http-url": 11,
+          "aggregator-internal-nav": 136,
+          "aggregator-section-root": 8,
+          "non-review-host": 40,
+          "production-database-listing": 26,
+          "non-stage-review": 5,
+          "bare-host": 2
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-do-critics-think-of-sweeney-todd-starring-josh-groban-and-annaleigh-ashford",
+          "publishDate": "2023-03-26"
+        },
+        {
+          "url": "https://playbill.com/article/read-reviews-for-immersive-sweeney-todd-off-broadway",
+          "publishDate": "2017-03-01"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.bloomberg.com/news/articles/2023-03-27/sweeney-todd-josh-groban-and-annaleigh-ashford-broadway-review",
+          "host": "bloomberg.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://cititour.com/NYC_Broadway/Sweeney-Todd-The-Demon-Barber-of-Fleet-Street/1094",
+          "host": "cititour.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thedailybeast.com/sweeney-todd-review-josh-groban-and-annaleigh-ashford-shine-in-broadway-revival",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2023/03/sweeney-todd-broadway-review-josh-groban-annaleigh-ashford-stephen-sondheim-1235310162/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/theater/sweeney-todd-the-demon-barber-of-fleet-street-review-josh-groban-annaleigh-ashford/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nydailynews.com/entertainment/broadway/ny-broadway-sweeney-todd-review-20230327-evqibkjo6vb5vhtzavhi2b3vdy-story.html",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2023/03/26/sweeney-todd-review-josh-groban-a-gentle-demon-on-broadway/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/03/26/sweeney-todd-god-thats-great/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/03/26/sweeney-todd-a-bloody-good-treat-for-sondheim-fans/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nysun.com/article/josh-grobans-turn-as-sweeney-todd-should-silence-the-doubters",
+          "host": "nysun.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/sweeney-todd-broadway-review-josh-groban-annaleigh-ashford",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2023/03/26/theater/sweeney-todd-broadway-review-josh-groban.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.queerty.com/josh-groban-and-annaleigh-ashford-lead-a-gloriously-gruesome-revival-of-sweeney-todd-20230326",
+          "host": "queerty.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/sweeney-todd-the-demon-barber-of-fleet-street-em-review-josh-groban/",
+          "host": "slantmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/sweeney-todd-broadway-review-revival-josh-groban-annaleigh-ashford-stephen-sondheim",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/a-ravishingly-conducted-sweeney-todd-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-sweeney-todd-stars-josh-groban-and-annaleigh-ashford-as-a-match-made-in-hell_1439874/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theaterpizzazz.com/sweeney-todd/",
+          "host": "theaterpizzazz.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/music/2023/03/27/sweeney-todd-2023-broadway-review-josh-groban/11534358002/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2023/legit/reviews/sweeney-todd-review-josh-groban-broadway-annaleigh-ashford-1235564843/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/2023/03/theater-review-sweeney-todd-broadway-revival.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.wsj.com/articles/sweeney-todd-review-josh-grobans-boyish-demon-barber-151e79dc",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/theater-dance/2023/03/26/groban-ashford-sweeney-todd-sondheim/",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/sweeney-todd-broadway-review-josh-groban/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/sweeney-todd-review-show-sacrifices-story-score-for-gimmick-1.13196397",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://ew.com/theater/2017/03/01/sweeney-todd-ew-stage-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thedailybeast.com/articles/2017/03/01/review-treat-yourself-to-sweeney-todd-s-brilliant-feast-of-blood-pie-and-mash.html",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://dctheatrescene.com/2017/03/01/sweeney-todd-review-murder-pie-shop-gets-tasty-side-pie/",
+          "host": "dctheatrescene.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/sweeney-todd-demon-barber-fleet-street-theater-review-981597",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-Sweeney-Todd-Sondheim-Tooting-415025753.html",
+          "host": "nbcnewyork.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/sweeney-todd-review-bloody-good-sondheim-with-pie-if-you-dare-1.13194856",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2017/03/review_sweeney_todd_linda_the_penitent_off_broadwa.html",
+          "host": "nj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/sweeney-todd-fine-boys-wakey-wakey-theater-review-article-1.2985734",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2017/03/01/theater/sweeney-todd-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/blog/theater-review-sweeney-todd-in-its-site-specific-pie-shop-staging-is-bloody-brilliant-030117 ",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2017/03/theater-review-a-close-up-sweeney-todd-gets-extra-demonic.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "sweet-charity-off-broadway-2016",
       "title": "Sweet Charity",
       "openingDate": "2016-11-20",
@@ -500116,6 +501709,99 @@
         "candidateCount": 18
       },
       "computedAt": "2026-10-27T23:59:53.509Z"
+    },
+    {
+      "showId": "sylvia-sylvia-sylvia-regional-2026",
+      "title": "Sylvia Sylvia Sylvia",
+      "openingDate": "2026-02-12",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2026-02-04",
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-are-critics-saying-about-londons-new-musical-sylvia-starring-beverley-knight",
+        "https://playbill.com/article/read-reviews-for-power-strip-by-sylvia-khoury"
+      ],
+      "aggregatorListedUrls": [
+        "http://nystagereview.com/2019/10/21/power-strip-sylvia-khourys-mostly-cogent-look-at-syrian-refugees/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "http://nystagereview.com/2019/10/21/power-strip-sylvia-khourys-mostly-cogent-look-at-syrian-refugees/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-power-strip-by-sylvia-khoury"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 208,
+        "byReason": {
+          "not-http-url": 11,
+          "aggregator-internal-nav": 120,
+          "aggregator-section-root": 8,
+          "non-review-host": 40,
+          "production-database-listing": 24,
+          "non-stage-review": 4,
+          "bare-host": 1
+        }
+      },
+      "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-are-critics-saying-about-londons-new-musical-sylvia-starring-beverley-knight",
+          "ownerShowId": "sylvia-west-end-2023",
+          "owned": 8,
+          "total": 10
+        }
+      ],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-power-strip-by-sylvia-khoury",
+          "publishDate": "2019-10-22"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://nystagereview.com/2019/10/21/power-strip-sylvia-khourys-mostly-cogent-look-at-syrian-refugees/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "sylvia-uk-tour-regional-2026",
@@ -521101,7 +522787,7 @@
         "liveCount": 4,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-28T18:01:27.142Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "the-circuit-an-immersive-silent-disco-ballet-off-broadway-2026",
@@ -524081,6 +525767,291 @@
         "candidateCount": 0
       },
       "computedAt": "2026-12-26T07:15:39.753Z"
+    },
+    {
+      "showId": "the-comeuppance-regional-2024",
+      "title": "The Comeuppance",
+      "openingDate": "2024-09-14",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-09-08",
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance",
+        "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606"
+      ],
+      "aggregatorListedUrls": [
+        "https://nystagereview.com/2023/06/05/the-comeuppance-could-be-the-audience-receives-it/",
+        "https://nystagereview.com/2023/06/05/the-comeuppance-a-high-school-reunion-prompts-some-startling-revisionism/",
+        "https://newyorktheater.me/2023/06/05/the-comeuppance-review-death-at-a-high-school-reunion/",
+        "https://www.newyorktheatreguide.com/reviews/the-comeuppance-off-broadway-review",
+        "https://www.nytimes.com/2023/06/05/theater/the-comeuppance-review.html",
+        "https://www.thestage.co.uk/reviews/the-comeuppance-review-at-alice-griffin-jewel-box-theatre-signature-theatre-new-york-from-branden-jacobs-jenkins",
+        "https://www.theatermania.com/news/review-in-the-comeuppance-death-stalks-millennials-as-they-push-40_1704624/",
+        "https://www.vulture.com/2023/06/theater-review-branden-jacobs-jenkins-comeuppance.html",
+        "https://www.thewrap.com/the-comeuppance-off-broadway-review/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://nystagereview.com/2023/06/05/the-comeuppance-could-be-the-audience-receives-it/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/06/05/the-comeuppance-a-high-school-reunion-prompts-some-startling-revisionism/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2023/06/05/the-comeuppance-review-death-at-a-high-school-reunion/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606"
+            }
+          ]
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/the-comeuppance-off-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2023/06/05/theater/the-comeuppance-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/the-comeuppance-review-at-alice-griffin-jewel-box-theatre-signature-theatre-new-york-from-branden-jacobs-jenkins",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-in-the-comeuppance-death-stalks-millennials-as-they-push-40_1704624/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/2023/06/theater-review-branden-jacobs-jenkins-comeuppance.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/the-comeuppance-off-broadway-review/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 468,
+        "byReason": {
+          "not-http-url": 48,
+          "aggregator-internal-nav": 342,
+          "aggregator-section-root": 8,
+          "non-review-host": 46,
+          "production-database-listing": 10,
+          "non-stage-review": 2,
+          "roundup-page": 12
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-heres-what-critics-think-of-brandon-jacobs-jenkins-the-comeuppance",
+          "publishDate": "2023-06-06"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Branden-Jacobs-Jenkins-THE-COMEUPPANCE-Opens-at-Signature-Theatre-20230606",
+          "publishDate": "2023-06-06"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://nystagereview.com/2023/06/05/the-comeuppance-could-be-the-audience-receives-it/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/06/05/the-comeuppance-a-high-school-reunion-prompts-some-startling-revisionism/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2023/06/05/the-comeuppance-review-death-at-a-high-school-reunion/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/the-comeuppance-off-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2023/06/05/theater/the-comeuppance-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/the-comeuppance-review-at-alice-griffin-jewel-box-theatre-signature-theatre-new-york-from-branden-jacobs-jenkins",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-in-the-comeuppance-death-stalks-millennials-as-they-push-40_1704624/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/2023/06/theater-review-branden-jacobs-jenkins-comeuppance.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/the-comeuppance-off-broadway-review/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "the-complete-works-of-jane-austen-abridged-regional-2026",
@@ -545438,6 +547409,64 @@
       "computedAt": "2026-12-22T09:02:41.610Z"
     },
     {
+      "showId": "the-heart-regional-2025",
+      "title": "The Heart",
+      "openingDate": "2025-08-31",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-08-19",
+      "aggregatorArticles": [
+        "https://playbill.com/article/what-are-the-reviews-for-the-heart-off-broadway"
+      ],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 91,
+        "byReason": {
+          "not-http-url": 20,
+          "aggregator-internal-nav": 38,
+          "aggregator-section-root": 5,
+          "non-review-host": 20,
+          "production-database-listing": 6,
+          "non-stage-review": 2
+        }
+      },
+      "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://playbill.com/article/what-are-the-reviews-for-the-heart-off-broadway",
+          "ownerShowId": "the-heart-off-broadway-2026",
+          "owned": 0,
+          "total": 8,
+          "reason": "same-title-new-york-run"
+        }
+      ],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "the-heart-sellers-regional-2025",
       "title": "The Heart Sellers",
       "openingDate": "2025-01-30",
@@ -564565,7 +566594,7 @@
     {
       "showId": "the-little-match-girl-off-west-end-2026",
       "title": "The Little Match Girl",
-      "openingDate": "2026-12-05",
+      "openingDate": "2026-12-04",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-03",
@@ -564743,8 +566772,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -564834,7 +566862,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
@@ -564879,7 +566907,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -565102,7 +567130,7 @@
         "liveCount": 11,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-28T18:01:27.142Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -580269,7 +582297,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-28T17:09:16.802Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "the-party-girls-uk-tour-regional-2025",
@@ -587402,6 +589430,46 @@
         "candidateCount": 4
       },
       "computedAt": "2026-12-14T21:05:14.766Z"
+    },
+    {
+      "showId": "the-preachers-wife-regional-2024",
+      "title": "The Preacher's Wife",
+      "openingDate": "2024-05-24",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-05-15",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "the-price-off-broadway-2025",
@@ -655627,6 +657695,46 @@
       "computedAt": "2026-12-22T09:02:41.610Z"
     },
     {
+      "showId": "we-are-gathered-regional-2025",
+      "title": "We Are Gathered",
+      "openingDate": "2025-05-22",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-05-16",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T06:17:22.418Z"
+    },
+    {
       "showId": "we-are-happy-to-serve-you-off-broadway-2026",
       "title": "We Are Happy to Serve You",
       "openingDate": "2026-12-03",
@@ -667069,7 +669177,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-28T18:01:27.142Z"
+      "computedAt": "2026-12-29T06:17:22.418Z"
     },
     {
       "showId": "windfall-regional-2026",
@@ -672284,25 +674392,28 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-29T05:17:52.593Z",
+    "at": "2026-12-29T06:17:22.418Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "finn-off-broadway-2026",
-      "murder-she-didnt-write-west-end-2025",
-      "titanique-west-end-2024",
-      "a-christmas-carol-regional-2026-olney-theatre-center"
+      "rent-san-regional-2026",
+      "flying-monkeys-regional-2026",
+      "acclaimed-director-boyd-j-belmont-iii-presents-a-christmas-carol-performed-by-the-turtle-springs-community-players-regional-2026",
+      "stick-man-off-west-end-2026",
+      "an-irish-carol-regional-2026",
+      "pinocchio-globe-off-west-end-2026",
+      "wilderness-generation-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "jesus-christ-superstar-regional-2025",
-      "a-wrinkle-in-time-a-new-musical-regional-2025",
-      "the-queen-of-versailles-regional-2024"
+      "in-clay-regional-2025",
+      "regency-girls-regional-2025",
+      "john-proctor-is-the-villain-regional-2024"
     ],
-    "neverAuditedDueAtStart": 24,
+    "neverAuditedDueAtStart": 23,
     "oldestDueRowAtStart": {
-      "showId": "murder-she-didnt-write-west-end-2025",
-      "computedAt": "2026-12-22T04:40:06.958Z",
-      "ageHours": 168.4
+      "showId": "a-midsummer-nights-dream-harman-regional-2026",
+      "computedAt": "2026-12-28T17:09:16.802Z",
+      "ageHours": 13
     },
     "oldestDueRowAfterRun": null
   }
