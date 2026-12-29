@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { rebuildExcludedOutlets, filterCensus } = require('./census-rebuild-exclusions.js');
+const { rebuildExcludedOutlets, filterCensus, dropEarlierRunEntries } = require('./census-rebuild-exclusions.js');
 const { censusVerdict } = require('./review-census.js');
 
 const show = { id: 'x-2026', title: 'X', category: 'broadway', openingDate: '2026-01-01', status: 'open' };
@@ -73,4 +73,25 @@ test('distinct query-string articles stay distinct; unreadable sibling keeps the
   assert.equal(filterCensus(mk('http://www.a.com/Review/?id=old'), ex).entries.length, 0);
   fs.writeFileSync(path.join(d, 'a--bad.json'), '{ truncated');
   assert.equal(rebuildExcludedOutlets('x-2026', show, { dir: d }).size, 0);
+});
+
+test('BRO-10048: a notice already live on an earlier run of the same title is not a gap of this run', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cre-runs-'));
+  const put = (id, f, o) => { fs.mkdirSync(path.join(root, id), { recursive: true }); fs.writeFileSync(path.join(root, id, f), JSON.stringify(o)); };
+  const old = { id: 'x-2022', title: 'X', category: 'broadway', openingDate: '2022-10-18', status: 'closed' };
+  const now = { ...show, previewsStartDate: '2025-12-10' };
+  const shows = [now, old, { ...old, id: 'y-2022', title: 'X: Part Two' }];
+  const file = (o) => ({ ...good, showId: 'x-2022', publishDate: 'October 20th, 2022', ...o });
+  put('x-2022', 'nyt--a.json', file({ url: 'https://www.e.com/old/' }));
+  put('x-2022', 'variety--b.json', file({ outletId: 'variety', url: 'https://e.com/near', publishDate: '2025-12-01' }));
+  put('x-2022', 'vulture--c.json', file({ outletId: 'vulture', url: 'https://e.com/hidden', wrongProduction: true }));
+  put('y-2022', 'timeout--d.json', file({ outletId: 'timeout', url: 'https://e.com/other-title' }));
+  const entries = ['old', 'near', 'hidden', 'other-title', 'unknown'].map((u) => ({ outletId: u, url: `https://e.com/${u}` })).concat({ outletId: 'no-url' });
+  const census = { hadAnySource: true, count: entries.length, entries };
+  const left = (s, list = shows) => dropEarlierRunEntries(census, s, list, { root }).entries.map((e) => e.outletId);
+  assert.deepEqual(left(now), ['near', 'hidden', 'other-title', 'unknown', 'no-url']);
+  // A run whose reviews this page inherits keeps its notices in the census.
+  assert.equal(left({ ...now, priorRuns: [{ openingDate: '2022-10-18', closingDate: '2023-01-21' }] }).length, entries.length);
+  assert.equal(left({ ...now, priorRuns: [{ openingDate: '2022-10-18', closingDate: '2023-01-21', inheritReviews: false }] }).length, entries.length - 1);
+  assert.equal(dropEarlierRunEntries(census, now, undefined, { root }), census);
 });

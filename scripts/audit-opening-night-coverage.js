@@ -20,7 +20,7 @@ const path = require('path');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { showRecencyKey, NO_DATE_SENTINEL } = require('./lib/collection-priority');
 const { buildCensusFromArchives, requireArchiveDirectory, publishedRoundupWithoutArchive, censusVerdict, CI_UNFETCHABLE_OUTLETS } = require('./lib/review-census');
-const { rebuildExcludedOutlets, filterCensus } = require('./lib/census-rebuild-exclusions');
+const { rebuildExcludedOutlets, filterCensus, dropEarlierRunEntries } = require('./lib/census-rebuild-exclusions');
 const { classifyCell, mergeLedger, serializeLedger, isDispatchTierOutlet, computeDispatchDecision, refilterDispatchable, canonicalTierId, groupByCanonicalTierId, GRACE_HOURS } = require('./lib/t1-ledger');
 const { buildDigest } = require('./lib/t1-digest');
 const { isNoReviewExpectedActive, detectReactivation } = require('./lib/coverage-expectation');
@@ -183,7 +183,7 @@ function outletNoReviewExpected(outlets, outletId, nowMs) {
 // the breaker a hysteresis device instead of a circular self-justifying decision.
 // `observations`/`successes` are APPENDED to (this run's evidence for the NEXT
 // cycle's breaker update). Omitted → no CIRCUIT_OPEN cells, i.e. pre-B2 behavior.
-function computeShowCells(show, reviews, outlets, nowMs, standingCtx, censusOpts, breakerCtx) {
+function computeShowCells(show, reviews, outlets, nowMs, standingCtx, censusOpts, breakerCtx, shows) {
   const showId = show.id || show.slug;
   const category = show.category || 'broadway';
   const scoredOutlets = new Set(
@@ -238,7 +238,8 @@ function computeShowCells(show, reviews, outlets, nowMs, standingCtx, censusOpts
   catch (_) { return { cells: [], reactivations, coverage: null }; }
   if (!census || !census.hadAnySource) return { cells: [], reactivations, coverage: null };
   // BRO-6072: drop outlets the rebuild permanently excludes (can never be satisfied).
-  census = filterCensus(census, rebuildExcludedOutlets(showId, show));
+  // BRO-10048: and notices of an earlier run that are already on that run's own page.
+  census = dropEarlierRunEntries(filterCensus(census, rebuildExcludedOutlets(showId, show)), show, shows);
   const cVerdict = censusVerdict(census, scoredOutlets, { suppressed: CI_UNFETCHABLE_OUTLETS });
   // B3 scoreboard input: total dispatch-tier (T1/T2) outlets this show's census
   // expects, regardless of covered/missing — the denominator the scoreboard
@@ -453,7 +454,7 @@ function writeLedger(opts, shows, reviews, outlets, nowIso, nowMs) {
       && show.openingDate >= standingCutoff
       && show.openingDate <= todayStr;
     const showStandingCtx = isRecentOpening ? standingCtx : null;
-    const { cells, reactivations: showReactivations, coverage } = computeShowCells(show, reviews, outlets, nowMs, showStandingCtx, opts.censusOpts, breakerCtx);
+    const { cells, reactivations: showReactivations, coverage } = computeShowCells(show, reviews, outlets, nowMs, showStandingCtx, opts.censusOpts, breakerCtx, shows);
     for (const outletId of showReactivations) {
       reactivations.push({ showId, title: show.title, outletId });
     }
@@ -874,7 +875,7 @@ async function main() {
     {
       try { census = buildCensusFromArchives(showId, { show, market: censusMarket(category) }); } catch (e) { console.warn(`  ⚠ census build failed for ${showId}: ${e.message}`); }
       if (census) {
-        census = filterCensus(census, rebuildExcludedOutlets(showId, show)); // BRO-6072
+        census = dropEarlierRunEntries(filterCensus(census, rebuildExcludedOutlets(showId, show)), show, shows); // BRO-6072, BRO-10048
         // Pass the CI-unfetchable block list so paywalled-from-CI outlets (WSJ /
         // New Yorker) stay visible + block `complete` but don't drive endless
         // re-dispatch of a gather that can never satisfy them.
