@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { selectCvPromotedNonReview, isCvPromotedNonReviewCandidate } = require('../../scripts/lib/cv-promoted-nonreview-selector.js');
+const { selectCvPromotedNonReview, isCvPromotedNonReviewCandidate, isUnansweredVerdict, reverifyExitCode } = require('../../scripts/lib/cv-promoted-nonreview-selector.js');
 const { isStuckCvPromotedNonReview } = require('../../scripts/lib/unadjudicated-cv-flags.js');
 
 const base = { isNonReview: true, isNonReviewReason: 'CV-promoted (not a review): x', fullText: 'x'.repeat(400) };
@@ -30,6 +30,9 @@ test('includeOlderPure adds older rows only when that label is the sole flag, ne
   put('old-2014', 'a--b.json', base);
   put('old-2014', 'c--d.json', { ...base, wrongProduction: true });
   put('old-2014', 'e--f.json', { ...base, wrongShow: true });
+  put('old-2014', 'g--h.json', { ...base, duplicateOf: 'a--b.json' });
+  put('old-2014', 'i--j.json', { ...base, rejectedAt: '2026-01-01' });
+  put('old-2014', 'k--l.json', { ...base, isRoundupArticle: true });
   put('undated', 'a--b.json', base);
   put('new-2026', 'a--b.json', { ...base, wrongShow: true });
   const shows = [{ id: 'undated' }, { id: 'old-2014', openingDate: '2014-04-01' }, { id: 'new-2026', openingDate: '2026-08-10' }];
@@ -38,10 +41,20 @@ test('includeOlderPure adds older rows only when that label is the sole flag, ne
   assert.deepEqual(ids({ openedSince: '2026-01-01', includeOlderPure: true }), ['new-2026/a--b.json', 'old-2014/a--b.json', 'undated/a--b.json']);
 });
 
-test('the weekly job asks for older shows, and a no-model verdict is never stored', () => {
+test('a verdict no model gave is never stored, and a run with none at all fails', () => {
+  for (const v of [undefined, {}, { verifiedBy: 'heuristic' }]) assert.equal(isUnansweredVerdict(v), true);
+  for (const verifiedBy of ['llm:claude-haiku', 'skip-short']) assert.equal(isUnansweredVerdict({ verifiedBy }), false);
+  assert.equal(reverifyExitCode({ tried: 3, unanswered: 3 }), 1);
+  assert.equal(reverifyExitCode({ tried: 3, unanswered: 2 }), 0);
+  assert.equal(reverifyExitCode({ tried: 1, unanswered: 1 }), 0);
+  assert.equal(reverifyExitCode({ tried: 0, unanswered: 0 }), 0);
+  const src = fs.readFileSync(new URL('../../scripts/reverify-stale-cv-promoted.js', import.meta.url), 'utf8');
+  const block = src.match(/if \(isUnansweredVerdict\(result\)\) \{([\s\S]*?)\n      \}/);
+  assert.match(block?.[1] || '', /^\s*continue;\s*$/m);
+  assert.ok(block.index < src.indexOf('data.contentVerification = {'));
+});
+
+test('the weekly job asks for older shows', () => {
   const yml = fs.readFileSync(new URL('../../.github/workflows/reverify-cv-promoted-weekly.yml', import.meta.url), 'utf8');
   assert.match(yml, /^\s*node scripts\/reverify-stale-cv-promoted\.js --cv-promoted-nonreview .*--include-older/m);
-  const src = fs.readFileSync(new URL('../../scripts/reverify-stale-cv-promoted.js', import.meta.url), 'utf8');
-  const guard = src.indexOf("result.verifiedBy === 'heuristic'");
-  assert.ok(guard > 0 && guard < src.indexOf('data.contentVerification = {'));
 });

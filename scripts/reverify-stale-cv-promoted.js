@@ -43,7 +43,7 @@ const { safeWriteReview } = require('./lib/review-write-guard');
 const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
-const { selectCvPromotedNonReview, planClear } = require('./lib/cv-promoted-nonreview-selector');
+const { selectCvPromotedNonReview, planClear, isUnansweredVerdict, reverifyExitCode } = require('./lib/cv-promoted-nonreview-selector');
 const { parseFileSpecs, fileModeHoldReason } = require('./lib/reverify-file-mode');
 const { selectUrlPlaceUnjudged, loadAcks, urlPlaceMayStoreExclusion, buildUrlPlaceHeld, shouldStampUrlPlaceHeld } = require('./lib/url-place-included');
 
@@ -154,7 +154,7 @@ async function main() {
   const todo = findings.slice(0, Number.isFinite(limit) ? limit : findings.length);
   console.log(`${findings.length} CV-promoted findings; processing ${todo.length}${dryRun ? ' (DRY RUN)' : ''}\n`);
 
-  const stats = { cleared: 0, confirmed: 0, protected: 0, skippedNoText: 0, errors: 0, refused: 0, refusalsByCode: {} };
+  const stats = { cleared: 0, confirmed: 0, protected: 0, skippedNoText: 0, errors: 0, tried: 0, unanswered: 0, refused: 0, refusalsByCode: {} };
 
   for (const f of todo) {
     const filePath = path.join(REVIEW_TEXTS_DIR, f.showId, f.file);
@@ -185,6 +185,7 @@ async function main() {
     console.log(`Verifying: ${f.showId}/${f.file}`);
     console.log(`  flags: wrongShow=${f.wrongShow} wrongProduction=${f.wrongProduction} isNonReview=${f.isNonReview} | old cvArticleType=${f.cvArticleType} cvWrongArticle=${f.cvWrongArticle}`);
 
+    stats.tried++;
     try {
       const result = await verifyContent({
         scrapedText: data.fullText, // KEY: verify the STORED text, so the new hash always matches it
@@ -207,9 +208,9 @@ async function main() {
 
       // Models down: verifyContent answers with its keyword heuristic. Stored, that would
       // count as a re-check and the row would never be looked at again (BRO-10200).
-      if (result.verifiedBy === 'heuristic') {
-        console.log('  Not written: no model answered (heuristic verdict); stays queued');
-        stats.errors++;
+      if (isUnansweredVerdict(result)) {
+        console.log('  Not written: no usable model answer; stays queued');
+        stats.unanswered++;
         continue;
       }
 
@@ -376,6 +377,10 @@ async function main() {
 
   console.log('=== SUMMARY ===');
   console.log(JSON.stringify(stats, null, 2));
+  if (reverifyExitCode(stats)) {
+    console.error('No model answered any row: nothing was re-verified.');
+    process.exitCode = 1;
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

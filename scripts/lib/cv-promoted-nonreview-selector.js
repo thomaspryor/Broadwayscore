@@ -24,6 +24,22 @@ function isAutomatedNonReviewOverride(value) {
   return AUTOMATED_OVERRIDE_RE.test(String(value || ''));
 }
 
+const OTHER_EXCLUSIONS = ['wrongShow', 'wrongProduction', 'duplicateOf', 'rejectedAt', 'isRoundupArticle', 'wrongAttribution', 'isSyndicatedDuplicate'];
+function hasOtherExclusion(d) {
+  return OTHER_EXCLUSIONS.some((k) => Boolean(d[k]));
+}
+
+// No usable model answer (providers down, or JSON that would not parse): verifyContent
+// falls back to a keyword heuristic. Stored as a re-check, it retires the row for good.
+function isUnansweredVerdict(result) {
+  return !result || !(result.verifiedBy === 'skip-short' || String(result.verifiedBy || '').startsWith('llm:'));
+}
+
+/** @returns {number} 1 when three or more rows were tried and no model answered any (one odd reply is not an outage). */
+function reverifyExitCode({ tried, unanswered }) {
+  return tried >= 3 && unanswered === tried ? 1 : 0;
+}
+
 // Same human-adjudication gates as reverify-stale-cv-promoted.js isProtected().
 function isHumanProtected(d) {
   return Boolean(
@@ -51,7 +67,8 @@ function isCvPromotedNonReviewCandidate(d) {
  * @param {{openedSince?:string, includeOlderPure?:boolean}} opts  openedSince: ISO date; shows
  *   opened before it are skipped, unless includeOlderPure (BRO-10200): then their rows whose ONLY
  *   exclusion is the "not a review" label are taken too. An older row that also carries
- *   wrongShow/wrongProduction stays out: clearing it stamps a permanent override.
+ *   wrongShow/wrongProduction stays out (clearing it stamps a permanent override), and
+ *   so does a rejected, duplicate or round-up row (still hidden after a clear, so a wasted call).
  * @returns {Array<{showId:string, file:string}>}
  */
 function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince, includeOlderPure = false } = {}) {
@@ -69,7 +86,7 @@ function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince, include
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
       if (!isCvPromotedNonReviewCandidate(d)) continue;
-      if (older && (d.wrongShow || d.wrongProduction)) continue;
+      if (older && hasOtherExclusion(d)) continue;
       if (alreadyReverified(d)) continue;
       out.push({
         showId: show.id,
@@ -116,9 +133,8 @@ function planClear(data, result, clean) {
 // holds now. A refetch replaces fullText, so a verdict hashed on the old body
 // (or with no hash at all) says nothing about the new one: re-select it, or a
 // "not a review" label formed on a cookie banner outlives the real review.
-// verifyContent strips a leading consent layer before it hashes (content-verifier
-// verifyContent: stripConsentLayerPrefix then contentHash), so compare against
-// that text too, or every WhatsOnStage consent-prefixed file is re-paid weekly.
+// verifyContent hashes the cleaned text (judgedText), so compare against that
+// too, or every file with a stripped prefix or footer is re-paid weekly.
 function alreadyReverified(d) {
   const cv = d?.contentVerification;
   if (cv?.reverifiedFrom !== 'stored-fullText') return false;
@@ -128,14 +144,13 @@ function alreadyReverified(d) {
   // The Stage reviews). Re-select it so a fixed guard gets another look; the
   // re-check pays a fresh verdict, never reuses this one.
   if (storedVerdictCleanButHeld(d)) return false;
-  const { stripConsentLayerPrefix } = require('./text-cleaning');
-  const judged = stripConsentLayerPrefix(d.fullText);
+  // lazy: content-verifier pulls in the LLM client
+  const { contentHash, judgedText } = require('./content-verifier');
+  const judged = judgedText(d.fullText);
   // verifyContent's skip-short verdict carries no hash; it stays done while the
   // judged text is still too short to verify.
   if (cv.verifiedBy === 'skip-short') return judged.length < MIN_TEXT_LENGTH;
   if (!cv.contentHash) return false;
-  // lazy: content-verifier pulls in the LLM client
-  const { contentHash } = require('./content-verifier');
   return contentHash(judged) === cv.contentHash || contentHash(d.fullText) === cv.contentHash;
 }
 
@@ -155,6 +170,8 @@ function storedVerdictCleanButHeld(d) {
 }
 
 module.exports = {
+  isUnansweredVerdict,
+  reverifyExitCode,
   isAutomatedNonReviewOverride,
   planClear,
   alreadyReverified,

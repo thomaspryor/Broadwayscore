@@ -439,12 +439,17 @@ function applyStructuralListicle(v, scrapedText, showTitle, show) {
     issues: [...(v.issues || []), `Structural listicle (BRO-8600): ${l.reason}`] };
 }
 
+/** The text verifyContent actually judges and hashes. Compare stored hashes against this (BRO-10200). */
+function judgedText(text) {
+  return stripWhatsOnStageFooter(stripLeadingJsonBlob(stripConsentLayerPrefix(text)));
+}
+
 async function verifyContent({ scrapedText, excerpt, showTitle, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url, bwwRoundupUrl, otherShowTitles, show, provider }) {
   // Judge the article, not a consent layer captured ahead of it: the prompt
   // shows only the first 2,500 chars, which for WhatsOnStage captures was
   // entirely IAB consent text (BRO-4185 A).
   // BRO-7842: and not the WhatsOnStage footer promo for another show after it.
-  scrapedText = stripWhatsOnStageFooter(stripLeadingJsonBlob(stripConsentLayerPrefix(scrapedText)));
+  scrapedText = judgedText(scrapedText);
   if (!scrapedText || scrapedText.length < 200) {
     return {
       isValid: false,
@@ -1256,6 +1261,7 @@ function isCvVerdictFromTruncatedFetch(cv, text, url) {
 }
 
 module.exports = {
+  judgedText,
   buildVerificationPrompt,
   // Exported so verify-existing-reviews.js can name the model a call would reach (BRO-7536).
   getProviderChain,
