@@ -346,7 +346,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AUDIT_OPENAI_MODEL: gpt-5.6-luna
         shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
-        run: node scripts/settle-page-ratings.js --apply --max-usd=0.5 --time-budget-min=8 2>&1 | grep '^\[page-ratings\]' | tee -a /tmp/locked-skip.log
+        run: node scripts/settle-page-ratings.js --apply --max-usd=0.5 --time-budget-min=8 2>&1 | grep -E '^\[|Error' | tee -a /tmp/locked-skip.log
         continue-on-error: true
         timeout-minutes: 12
 

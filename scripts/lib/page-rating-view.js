@@ -47,7 +47,7 @@ function ratingToken($, el) {
   return `⟦${parts.join(' ')}⟧`;
 }
 
-const isStarIcon = (el) => /(?:^|\s)fa-star(?:\s|-half|$)/.test((el.attribs || {}).class || '');
+const isStarIcon = (el) => /(?:^|\s)fa-star(?:\s|-|$)/.test((el.attribs || {}).class || '');
 
 /** Ratings in the page's structured data, each with the thing it says it rates. */
 function structuredRatings(html) {

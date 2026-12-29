@@ -47,6 +47,8 @@ test('a star icon drawn inside another star icon counts as its own (London Theat
   assert.match(ratingView(page({ after: nested }), 'Backstroke').view, /fa-star⟧\(×5\)/);
   const half = `<h3>${S}<i class="fa fa-star"><i class="fa fa-star-half-o"> </i> </i></h3>`;
   assert.match(ratingView(page({ after: half }), 'Backstroke').view, /fa-star⟧\(×2\) ⟦i class=fa-star-half-o⟧/);
+  const empty = `<h3>${S}${S}<i class="fa fa-star"><i class="fa fa-star-o"> </i> </i><i class="fa fa-star-o"> </i></h3>`;
+  assert.match(ratingView(page({ after: empty }), 'Backstroke').view, /fa-star⟧\(×3\) ⟦i class=fa-star-o⟧\(×2\)/);
 });
 
 test('runs are counted for the models', () => {
