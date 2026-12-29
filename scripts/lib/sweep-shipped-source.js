@@ -94,6 +94,24 @@ function isLiveRowOwner(sibling, file, rows) {
     && siblingVouchedFor(sibling, file);
 }
 
+// A rejected, bodyless duplicate can share the published excerpt and byline.
+// Require the direct included source and several independent published fields;
+// an actual body, ambiguous score, or short quote keeps the alarm intact.
+function excerptRowOwner(sibling, file, rows) {
+  const d = file.data, s = sibling.data;
+  const cv = s.contentVerification || {};
+  return d.duplicateOf === sibling.filename && !d.fullText && s.contentTier === 'excerpt'
+    && cv.wrongProduction !== true && cv.wrongShow !== true && cv.wrongArticle !== true
+    && cv.isValid !== false
+    && Number.isFinite(s.assignedScore) && Number.isFinite(d.assignedScore) && s.assignedScore !== d.assignedScore
+    && rows.length > 0 && rows.every((r) => r.contentTier === 'excerpt'
+      && r.assignedScore === s.assignedScore && r.outletId === s.outletId
+      && sameByline(r.criticName, s.criticName) && sameByline(r.criticName, d.criticName)
+      && typeof r.pullQuote === 'string' && r.pullQuote.trim().length >= 40
+      && [s, d].every((copy) => [copy.dtliExcerpt, copy.bwwExcerpt, copy.pullQuote, copy.criticsTake]
+        .some((text) => typeof text === 'string' && text.includes(r.pullQuote))));
+}
+
 /**
  * True when the rebuild leaves `file` out because of its own content and
  * there is positive evidence that another file with the same URL, which the
@@ -110,7 +128,8 @@ function shippedByAnotherFile(file, saved, show, shippedReviews) {
   const siblings = saved.filter((s) => s.filename !== file.filename && canonicalizeUrlForDedup(s.data.url) === url);
   if (siblings.length === 0 || !UNUSABLE_COPY_REASONS.has(exclusionReason(file, show))) return false;
   const rows = shippedReviews.filter((r) => canonicalizeUrlForDedup(r.url) === url);
-  return siblings.some((s) => isLiveRowOwner(s, file, rows) && exclusionReason(s, show) === null);
+  return siblings.some((s) => exclusionReason(s, show) === null
+    && (isLiveRowOwner(s, file, rows) || excerptRowOwner(s, file, rows)));
 }
 
 module.exports = { standingFlags, shippedByAnotherFile };
