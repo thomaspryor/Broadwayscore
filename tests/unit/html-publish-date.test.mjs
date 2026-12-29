@@ -81,9 +81,9 @@ describe('extractPublishDateFromHtml: visible datelines (BRO-5674)', () => {
   });
 
   test('the only author link and date in the post, in a list or a "Posted by" line (BRO-9312)', () => {
-    const li = `<html><body><h2>Report</h2><ul class="post-by"><li><a href="https://www.adriandimanlig.com/author/drediman/">By&nbsp;drediman</a></li> <li>November 3, 2026</li></ul>${PAD}</body></html>`;
+    const li = `<html><body><h1 id="site-title">Interludes</h1><h2 class="entry-title"><a href="/x">Report</a></h2><ul class="post-by"><li><a href="https://www.adriandimanlig.com/author/drediman/">By&nbsp;drediman</a></li> <li>November 3, 2026</li></ul>${PAD}</body></html>`;
     assert.equal(extractPublishDateFromHtml(li, 'https://www.adriandimanlig.com/x'), '2026-11-03');
-    const posted = `<html><body><div class="fl_postinfo">Posted by <a href="/news/artsblog/user/michaelcox/">Across the Arts</a> on October 4, 2026, at 11.40am</div>${PAD}<p>At Oran Mor until 3 October 2026.</p></body></html>`;
+    const posted = `<html><body><h1>Arts:Blog</h1><h2>Theatre Review</h2><div class="fl_postinfo">Posted by <a href="/news/artsblog/user/michaelcox/">Across the Arts</a> on October 4, 2026, at 11.40am</div>${PAD}<p>At Oran Mor until 3 October 2026.</p></body></html>`;
     assert.equal(extractPublishDateFromHtml(posted, 'https://www.acrossthearts.co.uk/x'), '2026-10-04');
   });
 
@@ -103,11 +103,34 @@ describe('extractPublishDateFromHtml: visible datelines (BRO-5674)', () => {
   });
 
   test('a run that follows a reviewer or author name is not a publish date (BRO-9312)', () => {
-    for (const run of ['10 December 2026 to 3 January 2027', '10 December 2026 – 3 January 2027', '10 December 2026 until 3 January 2027']) {
-      const by = `<html><body>${PAD}<p>Reviewed by Sam Jordan, ${run}</p></body></html>`;
-      assert.equal(extractPublishDateFromHtml(by, 'https://example.com/x'), null, run);
-      const link = `<html><body>${PAD}<p><a href="/author/sam/">Sam Jordan</a>, ${run}</p></body></html>`;
-      assert.equal(extractPublishDateFromHtml(link, 'https://example.com/x'), null, run);
+    const joins = [' to ', ' TO ', ' until ', ' till ', ' through ', ' – ', ' - ', ' &ndash; ', ' &#8211; ', '&mdash;', '&nbsp;to&nbsp;', '</span> to ', '</span> <b>until</b> '];
+    for (const join of joins) {
+      const run = `<span>10 December 2026${join}3 January 2027`;
+      const shapes = {
+        reviewed: `${PAD}<p>Reviewed by Sam Jordan, ${run}</p>`,
+        by: `${PAD}<p>Reviewed By Sam Jordan, ${run}</p>`,
+        classed: `<div class="byline">Reviewed by Sam Jordan, ${run}</div>${PAD}`,
+        label: `${PAD}<p>Posted on ${run.replace('<span>', '')}</p>`,
+        link: `<h1>Review</h1><p><a href="/author/sam/">Sam Jordan</a> ${run}</p>${PAD}`,
+      };
+      for (const [name, body] of Object.entries(shapes)) {
+        assert.equal(extractPublishDateFromHtml(`<html><body>${body}</body></html>`, 'https://example.com/x'), null, `${name}: ${join}`);
+      }
+    }
+  });
+
+  test('a dash or a sentence after a byline date is not a run (BRO-9312)', () => {
+    for (const after of [' - 5 min read', ' &ndash; Theatre', '</p><p>To say that this works', '</p><p>Through the fog a figure walks']) {
+      const html = `<html><body><p>By Jordan Ruben | October 19, 2026${after}</p>${PAD}</body></html>`;
+      assert.equal(extractPublishDateFromHtml(html, 'https://example.com/x'), '2026-10-19', after);
+    }
+  });
+
+  test('a lone author link and date away from the headline is a teaser or a comment (BRO-9312)', () => {
+    const pair = '<p><a href="/author/tom-jacobs/">Tom Jacobs</a> on November 9, 2026</p>';
+    for (const body of [`<h1>Review</h1>${PAD.repeat(6)}${pair}`, `<article>${PAD}${pair}</article>`,
+      `<h1>Review</h1>${PAD.repeat(6)}<h2 class="entry-title">Another show</h2>${pair}`]) {
+      assert.equal(extractPublishDateFromHtml(`<html><body>${body}</body></html>`, 'https://example.com/x'), null);
     }
   });
 

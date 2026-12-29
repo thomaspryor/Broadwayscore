@@ -248,6 +248,9 @@ function stripTags(s) {
     .replace(/&nbsp;|&#160;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&#8217;|&rsquo;/gi, "'")
+    .replace(/&ndash;|&#8211;|&#x2013;/gi, '–')
+    .replace(/&mdash;|&#8212;|&#x2014;/gi, '—')
+    .replace(/&#x(?:a0|2009|202f);|&#(?:8201|8239);|&(?:thin|en|em)sp;/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -266,10 +269,17 @@ const WRITTEN_DATE = `(?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\
 // BRO-9312: the author's profile link, then the date with nothing else between: "<a href="/author/x">X</a> on
 // November 24, 2026" (SF Classical Voice), "</a></li><li>November 3, 2026" (Adrian Dimanlig), "Posted by
 // <a href=".../user/x/">Across the Arts</a> on October 4, 2026". Tried after the "By <Name>" byline.
-// "/user/" is Across the Arts only: elsewhere it is as likely a commenter's profile.
-const RUN_FOLLOWS = '(?!\\s*(?:[–—-]|(?:to|until|till|through)\\b))'; // "10 December 2026 to 3 January 2027" is a run
-const authorLinkDate = (sections) => new RegExp(`<a\\b[^>]*\\bhref=["'][^"']*/(?:${sections})/[^"']+["'][^>]*>[^<]{1,80}</a>\\s*(?:</?(?:li|span|div|p)\\b[^>]*>\\s*){0,4}(?:on|[|•·,–—-])?\\s*(?:<(?:li|span)\\b[^>]*>\\s*)?(${WRITTEN_DATE})${RUN_FOLLOWS}`, 'gi');
+const RUN_END = `(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?\\s+)?${MONTH_RE}(?![a-z])`;
+const RUN_TO_DATE = new RegExp(`^\\s*,?\\s*(?:to|until|till|through|thru|[–—-])\\s*${RUN_END}`, 'i');
+const RUN_WORD = /^\s*,?\s*(?:to|until|till|through|thru)\b/; // lower case: "To say that..." opens an article
+/** "10 December 2026 to 3 January 2027": is this date the first day of a run? `after` is what follows it, HTML or text. */
+function runFollows(after) {
+  const t = stripTags(String(after).slice(0, 300).replace(/<[^>]*$/, ''));
+  return RUN_WORD.test(t) || RUN_TO_DATE.test(t);
+}
+const authorLinkDate = (sections) => new RegExp(`<a\\b[^>]*\\bhref=["'][^"']*/(?:${sections})/[^"']+["'][^>]*>[^<]{1,80}</a>\\s*(?:</?(?:li|span|div|p)\\b[^>]*>\\s*){0,4}(?:on|[|•·,–—-])?\\s*(?:<(?:li|span)\\b[^>]*>\\s*)?(${WRITTEN_DATE})`, 'gi');
 const AUTHOR_LINK_DATE = authorLinkDate('authors?|contributors?');
+// "/user/" is Across the Arts only: elsewhere it is as likely a commenter's profile.
 const ACROSS_THE_ARTS_DATE = authorLinkDate('user');
 const ACROSS_THE_ARTS_URL = /^https?:\/\/(?:www\.)?acrossthearts\.co\.uk\//i;
 /** The dateline sits this close under the headline; teaser cards further down the page repeat the shape. */
@@ -285,6 +295,7 @@ function firstPublishDateIn(text) {
   let m;
   while ((m = ANY_DATE.exec(text)) !== null) {
     if (NOT_PUBLISH_PREFIX.test(text.slice(Math.max(0, m.index - 50), m.index))) continue;
+    if (runFollows(text.slice(ANY_DATE.lastIndex))) { ANY_DATE.exec(text); continue; } // neither end of a run
     const d = parseWrittenDate(m[0]);
     if (d) return d;
   }
@@ -339,34 +350,36 @@ function fromVisibleDateline(html, pageUrl) {
   // 5c. "By <Name> [on|,|•|-|\|] October 19, 2026" (first byline in the article).
   const byline = new RegExp(`\\bBy\\s+[A-Z][\\w.'’-]*(?:\\s+[A-Z][\\w.'’-]*){0,3}\\s*(?:on|,|\\||•|·|-|–|—|/)?\\s*(?:Published:?\\s*|Posted:?\\s*)?((?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4})`);
   const by = text.match(byline);
-  if (by) {
+  if (by && !runFollows(text.slice(by.index + by[0].length))) {
     const d = parseWrittenDate(by[1]);
     if (d) return { date: d, method: 'html-dateline-byline' };
   }
   // 5c-2. "REVIEWED BY SAM JORDAN · 10 DECEMBER 2026" (This Is All Things, BRO-9312). The separator is required.
-  const reviewed = text.match(new RegExp(`\\bReviewed by:?\\s+[a-z][\\w.'’-]*(?:\\s+[a-z][\\w.'’-]*){0,3}\\s*[·•|,–—-]\\s*(${WRITTEN_DATE})${RUN_FOLLOWS}`, 'i'));
-  if (reviewed) {
+  const reviewed = text.match(new RegExp(`\\bReviewed by:?\\s+[a-z][\\w.'’-]*(?:\\s+[a-z][\\w.'’-]*){0,3}\\s*[·•|,–—-]\\s*(${WRITTEN_DATE})`, 'i'));
+  if (reviewed && !runFollows(text.slice(reviewed.index + reviewed[0].length))) {
     const d = parseWrittenDate(reviewed[1]);
     if (d) return { date: d, method: 'html-dateline-byline' };
   }
-  // 5c-3. The author's profile link followed directly by the date: the only pair right under the page's one <h1> (read
-  // from the whole page, SFCV prints its headline above <article>), else the article's only such pair. A list of
-  // related reviews is several pairs and is never read.
+  // 5c-3. The author's profile link followed directly by the date: the only pair right under the headline (read
+  // from the whole page, SFCV prints its headline above <article>). The headline is the page's one <h1>, or its one
+  // entry-title when that <h1> is the site's name (Adrian Dimanlig). A pair anywhere else is a teaser or a commenter.
   const page = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ');
-  const h1Ends = [...page.matchAll(/<\/h1>/gi)];
-  const under = h1Ends.length === 1 ? page.slice(h1Ends[0].index, h1Ends[0].index + HEADLINE_REACH) : '';
+  const h1s = [...page.matchAll(/<h1\b([^>]*)>[\s\S]*?<\/h1>/gi)];
+  const heads = h1s.length === 1 && /\b(?:id|class)=["'][^"']*\bsite-title\b/i.test(h1s[0][1])
+    ? [...page.matchAll(/<(h[12])\b[^>]*\bclass=["'][^"']*\bentry-title\b[^>]*>[\s\S]*?<\/\1>/gi)] : h1s;
+  const headEnd = heads.length === 1 ? heads[0].index + heads[0][0].length : -1;
+  const under = headEnd >= 0 ? page.slice(headEnd, headEnd + HEADLINE_REACH) : '';
   const linkDate = ACROSS_THE_ARTS_URL.test(String(pageUrl || '')) ? ACROSS_THE_ARTS_DATE : AUTHOR_LINK_DATE;
   const underPairs = [...under.matchAll(linkDate)];
-  const inArticle = [...body.matchAll(linkDate)];
-  const pair = underPairs.length ? (underPairs.length === 1 ? underPairs[0] : null) : (inArticle.length === 1 ? inArticle[0] : null);
-  if (pair) {
+  const pair = underPairs.length === 1 ? underPairs[0] : null;
+  if (pair && !runFollows(under.slice(pair.index + pair[0].length))) {
     const d = parseWrittenDate(pair[1]);
     if (d) return { date: d, method: 'html-dateline-author-link' };
   }
   // 5d. "Published October 19, 2026" / "Posted on October 19, 2026" / "Review date: 18 Dec 2026" (Chortle).
   const label = new RegExp(`\\b(?:Published|Posted|Review date)(?:\\s+on)?:?\\s+((?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4})`, 'i');
   const lab = text.match(label);
-  if (lab) {
+  if (lab && !runFollows(text.slice(lab.index + lab[0].length))) {
     const d = parseWrittenDate(lab[1]);
     if (d) return { date: d, method: 'html-dateline-label' };
   }
