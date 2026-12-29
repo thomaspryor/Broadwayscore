@@ -158,3 +158,18 @@ test('hosted drill only accepts a temporary restore-drill branch of the live pro
     assert.ok(check([{ ...branch, ...change }]), JSON.stringify(change));
   }
 });
+
+test('a partial (hosted) drill never resets the monthly staleness alarm', () => {
+  const root = path.join(import.meta.dirname, '../../.github/workflows');
+  const drillYml = fs.readFileSync(path.join(root, 'backup-restore-drill.yml'), 'utf8');
+  assert.match(drillYml, /^run-name: .*inputs\.hosted_target && ' \(partial drill\)'/m);
+  const filter = fs.readFileSync(path.join(root, 'check-cron-health.yml'), 'utf8')
+    .match(/LAST_RUN=.*LAST_RUN_RAW" \| jq -r '([^']+)'/)[1];
+  const latest = runs => JSON.parse(spawnSync('jq', [filter], { input: JSON.stringify(runs), encoding: 'utf8' }).stdout);
+  const full = { displayTitle: 'Backup Restore Drill', createdAt: 'old' };
+  const partial = { displayTitle: 'Backup Restore Drill (partial drill)', createdAt: 'new' };
+  assert.equal(latest([partial, full]).createdAt, 'old');
+  assert.equal(latest([{ createdAt: 'x' }, full]).createdAt, 'x');
+  assert.deepEqual(latest([partial]), {});
+  assert.deepEqual(latest([]), {});
+});

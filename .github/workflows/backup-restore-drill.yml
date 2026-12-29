@@ -1,4 +1,5 @@
 name: Backup Restore Drill
+run-name: Backup Restore Drill${{ inputs.hosted_target && ' (partial drill)' || '' }}
 
 # BRO-5963: monthly proof that the backups can actually be restored. Downloads the
 # newest complete weekly git-bundle set (r2-cold-backup.yml) and the newest complete
@@ -11,7 +12,9 @@ name: Backup Restore Drill
 # BRO-9944: dispatching with hosted_target=<ref of a temporary restore-drill-* branch>
 # skips the hour of git bundles and imports the daily export into that branch instead. The
 # script refuses the live project and anything that is not such a branch. Create the branch
-# (its schema too: the export holds rows only) and delete it afterwards by hand.
+# and its schema first (the export holds rows only), WITHOUT triggers and with
+# money_welcome_kick_config empty, and delete the branch afterwards, all by hand. The run
+# title ends "(partial drill)" so check-cron-health.yml does not count it as a monthly pass.
 
 on:
   schedule:

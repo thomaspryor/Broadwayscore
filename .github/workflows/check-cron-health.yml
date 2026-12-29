@@ -547,7 +547,7 @@ jobs:
             # workflow and pages the owner. One expired token would therefore have
             # redispatched every critical cron at once and paged about all of them.
             # Capture the query's exit status BEFORE the pipeline hides it.
-            if ! LAST_RUN_RAW=$(gh_runs_query "$GITHUB_REPOSITORY" "$workflow" 1 status=success 2>/dev/null); then
+            if ! LAST_RUN_RAW=$(gh_runs_query "$GITHUB_REPOSITORY" "$workflow" 5 status=success 2>/dev/null); then
               # Newline-joined, NOT comma-joined: normalize_names splits on both, and a
               # friendly name containing a comma would split into two bogus tokens, making
               # the prev-stale intersection miss and reporting that cron RECOVERED again —
@@ -556,7 +556,9 @@ jobs:
               QUERY_FAILED="${QUERY_FAILED}${name}\n"
               continue
             fi
-            LAST_RUN=$(printf '%s' "$LAST_RUN_RAW" | jq -r '.[0] // {}' 2>/dev/null || echo '{}')
+            # BRO-9944: a run titled "... (partial drill)" skipped most of the job on purpose
+            # (backup-restore-drill.yml with hosted_target), so it must not reset staleness.
+            LAST_RUN=$(printf '%s' "$LAST_RUN_RAW" | jq -r '[.[] | select((.displayTitle // "") | endswith("(partial drill)") | not)][0] // {}' 2>/dev/null || echo '{}')
             LAST_DATE=$(echo "$LAST_RUN" | jq -r '.createdAt // empty' 2>/dev/null)
 
             if [ -z "$LAST_DATE" ]; then
