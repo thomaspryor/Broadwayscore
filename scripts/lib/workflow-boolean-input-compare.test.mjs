@@ -48,3 +48,18 @@ test('no workflow compares a boolean input with a string', () => {
   }
   assert.deepEqual(bad, [], `boolean inputs compared with 'true'/'false' (always false; use == true):\n${bad.join('\n')}`);
 });
+
+// GitHub reads a bare off/on/yes/no as a boolean, so a dispatch that picks it
+// is refused: "Provided value 'off' ... not in the list" (BRO-10135).
+const BARE_CHOICE = /^\s*(?:options:.*[[,]\s*|default:\s*)(?:off|on|yes|no)\s*(?:[\],]|$)/i;
+test('no workflow input offers or defaults to a bare off/on/yes/no', () => {
+  assert.match('options: [apply, off]', BARE_CHOICE);
+  assert.match('  default: off', BARE_CHOICE);
+  assert.doesNotMatch("options: [apply, 'off']", BARE_CHOICE);
+  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../.github/workflows');
+  const bad = readWorkflowFilesOrFailClosed(dir).flatMap((f) => {
+    const full = path.isAbsolute(f) ? f : path.join(dir, f);
+    return fs.readFileSync(full, 'utf8').split('\n').flatMap((line, i) => (BARE_CHOICE.test(line) ? [`${path.basename(full)}:${i + 1}`] : []));
+  });
+  assert.deepEqual(bad, [], `quote these ('off'): ${bad.join(', ')}`);
+});

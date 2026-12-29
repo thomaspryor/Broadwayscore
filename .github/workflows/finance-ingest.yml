@@ -50,8 +50,8 @@ on:
       newsletters:
         description: 'Theater newsletter reader (BRO-6214): off, dry-run (list issues and facts, send nothing) or live (route a review card). Scheduled runs go live on Mondays.'
         type: choice
-        options: [off, dry-run, live]
-        default: off
+        options: ['off', dry-run, live]
+        default: 'off'
 
 concurrency:
   group: finance-ingest
