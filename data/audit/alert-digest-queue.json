@@ -1260,5 +1260,36 @@
       }
     ],
     "queuedAt": "2026-12-29T02:26:38.654Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10182-date-moves",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10182-date-moves",
+    "description": "land.yml did not land land/bro-10182-date-moves: the unit-tests-node gate went red at 18932d622a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52435073076",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10182-date-moves"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "18932d622abe7491a92f182be9a3a0dfeb4047b4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52435073076"
+      }
+    ],
+    "queuedAt": "2026-12-29T03:09:40.156Z"
   }
 ]
