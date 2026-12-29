@@ -146,10 +146,12 @@ export function withSubtitled<T extends RunCandidate>(asWritten: T[], subtitled:
   const seen = time(hints.dateSeen);
   // An announced run may have only its closing date so far.
   const aheadUndated = (c: RunCandidate) => time(c.openingDate) === null && !c.closed && (time(c.closingDate) ?? 0) >= (seen ?? Infinity);
+  // A closed page with no closing date on file may well have been playing.
+  const maybeRunning = (c: RunCandidate) => endUnknown(c) && (time(c.openingDate) ?? Infinity) <= seen! && !endedLongBefore(c, hints.dateSeen!);
   const fits = (c: RunCandidate) => (!hints.planned || !c.closed)
     && (!hints.market || inMarket(c, hints.market))
     && (!hints.year || playedIn(c, hints.year))
-    && (seen !== null ? fit(c, seen).tier < 2 || aheadUndated(c) : !hints.notAfter || openedBy(c, hints.notAfter));
+    && (seen !== null ? fit(c, seen).tier < 2 || aheadUndated(c) || maybeRunning(c) : !hints.notAfter || openedBy(c, hints.notAfter));
   const pages = asWritten.filter(c => !c.diaryOnly && fits(c));
   // Regent's Park's "Cats" opened 66 days after a June visit to the Jellicle Ball: too early for its previews.
   const running = seen !== null && subtitled.some(c => isNotable(c) && fit(c, seen).tier === 0);
