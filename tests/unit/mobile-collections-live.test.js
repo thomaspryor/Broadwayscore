@@ -10,7 +10,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-const { buildCollections, buildWhatsPlayingFeed, sizes } = require('../../scripts/generate-mobile-collections.js');
+const { buildCollections, buildWhatsPlayingFeed, buildTripFeed, sizes } = require('../../scripts/generate-mobile-collections.js');
 const { getBroadwayShows, getWestEndShows } = require('../../src/lib/data-core.ts');
 const { getShowGrosses } = require('../../src/lib/data-grosses.ts');
 const { getAudienceBuzz } = require('../../src/lib/data-audience.ts');
@@ -62,4 +62,19 @@ test("what's playing feed is the page's own index, both markets, inside the budg
   }
   const { gzip } = sizes(JSON.stringify(index));
   assert.ok(gzip <= BUDGET_GZIP, `${gzip} B gzip > ${BUDGET_GZIP}`);
+});
+
+test('trip planner feed: one file per city, best reviewed first, no city mixed in, inside the budget (BRO-10206)', () => {
+  const { index, files } = buildTripFeed({ generatedAt: new Date().toISOString() });
+  assert.deepEqual(index.cities.map((c) => c.slug), ['new-york', 'london']);
+  const london = new Set(['west-end', 'off-west-end']);
+  for (const [city, file] of files) {
+    assert.deepEqual(file.index.ids, file.shows.map((s) => s.id), `${city}: rows and index agree`);
+    assert.ok(file.shows.length > 50, `${city}: ${file.shows.length} shows`);
+    assert.ok(file.shows.every((s) => london.has(s.category) === (city === 'london')), `${city}: only its own shows`);
+    for (let i = 1; i < file.shows.length; i++) assert.ok((file.shows[i - 1].score ?? -1) >= (file.shows[i].score ?? -1), `${city}: score order at ${i}`);
+    assert.ok(Object.values(file.index.days).some((d) => d.p.length > 5), `${city}: some day has performances`);
+    const gzip = sizes(JSON.stringify(index)).gzip + sizes(JSON.stringify(file)).gzip;
+    assert.ok(gzip <= BUDGET_GZIP, `${city}: ${gzip} B gzip > ${BUDGET_GZIP}`);
+  }
 });

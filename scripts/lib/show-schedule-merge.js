@@ -11,12 +11,25 @@ const isID = x => Number.isSafeInteger(x) && x > 0;
 const { isBroadwayCategory: isBroadway } = require('./venue-classification');
 const primaryStatus = new Set(['open', 'previews', 'upcoming']);
 
+const isoDay = v => (/^\d{4}-\d{2}-\d{2}/.test(v || '') && Number.isFinite(Date.parse(v.slice(0, 10))) ? v.slice(0, 10) : null);
+
+// The first day an upcoming run can play: its first preview, or, when only the
+// opening is known, up to 60 days of previews before it. null = start unknown.
+function earliestPerformance(show) {
+  const previews = isoDay(show.previewsStartDate);
+  if (previews) return previews;
+  const opening = isoDay(show.openingDate);
+  return opening && new Date(Date.parse(opening) - 60 * 86400000).toISOString().slice(0, 10);
+}
+
 // Two productions of one title can carry the same seller product (a run and
 // its later return). An upcoming one takes the listings only when no other
-// production on the calendar shares its product (BRO-10206).
+// production on the calendar shares its product (BRO-10206). With no known
+// start its dates cannot be told from a past run's, so a closed one counts too.
 function sellerProductIsUnique(show, catalog) {
+  const rivals = s => primaryStatus.has(s.status) || !earliestPerformance(show);
   return isID(show.todaytixId) &&
-    catalog.filter(s => primaryStatus.has(s.status) && s.todaytixId === show.todaytixId).length === 1;
+    catalog.filter(s => rivals(s) && s.todaytixId === show.todaytixId).length === 1;
 }
 
 function mondayOf(iso) {
@@ -329,4 +342,4 @@ function mergeSchedules({ previous, catalog, priorFeed, primary, seller, now = n
   return out;
 }
 
-module.exports = { mergeSchedules, sellerProductIsUnique };
+module.exports = { mergeSchedules, sellerProductIsUnique, earliestPerformance };

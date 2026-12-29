@@ -51,7 +51,7 @@ test('coverage includes all prior slots and rejects wrongly typed IDs', () => {
 
 // Run the real CLI inside a disposable fixture. No network, global installs,
 // sales events, workspace data writes or changes to the runner's clock.
-function run(t, results, args = [], fault = '', statusFor = () => 'open', maxCalls = Infinity, startFor = () => undefined) {
+function run(t, results, args = [], fault = '', statusFor = () => 'open', { maxCalls = Infinity, datesFor = () => ({}), env = {} } = {}) {
   const tmp = mkdtempSync(join(tmpdir(), 'curtain-index-'));
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   mkdirSync(join(tmp, 'scripts/lib'), { recursive: true });
@@ -67,7 +67,7 @@ function run(t, results, args = [], fault = '', statusFor = () => 'open', maxCal
   mkdirSync(data);
   const put = (path, value) => writeFileSync(join(data, path), JSON.stringify(value));
   const ids = results.map((_, i) => i + 1);
-  put('shows.json', { shows: ids.map(i => ({ id: 's' + i, todaytixId: i, status: statusFor(i), title: 'Sample', openingDate: startFor(i) })) });
+  put('shows.json', { shows: ids.map(i => ({ id: 's' + i, todaytixId: i, status: statusFor(i), title: 'Sample', ...datesFor(i) })) });
   put('todaytix-showtimes.json', { shows: { previous: {} } });
   put('show-schedules.json', { shows: { s1: { weeks: {} }, 'closed-off-broadway': { weeks: {} } } });
   const snapshot = () => Object.fromEntries(readdirSync(data, { recursive: true, withFileTypes: true })
@@ -105,7 +105,7 @@ function run(t, results, args = [], fault = '', statusFor = () => 'open', maxCal
     }
   `);
   const result = spawnSync(process.execPath, ['--require', './setup.cjs', 'scripts/fetch-todaytix-showtimes.js', ...args], {
-    cwd: tmp, encoding: 'utf8', timeout: 15000, env: { TZ: 'UTC', FAULT: fault },
+    cwd: tmp, encoding: 'utf8', timeout: 15000, env: { TZ: 'UTC', FAULT: fault, ...env },
   });
   assert.ifError(result.error);
   assert.ok(existsSync(join(tmp, 'calls.json')), result.stderr);
@@ -222,19 +222,33 @@ test('healthy upcoming listings cannot hide a failure of the running shows', t =
   assert.deepEqual(after, before);
 });
 
-test('a dead API stops the upcoming requests after five in a row and keeps the running shows', t => {
-  const { status, after, output } = run(t, [real, ...Array(9).fill('timeout')], [], '', i => (i > 1 ? 'upcoming' : 'open'), 6);
+test('upcoming shows are given up once the time budget is spent, and the running shows are kept', t => {
+  const { status, after, output } = run(t, [real, real, real], [], '', i => (i > 1 ? 'upcoming' : 'open'), { maxCalls: 1, env: { UPCOMING_BUDGET_MS: '0' } });
   assert.equal(status, 0, output);
-  assert.match(output, /::warning::9\/9 requests for upcoming shows failed \(stopped after 5 in a row\)/);
+  assert.match(output, /::warning::2\/2 requests for upcoming shows failed \(2 not asked for: out of time\)/);
   assert.deepEqual(Object.keys(JSON.parse(after['todaytix-showtimes.json']).shows), ['s1']);
 });
 
 test('an upcoming show never takes dates from before its own run', t => {
-  const early = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
-  const start = new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10);
-  const rows = [item(40, '19:30', early), item(41, '19:30', start)];
-  const { after } = run(t, [real, rows, rows], [], '', i => (i > 1 ? 'upcoming' : 'open'), Infinity, i => (i === 2 ? start : 'Spring 2027'));
+  const ahead = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  const [early, previews, opening] = [ahead(5), ahead(80), ahead(90)];
+  const rows = [item(40, '19:30', early), item(41, '19:30', previews), item(42, '19:30', opening)];
+  const dates = { 2: { previewsStartDate: previews, openingDate: opening }, 3: { openingDate: opening }, 4: { previewsStartDate: 'Spring 2027' } };
+  const { after } = run(t, [real, rows, rows, rows], [], '', i => (i > 1 ? 'upcoming' : 'open'), { datesFor: i => dates[i] || {} });
   const feed = JSON.parse(after['todaytix-showtimes.json']).shows;
-  assert.deepEqual(Object.keys(feed.s2.showtimes), [start]);
-  assert.deepEqual(Object.keys(feed.s3.showtimes), [early, start]);
+  assert.deepEqual(Object.keys(feed.s2.showtimes), [previews, opening]);
+  assert.deepEqual(Object.keys(feed.s3.showtimes), [previews, opening], 'previews before a known opening are kept');
+  assert.deepEqual(Object.keys(feed.s4.showtimes), [early, previews, opening]);
+});
+
+test('an upcoming calendar whose dates change format is a failure, not an empty calendar', t => {
+  const { after, output } = run(t, [real, [item(60, '19:30', '03/01/2027')]], [], '', i => (i > 1 ? 'upcoming' : 'open'), { datesFor: i => (i > 1 ? { previewsStartDate: '2027-02-01' } : {}) });
+  assert.deepEqual(Object.keys(JSON.parse(after['todaytix-showtimes.json']).shows), ['s1']);
+  assert.match(output, /1\/1 requests for upcoming shows failed/);
+});
+
+test('an upcoming calendar with unreadable performances is not published', t => {
+  const { after, output } = run(t, [real, [item(50, '19:30'), item(51, 'bad')]], [], '', i => (i > 1 ? 'upcoming' : 'open'));
+  assert.deepEqual(Object.keys(JSON.parse(after['todaytix-showtimes.json']).shows), ['s1']);
+  assert.match(output, /1\/1 requests for upcoming shows failed/);
 });

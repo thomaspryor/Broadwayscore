@@ -156,7 +156,12 @@ test('an upcoming show takes seller times only when no other production shares i
   const shared = [...alone, show('current', 24)];
   assert.equal(listed(shared).soon, undefined);
   assert.equal(sellerProductIsUnique(soon, shared), false);
-  assert.equal(sellerProductIsUnique(soon, [...alone, { ...show('past', 24), status: 'closed' }]), true);
+  // A closed run's leftover dates are told apart by the start date, so without one it counts as shared.
+  const past = [...alone, { ...show('past', 24), status: 'closed' }];
+  assert.equal(sellerProductIsUnique({ ...soon, previewsStartDate: '2027-03-01' }, past), true);
+  assert.equal(sellerProductIsUnique({ ...soon, previewsStartDate: 'Spring 2027' }, past), false);
+  // A date that cannot exist counts as unknown instead of stopping the daily job.
+  assert.equal(sellerProductIsUnique({ ...soon, openingDate: '2027-13-01' }, past), false);
   // The primary Broadway calendar still wins for an upcoming show it covers.
   const both = add(original, sellerFor({ future: { [day]: { e: '20:00' } } }));
   assert.deepEqual(both.shows.future, original.shows.future);

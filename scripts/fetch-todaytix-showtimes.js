@@ -17,15 +17,18 @@ const SHOWS_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 const OUTPUT_PATH = path.join(__dirname, '..', 'data', 'todaytix-showtimes.json');
 const SCHEDULES_PATH = path.join(__dirname, '..', 'data', 'show-schedules.json');
 const { archiveOutgoingSchedule } = require('./lib/show-schedule-history.js');
-const { mergeSchedules, sellerProductIsUnique } = require('./lib/show-schedule-merge');
+const { mergeSchedules, sellerProductIsUnique, earliestPerformance } = require('./lib/show-schedule-merge');
 const DRY_RUN = process.argv.includes('--dry-run');
 const LIMIT = (() => {
   const idx = process.argv.indexOf('--limit');
   return idx !== -1 ? parseInt(process.argv[idx + 1], 10) : Infinity;
 })();
 
-/** Give up on upcoming shows after this many failed requests in a row; running shows are already fetched. */
-const MAX_UPCOMING_STREAK = 5;
+/**
+ * Upcoming shows stop being asked for once the run is this old: they come last, so a
+ * hanging API costs only them and never the running shows already fetched (the job has 30 minutes).
+ */
+const UPCOMING_BUDGET_MS = /^\d+$/.test(process.env.UPCOMING_BUDGET_MS || '') ? Number(process.env.UPCOMING_BUDGET_MS) : 15 * 60 * 1000;
 
 async function fetchJson(url) {
   const resp = await fetch(url, { signal: AbortSignal.timeout(60000) });
@@ -88,7 +91,8 @@ async function main() {
   const openCount = Math.min(openShows.length, LIMIT);
   let upcomingFetched = 0;
   let upcomingFailed = 0;
-  let upcomingStreak = 0; // consecutive failed requests, so a dead API cannot use up the job's time
+  let upcomingSkipped = 0;
+  const startedAt = Date.now();
   let fetched = 0;
   let failed = 0;
   let received = 0;
@@ -98,17 +102,19 @@ async function main() {
 
   for (const show of toProcess) {
     const upcoming = isUpcoming.has(show.id);
-    if (upcoming && upcomingStreak >= MAX_UPCOMING_STREAK) { upcomingFailed++; continue; }
+    if (upcoming && Date.now() - startedAt >= UPCOMING_BUDGET_MS) { upcomingFailed++; upcomingSkipped++; continue; }
+    // Rate limit: 500ms before each upcoming request, whatever the last one returned.
+    if (upcoming) await new Promise(r => setTimeout(r, 500));
     let showtimes = await fetchShowtimes(show.todaytixId);
     if (!showtimes) {
-      if (upcoming) { upcomingFailed++; upcomingStreak++; } else failed++;
+      if (upcoming) upcomingFailed++; else failed++;
       continue;
     }
     if (upcoming) {
-      upcomingStreak = 0;
       // Dates before the run starts belong to an earlier production of the title.
-      const start = (show.previewsStartDate || show.openingDate || '').slice(0, 10);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(start)) showtimes = showtimes.filter(s => !s?.localDate || s.localDate >= start);
+      // Unreadable dates stay in, so the coverage check below sees them.
+      const start = earliestPerformance(show);
+      if (start) showtimes = showtimes.filter(s => !/^\d{4}-\d{2}-\d{2}/.test(s?.localDate || '') || s.localDate >= start);
     }
     if (showtimes.length === 0) {
       scheduleData[show.id] = {}; // Confirmed empty, not a network failure.
@@ -117,9 +123,12 @@ async function main() {
     }
 
     const entry = { todaytixId: show.todaytixId, showtimes: {}, byCurtain: buildCurtainIndex(showtimes) };
-    if (!upcoming) {
+    const coverage = curtainCoverage(showtimes, entry.byCurtain);
+    if (upcoming) {
+      // Same 5% limit as the running shows, per show: a calendar with holes reads as days off.
+      if (coverage.excluded * 20 > showtimes.length) { upcomingFailed++; continue; }
+    } else {
       received += showtimes.length;
-      const coverage = curtainCoverage(showtimes, entry.byCurtain);
       excluded += coverage.excluded;
       slots += coverage.slots;
       missed += coverage.missed;
@@ -169,7 +178,7 @@ async function main() {
     console.log(`  ${show.title}: ${showtimes.length} showtimes across ${dateCount} dates`);
 
     // Rate limit: 500ms between shows
-    await new Promise(r => setTimeout(r, 500));
+    if (!upcoming) await new Promise(r => setTimeout(r, 500));
   }
 
   console.log(`\nFetched showtimes for ${fetched}/${openCount} open shows and ${upcomingFetched}/${toProcess.length - openCount} upcoming (${upcomingFailed} failed)`);
@@ -185,7 +194,7 @@ async function main() {
     console.warn(`::warning::${failed}/${openCount} requests failed. Excluded ${excluded}/${received} invalid or ambiguous performances.`);
   }
   if (upcomingFailed) {
-    console.warn(`::warning::${upcomingFailed}/${toProcess.length - openCount} requests for upcoming shows failed${upcomingStreak >= MAX_UPCOMING_STREAK ? ` (stopped after ${MAX_UPCOMING_STREAK} in a row)` : ''}.`);
+    console.warn(`::warning::${upcomingFailed}/${toProcess.length - openCount} requests for upcoming shows failed${upcomingSkipped ? ` (${upcomingSkipped} not asked for: out of time)` : ''}.`);
   }
   if (LIMIT === Infinity && failed * 10 > openCount) {
     throw Error('Over 10% of showtime requests failed. Keeping the prior listings.');
