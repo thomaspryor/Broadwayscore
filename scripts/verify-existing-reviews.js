@@ -531,9 +531,8 @@ async function processRecover(items) {
 
 function checkpoint(message) {
   try {
-    execSync('git add -u .', { stdio: 'pipe' });
-    const status = execSync('git diff --staged --quiet 2>/dev/null; echo $?', { encoding: 'utf8' }).trim();
-    if (status !== '0') {
+    // data/audit only (BRO-9564): a whole-checkout add committed the core-data overlay.
+    if (require('./lib/stage-public-audit').stagePublicAudit()) {
       require('./lib/git-commit-safe').gitCommit(`chore: Retroactive LLM verify — ${message}`);
       // Push through the shared helper (task #420). The hand-rolled
       // `git pull --rebase origin main && git push` retry loop here carried

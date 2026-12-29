@@ -102,23 +102,35 @@ test('local review-texts recovery scripts never `git add -A` or push directly', 
 // stage-review-texts.js (CI, whole checkout) or review-texts-checkpoint.js
 // (the paths a run wrote). Pathspec-scoped adds (`git add -A lane-recordings`,
 // `git add -A -- <paths>`) are fine. Allowlist = other repos, with the reason.
-const WHOLE_TREE_ADD = /\bgit(?:\s+-C\s+\S+)?\s+add\s+(?:-A|--all|\.)(?=\s*(?:$|&&|\|\||;|\)|'|"|`|2>|>))|['"]add['"]\s*,\s*['"](?:-A|--all|\.)['"]\s*\]/;
+// BRO-9564: `git add -u .` / bare `-u` / `commit -a` count too. Tracked-only is
+// no safer in the public checkout: it commits the core-data overlay and npm's
+// package.json edits. Public checkpoints use stage-public-audit.js.
+const WHOLE_TREE_ADD = new RegExp([
+  /(?<!\bxargs\b.*)\bgit(?:\s+-C\s+\S+)?\s+add\s+(?:(?:-A|--all|-u|--update)(?:\s+--)?(?:\s+\.\/?)?|(?:--\s+)?\.\/?)(?=['"`)]|\s*(?:$|&&|\|\||;|\)|2>|>))/,
+  /['"]add['"]\s*,\s*(?:['"](?:-A|--all|-u|--update)['"]\s*(?:,\s*['"]--['"]\s*)?(?:,\s*['"]\.\/?['"]\s*)?|(?:['"]--['"]\s*,\s*)?['"]\.\/?['"]\s*)\]/,
+  /\bgit(?:\s+-C\s+\S+)?\s+commit\s+(?:-a\w*|--all)(?=\s|$)|['"]commit['"]\s*,\s*['"](?:-a\w*|--all)['"]/,
+].map((r) => r.source).join('|'));
 const WHOLE_TREE_ALLOW = {
   '.github/actions/push-core-data/action.yml': 'core-data repo checkout (/tmp/core-data-checkout), not review-texts',
   'scripts/migrate-add-core-data-push.js': 'string match on workflow text, does not run git',
   'scripts/autonomous-run.js': 'commits inside its own main-repo task worktree (retired autonomous loop), never review-texts',
+  'scripts/lib/stage-review-texts.js': 'the scoped review-texts stager itself (-u in the private checkout, new files filtered)',
+  'scripts/lib/safe-sync-review-texts.sh': 'review-texts checkout, right after restore-protected-fields.js rewrote tracked files',
+  'scripts/lib/push-with-retry.sh': 'restore_protected_fields only: uncommitted edits were already set aside by the autostash block',
+  'scripts/lib/worktree-gc-snapshot.js': 'snapshots a worktree through a throwaway index, never pushed to main',
+  'scripts/llm-scoring/rollback-we-anchored.sh': 'echoes a suggested command, does not run git',
 };
 function walkFiles(dir, re) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) return ['node_modules', '.git'].includes(e.name) ? [] : walkFiles(p, re);
-    return re.test(e.name) && !/\.test\.(m?js|sh)$/.test(e.name) ? [p] : []; // tests build their own scratch repos
+    return re.test(e.name) && !/\.test\.(m?js|ts|sh)$/.test(e.name) ? [p] : []; // tests build their own scratch repos
   });
 }
 /** Offending `file:line` for whole-tree adds (comment lines ignored). Exported shape for the red check below. */
 export function wholeTreeAdds(repoRoot) {
   const files = [
-    ...walkFiles(path.join(repoRoot, 'scripts'), /\.(c?js|mjs|sh)$/),
+    ...walkFiles(path.join(repoRoot, 'scripts'), /\.(c?js|mjs|ts|sh)$/),
     ...walkFiles(path.join(repoRoot, '.github'), /\.ya?ml$/),
   ];
   const hits = [];
@@ -133,9 +145,9 @@ export function wholeTreeAdds(repoRoot) {
   return hits;
 }
 
-test('no review-texts writer (local or CI) stages with a whole-tree add', () => {
+test('no script or workflow stages a whole checkout', () => {
   const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-  assert.deepEqual(wholeTreeAdds(repoRoot), [], 'stage with scripts/lib/stage-review-texts.js or review-texts-checkpoint.js');
+  assert.deepEqual(wholeTreeAdds(repoRoot), [], 'stage with stage-public-audit.js (public checkout), stage-review-texts.js or review-texts-checkpoint.js (review texts)');
 });
 
 test('the whole-tree-add matcher catches the shapes the writers used and passes scoped adds', () => {
@@ -146,12 +158,23 @@ test('the whole-tree-add matcher catches the shapes the writers used and passes 
     "execFileSync('git', ['-C', opts.dir, 'add', '-A'], { stdio: 'ignore' });",
     "      git add -A 2>/dev/null || true",
     "  git add .",
+    "    execSync('git add -u .', { stdio: 'pipe' });",
+    "git add -u",
+    "git(['add', '-u', '--', '.']);",
+    "git add -A -- .",
+    "git commit -am 'x'",
   ]) assert.ok(WHOLE_TREE_ADD.test(bad), bad);
   for (const ok of [
     "git add -A lane-recordings",
     "git add -A -- \"data/pending-fixes/$PLAN.json\"",
     "git(repo, ['add', '-A', '--', ...rels]);",
-    "git add -u",
+    "git add -u data/audit/ 2>/dev/null || true",
+    "git add -u -- $FILES",
+    "execFileSync('git', ['add', '-u', '--', 'data/audit'], {});",
+    "git add ./data/audit",
+    "git add -A -- 'data/audit/a-*.json'",
+    "node paths.js | xargs -r git add -A --",
+    "git commit --amend --no-edit",
     "git add data/audit/",
   ]) assert.ok(!WHOLE_TREE_ADD.test(ok), ok);
 });

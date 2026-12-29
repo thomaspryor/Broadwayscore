@@ -32,7 +32,7 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: npm install openai
+        run: npm install --no-save openai
 
       - name: Get GPT-4 critique
         env:

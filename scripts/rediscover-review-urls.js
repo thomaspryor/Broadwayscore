@@ -288,36 +288,33 @@ function gitCheckpoint(message) {
   if (!CONFIG.isCI || CONFIG.dryRun) return;
 
   try {
-    execSync('git add -u .', { stdio: 'pipe' });
+    // Audit data and score sidecars only (BRO-9564): a whole-checkout add committed the core-data
+    // overlay and npm's package.json edits. No early return when nothing is
+    // staged: the review-texts push below must still run.
+    if (require('./lib/stage-public-audit').stagePublicAudit()) {
+      try {
+        execSync('git config user.email "action@github.com"', { stdio: 'pipe' });
+        execSync('git config user.name "GitHub Action"', { stdio: 'pipe' });
+      } catch (e) {}
 
-    const status = execSync('git diff --staged --quiet || echo "changes"', {
-      encoding: 'utf8', stdio: 'pipe'
-    }).trim();
+      require('./lib/git-commit-safe').gitCommit(message);
 
-    if (status !== 'changes') return;
-
-    try {
-      execSync('git config user.email "action@github.com"', { stdio: 'pipe' });
-      execSync('git config user.name "GitHub Action"', { stdio: 'pipe' });
-    } catch (e) {}
-
-    require('./lib/git-commit-safe').gitCommit(message);
-
-    // Push through the shared helper (task #420). The hand-rolled fetch →
-    // rebase → merge-fallback → 5-attempt loop that used to live here missed
-    // every fix push-with-retry.sh has received: the explicit-destination
-    // fetch refspec (#394 — a bare `git fetch origin main` leaves
-    // refs/remotes/origin/main STALE under a SHA-pinned checkout, so the
-    // rebase silently integrates nothing and all 5 attempts are rejected),
-    // the single-timeout fetch (#464), the shallow depth bound (#466 — this
-    // script's only workflow, rediscover-urls.yml, checks out at the default
-    // fetch-depth: 1, where an unbounded fetch pulls the entire ~2.1 GB repo),
-    // and HEAD preservation (#543).
-    const { ok, stderr } = pushWithRetry({ branch: 'HEAD:main', retries: 5 });
-    if (ok) {
-      console.log(`  ✓ ${message}`);
-    } else {
-      console.error(`  ✗ Git push failed: ${stderr.split('\n').slice(-3).join(' ')}`);
+      // Push through the shared helper (task #420). The hand-rolled fetch →
+      // rebase → merge-fallback → 5-attempt loop that used to live here missed
+      // every fix push-with-retry.sh has received: the explicit-destination
+      // fetch refspec (#394 — a bare `git fetch origin main` leaves
+      // refs/remotes/origin/main STALE under a SHA-pinned checkout, so the
+      // rebase silently integrates nothing and all 5 attempts are rejected),
+      // the single-timeout fetch (#464), the shallow depth bound (#466 — this
+      // script's only workflow, rediscover-urls.yml, checks out at the default
+      // fetch-depth: 1, where an unbounded fetch pulls the entire ~2.1 GB repo),
+      // and HEAD preservation (#543).
+      const { ok, stderr } = pushWithRetry({ branch: 'HEAD:main', retries: 5 });
+      if (ok) {
+        console.log(`  ✓ ${message}`);
+      } else {
+        console.error(`  ✗ Git push failed: ${stderr.split('\n').slice(-3).join(' ')}`);
+      }
     }
   } catch (e) {
     console.error(`  ✗ Git checkpoint failed: ${e.message}`);

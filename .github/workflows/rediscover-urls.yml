@@ -75,7 +75,7 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: npm install axios
+        run: npm install --no-save axios
 
       - name: Build CLI args
         id: args
