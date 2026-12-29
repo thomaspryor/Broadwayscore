@@ -90,12 +90,14 @@ const TOP_CRITICS = new Set([
  */
 function isTopCriticReview(review, outletRegistry = {}) {
   if (!review.criticName || !TOP_CRITICS.has(review.criticName)) return false;
-  for (const _ in outletRegistry) {
-    const id = review.outletId?.toLowerCase()?.trim();
-    if (!id) return false;
-    if (Object.hasOwn(OUTLET_TIER_OVERRIDES, id)) return true;
-    return Object.hasOwn(outletRegistry, id) && !outletRegistry[id].autoRegistered;
+  const id = review.outletId?.toLowerCase()?.trim();
+  // Look the outlet up before asking whether the registry is empty: that question
+  // walks all ~1,600 keys each time, and was half the cost of scoring every show
+  // on a cold server (BRO-10114).
+  if (id && Object.hasOwn(outletRegistry, id)) {
+    return Object.hasOwn(OUTLET_TIER_OVERRIDES, id) || !outletRegistry[id].autoRegistered;
   }
+  for (const _ in outletRegistry) return !!id && Object.hasOwn(OUTLET_TIER_OVERRIDES, id);
   return true;
 }
 
