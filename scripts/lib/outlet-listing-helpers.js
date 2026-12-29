@@ -1602,37 +1602,23 @@ function unlabeledPageReadsAsReview(text) {
   return INFO_BOX_RUN_RE.test(t) || INFO_BOX_OPEN_RUN_RE.test(t);
 }
 
-// BRO-8034 (third miss, Matthew Bourne's Cinderella 2026-12-10): FT headlines about one review in five as a sentence, with
-// no dash and no "review" word ("Matthew Bourne's Blitz-era Cinderella finds romance amid the rubble"), so titleLedReviews
-// threw the feed item away. The standfirst (RSS description) then says where: "At London's Sadler's Wells, ...". A title
-// match whose headline or standfirst names this show's own house (or its building, or the company in a dashed listing
-// title), dated from the day before opening to 14 days after (the per-show SERP's window: Cinderella's stored opening was
-// 9 days early), is a review. Refused: features and interviews by their headline, a standfirst in which someone talks, and
-// a house named only as an earlier stop of the production.
-const INTERVIEW_WORD_RE = /\b(?:interview(?:s|ed)?|(?:in )?conversation with|q ?(?:&|&amp;|&#0?38;|and) ?a|meet (?:the|director|playwright|composer|star)|talks? (?:to|with|about)|behind the scenes|rehearsals?|previews?)\b/i;
-const FEATURE_SENTENCE_RE = /\bon (?:why|how|what)\b|^(?:\S+\s+){1,4}on \p{L}+ing\b|:\s*[\u2018\u201c'"]|^[\u2018\u201c'"][^\u2019\u201d'"]*[\u2019\u201d'"]\s*:|^\d+ .*\bto (?:see|watch|book|catch)\b|\bbest (?:shows?|plays?|theatre|theater)\b/iu;
-const TALKING_STANDFIRST_RE = /\b(?:discuss(?:es|ed)?|explains?|tells (?:us|the ft)|talks? (?:to|with|about)|speaks? (?:with|about)|says?|reflects? on|recalls? (?:how|why|\p{L}+ing)|interviews?|in conversation|reveals? (?:why|how|what))\b/iu;
-// The clause about an earlier stop, up to its comma: a house named only there is not this production's.
-const EARLIER_RUN_RE = /\b(?:following|after|since|before)\s+(?:its|a|an|the|his|her|their)\s+(?:\S+\s+){0,3}(?:run|season|stint|premiere|sell-?out)\b[^,|]*|\b(?:(?:transfers?|transferred|moves?|moved|arrives?|arrived)\s+from|previously)\b[^,|]*/gi;
-const STANDFIRST_DAYS_PAST = 14;
-const stripCurlyPossessive = (t) => String(t || '').replace(/[\u2019']s\b/gi, '');
-function standfirstProvesReview({ headline, description, publishDate } = {}, show) {
-  const { isListicleHeadline } = require('./listicle-headline');
-  const head = decodeEntities(String(headline || '')).trim();
-  const raw = `${head} | ${decodeEntities(String(description || '')).replace(/<[^>]+>/g, ' ')}`.replace(EARLIER_RUN_RE, ' ');
-  if (!head || headlineReadsAsFeature(head) || isListicleHeadline(head) || INTERVIEW_WORD_RE.test(head) || FEATURE_SENTENCE_RE.test(head)) return false;
-  if (TALKING_STANDFIRST_RE.test(String(description || ''))) return false;
-  const days = Math.floor((toDateMs(publishDate) - toDateMs(show && show.openingDate)) / 86400000);
-  if (!(days >= -1 && days <= STANDFIRST_DAYS_PAST)) return false; // NaN (no date) is false
-  // Both spellings: "Sadler's Wells" keeps its s, "the Young Vic's adaptation" must lose it.
-  const hay = oneTheatreSpelling(` ${hyphenSpaced(raw)} | ${hyphenSpaced(stripCurlyPossessive(raw))} `);
-  const base = listingSuffixBase(show && show.title);
-  const company = base ? hyphenSpaced(String(show.title).trim().split(/\s+[-\u2010-\u2015]\s+/).slice(1).join(' ')) : '';
-  const houses = [...headlineHouses(show, venueForms(show)), company].filter(Boolean).map(oneTheatreSpelling);
-  if (houses.some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `))) return true;
-  // "the Almeida's high-pitched production": the house without its "Theatre", as a capitalized name.
-  const short = String((show && show.venue) || '').trim().match(/^(?:[Tt]he\s+)?(\p{Lu}\p{L}{5,})\s+[Tt]heat(?:re|er)$/u);
-  return !!short && !HOUSE_LEAD_GENERIC.has(short[1].toLowerCase()) && new RegExp(`(?<![\\p{L}])${short[1]}(?![\\p{L}])`, 'u').test(raw);
+// BRO-8034 (third miss, Matthew Bourne's Cinderella 2026-12-10): FT headlines some reviews as a sentence ("Matthew Bourne's
+// Blitz-era Cinderella finds romance amid the rubble"), which no headline rule can tell from a feature ("National Theatre
+// to stage Cloud 9"). The article page can: FT closes a review with its rating and run, "★★★★☆ To January 13,
+// nationaltheatre.org.uk"; features carry no stars.
+const STAR_LINE_RE = /[\u2605\u2606]{5}([^\u2605\u2606]{0,120})/g;
+function pageIsStarRated(text) { return /[\u2605\u2606]{5}/.test(String(text || '')); }
+/** The rating line is this production's: it gives the show's last night AND the page names its house. Either alone is not
+ *  proof (another city's run can end the same day; another show plays the same house). Used when the page names none of the
+ *  credits on file, or breaks the title up as Cinderella's does. */
+function starLineNamesRun(text, show) {
+  const end = /^\d{4}-(\d{2})-(\d{2})/.exec(String((show && show.closingDate) || ''));
+  if (!end) return false;
+  const month = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][Number(end[1]) - 1];
+  const lastNight = new RegExp(`\\bto\\s+${month}[a-z]*\\.?\\s+${Number(end[2])}\\b`, 'i');
+  if (![...String(text || '').matchAll(STAR_LINE_RE)].some(([, line]) => lastNight.test(line))) return false;
+  const hay = oneTheatreSpelling(pageHay(text));
+  return headlineHouses(show, venueForms(show)).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${oneTheatreSpelling(f)} `));
 }
 
 /** The info box names this production by title and house ("Elektra Through Dec. 13 at the Polonsky Shakespeare Center"):
@@ -2098,7 +2084,7 @@ module.exports = {
   FEED_BYLINE_SOURCES,
   feedItemCritic,
   collisionBylineRetry, itemNamesShowHouse, // BRO-7821
-  standfirstProvesReview, INTERVIEW_WORD_RE, // BRO-8034
+  pageIsStarRated, starLineNamesRun, // BRO-8034
   headlineOnlyInCompound,
   publishedInRunWindow,
   publishedInRun,

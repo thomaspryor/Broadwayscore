@@ -11,13 +11,16 @@ const {
   findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
   titleOnlyHookFor, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
-  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, standfirstProvesReview, INTERVIEW_WORD_RE,
+  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, pageIsStarRated, starLineNamesRun,
 } = require('./outlet-listing-helpers');
 
 // BRO-9748: days around opening in which a bare show page can be a new review. Blue Man Group's was found 16 days after.
 const BARE_PAGE_DAYS_PAST = 21;
 const BARE_PAGE_DAYS_AHEAD = 14;
 const BARE_PAGE_CATEGORIES = new Set(['broadway', 'off-broadway']);
+const INTERVIEW_WORD_RE = /\b(?:interview(?:s|ed)?|(?:in )?conversation with|q ?(?:&|&amp;|&#0?38;|and) ?a|meet (?:the|director|playwright|composer|star)|talks? (?:to|with|about)|behind the scenes|rehearsals?|previews?)\b/i;
+// BRO-8034: "Cloud 9 — the inside story of its troubled rehearsals" leads with the title like a review does.
+const FEATURE_TAIL_RE = new RegExp(`${INTERVIEW_WORD_RE.source}|\\b(?:inside story|(?:the )?story behind|the making of|how it was made)\\b`, 'i');
 const isBarePageItem = (url, cfg) => !!cfg.barePageUrl && cfg.barePageUrl.test(url) && !(cfg.barePageExclude && cfg.barePageExclude.test(url));
 function nearOpening(show, now) {
   const opened = Date.parse(show.openingDate || '');
@@ -41,7 +44,7 @@ function htmlHasBylinedReview(html) {
  * @returns {Promise<{matchedShows: Array, stubDate: string|null}>}
  */
 async function decideFiling(item, ctx) {
-  const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, houseProofOnly } = item;
+  const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, starsOnly } = item;
   const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, confirm } = ctx;
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
@@ -90,18 +93,22 @@ async function decideFiling(item, ctx) {
       .filter((s) => !barePage || nearOpening(s, now));
     if (feedMatched.length) log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
   }
-  // BRO-8034: a sentence headline whose standfirst names the show's house also reads as a review (standfirstProof), and it
-  // is the only proof for a feed that is mostly something else (houseProofOnly: FT's music stream, read for its opera reviews).
-  const houseProven = (show) => !!outletCfg.standfirstProof && fromFeed && standfirstProvesReview({ headline, description, publishDate }, show);
-  if (houseProofOnly) {
-    feedMatched = feedMatched.filter(houseProven);
-    if (feedMatched.length === 0) return { matchedShows: [], stubDate: publishDate };
+  // BRO-8034: on an outlet that prints a star rating on every review (starsProof), a title match whose headline does not
+  // read as a review is not dropped: the article page decides, and only a star-rated page is filed. SERP hits too ("Tidings
+  // from 'A Christmas Carol' for the IPO market" was filed to three shows). starsOnly: every item of a feed that is mostly
+  // about something else (FT's music stream, read for its opera reviews) is decided that way.
+  let starCheck = [];
+  if (outletCfg.starsProof && !viaCensus) {
+    const reads = starsOnly || FEATURE_TAIL_RE.test(headline || '') ? [] : feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show));
+    if (reads.length === 0) starCheck = feedMatched.filter(show => !publishDate || publishedInRun(show, publishDate));
+    feedMatched = reads;
   }
+  const byStars = !!starsOnly || starCheck.length > 0;
   // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).
   // notReviewsOnly: an item from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435), read the same way.
   const titleLed = fromFeed && (!!outletCfg.titleLedReviews || !!notReviewsOnly);
   if (titleLed) {
-    feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show, { titleAtHouse: !!outletCfg.titleAtHouseReviews }) || houseProven(show));
+    feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show, { titleAtHouse: !!outletCfg.titleAtHouseReviews }));
   } else if (outletCfg.titleLedReviews && headlineLooksLikeNews(headline)) {
     // The SERP sweep on these outlets returns their news too ("Memoirs of
     // Amorous Gentlemen Offers a First Look ..."): keep its old recall, minus news.
@@ -135,10 +142,10 @@ async function decideFiling(item, ctx) {
   // An interview names the director too, so the page check would pass it: those headlines are refused here.
   const titleLedExtra = fromFeed && !viaCensus && !!outletCfg.titleLedCandidates && !headlineReadsAsFeature(headline) && !INTERVIEW_WORD_RE.test(headline || '');
   const candidates = [
+    ...feedMatchCandidates(starCheck, { confirmAll: true, publishDate }),
     ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
-    ...(unlabeled ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
+    ...(unlabeled || (starCheck.length && !starsOnly) ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: [...feedMatched, ...starCheck], reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
   ].filter(c => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
-    .filter(c => !houseProofOnly || houseProven(c.show))
     .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
     .filter(c => !skipCandidate(c.show.id));
   let stubDate = publishDate;
@@ -169,10 +176,13 @@ async function decideFiling(item, ctx) {
       // the URL slug, which is not house evidence.
       headline: viaCensus ? '' : (headline || ''),
       titleOnly: viaCensus ? (show) => censusListing.censusTitleOnly({ url, headline, publishDate }, show, showPool, { siblingOk: (o) => censusListing.censusMarketOk(outletId, o, outletMarkets) })
+        : byStars ? (show, { pageText }) => starLineNamesRun(pageText, show)
         : unlabeled ? (show, { pageText }) => infoBoxNamesShow(pageText, show)
         : provenShow ? (show) => show.id === provenShow.id
         : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
-      readsAsReview: unlabeled ? unlabeledPageReadsAsReview : null,
+      readsAsReview: byStars ? pageIsStarRated : unlabeled ? unlabeledPageReadsAsReview : null,
+      // The headline names the show already; its page may never print the title as one phrase.
+      titleKnown: byStars,
       htmlReadsAsReview: barePage ? htmlHasBylinedReview : null,
       lateOnly: candidates.every(c => lateOnly.has(c.show.id)),
     });

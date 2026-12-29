@@ -245,12 +245,12 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-9519: FT's theatre and dance streams have free RSS whose headlines name the show ("Jumpers — moral
   // philosophy meets..."). The per-show SERP alone (BRO-8034) still missed Jumpers (2026-12-08), and the feed is
   // free, so it also runs in opening-window mode. perShowSerp keeps the SERP beside the feeds.
-  // BRO-8034: FT files opera reviews (Adriana Mater, missed 2026-11-28) in its music stream, among pop and albums whose
-  // titles can equal a show's, so an item there needs the show's house or company named (houseProofOnly).
-  financialtimes:      { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', extraUrls: ['https://www.ft.com/dance?format=rss', { url: 'https://www.ft.com/music?format=rss', houseProofOnly: true, noPaid: true }], urlFilter: /ft\.com\/content\//, perShowSerp: true,
+  // BRO-8034: opera reviews (Adriana Mater, missed 2026-11-28) run in the music stream, among album reviews and news, so
+  // each match there needs a star-rated article page (starsOnly).
+  financialtimes:      { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', extraUrls: ['https://www.ft.com/dance?format=rss', { url: 'https://www.ft.com/music?format=rss', starsOnly: true, noPaid: true }], urlFilter: /ft\.com\/content\//, perShowSerp: true,
     // The feeds mix reviews with features and obituaries: a match must read as a review (itemReadsAsReview), or its
-    // standfirst must name the show's house (standfirstProof, BRO-8034).
-    titleLedReviews: true, standfirstProof: true },
+    // article page must carry FT's star rating (starsProof, BRO-8034).
+    titleLedReviews: true, starsProof: true },
   // TheWrap theater section RSS (the old /tag/theater/feed/ froze in June 2026, BRO-6340).
   // urlFilter keeps "-review/" and "-broadway-review-<names>/" slugs, drops news, ticket and roundup pieces.
   thewrap:             { strategy: 'rss', url: 'https://www.thewrap.com/creative-content/theater/feed/', urlFilter: /-review(?:\/|-(?!roundup|bomb))/ },
@@ -470,10 +470,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // page check refuses labelled reviews (Miss Bennet, Potted Panto) that the review word already proves.
   // titleAtHouseReviews: "JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE" (exactly title + own house) reads as a review.
   londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleFilter: LBB_NOT_REVIEW_HEADLINE, titleLedReviews: true,
-    titleAtHouseReviews: true, pageConfirmUnlabelled: true,
-    // BRO-8034: "A Dickens of a Christmas at Park Theatre: A Little Too Much Dickens?" (2026-12-26) names title and house but fits
-    // no title-led form. The page check above still applies.
-    standfirstProof: true },
+    titleAtHouseReviews: true, pageConfirmUnlabelled: true },
   // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
   // /feed/ lists the latest 10 posts; reviews carry "/review-" in the slug, pantomime/news posts do not.
@@ -1085,8 +1082,7 @@ function extraFeedConfig(config, entry) {
   const cfg = { ...config };
   if ('urlFilter' in entry) cfg.urlFilter = entry.urlFilter;
   if ('reviewsOnly' in entry) cfg.reviewsOnly = entry.reviewsOnly;
-  // houseProofOnly (BRO-8034): a stream mostly about something else; its items file only with the show's house named.
-  return { url: entry.url, cfg, noPaid: !!entry.noPaid, houseProofOnly: !!entry.houseProofOnly };
+  return { url: entry.url, cfg, noPaid: !!entry.noPaid, starsOnly: !!entry.starsOnly };
 }
 
 /** Every feed url an rss config reads: its url, then each extraUrls entry's url. */
@@ -1135,16 +1131,16 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
   // An entry is a url (same filters as the primary) or { url, urlFilter, reviewsOnly } for a host laid out differently.
   const extraMatching = [];
   for (const entry of config.extraUrls || []) {
-    const { url: extra, cfg, noPaid, houseProofOnly } = extraFeedConfig(config, entry);
+    const { url: extra, cfg, noPaid, starsOnly } = extraFeedConfig(config, entry);
     try {
       console.log(`  [rss] Fetching ${extra}`);
       // noPaid (BRO-8828): deep pages are best-effort, a dead one must not spend the paid-fetch budget.
       const exml = await fetchXmlWithProxyRetry(extra, 'rss', looksLikeFeed, { proxyRetry: proxyRetry && !noPaid });
       const have = new Set(items.map(i => i.url));
-      const tag = (i) => (houseProofOnly ? { ...i, houseProofOnly: true } : cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
+      const tag = (i) => (starsOnly ? { ...i, starsOnly: true } : cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
       items = items.concat(applyRssFilters(rssItemsInWindow(exml, cfg, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
-      // Its freshness says nothing about the outlet's theatre feed, so it never counts toward feed health.
-      if (houseProofOnly) continue;
+      // A feed mostly about something else says nothing about the outlet's theatre feed being fresh. Its failure is still recorded below.
+      if (starsOnly) continue;
       if (health) extraMatching.push(...applyRssFilters(parseRssFeed(exml, new Date(0)), cfg));
       healthXml += '\n' + exml;
       // A deep page never rescues a dead primary: the newest posts live only on the primary (BRO-8828).
@@ -1349,8 +1345,8 @@ async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts,
     if (filter && !filter.test(a.url)) continue;
     const have = byUrl.get(key(a.url));
     // Same URL from both: the listing headline may not name the show ("a-blue-streak-of-staleness"); the SERP title does.
-    // BRO-8034: a music-stream item the per-show query also found is filed by the SERP rules, as before that stream was read.
-    if (have && have.houseProofOnly) { delete have.houseProofOnly; have.viaSerp = true; }
+    // BRO-8034: a music-stream item the per-show query also found is judged like any SERP hit, as before that stream was read.
+    if (have && have.starsOnly) { delete have.starsOnly; have.viaSerp = true; }
     if (have) { if (a.headline && !String(have.headline || '').includes(a.headline)) have.headline = `${have.headline || ''} ${a.headline}`.trim(); continue; }
     const item = { ...a, viaSerp: true };
     byUrl.set(key(a.url), item); listing.push(item);
@@ -1499,7 +1495,7 @@ function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLo
  * @param {{fetcher?: (url: string) => Promise<string>, activeShows?: Array,
  *   publishDate?: string|null, unconfirmedCache?: object}} [opts]
  */
-async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null, htmlReadsAsReview = null } = {}) {
+async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null, htmlReadsAsReview = null, titleKnown = false } = {}) {
   if (stats.fetched >= maxFetches) { stats.overBudget += candidates.length; return []; }
   stats.fetched++;
   const markUnreadable = () => {
@@ -1508,7 +1504,9 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
     if (unconfirmedCache) for (const k of keys) unconfirmedCache[k] = new Date().toISOString();
     return [];
   };
-  const namesACandidate = (h) => { const t = pageText(h); return candidates.some(({ show }) => pageNamesTitle(t, show)); };
+  // titleKnown (BRO-8034): the item's headline matched the show, and titleOnly proves the page is its review.
+  const names = (t, show) => pageNamesTitle(t, show) || (titleKnown && !!titleOnly && titleOnly(show, { pageDate: publishDate, pageText: t }));
+  const namesACandidate = (h) => { const t = pageText(h); return candidates.some(({ show }) => names(t, show)); };
   let html;
   try { html = await fetcher(url, namesACandidate); } catch (err) {
     // Out of paid budget is not a verdict on the page: leave it unmarked so the next run retries.
@@ -1519,7 +1517,7 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
   const text = pageText(html);
   // No candidate's title anywhere on the page: not a verdict on the show, an
   // unreadable page. Never record it as "does not confirm" for a week.
-  if (!candidates.some(({ show }) => pageNamesTitle(text, show))) return markUnreadable();
+  if (!candidates.some(({ show }) => names(text, show))) return markUnreadable();
   // BRO-8125: a label-less item must also read as a review. A cut-off page looks the same as a feature, so it is held a day, not a week.
   if (readsAsReview && !readsAsReview(text)) {
     console.log(`  [page-confirm] held, page does not read as a review: ${url}`);
@@ -1540,7 +1538,7 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
   for (const { show, needsPageDate } of candidates) {
     const dated = !needsPageDate || (pageDate && publishedInRunWindow(show, pageDate));
     // titleOnly gets the item's date (feed date, else the page's own) for titleOnlyAtOpening (BRO-8189).
-    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows, headline }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
+    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows, headline }) || (titleOnly && names(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
     else {
       stats.unconfirmed++;
       console.log(`  [page-confirm] not confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`); // BRO-7401: a refusal is cached a week, so say which

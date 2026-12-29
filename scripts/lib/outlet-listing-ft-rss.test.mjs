@@ -76,71 +76,98 @@ test('FT feed mixes features in: a match must read as a review (titleLedReviews)
 });
 
 // BRO-8034, third miss: Matthew Bourne's Cinderella (FT 2026-12-10) sat in the dance feed, but its headline is a
-// sentence (no dash, no "review" word), so titleLedReviews dropped it. Headlines, standfirsts and dates are FT's own;
-// openingDate is what shows.json held on the day.
+// sentence (no dash, no "review" word), so titleLedReviews dropped it. No headline rule tells such a review from a
+// feature, so the article page decides: FT closes a review with stars and the run. Headlines, dates and rating lines are
+// FT's own; openingDate is what shows.json held on the day.
 const { decideFiling } = require('./outlet-item-filing.js');
-const ftShow = (id, title, venue, openingDate) => ({ id, title, venue, openingDate, previewsStartDate: openingDate, closingDate: '2027-01-17', status: 'open', category: 'west-end', market: 'west-end' });
-const cinderella = ftShow('matthew-bournes-cinderella-off-west-end-2026', "Matthew Bourne's Cinderella", "Sadler's Wells", '2026-12-01');
-const littleVoice = ftShow('the-rise-and-fall-of-little-voice-west-end-2026', 'The Rise and Fall of Little Voice', 'Dorfman Theatre', '2026-12-10');
-const cloud9 = ftShow('cloud-9-west-end-2026', 'Cloud 9', 'Lyttelton Theatre', '2026-11-10');
-const adriana = ftShow('adriana-mater-english-national-opera-west-end-2026', 'Adriana Mater - English National Opera', 'London Coliseum', '2026-11-28');
-const ftItem = (headline, description, publishDate, extra = {}) => ({ url: 'https://www.ft.com/content/6e873766-ea5f-47e9-ae66-00d0b3b75efd', headline, description, publishDate, ...extra });
-const CINDERELLA_ITEM = ftItem("Matthew Bourne's Blitz-era Cinderella finds romance amid the rubble", 'At London’s Sadler’s Wells, this nearly 30-year-old production nods to classic musicals and offers a poignant paean to wartime fortitude', '2026-12-10');
-async function ftFiles(item, show) {
-  const pool = [show];
+const ftShow = (id, title, venue, openingDate, closingDate, extra = {}) => ({ id, title, venue, openingDate, previewsStartDate: openingDate, closingDate, status: 'open', category: 'west-end', market: 'west-end', ...extra });
+const cinderella = ftShow('matthew-bournes-cinderella-off-west-end-2026', "Matthew Bourne's Cinderella", "Sadler's Wells", '2026-12-01', '2027-01-17', { cast: [{ name: 'Hannah Kremer' }] });
+const littleVoice = ftShow('the-rise-and-fall-of-little-voice-west-end-2026', 'The Rise and Fall of Little Voice', 'Dorfman Theatre', '2026-12-10', '2027-01-23');
+const cloud9 = ftShow('cloud-9-west-end-2026', 'Cloud 9', 'Lyttelton Theatre', '2026-11-10', '2027-01-13');
+const adriana = ftShow('adriana-mater-english-national-opera-west-end-2026', 'Adriana Mater - English National Opera', 'London Coliseum', '2026-11-28', '2026-12-12');
+const FT_URL = 'https://www.ft.com/content/6e873766-ea5f-47e9-ae66-00d0b3b75efd';
+const ftItem = (headline, description, publishDate, extra = {}) => ({ url: FT_URL, headline, description, publishDate, ...extra });
+const page = (headline, body, tail = '') => `<html><head><title>${headline}</title></head><body><h1>${headline}</h1><p>${body}</p><p>${tail}</p></body></html>`;
+const C9_STARS = '★★★★☆ To January 13, nationaltheatre.org.uk';
+/** Real decision and real page check; only the page download is faked. Returns what is filed and how many pages were read. */
+async function ftRun(item, pool, html) {
+  const stats = { fetched: 0, failed: 0, confirmed: 0, unconfirmed: 0, overBudget: 0 };
   const r = await decideFiling(item, { outletId: 'financialtimes', outletCfg: poller.OUTLET_STRATEGY_CONFIG.financialtimes, activeShows: pool, feedPool: pool, liveShows: pool, allShows: pool,
-    now: Date.parse(item.publishDate) + 864e5, log: () => {}, confirm: async () => { throw new Error('FT pages answer 403: nothing may depend on reading one'); } });
-  return r.matchedShows.map((s) => s.id);
+    now: Date.parse(item.publishDate || '2026-12-11') + 864e5, log: () => {}, confirm: (u, c, o) => poller.confirmOnPage(u, c, stats, { ...o, fetcher: async () => html }) });
+  return { filed: r.matchedShows.map((s) => s.id), pages: stats.fetched };
 }
 
-test('BRO-8034: a sentence headline whose standfirst or headline names the show\'s house is filed', async () => {
-  assert.deepEqual(await ftFiles(CINDERELLA_ITEM, cinderella), [cinderella.id]);
-  assert.deepEqual(await ftFiles(ftItem(CINDERELLA_ITEM.headline, 'After its 1997 premiere elsewhere, this revival at Sadler’s Wells speaks to our times and recalls classic musicals', '2026-12-10'), cinderella), [cinderella.id]);
-  // Stored openings run late or early: the day before it, and 11 days after it, still count.
-  assert.deepEqual(await ftFiles(CINDERELLA_ITEM, { ...cinderella, openingDate: '2026-12-11', previewsStartDate: '2026-12-01' }), [cinderella.id]);
-  assert.deepEqual(await ftFiles({ ...CINDERELLA_ITEM, publishDate: '2026-12-12' }, cinderella), [cinderella.id]);
-  assert.deepEqual(await ftFiles(ftItem('The Rise and Fall of Little Voice reveals poignant truths beneath knockabout comedy',
-    'Gorgeous revival of Jim Cartwright’s 1992 play at the National Theatre encapsulates loss and thwarted aspirations', '2026-12-11'), littleVoice), [littleVoice.id]);
-  assert.deepEqual(await ftFiles(ftItem('Caryl Churchill’s groundbreaking play Cloud 9 given rare revival at National Theatre',
-    'The role-playing, time-shifting work offers a troubling prism through which to contemplate the present day', '2026-11-11'), cloud9), [cloud9.id]);
+test('BRO-8034: a sentence headline is filed when its page carries the star rating', async () => {
+  const cinHead = "Matthew Bourne's Blitz-era Cinderella finds romance amid the rubble";
+  // The page never prints the title as one phrase and names no cast on file: the rating line proves the run.
+  assert.deepEqual(await ftRun(ftItem(cinHead, 'At London’s Sadler’s Wells, this production nods to classic musicals', '2026-12-10'), [cinderella],
+    page(cinHead, 'Choreographers have been exploiting Perrault’s fairy tale for centuries.', '★★★★☆ Sadler’s Wells to January 17 then touring to May 8, new-adventures.net')), { filed: [cinderella.id], pages: 1 });
+  const lvHead = 'The Rise and Fall of Little Voice reveals poignant truths beneath knockabout comedy';
+  assert.deepEqual(await ftRun(ftItem(lvHead, '', '2026-12-11'), [littleVoice], page(lvHead, 'Jim Cartwright’s play at the National Theatre', '★★★★☆ To January 23, then touring UK to March 20, nationaltheatre.org.uk')), { filed: [littleVoice.id], pages: 1 });
+  // Standfirst wording never decides (round 1 to 3 regexes refused these).
+  for (const [h, d] of [
+    ['Caryl Churchill’s groundbreaking play Cloud 9 given rare revival at National Theatre', 'The role-playing, time-shifting work offers a troubling prism'],
+    ['Cloud 9 still has plenty to say at the National Theatre', 'The staging reflects on empire'],
+    ['Cloud 9 is a tour de force of role-playing', ''],
+    ['Churchill’s Cloud 9 dazzles again', 'The action moves from colonial Africa to London in this National Theatre staging'],
+  ]) assert.deepEqual(await ftRun(ftItem(h, d, '2026-11-11'), [cloud9], page(h, 'Cloud 9 by Caryl Churchill at the National Theatre', C9_STARS)), { filed: [cloud9.id], pages: 1 }, h);
 });
 
-test('BRO-8034: features, other houses and out-of-window pieces naming the show are not filed', async () => {
-  const at = 'Now on at London’s Sadler’s Wells';
-  for (const item of [
-    ftItem('Why Matthew Bourne’s Cinderella still fills houses', at, '2026-12-10'),
-    ftItem('Matthew Bourne on why Cinderella belongs in the Blitz', at, '2026-12-10'),
-    ftItem('Matthew Bourne’s Cinderella star: ‘I was terrified’', at, '2026-12-10'),
-    ftItem('Matthew Bourne on staging Cinderella in the Blitz', at, '2026-12-10'),
-    ftItem('Matthew Bourne talks about bringing his Cinderella back', at, '2026-12-10'),
-    ftItem('5 festive ballets to see: Matthew Bourne’s Cinderella', at, '2026-12-10'),
-    ftItem('Matthew Bourne’s Cinderella takes audiences behind its wartime setting', 'The choreographer discusses his production at Sadler’s Wells', '2026-12-10'),
-    ftItem('Matthew Bourne’s Cinderella finds a new audience in Paris', 'Following its run at Sadler’s Wells, the production is now at Théâtre du Châtelet', '2026-12-10'),
-    ftItem('Matthew Bourne’s Cinderella finds romance in Paris', 'The production, previously staged at Sadler’s Wells, is now at Théâtre du Châtelet', '2026-12-10'),
-    ftItem(CINDERELLA_ITEM.headline, 'At the Edinburgh Festival Theatre, this production nods to classic musicals', '2026-12-10'),
-    ftItem(CINDERELLA_ITEM.headline, '', '2026-12-10'),
-    ftItem(CINDERELLA_ITEM.headline, CINDERELLA_ITEM.description, '2026-11-25'),
-    ftItem(CINDERELLA_ITEM.headline, CINDERELLA_ITEM.description, '2026-12-28'),
-  ]) assert.deepEqual(await ftFiles(item, cinderella), [], `${item.publishDate} ${item.headline} / ${item.description}`);
+test('BRO-8034: features and announcements naming the show and its house are never filed', async () => {
+  const c9 = { ...cloud9, openingDate: '2026-12-10', previewsStartDate: '2026-12-10' };
+  const gypsy = ftShow('gypsy-west-end-2026', 'Gypsy', 'Savoy Theatre', '2026-12-10', '2027-03-01', { cast: [{ name: 'Imelda Staunton' }] });
+  for (const [h, d, show] of [
+    ['National Theatre to stage Cloud 9', 'The revival opens next year at the National Theatre', c9],
+    ['Cloud 9 and the politics of gender', 'Caryl Churchill’s play returns to the National Theatre', c9],
+    ['The radical legacy of Cloud 9', 'As the National Theatre revives it, a look back at Churchill', c9],
+    ['Cloud 9 — the inside story of its troubled rehearsals', 'At the National Theatre', c9],
+    ['Gypsy star Imelda Staunton has nothing left to prove', 'She is back at the Savoy Theatre', gypsy],
+    ['Matthew Bourne on staging his Cinderella in the Blitz', 'Now on at Sadler’s Wells', { ...cinderella, openingDate: '2026-12-10' }],
+  ]) {
+    const { filed } = await ftRun(ftItem(h, d, '2026-12-11'), [show], page(h, `${d}. ${show.title}, with Imelda Staunton. To January 13, nationaltheatre.org.uk`));
+    assert.deepEqual(filed, [], h);
+  }
+  // An unreadable page files nothing.
+  assert.deepEqual((await ftRun(ftItem('Cloud 9 and the politics of gender', '', '2026-12-11'), [c9], '')).filed, []);
+  // Dated outside the run: not even read.
+  assert.deepEqual(await ftRun(ftItem('Cloud 9 and the politics of gender', '', '2026-06-01'), [c9], page('Cloud 9', '', C9_STARS)), { filed: [], pages: 0 });
 });
 
-test('BRO-8034: standfirstProvesReview reads a possessive one-word house, never a common word', () => {
-  const almeida = ftShow('d', 'Desire Under the Elms', 'Almeida Theatre', '2026-11-18');
-  const item = (description) => ({ headline: 'Desire Under the Elms gets an overwrought staging', description, publishDate: '2026-11-18' });
-  assert.equal(helpers.standfirstProvesReview(item('Zackary Momoh leads an outstanding cast in the Almeida’s high-pitched production'), almeida), true);
-  assert.equal(helpers.standfirstProvesReview(item('A bold question of National identity'), { ...almeida, venue: 'National Theatre' }), false);
+test('BRO-8034: the rating line proves a run only by its last night and its house together', () => {
+  assert.equal(helpers.starLineNamesRun('Now in Paris ★★★★☆ To January 17, chatelet.com', cinderella), false);
+  assert.equal(helpers.starLineNamesRun('After Cinderella ... ★★★★☆ Sadler’s Wells to February 20', cinderella), false);
+  assert.equal(helpers.starLineNamesRun('★★★★☆ Sadler’s Wells to January 17', cinderella), true);
+  assert.equal(helpers.starLineNamesRun('★★★★☆ Sadler’s Wells to January 17', { ...cinderella, closingDate: null }), false);
+  // One common word that is also half a theatre's name is not its house.
+  for (const [venue, line] of [['Phoenix Theatre', 'A phoenix rises'], ['Trafalgar Theatre', 'after Trafalgar'], ['Sondheim Theatre', 'Sondheim at his best'], ['Olivier Theatre', 'an Olivier winner']]) {
+    assert.equal(helpers.starLineNamesRun(`${line} ★★★★☆ To January 13`, { ...cloud9, venue }), false, venue);
+  }
 });
 
-test('BRO-8034: the music stream files an opera only with its house or company named', async () => {
-  const music = { houseProofOnly: true };
-  assert.deepEqual(await ftFiles(ftItem('Adriana Mater, English National Opera — a tough-minded portrayal ...', '', '2026-11-30', music), adriana), [adriana.id]);
-  // Title-led like a review, but Munich's: no filing and no page check.
-  const stuarda = ftShow('maria-stuarda-off-broadway-2026', 'Maria Stuarda', 'Bohemian National Hall', '2026-12-15');
-  assert.deepEqual(await ftFiles(ftItem('Maria Stuarda — Donizetti’s tale of feuding queens descends into a shouting match',
-    'An impressive cast was left fighting to be heard at Munich’s Bavarian State Opera', '2026-12-21', music), stuarda), []);
+test('BRO-8034: every match in the music stream needs a star-rated page of this run', async () => {
+  const music = { starsOnly: true };
+  const aHead = 'Adriana Mater, English National Opera — a tough-minded portrayal of war and sexual violence';
+  assert.deepEqual(await ftRun(ftItem(aHead, '', '2026-11-30', music), [adriana], page(aHead, 'Adriana Mater by Saariaho at the London Coliseum', '★★★★☆ To December 12, eno.org')), { filed: [adriana.id], pages: 1 });
+  // An explicit review label with a talkative standfirst is judged by its page, not refused by its words.
+  const rHead = 'Adriana Mater review — Saariaho has plenty to say';
+  assert.deepEqual((await ftRun(ftItem(rHead, 'The staging reflects on empire', '2026-11-30', music), [adriana], page(rHead, 'Adriana Mater at the London Coliseum', '★★★★☆ To December 12, eno.org'))).filed, [adriana.id]);
+  // Royal Opera: FT says "Royal Opera", the row says Royal Opera House. The last night settles it.
+  const parsifal = ftShow('parsifal-off-west-end-2026', 'Parsifal', 'Royal Opera House', '2026-10-01', '2026-10-17');
+  const pHead = 'Parsifal, Royal Opera — a slow-burning triumph';
+  assert.deepEqual((await ftRun(ftItem(pHead, '', '2026-10-02', music), [parsifal], page(pHead, 'Parsifal at the Royal Opera House', '★★★★☆ To October 17, rbo.org.uk'))).filed, [parsifal.id]);
+  // Another country's staging, star-rated: not ours.
+  const stuarda = ftShow('maria-stuarda-off-broadway-2026', 'Maria Stuarda', 'Bohemian National Hall', '2026-12-15', '2026-12-30');
+  const mHead = 'Maria Stuarda — Donizetti’s tale of feuding queens descends into a shouting match';
+  assert.deepEqual((await ftRun(ftItem(mHead, 'At Munich’s Bavarian State Opera', '2026-12-21', music), [stuarda], page(mHead, 'Maria Stuarda in Munich', '★★☆☆☆ To December 30, staatsoper.de'))).filed, []);
 });
 
-test('BRO-8034: fetchViaRss tags music-stream items houseProofOnly and keeps them out of feed health', async () => {
+test('BRO-8034: a SERP hit that does not read as a review needs the star rating too', async () => {
+  const carol = ftShow('a-christmas-carol-west-end-2026', 'A Christmas Carol', 'The Old Vic', '2026-12-12', '2027-01-09');
+  const h = 'Tidings from ‘A Christmas Carol’ for the IPO market - Financial Times';
+  assert.deepEqual((await ftRun(ftItem(h, '', '2026-12-19', { viaSerp: true }), [carol], page(h, 'A Christmas Carol frames the market'))).filed, []);
+});
+
+test('BRO-8034: fetchViaRss tags music-stream items starsOnly and keeps them out of feed health', async () => {
   const http = await import('node:http');
   const xml = (id, date) => `<?xml version="1.0"?><rss version="2.0"><channel><title>x</title><item><title>T ${id}</title><link>https://www.ft.com/content/${id}</link><pubDate>${date}</pubDate></item></channel></rss>`;
   const feeds = { '/theatre': xml('t', 'Sun, 08 Nov 2026 11:00:00 GMT'), '/dance': xml('d', 'Tue, 10 Nov 2026 11:00:00 GMT'), '/music': xml('m', 'Mon, 30 Nov 2026 11:00:00 GMT') };
@@ -152,28 +179,18 @@ test('BRO-8034: fetchViaRss tags music-stream items houseProofOnly and keeps the
     const cfg = { ...real, url: local(real.url), extraUrls: real.extraUrls.map((e) => (typeof e === 'string' ? local(e) : { ...e, url: local(e.url) })) };
     const health = {};
     const items = await poller.fetchViaRss('financialtimes', cfg, new Date(0), { proxyRetry: false, health });
-    assert.deepEqual(items.map((i) => [i.url.split('/').pop(), !!i.houseProofOnly]), [['t', false], ['d', false], ['m', true]]);
+    assert.deepEqual(items.map((i) => [i.url.split('/').pop(), !!i.starsOnly]), [['t', false], ['d', false], ['m', true]]);
     assert.equal(health.newestFiltered, '2026-11-10');
     assert.equal(health.filteredCount, 2);
   } finally { srv.close(); }
-});
-
-test('BRO-8034 cousin: London Born & Bred, title inside a sentence at its own house goes to the page check, not the bin', async () => {
-  const dickens = { id: 'dickens-christmas-off-west-end-2026', title: 'A Dickens of a Christmas', venue: 'Park Theatre', openingDate: '2026-12-19', closingDate: '2027-01-10', status: 'open', category: 'off-west-end', market: 'west-end' };
-  const pool = [dickens];
-  const asked = [];
-  await decideFiling({ url: 'https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas', headline: 'A Dickens of a Christmas at Park Theatre: A Little Too Much Dickens?', description: '', publishDate: '2026-12-26' },
-    { outletId: 'londonbornandbred', outletCfg: poller.OUTLET_STRATEGY_CONFIG.londonbornandbred, activeShows: pool, feedPool: pool, liveShows: pool, allShows: pool, now: Date.parse('2026-12-27'), log: () => {},
-      confirm: async (_u, c) => { asked.push(...c.map((x) => x.show.id)); return []; } });
-  assert.deepEqual(asked, [dickens.id]);
 });
 
 test('BRO-8034: an opera the per-show SERP found keeps the SERP rules though the music stream has it too', async () => {
   const OPERA = 'https://www.ft.com/content/0000aaaa-0000-0000-0000-000000000001';
   const serp = async (q) => q.includes('A Masked Ball') ? [{ url: OPERA, title: 'A Masked Ball — Verdi in the dark' }] : [];
   const items = await poller.fetchViaListingConfigWithSerp('financialtimes', poller.OUTLET_STRATEGY_CONFIG.financialtimes, 'ft.com',
-    new Date('2026-11-01'), {}, false, shows, serp, NOW, async () => [{ url: OPERA, headline: 'A Masked Ball — Verdi in the dark', publishDate: '2026-12-02', houseProofOnly: true }]);
+    new Date('2026-11-01'), {}, false, shows, serp, NOW, async () => [{ url: OPERA, headline: 'A Masked Ball — Verdi in the dark', publishDate: '2026-12-02', starsOnly: true }]);
   assert.equal(items.length, 1);
   assert.equal(items[0].viaSerp, true);
-  assert.equal(items[0].houseProofOnly, undefined);
+  assert.equal(items[0].starsOnly, undefined);
 });
