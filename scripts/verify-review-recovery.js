@@ -51,6 +51,7 @@ const { explainRecoveryExclusion } = require('./lib/recovery-exclusions');
 const { loadOutletRegistry } = require('./lib/review-normalization');
 const { buildOutletRegionMap } = require('./lib/cross-market-guard');
 const { parseOriginalScore } = require('./lib/score-parsers');
+const { explicitRatingScore } = require('./lib/recovery-explicit-rating');
 
 // ── Parse args ──────────────────────────────────────────────────────────────
 
@@ -335,8 +336,12 @@ console.log(`\n${BOLD}Step 4: LLM scoring${RESET}`);
 
 let scoredCount = 0;
 let unscoredIncludable = 0;
+// Empty when reviews.json is unreadable: step 5 reports that.
+let publishedReviews = [];
+try { const j = JSON.parse(fs.readFileSync(REVIEWS_JSON, 'utf8')); publishedReviews = j.reviews || j; } catch { /* step 5 warns */ }
 
 for (const [file, data] of parsed) {
+  const fromRating = explicitRatingScore(data, showId, publishedReviews);
   const hasScore = data.assignedScore != null || data.llmScore != null || data.ensembleData != null;
   const isIncludable = includable.includes(file);
 
@@ -345,6 +350,9 @@ for (const [file, data] of parsed) {
     const score = data.assignedScore ?? data.llmScore?.score ?? '?';
     const bucket = data.bucket || data.llmScore?.bucket || '?';
     info(`${file} — score: ${score}, bucket: ${bucket}`);
+  } else if (isIncludable && fromRating != null) {
+    scoredCount++;
+    info(`${file} — score: ${fromRating}, from its own star rating`);
   } else if (isIncludable && contentOk.includes(file)) {
     fail(`${file} — has content but NO LLM score (scoring pipeline missed it)`);
     unscoredIncludable++;
@@ -354,7 +362,7 @@ for (const [file, data] of parsed) {
 }
 
 if (scoredCount > 0) {
-  pass(`${scoredCount} files have LLM scores`);
+  pass(`${scoredCount} files have scores`);
 }
 if (unscoredIncludable > 0) {
   console.log(`  ${FAIL} ${unscoredIncludable} includable files with content but no score — run: gh workflow run "LLM Ensemble Score Reviews" -f show_id=${showId}`);
