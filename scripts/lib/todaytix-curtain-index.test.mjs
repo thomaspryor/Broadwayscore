@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { buildCurtainIndex, healthyCurtainCoverage, groupScheduleTimes } from './todaytix-curtain-index.js';
@@ -55,9 +56,13 @@ function run(t, results, args = [], fault = '') {
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   mkdirSync(join(tmp, 'scripts/lib'), { recursive: true });
   for (const path of ['../fetch-todaytix-showtimes.js', 'cli-help.js', 'show-schedule-history.js',
-    'merge-show-schedule-history.js', 'todaytix-curtain-index.js']) {
+    'merge-show-schedule-history.js', 'todaytix-curtain-index.js', 'show-schedule-merge.js']) {
     copyFileSync(new URL(path, import.meta.url), join(tmp, 'scripts/lib', path));
   }
+  // The venue classifier also reads the real venue lists. Resolve those
+  // from this checkout, while keeping all calendar writes in the fixture.
+  const classifier = fileURLToPath(new URL('./venue-classification.js', import.meta.url));
+  writeFileSync(join(tmp, 'scripts/lib/venue-classification.js'), 'module.exports = require(' + JSON.stringify(classifier) + ');');
   const data = join(tmp, 'data');
   mkdirSync(data);
   const put = (path, value) => writeFileSync(join(data, path), JSON.stringify(value));

@@ -17,6 +17,7 @@ const SHOWS_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 const OUTPUT_PATH = path.join(__dirname, '..', 'data', 'todaytix-showtimes.json');
 const SCHEDULES_PATH = path.join(__dirname, '..', 'data', 'show-schedules.json');
 const { archiveOutgoingSchedule } = require('./lib/show-schedule-history.js');
+const { mergeSchedules } = require('./lib/show-schedule-merge');
 const DRY_RUN = process.argv.includes('--dry-run');
 const LIMIT = (() => {
   const idx = process.argv.indexOf('--limit');
@@ -90,6 +91,7 @@ async function main() {
       continue;
     }
     if (showtimes.length === 0) {
+      scheduleData[show.id] = {}; // Confirmed empty, not a network failure.
       console.log(`  ${show.title}: no showtimes`);
       continue;
     }
@@ -138,7 +140,7 @@ async function main() {
     }
 
     const dateCount = Object.keys(entry.showtimes).length;
-    if (!dateCount) continue;
+    if (!dateCount) { failed++; continue; }
     result.shows[show.id] = entry;
     scheduleData[show.id] = showSchedule;
     fetched++;
@@ -173,11 +175,14 @@ async function main() {
     console.log('Sample:', JSON.stringify(Object.entries(result.shows).slice(0, 2), null, 2));
   }
 
-  // Generate schedule entries for shows not already covered by bwayrush
-  // Also clean up closed shows from TodayTix-sourced schedules
-  const openShowIds = new Set(openShows.map(s => s.id));
   const previous = fs.readFileSync(SCHEDULES_PATH, 'utf8');
-  const schedules = generateSchedules(scheduleData, openShowIds, JSON.parse(previous));
+  const priorFeed = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf8'));
+  const schedules = mergeSchedules({
+    previous: JSON.parse(previous), catalog: showsData.shows, priorFeed,
+    seller: { feed: result, dates: scheduleData },
+  });
+  console.log('Schedules: ' + Object.keys(schedules.shows).length + ' shows, ' +
+    Object.keys(schedules.supplements).length + ' supplemental');
   if (!DRY_RUN) {
     // Both complete files must exist before replacing either. Publish the ID
     // lookup last. The workflow commits both and the archive only on success.
@@ -213,81 +218,6 @@ async function main() {
   } catch (err) {
     console.log(`::warning::Schedules: could not archive past weeks: ${err.message}`);
   }
-}
-
-/**
- * Build show-schedules.json entries from TodayTix data.
- * Only adds shows NOT already in the file (bwayrush data takes priority).
- * Also removes TodayTix-sourced shows that are no longer open.
- */
-function generateSchedules(scheduleData, openShowIds, schedules) {
-
-  // Clean up closed shows from TodayTix-sourced schedules
-  // (bwayrush shows are managed by the bwayrush scraper, don't touch them)
-  let removed = 0;
-  for (const showId of Object.keys(schedules.shows)) {
-    // Skip bwayrush-sourced shows (they were in schedules before TodayTix)
-    if (!showId.includes('west-end') && !showId.includes('off-broadway') && !showId.includes('off-west-end')) continue;
-    if (!openShowIds.has(showId)) {
-      delete schedules.shows[showId];
-      removed++;
-    }
-  }
-  if (removed > 0) console.log(`Schedules: removed ${removed} closed WE/OB shows`);
-
-  const existingCount = Object.keys(schedules.shows).length;
-  let added = 0;
-
-  for (const [showId, dateMap] of Object.entries(scheduleData)) {
-    if (schedules.shows[showId]) continue; // bwayrush already has it
-
-    const dates = Object.keys(dateMap).sort();
-    if (dates.length === 0) continue;
-
-    // Group dates into Mon-Sun weeks
-    const weeks = {};
-    for (const dateStr of dates) {
-      const d = new Date(dateStr + 'T12:00:00');
-      const dow = d.getDay(); // 0=Sun
-      const mondayOffset = dow === 0 ? -6 : 1 - dow;
-      const monday = new Date(d);
-      monday.setDate(d.getDate() + mondayOffset);
-      const key = monday.getFullYear().toString() +
-        String(monday.getMonth() + 1).padStart(2, '0') +
-        String(monday.getDate()).padStart(2, '0');
-
-      if (!weeks[key]) {
-        weeks[key] = Array.from({ length: 7 }, () => ({ m: null, e: null }));
-      }
-
-      const dayIdx = dow === 0 ? 6 : dow - 1;
-      const slots = dateMap[dateStr];
-      if (slots.m) weeks[key][dayIdx].m = slots.m;
-      if (slots.e) weeks[key][dayIdx].e = slots.e;
-    }
-
-    schedules.shows[showId] = { weeks };
-    added++;
-  }
-
-  // Update currentMonday to keep staleness check accurate
-  const now = new Date();
-  const dow = now.getDay();
-  const mondayOffset = dow === 0 ? -6 : 1 - dow;
-  const monday = new Date(now);
-  monday.setDate(now.getDate() + mondayOffset);
-  const currentMonday = monday.getFullYear().toString() +
-    String(monday.getMonth() + 1).padStart(2, '0') +
-    String(monday.getDate()).padStart(2, '0');
-  schedules.currentMonday = currentMonday;
-
-  schedules.lastUpdated = new Date().toISOString();
-  if (added > 0) {
-    console.log(`Schedules: added ${added} shows (${existingCount} bwayrush + ${added} TodayTix = ${existingCount + added} total)`);
-  } else {
-    console.log(`Schedules: currentMonday updated to ${currentMonday}, no new shows`);
-  }
-  return schedules;
 }
 
 main().catch(err => {
