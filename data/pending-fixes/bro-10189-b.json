@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-b",
   "planId": "ed750343-09c6-4e6a-9890-ceacc4a9ad2b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T01:25:45.383Z",
   "submitter": {
     "name": null,
@@ -801,5 +801,134 @@
         "inheritReviews": false
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T04:49:49.502Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamilton-regional-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jesus-christ-superstar-regional-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hercules-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added swept-away-regional-2023 (priorRuns link on swept-away-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mean-girls-regional-2017 (priorRuns link on mean-girls-2018)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added evita-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sunset-boulevard-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added guys-and-dolls-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamilton-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added come-from-away-paper-mill-playhouse-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added beetlejuice-regional-2018 (priorRuns link on beetlejuice-2019)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added once-upon-a-mattress-regional-2024 (priorRuns -> once-upon-a-mattress-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added gatsby-regional-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added take-the-lead-regional-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added west-side-story-paper-mill-playhouse-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-little-mermaid-regional-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bye-bye-birdie-regional-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ride-the-cyclone-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added paradise-square-regional-2021 (priorRuns link on paradise-square-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-secret-garden-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added schmigadoon-regional-2025 (priorRuns link on schmigadoon-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 1776-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-queen-of-versailles-regional-2024 (priorRuns link on queen-versailles-2025)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added when-playwrights-kill-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sing-street-regional-2022 (priorRuns -> sing-street-off-broadway-2019)"
+    }
+  ],
+  "executedIn": "ci"
 }
