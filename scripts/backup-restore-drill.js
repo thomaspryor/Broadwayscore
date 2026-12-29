@@ -39,6 +39,8 @@ if (hasHelpFlag(argv) || !argv.length) {
 }
 
 // BRO-9944. The importer itself prints table names and counts only.
+// secret-optional: SUPABASE_PROJECT_REF only the hosted command reads it, and it stops without it
+// secret-optional: SUPABASE_ACCESS_TOKEN only the hosted command reads it, and the API refuses without it
 async function hosted(dir, target) {
   const { spawnSync } = require('node:child_process');
   const prod = process.env.SUPABASE_PROJECT_REF?.trim();
