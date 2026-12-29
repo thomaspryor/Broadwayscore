@@ -35,7 +35,7 @@ const CEREMONY_KEYS = [
  * enricher stamps it on the file (_meta.awardRules), and the data gates judge only a file
  * stamped with it: a landing is tested against data the old rules made (BRO-10106).
  */
-const AWARD_RULES_VERSION = 2;
+const AWARD_RULES_VERSION = 3;
 /** Whether awards.json was written by the current rules. */
 const madeByCurrentRules = (awardsJson) => awardsJson?._meta?.awardRules === AWARD_RULES_VERSION;
 
