@@ -511,6 +511,37 @@
     "queuedAt": "2026-12-29T11:03:53.745Z"
   },
   {
+    "conditionKey": "land:land/bro-10200-clears-that-hold",
+    "title": "Landing blocked: lint-workflows red on land/bro-10200-clears-that-hold",
+    "description": "land.yml did not land land/bro-10200-clears-that-hold: the lint-workflows gate went red at b598d1d832. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52502930343",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10200-clears-that-hold"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "b598d1d832595b74b691a45ab195dabde5019fa6"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52502930343"
+      }
+    ],
+    "queuedAt": "2026-12-29T11:20:37.902Z"
+  },
+  {
     "conditionKey": "opening-night-remediation-exhausted-empty-cast:la-fanciulla-del-west-off-broadway-2026",
     "title": "Auto-remediation gave up on la-fanciulla-del-west-off-broadway-2026",
     "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"la-fanciulla-del-west-off-broadway-2026\",\"force\":\"true\"}",
