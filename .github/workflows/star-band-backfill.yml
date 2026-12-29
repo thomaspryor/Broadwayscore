@@ -112,6 +112,7 @@ jobs:
           node scripts/backfill-html-only-ratings.js $APPLY $LIMIT_ARG --time-budget-min=70 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Page rating vote
+        id: page_vote
         if: startsWith(inputs.mode, 'page-')
         env:
           # Two voters on purpose (BRO-10182): checked against 444 known ratings with this pair; a third costs about 5x.
@@ -130,7 +131,8 @@ jobs:
           node scripts/settle-page-ratings.js "${ARGS[@]}" | grep '^\[page-ratings\]' | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Push to private repo
-        if: inputs.mode == 'reflag' || inputs.mode == 'html-apply' || inputs.mode == 'page-apply'
+        # A refused write turns the page step red; the ratings it did store were paid for and are still pushed (BRO-10182).
+        if: ${{ !cancelled() && (inputs.mode == 'page-apply' && steps.page_vote.outcome != 'skipped' || success() && (inputs.mode == 'reflag' || inputs.mode == 'html-apply')) }}
         uses: ./.github/actions/push-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}

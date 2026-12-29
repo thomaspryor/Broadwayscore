@@ -24,6 +24,7 @@ const path = require('path');
 const { fetchPage, cleanup } = require('./lib/scraper');
 const showsWriteGuard = require('./lib/shows-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { confirmedRuntimeStands } = require('./lib/listing-runtime');
 
 const USAGE = `audit-todaytix-runtimes.js — Audit (and optionally fix) show runtimes against the TodayTix show PAGE.
 
@@ -101,8 +102,9 @@ async function main() {
     checked++;
 
     const ourMinutes = parseCompactRuntime(show.runtime);
-    const runtimeDiffers = ourMinutes == null ||
-      Math.abs(ourMinutes - parsed.minutes) > MINUTES_TOLERANCE;
+    // A runtime a second source confirmed is not undone by one ticket page (BRO-10182).
+    const runtimeDiffers = !confirmedRuntimeStands(show) && (ourMinutes == null ||
+      Math.abs(ourMinutes - parsed.minutes) > MINUTES_TOLERANCE);
     // Differs when the page states a count and ours is wrong OR missing —
     // so shows with a correct runtime still get intermissions backfilled.
     const intermissionsDiffer = parsed.intermissions != null &&
@@ -119,7 +121,7 @@ async function main() {
     console.log(`  ❌ ${show.id}: ours=${show.runtime || 'none'}/${show.intermissions ?? '?'}int → page="${display}"`);
 
     if (FIX) {
-      show.runtime = parsed.runtime;
+      if (runtimeDiffers) show.runtime = parsed.runtime;
       if (parsed.intermissions != null) show.intermissions = parsed.intermissions;
       fixed++;
       // Checkpoint incrementally so a crash mid-run doesn't lose fixes —

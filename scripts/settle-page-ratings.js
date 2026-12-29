@@ -37,7 +37,7 @@ const SAVE_EVERY = 200;
 function isUnrated(d, show, filePath) {
   if (!d || !d.url || !/^https?:/.test(d.url) || !d.outletId) return false;
   if (!P.blank(d.originalScore) || !P.blank(d.aggregatorStars) || d.originalScoreCleared === true) return false;
-  if (d.humanReviewScore != null || d.adjudicatedScore != null) return false;
+  if (d.humanReviewScore != null || d.adjudicatedScore != null || d._locked) return false;
   if (require('./lib/score-extractors').publishesNoCriticRating(d.outletId, d)) return false; // the write guard would discard it
   // One show's section of a multi-show page: the page's star may be another show's.
   if (require('./lib/section-record-kind').sectionRecordKind(d)) return false;
@@ -150,6 +150,7 @@ async function main() {
     for (const { f, check } of batch) {
       let store = null;
       const { own, ...remember } = check;
+      const before = JSON.stringify(f.d.pageRatingCheck);
       if (check.result === 'rating') {
         store = own ? { value: own.originalScore, normalized: own.normalizedScore, source: own.source } : { ...P.storable(check, stats[f.d.outletId], scaleOf(f.d.outletId)), source: P.SOURCE };
         if (store.hold) { remember.result = 'unproven'; remember.hold = store.hold; store = null; } else delete remember.hold;
@@ -160,11 +161,11 @@ async function main() {
       const row = { file: f.rel, outlet: f.d.outletId, url: f.d.url, result: remember.result, hold: remember.hold, value: store && store.value, source: store && store.source, score: shown ?? null, outsideBand: !!(band && shown != null && (shown < band[0] || shown > band[1])), evidence: check.evidence };
       outcome.set(f.rel, row);
       if (store) { f.unrated = false; console.log(`[page-ratings] ${f.rel}: ${store.value} [${store.source}] (score ${shown ?? 'none'})`); }
-      if (!APPLY) continue;
+      if (!APPLY || (!store && JSON.stringify(remember) === before)) continue; // still waiting: nothing to write
       // Re-read before writing: another job may have saved a rating or a new url meanwhile.
       let fresh;
       try { fresh = JSON.parse(fs.readFileSync(f.filePath, 'utf8')); } catch { continue; }
-      if (fresh.url !== f.d.url || !P.blank(fresh.originalScore) || fresh.originalScoreCleared === true) { row.result = 'changed meanwhile'; continue; }
+      if (fresh.url !== f.d.url || !P.blank(fresh.originalScore) || fresh.originalScoreCleared === true || fresh._locked) { row.result = 'changed meanwhile'; continue; }
       fresh.pageRatingCheck = remember;
       if (store) {
         setExtractedScore(fresh, { value: store.value, normalizedValue: store.normalized, source: store.source });
@@ -178,9 +179,10 @@ async function main() {
 
   const planned = {}; // reads handed out this run, so sampling stops at SAMPLE_PAGES
   const busy = {};
+  let started = 0; // counts reads under way too, so --limit is never overshot by the other workers
   const host = (f) => { try { return new URL(f.d.url).hostname; } catch { return ''; } };
   const take = () => {
-    if (reads.length >= LIMIT || totalUsd() >= MAX_USD || budget.exceeded()) return null;
+    if (started >= LIMIT || totalUsd() >= MAX_USD || budget.exceeded()) return null;
     for (let i = 0; i < queue.length; i++) {
       const f = queue[i];
       if ((busy[host(f)] || 0) >= PER_HOST) continue;
@@ -192,6 +194,7 @@ async function main() {
         continue;
       }
       queue.splice(i, 1);
+      started++;
       return f;
     }
     return undefined; // everything left is waiting on a busy host or a sample

@@ -37,13 +37,14 @@ function playbillRuntime(html) {
   return m ? leadingMinutes(pageText(m[1])) : null;
 }
 
-/** Official London Theatre show page: title, closing date (YYYY-MM-DD) and running time in minutes. */
+/** Official London Theatre show page: title, closing date (YYYY-MM-DD), running time in minutes and the venues it links. */
 function oltShowPage(html) {
   const text = pageText(html);
   const title = pageText((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(String(html || '')) || [])[1]);
   const c = /\bClosing\s+(\d{2})\/(\d{2})\/(\d{4})/.exec(text);
   const r = /\bRunning Time\s+(.{1,60})/.exec(text);
-  return { title, closing: c ? `${c[3]}-${c[2]}-${c[1]}` : null, minutes: r ? leadingMinutes(r[1]) : null };
+  const venues = [...new Set([...String(html || '').matchAll(/href="[^"]*\/venue\/([^"/]+)/g)].map((m) => m[1]))];
+  return { title, closing: c ? `${c[3]}-${c[2]}-${c[1]}` : null, minutes: r ? leadingMinutes(r[1]) : null, venues };
 }
 
 const titleKey = (t) => stripSuffix(normalizeTitle(String(t || ''))).replace(/\s+/g, '');
@@ -61,15 +62,53 @@ function londonPageFilter(shows) {
   };
 }
 
-/** The London show whose run this page describes: same title, closing within CLOSING_WINDOW_DAYS; null when unsure. */
+const venueWords = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').split(/[^a-z0-9]+/)
+  .filter((w) => w.length > 2 && !/^(?:the|theatre|theater|london|royal|studio|main|house|new|and)$/.test(w));
+
+/** Do the page's venue links name this venue? Compared by distinctive words, so "Dorfman" fits "dorfman-theatre". */
+function sameVenue(venue, pageVenues) {
+  const on = new Set(pageVenues.flatMap(venueWords));
+  return venueWords(venue).some((w) => on.has(w));
+}
+
+/**
+ * The London show whose run this page describes, or null when unsure. Same title and a closing date within
+ * CLOSING_WINDOW_DAYS are not enough on their own: a dozen theatres each play a Cinderella to early January. A page that
+ * names its venue must name ours; one that names none (old pages) must close on the same day.
+ */
 function matchLondonShow(page, shows) {
   if (!page.title || !page.closing) return null;
   const key = titleKey(page.title);
   const near = shows.filter((s) => s.closingDate && titleKey(s.title) === key && titlesMatch(s.title, page.title))
     .map((show) => ({ show, days: daysApart(show.closingDate, page.closing) }))
-    .filter((x) => x.days <= CLOSING_WINDOW_DAYS).sort((a, b) => a.days - b.days);
-  if (!near.length || (near[1] && near[1].days === near[0].days)) return null;
+    .filter((x) => (page.venues && page.venues.length ? x.days <= CLOSING_WINDOW_DAYS && sameVenue(x.show.venue, page.venues) : x.days === 0));
+  if (near.length !== 1) return null;
   return near[0].show;
+}
+
+/**
+ * Every value the models have finished ruling on for this show. runtimeCheck describes the latest one; earlier ones stay
+ * in `ruled`, or two listings that disagree would replace each other's verdict and be searched again for ever.
+ */
+function ruledValues(check) {
+  if (!check) return [];
+  return [...new Set([...(check.ruled || []), ...(check.done ? [check.value] : [])])];
+}
+
+/** The next runtimeCheck record: `fields`, plus the values ruled on before it. */
+function nextCheck(previous, fields) {
+  const ruled = ruledValues(previous).filter((v) => v !== fields.value);
+  return ruled.length ? { ...fields, ruled } : fields;
+}
+
+/**
+ * Should a ticket site's different runtime leave this one alone? Yes when a second source confirmed the published value
+ * after the show opened (before that, a show in previews may still be cut).
+ */
+function confirmedRuntimeStands(show) {
+  const v = show.runtimeVerified;
+  if (!v || !show.runtime || v.runtime !== show.runtime) return false;
+  return !!show.openingDate && !!v.at && v.at.slice(0, 10) >= show.openingDate;
 }
 
 /**
@@ -82,7 +121,7 @@ function matchLondonShow(page, shows) {
 function applyListingRuntime(show, { minutes, url }, { today }) {
   const value = formatRuntime(minutes);
   const check = show.runtimeCheck;
-  if (check && check.done && check.value === value) return 'settled'; // the models already ruled on this value
+  if (ruledValues(check).includes(value)) return 'settled'; // the models already ruled on this value
   const ours = show.runtime ? parseRuntimeMinutes(show.runtime) : null;
   if (ours !== null && Math.abs(ours - minutes) <= TOLERANCE_MINUTES) return 'agrees';
   if (show.runtimeVerified && show.runtimeVerified.runtime === show.runtime && show.runtime) return 'settled';
@@ -105,4 +144,4 @@ function independentUrls(urls, held) {
   return site ? urls.filter((u) => siteOf(u) !== site) : urls;
 }
 
-module.exports = { TOLERANCE_MINUTES, leadingMinutes, playbillRuntime, oltShowPage, londonPageFilter, matchLondonShow, applyListingRuntime, independentUrls };
+module.exports = { TOLERANCE_MINUTES, leadingMinutes, playbillRuntime, oltShowPage, londonPageFilter, sameVenue, matchLondonShow, ruledValues, nextCheck, confirmedRuntimeStands, applyListingRuntime, independentUrls };

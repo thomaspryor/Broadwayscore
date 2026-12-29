@@ -72,8 +72,11 @@ function shownScale(scale, evidence, view) {
   if (scale === 100 && /%/.test(near)) return scale;
   const runs = [...near.matchAll(/\((\d+)(?:\.5)? filled, (\d+) empty\)/g)];
   if (runs.some((m) => Number(m[1]) + Number(m[2]) === scale)) return scale;
-  // Icons: filled and unfilled tokens side by side.
-  if (/⟦[^⟧]*(?:empty|grey|gray|outline|star-o\b|open|no-?star|off)[^⟧]*⟧/i.test(near) && scale === 5) return scale;
+  // Icons: filled and unfilled tokens side by side. Drawn marks are counted, so four of them never read as out of 5.
+  if (scale === 5 && /⟦[^⟧]*(?:empty|grey|gray|outline|star-o\b|\bopen\b|no-?star|\boff\b(?!-))[^⟧]*⟧/i.test(near)) {
+    const marks = [...near.matchAll(/⟦[^⟧]*star[^⟧]*⟧(?:\s*\(×(\d+)\))?/gi)].reduce((n, m) => n + Number(m[1] || 1), 0);
+    if (marks !== 4) return scale;
+  }
   return null;
 }
 
@@ -110,7 +113,8 @@ function storable(check, stat, registryScale) {
   }
   if (!(check.rating > 0)) return { hold: 'zero' }; // an unset rating widget prints 0.00
   if (check.iconsOnly && !(stat && stat.iconValues.size >= 2)) return { hold: 'icons-never-vary' };
-  const scale = check.shownScale || outletScale(stat, registryScale);
+  // An outlet registered as four-star prints out of 4 whatever its icons seem to say.
+  const scale = registryScale === 4 && check.shownScale === 5 ? null : check.shownScale || outletScale(stat, registryScale);
   if (!scale) return { hold: 'scale-unknown' };
   if (![4, 5, 10, 100].includes(scale)) return { hold: 'odd-scale' };
   // 4.1 out of 5 is an average of readers' votes; a critic gives whole or half stars.

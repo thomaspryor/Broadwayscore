@@ -125,3 +125,19 @@ test('only a live review with a page and no rating is read', () => {
   assert.equal(isUnrated({ ...d, wrongProduction: true }, show, 'x.json'), false);
   assert.equal(isUnrated({ ...d, outletId: 'london-theatre' }, show, 'x.json'), false, 'that site prints no critic rating');
 });
+
+test('the quote itself must show the rating', () => {
+  const { evidenceShows } = require('../../scripts/lib/page-rating-vote.js');
+  const b = { rating: 'B', scale: null, evidence: 'b' };
+  assert.equal(decide([b, b], 'a brilliant evening at the theatre').result, 'split');
+  assert.equal(decide([{ ...b, evidence: 'Grade: B' }, b], 'Grade: B').result, 'rating');
+  for (const [r, e] of [[4, '★★★★'], [4, '4.0'], [4, '4 stars'], [3.5, '3.5'], [4, 'Four stars'], [5, 'Rating: ❤️❤️❤️❤️❤️'], [4, 'Rating: NNNN (out of 5)'], ['A-', 'A-'], [3, '⟦star⟧ (×3)']]) assert.equal(evidenceShows(r, e), true, `${r} ${e}`);
+  for (const [r, e] of [[4, '4'], [4, 'a lovely evening'], ['B', 'b'], ['A', 'A-'], [3, '2 stars']]) assert.equal(evidenceShows(r, e), false, `${r} ${e}`);
+});
+
+test('four drawn marks are never read as out of five', () => {
+  assert.equal(P.shownScale(null, '⟦star⟧ (×3)', '⟦star⟧ (×3) ⟦star-empty⟧'), null);
+  assert.equal(P.shownScale(null, '⟦star⟧ (×3)', '⟦star⟧ (×3) ⟦star-empty⟧ (×2)'), 5);
+  assert.equal(P.shownScale(null, '⟦star⟧ (×3)', '⟦star⟧ (×3) ⟦tag off-broadway⟧'), null);
+  assert.deepEqual(P.storable({ rating: 3, shownScale: 5 }, undefined, 4), { hold: 'scale-unknown' });
+});

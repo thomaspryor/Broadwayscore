@@ -61,7 +61,24 @@ const flat = (s) => String(s || '').normalize('NFKC').replace(/[‘’]/g, "'").
 /** Is the quoted evidence really on the page? Whitespace and emoji variation marks are ignored. */
 function evidenceOnPage(evidence, view) {
   const e = flat(evidence);
+  if (/^[a-f][+-]?$/i.test(e)) return new RegExp(`(?:^|[^A-Za-z])${String(evidence).trim().replace('+', '\\+')}(?![A-Za-z+-])`).test(String(view)); // a letter grade, standing alone and in capitals
   return e.length >= 1 && flat(view).includes(e);
+}
+
+const WORDS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
+
+/** Do the quoted characters themselves show this rating: its number, the number as a word, drawn marks, or the grade? */
+function evidenceShows(rating, evidence) {
+  const e = String(evidence || '').normalize('NFKC');
+  if (typeof rating === 'string') {
+    const g = rating.replace(/[+-]/g, (c) => (c === '+' ? '\\+' : '[-–−]'));
+    // A lone letter proves nothing ("a brilliant evening"); a bare grade must be the whole quote or follow a label.
+    return new RegExp(`(?:^|[^A-Za-z])${g}(?![A-Za-z+–−-])`).test(e);
+  }
+  if (/⟦|\(×\d|[*●•]|\p{So}|(.)\1{2}/u.test(e)) return true; // drawn marks: stars, hearts, NNNN
+  if (new RegExp(`(?<![\\d.])${String(rating).replace('.', '\\.')}(?:\\.0)?(?!\\d)`).test(e)) return /[a-z/%.]/i.test(e); // a bare "4" could be any number on the page
+  const whole = WORDS[Math.floor(rating)];
+  return !!whole && new RegExp(`\\b${whole}\\b`, 'i').test(e) || (rating % 1 === 0.5 && /½|half/i.test(e));
 }
 
 /**
@@ -78,9 +95,9 @@ function decide(replies, view) {
   if (new Set(ok.map((r) => String(r.rating))).size !== 1) return { result: 'split' };
   const scales = [...new Set(ok.map((r) => r.scale).filter((s) => s !== null))];
   if (scales.length > 1) return { result: 'split' };
-  const seen = ok.find((r) => evidenceOnPage(r.evidence, view));
+  const seen = ok.find((r) => evidenceShows(r.rating, r.evidence) && evidenceOnPage(r.evidence, view));
   if (!seen) return { result: 'split' };
   return { result: 'rating', rating: ok[0].rating, scale: scales.length ? scales[0] : null, evidence: seen.evidence.slice(0, 160) };
 }
 
-module.exports = { PROMPT_VERSION, buildPrompt, parseReply, evidenceOnPage, decide };
+module.exports = { PROMPT_VERSION, buildPrompt, parseReply, evidenceOnPage, evidenceShows, decide };

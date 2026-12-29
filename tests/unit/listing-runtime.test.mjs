@@ -25,15 +25,21 @@ test('Playbill and Official London Theatre pages', () => {
   assert.equal(L.playbillRuntime(pb), 110);
   assert.equal(L.playbillRuntime('<p>2 hours</p>'), null);
   const olt = '<h1>Heart &#038; Wall</h1><div>Closing <b>16/05/2026</b> Running Time</div><div>1h50 </div><div>Genre Play</div>';
-  assert.deepEqual(L.oltShowPage(olt), { title: 'Heart & Wall', closing: '2026-05-16', minutes: 110 });
+  assert.deepEqual(L.oltShowPage(olt), { title: 'Heart & Wall', closing: '2026-05-16', minutes: 110, venues: [] });
 });
 
-test('a London page belongs to the run that closes when it says, not to another staging', () => {
-  const shows = [{ id: 'a', title: 'Hamlet', closingDate: '2017-09-02' }, { id: 'b', title: 'Hamlet', closingDate: '2025-05-10' }];
-  assert.equal(L.matchLondonShow({ title: 'Hamlet', closing: '2025-05-17' }, shows).id, 'b');
-  assert.equal(L.matchLondonShow({ title: 'Hamlet', closing: '2021-05-17' }, shows), null);
-  assert.equal(L.matchLondonShow({ title: 'Hamlet', closing: null }, shows), null);
-  assert.equal(L.matchLondonShow({ title: 'Hamlet', closing: '2025-05-10' }, [shows[1], { ...shows[1], id: 'c' }]), null, 'two equal matches: unsure');
+test('a London page belongs to the run at its venue, or the one that closes the same day when it names none', () => {
+  const shows = [{ id: 'a', title: 'Hamlet', venue: 'Almeida Theatre', closingDate: '2017-09-02' }, { id: 'b', title: 'Hamlet', venue: 'Dorfman', closingDate: '2025-05-10' }];
+  const at = (closing, venues = []) => (L.matchLondonShow({ title: 'Hamlet', closing, venues }, shows) || {}).id;
+  assert.equal(at('2025-05-17', ['dorfman-theatre']), 'b');
+  assert.equal(at('2025-05-10'), 'b');
+  assert.equal(at('2025-05-17'), undefined, 'no venue and another day: unsure');
+  assert.equal(at('2025-05-10', ['kings-theatre']), undefined, 'another theatre playing the same title to the same day');
+  assert.equal(at('2021-05-17', ['dorfman-theatre']), undefined);
+  assert.equal(at(null), undefined);
+  assert.equal(L.matchLondonShow({ title: 'Hamlet', closing: '2025-05-10', venues: [] }, [shows[1], { ...shows[1], id: 'c' }]), null, 'two matches: unsure');
+  assert.equal(L.sameVenue("Wyndham's Theatre", ['wyndhams-theatre']), true);
+  assert.equal(L.sameVenue('Noël Coward Theatre', ['noel-coward-theatre']), true);
 });
 
 test('missing is filled, close enough is left, different is held and the published value stays', () => {
@@ -71,4 +77,19 @@ test('only pages whose address names one of our shows are read', () => {
   assert.equal(ok('https://officiallondontheatre.com/show/lion-king-12/'), true);
   assert.equal(ok('https://officiallondontheatre.com/show/10-nights-111431759/'), false);
   assert.equal(ok('https://officiallondontheatre.com/venue/x/'), false);
+});
+
+test('two listings that disagree are each ruled on once', () => {
+  let show = { runtime: '2h', runtimeCheck: L.nextCheck(undefined, { value: '2h 30m', done: true }) };
+  show = { runtime: '2h', runtimeCheck: L.nextCheck(show.runtimeCheck, { value: '1h 30m', done: true }) };
+  for (const minutes of [150, 90]) assert.equal(L.applyListingRuntime(show, { minutes, url: 'https://x.com' }, { today }), 'settled', String(minutes));
+  assert.equal(L.applyListingRuntime(show, { minutes: 180, url: 'https://x.com' }, { today }), 'held');
+});
+
+test('a ticket page does not undo a runtime confirmed after opening', () => {
+  const show = { runtime: '1h 50m', openingDate: '2026-02-01', runtimeVerified: { runtime: '1h 50m', source: 'x', at: '2026-03-01T00:00:00Z' } };
+  assert.equal(L.confirmedRuntimeStands(show), true);
+  assert.equal(L.confirmedRuntimeStands({ ...show, openingDate: '2026-04-01' }), false, 'confirmed in previews: may still be cut');
+  assert.equal(L.confirmedRuntimeStands({ ...show, runtime: '2h' }), false);
+  assert.equal(L.confirmedRuntimeStands({ runtime: '2h' }), false);
 });

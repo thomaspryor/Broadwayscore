@@ -65,7 +65,7 @@ async function main() {
       });
     }
     if (only !== 'playbill') {
-      const maps = [...(await xml(OLT_INDEX)).matchAll(/<loc>([^<]*show-sitemap[^<]*)<\/loc>/g)].map((m) => m[1]);
+      const maps = [...(await xml(OLT_INDEX).catch(() => '')).matchAll(/<loc>([^<]*show-sitemap[^<]*)<\/loc>/g)].map((m) => m[1]);
       const since = argv.includes('--all') ? 0 : Date.now() - RECENT_DAYS * 864e5;
       const pages = new Set();
       // --all is the catch-up: only pages that could fill or check a runtime this site has not given us yet.

@@ -34,7 +34,7 @@ permissions:
 
 # BRO-934: per-workflow group: stops overlapping runs of the same job racing on the private-repo push. Not a shared class group (GH pending-queue depth is 1; see rebuild-fast.yml).
 concurrency:
-  # shows-json-writer-exempt: 60-min weekly run at Mon 07:00, inside the enrich-off-broadway-dates 07:15 / update-show-status 08:00 window; joining creates eviction pairs. Writes runtime fields only (BRO-5803)
+  # shows-json-writer-exempt: up to 100-min weekly run at Mon 07:00, overlapping enrich-off-broadway-dates 07:15 and update-show-status 08:00; joining creates eviction pairs. Writes runtime fields only, merged per field at the push (BRO-5803); at worst both settle the same held runtime once
   group: enrich-runtimes
   cancel-in-progress: false
 
@@ -150,7 +150,7 @@ jobs:
 
       - name: Settle held runtimes (model vote on a second source)
         # lint-allow-swallow: update-show-status.yml retries the same holds daily; a failure here must not lose the runtimes filled above
-        if: inputs.mode != 'show' && inputs.dry_run != true
+        if: ${{ !cancelled() && inputs.mode != 'show' && inputs.dry_run != true }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -162,7 +162,8 @@ jobs:
         continue-on-error: true
 
       - name: Run validation
-        if: inputs.dry_run != true
+        # always(): the push below runs even when a step above failed, and must never publish rows nobody validated (BRO-10182).
+        if: always() && inputs.dry_run != true
         # BRO-3194: stays blocking. validate-data.js writes the push-core-data
         # refusal sentinel; the red step is the only signal that the push below
         # was refused, so continue-on-error would silently discard the data.
