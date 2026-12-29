@@ -79,6 +79,8 @@ const SUPABASE_SHOW_ID_TABLES = [
     note: 'UNIQUE(show_id, type, value)', uniqueWith: ['type', 'value'] },
   { table: 'push_alert_log', column: 'show_id', declaredIn: 'supabase/migrations/20261026_push_alert_prefs.sql',
     confirmedBy: ['iOS app send-notifications (dedupe log)'], idSegmentColumns: ['dedupe_key'], note: "dedupe_key embeds the id as a ':' segment ('closing-posted:hamilton-2015')" },
+  { table: 'diary_refiles', column: 'to_show_id', declaredIn: 'supabase/migrations/20261229_diary_refiles.sql',
+    confirmedBy: ['scripts/refile-diary-entries.js (undo compares it with the entry)'] },
 ];
 
 /** TEXT[] columns that hold shows.json ids (array_replace, not a plain UPDATE). */
@@ -105,6 +107,8 @@ const SUPABASE_SHOW_ID_LOOKALIKES = [
     declaredIn: 'supabase/migrations/20260713_import_fetch_log.sql' },
   { table: 'user_show_stubs', column: 'mezz_prod_id', holds: 'Mezzanine Production objectId',
     declaredIn: 'supabase/migrations/20260714e_user_show_stubs.sql' },
+  { table: 'diary_refiles', column: 'from_show_id', holds: 'diary-shows.json id the entry was moved from',
+    declaredIn: 'supabase/migrations/20261229_diary_refiles.sql' },
 ];
 
 /** Tables the repo references without a CREATE TABLE anywhere in it — columns unknown, cannot confirm. */

@@ -31,6 +31,7 @@ function loadDiaryLookup(): Map<string, DiaryShowDetail> {
         category: (r.c as string) || null,
         openingDate: (r.od as string) || null,
         posterUrl: (r.p as string) || null,
+        pageSlug: (r.pg as string) || null,
       });
     }
     cache = loaded;

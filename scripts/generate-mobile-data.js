@@ -181,6 +181,8 @@ const visibleShows = shows.filter(show =>
   (showsWithScores.has(show.id) || show.status !== 'closed' || show.category === 'off-broadway')
 );
 
+const { webOnlyPages } = require('./lib/web-only-pages');
+
 // The website show page's coverage floor inputs, for cr.pq (same loader as src/lib/data-core.ts).
 const coverageFloorInputs = loadCoverageFloorInputs(dataDir);
 
@@ -284,6 +286,9 @@ const output = {
   _v: SCHEMA_VERSION,
   _ts: new Date().toISOString(),
   shows: mobileShows,
+  // Pages the website has and this feed leaves out (tours, old unscored runs). A diary entry can sit
+  // on one, and without this the app calls it "outside our coverage" (BRO-10189).
+  webPages: webOnlyPages(shows, visibleShows),
 };
 
 const outputPath = path.join(outputDir, 'mobile-shows.json');

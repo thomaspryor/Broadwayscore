@@ -313,7 +313,7 @@ test('dry-run plan lists every key, ref and path and writes nothing', () => {
     for (const t of SUPABASE_SHOW_ID_TABLES) {
       assert.ok(plan.sql.statements.some((st) => st.startsWith(`UPDATE ${t.table} SET ${t.column} = '${NEW}'`) && st.endsWith(` WHERE ${t.column} = '${OLD}';`)));
     }
-    assert.equal(plan.sql.statements.length, 8);
+    assert.equal(plan.sql.statements.length, 9);
     assert.ok(!plan.sql.text.includes('UPDATE unmatched_imports'));
     assert.ok(plan.sql.text.includes('resolved_show_id = diary-shows.json id'));
     const text = formatPlan(plan);
@@ -509,6 +509,7 @@ test('buildSqlMigration emits one UPDATE per confirmed show_id table and documen
     "DELETE FROM show_events o WHERE o.show_id = 'it''s-2026' AND EXISTS (SELECT 1 FROM show_events x WHERE x.show_id = 'its-2027' AND x.type IS NOT DISTINCT FROM o.type AND x.value IS NOT DISTINCT FROM o.value);",
     "UPDATE show_events SET show_id = 'its-2027' WHERE show_id = 'it''s-2026';",
     "UPDATE push_alert_log SET show_id = 'its-2027', dedupe_key = regexp_replace(dedupe_key, '(^|:)' || 'it''s-2026' || '(:|$)', '\\1' || 'its-2027' || '\\2') WHERE show_id = 'it''s-2026';",
+    "UPDATE diary_refiles SET to_show_id = 'its-2027' WHERE to_show_id = 'it''s-2026';",
     "UPDATE profiles SET favorite_show_ids = array_replace(favorite_show_ids, 'it''s-2026', 'its-2027') WHERE 'it''s-2026' = ANY(favorite_show_ids);",
   ]);
   assert.ok(sql.text.startsWith('-- Supabase migration'));

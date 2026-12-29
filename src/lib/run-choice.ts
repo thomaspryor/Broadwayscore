@@ -58,6 +58,19 @@ const yearOf = (d?: string | null): number | null => {
 /** No closing date normally means still running. On a diary-catalog or finished run it means nobody recorded it. */
 const endUnknown = (c: RunCandidate) => !time(c.closingDate) && (!!c.diaryOnly || !!c.closed);
 
+/** A run nobody recorded the end of is taken to be over a year after it opened. */
+const LONGEST_UNRECORDED_DAYS = 365;
+
+/**
+ * BRO-10189: was this run surely over by `date`? The diary catalog has no closing dates, so a
+ * London run from February 2024 claimed a San Francisco visit in September 2025.
+ */
+export function endedLongBefore(c: RunCandidate, date: string): boolean {
+  const od = time(c.openingDate);
+  const at = time(date);
+  return endUnknown(c) && od !== null && at !== null && at > od + LONGEST_UNRECORDED_DAYS * DAY;
+}
+
 export function inMarket(c: RunCandidate, market: ImportMarket): boolean {
   const cat = c.category || 'broadway';
   if (market === 'west-end') return cat === 'west-end' || cat === 'off-west-end';
@@ -181,7 +194,7 @@ export function latestPossibleDates(rows: { date: string | null }[]): (string | 
 
 /** "The Bridge Theatre" and "Bridge Theatre" are one building. */
 export const venueKey = (v: string): string =>
-  v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\btheat(re|er)\b/g, ' ').replace(/^\s*the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\btheat(re|er)s?\b/g, ' ').replace(/^\s*the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 /**
  * Is this same-title diary row the run the scored catalog already has? Same

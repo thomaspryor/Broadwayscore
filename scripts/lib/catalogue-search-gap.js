@@ -23,7 +23,7 @@ const SITE = 'https://broadwayscorecard.com';
  */
 function titleVenueKey(show) {
   const n = v => foldDiacritics(String(v || '')).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
-  const venue = n(String(show.venue || '').replace(/\btheat(re|er)\b/gi, ' ').replace(/^\s*the\s+/i, ''));
+  const venue = n(String(show.venue || '').replace(/\btheat(re|er)s?\b/gi, ' ').replace(/^\s*the\s+/i, ''));
   return n(show.title) + '|' + (venue || n(show.venue));
 }
 

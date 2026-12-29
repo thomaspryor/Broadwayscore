@@ -5,7 +5,7 @@
  * decided by run-choice.ts, the same file in both.
  */
 import { localToday } from '@/lib/date-utils';
-import { chooseRun, inMarket, openedBy, type RunCandidate, type RunHints } from '@/lib/run-choice';
+import { chooseRun, endedLongBefore, inMarket, openedBy, type RunCandidate, type RunHints } from '@/lib/run-choice';
 import type { RawImportEntry } from '@/lib/show-import';
 
 export interface CatalogShow {
@@ -46,15 +46,17 @@ export const hintsOf = (raw: Pick<RawImportEntry, 'date' | 'notAfter' | 'market'
 /** Downgrade a match whose production can't have been running when the user saw
  *  it: it falls below the 0.7 bar instead of silently writing the wrong show
  *  (History Boys logged in 2025 must not attach to the 2006 run, 2026-07-14).
- *  90-day grace covers previews and lingering post-closing dates; a show with no
- *  closing date is never demoted (open or unknown runs). */
-const dateSanity = (candidate: CatalogShow, dateSeen?: string | null): number => {
+ *  90-day grace covers previews and lingering post-closing dates; an open run is
+ *  never demoted. One with no recorded end is, a year on, unless it is `sure`: the
+ *  row names its theatre, or no other run has the title (Sleep No More ran for 13 years). */
+const dateSanity = (candidate: CatalogShow, dateSeen: string | null | undefined, sure: boolean): number => {
   if (!dateSeen) return 1;
   const seen = Date.parse(dateSeen);
   if (Number.isNaN(seen)) return 1;
   const GRACE = 90 * 24 * 3600 * 1000;
   if (candidate.od && seen < Date.parse(candidate.od) - GRACE) return 0.4;
   if (candidate.cd && seen > Date.parse(candidate.cd) + GRACE) return 0.4;
+  if (!sure && endedLongBefore(toRun(candidate), dateSeen)) return 0.4;
   return 1;
 };
 
@@ -75,7 +77,7 @@ export const normTitle = (t: string): string =>
     .trim();
 
 // Leading 'the' stripped: 'The Metropolitan Opera' must match 'Metropolitan Opera House'.
-const venueNorm = (v: string) => v.toLowerCase().replace(/theatre|theater/gi, '').replace(/^the\s+/, '').trim();
+const venueNorm = (v: string) => v.toLowerCase().replace(/theat(re|er)s?/gi, '').replace(/^the\s+/, '').trim();
 
 /** Short normalized names must match exactly: 'The Duke' must not claim "Duke of York's". */
 const sameVenue = (candidate: string | undefined, wanted: string): boolean => {
@@ -89,10 +91,10 @@ export function matchCatalogShow<T extends CatalogShow>(
 ): CatalogMatch<T> {
   if (!fuzzy) return { match: null, score: 0, dateSuspect: false };
   const nameNorm = normTitle(name);
-  const withSanity = (match: T, raw: number): CatalogMatch<T> => {
+  const withSanity = (match: T, raw: number, sure = false): CatalogMatch<T> => {
     // No date, but its place in the history says it was seen before this run began: not a match.
     if (!hints.dateSeen && hints.notAfter && !openedBy(toRun(match), hints.notAfter)) return { match, score: raw * 0.4, dateSuspect: false };
-    const sane = dateSanity(match, hints.dateSeen);
+    const sane = dateSanity(match, hints.dateSeen, sure);
     return { match, score: raw * sane, dateSuspect: sane < 1 && raw > 0.7 };
   };
   // Same title, several productions (revivals, transfers): run-choice.ts decides
@@ -119,12 +121,12 @@ export function matchCatalogShow<T extends CatalogShow>(
     }
   }
   if (exactAll.length > 0) {
-    if (!venue) return withSanity(pickRun(exactAll), tierScore);
+    if (!venue) return withSanity(pickRun(exactAll), tierScore, exactAll.length === 1);
     const wanted = venueNorm(venue);
     const venueMatches = exactAll.filter(s => sameVenue(s.venue, wanted));
     // No venue agreement: the date is the next-best way to tell same-title runs apart.
     return venueMatches.length > 0
-      ? withSanity(pickRun(venueMatches), tierScore)
+      ? withSanity(pickRun(venueMatches), tierScore, true)
       : withSanity(pickRun(exactAll), tierScore * 0.95);
   }
 
@@ -141,7 +143,7 @@ export function matchCatalogShow<T extends CatalogShow>(
     const wanted = venueNorm(venue);
     const atVenue = (s: T) => wanted !== '' && sameVenue(s.venue, wanted);
     const hit = results.find(r => atVenue(r.item));
-    if (hit) return withSanity(pickRun(runsOf(hit.item.title).filter(atVenue)), 1 - (hit.score || 0));
+    if (hit) return withSanity(pickRun(runsOf(hit.item.title).filter(atVenue)), 1 - (hit.score || 0), true);
   }
 
   const best = results[0];

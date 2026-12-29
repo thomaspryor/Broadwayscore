@@ -45,3 +45,17 @@ test('the import screen uses this matcher for both kinds of row', () => {
   const src = readFileSync(new URL('../../src/app/my-shows/ImportShows.tsx', import.meta.url), 'utf8');
   assert.equal(src.match(/matchCatalogShow\(showsRef\.current, fuseRef\.current, raw\.title, raw\.venue \|\| undefined, hintsOf\(raw\)\)/g)?.length, 2);
 });
+
+test('an old run with no recorded end does not claim a later visit elsewhere (BRO-10189)', () => {
+  // A reader saw the 2025 San Francisco staging; two 2024 London rows had no closing date.
+  const rows = [
+    s('kims-park-2024', "Kim's Convenience", '2024-01-12', undefined, { dy: true, venue: 'Park Theatre' }),
+    s('kims-riverside-2024', "Kim's Convenience", '2024-09-05', undefined, { dy: true, venue: 'Riverside Studios' }),
+    s('sleep-no-more', 'Sleep No More', '2011-04-13', undefined, { dy: true, venue: 'McKittrick Hotel' }),
+  ];
+  const at = (name, venue, dateSeen) => matchCatalogShow(rows, { search: () => [] }, name, venue, { dateSeen });
+  assert.ok(at("Kim's Convenience", undefined, '2025-09-27').score < 0.7);
+  assert.ok(at("Kim's Convenience", 'Toni Rembe Theater', '2025-09-27').score < 0.7);
+  assert.equal(at("Kim's Convenience", 'Riverside Studios', '2025-09-27').score, 1);
+  assert.equal(at('Sleep No More', undefined, '2019-03-02').score, 1, 'the only run of its title may have been a long one');
+});
