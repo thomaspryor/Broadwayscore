@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10193",
   "planId": "f09074be-28b5-417f-87cc-9d01ae094f99",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T01:29:31.155Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: cinderella-west-end-2026.openingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T01:41:31.513Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for cinderella-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
