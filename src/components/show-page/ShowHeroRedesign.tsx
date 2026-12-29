@@ -35,7 +35,7 @@ import { CallTheScoreHeroLink, PreOpeningReviewStatus } from './CallTheScore';
 import { foldVenueName } from '@/lib/venue-fold';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { openLotteryPrice } from '@/lib/rush-sellers';
+import { anyRush, openLotteryPrice } from '@/lib/rush-sellers';
 import Link from 'next/link';
 import LateLink from '@/components/LateLink';
 import { trackUgc } from '@/lib/ugc-analytics';
@@ -649,8 +649,8 @@ function Inner({
     const symbol = getCurrencySymbol(show.category, show.venue);
     const label = openLotteryPrice(lotteryRush)
       ? `${symbol}${openLotteryPrice(lotteryRush)} Lottery`
-      : lotteryRush.rush
-        ? lotteryRush.rush.price ? `${symbol}${lotteryRush.rush.price} Rush` : 'Rush'
+      : anyRush(lotteryRush)
+        ? anyRush(lotteryRush)!.price ? `${symbol}${anyRush(lotteryRush)!.price} Rush` : 'Rush'
         : 'Discount';
     return (
       <a

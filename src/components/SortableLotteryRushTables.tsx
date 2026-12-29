@@ -7,7 +7,7 @@ import { ScoreBadge } from '@/components/show-cards';
 import { ensureHttps } from '@/lib/url-utils';
 import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 import { formatTicketPrice } from '@/lib/formatting';
-import { lotteryOwner, lotteryPrice, rushHeading, rushSellers } from '@/lib/rush-sellers';
+import { anyRush, lotteryOwner, lotteryPrice, rushHeading, rushSellers } from '@/lib/rush-sellers';
 
 type SortDirection = 'asc' | 'desc';
 type TicketMarket = 'broadway' | 'west-end';
@@ -305,7 +305,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                   </td>
                   <td className="py-3 px-4 text-center hidden lg:table-cell">
                     <div className="flex flex-wrap gap-1 justify-center">
-                      {item.lotteryData.rush && (
+                      {anyRush(item.lotteryData) && (
                         <span className="text-xs px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
                           Rush
                         </span>
@@ -315,7 +315,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                           SRO
                         </span>
                       )}
-                      {!item.lotteryData.rush && !item.lotteryData.standingRoom && (
+                      {!anyRush(item.lotteryData) && !item.lotteryData.standingRoom && (
                         <span className="text-fg-muted">–</span>
                       )}
                     </div>
@@ -494,7 +494,7 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
                 Price
                 <SortIcon direction={sortDirection} active={sortColumn === 'price'} />
               </th>
-              <th className="text-left py-3 px-4 text-gray-400 font-medium hidden sm:table-cell">Official Site</th>
+              <th className="text-left py-3 px-4 text-gray-400 font-medium hidden sm:table-cell">Buy from</th>
               <th className={`text-center hidden md:table-cell ${headerClass}`} onClick={() => handleSort('score')}>
                 Score
                 <SortIcon direction={sortDirection} active={sortColumn === 'score'} />
