@@ -210,5 +210,63 @@
       }
     ],
     "queuedAt": "2026-12-29T09:49:51.344Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)",
+    "title": "Live-data test failing: classify-market-routing parity vs committed baseline (95 samples) (tests/unit/classify-market-routing-parity.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"classify-market-routing parity vs committed baseline (95 samples)\" in tests/unit/classify-market-routing-parity.test.mjs is red against the live corpus.\n\nParity regression: 1 diff(s) vs data/audit/classify-parity-baseline.json.\nFirst 1:\n- [decision-mismatch] beetlejuice-2022\nurl: https://www.abqjournal.com/lifestyle/national-tour-of-broadways-beetlejuice-takes-popejoy-audience-on-a-roller-coaster-of-emotions/article_dcaaf37c-0d00-11ef-8904-033a710ec94e.html\nbaseline: {\"action\":\"accept\"}\ncurrent:  {\"action\":\"accept\",\"flag\":\"wrongProduction\",\"reason\":\"ambiguous-production\",\"signalsByCandidate\":[{\"id\":\"beetlejuice-regional-2018\",\"signals\":[\"venue-substring\"]},{\"id\":\"beetlejuice-2022\",\"signals\":[]},{\"id\":\"beetlejuice-2025\",\"signals\":[]},{\"id\":\"beetlejuice-2019\",\"signals\":[]}]}\n\nIf this change is intentional:\n1. Add an entry to ALLOWED_DIFFS in this test with a justification comment, OR\n2. Regenerate the baseline (re-run the one-shot generator from plan task S3-T2) and commit it together with the policy change.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)",
+    "fields": [],
+    "queuedAt": "2026-12-29T07:56:14.125Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End",
+    "title": "Live-data test failing: London opera show pages read as Opera in the nav, not West End (tests/unit/west-end-opera-section.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"London opera show pages read as Opera in the nav, not West End\" in tests/unit/west-end-opera-section.test.mjs is red against the live corpus.\n\ngianni-schicchi-off-west-end-2027 missing from OPERA_SHOW_ID_PREFIXES",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End",
+    "fields": [],
+    "queuedAt": "2026-12-29T07:56:14.159Z"
+  },
+  {
+    "conditionKey": "corpus-drift:self-contradictory-clears",
+    "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
+    "description": "check-corpus-drift.js audit \"self-contradictory-clears\" (node scripts/audit-self-contradictory-clears.js --gate --baseline) has been drifting. Latest output:\n\nSelf-contradictory clear sweep: 102923 review file(s) scanned, 28 contradiction(s).\n    28 | wrongShow + contentVerificationPromoted (#1022)\n         allelujah-off-west-end-2018/telegraph--robbie-collin.json\n         anansi-the-spider-off-west-end-2026/london-box-office--shehrazade-zafar-arif.json\n         angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json\n         art-west-end-2016/artshub--gina-fairley.json\n         beauty-and-the-beast-tour-2025/the-tennessee-tribune--tn-tribune.json\n         … and 23 more\n\nBaseline 11 (±15) — now 28 (+17).\n\nFAIL: 28 self-contradictory clear(s) is 17 over the committed baseline of 11 (tolerance ±15).\nThis is a REGRESSION: something started writing an exclusion flag alongside its own\nclear breadcrumb. Find the writer — do NOT re-record the baseline to make this pass,\nand do NOT bulk-run --fix (it excludes scored reviews; see the comment in this file).",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T09:51:24.266Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-29.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T09:51:24.557Z"
   }
 ]
