@@ -49,3 +49,9 @@ test('in CI, retries of one run overwrite one tombstone file; another run gets i
   const c = writeTombstones(dir, rows, undefined, { GITHUB_RUN_ID: '124', GITHUB_RUN_ATTEMPT: '1' });
   assert.notEqual(a, c);
 });
+
+test('a held hand row dropped by the merge leaves a tombstone (BRO-9183)', () => {
+  const [row] = buildTombstoneRows('reviews.json', { heldHandRowsDroppedKeys: [{ showId: 's', outlet: 'O', criticName: 'C', url: 'u' }] });
+  assert.equal(row.reason, 'held-hand-row');
+  assert.equal(row.outlet, 'O');
+});

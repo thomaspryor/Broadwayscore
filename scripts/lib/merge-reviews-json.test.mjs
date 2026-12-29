@@ -793,3 +793,108 @@ test('mergeReviewsJson with base: orphan rows naming a deleted outlet are droppe
   const r3 = mergeReviewsJson(ours, { _meta: remote._meta, reviews: [manualRemote] }, { reviews: [manualRemote] });
   assert.equal(r3.merged.reviews[0].manualEntry, true);
 });
+
+// BRO-9183: run 52526601612 held a hand-entered reprint and the concurrent push restored it.
+const heldFixture = () => {
+  const reprint = review({ outlet: 'Piedmont Exedra', outletId: 'piedmontexedra', criticName: 'Jean Schiffman', assignedScore: 78, manualEntry: true });
+  const original = review({ outlet: 'Local News Matters', outletId: 'localnewsmatters', criticName: 'Jean Schiffman', assignedScore: 85, url: 'https://example.com/original' });
+  const copy = (o) => JSON.parse(JSON.stringify(o));
+  const live = (at, rows = [original, reprint]) => copy({ _meta: { lastUpdated: at }, reviews: rows });
+  const holding = (at) => copy({ _meta: { lastUpdated: at, heldManualEntries: [reprint] }, reviews: [original] });
+  return { reprint, original, live, holding, copy };
+};
+const outletsOf = (m) => m.reviews.map((r) => r.outletId).sort();
+
+test('mergeReviewsJson: a hand row held by one side does not return from the other side, whichever side and clock (BRO-9183)', () => {
+  const { live, holding } = heldFixture();
+  const base = live('2026-12-29T13:04:00Z');
+  for (const [holdAt, liveAt] of [['2026-12-29T13:22:00Z', '2026-12-29T13:20:00Z'], ['2026-12-29T13:20:00Z', '2026-12-29T13:22:00Z']]) {
+    for (const [ours, remote] of [[holding(holdAt), live(liveAt)], [live(liveAt), holding(holdAt)]]) {
+      const { merged, stats } = mergeReviewsJson(ours, remote, base);
+      assert.deepEqual(outletsOf(merged), ['localnewsmatters']);
+      assert.deepEqual(merged._meta.heldManualEntries.map((r) => r.outletId), ['piedmontexedra'], 'the held row is never lost');
+      assert.equal(stats.heldHandRowsDropped, 1);
+      assert.equal(stats.heldHandRowsDroppedKeys[0].outlet, 'Piedmont Exedra');
+    }
+  }
+});
+
+test('mergeReviewsJson: a held hand row that the rebase already blended back into our own file is dropped (BRO-9183, run 52526601612)', () => {
+  const { reprint, live, holding, copy } = heldFixture();
+  const blended = holding('2026-12-29T13:22:00Z');
+  blended.reviews.push(copy(reprint));
+  const { merged, stats } = mergeReviewsJson(blended, live('2026-12-29T13:20:00Z'), live('2026-12-29T13:04:00Z'));
+  assert.deepEqual(outletsOf(merged), ['localnewsmatters']);
+  assert.equal(merged._meta.heldManualEntries.length, 1);
+  assert.equal(stats.heldHandRowsDropped, 1, 'counted once though both sides had it');
+});
+
+test('mergeReviewsJson: a held hand row that a pipeline row replaced does not win the same-key conflict (BRO-9183)', () => {
+  const { reprint, original, live, holding } = heldFixture();
+  const ours = holding('2026-12-29T13:22:00Z');
+  ours.reviews.push({ ...reprint, manualEntry: undefined, assignedScore: 60 });
+  const { merged } = mergeReviewsJson(ours, live('2026-12-29T13:20:00Z'), live('2026-12-29T13:04:00Z'));
+  assert.equal(merged.reviews.find((r) => r.outletId === 'piedmontexedra').assignedScore, 60);
+  assert.ok(merged.reviews.some((r) => r.outletId === original.outletId));
+});
+
+test('mergeReviewsJson: a hand row re-entered or released since base, or with no base, is kept (BRO-9183)', () => {
+  const { reprint, original, live, holding, copy } = heldFixture();
+  const ours = holding('2026-12-29T13:22:00Z');
+  const reentered = live('2026-12-29T13:20:00Z', [original, { ...reprint, manualEntryReason: 'a separate review, checked' }]);
+  const kept = mergeReviewsJson(ours, reentered, live('2026-12-29T13:04:00Z')).merged;
+  assert.deepEqual(outletsOf(kept), ['localnewsmatters', 'piedmontexedra']);
+  assert.equal(kept.reviews.find((r) => r.outletId === 'piedmontexedra').manualEntryReason, 'a separate review, checked');
+  assert.equal(outletsOf(mergeReviewsJson(copy(ours), live('2026-12-29T13:20:00Z'), holding('2026-12-29T13:04:00Z')).merged).length, 2, 'released since base');
+  assert.equal(outletsOf(mergeReviewsJson(copy(ours), live('2026-12-29T13:20:00Z')).merged).length, 2, 'no base: legacy union');
+});
+
+test('mergeReviewsJson: held lists of both sides are carried on (BRO-9183)', () => {
+  const { original, live, holding } = heldFixture();
+  const other = review({ outletId: 'other', outlet: 'Other', criticName: 'B', manualEntry: true });
+  const remote = live('2026-12-29T13:30:00Z', [original]);
+  remote._meta.heldManualEntries = [other];
+  const { merged } = mergeReviewsJson(holding('2026-12-29T13:22:00Z'), remote, live('2026-12-29T13:04:00Z', [original]));
+  assert.deepEqual(merged._meta.heldManualEntries.map((r) => r.outletId).sort(), ['other', 'piedmontexedra']);
+});
+
+test('mergeReviewsJson: a hand row re-entered BEFORE checkout stays live beside its old held copy (BRO-9183 review)', () => {
+  const { reprint, original, holding, copy } = heldFixture();
+  const reentered = { ...reprint, assignedScore: 88, manualEntryReason: 'a separate review, checked' };
+  const base = holding('2026-12-29T13:04:00Z');
+  base.reviews.push(copy(reentered));
+  const cleared = { _meta: { lastUpdated: '2026-12-29T13:22:00Z' }, reviews: [original, reentered] };
+  for (const [ours, remote] of [[copy(cleared), copy(base)], [copy(base), copy(cleared)], [copy(base), copy(base)]]) {
+    const { merged, stats } = mergeReviewsJson(ours, remote, base);
+    assert.equal(merged.reviews.find((r) => r.outletId === 'piedmontexedra').assignedScore, 88);
+    assert.equal(stats.heldHandRowsDropped, 0);
+  }
+  assert.equal(mergeReviewsJson(copy(cleared), copy(base), base).merged._meta.heldManualEntries, undefined, 'a held entry one side removed stays removed');
+});
+
+test('mergeReviewsJson: holding one of two rows with the same key leaves the other live (BRO-9183 review)', () => {
+  const { reprint, live, copy } = heldFixture();
+  const second = { ...reprint, url: 'https://example.com/second', publishDate: '2026-08-09' };
+  const base = live('2026-12-29T13:04:00Z', [reprint, second]);
+  const ours = live('2026-12-29T13:22:00Z', [reprint]);
+  ours._meta.heldManualEntries = [copy(second)];
+  const { merged } = mergeReviewsJson(ours, live('2026-12-29T13:20:00Z', [reprint]), base);
+  assert.deepEqual(merged.reviews.map((r) => r.url), [reprint.url]);
+  assert.deepEqual(merged._meta.heldManualEntries.map((r) => r.url), [second.url]);
+});
+
+test('mergeReviewsJson: a correction made and held since base beats the stale copy, live or held, on any clock (BRO-9183 review)', () => {
+  const { reprint, original, live, holding } = heldFixture();
+  const base = live('2026-12-29T13:04:00Z');
+  const corrected = (at) => { const h = holding(at); h._meta.heldManualEntries[0].assignedScore = 55; return h; };
+  for (const [t1, t2] of [['2026-12-29T13:22:00Z', '2026-12-29T13:20:00Z'], ['2026-12-29T13:20:00Z', '2026-12-29T13:22:00Z']]) {
+    for (const stale of [live(t2), holding(t2)]) {
+      for (const [ours, remote] of [[corrected(t1), stale], [stale, corrected(t1)]]) {
+        const { merged } = mergeReviewsJson(ours, remote, base);
+        assert.deepEqual(outletsOf(merged), [original.outletId]);
+        assert.deepEqual(merged._meta.heldManualEntries.map((r) => r.assignedScore), [55]);
+      }
+    }
+  }
+  assert.equal(reprint.assignedScore, 78);
+});

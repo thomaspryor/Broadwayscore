@@ -127,7 +127,7 @@
 //     union's length.
 
 const { canonicalizeUrlForDedup } = require('./review-guards');
-const { criticKey, tierRank, isUnknownByline, isMergeFossilAnchor } = require('./manual-entry-merge');
+const { criticKey, tierRank, isUnknownByline, isMergeFossilAnchor, manualEntryKey } = require('./manual-entry-merge');
 const { foldDiacritics } = require('./title-match');
 
 /** Outlet identity for matching: a slug, so the display name and the slug a
@@ -191,11 +191,71 @@ function resolveConflict(ours, remote, oursSnapshotNewer = null) {
   return 'ours';
 }
 
+/** Hand rows a snapshot's rebuild took off the site, kept in its _meta (manual-entry-merge.js). */
+function heldRowsOf(snapshot) {
+  const held = snapshot && snapshot._meta && snapshot._meta.heldManualEntries;
+  return Array.isArray(held) ? held.filter(r => r && r.showId) : [];
+}
+
+/**
+ * BRO-9183: every rule below lets a manualEntry row win, so a hand row that one side's rebuild HELD (a reprint of the
+ * critic's own review) came back on each contended push: from the other side's older copy, or already blended into ours,
+ * because the push action rebases first and git's line merge re-inserts a row the other writer moved (run 52526601612:
+ * the rebuild wrote 67,448 rows, the file reaching this merge had the reprint both live and held).
+ * Plans both halves from exact row versions, since one key can have an old held copy next to a re-entered live row:
+ *   - isHeldAgain(row): a live hand row to take out again. Only a hold made since base counts (an older one may sit beside
+ *     a row re-entered with --reason), and only on rows unchanged since base. A hold names the exact row it took off,
+ *     or, when that row was edited since base first, every base version of its key.
+ *   - held: the three-way merged held list. An entry base had and one side removed stays removed. Where the sides hold
+ *     different versions of one key, the one edited since base wins, then the newer snapshot's.
+ * No base: no row is taken out and the lists are unioned.
+ */
+function planHeldRows(ours, remote, base, oursNewer) {
+  const version = r => JSON.stringify(r);
+  const baseLive = new Set((base && Array.isArray(base.reviews) ? base.reviews : []).filter(r => r && r.manualEntry === true).map(version));
+  const baseHeld = new Set(heldRowsOf(base).map(version));
+  const inBase = v => baseLive.has(v) || baseHeld.has(v);
+  const side = snapshot => new Map(heldRowsOf(snapshot).map(r => [version(r), r]));
+  const a = side(ours);
+  const b = side(remote);
+
+  const heldVersions = new Set();
+  const heldKeys = new Set();
+  if (baseLive.size) {
+    for (const [v, r] of [...a, ...b]) {
+      if (baseHeld.has(v)) continue;
+      if (baseLive.has(v)) heldVersions.add(v);
+      else heldKeys.add(manualEntryKey(r));
+    }
+  }
+  const isHeldAgain = r => {
+    if (!r || r.manualEntry !== true || !(heldVersions.size || heldKeys.size)) return false;
+    const v = version(r);
+    return heldVersions.has(v) || (heldKeys.has(manualEntryKey(r)) && baseLive.has(v));
+  };
+
+  const pick = (mine, theirs, mineNewer) => [...mine].filter(([v, r]) => {
+    if (theirs.has(v)) return true;
+    if (baseHeld.has(v)) return false; // the other side removed it
+    return ![...theirs].some(([w, t]) => !mine.has(w) && !baseHeld.has(w) && manualEntryKey(t) === manualEntryKey(r)
+      && (inBase(v) === inBase(w) ? !mineNewer : inBase(v)));
+  });
+  const held = new Map([...pick(a, b, oursNewer !== false), ...pick(b, a, oursNewer === false)]);
+  return { isHeldAgain, held, version };
+}
+
 function mergeReviewsJson(ours, remote, base) {
   ours = ours && typeof ours === 'object' ? ours : { reviews: [] };
   remote = remote && typeof remote === 'object' ? remote : { reviews: [] };
-  const oursReviews = Array.isArray(ours.reviews) ? ours.reviews : [];
-  const remoteReviews = Array.isArray(remote.reviews) ? remote.reviews : [];
+  const heldPlan = planHeldRows(ours, remote, base, snapshotIsNewer(ours, remote));
+  const heldRowsDropped = new Map();
+  const withoutHeldRows = snapshot => (Array.isArray(snapshot.reviews) ? snapshot.reviews : []).filter(r => {
+    if (!heldPlan.isHeldAgain(r)) return true;
+    heldRowsDropped.set(heldPlan.version(r), r);
+    return false;
+  });
+  const oursReviews = withoutHeldRows(ours);
+  const remoteReviews = withoutHeldRows(remote);
 
   // First occurrence per PRIMARY key wins on EACH side independently before
   // cross-side matching runs — without this, two same-key duplicates on ONE
@@ -567,9 +627,16 @@ function mergeReviewsJson(ours, remote, base) {
     merged._meta.stats = { ...merged._meta.stats, totalReviews: mergedReviews.length };
   }
 
+  // The held list travels on whichever side's _meta won: it is the only copy of a held row. A version that is live is not held.
+  for (const r of mergedReviews) if (r && r.manualEntry === true) heldPlan.held.delete(heldPlan.version(r));
+  if (heldPlan.held.size) merged._meta.heldManualEntries = [...heldPlan.held.values()];
+  else delete merged._meta.heldManualEntries;
+
   return {
     merged,
     stats: {
+      heldHandRowsDropped: heldRowsDropped.size,
+      heldHandRowsDroppedKeys: [...heldRowsDropped.values()].map(r => ({ showId: r.showId, outlet: r.outlet, criticName: r.criticName || null, url: r.url || null })),
       added,
       conflicts,
       conflictsResolvedToRemote,
