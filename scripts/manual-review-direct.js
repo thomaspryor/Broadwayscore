@@ -15,6 +15,7 @@
  *     --reason="pipeline scored the roundup, critic's own page says 3/5"
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');

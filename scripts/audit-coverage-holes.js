@@ -31,6 +31,7 @@
  * file up on its next run, else the reason it never will (terminal_text_gate_block, no_scorable_text...): those need
  * new text, not a score.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) {

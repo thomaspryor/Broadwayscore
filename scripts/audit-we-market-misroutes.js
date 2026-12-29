@@ -31,6 +31,7 @@
  * Tour moves (BRO-4211) live in scripts/sweep-tour-reviews.js.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { classifyMarketRouting, buildSiblingIndex } = require('./lib/market-routing');

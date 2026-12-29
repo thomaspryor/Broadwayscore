@@ -22,6 +22,7 @@
  * Exit: 0 unexplained <= N (default 0) / 1 above / 3 bad --max-unexplained, corpus missing or unreadable.
  * Runs daily (non-blocking) in check-corpus-drift.js.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');

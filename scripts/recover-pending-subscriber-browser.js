@@ -12,6 +12,7 @@
  *   node scripts/recover-pending-subscriber-browser.js --outlets=ft --shows=tosca-off-broadway-2026
  *   node scripts/recover-pending-subscriber-browser.js --dry-run
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 
 const { ADAPTERS, openSession } = require('./lib/browser-outlet-adapters');

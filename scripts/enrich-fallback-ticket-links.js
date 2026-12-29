@@ -25,6 +25,7 @@
  * renders as "Visit Official Site" (BRO-166). Free direct reads only.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const https = require('https');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 

@@ -18,6 +18,7 @@
  *
  * Default mode is dry-run — prints the list and exits without writing.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const path = require('path');

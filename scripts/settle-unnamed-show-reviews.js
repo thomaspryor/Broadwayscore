@@ -12,6 +12,7 @@
  * margin). Dry run by default (votes are still cast; nothing is written). Prints file names, actions and vote counts
  * only, never review text (public CI logs). Exit 1 only when a write was refused or reverted.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install'); // LLM spend meter before any client is built (BRO-5043)
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (require.main === module && hasHelpFlag(process.argv.slice(2))) {

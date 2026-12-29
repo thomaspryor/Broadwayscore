@@ -28,6 +28,7 @@
  *                   a rescore from its own text.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const { assertReviewTextCorpus, exitIfCorpusNotScanned } = require('./lib/corpus-scan-guard');

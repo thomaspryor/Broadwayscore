@@ -18,6 +18,7 @@
  * No external dependencies needed — WordPress API is public.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { stripTags } = require('./lib/article-extractor');
 const path = require('path');

@@ -30,6 +30,7 @@
  *   node scripts/clean-orphan-pending.js --show=beaches-2026 --execute
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { decide } = require('./lib/orphan-pending-decision');

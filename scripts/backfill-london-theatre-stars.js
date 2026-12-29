@@ -17,6 +17,7 @@
  * second run (or a --limit chunk) picks up where the last stopped. Files with a human score,
  * and files whose page has no rating, are left alone.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');

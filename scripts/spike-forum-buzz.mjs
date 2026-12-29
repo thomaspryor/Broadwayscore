@@ -4,6 +4,8 @@
 // Read-only, prints a verdict per (forum, show). No data is written.
 // Usage: node scripts/spike-forum-buzz.mjs [--shows=downstate,much ado about nothing]
 import { createRequire } from 'node:module';
+import { refuseBareShowFlag } from './lib/refuse-bare-show-flag.js';
+refuseBareShowFlag(import.meta.url);
 const require = createRequire(import.meta.url);
 const { fetchPage } = require('./lib/scraper.js');
 

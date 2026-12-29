@@ -16,6 +16,7 @@
  * make-html-handoff-plan.js. A file whose A row leaves the full sweep recovered; its ledger entry is pruned and its
  * card resolved. Ledger keys are show/file (a multi-show URL has one file per show).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');

@@ -6,6 +6,7 @@
  *   --rotate     with --queue, move the start point each UTC day so a daily run walks the whole queue
  * Needs the Codex CLI and login (bash scripts/codex/ensure-cli.sh). New facts go to the pending file only.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

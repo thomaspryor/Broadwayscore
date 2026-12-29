@@ -15,6 +15,7 @@
  *   node scripts/fetch-square-images.js --dry-run        # Report only
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const https = require('https');

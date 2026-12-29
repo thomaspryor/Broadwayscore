@@ -39,6 +39,7 @@
  *          [--fixture=<json>] [--audit-dir=<dir>] [--shows=<path>]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const USAGE = `check-broadway-source-coverage.js — diff Playbill's announced
 Broadway schedule against shows.json and name what's missing.
 

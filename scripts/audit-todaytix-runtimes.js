@@ -19,6 +19,7 @@
  * source drifted, not the data. Override with --force for known backfills.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { fetchPage, cleanup } = require('./lib/scraper');

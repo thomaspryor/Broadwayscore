@@ -63,6 +63,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 // url-discovery reads SCRAPINGDOG_API_KEY when it loads, so a local run needs .env first: without this

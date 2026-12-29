@@ -21,6 +21,7 @@
  * until tour-automation-mode.js LIVE_FROM, then write.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const https = require('https');

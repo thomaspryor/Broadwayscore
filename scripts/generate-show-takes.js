@@ -21,6 +21,7 @@
  * Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--budget-min=16] [--force] [--observe-identical | --reuse-identical] [--dry-run]
  */
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install'); // LLM spend meter: keep it first (BRO-5043)
 const fs = require('fs');
 const path = require('path');

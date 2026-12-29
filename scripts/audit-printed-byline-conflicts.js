@@ -33,6 +33,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');

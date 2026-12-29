@@ -19,6 +19,7 @@
  *        [--shows=a,b,c] [--dry-run] [--batch=200] [--commit]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');

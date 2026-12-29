@@ -42,6 +42,7 @@
  *       skipped in CI and under --pre-merge.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { describeTextState } = require('./lib/quarantine-body');
 const fs = require('fs');
 const path = require('path');

@@ -30,6 +30,7 @@
  *   Developer tier: Higher limits available
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { stripTags } = require('./lib/article-extractor');
 const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');

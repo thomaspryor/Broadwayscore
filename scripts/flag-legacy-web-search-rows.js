@@ -18,6 +18,7 @@
  *   node scripts/flag-legacy-web-search-rows.js --probe --apply   # write + checkpoint push
  *   --show=SLUG   one show only;  --json  print the per-file list
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');

@@ -7,6 +7,7 @@
  * Usage: node scripts/replay-multishow-subject.js [--show=a,b] [--shard=i/n] [--limit=N]
  */
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { detectMultiShowContent } = require('./lib/content-quality');

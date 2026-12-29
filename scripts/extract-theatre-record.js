@@ -14,6 +14,7 @@
  *   node scripts/extract-theatre-record.js --browse-london     # Browse /listings/current-london (Off-WE)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { redactEmails } = require('./lib/pii-scan.js');
 const path = require('path');

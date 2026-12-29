@@ -33,6 +33,7 @@
  *   (only with --strict/--gate and not --fix), 2 = could not run.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');

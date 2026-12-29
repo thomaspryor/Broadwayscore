@@ -15,6 +15,7 @@
  *   node scripts/count-scoring-queue.js --dir=path/to/review-texts
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');

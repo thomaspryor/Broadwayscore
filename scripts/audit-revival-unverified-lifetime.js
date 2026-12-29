@@ -2,6 +2,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { runLifetimeSweep } = require('./lib/opening-night-checks/lifetime-sweep-runner.js');
 const revivalUnverified = require('./lib/opening-night-checks/revival-unverified.check.js');
 

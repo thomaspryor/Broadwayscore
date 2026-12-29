@@ -22,6 +22,7 @@
  *   node scripts/sweep-rss-pending-junk.js --show=ID  # limit to one show
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { rssStubIdentityOk } = require('./lib/rss-discovery');

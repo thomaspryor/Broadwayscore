@@ -3,6 +3,7 @@
 // syndicated pair), ask the lane's presentPrimaryOf about every row against its same-critic siblings. The rebuild kept the
 // row, so the lane must not call it a copy. Also counts pairs, i.e. (show, critic) groups holding 2+ outlets from one
 // publishing group. Dry run: reads only, publishes and removes nothing. Advisory: exit 1 on a mismatch only with --strict.
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs'), path = require('path');
 const { presentPrimaryOf } = require('./lib/opening-night-lane/lane-copy-guard');
 const root = path.join(__dirname, '..');

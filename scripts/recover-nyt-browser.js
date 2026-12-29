@@ -26,6 +26,7 @@
  *   TIME_BUDGET_MIN=N  Wall-clock budget; stops cleanly and checkpoints at the edge
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 

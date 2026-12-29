@@ -14,6 +14,7 @@
  *   --status=STATUS    Filter by status: open, closed, previews (default: all)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');

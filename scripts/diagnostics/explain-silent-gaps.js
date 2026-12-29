@@ -13,6 +13,7 @@
  *
  * Read-only. Exit 0 always (a diagnostic), 2 on a bad report path.
  */
+require('../lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { unscoredSkipReason } = require('../lib/scoring-queue-counts');

@@ -11,6 +11,7 @@
  * names, actions and vote counts only, never review text (public CI logs). Exit 0 even when some rows failed: the
  * failure counter on each file is what escalates (audit-coverage-holes.js --alert files a worker card after 3).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install'); // LLM spend meter before any client is built (BRO-5043)
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) {

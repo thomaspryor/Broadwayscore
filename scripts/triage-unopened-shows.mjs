@@ -43,6 +43,8 @@
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
+import { refuseBareShowFlag } from './lib/refuse-bare-show-flag.js';
+refuseBareShowFlag(import.meta.url);
 
 const require = createRequire(import.meta.url);
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');

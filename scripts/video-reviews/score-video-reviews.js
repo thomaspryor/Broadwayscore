@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Score video review transcripts using Claude.
- * Usage: node scripts/video-reviews/score-video-reviews.js [--show show-id]
+ * Usage: node scripts/video-reviews/score-video-reviews.js [--show=show-id]
  * Requires: ANTHROPIC_API_KEY in environment or .env
  */
+require('../lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('../lib/llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
 
 try { require('dotenv').config(); } catch(e) {}

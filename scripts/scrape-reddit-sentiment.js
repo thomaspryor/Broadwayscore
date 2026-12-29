@@ -30,6 +30,7 @@
  *   --shard=N --total-shards=M   Parallel shard mode
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 
 // BRO-5916: tell the workflow this is the known "Reddit is down" state so the

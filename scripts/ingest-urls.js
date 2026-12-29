@@ -15,6 +15,7 @@
  * Optionally, append outlet ID after a space: https://example.com/review outlet-id
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { pushReviewTexts, pushFailureAction, dispatchDownstream } = require('./lib/land-ingested-reviews');

@@ -44,6 +44,7 @@
  * deployedOutletIds from lib/deployed-coverage-diff.js and the census from
  * lib/review-census.js. Pure decisions live in lib/press-night-record.js.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const lib = require('./lib/press-night-record');

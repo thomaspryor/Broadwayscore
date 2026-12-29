@@ -27,6 +27,7 @@
  *   node scripts/backfill-extractor-rescore.js --limit=50             # cap file count
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');

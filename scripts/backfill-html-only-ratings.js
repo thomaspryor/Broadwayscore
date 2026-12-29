@@ -20,6 +20,7 @@
  *
  * Usage: node scripts/backfill-html-only-ratings.js [--apply] [--limit=N] [--per-outlet=N] [--show=ID]
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage:\n  node scripts/backfill-html-only-ratings.js [--apply] [--limit=N] [--per-outlet=N] [--show=ID] [--time-budget-min=N]\n  --help, -h   print this usage and exit'); process.exit(0); }
 const fs = require('fs');

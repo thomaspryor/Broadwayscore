@@ -17,6 +17,7 @@
  *       count) than data/audit/identical-text-critics-baseline.json allows
  *       (BRO-5321). Lower the baseline when byline fixes bring the count down.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');

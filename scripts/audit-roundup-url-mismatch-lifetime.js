@@ -2,6 +2,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { runLifetimeSweep } = require('./lib/opening-night-checks/lifetime-sweep-runner.js');
 const roundupUrlMismatch = require('./lib/opening-night-checks/roundup-url-mismatch.check.js');
 

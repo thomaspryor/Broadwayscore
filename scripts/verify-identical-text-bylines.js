@@ -15,6 +15,7 @@
  */
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { hasHelpFlag } = require('./lib/cli-help');
 const { identicalTextGroups, loadRows } = require('./audit-identical-text-across-critics');
 const { isExcludedRow } = require('./lib/variety-promo-bleed');

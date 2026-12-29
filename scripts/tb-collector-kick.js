@@ -7,6 +7,7 @@
  * Needs GH_TOKEN with actions: write. Best-effort: exits 0 on any failure (the daily run is the backstop).
  */
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');

@@ -33,6 +33,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const path = require('path');
 const fs = require('fs');
 const { checkBudget, fetchLiveUsage } = require('./lib/opening-night-budget');

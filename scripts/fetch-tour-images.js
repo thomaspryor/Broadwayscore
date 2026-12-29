@@ -26,6 +26,7 @@
  *   --max-minutes=N                                stop starting new tours after N minutes (default 25)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { IMAGE_WIDTH_CAPS } = require('./lib/show-image-caps');

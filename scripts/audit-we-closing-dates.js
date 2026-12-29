@@ -38,6 +38,7 @@
  *   LINEAR_API_KEY (required only if ambiguous findings need filing)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { fetchPage, cleanup } = require('./lib/scraper');

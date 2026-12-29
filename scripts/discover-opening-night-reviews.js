@@ -19,6 +19,7 @@
  * Env: SCRAPINGBEE_API_KEY
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const path = require('path');

@@ -25,6 +25,7 @@
  *   node scripts/scrape-bww-reviews.js --landing-discover --time-budget-min=N  # cap wall-clock
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const cheerio = require('cheerio');

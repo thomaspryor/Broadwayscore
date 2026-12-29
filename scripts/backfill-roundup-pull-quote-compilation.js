@@ -13,6 +13,7 @@
  * --force-bulk, since this writes unattended to the private review-texts corpus.
  * Files with a manual isRoundupArticle=false clear are left alone.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { safeWriteReview } = require('./lib/review-write-guard');

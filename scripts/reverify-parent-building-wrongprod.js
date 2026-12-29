@@ -14,6 +14,7 @@
  * --fetch (BRO-6946): for stub-text candidates, fetch the live page via fetchPage and verify it.
  * Env: ANTHROPIC_API_KEY (not needed with --count-only).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');

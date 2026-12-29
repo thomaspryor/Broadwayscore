@@ -21,6 +21,7 @@
  *   node scripts/merge-wet-stars-urls.js --show=ID [--apply] [--verbose]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 

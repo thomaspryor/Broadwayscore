@@ -11,6 +11,7 @@
  * local-<pid>-<epoch>, and must be unique per starter. Exit codes: see scripts/lib/opening-night-lane/driver.js.
  * A plain arm check without a run is `node scripts/opening-night-lane-rehearse.js --arm-check`.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 require('./lib/provider-telemetry').adoptArgvShow(); // BRO-8325: single-show script, its spend belongs to --show=ID

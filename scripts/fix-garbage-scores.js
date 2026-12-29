@@ -17,6 +17,7 @@
  * - Otherwise, flag for manual review or excerpt-based rescoring
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { hasExcerpt } = require('./lib/excerpt-fields');
 const fs = require('fs');

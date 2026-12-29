@@ -17,6 +17,7 @@
  * Usage:
  *   node scripts/backfill-text-fetched-at.js [--apply] [--git-depth=N] [--show=ID]
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');

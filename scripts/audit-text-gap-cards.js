@@ -5,6 +5,7 @@
  * BRO-4301 producers). Prints metadata only, never article text.
  *   node scripts/audit-text-gap-cards.js --card=4426|4564|4301 [--show=ID]
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');

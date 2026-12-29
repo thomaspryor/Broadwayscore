@@ -42,6 +42,7 @@
  *   node scripts/backfill-live-roundup-census.js --resume                      # continue a budget-stopped run
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

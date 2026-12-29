@@ -25,6 +25,7 @@
  *         Creates review files in data/review-texts/{show-id}/
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { writableShowIds } = require('./lib/opening-night-lane/lease-guard');
 const fs = require('fs');
 const path = require('path');

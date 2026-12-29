@@ -61,6 +61,7 @@
  */
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { normalizeArticleUrl } = require('./lib/combined-review-utils');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');

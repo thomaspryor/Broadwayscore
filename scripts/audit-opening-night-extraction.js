@@ -40,6 +40,7 @@
  *     (uses cached HTML from data/review-sources/ instead of fetching)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { extractBWWRoundupReviews, searchBWWRoundup } = require('./gather-reviews');

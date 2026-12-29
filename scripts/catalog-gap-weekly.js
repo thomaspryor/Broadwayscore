@@ -20,6 +20,7 @@
  *        [--diary=FILE] [--dispositions=FILE] [--out=FILE] [--now=ISO]
  *   node scripts/catalog-gap-weekly.js --verify   every title in the weekly file is in shows.json or decided
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { cardNotes, fileWeeklyCard, fileListCard, CARD_TITLE } = require('./lib/catalog-gap-weekly-card');

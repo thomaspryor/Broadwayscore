@@ -17,6 +17,7 @@
  * Archives: Saves HTML to data/aggregator-archive/nyc-theatre/
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const cheerio = require('cheerio');

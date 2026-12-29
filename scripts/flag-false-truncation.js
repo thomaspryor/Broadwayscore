@@ -17,6 +17,7 @@
  *   --within-days  only shows opened within N days (30 / 90 / 365 waves)
  *   --sample       deterministic spread of N files (the section-13 A/B sample)
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const glob = require('glob');

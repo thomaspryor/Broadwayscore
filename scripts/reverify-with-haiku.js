@@ -32,6 +32,7 @@
  * Env: requires ANTHROPIC_API_KEY for Haiku.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { verifierExcerpt } = require('./lib/excerpt-fields');
 const path = require('path');

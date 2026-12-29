@@ -12,6 +12,7 @@
  * --archive is the lane-recordings root (private clone's lane-recordings). Output names urls, outlets and counts only,
  * never page text beyond the short pull-quote the aggregator itself listed.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');

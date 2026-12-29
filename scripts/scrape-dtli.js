@@ -12,6 +12,7 @@
  *   node scripts/scrape-dtli.js --all-historical
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { stripProductionYearSuffix } = require('./lib/slug-year');
 const fs = require('fs');
 const path = require('path');

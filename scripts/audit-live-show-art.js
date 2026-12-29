@@ -22,6 +22,7 @@
  * the format(s) flagged; the poster was added after Rope served The Lost Boys'
  * poster that no thumbnail-only sweep could see (BRO-6995).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');

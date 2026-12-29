@@ -34,6 +34,7 @@
  * Usage: node scripts/press-night-watchdog-replay.js --show=ID --night=YYYY-MM-DD [--runs=FILE|--no-runs] [--project] [--json]
  * Exit 0 replayed, 2 bad args or missing record.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const wd = require('./lib/press-night-watchdog');

@@ -6,6 +6,7 @@
  * only, never review text.
  */
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { CURRENT_BROADWAY_SHOWS, detectMultiShowContent } = require('./lib/content-quality');

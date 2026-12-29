@@ -43,6 +43,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 // Bypass the Sprint 3 opera-discovery cache. The audit is an instrumentation
 // pass — re-runs must read fresh discovery output so cache staleness can't
 // mask a real regression.

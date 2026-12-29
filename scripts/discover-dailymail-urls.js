@@ -22,6 +22,7 @@
  * a 403/429 falls back to fetchPage(), and the run fails loudly (exit 2) when
  * most day archives are unreachable instead of reporting "0 matched".
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');

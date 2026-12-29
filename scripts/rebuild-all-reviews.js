@@ -26,6 +26,7 @@
  * P7.  SKIP - do not include in reviews.json
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 // BRO-8503: per-show row cache, off unless REBUILD_ROW_CACHE=on|write (scripts/lib/rebuild-row-cache.js).
 // Read tracking starts before every other require so their load-time data reads are in the cache's input manifest.
 const { hasLoggedExclusion, hasErrorExclusion } = require('./lib/rebuild-drop-explain');

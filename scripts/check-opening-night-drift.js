@@ -24,6 +24,7 @@
  *   2 — argument or data error
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { countLocalIncluded, countAggregate, fetchLiveRc, countLocalPerShowJson, computeDrift, isLiveRcMissingField, makeFingerprint, shouldAlert, updateState } = require('./lib/review-count-probe');

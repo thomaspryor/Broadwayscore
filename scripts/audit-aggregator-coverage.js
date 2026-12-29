@@ -15,6 +15,7 @@
  *   node scripts/audit-aggregator-coverage.js --verbose        # Print every show
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { zeroListedFlag } = require('./lib/aggregator-coverage-flags');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');

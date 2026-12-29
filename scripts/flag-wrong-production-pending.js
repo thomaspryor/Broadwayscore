@@ -19,6 +19,7 @@
  *   node scripts/flag-wrong-production-pending.js --apply      # write flags
  *   node scripts/flag-wrong-production-pending.js --show=ID    # one show
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');

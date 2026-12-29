@@ -19,6 +19,7 @@
  *   node scripts/opening-night-status.js --notify           # Send Discord + email summary
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { getSiteReviewStats, getShowReviewStats } = require('./lib/opening-night-review-stats');
 const path = require('path');

@@ -13,6 +13,7 @@
  *   node scripts/gap-close-corroborated.js --apply    # writes + commits + pushes
  *   [--limit=N] [--show=ID] [--ledger=PATH] [--json=PATH]
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');

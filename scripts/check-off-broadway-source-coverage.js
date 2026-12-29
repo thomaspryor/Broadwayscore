@@ -37,6 +37,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const USAGE = `check-off-broadway-source-coverage.js — diff TheaterMania's current
 Off-Broadway listings against shows.json and name what's missing.
 

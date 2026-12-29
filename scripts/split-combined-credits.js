@@ -11,6 +11,7 @@
  *   node scripts/split-combined-credits.js [--dry-run] [--show=SLUG]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { splitCombinedCredits, splitNames, SPLITTABLE_ROLES } = require('./lib/credit-splitting');

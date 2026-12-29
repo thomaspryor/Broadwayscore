@@ -42,6 +42,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

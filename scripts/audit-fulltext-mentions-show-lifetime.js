@@ -2,6 +2,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { runLifetimeSweep } = require('./lib/opening-night-checks/lifetime-sweep-runner.js');
 const fulltextMentionsShow = require('./lib/opening-night-checks/fulltext-mentions-show.check.js');
 const { summarizeFulltextHits, isContaminationEvidence } = require('./lib/opening-night-checks/fulltext-mention-triage.js');

@@ -10,6 +10,7 @@
  * Dry run by default. --check exits 1 when any file past the grace window is still unrouted (the class guard:
  * run it after --apply, or alone in CI/health checks). Called by replay-pending-bylines.js sweeps with apply.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { routeLimbo } = require('./lib/route-limbo');
 

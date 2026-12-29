@@ -8,6 +8,7 @@
  *
  *   node scripts/heal-syndicated-duplicates.js [--show=ID] [--plan=data/pending-fixes/bro-N.json --issue=bro-N]
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');

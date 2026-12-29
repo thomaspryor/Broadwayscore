@@ -31,6 +31,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install'); // LLM spend meter: before any client is built (BRO-5043)
 const { COPY_SONNET, REDDIT_SONNET, GPT4O } = require('./lib/models.js');
 const { openaiChatBody } = require('./lib/llm-batch');

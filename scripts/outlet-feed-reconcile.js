@@ -21,6 +21,7 @@
  * never as a gap: reviews.json alone cannot see flagged files).
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { reconcileFeedItems, recentlyOpenedShows, DEFAULT_WINDOW_DAYS } = require('./lib/outlet-feed-reconcile');

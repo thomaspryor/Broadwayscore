@@ -7,6 +7,7 @@
  *   node scripts/backfill-incomplete-reasons.js [--dry-run] [--show=SHOW_ID]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { classifyContentTier } = require('./lib/content-quality');

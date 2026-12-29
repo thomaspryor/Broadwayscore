@@ -17,6 +17,7 @@
  *     --domain=X       Only process specific domain
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');

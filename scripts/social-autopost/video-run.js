@@ -20,6 +20,7 @@
  * scripts/video-proto/tts.js, the picture is scripts/video-proto/render.js per channel, captions are channel-captions.js
  * as they are (BRO-7244 owner test). Ledger: data/social-video-ledger.json.
  */
+require('../lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');

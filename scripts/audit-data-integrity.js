@@ -20,6 +20,7 @@
  *   node scripts/audit-data-integrity.js --fix  (apply auto-fixes for confident mismatches)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { hasExcerpt } = require('./lib/excerpt-fields');
 const { quarantineBody } = require('./lib/quarantine-body');

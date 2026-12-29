@@ -23,6 +23,7 @@
  * Environment: Requires Playwright + Chromium installed
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

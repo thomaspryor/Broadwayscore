@@ -17,6 +17,7 @@
  *   --no-source-verify Fetch no pages; leave entries with figures pending for the verified pass (RSS poll)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');

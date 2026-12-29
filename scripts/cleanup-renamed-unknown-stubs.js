@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 // BRO-9023: delete text-less <outlet>--unknown.json stubs that sit beside the file
 // enrich-reviews renamed from them. Dry run by default; --apply deletes via
 // safeUnlinkReview. Usage: node scripts/cleanup-renamed-unknown-stubs.js [--apply] [--root=<review-texts dir>] [--show=ID]

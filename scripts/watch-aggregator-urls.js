@@ -31,6 +31,7 @@
  *       # process; the opening set is fixed at start so the window survives midnight ET
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const https = require('https');

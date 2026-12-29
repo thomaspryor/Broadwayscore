@@ -21,6 +21,7 @@
  * Usage: node scripts/fetch-show-images-auto.js [--show=show-id] [--missing|--missing-only] [--bad-images] [--dry-run] [--audit-existing] [--force-google] [--retry-no-art]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isTourShow, applyTourInheritance } = require('./lib/tour-family');
 require('./lib/load-env').loadEnv();
 

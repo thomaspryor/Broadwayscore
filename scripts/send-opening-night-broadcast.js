@@ -20,6 +20,7 @@
  * Env: RESEND_API_KEY, RESEND_BROADWAY_AUDIENCE_ID, RESEND_WE_AUDIENCE_ID, OWNER_EMAIL, DISCORD_WEBHOOK_ALERTS
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { routeAlert } = require('./lib/owner-alert-router');

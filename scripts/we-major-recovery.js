@@ -30,6 +30,7 @@
  */
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 // Labels every ingest-review-from-url.js run this script starts (BRO-6588).
 process.env.INGEST_CALLER = process.env.INGEST_CALLER || 'we-major-recovery';

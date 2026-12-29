@@ -39,6 +39,7 @@ import { scoreToBucket } from './config';
 import { PipelineRunSummary } from './types';
 import { availableModels, settleShow, usageTotals } from './comparative-core';
 import { recorderModels, batchedModels, runComparativeBatches } from './comparative-batch';
+require('../lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { listShowDirs } = require('../lib/list-show-dirs');
 const { COMPARATIVE_OPENAI } = require('../lib/models');

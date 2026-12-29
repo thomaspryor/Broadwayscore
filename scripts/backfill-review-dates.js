@@ -34,6 +34,7 @@
  * (printed-dateline.js: no fetch, so --limit and the attempted markers do not apply; BRO-9312).
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');

@@ -27,6 +27,7 @@
  *   node scripts/audit-review-url-clusters.js --fix           # apply
  *   node scripts/audit-review-url-clusters.js --fix --show=ID # scope to one show
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const os = require('os');

@@ -22,6 +22,7 @@
  *   node scripts/audit-bww-rr-critic-mismatches.js --since=2026-01-01   (filter by archive mtime)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 

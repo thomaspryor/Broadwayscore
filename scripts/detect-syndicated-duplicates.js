@@ -21,6 +21,7 @@
  *   --verbose       Extra logging
  *   --report        Generate audit report only (implies --dry-run)
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');

@@ -15,6 +15,7 @@
  * Usage: node scripts/settle-long-runtimes.js [--apply] [--show=ID] [--limit=10] [--max-usd=1] [--time-budget-min=N]
  * Each settled show is saved at once (a step timeout loses nothing done); the least recently tried go first.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = `settle-long-runtimes.js — settle runtimes over 3.5h by model vote (BRO-9400).

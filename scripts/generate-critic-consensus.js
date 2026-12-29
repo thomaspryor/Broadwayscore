@@ -34,6 +34,8 @@ import { parseShowListArg, describeShowFilter } from './lib/parse-show-list-arg.
 import reviewNormalization from './lib/review-normalization.js';
 const { normalizeOutlet } = reviewNormalization;
 import stripMd from './lib/strip-inline-markdown.js';
+import { refuseBareShowFlag } from './lib/refuse-bare-show-flag.js';
+refuseBareShowFlag(import.meta.url);
 const { toPlainProse } = stripMd;
 
 const __filename = fileURLToPath(import.meta.url);

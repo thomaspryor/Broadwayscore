@@ -39,6 +39,7 @@
  *   --skip-sec             Skip SEC EDGAR lookups
  *   --apply                Apply pending review file to commercial.json
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
 
 const fs = require('fs');

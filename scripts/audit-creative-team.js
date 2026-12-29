@@ -28,6 +28,7 @@
  *                     the last N days.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { lookupIBDBDates } = require('./lib/ibdb-dates');

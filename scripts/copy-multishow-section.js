@@ -30,6 +30,7 @@
  * action fails loudly. Then rescore the target show (llm-ensemble-score.yml
  * show_id=<target>, needs_rescore=true).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { createRequire } = require('module');

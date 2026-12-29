@@ -24,6 +24,7 @@
  *   node scripts/classify-unscored-news-articles.js [--show=SLUG] [--dry-run]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');

@@ -38,6 +38,7 @@
  * a spike this size usually means the predicate or the LLM verification
  * regressed, not routine catch-up drift.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
 require('./lib/cli-help').exitOnHelp(module); // BRO-8865: --help must print usage, never run
 const { isReviewTextFile } = require('./lib/review-text-sidecars');

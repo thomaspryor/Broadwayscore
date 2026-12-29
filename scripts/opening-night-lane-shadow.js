@@ -22,6 +22,7 @@
  * The adapter list comes from lib/opening-night-lane/adapters.js laneAdapters, the same factory the production driver
  * uses, so the shadow cannot test a different lane (BRO-5201: its old hand-copied list had lost the Google News decoder).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');

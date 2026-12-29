@@ -19,6 +19,7 @@
  * The scheduled sweep clears at most 25 files per run unless --force-bulk
  * is supplied; any remaining files are deferred to later runs.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { selectMisattributionClears } = require('./lib/misattribution-sweep');
 const fs = require('fs');

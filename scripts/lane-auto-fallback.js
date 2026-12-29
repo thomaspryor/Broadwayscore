@@ -16,6 +16,7 @@
  *       read and does not; exit 3 otherwise. The night-wait job runs it after its sleep, so a hold set during the day wins.
  *   The watchdog loop is scripts/lane-watchdog.js (kept apart so this CLI never loads the alert router).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 if (require.main === module) require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');

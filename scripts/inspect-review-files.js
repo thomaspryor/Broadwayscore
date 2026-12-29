@@ -15,6 +15,7 @@
  * stored text (case-insensitive), so a two-show column can be confirmed
  * without printing the text.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { exitOnHelp } = require('./lib/cli-help.js');

@@ -23,6 +23,7 @@
  * Env: AUDIENCE_TEXT_DIR (local runs; CI uses /tmp/core-data-checkout),
  *      MEZZANINE_APP_ID + MEZZANINE_SESSION_TOKEN (mezzanine).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');

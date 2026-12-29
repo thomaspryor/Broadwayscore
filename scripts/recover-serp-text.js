@@ -37,6 +37,7 @@
  *   --force-exhausted  Override the proven-zero-sweep guard (see below)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 

@@ -21,6 +21,7 @@
  *   node scripts/opening-night-readiness.js --json                 # Machine-readable
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');

@@ -22,6 +22,8 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { getCriticScore } from './lib/canonical-critic-scores.ts';
+import { refuseBareShowFlag } from './lib/refuse-bare-show-flag.js';
+refuseBareShowFlag(import.meta.url);
 
 const require = createRequire(import.meta.url);
 const RF = require('./lib/review-forecast.js');

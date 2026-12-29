@@ -23,6 +23,7 @@
  *   COMMIT_EVERY — checkpoint interval (default 25)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { quarantineBody } = require('./lib/quarantine-body');
 const { ADDRESS_YEAR_REASON, OTHER_PRODUCTION_URL_REASON } = require('./lib/other-production-signal');

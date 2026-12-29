@@ -35,6 +35,7 @@
  */
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 
 // Spend caps BEFORE any scraper/url-discovery module loads (they read env at call time,

@@ -33,6 +33,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const lib = require('./lib/reddit-review-check');
 const { DRAFTS_PATH, REVIEW_TEXTS, SHOWS_PATH, START_BUDGET_MS, TOOLS, runShowCheck, makeJudge, callSonnet, realDeps } = require('./lib/reddit-review-check-runner');

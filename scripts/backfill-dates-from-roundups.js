@@ -26,6 +26,7 @@
  * metadata correctness, not the discovery path.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const USAGE = `backfill-dates-from-roundups.js — fill null show dates from roundup articles
 
 Usage:

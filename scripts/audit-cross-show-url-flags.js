@@ -17,6 +17,7 @@
  * --all also prints suspects already in the reviewed list.
  * Env: REVIEW_TEXTS_DIR, SHOWS_JSON_PATH, CROSS_SHOW_URL_REVIEWED_PATH.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');

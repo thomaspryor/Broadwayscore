@@ -36,6 +36,7 @@
  *   node scripts/audit-opening-dates.js [--dry-run] [--shows=id1,id2] [--time-budget-min=N]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { discoverAnnouncedDate } = require('./lib/closing-date-discovery');

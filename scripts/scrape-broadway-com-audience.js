@@ -15,6 +15,7 @@
  *   node scripts/scrape-broadway-com-audience.js [--show=hamilton-2015 | --shows=a,b,c] [--limit=10] [--dry-run] [--verbose]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { calculateCombinedScore, getDesignation, isBroadwayComMarket } = require('./lib/audience-weighting');

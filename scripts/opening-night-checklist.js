@@ -17,6 +17,7 @@
  * checks from scripts/lib/opening-night-checks/ and reports results.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 // BRO-5427: a crash must not look like the designed exit 1 ("shows have
 // errors"). Node exits 1 on an uncaught error, so a module-load failure
 // (cheerio missing in opening-night-orchestrator.yml) slipped past the

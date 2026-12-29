@@ -26,6 +26,7 @@
  * so late-arriving thumbs are always reconciled onto freshly-ingested reviews.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 

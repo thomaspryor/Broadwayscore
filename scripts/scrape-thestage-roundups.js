@@ -23,6 +23,7 @@
  *              BROWSERBASE_API_KEY, BROWSERBASE_PROJECT_ID (optional, for CI)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { matchTitleToShow, loadShows, buildSiblingCategoriesFromShows, normalizeTitle } = require('./lib/show-matching');

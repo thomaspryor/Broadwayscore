@@ -9,6 +9,7 @@
  *   required --show shows (k=show/file, r=incompleteReason, d=first 40 chars of incompleteDetail, t=contentTier, len, s=scored), so a re-collect can be tallied.
  */
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { detectMultiShowContent } = require('./lib/content-quality');

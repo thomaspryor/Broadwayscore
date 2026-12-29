@@ -21,6 +21,7 @@
  * Dry-run by default. --cache reads saved theatreinchicago pages ({showId: {reviewsPage}})
  * instead of fetching. Runs daily after tic-daily so new shows never keep a wrong byline.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');

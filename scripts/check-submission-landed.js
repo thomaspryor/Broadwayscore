@@ -9,6 +9,7 @@
  * Always exits 0 on a verdict (either way); exit 2 = bad arguments.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { checkSubmissionLandedAnywhere } = require('./lib/submission-landing');

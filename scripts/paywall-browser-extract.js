@@ -26,6 +26,7 @@
  *   With --show: saves seed file to data/review-texts/{show-id}/{outlet}--{critic}.json
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 

@@ -10,6 +10,7 @@
  *
  * Usage: node scripts/settle-show-types.js [--apply] [--show=ID,ID] [--limit=400] [--max-usd=1] [--time-budget-min=N]
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = `settle-show-types.js: correct shows filed under the wrong type, by model vote and a web check.

@@ -11,6 +11,7 @@
  * Dry run by default (votes are cast, nothing is written). Prints file names, verdicts and vote counts only, never
  * review text (public CI logs). Exit 1 only when a write was refused.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (require.main === module && hasHelpFlag(process.argv.slice(2))) {

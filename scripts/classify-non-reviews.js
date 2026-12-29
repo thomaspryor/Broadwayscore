@@ -43,6 +43,7 @@
  *   OPENAI_API_KEY     Required for openai provider
  *   ANTHROPIC_API_KEY  Required for claude provider
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install'); // LLM spend meter: before any client is built (BRO-5043)
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');

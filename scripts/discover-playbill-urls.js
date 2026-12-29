@@ -14,6 +14,7 @@
  *   node scripts/discover-playbill-urls.js --force       # Re-discover even if URL exists
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const https = require('https');

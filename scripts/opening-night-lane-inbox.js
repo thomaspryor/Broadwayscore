@@ -22,6 +22,7 @@
  * sweep    Hourly safety net (opening-night-checklist.yml): any show no lane holds whose entries were left open for 6h,
  *          or drained / already-in 2h ago and still not in reviews.json (up to 3 sends), goes to ingest-urls.yml.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 const path = require('path');
 const inbox = require('./lib/opening-night-lane/manual-inbox');

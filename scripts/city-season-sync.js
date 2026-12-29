@@ -12,6 +12,7 @@
  * (a show with no usable image is skipped, never added imageless), and writes add-show actions for new-fix-plan.js
  * --actions. Without --apply nothing is written to disk except the report.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');

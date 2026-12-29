@@ -13,6 +13,7 @@
  * Dry run by default. Prints file and critic names only, never review text (public CI logs).
  * Exit 1 when fewer than two models are available, a row errored, or most questions went unanswered.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install');
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');

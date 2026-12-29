@@ -19,6 +19,7 @@
  * lacks) and refreshes the census every 15 min (scripts/lib/press-night-census.js: aggregator archive plus the live BWW
  * roundup, minus the probe's exclusions and the outlets CI cannot fetch). decideWatchdog then judges stuck-but-alive.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');

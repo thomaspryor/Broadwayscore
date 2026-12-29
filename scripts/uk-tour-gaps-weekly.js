@@ -17,6 +17,7 @@
  *   node scripts/uk-tour-gaps-weekly.js [--card] [--max-new=8] [--reports-dir=DIR] [--shows=FILE] [--reviews=FILE]
  *        [--now=ISO] [--recent-days=150] [--dispositions=FILE] [--out=FILE]
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');

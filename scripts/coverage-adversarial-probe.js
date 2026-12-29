@@ -50,6 +50,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { serpQuery, calculateDateWindow, getShowInfo } = require('./lib/url-discovery');

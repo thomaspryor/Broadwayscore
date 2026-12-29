@@ -46,6 +46,7 @@
  *       # row's last audit passed; closed shows recheck every 30 days, so --check over a
  *       # year of shows can never pass)
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { slowMarketListedGap } = require('./lib/slow-market-gap');

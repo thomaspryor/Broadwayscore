@@ -30,6 +30,7 @@
  * 1 = new (non-baselined) mismatches found. 2 = usage/error.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { scanReviewTexts, keyOf, DEFAULT_THRESHOLD } = require('./lib/star-score-mismatch');

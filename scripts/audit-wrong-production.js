@@ -13,6 +13,7 @@
  * Usage: node scripts/audit-wrong-production.js [--fix] [--show=SLUG]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { getExcerpts } = require('./lib/excerpt-fields');
 const { exitOnHelp } = require('./lib/cli-help.js');

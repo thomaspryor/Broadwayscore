@@ -37,6 +37,7 @@
  *   - playwright (optional but recommended for full Show Score extraction)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isOffBroadwayUrlForBroadwayShow } = require('./lib/review-url-market-guard');
 const { hasExcerpt: hasAnyExcerpt } = require('./lib/excerpt-fields');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');

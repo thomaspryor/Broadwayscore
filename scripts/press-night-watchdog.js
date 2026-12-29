@@ -15,6 +15,7 @@
  * --dry-run decides and logs only: no dispatch, no claim, no alert (off-Broadway nights,
  * which BRO-6687 owns, always run dry). Exit 0 unless the watchdog itself could not run.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const gitGuard = require('./lib/git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers

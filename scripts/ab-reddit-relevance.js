@@ -26,6 +26,7 @@
  * it resolves the main working copy at ../../../.. from a worktree.
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const path = require('path');
 const { calculateBuzzScore } = require('./lib/buzz-score');
 const { getDesignation } = require('./lib/audience-weighting');

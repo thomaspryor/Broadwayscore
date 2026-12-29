@@ -24,6 +24,7 @@
  * Live mode appends a row to data/audit/lane-switch.jsonl (the workflow commits it).
  * Exit: 0 all steps ok, 1 a step failed, 2 refused input.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 if (require.main === module) require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');

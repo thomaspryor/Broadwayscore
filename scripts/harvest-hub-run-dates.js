@@ -18,6 +18,7 @@
  * it); a plain review-text date never overrides a pin and is reported instead.
  * Writes the report to --out. Wired into scrape-new-aggregators.yml (advisory).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');

@@ -25,6 +25,7 @@
 
 'use strict';
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 // Labels every ingest-review-from-url.js run this script starts (BRO-6588).
 process.env.INGEST_CALLER = process.env.INGEST_CALLER || 'recover-talkinbroadway-forum-links';
 const fs = require('fs');

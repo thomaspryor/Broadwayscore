@@ -15,6 +15,7 @@
  *   --split-credits  Also run credit splitting pass on all shows
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 

@@ -31,6 +31,7 @@
  *   1 - Validation errors found (default) / catastrophic error or churn spike (--gate)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { assertReviewTextCorpus, exitIfCorpusNotScanned } = require('./lib/corpus-scan-guard');
 const path = require('path');

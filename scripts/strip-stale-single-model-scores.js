@@ -22,6 +22,7 @@
  *   node scripts/strip-stale-single-model-scores.js --before-opening=2026-04-07 --show=cats-the-jellicle-ball-2026 --apply
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');

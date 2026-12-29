@@ -14,6 +14,7 @@
  *   node scripts/backfill-review-flags.js --show=slug  # Single show only
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { validateShowMentioned, extractByline, matchesCritic, computeContentFingerprint } = require('./lib/content-quality');

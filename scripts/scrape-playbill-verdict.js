@@ -15,6 +15,7 @@
  * Archives: Saves HTML to data/aggregator-archive/playbill-verdict/
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');

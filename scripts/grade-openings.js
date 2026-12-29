@@ -18,6 +18,7 @@
  * Advisory: exits 0 on success; 1 only on unusable input (no shows.json / no review-texts git).
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');

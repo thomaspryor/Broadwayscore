@@ -8,6 +8,7 @@
  * end is read again, whoever dated it, in case it was extended. Nobody is asked; unsettled rows are read again.
  * Daily in audit-we-closing-dates.yml. Kill switch: CLOSING_DATE_SETTLER_DISABLED=true.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const path = require('path');
 const fs = require('fs');
 const { hasHelpFlag } = require('./lib/cli-help.js');

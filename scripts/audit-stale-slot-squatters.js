@@ -9,6 +9,7 @@
  *
  * Env: REVIEW_TEXTS_DIR, SHOWS_JSON_PATH.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');

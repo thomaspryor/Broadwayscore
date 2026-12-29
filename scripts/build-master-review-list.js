@@ -16,6 +16,7 @@
  *   node scripts/build-master-review-list.js --rebuild
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { getExcerpts } = require('./lib/excerpt-fields');
 const fs = require('fs');

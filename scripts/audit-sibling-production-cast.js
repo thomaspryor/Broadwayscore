@@ -13,6 +13,7 @@
  * Skips files already excluded (wrongProduction/wrongShow/invalid/rejected,
  * human-cleared). --strict exits 1 when any live (scored or includable) hit remains.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { findSiblingProductionCastMismatch } = require('./lib/sibling-production-cast');

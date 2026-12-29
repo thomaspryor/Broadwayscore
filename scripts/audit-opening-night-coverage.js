@@ -15,6 +15,7 @@
  *   node scripts/audit-opening-night-coverage.js --ack=showId::outletId [--ack-note="..."]  # silence a known-permanent gap
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { isLondonMarket } = require('./lib/venue-classification');

@@ -30,6 +30,7 @@
  *   --strict       exit 1 when any unregistered review URL is not yet on disk
  * Exit 2: the show is not in the report (re-run with --live).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

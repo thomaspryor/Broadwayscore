@@ -53,7 +53,7 @@
     "reviews:validate": "npx ts-node --project scripts/tsconfig.json scripts/critic-reviews-agent/validate.ts",
     "reviews:verify": "npx ts-node --project scripts/tsconfig.json scripts/verify-reviews.ts",
     "llm:score": "npx ts-node --project scripts/tsconfig.json scripts/llm-scoring/index.ts",
-    "llm:score:show": "npx ts-node --project scripts/tsconfig.json scripts/llm-scoring/index.ts --show",
+    "llm:score:show": "f() { npx ts-node --project scripts/tsconfig.json scripts/llm-scoring/index.ts \"--show=${1:?usage: npm run llm:score:show SHOW_ID}\"; }; f",
     "llm:score:all": "npx ts-node --project scripts/tsconfig.json scripts/llm-scoring/index.ts --all",
     "llm:ensemble": "npx ts-node --project scripts/tsconfig.json scripts/llm-scoring/index.ts --ensemble",
     "llm:calibrate": "npx ts-node --project scripts/tsconfig.json scripts/llm-scoring/index.ts --calibrate-only",

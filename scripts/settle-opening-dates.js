@@ -13,6 +13,7 @@
  *
  * Usage: node scripts/settle-opening-dates.js [--apply] [--show=ID,ID] [--limit=40] [--max-usd=1] [--time-budget-min=N] [--no-web]
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 

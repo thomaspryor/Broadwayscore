@@ -33,6 +33,7 @@
  * (any landed plan runs); who can land is. No key or no committed pem yet:
  * dispatch html-handoff-key.yml (mints the pair, saves the secret, commits the pem).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const os = require('os');

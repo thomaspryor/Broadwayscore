@@ -56,6 +56,7 @@
  *             (bypasses re-derivation and provenance scoping — see above)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const { writeLedgerAtomic } = require('./lib/failed-fetch-prune');

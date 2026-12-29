@@ -13,6 +13,7 @@
  * Kill switch: POST_LANE_SWEEP_DISABLED=true (repo variable, passed in by the workflow).
  * Exit: 0 done or skipped, 1 a dispatch failed after retries, 2 bad arguments.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');

@@ -12,6 +12,7 @@
  * owner's switch). not-armed skips the digest row (the driver already queued arm-refused) but still exits 1.
  * --dry-run skips routeAlert. --now= exists for tests.
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');

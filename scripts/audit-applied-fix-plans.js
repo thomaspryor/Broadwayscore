@@ -28,6 +28,7 @@
  *   no-score               the review has no score at all -> scoring, not a rebuild
  */
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 require('./lib/cli-help').exitOnHelp(module);

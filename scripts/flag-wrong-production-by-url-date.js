@@ -32,6 +32,7 @@
  *   node scripts/flag-wrong-production-by-url-date.js --apply      # write flags
  *   node scripts/flag-wrong-production-by-url-date.js --show=ID    # one show
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const path = require('path');

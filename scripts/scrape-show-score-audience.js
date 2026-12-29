@@ -18,6 +18,7 @@
  *   At least one scraping method must be available (or Playwright installed).
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 // BRO-6008: SB calls now go through fetchPage's per-run budget (default 250cr = ~50
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';

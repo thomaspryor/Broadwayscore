@@ -18,6 +18,7 @@
  *
  * --since limits to files whose stored publishDate is on/after that date (default: all).
  */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 

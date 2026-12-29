@@ -12,6 +12,7 @@
  *   node scripts/cleanup-review-sources.js [--dry-run] [--verbose] [--no-backup] [--shows=id1,id2]
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { preferNamedKeeper } = require('./lib/duplicate-keeper');
 const fs = require('fs');

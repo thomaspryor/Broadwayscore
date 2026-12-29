@@ -19,6 +19,7 @@
  *   --merge-credits   Merge new IBDB roles into existing creative teams (add missing roles only)
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');

@@ -14,6 +14,7 @@
  *   node scripts/audit-same-url-live-groups.js [--json] [--strict] [--probe-bylines] [--show=ID] [--limit=N]
  */
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { findSameUrlLiveGroups, findShowSameUrlLiveGroups, bylineMentions, SAME_URL_ALLOWLIST } = require('./lib/same-url-live-groups');

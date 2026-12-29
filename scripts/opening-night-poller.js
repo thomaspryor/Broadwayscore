@@ -28,6 +28,7 @@
  *   BRIGHTDATA_TOKEN    - SERP fallback
  */
 
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { urllessStubSlots, attachSerpUrlsToStubs, pickStubOutletsForCycle, URLLESS_STUB_SERP_PER_CYCLE } = require('./lib/urlless-stub-serp'); // BRO-7171 Stage 4
 const { updateFileUrlWithInvariant } = require('./lib/url-change-invariant');
