@@ -40,6 +40,8 @@ export interface RunHints {
 const DAY = 24 * 3600 * 1000;
 /** Previews before press night: most runs preview under 10 weeks. */
 const PREVIEW_DAYS = 75;
+/** Few runs preview longer than this. */
+const USUAL_PREVIEW_DAYS = 45;
 const AFTER_CLOSE_DAYS = 30;
 /** A diary-only production with this many ratings was a major run, not a local staging. */
 const NOTABLE_RATINGS = 50;
@@ -134,8 +136,9 @@ export const withoutSubtitle = (title: string): string =>
 
 /**
  * BRO-10230: a source says "Cats" for the show we list as "CATS: The Jellicle Ball", and the exact-title
- * lookup sent it to a Skokie staging. Productions listed with (or without) the subtitle join the choice
- * unless a major run of the title as written already fits the row.
+ * lookup sent it to a Skokie staging. Productions that differ only by a subtitle join the choice, unless
+ * a major run of the title as written already fits the row. At the source's theater (`atTheater`) any of
+ * them may; elsewhere only a major run whose own dates agree with the row, since the title alone proves nothing.
  */
 export function withSubtitled<T extends RunCandidate>(asWritten: T[], subtitled: T[], hints: RunHints, atTheater = false): T[] {
   if (subtitled.length === 0) return asWritten;
@@ -143,14 +146,19 @@ export function withSubtitled<T extends RunCandidate>(asWritten: T[], subtitled:
   const seen = time(hints.dateSeen);
   // An announced run may have only its closing date so far.
   const aheadUndated = (c: RunCandidate) => time(c.openingDate) === null && !c.closed && (time(c.closingDate) ?? 0) >= (seen ?? Infinity);
-  const fits = (c: RunCandidate) => !hints.planned
+  const fits = (c: RunCandidate) => (!hints.planned || !c.closed)
     && (!hints.market || inMarket(c, hints.market))
     && (!hints.year || playedIn(c, hints.year))
     && (seen !== null ? fit(c, seen).tier < 2 || aheadUndated(c) : !hints.notAfter || openedBy(c, hints.notAfter));
   const pages = asWritten.filter(c => !c.diaryOnly && fits(c));
-  if (pages.some(isNotable)) return asWritten;
-  // Without a theater to prove it, a local staging or a little-known one never replaces the title as written.
-  return [...asWritten, ...(atTheater && pages.length === 0 ? subtitled : subtitled.filter(isNotable))];
+  // Regent's Park's "Cats" opened 66 days after a June visit to the Jellicle Ball: too early for its previews.
+  const running = seen !== null && subtitled.some(c => isNotable(c) && fit(c, seen).tier === 0);
+  const tooEarly = (c: RunCandidate) => running && time(c.openingDate)! - seen! > USUAL_PREVIEW_DAYS * DAY;
+  if (pages.some(c => isNotable(c) && !tooEarly(c))) return asWritten;
+  if (atTheater) return pages.length > 0 ? [...asWritten, ...subtitled.filter(isNotable)] : [...asWritten, ...subtitled];
+  // Something must vouch for it: the date, the printed year, or a printed market the title as written has no run in.
+  const vouched = hints.planned || seen !== null || !!hints.year || (!!hints.market && !asWritten.some(c => inMarket(c, hints.market!)));
+  return vouched ? [...asWritten, ...subtitled.filter(c => isNotable(c) && time(c.openingDate) !== null && fits(c))] : asWritten;
 }
 
 /** Real show pages first, Broadway first among them, then the latest to open. */

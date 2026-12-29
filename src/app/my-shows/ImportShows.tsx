@@ -28,7 +28,7 @@ import {
   type MezzanineCandidate,
 } from '@/lib/mezzanine-search';
 import { IMPORT_SOURCES, importSourceNames } from '@/lib/import-sources';
-import { hintsOf, matchCatalogShow, normTitle } from '@/lib/import-match';
+import { hintsOf, matchCatalogShow, productionsOfTitle } from '@/lib/import-match';
 import { getMarketLabel } from '@/lib/market-utils';
 import { marketLabel as diaryMarketLabel } from '@/lib/diary-show-types';
 import TicketGlyph from '@/components/TicketGlyph';
@@ -464,9 +464,8 @@ export default function ImportShows({
     // has zero Mezzanine productions, card 3a5637c5) — shown above Mezzanine
     // results. Excludes the show already assigned as entry.match so a
     // dateSuspect row doesn't just re-offer its own current match.
-    const nameNorm = normTitle(entry.sourceTitle);
     const currentMatchId = entry.match?.id;
-    const ownShows = showsRef.current.filter(s => normTitle(s.title) === nameNorm && s.id !== currentMatchId);
+    const ownShows = productionsOfTitle(showsRef.current, entry.sourceTitle).filter(s => s.id !== currentMatchId);
     const ownIds = new Set(ownShows.map(s => s.id));
     const ownCandidates: FindItCandidate[] = ownShows.map(show => ({ source: 'catalog', show }));
 
