@@ -1045,7 +1045,7 @@ function hasMultipleStarGroups(text) {
 }
 
 /** The star group whose lead-in (text since the previous group) names showTitle; null unless exactly one. */
-function pickUnicodeStarsForShow(text, showTitle) {
+function pickUnicodeStarsForShow(text, showTitle, { headingOnly = false } = {}) {
   if (!showTitle || !hasMultipleStarGroups(text)) return null;
   // The Mail's newsletter advert sits between a show's heading and its stars (BRO-8973).
   text = text.replace(MAIL_PROMO_RE, ' ');
@@ -1061,7 +1061,7 @@ function pickUnicodeStarsForShow(text, showTitle) {
     return wants.some((w) => countWord(nb, w) > 0);
   });
   if (named.length === 1) return [named[0][0], named[0][0]];
-  if (named.length > 1) return null;
+  if (named.length > 1 || headingOnly) return null;
   // 2) "review text ... ★★★★★ Venue, dates" style: the verdict ends its own section,
   //    so the section that mentions the show most (unique maximum) is this show's.
   const counts = groups.map((m, i) => {
@@ -1476,8 +1476,10 @@ function extractUKStarRating(html, text, showTitle, opts) {
   // whose lead-in names this show, else abstain from this step.
   // BRO-8973: the Mail bundles several reviews on one page. Taking the first group gave Bagdad Cafe
   // (3/5) the 5/5 of Hymn above it, so disagreeing groups must be attributed by title or not at all.
-  const bundled = !!(opts && opts.bundledPage) && hasConflictingStarGroups(text);
-  const bundledMatch = bundled ? pickUnicodeStarsForShow(text, showTitle) : null;
+  // Heading match only: the Mail prints "heading stars body", so counting mentions reads the next show's stars.
+  const bundledSource = text || html;
+  const bundled = !!(opts && opts.bundledPage) && hasConflictingStarGroups(bundledSource);
+  const bundledMatch = bundled ? pickUnicodeStarsForShow(bundledSource, showTitle, { headingOnly: true }) : null;
   if (bundled && !bundledMatch) return { __skipGeneric: true };
   const unicodeMatch = bundledMatch || (opts && opts.multiShowColumn ? pickUnicodeStarsForShow(text, showTitle) : null) || (opts && opts.multiShowColumn && hasMultipleStarGroups(text) && showTitle ? null : (opts && opts.multiShowColumn ? columnStar(html, text, showTitle) : (text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/))));
   if (unicodeMatch === false) return { __skipGeneric: true }; // another show's star: the generic scan must not take it either

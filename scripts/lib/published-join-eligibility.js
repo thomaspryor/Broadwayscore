@@ -37,8 +37,9 @@ function excludedEvidence(data) {
  * rating cleared as junk (the twin scraped the same page).
  */
 function unattributableRating(data, pub, siblings) {
-  if (hasConflictingStarGroups(data.fullText)) return true;
-  return siblings.some((s) => s && s !== data && s.originalScoreCleared === true && !differentCritic(s.criticName, pub.criticName));
+  const readFromText = data.originalScoreCapturedFrom === 'fullText' || /^unicode-stars/.test(data.originalScoreSource || '');
+  if (readFromText && hasConflictingStarGroups(data.fullText)) return true;
+  return siblings.some((s) => s && s !== data && s.originalScoreCleared === true && !unknownCritic(s.criticName) && !differentCritic(s.criticName, pub.criticName));
 }
 
 /**
@@ -66,9 +67,18 @@ function publishedJoinMode(data, pub, siblings = []) {
   return standIn ? null : 'shadowed';
 }
 
+/**
+ * BRO-8973: an excluded copy whose URL lives un-excluded under another show is not the record: the row (a priorRuns
+ * carry-over) comes from that other file, which is judged under its own show.
+ * @param {Array<{showId: string, excluded: boolean}>} copies every file holding this URL, any show
+ */
+function recordLivesElsewhere(data, showId, copies = []) {
+  return excludedEvidence(data) && copies.some((c) => c.showId !== showId && !c.excluded);
+}
+
 /** Whether review-text file `data` may be judged against the published row `pub` at all (see publishedJoinMode). */
 function canJudgePublished(data, pub, siblings = []) {
   return publishedJoinMode(data, pub, siblings) !== null;
 }
 
-module.exports = { differentCritic, canJudgePublished, publishedJoinMode };
+module.exports = { excludedEvidence, recordLivesElsewhere, differentCritic, canJudgePublished, publishedJoinMode };

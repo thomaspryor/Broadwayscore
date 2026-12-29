@@ -55,7 +55,7 @@ test('BRO-5927: another byline is not judged when a rated duplicate carries the 
 // BRO-8973: the three false "published score outside the critic's rating" rows live on 2026-12-29.
 test('BRO-8973: a rating from a bundled page with disagreeing stars does not bind the published row', () => {
   const pub = { score: 66, criticName: 'Robert Gore-Langton' };
-  const twin = { criticName: 'Revies by Robert', originalScore: '5/5 stars', fullText: 'Hymn ★★★★★\n\nBagdad Cafe ★★★☆☆' };
+  const twin = { criticName: 'Revies by Robert', originalScore: '5/5 stars', originalScoreSource: 'unicode-stars', fullText: 'Hymn ★★★★★\n\nBagdad Cafe ★★★☆☆' };
   assert.strictEqual(canJudgePublished(twin, pub, [twin]), false);
   assert.strictEqual(canJudgePublished({ ...twin, fullText: 'Bagdad Cafe ★★★★★' }, pub, []), true);
 });
@@ -65,4 +65,12 @@ test('BRO-8973: a twin cannot restore a rating cleared as junk on the published 
   const own = { criticName: 'Adam Feldman', originalScore: null, originalScoreCleared: true };
   const twin = { criticName: 'David Cote', duplicateOf: 'x.json', originalScore: '4/5' };
   assert.strictEqual(canJudgePublished(twin, pub, [own, twin]), false);
+});
+
+test('BRO-8973: an excluded copy is not the record when the URL lives under another show', () => {
+  const { recordLivesElsewhere } = require('./published-join-eligibility');
+  const copy = { wrongProduction: true };
+  assert.strictEqual(recordLivesElsewhere(copy, 'x-2026', [{ showId: 'x-2026', excluded: true }, { showId: 'x-2022', excluded: false }]), true);
+  assert.strictEqual(recordLivesElsewhere(copy, 'x-2026', [{ showId: 'x-2026', excluded: true }]), false);
+  assert.strictEqual(recordLivesElsewhere({}, 'x-2026', [{ showId: 'x-2022', excluded: false }]), false);
 });

@@ -31,7 +31,7 @@ const { humanScoreOutsideStarBand } = require('./lib/human-score-star-guard');
 const { shouldUseAnchoredMode, adjudicationStandsAgainstRating } = require('./lib/star-reliability');
 const { publishedScoreViolation } = require('./lib/published-score-star-band');
 const { canonicalizeUrlForDedup } = require('./lib/review-guards');
-const { publishedJoinMode } = require('./lib/published-join-eligibility');
+const { publishedJoinMode, recordLivesElsewhere, excludedEvidence } = require('./lib/published-join-eligibility');
 
 const ROOT = path.join(__dirname, '..');
 const tolArg = process.argv.find(a => a.startsWith('--tol='));
@@ -55,13 +55,17 @@ try {
 
 // Files sharing one published key, so a duplicate/twin is skipped only when a sibling stands in for it (BRO-5927).
 const siblingsByKey = new Map();
+const copiesByUrl = new Map();
 for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json'))) {
   let d;
   try { d = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
   if (!d.url) continue;
-  const k = `${path.basename(path.dirname(f))}|${canonicalizeUrlForDedup(d.url)}`;
+  const u = canonicalizeUrlForDedup(d.url);
+  if (!copiesByUrl.has(u)) copiesByUrl.set(u, []);
+  copiesByUrl.get(u).push({ showId: path.basename(path.dirname(f)), excluded: excludedEvidence(d) });
+  const k = `${path.basename(path.dirname(f))}|${u}`;
   if (!siblingsByKey.has(k)) siblingsByKey.set(k, []);
-  siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating, originalScoreCleared: d.originalScoreCleared });
+  siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating, originalScoreSource: d.originalScoreSource, originalScoreCleared: d.originalScoreCleared });
 }
 
 const out = { scanned: 0, alreadyQueued: 0, unanchored: [], outOfBand: [], publishedJoined: 0, publishedOutOfBand: [], publishedQueued: [] };
@@ -77,7 +81,8 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
   // Duplicates and different-byline twins of a URL are not the published record (BRO-5927, published-join-eligibility.js).
   const key = d.url ? `${showId}|${canonicalizeUrlForDedup(d.url)}` : null;
   const joined = key ? published.get(key) : null;
-  const mode = publishedJoinMode(d, joined, key ? siblingsByKey.get(key) : []);
+  const mode = d.url && recordLivesElsewhere(d, showId, copiesByUrl.get(canonicalizeUrlForDedup(d.url))) ? null
+    : publishedJoinMode(d, joined, key ? siblingsByKey.get(key) : []);
   const pub = mode ? joined : null;
   if (pub) {
     out.publishedJoined++;
@@ -108,7 +113,7 @@ if (countsArg) {
   try { previousRowKeys = JSON.parse(fs.readFileSync(countsArg.split('=')[1], 'utf8')).rowKeys || null; } catch { /* no history yet */ }
   const kinds = {};
   for (const r of out.publishedOutOfBand) kinds[r.kind] = (kinds[r.kind] || 0) + 1;
-  fs.writeFileSync(countsArg.split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), publishedJoined: out.publishedJoined, publishedOutOfBand: out.publishedOutOfBand.length, queuedForRescore: out.publishedQueued.length, bySource, kinds, rowKeys: out.publishedOutOfBand.map(require('./lib/star-band-drift-alert').rowKey) }, null, 2) + '\n');
+  fs.writeFileSync(countsArg.split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), publishedJoined: out.publishedJoined, publishedOutOfBand: out.publishedOutOfBand.length, queuedForRescore: out.publishedQueued.length, bySource, kinds, rowKeys: out.publishedJoined ? out.publishedOutOfBand.map(require('./lib/star-band-drift-alert').rowKey) : (previousRowKeys || []) }, null, 2) + '\n');
 }
 if (jsonArg) fs.writeFileSync(jsonArg.split('=')[1], JSON.stringify(out, null, 2));
 const strictFail = process.argv.includes('--strict') && (out.publishedOutOfBand.length || out.publishedJoined === 0);

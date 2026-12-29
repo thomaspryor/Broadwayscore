@@ -20,6 +20,11 @@ test('the newsletter advert between heading and stars does not hide the heading'
   assert.strictEqual(extractScore('', page, 'mail-on-sunday', 'People, Places and Things').originalScore, '5/5 stars');
 });
 
+test('a show named only in its own body never takes the next heading\'s stars', () => {
+  const page = `Marjorie Prime (Menier) Verdict: puzzling ★★★☆☆\n\nMy mother said the mother was a robot. ${'Words. '.repeat(40)}\n\nFarm Hall (Jermyn Street) Verdict: fallout ★★★★☆\n\n${'Words. '.repeat(20)}`;
+  assert.strictEqual(extractScore('', page, 'daily-mail', 'Mother'), null);
+});
+
 test('a single-rating Mail page still reads its star', () => {
   assert.strictEqual(extractScore('', `Bagdad Cafe ★★★☆☆\n\n${'Fine. '.repeat(50)}`, 'mail-on-sunday', 'Bagdad Cafe').originalScore, '3/5 stars');
 });
