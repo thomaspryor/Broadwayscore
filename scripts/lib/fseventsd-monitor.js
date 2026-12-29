@@ -47,6 +47,7 @@ function noticeArgs(sample) {
   return ['create', 'Mac Studio: clear the returning file-tracker memory leak', '--priority', '1',
     '--park', "Needs Tom's Mac password", '--condition-key', 'mac-fseventsd-memory', '--source', 'gc-merged-worktrees',
     '--notes', [
+      // person-hold-ok: clearing this system process requires Tom's Mac password, which automation does not have.
       'DECISION NEEDED: Clear the Mac Studio file-tracker memory leak?',
       `In plain words: fseventsd, the built-in file-change tracker, is using ${sample.fseventsd.gib.toFixed(2)} GiB, above the ${WARN_GIB} GiB early-warning threshold. It can fill the disk and block app builds again.`,
       "Why this is your call: it needs your Mac password. Automation will not stop the process.",
