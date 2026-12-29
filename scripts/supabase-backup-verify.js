@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const core = require('./lib/supabase-backup-core');
-const { countLines } = require('./lib/backup-drill');
+const { countLines, extrasProblems } = require('./lib/backup-drill');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 if (hasHelpFlag(process.argv.slice(2))) {
@@ -52,7 +52,9 @@ async function main() {
     liveAuth += users.length;
   }
   exported.auth_users = authLines; live.auth_users = liveAuth;
-  const problems = core.compareCounts(exported, live);
+  const problems = core.compareCounts(exported, live).concat(extrasProblems(dir, manifest),
+    core.unlistedBuckets(manifest.buckets || []).map((b) => `bucket ${b} is new: mark it copy or skipped in BUCKETS (supabase-backup-core.js)`),
+    (manifest.schema?.unsupported || []).map((x) => `${x} is not covered by supabase-schema-snapshot.js`));
   for (const [k, v] of Object.entries(exported)) console.log(`${k}: backup ${v} live ${live[k]}`);
   if (problems.length) { console.error('MISMATCH:\n' + problems.join('\n')); process.exit(1); }
   console.log(`OK: ${Object.keys(exported).length} datasets match live within tolerance`);

@@ -69,6 +69,35 @@ function countLines(file) {
   return lineHasData ? n + 1 : n;
 }
 
+function treeSize(dir) {
+  let files = 0; let bytes = 0;
+  for (const e of fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { const t = treeSize(p); files += t.files; bytes += t.bytes; } else { files++; bytes += fs.statSync(p).size; }
+  }
+  return { files, bytes };
+}
+
+// BRO-9944: the schema and the private files are in the archive and match the manifest.
+// Exports from before Dec 29 2026 have neither key.
+function extrasProblems(dir, manifest) {
+  const problems = [];
+  if (!manifest.schema && !manifest.files && !(Date.parse(manifest.created) >= Date.parse('2026-12-31'))) return problems;
+  for (const part of ['schema', 'files']) {
+    if (!manifest[part] || manifest[part].error) problems.push(`${part} not saved: ${manifest[part]?.error || 'missing from the manifest'}`);
+  }
+  if (problems.length) return problems;
+  const read = (f) => { try { return fs.readFileSync(path.join(dir, 'schema', f), 'utf8'); } catch { return ''; } };
+  const pre = read('pre.sql');
+  for (const name of Object.keys(manifest.tables || {})) {
+    if (!pre.includes(`create table public.${name} (`)) problems.push(`${name}: not in the saved schema`);
+  }
+  if (manifest.schema.counts.triggers !== (read('post.sql').match(/^CREATE (CONSTRAINT )?TRIGGER /gm) || []).length) problems.push('saved triggers differ from the manifest');
+  const tree = treeSize(path.join(dir, 'files'));
+  if (tree.files !== manifest.files.saved || tree.bytes !== manifest.files.bytes) problems.push('private files differ from the manifest');
+  return problems;
+}
+
 // Recount an unpacked Supabase export against its BACKUP_MANIFEST.json.
 // Returns { counts: {dataset: n}, problems: [string] }. Used by the drill and by
 // supabase-backup-verify.js so there is one parser.
@@ -88,6 +117,7 @@ function recountExport(dir, outerManifest) {
   counts.auth_users = fs.existsSync(authFile) ? countLines(authFile) : 0;
   if (counts.auth_users === 0) problems.push('auth_users.ndjson is missing or empty');
   if (counts.auth_users !== manifest.auth_users) problems.push(`auth_users: file has ${counts.auth_users}, manifest says ${manifest.auth_users}`);
+  problems.push(...extrasProblems(dir, manifest));
   if (outerManifest) {
     const outer = JSON.parse(fs.readFileSync(outerManifest, 'utf8'));
     if (JSON.stringify(outer) !== JSON.stringify(manifest)) problems.push('uploaded BACKUP_MANIFEST.json differs from the one inside the encrypted archive');
@@ -110,4 +140,4 @@ function hostedTargetProblem(target, prod, branches) {
   return null;
 }
 
-module.exports = { hostedTargetProblem, WEEKLY_FILES, DAILY_FILES, MAX_AGE_DAYS, pickLatestSet, countLines, recountExport };
+module.exports = { extrasProblems, hostedTargetProblem, WEEKLY_FILES, DAILY_FILES, MAX_AGE_DAYS, pickLatestSet, countLines, recountExport };
