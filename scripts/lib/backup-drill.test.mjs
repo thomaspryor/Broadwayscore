@@ -163,8 +163,9 @@ test('a partial (hosted) drill never resets the monthly staleness alarm', () => 
   const root = path.join(import.meta.dirname, '../../.github/workflows');
   const drillYml = fs.readFileSync(path.join(root, 'backup-restore-drill.yml'), 'utf8');
   assert.match(drillYml, /^run-name: .*inputs\.hosted_target && ' \(partial drill\)'/m);
-  const filter = fs.readFileSync(path.join(root, 'check-cron-health.yml'), 'utf8')
-    .match(/LAST_RUN=.*LAST_RUN_RAW" \| jq -r '([^']+)'/)[1];
+  const health = fs.readFileSync(path.join(root, 'check-cron-health.yml'), 'utf8');
+  const filter = health.match(/LAST_RUN=.*LAST_RUN_RAW" \| jq -r '([^']+)'/)[1];
+  const anyFilter = health.match(/LATEST_ANY=.*LATEST_RAW" \| jq -r '([^']+)'/)[1];
   const latest = runs => JSON.parse(spawnSync('jq', [filter], { input: JSON.stringify(runs), encoding: 'utf8' }).stdout);
   const full = { displayTitle: 'Backup Restore Drill', createdAt: 'old' };
   const partial = { displayTitle: 'Backup Restore Drill (partial drill)', createdAt: 'new' };
@@ -172,4 +173,9 @@ test('a partial (hosted) drill never resets the monthly staleness alarm', () => 
   assert.equal(latest([{ createdAt: 'x' }, full]).createdAt, 'x');
   assert.deepEqual(latest([partial]), {});
   assert.deepEqual(latest([]), {});
+  // A partial run must not stand in for the latest full run's outcome either.
+  const outcome = runs => spawnSync('jq', ['-r', anyFilter], { input: JSON.stringify(runs), encoding: 'utf8' }).stdout.trim();
+  assert.equal(outcome([{ ...partial, conclusion: 'success' }, { ...full, conclusion: 'failure' }]), 'failure');
+  assert.equal(outcome([{ ...full, conclusion: 'success' }]), 'success');
+  assert.equal(outcome([]), 'missing');
 });

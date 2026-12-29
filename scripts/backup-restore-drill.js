@@ -42,6 +42,7 @@ if (hasHelpFlag(argv) || !argv.length) {
 async function hosted(dir, target) {
   const { spawnSync } = require('node:child_process');
   const prod = process.env.SUPABASE_PROJECT_REF?.trim();
+  if (!prod) throw new Error('SUPABASE_PROJECT_REF is not set');
   const get = async (p) => {
     const res = await fetch('https://api.supabase.com/v1/projects/' + p, {
       headers: { Authorization: 'Bearer ' + process.env.SUPABASE_ACCESS_TOKEN }, signal: AbortSignal.timeout(60000),
@@ -64,7 +65,7 @@ async function hosted(dir, target) {
   console.log(`hosted import finished in ${Math.round((Date.now() - started) / 1000)}s`);
   const again = run();
   if (again.status !== 1 || !/must be empty on a fresh target/.test(again.stderr) || /Partial writes/.test(again.stderr)) {
-    throw new Error('a repeat import was not refused before writing');
+    throw new Error(`a repeat import was not refused before writing (exit ${again.status}): ${again.stderr}`);
   }
   console.log('repeat import refused with no writes');
 }

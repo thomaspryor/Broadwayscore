@@ -547,7 +547,7 @@ jobs:
             # workflow and pages the owner. One expired token would therefore have
             # redispatched every critical cron at once and paged about all of them.
             # Capture the query's exit status BEFORE the pipeline hides it.
-            if ! LAST_RUN_RAW=$(gh_runs_query "$GITHUB_REPOSITORY" "$workflow" 5 status=success 2>/dev/null); then
+            if ! LAST_RUN_RAW=$(gh_runs_query "$GITHUB_REPOSITORY" "$workflow" 10 status=success 2>/dev/null); then
               # Newline-joined, NOT comma-joined: normalize_names splits on both, and a
               # friendly name containing a comma would split into two bogus tokens, making
               # the prev-stale intersection miss and reporting that cron RECOVERED again —
@@ -586,8 +586,8 @@ jobs:
             # never rendered as a factual statement about the cron's latest run. The
             # recency verdict above already succeeded, so this one failing is not
             # worth abandoning the entry over.
-            if LATEST_RAW=$(gh_runs_query "$GITHUB_REPOSITORY" "$workflow" 1 status=completed 2>/dev/null); then
-              LATEST_ANY=$(printf '%s' "$LATEST_RAW" | jq -r '.[0].conclusion // "missing"' 2>/dev/null || echo "unknown")
+            if LATEST_RAW=$(gh_runs_query "$GITHUB_REPOSITORY" "$workflow" 10 status=completed 2>/dev/null); then
+              LATEST_ANY=$(printf '%s' "$LATEST_RAW" | jq -r '[.[] | select((.displayTitle // "") | endswith("(partial drill)") | not)][0].conclusion // "missing"' 2>/dev/null || echo "unknown")
             else
               LATEST_ANY="unknown"
             fi
