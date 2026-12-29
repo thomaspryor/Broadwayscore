@@ -200,7 +200,7 @@ export default function TripClient() {
       showToast(
         <span className="flex items-center justify-between gap-3">
           <span className="min-w-0">
-            <span className="line-clamp-2">{fields.planned_date ? `${moved ? 'Moved' : 'Planned'}: ${row.show.title}` : 'Plan removed'}</span>
+            <span className="line-clamp-2 break-words">{fields.planned_date ? `${moved ? 'Moved' : 'Planned'}: ${row.show.title}` : 'Plan removed'}</span>
             {fields.planned_date && <span className="block font-normal">{plannedWhen(day, choice)}</span>}
           </span>
           <button type="button" onClick={undo} className="shrink-0 font-bold">Undo</button>
@@ -338,13 +338,13 @@ function DayJump({ days }: { days: { day: string; rows: TripRow[] }[] }) {
                 type="button"
                 aria-label={`${shortDay(day)}: ${rows.length} ${rows.length === 1 ? 'show' : 'shows'}${planned ? `, ${planned} planned` : ''}`}
                 onClick={() => jumpTo(day)}
-                className={`flex flex-col items-center justify-center w-full min-w-[60px] sm:min-w-0 h-12 px-2 sm:px-0 rounded-lg ring-1 ring-inset transition-colors hover:bg-white/10 ${planned ? 'ring-brand bg-brand/10' : 'ring-white/10 bg-white/[0.06]'}`}
+                className={`flex flex-col items-center justify-center w-full min-w-[60px] sm:min-w-0 h-10 px-2 sm:px-0 rounded-lg ring-1 ring-inset transition-colors hover:bg-white/10 ${planned ? 'ring-brand bg-brand/10' : 'ring-white/10 bg-white/[0.06]'}`}
               >
-                <span className="flex items-center gap-1 text-xs text-fg-muted">
+                <span className="flex items-center gap-1 text-xs leading-4 text-fg-muted">
                   {planned > 0 && <CheckMark className="w-3 h-3 text-brand" />}
                   {weekday}
                 </span>
-                <span className={`text-sm sm:text-xs font-semibold ${rows.length ? 'text-white' : 'text-fg-muted'}`}>{date}</span>
+                <span className={`text-sm sm:text-xs leading-[18px] font-semibold ${rows.length ? 'text-white' : 'text-fg-muted'}`}>{date}</span>
               </button>
             </li>
           );
@@ -371,10 +371,14 @@ function DaySection({ day, rows, unknown, city, busy, onPick }: {
   const [open, setOpen] = useState(false);
   const planned = plannedOn(rows);
   // A planned show is never folded away: the day's "1 planned" has to have something to show.
-  const first = rows.filter((r, i) => i < ROWS_PER_DAY || r.plan);
+  // Once shown for that, it stays until the page reloads: removing the plan must not pull the row from under the finger.
+  const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
+  const unkept = rows.filter((r) => r.plan && !kept.has(r.show.id)).map((r) => r.show.id);
+  if (unkept.length) setKept(new Set([...kept, ...unkept]));
+  const first = rows.filter((r, i) => i < ROWS_PER_DAY || r.plan || kept.has(r.show.id));
   const shown = open ? rows : first;
   return (
-    <section className="mb-5 scroll-mt-32" aria-labelledby={`day-${day}`} data-testid="trip-day">
+    <section className="mb-5 scroll-mt-[124px]" aria-labelledby={`day-${day}`} data-testid="trip-day">
       <SectionBand title={shortDay(day)} id={`day-${day}`} as="h2" count={rows.length || undefined} noun="show" hint={planned > 0 && <span className="ml-2 text-brand normal-case tracking-normal">{planned} planned</span>} />
       {rows.length === 0 ? (
         <p className="text-sm text-gray-400">
@@ -403,8 +407,9 @@ function ShowRow({ row, day, busy, onPick }: { row: TripRow; day: string; busy: 
         <Poster url={show.poster} sizes="48px" />
       </Link>
       <div className="flex-1 min-w-0">
-        <Link href={`/show/${show.slug}`} className="block font-bold text-white text-base leading-tight line-clamp-2 hover:text-brand transition-colors">{show.title}</Link>
-        <p className="text-xs text-fg-muted truncate mt-0.5">{show.venue}</p>
+        <Link href={`/show/${show.slug}`} className="font-bold text-white text-base leading-tight line-clamp-2 break-words hover:text-brand transition-colors">{show.title}</Link>
+        {/* The plan takes the theater's line rather than adding one, so rows keep their height when a time is tapped. */}
+        <p className={`text-xs truncate mt-0.5 ${row.plannedFor ? 'text-brand' : 'text-fg-muted'}`}>{row.plannedFor ? `Planned for ${shortDay(row.plannedFor)}` : show.venue}</p>
         <div className={`flex flex-wrap gap-2 mt-2 ${busy ? 'opacity-60' : ''}`}>
           {choices.map((c) => (
             <button
@@ -421,7 +426,6 @@ function ShowRow({ row, day, busy, onPick }: { row: TripRow; day: string; busy: 
             </button>
           ))}
         </div>
-        {row.plannedFor && <p className="mt-1.5 text-xs text-brand">Planned for {shortDay(row.plannedFor)}</p>}
       </div>
       <ScoreBadge size="xs" score={show.score ?? null} reviewCount={show.score === undefined ? 0 : undefined} status={show.status} category={show.category} />
     </li>
