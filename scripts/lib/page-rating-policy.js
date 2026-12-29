@@ -52,10 +52,12 @@ function wantsRead(d, stat, now = Date.now(), version = null) {
  * Reading order: each outlet's first SAMPLE_PAGES come from across its years, the rest newest first. Four newest pages
  * alone called Theatre's Leiter Side silent (it drew stars until 2019), and its 49 older ratings were never read.
  * @param {object[]} files  sorted newest first
+ * @param {function} alreadyRead  pages looked at before (or refused) can't be the sample again
  */
-function sampleFirst(files, outletOf) {
+function sampleFirst(files, outletOf, alreadyRead = () => false) {
   const byOutlet = new Map();
   for (const f of files) {
+    if (alreadyRead(f)) continue;
     const o = outletOf(f);
     if (byOutlet.has(o)) byOutlet.get(o).push(f); else byOutlet.set(o, [f]);
   }

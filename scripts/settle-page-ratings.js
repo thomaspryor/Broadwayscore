@@ -131,7 +131,7 @@ async function main() {
   const when = (f) => toDateMs(f.d.publishDate) || 0;
   unrated.sort((a, b) => when(b) - when(a));
   const cutoff = recentDays ? Date.now() - recentDays * 864e5 : 0;
-  const queue = P.sampleFirst(unrated.filter((f) => when(f) >= cutoff), (f) => f.d.outletId);
+  const queue = P.sampleFirst(unrated.filter((f) => when(f) >= cutoff), (f) => f.d.outletId, (f) => !!f.d.pageRatingCheck);
 
   if (!(shard >= 1 && shard <= shards)) throw new Error(`--shard must be I/N, got ${arg('shard')}`);
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });

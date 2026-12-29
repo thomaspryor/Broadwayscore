@@ -121,6 +121,9 @@ test('the first pages read span an outlet\'s years, and a refusing site is left 
   assert.equal(order.length, files.length);
   assert.equal(new Set(order).size, files.length);
   assert.deepEqual(P.sampleFirst([], (f) => f.o), []);
+  const again = P.sampleFirst(files, (f) => f.o, (f) => [0, 3, 6, 9].includes(f.n));
+  assert.deepEqual(again.slice(0, 4).map((f) => f.n), [1, 4, 5, 8]);
+  assert.equal(again.length, files.length);
   assert.equal(P.hostRefuses(P.REFUSALS - 1), false);
   assert.equal(P.hostRefuses(P.REFUSALS), true);
 });
