@@ -10,6 +10,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([{ id: 'fixture-show-2026', title: 'Fixture Show', category: 'broadway', openingDate: '2026-03-01' }]));
 const { preflight } = require('./preflight-review-fix-plan.js');
 
 const base = { showId: 'fixture-show-2026', outletId: 'financialtimes', criticName: 'A', url: 'https://www.ft.com/content/a', fullText: 'Fixture body. '.repeat(60), isNonReview: true };
