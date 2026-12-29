@@ -12,6 +12,7 @@ This repo is public. Keep entries about the product: no reader details, no priva
 | Missing posters | A tile that says "Image coming soon" | An icon or emoji in place of the poster: it does not say why the picture is missing | `PosterPlaceholder` (use it, never a new tile) |
 | Score badges | Same size, shape and place everywhere | Any restyle or resize to make room for something else | review |
 | Text size | 12px at the smallest for text you add or change | New 10px or 11px labels: too small to read. Many older small labels remain; they are their own job | review |
+| Year picture (My 2026 in theater) | Approved from finished screenshots, Dec 29 2026: dark Story-shaped picture with a poster wall, shows and theaters, top show with yellow stars, critic agreed with most (counted on shows both rated), title kept clear of the Instagram Story header, site name at the bottom. Neutral "Share my 2026" button at the top of Stats, one gold button in the sheet. Site and app draw the same picture | None shown | `tests/unit/stats-year-recap.test.mjs` |
 | Main button | One gold button per screen, every other action neutral | Several gold buttons, or bright yellow buttons (yellow is for stars and scores) | `tests/unit/button-hierarchy.test.mjs` |
 | Buttons in slim bars | 32px tall, with an invisible 44px tap area around it | A visible 44px button in the bar that follows you down a show page: too tall | review |
 | Sign-in buttons | Google and Apple in their official light styles, with logos | Our own restyled versions | review |
