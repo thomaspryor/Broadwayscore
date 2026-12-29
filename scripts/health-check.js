@@ -1131,7 +1131,7 @@ function checkSync() {
     // BRO-9840: per show, not the bare total (a few merged reviews a day are normal; a show that lost half is not).
     const { reviewLosses } = require('./lib/baseline-review-drops');
     const { loadPlannedRemovals, DEFAULT_DIR } = require('./lib/planned-review-removals'); // BRO-9829, BRO-9844
-    const losses = reviewLosses(showList, reviews.reviews, baseline, loadPlannedRemovals(baseline.updatedAt, DEFAULT_DIR, path.join(DATA_DIR, 'review-texts')));
+    const losses = reviewLosses(showList, reviews.reviews, baseline, loadPlannedRemovals(baseline.updatedAt, DEFAULT_DIR, { reviewTextsDir: path.join(DATA_DIR, 'review-texts'), shows: showList }));
     // Never downgrade an 'error' already set by the open-show drop above.
     if ((losses.shows.length || losses.total) && worstStatus === 'pass') worstStatus = 'warn';
     if (losses.total) issues.push(`Reviews dropped: ${losses.total.now} vs baseline ${losses.total.was}`);

@@ -118,26 +118,33 @@ function plannedRemovals(plans, baselineAt) {
 /**
  * PURE. Does this hidden review file say someone decided it does not belong on the page? Two or more scoring models
  * voted it off since the baseline, or the flag's reason opens with the card that decided it ("BRO-5420: review of a
- * London production"). An automatic rule (date guard, cross-market guard, one model's opinion) is not a decision: a
+ * London production"). Only the reason counts: a guard's note can open with its own card ("BRO-9342: belongs to ...").
+ * An automatic rule (date guard, cross-market guard, one model's opinion) is not a decision: a
  * broken rule that empties a page is what the alarm is for. A flag with no reason is not one either.
  */
 function isDecidedRemoval(rec, since) {
   if (!rec || !isHidden(rec)) return false;
   if (rec.rejectionReason && rec.rejectedBy === 'ensemble-scoreability-check' && Number(rec.rejectionAgreeCount) >= 2
     && Date.parse(rec.rejectedAt || '') >= since) return true;
-  return [...HIDING_FIELDS].some((f) => rec[f] && rec[f] !== 'false'
-    && [rec[`${f}Reason`], rec[`${f}Note`]].some((why) => /^BRO-\d+\b/.test(String(why || ''))));
+  return [...HIDING_FIELDS].some((f) => rec[f] && rec[f] !== 'false' && !rec[`${f}ManualClear`]
+    && /^BRO-\d+\b/.test(String(rec[`${f}Reason`] || '')));
 }
 
 /**
- * Looks one review up in its show's folder, reading each folder once and only when asked.
- * @returns {(show:string, key:string) => boolean} true when every copy filed there is hidden and one by a decision
+ * Looks one review up in its show's folder, reading each folder once and only when asked. The rebuild's own rule says
+ * whether a flagged copy is off the site: a manual clear can keep one on with its flag set. A copy flagged only as a
+ * duplicate counts as on the site, because the rebuild brings one back when the review it repeats is off.
+ * @param {Array<{id?:string}>} shows a folder whose show is not listed excuses nothing
+ * @returns {(show:string, key:string) => boolean} true when every copy filed there is off the site, one by a decision
  */
-function decidedOnFiles(reviewTextsDir, baselineAt) {
+function decidedOnFiles(reviewTextsDir, baselineAt, shows) {
+  const { isIncludableForRebuild } = require('./review-guards'); // large: loaded only by callers that read files
+  const records = new Map(shows.map((s) => [s && s.id, s]));
   const since = new Date(baselineAt || NaN).getTime() - REBUILD_LAG_MS;
   const byShow = new Map();
   const read = (show) => {
     const keys = new Map();
+    if (!records.has(show)) return keys;
     let names = [];
     try { names = fs.readdirSync(path.join(reviewTextsDir, show)).filter((n) => n.endsWith('.json')); } catch { /* no folder: nothing excused */ }
     for (const n of names) {
@@ -146,28 +153,30 @@ function decidedOnFiles(reviewTextsDir, baselineAt) {
       const address = reviewAddress(rec, show);
       if (!address) continue;
       const k = reviewKey(address);
-      const seen = keys.get(k) || { hidden: true, decided: false };
-      keys.set(k, { hidden: seen.hidden && isHidden(rec), decided: seen.decided || isDecidedRemoval(rec, since) });
+      const seen = keys.get(k) || { off: true, decided: false };
+      const off = [...HIDING_FIELDS].some((f) => !f.startsWith('duplicate') && rec[f] && rec[f] !== 'false') && !isIncludableForRebuild(rec, records.get(show), path.join(reviewTextsDir, show, n));
+      keys.set(k, { off: seen.off && off, decided: seen.decided || (off && isDecidedRemoval(rec, since)) });
     }
     return keys;
   };
   return (show, key) => {
     if (!byShow.has(show)) byShow.set(show, read(show));
     const r = byShow.get(show).get(key);
-    return !!r && r.hidden && r.decided;
+    return !!r && r.off && r.decided;
   };
 }
 
 /**
  * plannedRemovals over the plans on disk. A missing folder or an unreadable plan excuses nothing.
- * With reviewTextsDir it also carries onFile, the decisions written on the review files themselves.
+ * With files it also carries onFile, the decisions written on the review files themselves.
+ * @param {{reviewTextsDir:string, shows:Array<{id?:string}>}} [files]
  */
-function loadPlannedRemovals(baselineAt, dir = DEFAULT_DIR, reviewTextsDir = null) {
+function loadPlannedRemovals(baselineAt, dir = DEFAULT_DIR, files = null) {
   let names = [];
   try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { /* no plans here */ }
   const plans = names.map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return null; } });
   const planned = plannedRemovals(plans, baselineAt);
-  return reviewTextsDir ? { ...planned, onFile: decidedOnFiles(reviewTextsDir, baselineAt) } : planned;
+  return files ? { ...planned, onFile: decidedOnFiles(files.reviewTextsDir, baselineAt, files.shows) } : planned;
 }
 
 module.exports = { plannedRemovals, loadPlannedRemovals, decidedOnFiles, isDecidedRemoval, DEFAULT_DIR, reviewUrlBefore, changesVisibility, REBUILD_LAG_MS };

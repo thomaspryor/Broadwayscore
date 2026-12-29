@@ -173,6 +173,8 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
       ['no-byline', 4, () => vote(), false],
       ['guard', 5, () => ({ wrongProduction: true, wrongProductionNote: 'Date guard: review 2016-03-13 is 14266d after 1977-02-13' }), true],
       ['guard-naming-a-card', 5, () => ({ wrongShow: true, wrongShowReason: 'Write guard (BRO-4383): fullText never names it' }), true],
+      ['guard-note-opening-with-a-card', 5, () => ({ wrongShow: true, wrongShowNote: 'BRO-9342: belongs to other-show-2026' }), true],
+      ['put-back-by-hand', 5, () => ({ ...wrong('BRO-4599: cleared; reviews this run'), wrongProductionManualClear: true }), true],
       ['one-model', 5, () => vote({ rejectionAgreeCount: 1 }), true],
       ['vote-older-than-the-baseline', 5, () => vote({ rejectedAt: ran(-7 * 86400e3) }), true],
       ['no-reason', 5, () => ({ wrongProduction: true }), true],
@@ -195,17 +197,22 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
       }
     }
     const shows = cases.map(([id]) => ({ id, title: id }));
+    const files = { reviewTextsDir: root, shows };
     const base = { totalReviews: 0, perShowReviews: Object.fromEntries(cases.map(([id, n]) => [id, n])), perShowReviewKeys: reviewKeysByShow(was) };
     const named = (planned) => reviewLosses(shows, [], base, planned).shows.map((s) => s.id).sort();
-    assert.deepEqual(named(loadPlannedRemovals(AT, path.join(root, 'none'), root)), cases.filter((c) => c[3]).map((c) => c[0]).sort());
+    assert.deepEqual(named(loadPlannedRemovals(AT, path.join(root, 'none'), files)), cases.filter((c) => c[3]).map((c) => c[0]).sort());
     assert.deepEqual(named(loadPlannedRemovals(AT, path.join(root, 'none'))), cases.map((c) => c[0]).sort());
     // A second copy nobody hid means the review should still be on the page.
-    fs.writeFileSync(path.join(root, 'voted-off', 'copy.json'), JSON.stringify({ url: url('voted-off0') }));
-    fs.writeFileSync(path.join(root, 'voted-off', 'copy2.json'), JSON.stringify({ url: url('voted-off1') }));
-    assert.ok(named(loadPlannedRemovals(AT, path.join(root, 'none'), root)).includes('voted-off') === false);
-    assert.equal(loadPlannedRemovals(AT, path.join(root, 'none'), root).onFile('voted-off', require('./review-key.js').reviewKey(url('voted-off0'))), false);
+    const key = require('./review-key.js').reviewKey(url('voted-off0'));
+    const decided = () => loadPlannedRemovals(AT, path.join(root, 'none'), files).onFile('voted-off', key);
+    assert.equal(decided(), true);
+    for (const copy of [{}, { duplicateOf: '0.json' }]) {
+      fs.writeFileSync(path.join(root, 'voted-off', 'copy.json'), JSON.stringify({ url: url('voted-off0'), ...copy }));
+      assert.equal(decided(), false);
+    }
+    assert.equal(loadPlannedRemovals(AT, path.join(root, 'none'), { reviewTextsDir: root, shows: [] }).onFile('fosse-1999', key), false);
     // Decisions that go wrong in bulk still fire: the floor on the total excuses nothing.
-    const { total } = reviewLosses(shows, [], { ...base, totalReviews: was.length }, loadPlannedRemovals(AT, path.join(root, 'none'), root));
+    const { total } = reviewLosses(shows, [], { ...base, totalReviews: was.length }, loadPlannedRemovals(AT, path.join(root, 'none'), files));
     assert.deepEqual(total, { was: was.length, now: 0 });
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
@@ -215,6 +222,6 @@ test('BRO-9844: both callers hand over the review files, or decisions written th
   for (const f of ['health-check.js', 'validate-data.js']) {
     const calls = src(f).match(/loadPlannedRemovals\(baseline[^;]*/g) || [];
     assert.equal(calls.length, 1, f);
-    assert.match(calls[0], /loadPlannedRemovals\(baseline\.updatedAt, \w+, (REVIEW_TEXTS_ROOT|path\.join\(DATA_DIR, 'review-texts'\))\)/, f);
+    assert.match(calls[0], /loadPlannedRemovals\(baseline\.updatedAt, \w+, \{ reviewTextsDir: (REVIEW_TEXTS_ROOT|path\.join\(DATA_DIR, 'review-texts'\)), shows/, f);
   }
 });

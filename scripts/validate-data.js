@@ -2541,7 +2541,7 @@ function validateReviewsJson() {
     }
     const bigDrops = [];
     // BRO-9829: reviews refiled to another run, or taken off by an approved fix plan, are not lost.
-    const accounted = accountedReviews(shows, reviews, baseline, loadPlannedRemovals(baseline.updatedAt, FIX_PLANS_DIR, REVIEW_TEXTS_ROOT));
+    const accounted = accountedReviews(shows, reviews, baseline, loadPlannedRemovals(baseline.updatedAt, FIX_PLANS_DIR, { reviewTextsDir: REVIEW_TEXTS_ROOT, shows }));
     for (const [showId, prevCount] of Object.entries(baseline.perShowReviews)) {
       const currCount = currentPerShow[showId] || 0;
       const remaining = prevCount - (accounted.get(showId) || 0);
