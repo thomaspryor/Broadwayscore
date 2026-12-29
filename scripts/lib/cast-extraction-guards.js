@@ -370,6 +370,26 @@ function isViableCastExtraction(cast) {
   return Array.isArray(cast) && cast.length >= MIN_CAST_SIZE;
 }
 
+const castKey = (v) => String(v || '').trim().toLowerCase();
+
+/** Rows with the same name and role count once: a cast file repeats its opening cast in currentCast. PURE. */
+function distinctCastRows(rows) {
+  return [...new Map(rows.map(m => [`${castKey(m.name)}|${castKey(m.role)}`, m])).values()];
+}
+
+/**
+ * Different people whose name reads LASTNAME-FIRSTNAME. One hit is a first name that is also on the
+ * surname list (Morgan Paulson), so callers need two DIFFERENT people before they act. PURE.
+ */
+function swappedNamePeople(rows) {
+  const hits = rows.filter(m => {
+    if (!m.name) return false;
+    const parts = m.name.split(/\s+/);
+    return parts.length === 2 && KNOWN_SWAP_SURNAMES.has(parts[0].toLowerCase());
+  });
+  return [...new Map(hits.map(m => [castKey(m.name), m])).values()];
+}
+
 /**
  * Validate LLM-extracted cast for the wrong-show / corrupted-role patterns.
  *
@@ -390,22 +410,18 @@ function validateCastExtraction(cast, showTitle) {
   const showIsOpera = /\bopera\b|the met\b/.test(titleLower);
 
   if (!showIsOpera) {
-    const operaHits = cast.filter(m =>
+    const operaHits = distinctCastRows(cast).filter(m =>
       m.role && OPERA_TITLES.some(o => m.role.toLowerCase().includes(o))
     );
     if (operaHits.length >= 2) reasons.push(`opera-role-contamination:${operaHits.length}`);
   }
 
-  const tvHits = cast.filter(m =>
+  const tvHits = distinctCastRows(cast).filter(m =>
     m.role && TV_PATTERNS.some(t => m.role.toLowerCase().includes(t))
   );
   if (tvHits.length >= 2) reasons.push(`tv-role-contamination:${tvHits.length}`);
 
-  const swapped = cast.filter(m => {
-    if (!m.name) return false;
-    const parts = m.name.split(/\s+/);
-    return parts.length === 2 && KNOWN_SWAP_SURNAMES.has(parts[0].toLowerCase());
-  });
+  const swapped = swappedNamePeople(cast);
   if (swapped.length >= 2) reasons.push(`name-swap-pattern:${swapped.length}`);
 
   // Safe-to-strip: column-header roles ("Original", "Standby") — drop the role
@@ -443,6 +459,8 @@ module.exports = {
   TV_PATTERNS,
   COLUMN_HEADER_RE,
   KNOWN_SWAP_SURNAMES,
+  distinctCastRows,
+  swappedNamePeople,
   OPERA_SOURCE_DOMAINS,
   TITLE_STOPWORDS,
 };

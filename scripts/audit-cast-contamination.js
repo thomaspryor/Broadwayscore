@@ -36,7 +36,8 @@ const {
   OPERA_TITLES,
   TV_PATTERNS,
   COLUMN_HEADER_RE,
-  KNOWN_SWAP_SURNAMES,
+  distinctCastRows,
+  swappedNamePeople,
   isOperaSourceUrl,
   detectVenueMismatch,
 } = require('./lib/cast-extraction-guards');
@@ -106,18 +107,14 @@ function audit() {
 
     const flags = [];
 
-    const operaHits = orphans.filter(m => m.role && OPERA_TITLES.some(o => m.role.toLowerCase().includes(o)));
+    const rows = distinctCastRows(orphans);
+    const operaHits = rows.filter(m => m.role && OPERA_TITLES.some(o => m.role.toLowerCase().includes(o)));
     if (operaHits.length >= 2) flags.push(`OPERA_ROLES:${operaHits.length}`);
 
-    const tvHits = orphans.filter(m => m.role && TV_PATTERNS.some(t => m.role.toLowerCase().includes(t)));
+    const tvHits = rows.filter(m => m.role && TV_PATTERNS.some(t => m.role.toLowerCase().includes(t)));
     if (tvHits.length >= 2) flags.push(`TV_ROLES:${tvHits.length}`);
 
-    const swapped = orphans.filter(m => {
-      if (!m.name) return false;
-      const parts = m.name.split(/\s+/);
-      if (parts.length !== 2) return false;
-      return KNOWN_SWAP_SURNAMES.has(parts[0].toLowerCase());
-    });
+    const swapped = swappedNamePeople(orphans);
     if (swapped.length >= 2) flags.push(`NAME_SWAP:${swapped.length}`);
 
     const colHits = orphans.filter(m => m.role && COLUMN_HEADER_RE.test(m.role.trim()));
