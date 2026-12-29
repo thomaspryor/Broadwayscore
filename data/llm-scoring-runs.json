@@ -10091,5 +10091,66 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T22:32:01.438Z",
+    "completedAt": "2026-12-29T22:45:13.707Z",
+    "totalReviews": 506,
+    "processed": 137,
+    "skipped": 360,
+    "errors": 4,
+    "tokensUsed": {
+      "input": 925235,
+      "output": 46801,
+      "cacheRead": 536787,
+      "cacheWrite": 3807,
+      "total": 2251463
+    },
+    "costUsd": 1.7142814499999999,
+    "runId": "52627164942",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "dive-bar-time-machine-regional-2026",
+        "outletId": "san-diego-union-tribune",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "american-rhythm-regional-2026",
+        "outletId": "san-diego-union-tribune",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "charlie-and-the-chocolate-factory-moonlight-regional-2026",
+        "outletId": "san-diego-union-tribune",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "boy-my-greatness-regional-2026",
+        "outletId": "san-diego-union-tribune",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T22:50:11.211Z",
+    "completedAt": "2026-12-29T22:50:11.242Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "52627164942",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
   }
 ]
