@@ -1,5 +1,6 @@
 'use client';
 
+import { CAPACITY_OVER_100_NOTE } from '@/lib/formatting';
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import ShowImage from '@/components/ShowImage';
@@ -317,7 +318,7 @@ export function ThisWeekTable({ data, extraColumns = NO_EXTRA_COLUMNS, hideColum
                   className="py-3 px-2 sm:px-4 text-right text-gray-300 whitespace-nowrap align-middle"
                   title={
                     (item.grosses?.thisWeek?.capacity ?? 0) > 100
-                      ? 'Capacity above 100% reflects extra performances or premium pricing reported by The Broadway League.'
+                      ? CAPACITY_OVER_100_NOTE
                       : undefined
                   }
                 >

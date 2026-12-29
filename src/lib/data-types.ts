@@ -408,6 +408,8 @@ export interface OlivierAwards {
   wins?: string[];
   nominatedFor?: string[];
   nominations?: number;
+  /** One per nominee; `nominations` counts categories. Display this one. */
+  nominationCount?: number;
   note?: string;
 }
 

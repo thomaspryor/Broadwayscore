@@ -107,8 +107,8 @@ export function BestValueTable({ rows, market = 'broadway' }: BestValueTableProp
   const headerClass = "py-3 px-2 sm:px-3 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group text-sm";
 
   return (
-    <div className="card overflow-hidden">
-      <div className="table-sticky-head">
+    <div className="card overflow-clip">
+      <div className="table-sticky-page">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">

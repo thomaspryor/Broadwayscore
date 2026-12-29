@@ -285,10 +285,19 @@ export function getTonyLeaderboard(): LeaderboardEntry[] {
 export function getTonyNamesByCategory(showId: string): Record<string, string[]> {
   const entries = getTonyNominationsByShowId(showId);
   const map: Record<string, string[]> = {};
+  // A category the show won names the winner first, then its other nominees as
+  // such: "Best Actor · Miranda · Odom Jr. WON" credited both (BRO-10235).
+  const wonNamed = new Set(entries.filter(n => n.won && n.name && n.name !== '(show-level)').map(n => n.category));
+  const alsoNominated: Record<string, string[]> = {};
   for (const nom of entries) {
     if (!nom.name || nom.name === '(show-level)') continue;
-    const existing = map[nom.category] ?? (map[nom.category] = []);
+    const into = wonNamed.has(nom.category) && !nom.won ? alsoNominated : map;
+    const existing = into[nom.category] ?? (into[nom.category] = []);
     if (!existing.includes(nom.name)) existing.push(nom.name);
+  }
+  for (const [category, names] of Object.entries(alsoNominated)) {
+    const others = names.filter(n => !map[category].includes(n));
+    if (others.length) map[category].push(`also nominated: ${others.join(', ')}`);
   }
   return map;
 }

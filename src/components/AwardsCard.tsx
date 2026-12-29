@@ -1,5 +1,6 @@
 'use client';
 
+import { tonyTally } from '../../scripts/lib/tony-tally';
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import type { AwardsSummary } from '@/lib/data-awards';
@@ -407,10 +408,9 @@ export default function AwardsCard({ showId, awards, summary, openingDate, categ
   const config = DESIGNATION_CONFIG[designation];
 
   // Get wins and nominations lists
-  const tonyWinsList = awards?.tony?.wins || [];
-  const tonyNominatedFor = awards?.tony?.nominatedFor || [];
-  // Nominations that aren't wins
-  const tonyNominationsOnly = tonyNominatedFor.filter(nom => !tonyWinsList.includes(nom));
+  const { wins: tallyWins, noms: tallyNoms, wonCategories: tonyWinsList, lostCategories: tonyNominationsOnly } = tonyTally(awards?.tony);
+  // Losing nominations, co-nominees included; the list shows categories once.
+  const otherTonyNoms = tallyNoms - tallyWins;
 
   // Don't show card if pre-season with no data
   if (designation === 'pre-season' && !awards?.tony?.note) {
@@ -535,11 +535,11 @@ export default function AwardsCard({ showId, awards, summary, openingDate, categ
                 <span className="text-gray-400 text-sm">Win{tonyWins !== 1 ? 's' : ''}</span>
               </div>
             )}
-            {tonyNominationsOnly.length > 0 && (
+            {otherTonyNoms > 0 && (
               <div className="flex items-center gap-1.5">
                 <StarIcon className="text-gray-400" />
-                <span className="text-white font-bold text-lg">{tonyNominationsOnly.length}</span>
-                <span className="text-gray-400 text-sm">{tonyWins > 0 ? 'Other ' : ''}Nomination{tonyNominationsOnly.length !== 1 ? 's' : ''}</span>
+                <span className="text-white font-bold text-lg">{otherTonyNoms}</span>
+                <span className="text-gray-400 text-sm">{tonyWins > 0 ? 'Other ' : ''}Nomination{otherTonyNoms !== 1 ? 's' : ''}</span>
               </div>
             )}
           </div>

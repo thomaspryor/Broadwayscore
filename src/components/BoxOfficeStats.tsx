@@ -1,5 +1,6 @@
 'use client';
 
+import { CAPACITY_OVER_100_NOTE } from '@/lib/formatting';
 import { useId } from 'react';
 import Link from 'next/link';
 import type { ShowGrosses } from '@/lib/data-types';
@@ -225,7 +226,7 @@ export function BoxOfficeThisWeek({ grosses, history, className = 'mb-4', stackC
           }
           valueTitle={
             (grosses.thisWeek.capacity ?? 0) > 100
-              ? 'Above 100% reflects extra performances or premium pricing reported by The Broadway League.'
+              ? CAPACITY_OVER_100_NOTE
               : undefined
           }
           label="Capacity"
@@ -252,7 +253,7 @@ export function BoxOfficeThisWeek({ grosses, history, className = 'mb-4', stackC
       </div>
       {(grosses.thisWeek.capacity ?? 0) > 100 && (
         <p className="text-[10px] sm:text-xs text-fg-muted mt-2">
-          <span aria-hidden="true">*</span> Capacity above 100% reflects extra performances or premium pricing reported by The Broadway League.
+          <span aria-hidden="true">*</span> {CAPACITY_OVER_100_NOTE}
         </p>
       )}
     </div>
