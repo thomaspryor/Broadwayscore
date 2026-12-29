@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10174-c",
   "planId": "955dd7e6-acdd-49b7-a586-3c1607ef77dc",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T12:35:14.402Z",
   "submitter": {
     "name": null,
@@ -52,5 +52,30 @@
         "description": "little-shop-of-horrors-northern-stage-regional-2026/east-midlands-theatre--philiplowe.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T13:05:46.885Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for pride-and-prejudice-octagon-bolton-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-shop-of-horrors-northern-stage-regional-2026/east-midlands-theatre--philiplowe.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-shop-of-horrors-northern-stage-regional-2026/east-midlands-theatre--philiplowe.json wrongProduction: true -> false",
+      "reviewUrl": "https://eastmidlandstheatre.com/2026/06/03/review-little-shop-of-horrors-derby-theatre/"
+    }
+  ],
+  "executedIn": "ci"
 }
