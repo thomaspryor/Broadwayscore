@@ -18,8 +18,11 @@ const MIN_IDLE_H = 6;
 const TMP_PACK_RE = /^tmp_(?:pack|idx|rev)_[A-Za-z0-9]+$/;
 
 function packDir(repo) {
+  // An inherited GIT_DIR would override -C and point the deletes at another repo.
+  const env = { ...process.env };
+  for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY']) delete env[k];
   const common = execFileSync('git', ['-C', repo, 'rev-parse', '--git-common-dir'],
-    { encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    { encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'], env }).trim();
   return fs.realpathSync(path.join(path.resolve(repo, common), 'objects', 'pack'));
 }
 
@@ -28,14 +31,19 @@ function reapGitTmpPacks({ repos, dryRun = false, now = Date.now(), snapshotFn =
   for (const repo of repos) {
     try {
       const dir = packDir(repo);
-      const idle = fs.readdirSync(dir).filter((n) => TMP_PACK_RE.test(n)).map((n) => path.join(dir, n))
-        .filter((p) => { const st = fs.lstatSync(p); return st.isFile() && now - st.mtimeMs > MIN_IDLE_H * 3600e3; });
+      // null = gone, not a plain file, or written too recently.
+      const idleStat = (p) => {
+        try { const st = fs.lstatSync(p); return st.isFile() && now - st.mtimeMs > MIN_IDLE_H * 3600e3 ? st : null; } catch { return null; }
+      };
+      const idle = fs.readdirSync(dir).filter((n) => TMP_PACK_RE.test(n)).map((n) => path.join(dir, n)).filter(idleStat);
       if (!idle.length) continue;
       const open = snapshotFn({ excludePid: process.pid });
       if (open === null) { log('lsof failed; keeping every temp pack'); break; }
       for (const p of idle) {
-        if (open.includes(p)) continue;
-        const kb = Math.ceil(fs.lstatSync(p).size / 1024);
+        // Looked at again after lsof: a writer may have touched it meanwhile.
+        const st = open.includes(p) ? null : idleStat(p);
+        if (!st) continue;
+        const kb = Math.ceil(st.size / 1024);
         if (!dryRun) fs.rmSync(p, { force: true });
         summary.removed++; summary.freedKb += kb;
         log(`${dryRun ? 'WOULD-REMOVE' : 'REMOVE'} ${p} (${Math.round(kb / 1024)}MB, idle >${MIN_IDLE_H}h)`);

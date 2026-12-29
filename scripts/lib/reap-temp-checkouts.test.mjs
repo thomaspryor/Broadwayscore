@@ -419,6 +419,19 @@ test('BRO-10266 stale tmp: an unused --no-checkout clone is not local work; anyt
   g(branch, 'update-ref', 'refs/heads/mine', made);
   assert.notEqual(S.gitLocalWork(branch), null);
 
+  const notes = clone('notes');
+  g(notes, 'update-ref', 'refs/notes/commits', g(notes, 'commit-tree', '-m', 'note', 'HEAD^{tree}').trim());
+  assert.notEqual(S.gitLocalWork(notes), null);
+
+  const linked = clone('linked');
+  g(linked, 'worktree', 'add', '-q', '--detach', path.join(r, 'linked-wt'));
+  assert.notEqual(S.gitLocalWork(linked), null);
+
+  const moved = clone('moved');
+  g(moved, 'update-ref', 'HEAD', g(moved, 'commit-tree', '-p', 'HEAD', '-m', 'm', 'HEAD^{tree}').trim());
+  g(moved, 'update-ref', 'HEAD', 'refs/remotes/origin/main');
+  assert.notEqual(S.gitLocalWork(moved), null);
+
   const staged = clone('staged');
   g(staged, 'read-tree', 'HEAD');
   assert.notEqual(S.gitLocalWork(staged), null);
@@ -449,6 +462,10 @@ test('BRO-10266 git temp packs: only idle, unopened tmp_pack files go; lsof fail
   const fresh = file('tmp_pack_new001', false);
   const real = file('pack-abc.pack');
   const run = (o = {}) => reapGitTmpPacks({ repos: [r], snapshotFn: () => [held], ...o });
+  // Written to while lsof ran: kept.
+  const resumed = () => { fs.utimesSync(dead, new Date(), new Date()); return [held]; };
+  assert.equal(run({ snapshotFn: resumed }).removed, 0);
+  fs.utimesSync(dead, old, old);
   assert.equal(run({ snapshotFn: () => null }).removed, 0);
   assert.equal(run({ dryRun: true }).removed, 1);
   assert.equal(fs.existsSync(dead), true);

@@ -117,18 +117,20 @@ const NETWORK_CLONE_RE = /\tclone: from (?:(?:https?|ssh|git):\/\/|[\w.-]+@[\w.-
  * every tracked file as a staged deletion, and a shallow fetch can leave the
  * cloned tip "on no remote"; neither is local work (18GB of 2.4GB test clones
  * kept for 7d). True only when the folder holds nothing but .git, there is no
- * index or stash, HEAD only ever recorded a network clone, and every local
- * branch and tag still sits on the commit that clone handed out.
+ * index or linked worktree, HEAD only ever recorded a network clone, and
+ * every ref outside refs/remotes still sits on the commit that clone handed out.
  */
 function isUnusedNoCheckoutClone(repo) {
   try {
     if (fs.readdirSync(repo).join() !== '.git' || fs.existsSync(path.join(repo, '.git', 'index'))) return false;
+    // A linked worktree's commits and index live in this .git.
+    if (fs.existsSync(path.join(repo, '.git', 'worktrees'))) return false;
     const log = fs.readFileSync(path.join(repo, '.git', 'logs', 'HEAD'), 'utf8').split('\n').filter(Boolean);
     if (log.length !== 1 || !NETWORK_CLONE_RE.test(log[0])) return false;
     const tip = log[0].split(' ')[1];
-    // for-each-ref covers refs/stash too.
-    return git(repo, ['for-each-ref', '--format=%(objectname)', 'refs/heads', 'refs/tags', 'refs/stash'])
-      .split('\n').filter(Boolean).every((sha) => sha === tip);
+    // Every namespace (stash, notes, custom refs); only remote-tracking is the remote's.
+    return git(repo, ['for-each-ref', '--format=%(refname) %(objectname)'])
+      .split('\n').filter((l) => l && !l.startsWith('refs/remotes/')).every((l) => l.split(' ')[1] === tip);
   } catch { return false; }
 }
 
