@@ -14,7 +14,7 @@ cv.verifyContent = async () => {
   asked++;
   return { isValid: false, confidence: 'high', articleType: 'preview', articleTypeConfidence: 'high', wrongArticle: true, issues: ['Preview'], reasoning: 'Says who is in it.', verifiedBy: 'llm:claude-haiku' };
 };
-const { settledRecheckVerdict } = require('../../scripts/lib/settled-recheck-verdict.js');
+const { settledRecheckVerdict, confirmSettledVerdict } = require('../../scripts/lib/settled-recheck-verdict.js');
 const { computeCvIsStale, isNonReviewDemotedByFreshCV } = require('../../scripts/lib/review-guards.js');
 const { verifyFetchedContent, updateReviewJson } = require('../../scripts/collect-review-texts.js');
 
@@ -82,4 +82,10 @@ test('only a clean verdict two vendors reached settles a text', () => {
   ]) assert.equal(settledRecheckVerdict(record(over), BODY), null, JSON.stringify(over));
   assert.equal(settledRecheckVerdict({}, BODY), null);
   assert.ok(settledRecheckVerdict(record(), BODY.replaceAll('. ', '.\n\n')), 'line breaks are not new words');
+});
+
+test('a verdict hashed before a page prefix was dropped still holds on the second refetch', () => {
+  const first = record({ contentHash: 'other-form', previousVerification: { verifiedBy: 'llm:claude-haiku', contentHash: 'other-form' } });
+  const once = { ...first, contentVerification: confirmSettledVerdict(first.contentVerification, BODY) };
+  assert.ok(settledRecheckVerdict(once, BODY), 'both hashes moved together');
 });
