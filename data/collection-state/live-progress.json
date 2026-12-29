@@ -1,133 +1,104 @@
 {
-  "updatedAt": "2026-12-29T13:59:31.531Z",
-  "processed": 250,
-  "failed": 130,
-  "successRate": "65.8%",
+  "updatedAt": "2026-12-29T14:12:46.287Z",
+  "processed": 40,
+  "failed": 27,
+  "successRate": "59.7%",
   "tierBreakdown": {
-    "playwright": 167,
-    "amp": 3,
-    "browserbase": 32,
-    "directCookies": 7,
-    "scrapingdog": 19,
+    "playwright": 30,
+    "amp": 1,
+    "browserbase": 13,
+    "directCookies": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 30,
-    "archiveToday": 32,
-    "archive": 13
+    "brightdata": 2,
+    "archiveToday": 11,
+    "archive": 3
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 9,
   "recentActivity": [
     {
-      "t": "2026-12-29T11:38:56.042Z",
+      "t": "2026-12-29T13:52:41.130Z",
       "event": "bb-session",
-      "session": "f73f5c4b",
-      "url": "https://www.nytimes.com/2022/06/01/theater/karate-kid-musical.html"
+      "session": "397fd818",
+      "url": "https://www.washingtonpost.com/entertainment/theater_dance/2023/01/23/ride-cyclo"
     },
     {
-      "t": "2026-12-29T11:38:56.897Z",
+      "t": "2026-12-29T13:52:41.565Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-29T13:54:28.981Z",
+      "event": "bb-session",
+      "session": "30e9cc8b",
+      "url": "https://www.washingtonpost.com/entertainment/theater_dance/once-upon-a-one-more-"
+    },
+    {
+      "t": "2026-12-29T13:54:29.413Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-29T13:59:24.758Z",
+      "event": "bb-session",
+      "session": "fc8f1596",
+      "url": "https://deadline.com/2024/06/kristen-bell-christian-campbell-reefer-madness-the-"
+    },
+    {
+      "t": "2026-12-29T14:01:16.131Z",
+      "event": "bb-session",
+      "session": "3744f874",
+      "url": "https://www.nytimes.com/2023/07/28/theater/summer-stock-review.html"
+    },
+    {
+      "t": "2026-12-29T14:01:16.575Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T11:39:59.842Z",
+      "t": "2026-12-29T14:03:56.123Z",
       "event": "bb-session",
-      "session": "d5e69923",
-      "url": "https://www.newyorker.com/culture/richard-brody/a-monster-calls-and-the-stifling"
+      "session": "7abeedf1",
+      "url": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/evita-107264/"
     },
     {
-      "t": "2026-12-29T11:40:00.751Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-29T11:42:02.854Z",
+      "t": "2026-12-29T14:06:25.441Z",
       "event": "bb-session",
-      "session": "070028c1",
+      "session": "93d1c2a8",
       "url": "https://www.nytimes.com/2022/04/07/theater/the-wanderer-dion-musical-review.html"
     },
     {
-      "t": "2026-12-29T11:42:03.841Z",
+      "t": "2026-12-29T14:06:25.881Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T11:42:57.204Z",
+      "t": "2026-12-29T14:08:55.071Z",
       "event": "bb-session",
-      "session": "f9cabaa1",
-      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/broadways-she-loves-m"
+      "session": "55a84243",
+      "url": "https://deadline.com/2019/09/steven-pasquale-sondheim-assassins-off-broadway-rev"
     },
     {
-      "t": "2026-12-29T11:44:48.198Z",
+      "t": "2026-12-29T14:11:57.752Z",
       "event": "bb-session",
-      "session": "9bb919d5",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/bryan-cranston-play-power-of-sa"
+      "session": "05062a2e",
+      "url": "https://www.wsj.com/articles/lin-manuel-miranda-brings-star-power-to-the-hamilto"
     },
     {
-      "t": "2026-12-29T11:46:36.915Z",
-      "event": "bb-session",
-      "session": "e3d657cd",
-      "url": "https://www.nytimes.com/international/section/theater?page=9"
-    },
-    {
-      "t": "2026-12-29T11:46:37.803Z",
+      "t": "2026-12-29T14:11:58.221Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "wsj.com"
     },
     {
-      "t": "2026-12-29T11:48:37.795Z",
+      "t": "2026-12-29T14:12:31.779Z",
       "event": "bb-session",
-      "session": "64e09cc0",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/a-strange-loop-06-03-19"
+      "session": "a141cc7c",
+      "url": "https://www.wsj.com/arts-culture/film/the-hunchback-of-notre-dame-lon-chaney-cha"
     },
     {
-      "t": "2026-12-29T11:48:38.673Z",
+      "t": "2026-12-29T14:12:32.235Z",
       "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-29T11:49:38.303Z",
-      "event": "bb-session",
-      "session": "521dcdfd",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/paradise-square-04-25-22"
-    },
-    {
-      "t": "2026-12-29T11:49:39.164Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-29T13:03:56.133Z",
-      "event": "bb-session",
-      "session": "3b901709",
-      "url": "https://newyork.timeout.com/articles/theater/83480/a-behanding-in-spokane-at-ger"
-    },
-    {
-      "t": "2026-12-29T13:04:04.400Z",
-      "event": "bb-session",
-      "session": "20402713",
-      "url": "https://newyork.timeout.com/articles/theater/83480/a-behanding-in-spokane-at-ger"
-    },
-    {
-      "t": "2026-12-29T13:24:47.018Z",
-      "event": "bb-session",
-      "session": "05593dc5",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-29T13:30:08.862Z",
-      "event": "bb-session",
-      "session": "d5a39e5a",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-29T13:57:54.764Z",
-      "event": "bb-session",
-      "session": "f1ebd95e",
-      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
-    },
-    {
-      "t": "2026-12-29T13:57:55.481Z",
-      "event": "bb-cookie-inject",
-      "domain": "bloomberg.com"
+      "domain": "wsj.com"
     }
   ]
 }
