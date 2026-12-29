@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-29T02:58:04.981Z",
+  "generatedAt": "2026-12-29T03:54:21.372Z",
   "windowDays": 1095,
-  "targets": 17,
-  "auditedThisRun": 17,
-  "carriedForward": 3480,
+  "targets": 9,
+  "auditedThisRun": 9,
+  "carriedForward": 3489,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 735,
-    "missingCurrentRun": 1947,
+    "missingCurrentRun": 1937,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 905,
+    "totalFlaggedMisses": 908,
     "totalRecoverable": 43,
     "totalRecovered": 285,
     "humanExcluded": 62,
-    "automatedExcluded": 936,
-    "automatedExcludedListed": 740,
-    "priorProductionCitations": 10237
+    "automatedExcluded": 939,
+    "automatedExcludedListed": 743,
+    "priorProductionCitations": 10277
   },
   "results": [
     {
@@ -35463,100 +35463,33 @@
       "openingDate": "2026-12-10",
       "status": "closed",
       "category": "regional",
-      "aggregatorArticles": [
-        "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
-        "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
-        "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
-        "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
-        "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
+        "https://stageraw.com/stage-raw-review-a-wonderful-life/",
+        "https://stageraw.com/stage-raw-review-a-wonderful-life",
+        "https://www.theatreinla.com/a-wonderful-life",
+        "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
+        "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
         "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
-        "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
         "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
         "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
-        "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
-        "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
-        "https://stageraw.com/stage-raw-review-a-wonderful-life",
-        "https://stageraw.com/stage-raw-review-a-wonderful-life/",
         "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
-        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://alangodwin.substack.com/a-wonderful-life",
         "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
-        "https://www.theatreinla.com/a-wonderful-life",
         "https://mickeyjotheatre.substack.com/p/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://www.marinij.com/2026/11/28/theater-review-ross-valley-players-its-a-wonderful-life-is-simply-wonderful/"
       ],
-      "dirFiles": 9,
+      "dirFiles": 12,
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
         {
-          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "1minutecritic.com",
-          "knownOutletId": "one-minute-critic",
+          "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "serpCensus": true,
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
-          "host": "thecontending.com",
-          "knownOutletId": "the-contending",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
-          "host": "the-independent.com",
-          "knownOutletId": "independent",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
             {
               "source": "serp-census",
               "sourceUrl": null
@@ -35564,65 +35497,14 @@
           ]
         },
         {
-          "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
+          "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
+          "host": "thewaxconspiracy.com",
+          "knownOutletId": null,
+          "serpCensus": true,
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
             {
               "source": "serp-census",
               "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
             }
           ]
         },
@@ -35630,11 +35512,8 @@
           "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
           "host": "thewrap.com",
           "knownOutletId": "thewrap",
+          "serpCensus": true,
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
             {
               "source": "serp-census",
               "sourceUrl": null
@@ -35645,18 +35524,6 @@
           "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
           "host": "mickeyjotheatre.substack.com",
           "knownOutletId": "mickeyjotheatre",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
           "serpCensus": true,
           "sources": [
             {
@@ -35686,35 +35553,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
-          "host": "pacificsun.com",
-          "knownOutletId": "pacific-sun",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "pacific-sun--beulah-f-vega.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
-        {
           "url": "https://www.theatreinla.com/a-wonderful-life",
           "host": "theatreinla.com",
           "knownOutletId": "theatreinla",
@@ -35733,6 +35571,122 @@
           "exclusion": "automatedExcluded",
           "basis": [
             "rejectionReason"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
+          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nydailynews--chris-jones.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nysr--david-finkle.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nysr--michael-sommers.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
+          "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
+          "host": "pacificsun.com",
+          "knownOutletId": "pacific-sun",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "pacific-sun--beulah-f-vega.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
           ],
           "sources": [
             {
@@ -35805,26 +35759,95 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"A Wonderful Life\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Wonderful Life\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Wonderful Life\" review ruskin",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 104,
+        "count": 24,
         "byReason": {
-          "not-http-url": 20,
-          "production-database-listing": 9,
-          "aggregator-section-root": 5,
-          "aggregator-internal-nav": 38,
-          "non-review-host": 21,
-          "non-stage-review": 2,
+          "non-review-host": 6,
+          "live-under-other-show": 11,
+          "roundup-page": 2,
+          "aggregator-internal-nav": 1,
           "bare-host": 1,
-          "live-under-other-show": 8
+          "show-listing-page": 1,
+          "no-review-evidence": 2
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 4,
+      "automatedExcludedListed": 7,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
+          "host": "thewaxconspiracy.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
         {
           "url": "https://alangodwin.substack.com/a-wonderful-life",
           "host": "alangodwin.substack.com",
@@ -35835,128 +35858,52 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
-          "host": "nydailynews.com",
-          "outletId": "nydailynews",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
-          "host": "vulture.com",
-          "outletId": "vulture",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "pre-opening-non-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-wonderful-life-regional-2026: https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html is dated before this show's opening on a review outlet and its URL has no review/critic word, so it was read as a pre-opening news, feature or interview page (BRO-6588, non-review-url-patterns.js preOpeningNonReviewReason). Expected rejection; if it IS an early-published review, ingest it with --allow-non-review-url."
-        },
-        {
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
-          "host": "nystagereview.com",
-          "outletId": "nysr",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
-          "host": "nystagereview.com",
-          "outletId": "nysr",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
-          "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-wonderful-life-regional-2026: https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "outletId": "nytg"
-        },
-        {
           "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
           "host": "thewrap.com",
-          "outletId": "thewrap"
+          "outletId": "thewrap",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
         },
         {
           "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
           "host": "mickeyjotheatre.substack.com",
-          "outletId": "mickeyjotheatre"
+          "outletId": "mickeyjotheatre",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
           "host": "nytimes.com",
-          "outletId": "nytimes"
-        },
-        {
-          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "1minutecritic.com",
-          "outletId": "one-minute-critic"
-        },
-        {
-          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
-          "host": "thecontending.com",
-          "outletId": "the-contending"
-        },
-        {
-          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce"
-        },
-        {
-          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
-          "host": "ew.com",
-          "outletId": "ew"
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
-          "host": "the-independent.com",
-          "outletId": "independent"
+          "outletId": "nytimes",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         }
       ],
+      "ingestSkippedByCap": [],
       "listedGapSince": {
         "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/": "2026-12-28T01:48:49.079Z",
         "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/": "2026-12-28T01:48:49.079Z",
@@ -35975,81 +35922,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "one-minute-critic",
-            "outlet": "one-minute-critic",
+            "outletId": "nytimes",
+            "outlet": "nytimes",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/"
+            "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html"
           },
           {
-            "outletId": "the-contending",
-            "outlet": "the-contending",
+            "outletId": "thewaxconspiracy.com",
+            "outlet": "thewaxconspiracy.com",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/"
-          },
-          {
-            "outletId": "culturesauce",
-            "outlet": "culturesauce",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/"
-          },
-          {
-            "outletId": "ew",
-            "outlet": "ew",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601"
-          },
-          {
-            "outletId": "independent",
-            "outlet": "independent",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html"
-          },
-          {
-            "outletId": "nydailynews",
-            "outlet": "nydailynews",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/"
-          },
-          {
-            "outletId": "vulture",
-            "outlet": "vulture",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html"
-          },
-          {
-            "outletId": "nysr",
-            "outlet": "nysr",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/"
-          },
-          {
-            "outletId": "nysr",
-            "outlet": "nysr",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/"
-          },
-          {
-            "outletId": "nyt-theater",
-            "outlet": "nyt-theater",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/"
-          },
-          {
-            "outletId": "nytg",
-            "outlet": "nytg",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review"
+            "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515"
           },
           {
             "outletId": "thewrap",
@@ -36066,13 +35950,6 @@
             "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647"
           },
           {
-            "outletId": "nytimes",
-            "outlet": "nytimes",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html"
-          },
-          {
             "outletId": "alangodwin.substack.com",
             "outlet": "alangodwin.substack.com",
             "critic": "Unknown",
@@ -36080,18 +35957,39 @@
             "url": "https://alangodwin.substack.com/a-wonderful-life"
           },
           {
-            "outletId": "pacific-sun",
-            "outlet": "pacific-sun",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players"
-          },
-          {
             "outletId": "theatreinla",
             "outlet": "theatreinla",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theatreinla.com/a-wonderful-life"
+          },
+          {
+            "outletId": "nydailynews",
+            "outlet": "nydailynews",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/"
+          },
+          {
+            "outletId": "nysr",
+            "outlet": "nysr",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/"
+          },
+          {
+            "outletId": "nysr",
+            "outlet": "nysr",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/"
+          },
+          {
+            "outletId": "pacific-sun",
+            "outlet": "pacific-sun",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players"
           },
           {
             "outletId": "mickeyjotheatre",
@@ -36111,62 +36009,62 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://stageraw.com/stage-raw-review-a-wonderful-life",
-            "outletId": "stageraw.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T12:04:08.083Z"
-          },
-          {
             "url": "https://stageraw.com/stage-raw-review-a-wonderful-life/",
             "outletId": "stageraw.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
           {
-            "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
-            "outletId": "one-minute-critic",
+            "url": "https://stageraw.com/stage-raw-review-a-wonderful-life",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T12:04:08.083Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
+            "outletId": "nytimes",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-20T00:05:12.249Z"
+          },
+          {
+            "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
+            "outletId": "thewaxconspiracy.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T03:54:21.372Z"
+          },
+          {
+            "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
+            "outletId": "thewrap",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-28T01:48:49.080Z"
           },
           {
-            "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
-            "outletId": "the-contending",
+            "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
+            "outletId": "mickeyjotheatre",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+            "firstSeenAt": "2026-12-23T06:21:18.968Z"
           },
           {
-            "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
-            "outletId": "culturesauce",
+            "url": "https://alangodwin.substack.com/a-wonderful-life",
+            "outletId": "alangodwin.substack.com",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+            "firstSeenAt": "2026-12-22T04:40:06.958Z"
           },
           {
-            "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
-            "outletId": "ew",
+            "url": "https://www.theatreinla.com/a-wonderful-life",
+            "outletId": "theatreinla",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T01:48:49.080Z"
-          },
-          {
-            "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
-            "outletId": "independent",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T01:48:49.080Z"
+            "firstSeenAt": "2026-12-16T00:29:08.037Z"
           },
           {
             "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
             "outletId": "nydailynews",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T01:48:49.080Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
-            "outletId": "vulture",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-28T01:48:49.080Z"
@@ -36186,60 +36084,11 @@
             "firstSeenAt": "2026-12-28T01:48:49.080Z"
           },
           {
-            "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
-            "outletId": "nyt-theater",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T01:48:49.080Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
-            "outletId": "nytg",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T01:48:49.080Z"
-          },
-          {
-            "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
-            "outletId": "thewrap",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-28T01:48:49.080Z"
-          },
-          {
-            "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
-            "outletId": "mickeyjotheatre",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-23T06:21:18.968Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-            "outletId": "nytimes",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-20T00:05:12.249Z"
-          },
-          {
-            "url": "https://alangodwin.substack.com/a-wonderful-life",
-            "outletId": "alangodwin.substack.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-22T04:40:06.958Z"
-          },
-          {
             "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
             "outletId": "pacific-sun",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-26T08:23:12.707Z"
-          },
-          {
-            "url": "https://www.theatreinla.com/a-wonderful-life",
-            "outletId": "theatreinla",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-16T00:29:08.037Z"
           },
           {
             "url": "https://mickeyjotheatre.substack.com/p/its-a-wonderful-life-a-live-radio-e6cc2647",
@@ -36259,9 +36108,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 18
+        "candidateCount": 11
       },
-      "computedAt": "2026-12-28T15:17:12.613Z"
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -42520,9 +42369,54 @@
       "category": "broadway",
       "previewsStartDate": "2014-02-26",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-ALADDIN-on-Tour-What-Did-the-Critics-Think-20191030"
+        "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin",
+        "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026",
+        "https://www.broadwayworld.com/article/Review-Roundup-ALADDIN-on-Tour-What-Did-the-Critics-Think-20191030",
+        "https://www.broadwayworld.com/article/Review-Roundup-What-Did-Critics-Think-of-Disneys-ALADDIN-Live-Action-Remake-20190522"
       ],
       "aggregatorListedUrls": [
+        "https://film.avclub.com/the-lifeless-disney-remake-aladdin-can-t-muster-the-ori-1834938396",
+        "https://www.cnet.com/news/aladdin-review-guy-ritchies-disney-remake-dazzles-and-surprises/",
+        "https://ew.com/movie-reviews/2019/05/22/aladdin-review/",
+        "https://www.theguardian.com/film/2019/may/22/aladdin-review-live-action-remake-will-smith-guy-ritchie",
+        "https://www.hollywoodreporter.com/review/aladdin-review-1212553",
+        "https://www.independent.co.uk/arts-entertainment/films/reviews/aladdin-review-movie-critics-will-smith-mena-massoud-naomi-scott-guy-ritchie-release-date-a8924196.html",
+        "https://www.latimes.com/entertainment/movies/la-et-mn-aladdin-review-will-smith-20190522-story.html",
+        "https://www.mirror.co.uk/film/aladdin-film-review-smith-hits-16179506",
+        "https://nypost.com/2019/05/22/live-action-aladdin-is-way-better-than-its-awful-trailer/",
+        "https://www.nytimes.com/2019/05/22/movies/aladdin-review.html",
+        "https://www.rogerebert.com/reviews/aladdin-2019",
+        "https://www.rollingstone.com/movies/movie-reviews/aladdin-disney-will-smith-movie-review-835646/",
+        "https://www.telegraph.co.uk/films/0/aladdin-review-rollicking-adventure-creative-missteps-guy-ritchies/",
+        "https://www.thetimes.co.uk/article/aladdin-review-jnzdzg6ht",
+        "https://variety.com/2019/film/reviews/aladdin-review-1203223305/",
+        "https://www.vulture.com/2019/05/disneys-live-action-aladdin-review.html",
+        "https://theberkshireedge.com/theater-review-disneys-aladdin-plays-at-proctors-theatre-through-october-23/",
+        "https://nippertown.com/2022/10/18/aladdin-flies-onto-the-proctors-stage-with-all-the-magic-you-hope-for%EF%BF%BC/",
+        "https://dailygazette.com/2022/10/17/theater-review-brilliant-dancing-costumes-and-sets-help-make-aladdin-a-feast-for-all-ages/",
+        "https://www.courant.com/ctnow/arts-theater/hc-ctnow-review-aladdin-bushnell-20221111-m6c6muuybbcqdgb5hdyo4xl3fm-story.html",
+        "https://www.buffalorising.com/2022/11/aladdin-still-sparkles-with-disney-stage-magic-at-sheas-five-shows-left-with-three-matinees/",
+        "https://www.postcrescent.com/story/entertainment/theater/2022/12/07/disneys-aladdin-transforms-appleton-pac-into-magical-arabian-night/69709033007/",
+        "https://www.palmbeachdailynews.com/story/entertainment/2022/12/15/review-aladdin-is-a-whole-new-world-worth-visiting/69731432007/",
+        "https://communitynewspapers.com/biscayne-bay/disneys-aladdin-at-the-arsht-center-wows-audiences-of-all-ages-2/",
+        "https://www.heraldtribune.com/story/entertainment/theater/2023/01/25/review-disney-musical-hit-aladdin-makes-colorful-sarasota-debut/69838031007/",
+        "https://www.sarasotamagazine.com/arts-and-entertainment/2023/01/review-disneys-aladdin-van-wezel",
+        "https://www.nwaonline.com/news/2023/feb/03/aladdin-magic-helps-song-dance-shine-bright/",
+        "https://www.austinchronicle.com/daily/arts/2023-02-16/review-broadway-in-austins-disneys-aladdin/",
+        "https://www.clickondetroit.com/entertainment/2023/05/11/review-disneys-aladdin-is-shining-shimmering-splendid-at-fisher-theatre/",
+        "https://www.thepitchkc.com/disneys-aladdin-checks-all-the-boxes-in-a-magical-musical-rendition/",
+        "https://www.abqjournal.com/2604918/aladdin-cast-takes-on-iconic-roles-with-ease-at-popejoy.html",
+        "https://calgaryherald.com/entertainment/theatre/review-disneys-aladdin-maintains-cartoonish-sensibility-extravagance-on-stage",
+        "https://www.createastir.ca/articles/aladdin-broadway-across-canada-review",
+        "https://tulsaworld.com/life-entertainment/local/art-theater/technical-glitch-doesnt-dim-magic-of-aladdin/article_172ee862-5d45-11ee-9488-bbc50bfc3981.html",
+        "https://journalstar.com/life-entertainment/local/art-theater/superb-disneys-aladdin-captivatingly-entertaining-for-all/article_51b51276-6304-11ee-b71d-4ba571ebe503.html",
+        "https://www.startribune.com/review-aladdin-underwhelms-at-minneapolis-orpheum-theatre/600324846/",
+        "https://roughdraftatlanta.com/2024/01/10/aladdin-the-musical-review/",
+        "https://revuewm.com/arts/theatre/item/5563-review-aladdin-is-a-magical-high-flying-adventure",
+        "https://fwtx.com/culture/aladdin-summons-something-magical-for-fort-worth-audiences/",
+        "https://www.nwaonline.com/news/2024/mar/27/a-review-aladdin-at-wac-sparkles-just-like-youd/",
+        "https://www.sandiegouniontribune.com/entertainment/theater/story/2024-04-04/review-glitzy-and-high-flying-aladdin-tour-soars-in-return-visit-to-san-diego",
+        "https://www.seattleschild.com/parent-review-aladdin-at-the-paramount-seattle-april-2024/",
         "https://www.sun-sentinel.com/entertainment/fl-et-aladdin-broadway-musical-review-lauderdale-20200110-utuzpn7tzvfg7jnrlfxnsfqqhe-story.html",
         "http://www.floridatheateronstage.com/reviews/take-a-magic-carpet-ride-with-aladdin-tour-at-broward-center/",
         "http://orlandoweekly.com/Blogs/archives/2020/01/25/aladdin-lets-a-terrific-trio-of-leading-performers-shine-at-the-dr-phillips-center",
@@ -42585,6 +42479,576 @@
       "dirClean": 40,
       "inReviewsJson": 40,
       "missing": [
+        {
+          "url": "https://film.avclub.com/the-lifeless-disney-remake-aladdin-can-t-muster-the-ori-1834938396",
+          "host": "avclub.com",
+          "knownOutletId": "av-club",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cnet.com/news/aladdin-review-guy-ritchies-disney-remake-dazzles-and-surprises/",
+          "host": "cnet.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-Critics-Think-of-Disneys-ALADDIN-Live-Action-Remake-20190522"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2019/05/22/aladdin-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-Critics-Think-of-Disneys-ALADDIN-Live-Action-Remake-20190522"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/may/22/aladdin-review-live-action-remake-will-smith-guy-ritchie",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-Critics-Think-of-Disneys-ALADDIN-Live-Action-Remake-20190522"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/aladdin-review-1212553",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-Critics-Think-of-Disneys-ALADDIN-Live-Action-Remake-20190522"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/films/reviews/aladdin-review-movie-critics-will-smith-mena-massoud-naomi-scott-guy-ritchie-release-date-a8924196.html",
+          "host": "independent.co.uk",
+          "knownOutletId": "independent",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-Critics-Think-of-Disneys-ALADDIN-Live-Action-Remake-20190522"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/movies/la-et-mn-aladdin-review-will-smith-20190522-story.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.mirror.co.uk/film/aladdin-film-review-smith-hits-16179506",
+          "host": "mirror.co.uk",
+          "knownOutletId": "mirror",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nypost.com/2019/05/22/live-action-aladdin-is-way-better-than-its-awful-trailer/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2019/05/22/movies/aladdin-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.rogerebert.com/reviews/aladdin-2019",
+          "host": "rogerebert.com",
+          "knownOutletId": "roger-ebert",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.rollingstone.com/movies/movie-reviews/aladdin-disney-will-smith-movie-review-835646/",
+          "host": "rollingstone.com",
+          "knownOutletId": "rolling-stone-au",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.telegraph.co.uk/films/0/aladdin-review-rollicking-adventure-creative-missteps-guy-ritchies/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/aladdin-review-jnzdzg6ht",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/aladdin-review-1203223305/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-Critics-Think-of-Disneys-ALADDIN-Live-Action-Remake-20190522"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vulture.com/2019/05/disneys-live-action-aladdin-review.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://theberkshireedge.com/theater-review-disneys-aladdin-plays-at-proctors-theatre-through-october-23/",
+          "host": "theberkshireedge.com",
+          "knownOutletId": "berkshire-edge",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nippertown.com/2022/10/18/aladdin-flies-onto-the-proctors-stage-with-all-the-magic-you-hope-for%EF%BF%BC/",
+          "host": "nippertown.com",
+          "knownOutletId": "nippertown",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://dailygazette.com/2022/10/17/theater-review-brilliant-dancing-costumes-and-sets-help-make-aladdin-a-feast-for-all-ages/",
+          "host": "dailygazette.com",
+          "knownOutletId": "the-daily-gazette",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.courant.com/ctnow/arts-theater/hc-ctnow-review-aladdin-bushnell-20221111-m6c6muuybbcqdgb5hdyo4xl3fm-story.html",
+          "host": "courant.com",
+          "knownOutletId": "hartford-courant",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.buffalorising.com/2022/11/aladdin-still-sparkles-with-disney-stage-magic-at-sheas-five-shows-left-with-three-matinees/",
+          "host": "buffalorising.com",
+          "knownOutletId": "buffalorising",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.postcrescent.com/story/entertainment/theater/2022/12/07/disneys-aladdin-transforms-appleton-pac-into-magical-arabian-night/69709033007/",
+          "host": "postcrescent.com",
+          "knownOutletId": "post-crescent",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.palmbeachdailynews.com/story/entertainment/2022/12/15/review-aladdin-is-a-whole-new-world-worth-visiting/69731432007/",
+          "host": "palmbeachdailynews.com",
+          "knownOutletId": "palm-beach-daily-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://communitynewspapers.com/biscayne-bay/disneys-aladdin-at-the-arsht-center-wows-audiences-of-all-ages-2/",
+          "host": "communitynewspapers.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.heraldtribune.com/story/entertainment/theater/2023/01/25/review-disney-musical-hit-aladdin-makes-colorful-sarasota-debut/69838031007/",
+          "host": "heraldtribune.com",
+          "knownOutletId": "sarasota-herald-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.sarasotamagazine.com/arts-and-entertainment/2023/01/review-disneys-aladdin-van-wezel",
+          "host": "sarasotamagazine.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nwaonline.com/news/2023/feb/03/aladdin-magic-helps-song-dance-shine-bright/",
+          "host": "nwaonline.com",
+          "knownOutletId": "northwest-arkansas-democrat-gazette",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.austinchronicle.com/daily/arts/2023-02-16/review-broadway-in-austins-disneys-aladdin/",
+          "host": "austinchronicle.com",
+          "knownOutletId": "the-austin-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.clickondetroit.com/entertainment/2023/05/11/review-disneys-aladdin-is-shining-shimmering-splendid-at-fisher-theatre/",
+          "host": "clickondetroit.com",
+          "knownOutletId": "click-on-detroit",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thepitchkc.com/disneys-aladdin-checks-all-the-boxes-in-a-magical-musical-rendition/",
+          "host": "thepitchkc.com",
+          "knownOutletId": "the-pitch",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.abqjournal.com/2604918/aladdin-cast-takes-on-iconic-roles-with-ease-at-popejoy.html",
+          "host": "abqjournal.com",
+          "knownOutletId": "albuquerque-journal",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://calgaryherald.com/entertainment/theatre/review-disneys-aladdin-maintains-cartoonish-sensibility-extravagance-on-stage",
+          "host": "calgaryherald.com",
+          "knownOutletId": "calgary-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.createastir.ca/articles/aladdin-broadway-across-canada-review",
+          "host": "createastir.ca",
+          "knownOutletId": "stir",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://tulsaworld.com/life-entertainment/local/art-theater/technical-glitch-doesnt-dim-magic-of-aladdin/article_172ee862-5d45-11ee-9488-bbc50bfc3981.html",
+          "host": "tulsaworld.com",
+          "knownOutletId": "tulsa-world",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://journalstar.com/life-entertainment/local/art-theater/superb-disneys-aladdin-captivatingly-entertaining-for-all/article_51b51276-6304-11ee-b71d-4ba571ebe503.html",
+          "host": "journalstar.com",
+          "knownOutletId": "lincoln-journal-star",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.startribune.com/review-aladdin-underwhelms-at-minneapolis-orpheum-theatre/600324846/",
+          "host": "startribune.com",
+          "knownOutletId": "minneapolis-star-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://roughdraftatlanta.com/2024/01/10/aladdin-the-musical-review/",
+          "host": "roughdraftatlanta.com",
+          "knownOutletId": "rough-draft-atlanta",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://revuewm.com/arts/theatre/item/5563-review-aladdin-is-a-magical-high-flying-adventure",
+          "host": "revuewm.com",
+          "knownOutletId": "revue",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://fwtx.com/culture/aladdin-summons-something-magical-for-fort-worth-audiences/",
+          "host": "fwtx.com",
+          "knownOutletId": "fwtx",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nwaonline.com/news/2024/mar/27/a-review-aladdin-at-wac-sparkles-just-like-youd/",
+          "host": "nwaonline.com",
+          "knownOutletId": "northwest-arkansas-democrat-gazette",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2024-04-04/review-glitzy-and-high-flying-aladdin-tour-soars-in-return-visit-to-san-diego",
+          "host": "sandiegouniontribune.com",
+          "knownOutletId": "san-diego-union-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.seattleschild.com/parent-review-aladdin-at-the-paramount-seattle-april-2024/",
+          "host": "seattleschild.com",
+          "knownOutletId": "seattles-child",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.sun-sentinel.com/entertainment/fl-et-aladdin-broadway-musical-review-lauderdale-20200110-utuzpn7tzvfg7jnrlfxnsfqqhe-story.html",
           "host": "sun-sentinel.com",
@@ -42869,10 +43333,6 @@
           "count": 1
         },
         {
-          "host": "startribune.com",
-          "count": 1
-        },
-        {
           "host": "theaterlife.com",
           "count": 1
         },
@@ -42924,25 +43384,334 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 360,
+        "count": 1087,
         "byReason": {
-          "non-review-host": 27,
           "write-path-blocked": 1,
-          "aggregator-internal-nav": 208,
-          "not-http-url": 120,
-          "aggregator-section-root": 4
+          "non-review-host": 99,
+          "roundup-page": 3,
+          "aggregator-internal-nav": 694,
+          "not-http-url": 262,
+          "production-database-listing": 10,
+          "aggregator-section-root": 16,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
+          "url": "https://playbill.com/article/read-reviews-for-disneys-live-action-aladdin",
+          "publishDate": "2019-05-22"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-ALADDIN-Launches-What-Did-the-Critics-Think-20221026",
+          "publishDate": "2022-10-26"
+        },
+        {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-ALADDIN-on-Tour-What-Did-the-Critics-Think-20191030",
           "publishDate": "2019-10-30"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-Critics-Think-of-Disneys-ALADDIN-Live-Action-Remake-20190522",
+          "publishDate": "2019-05-22"
         }
       ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://film.avclub.com/the-lifeless-disney-remake-aladdin-can-t-muster-the-ori-1834938396",
+          "host": "avclub.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cnet.com/news/aladdin-review-guy-ritchies-disney-remake-dazzles-and-surprises/",
+          "host": "cnet.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2019/05/22/aladdin-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/may/22/aladdin-review-live-action-remake-will-smith-guy-ritchie",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/aladdin-review-1212553",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/films/reviews/aladdin-review-movie-critics-will-smith-mena-massoud-naomi-scott-guy-ritchie-release-date-a8924196.html",
+          "host": "independent.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/movies/la-et-mn-aladdin-review-will-smith-20190522-story.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.mirror.co.uk/film/aladdin-film-review-smith-hits-16179506",
+          "host": "mirror.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2019/05/22/live-action-aladdin-is-way-better-than-its-awful-trailer/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2019/05/22/movies/aladdin-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.rogerebert.com/reviews/aladdin-2019",
+          "host": "rogerebert.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.rollingstone.com/movies/movie-reviews/aladdin-disney-will-smith-movie-review-835646/",
+          "host": "rollingstone.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/films/0/aladdin-review-rollicking-adventure-creative-missteps-guy-ritchies/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/aladdin-review-jnzdzg6ht",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/aladdin-review-1203223305/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/2019/05/disneys-live-action-aladdin-review.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theberkshireedge.com/theater-review-disneys-aladdin-plays-at-proctors-theatre-through-october-23/",
+          "host": "theberkshireedge.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nippertown.com/2022/10/18/aladdin-flies-onto-the-proctors-stage-with-all-the-magic-you-hope-for%EF%BF%BC/",
+          "host": "nippertown.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://dailygazette.com/2022/10/17/theater-review-brilliant-dancing-costumes-and-sets-help-make-aladdin-a-feast-for-all-ages/",
+          "host": "dailygazette.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.courant.com/ctnow/arts-theater/hc-ctnow-review-aladdin-bushnell-20221111-m6c6muuybbcqdgb5hdyo4xl3fm-story.html",
+          "host": "courant.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.buffalorising.com/2022/11/aladdin-still-sparkles-with-disney-stage-magic-at-sheas-five-shows-left-with-three-matinees/",
+          "host": "buffalorising.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.postcrescent.com/story/entertainment/theater/2022/12/07/disneys-aladdin-transforms-appleton-pac-into-magical-arabian-night/69709033007/",
+          "host": "postcrescent.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.palmbeachdailynews.com/story/entertainment/2022/12/15/review-aladdin-is-a-whole-new-world-worth-visiting/69731432007/",
+          "host": "palmbeachdailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://communitynewspapers.com/biscayne-bay/disneys-aladdin-at-the-arsht-center-wows-audiences-of-all-ages-2/",
+          "host": "communitynewspapers.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.heraldtribune.com/story/entertainment/theater/2023/01/25/review-disney-musical-hit-aladdin-makes-colorful-sarasota-debut/69838031007/",
+          "host": "heraldtribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sarasotamagazine.com/arts-and-entertainment/2023/01/review-disneys-aladdin-van-wezel",
+          "host": "sarasotamagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nwaonline.com/news/2023/feb/03/aladdin-magic-helps-song-dance-shine-bright/",
+          "host": "nwaonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.austinchronicle.com/daily/arts/2023-02-16/review-broadway-in-austins-disneys-aladdin/",
+          "host": "austinchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.clickondetroit.com/entertainment/2023/05/11/review-disneys-aladdin-is-shining-shimmering-splendid-at-fisher-theatre/",
+          "host": "clickondetroit.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thepitchkc.com/disneys-aladdin-checks-all-the-boxes-in-a-magical-musical-rendition/",
+          "host": "thepitchkc.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.abqjournal.com/2604918/aladdin-cast-takes-on-iconic-roles-with-ease-at-popejoy.html",
+          "host": "abqjournal.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://calgaryherald.com/entertainment/theatre/review-disneys-aladdin-maintains-cartoonish-sensibility-extravagance-on-stage",
+          "host": "calgaryherald.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.createastir.ca/articles/aladdin-broadway-across-canada-review",
+          "host": "createastir.ca",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://tulsaworld.com/life-entertainment/local/art-theater/technical-glitch-doesnt-dim-magic-of-aladdin/article_172ee862-5d45-11ee-9488-bbc50bfc3981.html",
+          "host": "tulsaworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://journalstar.com/life-entertainment/local/art-theater/superb-disneys-aladdin-captivatingly-entertaining-for-all/article_51b51276-6304-11ee-b71d-4ba571ebe503.html",
+          "host": "journalstar.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.startribune.com/review-aladdin-underwhelms-at-minneapolis-orpheum-theatre/600324846/",
+          "host": "startribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://roughdraftatlanta.com/2024/01/10/aladdin-the-musical-review/",
+          "host": "roughdraftatlanta.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://revuewm.com/arts/theatre/item/5563-review-aladdin-is-a-magical-high-flying-adventure",
+          "host": "revuewm.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://fwtx.com/culture/aladdin-summons-something-magical-for-fort-worth-audiences/",
+          "host": "fwtx.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nwaonline.com/news/2024/mar/27/a-review-aladdin-at-wac-sparkles-just-like-youd/",
+          "host": "nwaonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2024-04-04/review-glitzy-and-high-flying-aladdin-tour-soars-in-return-visit-to-san-diego",
+          "host": "sandiegouniontribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.seattleschild.com/parent-review-aladdin-at-the-paramount-seattle-april-2024/",
+          "host": "seattleschild.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.sun-sentinel.com/entertainment/fl-et-aladdin-broadway-musical-review-lauderdale-20200110-utuzpn7tzvfg7jnrlfxnsfqqhe-story.html",
           "host": "sun-sentinel.com",
@@ -43102,6 +43871,10 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "http://www.ew.com/article/2014/03/21/aladdin-ew-review": "2026-12-22T02:59:18.023Z",
+        "http://www.classicalite.com/articles/6910/20140325/review-disneys-aladdin-broadway-musical-is-better-than-frozen-will-be.htm": "2026-12-22T02:59:18.023Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -43352,7 +44125,7 @@
         "liveCount": 35,
         "candidateCount": 37
       },
-      "computedAt": "2026-12-22T02:59:18.023Z"
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "aladdin-stephen-joseph-regional-2024",
@@ -62211,7 +62984,8 @@
       "weReference": null,
       "serpCensus": {
         "ran": true,
-        "complete": true,
+        "complete": false,
+        "cooldownEligible": true,
         "query": "\"Anthony DeVito: Jersey Boy\" Off-Broadway review 2026",
         "queryStatus": [
           {
@@ -62222,7 +62996,8 @@
             "ok": true,
             "results": 2,
             "accepted": 0,
-            "error": null
+            "error": null,
+            "hidden": 0
           },
           {
             "arm": "scoped1",
@@ -62232,7 +63007,8 @@
             "ok": true,
             "results": 3,
             "accepted": 0,
-            "error": null
+            "error": null,
+            "hidden": 1
           },
           {
             "arm": "scoped2",
@@ -62242,7 +63018,8 @@
             "ok": true,
             "results": 1,
             "accepted": 0,
-            "error": null
+            "error": null,
+            "hidden": 4
           },
           {
             "arm": "naive-p0",
@@ -62252,7 +63029,8 @@
             "ok": true,
             "results": 4,
             "accepted": 0,
-            "error": null
+            "error": null,
+            "hidden": 6
           },
           {
             "arm": "naive-p1",
@@ -62260,9 +63038,10 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
-            "error": null
+            "error": null,
+            "hidden": 7
           },
           {
             "arm": "naive-p2",
@@ -62270,24 +63049,23 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
           }
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 1,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 15,
         "byReason": {
-          "non-review-host": 8,
-          "write-path-blocked": 1,
           "show-hub": 1,
-          "no-review-evidence": 2,
-          "ticketing-reseller": 1
+          "non-review-host": 12,
+          "no-review-evidence": 2
         }
       },
       "dedupedVariants": [],
@@ -62367,7 +63145,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-28T07:38:05.520Z"
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "anthropology-regional-2026",
@@ -96013,37 +96791,139 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
+      "aggregatorListedUrls": [
+        "https://www.discoverhollywood.com/bobs-holiday-office-party-zephyr-theatre/",
+        "https://lajournal.co/l-a-play-review-bobs-holiday-office-party"
+      ],
+      "dirFiles": 2,
+      "dirClean": 2,
+      "inReviewsJson": 2,
       "missing": [],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "stageraw.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Bob's Holiday Office Party\" review zephyr",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null,
+            "hidden": 4
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 4,
+          "roundup-page": 1,
+          "aggregator-internal-nav": 1,
+          "bare-host": 1,
+          "no-review-evidence": 2,
+          "non-review-path": 2
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
+          "host": "lajournal.co",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2022-12-07"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "no-census-yet",
+        "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.discoverhollywood.com/bobs-holiday-office-party-zephyr-theatre/",
+            "outletId": "discoverhollywood.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-29T03:54:21.372Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 0
+        "excluded": [
+          {
+            "url": "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
+            "host": "lajournal.co",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 1,
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-28T07:38:05.520Z"
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "body-count-off-broadway-2026",
@@ -279899,12 +280779,79 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Jacob Mosley: One Night\" review reverie",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 15,
+        "byReason": {
+          "non-review-host": 11,
+          "aggregator-internal-nav": 1,
+          "census-junk-host": 3
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -279919,7 +280866,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-28T07:38:05.520Z"
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -299909,6 +300856,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-12-26T08:23:12.707Z"
+    },
+    {
+      "showId": "kims-convenience-regional-2025",
+      "title": "Kim's Convenience",
+      "openingDate": "2025-09-24",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-09-18",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "kims-convenience-regional-2026",
@@ -454049,8 +455036,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
-        "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
         "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
+        "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+        "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
+        "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
         "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house"
       ],
       "dirFiles": 4,
@@ -454178,16 +455167,107 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Scrooge: Cirque Extravaganza\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Scrooge: Cirque Extravaganza\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Scrooge: Cirque Extravaganza\" review excel",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 3
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 3,
+        "byReason": {
+          "show-hub": 1,
+          "write-path-blocked": 1,
+          "non-review-host": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
+          "host": "theatrevillage.co.uk",
+          "knownOutletId": "theatre-village",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-10-08"
+        }
+      ],
       "automatedExcludedListed": 2,
-      "unextractable": [],
+      "unextractable": [
+        {
+          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+          "host": "number9reviews.blogspot.com",
+          "knownOutletId": "number9reviews",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "zeroCharAttempts": 4
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
@@ -454263,11 +455343,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
+            "host": "theatrevillage.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-29T00:29:53.149Z"
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -478133,73 +479219,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Step Afrika's! Magical Musical Holiday Step Show\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Step Afrika's! Magical Musical Holiday Step Show\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Step Afrika's! Magical Musical Holiday Step Show\" review arena",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Step Afrika's! Magical Musical Holiday Step Show Arena Stage, Washington, DC review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Step Afrika's! Magical Musical Holiday Step Show Arena Stage, Washington, DC review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Step Afrika's! Magical Musical Holiday Step Show Arena Stage, Washington, DC review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
-        "byReason": {
-          "aggregator-internal-nav": 3,
-          "non-review-host": 6,
-          "tag-index-page": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -478214,7 +479239,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-28T07:38:05.520Z"
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "stephane-wrembels-django-a-gogo-off-broadway-2026",
@@ -562024,8 +563049,7 @@
       "category": "regional",
       "aggregatorArticles": [
         "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake",
-        "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc",
-        "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
+        "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
       ],
       "aggregatorListedUrls": [
         "https://apnews.com/article/little-mermaid-halle-movie-review-0c1f706c41049400684c4c7bbaa51594",
@@ -562064,14 +563088,15 @@
         "https://www.nytimes.com/2019/11/06/arts/television/review-the-little-mermaid-live-disney.html",
         "https://www.usatoday.com/story/entertainment/tv/2019/11/05/little-mermaid-live-review-abc-terrible-musical-not-live-enough/4166621002/",
         "https://variety.com/2019/tv/reviews/the-little-mermaid-live-review-1203394692/",
-        "https://www.indiewire.com/2019/11/the-little-mermaid-live-review-abc-best-worst-1202187491/",
-        "https://tvline.com/2019/11/05/little-mermaid-live-review-aulii-cravalho-queen-latifah/",
+        "https://www.broadwayworld.com/houston/article/Review-THE-LITTLE-MERMAID-at-THEATRE-UNDER-THE-STARS-20261211",
+        "https://www.littlerocksoiree.com/review-the-reps-little-mermaid-proves-life-is-hotter-under-the-water/",
+        "https://www.themetroland.com/blog-main/the-little-mermaid-psc-01",
+        "https://hotchka.com/tobys-dinner-theatre-the-little-mermaid-review",
         "https://walnut.macaronikid.com/articles/59672d2b1a241554d41885bc/our-review-of-disneys-the-little-mermaid-at-curtis-theatre",
         "https://redwoodgigantea.com/redwoods-musical-review-the-little-mermaid",
         "https://suzzisspotlight.com/2026/11/13/review-disneys-the-little-mermaid-allegro",
         "https://www.theatreinla.com/the-little-mermaid",
         "https://www.quora.com/What-are-your-thoughts-on-the-mixed-reviews-The-Little-Mermaid-has-received-so-far",
-        "https://www.broadwayworld.com/houston/article/Review-THE-LITTLE-MERMAID-at-THEATRE-UNDER-THE-STARS-20261211",
         "https://www.broadwayworld.com/austria/article/Review-DISNEY-ARIELLE-DIE-MEERJUNGFRAU-THE-LITTLE-MERMAID-at-Bhne-Baden-20261120"
       ],
       "dirFiles": 9,
@@ -562476,10 +563501,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -562493,10 +563514,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -562510,10 +563527,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -562527,10 +563540,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -562544,10 +563553,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -562561,36 +563566,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.indiewire.com/2019/11/the-little-mermaid-live-review-abc-best-worst-1202187491/",
-          "host": "indiewire.com",
-          "knownOutletId": "indiewire",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://tvline.com/2019/11/05/little-mermaid-live-review-aulii-cravalho-queen-latifah/",
-          "host": "tvline.com",
-          "knownOutletId": "tv-line",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -562721,17 +563696,80 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The Little Mermaid\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Little Mermaid\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Little Mermaid\" review coast",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null,
+            "hidden": 4
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 505,
+        "count": 230,
         "byReason": {
-          "not-http-url": 57,
-          "aggregator-internal-nav": 340,
-          "aggregator-section-root": 12,
-          "non-review-host": 66,
+          "non-review-host": 47,
+          "aggregator-internal-nav": 134,
+          "not-http-url": 11,
           "production-database-listing": 26,
+          "aggregator-section-root": 8,
           "non-stage-review": 4
         }
       },
@@ -562744,10 +563782,32 @@
         {
           "url": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc",
           "publishDate": "2019-11-06"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.littlerocksoiree.com/review-the-reps-little-mermaid-proves-life-is-hotter-under-the-water/",
+          "host": "littlerocksoiree.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2015-12-07"
         },
         {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106",
-          "publishDate": "2019-11-06"
+          "url": "https://www.themetroland.com/blog-main/the-little-mermaid-psc-01",
+          "host": "themetroland.com",
+          "knownOutletId": "themetroland",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-07-25"
+        },
+        {
+          "url": "https://hotchka.com/tobys-dinner-theatre-the-little-mermaid-review",
+          "host": "hotchka.com",
+          "knownOutletId": "hotchka",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2018-12-01"
         }
       ],
       "automatedExcludedListed": 2,
@@ -563006,20 +564066,6 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.indiewire.com/2019/11/the-little-mermaid-live-review-abc-best-worst-1202187491/",
-          "host": "indiewire.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://tvline.com/2019/11/05/little-mermaid-live-review-aulii-cravalho-queen-latifah/",
-          "host": "tvline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://walnut.macaronikid.com/articles/59672d2b1a241554d41885bc/our-review-of-disneys-the-little-mermaid-at-curtis-theatre",
           "host": "macaronikid.com",
           "priorRun": false,
@@ -563062,7 +564108,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -563173,11 +564219,27 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.littlerocksoiree.com/review-the-reps-little-mermaid-proves-life-is-hotter-under-the-water/",
+            "host": "littlerocksoiree.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.themetroland.com/blog-main/the-little-mermaid-psc-01",
+            "host": "themetroland.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://hotchka.com/tobys-dinner-theatre-the-little-mermaid-review",
+            "host": "hotchka.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-28T07:38:05.520Z"
+      "computedAt": "2026-12-29T03:54:21.372Z"
     },
     {
       "showId": "the-little-mermaid-the-musical-off-broadway-2026",
@@ -666328,22 +667390,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-29T02:58:04.980Z",
+    "at": "2026-12-29T03:54:21.372Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "christmas-carol-goes-wrong-west-end-2026",
-      "the-jungle-book-west-end-2026",
-      "cinderella-buttons-undone-off-west-end-2026"
+      "a-wonderful-life-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "la-fanciulla-del-west-off-broadway-2026"
+      "kims-convenience-regional-2025"
     ],
-    "neverAuditedDueAtStart": 0,
+    "neverAuditedDueAtStart": 1,
     "oldestDueRowAtStart": {
-      "showId": "twelfth-night-crucible-regional-2026",
+      "showId": "aladdin-2014",
       "computedAt": "2026-12-22T02:59:18.023Z",
-      "ageHours": 167.8
+      "ageHours": 168.8
     },
     "oldestDueRowAfterRun": null
   }
