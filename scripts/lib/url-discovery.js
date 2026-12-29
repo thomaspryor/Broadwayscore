@@ -239,7 +239,7 @@ function hasSameTitleShow(showId) {
   const shows = (_showsJsonCache && _showsJsonCache.shows) || [];
   const own = shows.find(s => s.id === showId);
   if (!own) return true;
-  const key = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const key = t => foldDiacritics(String(t || '')).toLowerCase().replace(/[^a-z0-9]+/g, '');
   return shows.some(s => s.id !== showId && key(s.title) === key(own.title));
 }
 
@@ -1691,7 +1691,9 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     if (!results || !results.length) {
       if (shouldRetryUndated({
         outletId, category: showInfo.category, closingDate: showInfo.closingDate,
-        startDate: showInfo.previewsStartDate || showInfo.openingDate,
+        // No opening date means no year term in the query: do not retry.
+        startDate: showInfo.openingDate && (showInfo.previewsStartDate || showInfo.openingDate),
+        hasPriorRuns: !!(showInfo.priorRuns && showInfo.priorRuns.length),
         hasDateRange: !!dateRange, callerDateRange: !!options.dateRange,
         hasSameTitleShow: hasSameTitleShow(review.showId),
       })) {

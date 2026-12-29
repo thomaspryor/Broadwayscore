@@ -27,6 +27,11 @@ const EXCERPT_FIELDS = [
   'metaExcerpt',
 ];
 
+// Quotes an aggregator or listing supplied. metaExcerpt is the review page's own
+// headline and standfirst, so it is no independent evidence about that page.
+const AGGREGATOR_EXCERPT_FIELDS = EXCERPT_FIELDS.filter((f) => f !== 'metaExcerpt');
+const getAggregatorExcerpts = (data) => AGGREGATOR_EXCERPT_FIELDS.map((f) => data[f]).filter(Boolean);
+
 /**
  * Check if a review data object has any excerpt.
  * @param {object} data - Review data object
@@ -120,4 +125,4 @@ function isQuoteOfFullText(excerpt, data, haystackIn) {
   return usable.some((w) => haystack.includes(' ' + w.slice(0, LEADING_WORDS).join(' ') + ' '));
 }
 
-module.exports = { EXCERPT_FIELDS, hasExcerpt, getExcerpts, getLongestExcerpt, verifierExcerpt, isQuoteOfFullText };
+module.exports = { EXCERPT_FIELDS, AGGREGATOR_EXCERPT_FIELDS, getAggregatorExcerpts, hasExcerpt, getExcerpts, getLongestExcerpt, verifierExcerpt, isQuoteOfFullText };

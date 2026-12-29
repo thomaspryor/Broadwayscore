@@ -4694,11 +4694,8 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   }
 
   // Get excerpt length for truncation detection
-  const excerptLength = Math.max(
-    (data.dtliExcerpt || '').length,
-    (data.bwwExcerpt || '').length,
-    (data.showScoreExcerpt || '').length
-  );
+  const excerptLength = require('./lib/excerpt-fields').getAggregatorExcerpts(data)
+    .reduce((n, t) => Math.max(n, String(t).length), 0);
 
   // RESCORE TRIGGER: If adding fullText to a review that was scored on excerpt
   const hadFullTextBefore = data.fullText && data.fullText.length > 500;
