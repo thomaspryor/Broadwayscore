@@ -66331,13 +66331,13 @@
       "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
       "firstSeen": "2026-12-27T04:11:55.252Z",
       "incidentOpenedAt": "2026-12-29T05:42:34.412Z",
-      "lastSeen": "2026-12-29T13:27:18.956Z",
+      "lastSeen": "2026-12-29T13:37:55.852Z",
       "lastNotifiedAt": "2026-12-29T05:42:34.412Z",
       "lastSurfacedAt": "2026-12-29T05:42:34.412Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 33
+      "silentRefires": 34
     },
     "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)": {
       "status": "open",
@@ -66404,13 +66404,13 @@
       "title": "Test red on main: London opera show pages read as Opera in the nav, not West End [testCodeFailure]",
       "firstSeen": "2026-12-27T08:07:49.291Z",
       "incidentOpenedAt": "2026-12-29T06:11:47.369Z",
-      "lastSeen": "2026-12-29T13:27:18.979Z",
+      "lastSeen": "2026-12-29T13:37:55.875Z",
       "lastNotifiedAt": "2026-12-29T06:11:47.369Z",
       "lastSurfacedAt": "2026-12-29T06:11:47.369Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 29
+      "silentRefires": 30
     },
     "land:land/bro-10056-no-card-asks": {
       "status": "resolved",
@@ -66778,13 +66778,13 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-29T03:52:35.061Z",
-      "lastSeen": "2026-12-29T13:27:18.933Z",
+      "lastSeen": "2026-12-29T13:37:55.828Z",
       "lastNotifiedAt": "2026-12-29T03:52:35.061Z",
       "lastSurfacedAt": "2026-12-29T03:52:35.061Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 39
+      "silentRefires": 40
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -67570,13 +67570,13 @@
       "title": "Test red on main: outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll L",
       "firstSeen": "2026-12-29T05:42:34.293Z",
       "incidentOpenedAt": "2026-12-29T05:42:34.293Z",
-      "lastSeen": "2026-12-29T13:27:18.888Z",
+      "lastSeen": "2026-12-29T13:37:55.780Z",
       "lastNotifiedAt": "2026-12-29T05:42:34.293Z",
       "lastSurfacedAt": "2026-12-29T05:42:34.293Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 33
+      "silentRefires": 34
     },
     "land-preexisting:tests/unit/awards-person-winner-pairing.test.mjs::Precursor → awards.json: no silent winner drops (Lost Boys invariant)": {
       "status": "open",
@@ -67584,13 +67584,13 @@
       "title": "Test red on main: Precursor → awards.json: no silent winner drops (Lost Boys invariant)",
       "firstSeen": "2026-12-29T05:42:34.338Z",
       "incidentOpenedAt": "2026-12-29T05:42:34.338Z",
-      "lastSeen": "2026-12-29T13:27:18.911Z",
+      "lastSeen": "2026-12-29T13:37:55.805Z",
       "lastNotifiedAt": "2026-12-29T05:42:34.338Z",
       "lastSurfacedAt": "2026-12-29T05:42:34.338Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 33
+      "silentRefires": 34
     },
     "land-preexisting:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (#747923f5b9": {
       "status": "open",
@@ -67598,13 +67598,13 @@
       "title": "Test red on main: BRO-3792: one-night WE show is closed with closingDate (not audited) [testCodeFailure]",
       "firstSeen": "2026-12-29T06:06:08.941Z",
       "incidentOpenedAt": "2026-12-29T06:06:08.941Z",
-      "lastSeen": "2026-12-29T13:27:18.859Z",
+      "lastSeen": "2026-12-29T13:37:55.749Z",
       "lastNotifiedAt": "2026-12-29T06:06:08.941Z",
       "lastSurfacedAt": "2026-12-29T06:06:08.941Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 30
+      "silentRefires": 31
     },
     "land:land/bro-10065-column-stars": {
       "status": "resolved",
@@ -67877,12 +67877,13 @@
       "title": "Landing blocked: lint-workflows red on land/bro-10230-short-title-import",
       "firstSeen": "2026-12-29T12:27:37.639Z",
       "incidentOpenedAt": "2026-12-29T12:27:37.639Z",
-      "lastSeen": "2026-12-29T12:27:37.639Z",
+      "lastSeen": "2026-12-29T13:37:55.644Z",
       "lastNotifiedAt": "2026-12-29T12:27:37.639Z",
       "lastSurfacedAt": "2026-12-29T12:27:37.639Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "uncollected-blackout:dirty-dancing-uk-tour-regional-2026": {
       "status": "open",
