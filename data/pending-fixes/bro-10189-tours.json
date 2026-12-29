@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-tours",
   "planId": "a252844a-121e-4376-a53b-7ea275eaeb78",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-29T21:48:33.552Z",
   "submitter": {
     "name": null,
@@ -87,5 +87,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T23:16:30.018Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamilton-tour-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: fields not allowed: synopsisSource"
+    }
+  ],
+  "executedIn": "ci"
 }
