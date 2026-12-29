@@ -327,6 +327,8 @@ const FIELD_VALUE_CHECKS = {
   originalScore: (v, record) => require('./verified-original-score').verifiedRatingError(record, v),
   adjudicatedScore: (v, record) => (v !== null ? 'adjudicatedScore may only be cleared (null)'
     : !(record && record.originalScore != null && String(record.originalScore).trim())
+      // BRO-10200: an auto-accept says it kept the model's score. With no model score on file the number was a default.
+      && !(record && /^Auto-accepted/i.test(record.adjudicationNote || '') && require('./adjudication-scoreable').modelScoreOnFile(record) === null)
       ? 'adjudicatedScore: clear only on a record whose stored rating (originalScore) stands; fix the rating with an originalScore edit instead'
       : null),
   // No null: both are write-guard PROTECTED_FIELDS with no clear breadcrumb,

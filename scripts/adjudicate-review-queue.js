@@ -25,6 +25,7 @@ const require = createRequire(import.meta.url);
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { adjudicationExpectation } = require('./lib/adjudication-expectation');
 const { autoAcceptOutcome } = require('./lib/published-score-star-band');
+const { whyNotScoreable, modelScoreOnFile } = require('./lib/adjudication-scoreable');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const { KNOWN_STAR_OUTLETS, buildUserPrompt } = require('./lib/adjudication-prompt');
 const { getExcerpts } = require('./lib/excerpt-fields');
@@ -506,14 +507,26 @@ Respond with ONLY this JSON (no markdown fences):
       continue;
     }
 
+    const notScoreable = whyNotScoreable(review, sourceData);
+    if (notScoreable) {
+      console.log(`  ⏭️  Not a scoring question (${notScoreable}); no score written`);
+      results.skipped++;
+      continue;
+    }
+
     const attempts = sourceData.adjudicationAttempts || 0;
 
     // Check max attempts — auto-accept LLM score
     // NOTE: Do NOT use humanReviewScore here — that's reserved for actual human overrides.
     // Using it makes the LLM score permanent and blocks future rescoring.
     if (attempts >= MAX_ADJUDICATION_ATTEMPTS) {
-      // The file's own score first: a queue entry left over from before a rescore can be stale (BRO-4839 review).
-      const llmScore = (sourceData.llmScore && sourceData.llmScore.score) || review.llmScore || 65;
+      // The file's own score only: a queue entry left over from before a rescore can be stale (BRO-4839 review).
+      const llmScore = modelScoreOnFile(sourceData);
+      if (llmScore === null) {
+        console.log('  ⏭️  Max attempts reached but no model score exists to keep; leaving it for the scorer, which picks up any review without one');
+        results.skipped++;
+        continue;
+      }
       // BRO-4839: never auto-accept a score outside the critic's own star/grade band (a printed 2/5 published as 91).
       // Send it back for a band-anchored rescore instead of leaving an override that beats the star at rebuild.
       const outcome = autoAcceptOutcome(sourceData, llmScore);

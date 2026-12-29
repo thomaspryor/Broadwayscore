@@ -5685,12 +5685,18 @@ function isNamedNonReviewUrlRecord(data) {
   return Boolean(
     data && data.url && data.namedNonReviewUrlManualClear !== true &&
     // review-file-writer's human override (ingest --allow-non-review-url) is spread onto the record
-    data.allowNonReviewUrl !== true &&
-    require('./non-review-url-patterns').namedNonReviewReason(data.url, {
-      // allSources entries (BRO-4386 ticket-seller product pages) are non-reviews
-      // whichever path wrote them: the leak came via submit-review-form.
-      allSourcesOnly: !require('./unvetted-serp-sources').isUnvettedSerpSource(data.source),
-    })
+    data.allowNonReviewUrl !== true && (
+      require('./non-review-url-patterns').namedNonReviewReason(data.url, {
+        // allSources entries (BRO-4386 ticket-seller product pages) are non-reviews
+        // whichever path wrote them: the leak came via submit-review-form.
+        allSourcesOnly: !require('./unvetted-serp-sources').isUnvettedSerpSource(data.source),
+      }) ||
+      // BRO-10200: film-fan, book-shop and record sites. Writers refuse these, but rows found
+      // before that rule stayed includable: a Letterboxd comment on an NT Live film was live on
+      // Skylight 2014, and the recheck un-hid another on No Man's Land 2016. Form rows on these
+      // hosts already go out through isRefusedSubmissionUrlRecord, which keeps its own reason.
+      (data.source !== 'submit-review-form' && require('./serp-non-review-url').isNonReviewHost(data.url))
+    )
   );
 }
 

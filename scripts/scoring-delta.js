@@ -1972,7 +1972,7 @@ function main() {
         && (baseline.personalRepostParent?.toString() || '') === (working.personalRepostParent?.toString() || '')
         && JSON.stringify(baseline.PERSONAL_REPOST_SITES || null) === JSON.stringify(working.PERSONAL_REPOST_SITES || null)
         // Named non-review URL rule (wired into the rebuild loop 2026-09-25).
-        // Edits inside non-review-url-patterns.js / unvetted-serp-sources.js are
+        // Edits inside non-review-url-patterns.js / unvetted-serp-sources.js / serp-non-review-url.js are
         // NOT visible here — use a direct corpus scan for those.
         && (baseline.isNamedNonReviewUrlRecord?.toString() || '') === (working.isNamedNonReviewUrlRecord?.toString() || '')
         && (baseline.isRefusedSubmissionUrlRecord?.toString() || '') === (working.isRefusedSubmissionUrlRecord?.toString() || '')
