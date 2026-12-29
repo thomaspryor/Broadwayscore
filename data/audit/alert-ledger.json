@@ -39411,13 +39411,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.465Z",
+      "lastSeen": "2026-12-29T11:21:44.323Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.738Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.738Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -39515,7 +39515,7 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
@@ -39529,7 +39529,9 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
       "sweptTracker": "BRO-8639",
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-29T11:21:44.544Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -45985,7 +45987,7 @@
       "resolveReason": "finding cleared"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-18T13:11:44.559Z",
@@ -45997,7 +45999,9 @@
       "notifyCount": 15,
       "cardId": null,
       "linearIdentifier": "BRO-10147",
-      "silentRefires": 7
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-29T11:21:44.581Z",
+      "resolveReason": "live-data test green"
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -66344,13 +66348,13 @@
       "firstSeen": "2026-12-27T04:39:51.229Z",
       "incidentOpenedAt": "2026-12-29T07:56:14.124Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.615Z",
+      "lastSeen": "2026-12-29T11:21:44.474Z",
       "lastNotifiedAt": "2026-12-29T07:56:14.124Z",
       "lastSurfacedAt": "2026-12-29T07:56:14.124Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "corpus-drift:missing-earlier-runs": {
       "status": "open",
@@ -66461,13 +66465,13 @@
       "firstSeen": "2026-12-27T10:50:26.161Z",
       "incidentOpenedAt": "2026-12-29T07:56:14.158Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.649Z",
+      "lastSeen": "2026-12-29T11:21:44.512Z",
       "lastNotifiedAt": "2026-12-29T07:56:14.158Z",
       "lastSurfacedAt": "2026-12-29T07:56:14.158Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\"": {
       "status": "resolved",
@@ -66554,13 +66558,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.427Z",
+      "lastSeen": "2026-12-29T11:21:44.283Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.694Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.694Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
@@ -66805,13 +66809,13 @@
       "firstSeen": "2026-12-27T22:36:56.609Z",
       "incidentOpenedAt": "2026-12-29T05:20:00.216Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.577Z",
+      "lastSeen": "2026-12-29T11:21:44.440Z",
       "lastNotifiedAt": "2026-12-29T05:20:00.216Z",
       "lastSurfacedAt": "2026-12-29T05:20:00.216Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",
@@ -67540,13 +67544,13 @@
       "firstSeen": "2026-12-29T05:20:00.192Z",
       "incidentOpenedAt": "2026-12-29T05:20:00.192Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.543Z",
+      "lastSeen": "2026-12-29T11:21:44.403Z",
       "lastNotifiedAt": "2026-12-29T05:20:00.192Z",
       "lastSurfacedAt": "2026-12-29T05:20:00.192Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-10200-recheck-older": {
       "status": "resolved",
@@ -67659,7 +67663,7 @@
       "linearIdentifier": null
     },
     "live-data-test:scripts/lib/vetted-rating-extractor-agreement.live.test.mjs::real corpus (when present): no vetted rating is contradicted by the real extractor": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: real corpus (when present): no vetted rating is contradicted by the real extractor (scripts/lib/vetted-rating-extractor-agreement.live.test.mjs)",
       "firstSeen": "2026-12-29T07:56:13.917Z",
@@ -67671,7 +67675,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-29T11:21:44.614Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (not audited)": {
       "status": "open",
@@ -67680,13 +67686,13 @@
       "firstSeen": "2026-12-29T07:56:14.019Z",
       "incidentOpenedAt": "2026-12-29T07:56:14.019Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.504Z",
+      "lastSeen": "2026-12-29T11:21:44.366Z",
       "lastNotifiedAt": "2026-12-29T07:56:14.019Z",
       "lastSurfacedAt": "2026-12-29T07:56:14.019Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "corpus-drift:self-contradictory-clears": {
       "status": "open",
