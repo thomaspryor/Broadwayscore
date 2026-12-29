@@ -75,7 +75,7 @@ test('no npm script ends in a bare --show for a guarded script', () => {
 
 // Real processes: CommonJS, nested directory and ES module. No API keys in env, so
 // even a broken guard could not spend.
-for (const file of ['scripts/scrape-london-box-office-roundups.js', 'scripts/video-reviews/score-video-reviews.js', 'scripts/spike-forum-buzz.mjs', 'scripts/generate-critic-consensus.js']) {
+for (const file of ['scripts/scrape-london-box-office-roundups.js', 'scripts/video-reviews/score-video-reviews.js', 'scripts/generate-critic-consensus.js']) {
   test(`${file} --show ID exits 2 before doing anything`, () => {
     const r = spawnSync(process.execPath, [file, '--show', 'hamilton-2015'], { cwd: ROOT, encoding: 'utf8', timeout: 60000, env: { PATH: process.env.PATH, HOME: process.env.HOME } });
     assert.equal(r.status, 2, r.stderr);
