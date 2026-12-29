@@ -48,6 +48,7 @@ const { audit } = require('./audit-stale-cv-hash');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { assessClearSafety, CLEAR_GUARD_VERSION } = require('./lib/reverify-clear-guards');
 const { applyClearVote, createClearVoter } = require('./lib/nonreview-clear-vote');
+const { isUnansweredVerdict } = require('./lib/cv-promoted-nonreview-selector');
 
 const USAGE = `reverify-nulled-cv-promoted.js — re-verify reviews excluded by a CV-promoted
 flag (wrongShow / wrongProduction / isNonReview) whose fullText was nulled entirely
@@ -139,8 +140,10 @@ async function main() {
   for (const s of showsData.shows) showById[s.id] = s;
 
   const { nulledFindings } = audit();
-  const recoverable = nulledFindings.filter(f => f.hasWrongFullText && !f.nulledTextReverifiedAt);
-  const alreadyDone = nulledFindings.filter(f => f.hasWrongFullText && f.nulledTextReverifiedAt).length;
+  // BRO-10200: done only once two vendors' models have judged the text; the first pass mostly asked the labeller again.
+  const done = (f) => Boolean(f.nulledTextReverifiedAt && f.secondModelLooked);
+  const recoverable = nulledFindings.filter(f => f.hasWrongFullText && !done(f));
+  const alreadyDone = nulledFindings.filter(f => f.hasWrongFullText && done(f)).length;
   const lost = nulledFindings.filter(f => !f.hasWrongFullText).length;
   const todo = recoverable.slice(0, Number.isFinite(limit) ? limit : recoverable.length);
 
@@ -195,7 +198,14 @@ async function main() {
         publishDate: verificationPublishDate({ storedDate: data.publishDate, textFetchedAt: data.textFetchedAt, show, today: new Date().toISOString().slice(0, 10) }),
         url: data.url || null,
         show,
+        avoidFamilyOf: data.contentVerification?.verifiedBy, // BRO-10200: ask another vendor's model
       });
+
+      if (isUnansweredVerdict(result)) {
+        console.log('  Not written: no usable model answer; stays queued');
+        stats.unanswered++;
+        continue;
+      }
 
       // DETERMINISTIC REFUSAL GATE — shared with reverify-stale-cv-promoted.js.
       // This script has the same shape as its sibling (LLM verdict → clear an

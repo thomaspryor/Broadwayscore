@@ -159,6 +159,7 @@ function alreadyReverified(d) {
   // The Stage reviews). Re-select it so a fixed guard gets another look; the
   // re-check pays a fresh verdict, never reuses this one.
   if (storedVerdictCleanButHeld(d)) return false;
+  if (!secondModelLooked(cv)) return false;
   // lazy: content-verifier pulls in the LLM client
   const { contentHash, judgedText } = require('./content-verifier');
   const judged = judgedText(d.fullText);
@@ -167,6 +168,18 @@ function alreadyReverified(d) {
   if (cv.verifiedBy === 'skip-short') return judged.length < MIN_TEXT_LENGTH;
   if (!cv.contentHash) return false;
   return contentHash(judged) === cv.contentHash || contentHash(d.fullText) === cv.contentHash;
+}
+
+// A label is settled only when two vendors' models have judged the row: asking the one that
+// wrongly called it "not a review" again got the same answer on 95 real reviews (BRO-10200).
+// The clear vote asks several models, so its refusal counts as that second look.
+function secondModelLooked(cv) {
+  if (!cv.verifiedBy || /^(skip-short|manual|human)/.test(cv.verifiedBy)) return true;
+  if ((cv.clearRefusal?.codes || []).includes('second-opinion')) return true;
+  const { familyOf } = require('./content-verifier'); // lazy, as above
+  const now = familyOf(cv.verifiedBy);
+  const before = familyOf(cv.previousVerification?.verifiedBy);
+  return Boolean(now && before && now !== before);
 }
 
 function storedVerdictCleanButHeld(d) {
@@ -185,6 +198,7 @@ function storedVerdictCleanButHeld(d) {
 }
 
 module.exports = {
+  secondModelLooked,
   isUnexplainedNonReview,
   isUnansweredVerdict,
   reverifyExitCode,

@@ -204,6 +204,8 @@ async function main() {
         publishDate: verificationPublishDate({ storedDate: data.publishDate, textFetchedAt: data.textFetchedAt, show, today: new Date().toISOString().slice(0, 10) }),
         url: data.url || null,
         show,
+        // BRO-10200: same text, so the model that gave the label would only repeat it. Ask another vendor's.
+        avoidFamilyOf: args.includes('--cv-promoted-nonreview') ? data.contentVerification?.verifiedBy : null,
       });
 
       console.log(`  New: isValid=${result.isValid} wrongArticle=${result.wrongArticle} articleType=${result.articleType}/${result.articleTypeConfidence} wrongProduction=${result.wrongProduction} isFilmTv=${result.isFilmTv} confidence=${result.confidence}`);

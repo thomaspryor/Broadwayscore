@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { selectCvPromotedNonReview, isCvPromotedNonReviewCandidate, isUnansweredVerdict, reverifyExitCode, alreadyReverified } = require('../../scripts/lib/cv-promoted-nonreview-selector.js');
-const { contentHash } = require('../../scripts/lib/content-verifier.js');
+const { contentHash, callWithFallback } = require('../../scripts/lib/content-verifier.js');
 const { isStuckCvPromotedNonReview } = require('../../scripts/lib/unadjudicated-cv-flags.js');
 
 const base = { isNonReview: true, isNonReviewReason: 'CV-promoted (not a review): x', fullText: 'x'.repeat(400) };
@@ -43,9 +43,43 @@ test('includeOlderPure adds older rows only when that label is the sole flag, ne
 });
 
 test('a row an earlier outage stored a keyword verdict on is looked at again', () => {
-  const cv = (verifiedBy) => ({ ...base, contentVerification: { reverifiedFrom: 'stored-fullText', verifiedBy, contentHash: contentHash(base.fullText) } });
-  assert.equal(alreadyReverified(cv('heuristic')), false);
-  assert.equal(alreadyReverified(cv('llm:claude-haiku')), true);
+  assert.equal(alreadyReverified(rechecked('heuristic', 'llm:gemini')), false);
+  assert.equal(alreadyReverified(rechecked('llm:claude-haiku', 'llm:gemini')), true);
+});
+
+const rechecked = (verifiedBy, before, extra = {}) => ({ ...base, contentVerification: { reverifiedFrom: 'stored-fullText',
+  verifiedBy, contentHash: contentHash(base.fullText), previousVerification: before && { verifiedBy: before }, ...extra } });
+
+test('a label only one vendor\'s model has judged is asked again, whichever model repeated it', () => {
+  assert.equal(alreadyReverified(rechecked('llm:claude-haiku', 'llm:claude-haiku')), false);
+  assert.equal(alreadyReverified(rechecked('llm:claude-sonnet', 'llm:claude-haiku')), false, 'same vendor');
+  assert.equal(alreadyReverified(rechecked('llm:claude-haiku', null)), false);
+  assert.equal(alreadyReverified(rechecked('llm:claude-haiku', 'heuristic')), false);
+  assert.equal(alreadyReverified(rechecked('llm:gemini', 'llm:claude-haiku')), true);
+  assert.equal(alreadyReverified(rechecked('llm:gemini', null, { clearRefusal: { guardVersion: 1, codes: ['second-opinion'] } })), true, 'the vote asked several');
+});
+
+test('a recheck leaves out the vendor that gave the verdict, and a cut-off reply goes to the next model', async () => {
+  const asked = [];
+  const model = (name, reply) => ({ name, call: async () => { asked.push(name); return reply; } });
+  const cutOff = '{"isValid": false, "issues": ["Article is a preview, not a rev';
+  const chain = [model('claude-haiku', cutOff), model('gemini', '```json\n{"isValid": true}\n```'), model('claude-sonnet', '{}')];
+  assert.equal((await callWithFallback('p', { chain })).provider, 'gemini');
+  assert.deepEqual(asked, ['claude-haiku', 'gemini']);
+  asked.length = 0;
+  assert.equal((await callWithFallback('p', { chain, avoidFamilyOf: 'llm:claude-haiku' })).provider, 'gemini');
+  assert.equal((await callWithFallback('p', { chain, avoidFamilyOf: 'llm:gemini' })).provider, 'claude-sonnet');
+  assert.equal(await callWithFallback('p', { chain: chain.slice(0, 1), avoidFamilyOf: 'llm:claude-haiku' }), null);
+  assert.deepEqual(asked, ['gemini', 'claude-haiku', 'claude-sonnet']);
+  assert.equal((await callWithFallback('p', { chain, avoidFamilyOf: 'heuristic' })).provider, 'gemini', 'no vendor to avoid');
+});
+
+test('both sweeps ask another vendor, and neither stores a verdict no model gave', () => {
+  for (const f of ['reverify-stale-cv-promoted.js', 'reverify-nulled-cv-promoted.js']) {
+    const src = fs.readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8');
+    assert.match(src, /avoidFamilyOf: [^\n]*data\.contentVerification\?\.verifiedBy/, f);
+    assert.match(src, /if \(isUnansweredVerdict\(result\)\) \{/, f);
+  }
 });
 
 test('a verdict no model gave is never stored, and a run with none at all fails', () => {
