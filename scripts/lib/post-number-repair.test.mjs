@@ -53,5 +53,14 @@ test('the collector reads the same template as "not found", never as a failed re
 
 test('the weekly link repair uses it when a page answers 200', () => {
   const src = readFileSync(new URL('../rediscover-review-urls.js', import.meta.url), 'utf8');
-  assert.match(src, /findLivePost\(c\.url, body, /);
+  assert.match(src, /await relinkWrongPostNumber\(c, body\)/);
+  assert.match(src, /findLivePost\(c\.url, body, fetchListingJson\)/);
+});
+
+test('a corrected link starts with a clean retry record', () => {
+  const { applyUrlChangeInvariant } = require('./url-change-invariant.js');
+  const old = { showId: 's', outletId: 'theatermania', url: OLD, fetchDiscoveryAbandoned: true, fetchRetryAfter: '2027-01-01T00:00:00Z', fetchPrePubFailures: 2 };
+  const after = { ...old, url: NEW };
+  assert.equal(applyUrlChangeInvariant(old, after).changed, true);
+  for (const k of ['fetchDiscoveryAbandoned', 'fetchRetryAfter', 'fetchPrePubFailures']) assert.ok(after[k] == null, k);
 });

@@ -442,6 +442,16 @@ async function fetchListingJson(url) {
   return res.json();
 }
 
+/** The headline is right but the post number is not (BRO-10189): take the site's own address for it. */
+async function relinkWrongPostNumber(c, body) {
+  const livePost = await findLivePost(c.url, body, fetchListingJson);
+  if (!livePost) return;
+  console.log(`  [relinked] ${c.reviewId}\n    ${c.url} → ${livePost}`);
+  updateReviewUrl(c, livePost, 'site-listing');
+  stats.phase2.relinked++;
+  stats.phase2.redirectsFound++; // counts toward the checkpoint pushes in runPhase2
+}
+
 async function runPhase2(candidates) {
   console.log('\n═══════════════════════════════════════════════════════════');
   console.log('PHASE 2: HTTP Redirect Detection');
@@ -522,16 +532,7 @@ async function runPhase2(candidates) {
       } else if (status === 200) {
         stats.phase2.urlsOk++;
         // The page is back: a stored 404/410 for this url is stale (BRO-7171).
-        const body = (c.data.httpStatus === 404 || c.data.httpStatus === 410 || canLookUpPost(c.url)) ? await response.text().catch(() => '') : null;
-        const livePost = await findLivePost(c.url, body, fetchListingJson);
-        if (livePost) {
-          console.log(`  [relinked] ${c.reviewId}\n    ${c.url} → ${livePost}`);
-          updateReviewUrl(c, livePost, 'site-listing');
-          stats.phase2.relinked++;
-          stats.phase2.redirectsFound++; // counts toward the checkpoint pushes below
-          await sleep(CONFIG.phase2Delay);
-          continue;
-        }
+        const body = [404, 410].includes(c.data.httpStatus) || canLookUpPost(c.url) ? await response.text().catch(() => '') : null;
         if (httpStatusUpdate(c.data, status, body)) {
           stats.phase2.deadCleared = (stats.phase2.deadCleared || 0) + 1;
           if (CONFIG.dryRun) console.log(`  [200] ${c.reviewId}: stored httpStatus ${c.data.httpStatus} is stale, would clear`);
@@ -540,6 +541,7 @@ async function runPhase2(candidates) {
             persistReviewSnapshot({ filePath: c.filePath, data: c.data, trailingNewline: true });
           }
         }
+        await relinkWrongPostNumber(c, body);
       } else if (status === 404 || status === 410) {
         // Mark for Phase 3
         const upd = httpStatusUpdate(c.data, status);
