@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-29T15:38:35.273Z",
+    "generatedAt": "2026-12-29T16:25:32.357Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -10,25 +10,30 @@
     "minChurn": 30,
     "flaggedCount": 0,
     "exemptCount": 1,
-    "coveredCount": 2,
-    "highChurnTracked": 3
+    "coveredCount": 3,
+    "highChurnTracked": 4
   },
   "flagged": [],
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 61
+      "churn": 67
     }
   ],
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 76,
+      "churn": 59,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 38,
+      "churn": 41,
+      "mergeAttr": "union"
+    },
+    {
+      "path": "data/audit/stage-latency.jsonl",
+      "churn": 31,
       "mergeAttr": "union"
     }
   ]
