@@ -252,11 +252,12 @@ function verifiedNonReviewSameHost(record, v) {
 /**
  * BRO-9988: a listing swapped this file's url for the article of another run, and the model vote then ruled that
  * article another production (Hand to God 2014: the Daily News review gave way to the 2015 Broadway one, and the page
- * lost its real review). A plan may put back the url the swap replaced: the file's own record of it, nothing else, and
- * only while the vote's ruling is about the url and text now stored. Over the corpus on 2026-12-29: 9 files.
+ * lost its real review). A plan may put back the url the swap replaced: the file's own record of it (urlUpdatedFrom, never
+ * urlCorrectedFrom, which also names urls a plan found wrong), and
+ * only while the vote's ruling is about the url and text now stored.
  */
 function undoesSwapVotedDown(record, v) {
-  if (!v || ![record.urlUpdatedFrom, record.urlCorrectedFrom].includes(v) || record.wrongProduction !== true) return false;
+  if (!v || record.urlUpdatedFrom !== v || record.wrongProduction !== true) return false;
   const s = require('./live-wrong-production-settlement').liveSettlement(record);
   return !!s && s.verdict === 'other_production';
 }

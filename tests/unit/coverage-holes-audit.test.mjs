@@ -251,14 +251,14 @@ test('decisions ledger: an entry with a reason explains its row until recheckAft
 test('BRO-5825: a decision follows its file through a byline rename, unless the url changed', () => {
   const { LEDGER } = require('../../scripts/audit-coverage-holes.js');
   const row = (n, from) => base({ rejectionReason: 'not_a_review', contentVerification: cv(), criticName: n, url: `https://variety.com/${n}`, _renamedFrom: { file: `${SHOW.id}/${n}--unknown.json`, url: from } });
-  const c = corpus({ 'same--critic.json': row('same', 'https://www.variety.com/same/'), 'other--critic.json': row('other', 'https://variety.com/another-article') }, [SHOW], []);
+  const c = corpus({ 'same--critic.json': row('same', 'https://www.variety.com/same/'), 'other--critic.json': row('other', 'https://variety.com/another-article'), 'old--critic.json': row('old', undefined) }, [SHOW], []);
   fs.mkdirSync(path.join(c.root, 'data', 'audit'), { recursive: true });
   const dec = (n) => ({ class: 'B', file: `${SHOW.id}/${n}--unknown.json`, verdict: 'roundup', reason: 'multi-show page' });
-  fs.writeFileSync(path.join(c.root, LEDGER), JSON.stringify({ decisions: [dec('same'), dec('other')] }));
+  fs.writeFileSync(path.join(c.root, LEDGER), JSON.stringify({ decisions: [dec('same'), dec('other'), dec('old')] }));
   try {
     const out = sweep({ root: c.root, now: Date.parse('2026-10-08T00:00:00Z') });
     assert.deepEqual(out.B.filter((r) => r.decision).map((r) => r.file), [`${SHOW.id}/same--critic.json`]);
-    assert.deepEqual(out.staleDecisions, [{ class: 'B', file: `${SHOW.id}/other--unknown.json` }], 'a decision in use is not stale');
+    assert.deepEqual(out.staleDecisions, ['other', 'old'].map((n) => ({ class: 'B', file: `${SHOW.id}/${n}--unknown.json` })), 'a decision in use is not stale');
   } finally { c.cleanup(); }
 });
 

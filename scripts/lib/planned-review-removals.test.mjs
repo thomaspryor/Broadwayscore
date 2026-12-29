@@ -156,6 +156,6 @@ test('BRO-9829: a review with no web address is excused by the plan that hid it 
     const moves = through(range(0, 5).map((n) => move('old', n, 'new')));
     assert.deepEqual(flagged(range(0, 5).map((n) => print('new', n)), was, moves), []);
     assert.deepEqual(flagged([print('new', 9)], was, moves), ['old']);
-    assert.equal(reviewUrlBefore(dir, move('old', 1, 'new')[0]), 'no-address:old|paper-1|critic 1');
+    assert.equal(reviewUrlBefore(dir, move('old', 1, 'new')[0]), 'no-address:old|paper-1|critic1');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

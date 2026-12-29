@@ -34,4 +34,5 @@ test('nothing else is let through: another url, no ruling, or a ruling about oth
   assert.match(FIELD_VALUE_CHECKS.url(OWN, unruled), refused);
   assert.match(FIELD_VALUE_CHECKS.url(OWN, { ...swapped(), fullText: 'A page fetched since the vote. '.repeat(30) }), refused);
   assert.match(FIELD_VALUE_CHECKS.url(OWN, { ...swapped(), wrongProduction: false }), refused);
+  assert.match(FIELD_VALUE_CHECKS.url(OWN, { ...swapped(), urlUpdatedFrom: undefined, urlCorrectedFrom: OWN }), refused, 'a url a plan replaced as wrong');
 });

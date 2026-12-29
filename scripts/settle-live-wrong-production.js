@@ -134,7 +134,8 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       // The rebuild never sees a borrowed verdict (it reads the kept copy's own fields), so it stays advisory there.
       if (borrowed && promotion && promotion.promote) promotion = { promote: false, reason: 'cv-advisory' };
       const why = S.whyNotRow(d, { live, promotion, venueMismatch, articleDoubt, laneHolds, now });
-      if (why === 'settler-failing') stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
+      // A row due its daily retry (BRO-9988) is still stuck until a vote lands, or the alert would clear by itself.
+      if (why === 'settler-failing' || (why === null && S.failureCount(d) >= S.MAX_FAILURES)) stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
       rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
     }

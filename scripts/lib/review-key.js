@@ -14,7 +14,8 @@ const reviewKey = (url) => crypto.createHash('sha256').update(String(url).trim()
 function reviewAddress(r, showId = r && r.showId) {
   if (!r) return '';
   if (r.url) return String(r.url);
-  const who = [showId, r.outletId, r.criticName].map((s) => String(s || '').trim().toLowerCase());
+  const plain = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ''); // the rebuild tidies names: "MichaelArditti"
+  const who = [String(showId || '').toLowerCase(), String(r.outletId || '').toLowerCase(), plain(r.criticName)];
   return who[0] && who[1] ? `no-address:${who.join('|')}` : '';
 }
 

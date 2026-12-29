@@ -275,11 +275,12 @@ function sameArticle(url, publishedUrl) {
 /**
  * BRO-5825: the name (show/file.json) this record had when a ledger decision may have been written about it. A byline
  * backfill renames the file ("unknown" to the critic) and the decision, keyed by name, no longer matched, so settled rows
- * came back as undecided. Null when it was not renamed or now points at another article: that is a new question.
+ * came back as undecided. Null when it was not renamed, or when nothing proves it is still the same article (another url, or
+ * an old stamp that recorded none): that is a new question.
  */
 function decidedUnderName(d) {
   const r = d && d._renamedFrom;
-  if (!r || !r.file || (r.url && normA(r.url) !== normA(d.url))) return null;
+  if (!r || !r.file || !normA(r.url) || normA(r.url) !== normA(d.url)) return null;
   return String(r.file);
 }
 
