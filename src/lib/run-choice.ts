@@ -104,6 +104,14 @@ const isNotable = (c: RunCandidate) => {
   return !c.diaryOnly || (c.ratingsCount ?? 0) >= NOTABLE_RATINGS;
 };
 
+function playedIn(c: RunCandidate, year: number): boolean {
+  const from = yearOf(c.openingDate);
+  if (from === null) return false;
+  // A run still open covers every year since it opened (Wicked, "Broadway 2024").
+  const to = yearOf(c.closingDate) ?? (endUnknown(c) ? from : Number.POSITIVE_INFINITY);
+  return year >= from && year <= to;
+}
+
 /** Candidates that agree with the printed market and year; all of them when none do. */
 export function narrowByHints<T extends RunCandidate>(candidates: T[], hints: RunHints): T[] {
   let out = candidates;
@@ -114,16 +122,35 @@ export function narrowByHints<T extends RunCandidate>(candidates: T[], hints: Ru
   }
   if (hints.year) {
     const year = hints.year;
-    const hit = out.filter(c => {
-      const from = yearOf(c.openingDate);
-      if (from === null) return false;
-      // A run still open covers every year since it opened (Wicked, "Broadway 2024").
-      const to = yearOf(c.closingDate) ?? (endUnknown(c) ? from : Number.POSITIVE_INFINITY);
-      return year >= from && year <= to;
-    });
+    const hit = out.filter(c => playedIn(c, year));
     if (hit.length > 0) out = hit;
   }
   return out;
+}
+
+/** "Doubt: A Parable" is Doubt. The Kit Kat Club is spelled out because "at the" can't be a rule ("Picnic at Hanging Rock" isn't Picnic). */
+export const withoutSubtitle = (title: string): string =>
+  title.replace(/ at the kit kat club$/i, '').split(/:| \(| [–—-] /)[0].trim();
+
+/**
+ * BRO-10230: a source says "Cats" for the show we list as "CATS: The Jellicle Ball", and the exact-title
+ * lookup sent it to a Skokie staging. Productions listed with (or without) the subtitle join the choice
+ * unless a major run of the title as written already fits the row.
+ */
+export function withSubtitled<T extends RunCandidate>(asWritten: T[], subtitled: T[], hints: RunHints, atTheater = false): T[] {
+  if (subtitled.length === 0) return asWritten;
+  if (asWritten.length === 0) return subtitled;
+  const seen = time(hints.dateSeen);
+  // An announced run may have only its closing date so far.
+  const aheadUndated = (c: RunCandidate) => time(c.openingDate) === null && !c.closed && (time(c.closingDate) ?? 0) >= (seen ?? Infinity);
+  const fits = (c: RunCandidate) => !hints.planned
+    && (!hints.market || inMarket(c, hints.market))
+    && (!hints.year || playedIn(c, hints.year))
+    && (seen !== null ? fit(c, seen).tier < 2 || aheadUndated(c) : !hints.notAfter || openedBy(c, hints.notAfter));
+  const pages = asWritten.filter(c => !c.diaryOnly && fits(c));
+  if (pages.some(isNotable)) return asWritten;
+  // Without a theater to prove it, a local staging or a little-known one never replaces the title as written.
+  return [...asWritten, ...(atTheater && pages.length === 0 ? subtitled : subtitled.filter(isNotable))];
 }
 
 /** Real show pages first, Broadway first among them, then the latest to open. */

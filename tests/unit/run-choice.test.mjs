@@ -107,7 +107,7 @@ test('isSameRun: one building under two spellings, but not an earlier staging th
 // The website and the app each keep a copy. A copy that drifts gives two answers for one import.
 test('this copy matches the one in the other repo', () => {
   const sha = createHash('sha256').update(readFileSync(new URL('../../src/lib/run-choice.ts', import.meta.url))).digest('hex');
-  assert.equal(sha, '6cf420f6b3a15bbc9bcb1d652c3000894733682b069f018518828fc4f51d9e7a',
+  assert.equal(sha, 'e46822999e5f489930fffcc5295831a535303687792ceb041c23ed7a86906bdf',
     'run-choice.ts changed: copy it to the other repo (website src/lib, app lib) and update this hash in both tests');
 });
 
