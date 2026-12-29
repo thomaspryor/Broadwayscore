@@ -100,7 +100,8 @@ test('heal_phantom_shallow drops a phantom in a blob:none clone instead of downl
 
 // Shell and workflow half; js-tip-probe-no-lazy.test.mjs sweeps the JS half.
 const PROBE = /\bgit\b[^|&;]*\bcat-file\s+-e\s[^|&;]*\^\{commit\}/;
-const unguarded = (line) => PROBE.test(line) && !/GIT_NO_LAZY_FETCH=1 git\b/.test(line);
+// Each command of a chained line is checked on its own: one prefixed probe must not cover another.
+const unguarded = (line) => line.split(/[|&;]+/).some((c) => PROBE.test(c) && !/GIT_NO_LAZY_FETCH=1 git\b/.test(c));
 
 test('no commit probe in any shell script, hook or workflow may lazy-fetch', () => {
   const bad = [];
@@ -125,6 +126,7 @@ test('no commit probe in any shell script, hook or workflow may lazy-fetch', () 
 });
 
 test('the probe sweep catches the forms in use', () => {
+  assert.ok(unguarded('GIT_NO_LAZY_FETCH=1 git cat-file -e "$a^{commit}" && git cat-file -e "$b^{commit}"'));
   assert.ok(unguarded('if git cat-file -e "$LOST^^{commit}"; then'));
   assert.ok(unguarded('! git -C "$dest" cat-file -e "$sha^{commit}"'));
   assert.ok(!unguarded('GIT_NO_LAZY_FETCH=1 git -C "$d" cat-file -e "$sha^{commit}"'));
