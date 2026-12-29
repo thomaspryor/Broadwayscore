@@ -70,12 +70,15 @@ test('prose is never cut on a guess', () => {
 });
 
 test('an unclosed or repetitive tag cannot hang the scan', () => {
-  const t0 = Date.now();
+  // CPU time: on a busy CI runner the wall clock also counts other test files (7.8s on a loaded machine for 1.3s of CPU).
+  const t0 = process.cpuUsage();
   strip('<img ' + 'a="x" '.repeat(40000));
   strip('<img alt="' + '" x'.repeat(40000));
   strip('srcset=' + '" a="x"'.repeat(40000));
   strip('<img src="x" '.repeat(5000));
-  assert.ok(Date.now() - t0 < 4000, `took ${Date.now() - t0}ms`);
+  const { user, system } = process.cpuUsage(t0);
+  const ms = Math.round((user + system) / 1000);
+  assert.ok(ms < 4000, `took ${ms}ms of CPU`);
 });
 
 const rec = () => ({
