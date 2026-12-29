@@ -39,10 +39,12 @@ const GUIDE_DATA = {
   tdfTicketRange: { min: 11, max: 62.50 },
   tktsServiceFee: 8, // TDF page below, Dec 2026
 
-  // Source: tdf.org/discount-ticket-programs/tkts-by-tdf/tkts-live, read Dec 29, 2026. Review seasonally.
+  // Source: tdf.org/discount-ticket-programs/tkts-by-tdf/tkts-live. Review seasonally.
+  // Regular week only: that page swaps in the holiday week's hours (it did Dec 28 to Jan 3), so check
+  // any new hours against a second source before copying them.
   tktsHours: {
-    timesSquare: 'Fri-Wed 11am-8pm, closed Thu',
-    lincolnCenter: 'Sat-Wed 11am-6pm, closed Thu & Fri',
+    timesSquare: 'Mon, Tue & Fri 3pm-8pm; Wed, Thu, Sat & Sun 11am-8pm',
+    lincolnCenter: 'Tue-Sat 11am-6pm, closed Sun & Mon',
   },
 } as const;
 
@@ -308,7 +310,7 @@ export default function CheapBroadwayTicketsGuide() {
                 <div>
                   <strong className="text-white block">Times Square (Red Steps)</strong>
                   Broadway & 47th St, under the red steps<br/>
-                  <span className="text-gray-400">{GUIDE_DATA.tktsHours.timesSquare}</span>
+                  {GUIDE_DATA.tktsHours.timesSquare.split('; ').map(hours => <span key={hours} className="text-gray-400 block">{hours}</span>)}
                 </div>
                 <div>
                   <strong className="text-white block">Lincoln Center</strong>
@@ -317,7 +319,7 @@ export default function CheapBroadwayTicketsGuide() {
                   <span className="text-emerald-400 text-xs">💡 Usually shorter lines than Times Square</span>
                 </div>
                 <p className="text-gray-400">
-                  Hours change around holidays. <a href="https://www.tdf.org/discount-ticket-programs/tkts-by-tdf/tkts-live/" target="_blank" rel="noopener noreferrer" className="text-brand hover:text-brand-hover">Check today&apos;s hours at TDF</a>
+                  These are the regular hours, and holiday weeks differ. <a href="https://www.tdf.org/discount-ticket-programs/tkts-by-tdf/tkts-live/" target="_blank" rel="noopener noreferrer" className="text-brand hover:text-brand-hover">Check today&apos;s hours at TDF</a>
                 </p>
               </div>
             </div>
@@ -331,7 +333,7 @@ export default function CheapBroadwayTicketsGuide() {
                 <li>Lincoln Center location often has the same shows with much shorter lines</li>
                 <li><strong className="text-white">TKTS Fast Pass:</strong> Return to Times Square within 7 days of buying, show your TKTS stub and skip the line (not offered some holiday weeks)</li>
                 <li>You can buy next-day matinee tickets at TKTS (not just same-day)</li>
-                <li>Accepts credit cards but charges a ${GUIDE_DATA.tktsServiceFee} service fee per ticket</li>
+                <li>Accepts credit cards, with a service fee of ${GUIDE_DATA.tktsServiceFee} per ticket</li>
               </ul>
             </div>
           </div>
@@ -599,7 +601,8 @@ export default function CheapBroadwayTicketsGuide() {
               const affiliateResult = lr.lottery?.url
                 ? affiliateLink(lr.lottery.url, lr.lottery.platform, 'guide')
                 : null;
-              const rush = anyRush(lr);
+              const rush = anyRush(lr) ?? lr.studentRush ?? null;
+              const rushName = anyRush(lr) ? 'Rush' : 'Student Rush';
               const rushUrl = ensureHttps(rush?.url);
               const actionResult = rushUrl ? affiliateLink(rushUrl, rush?.platform || '', 'rush') : null;
               const lotteryParts = [lr.lottery?.platform, lr.lottery?.time].filter(part => part?.trim());
@@ -643,7 +646,7 @@ export default function CheapBroadwayTicketsGuide() {
                         )}
                         {rush && (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20">
-                            🏃 ${rush.price} Rush
+                            🏃 ${rush.price} {rushName}
                           </span>
                         )}
                       </div>
@@ -681,9 +684,9 @@ export default function CheapBroadwayTicketsGuide() {
                         )}
                       </p>
                     )}
-                    {rush && (
+                    {(rushParts.length > 0 || actionResult) && (
                       <p>
-                        <strong className="text-gray-300">Rush:</strong> {rushParts.join(' • ')}
+                        <strong className="text-gray-300">{rushName}:</strong> {rushParts.join(' • ')}
                         {actionResult && <>{rushParts.length > 0 && ' • '}<a
                           href={actionResult.url}
                           target="_blank"
@@ -692,7 +695,7 @@ export default function CheapBroadwayTicketsGuide() {
                           data-affiliate-page={actionResult.marker && 'guide'}
                           data-ticket-click={JSON.stringify({
                             showId: show.id, showName: show.title, showStatus: show.status,
-                            platform: rush.platform || '', pageType: 'guide',
+                            platform: rush?.platform || '', pageType: 'guide',
                             isAffiliate: actionResult.isAffiliate, placement: 'rush',
                           })}
                           className="text-brand hover:text-brand-hover"
