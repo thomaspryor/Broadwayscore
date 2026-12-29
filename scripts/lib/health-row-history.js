@@ -145,8 +145,13 @@ const mondayOf = (ms) => { const d = new Date(ms); return Date.UTC(d.getUTCFullY
 function oldProblemsLine(history, nowMs = Date.now()) {
   if (!history || !Object.keys(history).length) return null;
   const last = mondayOf(nowMs) - 7 * DAY_MS;
-  const counts = [4, 3, 2, 1, 0].map((w) => oldProblemsInWeek(history, last - w * 7 * DAY_MS).length);
-  return `Old problems still showing up: ${counts[4]} in the week of ${isoDay(last)} (the four weeks before: ${counts.slice(0, 4).join(', ')}). It should fall.`;
+  // A week can only hold an "old" problem once the history itself is 7 days old; an earlier week would read as a false 0.
+  const began = Math.min(...Object.values(history).filter((v) => v && Array.isArray(v.ep) && v.ep.length).map((v) => Date.parse(v.ep[0][0])));
+  const weeks = [4, 3, 2, 1, 0].map((w) => last - w * 7 * DAY_MS).filter((ms) => ms >= began + 7 * DAY_MS);
+  if (!weeks.length) return null;
+  const counts = weeks.map((ms) => oldProblemsInWeek(history, ms).length);
+  const now = counts.pop();
+  return `Old problems still showing up: ${now} in the week of ${isoDay(last)}${counts.length ? ` (${counts.length === 1 ? 'the week' : `the ${counts.length} weeks`} before: ${counts.join(', ')})` : ''}. It should fall.`;
 }
 
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);

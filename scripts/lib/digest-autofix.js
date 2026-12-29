@@ -344,7 +344,8 @@ function coveredRowTitles(issues) {
   const out = new Set();
   if (!Array.isArray(issues)) return out;
   for (const i of issues) {
-    const d = i && typeof i.description === 'string' ? i.description : '';
+    // Linear stores * _ [ ] escaped; a row title with one of them never matched its own covers line (BRO-10187).
+    const d = i && typeof i.description === 'string' ? require('./dead-end-card-handler.js').unescapeMd(i.description) : '';
     if (!d) continue;
     for (const m of d.matchAll(COVERS_ROW_RE)) out.add(numberFreeTitle(m[1]));
   }

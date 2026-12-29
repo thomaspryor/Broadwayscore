@@ -19,6 +19,8 @@ test('no root card is filed while the digest ticket for the problem is open', ()
   const cls = { key, instances: ['BRO-1'] };
   assert.equal(oneTicketPlan([cls], cases, [{ identifier: 'BRO-9', title }], subjects).hold.get(key), 'BRO-9');
   assert.equal(oneTicketPlan([cls], cases, [], subjects).hold.size, 0);
+  // One held for an owner answer is worked by nobody, so it does not stop the root card.
+  assert.equal(oneTicketPlan([cls], cases, [{ identifier: 'BRO-9', title, description: 'DECISION NEEDED: pay?' }], subjects).hold.size, 0);
 });
 
 test('an open root card learns which digest row it answers for, and the digest then files no second ticket', async () => {
@@ -33,6 +35,13 @@ test('an open root card learns which digest row it answers for, and the digest t
   markTrackedReportOnly(plan, new Set(), coveredRowTitles([{ description: written }]));
   assert.equal(plan[0].state, 'tracked');
   assert.deepEqual(oneTicketPlan([cls], cases, [{ ...root, description: written }], subjects).covers, []);
+});
+
+test('a covers line Linear stored with escapes is still the same line', async () => {
+  const root = { id: 'r', identifier: 'BRO-5', description: 'covers-digest-row: Sync: drift \\[a\\_b\\]' };
+  let writes = 0;
+  await writeCovers([{ identifier: 'BRO-5', lines: ['covers-digest-row: Sync: drift [a_b]'] }], { getIssue: async () => root, updateIssue: async () => { writes++; } });
+  assert.equal(writes, 0);
 });
 
 test('a digest ticket for a problem that came back must say how many past cases the fix stops', () => {
@@ -53,8 +62,11 @@ test('old problems: a new one is not counted, a flapping one counts once, a stuc
   ]);
   assert.deepEqual(H.oldProblemsInWeek(h, w).sort(), ['Quality: star-vs-score mismatch', 'Sync: baseline drift']);
   assert.deepEqual(H.oldProblemsInWeek(h, w - 7 * 864e5), ['Sync: baseline drift']);
-  assert.equal(H.oldProblemsLine(h, Date.parse('2026-12-29T10:00:00Z')), 'Old problems still showing up: 2 in the week of 2026-12-21 (the four weeks before: 1, 1, 1, 1). It should fall.');
+  assert.equal(H.oldProblemsLine(h, Date.parse('2026-12-29T10:00:00Z')), 'Old problems still showing up: 2 in the week of 2026-12-21 (the 4 weeks before: 1, 1, 1, 1). It should fall.');
   assert.equal(H.oldProblemsLine({}), null);
+  // A history that began mid-December has no earlier weeks to compare with; it must not claim zeros.
+  const young = Object.fromEntries([v('Sync: baseline drift', ['2026-12-10T09:00:00Z', '2026-12-28T09:00:00Z'])]);
+  assert.equal(H.oldProblemsLine(young, Date.parse('2026-12-29T10:00:00Z')), 'Old problems still showing up: 1 in the week of 2026-12-21. It should fall.');
   const line = rc.improvementLine({ share: { thisWeek: {}, lastWeek: {} }, recurringCount: 31, withRootCause: 7 }, 'Old problems: 2.');
   assert.match(line, /^Old problems: 2\. /);
   assert.doesNotMatch(line, /31 problems/);

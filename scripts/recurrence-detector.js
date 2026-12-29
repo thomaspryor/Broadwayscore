@@ -567,7 +567,10 @@ function oneTicketPlan(classes, cards, openIssues, subjects = loadSubjects()) {
   const titleOf = new Map((cards || []).map((c) => [c.identifier, c.title]));
   const openById = new Map((openIssues || []).map((c) => [c.identifier, c]));
   const openDigest = new Map();
-  for (const c of (openIssues || []).filter(digest)) openDigest.set(rc.cardClassKey(c, { subjects }), c.identifier);
+  // A digest ticket held for an owner answer or by a person's park cannot own the problem: nobody is working it.
+  const { NO_PROGRESS_LINE_RE, unescapeMd } = require('./lib/dead-end-card-handler.js');
+  const held = (c) => require('./lib/recheck-past-date.js').isHeldForHandoff(unescapeMd(c.description).replace(NO_PROGRESS_LINE_RE, ''));
+  for (const c of (openIssues || []).filter((x) => digest(x) && !held(x))) openDigest.set(rc.cardClassKey(c, { subjects }), c.identifier);
   const { numberFreeTitle } = require('./lib/card-dedupe.js');
   const { coveredRowTitles } = require('./lib/digest-autofix.js');
   const hold = new Map();
@@ -593,10 +596,14 @@ function oneTicketPlan(classes, cards, openIssues, subjects = loadSubjects()) {
 const COVERS_PER_RUN = 10; // each is a read and a write inside the CI step's time limit
 async function writeCovers(list, lc = require('./lib/linear-client.js')) {
   const done = [];
+  const { numberFreeTitle } = require('./lib/card-dedupe.js');
+  const { coveredRowTitles } = require('./lib/digest-autofix.js');
   for (const c of list.slice(0, COVERS_PER_RUN)) {
     try {
       const fresh = await lc.getIssue(c.identifier);
-      const missing = c.lines.filter((l) => !String(fresh.description || '').includes(l));
+      // Compared the way digest-autofix.js reads them: Linear escapes * _ [ ] in stored text.
+      const have = coveredRowTitles([fresh]);
+      const missing = c.lines.filter((l) => !have.has(numberFreeTitle(l.replace('covers-digest-row: ', ''))));
       if (missing.length) await lc.updateIssue(fresh.id, { description: `${String(fresh.description || '').trimEnd()}\n\n${missing.join('\n')}` });
       done.push(c.identifier);
     } catch (e) { console.warn(`[recurrence] could not add covers line to ${c.identifier}: ${String(e.message).slice(0, 120)}`); }

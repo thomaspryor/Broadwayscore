@@ -29,6 +29,7 @@ const OUTSIDE_WAIT_DAYS = [3, 7];
 const WINDOW_DAYS = 14;
 const MAX_MOVES = 2;
 const MAX_PER_RUN = 10;
+const MAX_USD = 2; // a run costs about $0.10; past this both models refuse and every card stays as it is
 const BY = 'the parked-work check (BRO-10187)';
 const SHORT_WAIT_MARKER = 'PARKED-WORK: shorter wait';
 
@@ -51,6 +52,7 @@ const LABELS = ['PROVING', 'DATED', 'OUTSIDE', 'WORK-LEFT'];
 const at = (c) => Date.parse(c && c.createdAt);
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 const { unescapeMd, NO_PROGRESS_LINE_RE } = require('./dead-end-card-handler.js');
+const HANDOFF_STATE_NAMES = ['Paused', 'Backlog']; // where recheck-handoff.js may take a card from
 
 /** PURE. One model reply as a verdict, or null. */
 function parseReply(reply) {
@@ -82,11 +84,22 @@ function decide(a, b, { listed = false } = {}) {
   return { action: a.routesTried && b.routesTried ? 'short-wait' : 'find-route', why: out.reason, next };
 }
 
-/** PURE. The newest comment that sets a wait, and until when, or null when the card is not waiting on a future date. */
+const isDeadEnd = (card) => NO_PROGRESS_LINE_RE.test(unescapeMd(card.description));
+
+/**
+ * PURE. The newest comment that sets a wait, and until when, or null when the card is not waiting on a future date.
+ * A card the dead-end handler gave up on waits for ever whatever its date says, so its newest report counts (untilMs null).
+ */
 function newestWait(card, nowMs) {
   const { parseRecheckAfter } = require('./recheck-stamp.js');
-  const report = (card.comments || []).filter((c) => parseRecheckAfter(c.body) != null).sort((x, y) => at(y) - at(x))[0];
-  if (!report) return null;
+  const newest = (match) => (card.comments || []).filter(match).sort((x, y) => at(y) - at(x))[0];
+  if (isDeadEnd(card)) {
+    const last = newest((c) => /^\s*\*\*Session report \(paused/.test(c.body));
+    return last ? { report: last, untilMs: null } : null;
+  }
+  const report = newest((c) => parseRecheckAfter(c.body) != null);
+  // A short wait this check set itself runs out before the card is looked at again (the nightly recheck takes it then).
+  if (!report || String(report.body).includes(SHORT_WAIT_MARKER)) return null;
   const untilMs = parseRecheckAfter(report.body);
   return untilMs > nowMs ? { report, untilMs } : null;
 }
@@ -127,11 +140,11 @@ function candidates(cards, { rowHistory = null, nowMs = Date.now() } = {}) {
     const wait = newestWait(card, nowMs);
     if (!wait) continue;
     const description = String(card.description || '');
-    const deadEnd = NO_PROGRESS_LINE_RE.test(unescapeMd(description));
+    const deadEnd = isDeadEnd(card);
     if (isHeldForHandoff(deadEnd ? withoutNoProgress(description) : description)) continue;
     if (/^\s*(?:MAC-ONLY|NOT-BEFORE):/im.test(unescapeMd(description)) || /\bDECISION NEEDED:/.test(wait.report.body)) continue;
     const fact = stillListed(card, wait.report, rowHistory);
-    if (!fact && nowMs - at(wait.report) > FRESH_MS) continue;
+    if (!fact && !deadEnd && nowMs - at(wait.report) > FRESH_MS) continue;
     if (recentMoves(card, nowMs) >= MAX_MOVES) continue;
     out.push({ card, ...wait, fact, deadEnd });
   }
@@ -142,6 +155,13 @@ function candidates(cards, { rowHistory = null, nowMs = Date.now() } = {}) {
 /** PURE. The description without the dead-end handler's "needs a person" line, which no person ever reads. */
 function withoutNoProgress(description) {
   return String(description || '').split('\n').filter((l) => !NO_PROGRESS_LINE_RE.test(unescapeMd(l))).join('\n').trimStart();
+}
+
+/** PURE. A date ahead in the description also keeps every worker off a Todo card (ASYNC_WAIT_GATE), so it is lifted with the wait. */
+function withoutFutureStamp(description, nowMs) {
+  const { RECHECK_AFTER_RE, parseRecheckAfter } = require('./recheck-stamp.js');
+  const every = new RegExp(RECHECK_AFTER_RE.source, 'gi');
+  return String(description || '').replace(every, (m, day) => (parseRecheckAfter(m) > nowMs ? `(wait until ${day} lifted by ${BY})` : m));
 }
 
 function buildPrompt({ card, report, fact }) {
@@ -162,6 +182,14 @@ function shortWaitComment({ d, card, report, nowMs }) {
   const verify = (/^.*?(VERIFY:.*)$/m.exec(String(report.body)) || [])[1];
   return { days, body: [`${SHORT_WAIT_MARKER}, set by ${BY}.`, `An outside service is the reason to wait (${d.why}) and other sources were tried, so this is looked at again in ${days} days.`,
     `RECHECK-AFTER: ${isoDay(nowMs + days * DAY_MS)}`, ...(verify ? [verify] : [])].join('\n') };
+}
+
+/** PURE. Is the card as it was when the models read it: same place, same newest report, still a candidate? */
+function stillTheSame(c, fresh, opts) {
+  if (!fresh || !HANDOFF_STATE_NAMES.includes(fresh.state && fresh.state.name)) return false;
+  const comments = Array.isArray(fresh.comments) ? fresh.comments : (fresh.comments && fresh.comments.nodes) || [];
+  const [now] = candidates([{ ...fresh, comments }], opts);
+  return !!now && now.report.createdAt === c.report.createdAt;
 }
 
 async function defaultModels(prompt) {
@@ -186,30 +214,38 @@ function enabled(env = process.env) {
  * @param {{cards:object[], rowHistory:object|null, linear:object, apply:boolean, models?:Function, handoff?:Function}} o
  */
 async function sweep({ cards, rowHistory, linear, apply, models, handoff = require('./recheck-handoff.js').handoffCard, nowMs = Date.now(), env = process.env }) {
-  const out = { asked: 0, wait: 0, noVerdict: 0, work: 0, findRoute: 0, shortWait: 0, moved: 0, failed: 0, deferred: 0, ids: [] };
+  const out = { asked: 0, wait: 0, noVerdict: 0, work: 0, findRoute: 0, shortWait: 0, moved: 0, changed: 0, failed: 0, deferred: 0, ids: [] };
   if (!models && !enabled(env)) return { ...out, disabled: true };
   const list = candidates(cards, { rowHistory, nowMs });
   out.asked = list.length;
-  const { pool } = require('./dual-model-client.js');
+  const { pool, spend } = require('./dual-model-client.js');
+  if (!models) spend.maxUsd = MAX_USD;
   const verdicts = await pool(list, 10, (c) => judge(c, models));
   for (let i = 0; i < list.length; i++) {
     const c = list[i]; const d = verdicts[i];
     if (!d || d.answered < 2) { out.noVerdict++; continue; }
     if (d.action === 'wait') { out.wait++; continue; }
     out[{ work: 'work', 'find-route': 'findRoute', 'short-wait': 'shortWait' }[d.action]]++;
-    if (d.action === 'short-wait' && c.untilMs - nowMs <= OUTSIDE_WAIT_DAYS[0] * DAY_MS) continue;
+    const short = d.action === 'short-wait' ? shortWaitComment({ d, card: c.card, report: c.report, nowMs }) : null;
+    if (short && c.untilMs !== null && c.untilMs - nowMs <= short.days * DAY_MS) continue; // never makes a wait longer
     out.ids.push(c.card.identifier);
     if (!apply) continue;
     if (out.moved >= MAX_PER_RUN) { out.deferred++; continue; }
     try {
-      if (d.action === 'short-wait') { await linear.createComment(c.card.id, shortWaitComment({ d, card: c.card, report: c.report, nowMs }).body); out.moved++; continue; }
-      if (c.deadEnd) {
-        const fresh = await linear.getIssue(c.card.identifier);
-        await linear.updateIssue(fresh.id, { description: withoutNoProgress(fresh.description) });
-      }
-      const why = `This was parked until ${isoDay(c.untilMs)}, but waiting does not solve it. ${d.why}${c.fact ? ` The daily check still listed it on ${c.fact.day}, ${c.fact.days} days after the last report.` : ''}`;
+      // The models took a minute or more: a card someone has moved, held or reported on since then is left alone.
+      const fresh = await linear.getIssue(c.card.identifier);
+      if (!stillTheSame(c, fresh, { rowHistory, nowMs })) { out.changed++; continue; }
+      const before = String(fresh.description || '');
+      const after = withoutFutureStamp(c.deadEnd ? withoutNoProgress(before) : before, nowMs);
+      if (after !== before) await linear.updateIssue(fresh.id, { description: after });
+      if (short) { await linear.createComment(fresh.id, short.body); out.moved++; continue; }
+      const parked = c.untilMs === null ? 'This was parked with no way back to a worker.' : `This was parked until ${isoDay(c.untilMs)}, but waiting does not solve it.`;
+      const why = `${parked} ${d.why}${c.fact ? ` The daily check still listed it on ${c.fact.day}, ${c.fact.days} days after the last report.` : ''}`;
       const r = await handoff({ identifier: c.card.identifier, by: BY, why, ask: askFor(d) });
-      if (r.handedOff) out.moved++; else out.failed++;
+      if (r.handedOff) { out.moved++; continue; }
+      out.failed++;
+      // Not handed over: put the park line back, so the next run finds the card as it was.
+      if (after !== before) await linear.updateIssue(fresh.id, { description: before });
     } catch { out.failed++; }
   }
   return out;
@@ -237,7 +273,7 @@ async function measure() {
   for (const o of rows) if (o.action !== 'wait' || o.fact) console.log(`${o.id} ${o.action}${today.has(o.id) ? ' [today]' : ''}${o.fact ? ` [listed ${o.fact.days}d after]` : ''}: ${o.title.slice(0, 60)} | ${o.why}`);
 }
 
-module.exports = { RUBRIC, parseReply, decide, newestWait, rowNames, stillListed, candidates, withoutNoProgress, shortWaitComment, buildPrompt, enabled, sweep, BY, SHORT_WAIT_MARKER, OUTSIDE_WAIT_DAYS, WINDOW_DAYS, MAX_MOVES, MAX_PER_RUN };
+module.exports = { RUBRIC, parseReply, decide, newestWait, rowNames, stillListed, candidates, withoutNoProgress, withoutFutureStamp, shortWaitComment, buildPrompt, enabled, sweep, BY, SHORT_WAIT_MARKER, OUTSIDE_WAIT_DAYS, WINDOW_DAYS, MAX_MOVES, MAX_PER_RUN };
 
 if (require.main === module) {
   if (process.argv.includes('--measure')) measure().then(() => process.exit(0), (e) => { console.error(e.message); process.exit(1); });

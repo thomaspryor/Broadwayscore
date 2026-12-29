@@ -357,7 +357,8 @@ jobs:
     # BRO-5317: 392->397 for the 3-min admin-handle critic scan step (job-timeout-margin gate).
     # BRO-9161: 397->400 for the 3-min unknown-keeper rise alert step (job-timeout-margin gate).
     # BRO-9372: 400->404 for the 3-min short-title akaTitles sweep step (job-timeout-margin gate, 15% blocking margin).
-    timeout-minutes: 404
+    # BRO-10187: 404->410 for the dead-end handler step going 3->8 min (job-timeout-margin gate).
+    timeout-minutes: 410
     permissions:
       contents: write
       issues: write
