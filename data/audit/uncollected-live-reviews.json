@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-29T17:09:48.987Z",
+  "generatedAt": "2026-12-29T18:13:51.701Z",
   "maxAgeHours": 12,
-  "showsAffected": 0,
-  "strandedFiles": 0,
+  "showsAffected": 1,
+  "strandedFiles": 2,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 18,
-  "agedStubShows": 17,
+  "agedStubFiles": 21,
+  "agedStubShows": 19,
   "agedStubs": [
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
@@ -22,6 +22,24 @@
           "file": "vulture--jesse-green.json",
           "url": "https://www.vulture.com/2013/03/theater-review-rodgers-hammersteins-cinderella.html",
           "outlet": "Vulture",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "christmas-carol-goes-wrong-west-end-2026",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "theatre-weekly--unknown.json",
+          "url": "https://theatreweekly.com/henry-lewis-and-jonathan-sayer-return-to-christmas-carol-goes-wrong-for-limited-west-end-engagement/",
+          "outlet": "Theatre Weekly",
+          "ageHours": null
+        },
+        {
+          "file": "whatsonstage--unknown.json",
+          "url": "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/",
+          "outlet": "WhatsOnStage",
           "ageHours": null
         }
       ]
@@ -135,6 +153,18 @@
       ]
     },
     {
+      "showId": "a-life-in-the-theatre-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--unknown.json",
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "come-fly-away-2010",
       "status": "closed",
       "stubs": [
@@ -202,7 +232,7 @@
           "file": "dailyinfo--unknown.json",
           "url": "https://www.dailyinfo.co.uk/reviews/a-christmas-carol-the-haunted-service",
           "outlet": "Daily Info",
-          "ageHours": 75.74774611111111
+          "ageHours": 76.81516666666667
         }
       ]
     },
@@ -262,5 +292,31 @@
       "usable": 1
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "showId": "christmas-carol-goes-wrong-west-end-2026",
+      "title": "Christmas Carol Goes Wrong",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "theatre-weekly--unknown.json",
+          "url": "https://theatreweekly.com/henry-lewis-and-jonathan-sayer-return-to-christmas-carol-goes-wrong-for-limited-west-end-engagement/",
+          "outlet": "Theatre Weekly",
+          "ageHours": null
+        },
+        {
+          "file": "whatsonstage--unknown.json",
+          "url": "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/",
+          "outlet": "WhatsOnStage",
+          "ageHours": null
+        }
+      ],
+      "usable": 30,
+      "discovered": 29,
+      "siteCount": 18,
+      "diskNotOnSite": false,
+      "pendingCollection": 0,
+      "totalBlackout": false
+    }
+  ]
 }

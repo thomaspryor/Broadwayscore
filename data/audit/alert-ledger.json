@@ -19558,10 +19558,10 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-25T21:03:44.817Z",
-      "lastNotifiedAt": "2026-12-25T20:26:21.507Z",
+      "lastSeen": "2026-12-29T18:11:17.575Z",
+      "lastNotifiedAt": "2026-12-29T18:11:17.575Z",
       "lastSurfacedAt": null,
-      "notifyCount": 120,
+      "notifyCount": 121,
       "cardId": null,
       "linearIdentifier": "BRO-7756",
       "rollupMembers": [
@@ -19599,9 +19599,9 @@
         "cirque-alice-west-end-2026",
         "taylor-mac-holiday-sauce-off-west-end-2026",
         "cinderella-west-end-2026",
-        "dickens-christmas-off-west-end-2026"
-      ],
-      "silentRefires": 1
+        "dickens-christmas-off-west-end-2026",
+        "bill-bailey-vaudevillean-off-west-end-2026"
+      ]
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -65020,7 +65020,7 @@
       "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "review-gap:opening-window:dickens-christmas-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"A Dickens of a Christmas\" missing 1 cited review(s)",
       "firstSeen": "2026-12-23T10:18:30.978Z",
@@ -65031,7 +65031,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-29T18:11:17.414Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "ugc:signup-source-drop:menu": {
       "status": "open",
