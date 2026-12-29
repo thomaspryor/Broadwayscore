@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-28T09:48:15.425Z",
-  "scanned": 6124,
-  "showsWithViolations": 12,
-  "totalViolations": 12,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-29T09:32:28.011Z",
+  "scanned": 6225,
+  "showsWithViolations": 13,
+  "totalViolations": 13,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "the-other-cinderella-regional-2026"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -23,7 +25,8 @@
     "a-view-from-the-bridge-regional-2026",
     "rent-san-regional-2026",
     "the-secret-garden-regional-2026",
-    "the-kings-speech-uk-tour-regional-2026"
+    "the-kings-speech-uk-tour-regional-2026",
+    "the-other-cinderella-regional-2026"
   ],
   "hits": [
     {
@@ -53,7 +56,7 @@
     {
       "showId": "matthew-bournes-cinderella-off-west-end-2026",
       "title": "Matthew Bourne's Cinderella",
-      "openingDate": "2026-12-08",
+      "openingDate": "2026-12-10",
       "message": "matthew-bournes-cinderella-off-west-end-2026 review text mentions \"revival\" 11x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
@@ -163,6 +166,18 @@
       "title": "The King's Speech",
       "openingDate": "2026-10-13",
       "message": "the-kings-speech-uk-tour-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
+      "showId": "the-other-cinderella-regional-2026",
+      "title": "The Other Cinderella",
+      "openingDate": "2026-12-20",
+      "message": "the-other-cinderella-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
           "titleMatch": false,
