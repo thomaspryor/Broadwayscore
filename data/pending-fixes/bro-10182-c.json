@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10182-c",
+  "planId": "9cf1e28c-7286-4484-9a44-a208b134018e",
+  "status": "pending",
+  "createdAt": "2026-12-29T01:12:49.827Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Point 7 Broadway shows at their own IBDB production (they pointed at another run) and add the missing IBDB page to 77 closed shows, each matched on exact opening date (part 3 of 4)",
+    "steps": [
+      "shows.json: much-ado-about-nothing-1984.ibdbUrl",
+      "shows.json: hair-2009.ibdbUrl",
+      "shows.json: springsteen-on-broadway-2017.ibdbUrl",
+      "shows.json: springsteen-on-broadway-2021.ibdbUrl",
+      "shows.json: slave-play-2019.ibdbUrl",
+      "shows.json: an-act-of-god-2015.ibdbUrl",
+      "shows.json: elf-2010.ibdbUrl",
+      "shows.json: grace-2012.ibdbUrl",
+      "shows.json: mike-tyson-undisputed-truth-2012.ibdbUrl",
+      "shows.json: shatners-world-2012.ibdbUrl",
+      "shows.json: macbeth-ethel-barrymore-2013.ibdbUrl",
+      "shows.json: forever-tango-2013.ibdbUrl",
+      "shows.json: let-it-be-2013.ibdbUrl",
+      "shows.json: derren-brown-secret-2019.ibdbUrl",
+      "shows.json: girl-from-the-north-country-2020.ibdbUrl",
+      "shows.json: melissa-etheridge-my-window-2023.ibdbUrl",
+      "shows.json: jeff-ross-take-a-banana-for-the-ride-2025.ibdbUrl",
+      "shows.json: freestyle-love-supreme-2019.ibdbUrl",
+      "shows.json: slavas-snowshow-2019.ibdbUrl",
+      "shows.json: freestyle-love-supreme-2021.ibdbUrl",
+      "shows.json: dame-edna-back-with-a-vengeance-2004.ibdbUrl",
+      "shows.json: laugh-whore-2004.ibdbUrl",
+      "shows.json: whoopi-2004.ibdbUrl",
+      "shows.json: jackie-mason-freshly-squeezed-2005.ibdbUrl",
+      "shows.json: the-blonde-in-the-thunderbird-2005.ibdbUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-1984",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/much-ado-about-nothing-4347",
+        "description": "shows.json: much-ado-about-nothing-1984.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hair-2009",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/hair-481766",
+        "description": "shows.json: hair-2009.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "springsteen-on-broadway-2017",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/springsteen-on-broadway-515480",
+        "description": "shows.json: springsteen-on-broadway-2017.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "springsteen-on-broadway-2021",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/springsteen-on-broadway-531787",
+        "description": "shows.json: springsteen-on-broadway-2021.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "slave-play-2019",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/slave-play-523147",
+        "description": "shows.json: slave-play-2019.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "an-act-of-god-2015",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/an-act-of-god-499263",
+        "description": "shows.json: an-act-of-god-2015.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "elf-2010",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/elf-488284",
+        "description": "shows.json: elf-2010.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "grace-2012",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/grace-493112",
+        "description": "shows.json: grace-2012.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mike-tyson-undisputed-truth-2012",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/mike-tyson-undisputed-truth-493055",
+        "description": "shows.json: mike-tyson-undisputed-truth-2012.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "shatners-world-2012",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/shatners-world-we-just-live-in-it-491532",
+        "description": "shows.json: shatners-world-2012.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "macbeth-ethel-barrymore-2013",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/macbeth-494068",
+        "description": "shows.json: macbeth-ethel-barrymore-2013.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "forever-tango-2013",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/forever-tango-494813",
+        "description": "shows.json: forever-tango-2013.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "let-it-be-2013",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/let-it-be-494772",
+        "description": "shows.json: let-it-be-2013.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "derren-brown-secret-2019",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/derren-brown-secret-522958",
+        "description": "shows.json: derren-brown-secret-2019.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "girl-from-the-north-country-2020",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/girl-from-the-north-country-522972",
+        "description": "shows.json: girl-from-the-north-country-2020.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "melissa-etheridge-my-window-2023",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/melissa-etheridge-my-window-537454",
+        "description": "shows.json: melissa-etheridge-my-window-2023.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jeff-ross-take-a-banana-for-the-ride-2025",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/jeff-ross-take-a-banana-for-the-ride-543193",
+        "description": "shows.json: jeff-ross-take-a-banana-for-the-ride-2025.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "freestyle-love-supreme-2019",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/freestyle-love-supreme-522984",
+        "description": "shows.json: freestyle-love-supreme-2019.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "slavas-snowshow-2019",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/slavas-snowshow-523929",
+        "description": "shows.json: slavas-snowshow-2019.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "freestyle-love-supreme-2021",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/freestyle-love-supreme-531879",
+        "description": "shows.json: freestyle-love-supreme-2021.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "dame-edna-back-with-a-vengeance-2004",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/dame-edna-back-with-a-vengeance-384260",
+        "description": "shows.json: dame-edna-back-with-a-vengeance-2004.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "laugh-whore-2004",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/laugh-whore-384287",
+        "description": "shows.json: laugh-whore-2004.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "whoopi-2004",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/whoopi-389129",
+        "description": "shows.json: whoopi-2004.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jackie-mason-freshly-squeezed-2005",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/jackie-mason-freshly-squeezed-392187",
+        "description": "shows.json: jackie-mason-freshly-squeezed-2005.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-blonde-in-the-thunderbird-2005",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-blonde-in-the-thunderbird-394734",
+        "description": "shows.json: the-blonde-in-the-thunderbird-2005.ibdbUrl"
+      }
+    ]
+  }
+}

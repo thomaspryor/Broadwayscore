@@ -1,0 +1,108 @@
+{
+  "issueNumber": "bro-10182-d",
+  "planId": "053656f8-1d85-4f34-8e88-407b715617c0",
+  "status": "pending",
+  "createdAt": "2026-12-29T01:12:49.827Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Point 7 Broadway shows at their own IBDB production (they pointed at another run) and add the missing IBDB page to 77 closed shows, each matched on exact opening date (part 4 of 4)",
+    "steps": [
+      "shows.json: jay-johnson-the-two-and-only-2006.ibdbUrl",
+      "shows.json: dr-seuss-how-the-grinch-stole-christmas-2006.ibdbUrl",
+      "shows.json: irving-berlins-white-christmas-2008.ibdbUrl",
+      "shows.json: slavas-snowshow-2008.ibdbUrl",
+      "shows.json: youre-welcome-america-2009.ibdbUrl",
+      "shows.json: american-utopia-2019.ibdbUrl",
+      "shows.json: american-utopia-2021.ibdbUrl",
+      "shows.json: penn-teller-on-broadway-2015.ibdbUrl",
+      "shows.json: kiki-herb-alive-on-broadway-2006.ibdbUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jay-johnson-the-two-and-only-2006",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/jay-johnson-the-two-and-only--408471",
+        "description": "shows.json: jay-johnson-the-two-and-only-2006.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "dr-seuss-how-the-grinch-stole-christmas-2006",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/dr-seuss-how-the-grinch-stole-christmas-438379",
+        "description": "shows.json: dr-seuss-how-the-grinch-stole-christmas-2006.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "irving-berlins-white-christmas-2008",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/irving-berlins-white-christmas-480731",
+        "description": "shows.json: irving-berlins-white-christmas-2008.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "slavas-snowshow-2008",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/slavas-snowshow-481495",
+        "description": "shows.json: slavas-snowshow-2008.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "youre-welcome-america-2009",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/youre-welcome-america-481605",
+        "description": "shows.json: youre-welcome-america-2009.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "american-utopia-2019",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/american-utopia-522679",
+        "description": "shows.json: american-utopia-2019.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "american-utopia-2021",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/american-utopia-526748",
+        "description": "shows.json: american-utopia-2021.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "penn-teller-on-broadway-2015",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/penn-teller-on-broadway-500015",
+        "description": "shows.json: penn-teller-on-broadway-2015.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "kiki-herb-alive-on-broadway-2006",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/kiki-herb-alive-on-broadway-440567",
+        "description": "shows.json: kiki-herb-alive-on-broadway-2006.ibdbUrl"
+      }
+    ]
+  }
+}

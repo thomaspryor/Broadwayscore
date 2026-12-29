@@ -32,8 +32,8 @@ const https = require('https');
 const { JSDOM } = require('jsdom');
 const { fetchPage } = require('./scraper');
 const { isBroadwayCategory } = require('./venue-classification');
-const { parseIbdbProductionYear, parseIbdbOpeningYear, isProductionYearMismatch } = require('./cast-tombstone');
-const { ibdbUrlRejectReason } = require('./ibdb-year-guard');
+const { parseIbdbProductionYear, parseIbdbOpeningYear, parseIbdbOpeningDate, isProductionYearMismatch } = require('./cast-tombstone');
+const { ibdbUrlRejectReason, openedOnAnotherRun } = require('./ibdb-year-guard');
 const { GEMINI_FLASH, GPT4O_MINI } = require('./models');
 const { openaiChatBody, geminiThinkingOff } = require('./llm-batch');
 
@@ -199,6 +199,8 @@ async function extractCastFromIBDBPage(url) {
   // "Opening Date" (same label ibdb-dates.js trusts). Without it a 1928 play of the same title
   // recorded productionYear:null and the year guard waved it through (wanted-2022).
   result.productionYear = parseIbdbProductionYear(doc.title) || parseIbdbOpeningYear(bodyText);
+
+  result.productionOpening = parseIbdbOpeningDate(bodyText);
 
   const oncSection = doc.getElementById('OpeningNightCast');
 
@@ -423,6 +425,11 @@ async function lookupIBDBCast(title, options = {}) {
     if (isProductionYearMismatch(castData.productionYear, options.openingYear)) {
       console.log(`  ⚠️  IBDB production year ${castData.productionYear} != show opening year ${options.openingYear} — wrong production, skipping`);
       return { ...notFound, ibdbUrl: null, titleMismatch: true, productionMismatch: true };
+    }
+
+    if (openedOnAnotherRun({ openingDate: options.openingDate }, castData.productionOpening)) {
+      console.log(`::warning::IBDB page ${bestMatch.url} opened ${castData.productionOpening}, but "${title}" opened ${options.openingDate}: another run, cast not used`);
+      return { ...notFound, ibdbUrl: null, titleMismatch: true, productionMismatch: true, rejectReason: 'opened-on-another-date', rejectedUrl: bestMatch.url };
     }
 
     // Title validation: skip when using a pre-known stored URL (already verified by prior lookup)

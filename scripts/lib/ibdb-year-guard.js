@@ -70,14 +70,25 @@ function ibdbUrlRejectReason(showOrYear, ibdbUrl) {
   return null;
 }
 
+// Two runs of one title can share a season (the April and November 2013 Macbeths), so the year checks
+// above pass the wrong one. Once a show has opened its date no longer moves, so a page whose opening is
+// more than 45 days off is another run. Measured on 1,984 linked shows (BRO-10182): six are past 45 days,
+// all six wrong runs; the largest gap on a right link is 27 days.
+const OPENED_ELSEWHEN_DAYS = 45;
+function openedOnAnotherRun(show, ibdbOpeningDate, now = Date.now()) {
+  const ours = Date.parse(show && show.openingDate), theirs = Date.parse(ibdbOpeningDate);
+  if (!Number.isFinite(ours) || !Number.isFinite(theirs) || ours > now) return false;
+  return Math.abs(ours - theirs) > OPENED_ELSEWHEN_DAYS * 864e5;
+}
+
 // One answer for every enrich/discover/cast path: is this IBDB match the wrong production?
 // ibdb = { openingDate?, ibdbUrl? } (either may be missing).
 function ibdbWrongProduction(show, ibdb) {
   if (!ibdb) return false;
-  return ibdbYearMismatch(show, ibdb.openingDate) || ibdbUrlRejectReason(show, ibdb.ibdbUrl) != null;
+  return ibdbYearMismatch(show, ibdb.openingDate) || openedOnAnotherRun(show, ibdb.openingDate) || ibdbUrlRejectReason(show, ibdb.ibdbUrl) != null;
 }
 
 module.exports = {
-  ibdbYearMismatch, expectedShowYear, yearOf,
+  openedOnAnotherRun, ibdbYearMismatch, expectedShowYear, yearOf,
   ibdbProductionId, ibdbUrlRejectReason, ibdbWrongProduction, IBDB_ID_FLOOR, IBDB_ID_FLOOR_FROM_YEAR,
 };

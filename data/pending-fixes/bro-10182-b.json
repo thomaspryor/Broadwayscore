@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10182-b",
+  "planId": "bda253e9-876a-4f75-b118-8202e1ce551a",
+  "status": "pending",
+  "createdAt": "2026-12-29T01:12:49.827Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Point 7 Broadway shows at their own IBDB production (they pointed at another run) and add the missing IBDB page to 77 closed shows, each matched on exact opening date (part 2 of 4)",
+    "steps": [
+      "shows.json: mixed-emotions-1993.ibdbUrl",
+      "shows.json: the-twilight-of-the-golds-1993.ibdbUrl",
+      "shows.json: cyrano-the-musical-1993.ibdbUrl",
+      "shows.json: sunday-in-the-park-with-george-1994.ibdbUrl",
+      "shows.json: chinese-coffee-1992.ibdbUrl",
+      "shows.json: salome-1992.ibdbUrl",
+      "shows.json: the-happy-journey-to-trenton-and-camden-1993.ibdbUrl",
+      "shows.json: the-crucible-1991.ibdbUrl",
+      "shows.json: the-master-builder-1992.ibdbUrl",
+      "shows.json: man-of-la-mancha-1992.ibdbUrl",
+      "shows.json: fiddler-on-the-roof-1990.ibdbUrl",
+      "shows.json: the-speed-of-darkness-1991.ibdbUrl",
+      "shows.json: i-hate-hamlet-1991.ibdbUrl",
+      "shows.json: the-secret-rapture-1989.ibdbUrl",
+      "shows.json: miss-margaridas-way-1990.ibdbUrl",
+      "shows.json: tartuffe-1996.ibdbUrl",
+      "shows.json: sex-and-longing-1996.ibdbUrl",
+      "shows.json: an-american-daughter-1997.ibdbUrl",
+      "shows.json: dreamgirls-1987.ibdbUrl",
+      "shows.json: pulcinella-1987.ibdbUrl",
+      "shows.json: il-berretto-a-songali-1987.ibdbUrl",
+      "shows.json: late-nite-comic-1987.ibdbUrl",
+      "shows.json: la-serva-amorosa-1987.ibdbUrl",
+      "shows.json: mail-1988.ibdbUrl",
+      "shows.json: chess-1988.ibdbUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mixed-emotions-1993",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/mixed-emotions-4575",
+        "description": "shows.json: mixed-emotions-1993.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-twilight-of-the-golds-1993",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-twilight-of-the-golds-4577",
+        "description": "shows.json: the-twilight-of-the-golds-1993.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cyrano-the-musical-1993",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/cyrano-the-musical-4585",
+        "description": "shows.json: cyrano-the-musical-1993.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sunday-in-the-park-with-george-1994",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/sunday-in-the-park-with-george-13367",
+        "description": "shows.json: sunday-in-the-park-with-george-1994.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "chinese-coffee-1992",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/chinese-coffee-4689",
+        "description": "shows.json: chinese-coffee-1992.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "salome-1992",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/salome-4690",
+        "description": "shows.json: salome-1992.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-happy-journey-to-trenton-and-camden-1993",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-happy-journey-to-trenton-and-camden-the-long-christmas-dinner-pullman-car-hiawatha-4714",
+        "description": "shows.json: the-happy-journey-to-trenton-and-camden-1993.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-crucible-1991",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-crucible-4654",
+        "description": "shows.json: the-crucible-1991.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-master-builder-1992",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-master-builder-4667",
+        "description": "shows.json: the-master-builder-1992.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "man-of-la-mancha-1992",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/man-of-la-mancha-4683",
+        "description": "shows.json: man-of-la-mancha-1992.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fiddler-on-the-roof-1990",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/fiddler-on-the-roof-4625",
+        "description": "shows.json: fiddler-on-the-roof-1990.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-speed-of-darkness-1991",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-speed-of-darkness-4633",
+        "description": "shows.json: the-speed-of-darkness-1991.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "i-hate-hamlet-1991",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/i-hate-hamlet-4638",
+        "description": "shows.json: i-hate-hamlet-1991.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-secret-rapture-1989",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-secret-rapture-4248",
+        "description": "shows.json: the-secret-rapture-1989.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "miss-margaridas-way-1990",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/miss-margaridas-way-4554",
+        "description": "shows.json: miss-margaridas-way-1990.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "tartuffe-1996",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/tartuffe-4794",
+        "description": "shows.json: tartuffe-1996.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sex-and-longing-1996",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/sex-and-longing-4799",
+        "description": "shows.json: sex-and-longing-1996.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "an-american-daughter-1997",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/an-american-daughter-4744",
+        "description": "shows.json: an-american-daughter-1997.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "dreamgirls-1987",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/dreamgirls-4474",
+        "description": "shows.json: dreamgirls-1987.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "pulcinella-1987",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/pulcinella-4477",
+        "description": "shows.json: pulcinella-1987.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "il-berretto-a-songali-1987",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/il-berretto-a-songali-13273",
+        "description": "shows.json: il-berretto-a-songali-1987.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "late-nite-comic-1987",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/late-nite-comic-4482",
+        "description": "shows.json: late-nite-comic-1987.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "la-serva-amorosa-1987",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/la-serva-amorosa-13274",
+        "description": "shows.json: la-serva-amorosa-1987.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mail-1988",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/mail-4501",
+        "description": "shows.json: mail-1988.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "chess-1988",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/chess-4504",
+        "description": "shows.json: chess-1988.ibdbUrl"
+      }
+    ]
+  }
+}

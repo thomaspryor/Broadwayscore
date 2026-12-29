@@ -166,3 +166,31 @@ describe('ibdbPageAppearedSinceTombstone (daily --open-only pass must include it
     assert.equal(ibdbPageAppearedSinceTombstone({ ibdbUrl: null, openingNightCast: [{ name: 'A' }] }, { ibdbUrl: 'https://www.ibdb.com/x' }), false);
   });
 });
+
+describe('closed shows and runs in the same year (BRO-10182)', () => {
+  const { shouldRetryTombstone, parseIbdbOpeningDate } = require('../../scripts/lib/cast-tombstone');
+  const { ibdbWrongProduction } = require('../../scripts/lib/ibdb-year-guard');
+  const ibdbUrl = 'https://www.ibdb.com/broadway-production/x-4756';
+  const empty = { openingNightCast: [], ibdbUrl, scrapedAt: '2026-02-19T00:00:00Z' };
+  const closed = { id: 'x-1997', status: 'closed', openingDate: '1997-10-23', ibdbUrl };
+
+  it('looks again at a closed show stamped empty half a year ago, not at a recent stamp', () => {
+    assert.equal(shouldRetryTombstone(empty, closed, Date.parse('2026-12-29')), true);
+    assert.equal(shouldRetryTombstone(empty, closed, Date.parse('2026-04-01')), false);
+    assert.equal(shouldRetryTombstone({ ...empty, openingNightCast: [{ name: 'A' }] }, closed, Date.parse('2026-12-29')), false);
+    assert.equal(shouldRetryTombstone(empty, { ...closed, ibdbUrl: null }, Date.parse('2026-12-29')), false);
+  });
+
+  it('refuses the April Macbeth for the November one, keeps a small date disagreement', () => {
+    const nov = { id: 'macbeth-2013', status: 'closed', openingDate: '2013-11-21' };
+    assert.equal(ibdbWrongProduction(nov, { openingDate: '2013-04-21' }), true);
+    assert.equal(ibdbWrongProduction(nov, { openingDate: '2013-11-21' }), false);
+    assert.equal(ibdbWrongProduction({ id: 'into-the-woods-2022', openingDate: '2022-07-10' }, { openingDate: '2022-08-06' }), false);
+    assert.equal(ibdbWrongProduction({ id: 'new-2099', openingDate: '2099-03-01' }, { openingDate: '2099-09-01' }), false, 'an opening still ahead can move');
+  });
+
+  it('reads the opening date printed on the page', () => {
+    assert.equal(parseIbdbOpeningDate('Opening Date  Apr 21, 2013 Closing'), '2013-04-21');
+    assert.equal(parseIbdbOpeningDate('Opening Date TBA'), null);
+  });
+});

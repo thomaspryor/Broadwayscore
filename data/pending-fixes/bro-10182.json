@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10182",
+  "planId": "ad7b6e66-8ea8-4ac1-a112-44b1cdb9677a",
+  "status": "pending",
+  "createdAt": "2026-12-29T01:12:49.827Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Point 7 Broadway shows at their own IBDB production (they pointed at another run) and add the missing IBDB page to 77 closed shows, each matched on exact opening date (part 1 of 4)",
+    "steps": [
+      "shows.json: macbeth-2013.ibdbUrl",
+      "shows.json: take-me-out-2022.ibdbUrl",
+      "shows.json: irving-berlins-white-christmas-2009.ibdbUrl",
+      "shows.json: she-loves-me-1994.ibdbUrl",
+      "shows.json: girl-from-the-north-country-2022.ibdbUrl",
+      "shows.json: something-unspoken-1995.ibdbUrl",
+      "shows.json: annie-get-your-gun-1999.ibdbUrl",
+      "shows.json: the-boys-from-syracuse-2002.ibdbUrl",
+      "shows.json: funny-girl-2002.ibdbUrl",
+      "shows.json: hollywood-arms-2002.ibdbUrl",
+      "shows.json: salome-2003.ibdbUrl",
+      "shows.json: if-you-ever-leave-meim-going-with-you-2001.ibdbUrl",
+      "shows.json: hedda-gabler-2001.ibdbUrl",
+      "shows.json: the-mystery-of-charles-dickens-2002.ibdbUrl",
+      "shows.json: the-man-who-had-all-the-luck-2002.ibdbUrl",
+      "shows.json: triumph-of-love-1997.ibdbUrl",
+      "shows.json: proposals-1997.ibdbUrl",
+      "shows.json: the-old-neighborhood-1997.ibdbUrl",
+      "shows.json: honour-1998.ibdbUrl",
+      "shows.json: victor-victoria-1995.ibdbUrl",
+      "shows.json: the-apple-doesnt-fall-1996.ibdbUrl",
+      "shows.json: the-shadow-box-1994.ibdbUrl",
+      "shows.json: translations-1995.ibdbUrl",
+      "shows.json: gentlemen-prefer-blondes-1995.ibdbUrl",
+      "shows.json: my-thing-of-love-1995.ibdbUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "macbeth-2013",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/macbeth-494068",
+        "newValue": "https://www.ibdb.com/broadway-production/macbeth-494910",
+        "description": "shows.json: macbeth-2013.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "take-me-out-2022",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/take-me-out-535174",
+        "newValue": "https://www.ibdb.com/broadway-production/take-me-out-522075",
+        "description": "shows.json: take-me-out-2022.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "irving-berlins-white-christmas-2009",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/irving-berlins-white-christmas-480731",
+        "newValue": "https://www.ibdb.com/broadway-production/irving-berlins-white-christmas-484859",
+        "description": "shows.json: irving-berlins-white-christmas-2009.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "she-loves-me-1994",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/she-loves-me-4701",
+        "newValue": "https://www.ibdb.com/broadway-production/she-loves-me-4570",
+        "description": "shows.json: she-loves-me-1994.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "girl-from-the-north-country-2022",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/girl-from-the-north-country-522972",
+        "newValue": "https://www.ibdb.com/broadway-production/girl-from-the-north-country-534369",
+        "description": "shows.json: girl-from-the-north-country-2022.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "something-unspoken-1995",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/something-wonderful-13497",
+        "newValue": "https://www.ibdb.com/broadway-production/something-unspoken-suddenly-last-summer-4306",
+        "description": "shows.json: something-unspoken-1995.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "annie-get-your-gun-1999",
+        "field": "ibdbUrl",
+        "oldValue": "https://www.ibdb.com/broadway-production/annie-get-your-gun-4448",
+        "newValue": "https://www.ibdb.com/broadway-production/annie-get-your-gun-6287",
+        "description": "shows.json: annie-get-your-gun-1999.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-boys-from-syracuse-2002",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-boys-from-syracuse-12918",
+        "description": "shows.json: the-boys-from-syracuse-2002.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "funny-girl-2002",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/funny-girl-13408",
+        "description": "shows.json: funny-girl-2002.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hollywood-arms-2002",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/hollywood-arms-13416",
+        "description": "shows.json: hollywood-arms-2002.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "salome-2003",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/salome-13498",
+        "description": "shows.json: salome-2003.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "if-you-ever-leave-meim-going-with-you-2001",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/if-you-ever-leave-meim-going-with-you-12910",
+        "description": "shows.json: if-you-ever-leave-meim-going-with-you-2001.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hedda-gabler-2001",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/hedda-gabler-12937",
+        "description": "shows.json: hedda-gabler-2001.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-mystery-of-charles-dickens-2002",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-mystery-of-charles-dickens-13404",
+        "description": "shows.json: the-mystery-of-charles-dickens-2002.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-man-who-had-all-the-luck-2002",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-man-who-had-all-the-luck-12917",
+        "description": "shows.json: the-man-who-had-all-the-luck-2002.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "triumph-of-love-1997",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/triumph-of-love-4756",
+        "description": "shows.json: triumph-of-love-1997.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "proposals-1997",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/proposals-4758",
+        "description": "shows.json: proposals-1997.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-old-neighborhood-1997",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-old-neighborhood-4844",
+        "description": "shows.json: the-old-neighborhood-1997.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "honour-1998",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/honour-4868",
+        "description": "shows.json: honour-1998.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "victor-victoria-1995",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/victor-victoria-4310",
+        "description": "shows.json: victor-victoria-1995.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-apple-doesnt-fall-1996",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-apple-doesnt-fall-4674",
+        "description": "shows.json: the-apple-doesnt-fall-1996.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-shadow-box-1994",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/the-shadow-box-4277",
+        "description": "shows.json: the-shadow-box-1994.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "translations-1995",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/translations-4289",
+        "description": "shows.json: translations-1995.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "gentlemen-prefer-blondes-1995",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/gentlemen-prefer-blondes-4294",
+        "description": "shows.json: gentlemen-prefer-blondes-1995.ibdbUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "my-thing-of-love-1995",
+        "field": "ibdbUrl",
+        "oldValue": null,
+        "newValue": "https://www.ibdb.com/broadway-production/my-thing-of-love-4300",
+        "description": "shows.json: my-thing-of-love-1995.ibdbUrl"
+      }
+    ]
+  }
+}
