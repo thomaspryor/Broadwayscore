@@ -34,7 +34,7 @@ const PAID_RE = /api\.scrapingdog\.com|app\.scrapingbee\.com|api\.brightdata\.co
 const READS_SHOW_FILTER = [
   /['"`]--shows?=?['"`]/, // startsWith('--show='), indexOf('--shows')
   /\/\^?--shows?=/, // /^--show=/
-  /\b(?:arg|val|opt|flag|get)(?:s|v|Val|Value|Str|Arg|Flag|Opt|Of)?\(\s*(?:\w+,\s*)?['"](?:--)?shows?['"]/i, // arg('show'), getArg(argv, 'show')
+  /\b(?:arg|val|opt|flag|get)(?:s|v|Val|Value|Str|Arg|Flag|Opt|Of)?\(\s*(?:[\w.]+,\s*)?['"](?:--)?shows?['"]/i, // arg('show'), getArg(argv, 'show')
   /\bparseFlag\(\s*['"]shows?['"]/,
   /\b(?:args|flags|opts?|options|argv|cli|values)(?:\.shows?\b|\[['"]shows?['"]\])/, // args.show, flags['shows']
   /\bparseShowListArg\(/,
