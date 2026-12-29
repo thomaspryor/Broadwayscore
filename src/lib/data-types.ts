@@ -892,6 +892,8 @@ export interface DaySchedule {
 export type WeekSchedule = [DaySchedule, DaySchedule, DaySchedule, DaySchedule, DaySchedule, DaySchedule, DaySchedule];
 export interface ShowSchedule {
   weeks: Record<string, WeekSchedule>;  // key = Monday date YYYYMMDD
+  /** The times came from a ticket seller, so the Broadway schedule source gets no credit line. */
+  fromSeller?: true;
 }
 
 // Cast Changes

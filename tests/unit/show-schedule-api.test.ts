@@ -71,3 +71,10 @@ test('loadShowSchedule: an unknown show is an answer, every failure is null', as
   })) as typeof fetch;
   assert.equal(await loadShowSchedule('x', new AbortController(), 20), null);
 });
+
+test('times from a ticket seller say so, times from the Broadway schedule source do not (BRO-10206)', () => {
+  const supplements: Record<string, unknown> = (schedules as { supplements?: Record<string, unknown> }).supplements ?? {};
+  for (const id of Object.keys(schedules.shows)) {
+    assert.equal(getShowSchedule(id)?.fromSeller, Object.hasOwn(supplements, id) ? true : undefined, id);
+  }
+});
