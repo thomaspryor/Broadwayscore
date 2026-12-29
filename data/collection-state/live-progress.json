@@ -1,26 +1,32 @@
 {
-  "updatedAt": "2026-12-29T16:48:32.653Z",
-  "processed": 421,
-  "failed": 133,
-  "successRate": "76.0%",
+  "updatedAt": "2026-12-29T17:01:32.957Z",
+  "processed": 166,
+  "failed": 131,
+  "successRate": "55.9%",
   "tierBreakdown": {
-    "playwright": 302,
+    "playwright": 98,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 37,
+    "scrapingdog": 22,
     "scrapingbee": 0,
-    "brightdata": 34,
-    "archiveToday": 49,
-    "archive": 51
+    "brightdata": 18,
+    "archiveToday": 26,
+    "archive": 52
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-29T16:14:50.207Z",
       "event": "bb-session",
       "session": "28f70659",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-29T17:01:09.809Z",
+      "event": "bb-session",
+      "session": "174f85aa",
+      "url": "https://www.theaterscene.net/musicals/offbway/penelope-2/victor-gluck/"
     }
   ]
 }
