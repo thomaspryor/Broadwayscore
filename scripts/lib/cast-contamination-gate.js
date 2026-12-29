@@ -45,4 +45,18 @@ const GATE_SIGNALS = new Set([
   'SRC_URL_OPERA_DOMAIN',
 ]);
 
-module.exports = { shouldBlockCastContaminationGate, GATE_SIGNALS };
+/**
+ * PURE. How many DIFFERENT people read as "Lastname Firstname". A cast file lists one person in
+ * both openingNightCast and currentCast, so counting rows turned a single "Morgan Paulson" into
+ * two swaps and reddened the trunk on a correct cast (BRO-9295).
+ */
+function countSwappedNames(members, surnames) {
+  const hits = new Set();
+  for (const m of members || []) {
+    const parts = String(m && m.name || '').trim().split(/\s+/);
+    if (parts.length === 2 && surnames.has(parts[0].toLowerCase())) hits.add(parts.join(' ').toLowerCase());
+  }
+  return hits.size;
+}
+
+module.exports = { shouldBlockCastContaminationGate, countSwappedNames, GATE_SIGNALS };

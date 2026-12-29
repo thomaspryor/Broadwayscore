@@ -23,6 +23,8 @@ const TV_PATTERNS = [
 
 const COLUMN_HEADER_RE = /^(original|replacement|standby|alternate|swing|ensemble|covering)$/i;
 
+const { countSwappedNames } = require('./cast-contamination-gate');
+
 const KNOWN_SWAP_SURNAMES = new Set([
   'jenkins', 'williams', 'smith', 'brown', 'jones', 'morgan',
   'lumsden', 'malpass', 'woodyatt', 'thompson', 'johnson',
@@ -401,12 +403,8 @@ function validateCastExtraction(cast, showTitle) {
   );
   if (tvHits.length >= 2) reasons.push(`tv-role-contamination:${tvHits.length}`);
 
-  const swapped = cast.filter(m => {
-    if (!m.name) return false;
-    const parts = m.name.split(/\s+/);
-    return parts.length === 2 && KNOWN_SWAP_SURNAMES.has(parts[0].toLowerCase());
-  });
-  if (swapped.length >= 2) reasons.push(`name-swap-pattern:${swapped.length}`);
+  const swapped = countSwappedNames(cast, KNOWN_SWAP_SURNAMES);
+  if (swapped >= 2) reasons.push(`name-swap-pattern:${swapped}`);
 
   // Safe-to-strip: column-header roles ("Original", "Standby") — drop the role
   // field, keep the name. The LLM grabbed a table column header instead of a

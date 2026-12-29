@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { shouldBlockCastContaminationGate, GATE_SIGNALS } = require('./cast-contamination-gate.js');
+const { shouldBlockCastContaminationGate, countSwappedNames, GATE_SIGNALS } = require('./cast-contamination-gate.js');
 
 test('passes when no wrong-show cast contamination (floor 0, the steady state)', () => {
   assert.equal(shouldBlockCastContaminationGate({ gateHits: 0 }), false);
@@ -27,4 +27,11 @@ test('GATE_SIGNALS is the zero-FP wrong-show subset, excludes the soft heuristic
   // are warn-only — they must NOT block the trunk.
   assert.ok(!GATE_SIGNALS.has('SRC_URL_NO_TITLE'));
   assert.ok(!GATE_SIGNALS.has('SHOW_NOT_IN_DB'));
+});
+
+test('BRO-9295: one person listed in both cast arrays is one swapped name, not two', () => {
+  const surnames = new Set(['morgan', 'jones']);
+  const paulson = { name: 'Morgan Paulson' };
+  assert.equal(countSwappedNames([paulson, { ...paulson }, { name: 'Eric Fletcher' }], surnames), 1);
+  assert.equal(countSwappedNames([paulson, { name: 'Jones Avery' }, null], surnames), 2);
 });

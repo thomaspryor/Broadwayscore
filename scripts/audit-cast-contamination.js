@@ -42,6 +42,7 @@ const {
 } = require('./lib/cast-extraction-guards');
 const {
   shouldBlockCastContaminationGate,
+  countSwappedNames,
   GATE_SIGNALS,
 } = require('./lib/cast-contamination-gate');
 
@@ -112,13 +113,8 @@ function audit() {
     const tvHits = orphans.filter(m => m.role && TV_PATTERNS.some(t => m.role.toLowerCase().includes(t)));
     if (tvHits.length >= 2) flags.push(`TV_ROLES:${tvHits.length}`);
 
-    const swapped = orphans.filter(m => {
-      if (!m.name) return false;
-      const parts = m.name.split(/\s+/);
-      if (parts.length !== 2) return false;
-      return KNOWN_SWAP_SURNAMES.has(parts[0].toLowerCase());
-    });
-    if (swapped.length >= 2) flags.push(`NAME_SWAP:${swapped.length}`);
+    const swapped = countSwappedNames(orphans, KNOWN_SWAP_SURNAMES);
+    if (swapped >= 2) flags.push(`NAME_SWAP:${swapped}`);
 
     const colHits = orphans.filter(m => m.role && COLUMN_HEADER_RE.test(m.role.trim()));
     if (colHits.length >= 1) flags.push(`ROLE_IS_COLUMN_HEADER:${colHits.length}`);
