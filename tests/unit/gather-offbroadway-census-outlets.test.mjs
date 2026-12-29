@@ -39,3 +39,34 @@ test('other markets keep their existing selection', () => {
   assert.deepEqual(ids('broadway').sort(), ['exeunt-magazine', 'stageandcinema']);
   assert.deepEqual(ids('west-end'), ['london-only']);
 });
+
+// Selecting the outlet was not enough: the date-filtered search missed reviews
+// Google cannot date (Exeunt, Stage and Cinema, Off-Off-Online).
+const { shouldRetryUndated } = require('../../scripts/lib/serp-undated-retry');
+const base = { category: 'off-broadway', closingDate: '2026-05-10', startDate: '2026-04-24', hasDateRange: true, now: Date.parse('2026-12-29') };
+
+test('date-blind census outlets get one undated retry on off-broadway shows', () => {
+  for (const outletId of ['exeunt-magazine', 'stageandcinema', 'off-off-online']) {
+    assert.equal(shouldRetryUndated({ ...base, outletId }), true, outletId);
+    assert.equal(shouldRetryUndated({ ...base, outletId, category: 'broadway' }), false);
+    assert.equal(shouldRetryUndated({ ...base, outletId, hasDateRange: false }), false);
+  }
+  assert.equal(shouldRetryUndated({ ...base, outletId: 'nytimes' }), false);
+});
+
+test('shows closed over three years ago still retry every outlet', () => {
+  assert.equal(shouldRetryUndated({ ...base, outletId: 'nytimes', category: 'broadway', closingDate: '2020-01-01' }), true);
+});
+
+test('the off-broadway retry stays off where another production could slip in', () => {
+  const b = { ...base, outletId: 'exeunt-magazine' };
+  assert.equal(shouldRetryUndated({ ...b, callerDateRange: true }), false);
+  assert.equal(shouldRetryUndated({ ...b, hasSameTitleShow: true }), false);
+  assert.equal(shouldRetryUndated({ ...b, startDate: '2027-03-01', closingDate: null }), false);
+  assert.equal(shouldRetryUndated({ ...b, startDate: null }), false);
+});
+
+test('url discovery uses the retry rule', () => {
+  const src = require('node:fs').readFileSync(require.resolve('../../scripts/lib/url-discovery'), 'utf8');
+  assert.match(src, /if \(shouldRetryUndated\(\{/);
+});
