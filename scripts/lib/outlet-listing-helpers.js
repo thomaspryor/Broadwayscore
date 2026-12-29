@@ -1606,13 +1606,23 @@ function unlabeledPageReadsAsReview(text) {
 // no dash and no "review" word ("Matthew Bourne's Blitz-era Cinderella finds romance amid the rubble"), so titleLedReviews
 // threw the feed item away. The standfirst (RSS description) then says where: "At London's Sadler's Wells, ...". A title
 // match whose headline or standfirst names this show's own house (or its building, or the company in a dashed listing
-// title), dated in the review days after opening, is a review; features and interviews are refused by their headline.
-const FEATURE_SENTENCE_RE = /\bon (?:why|how|what)\b|:\s*[\u2018\u201c'"]|^[\u2018\u201c'"][^\u2019\u201d'"]*[\u2019\u201d'"]\s*:|\b(?:interview|in conversation|behind the scenes|rehearsals?|best (?:shows?|plays?|theatre|theater))\b/i;
+// title), dated from the day before opening to 14 days after (the per-show SERP's window: Cinderella's stored opening was
+// 9 days early), is a review. Refused: features and interviews by their headline, a standfirst in which someone talks, and
+// one that gives the house as an earlier stop of the production.
+const INTERVIEW_WORD_RE = /\b(?:interview(?:s|ed)?|(?:in )?conversation with|q ?(?:&|&amp;|&#0?38;|and) ?a|meet (?:the|director|playwright|composer|star)|talks? (?:to|with|about)|behind the scenes|rehearsals?|previews?)\b/i;
+const FEATURE_SENTENCE_RE = /\bon (?:why|how|what)\b|^(?:\S+\s+){1,4}on \p{L}+ing\b|:\s*[\u2018\u201c'"]|^[\u2018\u201c'"][^\u2019\u201d'"]*[\u2019\u201d'"]\s*:|^\d+ .*\bto (?:see|watch|book|catch)\b|\bbest (?:shows?|plays?|theatre|theater)\b/iu;
+const TALKING_STANDFIRST_RE = /\b(?:discuss(?:es|ed)?|explains?|tells (?:us|the ft)|talks?|speaks?|says?|recalls?|interviews?|in conversation|reveals? (?:why|how|what))\b/i;
+const EARLIER_RUN_RE = /\b(?:following|after|since|before)\s+(?:its|a|an|the|his|her|their)\s+(?:\S+\s+){0,3}(?:run|season|stint|premiere|sell-?out)\b|\b(?:transfers?|transferred|moves?|moved|arrives?|arrived)\s+from\b/i;
+const STANDFIRST_DAYS_PAST = 14;
 const stripCurlyPossessive = (t) => String(t || '').replace(/[\u2019']s\b/gi, '');
 function standfirstProvesReview({ headline, description, publishDate } = {}, show) {
+  const { isListicleHeadline } = require('./listicle-headline');
   const head = decodeEntities(String(headline || '')).trim();
   const raw = `${head} | ${decodeEntities(String(description || '')).replace(/<[^>]+>/g, ' ')}`;
-  if (!head || headlineReadsAsFeature(head) || FEATURE_SENTENCE_RE.test(head) || !unlabeledReviewDateOk(publishDate, show)) return false;
+  if (!head || headlineReadsAsFeature(head) || isListicleHeadline(head) || INTERVIEW_WORD_RE.test(head) || FEATURE_SENTENCE_RE.test(head)) return false;
+  if (TALKING_STANDFIRST_RE.test(String(description || '')) || EARLIER_RUN_RE.test(raw)) return false;
+  const days = Math.floor((toDateMs(publishDate) - toDateMs(show && show.openingDate)) / 86400000);
+  if (!(days >= -1 && days <= STANDFIRST_DAYS_PAST)) return false; // NaN (no date) is false
   // Both spellings: "Sadler's Wells" keeps its s, "the Young Vic's adaptation" must lose it.
   const hay = oneTheatreSpelling(` ${hyphenSpaced(raw)} | ${hyphenSpaced(stripCurlyPossessive(raw))} `);
   const base = listingSuffixBase(show && show.title);
@@ -2087,7 +2097,7 @@ module.exports = {
   FEED_BYLINE_SOURCES,
   feedItemCritic,
   collisionBylineRetry, itemNamesShowHouse, // BRO-7821
-  standfirstProvesReview, // BRO-8034
+  standfirstProvesReview, INTERVIEW_WORD_RE, // BRO-8034
   headlineOnlyInCompound,
   publishedInRunWindow,
   publishedInRun,

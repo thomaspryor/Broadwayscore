@@ -11,14 +11,13 @@ const {
   findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
   titleOnlyHookFor, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
-  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, standfirstProvesReview,
+  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, standfirstProvesReview, INTERVIEW_WORD_RE,
 } = require('./outlet-listing-helpers');
 
 // BRO-9748: days around opening in which a bare show page can be a new review. Blue Man Group's was found 16 days after.
 const BARE_PAGE_DAYS_PAST = 21;
 const BARE_PAGE_DAYS_AHEAD = 14;
 const BARE_PAGE_CATEGORIES = new Set(['broadway', 'off-broadway']);
-const INTERVIEW_WORD_RE = /\b(?:interview(?:s|ed)?|(?:in )?conversation with|q ?(?:&|&amp;|&#0?38;|and) ?a|meet (?:the|director|playwright|composer|star)|talks? (?:to|with|about)|behind the scenes|rehearsals?|previews?)\b/i;
 const isBarePageItem = (url, cfg) => !!cfg.barePageUrl && cfg.barePageUrl.test(url) && !(cfg.barePageExclude && cfg.barePageExclude.test(url));
 function nearOpening(show, now) {
   const opened = Date.parse(show.openingDate || '');
@@ -139,6 +138,7 @@ async function decideFiling(item, ctx) {
     ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
     ...(unlabeled ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
   ].filter(c => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
+    .filter(c => !houseProofOnly || houseProven(c.show))
     .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
     .filter(c => !skipCandidate(c.show.id));
   let stubDate = publishDate;

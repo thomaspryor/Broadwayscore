@@ -95,6 +95,9 @@ async function ftFiles(item, show) {
 
 test('BRO-8034: a sentence headline whose standfirst or headline names the show\'s house is filed', async () => {
   assert.deepEqual(await ftFiles(CINDERELLA_ITEM, cinderella), [cinderella.id]);
+  // Stored openings run late or early: the day before it, and 11 days after it, still count.
+  assert.deepEqual(await ftFiles(CINDERELLA_ITEM, { ...cinderella, openingDate: '2026-12-11', previewsStartDate: '2026-12-01' }), [cinderella.id]);
+  assert.deepEqual(await ftFiles({ ...CINDERELLA_ITEM, publishDate: '2026-12-12' }, cinderella), [cinderella.id]);
   assert.deepEqual(await ftFiles(ftItem('The Rise and Fall of Little Voice reveals poignant truths beneath knockabout comedy',
     'Gorgeous revival of Jim Cartwright’s 1992 play at the National Theatre encapsulates loss and thwarted aspirations', '2026-12-11'), littleVoice), [littleVoice.id]);
   assert.deepEqual(await ftFiles(ftItem('Caryl Churchill’s groundbreaking play Cloud 9 given rare revival at National Theatre',
@@ -107,6 +110,11 @@ test('BRO-8034: features, other houses and out-of-window pieces naming the show 
     ftItem('Why Matthew Bourne’s Cinderella still fills houses', at, '2026-12-10'),
     ftItem('Matthew Bourne on why Cinderella belongs in the Blitz', at, '2026-12-10'),
     ftItem('Matthew Bourne’s Cinderella star: ‘I was terrified’', at, '2026-12-10'),
+    ftItem('Matthew Bourne on staging Cinderella in the Blitz', at, '2026-12-10'),
+    ftItem('Matthew Bourne talks about bringing his Cinderella back', at, '2026-12-10'),
+    ftItem('5 festive ballets to see: Matthew Bourne’s Cinderella', at, '2026-12-10'),
+    ftItem('Matthew Bourne’s Cinderella takes audiences behind its wartime setting', 'The choreographer discusses his production at Sadler’s Wells', '2026-12-10'),
+    ftItem('Matthew Bourne’s Cinderella finds a new audience in Paris', 'Following its run at Sadler’s Wells, the production is now at Théâtre du Châtelet', '2026-12-10'),
     ftItem(CINDERELLA_ITEM.headline, 'At the Edinburgh Festival Theatre, this production nods to classic musicals', '2026-12-10'),
     ftItem(CINDERELLA_ITEM.headline, '', '2026-12-10'),
     ftItem(CINDERELLA_ITEM.headline, CINDERELLA_ITEM.description, '2026-11-25'),
