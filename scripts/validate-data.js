@@ -37,7 +37,7 @@ const { loadImageSources } = require('./lib/image-sources-store');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { hasStoredStaleUpcomingTag, stripUpcomingTag } = require('./lib/opening-night-completeness');
 const { accountedReviews, reviewKeysByShow } = require('./lib/baseline-review-drops');
-const { loadPlannedRemovals } = require('./lib/planned-review-removals');
+const { loadPlannedRemovals, DEFAULT_DIR: FIX_PLANS_DIR } = require('./lib/planned-review-removals');
 const { loadRetiredIdsSafe, checkRetiredIds } = require('./lib/validate-retired-ids');
 const { checkIdYearDrift, checkIngestionYearStamps } = require('./lib/id-year-drift');
 const { findPlaceholderCastRoles } = require('./lib/cast-role');
@@ -2541,7 +2541,7 @@ function validateReviewsJson() {
     }
     const bigDrops = [];
     // BRO-9829: reviews refiled to another run, or taken off by an approved fix plan, are not lost.
-    const accounted = accountedReviews(shows, reviews, baseline, loadPlannedRemovals(baseline.updatedAt));
+    const accounted = accountedReviews(shows, reviews, baseline, loadPlannedRemovals(baseline.updatedAt, FIX_PLANS_DIR, REVIEW_TEXTS_ROOT));
     for (const [showId, prevCount] of Object.entries(baseline.perShowReviews)) {
       const currCount = currentPerShow[showId] || 0;
       const remaining = prevCount - (accounted.get(showId) || 0);

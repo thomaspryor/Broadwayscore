@@ -18,7 +18,9 @@
  * would let a revival's opening night hide a wiped page). Cost, measured 2026-12-27: 11 of 7,416 shows share so
  * many reviews with another run that a full wipe would not fire; those reviews still show on the other run.
  * A review an approved fix plan hid, deleted or moved is not lost either, review by review
- * (planned-review-removals.js): both shows the 2026-12-28 alarm named had been cleaned up the day before.
+ * (planned-review-removals.js): both shows the 2026-12-28 alarm named had been cleaned up the day before. Nor is one
+ * whose own file says a card or a vote of two models took it off (BRO-9844). The floor on the total excuses none of
+ * these, so decisions that go wrong in bulk still fire.
  * Shows no longer in shows.json (renamed, retired) are the row's show count to judge, not this one's.
  */
 const { normalizeTitle } = require('./title-normalization');
@@ -77,7 +79,7 @@ function otherRuns(shows) {
  * @param {Array<{id?:string, title?:string, priorRuns?:Array<{id?:string}>, transferOf?:string, transferredTo?:string}>} shows
  * @param {Array<{showId?:string}>} reviews
  * @param {{perShowReviewKeys?:Object<string,string>}} baseline without keys nothing is excused
- * @param {{hidden: Map<string,Set<string>>, moved: Map<string,Set<string>>}} [planned] from planned-review-removals.js
+ * @param {{hidden: Map<string,Set<string>>, moved: Map<string,Set<string>>, onFile?: (show:string, key:string) => boolean}} [planned] from planned-review-removals.js
  * @returns {Map<string,number>} show id to accounted reviews (absent = none)
  */
 function accountedReviews(shows, reviews, baseline, planned = { hidden: new Map(), moved: new Map() }) {
@@ -94,6 +96,7 @@ function accountedReviews(shows, reviews, baseline, planned = { hidden: new Map(
     // A returning show also lists its earlier run's reviews, whose files stay with that run (prior-run-sibling.js).
     const filedUnder = [id, ...(earlier.get(id) || [])];
     const onPurpose = (k) => filedUnder.some((f) => planned.hidden.has(`${f}|${k}`)
+      || (!!planned.onFile && planned.onFile(f, k))
       || [...(planned.moved.get(`${f}|${k}`) || [])].some((to) => {
         const [page, there = k] = to.split('|');
         return (here.has(page) && here.get(page).has(there)) || planned.hidden.has(`${page}|${there}`);

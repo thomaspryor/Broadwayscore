@@ -159,3 +159,59 @@ test('BRO-9829: a review with no web address is excused by the plan that hid it 
     assert.equal(reviewUrlBefore(dir, move('old', 1, 'new')[0]), 'no-address:old|paper-1|critic1');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('BRO-9844: a review its own file says was taken off by a card or a vote is not lost; a rule or a blank flag is no reason', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'decided-'));
+  try {
+    const wrong = (why) => ({ wrongProduction: true, wrongProductionReason: why });
+    const vote = (over = {}) => ({ wrongShow: true, rejectionReason: 'wrong_show', rejectedBy: 'ensemble-scoreability-check', rejectionAgreeCount: 3, rejectedAt: ran(3600e3), ...over });
+    // [page, reviews before, what each file says now, does the alarm name it]. The first three are real past cases.
+    const cases = [
+      ['fosse-1999', 4, () => wrong('BRO-5420: daily-mail 2000-02-09 review of a London production'), false],
+      ['the-dead-1904-off-broadway-2026', 5, () => wrong('BRO-8555: review of the November 2024 Irish Rep run'), false],
+      ['the-heart-off-broadway-2026', 4, () => vote(), false],
+      ['guard', 5, () => ({ wrongProduction: true, wrongProductionNote: 'Date guard: review 2016-03-13 is 14266d after 1977-02-13' }), true],
+      ['guard-naming-a-card', 5, () => ({ wrongShow: true, wrongShowReason: 'Write guard (BRO-4383): fullText never names it' }), true],
+      ['one-model', 5, () => vote({ rejectionAgreeCount: 1 }), true],
+      ['vote-older-than-the-baseline', 5, () => vote({ rejectedAt: ran(-7 * 86400e3) }), true],
+      ['no-reason', 5, () => ({ wrongProduction: true }), true],
+      ['reason-left-after-the-flag-was-cleared', 5, () => ({ wrongProduction: false, wrongProductionReason: 'BRO-1: old' }), true],
+      ['still-filed-and-not-hidden', 5, () => ({}), true],
+      ['files-gone', 5, () => null, true],
+      ['one-of-five-decided', 5, (n) => (n === 0 ? wrong('BRO-1: other run') : {}), true],
+    ];
+    const was = [];
+    for (const [show, count, says] of cases) {
+      fs.mkdirSync(path.join(root, show));
+      for (const n of range(0, count)) {
+        // Fosse's four were print notices with no web address: named by show, outlet and critic.
+        const who = show === 'fosse-1999' ? { outletId: `paper${n}`, criticName: 'A. Critic' } : { url: url(`${show}${n}`) };
+        was.push({ showId: show, ...who });
+        const rec = says(n);
+        if (rec) fs.writeFileSync(path.join(root, show, `${n}.json`), JSON.stringify({ ...who, ...rec }));
+      }
+    }
+    const shows = cases.map(([id]) => ({ id, title: id }));
+    const base = { totalReviews: 0, perShowReviews: Object.fromEntries(cases.map(([id, n]) => [id, n])), perShowReviewKeys: reviewKeysByShow(was) };
+    const named = (planned) => reviewLosses(shows, [], base, planned).shows.map((s) => s.id).sort();
+    assert.deepEqual(named(loadPlannedRemovals(AT, path.join(root, 'none'), root)), cases.filter((c) => c[3]).map((c) => c[0]).sort());
+    assert.deepEqual(named(loadPlannedRemovals(AT, path.join(root, 'none'))), cases.map((c) => c[0]).sort());
+    // A second copy nobody hid means the review should still be on the page.
+    fs.writeFileSync(path.join(root, 'the-heart-off-broadway-2026', 'copy.json'), JSON.stringify({ url: url('the-heart-off-broadway-20260') }));
+    fs.writeFileSync(path.join(root, 'the-heart-off-broadway-2026', 'copy2.json'), JSON.stringify({ url: url('the-heart-off-broadway-20261') }));
+    assert.ok(named(loadPlannedRemovals(AT, path.join(root, 'none'), root)).includes('the-heart-off-broadway-2026') === false);
+    assert.equal(loadPlannedRemovals(AT, path.join(root, 'none'), root).onFile('the-heart-off-broadway-2026', require('./review-key.js').reviewKey(url('the-heart-off-broadway-20260'))), false);
+    // Decisions that go wrong in bulk still fire: the floor on the total excuses nothing.
+    const { total } = reviewLosses(shows, [], { ...base, totalReviews: was.length }, loadPlannedRemovals(AT, path.join(root, 'none'), root));
+    assert.deepEqual(total, { was: was.length, now: 0 });
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('BRO-9844: both callers hand over the review files, or decisions written there excuse nothing', () => {
+  const src = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  for (const f of ['health-check.js', 'validate-data.js']) {
+    const calls = src(f).match(/loadPlannedRemovals\(baseline[^;]*/g) || [];
+    assert.equal(calls.length, 1, f);
+    assert.match(calls[0], /loadPlannedRemovals\(baseline\.updatedAt, \w+, (REVIEW_TEXTS_ROOT|path\.join\(DATA_DIR, 'review-texts'\))\)/, f);
+  }
+});

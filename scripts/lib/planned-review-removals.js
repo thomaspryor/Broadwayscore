@@ -10,6 +10,9 @@
  * execute-approved-fix.js records the address of each review it hides, deletes or moves on the plan's result, so
  * the alarm follows the review itself. A count per show was tried and dropped in review: plans also delete copies
  * that were never on the site, and each of those would have excused a different, really lost review.
+ *
+ * Not every clean-up runs as a plan (BRO-9844): a session's own sweep and the scorers' vote write straight to the
+ * review file (Fosse 1999 4 to 0, The Dead 1904 5 to 0, The Heart 4 to 0). Those are read off the file: decidedOnFiles.
  */
 const fs = require('fs');
 const path = require('path');
@@ -112,12 +115,59 @@ function plannedRemovals(plans, baselineAt) {
   return { hidden, moved };
 }
 
-/** plannedRemovals over the plans on disk. A missing folder or an unreadable plan excuses nothing. */
-function loadPlannedRemovals(baselineAt, dir = DEFAULT_DIR) {
+/**
+ * PURE. Does this hidden review file say someone decided it does not belong on the page? Two or more scoring models
+ * voted it off since the baseline, or the flag's reason opens with the card that decided it ("BRO-5420: review of a
+ * London production"). An automatic rule (date guard, cross-market guard, one model's opinion) is not a decision: a
+ * broken rule that empties a page is what the alarm is for. A flag with no reason is not one either.
+ */
+function isDecidedRemoval(rec, since) {
+  if (!rec || !isHidden(rec)) return false;
+  if (rec.rejectionReason && rec.rejectedBy === 'ensemble-scoreability-check' && Number(rec.rejectionAgreeCount) >= 2
+    && Date.parse(rec.rejectedAt || '') >= since) return true;
+  return [...HIDING_FIELDS].some((f) => rec[f] && rec[f] !== 'false'
+    && [rec[`${f}Reason`], rec[`${f}Note`]].some((why) => /^BRO-\d+\b/.test(String(why || ''))));
+}
+
+/**
+ * Looks one review up in its show's folder, reading each folder once and only when asked.
+ * @returns {(show:string, key:string) => boolean} true when every copy filed there is hidden and one by a decision
+ */
+function decidedOnFiles(reviewTextsDir, baselineAt) {
+  const since = new Date(baselineAt || NaN).getTime() - REBUILD_LAG_MS;
+  const byShow = new Map();
+  const read = (show) => {
+    const keys = new Map();
+    let names = [];
+    try { names = fs.readdirSync(path.join(reviewTextsDir, show)).filter((n) => n.endsWith('.json')); } catch { /* no folder: nothing excused */ }
+    for (const n of names) {
+      let rec;
+      try { rec = JSON.parse(fs.readFileSync(path.join(reviewTextsDir, show, n), 'utf8')); } catch { continue; }
+      const address = reviewAddress(rec, show);
+      if (!address) continue;
+      const k = reviewKey(address);
+      const seen = keys.get(k) || { hidden: true, decided: false };
+      keys.set(k, { hidden: seen.hidden && isHidden(rec), decided: seen.decided || isDecidedRemoval(rec, since) });
+    }
+    return keys;
+  };
+  return (show, key) => {
+    if (!byShow.has(show)) byShow.set(show, read(show));
+    const r = byShow.get(show).get(key);
+    return !!r && r.hidden && r.decided;
+  };
+}
+
+/**
+ * plannedRemovals over the plans on disk. A missing folder or an unreadable plan excuses nothing.
+ * With reviewTextsDir it also carries onFile, the decisions written on the review files themselves.
+ */
+function loadPlannedRemovals(baselineAt, dir = DEFAULT_DIR, reviewTextsDir = null) {
   let names = [];
   try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { /* no plans here */ }
   const plans = names.map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return null; } });
-  return plannedRemovals(plans, baselineAt);
+  const planned = plannedRemovals(plans, baselineAt);
+  return reviewTextsDir ? { ...planned, onFile: decidedOnFiles(reviewTextsDir, baselineAt) } : planned;
 }
 
-module.exports = { plannedRemovals, loadPlannedRemovals, reviewUrlBefore, changesVisibility, REBUILD_LAG_MS };
+module.exports = { plannedRemovals, loadPlannedRemovals, decidedOnFiles, isDecidedRemoval, DEFAULT_DIR, reviewUrlBefore, changesVisibility, REBUILD_LAG_MS };
