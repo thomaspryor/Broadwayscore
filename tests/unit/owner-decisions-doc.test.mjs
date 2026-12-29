@@ -2,6 +2,7 @@
 // board workers, Codex and visual QA kept bringing rejected looks back (BRO-9939).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +24,13 @@ test('every decision says what was picked, what was rejected and what checks it'
     assert.equal(r.length, 4, `row "${r[0]}" needs 4 cells`);
     assert.ok(r.every(Boolean), `row "${r[0]}" has an empty cell`);
   }
+});
+
+test('two threads can each add a row without refusing a landing, and no row appears twice', () => {
+  const attr = execFileSync('git', ['check-attr', 'merge', '--', DOC], { cwd: ROOT, encoding: 'utf8' });
+  assert.match(attr, /merge: union/, `${DOC} needs merge=union in .gitattributes`);
+  const names = rows().map((r) => r[0]);
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), [], 'the same row is in the table twice');
 });
 
 test('the tests it names exist', () => {
