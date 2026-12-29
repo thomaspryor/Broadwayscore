@@ -145,6 +145,18 @@ test('BRO-9138: sessionWarning names each kind with something that can be done; 
   assert.equal(sessionWarning(wf, { commentOnly: () => true }), null);
 });
 
+test('BRO-9138: only a money or email reason mutes the audit card; any other excuse does not', async () => {
+  const { landBypasses } = await import('./land-run-proof.mjs');
+  const muted = (line) => landBypasses([{ sha: 'a', body: `${line}\n`, files: ['scripts/x.js'] }], wide).size === 1;
+  for (const why of ['no time to run it today', 'covered well enough by unit tests', 'too slow, see scripts/send-digest.js for why']) {
+    assert.equal(muted(`NO-LIVE-RUN: scripts/x.js: ${why}`), false, why);
+    assert.equal(muted(`NO-LIVE-RUN: ${why}`), false, `bare: ${why}`);
+  }
+  assert.equal(muted('NO-LIVE-RUN: scripts/x.js: calls a paid model on live data'), true);
+  assert.equal(muted('NO-LIVE-RUN: it would email every subscriber'), true);
+  assert.equal(muted('NO-LIVE-RUN: scripts/x.js: calls the live API and emails the owner'), true, 'emails, not only email');
+});
+
 test('BRO-9138: landBypasses honours NO-LIVE-RUN across one session, never EXECUTED:, never another session', async () => {
   const { landBypasses } = await import('./land-run-proof.mjs');
   const S1 = 'Claude-Session: https://claude.ai/code/session_1\n';

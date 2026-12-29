@@ -68,7 +68,7 @@ export const defersProof = (text) => WAIT_TO_SEE_RE.test(String(text || '').repl
 // A schedule word plus a money/email reason is a real reason (CLAUDE.md sections 8 and 17): those must not be dispatched.
 // Exported for scripts/lib/land-run-proof.mjs (BRO-9157): one copy of the bypass rules, so the land-time check and this
 // Stop hook cannot drift apart.
-export const REAL_COST_REASON_RE = /\b(?:e-?mail|broadcast|subscribers?|readers?|resend|send(?:s|ing)?|\$\d|money|paid|spend\w*|cost\w*|charge\w*|credits?|quota)\b/i;
+export const REAL_COST_REASON_RE = /\b(?:e-?mail\w*|broadcast\w*|subscribers?|readers?|resend|send(?:s|ing)?|\$\d|money|paid|spend\w*|cost\w*|charge\w*|credits?|quota)\b/i;
 export const SCHEDULE_ONLY_REASON_RE = /\b(?:cron|schedul\w*|tomorrow|tonight|overnight|next run|nightly|daily run|only runs|runs (?:at|every|on))\b/i;
 export const NO_LIVE_RUN_RE = /^[ \t>*_-]*NO-LIVE-RUN(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.{14,})$/im;
 /** PURE. A bypass reason that is only "it runs on a schedule" is refused unless it names a money/email cost. */

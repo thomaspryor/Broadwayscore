@@ -919,7 +919,15 @@ test('runHook surfaces the run-proof warning (advisory, never a block); the real
   assert.equal(runProofWarning({ root, env: {}, run: ran('land-run-proof: missing') }), null, 'an older CLI\'s log is not shown');
   assert.equal(runProofWarning({ root, env: {}, run: () => { throw new Error('boom'); } }), null);
   assert.equal(runProofWarning({ root, env: { LAND_RUN_PROOF_DISABLED: 'true' }, run: ran('run proof (x') }), null);
-  assert.equal(runProofWarning({ root, env: {}, base: 'HEAD' }), null, 'the real CLI prints nothing for an empty range');
+  // The real CLI over a throwaway repo's history (GIT_DIR): warns for an edited workflow-run script, silent once recorded.
+  fs.mkdirSync(path.join(wt, 'scripts'), { recursive: true });
+  sh(wt, 'echo x >> scripts/validate-data.js && git add -A && git commit -qm edit');
+  const gitDir = spawnSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: wt, encoding: 'utf8' }).stdout.trim();
+  const real = (bin, args, o) => spawnSync(bin, args, { ...o, env: { ...process.env, GIT_DIR: gitDir } });
+  assert.match(runProofWarning({ root, env: {}, base: 'HEAD~1', run: real }) || '', /^run proof \(.*\n- scripts\/validate-data\.js: run it now/);
+  assert.equal(runProofWarning({ root, env: {}, base: 'HEAD', run: real }), null, 'nothing for an empty range');
+  sh(wt, 'git commit -q --amend -m "edit" -m "EXECUTED: node scripts/validate-data.js — 0 errors"');
+  assert.equal(runProofWarning({ root, env: {}, base: 'HEAD~1', run: real }), null, 'nothing once the run is recorded');
 });
 
 // BRO-5730: land-local-check records its verdict per tip; the land push hook warns (never blocks)

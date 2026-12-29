@@ -26,7 +26,7 @@
 import { classifyPath, safeRunCommand } from './landed-change-proof.mjs';
 import { CMD_WRAPPER_PREFIX } from './review-coverage.mjs';
 
-import { NO_LIVE_RUN_RE as NO_LIVE_RUN_LINE_RE, INTERPRETER_FLAGS, bypassAccepted } from './live-run-stop.mjs';
+import { NO_LIVE_RUN_RE as NO_LIVE_RUN_LINE_RE, INTERPRETER_FLAGS, REAL_COST_REASON_RE, bypassAccepted } from './live-run-stop.mjs';
 
 // CMD_START and NOT_A_RUN_RE stay local on purpose: NOT_A_RUN_RE here also refuses --check/-c (a syntax check is not a
 // run), which live-run-stop's does not. The NO-LIVE-RUN line and the bypass reason rules come from live-run-stop.mjs
@@ -40,6 +40,9 @@ const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** PURE. A bypass reason that is only "it runs on a schedule" is refused unless it names a money/email cost (live-run-stop.mjs). */
 export { bypassAccepted };
+
+/** PURE. The reason itself (paths dropped: scripts/send-x.js is a name, not a cost) says a run would spend money or send email. */
+export const namesRealCost = (reason) => REAL_COST_REASON_RE.test(String(reason || '').replace(/\S*\/\S*|\S+\.(?:m?js|cjs|ts|sh|py|ya?ml)\b/g, ' '));
 
 /** PURE. The command part of an EXECUTED: line (before " — " / " -- " / " – "), backticks dropped. */
 export function executedCommand(text) {
@@ -108,10 +111,11 @@ export function judgeRunProof({ commits = [], index = new Map(), libIndex = new 
   const files = live.map(([file, v]) => {
     const after = ev.slice(v.at);
     const ran = (cmd) => commandRunsFile(cmd, file) || (libScripts.get(file) || []).some((s) => commandRunsDirect(cmd, s));
-    const bare = live.length === 1 && v.kind === 'script' && after.some((e) => e.bypass.some((b) => b.file === null));
-    const bypassed = bare || after.some((e) => e.bypass.some((b) => b.file === file)); // kept apart: a run record must not hide it
+    const covers = after.flatMap((e) => e.bypass).filter((b) => b.file === file || (b.file === null && live.length === 1 && v.kind === 'script'));
+    const bypassed = covers.length > 0;
+    const costBypass = covers.some((b) => namesRealCost(b.reason)); // kept apart from verdict: a run record must not hide it
     const run = v.kind !== 'workflow' && after.some((e) => e.commands.some(ran));
-    return { file, kind: v.kind, workflows: v.workflows, verdict: run ? 'run' : bypassed ? 'bypass' : 'missing', bypassed, sha: v.sha };
+    return { file, kind: v.kind, workflows: v.workflows, verdict: run ? 'run' : bypassed ? 'bypass' : 'missing', costBypass, sha: v.sha };
   });
   const status = !files.length ? 'none' : files.some((f) => f.verdict === 'missing') ? 'missing' : 'ok';
   return { status, judged: files.length, files };
@@ -153,7 +157,8 @@ export function sessionWarning(result, { hasOwnTest = () => false, commentOnly =
 }
 
 /**
- * PURE. For the daily audit: sha -> Set(files) whose land recorded an accepted NO-LIVE-RUN. commits: oldest first,
+ * PURE. For the daily audit: sha -> Set(files) whose land recorded a NO-LIVE-RUN that names a money or email
+ * cost. Any other excuse ("no time today") still gets its card. commits: oldest first,
  * [{ sha, body, files: [path] }]. Commits sharing a Claude-Session trailer are one land; a commit without one stands alone.
  */
 export function landBypasses(commits, { index, libIndex } = {}) {
@@ -165,7 +170,7 @@ export function landBypasses(commits, { index, libIndex } = {}) {
   }
   const out = new Map();
   for (const g of groups.values()) {
-    const by = new Set(judgeRunProof({ commits: g, index, libIndex, workflows: true }).files.filter((f) => f.bypassed).map((f) => f.file));
+    const by = new Set(judgeRunProof({ commits: g, index, libIndex, workflows: true }).files.filter((f) => f.costBypass).map((f) => f.file));
     if (by.size) for (const c of g) out.set(c.sha, by);
   }
   return out;

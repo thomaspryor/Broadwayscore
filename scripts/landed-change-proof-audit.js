@@ -237,7 +237,7 @@ async function main() {
   };
   const rows = commits.map((c) => lib.auditCommit(c, { index, libIndex, auditDay, runsFor, incomplete, posOf, headPos, isDeployed, ranWork, commentOnly }))
     .filter((r) => r.verdict !== 'exempt');
-  // BRO-9138: a not-run file whose land recorded an accepted NO-LIVE-RUN is marked, so no card asks for that run again.
+  // BRO-9138: a not-run file whose land recorded a money/email NO-LIVE-RUN is marked, so no card asks for that run again.
   const { landBypasses } = await import('./lib/land-run-proof.mjs');
   const bypassed = landBypasses([...windowCommits].reverse(), { index, libIndex });
   for (const r of rows) for (const f of r.files) if (f.verdict === 'not_run' && bypassed.get(r.sha)?.has(f.file)) f.landRecord = 'bypass';
