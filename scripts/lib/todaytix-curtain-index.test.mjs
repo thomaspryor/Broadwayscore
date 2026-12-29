@@ -51,7 +51,7 @@ test('coverage includes all prior slots and rejects wrongly typed IDs', () => {
 
 // Run the real CLI inside a disposable fixture. No network, global installs,
 // sales events, workspace data writes or changes to the runner's clock.
-function run(t, results, args = [], fault = '') {
+function run(t, results, args = [], fault = '', statusFor = () => 'open') {
   const tmp = mkdtempSync(join(tmpdir(), 'curtain-index-'));
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   mkdirSync(join(tmp, 'scripts/lib'), { recursive: true });
@@ -67,7 +67,7 @@ function run(t, results, args = [], fault = '') {
   mkdirSync(data);
   const put = (path, value) => writeFileSync(join(data, path), JSON.stringify(value));
   const ids = results.map((_, i) => i + 1);
-  put('shows.json', { shows: ids.map(i => ({ id: 's' + i, todaytixId: i, status: 'open', title: 'Sample' })) });
+  put('shows.json', { shows: ids.map(i => ({ id: 's' + i, todaytixId: i, status: statusFor(i), title: 'Sample' })) });
   put('todaytix-showtimes.json', { shows: { previous: {} } });
   put('show-schedules.json', { shows: { s1: { weeks: {} }, 'closed-off-broadway': { weeks: {} } } });
   const snapshot = () => Object.fromEntries(readdirSync(data, { recursive: true, withFileTypes: true })
@@ -202,4 +202,21 @@ test('dry run makes no writes, limited runs still work, and a failed schedule re
     assert.equal(interrupted.status, 1);
     assert.deepEqual(interrupted.after, interrupted.before);
   }
+});
+
+// BRO-10206: shows on sale before they open carry times for the trip planner.
+test('upcoming shows are fetched, and their failures never block the running shows', t => {
+  const soon = i => (i > 2 ? 'upcoming' : 'open');
+  const ahead = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const { status, after, output } = run(t, [real, real, [item(30, '19:30', ahead)], 'timeout', 'timeout', '404', 'timeout'], [], '', soon);
+  assert.equal(status, 0, output);
+  assert.match(output, /2\/2 open shows and 1\/5 upcoming \(4 failed\)/);
+  assert.deepEqual(Object.keys(JSON.parse(after['todaytix-showtimes.json']).shows).sort(), ['s1', 's2', 's3']);
+  assert.ok(JSON.parse(after['show-schedules.json']).shows.s3, 'an upcoming show gets its calendar');
+});
+
+test('healthy upcoming listings cannot hide a failure of the running shows', t => {
+  const { status, before, after } = run(t, ['timeout', 'timeout', real, real, real, real], [], '', i => (i > 2 ? 'upcoming' : 'open'));
+  assert.equal(status, 1);
+  assert.deepEqual(after, before);
 });

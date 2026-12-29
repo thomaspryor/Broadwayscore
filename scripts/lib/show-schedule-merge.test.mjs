@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeSchedules } from './show-schedule-merge.js';
+import { mergeSchedules, sellerProductIsUnique } from './show-schedule-merge.js';
 import { decideScheduleFailure } from './schedule-refresh-policy.js';
 
 const now = new Date('2026-12-29T04:00:00.000Z');
@@ -144,6 +144,22 @@ test('closed shows, changed products and ambiguous assignments cannot inherit a 
     assert.equal(refresh(carry, original, { catalog: replacement }).shows.london, undefined);
     assert.equal(add(carry, sellerFor({}), { catalog: replacement }).shows.london, undefined);
   }
+});
+
+test('an upcoming show takes seller times only when no other production shares its product', () => {
+  const soon = { ...show('soon', 24), status: 'upcoming' };
+  const listed = (list) => add(original, sellerFor({ soon: { [day]: { e: '19:30' } } }, now, list), { catalog: list }).shows;
+  const alone = [bway, other, future, soon];
+  assert.deepEqual(listed(alone).soon, row('19:30'));
+  assert.equal(sellerProductIsUnique(soon, alone), true);
+  // The run on now and its later return can carry one product: the dates may be either's.
+  const shared = [...alone, show('current', 24)];
+  assert.equal(listed(shared).soon, undefined);
+  assert.equal(sellerProductIsUnique(soon, shared), false);
+  assert.equal(sellerProductIsUnique(soon, [...alone, { ...show('past', 24), status: 'closed' }]), true);
+  // The primary Broadway calendar still wins for an upcoming show it covers.
+  const both = add(original, sellerFor({ future: { [day]: { e: '20:00' } } }));
+  assert.deepEqual(both.shows.future, original.shows.future);
 });
 
 test('legacy file can be rebuilt once from an exact current match, never an ambiguous product', () => {

@@ -6186,6 +6186,10 @@ function validateTodayTixShowtimes(shows) {
 
   const showCount = Object.keys(ttData.shows).length;
   const openWithTTId = shows.filter(s => (s.status === 'open' || s.status === 'previews') && s.todaytixId).length;
+  // The feed also carries shows that have not opened yet (BRO-10206). Only
+  // running shows count toward coverage, or upcoming ones would hide a gap.
+  const upcomingIds = new Set(shows.filter(s => s.status === 'upcoming').map(s => s.id));
+  const openCount = Object.keys(ttData.shows).filter(id => !upcomingIds.has(id)).length;
 
   // Staleness check
   if (ttData.lastUpdated) {
@@ -6198,8 +6202,8 @@ function validateTodayTixShowtimes(shows) {
   // Coverage check
   if (showCount === 0) {
     warn('todaytix-showtimes.json has 0 shows');
-  } else if (showCount < openWithTTId * 0.5) {
-    warn(`todaytix-showtimes.json has ${showCount} shows but ${openWithTTId} open shows have todaytixId (< 50% coverage)`);
+  } else if (openCount < openWithTTId * 0.5) {
+    warn(`todaytix-showtimes.json has ${openCount} running shows but ${openWithTTId} open shows have todaytixId (< 50% coverage)`);
   }
 
   // Structural check: all showtime IDs must be positive integers

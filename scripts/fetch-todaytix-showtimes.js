@@ -17,7 +17,7 @@ const SHOWS_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 const OUTPUT_PATH = path.join(__dirname, '..', 'data', 'todaytix-showtimes.json');
 const SCHEDULES_PATH = path.join(__dirname, '..', 'data', 'show-schedules.json');
 const { archiveOutgoingSchedule } = require('./lib/show-schedule-history.js');
-const { mergeSchedules } = require('./lib/show-schedule-merge');
+const { mergeSchedules, sellerProductIsUnique } = require('./lib/show-schedule-merge');
 const DRY_RUN = process.argv.includes('--dry-run');
 const LIMIT = (() => {
   const idx = process.argv.indexOf('--limit');
@@ -68,15 +68,23 @@ async function main() {
   const openShows = showsData.shows.filter(s =>
     (s.status === 'open' || s.status === 'previews') && s.todaytixId
   );
+  // Shows that have not opened yet are on sale months ahead (BRO-10206: trip
+  // planner). They never count toward the abort checks below, which guard the
+  // listings of running shows.
+  const upcomingShows = showsData.shows.filter(s => s.status === 'upcoming' && sellerProductIsUnique(s, showsData.shows));
 
-  console.log(`Found ${openShows.length} open shows with todaytixId`);
+  console.log(`Found ${openShows.length} open and ${upcomingShows.length} upcoming shows with todaytixId`);
   if (LIMIT < Infinity) console.log(`Limiting to ${LIMIT} shows`);
 
   // curtainVersion describes the schema only. lastUpdated is the freshness clock.
   const result = { lastUpdated: new Date().toISOString(), curtainVersion: 1, shows: {} };
   // Also collect time data for schedule generation (date → { m: "HH:mm", e: "HH:mm" })
   const scheduleData = {};
-  const toProcess = openShows.slice(0, LIMIT);
+  const toProcess = [...openShows, ...upcomingShows].slice(0, LIMIT);
+  const isUpcoming = new Set(upcomingShows.map(s => s.id));
+  const openCount = Math.min(openShows.length, LIMIT);
+  let upcomingFetched = 0;
+  let upcomingFailed = 0;
   let fetched = 0;
   let failed = 0;
   let received = 0;
@@ -85,9 +93,10 @@ async function main() {
   let missed = 0;
 
   for (const show of toProcess) {
+    const upcoming = isUpcoming.has(show.id);
     const showtimes = await fetchShowtimes(show.todaytixId);
     if (!showtimes) {
-      failed++;
+      if (upcoming) upcomingFailed++; else failed++;
       continue;
     }
     if (showtimes.length === 0) {
@@ -97,11 +106,13 @@ async function main() {
     }
 
     const entry = { todaytixId: show.todaytixId, showtimes: {}, byCurtain: buildCurtainIndex(showtimes) };
-    received += showtimes.length;
-    const coverage = curtainCoverage(showtimes, entry.byCurtain);
-    excluded += coverage.excluded;
-    slots += coverage.slots;
-    missed += coverage.missed;
+    if (!upcoming) {
+      received += showtimes.length;
+      const coverage = curtainCoverage(showtimes, entry.byCurtain);
+      excluded += coverage.excluded;
+      slots += coverage.slots;
+      missed += coverage.missed;
+    }
     const showSchedule = {}; // date → { m: time, e: time }
 
     // Group showtimes by date first, then classify
@@ -140,32 +151,33 @@ async function main() {
     }
 
     const dateCount = Object.keys(entry.showtimes).length;
-    if (!dateCount) { failed++; continue; }
+    if (!dateCount) { if (upcoming) upcomingFailed++; else failed++; continue; }
     result.shows[show.id] = entry;
     scheduleData[show.id] = showSchedule;
-    fetched++;
+    if (upcoming) upcomingFetched++; else fetched++;
     console.log(`  ${show.title}: ${showtimes.length} showtimes across ${dateCount} dates`);
 
     // Rate limit: 500ms between shows
     await new Promise(r => setTimeout(r, 500));
   }
 
-  console.log(`\nFetched showtimes for ${fetched}/${toProcess.length} shows`);
+  console.log(`\nFetched showtimes for ${fetched}/${openCount} open shows and ${upcomingFetched}/${toProcess.length - openCount} upcoming (${upcomingFailed} failed)`);
 
   // Safety guard: abort if we fetched dramatically fewer shows than expected
   // (prevents silent data loss from API outage)
-  if (LIMIT === Infinity && fetched < toProcess.length * 0.5) {
-    console.error(`ERROR: Only fetched ${fetched}/${toProcess.length} shows (< 50%). TodayTix API may be down. Aborting to preserve existing data.`);
+  if (LIMIT === Infinity && fetched < openCount * 0.5) {
+    console.error(`ERROR: Only fetched ${fetched}/${openCount} shows (< 50%). TodayTix API may be down. Aborting to preserve existing data.`);
     process.exit(1);
   }
 
   if (failed || excluded) {
-    console.warn(`::warning::${failed}/${toProcess.length} requests failed. Excluded ${excluded}/${received} invalid or ambiguous performances.`);
+    console.warn(`::warning::${failed}/${openCount} requests failed. Excluded ${excluded}/${received} invalid or ambiguous performances.`);
   }
-  if (LIMIT === Infinity && failed * 10 > toProcess.length) {
+  if (LIMIT === Infinity && failed * 10 > openCount) {
     throw Error('Over 10% of showtime requests failed. Keeping the prior listings.');
   }
-  if (LIMIT === Infinity && (excluded * 20 > received || missed * 20 > slots || !healthyCurtainCoverage(result.shows))) {
+  const openListings = Object.fromEntries(Object.entries(result.shows).filter(([id]) => !isUpcoming.has(id)));
+  if (LIMIT === Infinity && (excluded * 20 > received || missed * 20 > slots || !healthyCurtainCoverage(openListings))) {
     console.error('ERROR: Too few performance IDs have a unique local time. Keeping the prior listings.');
     process.exit(1);
   }

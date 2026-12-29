@@ -11,6 +11,14 @@ const isID = x => Number.isSafeInteger(x) && x > 0;
 const { isBroadwayCategory: isBroadway } = require('./venue-classification');
 const primaryStatus = new Set(['open', 'previews', 'upcoming']);
 
+// Two productions of one title can carry the same seller product (a run and
+// its later return). An upcoming one takes the listings only when no other
+// production on the calendar shares its product (BRO-10206).
+function sellerProductIsUnique(show, catalog) {
+  return isID(show.todaytixId) &&
+    catalog.filter(s => primaryStatus.has(s.status) && s.todaytixId === show.todaytixId).length === 1;
+}
+
 function mondayOf(iso) {
   const d = new Date(iso + 'T00:00:00Z');
   if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== iso) throw Error('Invalid schedule date');
@@ -244,7 +252,8 @@ function mergeSchedules({ previous, catalog, priorFeed, primary, seller, now = n
     const old = previous.shows[id];
     const primaryRow = primary ? primary.shows[id] :
       (isBroadway(show) && !meta && !(migration && legacySeller(show)) ? old : undefined);
-    const active = show.status !== 'upcoming' && isID(product) && products.get(product) === 1;
+    const active = show.status === 'upcoming' ? sellerProductIsUnique(show, catalog)
+      : isID(product) && products.get(product) === 1;
     const saved = previous.pendingTimes?.[id];
     const pending = active && saved?.product === product && fresh(saved.observedAt, now) ? saved : null;
     if (primaryRow) {
@@ -320,4 +329,4 @@ function mergeSchedules({ previous, catalog, priorFeed, primary, seller, now = n
   return out;
 }
 
-module.exports = { mergeSchedules };
+module.exports = { mergeSchedules, sellerProductIsUnique };
