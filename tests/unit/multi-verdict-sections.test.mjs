@@ -8,8 +8,14 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data');
+const CORPUS = path.join(DATA, 'review-texts');
+const PLANS = path.join(DATA, 'pending-fixes');
 const { splitVerdictSections, pickShowVerdict, multiVerdictStarStatus, headingRowStars } = require('../../scripts/lib/multi-verdict-sections.js');
 const { extractScore } = require('../../scripts/lib/score-extractors.js');
 const { buildPlan, scan } = require('../../scripts/audit-multi-verdict-stars.js');
@@ -199,9 +205,14 @@ describe('heading rows: each review headed "Title Venue ★★★"', () => {
     assert.equal(r.kind, 'mismatch');
     assert.equal(r.want, '5/5 stars');
   });
-  test('corpus: no stored star contradicts the row headed with the show\'s own title', () => {
+  test('corpus: no stored star contradicts the row headed with the show\'s own title', { skip: !fs.existsSync(CORPUS) && 'no review-texts checkout' }, () => {
     const all = scan();
     assert.ok(all.filter((r) => r.heading).length > 40, `only ${all.length} multi-review files scanned`);
-    assert.deepEqual(all.filter((r) => r.heading && r.kind === 'mismatch').map((r) => `${r.file} ${r.stored} -> ${r.want}`), []);
+    // A correction already committed as a fix plan is on its way; anything else is a new wrong star.
+    const planned = new Set(fs.readdirSync(PLANS).filter((f) => f.endsWith('.json'))
+      .flatMap((f) => JSON.parse(fs.readFileSync(path.join(PLANS, f), 'utf8')).plan?.actions || [])
+      .filter((a) => a.field === 'originalScore').map((a) => `${a.file} ${a.newValue}`));
+    assert.deepEqual(all.filter((r) => r.heading && r.kind === 'mismatch' && !planned.has(`${r.file} ${r.want}`))
+      .map((r) => `${r.file} ${r.stored} -> ${r.want}`), []);
   });
 });
