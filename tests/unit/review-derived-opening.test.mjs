@@ -98,3 +98,25 @@ test('IBDB still cannot replace a Broadway press wave with its schedule', () => 
   const show = { category: 'broadway', status: 'open', openingDate: '2026-10-08', previewsStartDate: '2026-09-10', openingDateSource: 'review-derived-press-night' };
   assert.equal(decideOpeningRefresh(show, '2026-10-15', Date.parse('2026-10-10')).refresh, false);
 });
+
+test('one preview-week blog neither vetoes a stated night nor hides a date stored too early', () => {
+  const c = require('../../scripts/lib/opening-date-contradiction');
+  const outlets = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+  const run = [{ date: '2026-10-13', outlet: 'blog' }, ...wave('2026-10-21', outlets)];
+  assert.equal(c.reviewsBegan(run), '2026-10-21');
+  assert.equal(c.reviewsBegan([...wave('2026-10-13', ['x', 'y', 'z']), ...wave('2026-10-21', outlets)]), '2026-10-13', 'a quarter of the outlets is a start');
+  assert.equal(c.reviewsBegan([{ date: '2026-10-13', outlet: 'blog' }, ...wave('2026-10-21', ['a', 'b'])]), '2026-10-13', 'too few outlets to discount one');
+  assert.equal(c.reviewsBegan([]), null);
+  const show = { id: 'hsm', openingDate: '2026-10-12', previewsStartDate: '2026-10-12', openingDateSource: 'previews-fallback', venue: 'Troubadour Theatre' };
+  assert.equal(S.dateProblem(show, '2026-10-20', c.reviewsBegan(run)), null);
+  assert.ok(S.dateProblem(show, '2026-10-20', '2026-10-13'), 'the blog alone did veto it');
+  const files = run.map((r) => ({ outletId: r.outlet, publishDate: r.date, url: `https://${r.outlet}.example/r`, fullText: 'x '.repeat(200) }));
+  assert.equal(c.findOpeningDateTooEarly(show, files, { now: '2026-12-01' }).firstReview, '2026-10-21');
+});
+
+test('a review cluster never moves a date a person set', () => {
+  const files = ['guardian', 'timeout', 'thestage'].map((outletId) => ({ outletId, outlet: outletId, publishDate: '2026-03-05', url: `https://${outletId}.example/r` }));
+  const show = { category: 'west-end', status: 'previews', previewsStartDate: '2026-02-20', openingDate: '2026-03-20' };
+  assert.ok(openingDateCorrectionFromCluster(show, files, on('2026-03-06')));
+  assert.equal(openingDateCorrectionFromCluster({ ...show, humanCorrectedOpeningDate: '2026-03-20' }, files, on('2026-03-06')), null);
+});

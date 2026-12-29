@@ -15,7 +15,7 @@
 const { SEEDED_SOURCES, REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
 const { pressWaveNight, pressNightFromReviewDay } = require('./opening-signal');
 const { MODE_INFERENCE_SOURCE } = require('./we-historical-dates');
-const { PLACEHOLDER_SOURCES } = require('./opening-date-contradiction');
+const { PLACEHOLDER_SOURCES, reviewsBegan } = require('./opening-date-contradiction');
 const { vetoBrokenDateChanges, inheritedDateFromSibling, normTitle } = require('./show-date-integrity');
 const { buildVenueContext } = require('./venue-aliases');
 
@@ -76,7 +76,7 @@ function isCandidate(show, today) {
 /**
  * Nobody states the night: the better estimate for a London row that stores a review day is the night before its busiest
  * review day (BRO-10192). Null when there is no wave, the row already holds that night, or it is not such a row.
- * Never a night the first review came out well before: ingest would then hold that review back.
+ * Never a night a real share of outlets reviewed well before: ingest would then hold that review back.
  * @param {Array<{date: string, outlet: string}>} run this run's reviews
  */
 function nightBeforeWave(show, run) {
@@ -84,7 +84,7 @@ function nightBeforeWave(show, run) {
   const day = pressWaveNight(run);
   const night = pressNightFromReviewDay(show, day);
   if (!night || night === day || night === show.openingDate || Math.abs(diffDays(night, show.openingDate)) > MAX_WAVE_MOVE_DAYS) return null;
-  return dateProblem(show, night, run.map((r) => r.date).sort()[0]) ? null : night;
+  return dateProblem(show, night, reviewsBegan(run)) ? null : night;
 }
 
 /** A finished check covers the stored date it looked at; a new date is checked again. */

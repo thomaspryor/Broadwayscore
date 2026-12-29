@@ -32,6 +32,7 @@ const WORKERS = 8;
 const PAGE_DEADLINE_MS = 25_000; // a blocked site walks every provider and then a browser: give it up
 const MAX_PAGES = 4;
 const MIN_HELD_SHOWS = 1000;
+const MIN_OUTLETS_TO_ANCHOR = 5;
 const SAVED_FIELDS = ['openingDate', 'openingDateSource', 'previewsStartDate', 'openingDateCheck'];
 const SAVE_EVERY = 10; // a cancelled step keeps what was settled
 // One show is at worst a search, four parallel page fetches and two votes.
@@ -41,8 +42,8 @@ const SKIP_URL_RE = /broadwayscorecard\.com|vividseats|stubhub|seatgeek|ticketma
 
 const near = (d, anchor, days) => Math.abs(Date.parse(d) - Date.parse(anchor)) <= days * DAY;
 
-/** The write-ups we hold for this run (those naming the venue first) its reviews' days, and the earliest of them. */
-function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue }) {
+/** The write-ups we hold for this run (those naming the venue first) its reviews' days, and when they began. */
+function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue, reviewsBegan }) {
   // A write-up a rule set aside is evidence only when it names this venue: a casting story is no review, but it is where
   // "press night is 8 October" is printed; one about another city's production is neither.
   const docs = files.filter((f) => f.fullText && (countsAsRunReview(f) || namesVenue(show, f.fullText)))
@@ -51,7 +52,7 @@ function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue })
     .sort((a, b) => Number(b.named) - Number(a.named) || String(a.published || '9').localeCompare(String(b.published || '9')));
   // Within 45 days: a review of another run of the title must not become the anchor.
   const run = files.filter(countsAsRunReview).map((f) => ({ date: reviewDay(f.publishDate || f.date), outlet: f.outletId || f.outlet })).filter((r) => r.date && near(r.date, show.openingDate, 45));
-  return { docs, run, firstReview: run.map((r) => r.date).sort()[0] || null };
+  return { docs, run, firstReview: reviewsBegan(run) };
 }
 
 /** Only an estimate gives way to a first review when nobody states the night; a listing's date needs a stated one (BRO-7895). */
@@ -88,7 +89,7 @@ async function main() {
   // Two critics at the venue wrote before the stored date: those go first, anchored on the earlier review.
   const contradicted = new Map(contradiction.scanReviewsBeforeOpening(candidates.filter(picked), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
   const early = (s) => contradicted.has(s.id) || disproved.has(s.id);
-  const due = candidates.filter((s) => picked(s) && S.isDue(s))
+  const due = candidates.filter((s) => picked(s) && (only.size || S.isDue(s))) // a show named by hand is always checked
     // Shows running now first, then never-tried before retries, then the newest.
     .sort((a, b) => Number(early(b)) - Number(early(a)) || Number(b.status === 'open') - Number(a.status === 'open')
       || Number(!!a.openingDateCheck) - Number(!!b.openingDateCheck) || b.openingDate.localeCompare(a.openingDate));
@@ -143,8 +144,10 @@ async function main() {
     await pool(batch, WORKERS, async (show) => {
       if (totalUsd() >= MAX_USD || !budget.canStartItem(MIN_REMAINING_MS_TO_START)) { tally.waiting++; return; }
       const { docs, run, firstReview: seen } = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
-      // The stored date of a review-dated row is itself a review's date, sometimes of one we do not hold.
-      const firstReview = [seen, contradicted.get(show.id), disproved.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null].filter(Boolean).sort()[0] || null;
+      // The stored date of a review-dated row is itself a review's date, sometimes of one we do not hold. With enough
+      // outlets held, they say when reviews began and one early write-up does not.
+      const enough = new Set(run.map((r) => r.outlet)).size > MIN_OUTLETS_TO_ANCHOR;
+      const firstReview = enough ? seen : [seen, contradicted.get(show.id), disproved.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null].filter(Boolean).sort()[0] || null;
       let d = await ask(show, docs, firstReview);
       let read = !d.outage;
       if (d.none && !d.outage && web) {

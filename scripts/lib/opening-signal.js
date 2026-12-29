@@ -502,6 +502,7 @@ const CLUSTER_EARLY_DAYS = 2;
  * @returns {{date, source, reviewDay, outlets, earlyOutlets}|null} reviewDay = the wave's busiest day
  */
 function openingDateCorrectionFromCluster(show, files, isDateReached) {
+  if (show && show.humanCorrectedOpeningDate) return null; // a date a person set stands (press embargoes, held reviews)
   // previews/upcoming only: 'announced' rows go through blockAnnouncedCatchUp.
   if (!show || (show.status !== 'previews' && show.status !== 'upcoming')) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(show.openingDate || '')) return null;

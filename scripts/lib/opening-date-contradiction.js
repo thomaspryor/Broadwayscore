@@ -225,14 +225,26 @@ const POSTPONED_MIN_OUTLETS = 4;
 const POSTPONED_CLUSTER_DAYS = 2;
 const POSTPONED_CLUSTER_SHARE = 0.75;
 
+// One preview-week blog is not the start of the reviews: High School Musical 2026 had 1 of 28 outlets a week before press
+// night, and that one hid a stored date seven days early and vetoed the night its own reviews state (BRO-10192).
+const RUN_START_SHARE = 0.2;
+
+/** The day by which a fifth of the outlets had reviewed (with up to five outlets: the first review). */
+function reviewsBegan(items) {
+  const byOutlet = new Map();
+  for (const { date, outlet } of items || []) if (date && outlet && !(byOutlet.get(outlet) <= date)) byOutlet.set(outlet, date);
+  const days = [...byOutlet.values()].sort();
+  return days[Math.max(1, Math.ceil(days.length * RUN_START_SHARE)) - 1] || null;
+}
+
 /**
  * Stored openingDate equals previewsStartDate (or has no openingDateSource) while
- * reviews from 2+ distinct outlets all land TOO_EARLY_GAP_DAYS+ after it and none
- * lands before it. Mirror of findOpeningDateContradiction (that one: too LATE).
+ * reviews from 2+ distinct outlets all begin TOO_EARLY_GAP_DAYS+ after it
+ * (reviewsBegan). Mirror of findOpeningDateContradiction (that one: too LATE).
  * @returns {null|{id, openingDate, openingDateSource, reason, firstReview, outlets, gapDays}}
  */
 function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
-  if (!show || !show.openingDate) return null;
+  if (!show || !show.openingDate || show.humanCorrectedOpeningDate) return null;
   const open = normalizeDate(show.openingDate);
   if (!open) return null;
   const openMs = Date.parse(open);
@@ -263,7 +275,8 @@ function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
 
   const days = [...byOutlet.values()].sort();
   if (days.length < (sourced ? POSTPONED_MIN_OUTLETS : TOO_EARLY_MIN_OUTLETS)) return null;
-  const firstReview = days[0];
+  // A sourced date stands on one earlier review; a copied one does not.
+  const firstReview = sourced ? days[0] : reviewsBegan([...byOutlet].map(([outlet, date]) => ({ outlet, date })));
   const gapDays = Math.round((Date.parse(firstReview) - openMs) / DAY_MS);
   if (gapDays < TOO_EARLY_GAP_DAYS) return null;
   if (sourced) {
@@ -432,6 +445,7 @@ module.exports = {
   TOO_EARLY_MIN_OUTLETS,
   POSTPONED_MIN_OUTLETS,
   findOpeningDateTooEarly,
+  reviewsBegan,
   scanOpeningDateTooEarly,
   loadAcks,
   isAcked,
