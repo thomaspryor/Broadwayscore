@@ -150,6 +150,7 @@ function applyGuardianApiDate(data, webPublicationDate) {
     const from = data.publishDate || null;
     data.publishDate = day;
     data.dateSource = 'page-guardian-api';
+    data.dateReadAt = new Date().toISOString(); // BRO-9922
     delete data.pageDateCandidate;
     delete data.pageDateCandidateSource;
     return { action: 'set', from, to: day };

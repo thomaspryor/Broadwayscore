@@ -69,12 +69,37 @@ function isNearDuplicateCriticName(nameA, nameB) {
 }
 
 /**
+ * Carries a verdict about the review itself that normally hides it. Only a first filter: the rebuild keeps some flagged
+ * files (cleared or stale flags), so isHiddenFromSite asks it. Not duplicateOf: a pointer cycle is recovered by the
+ * rebuild, and findSpellingDuplicates judges pointers per pair. BRO-10273: folding a tour stop's page into its tour page put two
+ * spellings of one hidden 2023 review side by side, and the alarm fired though neither one counts.
+ */
+function hasHidingFlag(d) {
+  return d.wrongProduction === true || d.wrongShow === true || d.isNonReview === true || d.isRoundupArticle === true;
+}
+
+/** Flagged AND left out by the rebuild's own inclusion rule. Anything that rule cannot judge counts as shown, so the alarm fires. */
+function isHiddenFromSite(d, show, filePath) {
+  if (!hasHidingFlag(d)) return false;
+  try { return !require('./review-guards').isIncludableForRebuild(d, show, filePath); } catch { return false; }
+}
+
+/** shows.json by id; {} when this checkout has no core data (the per-review rules still apply). */
+function loadShowsById() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(require('./shows-json-path').showsJsonPath(), 'utf8'));
+    return Object.fromEntries((raw.shows || raw).map((s) => [s.id, s]));
+  } catch { return {}; }
+}
+
+/**
  * Group critic-name records by (showId, outletId) and find near-duplicate
  * spelling pairs WITHIN each group — i.e. two files that both claim to be
  * the same outlet's coverage of the same show, under two spellings of what
  * is almost certainly one critic.
  *
- * @param {{outletId:string, criticName:string, showId:string, file?:string, duplicateOf?:string|null}[]} records
+ * @param {{outletId:string, criticName:string, showId:string, file?:string, duplicateOf?:string|null, hidden?:boolean}[]} records - hidden:
+ *   left out of the site by a verdict on the review itself (isHiddenFromSite), so it cannot count a critic twice
  * @param {{allow?: Set<string>}} [opts] - allow: set of
  *   "showId::outletId::nameA::nameB" keys (either name order) known-good and
  *   never flagged — e.g. two genuinely different critics who both covered
@@ -87,7 +112,7 @@ function findSpellingDuplicates(records, opts = {}) {
   const dupOf = new Map(); // "showId::file" -> the file its duplicateOf points at
   for (const r of records) {
     if (r.file && r.duplicateOf) dupOf.set(`${r.showId}::${r.file}`, r.duplicateOf);
-    if (!r.outletId || !r.criticName || !r.showId) continue;
+    if (r.hidden || !r.outletId || !r.criticName || !r.showId) continue;
     const groupKey = `${r.showId}::${r.outletId}`;
     if (!byGroup.has(groupKey)) byGroup.set(groupKey, new Map());
     const names = byGroup.get(groupKey);
@@ -136,10 +161,11 @@ function findSpellingDuplicates(records, opts = {}) {
  * list-show-dirs.js).
  *
  * @param {string} reviewTextsDir
- * @param {{allow?: Set<string>}} [opts]
+ * @param {{allow?: Set<string>, showsById?: Object}} [opts]
  */
 function scanReviewTextsForCriticDuplicates(reviewTextsDir, opts = {}) {
   const records = [];
+  const flagged = new Map(); // "showId::file" -> record, for files with a hiding flag
   let scanned = 0;
   for (const showId of listShowDirs(reviewTextsDir, { silent: true })) {
     // `_pending` / `_superseded-misattributed` are holding areas for moved files
@@ -163,13 +189,24 @@ function scanReviewTextsForCriticDuplicates(reviewTextsDir, opts = {}) {
       }
       if (!data.outletId || !data.criticName) continue;
       scanned++;
-      records.push({ outletId: data.outletId, criticName: data.criticName, showId, file, duplicateOf: data.duplicateOf || null });
+      const rec = { outletId: data.outletId, criticName: data.criticName, showId, file, duplicateOf: data.duplicateOf || null };
+      records.push(rec);
+      if (hasHidingFlag(data)) flagged.set(`${showId}::${file}`, { rec, data });
     }
   }
-  return { findings: findSpellingDuplicates(records, opts), scanned };
+  // The inclusion rule is slow, so it is asked only about the flagged files a finding rests on.
+  let findings = findSpellingDuplicates(records, opts);
+  const suspects = findings.flatMap((f) => [...f.examplesA, ...f.examplesB].map((x) => flagged.get(`${f.showId}::${x}`))).filter(Boolean);
+  if (suspects.length) {
+    const shows = opts.showsById || loadShowsById();
+    for (const { rec, data } of suspects) rec.hidden = isHiddenFromSite(data, shows[rec.showId] || null, path.join(reviewTextsDir, rec.showId, rec.file));
+    findings = findSpellingDuplicates(records, opts);
+  }
+  return { findings, scanned };
 }
 
 module.exports = {
+  isHiddenFromSite,
   foldName,
   isNearDuplicateCriticName,
   findSpellingDuplicates,

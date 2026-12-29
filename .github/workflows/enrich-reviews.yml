@@ -7,8 +7,8 @@
 #
 # This workflow does NOT rebuild reviews.json or trigger a deploy. It only mutates
 # `data/review-texts/{showId}/*.json` (sets isNonReview / wrongProduction / wrongShow
-# / criticName), drains the `_pending/` no-byline sink (6-hourly for open shows,
-# weekly for every show — see the drain_scope input), and pushes those changes
+# / criticName), drains the `_pending/` no-byline sink (every scheduled run, open
+# shows first and then every show — see the drain_scope input), and pushes those changes
 # back to the broadway-review-texts private repo. The next rebuild-reviews /
 # rebuild-fast run picks the flags up and excludes affected reviews via
 # isIncludableForRebuild.
@@ -41,9 +41,10 @@ on:
     # shows closed; Othello Off-Broadway had 34 waiting vs 2 live and no
     # score). Which drain runs is decided from github.event.schedule in the
     # "Resolve pending-drain scope" step — never from the wall clock (GHA
-    # crons fire late). The weekly run swaps the open drain for the
-    # all-pending one under the same 16-min budget / 20-min timeout, so the
-    # job's worst-case runtime is unchanged.
+    # crons fire late). BRO-9893: once a week was too slow (open links rose
+    # 273 -> 753 in under two weeks), so the 6-hourly runs now do the
+    # all-pending sweep too, after the open one. This weekly run still adds
+    # the empty-body retry over every show.
     - cron: '30 1 * * 0'
   workflow_dispatch:
     inputs:
@@ -106,7 +107,8 @@ jobs:
   enrich:
     name: LLM enrichment of review-texts
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.held_out_backfill == 'true' && 220 || 150 }}  # +10 for the BRO-10085 junk-page settler step, +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step
+    # +20 below for the BRO-9893 scheduled all-pending drain (it runs after the open one)
+    timeout-minutes: ${{ inputs.held_out_backfill == 'true' && 240 || 170 }}  # +10 for the BRO-10085 junk-page settler step, +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step
 
     steps:
       - name: Checkout repository
@@ -397,6 +399,7 @@ jobs:
       # names it via the drain_scope input; the weekly Sunday cron
       # ('30 1 * * 0') is all-pending; every other run (the 6-hourly crons,
       # a dispatch that left the input blank) is the historical open scope.
+      # A 6-hourly run then ALSO sweeps every show (BRO-9893, second drain step).
       # Keyed off github.event.schedule, the literal cron string that fired,
       # never the wall clock — GHA crons fire 30 min-3 h late (see
       # enrich-west-end-dates.yml's mode detection for the incident).
@@ -455,14 +458,13 @@ jobs:
           node scripts/replay-pending-bylines.js $FLAGS --time-budget-min=16 2>&1 | tee -a /tmp/locked-skip.log
         timeout-minutes: 20
 
-      # Weekly (Sunday cron) or on dispatch with drain_scope=all-pending: drain
-      # EVERY show that has a _pending dir, closed shows included — the
-      # --all-pending flag already existed in the script, nothing scheduled it.
-      # Same env, same 16-min budget and 20-min timeout as the open drain it
-      # replaces on this run; the budget defers the remainder to next week
-      # rather than letting the job time out.
-      - name: Drain pending no-byline reviews (all pending, weekly)
-        if: inputs.skip_backfill_critics != 'true' && steps.drain-scope.outputs.scope == 'all-pending'
+      # Every scheduled run, or a dispatch with drain_scope=all-pending: drain EVERY show that has a _pending dir,
+      # closed shows included. On a 6-hourly run it follows the open drain above (BRO-9893), skips the empty-body
+      # retry that drain just did, and leaves alone any link fetched in the last 7 days, so four runs a day cost
+      # about what one weekly pass did. The Sunday cron and a dispatch keep the retry over every show. The 16-min
+      # budget defers the rest to the next run. Off switch: repo variable PENDING_DRAIN_CATCHUP_DISABLED=1.
+      - name: Drain pending no-byline reviews (all shows)
+        if: inputs.skip_backfill_critics != 'true' && (steps.drain-scope.outputs.scope == 'all-pending' || (github.event_name == 'schedule' && vars.PENDING_DRAIN_CATCHUP_DISABLED != '1'))
         env:
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
@@ -470,11 +472,15 @@ jobs:
           SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
           SCRAPER_USE_SCRAPINGDOG: '1'
+          DRAIN_SCOPE: ${{ steps.drain-scope.outputs.scope }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
-        run: node scripts/replay-pending-bylines.js --all-pending --time-budget-min=16 2>&1 | tee -a /tmp/locked-skip.log
+        run: |
+          FLAGS="--all-pending"
+          if [ "$DRAIN_SCOPE" != "all-pending" ]; then FLAGS="$FLAGS --skip-empty-body-retry"; fi
+          node scripts/replay-pending-bylines.js $FLAGS --time-budget-min=16 2>&1 | tee -a /tmp/locked-skip.log
         timeout-minutes: 20
 
       # ---- Push review-texts changes ----

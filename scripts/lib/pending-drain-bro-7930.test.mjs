@@ -79,7 +79,7 @@ test('health: N zero runs fires, one resolved file clears it; sustained growth f
 
 test('state round-trips and a missing file is an empty state', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'drain-state-'));
-  assert.deepEqual(loadState(root), { cursors: { recent: null, other: null }, turn: 0, history: [] });
+  assert.deepEqual(loadState(root), { cursors: { recent: null, other: null }, turn: 0, turns: {}, history: [] });
   saveState(root, { cursors: { recent: 'a/b.json', other: null }, turn: 3, history: [{ at: 'x' }] });
   assert.equal(loadState(root).cursors.recent, 'a/b.json');
   assert.equal(loadState(root).turn, 3);

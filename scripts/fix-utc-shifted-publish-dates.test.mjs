@@ -61,3 +61,31 @@ test('BRO-9922: a review added from its link (url-ingest) used the same page rea
   assert.equal(utcShiftCorrection({ ...rec, fetchMethod: 'rss' }), '2025-06-27');
   assert.equal(utcShiftCorrection({ ...rec, dateSource: 'roundup-article' }), '2025-06-27');
 });
+
+test('BRO-9922: every date read off the page counts, whichever script read it, and an older file is judged by when its date was read', () => {
+  const rec = { publishDate: '2026-05-09', source: 'serp-discovery', dateSource: 'html-direct', url: 'https://www.x.com/nyc/2026/05/08/a' }; // the NY1 case: no firstSeenAt
+  assert.equal(utcShiftCorrection(rec), null);
+  for (const dateSource of ['html-paid', 'html-cookies', 'html-archive-org', 'page-guardian-api']) {
+    assert.equal(utcShiftCorrection({ ...rec, dateSource, firstSeenAt: '2026-12-01T00:00:00.000Z' }), null, dateSource);
+    assert.equal(utcShiftCorrection({ ...rec, dateSource, firstSeenAt: '2026-01-01T00:00:00.000Z', dateReadAt: '2026-12-29T00:00:00.000Z' }), null, `${dateSource} read later`);
+    assert.equal(utcShiftCorrection({ ...rec, dateSource, firstSeenAt: '2026-01-01T00:00:00.000Z' }), '2026-05-08', `${dateSource} read before the fix`);
+  }
+  assert.equal(utcShiftCorrection({ ...rec, dateSource: 'text-regex' }), '2026-05-08');
+});
+
+test('BRO-9922: every script that stores a date read off a page also stores when it read it', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const root = new URL('.', import.meta.url).pathname;
+  const writes = /^\s*\w+\.dateSource = (?:dateSource|source \|\| 'html-|htmlDateSourceFor\(|'(?:html|page)-)/;
+  let sites = 0;
+  for (const dir of [root, path.join(root, 'lib')]) for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+    const lines = fs.readFileSync(path.join(dir, f), 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      if (!writes.test(line)) return;
+      sites++;
+      assert.match(lines[i + 1] || '', /\.dateReadAt = new Date\(\)\.toISOString\(\)/, `${f}:${i + 1} stores a page date without dateReadAt`);
+    });
+  }
+  assert.ok(sites >= 6, `found ${sites} writers; the pattern has gone stale`);
+});

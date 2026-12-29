@@ -25,6 +25,7 @@ function fillPublishDateFromHtml(data, html, { url, source, notAfter, show = nul
   if (require('./gap-acceptance').dateWriteRefusal(date, data, show)) return null;
   data.publishDate = date;
   data.dateSource = source || 'html-page';
+  data.dateReadAt = new Date().toISOString(); // BRO-9922
   return date;
 }
 

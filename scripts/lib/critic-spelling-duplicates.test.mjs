@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const {
   isNearDuplicateCriticName,
   findSpellingDuplicates,
@@ -112,4 +113,31 @@ test('findSpellingDuplicates skips a pair already linked by duplicateOf (BRO-692
   // a duplicateOf pointing elsewhere does not resolve the pair
   records[0].duplicateOf = 'standard--someone-else.json';
   assert.equal(findSpellingDuplicates(records).length, 1);
+});
+
+test('BRO-10273: two spellings of a hidden review are not a double count; two shown ones still are', () => {
+  const pair = (a, b) => findSpellingDuplicates([
+    { showId: 's', outletId: 'independent', criticName: 'Jessie Thompson', file: 'a.json', hidden: a },
+    { showId: 's', outletId: 'independent', criticName: 'Jessie Thomspon', file: 'b.json', hidden: b },
+  ]).length;
+  assert.equal(pair(true, true), 0);
+  assert.equal(pair(false, true), 0);
+  assert.equal(pair(false, false), 1);
+});
+
+test('BRO-10273: "hidden" is the rebuild\'s own answer, so a flag it overrides still alarms', () => {
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'csd-hidden-'));
+  const show = { id: 's', title: 'Dear England', openingDate: '2023-06-20', closingDate: '2023-08-11', category: 'west-end', status: 'closed' };
+  const text = 'Dear England at the National Theatre is a rousing evening and the cast of Dear England is superb throughout. '.repeat(20);
+  const run = (over) => {
+    fs.rmSync(path.join(root, 's'), { recursive: true, force: true }); fs.mkdirSync(path.join(root, 's'));
+    const base = { showId: 's', outletId: 'independent', url: 'https://www.independent.co.uk/dear-england-review.html', publishDate: '2023-06-21', fullText: text, contentTier: 'complete', assignedScore: 80 };
+    fs.writeFileSync(path.join(root, 's', 'independent--jessie-thompson.json'), JSON.stringify({ ...base, criticName: 'Jessie Thompson' }));
+    fs.writeFileSync(path.join(root, 's', 'independent--jessie-thomspon.json'), JSON.stringify({ ...base, criticName: 'Jessie Thomspon', ...over }));
+    return scanReviewTextsForCriticDuplicates(root, { showsById: { s: show } }).findings.length;
+  };
+  assert.equal(run({}), 1);
+  assert.equal(run({ wrongProduction: true, wrongProductionReason: 'another run' }), 0);
+  assert.equal(run({ wrongProduction: true, wrongProductionManualClear: true }), 1, 'cleared flag: shown, so still a double count');
+  fs.rmSync(root, { recursive: true, force: true });
 });

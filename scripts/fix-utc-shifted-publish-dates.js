@@ -35,10 +35,16 @@ const DAY = 86400000;
 // From this day the page readers convert a timestamp to the publisher's own calendar day (lib/local-date.js, BRO-5499),
 // so a page date on a file created since then is the page's printed day, not a truncated UTC stamp. The file's creation,
 // because a later refetch moves textFetchedAt but keeps an old page date.
-const PAGE_DATE_SOURCES = new Set(['html-page', 'html-archive']);
+// BRO-9922: every page-read source counts, not a hand-kept list of two; backfill-review-dates.js writes html-direct, -paid, -cookies.
+const { isPageDateSource } = require('./lib/publish-date-provenance');
+const isPageRead = (src) => isPageDateSource(src) || /^html-archive/.test(String(src || ''));
 const LOCAL_DAY_READER_SINCE = '2026-10-17';
+// 'html-direct' was first written on 2026-11-10 (BRO-7272), after the reader was fixed, so it needs no other proof of when it was read.
+const READ_SINCE_FIX_SOURCES = new Set(['html-direct']);
 /** The day came from the timezone-aware page reader. ingest-review-from-url.js (fetchMethod url-ingest) uses it but stores no dateSource. */
-const dayReadOffPage = (rec) => PAGE_DATE_SOURCES.has(rec.dateSource) || (!rec.dateSource && rec.fetchMethod === 'url-ingest');
+const dayReadOffPage = (rec) => isPageRead(rec.dateSource) || (!rec.dateSource && rec.fetchMethod === 'url-ingest');
+/** The page was read by the fixed reader: dateReadAt (every page-date writer stamps it) says when, else the file's own creation bounds it. */
+const readSinceFix = (rec) => READ_SINCE_FIX_SOURCES.has(rec.dateSource) || String(rec.dateReadAt || rec.firstSeenAt || '') >= LOCAL_DAY_READER_SINCE;
 
 /** Pure: the corrected date for one review record, or null when the evidence is not there. */
 function utcShiftCorrection(rec) {
@@ -51,7 +57,7 @@ function utcShiftCorrection(rec) {
   const sc = rec.source === 'ingest-urls' && /^https?:\/\/(?:[^/]+\.)?stageandcinema\.com\//i.test(String(rec.url || ''));
   if (!UTC_STAMPING_SOURCES.has(rec.source) && !sc) return null;
   // BRO-9922: the Globe, the Post and NY1 file some posts under the day before the date they print.
-  if (dayReadOffPage(rec) && String(rec.firstSeenAt || '') >= LOCAL_DAY_READER_SINCE) return null;
+  if (dayReadOffPage(rec) && readSinceFix(rec)) return null;
   // A record a plan already edited (approvedFixes) carries a human decision.
   if (Array.isArray(rec.approvedFixes) && rec.approvedFixes.length) return null;
   // BRO-7565: NPR permalinks carry the broadcast/air date, not the post date; the page's own datePublished (explicit -04:00 offset) is the publish day.

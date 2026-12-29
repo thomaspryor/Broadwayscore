@@ -363,6 +363,7 @@ async function processOne(cand, stats) {
         const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
         data.publishDate = date;
         data.dateSource = dateSource;
+        data.dateReadAt = new Date().toISOString(); // BRO-9922
         delete data.dateBackfillAttempted;
         delete data.dateBackfillAttemptReason;
         const res = safeWriteReview(filePath, data, { force: true });

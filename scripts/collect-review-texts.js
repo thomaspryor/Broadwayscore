@@ -4912,6 +4912,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     if (decision.replace) {
       data.publishDate = apiMeta.publishDate;
       data.dateSource = 'page-guardian-api';
+      data.dateReadAt = new Date().toISOString(); // BRO-9922
       delete data.pageDateCandidate;
       delete data.pageDateCandidateSource;
       console.log(`    → publishDate from Guardian API: ${apiMeta.publishDate}`);
@@ -4930,6 +4931,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       if (decision.replace) {
         data.publishDate = extractedDate;
         data.dateSource = htmlDateSourceFor(method);
+        data.dateReadAt = new Date().toISOString(); // BRO-9922
         delete data.pageDateCandidate;
         delete data.pageDateCandidateSource;
         console.log(`    → Extracted publishDate from HTML: ${extractedDate} (${data.dateSource})`);

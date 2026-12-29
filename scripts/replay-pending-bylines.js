@@ -515,14 +515,16 @@ const RSS_IDENTITY_FETCH_STRIKES = 3;
  * carry no evidence either way (BRO-7078).
  */
 /**
- * BRO-8023: record that the drain fetched this stub and could not promote it (first time only, so a weekly
- * re-try does not churn the file). The floors report counts such a stub as an attempted gap, not a never-worked one.
+ * BRO-8023: record that the drain fetched this stub and could not promote it (pendingFetchAttemptedAt and its
+ * result keep the first attempt). The floors report counts such a stub as an attempted gap, not a never-worked one.
  */
 function stampFetchAttempt(filepath, data, dry, nowIso, why) {
-  if (dry || !data || data.pendingFetchAttemptedAt) return;
-  data.pendingFetchAttemptedAt = nowIso;
-  data.pendingFetchAttemptResult = why;
-  if (data.pendingFetchFailures == null) data.pendingFetchFailures = 0; // BRO-8091: marks a stamp written after the counter existed (a stamp without a counter is a legacy failure #1)
+  if (dry || !data) return;
+  const first = !data.pendingFetchAttemptedAt;
+  if (!first && !data.url) return; // nothing was fetched: do not rewrite the file every sweep
+  data.pendingLastFetchAt = nowIso; // BRO-9893: every attempt, so an all-pending sweep can leave a link just tried alone
+  if (first) { data.pendingFetchAttemptedAt = nowIso; data.pendingFetchAttemptResult = why; }
+  if (first && data.pendingFetchFailures == null) data.pendingFetchFailures = 0; // BRO-8091: marks a stamp written after the counter existed (a stamp without a counter is a legacy failure #1)
   try { require('./lib/review-write-guard').safeWriteReview(filepath, data); } catch (e) { console.log(`  could not stamp fetch attempt: ${e.message}`); }
 }
 
@@ -572,7 +574,7 @@ async function processShow(showId, deps = {}) {
   const pendingDir = path.join(root, '_pending', showId);
   if (!fs.existsSync(pendingDir)) {
     console.log(`[${showId}] no _pending dir`);
-    return { promoted: 0, kept: 0, rejected: 0, unrecoverable: 0, refetched: 0, tagged: 0, inspected: 0, candidates: 0, lastFile: null };
+    return { promoted: 0, kept: 0, rejected: 0, unrecoverable: 0, refetched: 0, tagged: 0, inspected: 0, tried: 0, candidates: 0, lastFile: null };
   }
   const show = deps.show !== undefined ? deps.show : loadShow(showId);
   const openingYear = show?.openingDate ? new Date(show.openingDate).getFullYear() : null;
@@ -583,6 +585,9 @@ async function processShow(showId, deps = {}) {
   // BRO-7930: stubs newly settled (tagged junk, skipped-with-reason) this run, the files looked at, and the
   // last file reached (the rotation cursor). A run that inspects files and settles none is a "zero run".
   let tagged = 0, inspected = 0, lastFile = null;
+  let tried = 0; // BRO-9893: links fetched for the first time, the only fetches whose failure says the drain is broken
+  let skippedRecent = 0; // BRO-9893: text-less, nameless stubs left alone because their link was fetched in the last few days
+  const skipRecent = deps.skipRecent !== undefined ? deps.skipRecent : allPending;
   let candidates = 0; // BRO-8023: stubs only a fetch can judge (left untouched by --triage-only)
   const redundantCopies = {}; // BRO-7945: settled out-of-window copies by kind (sibling | outside-all)
   // Zero-text + no-byline stubs replay could not recover (BRO-2735). Reported
@@ -625,7 +630,8 @@ async function processShow(showId, deps = {}) {
     stampFetchAttempt(filepath, data, dry, now().toISOString(), 'unrecoverable'); // BRO-8023: attempted, owner alerted
   };
   // A triage-only pass never fetches, so it cannot know a show has no unrecoverable stubs: never resolve on it.
-  const finish = (extra = {}) => ({ promoted, kept, rejected, droppedRedundant, urlBackfilled, scoreMerged, refetched, tagged, inspected, lastFile, redundantCopies, candidates, ...reportUnrecoverable(!extra.budgetExceeded && !triageOnlyRun), ...extra });
+  // Same for a pass that skipped a recently fetched stub (BRO-9893).
+  const finish = (extra = {}) => ({ promoted, kept, rejected, droppedRedundant, urlBackfilled, scoreMerged, refetched, tagged, inspected, tried, lastFile, redundantCopies, candidates, ...reportUnrecoverable(!extra.budgetExceeded && !triageOnlyRun && !skippedRecent), ...extra });
   const reportUnrecoverable = (scanComplete = false) => {
     if (unrecoverable.length === 0) {
       // BRO-6338: a full scan with nothing unrecoverable closes the show's alert
@@ -922,6 +928,13 @@ async function processShow(showId, deps = {}) {
     }
 
     if (triageOnlyRun) { candidates++; kept++; verdictCount(tri.verdict === 'duplicate' ? 'duplicate: url already scored for this show (needs fetch to settle)' : 'candidate: needs a fetch'); continue; }
+    if (skipRecent && drainState.fetchedRecently(data, now().getTime())) {
+      verdictCount(`waiting: link fetched in the last ${drainState.REFETCH_AFTER_DAYS} days`);
+      if (isUnrecoverablePendingStub(data, null)) skippedRecent++; // may still be what the show's alert is about
+      kept++;
+      continue;
+    }
+    if (!data.pendingFetchAttemptedAt) tried++;
     verdictCount('fetched'); // BRO-8023: a fetch candidate, left for the fetching drain
 
     let byline = null;
@@ -1054,8 +1067,7 @@ async function processShow(showId, deps = {}) {
         tagged++;
       } else {
         console.log(`  [${file}] no byline detected — keep in pending`);
-        if (!data.pendingRefetchedAt) stampFetchAttempt(filepath, data, dry, now().toISOString(), 'no-byline');
-        else if (!data.pendingFetchAttemptedAt && !dry) { data.pendingFetchAttemptedAt = now().toISOString(); data.pendingFetchAttemptResult = 'no-byline'; } // written just below
+        stampFetchAttempt(filepath, data, dry, now().toISOString(), 'no-byline');
         // A rebuilt body is still progress: persist it so the next run (or a
         // human) starts from the text, not an empty stub.
         if (data.pendingRefetchedAt && !dry) fs.writeFileSync(filepath, JSON.stringify(data, null, 2));
@@ -1140,7 +1152,7 @@ async function processShow(showId, deps = {}) {
       console.log(`  [${file}] would-be target ${newFilename} already exists — keep pending`);
       // BRO-8023: record why it stays open (a score/excerpt/body the primary lacks needs a merge), so the floors
       // report counts it as attempted rather than an untouched gap.
-      if (!data.pendingFetchAttemptedAt) stampFetchAttempt(filepath, data, dry, now().toISOString(), `target-exists:${newFilename}`);
+      stampFetchAttempt(filepath, data, dry, now().toISOString(), `target-exists:${newFilename}`);
       if (data.pendingRefetchedAt && !dry) fs.writeFileSync(filepath, JSON.stringify(data, null, 2)); // keep the rebuilt body
       kept++;
       continue;
@@ -1231,7 +1243,7 @@ async function raiseDrainHealthAlerts(history, deps = {}) {
   const conds = [
     ['pending-drain-zero-promote', h.zeroPromote, {
       title: `_pending drain resolved nothing for ${h.zeroRuns} sweeps in a row`,
-      description: `replay-pending-bylines.js inspected files but promoted, dropped, rejected or tagged none for ${h.zeroRuns} consecutive --all-open/--all-pending runs (_pending holds ${last.pending}). The drain is stuck or starved.`,
+      description: `replay-pending-bylines.js fetched new links but promoted, dropped, rejected or tagged none for ${h.zeroRuns} consecutive --all-open/--all-pending runs (_pending holds ${last.pending}). The drain is stuck or starved.`,
       hint: 'Read the last enrich-reviews "Drain pending" step log; run node scripts/replay-pending-bylines.js --all-open --dry-run.',
     }],
     ['pending-drain-growth', h.growth, {
@@ -1311,7 +1323,7 @@ if (require.main === module) {
     const scopeNote = allOpen && closedWithinDays > 0 ? ` (open/previews + closed within ${closedWithinDays}d)` : '';
     console.log(`Processing ${ids.length} show(s)${scopeNote}${dryRun ? ' [DRY RUN]' : ''}\n`);
 
-    let totalPromoted = 0, totalKept = 0, totalRejected = 0, totalDropped = 0, totalUnrecoverable = 0, totalRefetched = 0, totalTagged = 0, totalInspected = 0, totalCandidates = 0;
+    let totalPromoted = 0, totalKept = 0, totalRejected = 0, totalDropped = 0, totalUnrecoverable = 0, totalRefetched = 0, totalTagged = 0, totalInspected = 0, totalTried = 0, totalCandidates = 0;
     const alertPromises = [];
     const settledTotals = {}; // BRO-7945: out-of-window copies settled this run (sibling | outside-all)
     // BRO-7930: sweeps rotate from a persisted cursor; the poller / --show runs stay newest-first.
@@ -1326,7 +1338,7 @@ if (require.main === module) {
     const tierOf = id => { const o = Date.parse((showById.get(id) || {}).openingDate || ''); return Number.isFinite(o) && Date.now() - o <= RECENT_MS ? 'recent' : 'other'; };
     let plan, tierEnds = {};
     if (sweep) {
-      const recentFirst = state.turn % 2 === 0;
+      const recentFirst = drainState.scopeTurn(state, allPending ? 'all-pending' : 'all-open') % 2 === 0;
       // --all-open and --all-pending walk different subsets: each keeps its own cursors so one cannot reset the other's pass.
       const t = rotateTiered(planPendingWork(ids, { raw: true }), { cursors: { recent: state.cursors[cursorPrefix + 'recent'] || null, other: state.cursors[cursorPrefix + 'other'] || null }, tierOf, recentFirst });
       plan = t.work; tierEnds = t.tierEnds;
@@ -1335,7 +1347,7 @@ if (require.main === module) {
     const reached = { recent: null, other: null };
     let completedPass = true;
     for (const { showId: id, files } of plan) {
-      const { promoted, kept, rejected, droppedRedundant, budgetExceeded, unrecoverable, refetched, tagged, inspected, lastFile, redundantCopies, alertPromise, candidates } = await withSpendShow(id, () => processShow(id, { files }));
+      const { promoted, kept, rejected, droppedRedundant, budgetExceeded, unrecoverable, refetched, tagged, inspected, tried, lastFile, redundantCopies, alertPromise, candidates } = await withSpendShow(id, () => processShow(id, { files }));
       totalCandidates += candidates || 0;
       for (const [k, n] of Object.entries(redundantCopies || {})) settledTotals[k] = (settledTotals[k] || 0) + n;
       totalPromoted += promoted;
@@ -1346,6 +1358,7 @@ if (require.main === module) {
       totalRefetched += refetched || 0;
       totalTagged += tagged || 0;
       totalInspected += inspected || 0;
+      totalTried += tried || 0;
       if (lastFile) reached[tierOf(id)] = pathKey(id, lastFile);
       if (alertPromise) alertPromises.push(alertPromise);
       if (budgetExceeded) { completedPass = false; break; }
@@ -1380,8 +1393,10 @@ if (require.main === module) {
       console.log(`Rotation: ${completedPass ? 'every queued file reached' : 'budget hit'}; next cursors recent=${nextCursors[cursorPrefix + 'recent'] || '(top)'} other=${nextCursors[cursorPrefix + 'other'] || '(top)'}; _pending now holds ${pending} file(s)`);
       if (!dryRun) {
         state.cursors = nextCursors;
+        const scope = allPending ? 'all-pending' : 'all-open';
+        state.turns = { ...state.turns, [scope]: drainState.scopeTurn(state, scope) + 1 };
         state.turn = (state.turn || 0) + 1;
-        state.history.push({ at: new Date().toISOString(), scope: allPending ? 'all-pending' : 'all-open', promoted: totalPromoted, dropped: totalDropped, rejected: totalRejected, tagged: totalTagged, inspected: totalInspected, pending, openByEra: drainState.countOpenByEra(PENDING_ROOT) });
+        state.history.push({ at: new Date().toISOString(), scope: allPending ? 'all-pending' : 'all-open', promoted: totalPromoted, dropped: totalDropped, rejected: totalRejected, tagged: totalTagged, inspected: totalInspected, tried: totalTried, pending, openByEra: drainState.countOpenByEra(PENDING_ROOT) });
         drainState.saveState(REVIEW_TEXTS_ROOT, state);
         await raiseDrainHealthAlerts(state.history);
         // BRO-7930 limbo gate: every unflagged, unscored file older than the grace window gets a route.

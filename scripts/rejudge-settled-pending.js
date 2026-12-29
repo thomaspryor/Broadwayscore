@@ -83,7 +83,7 @@ function main() {
       actions.push({ showId, file, url: stub.url, ...v });
       if (!apply) { changed++; continue; }
       if (v.action === 'unsettle') {
-        for (const k of ['promoteSkippedReason', 'promoteSkippedAt', 'promoteSettled', 'promoteSettledSibling', 'pendingFetchAttemptedAt', 'pendingFetchAttemptResult']) delete stub[k];
+        for (const k of ['promoteSkippedReason', 'promoteSkippedAt', 'promoteSettled', 'promoteSettledSibling', 'pendingFetchAttemptedAt', 'pendingFetchAttemptResult', 'pendingLastFetchAt']) delete stub[k];
         stub.unsettledAt = now; stub.unsettledBy = 'BRO-8090 opaque-url';
         fs.writeFileSync(path.join(dir, file), JSON.stringify(stub, null, 2));
       } else if (v.action === 'rehome') {

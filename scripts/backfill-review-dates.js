@@ -493,6 +493,7 @@ async function main() {
           delete data.pageDateCandidateSource;
           data.publishDate = date;
           data.dateSource = dateSource;
+          data.dateReadAt = new Date().toISOString(); // BRO-9922: an older file's date may have been read today by the timezone-aware reader
           delete data.dateBackfillAttempted;
           delete data.dateBackfillFreeAttempted; // clear failed marker on success
           delete data.dateRecheckAttempted;
