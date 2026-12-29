@@ -12,7 +12,16 @@
 
 import { Component, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { UserReview, ShowLookup } from '@/types/user';
-import { matchVenueToHouse, type CanonEntry, type HouseVisit, type StatsCanon, type StatsReviews } from '@/lib/stats';
+import {
+  matchVenueToHouse,
+  matchVenueToWestEndHouse,
+  theaterName,
+  type CanonEntry,
+  type HouseVisit,
+  type StatsCanon,
+  type StatsReviews,
+  type TheaterMarket,
+} from '@/lib/stats';
 import {
   EMPTY_CANON,
   HOUSE_INDEX,
@@ -24,7 +33,7 @@ import {
 } from '@/lib/stats-ui/bundle';
 import { localToday, scopeSuffix, type ScopeOption } from '@/lib/stats-ui/scope';
 import { reviewerDetail, type Reviewer } from '@/lib/stats-ui/aisle-mates';
-import { formatHours, formatMonth, houseShortName } from '@/lib/stats-ui/format';
+import { formatHours, formatMonth, houseShortName, theaterSplit } from '@/lib/stats-ui/format';
 import ScopePill from './ScopePill';
 import HeroTiles, { type HeroTile } from './HeroTiles';
 import ShowsPerYear from './ShowsPerYear';
@@ -98,6 +107,8 @@ const parseReviews = (raw: unknown): StatsReviews => {
     shows: d.shows && typeof d.shows === 'object' ? d.shows : {},
   };
 };
+
+const venueFor = (s: StatsShow | undefined) => theaterName(s?.venue, s?.category, HOUSE_INDEX);
 
 const byDateDesc = (a: UserReview, b: UserReview) => (b.date_seen ?? '').localeCompare(a.date_seen ?? '');
 
@@ -173,8 +184,14 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     },
     [sortedInScope],
   );
+  /** The theater a show played, looked up in one market's list. */
   const houseOf = useCallback(
-    (showId: string) => matchVenueToHouse(shows[showId]?.venue, HOUSE_INDEX, { category: shows[showId]?.category }),
+    (showId: string, market: TheaterMarket) => {
+      const s = shows[showId];
+      return market === 'westEnd'
+        ? matchVenueToWestEndHouse(s?.venue, s?.category)
+        : matchVenueToHouse(s?.venue, HOUSE_INDEX, { category: s?.category });
+    },
     [shows],
   );
   const selectYear = useCallback(
@@ -234,7 +251,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     } else if (which === 'theaters') {
       open({
         title: 'Theaters',
-        caption: `${diary.distinctTheaters} venues${suffix} · ${diary.distinctBroadwayHouses} Broadway houses`,
+        caption: `${diary.distinctTheaters} venues${suffix} · ${theaterSplit(diary)}`,
         reviews: sortedInScope,
         groupByVenue: true,
       });
@@ -264,8 +281,8 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     }
   };
 
-  const openHouse = (house: HouseVisit) => {
-    const rows = sortedAll.filter((r) => houseOf(r.show_id) === house.name);
+  const openHouse = (house: HouseVisit, market: TheaterMarket) => {
+    const rows = sortedAll.filter((r) => houseOf(r.show_id, market) === house.name);
     open({
       title: house.name,
       caption: house.visited ? `${house.count} ${house.count === 1 ? 'visit' : 'visits'}${lifetimeSuffix}` : 'You have not been here yet',
@@ -273,7 +290,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
       shows: house.visited
         ? undefined
         : Object.values(shows).filter(
-            (s) => (s.status === 'open' || s.status === 'previews') && matchVenueToHouse(s.venue, HOUSE_INDEX, { category: s.category }) === house.name,
+            (s) => (s.status === 'open' || s.status === 'previews') && houseOf(s.id, market) === house.name,
           ),
       facts: [
         { label: 'Capacity', value: house.capacity ? house.capacity.toLocaleString('en-US') : '–' },
@@ -284,27 +301,30 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     });
   };
 
-  const openHouseRecord = (kind: HouseRecord) => {
-    const rec = theaters.records[kind === 'home' ? 'homeTheater' : kind];
-    if (rec) openHouse(rec);
+  const openHouseRecord = (kind: HouseRecord, market: TheaterMarket) => {
+    const rec = theaters[market].records[kind === 'home' ? 'homeTheater' : kind];
+    if (rec) openHouse(rec, market);
   };
 
-  const openRing = () => {
-    const visited = theaters.houses.filter((h) => h.visited).map((h) => houseShortName(h.name));
+  const openRing = (market: TheaterMarket) => {
+    const side = theaters[market];
+    const visited = side.houses.filter((h) => h.visited).map((h) => houseShortName(h.name));
     open({
-      title: `${theaters.visited} of ${theaters.operating} Broadway houses`,
+      title: `${side.visited} of ${side.operating} ${market === 'westEnd' ? 'West End' : 'Broadway'} theaters`,
       caption: visited.join(' · '),
-      reviews: sortedAll.filter((r) => !!houseOf(r.show_id)),
+      reviews: sortedAll.filter((r) => !!houseOf(r.show_id, market)),
       groupByVenue: true,
     });
   };
 
   const openExtraCredit = () => {
-    const venues = new Set(theaters.extraCredit.map((e) => e.venue));
+    const venues = new Set(theaters.elsewhere.map((e) => e.venue));
     open({
-      title: 'Beyond Broadway',
-      caption: `${venues.size} Off-Broadway and other venues${lifetimeSuffix}`,
-      reviews: sortedAll.filter((r) => venues.has(shows[r.show_id]?.venue ?? '')),
+      title: 'Other venues',
+      caption: `${venues.size} beyond Broadway and the West End${lifetimeSuffix}`,
+      reviews: sortedAll.filter(
+        (r) => venues.has(shows[r.show_id]?.venue ?? '') && !houseOf(r.show_id, 'broadway') && !houseOf(r.show_id, 'westEnd'),
+      ),
       groupByVenue: true,
     });
   };
@@ -459,7 +479,12 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
           year, month or season views.
         </p>
       )}
-      <StatsDrilldown payload={drill} shows={shows} onClose={() => setDrill(null)} />
+      <StatsDrilldown
+        payload={drill}
+        shows={shows}
+        venueFor={venueFor}
+        onClose={() => setDrill(null)}
+      />
     </div>
   );
 }

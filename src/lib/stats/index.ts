@@ -12,6 +12,7 @@
 export * from './types';
 export * from './parse';
 export * from './venue-match';
+export * from './west-end-match';
 export * from './season-windows';
 export * from './diary-stats';
 export * from './align-critics';

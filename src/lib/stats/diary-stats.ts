@@ -17,7 +17,8 @@ import {
   resolveRuntimeMinutes,
   yearOf,
 } from './parse';
-import { buildHouseIndex, matchVenueToHouse, normalizeForMatch } from './venue-match';
+import { buildHouseIndex, matchVenueToHouse } from './venue-match';
+import { matchVenueToWestEndHouse, theaterKey } from './west-end-match';
 import type { HouseIndex } from './venue-match';
 
 export interface YearBucket {
@@ -55,10 +56,12 @@ export interface DiaryStats {
   /** runtimeFallbackCount / total, 0 when the diary is empty. */
   runtimeFallbackShare: number;
 
-  /** Distinct normalized venues, Broadway house or not. */
+  /** Distinct theaters anywhere (see theaterKey: renames and stages count once). */
   distinctTheaters: number;
   /** Distinct venues that resolved to an operating Broadway house. */
   distinctBroadwayHouses: number;
+  /** Distinct West End theaters (west-end-houses.json). */
+  distinctWestEndHouses: number;
 
   /** Ascending, gaps between the first and last year filled with 0. */
   byYear: YearBucket[];
@@ -122,6 +125,7 @@ export function computeDiaryStats(
   const yearCounts = new Map<number, number>();
   const venueKeys = new Set<string>();
   const houses = new Set<string>();
+  const westEndHouses = new Set<string>();
 
   let rated = 0;
   let minutes = 0;
@@ -139,13 +143,15 @@ export function computeDiaryStats(
     minutes += rt.minutes;
     if (rt.fallback) fallbacks++;
 
-    const vKey = normalizeForMatch(meta?.venue);
+    const vKey = theaterKey(meta?.venue, meta?.category, index);
     if (vKey) {
       venueKeys.add(vKey);
       if (index) {
         const house = matchVenueToHouse(meta?.venue, index, { category: meta?.category });
         if (house) houses.add(house);
       }
+      const londonHouse = matchVenueToWestEndHouse(meta?.venue, meta?.category);
+      if (londonHouse) westEndHouses.add(londonHouse);
     }
 
     const mk = monthKey(row.date_seen);
@@ -238,6 +244,7 @@ export function computeDiaryStats(
     runtimeFallbackShare: total > 0 ? fallbacks / total : 0,
     distinctTheaters: venueKeys.size,
     distinctBroadwayHouses: houses.size,
+    distinctWestEndHouses: westEndHouses.size,
     byYear,
     byMonth,
     busiestMonth,

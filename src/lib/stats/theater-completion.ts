@@ -14,6 +14,7 @@
 import type { DiaryRow, ShowMetaIndex } from './types';
 import { buildHouseIndex, matchVenueToHouse, normalizeForMatch } from './venue-match';
 import type { HouseIndex, VenueAliasTable } from './venue-match';
+import { WEST_END_HOUSES, matchVenueToWestEndHouse } from './west-end-match';
 
 /** Only the fields this reducer reads out of data/theater-metadata.json. */
 export interface HouseMeta {
@@ -64,6 +65,8 @@ export interface TheaterCompletion {
 export interface TheaterCompletionOptions {
   houseIndex?: HouseIndex;
   extraAliases?: VenueAliasTable;
+  /** Replaces the Broadway matcher (the West End half uses this). */
+  match?: (venue: string, category: string | null | undefined) => string | null;
 }
 
 function isHouseKey(key: string): boolean {
@@ -94,7 +97,9 @@ export function theaterCompletion(
     const venue = meta?.venue;
     if (!venue || !normalizeForMatch(venue)) continue;
 
-    const house = matchVenueToHouse(venue, index, { category: meta?.category });
+    const house = opts.match
+      ? opts.match(venue, meta?.category)
+      : matchVenueToHouse(venue, index, { category: meta?.category });
     if (!house) {
       extra.set(venue, (extra.get(venue) ?? 0) + 1);
       continue;
@@ -156,4 +161,37 @@ export function theaterCompletion(
     },
     totalAudience,
   };
+}
+
+export interface TheaterMarkets {
+  broadway: TheaterCompletion;
+  westEnd: TheaterCompletion;
+  /** Venues in neither list (Off-Broadway, Off-West End, regional), most-visited first. */
+  elsewhere: ExtraCreditVenue[];
+}
+
+/** Both halves of the theater tracker, plus the venues that belong to neither. */
+export function theaterMarkets(
+  rows: DiaryRow[],
+  showMeta: ShowMetaIndex,
+  broadwayMetadata: TheaterMetadata,
+  opts: TheaterCompletionOptions = {}
+): TheaterMarkets {
+  const isWestEnd = (row: DiaryRow) => {
+    const meta = showMeta[row.show_id];
+    return !!matchVenueToWestEndHouse(meta?.venue, meta?.category);
+  };
+  const broadway = theaterCompletion(rows.filter((r) => !isWestEnd(r)), showMeta, broadwayMetadata, opts);
+  const westEnd = theaterCompletion(rows.filter(isWestEnd), showMeta, WEST_END_HOUSES as TheaterMetadata, {
+    match: matchVenueToWestEndHouse,
+  });
+  return { broadway, westEnd, elsewhere: broadway.extraCredit };
+}
+
+export type TheaterMarket = 'broadway' | 'westEnd';
+
+/** The side the tracker opens on: more visits wins, Broadway on a tie. */
+export function busierTheaterMarket(t: TheaterMarkets): TheaterMarket {
+  const visits = (c: TheaterCompletion) => c.houses.reduce((n, h) => n + h.count, 0);
+  return visits(t.westEnd) > visits(t.broadway) ? 'westEnd' : 'broadway';
 }

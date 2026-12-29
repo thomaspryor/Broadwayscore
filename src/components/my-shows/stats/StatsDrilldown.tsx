@@ -47,10 +47,13 @@ function hrefFor(show: StatsShow | undefined): string | null {
 export default function StatsDrilldown({
   payload,
   shows,
+  venueFor,
   onClose,
 }: {
   payload: DrilldownPayload | null;
   shows: Record<string, StatsShow>;
+  /** Theater a show is grouped under (current name, one per building). */
+  venueFor: (show: StatsShow | undefined) => string;
   onClose: () => void;
 }) {
   const rows = useMemo<Row[]>(() => {
@@ -58,7 +61,7 @@ export default function StatsDrilldown({
     const out: Row[] = [];
     const reviews = payload.reviews ?? [];
     if (payload.groupByVenue && reviews.length) {
-      for (const g of groupByVenue(reviews, (id) => shows[id]?.venue)) {
+      for (const g of groupByVenue(reviews, (id) => venueFor(shows[id]))) {
         out.push({ kind: 'divider', key: `d:${g.venue}`, label: `${houseShortName(g.venue)} · ${g.reviews.length}` });
         g.reviews.forEach((r) => out.push({ kind: 'review', key: `r:${r.id}`, review: r }));
       }
@@ -69,7 +72,7 @@ export default function StatsDrilldown({
     if (list.length && reviews.length && payload.showsLabel) out.push({ kind: 'divider', key: 'd:shows', label: payload.showsLabel });
     list.forEach((s) => out.push({ kind: 'show', key: `s:${s.id}`, show: s }));
     return out;
-  }, [payload, shows]);
+  }, [payload, shows, venueFor]);
 
   return (
     <Modal isOpen={!!payload} onClose={onClose} maxWidth="lg" bottomSheet ariaLabel={payload?.title}>

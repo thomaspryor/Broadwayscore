@@ -21,7 +21,7 @@ import {
   computeDiaryStats,
   ratingsHistogram,
   seasonWindows,
-  theaterCompletion,
+  theaterMarkets,
   type AlignCriticsResult,
   type DiaryRow,
   type HouseIndex,
@@ -207,7 +207,7 @@ export function computeStatsBundle({ reviews, shows, canon, statsReviews, scope,
   const diary = computeDiaryStats(rows, showMeta, { houseIndex: HOUSE_INDEX, today });
   // Lifetime modules: theaters, canon, gold, audience, Aisle Mates. Under a
   // dated scope their captions say "all time" (iOS build-61 lesson).
-  const theaters = theaterCompletion(allRows, showMeta, THEATER_HOUSES, { houseIndex: HOUSE_INDEX });
+  const theaters = theaterMarkets(allRows, showMeta, THEATER_HOUSES, { houseIndex: HOUSE_INDEX });
   const windows = seasonWindows(canon, { today });
   const canonStats = canonProgress(allRows, canon, { windows });
   const histogram = ratingsHistogram(rows);
