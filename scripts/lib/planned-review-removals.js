@@ -28,6 +28,9 @@ const HIDING_FIELDS = Object.freeze(new Set([
   'isSyndicatedDuplicate', 'duplicateOf', 'duplicateTextOf', 'rejectionReason', 'fabricatedEntry',
 ]));
 
+// The flags a vote of the scoring models sets.
+const VOTED_FLAGS = Object.freeze(new Set(['wrongProduction', 'wrongShow', 'isNonReview', 'rejectionReason']));
+
 const showOf = (file) => { const s = String(file || ''); const i = s.indexOf('/'); return i > 0 ? s.slice(0, i) : null; };
 const isMove = (a) => a.operation === 'move' || a.operation === 'rename';
 
@@ -116,29 +119,28 @@ function plannedRemovals(plans, baselineAt) {
 }
 
 /**
- * PURE. Does this hidden review file say someone decided it does not belong on the page? Two or more scoring models
- * voted it off since the baseline, or the flag's reason opens with the card that decided it ("BRO-5420: review of a
- * London production"). Only the reason counts: a guard's note can open with its own card ("BRO-9342: belongs to ...").
- * An automatic rule (date guard, cross-market guard, one model's opinion) is not a decision: a
- * broken rule that empties a page is what the alarm is for. A flag with no reason is not one either.
+ * PURE. Is this flag on a review file somebody's decision? Two or more scoring models voted it off since the baseline,
+ * or its reason opens with the card that decided it ("BRO-5420: review of a London production"; the settlers' own
+ * "BRO-9286 model vote: ..." counts on purpose, several models agreed). Only the reason counts: a guard's note can open
+ * with its own card ("BRO-9342: belongs to ..."). An automatic rule (date guard, cross-market guard, one model's
+ * opinion) is not a decision: a broken rule that empties a page is what the alarm is for. Nor is a flag with no reason.
  */
-function isDecidedRemoval(rec, since) {
-  if (!rec || !isHidden(rec)) return false;
-  if (rec.rejectionReason && rec.rejectedBy === 'ensemble-scoreability-check' && Number(rec.rejectionAgreeCount) >= 2
-    && Date.parse(rec.rejectedAt || '') >= since) return true;
-  return [...HIDING_FIELDS].some((f) => rec[f] && rec[f] !== 'false' && !rec[`${f}ManualClear`]
-    && /^BRO-\d+\b/.test(String(rec[`${f}Reason`] || '')));
+function isDecidedFlag(rec, flag, since) {
+  if (!rec[flag] || rec[flag] === 'false') return false;
+  if (/^BRO-\d+\b/.test(String(rec[`${flag}Reason`] || ''))) return true;
+  return VOTED_FLAGS.has(flag) && !!rec.rejectionReason && rec.rejectedBy === 'ensemble-scoreability-check'
+    && Number(rec.rejectionAgreeCount) >= 2 && Date.parse(rec.rejectedAt || '') >= since;
 }
 
 /**
- * Looks one review up in its show's folder, reading each folder once and only when asked. The rebuild's own rule says
- * whether a flagged copy is off the site: a manual clear can keep one on with its flag set. A copy flagged only as a
- * duplicate counts as on the site, because the rebuild brings one back when the review it repeats is off.
+ * Looks one review up in its show's folder, reading each folder once and only when asked. The rebuild's own rule
+ * (explainExclusion) names what keeps a file off the site, and that must be the decided flag itself: a flag since
+ * cleared or overridden excuses nothing, whatever else hides the file now.
  * @param {Array<{id?:string}>} shows a folder whose show is not listed excuses nothing
- * @returns {(show:string, key:string) => boolean} true when every copy filed there is off the site, one by a decision
+ * @returns {(show:string, key:string) => boolean} true when every copy filed there was taken off by a decision
  */
 function decidedOnFiles(reviewTextsDir, baselineAt, shows) {
-  const { isIncludableForRebuild } = require('./review-guards'); // large: loaded only by callers that read files
+  const { explainExclusion } = require('./review-guards'); // large: loaded only by callers that read files
   const records = new Map(shows.map((s) => [s && s.id, s]));
   const since = new Date(baselineAt || NaN).getTime() - REBUILD_LAG_MS;
   const byShow = new Map();
@@ -148,21 +150,20 @@ function decidedOnFiles(reviewTextsDir, baselineAt, shows) {
     let names = [];
     try { names = fs.readdirSync(path.join(reviewTextsDir, show)).filter((n) => n.endsWith('.json')); } catch { /* no folder: nothing excused */ }
     for (const n of names) {
+      const file = path.join(reviewTextsDir, show, n);
       let rec;
-      try { rec = JSON.parse(fs.readFileSync(path.join(reviewTextsDir, show, n), 'utf8')); } catch { continue; }
+      try { rec = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
       const address = reviewAddress(rec, show);
       if (!address) continue;
       const k = reviewKey(address);
-      const seen = keys.get(k) || { off: true, decided: false };
-      const off = [...HIDING_FIELDS].some((f) => !f.startsWith('duplicate') && rec[f] && rec[f] !== 'false') && !isIncludableForRebuild(rec, records.get(show), path.join(reviewTextsDir, show, n));
-      keys.set(k, { off: seen.off && off, decided: seen.decided || (off && isDecidedRemoval(rec, since)) });
+      const rule = keys.get(k) === false ? null : explainExclusion(rec, records.get(show), file);
+      keys.set(k, !!rule && isDecidedFlag(rec, rule === 'nonReview' ? 'isNonReview' : rule, since));
     }
     return keys;
   };
   return (show, key) => {
     if (!byShow.has(show)) byShow.set(show, read(show));
-    const r = byShow.get(show).get(key);
-    return !!r && r.off && r.decided;
+    return byShow.get(show).get(key) === true;
   };
 }
 
@@ -179,4 +180,4 @@ function loadPlannedRemovals(baselineAt, dir = DEFAULT_DIR, files = null) {
   return files ? { ...planned, onFile: decidedOnFiles(files.reviewTextsDir, baselineAt, files.shows) } : planned;
 }
 
-module.exports = { plannedRemovals, loadPlannedRemovals, decidedOnFiles, isDecidedRemoval, DEFAULT_DIR, reviewUrlBefore, changesVisibility, REBUILD_LAG_MS };
+module.exports = { plannedRemovals, loadPlannedRemovals, decidedOnFiles, isDecidedFlag, DEFAULT_DIR, reviewUrlBefore, changesVisibility, REBUILD_LAG_MS };

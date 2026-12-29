@@ -171,6 +171,8 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
       ['names-a-card', 5, () => wrong('BRO-8555: review of the November 2024 Irish Rep run'), false],
       ['voted-off', 4, () => vote(), false],
       ['no-byline', 4, () => vote(), false],
+      ['not-a-review', 4, () => ({ isNonReview: true, isNonReviewReason: 'BRO-10082 model vote: not a review of this show' }), false],
+      ['cleared-then-hidden-by-a-guard', 5, () => ({ ...wrong('BRO-1: other run'), wrongProductionManualClear: true, wrongShow: true, wrongShowReason: 'Write guard: x' }), true],
       ['guard', 5, () => ({ wrongProduction: true, wrongProductionNote: 'Date guard: review 2016-03-13 is 14266d after 1977-02-13' }), true],
       ['guard-naming-a-card', 5, () => ({ wrongShow: true, wrongShowReason: 'Write guard (BRO-4383): fullText never names it' }), true],
       ['guard-note-opening-with-a-card', 5, () => ({ wrongShow: true, wrongShowNote: 'BRO-9342: belongs to other-show-2026' }), true],
@@ -206,7 +208,7 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
     const key = require('./review-key.js').reviewKey(url('voted-off0'));
     const decided = () => loadPlannedRemovals(AT, path.join(root, 'none'), files).onFile('voted-off', key);
     assert.equal(decided(), true);
-    for (const copy of [{}, { duplicateOf: '0.json' }]) {
+    for (const copy of [{}, { duplicateOf: '0.json' }, { wrongProduction: true }]) {
       fs.writeFileSync(path.join(root, 'voted-off', 'copy.json'), JSON.stringify({ url: url('voted-off0'), ...copy }));
       assert.equal(decided(), false);
     }
