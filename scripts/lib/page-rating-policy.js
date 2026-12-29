@@ -100,7 +100,8 @@ function shownScale(scale, evidence, view, rating = null) {
   if (new RegExp(forms.join('|'), 'i').test(near)) return scale;
   if (scale === 100 && /%/.test(near)) return scale;
   const runs = [...near.matchAll(/\((\d+)(\.5)? filled, (\d+) empty\)/g)];
-  if (runs.some((m) => Number(m[1]) + (m[2] ? 1 : 0) + Number(m[3]) === scale)) return scale;
+  // "☆☆☆☆" with nothing filled is a site using that glyph for its stars, not a drawn scale (Theatre South East).
+  if (runs.some((m) => Number(m[1]) > 0 && Number(m[1]) + (m[2] ? 1 : 0) + Number(m[3]) === scale)) return scale;
   // Icons: filled and unfilled tokens side by side. Drawn marks are counted, so four of them never read as out of 5.
   if (scale === 5 && /⟦[^⟧]*(?:empty|grey|gray|outline|star-o\b|\bopen\b|no-?star|\boff\b(?!-))[^⟧]*⟧/i.test(near)) {
     const marks = [...near.matchAll(/⟦[^⟧]*star[^⟧]*⟧(?:\s*\(×(\d+)\))?/gi)].reduce((n, m) => n + Number(m[1] || 1), 0);
@@ -127,6 +128,8 @@ function outletScale(stat, registryScale) {
   const five = stat.scales[5] || 0;
   const above4 = stat.top > 4 && stat.top <= 5;
   // One page's word is not enough for five: the Daily Herald never goes above four, and one stray "3/5" made it a five.
+  // Eight ratings and never above four: likely a four-star paper whose few stored "/5"s are wrong (Third Coast Review).
+  if (stat.printed >= 8 && !above4) return four > 0 && four >= 4 * five ? 4 : null;
   if (five >= 4 * four && (five > 1 || above4)) return 5;
   if (four >= 4 * five && four > 0 && !above4) return 4;
   return null;

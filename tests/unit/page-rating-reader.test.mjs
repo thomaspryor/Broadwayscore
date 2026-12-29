@@ -84,6 +84,18 @@ test('the scale counts only when the page shows it', () => {
   assert.equal(P.shownScale(4, 'reviewRating 3.5', 'reviewRating 3.5 (best 4) of "Misery"'), 4);
 });
 
+test('an outlet that never prints above four is not taken for a five-star one (Third Coast Review)', () => {
+  const stat = { read: 20, printed: 20, lastRead: 0, scales: { 5: 11 }, top: 4, iconValues: new Set() };
+  assert.equal(P.outletScale(stat, null), null);
+  assert.equal(P.outletScale({ ...stat, top: 5 }, null), 5);
+  assert.equal(P.outletScale({ ...stat, scales: { 4: 9 } }, null), 4);
+  assert.equal(P.outletScale(stat, 5), 5, 'the registry decides');
+});
+
+test('a row of only hollow stars does not show its scale (Theatre South East)', () => {
+  assert.equal(P.shownScale(null, '☆☆☆☆', countRuns('Review ☆☆☆☆ end'), 4), null);
+});
+
 test('a photo counter or a date is not what a rating is out of (Daily Herald, The Royale)', () => {
   const view = 'Show Caption 1 of 10 Hugo Hentoff “The Royale” ― 3.5 stars Winning costs. 1 of 5';
   assert.equal(P.shownScale(10, '“The Royale” ― 3.5 stars', view, 3.5), null);
