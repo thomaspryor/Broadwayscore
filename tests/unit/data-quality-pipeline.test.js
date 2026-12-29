@@ -22,15 +22,26 @@ let passed = 0;
 let failed = 0;
 let skipped = 0;
 
-// Land's Checks job does not check out review-texts (BRO-5161), so the two
-// corpus checks below skip there and stay enforced in test.yml's E2E job,
-// which has the corpus. Same presence rule as audit-review-contamination.test.mjs.
+// Land intentionally omits review-texts (BRO-5161). A missing archive must
+// not turn every other failure in this file into a known failure (BRO-10290).
+// Distinguish absence from a broken link or an unreadable checkout.
 const REVIEW_TEXTS_DIR = path.join(DATA_DIR, 'review-texts');
-const corpusPresent = fs.existsSync(REVIEW_TEXTS_DIR) && fs.readdirSync(REVIEW_TEXTS_DIR).length > 10;
+let archiveSize;
+let archiveError;
+try {
+  if (fs.lstatSync(REVIEW_TEXTS_DIR, { throwIfNoEntry: false })) {
+    archiveSize = fs.readdirSync(REVIEW_TEXTS_DIR).length;
+  }
+} catch (err) {
+  archiveError = err;
+}
 
-function corpusTest(name, fn) {
-  if (corpusPresent) return test(name, fn);
-  console.log(`  - ${name} # SKIP review-texts corpus not checked out`);
+function corpusTest(name, fn, minEntries = 11) {
+  // Keep a bad checkout visible without aborting the other tests or the summary.
+  if (archiveError) return test(name, () => { throw archiveError; });
+  if (archiveSize !== undefined && archiveSize >= minEntries) return test(name, fn);
+  const reason = archiveSize === undefined ? 'not checked out' : 'too small for full validation';
+  console.log(`  - ${name} # SKIP review-texts corpus ${reason}`);
   skipped++;
 }
 
@@ -322,17 +333,17 @@ test('getNotificationStatus returns correct structure', () => {
   assert.ok(typeof status.newshows === 'boolean', 'Should have newshows boolean');
 });
 
-test('sendAlert gracefully handles missing webhook', async () => {
+const alertCheck = asyncTest('log-only alerts do not send email', async () => {
   const { sendAlert } = require(path.join(SCRIPTS_DIR, 'lib', 'discord-notify.js'));
 
-  // Without DISCORD_WEBHOOK_ALERTS set, should return false but not throw
   const result = await sendAlert({
     title: 'Test Alert',
     description: 'Test description',
-    severity: 'info'
+    severity: 'info',
+    email: false,
   });
 
-  assert.strictEqual(result, false, 'Should return false when webhook not configured');
+  assert.strictEqual(result, false, 'A log-only alert should report no delivery');
 });
 
 // ============================================================================
@@ -373,11 +384,45 @@ test('update-show-status.yml exists', () => {
 
 console.log('\n=== Data Quality Targets ===\n');
 
-test('zero resolvable unknown outlets', () => {
+// Exercise the real monitor even in a checkout without private reviews.
+test('outlet audit reports a new publication but ignores aliases and duplicates', () => {
+  const { buildValidOutlets, countResolvableUnknowns } = require('../../scripts/audit-unknown-outlets');
+  const valid = buildValidOutlets({
+    outlets: { gazette: { aliases: ['city-gazette'] } },
+    _aliasIndex: { 'old-gazette': 'gazette' },
+  });
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'outlet-check-'));
+  try {
+    const showId = 'sample-2026';
+    fs.mkdirSync(path.join(dir, showId));
+    const rows = [
+      { outletId: 'gazette' },
+      { outletId: 'city-gazette' },
+      { outletId: 'old-gazette' },
+      { outletId: 'skippedjournal', duplicateOf: 'original' },
+      { outletId: 'junkjournal', rejectionReason: 'not_a_review' },
+      { outletId: 'vendorjournal', url: 'https://grabyourgroupandgo.com/event/example/' },
+      { outletId: 'the-unthinkable-happens' },
+      { outletId: 'someindieblog', url: 'https://someindieblog.example/review' },
+    ];
+    for (const [i, row] of rows.entries()) {
+      fs.writeFileSync(path.join(dir, showId, i + '.json'), JSON.stringify({ showId, ...row }));
+    }
+    fs.writeFileSync(path.join(dir, showId, 'malformed.json'), '{');
+    const result = countResolvableUnknowns(dir, valid);
+    assert.strictEqual(result.totalFiles, rows.length + 1);
+    assert.strictEqual(result.resolvableUnknowns, 1);
+    assert.deepStrictEqual(result.examples.map(e => e.outletId), ['someindieblog']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
+
+corpusTest('zero resolvable unknown outlets', () => {
   // The integrity report counts ALL unknown outlets including inherently unresolvable ones
   // (outletId "unknown" from web search sourcing, junk/sentence IDs).
   // This test checks directly for resolvable unknowns, skipping those categories.
-  const reviewTextsDir = path.join(DATA_DIR, 'review-texts');
+  const reviewTextsDir = REVIEW_TEXTS_DIR;
   const registryPath = path.join(DATA_DIR, 'outlet-registry.json');
 
   const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
@@ -440,7 +485,7 @@ test('zero resolvable unknown outlets', () => {
   if (resolvableUnknowns > 5) {
     console.warn(`    ⚠️  advisory: ${resolvableUnknowns} resolvable unknown outlets (drift tracked by check-corpus-drift, not blocking)`);
   }
-});
+}, 0); // Scan even a small checkout. Only a missing archive skips.
 
 test('zero duplicates', () => {
   const reportPath = path.join(DATA_DIR, 'integrity-report.json');
@@ -479,12 +524,17 @@ test('review count above 1700', () => {
 // Summary
 // ============================================================================
 
-console.log('\n' + '='.repeat(50));
-console.log(`\nE2E Pipeline Results: ${passed} passed, ${failed} failed, ${skipped} skipped\n`);
+// The asynchronous assertion must finish before we report the totals.
+alertCheck.then(() => {
+  console.log('\n' + '='.repeat(50));
+  console.log(`\nE2E Pipeline Results: ${passed} passed, ${failed} failed, ${skipped} skipped\n`);
 
-if (failed > 0) {
-  console.log('Some components of the data quality pipeline have issues.');
-  process.exit(1);
-} else {
-  console.log('All data quality pipeline components are working correctly!');
-}
+  if (failed > 0) {
+    console.log('Some components of the data quality pipeline have issues.');
+    process.exitCode = 1;
+  } else if (skipped) {
+    console.log('All checks that ran passed. See skipped checks above.');
+  } else {
+    console.log('All data quality pipeline components are working correctly!');
+  }
+});
