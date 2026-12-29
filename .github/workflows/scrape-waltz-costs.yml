@@ -46,6 +46,9 @@ jobs:
           configure-git: 'true'
 
       - name: Run Waltz cost scraper
+        # hygiene-run-budget-ok: one author's posts, not a per-show loop. The
+        # archive gives up after 3 tries of 60s on a page, then the reader runs
+        # once with a 270s cap, so an outage ends inside the 15 minutes.
         env:
           # scripts/lib/analyst-posts.js, used only when the archive is down.
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}

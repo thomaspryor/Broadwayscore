@@ -30,6 +30,7 @@ const INVENTORY = {
   'sweep-we-aggregators.js': { bound: 'mode' },
   'scrape-off-broadway-alliance.js': { bound: 'per-query' },
   'scrape-cast-changes.js': { bound: 'window' },
+  'scrape-boring-waltz-costs.js': { bound: 'per-query' },
 };
 
 const read = (f) => fs.readFileSync(path.join(SCRIPTS, f), 'utf8');

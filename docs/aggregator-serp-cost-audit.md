@@ -32,6 +32,7 @@ closed non-regional show is batch-searched at all).
 | `sweep-we-aggregators.js` | `serpQuery` per West End show | explicit `--mode=open\|closed\|all-we`; `all-we` is blocked in CI |
 | `scrape-off-broadway-alliance.js` | a fixed few queries per run | per-run, not per show |
 | `scrape-cast-changes.js` | per show | bounded to the active cast-change window |
+| `scrape-boring-waltz-costs.js` | 1 `serpQuery` per run, only when the Reddit archive has no post from this week | per-run, not per show; stops once the week's post is held (BRO-10135) |
 
 Every `serpQuery` also passes through the shared 24h cache (`scripts/lib/serp-cache.js`), so repeat queries
 inside a day cost nothing, and `scripts/lib/serp-negative-cache.js` adds a 45-minute empty-result cache for
