@@ -16,6 +16,8 @@ const require = createRequire(import.meta.url);
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data');
 const CORPUS = path.join(DATA, 'review-texts');
 const PLANS = path.join(DATA, 'pending-fixes');
+// Other tests can leave a near-empty review-texts folder on a runner that has no checkout; the real one has 6,000+ shows.
+const fullCorpus = fs.existsSync(CORPUS) && fs.readdirSync(CORPUS).length > 1000;
 const { splitVerdictSections, pickShowVerdict, multiVerdictStarStatus, headingRowStars } = require('../../scripts/lib/multi-verdict-sections.js');
 const { extractScore } = require('../../scripts/lib/score-extractors.js');
 const { buildPlan, scan } = require('../../scripts/audit-multi-verdict-stars.js');
@@ -205,7 +207,7 @@ describe('heading rows: each review headed "Title Venue ★★★"', () => {
     assert.equal(r.kind, 'mismatch');
     assert.equal(r.want, '5/5 stars');
   });
-  test('corpus: no stored star contradicts the row headed with the show\'s own title', { skip: !fs.existsSync(CORPUS) && 'no review-texts checkout' }, () => {
+  test('corpus: no stored star contradicts the row headed with the show\'s own title', { skip: !fullCorpus && 'no full review-texts checkout' }, () => {
     const all = scan();
     assert.ok(all.filter((r) => r.heading).length > 40, `only ${all.length} multi-review files scanned`);
     // A correction already committed as a fix plan is on its way; anything else is a new wrong star.
