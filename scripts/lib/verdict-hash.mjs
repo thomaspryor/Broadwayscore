@@ -60,6 +60,9 @@ const HASH_EXCLUDED_TOP_LEVEL_FIELDS = [
   'uiFiles',
   'uiFileHashes',
   'scopeFirstAt',
+  // BRO-10228: what ChatGPT and Gemini said about the finished pictures. Same pixels, different words from a model.
+  'finishedReview',
+  'structuralPass',
 ];
 
 // Per-screenshot-digest fields stripped before hashing. `path` is the route
@@ -88,6 +91,9 @@ function pickStableShape(verdict) {
     if (excluded.includes(k)) continue;
     out[k] = v;
   }
+  // BRO-10228: with an outside look on the verdict, overallPass also depends on it. The hash names the design, so it keeps
+  // the structural result: a late or missing review can hold a change but never makes an approved one look new.
+  if (verdict.finishedReview && typeof verdict.structuralPass === 'boolean') out.overallPass = verdict.structuralPass;
   // Project digest arrays to the stable subset so per-run file-path strings
   // can't sneak into the hash (Claude P0-1).
   if (Array.isArray(out.screenshotsDigest)) {

@@ -10,7 +10,9 @@
  *      --new or --out is that image, made after it last changed, or a waiver naming it (for an Artifact: any phone
  *      comparison after its last publish); and
  *   2. an independent review after the last of those records that did not error: the /second-opinion, /ship-check or
- *      /code-review skill, or an Agent with subagent_type review-panelist.
+ *      /code-review skill, or an Agent with subagent_type review-panelist; and
+ *   3. a look by ChatGPT or Gemini at the pictures themselves (BRO-10228), which visual-compare.mjs records on the same
+ *      row, with one line in the message saying what they said. Claude reviewers missed real problems on 3 of 4 screens.
  * Threads only (CLAUDE_CODE_ENTRYPOINT=remote_projects). Fails open on any error. Kill switch:
  * THREAD_VISUAL_SHOW_GATE_DISABLED=1. Run by .claude/hooks/worktree-enforce.sh (a thread guard already).
  */
@@ -86,16 +88,16 @@ export function verdict({ toolInput, records, ledger, mtime = (f) => { try { ret
   // Evidence must be about THIS work: a comparison whose new work or side-by-side output is the attached image, or a
   // waiver naming it, made after the image last changed. An Artifact has no file, so a phone comparison made after its
   // last publish counts for it.
-  const covering = []; const uncovered = [];
+  const covering = []; const uncovered = []; const looks = [];
   for (const f of files) {
     const since = mtime(f);
     const hit = ledger.filter((r) => ms(r.at) + MOUNT_SKEW_MS >= since && ((isPhone(r) && (r.new === f || r.out === f)) || (r.kind === 'waiver' && (r.for || []).includes(f))));
-    if (hit.length) covering.push(...hit); else uncovered.push(f.split('/').pop());
+    if (hit.length) { covering.push(...hit); looks.push([f.split('/').pop(), hit]); } else uncovered.push(f.split('/').pop());
   }
   if (frame) {
     const since = Math.max(0, ...publishes);
     const hit = ledger.filter((r) => ms(r.at) >= since && (isPhone(r) || r.kind === 'waiver'));
-    if (hit.length) covering.push(...hit); else uncovered.push('the Artifact');
+    if (hit.length) { covering.push(...hit); looks.push(['the Artifact', hit]); } else uncovered.push('the Artifact');
   }
   const what = [...files.map((f) => f.split('/').pop()), ...(frame ? ['the Artifact'] : [])].join(', ');
   if (uncovered.length) {
@@ -104,12 +106,33 @@ export function verdict({ toolInput, records, ledger, mtime = (f) => { try { ret
       + 'open the result and fix every mismatch (badges, icons, colors, crops, copy). Only if nothing on the site is comparable: node scripts/visual-compare.mjs --waive="<why>" --for=<paths>.';
   }
   // The review must come after ALL of the evidence, so it saw the final side-by-side of every item.
-  const checkedAt = Math.max(...covering.map((r) => ms(r.at)));
+  // Running it again on the same new picture (to answer what ChatGPT and Gemini said) does not make the review stale.
+  const firstSeen = (r) => Math.min(ms(r.at), ...ledger.filter((x) => r.look?.digest && x.look?.digest === r.look.digest && x.kind === r.kind && x.live === r.live && x.selector === r.selector).map((x) => ms(x.at)));
+  const checkedAt = Math.max(...covering.map(firstSeen));
   if (!reviews.some((t) => t >= checkedAt)) {
     return `The side-by-side for ${what} has no independent review after it. Run /second-opinion (or an Agent with subagent_type review-panelist) `
       + 'on the comparison image and the new work, at phone width, fix what it finds, then send.';
   }
-  return null;
+  return outsideLookProblem(looks, String((toolInput && toolInput.text) || ''));
+}
+
+const LOOK_CMD = 'node scripts/visual-compare.mjs (same command as before; --context="<what changed>" helps)';
+/** BRO-10228: null when ChatGPT or Gemini saw every picture and the message says what they said, else why it is held. */
+export function outsideLookProblem(looks, text) {
+  if (process.env.THREAD_OUTSIDE_LOOK_DISABLED === '1') return null;
+  const told = /\bChatGPT\b/i.test(text) && /\bGemini\b/i.test(text);
+  for (const [name, rows] of looks) {
+    const look = rows.filter((r) => r.look).sort((a, b) => ms(a.at) - ms(b.at)).map((r) => r.look).pop();
+    if (!look) return `ChatGPT and Gemini have not looked at ${name}. Run it again so they do: ${LOOK_CMD}${name === 'the Artifact' ? ', with a screenshot of the Artifact as --new or in --for' : ''}. A review by Claude does not replace this.`;
+    const saw = ['chatgpt', 'gemini'].some((k) => look[k] && look[k].looked === true);
+    if (saw && look.ok !== true) return `${name}: ${look.why || 'the outside look is not settled'}. Then run ${LOOK_CMD}.`;
+    if (!saw && !told) return `Neither ChatGPT nor Gemini could look at ${name}. Run ${LOOK_CMD} once more; if both stay down, say in the message that neither ChatGPT nor Gemini could look.`;
+    const down = [['chatgpt', 'ChatGPT'], ['gemini', 'Gemini']].filter(([k]) => !look[k]?.looked).map(([, n]) => n);
+    if (down.length && told && !(down.length === 2 ? /\bneither\b[^.!?]{0,40}\blook/i : new RegExp(`\\b${down[0]}\\b[^.!?]{0,30}\\b(?:could not|couldn['’]t|did not|didn['’]t|was (?:not able|unable) to)(?: get to)? (?:look|see|review|be reached)`, 'i')).test(text)) {
+      return `${down.join(' and ')} could not look at ${name} (${[...new Set(down.map((n) => look[n.toLowerCase()]?.error).filter(Boolean))].join('; ').slice(0, 200)}). The message must say so${down.length === 2 ? ': "neither ChatGPT nor Gemini could look"' : `, for example "${down[0]} could not look"`}.`;
+    }
+  }
+  return told ? null : 'Say in one plain line what ChatGPT and Gemini said about these pictures (visual-compare.mjs printed a line you can use), then send.';
 }
 
 export function readTranscript(path) {

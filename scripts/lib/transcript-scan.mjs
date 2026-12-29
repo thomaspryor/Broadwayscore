@@ -239,11 +239,28 @@ function displaySubject(name) {
   return words.length <= 10 && UI_TERM.test(words.pop()) && words.every(w => UI_MODIFIER.test(w) || UI_TERM.test(w));
 }
 
-function visualCardAnswer(q, label) {
+// BRO-10228: "Put the "My 2026" picture live on the website and app?" / "Yes, both" was refused. Naming WHERE it goes
+// live adds nothing to what the yes covers, as long as the website is one of the places; the subject must still be
+// something on screen. An app-only card never matches, so it cannot release a website change.
+const PLACE_RE = / live on (?:(?:the |our )?(?:website|site)( and (?:the |our )?(?:(?:iPhone|iOS) )?app)?|(?:the |our )?(?:(?:iPhone|iOS) )?(app) and (?:the |our )?(?:website|site))( now)?\?$/i;
+const TITLED_SUBJECT_RE = /^(?:the |this )?(?:new |updated |revised )?«title» (?:pages?|screens?|pictures?|layouts?|designs?|sections?|cards?|tabs?|buttons?|banners?|menus?)$/i;
+const HOLDING_TITLE_RE = /\b(?:hold|wait|not|don['’]?t|never|until|unless|after|later|draft|cancel|remove)\b/i;
+const HOLDING_WORDS_RE = /\b(?:hold|wait|not|don['’]?t|never|until|unless|after|before|when|once|if|or|instead|later|preview|draft|cancel|remove|keep|publish|email|list)\b/i;
+
+export function visualCardAnswer(q, label) {
+  const place = PLACE_RE.exec(q || '');
+  if (!place) return releaseAnswer(q, label, false);
+  const titles = (q.match(/"[^"]*"|“[^”]*”/g) || []).join(' ');
+  const words = q.replace(/"[^"]*"|“[^”]*”/g, ' ');
+  const both = (place[1] || place[2]) && /^yes,? (?:to )?both[.!]?$/i.test(label);
+  return !HOLDING_WORDS_RE.test(words) && !HOLDING_TITLE_RE.test(titles) && releaseAnswer(q.replace(PLACE_RE, ' live?'), both ? 'Yes, ship both' : label, true);
+}
+
+function releaseAnswer(q, label, placed) {
   if (!q || q.length > 320 || NON_VISUAL_CARD_RE.test(q)) return false;
   // Keep the existing scope as an upper bound. Nothing below can admit a previously excluded topic.
   const request = q.replace(/"[^"]*"|“[^”]*”/g, ' ');
-  if (!VISUAL_CARD_QUESTION_RE.test(q) && !(GO_LIVE_RE.test(request) && VISUAL_NOUN_RE.test(q))) return false;
+  if (!placed && !VISUAL_CARD_QUESTION_RE.test(q) && !(GO_LIVE_RE.test(request) && VISUAL_NOUN_RE.test(q))) return false;
   // Quoted titles are display copy, never a source of verbs. A quoted UI name can still be the object.
   const question = q.replace(/"([^"“”\n]+)"|“([^"“”\n]+)”/g, (_, a, b) => {
     const title = a || b;
@@ -255,7 +272,7 @@ function visualCardAnswer(q, label) {
   if (publish) {
     const subject = (publish[1] || publish[2]).replace(/^it: /i, '').replace(/ \(critic and audience lists\)$/i, '');
     const namedYes = !PRONOUN.test(subject) && /^yes[.!]?$/i.test(label);
-    return displaySubject(subject) && (SHIP_LABEL.test(label) || namedYes);
+    return (displaySubject(subject) || (placed && TITLED_SUBJECT_RE.test(subject))) && (SHIP_LABEL.test(label) || namedYes);
   }
   // A positive opinion or design preference is not a release. Require an explicit ship button.
   if (!SHIP_LABEL.test(label) || /^go live[.!]?$/i.test(label)) return false;
@@ -264,6 +281,22 @@ function visualCardAnswer(q, label) {
   return !!assess && displaySubject(assess[1]);
 }
 
+/**
+ * BRO-10228: the other half. A go-live card whose yes the push check cannot read makes the owner answer twice, so it is
+ * refused BEFORE he is asked (scripts/lib/go-live-card-gate.mjs). null = fine to post.
+ */
+export function goLiveCardProblem({ question, options } = {}) {
+  const q = String(question || '').trim();
+  const labels = (Array.isArray(options) ? options : []).map((o) => String(o?.label || ''));
+  const asked = q.replace(/"[^"]*"|“[^”]*”/g, ' ');
+  if (!GO_LIVE_RE.test(asked) || NON_VISUAL_CARD_RE.test(q)) return null;
+  // An app release is not a website release: never steer it into wording that would also release the website.
+  if (/\b(?:app|iPhone|iOS|TestFlight)\b/i.test(asked) && !/\b(?:website|site)\b/i.test(asked)) return null;
+  if (!VISUAL_NOUN_RE.test(q) && !/\b(?:website|site|app)\b/i.test(asked)) return null;
+  if (labels.some((l) => visualCardAnswer(q, l))) return null;
+  return 'The landing check cannot read a yes on this card, so the owner would be asked twice. Keep your other options and use one of these forms: '
+    + '"Put these screens live?" or "Put the "<name of the page or feature>" page live on the website and app?" (it must end in page, screen, picture, section, tab, card or button), with the yes option worded "Ship it".';
+}
 
 function unescapeXml(s) {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
