@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9183",
   "planId": "05c01b67-a0d6-4495-9d93-c878e922b59b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T08:46:01.860Z",
   "submitter": {
     "name": null,
@@ -149,5 +149,84 @@
         "description": "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T10:31:31.161Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-steady-rain-2009/hollywood-reporter--david-rooney.json criticName: \"David Rooney\" -> \"Frank Scheck\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "maybe-happy-ending-2024/theatermania--adam-feldman.json criticName: \"Adam Feldman\" -> \"Zachary Stewart\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cripple-of-inishmaan-west-end-2013/standard--sarah-hemming.json criticName: \"Sarah Hemming\" -> \"Henry Hitchings\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "xanadu-2007/variety--charles-isherwood.json criticName: \"Charles Isherwood\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "xanadu-2007/usatoday--charles-isherwood.json criticName: \"Charles Isherwood\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-your-feet-2015/billboard--david-rooney.json criticName: \"Davod Rooney\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "buena-vista-social-club-off-broadway-2023/timteeman--unknown.json criticName: null -> \"Tim Teeman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "melissa-etheridge-my-window-2023/timteeman--unknown.json criticName: null -> \"Tim Teeman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-unauthorized-hallmark-ish-parody-musical-tour-2026/rachelweinbergreviews--rachel-weinberg.json criticName: \"rachelrweinberg\" -> \"Rachel Weinberg\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "twelfth-night-2013/variety--nicole-serratore.json criticName: \"Nicole Serratore\" -> \"Marilyn Stasio\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blackbird-2016/theatermania--adam-feldman.json criticName: \"Adam Feldman\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cat-on-a-hot-tin-roof-2013/theatermania--adam-feldman.json criticName: \"Adam Feldman\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "absurd-person-singular-2005/theatermania--david-rooney.json criticName: \"David Rooney\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-bloody-andrew-jackson-2010/theatermania--charles-isherwood.json criticName: \"Charles Isherwood\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sister-act-2011/theatermania--charles-isherwood.json criticName: \"Charles Isherwood\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
