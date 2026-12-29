@@ -55,3 +55,13 @@ test('the route takes every value from these helpers and its own show', () => {
   }
   assert.match(page, /lotterySentence\(/);
 });
+
+test('each side of the route is paired with its own currency', () => {
+  const page = readFileSync(new URL('../../src/app/compare/[shows]/page.tsx', import.meta.url), 'utf8');
+  for (const side of ['A', 'B']) {
+    assert.match(page, new RegExp(`title: show${side}\\.title, symbol: currency${side}, data: lotteryRush${side}`));
+    assert.match(page, new RegExp(`const currency${side} = getCurrencySymbol\\(show${side}\\.category, show${side}\\.venue\\)`));
+    assert.match(page, new RegExp(`formatMoney\\(grosses${side}\\.thisWeek\\.gross, currency${side}\\)`));
+    assert.match(page, new RegExp(`formatMoney\\(grosses${side}\\.allTime\\.gross, currency${side}\\)`));
+  }
+});
