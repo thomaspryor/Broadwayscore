@@ -133,5 +133,8 @@ export function formatTicketPriceRange(
 /** First sentence of an entry-time note, without its final period. Splits only
  *  before a new sentence, so "9 a.m. to 3 p.m." stays whole. */
 export function firstSentence(text: string): string {
-  return text.trim().split(/(?<!\b[aApP]\.[mM])\.\s+(?=[A-Z])/)[0].replace(/\.$/, '');
+  const t = text.trim();
+  // The end of the first sentence, skipping the period of "a.m."/"p.m.". No lookbehind: old Safari cannot parse it.
+  const end = Array.from(t.matchAll(/\.\s+(?=[A-Z])/g)).find((m) => !/\b[ap]\.m$/i.test(t.slice(0, m.index)));
+  return (end ? t.slice(0, end.index) : t).replace(/\.$/, '');
 }
