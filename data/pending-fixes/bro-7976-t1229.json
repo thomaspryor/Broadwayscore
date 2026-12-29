@@ -1,0 +1,148 @@
+{
+  "issueNumber": "bro-7976-t1229",
+  "planId": "236ea4ea-b922-4a1f-ba0a-c595e0410f16",
+  "status": "pending",
+  "createdAt": "2026-12-29T00:43:38.776Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Official ticket pages for 12 UK tours and The Music Man tour",
+    "steps": [
+      "shows.json: mean-girls-uk-tour-regional-2026.officialUrl",
+      "shows.json: the-kings-speech-uk-tour-regional-2026.officialUrl",
+      "shows.json: the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026.officialUrl",
+      "shows.json: the-other-side-of-murder-uk-tour-regional-2026.officialUrl",
+      "shows.json: mrs-doubtfire-uk-tour-regional-2026.officialUrl",
+      "shows.json: burlesque-the-musical-uk-tour-regional-2026.officialUrl",
+      "shows.json: the-silence-of-the-lambs-uk-tour-regional-2026.officialUrl",
+      "shows.json: annie-uk-tour-regional-2026.officialUrl",
+      "shows.json: oh-zeus-uk-tour-regional-2026.officialUrl",
+      "shows.json: operation-mincemeat-uk-tour-regional-2026.officialUrl",
+      "shows.json: legally-blonde-uk-tour-regional-2026.officialUrl",
+      "shows.json: mamma-mia-uk-tour-regional-2025.officialUrl",
+      "shows.json: the-music-man-tour-2026.officialUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mean-girls-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://meangirlsmusical.com/",
+        "description": "shows.json: mean-girls-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-kings-speech-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://thekingsspeechplay.com/",
+        "description": "shows.json: the-kings-speech-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.curiousonstage.com/",
+        "description": "shows.json: the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-other-side-of-murder-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.murderplay.com/",
+        "description": "shows.json: the-other-side-of-murder-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mrs-doubtfire-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.mrsdoubtfiremusical.co.uk/",
+        "description": "shows.json: mrs-doubtfire-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "burlesque-the-musical-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.burlesquethemusical.com/",
+        "description": "shows.json: burlesque-the-musical-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-silence-of-the-lambs-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://silenceofthelambsplay.com/",
+        "description": "shows.json: the-silence-of-the-lambs-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "annie-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.anniethemusicaltour.uk/",
+        "description": "shows.json: annie-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "oh-zeus-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.lenavetbete.com/tour-dates",
+        "description": "shows.json: oh-zeus-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "operation-mincemeat-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://operationmincemeat.com/tour/",
+        "description": "shows.json: operation-mincemeat-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "legally-blonde-uk-tour-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://legallyblondeshow.com/",
+        "description": "shows.json: legally-blonde-uk-tour-regional-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mamma-mia-uk-tour-regional-2025",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://mamma-mia.com/uk-and-international-tour",
+        "description": "shows.json: mamma-mia-uk-tour-regional-2025.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-music-man-tour-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://themusicmantour.com/",
+        "description": "shows.json: the-music-man-tour-2026.officialUrl"
+      }
+    ]
+  }
+}
