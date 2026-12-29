@@ -55,8 +55,8 @@ const yearOf = (d?: string | null): number | null => {
   return t === null ? null : new Date(t).getUTCFullYear();
 };
 
-/** No closing date normally means still running. On a diary-catalog or finished run it means nobody recorded it. */
-const endUnknown = (c: RunCandidate) => !time(c.closingDate) && (!!c.diaryOnly || !!c.closed);
+/** No closing date normally means still running. On a finished run, or a diary-catalog one not known to be open, it means nobody recorded it. */
+const endUnknown = (c: RunCandidate) => !time(c.closingDate) && (c.closed ?? !!c.diaryOnly);
 
 /** A run nobody recorded the end of is taken to be over a year after it opened. */
 const LONGEST_UNRECORDED_DAYS = 365;

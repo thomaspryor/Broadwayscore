@@ -151,5 +151,6 @@ export function matchCatalogShow<T extends CatalogShow>(
   // Penalize titles that don't contain one another: "High Spirits" is not "Blithe Spirit".
   const matchL = normTitle(best.item.title);
   const contained = nameNorm.includes(matchL) || matchL.includes(nameNorm);
-  return withSanity(pickRun(runsOf(best.item.title)), contained ? score : score * 0.6);
+  const runs = runsOf(best.item.title);
+  return withSanity(pickRun(runs), contained ? score : score * 0.6, !venue && runs.length === 1);
 }
