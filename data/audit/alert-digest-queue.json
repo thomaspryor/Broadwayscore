@@ -1146,20 +1146,6 @@
     "queuedAt": "2026-12-29T17:06:26.730Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-29.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-29T17:54:38.018Z"
-  },
-  {
     "conditionKey": "land:land/bro-10240-venue-guard",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-10240-venue-guard",
     "description": "land.yml did not land land/bro-10240-venue-guard: the scripts-lib-tests gate went red at b9efc046e5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52570990718",
@@ -1203,5 +1189,33 @@
     "tracked": "BRO-10273",
     "fields": [],
     "queuedAt": "2026-12-29T18:11:31.067Z"
+  },
+  {
+    "conditionKey": "corpus-drift:missing-earlier-runs",
+    "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
+    "description": "check-corpus-drift.js audit \"missing-earlier-runs\" (node scripts/cluster-orphan-productions.js --earlier-runs --gate) has been drifting. Latest output:\n\nFAIL: 5 earlier run(s) with 4+ held reviews, no page and no verdict:\n  assassins|broadway|2017-07 reviews=5 outlets=4 \"Assassins\" 2017-07-13..2017-07-18 on assassins-off-broadway-2021,assassins-regional-2019\n  midsummernightsdream|west-end|2016-02 reviews=4 outlets=4 \"A Midsummer Night's Dream\" 2016-02-26..2016-06-08 on a-midsummer-nights-dream-off-west-end-2019,a-midsummer-nights-dream-off-broadway-2015,a-midsummer-nights-dream-globe-off-west-end-2026,a-midsummer-nights-dream-jentes-regional-2026\n  beautyandthebeast|broadway|2018-05 reviews=4 outlets=4 \"Beauty and the Beast\" 2018-05-31..2018-07-24 on beauty-and-the-beast-off-broadway-2014,beauty-and-the-beast-1994\n  evita|broadway|2019-07 reviews=4 outlets=4 \"Evita\" 2019-07-31..2019-11-18 on evita-1979,evita-2012,evita-regional-2023\n  fairview|broadway|2019-06 reviews=4 outlets=4 \"Fairview\" 2019-06-15..2019-06-25 on fairview-off-broadway-2018\nFix: add the run (add-show action) and move its reviews (scripts/rehome-listed-reviews.js), or record why not in data/audit/earlier-run-verdicts.json.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T18:36:46.763Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-29.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T18:36:47.099Z"
   }
 ]
