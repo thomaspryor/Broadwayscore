@@ -81,7 +81,8 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
   try { dirs = fs.readdirSync(reviewDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* empty corpus: caller's guard */ }
   const { isVenueMismatch } = require('./lib/review-guards');
   const { needsUrlPlaceVote, loadAcks } = require('./lib/url-place-included');
-  const urlPlaceAcks = loadAcks();
+  // The reviewer acks belong to the real corpus; a fixture corpus has none.
+  const urlPlaceAcks = reviewDir === path.join(ROOT, 'data', 'review-texts') ? loadAcks() : {};
   for (const dir of dirs) {
     if (only && dir !== only) continue;
     const show = showsById[dir];
