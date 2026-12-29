@@ -1018,6 +1018,9 @@ function wosStarScope(html) {
 // UK outlets' extra groups are related-review chrome, so they keep the first-group rule.
 const extractTimesColumnStarRating = (html, text, showTitle) => extractUKStarRating(html, text, showTitle, { multiShowColumn: true });
 
+const extractMailStarRating = (html, text, showTitle) => extractUKStarRating(html, text, showTitle, { bundledPage: true });
+
+const MAIL_PROMO_RE = /Your weekly entertainment guide[^\n]*?to your inbox/gi;
 const UNICODE_STAR_GROUP_RE = /(?:[★☆]\s*){2,5}/g;
 // BRO-8350: a roundup item can print a LONE glyph ("Show Venue ☆"). The 2+ regex
 // above skips it, so the next item's ★★★★ looked like the only group and was
@@ -1030,13 +1033,22 @@ function countWord(hay, w) {
   return (hay.match(re) || []).length;
 }
 
+/** True when the text prints 2+ star groups that disagree: a bundled page, one verdict per show. */
+function hasConflictingStarGroups(text) {
+  if (typeof text !== 'string') return false;
+  const groups = (text.match(UNICODE_STAR_GROUP_RE) || []).map((g) => g.replace(/\s/g, ''));
+  return new Set(groups.map((g) => `${(g.match(/★/g) || []).length}/${g.includes('☆') ? g.length : 5}`)).size >= 2;
+}
+
 function hasMultipleStarGroups(text) {
   return typeof text === 'string' && (text.match(ANY_STAR_GLYPH_GROUP_RE) || []).length >= 2;
 }
 
 /** The star group whose lead-in (text since the previous group) names showTitle; null unless exactly one. */
-function pickUnicodeStarsForShow(text, showTitle) {
+function pickUnicodeStarsForShow(text, showTitle, { headingOnly = false } = {}) {
   if (!showTitle || !hasMultipleStarGroups(text)) return null;
+  // The Mail's newsletter advert sits between a show's heading and its stars (BRO-8973).
+  text = text.replace(MAIL_PROMO_RE, ' ');
   const { normalizeShowLabel } = require('./known-show-titles');
   const wants = showTitleWants(showTitle);
   if (!wants.length) return null;
@@ -1045,11 +1057,11 @@ function pickUnicodeStarsForShow(text, showTitle) {
   const segOf = (m, i) => text.slice(i > 0 ? groups[i - 1].index + groups[i - 1][0].length : 0, m.index).replace(/([a-z])([A-Z])/g, '$1 $2');
   // 1) "Title (★★☆☆☆)" style: exactly one group whose immediate lead-in names the show.
   const named = groups.filter((m, i) => {
-    const nb = normalizeShowLabel(segOf(m, i).slice(-80));
+    const nb = normalizeShowLabel(segOf(m, i).replace(/\s+/g, ' ').trim().slice(-100));
     return wants.some((w) => countWord(nb, w) > 0);
   });
   if (named.length === 1) return [named[0][0], named[0][0]];
-  if (named.length > 1) return null;
+  if (named.length > 1 || headingOnly) return null;
   // 2) "review text ... ★★★★★ Venue, dates" style: the verdict ends its own section,
   //    so the section that mentions the show most (unique maximum) is this show's.
   const counts = groups.map((m, i) => {
@@ -1462,7 +1474,14 @@ function extractUKStarRating(html, text, showTitle, opts) {
   // one "Title (★★☆☆☆)" group per show. Taking the first group gave Beaches
   // Schmigadoon!'s 5/5. With 2+ groups and a known show, take only the group
   // whose lead-in names this show, else abstain from this step.
-  const unicodeMatch = (opts && opts.multiShowColumn ? pickUnicodeStarsForShow(text, showTitle) : null) || (opts && opts.multiShowColumn && hasMultipleStarGroups(text) && showTitle ? null : (opts && opts.multiShowColumn ? columnStar(html, text, showTitle) : (text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/))));
+  // BRO-8973: the Mail bundles several reviews on one page. Taking the first group gave Bagdad Cafe
+  // (3/5) the 5/5 of Hymn above it, so disagreeing groups must be attributed by title or not at all.
+  // Heading match only: the Mail prints "heading stars body", so counting mentions reads the next show's stars.
+  const bundledSource = text || html;
+  const bundled = !!(opts && opts.bundledPage) && hasConflictingStarGroups(bundledSource);
+  const bundledMatch = bundled ? pickUnicodeStarsForShow(bundledSource, showTitle, { headingOnly: true }) : null;
+  if (bundled && !bundledMatch) return { __skipGeneric: true };
+  const unicodeMatch = bundledMatch || (opts && opts.multiShowColumn ? pickUnicodeStarsForShow(text, showTitle) : null) || (opts && opts.multiShowColumn && hasMultipleStarGroups(text) && showTitle ? null : (opts && opts.multiShowColumn ? columnStar(html, text, showTitle) : (text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/))));
   if (unicodeMatch === false) return { __skipGeneric: true }; // another show's star: the generic scan must not take it either
   if (unicodeMatch) {
     const stars = unicodeMatch[1].replace(/\s/g, '');
@@ -2070,9 +2089,9 @@ const OUTLET_EXTRACTORS = {
   'financial-times': extractUKStarRating,
   'financial-times-uk': extractUKStarRating,
   'financialtimes': extractUKStarRating,
-  'daily-mail': extractUKStarRating,
-  'mail-on-sunday': extractUKStarRating, // BRO-5373 split
-  'dailymail': extractUKStarRating,
+  'daily-mail': extractMailStarRating,
+  'mail-on-sunday': extractMailStarRating, // BRO-5373 split
+  'dailymail': extractMailStarRating,
   'the-arts-desk': extractUKStarRating,
   'artsdesk': extractUKStarRating,
   'musical-theatre-review': extractUKStarRating,
@@ -2809,6 +2828,7 @@ module.exports = {
   OUTLET_VERIFIED_SOURCES,
   KNOWN_STAR_OUTLETS,
   findStarGroups,
+  hasConflictingStarGroups,
   OUTLET_STAR_AUTHORITATIVE,
   OUTLET_EXTRACTORS,
   EXTRACTOR_VERSION,

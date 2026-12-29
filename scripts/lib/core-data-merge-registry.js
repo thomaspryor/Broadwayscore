@@ -569,7 +569,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'data-health-check',
-    verifiedBy: '2026-10-16 (BRO-4861): sole writer scripts/audit-coverage-holes.js --counts, invoked only by data-health-check.yml\'s "Coverage holes on current shows" step and committed by its "Commit digest + coverage snapshots (apiFallbackSafe)" step (BRO-8806: the audit now runs before the health check; the later provider-spend step still stages it as a no-op safety net). Counts only (no file names or text), regenerated each run — nothing to union.',
+    verifiedBy: '2026-10-16 (BRO-4861): sole writer scripts/audit-coverage-holes.js --counts, invoked only by data-health-check.yml\'s "Coverage holes on current shows" step and committed by its "Commit digest + coverage snapshots (apiFallbackSafe)" step (BRO-8806: the audit now runs before the health check; the later provider-spend step still stages it as a no-op safety net). Counts and hashed row keys only (no file names or text), regenerated each run — nothing to union.',
   },
   {
     file: 'audit/duplicate-unknown-keeper-baseline.json',
