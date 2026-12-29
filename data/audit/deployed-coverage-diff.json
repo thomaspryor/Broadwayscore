@@ -1,13 +1,77 @@
 {
-  "generatedAt": "2026-12-29T00:32:33.043Z",
+  "generatedAt": "2026-12-29T01:48:57.982Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 339,
-  "clean": 339,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 336,
+  "defective": 3,
+  "byType": {
+    "score-drift": 3,
+    "missing-from-prod": 2
+  },
+  "shows": [
+    {
+      "showId": "a-midsummer-nights-dream-harman-regional-2026",
+      "title": "A Midsummer Night's Dream",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: metro-weekly"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.46 vs local 81.15 (Δ5.31)"
+        }
+      ],
+      "missingFromProd": [
+        "metro-weekly"
+      ],
+      "localCount": 9,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-29T01:48:53.286Z"
+    },
+    {
+      "showId": "flying-monkeys-regional-2026",
+      "title": "Flying Monkeys",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: stageandcinema"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.16 vs local 77.31 (Δ0.85)"
+        }
+      ],
+      "missingFromProd": [
+        "stageandcinema"
+      ],
+      "localCount": 13,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-29T01:48:53.286Z"
+    },
+    {
+      "showId": "the-lion-king-1997",
+      "title": "The Lion King",
+      "openingDate": "1997-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.72 vs local 87.36 (Δ1.64)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 23,
+      "firstDefectAt": "2026-12-29T01:48:53.286Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

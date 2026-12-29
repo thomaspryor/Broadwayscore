@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-29T00:29:53.149Z",
+  "generatedAt": "2026-12-29T01:44:24.901Z",
   "windowDays": 1095,
-  "targets": 21,
-  "auditedThisRun": 21,
-  "carriedForward": 3476,
+  "targets": 7,
+  "auditedThisRun": 7,
+  "carriedForward": 3490,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 735,
-    "missingCurrentRun": 1949,
+    "missingCurrentRun": 1948,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 905,
     "totalRecoverable": 43,
     "totalRecovered": 285,
     "humanExcluded": 62,
-    "automatedExcluded": 938,
+    "automatedExcluded": 937,
     "automatedExcludedListed": 740,
-    "priorProductionCitations": 10272
+    "priorProductionCitations": 10240
   },
   "results": [
     {
@@ -8029,7 +8029,6 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://wernerstheatrereviews.wordpress.com/2026/11/10/a-body-of-water-a-mystery-that-leaves-too-many-questions/",
         "https://aroundthetownchicago.com/theatre-reviews/a-body-of-water-reviewed-by-frank-meccia/",
         "https://chicagoreader.com/performing-arts/theater/theater-review/body-of-water-elsinore-ensemble/",
         "https://aroundthetownchicago.com/theatre-reviews/a-body-of-water",
@@ -8046,115 +8045,21 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://wernerstheatrereviews.wordpress.com/2026/11/10/a-body-of-water-a-mystery-that-leaves-too-many-questions/",
-          "host": "wernerstheatrereviews.wordpress.com",
-          "knownOutletId": "wernerstheatrereviews",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "wernerstheatrereviews--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://wernerstheatrereviews.wordpress.com/2026/11/10/a-body-of-water-a-mystery-that-leaves-too-many-questions/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "crossOutletDuplicate"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "cross-outlet-duplicate-of-held"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Body of Water\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Body of Water\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Body of Water\" review athenaeum",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Body of Water Athenaeum Theatre, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Body of Water Athenaeum Theatre, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Body of Water Athenaeum Theatre, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 6,
-          "no-review-evidence": 2,
-          "roundup-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -8192,17 +8097,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://wernerstheatrereviews.wordpress.com/2026/11/10/a-body-of-water-a-mystery-that-leaves-too-many-questions/",
-            "host": "wernerstheatrereviews.wordpress.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-11-29T01:38:47.351Z"
+      "computedAt": "2026-12-29T01:44:24.901Z"
     },
     {
       "showId": "a-boy-called-christmas-chichester-festival-regional-2025",
@@ -47036,20 +46935,22 @@
       "status": "closed",
       "category": "off-broadway",
       "previewsStartDate": "2024-04-23",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-laura-winters-all-of-me"
+      ],
       "aggregatorListedUrls": [
+        "https://cititour.com/NYC_News/Review-All-of-Me-is-a-Winning-Comedy-That-Isn-t-All-Laughs/8331",
         "https://www.nytimes.com/2024/05/14/theater/all-of-me-review.html",
         "https://www.newyorktheatreguide.com/reviews/all-of-me-off-broadway-review-kyra-sedgwick",
+        "https://nystagereview.com/2024/05/14/all-of-me-a-rom-com-powered-by-text-to-speech-technology/",
         "https://www.theatermania.com/news/review-all-of-me-new-comedy-about-disabled-lovers-flashes-with-wit-and-romance_1740438/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=-A49603",
         "https://www.talkinbroadway.com/page/ob/05_14_24.html",
         "https://nystagereview.com/2024/05/14/all-of-me-a-technologically-assisted-rom-com/",
-        "https://nystagereview.com/2024/05/14/all-of-me-a-rom-com-powered-by-text-to-speech-technology/",
         "https://www.theaterscene.net/plays/offbway-plays/all-of-me/victor-gluck/",
         "https://newyorktheater.me/2024/05/18/all-of-me-theater-review/",
         "https://culturesauce.com/2024/05/14/all-of-me-off-broadway-review/",
-        "https://twi-ny.com/2024/05/16/all-of-me/",
-        "https://cititour.com/NYC_News/Review-All-of-Me-is-a-Winning-Comedy-That-Isn-t-All-Laughs/8331"
+        "https://twi-ny.com/2024/05/16/all-of-me/"
       ],
       "dirFiles": 15,
       "dirClean": 13,
@@ -47059,8 +46960,11 @@
           "url": "https://cititour.com/NYC_News/Review-All-of-Me-is-a-Winning-Comedy-That-Isn-t-All-Laughs/8331",
           "host": "cititour.com",
           "knownOutletId": "cititour",
-          "serpCensus": true,
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-laura-winters-all-of-me"
+            },
             {
               "source": "serp-census",
               "sourceUrl": null
@@ -47086,8 +46990,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 108,
+        "byReason": {
+          "non-review-host": 22,
+          "not-http-url": 6,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 63,
+          "non-stage-review": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -47098,7 +47009,7 @@
           "host": "cititour.com",
           "outletId": "cititour",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -47106,10 +47017,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": null
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -47136,6 +47048,12 @@
             "firstSeenAt": "2026-11-01T15:28:43.633Z"
           },
           {
+            "url": "https://nystagereview.com/2024/05/14/all-of-me-a-rom-com-powered-by-text-to-speech-technology/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-01T15:28:43.633Z"
+          },
+          {
             "url": "https://www.theatermania.com/news/review-all-of-me-new-comedy-about-disabled-lovers-flashes-with-wit-and-romance_1740438/",
             "outletId": "theatermania.com",
             "state": "live",
@@ -47155,12 +47073,6 @@
           },
           {
             "url": "https://nystagereview.com/2024/05/14/all-of-me-a-technologically-assisted-rom-com/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-01T15:28:43.633Z"
-          },
-          {
-            "url": "https://nystagereview.com/2024/05/14/all-of-me-a-rom-com-powered-by-text-to-speech-technology/",
             "outletId": "nystagereview.com",
             "state": "live",
             "firstSeenAt": "2026-11-01T15:28:43.633Z"
@@ -47202,7 +47114,7 @@
         "liveCount": 10,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-15T00:39:10.205Z"
+      "computedAt": "2026-12-29T01:44:24.901Z"
     },
     {
       "showId": "all-out-2025",
@@ -272997,6 +272909,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -273176,7 +273089,7 @@
         "liveCount": 28,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-22T00:23:02.485Z"
+      "computedAt": "2026-12-29T01:44:24.901Z"
     },
     {
       "showId": "into-the-woods-off-west-end-2025",
@@ -393856,42 +393769,9 @@
       "venue": "North American Tour",
       "market": "tour",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary",
-        "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711",
         "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-National-Tour-20261007"
       ],
       "aggregatorListedUrls": [
-        "https://cititour.com/NYC_News/REVIEW-OH-MARY-IS-OH-SO-HILARIOUS/8065",
-        "https://culturesauce.com/2024/02/08/cole-escola-oh-mary-off-broadway-review/",
-        "https://thefrontrowcenter.com/2024/02/oh-mary/",
-        "https://www.vulture.com/article/theater-review-cole-escola-oh-mary-lincoln.html",
-        "https://nypost.com/2024/02/08/entertainment/oh-mary-review-wild-west-wing-comedy-about-mary-todd-lincoln-is-funniest-show-in-town/",
-        "https://nystagereview.com/2024/02/08/oh-mary-cole-escola-as-the-ludicrously-marvelous-mrs-lincoln/",
-        "https://nystagereview.com/2024/02/08/oh-mary-first-lady-mary-todd-lincoln-on-a-sometimes-funny-rampage/",
-        "https://www.newyorktheatreguide.com/reviews/oh-mary-off-broadway-review-cole-escola",
-        "https://www.nytimes.com/2024/02/27/theater/oh-mary-cole-escola-review.html",
-        "https://www.theatermania.com/news/review-cole-escola-drags-mary-todd-lincoln-in-oh-mary_1729241/",
-        "https://www.theatrely.com/post/oh-mary-a-first-rate-first-lady-campsterpiece-review",
-        "https://www.timeout.com/newyork/theater/oh-mary-review-comedy-cole-escola-mary-todd-lincoln",
-        "https://www.queerty.com/in-oh-mary-cole-escola-conrad-ricamora-deliver-a-raucous-romp-through-history-20240208",
-        "https://www.thewrap.com/oh-mary-off-broadway-review-cole-escola/",
-        "https://www.nytimes.com/2024/07/11/theater/oh-mary-review-cole-escola.html",
-        "https://www.vulture.com/article/theater-review-oh-mary-cole-escola-broadway-transfer.html",
-        "https://www.wsj.com/articles/oh-mary-review-cole-escola-mary-todd-lincoln-broadway-9a0803c1",
-        "https://www.timeout.com/newyork/theater/oh-mary-broadway-review-cole-escola",
-        "https://ew.com/oh-mary-review-cole-escola-american-farce-is-funniest-play-on-broadway-8676908",
-        "https://www.theguardian.com/stage/article/2024/jul/11/oh-mary-review-cole-escola-broadway",
-        "https://deadline.com/2024/07/oh-mary-broadway-review-cole-escola-1236005071/",
-        "https://www.thedailybeast.com/oh-mary-on-broadway-history-made-brilliantly-hilariously-silly",
-        "https://www.thewrap.com/oh-mary-broadway-review-cole-escola/",
-        "https://nypost.com/2024/07/11/entertainment/oh-mary-review-get-to-the-funniest-show-on-broadway/",
-        "https://www.hollywoodreporter.com/lifestyle/arts/oh-mary-theater-review-cole-escola-broadway-1235945864/",
-        "https://www.nydailynews.com/2024/07/11/broadway-review-mary-todd-lincoln-farce-oh-mary-is-hilarious-take-on-controversial-first-lady/",
-        "https://observer.com/2024/07/oh-mary-is-a-splendidly-nasty-farce-you-will-not-want-to-miss/",
-        "https://nystagereview.com/2024/07/11/oh-mary-lincoln-drinkin-and-todd/",
-        "https://nystagereview.com/2024/07/11/oh-mary-dont-ask-for-subtle-comedy/",
-        "https://www.theatrely.com/post/cole-escolas-oh-mary-on-broadway-is-a-stupid-masterpiece-review",
-        "https://www.newyorktheatreguide.com/reviews/oh-mary-broadway-review-cole-escola",
         "https://www.courant.com/2026/09/21/theater-review-tour-premiere-of-freaky-farce-oh-mary-lives-up-to-the-hype-at-the-bushnell/",
         "https://www.sdjewishworld.com/2026/10/01/oh-mary-is-a-blue-funny-farce-about-mary-and-abe-lincoln/",
         "https://timesofsandiego.com/arts/2026/10/01/oh-mary-san-diego-national-tour/",
@@ -393900,339 +393780,21 @@
         "https://sfist.com/2026/10/16/oh-mary-just-as-subversively-hilarious-on-tour-at-sfs-curran-as-it-was-on-broadway/",
         "https://weliveentertainment.com/we-live-entertainment/theatre-review-oh-mary-ahmanson-theatre-devilishly-delicious-comic-triumph/"
       ],
-      "dirFiles": 48,
-      "dirClean": 29,
-      "inReviewsJson": 29,
-      "missing": [
-        {
-          "url": "https://cititour.com/NYC_News/REVIEW-OH-MARY-IS-OH-SO-HILARIOUS/8065",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ]
-        },
-        {
-          "url": "https://culturesauce.com/2024/02/08/cole-escola-oh-mary-off-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ]
-        },
-        {
-          "url": "https://thefrontrowcenter.com/2024/02/oh-mary/",
-          "host": "thefrontrowcenter.com",
-          "knownOutletId": "front-row-center",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ]
-        },
-        {
-          "url": "https://www.vulture.com/article/theater-review-cole-escola-oh-mary-lincoln.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2024/02/08/oh-mary-first-lady-mary-todd-lincoln-on-a-sometimes-funny-rampage/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/oh-mary-off-broadway-review-cole-escola",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-cole-escola-drags-mary-todd-lincoln-in-oh-mary_1729241/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ]
-        },
-        {
-          "url": "https://www.queerty.com/in-oh-mary-cole-escola-conrad-ricamora-deliver-a-raucous-romp-through-history-20240208",
-          "host": "queerty.com",
-          "knownOutletId": "queerty",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/2024/07/11/theater/oh-mary-review-cole-escola.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.vulture.com/article/theater-review-oh-mary-cole-escola-broadway-transfer.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.wsj.com/articles/oh-mary-review-cole-escola-mary-todd-lincoln-broadway-9a0803c1",
-          "host": "wsj.com",
-          "knownOutletId": "wsj",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/oh-mary-broadway-review-cole-escola",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://ew.com/oh-mary-review-cole-escola-american-farce-is-funniest-play-on-broadway-8676908",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theguardian.com/stage/article/2024/jul/11/oh-mary-review-cole-escola-broadway",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://deadline.com/2024/07/oh-mary-broadway-review-cole-escola-1236005071/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thedailybeast.com/oh-mary-on-broadway-history-made-brilliantly-hilariously-silly",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thewrap.com/oh-mary-broadway-review-cole-escola/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://nypost.com/2024/07/11/entertainment/oh-mary-review-get-to-the-funniest-show-on-broadway/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/arts/oh-mary-theater-review-cole-escola-broadway-1235945864/",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nydailynews.com/2024/07/11/broadway-review-mary-todd-lincoln-farce-oh-mary-is-hilarious-take-on-controversial-first-lady/",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://observer.com/2024/07/oh-mary-is-a-splendidly-nasty-farce-you-will-not-want-to-miss/",
-          "host": "observer.com",
-          "knownOutletId": "observer",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2024/07/11/oh-mary-lincoln-drinkin-and-todd/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2024/07/11/oh-mary-dont-ask-for-subtle-comedy/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatrely.com/post/cole-escolas-oh-mary-on-broadway-is-a-stupid-masterpiece-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/oh-mary-broadway-review-cole-escola",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711"
-            }
-          ]
-        }
-      ],
+      "dirFiles": 52,
+      "dirClean": 32,
+      "inReviewsJson": 31,
+      "missing": [],
       "dirOnly": [
         {
           "host": "425magazine.com",
+          "count": 1
+        },
+        {
+          "host": "artsfuse.org",
+          "count": 1
+        },
+        {
+          "host": "bostonglobe.com",
           "count": 1
         },
         {
@@ -394276,6 +393838,10 @@
           "count": 1
         },
         {
+          "host": "metrmag.com",
+          "count": 1
+        },
+        {
           "host": "popbytes.com",
           "count": 1
         },
@@ -394298,194 +393864,17 @@
         {
           "host": "stagescenela.com",
           "count": 1
+        },
+        {
+          "host": "theatermania.com",
+          "count": 1
+        },
+        {
+          "host": "wbur.org",
+          "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://nypost.com/2024/02/08/entertainment/oh-mary-review-wild-west-wing-comedy-about-mary-todd-lincoln-is-funniest-show-in-town/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nypost--johnny-oleksinski.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://nypost.com/2024/02/08/entertainment/oh-mary-review-wild-west-wing-comedy-about-mary-todd-lincoln-is-funniest-show-in-town/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://nystagereview.com/2024/02/08/oh-mary-cole-escola-as-the-ludicrously-marvelous-mrs-lincoln/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nysr--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://nystagereview.com/2024/02/08/oh-mary-cole-escola-as-the-ludicrously-marvelous-mrs-lincoln/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.nytimes.com/2024/02/27/theater/oh-mary-cole-escola-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nytimes--joshua-barone.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.nytimes.com/2024/02/27/theater/oh-mary-cole-escola-review.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.theatrely.com/post/oh-mary-a-first-rate-first-lady-campsterpiece-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatrely--emily-wyrwa.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.theatrely.com/post/oh-mary-a-first-rate-first-lady-campsterpiece-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "ensemble-3-agree"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/oh-mary-review-comedy-cole-escola-mary-todd-lincoln",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "timeout--adam-feldman.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.timeout.com/newyork/theater/oh-mary-review-comedy-cole-escola-mary-todd-lincoln"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.thewrap.com/oh-mary-off-broadway-review-cole-escola/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "thewrap--robert-hofler.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.thewrap.com/oh-mary-off-broadway-review-cole-escola/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
-            }
-          ],
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -394493,15 +393882,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 731,
+        "count": 298,
         "byReason": {
-          "aggregator-internal-nav": 487,
-          "non-review-host": 77,
-          "non-stage-review": 4,
-          "not-http-url": 139,
-          "production-database-listing": 11,
-          "aggregator-section-root": 12,
-          "bare-host": 1
+          "non-review-host": 24,
+          "not-http-url": 57,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 213
         }
       },
       "dedupedVariants": [
@@ -394513,197 +393899,9 @@
           "reason": "sister-site-same-path"
         }
       ],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary",
-          "publishDate": "2024-02-09"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711",
-          "publishDate": "2024-07-11"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://cititour.com/NYC_News/REVIEW-OH-MARY-IS-OH-SO-HILARIOUS/8065",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://culturesauce.com/2024/02/08/cole-escola-oh-mary-off-broadway-review/",
-          "host": "culturesauce.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://thefrontrowcenter.com/2024/02/oh-mary/",
-          "host": "thefrontrowcenter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/article/theater-review-cole-escola-oh-mary-lincoln.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2024/02/08/oh-mary-first-lady-mary-todd-lincoln-on-a-sometimes-funny-rampage/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/oh-mary-off-broadway-review-cole-escola",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-cole-escola-drags-mary-todd-lincoln-in-oh-mary_1729241/",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.queerty.com/in-oh-mary-cole-escola-conrad-ricamora-deliver-a-raucous-romp-through-history-20240208",
-          "host": "queerty.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2024/07/11/theater/oh-mary-review-cole-escola.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/article/theater-review-oh-mary-cole-escola-broadway-transfer.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.wsj.com/articles/oh-mary-review-cole-escola-mary-todd-lincoln-broadway-9a0803c1",
-          "host": "wsj.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/oh-mary-broadway-review-cole-escola",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/oh-mary-review-cole-escola-american-farce-is-funniest-play-on-broadway-8676908",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/article/2024/jul/11/oh-mary-review-cole-escola-broadway",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2024/07/oh-mary-broadway-review-cole-escola-1236005071/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thedailybeast.com/oh-mary-on-broadway-history-made-brilliantly-hilariously-silly",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/oh-mary-broadway-review-cole-escola/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nypost.com/2024/07/11/entertainment/oh-mary-review-get-to-the-funniest-show-on-broadway/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/arts/oh-mary-theater-review-cole-escola-broadway-1235945864/",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nydailynews.com/2024/07/11/broadway-review-mary-todd-lincoln-farce-oh-mary-is-hilarious-take-on-controversial-first-lady/",
-          "host": "nydailynews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://observer.com/2024/07/oh-mary-is-a-splendidly-nasty-farce-you-will-not-want-to-miss/",
-          "host": "observer.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2024/07/11/oh-mary-lincoln-drinkin-and-todd/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2024/07/11/oh-mary-dont-ask-for-subtle-comedy/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/cole-escolas-oh-mary-on-broadway-is-a-stupid-masterpiece-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/oh-mary-broadway-review-cole-escola",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -394757,7 +393955,7 @@
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-22T00:23:02.485Z"
+      "computedAt": "2026-12-29T01:44:24.901Z"
     },
     {
       "showId": "oh-mary-west-end-2025",
@@ -527507,52 +526705,12 @@
         "https://www.theatermania.com/news/review-the-effect-asks-is-it-love-or-is-it-just-the-drugs_1733623/",
         "https://www.theaterpizzazz.com/the-effect-2/",
         "https://theubj.com/uae/hollywood/48733/the-effect-stage-production-drug-trial-participants-navigate-love-and-medication/",
-        "https://www.thewrap.com/the-effect-off-broadway-review/",
-        "http://www.nytimes.com/2016/03/21/theater/review-the-effect-about-falling-in-love-while-taking-antidepressants.html",
-        "http://www.timeout.com/newyork/theater/the-effect",
-        "http://www.vulture.com/2016/03/theater-reviews-dry-powder.html",
-        "http://www.nydailynews.com/entertainment/theater-arts/lucy-prebble-effect-love-medicine-morals-review-article-1.2569660",
-        "http://www.hollywoodreporter.com/review/effect-theater-review-876911",
-        "http://www.amny.com/entertainment/theater-review-lucy-prebble-s-the-effect-at-barrow-theatre-1.11611017",
-        "http://www.theatermania.com/off-broadway/reviews/the-effect_76408.html",
-        "http://www.lightingandsoundamerica.com/news/story.asp?ID=15MDV0",
-        "http://www.talkinbroadway.com/page/ob/3_20_16.html",
-        "http://www.theaterscene.net/plays/the-effect/victor-gluck/",
-        "http://www.curtainup.com/effect16.html",
-        "http://www.theaterpizzazz.com/the-effect/",
-        "http://www.theatrereviews.com/review-the-effect-at-the-barrow-street-theatre/",
-        "http://newyorktheater.me/2016/03/20/the-effect-review-looking-at-love-and-depression-scientifically/",
-        "https://www.thewrap.com/the-effect-theater-review-a-playwright-takes-a-page-from-tom-cruise/",
-        "http://broadwayandme.blogspot.com/2016/05/the-effect-sets-off-positive-reaction.html",
-        "http://www.huffingtonpost.com/michael-giltz/theater-a-love-drug-on-tr_b_9513438.html",
-        "http://www.northjersey.com/arts-and-entertainment/theater/is-it-love-or-chemically-enhanced-1.1530841",
-        "http://www.huffingtonpost.com/fern-siegel/stage-door-the-effect-stu_b_9596526.html",
-        "https://next.ft.com/content/75c3d960-ecf4-11e5-bb79-2303682345c8",
-        "http://www.stageandcinema.com/2016/03/28/the-effect-barrow/",
-        "http://fireisland.edgemedianetwork.com/entertainment/theatre/reviews//195258/theatre_review_::_the_effect",
-        "http://bobs-theater-blog.blogspot.com/2016/03/the-effect.html",
-        "https://dougmarino.blogspot.com/2016/06/the-effect.html",
-        "http://frontmezzjunkies.com/2016/03/16/the-effect/"
+        "https://www.thewrap.com/the-effect-off-broadway-review/"
       ],
-      "dirFiles": 19,
-      "dirClean": 10,
-      "inReviewsJson": 10,
+      "dirFiles": 13,
+      "dirClean": 11,
+      "inReviewsJson": 11,
       "missing": [
-        {
-          "url": "https://www.theaterpizzazz.com/the-effect-2/",
-          "host": "theaterpizzazz.com",
-          "knownOutletId": "theater-pizzazz",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-off-broadway-revival-of-the-effect"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://theubj.com/uae/hollywood/48733/the-effect-stage-production-drug-trial-participants-navigate-love-and-medication/",
           "host": "theubj.com",
@@ -527567,214 +526725,6 @@
               "sourceUrl": null
             }
           ]
-        },
-        {
-          "url": "http://www.nytimes.com/2016/03/21/theater/review-the-effect-about-falling-in-love-while-taking-antidepressants.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year"
-        },
-        {
-          "url": "http://www.vulture.com/2016/03/theater-reviews-dry-powder.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year"
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/effect-theater-review-876911",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=15MDV0",
-          "host": "lightingandsoundamerica.com",
-          "knownOutletId": "lighting-and-sound-america",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://www.talkinbroadway.com/page/ob/3_20_16.html",
-          "host": "talkinbroadway.com",
-          "knownOutletId": "talkinbroadway",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://newyorktheater.me/2016/03/20/the-effect-review-looking-at-love-and-depression-scientifically/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year"
-        },
-        {
-          "url": "https://www.thewrap.com/the-effect-theater-review-a-playwright-takes-a-page-from-tom-cruise/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://broadwayandme.blogspot.com/2016/05/the-effect-sets-off-positive-reaction.html",
-          "host": "broadwayandme.blogspot.com",
-          "knownOutletId": "broadway-and-me",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year"
-        },
-        {
-          "url": "http://www.huffingtonpost.com/michael-giltz/theater-a-love-drug-on-tr_b_9513438.html",
-          "host": "huffingtonpost.com",
-          "knownOutletId": "huffpost",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://www.northjersey.com/arts-and-entertainment/theater/is-it-love-or-chemically-enhanced-1.1530841",
-          "host": "northjersey.com",
-          "knownOutletId": "northjerseycom",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "https://next.ft.com/content/75c3d960-ecf4-11e5-bb79-2303682345c8",
-          "host": "ft.com",
-          "knownOutletId": "financialtimes",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://www.stageandcinema.com/2016/03/28/the-effect-barrow/",
-          "host": "stageandcinema.com",
-          "knownOutletId": "stageandcinema",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year"
-        },
-        {
-          "url": "http://fireisland.edgemedianetwork.com/entertainment/theatre/reviews//195258/theatre_review_::_the_effect",
-          "host": "edgemedianetwork.com",
-          "knownOutletId": "edge-boston",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://bobs-theater-blog.blogspot.com/2016/03/the-effect.html",
-          "host": "bobs-theater-blog.blogspot.com",
-          "knownOutletId": "bobs-theater-blog",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year"
-        },
-        {
-          "url": "https://dougmarino.blogspot.com/2016/06/the-effect.html",
-          "host": "dougmarino.blogspot.com",
-          "knownOutletId": "act-three-the-reviews",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year"
-        },
-        {
-          "url": "http://frontmezzjunkies.com/2016/03/16/the-effect/",
-          "host": "frontmezzjunkies.com",
-          "knownOutletId": "frontmezzjunkies",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year"
         }
       ],
       "dirOnly": [
@@ -527791,278 +526741,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "http://www.timeout.com/newyork/theater/the-effect",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "timeout--david-cote.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.timeout.com/newyork/theater/the-effect"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2016-04-07",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "http://www.nydailynews.com/entertainment/theater-arts/lucy-prebble-effect-love-medicine-morals-review-article-1.2569660",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nydailynews--joe-dziemianowicz.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.nydailynews.com/entertainment/theater-arts/lucy-prebble-effect-love-medicine-morals-review-article-1.2569660"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2016-03-20",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "http://www.amny.com/entertainment/theater-review-lucy-prebble-s-the-effect-at-barrow-theatre-1.11611017",
-          "host": "amny.com",
-          "knownOutletId": "amny",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "amny--matt-windman.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.amny.com/entertainment/theater-review-lucy-prebble-s-the-effect-at-barrow-theatre-1.11611017"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2016-03-23",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "http://www.theatermania.com/off-broadway/reviews/the-effect_76408.html",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatermania--zachary-stewart.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.theatermania.com/off-broadway/reviews/the-effect_76408.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2016-03-21",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "http://www.theaterscene.net/plays/the-effect/victor-gluck/",
-          "host": "theaterscene.net",
-          "knownOutletId": "theater-scene",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theater-scene--victor-gluck.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.theaterscene.net/plays/the-effect/victor-gluck/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2016-04-08",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "http://www.curtainup.com/effect16.html",
-          "host": "curtainup.com",
-          "knownOutletId": "curtainup",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "curtainup--elyse-sommer.json",
-              "flag": "clean",
-              "urlInDir": "https://www.curtainup.com/effect16.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-url-year",
-          "reverify": false
-        },
-        {
-          "url": "http://www.theaterpizzazz.com/the-effect/",
-          "host": "theaterpizzazz.com",
-          "knownOutletId": "theater-pizzazz",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theater-pizzazz--sandi-durell.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.theaterpizzazz.com/the-effect/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:venue-verified:Barrow Street Theatre",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "http://www.theatrereviews.com/review-the-effect-at-the-barrow-street-theatre/",
-          "host": "theatrereviews.com",
-          "knownOutletId": "theatre-reviews-limited",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatre-reviews-limited--david-roberts.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.theatrereviews.com/review-the-effect-at-the-barrow-street-theatre/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2016-03-22",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "http://www.huffingtonpost.com/fern-siegel/stage-door-the-effect-stu_b_9596526.html",
-          "host": "huffingtonpost.com",
-          "knownOutletId": "huffpost",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "huffpost--fern-siegel.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.huffingtonpost.com/fern-siegel/stage-door-the-effect-stu_b_9596526.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2016-04-01",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-effect"
-            }
-          ],
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -528070,15 +526749,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 396,
+        "count": 413,
         "byReason": {
-          "not-http-url": 62,
-          "non-review-host": 49,
-          "aggregator-internal-nav": 259,
-          "aggregator-section-root": 8,
-          "podcast-episode": 1,
-          "roundup-page": 4,
+          "non-review-host": 48,
+          "not-http-url": 63,
           "production-database-listing": 11,
+          "aggregator-section-root": 8,
+          "aggregator-internal-nav": 281,
           "non-stage-review": 2
         }
       },
@@ -528092,148 +526769,16 @@
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
-        },
-        {
-          "url": "http://www.nytimes.com/2016/03/21/theater/review-the-effect-about-falling-in-love-while-taking-antidepressants.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.vulture.com/2016/03/theater-reviews-dry-powder.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/effect-theater-review-876911",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=15MDV0",
-          "host": "lightingandsoundamerica.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.talkinbroadway.com/page/ob/3_20_16.html",
-          "host": "talkinbroadway.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://newyorktheater.me/2016/03/20/the-effect-review-looking-at-love-and-depression-scientifically/",
-          "host": "newyorktheater.me",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/the-effect-theater-review-a-playwright-takes-a-page-from-tom-cruise/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://broadwayandme.blogspot.com/2016/05/the-effect-sets-off-positive-reaction.html",
-          "host": "broadwayandme.blogspot.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.huffingtonpost.com/michael-giltz/theater-a-love-drug-on-tr_b_9513438.html",
-          "host": "huffingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.northjersey.com/arts-and-entertainment/theater/is-it-love-or-chemically-enhanced-1.1530841",
-          "host": "northjersey.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://next.ft.com/content/75c3d960-ecf4-11e5-bb79-2303682345c8",
-          "host": "ft.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.stageandcinema.com/2016/03/28/the-effect-barrow/",
-          "host": "stageandcinema.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://fireisland.edgemedianetwork.com/entertainment/theatre/reviews//195258/theatre_review_::_the_effect",
-          "host": "edgemedianetwork.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://bobs-theater-blog.blogspot.com/2016/03/the-effect.html",
-          "host": "bobs-theater-blog.blogspot.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://dougmarino.blogspot.com/2016/06/the-effect.html",
-          "host": "dougmarino.blogspot.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://frontmezzjunkies.com/2016/03/16/the-effect/",
-          "host": "frontmezzjunkies.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.theaterpizzazz.com/the-effect-2/",
-          "host": "theaterpizzazz.com",
-          "outletId": "theater-pizzazz",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://theubj.com/uae/hollywood/48733/the-effect-stage-production-drug-trial-participants-navigate-love-and-medication/": "2026-12-15T00:39:10.205Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "theater-pizzazz",
-            "outlet": "theater-pizzazz",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theaterpizzazz.com/the-effect-2/"
-          },
           {
             "outletId": "theubj.com",
             "outlet": "theubj.com",
@@ -528281,16 +526826,15 @@
             "firstSeenAt": "2026-11-01T15:28:43.633Z"
           },
           {
-            "url": "https://www.thewrap.com/the-effect-off-broadway-review/",
-            "outletId": "thewrap.com",
+            "url": "https://www.theaterpizzazz.com/the-effect-2/",
+            "outletId": "theaterpizzazz.com",
             "state": "live",
             "firstSeenAt": "2026-11-01T15:28:43.633Z"
           },
           {
-            "url": "https://www.theaterpizzazz.com/the-effect-2/",
-            "outletId": "theater-pizzazz",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "url": "https://www.thewrap.com/the-effect-off-broadway-review/",
+            "outletId": "thewrap.com",
+            "state": "live",
             "firstSeenAt": "2026-11-01T15:28:43.633Z"
           },
           {
@@ -528303,10 +526847,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 7,
+        "liveCount": 8,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-15T00:39:10.205Z"
+      "computedAt": "2026-12-29T01:44:24.901Z"
     },
     {
       "showId": "the-elaborate-entrance-of-chad-deity-regional-2026",
@@ -536799,58 +535343,459 @@
       "status": "open",
       "category": "broadway",
       "previewsStartDate": "2024-03-29",
+      "priorRuns": [
+        {
+          "id": "the-great-gatsby-regional-2023",
+          "openingDate": "2023-10-22",
+          "closingDate": "2023-11-12",
+          "previewsStartDate": "2023-10-12",
+          "venue": "Paper Mill Playhouse, Millburn, NJ",
+          "inheritReviews": false
+        }
+      ],
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
+        "https://playbill.com/article/reviews-what-are-critics-saying-about-the-great-gatsby-on-broadway",
+        "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby",
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Opens-On-Broadway-Starring-Jeremy-Jordan-and-Eva-Noblezda-20240425",
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
       ],
       "aggregatorListedUrls": [
+        "https://www.broadwaynews.com/the-broadway-review-with-the-great-gatsby-a-production-thats-more-pyrite-than-treasure/",
+        "https://cititour.com/NYC_Broadway/The-Great-Gatsby/1231",
+        "https://www.digitaljournal.com/entertainment/review-jeremy-jordan-and-eva-noblezada-star-in-the-great-gatsby-musical-on-broadway/article",
+        "https://ew.com/the-great-gatsby-review-musical-broadway-8637932",
+        "https://www.theguardian.com/stage/2024/apr/25/great-gatsby-broadway-review",
+        "https://www.vulture.com/article/theater-review-great-gatsby-musical-broadway.html",
+        "https://nystagereview.com/2024/04/25/the-great-gatsby-fitzgeralds-roaring-20s-classic-musicalized-as-a-loud-whimper/",
+        "https://nystagereview.com/2024/04/25/the-great-gatsby-all-that-glitters-but-short-on-depth/",
+        "https://newyorktheater.me/2024/04/26/the-great-gatsby-broadway-review/",
+        "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada",
+        "https://www.nytimes.com/2024/04/25/theater/the-great-gatsby-review-noblezada-jordan.html",
+        "https://observer.com/2024/04/review-flashy-and-fake-great-gatsby-caps-a-weak-season/",
+        "https://www.slantmagazine.com/theater/the-great-gatsby-review-broadway-musical/",
+        "https://www.thestage.co.uk/reviews/the-great-gatsby-review-at-broadway-theatre-new-york-by-f-scott-fitzgerald",
+        "https://www.theatermania.com/news/review-a-no-expense-spared-great-gatsby-on-broadway-with-jeremy-jordan-belting-to-the-rafters_1738140/",
+        "https://www.theaterpizzazz.com/the-great-gatsby-a-hundred-years-later/",
+        "https://www.theatrely.com/post/big-ol-fashioned-broadway-fun-at-the-great-gatsby-review",
+        "https://www.timeout.com/newyork/theater/the-great-gatsby-musical-broadway-review-jeremy-jordan-eva-noblezada",
+        "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/",
+        "https://www.washingtonpost.com/entertainment/theater/2024/04/25/great-gatsby-musical-broadway-review/",
+        "https://www.thewrap.com/the-great-gatsby-broadway-review/",
         "https://www.broadwayworld.com/new-jersey/article/Review-THE-GREAT-GATSBY-at-Paper-Mill-Playhouse-The-Exceptional-World-Premiere-20231024",
         "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/",
         "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
         "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/",
         "https://www.theaterpizzazz.com/the-great-gatsby-at-paper-mill-playhouse/",
-        "https://www.nytimes.com/2024/04/25/theater/the-great-gatsby-review-noblezada-jordan.html",
-        "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada",
-        "https://www.timeout.com/newyork/theater/the-great-gatsby-musical-broadway-review-jeremy-jordan-eva-noblezada",
-        "https://www.vulture.com/article/theater-review-great-gatsby-musical-broadway.html",
         "https://www.nydailynews.com/2024/04/25/broadway-review-the-great-gatsby-brings-back-big-broadway-lacks-heart/",
-        "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/",
-        "https://www.washingtonpost.com/entertainment/theater/2024/04/25/great-gatsby-musical-broadway-review/",
         "https://nypost.com/2024/04/25/entertainment/great-gatsby-review-broadway-musical-messes-up-beloved-novel/",
-        "https://ew.com/the-great-gatsby-review-musical-broadway-8637932",
-        "https://www.theatermania.com/news/review-a-no-expense-spared-great-gatsby-on-broadway-with-jeremy-jordan-belting-to-the-rafters_1738140/",
+        "https://mdtheatreguide.com/2026/02/theatre-review-the-great-gatsby-a-new-musical-at-the-hippodrome/",
+        "https://www.baltimoresun.com/2026/02/06/great-gatsby-hippodrome-review/",
+        "https://dallasvoice.com/stage-notes-kdt-partners-with-art-galleries-review-of-bds-the-great-gatsby/",
+        "https://www.houstonchronicle.com/entertainment/theater/article/the-great-gatsby-hobby-center-21955604.php",
+        "https://www.statesman.com/entertainment/arts/article/austin-great-gatsby-musical-broadway-tour-22071169.php",
+        "https://chicagoreader.com/performing-arts/theater/theater-review/great-gatsby-broadway-in-chicago/",
+        "https://chicago.suntimes.com/theater/2026/04/24/review-great-gatsby-musical-broadway-chicago-theater-things-to-do",
+        "https://mdtheatreguide.com/2026/05/theatre-review-the-great-gatsby-a-new-musical-at-the-national-theatre/",
+        "https://triblive.com/aande/theater-arts/review-musical-adaptation-of-the-great-gatsby-at-the-benedum-center-is-heavy-on-style/",
+        "https://www.startribune.com/review-this-gatsby-aint-so-great-after-all/601852668",
+        "https://www.twincities.com/2026/06/03/theater-review-great-gatsby-turns-st-paul-native-f-scott-fitzgeralds-novel-into-a-romcom/",
+        "https://www.news-herald.com/2026/06/11/the-great-gatsby-at-playhouse-square-review-pretty-close-to-great-yes/",
+        "https://www.cleveland.com/entertainment/2026/06/the-great-gatsby-review-lavish-musical-delivers-the-full-broadway-experience-at-playhouse-square.html",
+        "https://stageandcinema.com/2026/07/12/the-great-gatsby-review-tour/",
+        "https://revuewm.com/arts/review-spectacle-steals-the-show-in-the-great-gatsby",
+        "https://captimes.com/entertainment/arts-and-theatre/the-party-drags-on-at-the-great-gatsby-in-overture-hall/article_2247e0bb-0560-4952-9ecf-7ad7573be9a4.html",
+        "https://ourtheatrevoice.com/a-dazzling-great-gatsby/",
+        "https://www.thestar.com/entertainment/stage/the-great-gatsby-musical-at-mirvish-is-a-sparkly-but-soulless-broadway-tour/article_88994544-e44d-4fef-ac44-bcd9f7be019b.html",
+        "https://apt613.ca/review-the-great-gatsby-roars-into-the-nac-until-sept-13/",
+        "https://www.leagueofcincytheatres.info/review-green-light-means-go-see-the-great-gatsby/",
+        "https://www.leagueofcincytheatres.info/review-the-great-gatsby-roars-into-the-aronoff-center-in-grand-style/",
+        "https://www.courant.com/2026/10/01/theater-review-opulent-great-gatsby-brings-luxury-and-razzle-dazzle-to-the-bushnell/",
+        "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-the-great-gatsby/article_c9bbb633-ae3d-4e88-9961-8f9f07679d0e.html",
+        "https://www.broadwayworld.com/indianapolis/article/Review-Extravagant-and-Tragic-THE-GREAT-GATSBY-at-Murat-Theatre-20261210",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=-XJETYF",
         "https://www.talkinbroadway.com/page/world/TheGreatGatsby.html",
         "http://www.theaterscene.net/musicals/broadway/the-great-gatsby/joseph-pisano/",
-        "https://newyorktheater.me/2024/04/26/the-great-gatsby-broadway-review/",
         "https://theaterlife.com/the-great-gatsby-1-2-2/",
         "https://culturesauce.com/2024/04/28/great-gatsby-broadway-review/",
         "https://pagesonstages.wordpress.com/2024/05/05/the-great-gatsby/",
-        "https://theaterscene.com/Gatsby-BWY-DD.html",
-        "https://www.theatrely.com/post/big-ol-fashioned-broadway-fun-at-the-great-gatsby-review",
-        "https://nystagereview.com/2024/04/25/the-great-gatsby-all-that-glitters-but-short-on-depth/",
-        "https://nystagereview.com/2024/04/25/the-great-gatsby-fitzgeralds-roaring-20s-classic-musicalized-as-a-loud-whimper/",
-        "https://www.theguardian.com/stage/2024/apr/25/great-gatsby-broadway-review",
-        "https://cititour.com/NYC_Broadway/The-Great-Gatsby/1231",
-        "https://www.thewrap.com/the-great-gatsby-broadway-review/",
-        "https://observer.com/2024/04/review-flashy-and-fake-great-gatsby-caps-a-weak-season/",
-        "https://www.broadwaynews.com/the-broadway-review-with-the-great-gatsby-a-production-thats-more-pyrite-than-treasure/",
-        "https://www.digitaljournal.com/entertainment/review-jeremy-jordan-and-eva-noblezada-star-in-the-great-gatsby-musical-on-broadway/article",
-        "https://www.slantmagazine.com/theater/the-great-gatsby-review-broadway-musical/",
-        "https://www.thestage.co.uk/reviews/the-great-gatsby-review-at-broadway-theatre-new-york-by-f-scott-fitzgerald",
-        "https://www.theaterpizzazz.com/the-great-gatsby-a-hundred-years-later/"
+        "https://theaterscene.com/Gatsby-BWY-DD.html"
       ],
-      "dirFiles": 79,
+      "dirFiles": 72,
       "dirClean": 37,
       "inReviewsJson": 37,
       "missing": [
         {
-          "url": "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
+          "url": "https://www.broadwayworld.com/new-jersey/article/Review-THE-GREAT-GATSBY-at-Paper-Mill-Playhouse-The-Exceptional-World-Premiere-20231024",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theaterpizzazz.com/the-great-gatsby-at-paper-mill-playhouse/",
+          "host": "theaterpizzazz.com",
+          "knownOutletId": "theater-pizzazz",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
+            }
+          ]
+        },
+        {
+          "url": "https://mdtheatreguide.com/2026/02/theatre-review-the-great-gatsby-a-new-musical-at-the-hippodrome/",
+          "host": "mdtheatreguide.com",
+          "knownOutletId": "maryland-theatre-guide",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.baltimoresun.com/2026/02/06/great-gatsby-hippodrome-review/",
+          "host": "baltimoresun.com",
+          "knownOutletId": "baltimoresun",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://dallasvoice.com/stage-notes-kdt-partners-with-art-galleries-review-of-bds-the-great-gatsby/",
+          "host": "dallasvoice.com",
+          "knownOutletId": "dallasvoice",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.houstonchronicle.com/entertainment/theater/article/the-great-gatsby-hobby-center-21955604.php",
+          "host": "houstonchronicle.com",
+          "knownOutletId": "houston-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.statesman.com/entertainment/arts/article/austin-great-gatsby-musical-broadway-tour-22071169.php",
+          "host": "statesman.com",
+          "knownOutletId": "austin-american-statesman",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://chicagoreader.com/performing-arts/theater/theater-review/great-gatsby-broadway-in-chicago/",
+          "host": "chicagoreader.com",
+          "knownOutletId": "chicago-reader",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://chicago.suntimes.com/theater/2026/04/24/review-great-gatsby-musical-broadway-chicago-theater-things-to-do",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mdtheatreguide.com/2026/05/theatre-review-the-great-gatsby-a-new-musical-at-the-national-theatre/",
+          "host": "mdtheatreguide.com",
+          "knownOutletId": "maryland-theatre-guide",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://triblive.com/aande/theater-arts/review-musical-adaptation-of-the-great-gatsby-at-the-benedum-center-is-heavy-on-style/",
+          "host": "triblive.com",
+          "knownOutletId": "trib-live",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.startribune.com/review-this-gatsby-aint-so-great-after-all/601852668",
+          "host": "startribune.com",
+          "knownOutletId": "minneapolis-star-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.twincities.com/2026/06/03/theater-review-great-gatsby-turns-st-paul-native-f-scott-fitzgeralds-novel-into-a-romcom/",
+          "host": "twincities.com",
+          "knownOutletId": "pioneer-press",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.news-herald.com/2026/06/11/the-great-gatsby-at-playhouse-square-review-pretty-close-to-great-yes/",
+          "host": "news-herald.com",
+          "knownOutletId": "the-news-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cleveland.com/entertainment/2026/06/the-great-gatsby-review-lavish-musical-delivers-the-full-broadway-experience-at-playhouse-square.html",
+          "host": "cleveland.com",
+          "knownOutletId": "cleveland-plain-dealer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://stageandcinema.com/2026/07/12/the-great-gatsby-review-tour/",
+          "host": "stageandcinema.com",
+          "knownOutletId": "stageandcinema",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://revuewm.com/arts/review-spectacle-steals-the-show-in-the-great-gatsby",
+          "host": "revuewm.com",
+          "knownOutletId": "revue",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://captimes.com/entertainment/arts-and-theatre/the-party-drags-on-at-the-great-gatsby-in-overture-hall/article_2247e0bb-0560-4952-9ecf-7ad7573be9a4.html",
+          "host": "captimes.com",
+          "knownOutletId": "the-cap-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ourtheatrevoice.com/a-dazzling-great-gatsby/",
+          "host": "ourtheatrevoice.com",
+          "knownOutletId": "ourtheatrevoice",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestar.com/entertainment/stage/the-great-gatsby-musical-at-mirvish-is-a-sparkly-but-soulless-broadway-tour/article_88994544-e44d-4fef-ac44-bcd9f7be019b.html",
+          "host": "thestar.com",
+          "knownOutletId": "toronto-star",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://apt613.ca/review-the-great-gatsby-roars-into-the-nac-until-sept-13/",
+          "host": "apt613.ca",
+          "knownOutletId": "apt-613",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.leagueofcincytheatres.info/review-green-light-means-go-see-the-great-gatsby/",
+          "host": "leagueofcincytheatres.info",
+          "knownOutletId": "leagueofcincytheatres",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.leagueofcincytheatres.info/review-the-great-gatsby-roars-into-the-aronoff-center-in-grand-style/",
+          "host": "leagueofcincytheatres.info",
+          "knownOutletId": "leagueofcincytheatres",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.courant.com/2026/10/01/theater-review-opulent-great-gatsby-brings-luxury-and-razzle-dazzle-to-the-bushnell/",
+          "host": "courant.com",
+          "knownOutletId": "hartford-courant",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-the-great-gatsby/article_c9bbb633-ae3d-4e88-9961-8f9f07679d0e.html",
+          "host": "nuvo.net",
+          "knownOutletId": "nuvo",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.broadwayworld.com/indianapolis/article/Review-Extravagant-and-Tragic-THE-GREAT-GATSBY-at-Murat-Theatre-20261210",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
             }
           ],
           "priorRun": true,
@@ -536883,128 +535828,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.broadwayworld.com/new-jersey/article/Review-THE-GREAT-GATSBY-at-Paper-Mill-Playhouse-The-Exceptional-World-Premiere-20231024",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "broadwayworld--marina-kennedy.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.broadwayworld.com/new-jersey/article/Review-THE-GREAT-GATSBY-at-Paper-Mill-Playhouse-The-Exceptional-World-Premiere-20231024"
-            }
-          ],
-          "exclusion": "humanExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nysr--roma-torre.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatermania--cameron-kelsall.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.theaterpizzazz.com/the-great-gatsby-at-paper-mill-playhouse/",
-          "host": "theaterpizzazz.com",
-          "knownOutletId": "theater-pizzazz",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theater-pizzazz--jk-clarke.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.theaterpizzazz.com/the-great-gatsby-at-paper-mill-playhouse/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
-            }
-          ],
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -537012,14 +535836,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 116,
+        "count": 854,
         "byReason": {
-          "aggregator-internal-nav": 67,
-          "non-review-host": 24,
-          "non-stage-review": 4,
-          "not-http-url": 6,
-          "production-database-listing": 11,
-          "aggregator-section-root": 4
+          "non-review-host": 101,
+          "not-http-url": 148,
+          "production-database-listing": 22,
+          "aggregator-section-root": 16,
+          "aggregator-internal-nav": 559,
+          "non-stage-review": 8
         }
       },
       "dedupedVariants": [],
@@ -537027,14 +535851,214 @@
         {
           "url": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby",
           "publishDate": "2023-10-26"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211",
+          "publishDate": "2026-02-11"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
+          "url": "https://www.broadwayworld.com/new-jersey/article/Review-THE-GREAT-GATSBY-at-Paper-Mill-Playhouse-The-Exceptional-World-Premiere-20231024",
+          "host": "broadwayworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
           "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theaterpizzazz.com/the-great-gatsby-at-paper-mill-playhouse/",
+          "host": "theaterpizzazz.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mdtheatreguide.com/2026/02/theatre-review-the-great-gatsby-a-new-musical-at-the-hippodrome/",
+          "host": "mdtheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.baltimoresun.com/2026/02/06/great-gatsby-hippodrome-review/",
+          "host": "baltimoresun.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://dallasvoice.com/stage-notes-kdt-partners-with-art-galleries-review-of-bds-the-great-gatsby/",
+          "host": "dallasvoice.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.houstonchronicle.com/entertainment/theater/article/the-great-gatsby-hobby-center-21955604.php",
+          "host": "houstonchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.statesman.com/entertainment/arts/article/austin-great-gatsby-musical-broadway-tour-22071169.php",
+          "host": "statesman.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://chicagoreader.com/performing-arts/theater/theater-review/great-gatsby-broadway-in-chicago/",
+          "host": "chicagoreader.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://chicago.suntimes.com/theater/2026/04/24/review-great-gatsby-musical-broadway-chicago-theater-things-to-do",
+          "host": "suntimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mdtheatreguide.com/2026/05/theatre-review-the-great-gatsby-a-new-musical-at-the-national-theatre/",
+          "host": "mdtheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://triblive.com/aande/theater-arts/review-musical-adaptation-of-the-great-gatsby-at-the-benedum-center-is-heavy-on-style/",
+          "host": "triblive.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.startribune.com/review-this-gatsby-aint-so-great-after-all/601852668",
+          "host": "startribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.twincities.com/2026/06/03/theater-review-great-gatsby-turns-st-paul-native-f-scott-fitzgeralds-novel-into-a-romcom/",
+          "host": "twincities.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.news-herald.com/2026/06/11/the-great-gatsby-at-playhouse-square-review-pretty-close-to-great-yes/",
+          "host": "news-herald.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cleveland.com/entertainment/2026/06/the-great-gatsby-review-lavish-musical-delivers-the-full-broadway-experience-at-playhouse-square.html",
+          "host": "cleveland.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://stageandcinema.com/2026/07/12/the-great-gatsby-review-tour/",
+          "host": "stageandcinema.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://revuewm.com/arts/review-spectacle-steals-the-show-in-the-great-gatsby",
+          "host": "revuewm.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://captimes.com/entertainment/arts-and-theatre/the-party-drags-on-at-the-great-gatsby-in-overture-hall/article_2247e0bb-0560-4952-9ecf-7ad7573be9a4.html",
+          "host": "captimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ourtheatrevoice.com/a-dazzling-great-gatsby/",
+          "host": "ourtheatrevoice.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestar.com/entertainment/stage/the-great-gatsby-musical-at-mirvish-is-a-sparkly-but-soulless-broadway-tour/article_88994544-e44d-4fef-ac44-bcd9f7be019b.html",
+          "host": "thestar.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://apt613.ca/review-the-great-gatsby-roars-into-the-nac-until-sept-13/",
+          "host": "apt613.ca",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.leagueofcincytheatres.info/review-green-light-means-go-see-the-great-gatsby/",
+          "host": "leagueofcincytheatres.info",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.leagueofcincytheatres.info/review-the-great-gatsby-roars-into-the-aronoff-center-in-grand-style/",
+          "host": "leagueofcincytheatres.info",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.courant.com/2026/10/01/theater-review-opulent-great-gatsby-brings-luxury-and-razzle-dazzle-to-the-bushnell/",
+          "host": "courant.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-the-great-gatsby/article_c9bbb633-ae3d-4e88-9961-8f9f07679d0e.html",
+          "host": "nuvo.net",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.broadwayworld.com/indianapolis/article/Review-Extravagant-and-Tragic-THE-GREAT-GATSBY-at-Murat-Theatre-20261210",
+          "host": "broadwayworld.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -537042,28 +536066,41 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2024/04/25/theater/the-great-gatsby-review-noblezada-jordan.html",
-            "outletId": "nytimes.com",
+            "url": "https://www.broadwaynews.com/the-broadway-review-with-the-great-gatsby-a-production-thats-more-pyrite-than-treasure/",
+            "outletId": "broadwaynews.com",
             "state": "live",
-            "firstSeenAt": "2026-08-03T10:14:58.194Z"
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
           },
           {
-            "url": "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada",
-            "outletId": "newyorktheatreguide.com",
+            "url": "https://cititour.com/NYC_Broadway/The-Great-Gatsby/1231",
+            "outletId": "cititour.com",
             "state": "live",
-            "firstSeenAt": "2026-08-03T10:14:58.194Z"
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
           },
           {
-            "url": "https://www.timeout.com/newyork/theater/the-great-gatsby-musical-broadway-review-jeremy-jordan-eva-noblezada",
-            "outletId": "timeout.com",
+            "url": "https://www.digitaljournal.com/entertainment/review-jeremy-jordan-and-eva-noblezada-star-in-the-great-gatsby-musical-on-broadway/article",
+            "outletId": "digitaljournal.com",
             "state": "live",
-            "firstSeenAt": "2026-08-03T10:14:58.194Z"
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://ew.com/the-great-gatsby-review-musical-broadway-8637932",
+            "outletId": "ew.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2024/apr/25/great-gatsby-broadway-review",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
           },
           {
             "url": "https://www.vulture.com/article/theater-review-great-gatsby-musical-broadway.html",
@@ -537072,10 +536109,76 @@
             "firstSeenAt": "2026-08-07T14:18:07.998Z"
           },
           {
-            "url": "https://www.nydailynews.com/2024/04/25/broadway-review-the-great-gatsby-brings-back-big-broadway-lacks-heart/",
-            "outletId": "nydailynews.com",
+            "url": "https://nystagereview.com/2024/04/25/the-great-gatsby-fitzgeralds-roaring-20s-classic-musicalized-as-a-loud-whimper/",
+            "outletId": "nystagereview.com",
             "state": "live",
-            "firstSeenAt": "2026-11-27T03:41:31.184Z"
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://nystagereview.com/2024/04/25/the-great-gatsby-all-that-glitters-but-short-on-depth/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2024/04/26/the-great-gatsby-broadway-review/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-03T10:14:58.194Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2024/04/25/theater/the-great-gatsby-review-noblezada-jordan.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-03T10:14:58.194Z"
+          },
+          {
+            "url": "https://observer.com/2024/04/review-flashy-and-fake-great-gatsby-caps-a-weak-season/",
+            "outletId": "observer.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.slantmagazine.com/theater/the-great-gatsby-review-broadway-musical/",
+            "outletId": "slantmagazine.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/the-great-gatsby-review-at-broadway-theatre-new-york-by-f-scott-fitzgerald",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-a-no-expense-spared-great-gatsby-on-broadway-with-jeremy-jordan-belting-to-the-rafters_1738140/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.theaterpizzazz.com/the-great-gatsby-a-hundred-years-later/",
+            "outletId": "theaterpizzazz.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.theatrely.com/post/big-ol-fashioned-broadway-fun-at-the-great-gatsby-review",
+            "outletId": "theatrely.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.timeout.com/newyork/theater/the-great-gatsby-musical-broadway-review-jeremy-jordan-eva-noblezada",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-03T10:14:58.194Z"
           },
           {
             "url": "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/",
@@ -537090,22 +536193,22 @@
             "firstSeenAt": "2026-08-03T10:14:58.194Z"
           },
           {
+            "url": "https://www.thewrap.com/the-great-gatsby-broadway-review/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.nydailynews.com/2024/04/25/broadway-review-the-great-gatsby-brings-back-big-broadway-lacks-heart/",
+            "outletId": "nydailynews.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-27T03:41:31.184Z"
+          },
+          {
             "url": "https://nypost.com/2024/04/25/entertainment/great-gatsby-review-broadway-musical-messes-up-beloved-novel/",
             "outletId": "nypost.com",
             "state": "live",
             "firstSeenAt": "2026-08-03T10:14:58.194Z"
-          },
-          {
-            "url": "https://ew.com/the-great-gatsby-review-musical-broadway-8637932",
-            "outletId": "ew.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-a-no-expense-spared-great-gatsby-on-broadway-with-jeremy-jordan-belting-to-the-rafters_1738140/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
           },
           {
             "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=-XJETYF",
@@ -537124,12 +536227,6 @@
             "outletId": "theaterscene.net",
             "state": "live",
             "firstSeenAt": "2026-11-01T07:08:50.714Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2024/04/26/the-great-gatsby-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
           },
           {
             "url": "https://theaterlife.com/the-great-gatsby-1-2-2/",
@@ -537154,78 +536251,6 @@
             "outletId": "theaterscene.com",
             "state": "live",
             "firstSeenAt": "2026-11-01T07:08:50.714Z"
-          },
-          {
-            "url": "https://www.theatrely.com/post/big-ol-fashioned-broadway-fun-at-the-great-gatsby-review",
-            "outletId": "theatrely.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://nystagereview.com/2024/04/25/the-great-gatsby-all-that-glitters-but-short-on-depth/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://nystagereview.com/2024/04/25/the-great-gatsby-fitzgeralds-roaring-20s-classic-musicalized-as-a-loud-whimper/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2024/apr/25/great-gatsby-broadway-review",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/The-Great-Gatsby/1231",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.thewrap.com/the-great-gatsby-broadway-review/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://observer.com/2024/04/review-flashy-and-fake-great-gatsby-caps-a-weak-season/",
-            "outletId": "observer.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.broadwaynews.com/the-broadway-review-with-the-great-gatsby-a-production-thats-more-pyrite-than-treasure/",
-            "outletId": "broadwaynews.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.digitaljournal.com/entertainment/review-jeremy-jordan-and-eva-noblezada-star-in-the-great-gatsby-musical-on-broadway/article",
-            "outletId": "digitaljournal.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.slantmagazine.com/theater/the-great-gatsby-review-broadway-musical/",
-            "outletId": "slantmagazine.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/the-great-gatsby-review-at-broadway-theatre-new-york-by-f-scott-fitzgerald",
-            "outletId": "thestage.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.theaterpizzazz.com/the-great-gatsby-a-hundred-years-later/",
-            "outletId": "theaterpizzazz.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
           }
         ],
         "censusSchema": 4,
@@ -537233,7 +536258,7 @@
         "liveCount": 29,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-22T00:23:02.485Z"
+      "computedAt": "2026-12-29T01:44:24.901Z"
     },
     {
       "showId": "the-great-gatsby-pitlochry-festival-regional-2025",
@@ -551361,6 +550386,7 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.allthatdazzles.co.uk/post/review-the-king-s-ransom-donmar-warehouse",
+        "https://www.britishtheatreguide.info/listings/7665",
         "https://www.standard.co.uk/culture/theatre/the-king-s-ransom-review-b1309372.html",
         "https://www.timeout.com/london/theatre/the-kings-ransom-review",
         "https://theatreweekly.com/review-the-kings-ransom-at-donmar-warehouse/",
@@ -551385,10 +550411,6 @@
       "inReviewsJson": 22,
       "missing": [],
       "dirOnly": [
-        {
-          "host": "britishtheatreguide.info",
-          "count": 1
-        },
         {
           "host": "londonlivinglarge.com",
           "count": 1
@@ -551451,14 +550473,103 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The King’s Ransom\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The King’s Ransom\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The King’s Ransom\" review donmar",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The King’s Ransom\" Dunster review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 4,
+          "roundup-page": 3,
+          "census-junk-host": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.britishtheatreguide.info/listings/7665",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-07-27"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
@@ -551583,11 +550694,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.britishtheatreguide.info/listings/7665",
+            "host": "britishtheatreguide.info",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 19,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-28T04:58:01.682Z"
+      "computedAt": "2026-12-29T01:44:24.901Z"
     },
     {
       "showId": "the-kings-speech-uk-tour-regional-2026",
@@ -667082,23 +666199,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-29T00:29:53.149Z",
+    "at": "2026-12-29T01:44:24.900Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "spring-awakening-off-broadway-2026",
-      "our-town-regional-2026",
-      "divine-beyond-the-flamingos-off-broadway-2026"
+      "a-body-of-water-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "hole-off-broadway-2026",
-      "galileo-2026"
+      "into-the-woods-noel-coward-west-end-2026"
     ],
-    "neverAuditedDueAtStart": 1,
+    "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "our-town-regional-2026",
-      "computedAt": "2026-12-14T23:28:27.007Z",
-      "ageHours": 336.8
+      "showId": "a-body-of-water-regional-2026",
+      "computedAt": "2026-11-29T01:38:47.351Z",
+      "ageHours": 720
     },
     "oldestDueRowAfterRun": null
   }
