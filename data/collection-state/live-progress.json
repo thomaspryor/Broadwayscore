@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-29T22:27:27.085Z",
+  "updatedAt": "2026-12-29T22:58:31.844Z",
   "processed": 116,
   "failed": 58,
   "successRate": "66.7%",
   "tierBreakdown": {
     "playwright": 77,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 3,
     "directCookies": 0,
     "scrapingdog": 25,
     "scrapingbee": 0,
@@ -14,7 +14,7 @@
     "archiveToday": 1,
     "archive": 15
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-29T18:13:04.130Z",
@@ -49,6 +49,12 @@
       "t": "2026-12-29T19:02:56.429Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T22:58:09.671Z",
+      "event": "bb-session",
+      "session": "abbba4e3",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
