@@ -11,7 +11,7 @@ import { ComputedShow } from '@/lib/engine';
 import { LotteryTable } from '@/components/SortableLotteryRushTables';
 import { ScoreBadge, DataStalenessBanner } from '@/components/show-cards';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
-import { formatTicketPrice } from '@/lib/formatting';
+import { formatTicketPrice, firstSentence } from '@/lib/formatting';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 import { jsonLdHtml } from '@/lib/json-ld';
 
@@ -137,10 +137,10 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
 
         {/* Lottery Details */}
         <div className="mt-2 text-sm text-gray-400">
-          <p className="truncate">
+          <p>
             {lotteryPlatform?.trim() && <span className="text-gray-300">{lotteryPlatform}</span>}
             {lotteryPlatform?.trim() && lottery?.time?.trim() && <span className="text-fg-muted"> · </span>}
-            {lottery?.time?.trim() && <span className="text-fg-muted">{lottery.time.split('.')[0]}</span>}
+            {lottery?.time?.trim() && <span className="text-fg-muted">{firstSentence(lottery.time)}</span>}
           </p>
         </div>
 

@@ -65,16 +65,17 @@ export default function ShowsPerYear({
         key: b.month,
         count: b.count,
         label: shortMonth(b.month),
-        title: `${formatMonth(b.month)}: ${b.count} ${b.count === 1 ? 'show' : 'shows'}`,
+        title: `${formatMonth(b.month)}: ${b.count} ${b.count === 1 ? 'visit' : 'visits'}`,
         current: b.month === thisMonth,
         onClick: b.count > 0 ? () => onOpenMonth(b.month) : undefined,
       }));
     }
     return diary.byYear.map((b) => ({
       key: String(b.year),
-      count: b.count,
+      // Distinct shows, so a year never reads higher than the Shows tile (BRO-10235).
+      count: b.shows,
       label: `’${String(b.year).slice(2)}`,
-      title: b.count > 0 ? `${b.year}: ${b.count} ${b.count === 1 ? 'show' : 'shows'}. Click to scope everything to ${b.year}.` : `${b.year}: no shows logged`,
+      title: b.count > 0 ? `${b.year}: ${b.shows} ${b.shows === 1 ? 'show' : 'shows'}. Click to scope everything to ${b.year}.` : `${b.year}: no shows logged`,
       current: String(b.year) === thisYear,
       onClick: b.count > 0 ? () => onSelectYear(b.year) : undefined,
     }));

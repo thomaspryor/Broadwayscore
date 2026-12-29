@@ -6,6 +6,7 @@
  * string "4.0", a null rating, a null date_seen, and a show with no runtime.
  */
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 import { computeDiaryStats } from '../../src/lib/stats/diary-stats';
@@ -147,10 +148,10 @@ test('year buckets fill gaps so the bar chart has one bar per year', () => {
   const rows = [row('play', '4.0', '2019-05-01'), row('play', '4.0', '2022-05-01')];
   const s = computeDiaryStats(rows, META);
   assert.deepEqual(s.byYear, [
-    { year: 2019, count: 1 },
-    { year: 2020, count: 0 },
-    { year: 2021, count: 0 },
-    { year: 2022, count: 1 },
+    { year: 2019, count: 1, shows: 1 },
+    { year: 2020, count: 0, shows: 0 },
+    { year: 2021, count: 0, shows: 0 },
+    { year: 2022, count: 1, shows: 1 },
   ]);
 });
 
@@ -222,4 +223,12 @@ test('UNMATCHED VENUES: a show missing from the metadata index degrades graceful
   assert.equal(s.distinctBroadwayHouses, 0);
   assert.equal(s.runtimeFallbackCount, 1, 'unknown show falls back to the play runtime');
   assert.equal(s.minutesInSeat, FALLBACK_RUNTIME_PLAY);
+});
+
+test('a year counts distinct shows apart from visits, so it matches the Shows tile (BRO-10235)', () => {
+  const rows = [row('play', '4.0', '2026-01-05'), row('play', '5.0', '2026-03-05'), row('musical', '4.0', '2026-02-01'), row('play', '4.0', '2025-02-01')];
+  const { byYear } = computeDiaryStats(rows, META);
+  assert.deepEqual(byYear, [{ year: 2025, count: 1, shows: 1 }, { year: 2026, count: 3, shows: 2 }]);
+  const chart = fs.readFileSync(new URL('../../src/components/my-shows/stats/ShowsPerYear.tsx', import.meta.url), 'utf8');
+  assert.match(chart, /count: b\.shows/, 'the Shows per year chart prints distinct shows');
 });
