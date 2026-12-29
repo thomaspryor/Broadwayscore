@@ -61,6 +61,11 @@ const KNOWN_GOOD_FLAGS = new Set([
   'to-kill-a-mockingbird-west-end-2026::telegraph--dominic-cavendish.json',
   'to-kill-a-mockingbird-west-end-2026::timeout-london--andrzej-lukowski.json',
   'to-kill-a-mockingbird-west-end-2026::times-uk--clive-davis.json',
+  // Reviews of the Dec 2025 Apollo run that praise Henry Lewis's Robert; he is not in the returning cast.
+  'christmas-carol-goes-wrong-west-end-2026::guardian--chris-wiegand.json',
+  'christmas-carol-goes-wrong-west-end-2026::mail-on-sunday--mark-cook.json',
+  'christmas-carol-goes-wrong-west-end-2026::timeout-london--anya-ryan.json',
+  'christmas-carol-goes-wrong-west-end-2026::times-uk--clive-davis.json',
 ]);
 
 // NOT former-cast mentions — the guard's suppression is still the right
