@@ -31,7 +31,7 @@ function isRedditRetired({ file = DEFAULT_FILE, env = process.env } = {}) {
 }
 
 /**
- * The one approved exception (BRO-10135, owner 2026-12-29): reading the weekly analyst's posts through Bright Data.
+ * An approved exception (BRO-10135, owner 2026-12-29): reading the weekly analyst's posts through Bright Data.
  * On only while the config says so; a missing or malformed file is off, so removing the key stops the reads and the spend.
  */
 function isAnalystReaderEnabled({ file = DEFAULT_FILE } = {}) {
@@ -42,11 +42,24 @@ function isAnalystReaderEnabled({ file = DEFAULT_FILE } = {}) {
   }
 }
 
+/**
+ * The other approved exception (BRO-10135, owner 2026-12-29): the owner's own public posts, through a fixed last day (UTC).
+ * Off when the entry, the switch or a valid date is missing.
+ */
+function isOwnerReaderEnabled({ file = DEFAULT_FILE, now = Date.now() } = {}) {
+  try {
+    const { enabled, endsOn } = JSON.parse(fs.readFileSync(file, 'utf8')).reddit.ownerReader;
+    return enabled === true && /^\d{4}-\d{2}-\d{2}$/.test(endsOn) && now < Date.parse(endsOn) + 86400_000;
+  } catch {
+    return false;
+  }
+}
+
 function isRedditRetiredError(e) {
   return Boolean(e && e.code === 'REDDIT_RETIRED');
 }
 
-module.exports = { isRedditRetired, isAnalystReaderEnabled, RedditRetiredError, isRedditRetiredError, DEFAULT_FILE };
+module.exports = { isRedditRetired, isAnalystReaderEnabled, isOwnerReaderEnabled, RedditRetiredError, isRedditRetiredError, DEFAULT_FILE };
 
 if (require.main === module) {
   process.stdout.write(isRedditRetired() ? 'true\n' : 'false\n');
