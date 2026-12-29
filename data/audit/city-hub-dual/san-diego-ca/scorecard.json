@@ -1,6 +1,6 @@
 {
  "city": "san-diego-ca",
- "today": "2026-12-22",
+ "today": "2026-12-29",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
@@ -8,25 +8,25 @@
  "itemsChecked": {
   "shows": 28,
   "images": 0,
-  "publishedReviews": 153,
+  "publishedReviews": 166,
   "excludedFiles": 0,
-  "reviewsWithoutText": 38,
+  "reviewsWithoutText": 32,
   "tourStops": 0,
-  "coverageShows": 18,
+  "coverageShows": 21,
   "totalShows": 69,
   "totalPublished": 170
  },
- "flaggedByGemini": 30,
- "flaggedByOpenAI": 34,
+ "flaggedByGemini": 28,
+ "flaggedByOpenAI": 36,
  "flaggedLocalChecks": 0,
- "flaggedAny": 41,
- "flaggedByBoth": 23,
- "triagedItems": 10,
- "confirmed": 4,
+ "flaggedAny": 43,
+ "flaggedByBoth": 21,
+ "triagedItems": 11,
+ "confirmed": 5,
  "falsePositives": 6,
- "fixed": 4,
+ "fixed": 5,
  "remaining": [],
- "untriaged": 41,
+ "untriaged": 43,
  "flags": [
   {
    "kind": "show",
@@ -65,14 +65,6 @@
    "id": "seussical-regional-2026",
    "label": "Seussical",
    "model": "gemini",
-   "code": "preview-date-missing",
-   "detail": "page 2026-05-15, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "seussical-regional-2026",
-   "label": "Seussical",
-   "model": "gemini",
    "code": "venue",
    "detail": "ours \"San Diego Musical Theatre, San Diego, CA\" / page \"SDMT Stage\""
   },
@@ -121,22 +113,6 @@
    "id": "rent-regional-2026",
    "label": "Rent",
    "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-05-31 / page 2026-05-28"
-  },
-  {
-   "kind": "show",
-   "id": "rent-regional-2026",
-   "label": "Rent",
-   "model": "gemini",
-   "code": "closing-date",
-   "detail": "ours 2026-06-28 / page 2026-06-14"
-  },
-  {
-   "kind": "show",
-   "id": "rent-regional-2026",
-   "label": "Rent",
-   "model": "gemini",
    "code": "preview-date-missing",
    "detail": "page 2026-05-21, ours empty"
   },
@@ -152,7 +128,7 @@
    "kind": "show",
    "id": "the-hombres-regional-2026",
    "label": "The Hombres",
-   "model": "gemini",
+   "model": "openai",
    "code": "preview-date-missing",
    "detail": "page 2026-05-30, ours empty"
   },
@@ -161,8 +137,8 @@
    "id": "the-hombres-regional-2026",
    "label": "The Hombres",
    "model": "openai",
-   "code": "preview-date-missing",
-   "detail": "page 2026-05-30, ours empty"
+   "code": "venue",
+   "detail": "ours \"The Old Globe, San Diego, CA\" / page \"Sheryl and Harvey White Theatre, Conrad Prebys Theatre Center\""
   },
   {
    "kind": "show",
@@ -209,24 +185,8 @@
    "id": "hairspray-regional-2026",
    "label": "Hairspray",
    "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-06-16 / page 2026-06-13"
-  },
-  {
-   "kind": "show",
-   "id": "hairspray-regional-2026",
-   "label": "Hairspray",
-   "model": "gemini",
    "code": "preview-date-missing",
    "detail": "page 2026-06-05, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "hairspray-regional-2026",
-   "label": "Hairspray",
-   "model": "openai",
-   "code": "opening-date",
-   "detail": "ours 2026-06-16 / page 2026-06-13"
   },
   {
    "kind": "show",
@@ -443,22 +403,6 @@
    "model": "openai",
    "code": "venue",
    "detail": "ours \"La Jolla Playhouse, La Jolla, CA\" / page \"Mandell Weiss Forum\""
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams",
-   "label": "A Christmas Carol | Plays To See / Jad Adams",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "Venue: Jack Studio Theatre"
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams",
-   "label": "A Christmas Carol | Plays To See / Jad Adams",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "Venue: Jack Studio Theatre"
   },
   {
    "kind": "review",
@@ -803,6 +747,46 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "Carol's Theatre Reviews / Carol Davis 2026-10-13 https://gilatwo.blogspot.com/2026/10/ripcord-at-roustabouts-not-for-faint-of.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "topdog-underdog-old-regional-2026",
+   "label": "Topdog/Underdog",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Jewish World / Sandi Masori 2026-10-05 https://www.sdjewishworld.com/2026/10/05/which-brother-is-on-the-way-up-and-which-is-on-the-way-down/"
+  },
+  {
+   "kind": "coverage",
+   "id": "topdog-underdog-old-regional-2026",
+   "label": "Topdog/Underdog",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Voice & Viewpoint / Barbara Smith 2026-10-08 https://sdvoice.info/watch-them-close-topdog-underdog-at-old-globe/"
+  },
+  {
+   "kind": "coverage",
+   "id": "topdog-underdog-old-regional-2026",
+   "label": "Topdog/Underdog",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Story / David Dixon 2026-10-12 https://sandiegostory.com/a-complicated-sibling-relationship-at-the-old-globe/"
+  },
+  {
+   "kind": "coverage",
+   "id": "as-you-like-it-regional-2026",
+   "label": "As You Like It",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Union-Tribune / Pam Kragen 2026-10-26 https://my.headtopics.com/news/review-new-village-arts-as-you-like-it-a-spirited-twist-89231759"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-cottage-regional-2026",
+   "label": "The Cottage",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "North County Daily Star / Tom Robertson 2026-11-02 https://northcountydailystar.com/north-coast-repertory-latest-production-mimics-the-classic-british-comedy-farce/"
   }
  ]
 }

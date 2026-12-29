@@ -1,6 +1,6 @@
 {
  "city": "los-angeles-ca",
- "today": "2026-12-22",
+ "today": "2026-12-29",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
@@ -8,19 +8,19 @@
  "itemsChecked": {
   "shows": 77,
   "images": 79,
-  "publishedReviews": 322,
-  "excludedFiles": 15,
-  "reviewsWithoutText": 29,
+  "publishedReviews": 298,
+  "excludedFiles": 14,
+  "reviewsWithoutText": 32,
   "tourStops": 14,
-  "coverageShows": 55,
-  "totalShows": 106,
-  "totalPublished": 390
+  "coverageShows": 58,
+  "totalShows": 107,
+  "totalPublished": 391
  },
- "flaggedByGemini": 95,
- "flaggedByOpenAI": 83,
- "flaggedLocalChecks": 10,
- "flaggedAny": 129,
- "flaggedByBoth": 59,
+ "flaggedByGemini": 96,
+ "flaggedByOpenAI": 86,
+ "flaggedLocalChecks": 6,
+ "flaggedAny": 128,
+ "flaggedByBoth": 60,
  "triagedItems": 150,
  "confirmed": 63,
  "falsePositives": 87,
@@ -119,7 +119,7 @@
    "reason": "Review URL verified live and title-matched but absent from our corpus; ingest of registry-known outlets dispatched, others need outlet registry entries."
   }
  ],
- "untriaged": 26,
+ "untriaged": 27,
  "flags": [
   {
    "kind": "show",
@@ -183,7 +183,7 @@
    "label": "Anastasia",
    "model": "openai",
    "code": "opening-date",
-   "detail": "ours 2026-06-08 / page 2026-06-19"
+   "detail": "ours 2026-06-06 / page 2026-06-19"
   },
   {
    "kind": "show",
@@ -271,7 +271,7 @@
    "label": "Hymn",
    "model": "openai",
    "code": "opening-date",
-   "detail": "ours 2026-05-03 / page 2026-04-29"
+   "detail": "ours 2026-05-02 / page 2026-04-29"
   },
   {
    "kind": "show",
@@ -1046,14 +1046,6 @@
    "id": "saint-megan-regional-2026",
    "label": "Saint Megan",
    "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-10-14 / page 2026-10-10"
-  },
-  {
-   "kind": "show",
-   "id": "saint-megan-regional-2026",
-   "label": "Saint Megan",
-   "model": "gemini",
    "code": "preview-date-missing",
    "detail": "page 2026-10-04, ours empty"
   },
@@ -1115,6 +1107,22 @@
   },
   {
    "kind": "show",
+   "id": "passing-strange-regional-2026",
+   "label": "Passing Strange",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2026-11-08 / page 2026-12-29"
+  },
+  {
+   "kind": "show",
+   "id": "passing-strange-regional-2026",
+   "label": "Passing Strange",
+   "model": "openai",
+   "code": "closing-date",
+   "detail": "ours 2026-11-29 / page 2026-12-29"
+  },
+  {
+   "kind": "show",
    "id": "at-the-very-bottom-of-a-body-of-water-regional-2026",
    "label": "At The Very Bottom of a Body of Water",
    "model": "gemini",
@@ -1130,12 +1138,52 @@
    "detail": "show has no images.poster"
   },
   {
+   "kind": "show",
+   "id": "the-laugh-track-regional-2026",
+   "label": "The Laugh Track",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-11-04, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "the-laugh-track-regional-2026",
+   "label": "The Laugh Track",
+   "model": "gemini",
+   "code": "venue",
+   "detail": "ours \"International City Theatre, Long Beach, CA\" / page \"Beverly O'Neill Theater\""
+  },
+  {
+   "kind": "show",
+   "id": "the-laugh-track-regional-2026",
+   "label": "The Laugh Track",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-11-04, ours empty"
+  },
+  {
    "kind": "image",
    "id": "the-laugh-track-regional-2026",
    "label": "The Laugh Track",
    "model": "local",
    "code": "no-poster",
    "detail": "show has no images.poster"
+  },
+  {
+   "kind": "show",
+   "id": "recent-alien-abductions-regional-2026",
+   "label": "Recent Alien Abductions",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-11-01, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "recent-alien-abductions-regional-2026",
+   "label": "Recent Alien Abductions",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-11-01, ours empty"
   },
   {
    "kind": "image",
@@ -1147,83 +1195,11 @@
   },
   {
    "kind": "show",
-   "id": "thistles-regional-2026",
-   "label": "Thistles",
-   "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-11-10 / page 2026-11-07"
-  },
-  {
-   "kind": "show",
-   "id": "thistles-regional-2026",
-   "label": "Thistles",
-   "model": "gemini",
-   "code": "preview-date-missing",
-   "detail": "page 2026-11-06, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "thistles-regional-2026",
-   "label": "Thistles",
-   "model": "openai",
-   "code": "opening-date",
-   "detail": "ours 2026-11-10 / page 2026-11-07"
-  },
-  {
-   "kind": "show",
-   "id": "thistles-regional-2026",
-   "label": "Thistles",
-   "model": "openai",
-   "code": "preview-date-missing",
-   "detail": "page 2026-11-06, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "into-the-woods-regional-2026",
-   "label": "Into the Woods",
-   "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-10-01 / page 2026-09-12"
-  },
-  {
-   "kind": "show",
    "id": "into-the-woods-regional-2026",
    "label": "Into the Woods",
    "model": "gemini",
    "code": "venue",
    "detail": "ours \"South Coast Repertory, Costa Mesa, CA\" / page \"Segerstrom Stage\""
-  },
-  {
-   "kind": "show",
-   "id": "into-the-woods-regional-2026",
-   "label": "Into the Woods",
-   "model": "openai",
-   "code": "opening-date",
-   "detail": "ours 2026-10-01 / page 2026-09-12"
-  },
-  {
-   "kind": "show",
-   "id": "the-peterson-show-regional-2026",
-   "label": "The Peterson Show",
-   "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-10-01 / page 2026-09-19"
-  },
-  {
-   "kind": "show",
-   "id": "the-peterson-show-regional-2026",
-   "label": "The Peterson Show",
-   "model": "gemini",
-   "code": "preview-date-missing",
-   "detail": "page 2026-09-16, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "the-peterson-show-regional-2026",
-   "label": "The Peterson Show",
-   "model": "openai",
-   "code": "opening-date",
-   "detail": "ours 2026-10-01 / page 2026-09-19"
   },
   {
    "kind": "show",
@@ -1250,22 +1226,6 @@
    "detail": "closingDateSource missing"
   },
   {
-   "kind": "show",
-   "id": "a-wonderful-life-regional-2026",
-   "label": "A Wonderful Life",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "a-christmas-carol-regional-2026-south-coast-repertory",
-   "label": "A Christmas Carol",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
    "kind": "review",
    "id": "a-case-for-the-existence-of-god-regional-2026|https://www.artsbeatla.com/2026/09/a-case-for-the-existence-of-god|terry morgan",
    "label": "A Case for the Existence of God | ArtsBeatLA / Terry Morgan",
@@ -1283,6 +1243,14 @@
   },
   {
    "kind": "review",
+   "id": "a-wonderful-life-regional-2026|https://stageraw.com/stage-raw-feature-a-wonderful-life|steven morris",
+   "label": "A Wonderful Life | Stage Raw / Steven Morris",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "IT’S A WONDERFUL LIFE | Adapted and performed by Leo Marks | Ruskin Group Theatre, 2800 Airport Ave., Santa Monica"
+  },
+  {
+   "kind": "review",
    "id": "an-enemy-of-the-people-regional-2026-odyssey-theatre-ensemble|https://www.latheatrix.com/post/review-enemy-of-the-people-at-odyssey-theatre|anita w harris",
    "label": "An Enemy of the People | LA Theatrix / Anita W. Harris",
    "model": "gemini",
@@ -1295,7 +1263,7 @@
    "label": "An Enemy of the People | LA Theatrix / Anita W. Harris",
    "model": "gemini",
    "code": "pre-run-date",
-   "detail": "article dated 2025-09-08, run opens 2026-08-24"
+   "detail": "article dated 2025-09-08, run opens 2026-08-22"
   },
   {
    "kind": "review",
@@ -1315,14 +1283,6 @@
   },
   {
    "kind": "review",
-   "id": "falsettos-regional-2026|https://stagescenela.com/2026/10/falsettos-3|",
-   "label": "Falsettos | StageSceneLA / null",
-   "model": "gemini",
-   "code": "publish-date",
-   "detail": "ours 2026-10-17 / article 2026-10-03"
-  },
-  {
-   "kind": "review",
    "id": "hangman-regional-2026|https://stageandcinema.com/2026/09/19/hangmen-long-beach-playhouse-review|michael m landman karny",
    "label": "Hangmen | Stage and Cinema / Michael M. Landman-Karny",
    "model": "openai",
@@ -1331,22 +1291,6 @@
   },
   {
    "kind": "review",
-   "id": "how-high-the-moon-regional-2026|https://stagescenela.com/2026/08/how-high-the-moon|",
-   "label": "How High the Moon | StageSceneLA / null",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "Theatre West, 3333 Cahuenga Blvd. West, Los Angeles."
-  },
-  {
-   "kind": "review",
-   "id": "joseph-and-the-amazing-technicolor-dreamcoat-regional-2026|https://stagescenela.com/2026/07/joseph-and-the-amazing-technicolor-dreamcoat-8|",
-   "label": "Joseph and the Amazing Technicolor Dreamcoat | StageSceneLA / null",
-   "model": "local",
-   "code": "pull-quote-not-in-text",
-   "detail": "This radically reinvented The Amazing Technicolor Dreamcoat is about as fabulous as it gets."
-  },
-  {
-   "kind": "review",
    "id": "lakefront-regional-2026|https://stageraw.com/stage-raw-review-lakefront|lovell estell iii",
    "label": "Lakefront | Stage Raw / Lovell Estell III",
    "model": "gemini",
@@ -1360,22 +1304,6 @@
    "model": "openai",
    "code": "wrong-production",
    "detail": "Theatre 40, 241 S. Moreno Dr., At the Mary Levin Culter Theatre on The Beverly Hills High "
-  },
-  {
-   "kind": "review",
-   "id": "limonade-tous-les-jours-a-paris-love-story-regional-2026|https://stagescenela.com/2026/05/limonade-tous-les-jours-a-paris-love-story|",
-   "label": "Limonade Tous les Jours: A Paris Love Story | StageSceneLA / null",
-   "model": "local",
-   "code": "pull-quote-not-in-text",
-   "detail": "It's all très charmant (but also très talky), which is why audiences will thank producer Charles A. Duncombe and director Frédérique Michel "
-  },
-  {
-   "kind": "review",
-   "id": "little-women-regional-2026|https://latheatrebites.com/little-women-the-musical-musical-theatre-west-review|",
-   "label": "Little Women | LA Theatre Bites / null",
-   "model": "openai",
-   "code": "non-review:other",
-   "detail": "The text is a promotional synopsis and does not identify a theatre, company, city, critic, or review verdict."
   },
   {
    "kind": "review",
@@ -1680,6 +1608,14 @@
    "model": "gemini",
    "code": "missing-review-candidate",
    "detail": "Culver City News / Shari Barrett 2026-09-24 https://www.culvercitynews.org/dazzling-and-energetic-catch-me-if-you-can-stage-musical-at-the-colony-theatre/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-full-monty-regional-2026",
+   "label": "The Full Monty",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Gardena Valley News / Shari Barrett 2026-08-06 https://gardenavalleynews.org/talented-cast-performs-the-full-monty-at-the-nocturne-theatre-in-glendale/"
   },
   {
    "kind": "coverage",
@@ -2715,6 +2651,14 @@
   },
   {
    "kind": "coverage",
+   "id": "little-women-regional-2026",
+   "label": "Little Women",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "LA Theatre Bites / LA Theatre Bites 2026-11-15 https://latheatrebites.com/little-women-the-musical-musical-theatre-west-review/"
+  },
+  {
+   "kind": "coverage",
    "id": "nacho-ate-spiderman-regional-2026",
    "label": "Nacho Ate Spiderman",
    "model": "gemini",
@@ -2768,6 +2712,118 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "NoHo Arts District / Samantha Simmonds-Ronceros 2026-11-18 https://nohoartsdistrict.com/thistles-theatre-review-2026/"
+  },
+  {
+   "kind": "coverage",
+   "id": "into-the-woods-regional-2026",
+   "label": "Into the Woods",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Michael Quintos 2026-10-01 https://www.broadwayworld.com/los-angeles/article/Review-South-Coast-Repertory-Presents-A-Revamped-INTO-THE-WOODS-20261001"
+  },
+  {
+   "kind": "coverage",
+   "id": "into-the-woods-regional-2026",
+   "label": "Into the Woods",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage Raw / Joel Beers 2026-09-21 https://stageraw.com/stage-raw-review-into-the-woods-5/"
+  },
+  {
+   "kind": "coverage",
+   "id": "into-the-woods-regional-2026",
+   "label": "Into the Woods",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage and Cinema / Nick McCall 2026-09-22 https://stageandcinema.com/2026/09/22/into-the-woods-south-coast-repertory/"
+  },
+  {
+   "kind": "coverage",
+   "id": "into-the-woods-regional-2026",
+   "label": "Into the Woods",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Michael Quintos 2026-10-01 https://www.broadwayworld.com/los-angeles/article/Review-South-Coast-Repertory-Presents-A-Revamped-INTO-THE-WOODS-20261001"
+  },
+  {
+   "kind": "coverage",
+   "id": "into-the-woods-regional-2026",
+   "label": "Into the Woods",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "LA Theatrix / Anita W. Harris 2026-10-05 https://www.latheatrix.com/post/review-delightful-into-the-woods-at-south-coast-repertory"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Stage Raw / Deborah Klugman 2026-09-23 https://stageraw.com/stage-raw-review-the-peterson-show/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Harker Jones 2026-10-01 https://www.broadwayworld.com/los-angeles/article/Review-THE-PETERSON-SHOW-at-Echo-Theatre-Company-20261001"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "StageSceneLA / Steven Stanley 2026-09-28 https://stagescenela.com/2026/09/the-peterson-show/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage Raw / Deborah Klugman 2026-09-23 https://stageraw.com/stage-raw-review-the-peterson-show/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Larchmont Buzz / Laura Foti Cohen 2026-09-24 https://larchmontbuzz.com/theater/former-child-stars-unite-in-peterson-show/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Hollywood Times / Ethlie Ann Vare 2026-09-28 https://hollywoodtimes.net/the-peterson-show-a-crowd-pleasing-comedy-about-a-crowd-pleasing-comedy/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "StageSceneLA / Steven Stanley 2026-09-28 https://stagescenela.com/2026/09/the-peterson-show/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-peterson-show-regional-2026",
+   "label": "The Peterson Show",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Harker Jones 2026-10-01 https://www.broadwayworld.com/los-angeles/article/Review-THE-PETERSON-SHOW-at-Echo-Theatre-Company-20261001"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-light-we-leave-behind-regional-2026",
+   "label": "The Light We Leave Behind",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Time Out Los Angeles / Gillian Glover 2026-09-10 https://www.timeout.com/los-angeles/things-to-do/the-light-we-leave-behind"
   }
  ]
 }
