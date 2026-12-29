@@ -1,15 +1,15 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { planPrune } = require('../prune-audit-baselines.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 function fixture(files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prune-baselines-'));
+  const root = makeTmpDir(after, 'prune-baselines-');
   for (const [rel, body] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), body);
