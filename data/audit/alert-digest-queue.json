@@ -1096,7 +1096,7 @@
     "title": "Data audit failing: Run BRO-1397 prior-run former-cast sweep (needs review-texts)",
     "description": "The \"Run BRO-1397 prior-run former-cast sweep (needs review-texts)\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52558563978",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52559110536",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -1113,9 +1113,9 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52558563978)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52559110536)"
       }
     ],
-    "queuedAt": "2026-12-29T16:32:41.990Z"
+    "queuedAt": "2026-12-29T16:33:14.328Z"
   }
 ]
