@@ -34,6 +34,7 @@ const { roundupFillOrder, findBackfillEvents, findScoreEvents, findLondonCompare
 const { buildCaptions, postMarkers, compareMarkers, movedMarkers, pathMarker, validateHook, strayNumbers, productionLabel, monthDay, roundupMarkers, buildRoundupCaptions, roundupAllowedNumbers, closingMarkers, buildClosingCaptions, closingAllowedNumbers } = require('./captions');
 const { resolvePoster, minPosterWidth } = require('./art');
 const { writeScoreCaptions, aiDisabledReason } = require('./ai-captions');
+const { reviewTexts } = require('./about-line');
 const { renderCard, renderCompareCard, renderRoundupCard, closeBrowser, COMPARE_POSTER_PX, ROW_POSTER_PX, MAX_ROWS } = require('./render');
 const { CHANNEL_SETS, MARKETS, marketOf, SCORE_LOOKBACK_DAYS, WEEKLY_ROUNDUP, CLOSING_SOON, BACKFILL, AI_CAPTIONS } = require('./config');
 const { targetSets, targetSetsUngated, tagChannels, channelKey, homeSet } = require('./routing');
@@ -972,7 +973,7 @@ async function main() {
         const aiOff = aiDisabledReason(process.env, { enabled: AI_CAPTIONS.enabled, dryRun: !live });
         const { captions: written, meta: writer } = aiOff
           ? { captions: buildCaptions(desc), meta: { writer: 'template', attempts: 0, fallback: aiOff } }
-          : await writeScoreCaptions(desc, ctx, ev.dueAt.getTime(), { log: console.log, observedAt: now, deadline: aiDeadline, cache: live ? (ctx.ledger._meta.aiDrafts = ctx.ledger._meta.aiDrafts || {}) : undefined });
+          : await writeScoreCaptions(desc, ctx, ev.dueAt.getTime(), { log: console.log, observedAt: now, deadline: aiDeadline, reviews: AI_CAPTIONS.aboutLine ? reviewTexts(ev.show.id, path.join(ROOT, 'data', 'review-texts')) : undefined, cache: live ? (ctx.ledger._meta.aiDrafts = ctx.ledger._meta.aiDrafts || {}) : undefined });
         if (!written) continue; // The shared grade guard held the captions.
         // BRO-7413: the show's official account, appended after the writer and its checks, so the
         // retry texts (entry.pending) carry it too and the writer never sees a handle.
@@ -981,6 +982,8 @@ async function main() {
         // The post still goes out (template wording), but a missing key or a failing API would otherwise
         // turn the AI writer off unnoticed: put it in the digest. Refused drafts are normal and stay quiet.
         if (live && AI_CAPTIONS.enabled && (writer.outage || /API_KEY/.test(aiOff || ''))) problems.push(`${ev.show.id}: AI writer unavailable, posted the template wording (${writer.fallback})`);
+        if (live && AI_CAPTIONS.aboutLine && !fs.existsSync(path.join(ROOT, 'data', 'review-texts'))) problems.push(`${ev.show.id}: no review texts in this run, so no about paragraph`);
+        if (live && writer.aboutOutage && !writer.reused) problems.push(`${ev.show.id}: about paragraph unavailable, posted without it (${writer.aboutLine})`);
         console.log(`  writer: ${writer.writer}${writer.lead ? ` (lead: ${writer.lead})` : ''}${writer.fallback ? ` (template because: ${writer.fallback})` : ''}`);
         console.log(`  X: ${captions.twitter.replace(/\n/g, ' | ')}`);
         if (!live) { console.log(`  Facebook: ${captions.facebook.replace(/\n/g, ' | ')}`); continue; }
@@ -992,7 +995,7 @@ async function main() {
           type: 'score', date: new Date(now).toISOString().slice(0, 10), showId: ev.show.id, slug: ev.show.slug || ev.show.id,
           title: ev.show.title, dueAt: ev.dueAt.toISOString(), score: desc.score, imageUrl, text: captions.twitter, channels: posted,
           // Recorded only when the AI writer ran (the template alone, with AI off, adds nothing).
-          ...(aiOff ? {} : { writer: writer.writer, ...(writer.lead ? { lead: writer.lead } : {}), ...(writer.fallback ? { writerFallback: writer.fallback } : {}) }),
+          ...(aiOff ? {} : { writer: writer.writer, ...(writer.lead ? { lead: writer.lead } : {}), ...(writer.fallback ? { writerFallback: writer.fallback } : {}), ...(writer.aboutLine ? { aboutLine: writer.aboutLine } : {}) }),
           ...(writer.writer === 'ai' ? { longText: captions.facebook } : {}),
           ...(ev.backfill ? { backfill: true } : {}),
         };

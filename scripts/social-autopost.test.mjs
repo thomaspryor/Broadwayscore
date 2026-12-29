@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -2022,4 +2023,137 @@ test('BRO-7417: the post tail judges notability on ctx.slim, not on the public s
       assert.equal(seen.created.length, 5);
     });
   });
+});
+
+// ── About paragraph (BRO-7244) ──
+const ab = require('./social-autopost/about-line.js');
+const ABOUT = 'Every marine is played by a retired officer, and the audience votes on the verdict from the jury box.';
+const REVIEWS = ['A cast of retired officers plays the marines in 1986.', 'The crowd sits as the jury and gives its verdict by a show of hands.', 'Twelve benches face the stand.'];
+const isAbout = p => /Write one short paragraph/.test(p);
+const okCheck = async () => ({ supported: true, problems: [] });
+const aboutWriter = line => async p => (isAbout(p) ? { hook: 'audience is the jury', line } : GOOD);
+const withoutAbout = (ctx, desc) => ai.writeScoreCaptions(desc, ctx, AI_NOW, { writer: async () => GOOD, checker: okCheck });
+
+test('about paragraph: goes second in the long post only; X and Bluesky are untouched; off means today\'s captions', async () => {
+  const { ctx, desc } = aiFixture();
+  const off = await withoutAbout(ctx, desc);
+  const on = await ai.writeScoreCaptions(desc, ctx, AI_NOW, { writer: aboutWriter(ABOUT), checker: okCheck, reviews: REVIEWS });
+  assert.equal('aboutLine' in off.meta, false);
+  const [lead, ...rest] = GOOD.post.split('\n\n');
+  const want = [lead, ABOUT, ...rest].join('\n\n');
+  for (const net of ['facebook', 'instagram']) assert.equal(on.captions[net], off.captions[net].replace(GOOD.post, want));
+  for (const net of ['twitter', 'bluesky', 'altText']) assert.equal(on.captions[net], off.captions[net]);
+  for (const net of Object.keys(LIMITS)) {
+    assert.ok(xLength(net, on.captions[net]) <= LIMITS[net], net);
+    for (const re of postMarkers(desc.show)) assert.match(on.captions[net], re, `${net} keeps the dedupe marker`);
+  }
+  assert.equal(on.meta.aboutLine, 'ai');
+});
+
+test('about paragraph: Threads drops it before it drops the long post', () => {
+  const { desc } = aiFixture();
+  const long = { ...GOOD, post: GOOD.post.padEnd(330, ' more') };
+  assert.ok(ai.captionsFromDraft(desc, long, ABOUT).threads.startsWith(long.post));
+  assert.ok(ai.captionsFromDraft(desc, GOOD, ABOUT).threads.includes(ABOUT));
+});
+
+test('about paragraph: refused, too few reviews or an outage posts without it and never holds the post', async () => {
+  const { ctx, desc } = aiFixture();
+  const plain = (await withoutAbout(ctx, desc)).captions;
+  const run = (writer, checker = okCheck, reviews = REVIEWS) => ai.writeScoreCaptions(desc, ctx, AI_NOW, { reviews, writer, checker });
+  const refused = await run(aboutWriter(ABOUT), async p => (/PARAGRAPH:/.test(p) ? { supported: false, problems: ['no retired officers'] } : { supported: true, problems: [] }));
+  assert.deepEqual(refused.captions, plain);
+  assert.equal(refused.meta.aboutLine, 'none: lines failed checks');
+  const down = await run(async p => { if (isAbout(p)) throw new Error('Claude writer HTTP 529'); return GOOD; });
+  assert.deepEqual(down.captions, plain);
+  assert.equal(down.meta.writer, 'ai');
+  assert.equal(down.meta.aboutOutage, true);
+  assert.equal((await run(aboutWriter(null))).meta.aboutLine, 'none: too little known about the show');
+  let asked = 0;
+  const few = await run(async p => { if (isAbout(p)) asked++; return GOOD; }, okCheck, REVIEWS.slice(0, 2));
+  assert.equal(asked, 0);
+  assert.deepEqual(few.captions, plain);
+});
+
+test('about paragraph: review text never reaches the log, the metadata or the draft cache', async () => {
+  const { ctx, desc } = aiFixture();
+  const logs = [], cache = {};
+  const copied = 'The crowd sits as the jury and gives its verdict every night.', lines = [copied, ABOUT, ABOUT];
+  let checks = 0;
+  const r = await ai.writeScoreCaptions(desc, ctx, AI_NOW, {
+    reviews: REVIEWS, cache, log: m => logs.push(m),
+    writer: async p => (isAbout(p) ? { hook: REVIEWS[1], line: lines.shift() } : GOOD),
+    checker: async p => (/PARAGRAPH:/.test(p) && !checks++ ? { supported: false, problems: [`the source says ${REVIEWS[0]}`] } : { supported: true, problems: [] }),
+  });
+  assert.equal(r.meta.aboutLine, 'ai');
+  assert.equal(logs.filter(l => /about line \d rejected: (?:copied phrase|fact check)$/.test(l)).length, 2, logs.join('\n'));
+  assert.doesNotMatch(JSON.stringify([logs, r, cache]), /sits as the jury|retired officers plays/);
+  const broken = await ab.writeAboutLine('x', '', { writer: async () => JSON.parse(REVIEWS[1]), checker: okCheck });
+  assert.equal(broken.reason, 'unreadable reply');
+});
+
+test('about paragraph: is skipped when it would eat the time other posts need', async () => {
+  const { ctx, desc } = aiFixture();
+  let asked = 0;
+  const r = await ai.writeScoreCaptions(desc, ctx, AI_NOW, { reviews: REVIEWS, checker: okCheck, deadline: Date.now() + 2 * 60e3, writer: async p => { if (isAbout(p)) asked++; return GOOD; } });
+  assert.equal(r.meta.writer, 'ai');
+  assert.equal(asked, 0);
+});
+
+test('about paragraph: a rejected line is rewritten with the reasons', async () => {
+  const { desc } = aiFixture();
+  const prompts = [], lines = [`${ABOUT.slice(0, -1)} in 2004.`, ABOUT];
+  const r = await ab.writeAboutLine(ab.aboutFacts(desc.show, REVIEWS), GOOD.post, { writer: async p => { prompts.push(p); return { hook: 'h', line: lines.shift() }; }, checker: okCheck });
+  assert.equal(r.text, ABOUT);
+  assert.match(prompts[1], /not in the facts: 2004/);
+});
+
+test('about paragraph: code refuses praise, dashes, quotes, review talk, unknown numbers and copied phrases', () => {
+  const src = ab.aboutFacts(aiFixture().desc.show, REVIEWS);
+  assert.deepEqual(ab.checkAboutLine(ABOUT, src), []);
+  assert.deepEqual(ab.checkAboutLine('Set in the 1980s, it seats the audience on twelve benches and asks for a verdict.', src), []);
+  for (const [bad, why] of [
+    [ABOUT.replace('Every', 'Every acclaimed'), /praise/], [ABOUT.replace(', and', ' — and'), /dash/], [ABOUT.replace('retired', '"retired"'), /quotation/],
+    [ABOUT.replace('audience', 'critics'), /critics or reviews/], [`${ABOUT}\nMore.`, /one paragraph/], ['Short.', /characters/], [undefined, /reply was not/],
+    [ABOUT.replace('Every marine', 'Fourteen marines'), /not in the facts: 14/], [ABOUT.replace('marine', 'marine of the 1920s'), /not in the facts/],
+    ['The crowd sits as the jury and gives its verdict every night.', /copies/],
+  ]) assert.match(ab.checkAboutLine(bad, src).join(' '), why, String(bad));
+});
+
+test('about paragraph: a kept draft is dropped when it is switched on or the sources change, and after an outage or a spent budget', async () => {
+  const { ctx, desc } = aiFixture();
+  let cache = {}, posts = 0, down = false;
+  const writer = async p => { if (!isAbout(p)) { posts++; return GOOD; } if (down) throw new Error('Claude writer HTTP 529'); return { hook: 'h', line: ABOUT }; };
+  const go = reviews => ai.writeScoreCaptions(desc, ctx, AI_NOW, { cache, writer, checker: okCheck, reviews });
+  await go();
+  // Off: the same key as before the paragraph existed, so kept drafts survive.
+  const sheet = facts.factSheet(facts.buildFactPool(desc.show, ctx, AI_NOW));
+  assert.equal(cache[desc.show.id].sheetHash, createHash('sha1').update(ai.writerPrompt(sheet, null)).digest('hex').slice(0, 16));
+  await go(REVIEWS);
+  assert.equal(posts, 2);
+  assert.equal((await go(REVIEWS)).meta.reused, true);
+  await go([...REVIEWS, 'It is set in Cuba.']);
+  assert.equal(posts, 3);
+  cache = {}; down = true;
+  assert.equal((await go(REVIEWS)).meta.aboutOutage, true);
+  assert.deepEqual(cache, {});
+  const late = await ab.writeAboutLine(ab.aboutFacts(desc.show, REVIEWS), GOOD.post, { writer, checker: okCheck, late: () => true });
+  assert.equal(late.retry, true);
+});
+
+test('about paragraph: odd show data never throws, and review files are filtered', () => {
+  const show = aiFixture().desc.show;
+  for (const odd of ['Ann Star', { name: 'Ann Star' }, null, [null, 'Ann Star', {}, { role: 'Ensemble' }]]) {
+    const text = ab.aboutFacts({ ...show, cast: odd, creativeTeam: odd, castBilling: odd }, REVIEWS);
+    assert.match(text, /REVIEW 3/);
+    assert.doesNotMatch(text, /undefined/);
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'about-'));
+  fs.mkdirSync(path.join(dir, 's'));
+  const put = (name, r) => fs.writeFileSync(path.join(dir, 's', name), typeof r === 'string' ? r : JSON.stringify(r));
+  const good = { contentTier: 'complete', fullText: 'word '.repeat(300) };
+  put('a.json', good); put('b.json', { ...good, wrongProduction: true }); put('c.json', { ...good, wrongShow: true }); put('d.json', { ...good, contentTier: 'excerpt' }); put('e.json', '{bad'); put('f.txt', 'x');
+  assert.equal(ab.reviewTexts('s', dir).length, 1);
+  assert.deepEqual(ab.reviewTexts('missing', dir), []);
+  fs.rmSync(dir, { recursive: true });
 });

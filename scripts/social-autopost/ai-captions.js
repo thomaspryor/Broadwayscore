@@ -11,43 +11,14 @@ const { callWithTimeout } = require('../lib/llm-call-budget.js');
 const { buildFactPool, factSheet } = require('./facts');
 const { buildCaptions, showUrl, showPath, hashtagLine, audienceNumber, strayNumbers, LIMITS, SHORT_BUDGET, shortBudget, SCORE_SENTENCE } = require('./captions');
 const { MARKETS, marketOf } = require('./config');
+const { BANNED, wordNumbers } = require('./draft-rules');
+const { aboutFacts, aboutPrompt, writeAboutLine } = require('./about-line');
 
 const LONG_MAX = 420; // Facebook, Instagram, Threads when it fits
 const X_MAX = LIMITS.twitter - 23 - 2; // X counts any link as 23 characters
 const CALL_MS = 120000;
+const ABOUT_RESERVE_MS = 4 * 60e3; // run time kept for later shows' posts: the about paragraph is optional, they are not
 const MAX_ATTEMPTS = 2; // one rewrite with the problems listed, then the template
-
-const BANNED = [
-  [/[–—]|\s-\s|--/, 'a dash used as punctuation'],
-  [/https?:|www\.|[#@]/i, 'a link, hashtag or handle'],
-  [/\p{Extended_Pictographic}/u, 'an emoji'],
-  [/["“”]/, 'a quotation mark (no quotes from reviews)'],
-  [/\b(?:delve|robust|leverage|unlock|tapestry|realm|journey|landscape|navigate|deep dive|not just|moreover|furthermore|additionally|truly|genuinely|buckle up|game[- ]changer)\b/i, 'an AI-sounding word'],
-  [/\bit'?s not\b[^.]{0,60}\bit'?s\b/i, 'the "it\'s not X, it\'s Y" construction'],
-  [/\b(?:reviews|verdict|votes|results) (?:are|is) in\b/i, 'a stock opener ("the reviews are in")'],
-  [/\bcritics we weight\b/i, '"critics we weight" (say top-tier critics)'],
-  [/\bpapers?\b/i, '"paper" (not every top-tier outlet is a newspaper)'],
-  [/\bperfect\b/i, '"perfect"'],
-];
-
-const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
-const ORDINALS = { dozen: 12, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
-const WORD_RE = new RegExp(`\\b(?:(${Object.keys(TENS).join('|')})(?:[- ](${ONES.slice(1, 10).join('|')}))?|(${ONES.join('|')})|(hundred)|(${Object.keys(ORDINALS).join('|')}))\\b`, 'gi');
-
-/** Numbers written as words ("twenty-six", "nine", "second"), as digit strings. */
-function wordNumbers(text) {
-  // Idioms that carry no count.
-  const t = String(text).replace(/\b(?:no one|one of|one another|a third|one third|in second place)\b/gi, ' ');
-  const out = [];
-  for (const m of t.matchAll(WORD_RE)) {
-    if (m[1]) out.push(String(TENS[m[1].toLowerCase()] + (m[2] ? ONES.indexOf(m[2].toLowerCase()) : 0)));
-    else if (m[3]) out.push(String(ONES.indexOf(m[3].toLowerCase())));
-    else if (m[4]) out.push('100');
-    else if (m[5]) out.push(String(ORDINALS[m[5].toLowerCase()]));
-  }
-  return out;
-}
 
 /** Everything code can check about one draft. Empty means it passed. */
 function checkDraft(draft, pool, title) {
@@ -152,19 +123,25 @@ async function gptChecker(prompt, env = process.env) {
   return { supported: v.supported, problems: Array.isArray(v.problems) ? v.problems.map(String) : [] };
 }
 
-/** The captions object in buildCaptions' shape, from an approved draft. */
-function captionsFromDraft(desc, draft) {
+/**
+ * The captions object in buildCaptions' shape, from an approved draft. The about paragraph
+ * (about-line.js) goes second in the long post only; X and Bluesky have no room, and Threads drops it first.
+ */
+function captionsFromDraft(desc, draft, aboutLine = null) {
   const { show } = desc;
   const template = buildCaptions(desc);
   const withUrl = (text, network) => `${text}\n\n${showUrl(show, network)}`;
+  const [lead, ...rest] = draft.post.split(/\n\s*\n/);
+  const withAbout = aboutLine && [lead, aboutLine, ...rest].join('\n\n');
+  const long = withAbout && SCORE_SENTENCE.test(withAbout) ? withAbout : draft.post; // never lose the duplicate-post marker
   const fits = (text, network, max = LIMITS[network]) => text.length + 2 + showUrl(show, network).length <= max;
   return {
     twitter: withUrl(draft.x, 'twitter'),
     // Bluesky counts the whole link; the X cut rarely fits beside it, so the template stands in.
     bluesky: fits(draft.x, 'bluesky', shortBudget('bluesky')) ? withUrl(draft.x, 'bluesky') : template.bluesky,
-    threads: withUrl(fits(draft.post, 'threads') ? draft.post : draft.x, 'threads'),
-    instagram: `${draft.post}\n\nFull reviews: ${MARKETS[marketOf(show)].domain}${showPath(show)} (link in bio)\n\n${hashtagLine(show)}`,
-    facebook: withUrl(draft.post, 'facebook'),
+    threads: withUrl([long, draft.post].find(t => fits(t, 'threads')) || draft.x, 'threads'),
+    instagram: `${long}\n\nFull reviews: ${MARKETS[marketOf(show)].domain}${showPath(show)} (link in bio)\n\n${hashtagLine(show)}`,
+    facebook: withUrl(long, 'facebook'),
     altText: template.altText,
   };
 }
@@ -188,7 +165,7 @@ function aiDisabledReason(env = process.env, { enabled = false, dryRun = false }
  * @param {object} desc  run.js describe() output
  * @param {{shows, slim}} ctx
  * @param {number} now
- * @param {{writer?, checker?, log?, deadline?, cache?, observedAt?}} deps  observedAt is the actual run time, not the scheduled post date; cache is
+ * @param {{writer?, checker?, log?, deadline?, cache?, observedAt?, reviews?}} deps  reviews: the show's review texts, given only when the about paragraph is on (AI_CAPTIONS.aboutLine). observedAt is the actual run time, not the scheduled post date; cache is
  *   ledger._meta.aiDrafts: an approved draft is reused only while the fact sheet and the prompt are byte-identical
  * @returns {Promise<{captions, meta: {writer: 'ai'|'template', lead?, attempts, fallback?, problems?}}>}
  *   Unstable grades return null captions. Other failures return the template with the reason.
@@ -205,7 +182,10 @@ async function writeScoreCaptions(desc, ctx, now, deps = {}) {
   try { pool = buildFactPool(desc.show, ctx, now); sheet = factSheet(pool); } catch (e) {
     return { captions: template(), meta: { writer: 'template', attempts: 0, fallback: `fact pool: ${e.message}` } };
   }
-  const cache = deps.cache, sheetHash = crypto.createHash('sha1').update(writerPrompt(sheet, null)).digest('hex').slice(0, 16); // the facts and the prompt: a prompt change drops kept drafts
+  let aboutShow = null;
+  try { if (deps.reviews) aboutShow = aboutFacts(desc.show, deps.reviews); } catch (e) { log(`  [ai-caption] ${desc.show.id} about line facts: ${e.message}`); }
+  // The facts and the prompts: a change to either drops kept drafts.
+  const cache = deps.cache, sheetHash = crypto.createHash('sha1').update(writerPrompt(sheet, null) + (aboutShow ? aboutPrompt(aboutShow, '', null) : '')).digest('hex').slice(0, 16);
   const kept = cache && cache[desc.show.id];
   if (kept && kept.sheetHash === sheetHash) return { captions: kept.captions, meta: { ...kept.meta, reused: true } };
   let feedback = null, attempts = 0, outOfTime = false;
@@ -222,8 +202,11 @@ async function writeScoreCaptions(desc, ctx, now, deps = {}) {
         if (!verdict.supported || verdict.problems.length) problems = verdict.problems.length ? verdict.problems.map(p => `fact check: ${p}`) : ['fact check: unsupported (no reason given)'];
       }
       if (!problems.length) {
-        const out = { captions: captionsFromDraft(desc, draft), meta: { writer: 'ai', lead: String(draft.lead || ''), attempts } };
-        if (cache) cache[desc.show.id] = { sheetHash, at: new Date(Date.now()).toISOString(), ...out };
+        // Never throws; without a paragraph the post goes out as it does today.
+        const line = deps.reviews ? await writeAboutLine(aboutShow, draft.post, { writer, checker, late: () => Date.now() > deadline - ABOUT_RESERVE_MS, log: m => log(`  [ai-caption] ${desc.show.id} ${m}`) }) : null;
+        const out = { captions: captionsFromDraft(desc, draft, line && line.text), meta: { writer: 'ai', lead: String(draft.lead || ''), attempts, ...(line ? { aboutLine: line.text ? 'ai' : `none: ${line.reason}` } : {}), ...(line && line.outage ? { aboutOutage: true } : {}) } };
+        // A draft that lost its paragraph to an outage or the time budget is not kept, so the next run tries again.
+        if (cache && !(line && line.retry)) cache[desc.show.id] = { sheetHash, at: new Date(Date.now()).toISOString(), ...out };
         return out;
       }
       log(`  [ai-caption] ${desc.show.id} draft ${attempts} rejected: ${problems.join(' | ')}`);
