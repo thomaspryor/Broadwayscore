@@ -10,13 +10,13 @@
  * real round-up would, mean the page is about something else.
  *
  * When the caller knows the page's own headline (the WordPress post title),
- * a headline that names the show settles it: excerpts alone under-name the
- * show (the Back to the Future round-up's six excerpts never say the title).
+ * a headline can cover for excerpts that omit the title (Back to the Future's
+ * six excerpts never say it), but cannot override repeated rival-show evidence.
  *
  * Text only: never reads the row URLs (CLAUDE.md §3).
  */
-const { validateShowMentioned } = require('./content-quality');
-const { textMentionsTitle, numericTitleHits, isNumericTitle } = require('./show-title-variants');
+const { validateShowMentioned, detectMultiShowContent, titleCaseMatch } = require('./content-quality');
+const { textMentionsTitle, textMentionsShowTitle, numericTitleHits, isNumericTitle } = require('./show-title-variants');
 
 // Below this much excerpt text a real round-up can plausibly skip the title
 // (Stagedoor rows are one-line headlines), so the page is not judged.
@@ -38,17 +38,49 @@ function headlineNamesShow(headline, title) {
 
 /**
  * @param {Array<{excerpt?: string}>} rows   one aggregator page's rows
- * @param {{id: string, title: string}} show the show the page is filed under
+ * @param {{id: string, title: string, synopsis?: string}} show the show the page is filed under
  * @param {{pageTitle?: string}} [opts]      the page's own headline, when known
  * @returns {{ok: boolean, judged: boolean, reason: string}}
  */
 function roundupExcerptsAboutShow(rows, show, { pageTitle } = {}) {
-  if (show && show.title && headlineNamesShow(pageTitle, show.title)) {
-    return { ok: true, judged: true, reason: 'page headline names the show' };
-  }
   const excerpts = (rows || []).map(r => (r && typeof r.excerpt === 'string' ? r.excerpt.trim() : ''))
     .filter(Boolean);
   const joined = excerpts.join('\n');
+  const headlineMatch = show && show.title && headlineNamesShow(pageTitle, show.title);
+  if (headlineMatch) {
+    // BRO-10138: the headline can be right while the body is a stale round-up
+    // for another show. Require positive evidence, not just a missing title.
+    // Half the real Producers page names it; the other half names neither show.
+    // Keep the short-quote floor and require three title-cased excerpts so an
+    // ordinary phrase such as "the producers" cannot outvote a good headline.
+    if (excerpts.length >= MIN_ROWS && joined.length >= MIN_CHARS) {
+      const withoutTarget = excerpts.filter(ex => !textMentionsShowTitle(ex, show.title));
+      // Reuse the catalogue and common-word exclusions, but retain recurring
+      // subjects: those are precisely the evidence this page check needs.
+      const rivals = detectMultiShowContent(withoutTarget.join('\n'), show.id, {
+        requireTitleCase: true, subjectNames: false,
+      }).showsFound;
+      for (const rival of rivals) {
+        // A single name (Michael, Rebecca, Hamilton) may be an actor or a
+        // character. A work named in the synopsis may be the source material
+        // (Sleeping Beauty in Hex, Henry IV in Player Kings), not a bad page.
+        if (!rival.includes(' ') || textMentionsShowTitle(show.synopsis, rival)) continue;
+        // A short name/subtitle of this show is not a different work.
+        if (textMentionsShowTitle(show.title, rival) || textMentionsShowTitle(rival, show.title)) continue;
+        const escaped = rival.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const pattern = new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'gi');
+        // Source-work language in an excerpt is evidence of an adaptation, not
+        // evidence that the entire page belongs to the source production.
+        const source = new RegExp(`(?:\\b(?:spin on|elements of|adaptation of|based on|Shakespeare['’]s)\\s+${escaped}(?![a-z0-9])|(?<![a-z0-9])${escaped}\\s+(?:is\\s+)?relocated\\b)`, 'i');
+        const mentions = withoutTarget.filter(ex => textMentionsShowTitle(ex, rival) && !source.test(ex));
+        if (mentions.length < MIN_ROWS || mentions.length * 2 < excerpts.length) continue;
+        const clearMentions = mentions.filter(ex => [...ex.matchAll(pattern)].some(m => titleCaseMatch(m[0])));
+        if (clearMentions.length < MIN_ROWS) continue;
+        return { ok: false, judged: true, reason: `${mentions.length}/${excerpts.length} excerpts name "${rival}" without "${show.title}" despite the matching headline` };
+      }
+    }
+    return { ok: true, judged: true, reason: 'page headline names the show' };
+  }
   if (!show || !show.title || excerpts.length < MIN_ROWS || joined.length < MIN_CHARS) {
     return { ok: true, judged: false, reason: 'too little excerpt text to judge' };
   }
