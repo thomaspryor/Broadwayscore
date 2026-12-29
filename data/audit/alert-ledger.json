@@ -63285,17 +63285,16 @@
     },
     "audit-reverse-discovery:validate-failed": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed",
       "firstSeen": "2026-12-19T15:33:06.947Z",
       "incidentOpenedAt": "2026-12-19T15:33:06.947Z",
-      "lastSeen": "2026-12-27T01:52:41.288Z",
-      "lastNotifiedAt": "2026-12-26T11:11:55.087Z",
-      "lastSurfacedAt": "2026-12-26T11:11:55.087Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-29T12:55:00.160Z",
+      "lastNotifiedAt": "2026-12-29T12:55:00.160Z",
+      "lastSurfacedAt": "2026-12-29T12:55:00.160Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": "BRO-10243"
     },
     "live-data-test:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page overrides": {
       "status": "resolved",
