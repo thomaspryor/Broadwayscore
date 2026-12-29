@@ -418,6 +418,37 @@
     "queuedAt": "2026-12-29T10:39:15.539Z"
   },
   {
+    "conditionKey": "land:land/bro-5457-audit-refused-drafts",
+    "title": "Landing blocked: git-timeout red on land/bro-5457-audit-refused-drafts",
+    "description": "land.yml did not land land/bro-5457-audit-refused-drafts: the git-timeout gate went red at 3fb2bad558. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-5457-audit-refused-drafts @ 3fb2bad558 (origin/land/bro-5457-audit-refused-drafts) → origin/main @ f4362c0fde REFUSED: git-timeout: spawnSync git ETIMEDOUT Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52494000451",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-5457-audit-refused-drafts"
+      },
+      {
+        "name": "gate",
+        "value": "git-timeout"
+      },
+      {
+        "name": "tip",
+        "value": "3fb2bad558243907569d880a09b3317bbe4ffffa"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52494000451"
+      }
+    ],
+    "queuedAt": "2026-12-29T11:19:57.876Z"
+  },
+  {
     "conditionKey": "land:land/bro-10204-year-recap",
     "title": "Landing blocked: rebase red on land/bro-10204-year-recap",
     "description": "land.yml did not land land/bro-10204-year-recap: the rebase gate went red at ab9268ece1. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10204-year-recap @ ab9268ece1 (origin/land/bro-10204-year-recap) → origin/main @ 9ead4f2239 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 4a94abfd90: Rebasing (1/6) error: could not apply f13e75ed321... feat: My 2026 in theater share picture on Stats (BRO-10204) hint: Resolve all conflicts manually, mark them as resolved with hint: \"git add/rm <conflicted_file Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52501101280",
