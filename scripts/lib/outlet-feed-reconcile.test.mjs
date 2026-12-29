@@ -98,3 +98,11 @@ test('an item dated before the opening window is dropped; an undated match is on
     items: [mk('https://s.co.uk/old', '2019-03-01'), mk('https://s.co.uk/undated', null), mk('https://s.co.uk/new', '2026-10-09')] });
   assert.deepEqual(r.gaps.map((g) => [g.url, g.level]), [['https://s.co.uk/new', 'matched'], ['https://s.co.uk/undated', 'possible']]);
 });
+
+test('BRO-9078: a house printed in brackets still marks an item theatrical', async () => {
+  const { createRequire } = await import('node:module');
+  const { looksTheatrical } = createRequire(import.meta.url)('./outlet-feed-reconcile.js');
+  const show = { title: 'Fish', venue: 'Soho Place' };
+  assert.equal(looksTheatrical(show, { headline: 'Fish (Soho Place)', url: 'https://example.com/fish', description: '' }), true);
+  assert.equal(looksTheatrical(show, { headline: 'Fish and chips', url: 'https://example.com/fish', description: '' }), false);
+});

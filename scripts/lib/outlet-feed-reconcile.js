@@ -75,7 +75,8 @@ function looksTheatrical(show, item) {
   const text = `${item.headline || ''} ${slugOf(item.url).replace(/[-_/.]+/g, ' ')} ${item.description || ''}`;
   if (THEATRE_WORD_RE.test(text)) return true;
   const venue = normalizeTitle(String(show.venue || ''));
-  return !!venue && ` ${normalizeTitle(text)} `.includes(` ${venue} `);
+  // BRO-9078: normalizeTitle drops "(...)", which is where some outlets print the house.
+  return !!venue && ` ${normalizeTitle(text.replace(/[()[\]]/g, ' '))} `.includes(` ${venue} `);
 }
 
 function inOpeningWindow(show, item, windowDays) {
@@ -186,4 +187,5 @@ function readinessVerdict(report) {
   return { status: 'pass', detail: possible.length ? `no matched gaps (${feeds}); ${possible.length} looser title mention(s) to eyeball in data/audit/outlet-feed-reconcile.json` : `no outlet feed item is missing from the corpus (${feeds})` };
 }
 
-module.exports = { readinessVerdict, reconcileFeedItems, recentlyOpenedShows, digestItems, urlKey, DEFAULT_WINDOW_DAYS };
+module.exports = {
+  looksTheatrical, readinessVerdict, reconcileFeedItems, recentlyOpenedShows, digestItems, urlKey, DEFAULT_WINDOW_DAYS };
