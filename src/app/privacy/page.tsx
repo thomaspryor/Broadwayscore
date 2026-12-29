@@ -95,8 +95,6 @@ export default function PrivacyPage() {
                 ratings and dates that match shows in our catalog. When a title doesn&apos;t match, we record
                 the title and our search for it so we can add missing shows. If you add a show that isn&apos;t
                 in our catalog, its title and details become part of our public catalog.
-              </p>
-              <p>
                 If you add shows in the iPhone app by photographing a Playbill or programme, the photo is sent to
                 Anthropic to read the show, theatre and date on it. We don&apos;t store the photo.
               </p>
