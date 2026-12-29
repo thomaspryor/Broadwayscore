@@ -143,7 +143,8 @@ export default function CastSection({ openingNightCast, currentCast, currentCast
   // Empty state: open show, no cast data anywhere. Most OB/WE shows fall here
   // because IBDB only indexes Broadway. Show an honest placeholder rather
   // than hiding the section, so users know cast info wasn't quietly omitted.
-  if (!hasOBC && !hasCurrentCast && !hasReplacements) {
+  // A closed show's last current cast is never drawn below, so it can't keep the card (BRO-10240).
+  if (!hasOBC && !(isOpen && hasCurrentCast) && !hasReplacements) {
     if (!isOpen) return null;
     return (
       <div className="mb-8">
