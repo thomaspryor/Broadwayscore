@@ -34,10 +34,11 @@ function hasRoute(issue, nowMs) {
   }
   // Already handed to a worker, and the picker will really take it.
   const pick = require('./cloud-worker-pick.js');
-  return !!(issue.state && issue.state.type === 'unstarted') && Number(issue.priority) >= 1
-    && pick.releasedToWorker(issue)
-    && !pick.headlessUnfitReason(issue, { appRepo: true, nowMs })
-    && !pick.historySkipReason(issue, (issue.comments && issue.comments.nodes) || [], nowMs);
+  if (!(issue.state && issue.state.type === 'unstarted' && Number(issue.priority) >= 1 && pick.releasedToWorker(issue))) return false;
+  if (pick.headlessUnfitReason(issue, { appRepo: true, nowMs })) return false;
+  // A pause cooldown only delays the pick; any other history skip means no worker takes it.
+  const skip = pick.historySkipReason(issue, (issue.comments && issue.comments.nodes) || [], nowMs);
+  return !skip || skip === 'recently-paused';
 }
 
 function ownerJudgmentLimboCards(issues, nowMs = Date.now()) {

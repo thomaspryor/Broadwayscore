@@ -67,3 +67,9 @@ test('both comment writers call the refusal', () => {
     assert.match(fs.readFileSync(new URL(f, import.meta.url), 'utf8'), /ownerJudgmentCommentRefused\(/);
   }
 });
+
+test('a handed-off card in a pause cooldown still has a route; a repeatedly paused one does not', () => {
+  const pause = '**Session report (paused)**\nMac was offline.';
+  assert.equal(ownerJudgmentLimboCards([card({ comments: [MARK, HANDOFF, pause] })], NOW).length, 0);
+  assert.equal(ownerJudgmentLimboCards([card({ comments: [MARK, pause, pause, pause, pause, HANDOFF] })], NOW).length, 1);
+});
