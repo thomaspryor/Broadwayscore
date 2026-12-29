@@ -115,6 +115,27 @@ test('The Times: listing footer + promo line are a trailer; a cut-off review is 
     assert.equal(tier(BODY + e, 'times-uk').contentTier, 'complete', JSON.stringify(e));
     assert.equal(tier(BODY + e, 'sunday-times').contentTier, 'complete');
   }
+  // BRO-7702: 44 whole Times / Sunday Times reviews read truncated over the newsletter widget, an un-coloned
+  // "Box office", a bare run time and "Until <date>" (footer shapes from the 2026-12-29 corpus).
+  const widget = 'You’ve successfully signed up to the Theatre newsletter An error occurred. Please use the link below. Theatre newsletter';
+  for (const e of [
+    `★★★☆☆150minAlmeida Theatre, London, to Mar 15, almeida.co.uk ${widget}`,
+    `To June 17, southwarkplayhouse.co.uk ${widget} Follow @timesculture on Twitter to read the latest reviews`,
+    `To August 19, operationmincemeat.com\n\nFollow @timesculture on Twitter to read the latest reviews\n\n${widget.replace(' An', '\n\nAn')}`,
+    ' 145min Regent’s Park Open Air Theatre, London, to Jun 14, openairtheatre.com\n\nFollow @timesculture to read the latest reviews',
+    ' Box office 020 8940 3633, to December 1',
+    ' Until October 22, rosetheatre.org\n\nFollow @timesculture on Twitter to read the latest reviews',
+    '\n\nFollow @timesarts on Twitter to read the latest reviews',
+  ]) {
+    assert.equal(T.stripTimesFooter(BODY + e), BODY, JSON.stringify(e));
+    assert.equal(tier(BODY + e, 'times-uk').contentTier, 'complete', JSON.stringify(e));
+  }
+  // the widget under a paywall teaser proves nothing: a body cut mid-sentence stays truncated
+  assert.notEqual(tier(`${BODY.slice(0, -1)} who brings a snarl ${widget}`, 'times-uk').contentTier, 'complete');
+  // prose that opens like the new footer shapes stays
+  for (const p of [' Until October 22 nobody had seen it. The cast then went on to win every prize going.', ' At 90min it flies. The cast is superb and everyone should go and see this.']) {
+    assert.equal(T.stripTimesFooter(BODY + p), BODY + p, p);
+  }
   // only for the Times outlets
   assert.notEqual(tier(BODY + endings[1], 'guardian').contentTier, 'complete');
   // a review cut off mid-sentence keeps its footer and stays truncated

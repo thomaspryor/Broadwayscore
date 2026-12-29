@@ -226,9 +226,11 @@ async function scrapeNYCTheatreRoundups() {
   // (Maybe Happy Ending's tour got the Times' Broadway rave; BRO-4325).
   // Regional shows too (BRO-7453): their search lands on the same-title
   // Broadway page (The Cottage, Purpose, Paranormal Activity).
-  const { kept, tours, regional } = require('./lib/tour-family').nycTheatreTargets(recentShows);
+  // London shows too (BRO-7702): Heathers, Our Town, Jaja's.
+  const { kept, tours, regional, london } = require('./lib/tour-family').nycTheatreTargets(recentShows);
   if (tours.length) console.log(`Skipping ${tours.length} national tour(s): NYC Theatre reviews New York productions only (${tours.map(s => s.id).join(', ')})`);
   if (regional.length) console.log(`Skipping ${regional.length} regional show(s): NYC Theatre reviews New York productions only (${regional.slice(0, 10).map(s => s.id).join(', ')}${regional.length > 10 ? ', ...' : ''})`);
+  if (london.length) console.log(`Skipping ${london.length} London show(s): NYC Theatre reviews New York productions only (${london.slice(0, 10).map(s => s.id).join(', ')}${london.length > 10 ? ', ...' : ''})`);
   const discovery = createNycTheatreDiscovery({ archiveDir, search: (query, options) => serpQuery(query, options) });
   recentShows = discovery.orderShows(kept);
 

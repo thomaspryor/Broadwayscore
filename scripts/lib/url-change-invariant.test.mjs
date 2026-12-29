@@ -186,6 +186,38 @@ test('maybeUpgradeUrl refuses to touch a locked/urlVerified file', () => {
   fs.rmSync(reviewTextsDir, { recursive: true, force: true });
 });
 
+test('BRO-7702: another spelling of the same article url never deletes a stored review body', () => {
+  const body = 'The production is a triumph of staging and song, and the cast is superb. '.repeat(20).trim();
+  const base = { showId: 'hamilton-test-fixture', outletId: 'variety', outlet: 'Variety', criticName: 'Aramide Tinubu', source: 'dtli', fullText: body, needsRefetch: true };
+  const run = (rec, newUrl) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'url-same-article-'));
+    makeFixture(dir, rec.showId, 'variety--aramide-tinubu.json', rec);
+    const r = quiet(() => createOrMergeReviewFile(rec.showId, { outlet: 'Variety', criticName: 'Aramide Tinubu', url: newUrl, source: 'playbill-verdict', fields: {} }, { reviewTextsDir: dir }));
+    const after = JSON.parse(fs.readFileSync(r.filepath, 'utf8'));
+    fs.rmSync(dir, { recursive: true, force: true });
+    return after;
+  };
+  const OLD = 'https://variety.com/2025/theater/reviews/hamilton-review-1236571652/';
+  const spellings = [
+    'https://variety.com/2025/legit/reviews/hamilton-review-1236571652/', // same trailing article id
+    'http://variety.com/2025/theater/reviews/hamilton-review-1236571652/',
+    `${OLD}?utm_source=x`,
+  ];
+  for (const contentTier of ['complete', 'truncated']) {
+    for (const url of spellings) {
+      const after = run({ ...base, contentTier, url: OLD }, url);
+      assert.equal(after.fullText, body, `${contentTier} ${url}`);
+      assert.equal(after.url, OLD);
+      assert.equal(after._urlChangedClear, undefined);
+    }
+  }
+  // the swap still runs when there is no real body to lose, or the article differs
+  assert.notEqual(run({ ...base, fullText: null, contentTier: 'stub', url: OLD }, spellings[0]).url, OLD);
+  const moved = run({ ...base, contentTier: 'truncated', url: OLD }, 'https://variety.com/2025/legit/reviews/hamilton-broadway-review-1236999999/');
+  assert.match(moved.url, /1236999999/);
+  assert.equal(moved.fullText || null, null);
+});
+
 test('applyUrlChangeInvariant force:true clears URL-derived fields even when normalizeUrl() calls the urls the same article', () => {
   const existing = {
     url: 'https://www.vulture.com/hamilton-review',

@@ -26,6 +26,20 @@ test('an ordinary URL-less regional review (no roundup source) is not touched', 
   assert.equal(isNycRoundupExcerptOnLocalShow({ source: 'bww-reviews', url: null }, PURPOSE), false);
 });
 
+test('BRO-7702: a London row never counts a URL-less NYC Theatre excerpt (Heathers, Our Town, Jaja\'s)', () => {
+  for (const category of ['west-end', 'off-west-end']) {
+    const show = { id: 'heathers-the-musical-west-end-2024', category };
+    assert.equal(isNycRoundupExcerptOnLocalShow({ source: 'nyc-theatre', url: null, nycTheatreExcerpt: 'x' }, show), true);
+    // New York Stage Review covers London openings; another aggregator's excerpt or a real url is its own evidence
+    assert.equal(isNycRoundupExcerptOnLocalShow({ source: 'nysr', url: null }, show), false);
+    assert.equal(isNycRoundupExcerptOnLocalShow({ source: 'stagedoor', sources: ['stagedoor', 'nyc-theatre'], stagedoorExcerpt: 'x', nycTheatreExcerpt: 'y' }, show), false);
+    // a relayed London star rating or a second source keeps the file, with no excerpt of its own
+    assert.equal(isNycRoundupExcerptOnLocalShow({ source: 'nyc-theatre', url: null, nycTheatreExcerpt: 'x', aggregatorStars: '4/5' }, show), false);
+    assert.equal(isNycRoundupExcerptOnLocalShow({ source: 'nyc-theatre', sources: ['nyc-theatre', 'westendtheatre'], url: null, nycTheatreExcerpt: 'x' }, show), false);
+    assert.equal(isNycRoundupExcerptOnLocalShow({ source: 'nyc-theatre', url: 'https://www.theguardian.com/r', nycTheatreExcerpt: 'x' }, show), false);
+  }
+});
+
 test('class guard: the rebuild calls the guard (reverting the wiring fails this)', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../rebuild-all-reviews.js', import.meta.url), 'utf8');

@@ -1,0 +1,117 @@
+{
+  "issueNumber": "bro-7702-nyc-london-b",
+  "planId": "50184efe-c974-479c-8a82-de4a4089e3e6",
+  "status": "pending",
+  "createdAt": "2026-12-29T09:20:11.160Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Take New York reviews off London shows (Heathers, Our Town, Jaja's, Company, Inter Alia), and three pages that are not reviews of their show (BRO-7702) (part 2 of 2)",
+    "steps": [
+      "NYC Theatre roundup excerpt: that site covers New York productions only, so this is a review of the New York run (BRO-7702)",
+      "Reason for the flag",
+      "NYC Theatre roundup excerpt: that site covers New York productions only, so this is a review of the New York run (BRO-7702)",
+      "Reason for the flag",
+      "Review of the 2009 Apollo Theater revival, not the 2026 Broadway run (BRO-7702)",
+      "Reason for the flag",
+      "Reason for the flag",
+      "A list of Dolly Parton films, not a review (BRO-7702)",
+      "Reason for the flag",
+      "A 2025 news story announcing the revival, not a review (BRO-7702)",
+      "Same review: this excerpt is quoted word for word in the full text filed under the longer byline (BRO-7702)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "our-town-off-west-end-2026/nytg--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "NYC Theatre roundup excerpt: that site covers New York productions only, so this is a review of the New York run (BRO-7702)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "our-town-off-west-end-2026/nytg--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "NYC Theatre roundup excerpt: that site covers New York productions only, so this is a review of the New York run (BRO-7702)",
+        "description": "Reason for the flag"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "our-town-off-west-end-2026/variety--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "NYC Theatre roundup excerpt: that site covers New York productions only, so this is a review of the New York run (BRO-7702)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "our-town-off-west-end-2026/variety--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "NYC Theatre roundup excerpt: that site covers New York productions only, so this is a review of the New York run (BRO-7702)",
+        "description": "Reason for the flag"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dreamgirls-2026/variety--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Review of the 2009 Apollo Theater revival, not the 2026 Broadway run (BRO-7702)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dreamgirls-2026/variety--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Review of the 2009 Apollo Theater revival, not the 2026 Broadway run (BRO-7702)",
+        "description": "Reason for the flag"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "9-to-5-uk-tour-regional-2026/wsj--esther-zuckerman.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): A list of Dolly Parton films, not a review (BRO-7702)",
+        "description": "Reason for the flag"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "9-to-5-uk-tour-regional-2026/wsj--esther-zuckerman.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "A list of Dolly Parton films, not a review (BRO-7702)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-secret-garden-royal-bath-regional-2026/variety--naman-ramachandran.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): A 2025 news story announcing the revival, not a review (BRO-7702)",
+        "description": "Reason for the flag"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-secret-garden-royal-bath-regional-2026/variety--naman-ramachandran.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "A 2025 news story announcing the revival, not a review (BRO-7702)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "electra-persona-west-end-2026/times-uk--clive-davis.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "times-uk--clive-davis-chief-theatre-critic.json",
+        "description": "Same review: this excerpt is quoted word for word in the full text filed under the longer byline (BRO-7702)"
+      }
+    ]
+  }
+}

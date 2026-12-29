@@ -3126,6 +3126,21 @@ function reviewSlugNamesDifferentShow(url, showTitle, opts = {}) {
 }
 
 /**
+ * The record already stores a real body of the article `newUrl` addresses under another spelling of its url, and
+ * carries no exclusion verdict. Stub/excerpt/invalid bodies are not real ones. Query strings are compared (some
+ * sites route on ?id=). Pure; BRO-7702.
+ */
+const SAME_ARTICLE_MIN_BODY = 800;
+function holdsBodyForSameArticle(record, newUrl) {
+  if (!record || !record.url || !newUrl) return false;
+  if (record.wrongProduction || record.wrongShow || record.duplicateOf) return false;
+  if (['stub', 'excerpt', 'invalid'].includes(record.contentTier)) return false;
+  if (String(record.fullText || '').trim().length < SAME_ARTICLE_MIN_BODY) return false;
+  const key = canonicalArticleKey(record.url);
+  return !!key && key === canonicalArticleKey(newUrl);
+}
+
+/**
  * Upgrade a review file's primary URL when an aggregator provides a better one.
  * Only replaces when existing content is bad (truncated/stub/excerpt/missing).
  * Returns true if the URL was upgraded (caller should mark file as changed).
@@ -3236,6 +3251,12 @@ function maybeUpgradeUrl(existingData, newUrl, source, opts = {}) {
     // needs the permalink. Humans clear a real one via listingPageUrlManualClear.
     || isListingUrlSlot(contentState, newUrl);
   if (!badContent) return false;
+  // BRO-7702: the candidate is another address of the SAME article (http vs https, Variety /theater/ vs /legit/,
+  // tracking params) and the file already holds a real body. The swap finds no better page; it only runs the
+  // forced clear below, which deletes the text and score (The Queen of Versailles Variety, 2026-12-29; 40+
+  // CurtainUp reviews on 2026-12-01 when Show Score re-supplied their http:// form). A flagged record is exempt:
+  // its swap exists to clear the stale verdict (#483).
+  if (holdsBodyForSameArticle(contentState, newUrl)) return false;
 
   // Roundup-page guard (BRO-4128): a candidate that is itself a roundup/
   // aggregation page (e.g. The Stage's /review-round-ups/ section) must never
@@ -3422,6 +3443,7 @@ module.exports = {
   storedCriticConflicts,
   isConfirmedNamedCriticMatch,
   isExemptFlaggedMergeTarget,
+  holdsBodyForSameArticle,
   maybeUpgradeUrl,
   canUpgradeListingUrl,
   listingUrlUpgradeBlocker,

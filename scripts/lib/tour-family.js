@@ -316,6 +316,8 @@ function withoutTours(shows) {
   return { kept, tours };
 }
 
+const LONDON_CATEGORIES = new Set(['west-end', 'off-west-end']);
+
 /**
  * Targets for NYC Theatre (newyorkcitytheatre.com) roundups, which cover New
  * York productions only. Tours as in withoutTours, plus every regional show:
@@ -325,14 +327,20 @@ function withoutTours(shows) {
  * Paranormal Activity excerpts were filed and scored as reviews of their
  * San Diego / Boston productions (BRO-7340, BRO-7453). Playbill's Verdict does
  * cover regional runs, so it keeps using withoutTours.
- * Returns { kept, tours, regional }.
+ * London shows too (BRO-7702): Heathers, Our Town and Jaja's London runs took
+ * the New York runs' excerpts, 12 of them live and scored on 2026-12-29.
+ * Returns { kept, tours, regional, london }.
  */
 function nycTheatreTargets(shows) {
   const { kept: notTours, tours } = withoutTours(shows);
   const kept = [];
   const regional = [];
-  for (const s of notTours) (s && s.category === 'regional' ? regional : kept).push(s);
-  return { kept, tours, regional };
+  const london = [];
+  for (const s of notTours) {
+    const category = s && s.category;
+    (category === 'regional' ? regional : LONDON_CATEGORIES.has(category) ? london : kept).push(s);
+  }
+  return { kept, tours, regional, london };
 }
 
 module.exports = {
@@ -346,6 +354,7 @@ module.exports = {
   normTitle,
   withoutTours,
   nycTheatreTargets,
+  LONDON_CATEGORIES,
   isTourShow,
   tourImageProblems,
   allowedTourArtIds,

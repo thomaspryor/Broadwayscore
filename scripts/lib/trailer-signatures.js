@@ -322,8 +322,8 @@ function stripStagePageTail(text) {
 // "Box office:" or "To <Month> <day>" and carries a domain, a run date or the
 // stars. Stripped only when what precedes it ends a sentence and is review-length.
 // ---------------------------------------------------------------------------
-const TIMES_PROMO_RE = /\s*(?:Follow @timesculture[^\n]{0,80}|Save\b[\s\S]{0,40}?Promoted Content|Promoted Content|What have you enjoyed at the theatre recently\?[^\n]{0,120}|Love classical music and opera\?[^\n]{0,160})\s*$/;
-const TIMES_FOOTER_START_RE = /★|Box office:|\bTo (?:[A-Z][a-z]{2,8} \d{1,2}|\d{1,2} [A-Z][a-z]{2,8})\b/g;
+const TIMES_PROMO_RE = /\s*(?:You[’']ve successfully signed up to the [^\n]{1,40}? newsletter\s+An error occurred\. Please use the link below\.(?:\s+[^\n.]{1,40}? newsletter)?|Follow @times(?:culture|arts)[^\n]{0,80}|Save\b[\s\S]{0,40}?Promoted Content|Promoted Content|What have you enjoyed at the theatre recently\?[^\n]{0,120}|Love classical music and opera\?[^\n]{0,160})\s*$/;
+const TIMES_FOOTER_START_RE = /★|Box office:|Box office,? (?=0\d)|\d{2,3}min(?=[A-Z ,])|(?:\bOn until|\bUntil|\bTo) (?:[A-Z][a-z]{2,8} \d{1,2}|\d{1,2} [A-Z][a-z]{2,8})\b/g;
 const TIMES_FOOTER_MAX = 240;
 // BRO-8096: older saves carry the page's related-articles block after the
 // "Follow @timesculture" line ("FIRST NIGHT...Going out or staying in?...More
