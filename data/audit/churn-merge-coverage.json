@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-29T17:07:47.418Z",
+    "generatedAt": "2026-12-29T17:51:06.934Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -10,8 +10,8 @@
     "minChurn": 30,
     "flaggedCount": 1,
     "exemptCount": 6,
-    "coveredCount": 14,
-    "highChurnTracked": 21
+    "coveredCount": 13,
+    "highChurnTracked": 20
   },
   "flagged": [
     {
@@ -26,29 +26,29 @@
     },
     {
       "path": "data/audit/alert-digest-queue.json",
-      "churn": 62
+      "churn": 61
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 43
+      "churn": 42
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 43
+      "churn": 42
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 43
+      "churn": 42
     },
     {
       "path": "public/data/stats-reviews.json",
-      "churn": 38
+      "churn": 36
     }
   ],
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 284,
+      "churn": 206,
       "mergeAttr": "union"
     },
     {
@@ -58,47 +58,47 @@
     },
     {
       "path": "data/audit/stage-latency.jsonl",
-      "churn": 94,
+      "churn": 89,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 84,
+      "churn": 79,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/landings.jsonl",
-      "churn": 80,
+      "churn": 77,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 68,
+      "churn": 63,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 68,
+      "churn": 63,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 68,
+      "churn": 63,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 62,
+      "churn": 57,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/skipped-alias-collisions.json",
-      "churn": 53,
+      "churn": 47,
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/pipeline-health/test.last-success",
-      "churn": 31,
+      "path": "data/collection-state/scoring-progress.json",
+      "churn": 33,
       "mergeAttr": "ours"
     },
     {
@@ -108,11 +108,6 @@
     },
     {
       "path": "data/collection-state/progress.json",
-      "churn": 30,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/collection-state/scoring-progress.json",
       "churn": 30,
       "mergeAttr": "ours"
     }

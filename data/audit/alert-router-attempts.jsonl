@@ -286,3 +286,4 @@
 {"ts":"2026-12-29T15:01:58.755Z","conditionKey":"corpus-drift:url-downgrade","title":"Corpus drift: maybeUpgradeUrl() swapped a review URL for a PRIOR production of the same revived show (#1416)","ok":true,"error":null}
 {"ts":"2026-12-29T15:20:11.747Z","conditionKey":"live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold","title":"Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)","ok":true,"error":null}
 {"ts":"2026-12-29T16:29:25.361Z","conditionKey":"sibling-production-cast:live-hits","title":"Wrong production: 6 scored reviews name only a sibling production's cast","ok":true,"error":null}
+{"ts":"2026-12-29T17:54:53.485Z","conditionKey":"utc-shifted-publish-dates:found","title":"1 review publishDate is one day late (UTC truncation)","ok":true,"error":null}
