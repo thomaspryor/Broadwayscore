@@ -57,7 +57,7 @@ export function StatTile({
     >
       <span className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums leading-tight truncate">{value}</span>
       <span className="text-xs text-gray-300 mt-1.5">{label}</span>
-      {sublabel && <span className="text-xs text-fg-muted mt-0.5 truncate">{sublabel}</span>}
+      {sublabel && <span className="text-xs text-fg-muted mt-0.5 line-clamp-2">{sublabel}</span>}
     </button>
   );
 }
@@ -73,7 +73,7 @@ export function RecordPill({ label, value, onClick, testId }: { label: string; v
       className={`${pressable} rounded-lg bg-surface-overlay/70 hover:bg-surface-overlay border border-white/5 hover:border-white/10 px-3 py-2 min-h-[44px] min-w-0`}
     >
       <span className="block text-xs text-fg-muted truncate">{label}</span>
-      <span className="block text-sm font-semibold text-white tabular-nums truncate mt-0.5">{value}</span>
+      <span className="block text-sm font-semibold text-white tabular-nums line-clamp-2 mt-0.5">{value}</span>
     </button>
   );
 }

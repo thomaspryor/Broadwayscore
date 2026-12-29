@@ -55,3 +55,9 @@ test('MTC producer slug matches its Friedman house', () => {
 test('no venue in URL, no hit', () => {
   assert.equal(hit('phantom', 'https://x.com/the-phantom-of-the-opera-review'), null);
 });
+test('Judi Dench in a URL is the actress unless "theatre" follows', () => {
+  const at = buildVenueIndex(shows, ['Judi Dench Theatre']);
+  const flag = (url) => detectUndatedVenueUrl({ url }, by('wawm'), at);
+  assert.equal(flag('https://x.com/when-we-are-married-judi-dench-interview'), null);
+  assert.ok(flag('https://x.com/when-we-are-married-judi-dench-theatre-review'));
+});
