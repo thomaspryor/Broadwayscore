@@ -62,7 +62,7 @@ jobs:
     # BRO-9865: 110->118 (archive heal: 180s cap + 5 min push cap).
     # BRO-9345: 104->110 (sibling-misroute heal: 300s cap + one review-texts push).
     # BRO-9657: 92->104 (orphan auto-draft step: 600s cap + two data pushes + ledger commit).
-    timeout-minutes: 128 # BRO-10134: 118->128 (baseline prune step cap 10). BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
+    timeout-minutes: 138 # BRO-10134: 118->138 (baseline prune step cap 20). BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
 
     steps:
       - name: Checkout repository
@@ -715,8 +715,9 @@ jobs:
           !cancelled() && steps.co_core.outcome == 'success' && steps.co_archive.outcome == 'success' && steps.co_reviews.outcome == 'success'
           && (steps.orphan_draft.outcome == 'skipped' || (steps.orphan_draft_core.outcome == 'success' && steps.orphan_draft_reviews.outcome == 'success'))
         continue-on-error: true # lint-allow-swallow: self-heal; the stale-baseline live-data test still reports what it leaves
-        timeout-minutes: 10
+        timeout-minutes: 20 # five audits at 3 min plus publishing, so a slow run is not killed half-pruned
         run: |
+          before=$(git rev-parse HEAD)
           node scripts/prune-audit-baselines.js || echo "::warning::some baselines were not pruned"
           FILES="$(printf 'data/audit/%s-baseline.json ' cv-flag-contradiction duplicate-shows sibling-title-misroute show-score-urls aggregator-archive-integrity)"
           if git status --porcelain $FILES | grep -q .; then
@@ -724,7 +725,8 @@ jobs:
             git config --local user.name "github-actions[bot]"
             git add -u -- $FILES
             git commit -m "audit: prune stale baseline entries (corpus-drift, BRO-10134) [skip ci]"
-            bash scripts/lib/push-with-retry.sh
+            # An unpublished prune must not let the live-data test pass on local files.
+            bash scripts/lib/push-with-retry.sh || { git checkout "$before" -- $FILES; echo "::warning::baseline prune was not published"; exit 1; }
           fi
 
       # BRO-7506: evict rebuildable caches (never the SERP cache) before the
