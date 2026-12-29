@@ -32,6 +32,8 @@ const {
   headNameIsNotTheWriter,
 } = require('./printed-byline-conflict.js');
 
+// The write path looks shows up; the corpus below is made up, so no show list is needed (BRO-7101).
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const { settle } = require('../settle-printed-bylines.js');
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
