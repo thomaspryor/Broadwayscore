@@ -43,7 +43,7 @@ const SKIP_URL_RE = /broadwayscorecard\.com|vividseats|stubhub|seatgeek|ticketma
 const near = (d, anchor, days) => Math.abs(Date.parse(d) - Date.parse(anchor)) <= days * DAY;
 
 /** The write-ups we hold for this run (those naming the venue first) its reviews' days, and when they began. */
-function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue, reviewsBegan }) {
+function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue, anchorReview }) {
   // A write-up a rule set aside is evidence only when it names this venue: a casting story is no review, but it is where
   // "press night is 8 October" is printed; one about another city's production is neither.
   const docs = files.filter((f) => f.fullText && (countsAsRunReview(f) || namesVenue(show, f.fullText)))
@@ -52,11 +52,19 @@ function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue, r
     .sort((a, b) => Number(b.named) - Number(a.named) || String(a.published || '9').localeCompare(String(b.published || '9')));
   // Within 45 days: a review of another run of the title must not become the anchor.
   const run = files.filter(countsAsRunReview).map((f) => ({ date: reviewDay(f.publishDate || f.date), outlet: f.outletId || f.outlet })).filter((r) => r.date && near(r.date, show.openingDate, 45));
-  return { docs, run, firstReview: reviewsBegan(run) };
+  return { docs, run, firstReview: anchorReview(show, run) };
 }
 
+/** Enough outlets held to say when reviews began; one early write-up, or the stored date, then counts for nothing. */
+const knowsStart = (show, run) => !!show.previewsStartDate && new Set(run.map((r) => r.outlet)).size > MIN_OUTLETS_TO_ANCHOR;
+/** The day a stated night is measured against. `others`: a stored review date (sometimes of a review we do not hold) and contradictions. */
+const anchorDay = (show, { run, firstReview }, others) => (knowsStart(show, run) ? firstReview : [firstReview, ...others].filter(Boolean).sort()[0] || null);
+
 /** Only an estimate gives way to a first review when nobody states the night; a listing's date needs a stated one (BRO-7895). */
-const fallbackNight = (show, contradicted, today, { isCandidate, fromWave }) => (isCandidate(show, today) && !fromWave(show) && contradicted.get(show.id)) || null;
+const fallbackNight = (show, contradicted, today, { isCandidate, fromWave }, { run, firstReview } = { run: [] }) => {
+  const day = contradicted.get(show.id);
+  return day && isCandidate(show, today) && !fromWave(show) && !(knowsStart(show, run) && day < firstReview) ? day : null;
+};
 
 async function main() {
   if (process.env.OPENING_DATE_SETTLER_DISABLED === 'true') { console.log('OPENING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }
@@ -143,11 +151,9 @@ async function main() {
   try {
     await pool(batch, WORKERS, async (show) => {
       if (totalUsd() >= MAX_USD || !budget.canStartItem(MIN_REMAINING_MS_TO_START)) { tally.waiting++; return; }
-      const { docs, run, firstReview: seen } = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
-      // The stored date of a review-dated row is itself a review's date, sometimes of one we do not hold. With enough
-      // outlets held, they say when reviews began and one early write-up does not.
-      const enough = new Set(run.map((r) => r.outlet)).size > MIN_OUTLETS_TO_ANCHOR;
-      const firstReview = enough ? seen : [seen, contradicted.get(show.id), disproved.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null].filter(Boolean).sort()[0] || null;
+      const held = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
+      const { docs, run } = held;
+      const firstReview = anchorDay(show, held, [contradicted.get(show.id), disproved.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null]);
       let d = await ask(show, docs, firstReview);
       let read = !d.outage;
       if (d.none && !d.outage && web) {
@@ -160,7 +166,7 @@ async function main() {
       const refused = d.none ? null : S.applyOpening(show, d.opening, shows);
       if (!read && d.none) { tally['not counted']++; console.log(`  ${show.id}: search or models did not answer; tried again next run`); return; }
       const settled = !d.none && !refused;
-      const earlier = fallbackNight(show, contradicted, today, S);
+      const earlier = fallbackNight(show, contradicted, today, S, held);
       if (d.none && read && earlier && !S.applyOpening(show, earlier, shows, S.EARLIER_REVIEW_SOURCE)) {
         tally['earlier review']++;
         show.openingDateCheck = { value: earlier, at, attempts: 1, done: false, result: 'moved to the first review', was: stored, wasSource: before.openingDateSource || null };
@@ -202,4 +208,4 @@ if (require.main === module) {
   if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
   main().then(() => process.exit(process.exitCode || 0)).catch((e) => { console.error(e); process.exit(1); });
 }
-module.exports = { heldEvidence, fallbackNight };
+module.exports = { heldEvidence, anchorDay, fallbackNight };

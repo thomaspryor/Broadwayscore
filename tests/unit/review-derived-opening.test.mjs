@@ -10,7 +10,7 @@ const S = require('../../scripts/lib/opening-date-settlement');
 const { pressNightFromReviewDay, openingDateFixForOpenShow, openingDateCorrectionFromCluster, chooseOpeningDateBackfill, REVIEW_DERIVED_SOURCES } = require('../../scripts/lib/opening-signal');
 const { decideOpeningRefresh } = require('../../scripts/lib/ibdb-opening-refresh');
 const { MODE_INFERENCE_SOURCE } = require('../../scripts/lib/we-historical-dates');
-const { heldEvidence, fallbackNight } = require('../../scripts/settle-opening-dates');
+const { heldEvidence, anchorDay, fallbackNight } = require('../../scripts/settle-opening-dates');
 const { inferPressNightFromReviews } = require('../../scripts/lib/infer-press-night-from-reviews');
 
 const on = (day) => (d) => d <= day;
@@ -112,6 +112,18 @@ test('one preview-week blog neither vetoes a stated night nor hides a date store
   assert.ok(S.dateProblem(show, '2026-10-20', '2026-10-13'), 'the blog alone did veto it');
   const files = run.map((r) => ({ outletId: r.outlet, publishDate: r.date, url: `https://${r.outlet}.example/r`, fullText: 'x '.repeat(200) }));
   assert.equal(c.findOpeningDateTooEarly(show, files, { now: '2026-12-01' }).firstReview, '2026-10-21');
+  const held = heldEvidence(show, files, c);
+  assert.equal(anchorDay(show, held, ['2026-10-12']), '2026-10-21');
+  assert.equal(anchorDay(show, { run: run.slice(0, 5), firstReview: '2026-10-13' }, ['2026-10-12', null]), '2026-10-12', 'few outlets: the earliest sign counts');
+  const seeded = { ...show, openingDate: '2026-10-21', openingDateSource: 'tic-first-review' };
+  const early = new Map([[show.id, '2026-10-13']]);
+  assert.equal(fallbackNight(seeded, early, '2026-12-29', S, held), null, 'nor does the fallback go back to the blog');
+  assert.equal(fallbackNight(seeded, early, '2026-12-29', S, { run: run.slice(0, 3), firstReview: '2026-10-13' }), '2026-10-13');
+  const london = { id: 'w', category: 'west-end', previewsStartDate: '2026-10-05', openingDate: '2026-10-19', openingDateSource: 'inferred-from-reviews' };
+  assert.equal(S.nightBeforeWave(london, run), '2026-10-20');
+  // No first performance on record: moving past the blog would hide it, so it still counts.
+  assert.equal(S.nightBeforeWave({ ...london, previewsStartDate: null }, run), null);
+  assert.equal(heldEvidence({ ...show, previewsStartDate: null }, files, c).firstReview, '2026-10-13');
 });
 
 test('a review cluster never moves a date a person set', () => {

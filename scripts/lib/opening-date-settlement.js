@@ -15,7 +15,7 @@
 const { SEEDED_SOURCES, REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
 const { pressWaveNight, pressNightFromReviewDay } = require('./opening-signal');
 const { MODE_INFERENCE_SOURCE } = require('./we-historical-dates');
-const { PLACEHOLDER_SOURCES, reviewsBegan } = require('./opening-date-contradiction');
+const { PLACEHOLDER_SOURCES, anchorReview } = require('./opening-date-contradiction');
 const { vetoBrokenDateChanges, inheritedDateFromSibling, normTitle } = require('./show-date-integrity');
 const { buildVenueContext } = require('./venue-aliases');
 
@@ -84,7 +84,7 @@ function nightBeforeWave(show, run) {
   const day = pressWaveNight(run);
   const night = pressNightFromReviewDay(show, day);
   if (!night || night === day || night === show.openingDate || Math.abs(diffDays(night, show.openingDate)) > MAX_WAVE_MOVE_DAYS) return null;
-  return dateProblem(show, night, reviewsBegan(run)) ? null : night;
+  return dateProblem(show, night, anchorReview(show, run)) ? null : night;
 }
 
 /** A finished check covers the stored date it looked at; a new date is checked again. */
