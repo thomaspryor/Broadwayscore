@@ -1,61 +1,21 @@
 {
-  "updatedAt": "2026-12-29T15:03:22.168Z",
-  "processed": 234,
-  "failed": 140,
-  "successRate": "62.6%",
+  "updatedAt": "2026-12-29T15:04:35.081Z",
+  "processed": 267,
+  "failed": 151,
+  "successRate": "63.9%",
   "tierBreakdown": {
-    "playwright": 177,
+    "playwright": 199,
     "amp": 5,
     "browserbase": 32,
     "directCookies": 0,
-    "scrapingdog": 20,
+    "scrapingdog": 25,
     "scrapingbee": 0,
     "brightdata": 25,
-    "archiveToday": 35,
-    "archive": 15
+    "archiveToday": 41,
+    "archive": 21
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 5,
   "recentActivity": [
-    {
-      "t": "2026-12-29T14:03:56.123Z",
-      "event": "bb-session",
-      "session": "7abeedf1",
-      "url": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/evita-107264/"
-    },
-    {
-      "t": "2026-12-29T14:06:25.441Z",
-      "event": "bb-session",
-      "session": "93d1c2a8",
-      "url": "https://www.nytimes.com/2022/04/07/theater/the-wanderer-dion-musical-review.html"
-    },
-    {
-      "t": "2026-12-29T14:06:25.881Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-29T14:08:55.071Z",
-      "event": "bb-session",
-      "session": "55a84243",
-      "url": "https://deadline.com/2019/09/steven-pasquale-sondheim-assassins-off-broadway-rev"
-    },
-    {
-      "t": "2026-12-29T14:11:57.752Z",
-      "event": "bb-session",
-      "session": "05062a2e",
-      "url": "https://www.wsj.com/articles/lin-manuel-miranda-brings-star-power-to-the-hamilto"
-    },
-    {
-      "t": "2026-12-29T14:11:58.221Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-29T14:12:31.779Z",
-      "event": "bb-session",
-      "session": "a141cc7c",
-      "url": "https://www.wsj.com/arts-culture/film/the-hunchback-of-notre-dame-lon-chaney-cha"
-    },
     {
       "t": "2026-12-29T14:12:32.235Z",
       "event": "bb-cookie-inject",
@@ -126,6 +86,46 @@
     },
     {
       "t": "2026-12-29T14:19:07.756Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-29T14:49:46.067Z",
+      "event": "bb-session",
+      "session": "5d2cc7fa",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-29T14:50:17.790Z",
+      "event": "bb-session",
+      "session": "b74e07e4",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-29T14:50:18.347Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-29T14:50:34.122Z",
+      "event": "bb-session",
+      "session": "a4b6c412",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-29T14:51:20.416Z",
+      "event": "bb-session",
+      "session": "4816f7b9",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-29T14:53:15.906Z",
+      "event": "bb-session",
+      "session": "7caf5729",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T14:53:16.446Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
     }
