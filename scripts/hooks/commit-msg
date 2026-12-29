@@ -34,7 +34,7 @@ if [ -z "$UI_FILES" ]; then
   exit 0  # No UI files staged, no check needed
 fi
 
-if echo "$COMMIT_MSG" | grep -qE "^(VISUAL-OK-1440:|SKIP-VISUAL-CHECK:|Merge )"; then
+if grep -qE "^(VISUAL-OK-1440:|SKIP-VISUAL-CHECK:|Merge )" <<<"$COMMIT_MSG"; then
   exit 0
 fi
 
