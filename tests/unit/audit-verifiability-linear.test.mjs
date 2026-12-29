@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const audit = require('../../scripts/audit-card-verifiability.js');
 
@@ -60,4 +61,22 @@ test('workflow pins --source linear on every audit/enrich call and never audits 
   assert.ok(calls.length >= 3, `expected the enrich pair + the Linear audit, got ${calls.length}`);
   for (const l of calls) assert.match(l, /--source linear\b/, `every scheduled call must pin --source linear: ${l.trim()}`);
   assert.ok(calls.some(l => /audit-card-verifiability\.js/.test(l)), 'BRO-3619: the Linear report is refreshed on the same schedule');
+});
+
+// BRO-5457: the enrich step failed twice on 2026-12-28 and took the audit down with it, so the report
+// froze and the health row could not clear. Measuring must never depend on the repair step before it.
+test('the daily Linear audit and rearm run even when the enrich step fails', () => {
+  const wf = require('js-yaml').load(readFileSync(new URL('../../.github/workflows/card-verifiability-audit.yml', import.meta.url), 'utf8'));
+  const steps = wf.jobs.audit.steps;
+  assert.ok(steps.some(s => s.id === 'install' && /npm ci/.test(s.run)), 'the condition needs the install step id');
+  const calls = steps.filter(s => /audit-card-verifiability\.js|--rearm/.test(s.run || ''));
+  assert.equal(calls.length, 2);
+  for (const s of calls) assert.match(String(s.if || ''), /^\$\{\{ !cancelled\(\) && steps\.install\.outcome == 'success' \}\}$/, `"${s.name}" is skipped when an earlier step fails`);
+});
+
+test('runLinearAudit: a standing card is in neither the refused list nor the total (BRO-5457)', async () => {
+  const { runLinearAudit } = require('../../scripts/audit-card-verifiability.js');
+  const issue = (identifier) => ({ identifier, title: identifier, url: 'https://x', description: 'prose only', createdAt: '2026-12-01T00:00:00Z', state: { name: 'Todo', type: 'unstarted' }, comments: { nodes: [] } });
+  const report = await runLinearAudit(100, { measureOnly: true, fetchIssues: async () => [issue('BRO-9243'), issue('BRO-1')], listIssueComments: async () => new Map() });
+  assert.deepEqual([report.total, report.refusedCount, report.refused.map(c => c.id), report.standing], [1, 1, ['BRO-1'], ['BRO-9243']]);
 });

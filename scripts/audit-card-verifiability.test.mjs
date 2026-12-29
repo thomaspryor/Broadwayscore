@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  evaluateCard, buildReport, evaluateLinearIssue, attachMissingCheckPaths,
+  evaluateCard, buildReport, splitStandingCards, evaluateLinearIssue, attachMissingCheckPaths,
   reconcileMissingCheckPathsWithComments,
   reconcileVacuousChecksWithComments,
   reconcileCheckDefectsBothBuckets,
@@ -334,4 +334,16 @@ test('attachMissingCheckPaths: populates BOTH buckets and never leaves vacuousCh
   ], { log: () => {} });
   assert.deepEqual(report.missingCheckPaths, []);
   assert.deepEqual(report.vacuousChecks, []);
+});
+
+// BRO-5457: a standing card is never work, armed or not; everything else is still judged.
+test('splitStandingCards: only the hand-kept ids leave the audit, never a card that says so itself', () => {
+  const issues = [
+    { identifier: 'BRO-9243', title: 'App release coordination' },
+    { identifier: 'BRO-1', title: 'Standing card, do not close' },
+    { identifier: 'toString', title: 'not on the list' },
+  ];
+  const { work, standing } = splitStandingCards(issues);
+  assert.deepEqual(standing, ['BRO-9243']);
+  assert.deepEqual(work.map(i => i.identifier), ['BRO-1', 'toString']);
 });

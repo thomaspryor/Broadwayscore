@@ -123,6 +123,8 @@ const { sortedCommentBodies } = require('./lib/linear-dispatch.js');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const { geminiThinkingOff } = require('./lib/llm-batch.js'); // 2.x: thinkingBudget 0, 3.x: thinkingLevel minimal (BRO-7511)
 
+const { STANDING_CARDS } = require('./lib/idle-cards.js');
+
 const REPO = path.join(__dirname, '..');
 const MODEL = process.env.ENRICH_CARD_MODEL || CLAUDE_HAIKU;
 // Spend cap, ~100 cards x 1 cheap call (per card #646) — applied PER LEG
@@ -854,7 +856,8 @@ function isArmedIncludingComments(issue) {
 // ~60 such cards used to spend most of the 100-slot SCAN_CEILING every run.
 function selectRefusedLinearIdentifiers(openIssuesWithDesc, { identifiers = null } = {}) {
   const refused = (openIssuesWithDesc || [])
-    .filter(iss => iss && !isArmedIncludingComments(iss));
+    // Standing cards (login store, run logs) are never work: no draft, no LLM call (BRO-5457).
+    .filter(iss => iss && !Object.hasOwn(STANDING_CARDS, iss.identifier) && !isArmedIncludingComments(iss));
   if (Array.isArray(identifiers) && identifiers.length) {
     const refusedSet = new Set(refused.map(iss => iss.identifier));
     const seen = new Set();
@@ -1002,9 +1005,14 @@ function makeLinearRearmWriteCard(linearClient, teamId) {
 // chain works — only look at cards where an LLM call was actually attempted
 // ('llm-enriched' or 'failed'); if every one of THOSE failed, the LLM path
 // is dead. A batch that was all skipped (nothing attempted) is not a failure.
+//
+// BRO-5457: a draft our own guards refused (draftRejected) proves the chain answered, so it is not
+// evidence of a dead one. Counting it failed the daily run whenever the only cards left were ones no
+// draft can fix, i.e. exactly when the board was nearly clean (runs 52310587386, 52317381289).
+const attemptedResults = (results) => results.filter(r => r.action === 'failed' || r.action === 'llm-enriched');
 function allFailed(results) {
-  const attempted = results.filter(r => r.action === 'failed' || r.action === 'llm-enriched');
-  return attempted.length > 0 && attempted.every(r => r.action === 'failed');
+  const attempted = attemptedResults(results);
+  return attempted.length > 0 && attempted.every(r => r.action === 'failed' && !r.draftRejected);
 }
 
 // Splice draftedSection into notes, replacing an existing (unarmed) Acceptance
@@ -1416,7 +1424,7 @@ async function enrichOneCard(card, opts = {}) {
       lastRejection = { command: bareCommand, ...built.rejection };
       continue;
     }
-    if (built.hardFailure) return { id: card.id, name: card.name, action: 'failed', detail: built.hardFailure };
+    if (built.hardFailure) return { id: card.id, name: card.name, action: 'failed', draftRejected: true, detail: built.hardFailure };
     // Additional spans/VERIFY lines can outrank the validated bare command.
     if (isDataOutcomeCard(card) && !isDataVerifyCommand(built.finalGate.cmd)) {
       lastRejection = { command: built.finalGate.cmd, kind: 'data-outcome', reason: 'The dispatcher would select a code check for a data outcome' };
@@ -1436,6 +1444,7 @@ async function enrichOneCard(card, opts = {}) {
       id: card.id,
       name: card.name,
       action: 'failed',
+      draftRejected: true, // the model answered; allFailed() must not read this as a dead provider
       detail: `${label}: ${lastRejection.reason}${retried ? ' [after 1 retry]' : ''}`,
     };
   }
@@ -1956,7 +1965,7 @@ async function main() {
   }
 
   if (allFailed(results)) {
-    console.error(`[enrich-card-acceptance] fatal: all ${results.length} card(s) failed — exiting non-zero so this doesn't look like a normal run`);
+    console.error(`[enrich-card-acceptance] fatal: all ${attemptedResults(results).length} attempted card(s) failed with no usable LLM answer — exiting non-zero so this doesn't look like a normal run`);
     process.exitCode = 1;
   }
 

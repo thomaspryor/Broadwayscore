@@ -62,6 +62,8 @@ const { auditOwnerJudgmentLimbo } = require('./lib/owner-judgment-limbo-guard.js
 // graphql() call, so a Notion-only sweep never needs LINEAR_API_KEY set.
 const linear = require('./lib/linear-client.js');
 
+const { STANDING_CARDS } = require('./lib/idle-cards.js');
+
 const REPO = path.join(__dirname, '..');
 const REPORT_PATH = path.join(REPO, 'data', 'audit', 'card-verifiability.json');
 const LINEAR_REPORT_PATH = path.join(REPO, 'data', 'audit', 'card-verifiability-linear.json');
@@ -179,6 +181,14 @@ function writeReport(report, reportPath = REPORT_PATH) {
   fs.mkdirSync(path.dirname(reportPath), { recursive: true });
   fs.writeFileSync(`${reportPath}.tmp`, JSON.stringify(report, null, 2) + '\n');
   fs.renameSync(`${reportPath}.tmp`, reportPath);
+}
+
+// Pure. BRO-5457: a standing card (the Codex login store, a run log, the app release log) is never
+// work, so it can never carry a check that proves it done, and BRO-9243 kept the health row lit every
+// day. Only the hand-kept list in idle-cards.js counts: no wording lets a card excuse itself.
+function splitStandingCards(issues) {
+  const isStanding = (i) => Object.hasOwn(STANDING_CARDS, i.identifier);
+  return { work: issues.filter(i => !isStanding(i)), standing: issues.filter(isStanding).map(i => i.identifier) };
 }
 
 async function fetchLinearOpenIssuesWithDescriptions() {
@@ -309,11 +319,12 @@ async function reconcileCheckDefectsBothBuckets({ missing, vacuous }, opts = {})
 // clobber the full report's missingCheckPaths/vacuousChecks — so measureOnly
 // neither runs the pass nor writes the file. `--source linear` does both.
 async function runLinearAudit(limit, opts = {}) {
-  const issues = await fetchLinearOpenIssuesWithDescriptions();
-  console.error(`[audit-card-verifiability] linear: ${issues.length} open issue(s) fetched`);
+  const { work: issues, standing } = splitStandingCards(await (opts.fetchIssues || fetchLinearOpenIssuesWithDescriptions)());
+  console.error(`[audit-card-verifiability] linear: ${issues.length} open issue(s) fetched, ${standing.length} standing card(s) left out`);
   const readOpts = { ...opts, log: console.error };
   const evaluated = await evaluateLinearIssues(issues.slice(0, limit), readOpts);
   const report = buildReport(evaluated);
+  report.standing = standing;
   report.ownerJudgmentLimbo = await auditOwnerJudgmentLimbo(issues.slice(0, limit), readOpts);
   // A manually limited audit must not advertise a complete board-wide count.
   if (limit < issues.length) report.ownerJudgmentLimbo.complete = false;
@@ -501,7 +512,7 @@ async function main() {
 if (require.main === module) main().catch(err => { console.error(`[audit-card-verifiability] fatal: ${err.message}`); process.exit(1); });
 
 module.exports = {
-  parseArgs, notionBrain, fetchCard, fetchPendingCardIds, evaluateCard, buildReport, writeReport,
+  parseArgs, notionBrain, fetchCard, fetchPendingCardIds, evaluateCard, buildReport, splitStandingCards, writeReport,
   boardsForSource, boardBreakdown, formatBoardBreakdown, SOURCES, DEFAULT_SOURCE, // BRO-2720
   REPORT_PATH, DEFAULT_STATUS, DEFAULT_LIMIT, USAGE,
   // task #1830: Linear audit path — exported for unit coverage.

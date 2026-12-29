@@ -53,6 +53,14 @@ test('allFailed: nothing attempted at all (all skipped/owner-judgment) → false
   assert.equal(allFailed([{ action: 'skipped' }, { action: 'owner-judgment' }]), false);
 });
 
+// BRO-5457: the real 2026-12-28 run: 3 drafts the model answered and a guard refused, the rest skipped.
+test('allFailed: only rejected drafts left -> false, the provider chain answered', () => {
+  const rejected = { action: 'failed', draftRejected: true };
+  assert.equal(allFailed([rejected, rejected, { action: 'skipped' }, rejected, { action: 'human-territory' }]), false);
+  assert.equal(allFailed([rejected, { action: 'failed' }]), false, 'one answer proves the chain, like one llm-enriched');
+  assert.equal(allFailed([{ action: 'failed' }, { action: 'failed' }]), true, 'no answer at all is still fatal');
+});
+
 test('allFailed: empty batch → false (nothing to process is not a failure)', () => {
   assert.equal(allFailed([]), false);
 });
