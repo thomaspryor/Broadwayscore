@@ -28,6 +28,7 @@ const { assertTableSchema, TableSchemaError, findColumnIndex } = require('./lib/
 // plain node --test file — see scripts/lib/alltime-table-parser.js header.
 const { parseAllTimeHtml, TABLE_SCHEMA } = require('./lib/alltime-table-parser');
 const { applyAllTimeAttribution } = require('./lib/alltime-attribution');
+const { pickAllTimeRow } = require('./lib/alltime-row');
 
 const BASE_URL = 'https://www.broadwayworld.com/grossescumulative.cfm';
 const GROSSES_PATH = path.join(__dirname, '../data/grosses.json');
@@ -339,18 +340,13 @@ async function scrapeAllTime(): Promise<void> {
               attendance: parseNumber(row.attendance)
             };
 
-            // Keep highest values if show appears across multiple year pages
+            // A title has a row per season and per production: keep the
+            // largest row whole, never a maximum per column (BRO-10275).
             const existing = allMatches.get(slug);
-            if (existing) {
-              stats.gross = Math.max(stats.gross || 0, existing.gross || 0) || null;
-              stats.performances = Math.max(stats.performances || 0, existing.performances || 0) || null;
-              stats.attendance = Math.max(stats.attendance || 0, existing.attendance || 0) || null;
-              pageSkipped++;
-            } else {
-              pageMatched++;
-            }
+            if (existing) pageSkipped++;
+            else pageMatched++;
 
-            allMatches.set(slug, stats);
+            allMatches.set(slug, pickAllTimeRow(existing, stats));
             unmatchedShows.delete(row.showTitle);
           } else if (match && match.confidence === 'medium') {
             pageMedium++;
@@ -400,13 +396,13 @@ async function scrapeAllTime(): Promise<void> {
   }
 
   // Show matches
-  // Default: disk-merge with Math.max to protect against partial-year stats overwriting lifetime
+  // Default: disk-merge keeps the larger-gross row whole, to protect against partial-year stats overwriting lifetime
   // totals. A standalone `--year YYYY` invocation only sees that one season's stats; without
   // the merge, running `--year 2026` would overwrite Hamilton's $1.14B lifetime with its $40M
   // 2026-season gross. The --all-years path also relies on this via `allMatches` (main page
   // lands first, year pages can't overwrite).
   //
-  // Escape hatch: --force-overwrite bypasses the Math.max and writes scraped values verbatim.
+  // Escape hatch: --force-overwrite bypasses the merge and writes scraped values verbatim.
   // Use this when BWW publishes a downward correction (e.g., typo fix lowering Hamilton's total),
   // when a bad-high scrape has poisoned a slug, or when intentionally repairing historical data.
   // Without this flag, monotonic merge means lifetime numbers are permanently write-once-higher.
@@ -420,15 +416,9 @@ async function scrapeAllTime(): Promise<void> {
     if (fromHistory) delete grossesData.shows[slug].allTimeSource;
     const existingAllTime = fromHistory ? undefined : grossesData.shows[slug]?.allTime;
     const hadData = existingAllTime?.gross != null;
-    const merged: AllTimeStats = forceOverwrite ? {
-      gross: stats.gross,
-      performances: stats.performances,
-      attendance: stats.attendance,
-    } : {
-      gross: Math.max(stats.gross || 0, existingAllTime?.gross || 0) || null,
-      performances: Math.max(stats.performances || 0, existingAllTime?.performances || 0) || null,
-      attendance: Math.max(stats.attendance || 0, existingAllTime?.attendance || 0) || null,
-    };
+    const merged: AllTimeStats = forceOverwrite
+      ? stats
+      : pickAllTimeRow(existingAllTime, stats, { preferIncomingOnTie: true });
 
     // Surface downward refusals so operators can spot bad-high pinned values without --dry-run.
     if (!forceOverwrite && hadData && (stats.gross || 0) < (existingAllTime?.gross || 0)) {

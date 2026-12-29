@@ -127,7 +127,7 @@ function sharedAllTimeClears(grossesShows, shows, { now = new Date() } = {}) {
  * @returns {Array<{slug:string, to:string, reason:string}>} rows to move: max-merge
  *   slug's allTime into `to`, then clear slug
  */
-function misplacedAllTimeMoves(grossesShows, shows, { now = new Date() } = {}) {
+function misplacedAllTimeMoves(grossesShows, shows, { now = new Date(), history = null } = {}) {
   const nowMs = now.getTime();
   const broadway = (shows || []).filter((s) => s && isBroadway(s));
   const byTitle = new Map();
@@ -142,12 +142,28 @@ function misplacedAllTimeMoves(grossesShows, shows, { now = new Date() } = {}) {
     const slug = s.slug || s.id;
     const perfs = grossesShows?.[slug]?.allTime?.performances;
     if (!perfs || !grossesShows[slug].allTime.gross) continue;
+    const siblings = (byTitle.get(normalizeTitle(s.title || '')) || []).filter((sib) => sib !== s);
+    // BRO-10275: weekly League rows that add up to the row's gross name the run
+    // that played it. That beats run length, which sent Macbeth 2022's row to
+    // the 2013 Barrymore run.
+    const gross = grossesShows[slug].allTime.gross;
+    const playedIt = (show) => {
+      const own = history ? ownRunTotals(history, show, { now }) : null;
+      // Holes are allowed (Macbeth lost a week to Covid): a sum matching to the
+      // dollar is the proof. A run with more shows than it could play is not.
+      return !!own && own.status !== 'misfit' && Math.abs(own.gross - gross) <= 1;
+    };
+    const proven = playedIt(s) ? [] : siblings.filter(playedIt);
+    if (proven.length === 1) {
+      const target = proven[0].slug || proven[0].id;
+      moves.push({ slug, to: target, reason: `${target}'s weekly rows add up to this row's gross` });
+      continue;
+    }
     const cap = runCapacity(s, nowMs);
     if (cap == null || canHold(perfs, cap)) continue;
     let to = null;
     let toDist = Infinity;
-    for (const sib of byTitle.get(normalizeTitle(s.title || '')) || []) {
-      if (sib === s) continue;
+    for (const sib of siblings) {
       const sibCap = runCapacity(sib, nowMs);
       if (!fits(perfs, sibCap)) continue;
       if (holdsOwnFinalRow(grossesShows, sib, s, nowMs)) continue;

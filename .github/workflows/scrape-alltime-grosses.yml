@@ -70,7 +70,7 @@ jobs:
           # newly-opened shows are absent for months/years. --all-years also
           # scrapes per-year pages (2005..currentYear from new Date().getUTCFullYear())
           # which list every show that played that season, regardless of cumulative rank.
-          # In-run merge uses Math.max per slug, so partial-year stats from the per-year
+          # In-run merge keeps the larger-gross row whole, so partial-year stats from the per-year
           # pages cannot overwrite the main page's lifetime totals.
           ARGS="--all-years"
           if [ -n "${INPUT_YEAR}" ]; then
