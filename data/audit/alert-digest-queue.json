@@ -418,6 +418,37 @@
     "queuedAt": "2026-12-29T10:39:15.539Z"
   },
   {
+    "conditionKey": "land:land/bro-10204-year-recap",
+    "title": "Landing blocked: rebase red on land/bro-10204-year-recap",
+    "description": "land.yml did not land land/bro-10204-year-recap: the rebase gate went red at ab9268ece1. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10204-year-recap @ ab9268ece1 (origin/land/bro-10204-year-recap) → origin/main @ 9ead4f2239 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 4a94abfd90: Rebasing (1/6) error: could not apply f13e75ed321... feat: My 2026 in theater share picture on Stats (BRO-10204) hint: Resolve all conflicts manually, mark them as resolved with hint: \"git add/rm <conflicted_file Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52501101280",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10204-year-recap"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "ab9268ece10300165a1e1cc82967eefa64707ee4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52501101280"
+      }
+    ],
+    "queuedAt": "2026-12-29T11:04:51.083Z"
+  },
+  {
     "conditionKey": "land:land/bro-10174-more-tours",
     "title": "Landing blocked: rebase red on land/bro-10174-more-tours",
     "description": "land.yml did not land land/bro-10174-more-tours: the rebase gate went red at b331dede0a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52505177817",
