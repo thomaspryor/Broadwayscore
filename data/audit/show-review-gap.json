@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-29T18:11:16.565Z",
+  "generatedAt": "2026-12-29T19:42:16.332Z",
   "windowDays": 1095,
-  "targets": 11,
-  "auditedThisRun": 11,
-  "carriedForward": 3564,
+  "targets": 22,
+  "auditedThisRun": 22,
+  "carriedForward": 3553,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 747,
-    "missingCurrentRun": 1966,
+    "missingCurrentRun": 1971,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 912,
+    "totalFlaggedMisses": 911,
     "totalRecoverable": 43,
-    "totalRecovered": 286,
+    "totalRecovered": 287,
     "humanExcluded": 69,
     "automatedExcluded": 940,
-    "automatedExcludedListed": 741,
-    "priorProductionCitations": 10650
+    "automatedExcludedListed": 740,
+    "priorProductionCitations": 10681
   },
   "results": [
     {
@@ -709,12 +709,12 @@
       "candidatesRejected": {
         "count": 98,
         "byReason": {
+          "non-review-host": 20,
           "not-http-url": 5,
           "aggregator-internal-nav": 54,
           "aggregator-section-root": 4,
-          "non-review-host": 20,
-          "production-database-listing": 10,
           "non-stage-review": 4,
+          "production-database-listing": 10,
           "bare-host": 1
         }
       },
@@ -857,7 +857,7 @@
         "liveCount": 6,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -23705,7 +23705,12 @@
         "http://variety.com/2013/legit/reviews/off-broadway-review-julie-taymors-a-midsummer-nights-dream-1200785807/",
         "http://www.newsday.com/entertainment/theater/a-midsummer-night-s-dream-review-julie-taymor-brings-magic-to-brooklyn-1.6364071",
         "http://www.nydailynews.com/entertainment/music-arts/midsummer-night-dream-theater-review-article-1.1504232",
+        "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
+        "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
+        "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
+        "https://featurepresentationvideo.substack.com/p/review-a-midsummer-nights-dream-at",
         "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
+        "https://www.washingtonblade.com/midsummer-nights-dream-theater-review",
         "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review"
       ],
       "dirFiles": 11,
@@ -23802,19 +23807,49 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "sibling-held:a-midsummer-nights-dream-jentes-regional-2026",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
+          "host": "letsplaytheatricalreview.com",
+          "knownOutletId": "letsplaytheatricalreview",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.washingtonblade.com/midsummer-nights-dream-theater-review",
+          "host": "washingtonblade.com",
+          "knownOutletId": "washingtonblade",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
         }
       ],
       "dirOnly": [
         {
-          "host": "broadwayworld.com",
-          "count": 1
-        },
-        {
           "host": "dctheaterarts.org",
-          "count": 1
-        },
-        {
-          "host": "featurepresentationvideo.substack.com",
           "count": 1
         },
         {
@@ -23872,16 +23907,93 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Midsummer Night's Dream\" review harman",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"A Midsummer Night's Dream\" Shakespeare review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 281,
+        "count": 287,
         "byReason": {
+          "non-review-host": 28,
+          "census-junk-host": 1,
           "not-http-url": 44,
           "aggregator-internal-nav": 208,
           "aggregator-section-root": 4,
-          "non-review-host": 25
+          "no-review-evidence": 1,
+          "non-stage-review": 1
         }
       },
       "dedupedVariants": [],
@@ -23942,14 +24054,66 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
-      "ingestResults": [],
+      "ingestResults": [
+        {
+          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
+          "host": "letsplaytheatricalreview.com",
+          "outletId": "letsplaytheatricalreview",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-midsummer-nights-dream-harman-regional-2026: https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream is already owned by a-midsummer-nights-dream-jentes-regional-2026 — one of the two is contaminated. Inspect data/review-texts/a-midsummer-nights-dream-jentes-regional-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        },
+        {
+          "url": "https://www.washingtonblade.com/midsummer-nights-dream-theater-review",
+          "host": "washingtonblade.com",
+          "outletId": "washingtonblade",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        }
+      ],
       "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "letsplaytheatricalreview",
+            "outlet": "letsplaytheatricalreview",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream"
+          },
+          {
+            "outletId": "washingtonblade",
+            "outlet": "washingtonblade",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.washingtonblade.com/midsummer-nights-dream-theater-review"
+          },
           {
             "outletId": "metrmag",
             "outlet": "metrmag",
@@ -23961,10 +24125,36 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+          },
+          {
+            "url": "https://featurepresentationvideo.substack.com/p/review-a-midsummer-nights-dream-at",
+            "outletId": "featurepresentationvideo.substack.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+          },
+          {
             "url": "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
             "outletId": "morristheatredc.com",
             "state": "live",
             "firstSeenAt": "2026-12-24T11:32:37.233Z"
+          },
+          {
+            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
+            "outletId": "letsplaytheatricalreview",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+          },
+          {
+            "url": "https://www.washingtonblade.com/midsummer-nights-dream-theater-review",
+            "outletId": "washingtonblade",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
           },
           {
             "url": "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review",
@@ -23976,10 +24166,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 1,
-        "candidateCount": 2
+        "liveCount": 3,
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "a-midsummer-nights-dream-jentes-regional-2026",
@@ -37573,7 +37763,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "act-of-god-off-west-end-2026",
@@ -56292,7 +56482,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "an-oak-tree-off-west-end-2025",
@@ -67126,7 +67316,7 @@
     {
       "showId": "are-you-even-indian-off-west-end-2026",
       "title": "Are You Even Indian?",
-      "openingDate": "2026-11-25",
+      "openingDate": "2026-11-24",
       "status": "closed",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-17",
@@ -67135,9 +67325,6 @@
         "https://www.beyondthecurtain.co.uk/2026/11/are-you-even-indian-riverside-studios.html",
         "https://theatreandtonic.co.uk/blog/are-you-even-indian-at-riverside-studios",
         "https://www.operationlivetheatre.com/post/are-you-even-indian",
-        "https://www.britishtheatreguide.info/listings/7835",
-        "https://readaboutstuff.com/2026/11/30/interview-mohit-mathur-discusses-are-you-even-indian/",
-        "https://spotlightonkulture.uk/are-you-even-indian-is-posed-at-riverside-studios",
         "https://www.thereviewshub.com/are-you-even-indian-riverside-studios-london/",
         "https://onceaweektheatre.com/are-you-even-indian-at-the-riverside-studios",
         "https://www.broadwayworld.com/translate/tr/Review-ARE-YOU-EVEN-INDIAN-Riverside-Studios-20261125",
@@ -67145,9 +67332,11 @@
         "https://www.broadwayworld.com/translate/he/Review-ARE-YOU-EVEN-INDIAN-Riverside-Studios-20261125",
         "https://www.allthatdazzles.co.uk/post/review-are-you-even-indian-riverside-studios",
         "https://northwestend.com/are-you-even-indian-riverside-studios/amp/",
+        "https://spotlightonkulture.uk/are-you-even-indian-is-posed-at-riverside-studios",
         "https://newport.al/events/are-you-even-indian",
         "https://www.bedfordindependent.co.uk/review-are-you-even-indian-poses-questions-for-many-caught-between-cultures/",
         "https://www.theatrclwyd.com/event/are-you-even-indian",
+        "https://readaboutstuff.com/2026/11/30/interview-mohit-mathur-discusses-are-you-even-indian/",
         "https://fringereview.co.uk/review/brighton-fringe/are-you-even-indian",
         "https://therealchrisparkle.com/2026/11/13/review-are-you-even-indian-the-place-theatre-bedford-12th-november-2026/"
       ],
@@ -67232,6 +67421,11 @@
             "duplicateOf",
             "nonReview"
           ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review",
+            "non-review"
+          ],
           "sources": [
             {
               "source": "serp-census",
@@ -67239,7 +67433,7 @@
             }
           ],
           "serpCensus": true,
-          "reverify": true
+          "reverify": false
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-fringe/are-you-even-indian",
@@ -67346,87 +67540,15 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Are You Even Indian?\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Are You Even Indian?\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Are You Even Indian?\" review riverside",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Are You Even Indian? Riverside Studios review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 7,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Are You Even Indian? Riverside Studios review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Are You Even Indian? Riverside Studios review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 3,
-          "tag-index-page": 1,
-          "show-hub": 1,
-          "no-review-evidence": 3
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.britishtheatreguide.info/listings/7835",
-          "host": "britishtheatreguide.info",
-          "knownOutletId": "british-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-09-29"
-        }
-      ],
-      "automatedExcludedListed": 3,
+      "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -67460,6 +67582,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -67490,13 +67613,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theatrclwyd.com/event/are-you-even-indian"
-          },
-          {
-            "outletId": "readaboutstuff",
-            "outlet": "readaboutstuff",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://readaboutstuff.com/2026/11/30/interview-mohit-mathur-discusses-are-you-even-indian/"
           },
           {
             "outletId": "fringereview",
@@ -67604,13 +67720,6 @@
             "firstSeenAt": "2026-11-18T21:11:04.729Z"
           },
           {
-            "url": "https://readaboutstuff.com/2026/11/30/interview-mohit-mathur-discusses-are-you-even-indian/",
-            "outletId": "readaboutstuff",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T20:08:49.779Z"
-          },
-          {
             "url": "https://fringereview.co.uk/review/brighton-fringe/are-you-even-indian",
             "outletId": "fringereview",
             "state": "GAP",
@@ -67628,15 +67737,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.britishtheatreguide.info/listings/7835",
-            "host": "britishtheatreguide.info",
-            "reason": "page-date-before-run"
+            "url": "https://readaboutstuff.com/2026/11/30/interview-mohit-mathur-discusses-are-you-even-indian/",
+            "host": "readaboutstuff.com",
+            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 9,
-        "candidateCount": 16
+        "candidateCount": 15
       },
-      "computedAt": "2026-12-15T19:32:29.113Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "are-you-mad-at-me-off-broadway-2026",
@@ -145082,77 +145191,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Dead Centre: Deaf Republic\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Dead Centre: Deaf Republic\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Dead Centre: Deaf Republic\" review skirball",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Dead Centre: Deaf Republic NYU Skirball review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Dead Centre: Deaf Republic NYU Skirball review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Dead Centre: Deaf Republic NYU Skirball review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 15,
-        "byReason": {
-          "non-review-host": 11,
-          "census-junk-host": 1,
-          "no-review-evidence": 2,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -145163,7 +145211,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-29T18:03:37.983Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "dead-girls-quinceanera-regional-2026",
@@ -201728,7 +201776,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "follow-the-signs-tobacco-factory-regional-2024",
@@ -203460,7 +203508,7 @@
         "liveCount": 17,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -221191,13 +221239,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 271,
+        "count": 279,
         "byReason": {
-          "not-http-url": 41,
-          "aggregator-internal-nav": 196,
-          "non-review-host": 28,
+          "non-review-host": 26,
+          "not-http-url": 36,
+          "aggregator-internal-nav": 212,
           "aggregator-section-root": 4,
-          "podcast-episode": 1,
           "live-under-other-show": 1
         }
       },
@@ -221222,6 +221269,9 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://www.thedailybeast.com/review-the-ghosts-of-good-bones-and-yellow-face-on-broadway": "2026-12-15T18:08:45.456Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -221338,7 +221388,7 @@
         "liveCount": 15,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "good-for-a-girl-birmingham-rep-regional-2025",
@@ -226840,49 +226890,51 @@
       "category": "broadway",
       "previewsStartDate": "2024-11-21",
       "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-gypsy-on-broadway-starring-audra-mcdonald",
         "https://www.broadwayworld.com/article/Review-Roundup-GYPSY-Opens-On-Broadway-Starring-Audra-McDonald-20241219"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2024/12/20/theater/gypsy-review-audra-mcdonald.html",
-        "https://www.vulture.com/article/theater-review-audra-mcdonald-gypsy-momma-rose.html",
-        "https://variety.com/2024/legit/reviews/gypsy-review-broadway-audra-mcdonald-1236255433/",
-        "https://deadline.com/2024/12/gypsy-broadway-review-audra-mcdonald-1236206662/",
         "https://www.amny.com/entertainment/broadway/review-audra-mcdonald-stuns-and-soars-in-gypsy/",
-        "https://www.aol.com/gypsy-review-audra-mcdonald-gives-225224127.html",
-        "https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3",
-        "https://nypost.com/2024/12/20/entertainment/gypsy-review-audra-mcdonalds-broadway-revival-is-a-bad-letdown/",
+        "https://www.chicagotribune.com/2024/12/19/review-gypsy-on-broadway/",
+        "https://cititour.com/NYC_Broadway/Gypsy/1271",
+        "https://culturesauce.com/2024/12/20/gypsy-audra-mcdonald-broadway-review/",
+        "https://www.thedailybeast.com/broadway-review-audra-mcdonald-excels-in-mixed-gypsy-revival/",
         "https://ew.com/gypsy-review-audra-mcdonald-comes-up-roses-broadway-revival-8764592",
         "https://www.theguardian.com/stage/2024/dec/20/gypsy-broadway-play-review-audra-mcdonald",
         "https://www.hollywoodreporter.com/lifestyle/arts/gypsy-theater-review-audra-mcdonald-broadway-1236091036/",
-        "https://www.theatrely.com/post/audras-spellbinding-turn-in-gypsy-review",
-        "https://www.villagevoice.com/review-once-again-the-diva-of-the-moment-gets-to-revel-in-gypsy/",
-        "https://www.thedailybeast.com/broadway-review-audra-mcdonald-excels-in-mixed-gypsy-revival/",
-        "https://cititour.com/NYC_Broadway/Gypsy/1271",
-        "https://nystagereview.com/2024/12/19/gypsy-everythings-coming-up-audra/",
+        "https://www.intomore.com/entertainment/theater/audra-mcdonald-gypsy-and-six-degrees-of-mama-rose/",
+        "https://nypost.com/2024/12/20/entertainment/gypsy-review-audra-mcdonalds-broadway-revival-is-a-bad-letdown/",
         "https://nystagereview.com/2024/12/19/gypsy-hold-your-hats-and-hallelujah/",
+        "https://nystagereview.com/2024/12/19/gypsy-everythings-coming-up-audra/",
+        "https://www.nysun.com/article/audra-mcdonald-delivers-a-show-stopping-performance-as-rose-in-new-revival-of-gypsy",
         "https://newyorktheater.me/2024/12/19/gypsy-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/gypsy-broadway-review-audra-mcdonald",
+        "https://www.nytimes.com/2024/12/20/theater/gypsy-review-audra-mcdonald.html",
+        "https://www.nj.com/entertainment/2024/12/gypsy-on-broadway-review-audra-macdonald-gives-a-performance-for-the-ages.html",
         "https://observer.com/2024/12/review-audra-mcdonald-is-one-mother-of-a-rose-in-a-stupendous-gypsy/",
+        "https://www.theatermania.com/news/review-an-extraordinary-audra-mcdonald-in-a-gripping-new-gypsy_1758736/",
+        "https://www.theatrely.com/post/audras-spellbinding-turn-in-gypsy-review",
         "https://www.timeout.com/newyork/theater/gypsy-broadway-revival-review-audra-mcdonald-rose",
-        "https://www.intomore.com/entertainment/theater/audra-mcdonald-gypsy-and-six-degrees-of-mama-rose/",
-        "https://www.nysun.com/article/audra-mcdonald-delivers-a-show-stopping-performance-as-rose-in-new-revival-of-gypsy",
+        "https://www.usatoday.com/story/entertainment/music/2024/12/20/gypsy-review-audra-mcdonald/77016921007/",
+        "https://variety.com/2024/legit/reviews/gypsy-review-broadway-audra-mcdonald-1236255433/",
+        "https://www.vulture.com/article/theater-review-audra-mcdonald-gypsy-momma-rose.html",
+        "https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3",
+        "https://www.washingtonpost.com/entertainment/theater/2024/12/20/gypsy-audra-mcdonald-review-broadway/",
+        "https://www.thewrap.com/gypsy-broadway-review-audra-mcdonald-george-c-wolfe/",
+        "https://deadline.com/2024/12/gypsy-broadway-review-audra-mcdonald-1236206662/",
+        "https://www.aol.com/gypsy-review-audra-mcdonald-gives-225224127.html",
+        "https://www.villagevoice.com/review-once-again-the-diva-of-the-moment-gets-to-revel-in-gypsy/",
         "https://www.nydailynews.com/2024/12/19/broadway-review-gypsy-revival-coming-up-roses-thanks-to-audra-mcdonald/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=P5EF8W",
         "https://www.talkinbroadway.com/page/world/Gypsy24.html",
         "https://www.theaterscene.net/musicals/broadway/gypsy-2/victor-gluck/",
         "https://www.theatrereviews.com/broadway-review-gypsy-at-the-majestic-theatre-currently-on/",
-        "https://culturesauce.com/2024/12/20/gypsy-audra-mcdonald-broadway-review/",
         "https://pagesonstages.com/2025/01/01/gypsy/",
         "https://theaterscene.com/Gypsy-DD.html",
         "https://www.interestedbystander.com/2025/01/theater-review-gypsy-triumphs-again-on.html",
-        "https://www.nj.com/entertainment/2024/12/gypsy-on-broadway-review-audra-macdonald-gives-a-performance-for-the-ages.html",
-        "https://www.theatermania.com/news/review-an-extraordinary-audra-mcdonald-in-a-gripping-new-gypsy_1758736/",
-        "https://www.usatoday.com/story/entertainment/music/2024/12/20/gypsy-review-audra-mcdonald/77016921007/",
-        "https://www.washingtonpost.com/entertainment/theater/2024/12/20/gypsy-audra-mcdonald-review-broadway/",
-        "https://www.thewrap.com/gypsy-broadway-review-audra-mcdonald-george-c-wolfe/",
         "https://people.com/joy-woods-on-pressures-of-being-broadways-first-black-gypsy-exclusive-11732653"
       ],
-      "dirFiles": 60,
+      "dirFiles": 59,
       "dirClean": 45,
       "inReviewsJson": 45,
       "missing": [
@@ -226937,7 +226989,41 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.chicagotribune.com/2024/12/19/review-gypsy-on-broadway/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicagotribune--chris-jones.json",
+              "flag": "clean",
+              "urlInDir": "https://www.chicagotribune.com/2024/12/19/review-gypsy-on-broadway/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "knownSyndicationSecondary"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "syndication-primary-held"
+          ],
+          "copyOfLiveReview": true,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-gypsy-on-broadway-starring-audra-mcdonald"
+            }
+          ],
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -226945,13 +227031,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 281,
+        "count": 391,
         "byReason": {
-          "not-http-url": 41,
-          "aggregator-internal-nav": 196,
-          "non-review-host": 28,
-          "aggregator-section-root": 4,
-          "podcast-episode": 12
+          "non-review-host": 46,
+          "not-http-url": 43,
+          "aggregator-internal-nav": 280,
+          "aggregator-section-root": 8,
+          "non-stage-review": 2,
+          "production-database-listing": 11,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [
@@ -226983,6 +227071,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -226997,50 +227086,26 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2024/12/20/theater/gypsy-review-audra-mcdonald.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/theater-review-audra-mcdonald-gypsy-momma-rose.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://variety.com/2024/legit/reviews/gypsy-review-broadway-audra-mcdonald-1236255433/",
-            "outletId": "variety.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://deadline.com/2024/12/gypsy-broadway-review-audra-mcdonald-1236206662/",
-            "outletId": "deadline.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
             "url": "https://www.amny.com/entertainment/broadway/review-audra-mcdonald-stuns-and-soars-in-gypsy/",
             "outletId": "amny.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.aol.com/gypsy-review-audra-mcdonald-gives-225224127.html",
-            "outletId": "aol.com",
+            "url": "https://cititour.com/NYC_Broadway/Gypsy/1271",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3",
-            "outletId": "wsj.com",
+            "url": "https://culturesauce.com/2024/12/20/gypsy-audra-mcdonald-broadway-review/",
+            "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://nypost.com/2024/12/20/entertainment/gypsy-review-audra-mcdonalds-broadway-revival-is-a-bad-letdown/",
-            "outletId": "nypost.com",
+            "url": "https://www.thedailybeast.com/broadway-review-audra-mcdonald-excels-in-mixed-gypsy-revival/",
+            "outletId": "thedailybeast.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -227063,26 +227128,20 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.theatrely.com/post/audras-spellbinding-turn-in-gypsy-review",
-            "outletId": "theatrely.com",
+            "url": "https://www.intomore.com/entertainment/theater/audra-mcdonald-gypsy-and-six-degrees-of-mama-rose/",
+            "outletId": "intomore.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.villagevoice.com/review-once-again-the-diva-of-the-moment-gets-to-revel-in-gypsy/",
-            "outletId": "villagevoice.com",
+            "url": "https://nypost.com/2024/12/20/entertainment/gypsy-review-audra-mcdonalds-broadway-revival-is-a-bad-letdown/",
+            "outletId": "nypost.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.thedailybeast.com/broadway-review-audra-mcdonald-excels-in-mixed-gypsy-revival/",
-            "outletId": "thedailybeast.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/Gypsy/1271",
-            "outletId": "cititour.com",
+            "url": "https://nystagereview.com/2024/12/19/gypsy-hold-your-hats-and-hallelujah/",
+            "outletId": "nystagereview.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -227093,8 +227152,8 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://nystagereview.com/2024/12/19/gypsy-hold-your-hats-and-hallelujah/",
-            "outletId": "nystagereview.com",
+            "url": "https://www.nysun.com/article/audra-mcdonald-delivers-a-show-stopping-performance-as-rose-in-new-revival-of-gypsy",
+            "outletId": "nysun.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -227111,8 +227170,32 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
+            "url": "https://www.nytimes.com/2024/12/20/theater/gypsy-review-audra-mcdonald.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.nj.com/entertainment/2024/12/gypsy-on-broadway-review-audra-macdonald-gives-a-performance-for-the-ages.html",
+            "outletId": "nj.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
             "url": "https://observer.com/2024/12/review-audra-mcdonald-is-one-mother-of-a-rose-in-a-stupendous-gypsy/",
             "outletId": "observer.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-an-extraordinary-audra-mcdonald-in-a-gripping-new-gypsy_1758736/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.theatrely.com/post/audras-spellbinding-turn-in-gypsy-review",
+            "outletId": "theatrely.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -227123,14 +227206,56 @@
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.intomore.com/entertainment/theater/audra-mcdonald-gypsy-and-six-degrees-of-mama-rose/",
-            "outletId": "intomore.com",
+            "url": "https://www.usatoday.com/story/entertainment/music/2024/12/20/gypsy-review-audra-mcdonald/77016921007/",
+            "outletId": "usatoday.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
           {
-            "url": "https://www.nysun.com/article/audra-mcdonald-delivers-a-show-stopping-performance-as-rose-in-new-revival-of-gypsy",
-            "outletId": "nysun.com",
+            "url": "https://variety.com/2024/legit/reviews/gypsy-review-broadway-audra-mcdonald-1236255433/",
+            "outletId": "variety.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/theater-review-audra-mcdonald-gypsy-momma-rose.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3",
+            "outletId": "wsj.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.washingtonpost.com/entertainment/theater/2024/12/20/gypsy-audra-mcdonald-review-broadway/",
+            "outletId": "washingtonpost.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.thewrap.com/gypsy-broadway-review-audra-mcdonald-george-c-wolfe/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://deadline.com/2024/12/gypsy-broadway-review-audra-mcdonald-1236206662/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.aol.com/gypsy-review-audra-mcdonald-gives-225224127.html",
+            "outletId": "aol.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T15:15:17.003Z"
+          },
+          {
+            "url": "https://www.villagevoice.com/review-once-again-the-diva-of-the-moment-gets-to-revel-in-gypsy/",
+            "outletId": "villagevoice.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T15:15:17.003Z"
           },
@@ -227165,12 +227290,6 @@
             "firstSeenAt": "2026-11-01T16:44:25.468Z"
           },
           {
-            "url": "https://culturesauce.com/2024/12/20/gypsy-audra-mcdonald-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
             "url": "https://pagesonstages.com/2025/01/01/gypsy/",
             "outletId": "pagesonstages.com",
             "state": "live",
@@ -227189,36 +227308,6 @@
             "firstSeenAt": "2026-11-01T16:44:25.468Z"
           },
           {
-            "url": "https://www.nj.com/entertainment/2024/12/gypsy-on-broadway-review-audra-macdonald-gives-a-performance-for-the-ages.html",
-            "outletId": "nj.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-an-extraordinary-audra-mcdonald-in-a-gripping-new-gypsy_1758736/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.usatoday.com/story/entertainment/music/2024/12/20/gypsy-review-audra-mcdonald/77016921007/",
-            "outletId": "usatoday.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.washingtonpost.com/entertainment/theater/2024/12/20/gypsy-audra-mcdonald-review-broadway/",
-            "outletId": "washingtonpost.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
-            "url": "https://www.thewrap.com/gypsy-broadway-review-audra-mcdonald-george-c-wolfe/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T15:15:17.003Z"
-          },
-          {
             "url": "https://people.com/joy-woods-on-pressures-of-being-broadways-first-black-gypsy-exclusive-11732653",
             "outletId": "people",
             "state": "GAP",
@@ -227227,11 +227316,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.chicagotribune.com/2024/12/19/review-gypsy-on-broadway/",
+            "host": "chicagotribune.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 36,
         "candidateCount": 37
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "ha-ha-ha-ha-ha-ha-ha-regional-2026",
@@ -281746,7 +281841,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -313259,12 +313354,90 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" review apollinaire",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Glenn review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p2",
+            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 6,
+          "bare-host": 1,
+          "venue-production-page": 2
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -313279,7 +313452,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -367142,8 +367315,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -367346,7 +367518,7 @@
         "liveCount": 19,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-29T07:19:06.999Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -430840,6 +431012,10 @@
           "count": 1
         },
         {
+          "host": "theupcoming.co.uk",
+          "count": 1
+        },
+        {
           "host": "westendbestfriend.co.uk",
           "count": 1
         }
@@ -431104,7 +431280,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -451524,16 +451700,47 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
+        "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo",
+        "https://playbill.com/article/read-the-reviews-for-foxs-rent",
         "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
       ],
       "aggregatorListedUrls": [
-        "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
+        "https://www.allthatdazzles.co.uk/post/review-rent-tom-stoppard-theatre",
+        "https://www.attitude.co.uk/culture/rent-review-2026-536829/",
         "https://www.theguardian.com/stage/2026/oct/09/rent-review-tom-stoppard-theatre-london-jonathan-larson-gaten-matarazzo",
-        "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
+        "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
+        "https://www.lbc.co.uk/article/rent-musical-review-emotional-powerful-5HjdjhB_2/",
+        "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
+        "https://www.londontheatredirect.com/news/rent-review-2026",
+        "https://www.radiotimes.com/going-out/going-out-reviews/rent-review/",
+        "https://readaboutstuff.com/2026/10/09/review-rent-the-tom-stoppard-theatre-london/",
+        "https://www.standard.co.uk/culture/theatre/rent-tom-stoppard-theatre-review-b1300136.html",
         "https://www.telegraph.co.uk/theatre/what-to-see/rent-finally-looks-like-a-classic-musical/",
-        "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
+        "https://theatreandtonic.co.uk/blog/rent-at-tom-stoppard-theatre-review",
+        "https://www.timeout.com/london/news/rent-review-tom-stoppard-theatre-gaten-matarazzo-100826",
+        "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
+        "https://www.westendbestfriend.co.uk/news/review-rent-tom-stoppard-theatre",
         "https://www.whatsonstage.com/news/rent-review-gaten-matarazzo-makes-his-west-end-debut-in-an-uplifting-revival_1734663/",
+        "https://abcnews.go.com/beta-story-container/Entertainment/wireStory/tv-review-live-fox-rent-day-yesterday-60669594",
+        "https://tv.avclub.com/a-not-quite-live-rent-is-a-lovingly-imperfect-celebrati-1832113330",
+        "https://www.cnn.com/2019/01/27/entertainment/rent-live-review/index.html",
+        "https://deadline.com/2019/01/rent-review-fox-live-brennin-hunt-brandon-victor-dixon-1202543040/",
+        "https://ew.com/tv-reviews/2019/01/28/rent-live-review-vanessa-hudgens-fox/",
+        "https://www.hollywoodreporter.com/review/rent-review-1180071",
+        "https://www.hypable.com/rent-live-review-song-ranking/",
+        "https://www.latimes.com/entertainment/tv/la-et-st-rent-live-fox-review-20190127-story.html",
+        "https://www.vulture.com/2019/01/rent-live-fox-wasnt-actually-live.html",
+        "https://www.nytimes.com/2019/01/28/arts/television/rent-live-review.html",
+        "http://time.com/5514468/rent-live-review/",
+        "https://tvline.com/2019/01/27/rent-live-best-worst-moments-fox-musical-photos/",
+        "https://www.usatoday.com/story/life/tv/2019/01/27/rent-live-fox-review-more-season-lousy-than-love-pre-recorded/2680003002/",
+        "https://variety.com/2019/tv/news/rent-live-review-fox-1203120196/",
+        "https://www.washingtonpost.com/arts-entertainment/2019/01/28/best-part-rent-live-was-vanessa-hudgens-worst-part-it-wasnt-live/",
+        "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
         "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
+        "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
+        "https://www.timeout.com/london/theatre/rent-5-review",
+        "https://www.marinij.com/2026/12/26",
         "https://www.sfchronicle.com/entertainment/theater/article/sf-playhouse-rent-review-22560767.php",
         "https://broadwaywithaj.com/2026/12/19/review-rent-at-san-francisco-playhouse",
         "https://mountainx.com/arts/theater/review_of_rent/",
@@ -451542,8 +451749,6 @@
         "https://isolatednation.com/articles/musical-review-rent",
         "https://scotsgayarts.com/2026/11/16/rent-the-tom-stoppard-theatre-london-review/",
         "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
-        "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
-        "https://www.timeout.com/london/theatre/rent-5-review",
         "https://oazis.app/en/event/rent-san-francisco"
       ],
       "dirFiles": 14,
@@ -451551,15 +451756,28 @@
       "inReviewsJson": 5,
       "missing": [
         {
-          "url": "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
-          "host": "londontheatre.co.uk",
-          "knownOutletId": "london-theatre",
+          "url": "https://www.allthatdazzles.co.uk/post/review-rent-tom-stoppard-theatre",
+          "host": "allthatdazzles.co.uk",
+          "knownOutletId": "all-that-dazzles-uk",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ]
+        },
+        {
+          "url": "https://www.attitude.co.uk/culture/rent-review-2026-536829/",
+          "host": "attitude.co.uk",
+          "knownOutletId": "attitude",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
             }
           ]
         },
@@ -451572,20 +451790,106 @@
           "sources": [
             {
               "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            },
+            {
+              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
             }
           ]
         },
         {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
+          "host": "the-independent.com",
+          "knownOutletId": "independent",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ]
+        },
+        {
+          "url": "https://www.lbc.co.uk/article/rent-musical-review-emotional-powerful-5HjdjhB_2/",
+          "host": "lbc.co.uk",
+          "knownOutletId": "lbc",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ]
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            },
+            {
+              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
+            }
+          ]
+        },
+        {
+          "url": "https://www.londontheatredirect.com/news/rent-review-2026",
+          "host": "londontheatredirect.com",
+          "knownOutletId": "londontheatredirect",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ]
+        },
+        {
+          "url": "https://www.radiotimes.com/going-out/going-out-reviews/rent-review/",
+          "host": "radiotimes.com",
+          "knownOutletId": "radio-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ]
+        },
+        {
+          "url": "https://readaboutstuff.com/2026/10/09/review-rent-the-tom-stoppard-theatre-london/",
+          "host": "readaboutstuff.com",
+          "knownOutletId": "readaboutstuff",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/rent-tom-stoppard-theatre-review-b1300136.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
             }
           ]
         },
@@ -451598,17 +451902,8 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
@@ -451616,9 +451911,277 @@
           ]
         },
         {
+          "url": "https://theatreandtonic.co.uk/blog/rent-at-tom-stoppard-theatre-review",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/london/news/rent-review-tom-stoppard-theatre-gaten-matarazzo-100826",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
+            }
+          ]
+        },
+        {
+          "url": "https://www.westendbestfriend.co.uk/news/review-rent-tom-stoppard-theatre",
+          "host": "westendbestfriend.co.uk",
+          "knownOutletId": "west-end-best-friend",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            }
+          ]
+        },
+        {
           "url": "https://www.whatsonstage.com/news/rent-review-gaten-matarazzo-makes-his-west-end-debut-in-an-uplifting-revival_1734663/",
           "host": "whatsonstage.com",
           "knownOutletId": "whatsonstage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009"
+            }
+          ]
+        },
+        {
+          "url": "https://abcnews.go.com/beta-story-container/Entertainment/wireStory/tv-review-live-fox-rent-day-yesterday-60669594",
+          "host": "go.com",
+          "knownOutletId": "abc-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://tv.avclub.com/a-not-quite-live-rent-is-a-lovingly-imperfect-celebrati-1832113330",
+          "host": "avclub.com",
+          "knownOutletId": "av-club",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cnn.com/2019/01/27/entertainment/rent-live-review/index.html",
+          "host": "cnn.com",
+          "knownOutletId": "cnn",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://deadline.com/2019/01/rent-review-fox-live-brennin-hunt-brandon-victor-dixon-1202543040/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ew.com/tv-reviews/2019/01/28/rent-live-review-vanessa-hudgens-fox/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/rent-review-1180071",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hypable.com/rent-live-review-song-ranking/",
+          "host": "hypable.com",
+          "knownOutletId": "hypable",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/tv/la-et-st-rent-live-fox-review-20190127-story.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vulture.com/2019/01/rent-live-fox-wasnt-actually-live.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2019/01/28/arts/television/rent-live-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://time.com/5514468/rent-live-review/",
+          "host": "time.com",
+          "knownOutletId": "time",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://tvline.com/2019/01/27/rent-live-best-worst-moments-fox-musical-photos/",
+          "host": "tvline.com",
+          "knownOutletId": "tv-line",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usatoday.com/story/life/tv/2019/01/27/rent-live-fox-review-more-season-lousy-than-love-pre-recorded/2680003002/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2019/tv/news/rent-live-review-fox-1203120196/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.washingtonpost.com/arts-entertainment/2019/01/28/best-part-rent-live-was-vanessa-hudgens-worst-part-it-wasnt-live/",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-foxs-rent"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
@@ -451640,6 +452203,18 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.marinij.com/2026/12/26",
+          "host": "marinij.com",
+          "knownOutletId": "marin-independent-journal",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
         },
         {
           "url": "https://mountainx.com/arts/theater/review_of_rent/",
@@ -451718,35 +452293,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
-          "host": "marinij.com",
-          "knownOutletId": "marin-independent-journal",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "marin-independent-journal--barry-willis.json",
-              "flag": "clean",
-              "urlInDir": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
-        {
           "url": "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
           "host": "leagueofcincytheatres.info",
           "knownOutletId": "leagueofcincytheatres",
@@ -451805,6 +452351,35 @@
           "reverify": true
         },
         {
+          "url": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
+          "host": "marinij.com",
+          "knownOutletId": "marin-independent-journal",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "marin-independent-journal--barry-willis.json",
+              "flag": "clean",
+              "urlInDir": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
           "url": "https://oazis.app/en/event/rent-san-francisco",
           "host": "oazis.app",
           "knownOutletId": "oazis",
@@ -451837,20 +452412,94 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Rent\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Rent\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Rent\" review francisco",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 2
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 291,
+        "count": 506,
         "byReason": {
-          "not-http-url": 52,
-          "aggregator-internal-nav": 211,
-          "aggregator-section-root": 4,
-          "non-review-host": 24
+          "non-review-host": 72,
+          "not-http-url": 78,
+          "aggregator-internal-nav": 319,
+          "aggregator-section-root": 13,
+          "non-stage-review": 4,
+          "production-database-listing": 19,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/critics-sound-off-on-london-rent-revival-starring-stranger-things-gaten-matarazzo",
+          "publishDate": "2026-10-09"
+        },
+        {
+          "url": "https://playbill.com/article/read-the-reviews-for-foxs-rent",
+          "publishDate": "2019-01-28"
+        },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-The-Critics-Think-Of-Gaten-Matarazzo-in-RENT-20261009",
           "publishDate": "2026-10-09"
@@ -451860,8 +452509,15 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
-          "host": "londontheatre.co.uk",
+          "url": "https://www.allthatdazzles.co.uk/post/review-rent-tom-stoppard-theatre",
+          "host": "allthatdazzles.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.attitude.co.uk/culture/rent-review-2026-536829/",
+          "host": "attitude.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -451874,8 +452530,50 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
-          "host": "thetimes.com",
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
+          "host": "the-independent.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.lbc.co.uk/article/rent-musical-review-emotional-powerful-5HjdjhB_2/",
+          "host": "lbc.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/rent-review-duke-of-yorks-theatre",
+          "host": "londontheatre.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.londontheatredirect.com/news/rent-review-2026",
+          "host": "londontheatredirect.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.radiotimes.com/going-out/going-out-reviews/rent-review/",
+          "host": "radiotimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://readaboutstuff.com/2026/10/09/review-rent-the-tom-stoppard-theatre-london/",
+          "host": "readaboutstuff.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/rent-tom-stoppard-theatre-review-b1300136.html",
+          "host": "standard.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -451888,8 +452586,29 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
-          "host": "thestage.co.uk",
+          "url": "https://theatreandtonic.co.uk/blog/rent-at-tom-stoppard-theatre-review",
+          "host": "theatreandtonic.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/london/news/rent-review-tom-stoppard-theatre-gaten-matarazzo-100826",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/rent-review-tom-stoppard-theatre-gaten-matarazzo-0qswxbbvs",
+          "host": "thetimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.westendbestfriend.co.uk/news/review-rent-tom-stoppard-theatre",
+          "host": "westendbestfriend.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -451897,6 +452616,118 @@
         {
           "url": "https://www.whatsonstage.com/news/rent-review-gaten-matarazzo-makes-his-west-end-debut-in-an-uplifting-revival_1734663/",
           "host": "whatsonstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://abcnews.go.com/beta-story-container/Entertainment/wireStory/tv-review-live-fox-rent-day-yesterday-60669594",
+          "host": "go.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://tv.avclub.com/a-not-quite-live-rent-is-a-lovingly-imperfect-celebrati-1832113330",
+          "host": "avclub.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cnn.com/2019/01/27/entertainment/rent-live-review/index.html",
+          "host": "cnn.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2019/01/rent-review-fox-live-brennin-hunt-brandon-victor-dixon-1202543040/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/tv-reviews/2019/01/28/rent-live-review-vanessa-hudgens-fox/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/rent-review-1180071",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hypable.com/rent-live-review-song-ranking/",
+          "host": "hypable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/tv/la-et-st-rent-live-fox-review-20190127-story.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/2019/01/rent-live-fox-wasnt-actually-live.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2019/01/28/arts/television/rent-live-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://time.com/5514468/rent-live-review/",
+          "host": "time.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://tvline.com/2019/01/27/rent-live-best-worst-moments-fox-musical-photos/",
+          "host": "tvline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usatoday.com/story/life/tv/2019/01/27/rent-live-fox-review-more-season-lousy-than-love-pre-recorded/2680003002/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2019/tv/news/rent-live-review-fox-1203120196/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/arts-entertainment/2019/01/28/best-part-rent-live-was-vanessa-hudgens-worst-part-it-wasnt-live/",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/rent-review-tom-stoppard-theatre-jonathan-larson-luke-sheppard-gaten-matarazzo",
+          "host": "thestage.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -451939,6 +452770,21 @@
       ],
       "ingestResults": [
         {
+          "url": "https://www.marinij.com/2026/12/26",
+          "host": "marinij.com",
+          "outletId": "marin-independent-journal",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+        },
+        {
           "url": "https://mountainx.com/arts/theater/review_of_rent/",
           "host": "mountainx.com",
           "outletId": "mountain-xpress",
@@ -451959,6 +452805,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "marin-independent-journal",
+            "outlet": "marin-independent-journal",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.marinij.com/2026/12/26"
+          },
           {
             "outletId": "mountain-xpress",
             "outlet": "mountain-xpress",
@@ -451995,13 +452848,6 @@
             "url": "https://scotsgayarts.com/2026/11/16/rent-the-tom-stoppard-theatre-london-review/"
           },
           {
-            "outletId": "marin-independent-journal",
-            "outlet": "marin-independent-journal",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/"
-          },
-          {
             "outletId": "leagueofcincytheatres",
             "outlet": "leagueofcincytheatres",
             "critic": "Unknown",
@@ -452014,6 +452860,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.timeout.com/london/theatre/rent-5-review"
+          },
+          {
+            "outletId": "marin-independent-journal",
+            "outlet": "marin-independent-journal",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/"
           },
           {
             "outletId": "oazis",
@@ -452036,6 +452889,13 @@
             "outletId": "broadwaywithaj.com",
             "state": "live",
             "firstSeenAt": "2026-12-21T04:56:38.843Z"
+          },
+          {
+            "url": "https://www.marinij.com/2026/12/26",
+            "outletId": "marin-independent-journal",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
           },
           {
             "url": "https://mountainx.com/arts/theater/review_of_rent/",
@@ -452073,13 +452933,6 @@
             "firstSeenAt": "2026-12-13T14:17:02.156Z"
           },
           {
-            "url": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
-            "outletId": "marin-independent-journal",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-27T16:27:54.151Z"
-          },
-          {
             "url": "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
             "outletId": "leagueofcincytheatres",
             "state": "GAP",
@@ -452094,6 +452947,13 @@
             "firstSeenAt": "2026-12-12T06:43:09.243Z"
           },
           {
+            "url": "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
+            "outletId": "marin-independent-journal",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-27T16:27:54.151Z"
+          },
+          {
             "url": "https://oazis.app/en/event/rent-san-francisco",
             "outletId": "oazis",
             "state": "GAP",
@@ -452106,7 +452966,7 @@
         "liveCount": 2,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "rent-west-end-2026",
@@ -469201,14 +470061,20 @@
     {
       "showId": "sherlocks-last-tape-off-west-end-2026",
       "title": "Sherlock's Last Tape",
-      "openingDate": "2026-12-16",
+      "openingDate": "2026-12-15",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
+        "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/",
+        "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
+        "https://notesfromrowh.com/review-sherlocks-last-tape-at-the-southwark-playhouse",
+        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+        "https://clarissas-corner.co.uk/sherlocks-last-tape-review/",
         "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
+        "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
         "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
         "https://oazis.app/en/event/sherlock-s-last-tape",
         "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
@@ -469229,26 +470095,42 @@
         "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
         "https://theatrereviews.design/sherlocks-last-tape/",
         "https://firstnightmagazine.com/2026/12/17/review-of-sherlocks-last-tape-b-side-police-detective-thriller-doesnt-have-a-clue-what-its-doing/",
-        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
         "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
         "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30105",
         "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
         "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/"
       ],
-      "dirFiles": 36,
+      "dirFiles": 37,
       "dirClean": 31,
       "inReviewsJson": 30,
-      "missing": [],
-      "dirOnly": [
+      "missing": [
         {
+          "url": "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/",
           "host": "fringereview.co.uk",
-          "count": 1
+          "knownOutletId": "fringereview",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
         },
         {
-          "host": "londongrip.co.uk",
-          "count": 1
-        },
+          "url": "https://clarissas-corner.co.uk/sherlocks-last-tape-review/",
+          "host": "clarissas-corner.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
         {
           "host": "onin.london",
           "count": 1
@@ -469346,8 +470228,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -469386,22 +470267,143 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Sherlock's Last Tape\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sherlock's Last Tape\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sherlock's Last Tape\" review southwark",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null,
+            "hidden": 4
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 14,
         "byReason": {
-          "write-path-blocked": 2
+          "non-review-host": 8,
+          "tag-index-page": 2,
+          "census-junk-host": 1,
+          "write-path-blocked": 3
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://clarissas-corner.co.uk/sherlocks-last-tape-review/",
+          "host": "clarissas-corner.co.uk",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [
+        {
+          "url": "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/",
+          "host": "fringereview.co.uk",
+          "outletId": "fringereview",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "http://partially-obstructed-view.blogspot.com/2026/12/theatre-review-sherlocks-last-tape.html",
+          "host": "partially-obstructed-view.blogspot.com",
+          "file": "partially-obstructed-view--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "fringereview",
+            "outlet": "fringereview",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/"
+          },
+          {
+            "outletId": "clarissas-corner.co.uk",
+            "outlet": "clarissas-corner.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://clarissas-corner.co.uk/sherlocks-last-tape-review/"
+          },
           {
             "outletId": "oazis",
             "outlet": "oazis",
@@ -469413,16 +470415,40 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
-            "outletId": "harrytheatrelife.co.uk",
+            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
+            "outletId": "londongrip.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-17T20:23:19.092Z"
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+          },
+          {
+            "url": "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
+            "outletId": "ayoungishperspective.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+          },
+          {
+            "url": "https://notesfromrowh.com/review-sherlocks-last-tape-at-the-southwark-playhouse",
+            "outletId": "notesfromrowh.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
             "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
             "outletId": "londonbornandbred.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
+            "url": "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+            "outletId": "harrytheatrelife.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T20:23:19.092Z"
           },
           {
             "url": "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
@@ -469533,12 +470559,6 @@
             "firstSeenAt": "2026-12-20T11:17:49.786Z"
           },
           {
-            "url": "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
-          },
-          {
             "url": "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
             "outletId": "notesfromrowh.com",
             "state": "live",
@@ -469569,6 +470589,20 @@
             "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
+            "url": "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/",
+            "outletId": "fringereview",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+          },
+          {
+            "url": "https://clarissas-corner.co.uk/sherlocks-last-tape-review/",
+            "outletId": "clarissas-corner.co.uk",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+          },
+          {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
             "outletId": "oazis",
             "state": "GAP",
@@ -469584,10 +470618,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 26,
-        "candidateCount": 27
+        "liveCount": 27,
+        "candidateCount": 30
       },
-      "computedAt": "2026-12-28T23:18:42.324Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -492151,7 +493185,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -492419,7 +493454,7 @@
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "stiletto-off-west-end-2025",
@@ -527907,7 +528942,7 @@
         "liveCount": 4,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "the-circuit-an-immersive-silent-disco-ballet-off-broadway-2026",
@@ -534273,14 +535308,20 @@
       "status": "closed",
       "category": "off-broadway",
       "previewsStartDate": "2026-11-20",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+      ],
       "aggregatorListedUrls": [
         "http://www.nytimes.com/2014/10/06/theater/the-curious-incident-of-the-dog-in-the-night-time-opens-on-broadway.html",
+        "http://www.newser.com/article/0f1e0c8dd98a4e2ba33d0b6cdfc378a7/review-broadways-the-curious-incident-of-the-dog-in-the-night-time-is-dazzling-whimsical.html",
         "http://www.timeout.com/newyork/theater/the-curious-incident-of-the-dog-in-the-night-time",
-        "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
-        "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
-        "http://www.nydailynews.com/entertainment/theater-arts/curious-incident-dog-night-time-theater-review-article-1.1962441",
+        "http://www.newsday.com/entertainment/theater/the-curious-incident-of-the-dog-in-night-time-review-1.9464207",
         "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
+        "http://www.nydailynews.com/entertainment/theater-arts/curious-incident-dog-night-time-theater-review-article-1.1962441",
+        "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
+        "http://www.amny.com/entertainment/the-curious-incident-of-the-dog-in-the-night-time-a-curiously-soaring-success-1.9470883",
+        "http://variety.com/2014/legit/reviews/broadway-review-curious-incident-dog-night-time-1201321871/",
+        "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
         "http://www.washingtonpost.com/blogs/style-blog/wp/2014/10/05/broadways-bountifully-imaginative-curious-incident/",
         "http://nypost.com/2014/10/05/curious-incident-is-the-most-inventive-new-show-on-broadway/",
         "http://newyorktheater.me/2014/10/05/the-curious-incident-of-the-dog-in-the-night-time-broadway-theater-review/",
@@ -534291,10 +535332,8 @@
         "http://stuonbroadway.blogspot.com/2014/10/review-of-curious-incident-of-dog-in.html",
         "http://www.usatoday.com/story/life/theater/2014/10/05/broadway-review-the-curious-incident-of-the-dog-in-the-nighttime/16637669/",
         "http://www.asherworldturns.com/theater-recap-july-2015/",
-        "https://citygirlnetwork.com/magazine/theatre-bath-royal-the-curious-incident-of-the-dog-in-the-night-time-theatre-review-2026",
-        "https://everything-theatre.co.uk/2026/11/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre/",
-        "https://time.com/curious-incident-dog-night-time-theater-review",
         "https://www.offoffonline.com/offoffonline/2026/11/19/the-curious-incident-of-the-dog-in-the-night-time",
+        "https://citygirlnetwork.com/magazine/theatre-bath-royal-the-curious-incident-of-the-dog-in-the-night-time-theatre-review-2026",
         "https://thebouldermag.com/theater-review-curious-incident-dog-night-time",
         "https://medium.com/@larissa-huang/the-curious-incident-of-the-dog-in-the-night-time-a-play-review-9b210e633d66",
         "https://thesceneinto.com/theatre-review-curious-incident-dog-night-time",
@@ -534324,11 +535363,28 @@
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
+            }
+          ]
+        },
+        {
+          "url": "http://www.newser.com/article/0f1e0c8dd98a4e2ba33d0b6cdfc378a7/review-broadways-the-curious-incident-of-the-dog-in-the-night-time-is-dazzling-whimsical.html",
+          "host": "newser.com",
+          "knownOutletId": null,
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
             }
           ]
         },
@@ -534337,8 +535393,12 @@
           "host": "timeout.com",
           "knownOutletId": "timeout",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
@@ -534346,25 +535406,29 @@
           ]
         },
         {
-          "url": "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
+          "url": "http://www.newsday.com/entertainment/theater/the-curious-incident-of-the-dog-in-night-time-review-1.9464207",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
             }
           ]
         },
         {
-          "url": "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
+          "url": "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
@@ -534376,8 +535440,12 @@
           "host": "nydailynews.com",
           "knownOutletId": "nydailynews",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
@@ -534385,9 +535453,52 @@
           ]
         },
         {
-          "url": "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
+          "url": "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
+            }
+          ]
+        },
+        {
+          "url": "http://www.amny.com/entertainment/the-curious-incident-of-the-dog-in-the-night-time-a-curiously-soaring-success-1.9470883",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            }
+          ]
+        },
+        {
+          "url": "http://variety.com/2014/legit/reviews/broadway-review-curious-incident-dog-night-time-1201321871/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            }
+          ]
+        },
+        {
+          "url": "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
           "priorRun": true,
           "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
           "sources": [
@@ -534776,39 +535887,6 @@
           "reverify": false
         },
         {
-          "url": "https://everything-theatre.co.uk/2026/11/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre/",
-          "host": "everything-theatre.co.uk",
-          "knownOutletId": "everything-theatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "everything-theatre--miranda-kuyk.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://everything-theatre.co.uk/2026/11/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "ensemble-3-agree"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://www.pinkprincetheatre.com/post/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre",
           "host": "pinkprincetheatre.com",
           "knownOutletId": "pinkprincetheatre",
@@ -534841,93 +535919,38 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Curious Incident of the Dog in the Night-Time\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Curious Incident of the Dog in the Night-Time\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Curious Incident of the Dog in the Night-Time\" review york",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Curious Incident of the Dog in the Night-Time A.R.T./New York Theatres review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Curious Incident of the Dog in the Night-Time A.R.T./New York Theatres review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Curious Incident of the Dog in the Night-Time A.R.T./New York Theatres review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 294,
         "byReason": {
-          "non-review-host": 5
+          "non-review-host": 27,
+          "not-http-url": 57,
+          "aggregator-internal-nav": 206,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
-      "unextractable": [
+      "priorRunArticles": [
         {
-          "url": "https://time.com/curious-incident-dog-night-time-theater-review",
-          "host": "time.com",
-          "knownOutletId": "time",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "zeroCharAttempts": 7
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005",
+          "publishDate": "2014-10-05"
         }
       ],
+      "automatedExcludedListed": 1,
+      "unextractable": [],
       "weIngestBlocked": [
         {
           "url": "http://www.nytimes.com/2014/10/06/theater/the-curious-incident-of-the-dog-in-the-night-time-opens-on-broadway.html",
           "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newser.com/article/0f1e0c8dd98a4e2ba33d0b6cdfc378a7/review-broadways-the-curious-incident-of-the-dog-in-the-night-time-is-dazzling-whimsical.html",
+          "host": "newser.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -534940,15 +535963,15 @@
           "censusGateOn": true
         },
         {
-          "url": "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
-          "host": "vulture.com",
+          "url": "http://www.newsday.com/entertainment/theater/the-curious-incident-of-the-dog-in-night-time-review-1.9464207",
+          "host": "newsday.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
-          "host": "deadline.com",
+          "url": "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
+          "host": "hollywoodreporter.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -534961,8 +535984,29 @@
           "censusGateOn": true
         },
         {
-          "url": "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
-          "host": "hollywoodreporter.com",
+          "url": "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/the-curious-incident-of-the-dog-in-the-night-time-a-curiously-soaring-success-1.9470883",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2014/legit/reviews/broadway-review-curious-incident-dog-night-time-1201321871/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
+          "host": "deadline.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -535096,7 +536140,37 @@
       ],
       "ingestResults": [
         {
-          "url": "https://medium.com/@larissa-huang/the-curious-incident-of-the-dog-in-the-night-time-a-play-review-9b210e633d66",
+          "url": "https://www.leagueofcincytheatres.info/review-curious-incident-of-the-dog-in-the-night-time-at-nku/",
+          "host": "leagueofcincytheatres.info",
+          "outletId": "leagueofcincytheatres",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": true,
+          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+        },
+        {
+          "url": "https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/",
+          "host": "artsfuse.org",
+          "outletId": "artsfuse",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/ dated 2017-10-27, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c",
           "host": "medium.com",
           "outletId": "medium",
           "provisional": false,
@@ -535108,96 +536182,67 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://medium.com/@larissa-huang/the-curious-incident-of-the-dog-in-the-night-time-a-play-review-9b210e633d66 dated 2023-03-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/the-curious-incident-of-the-dog-in-the-night-time",
-          "host": "newyorktheatreguide.com",
-          "outletId": "nytg",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.newyorktheatreguide.com/reviews/the-curious-incident-of-the-dog-in-the-night-time dated 2017-09-22, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://www.425magazine.com/arts-entertainment/review-the-curious-incident-of-the-dog-in-the-night-time/article_624b9a4f-92ee-5d30-bb45-2bee895102ad.html",
-          "host": "425magazine.com",
-          "outletId": "425-magazine",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.425magazine.com/arts-entertainment/review-the-curious-incident-of-the-dog-in-the-night-time/article_624b9a4f-92ee-5d30-bb45-2bee895102ad.html dated 2019-03-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://fairypoweredproductions.com/the-curious-incident-of-the-dog-in-the-night-time-review/",
-          "host": "fairypoweredproductions.com",
-          "outletId": "fairypoweredproductions",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://fairypoweredproductions.com/the-curious-incident-of-the-dog-in-the-night-time-review/ dated 2015-08-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://www.artshub.com.au/news/reviews/the-curious-incident-of-the-dog-in-the-night-time-belvoir-st-theatre-2744841/",
-          "host": "artshub.com.au",
-          "outletId": "artshub-au",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.artshub.com.au/news/reviews/the-curious-incident-of-the-dog-in-the-night-time-belvoir-st-theatre-2744841/ dated 2024-08-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://www.leagueofcincytheatres.info/review-curious-incident-of-the-dog-in-the-night-time-at-nku/",
-          "host": "leagueofcincytheatres.info",
-          "outletId": "leagueofcincytheatres"
-        },
-        {
-          "url": "https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/",
-          "host": "artsfuse.org",
-          "outletId": "artsfuse"
-        },
-        {
-          "url": "https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c",
-          "host": "medium.com",
-          "outletId": "medium"
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c dated 2025-04-09, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://dallasvoice.com/stage-review-the-curious-incident-dog-night-time/",
           "host": "dallasvoice.com",
-          "outletId": "dallasvoice"
+          "outletId": "dallasvoice",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://dallasvoice.com/stage-review-the-curious-incident-dog-night-time/ dated 2017-01-12, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.houstonpress.com/arts/the-curious-incident-of-the-dog-in-the-night-time-creates-a-thrilling-emotional-joy-ride-9139730/",
           "host": "houstonpress.com",
-          "outletId": "houston-press"
+          "outletId": "houston-press",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.houstonpress.com/arts/the-curious-incident-of-the-dog-in-the-night-time-creates-a-thrilling-emotional-joy-ride-9139730/ dated 2017-01-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         }
       ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://medium.com/@larissa-huang/the-curious-incident-of-the-dog-in-the-night-time-a-play-review-9b210e633d66",
+          "host": "medium.com",
+          "outletId": "medium"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/the-curious-incident-of-the-dog-in-the-night-time",
+          "host": "newyorktheatreguide.com",
+          "outletId": "nytg"
+        },
+        {
+          "url": "https://www.425magazine.com/arts-entertainment/review-the-curious-incident-of-the-dog-in-the-night-time/article_624b9a4f-92ee-5d30-bb45-2bee895102ad.html",
+          "host": "425magazine.com",
+          "outletId": "425-magazine"
+        },
+        {
+          "url": "https://fairypoweredproductions.com/the-curious-incident-of-the-dog-in-the-night-time-review/",
+          "host": "fairypoweredproductions.com",
+          "outletId": "fairypoweredproductions"
+        },
+        {
+          "url": "https://www.artshub.com.au/news/reviews/the-curious-incident-of-the-dog-in-the-night-time-belvoir-st-theatre-2744841/",
+          "host": "artshub.com.au",
+          "outletId": "artshub-au"
+        }
+      ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -535492,17 +536537,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://everything-theatre.co.uk/2026/11/review-the-curious-incident-of-the-dog-in-the-night-time-new-wimbledon-theatre/",
-            "host": "everything-theatre.co.uk",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-15T18:08:45.456Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "the-curious-incident-of-the-dog-in-the-night-time-regional-2024",
@@ -571356,7 +572395,7 @@
         {
           "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
           "host": "edinburghguide.com",
-          "knownOutletId": null,
+          "knownOutletId": "edinburgh-guide",
           "serpCensus": true,
           "sources": [
             {
@@ -571434,7 +572473,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -571486,16 +572526,24 @@
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
-        },
-        {
-          "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
-          "host": "edinburghguide.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
+          "host": "edinburghguide.com",
+          "outletId": "edinburgh-guide",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-little-match-girl-off-west-end-2026: https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554 dated 2011-11-23, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
         {
           "url": "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
           "host": "theguardian.com",
@@ -571524,7 +572572,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
@@ -571555,24 +572603,15 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
-        },
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
           "host": "theguardian.com",
-          "outletId": "guardian",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "outletId": "guardian"
         }
       ],
-      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
@@ -571613,8 +572652,8 @@
             "url": "https://www.theguardian.com/music/nov/little-match-girl-passion-review"
           },
           {
-            "outletId": "edinburghguide.com",
-            "outlet": "edinburghguide.com",
+            "outletId": "edinburgh-guide",
+            "outlet": "edinburgh-guide",
             "critic": "Unknown",
             "stars": null,
             "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554"
@@ -571774,7 +572813,7 @@
           },
           {
             "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
-            "outletId": "edinburghguide.com",
+            "outletId": "edinburgh-guide",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-05T08:55:14.441Z"
@@ -571792,7 +572831,7 @@
         "liveCount": 11,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -586726,7 +587765,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "the-party-girls-uk-tour-regional-2025",
@@ -675149,7 +676188,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-29T06:17:22.418Z"
+      "computedAt": "2026-12-29T19:42:16.332Z"
     },
     {
       "showId": "windfall-regional-2026",
@@ -680365,21 +681404,24 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-29T18:11:16.565Z",
+    "at": "2026-12-29T19:42:16.331Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "finn-off-broadway-2026",
-      "death-and-the-maiden-regional-2026"
+      "dead-centre-deaf-republic-off-broadway-2026",
+      "flying-monkeys-regional-2026",
+      "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "english-2025"
+      "good-bones-off-broadway-2024",
+      "fourteen-again-off-west-end-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "squid-a-victim-impact-statement-off-west-end-2026",
+      "showId": "dead-centre-deaf-republic-off-broadway-2026",
       "computedAt": "2026-11-29T18:03:37.983Z",
-      "ageHours": 720
+      "ageHours": 721.5
     },
     "oldestDueRowAfterRun": null
   }
