@@ -49,7 +49,7 @@ concurrency:
 jobs:
   enrich-dates:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 85
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -153,6 +153,20 @@ jobs:
           else
             node scripts/settle-opening-dates.js --apply --limit=80 --max-usd=1 --time-budget-min=9
           fi
+
+      # BRO-10182: a show's type is guessed once at discovery. Two models read our synopsis and a web search confirms
+      # any change. Each show is read once, so after the first pass a run covers only the new ones (New York and London).
+      - name: Settle show types by model check
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && (inputs.mode == 'settle-openings' || (!inputs.show && inputs.mode != 'verify')) }}
+        timeout-minutes: 8
+        # lint-allow-swallow: unread shows are read on the next run; must not hold back the date push below
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHOW_TYPE_SETTLER_DISABLED: ${{ vars.SHOW_TYPE_SETTLER_DISABLED }}
+        run: node scripts/settle-show-types.js --apply --limit=1200 --max-usd=4 --time-budget-min=7
 
       # BRO-7521: keep this job's model and scraper spend rows.
       - name: Commit spend ledgers
