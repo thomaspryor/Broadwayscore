@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-29T07:19:06.999Z",
+  "generatedAt": "2026-12-29T08:23:02.764Z",
   "windowDays": 1095,
-  "targets": 13,
-  "auditedThisRun": 13,
-  "carriedForward": 3532,
+  "targets": 3,
+  "auditedThisRun": 3,
+  "carriedForward": 3542,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 744,
-    "missingCurrentRun": 1966,
+    "withGap": 743,
+    "missingCurrentRun": 1965,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 908,
     "totalRecoverable": 43,
@@ -16,7 +16,7 @@
     "humanExcluded": 63,
     "automatedExcluded": 938,
     "automatedExcludedListed": 743,
-    "priorProductionCitations": 10447
+    "priorProductionCitations": 10446
   },
   "results": [
     {
@@ -40600,11 +40600,13 @@
       "status": "closed",
       "category": "off-broadway",
       "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-did-critics-think-of-michael-mayers-aida-at-the-metropolitan-opera",
+        "https://playbill.com/article/reviews-begin-to-roll-in-for-chicago-version-of-aida-com-85883",
         "https://www.broadwayworld.com/article/Review-Roundup-AIDA-Directed-by-Michael-Mayer-at-the-Metropolitan-Opera-20250102"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2025/01/01/arts/music/review-met-opera-verdi-aida.html",
         "https://newyorkclassicalreview.com/2025/01/kutasis-amneris-provides-the-highlights-in-mets-uneven-archaeological-aida/",
+        "https://www.nytimes.com/2025/01/01/arts/music/review-met-opera-verdi-aida.html",
         "https://operawire.com/metropolitan-opera-2024-25-review-aida/",
         "https://www.thetimes.com/culture/classical-opera/article/aida-review-the-met-dpkkr7tmf",
         "https://www.wsj.com/arts-culture/theater/aida-review-glum-grandeur-at-the-metropolitan-opera-cde495ab",
@@ -40613,23 +40615,7 @@
       "dirFiles": 6,
       "dirClean": 6,
       "inReviewsJson": 6,
-      "missing": [
-        {
-          "url": "https://www.thetimes.com/culture/classical-opera/article/aida-review-the-met-dpkkr7tmf",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AIDA-Directed-by-Michael-Mayer-at-the-Metropolitan-Opera-20250102"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "ft.com",
@@ -40644,18 +40630,47 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 266,
+        "count": 482,
         "byReason": {
-          "not-http-url": 38,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 194,
-          "non-review-host": 28,
-          "roundup-page": 2
+          "not-http-url": 48,
+          "production-database-listing": 25,
+          "aggregator-section-root": 12,
+          "aggregator-internal-nav": 327,
+          "non-review-host": 65,
+          "non-stage-review": 4,
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-begin-to-roll-in-for-chicago-version-of-aida-com-85883",
+          "publishDate": "1999-12-09"
+        }
+      ],
       "automatedExcludedListed": 0,
-      "unextractable": [],
+      "unextractable": [
+        {
+          "url": "https://www.thetimes.com/culture/classical-opera/article/aida-review-the-met-dpkkr7tmf",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-michael-mayers-aida-at-the-metropolitan-opera"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-AIDA-Directed-by-Michael-Mayer-at-the-Metropolitan-Opera-20250102"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "zeroCharAttempts": 3
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://www.thetimes.com/culture/classical-opera/article/aida-review-the-met-dpkkr7tmf",
@@ -40670,29 +40685,16 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": true,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=thetimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nArticle extraction returned 0 chars — pattern ma"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=thetimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nArticle extraction returned 0 chars — pattern ma"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "sunday-times",
-            "outlet": "sunday-times",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thetimes.com/culture/classical-opera/article/aida-review-the-met-dpkkr7tmf"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.nytimes.com/2025/01/01/arts/music/review-met-opera-verdi-aida.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-01T05:24:32.599Z"
-          },
           {
             "url": "https://newyorkclassicalreview.com/2025/01/kutasis-amneris-provides-the-highlights-in-mets-uneven-archaeological-aida/",
             "outletId": "newyorkclassicalreview.com",
@@ -40700,8 +40702,8 @@
             "firstSeenAt": "2026-12-01T05:24:32.599Z"
           },
           {
-            "url": "https://operawire.com/metropolitan-opera-2024-25-review-aida/",
-            "outletId": "operawire.com",
+            "url": "https://www.nytimes.com/2025/01/01/arts/music/review-met-opera-verdi-aida.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T05:24:32.599Z"
           },
@@ -40722,21 +40724,14 @@
             "outletId": "washingtonpost.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T05:24:32.599Z"
-          },
-          {
-            "url": "https://www.thetimes.com/culture/classical-opera/article/aida-review-the-met-dpkkr7tmf",
-            "outletId": "sunday-times",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-01T05:24:32.599Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 5,
-        "candidateCount": 6
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-15T07:45:12.622Z"
+      "computedAt": "2026-12-29T08:23:02.764Z"
     },
     {
       "showId": "aim-by-kyle-abraham-cassette-vol-1-off-broadway-2026",
@@ -145001,14 +144996,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 570,
+        "count": 565,
         "byReason": {
-          "not-http-url": 85,
+          "not-http-url": 82,
           "aggregator-section-root": 8,
-          "aggregator-internal-nav": 394,
-          "non-review-host": 57,
-          "roundup-page": 2,
-          "podcast-episode": 24
+          "aggregator-internal-nav": 424,
+          "non-review-host": 51
         }
       },
       "dedupedVariants": [],
@@ -145138,6 +145131,9 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://www.newyorktheatreguide.com/reviews/dead-outlaw-off-broadway-review": "2026-12-15T07:45:12.622Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -145292,7 +145288,7 @@
         "liveCount": 17,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-15T07:45:12.622Z"
+      "computedAt": "2026-12-29T08:23:02.764Z"
     },
     {
       "showId": "deadly-stages-off-broadway-2024",
@@ -243996,51 +243992,37 @@
       "venue": "North American Tour",
       "market": "tour",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-HARRY-POTTER-AND-THE-CURSED-CHILD-in-Previews-20160608"
+        "https://playbill.com/article/what-do-critics-think-of-harry-potter-and-the-cursed-child-in-san-francisco"
       ],
       "aggregatorListedUrls": [
-        "http://www.nytimes.com/2016/06/08/arts/international/harry-potter-and-the-cursed-child-tonight-secrets-may-be-revealed.html",
-        "http://www.telegraph.co.uk/theatre/what-to-see/harry-potter-and-the-cursed-child-opening-night-of-part-one---li/",
-        "http://www.mirror.co.uk/tv/tv-reviews/harry-potter-cursed-child-review-8136339"
+        "https://www.mercurynews.com/2019/12/02/review-spellbinding-harry-potter-and-the-cursed-child-soars-into-sf/",
+        "https://datebook.sfchronicle.com/theater/review-whiz-bang-effects-of-cursed-child-zap-new-life-into-harry-potter"
       ],
-      "dirFiles": 32,
+      "dirFiles": 31,
       "dirClean": 31,
       "inReviewsJson": 31,
       "missing": [
         {
-          "url": "http://www.nytimes.com/2016/06/08/arts/international/harry-potter-and-the-cursed-child-tonight-secrets-may-be-revealed.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
+          "url": "https://www.mercurynews.com/2019/12/02/review-spellbinding-harry-potter-and-the-cursed-child-soars-into-sf/",
+          "host": "mercurynews.com",
+          "knownOutletId": "san-jose-mercury-news",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HARRY-POTTER-AND-THE-CURSED-CHILD-in-Previews-20160608"
+              "sourceUrl": "https://playbill.com/article/what-do-critics-think-of-harry-potter-and-the-cursed-child-in-san-francisco"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
-          "url": "http://www.telegraph.co.uk/theatre/what-to-see/harry-potter-and-the-cursed-child-opening-night-of-part-one---li/",
-          "host": "telegraph.co.uk",
-          "knownOutletId": "sunday-telegraph",
+          "url": "https://datebook.sfchronicle.com/theater/review-whiz-bang-effects-of-cursed-child-zap-new-life-into-harry-potter",
+          "host": "sfchronicle.com",
+          "knownOutletId": "san-francisco-chronicle",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HARRY-POTTER-AND-THE-CURSED-CHILD-in-Previews-20160608"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.mirror.co.uk/tv/tv-reviews/harry-potter-cursed-child-review-8136339",
-          "host": "mirror.co.uk",
-          "knownOutletId": "mirror",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HARRY-POTTER-AND-THE-CURSED-CHILD-in-Previews-20160608"
+              "sourceUrl": "https://playbill.com/article/what-do-critics-think-of-harry-potter-and-the-cursed-child-in-san-francisco"
             }
           ],
           "priorRun": true,
@@ -244165,41 +244147,37 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 295,
+        "count": 145,
         "byReason": {
-          "non-review-host": 26,
-          "aggregator-internal-nav": 217,
-          "not-http-url": 48,
-          "aggregator-section-root": 4
+          "not-http-url": 7,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 49,
+          "non-review-host": 20,
+          "non-stage-review": 4,
+          "roundup-page": 50
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-HARRY-POTTER-AND-THE-CURSED-CHILD-in-Previews-20160608",
-          "publishDate": "2016-06-08"
+          "url": "https://playbill.com/article/what-do-critics-think-of-harry-potter-and-the-cursed-child-in-san-francisco",
+          "publishDate": "2019-12-05"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "http://www.nytimes.com/2016/06/08/arts/international/harry-potter-and-the-cursed-child-tonight-secrets-may-be-revealed.html",
-          "host": "nytimes.com",
+          "url": "https://www.mercurynews.com/2019/12/02/review-spellbinding-harry-potter-and-the-cursed-child-soars-into-sf/",
+          "host": "mercurynews.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "http://www.telegraph.co.uk/theatre/what-to-see/harry-potter-and-the-cursed-child-opening-night-of-part-one---li/",
-          "host": "telegraph.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.mirror.co.uk/tv/tv-reviews/harry-potter-cursed-child-review-8136339",
-          "host": "mirror.co.uk",
+          "url": "https://datebook.sfchronicle.com/theater/review-whiz-bang-effects-of-cursed-child-zap-new-life-into-harry-potter",
+          "host": "sfchronicle.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -244207,6 +244185,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -244217,7 +244196,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-22T07:45:01.178Z"
+      "computedAt": "2026-12-29T08:23:02.764Z"
     },
     {
       "showId": "hate-radio-off-broadway-2026",
@@ -674255,21 +674234,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-29T07:19:06.999Z",
+    "at": "2026-12-29T08:23:02.764Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "58th-street-off-west-end-2026",
-      "one-day-the-musical-west-end-2026"
+      "dead-outlaw-off-broadway-2024"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "hamilton-tour-2024"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "58th-street-off-west-end-2026",
-      "computedAt": "2026-12-22T06:39:10.098Z",
-      "ageHours": 168.6
+      "showId": "aida-off-broadway-2024",
+      "computedAt": "2026-12-15T07:45:12.622Z",
+      "ageHours": 336.6
     },
     "oldestDueRowAfterRun": null
   }
