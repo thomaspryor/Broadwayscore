@@ -1,0 +1,28 @@
+{
+  "issueNumber": "bro-9988-ride",
+  "planId": "f9366a9f-1980-4d21-b1bf-58072ff468f1",
+  "status": "pending",
+  "createdAt": "2026-12-29T01:23:31.649Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Ride 2023 played the Elephant house of Southwark Playhouse, not Borough (10 of its reviews say so)",
+    "steps": [
+      "shows.json: ride-off-west-end-2023.venue"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ride-off-west-end-2023",
+        "field": "venue",
+        "oldValue": "Southwark Playhouse Borough",
+        "newValue": "Southwark Playhouse Elephant",
+        "description": "shows.json: ride-off-west-end-2023.venue"
+      }
+    ]
+  }
+}
