@@ -17,7 +17,7 @@ import { compactEmailHtml } from './compact-html.mjs';
 const BEYOND_NYC_MAX = 5;
 import { pickAudienceSnapshot } from './audience-snapshot-pick.mjs';
 import { hasFreshRunReview, freshCutoffFor } from './fresh-run-reviews.mjs';
-import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix, applyReopened } from './editorial-overrides.mjs';
+import { loadOverrides, loadReopened, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix, applyReopened } from './editorial-overrides.mjs';
 import { createCompositeScoreLoader, createReviewScoresLoader, createPublishedReviewsLoader } from './composite-score.mjs';
 
 // Path setup: `repo` resolves to the repo root via __dirname so the generator
@@ -125,7 +125,8 @@ const PRIMARY = IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadwa
 const _editorialOverrides = activeOverrides(loadOverrides(), { weekStart: weekStartStr, edition: EDITION });
 // Display title applies in memory only (shows.json is never written here) so the
 // card, alt text, lede, subject facts and meta all agree on one name.
-for (const sh of shows) applyReopened(_editorialOverrides, sh);
+const _reopened = loadReopened();
+for (const sh of shows) applyReopened(_reopened, sh);
 for (const sh of shows) sh.title = displayTitleFor(_editorialOverrides, sh.id, stripVenueSuffix(sh.title, sh.venue));
 const cardTitle = (show) => show.title;
 const isPrimaryMarket = (s) => s && PRIMARY.includes(s.category);
@@ -3604,7 +3605,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     const fresh = !isWeekNews(s) && _freshReturns.get(s.id);
     // oldCount 0: the earlier link was a pre-review mention, so nothing to say about it.
     const when = !s.openingDate ? 'opened recently'
-      : isReturnRun(s) ? `a return of an earlier run at the same theatre, back since ${DAY(s.openingDate)} (say it returned or reopened, never that it opened)`
+      : isReturnRun(s) ? `a return of an earlier run${s.returnRun ? '' : ' at the same theatre'}, back since ${DAY(s.openingDate)} (say it returned or reopened, never that it opened)`
       : inWeek(s.openingDate) ? `opened this week, on ${DAY(s.openingDate)}`
       : isWeekNews(s) ? `opened on ${DAY(s.openingDate)}, too late for last week's email, so its reviews are this week's news and it counts as one of this week's openings`
       : `opened recently, on ${DAY(s.openingDate)}`;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix, applyReopened } from './editorial-overrides.mjs';
+import { loadOverrides, loadReopened, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix, applyReopened } from './editorial-overrides.mjs';
 
 const ROW = { weekStart: '2026-11-09', edition: 'west-end', showId: 'pride-x', displayTitle: 'Pride', waiveFreshRunGate: true };
 
@@ -41,6 +41,7 @@ test('the committed overrides file is well formed and every row names its week, 
     assert.ok(['broadway', 'west-end'].includes(r.edition), r.showId);
     assert.ok(r.showId && r.approvedBy, `row ${r.showId} needs approvedBy`);
   }
+  for (const r of loadReopened()) assert.ok(r.showId && typeof r.reopened === 'boolean' && r.approvedBy, `reopened row ${r.showId}`);
   assert.deepEqual(loadOverrides('/nonexistent/file.json'), [], 'missing file is empty, not a crash');
 });
 

@@ -10,14 +10,17 @@ import { fileURLToPath } from 'url';
 
 const DEFAULT_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'editorial-overrides.json');
 
-export function loadOverrides(file = DEFAULT_PATH) {
+function loadList(file, key) {
   try {
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return Array.isArray(parsed.overrides) ? parsed.overrides : [];
+    return Array.isArray(parsed[key]) ? parsed[key] : [];
   } catch {
     return [];
   }
 }
+export const loadOverrides = (file = DEFAULT_PATH) => loadList(file, 'overrides');
+/** Permanent {showId, reopened, approvedBy} decisions; see _reopenedComment in the file. */
+export const loadReopened = (file = DEFAULT_PATH) => loadList(file, 'reopened');
 
 /** Rows that apply to this issue (same weekStart AND same edition). */
 export function activeOverrides(all, { weekStart, edition }) {
@@ -31,9 +34,10 @@ export function waivesFreshRunGate(active, showId) {
 /**
  * The owner says this production is back, though at a different theatre (which
  * isReturnRun reads as a transfer). Same production, so not a revival either.
+ * A fact about the show, so it holds in every week and in both editions.
  */
-export function applyReopened(active, show) {
-  if (!(active || []).some(o => o.showId === show.id && o.reopened === true)) return show;
+export function applyReopened(rows, show) {
+  if (!(rows || []).some(o => o && o.showId === show.id && o.reopened === true)) return show;
   show.returnRun = true;
   show.isRevival = false;
   return show;

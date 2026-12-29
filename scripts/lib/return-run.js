@@ -7,7 +7,8 @@
  * says "Reopened". Only the same theatre counts: a transfer to a new house is
  * an opening there. A returning hit that comes back to a different house (The
  * Choir of Man) looks like a transfer in the data, so that call is made per
- * issue: a `reopened` row in editorial-overrides.json sets returnRun here.
+ * show: a row in the `reopened` list of editorial-overrides.json sets returnRun here, and
+ * pre-send-check asks for one (returnRunFindings) when a card may need it.
  */
 const { foldDiacritics } = require('./title-match.js');
 
@@ -25,4 +26,4 @@ function isReturnRun(show) {
   });
 }
 
-module.exports = { isReturnRun };
+module.exports = { isReturnRun, venueKey };

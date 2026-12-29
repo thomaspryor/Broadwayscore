@@ -167,9 +167,20 @@ draft you had. A draft is ready to send only when this pass is clean too.
    reviews this week (`data/reviews.json`, publishDate in weekStart..weekEnd)
    and confirm each is featured, or that leaving it out is the right call.
 
-`pre-send-check.mjs` now raises the mechanical part of 3, 4 and 5 as banner
+6. **Openings, as Tom reads them** (his notes on the Dec 21 2026 issue,
+   BRO-10186). A show that opened and closed inside the week still belongs in
+   the openings. A production that came back says "Reopened", even at a
+   different theatre: when the banner asks about one, check the producer's or
+   theatre's own page, add the row it asks for (true or false, with your source
+   in `approvedBy`) and land it through step 4's code lane, then refresh.
+   Check each opening date against the theatre's or a listing's stated press
+   night. A review's date is not the opening night.
+7. **Tom's own words.** If he has retyped the subject or opening in Resend, a
+   refresh keeps them. Confirm they are still there after every refresh.
+
+`pre-send-check.mjs` now raises the mechanical part of 3, 4, 5 and 6 as banner
 notes (cut-off quotes, a well-reviewed show not featured, a subject on a weaker
-show). Those are a floor, not the pass: the banner can be empty and the issue
+show, an "Opened" card that may be a return). Those are a floor, not the pass: the banner can be empty and the issue
 still not be one Tom would send. Each finding here is a work item exactly like
 a banner note: fix it at the cause (step 4) or, for a pure editorial call the
 generator cannot make, put the concrete choice in line 3 of your email.

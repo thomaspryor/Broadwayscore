@@ -437,6 +437,8 @@ if (process.env.NEWSLETTER_EDITORIAL_CHECKS_DISABLED !== '1') {
     const scoreOf = (id) => { try { return readJson(`public/data/shows/${id}.json`).cs ?? null; } catch { return null; } };
     const metaForChecks = { ...meta, edition: meta.edition || resolveNewsletterEdition(process.env.NEWSLETTER_EDITION) };
     for (const v of ed.missingStoryFindings({ meta: metaForChecks, reviews: reviewsAll, shows: showsAll, scoreOf })) softIssues.push(v);
+    const { loadReopened } = await import('./editorial-overrides.mjs');
+    for (const v of ed.returnRunFindings({ meta: metaForChecks, shows: showsAll, decisions: loadReopened() })) softIssues.push(v);
     for (const v of ed.subjectLeadFindings({ meta: metaForChecks, reviews: reviewsAll, shows: showsAll, scoreOf })) softIssues.push(v);
   } catch (e) {
     softIssues.push(`Editorial checks (missing stories, subject lead) could not run: ${String(e.message).replace(/</g, '&lt;')}`);
