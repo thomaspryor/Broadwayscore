@@ -344,12 +344,20 @@ const isEmergency = (crashers, lastAt, nowMs) => crashers.length >= EMERGENCY_PE
  *  asked for; later the card may be in progress or paused, so it only says one is open. PURE. */
 const investigationStatus = (inv, nowMs) => (!inv.wokenAt ? 'queued' : nowMs - Date.parse(inv.wokenAt) < 3600000 ? 'started' : 'open');
 
-/** The emergency email. status: started | open | queued | failed | off | done (was a worker asked for?). PURE. */
+/** What the emergency email says is being done, by status. inbox-review.js CRASH_HANDLED reads these
+ *  sentences to know a card exists; its test walks every key here, so reword both together. */
+const EMERGENCY_DOING = {
+  started: 'Claude starts on it within the hour.',
+  open: 'Claude already has an investigation open on it.',
+  queued: 'Claude starts on it within two hours.',
+  done: 'Claude has already looked into it.',
+  off: 'Automatic investigations are switched off, so nobody is looking into it yet.',
+  failed: 'Claude could not start on it yet and keeps trying every hour.',
+};
+
+/** The emergency email, for one of the EMERGENCY_DOING statuses. PURE. */
 function buildEmergencyEmail({ people, status }) {
-  const doing = status === 'started' ? 'Claude starts on it within the hour.' : status === 'queued' ? 'Claude starts on it within two hours.'
-    : status === 'open' ? 'Claude already has an investigation open on it.'
-    : status === 'done' ? 'Claude has already looked into it.'
-    : status === 'off' ? 'Automatic investigations are switched off, so nobody is looking into it yet.' : 'Claude could not start on it yet and keeps trying every hour.';
+  const doing = EMERGENCY_DOING[status] || EMERGENCY_DOING.failed;
   return {
     subject: `iPhone app: ${people} people had crashes in the last day`,
     html: `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45;color:#111;max-width:600px">
@@ -451,7 +459,7 @@ function resolutionText(comments) {
 module.exports = {
   isPhoneBuild, crashVerdict, attachLastRun, sortJudged, FIRST_REPORTING_BUILD,
   problemsIn, problemIds, hasProblem, problemWords, buildInvestigationCard, investigationActions, resolutionText,
-  hashOf, recentCrashers, isEmergency, investigationStatus, buildEmergencyEmail, addNews,
+  hashOf, recentCrashers, isEmergency, investigationStatus, EMERGENCY_DOING, buildEmergencyEmail, addNews,
   NORMAL_BEFORE_OPEN, RESTART_MAX_GAP_MS, CRASH_EMAIL_COOLDOWN_MS, CRASH_BURST, FAIL_RED_AFTER, FAIL_TELL_OWNER_AFTER,
   findCrashRestarts, crashesToSend, quietAlert, sentryChanges,
   parseRssReviews, isFeedShape, newReviews, nextReviewSeen, ratingChange,

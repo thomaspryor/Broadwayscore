@@ -348,7 +348,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 
 - **scoring** (4): `llm-evaluate.yml`, `scoring-experiment.yml`, `snapshot-audience-grades.yml`, `snapshot-award-scores.yml`
 - **scraping** (1): `diag-fetch-timing.yml`
-- **other** (23): `batch-commercial-research.yml`, `board-hygiene-report.yml`, `check-cutoff-freshness.yml`, `check-opening-night-readiness.yml`, `check-secrets-health.yml`, `check-show-metadata-consensus.yml`, `generate-related-shows.yml`, `get-ai-feedback.yml`, `get-gpt-plan-review.yml`, `investigate-alert.yml`, `lighthouse-post-deploy.yml`, `opening-night-lane-switch.yml`, `opening-night-orchestrator.yml`, `opening-night-stage-alert.yml`, `posthog-weekly-insights.yml`, `rotate-apple-secret.yml`, `rotate-gitlab-token.yml`, `run-script.yml`, `scrapingdog-account-usage.yml`, `sentry-triage.yml`, `tr-layout-diag.yml`, `we-newsletter-draft.yml`, `weekly-affiliate-report.yml`
+- **other** (24): `batch-commercial-research.yml`, `board-hygiene-report.yml`, `board-worker-wake.yml`, `check-cutoff-freshness.yml`, `check-opening-night-readiness.yml`, `check-secrets-health.yml`, `check-show-metadata-consensus.yml`, `generate-related-shows.yml`, `get-ai-feedback.yml`, `get-gpt-plan-review.yml`, `investigate-alert.yml`, `lighthouse-post-deploy.yml`, `opening-night-lane-switch.yml`, `opening-night-orchestrator.yml`, `opening-night-stage-alert.yml`, `posthog-weekly-insights.yml`, `rotate-apple-secret.yml`, `rotate-gitlab-token.yml`, `run-script.yml`, `scrapingdog-account-usage.yml`, `sentry-triage.yml`, `tr-layout-diag.yml`, `we-newsletter-draft.yml`, `weekly-affiliate-report.yml`
 
 ## Secrets used by cross-repo writers
 

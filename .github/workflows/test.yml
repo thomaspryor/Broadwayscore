@@ -725,6 +725,7 @@ on:
       - 'scripts/record-push-retry-failure.js'
       # tests/unit/pending-promote-validation.test.mjs
       - 'scripts/replay-pending-bylines.js'
+      - 'scripts/wake-board-worker.js' # BRO-10179: tests/unit/board-worker-wake.test.mjs covers it
       - 'scripts/repeat-failure-watch.js' # BRO-10054: scripts/lib/repeat-failure-watch.test.mjs covers it
       # BRO-8090: tests/unit/pending-triage.test.mjs
       - 'scripts/rejudge-settled-pending.js'

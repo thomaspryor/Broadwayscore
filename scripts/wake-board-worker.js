@@ -8,6 +8,9 @@
 'use strict';
 const { execFileSync } = require('child_process');
 const { newestWakeRequest, runsPath } = require('./lib/board-worker-wake.js');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+
+if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage: node scripts/wake-board-worker.js (prints WAKE-REQUESTED <iso> or NONE)'); process.exit(0); }
 
 try {
   const now = Date.now();

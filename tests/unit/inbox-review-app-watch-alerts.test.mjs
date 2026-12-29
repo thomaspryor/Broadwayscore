@@ -33,7 +33,11 @@ test('sign-in page with a fix already started is skipped, without one it is revi
 });
 
 test('crash warning is skipped only when a card is handling it', () => {
-  for (const [status, reviewed] of [['started', false], ['queued', false], ['done', false], ['off', true], ['failed', true]]) {
+  // Every sentence the email can carry: only these two mean no card exists.
+  const noCard = ['off', 'failed'];
+  assert.ok(Object.keys(W.EMERGENCY_DOING).length >= 6);
+  for (const status of Object.keys(W.EMERGENCY_DOING)) {
+    const reviewed = noCard.includes(status);
     const { subject, html } = W.buildEmergencyEmail({ people: 4, status });
     assert.equal(R.isReport({ subject, body: R.htmlToLines(html) }), reviewed, status);
   }
