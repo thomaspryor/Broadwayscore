@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { LANDED_LOG_FORMAT, parseAuthMeta, BOUNCED_MARKER, landFailureNames } = require('./lib/codex-runner.js');
-const { codexLandedEvents, confirmedBreaches, FLOORS, REPEAT_REJECTION, isRepeatRejection, isArmedClass, conditionSourceReadable, strictExitCode, alarmMode, alertPlan } = require('./lib/codex-lane-health.js');
+const { codexLandedEvents, confirmedBreaches, FLOORS, REPEAT_REJECTION, isRepeatRejection, isArmedClass, conditionSourceReadable, strictExitCode, alarmMode, alertPlan, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE } = require('./lib/codex-lane-health.js');
 
 const KEY_PREFIX = 'codex-lane:';
 const VERIFY = 'VERIFY: node --test tests/live/codex-lane-alarm-clean.test.mjs';
@@ -129,7 +129,7 @@ async function main() {
     handBacks,
   };
   if (inputs.landed === null && summaries === null && inputs.ghRuns === null) {
-    console.error('codex-lane-alarm: no source readable (git, Linear, GitHub runs)');
+    console.error(NO_SOURCE_READABLE);
     return 2;
   }
   const { now, prev, confirmed } = confirmedBreaches(inputs);
@@ -184,7 +184,7 @@ async function main() {
   }
   if (dispatchFailed) return 3;
   if (!flag('strict')) return 0;
-  if (handBacks === null) console.error('codex-lane-alarm: --strict: the hand-back notes could not be read');
+  if (handBacks === null) console.error(HAND_BACKS_UNREADABLE);
   return strictExitCode({ confirmed, unknown: now.unknown, handBacksReadable: handBacks !== null, unknownOk: flag('unknown-ok'), repeatOnly: flag('repeat-only') || !!arg('repeat-only'), repeatOpen: now.repeatOpen, repeatCheck: arg('repeat-only') });
 }
 

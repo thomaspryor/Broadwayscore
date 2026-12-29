@@ -21,7 +21,7 @@ const SECRET = 'BRO10184_FAKE_KEY';
 const sessionEnv = (extra = {}) => { const e = { ...process.env, ...extra }; delete e.NODE_TEST_CONTEXT; return e; };
 
 /** A throwaway "repo" holding the given test files; FT is faked to pick exactly those. */
-function fixture(files, { gated = [] } = {}) {
+function fixture(files, { gated = [], e2e = [] } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10184-'));
   for (const [name, body] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
@@ -30,7 +30,7 @@ function fixture(files, { gated = [] } = {}) {
   const FT = {
     changedFiles: () => Object.keys(files),
     colocatedTests: () => Object.keys(files).map((file) => ({ file, tsx: false })),
-    universeFor: () => ({ nodeSet: new Set(gated), tsxSet: new Set() }),
+    universeFor: (_root, opts = {}) => ({ nodeSet: new Set(gated), tsxSet: new Set(), e2eSet: new Set(opts.includeE2e ? e2e : []) }),
     gateFor: realFT.gateFor,
   };
   return { root, FT, done: () => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }) };
@@ -55,7 +55,7 @@ function spyExec(calls) {
 }
 
 test('a changed never-CI test that needs a session key is flagged, and never handed the key (the land/bro-10173 miss)', () => {
-  const f = fixture({ 'tests/live/needs-key.test.mjs': NEEDS_KEY, 'tests/unit/fine.test.mjs': PASSES });
+  const f = fixture({ 'tests/live/needs-key.test.mjs': NEEDS_KEY, 'tests/unit/fine.test.mjs': PASSES }, { gated: ['tests/unit/fine.test.mjs'] });
   const calls = [];
   try {
     const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec: spyExec(calls), env: sessionEnv({ [SECRET]: 'yes' }) });
@@ -81,13 +81,50 @@ test('a gated test that passes only with a session key is flagged needs-secret',
   } finally { f.done(); }
 });
 
-test('the same test written to skip without its key is quiet', () => {
-  const f = fixture({ 'tests/live/skips.test.mjs': SKIPS_WITHOUT_KEY });
+test('the same test written to skip without its key is quiet when a CI gate also runs it', () => {
+  const f = fixture({ 'tests/unit/skips.test.mjs': SKIPS_WITHOUT_KEY }, { gated: ['tests/unit/skips.test.mjs'] });
   try {
     const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, env: sessionEnv({ [SECRET]: 'yes' }) });
     assert.deepEqual([r.warnings, r.notes, r.notJudged], [[], [], []]);
     assert.deepEqual(L.colocatedAdvisoryLines(r), ['land-local-check: the 1 changed test file(s) hold up the way the Land job runs them (no secrets)']);
   } finally { f.done(); }
+});
+
+// The step's first real use (land/bro-10184-sibling): tests/live/codex-lane-alarm-clean.test.mjs skipped
+// here with nothing readable, this step said it 'holds up', and the Land job refused it, because the
+// Land runner can read GitHub and so took a different path through the test. A never-CI test that
+// passes or skips here is reported as not proven, and is never counted in the 'hold up' line.
+test('a never-CI test that passes or skips here is reported as not proven, never as holding up', () => {
+  const f = fixture({ 'tests/live/skips.test.mjs': SKIPS_WITHOUT_KEY, 'tests/unit/fine.test.mjs': PASSES }, { gated: ['tests/unit/fine.test.mjs'] });
+  try {
+    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, env: sessionEnv({ [SECRET]: 'yes' }) });
+    assert.deepEqual([r.warnings, r.notes, r.notJudged], [[], [], []]);
+    assert.deepEqual(r.unproven, ['tests/live/skips.test.mjs']);
+    const lines = L.colocatedAdvisoryLines(r);
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /note, 1 changed test file\(s\) belong to no CI test gate and passed or skipped here without secrets: tests\/live\/skips\.test\.mjs\. That is not proof for the Land job/);
+    assert.equal(lines[1], 'land-local-check: the 1 changed test file(s) in a CI gate hold up the way the Land job runs them (no secrets)');
+    // Alone, there is no 'hold up' line at all.
+    const only = L.colocatedAdvisoryLines({ files: ['tests/live/skips.test.mjs'], warnings: [], notes: [], notJudged: [], unproven: ['tests/live/skips.test.mjs'] });
+    assert.equal(only.length, 1);
+    assert.doesNotMatch(only.join(' '), /hold up/);
+    // A flagged never-CI test is not also listed as unproven.
+    const g = fixture({ 'tests/live/needs-key.test.mjs': NEEDS_KEY });
+    try { assert.deepEqual(L.landColocatedAdvisory({ root: g.root, base: 'B', head: 'H', FT: g.FT, env: sessionEnv({ [SECRET]: 'yes' }) }).unproven, []); } finally { g.done(); }
+  } finally { f.done(); }
+});
+
+// CI also runs the e2e-unit manifest, which gateFor does not know: 76 of its 77 files would otherwise
+// be called 'in no CI gate' (review finding on this change).
+test('a test in the e2e-unit manifest counts as gated: not unproven when it passes, not "ungated" when it fails', () => {
+  const f = fixture({ 'tests/unit/e2e-ok.test.mjs': PASSES, 'tests/unit/e2e-key.test.mjs': NEEDS_KEY }, { e2e: ['tests/unit/e2e-ok.test.mjs', 'tests/unit/e2e-key.test.mjs'] });
+  try {
+    const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, env: sessionEnv({ [SECRET]: 'yes' }) });
+    assert.deepEqual(r.unproven, []);
+    assert.deepEqual(r.warnings.map((w) => [w.file, w.kind]), [['tests/unit/e2e-key.test.mjs', 'needs-secret']]);
+  } finally { f.done(); }
+  // The real universe loads the manifest when asked.
+  assert.ok(realFT.universeFor(ROOT, { includeE2e: true }).e2eSet.size > 10, 'the e2e-unit manifest is loaded');
 });
 
 test('a gated test that fails either way gets a note, and nothing claims the tests hold up', () => {
@@ -200,6 +237,8 @@ test('a batch that could not be judged is never reported as holding up, even whe
     const r = L.landColocatedAdvisory({ root: f.root, base: 'B', head: 'H', FT: f.FT, exec, kill: (pid, sig) => killed.push([pid, sig]), env: sessionEnv() });
     assert.deepEqual(r.warnings, []);
     assert.deepEqual(r.notJudged, ['the 2 files run together']);
+    // Neither file is in a gate here, yet a batch that was not judged is reported once, not also as 'unproven'.
+    assert.deepEqual(r.unproven, []);
     assert.equal(L.colocatedAdvisoryLines(r).some((l) => /hold up/.test(l)), false);
     assert.deepEqual(killed, [[-4242, 'SIGKILL']], 'the timed-out run\'s whole process group is killed, not only its first process');
   } finally { f.done(); }
@@ -222,7 +261,7 @@ test('nothing changed that the Land job would run: no command, no lines', () => 
   let ran = 0;
   const FT = { changedFiles: () => ['README.md'], colocatedTests: () => [] };
   const r = L.landColocatedAdvisory({ root: ROOT, base: 'B', head: 'H', FT, exec: () => { ran++; } });
-  assert.deepEqual(r, { files: [], warnings: [], notes: [], notJudged: [], envFile: false });
+  assert.deepEqual(r, { files: [], warnings: [], notes: [], notJudged: [], unproven: [], envFile: false });
   assert.equal(ran, 0);
   assert.deepEqual(L.colocatedAdvisoryLines(r), []);
   // A diff git could not compute (shallow clone) is the same: nothing to run.

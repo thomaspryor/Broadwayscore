@@ -243,3 +243,22 @@ test('every repo rule that has turned back a runner card is in the prompt with i
   assert.match(readFileSync(join(ROOT, 'tests/helpers/cloud-env.mjs'), 'utf8'), /export function scrubCloudEnv\(/);
   assert.ok(prompt.includes('scrubCloudEnv()'));
 });
+
+// BRO-10184. The live VERIFY built on a --strict run must skip where the alarm could not look, and
+// only there. The decision lives beside strictExitCode; the alarm prints the same constants it reads.
+test('a --strict run that could not look is "cannot tell"; a run that looked is judged', () => {
+  const C = H.strictRunCannotTell;
+  assert.equal(C({ status: 2, stderr: H.NO_SOURCE_READABLE + '\n' }), true, 'nothing readable');
+  assert.equal(C({ status: 1, stderr: 'x\n' + H.HAND_BACKS_UNREADABLE + '\n' }), true, 'no Linear: hand-back notes unread, whatever GitHub alone suggested');
+  assert.equal(C({ status: 0, stderr: '' }), false, 'a clean run passes');
+  assert.equal(C({ status: 1, stderr: '' }), false, 'a confirmed breach with every source read fails the check');
+  assert.equal(C({ status: 2, stderr: 'TypeError: boom' }), false, 'a crash is not "cannot tell"');
+  assert.equal(C({ status: 3, stderr: '' }), false, 'a card that could not be filed is not "cannot tell"');
+  assert.equal(C({ status: 0, stderr: H.HAND_BACKS_UNREADABLE }), false, 'exit 0 is never turned into a skip');
+  assert.equal(C(), false);
+  const alarm = readFileSync(join(ROOT, 'scripts/codex-lane-alarm.js'), 'utf8');
+  assert.ok(alarm.includes('console.error(NO_SOURCE_READABLE)'), 'the alarm prints the constant the decision reads');
+  assert.ok(alarm.includes('console.error(HAND_BACKS_UNREADABLE)'));
+  const live = readFileSync(join(ROOT, 'tests/live/codex-lane-alarm-clean.test.mjs'), 'utf8');
+  assert.ok(live.includes('if (strictRunCannotTell({ status: r.status, stderr: r.stderr })) return t.skip('), 'the live check uses the tested decision');
+});
