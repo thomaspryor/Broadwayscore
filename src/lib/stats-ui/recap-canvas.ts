@@ -8,7 +8,7 @@
  * Story controls; only the site name sits below it.
  */
 
-import { recapCriticLine, recapPosterGrid, recapTitle, type YearRecap } from '@/lib/stats';
+import { recapCriticLine, recapPosterGrid, recapPosterHeight, recapTitle, type YearRecap } from '@/lib/stats';
 import { formatMonth } from './format';
 
 export const RECAP_W = 1080;
@@ -18,6 +18,7 @@ const BODY_BOTTOM = 1690;
 const FOOTER_Y = 1772;
 const PAD = 72;
 const GAP = 18;
+const WALL_BELOW = 40;
 
 /** Canvas cannot read Tailwind classes: these are the tokens' own values. */
 const C = {
@@ -55,6 +56,8 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
       const img = new Image();
       const done = (ok: boolean) => {
         clearTimeout(timer);
+        // Settle once: a late error must not evict a newer attempt's entry.
+        img.onload = img.onerror = null;
         if (!ok) imageCache.delete(url);
         resolve(ok ? img : null);
       };
@@ -194,14 +197,18 @@ export async function renderRecapPicture({ recap, shows, favoriteId }: RecapPict
   // Heights first, so a short year sits in the middle rather than at the top.
   const rows = grid.count > 0 ? Math.ceil(grid.count / grid.columns) : 0;
   const colW = grid.count > 0 ? (inner - GAP * (grid.columns - 1)) / grid.columns : 0;
-  const posterH = Math.min(rows > 1 ? 330 : 420, colW * 1.5);
-  const posterW = posterH / 1.5;
   const titleH = recap.soFar ? 178 : 122;
-  const wallH = rows > 0 ? rows * posterH + (rows - 1) * GAP + 40 : 0;
   const tileH = 210;
   const topH = favorite && recap.topRating !== null ? 270 : 0;
   const lastH = last ? 210 : 0;
-  const total = titleH + wallH + tileH + (topH ? topH + GAP : 0) + (lastH ? lastH + GAP : 0);
+  const cardsH = tileH + (topH ? topH + GAP : 0) + (lastH ? lastH + GAP : 0);
+  const posterH = recapPosterHeight({
+    columnWidth: colW, rows, gap: GAP, oneRowMax: 420, twoRowMax: 330,
+    available: BODY_BOTTOM - BODY_TOP - titleH - cardsH - WALL_BELOW,
+  });
+  const posterW = posterH / 1.5;
+  const wallH = rows > 0 ? rows * posterH + (rows - 1) * GAP + WALL_BELOW : 0;
+  const total = titleH + wallH + cardsH;
 
   let y = BODY_TOP + Math.max(0, (BODY_BOTTOM - BODY_TOP - total) / 2);
   ctx.textAlign = 'center';
@@ -262,9 +269,9 @@ export async function renderRecapPicture({ recap, shows, favoriteId }: RecapPict
     box(ctx, PAD, y, inner, h, 28);
     ctx.fill();
     text(last.label, PAD + 36, y + 60, 600, 32, C.muted);
-    const [value] = wrapText(measureAt(700, 52), last.value, inner - 72, 1);
+    const [value = ''] = wrapText(measureAt(700, 52), last.value, inner - 72, 1);
     text(value, PAD + 36, y + 122, 700, 52, C.text);
-    const [note] = wrapText(measureAt(400, 32), last.note, inner - 72, 1);
+    const [note = ''] = wrapText(measureAt(400, 32), last.note, inner - 72, 1);
     text(note, PAD + 36, y + 172, 400, 32, C.soft);
   }
 

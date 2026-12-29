@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { computeYearRecap, recapPosterGrid, recapTitle, recapYearFor } from '../../src/lib/stats/year-recap';
+import { computeYearRecap, recapPosterGrid, recapPosterHeight, recapTitle, recapYearFor } from '../../src/lib/stats/year-recap';
 import { wrapText } from '../../src/lib/stats-ui/recap-canvas';
 
 const TODAY = '2026-12-29';
@@ -67,6 +67,41 @@ test('the critic comes from this year only, needs five shared shows and at least
   const spread = [...rows.slice(0, 4), row('e', 4, '2025-05-01')];
   assert.equal(recap(spread, { reviews }).critic, null);
   assert.equal(recap(rows.map((r) => ({ ...r, rating: 2.5 })), { reviews }).critic, null);
+});
+
+test('more shared shows beat a perfect score on a few', () => {
+  const ids = Array.from({ length: 20 }, (_, i) => `s${i}`);
+  const reviews = {
+    critics: ['Five of Five', 'Nineteen of Twenty'],
+    outlets: [['Paper', 1]],
+    shows: Object.fromEntries(ids.map((id, i) => [id, [...(i < 5 ? [[0, 0, 80]] : []), [1, 0, i === 0 ? 20 : 80]]])),
+  };
+  const r = recap(ids.map((id) => row(id, 4, '2026-03-01')), { reviews });
+  assert.equal(r.critic.name, 'Nineteen of Twenty');
+});
+
+test("the critic's outlet comes from the rated shows, one vote each", () => {
+  const rated = ['a', 'b', 'c', 'd', 'e'];
+  const unrated = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'];
+  const reviews = {
+    critics: ['Critic'],
+    outlets: [['Paper A', 1], ['Paper B', 2]],
+    shows: Object.fromEntries([...rated.map((id) => [id, [[0, 0, 80]]]), ...unrated.map((id) => [id, [[0, 1, 80]]])]),
+  };
+  const r = recap([...rated.map((id) => row(id, 4, '2026-03-01')), ...unrated.map((id) => row(id, 0, '2026-04-01'))], { reviews });
+  assert.deepEqual(r.critic, { name: 'Critic', outlet: 'Paper A', aligned: 5, shared: 5 });
+});
+
+test('two months tied for busiest: neither is named', () => {
+  assert.equal(recap(['a', 'b', 'c', 'd'].map((id, i) => row(id, 4, i < 2 ? '2026-02-01' : '2026-05-01'))).busiestMonth, null);
+});
+
+test('posters shrink to the space left, so the cards never reach the footer', () => {
+  const o = { columnWidth: 300, rows: 2, gap: 18, oneRowMax: 420, twoRowMax: 330 };
+  assert.equal(recapPosterHeight({ ...o, available: 2000 }), 330);
+  const tight = recapPosterHeight({ ...o, available: 616 });
+  assert.equal(tight * 2 + 18, 616);
+  assert.equal(recapPosterHeight({ ...o, rows: 0, available: 500 }), 0);
 });
 
 test('the button offers the year being viewed, or the year just lived around New Year', () => {

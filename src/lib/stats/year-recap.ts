@@ -42,7 +42,7 @@ export interface YearRecap {
   /** Every show tied at topRating, most recently seen first. */
   topShowIds: string[];
   critic: RecapCritic | null;
-  /** Stands in for the critic when no one qualifies. Null when no month had two visits. */
+  /** Stands in for the critic when no one qualifies. Null when no one month stands out. */
   busiestMonth: MonthBucket | null;
   /** All distinct shows, best rated first, then most recent. */
   showIds: string[];
@@ -75,17 +75,27 @@ export function recapYearFor(scope: { kind: string; year?: number }, today: stri
   return null;
 }
 
-/** The outlet a critic wrote most of these shows' reviews for (ties by name). */
-function mainOutlet(criticIndex: number, showIds: Iterable<string>, reviews: StatsReviews): string | null {
+/** The outlet a critic covered most of these shows for, one vote per show (ties by name). */
+function mainOutlet(criticIndex: number, showIds: string[], reviews: StatsReviews): string | null {
   const counts = new Map<string, number>();
-  for (const id of Array.from(showIds)) {
+  for (const id of showIds) {
+    const names = new Set<string>();
     for (const [critic, outlet] of reviews.shows[id] ?? []) {
       const name = critic === criticIndex ? reviews.outlets[outlet]?.[0] : undefined;
-      if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+      if (name) names.add(name);
     }
+    names.forEach((name) => counts.set(name, (counts.get(name) ?? 0) + 1));
   }
   const [best] = Array.from(counts.entries()).sort(([a, n], [b, m]) => m - n || a.localeCompare(b));
   return best?.[0] ?? null;
+}
+
+/**
+ * Agreement weighted by how much there is to go on, so agreeing on 19 of 20
+ * shows beats 5 of 5. (Laplace: one imagined agreement, one imagined miss.)
+ */
+function agreementStrength(c: { aligned: number; shared: number }): number {
+  return (c.aligned + 1) / (c.shared + 2);
 }
 
 export function computeYearRecap({ rows, showMeta, reviews, year, today, houseIndex }: YearRecapInput): YearRecap | null {
@@ -113,17 +123,22 @@ export function computeYearRecap({ rows, showMeta, reviews, year, today, houseIn
   const topRating = ranked[0][1].rating;
   const diary = computeDiaryStats(inYear, showMeta, { today, houseIndex });
 
-  // critics is sorted best first (alignment, then shared shows).
-  const mate = reviews
-    ? alignCritics(inYear, reviews).critics.find(
-        (c) => c.shared >= RISING_MIN_SHARED && c.alignment >= RECAP_CRITIC_MIN_ALIGNMENT,
-      )
-    : undefined;
-
+  const [mate] = reviews
+    ? alignCritics(inYear, reviews)
+        .critics.filter((c) => c.shared >= RISING_MIN_SHARED && c.alignment >= RECAP_CRITIC_MIN_ALIGNMENT)
+        .sort((a, b) => agreementStrength(b) - agreementStrength(a) || b.shared - a.shared || a.name.localeCompare(b.name))
+    : [];
+  // The outlet comes from the shows the agreement was counted on: rated ones.
+  const ratedIds = ranked.filter(([, s]) => s.rating !== null).map(([id]) => id);
   const critic: RecapCritic | null =
     mate && reviews
-      ? { name: mate.name, outlet: mainOutlet(mate.index, byShow.keys(), reviews), aligned: mate.aligned, shared: mate.shared }
+      ? { name: mate.name, outlet: mainOutlet(mate.index, ratedIds, reviews), aligned: mate.aligned, shared: mate.shared }
       : null;
+
+  // A month is only "busiest" when it beat every other one, with two visits or more.
+  const peak = diary.busiestMonth;
+  const busiestMonth =
+    peak && peak.count > 1 && diary.byMonth.filter((m) => m.count === peak.count).length === 1 ? peak : null;
 
   return {
     year,
@@ -134,7 +149,7 @@ export function computeYearRecap({ rows, showMeta, reviews, year, today, houseIn
     topRating,
     topShowIds: topRating === null ? [] : ranked.filter(([, s]) => s.rating === topRating).map(([id]) => id),
     critic,
-    busiestMonth: diary.busiestMonth && diary.busiestMonth.count > 1 ? diary.busiestMonth : null,
+    busiestMonth,
     showIds: ranked.map(([id]) => id),
   };
 }
@@ -142,6 +157,16 @@ export function computeYearRecap({ rows, showMeta, reviews, year, today, houseIn
 /** The picture's title: "My 2026 in theater". */
 export function recapTitle(recap: Pick<YearRecap, 'year'>): string {
   return `My ${recap.year} in theater`;
+}
+
+/**
+ * Poster height for the wall: as tall as its columns, its row cap and the
+ * space left under everything else allow, so the cards never reach the footer.
+ */
+export function recapPosterHeight(o: { columnWidth: number; rows: number; gap: number; oneRowMax: number; twoRowMax: number; available: number }): number {
+  if (o.rows < 1) return 0;
+  const cap = o.rows > 1 ? o.twoRowMax : o.oneRowMax;
+  return Math.max(0, Math.min(cap, o.columnWidth * 1.5, (o.available - (o.rows - 1) * o.gap) / o.rows));
 }
 
 /** How many posters fill whole rows, and in how many columns. */

@@ -51,7 +51,7 @@ export default function YearRecapShare({ bundle, shows, statsReviews, reviewsLoa
           captureEvent('year_recap_opened', { year: recap.year, shows: recap.shows });
         }}
         aria-haspopup="dialog"
-        className={`${pressableClass} inline-flex items-center gap-2 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:border-white/20 px-4 min-h-[40px] text-sm font-semibold`}
+        className={`${pressableClass} relative after:absolute after:inset-x-0 after:-inset-y-1 inline-flex items-center gap-2 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:border-white/20 px-4 min-h-[40px] text-sm font-semibold`}
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 15V3m0 0L8 7m4-4l4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
@@ -72,6 +72,7 @@ function RecapSheet({ recap, shows, waiting, onClose }: { recap: YearRecap; show
   const [picture, setPicture] = useState<Picture>({ status: 'drawing' });
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const [canShare] = useState(canShareImages);
 
   // Only shows we can name; an id with no catalog row has nothing to print.
@@ -79,10 +80,11 @@ function RecapSheet({ recap, shows, waiting, onClose }: { recap: YearRecap; show
   const favoriteId = picked && tied.includes(picked) ? picked : (tied[0] ?? null);
 
   useEffect(() => {
-    if (waiting) return;
     let cancelled = false;
     let url: string | null = null;
+    // Before the wait check: a picture made from older numbers must not stay shareable.
     setPicture({ status: 'drawing' });
+    if (waiting) return;
     renderRecapPicture({ recap, shows, favoriteId })
       .then((blob) => {
         if (cancelled) return;
@@ -102,8 +104,9 @@ function RecapSheet({ recap, shows, waiting, onClose }: { recap: YearRecap; show
   }, [recap, shows, favoriteId, waiting, attempt]);
 
   const share = async () => {
-    if (picture.status !== 'ready') return;
+    if (picture.status !== 'ready' || sharing) return;
     setNotice(null);
+    setSharing(true);
     try {
       const outcome = await shareOrSaveImage(picture.blob, `my-${recap.year}-in-theater.png`, SITE_URL);
       if (outcome === 'cancelled') return;
@@ -111,14 +114,16 @@ function RecapSheet({ recap, shows, waiting, onClose }: { recap: YearRecap; show
       if (outcome === 'saved') setNotice('Saved to your downloads.');
     } catch {
       setNotice('Couldn’t open sharing. Press and hold the picture to save it.');
+    } finally {
+      setSharing(false);
     }
   };
 
   return (
     <div className="p-card-lg" data-testid="stats-recap-sheet">
-      <div className="flex items-start justify-between gap-3 mb-4">
+      <div className="flex items-center justify-between gap-3 mb-3">
         <h2 className="text-lg font-bold text-white">{recapTitle(recap)}</h2>
-        <ModalCloseButton onClick={onClose} />
+        <ModalCloseButton onClick={onClose} className="-mr-6" />
       </div>
 
       <div className="mx-auto h-[44dvh] sm:h-[52dvh] max-h-[480px] aspect-[9/16] rounded-xl overflow-hidden bg-surface-overlay border border-white/10 flex items-center justify-center" aria-busy={picture.status === 'drawing'}>
@@ -167,7 +172,7 @@ function RecapSheet({ recap, shows, waiting, onClose }: { recap: YearRecap; show
         </div>
       )}
 
-      <button type="button" onClick={share} disabled={picture.status !== 'ready'} className="btn btn-primary w-full mt-5 disabled:opacity-50" data-testid="stats-recap-share">
+      <button type="button" onClick={share} disabled={picture.status !== 'ready' || sharing} className="btn btn-primary w-full mt-5 disabled:opacity-50" data-testid="stats-recap-share">
         {canShare ? 'Share picture' : 'Save picture'}
       </button>
       <p className="text-xs text-fg-muted mt-3 text-center" role="status">
