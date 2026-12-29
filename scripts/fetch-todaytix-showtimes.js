@@ -24,6 +24,9 @@ const LIMIT = (() => {
   return idx !== -1 ? parseInt(process.argv[idx + 1], 10) : Infinity;
 })();
 
+/** Give up on upcoming shows after this many failed requests in a row; running shows are already fetched. */
+const MAX_UPCOMING_STREAK = 5;
+
 async function fetchJson(url) {
   const resp = await fetch(url, { signal: AbortSignal.timeout(60000) });
   if (resp.status !== 200 || resp.headers.has('content-range')) throw Error('Incomplete HTTP response');
@@ -85,6 +88,7 @@ async function main() {
   const openCount = Math.min(openShows.length, LIMIT);
   let upcomingFetched = 0;
   let upcomingFailed = 0;
+  let upcomingStreak = 0; // consecutive failed requests, so a dead API cannot use up the job's time
   let fetched = 0;
   let failed = 0;
   let received = 0;
@@ -94,10 +98,17 @@ async function main() {
 
   for (const show of toProcess) {
     const upcoming = isUpcoming.has(show.id);
-    const showtimes = await fetchShowtimes(show.todaytixId);
+    if (upcoming && upcomingStreak >= MAX_UPCOMING_STREAK) { upcomingFailed++; continue; }
+    let showtimes = await fetchShowtimes(show.todaytixId);
     if (!showtimes) {
-      if (upcoming) upcomingFailed++; else failed++;
+      if (upcoming) { upcomingFailed++; upcomingStreak++; } else failed++;
       continue;
+    }
+    if (upcoming) {
+      upcomingStreak = 0;
+      // Dates before the run starts belong to an earlier production of the title.
+      const start = (show.previewsStartDate || show.openingDate || '').slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(start)) showtimes = showtimes.filter(s => !s?.localDate || s.localDate >= start);
     }
     if (showtimes.length === 0) {
       scheduleData[show.id] = {}; // Confirmed empty, not a network failure.
@@ -172,6 +183,9 @@ async function main() {
 
   if (failed || excluded) {
     console.warn(`::warning::${failed}/${openCount} requests failed. Excluded ${excluded}/${received} invalid or ambiguous performances.`);
+  }
+  if (upcomingFailed) {
+    console.warn(`::warning::${upcomingFailed}/${toProcess.length - openCount} requests for upcoming shows failed${upcomingStreak >= MAX_UPCOMING_STREAK ? ` (stopped after ${MAX_UPCOMING_STREAK} in a row)` : ''}.`);
   }
   if (LIMIT === Infinity && failed * 10 > openCount) {
     throw Error('Over 10% of showtime requests failed. Keeping the prior listings.');

@@ -6224,7 +6224,7 @@ function validateTodayTixShowtimes(shows) {
   }
 
   if (badIds === 0) {
-    ok(`${showCount} shows with valid showtime IDs (${openWithTTId} eligible)`);
+    ok(`${showCount} shows with valid showtime IDs (${openCount} of ${openWithTTId} eligible running shows, ${showCount - openCount} upcoming)`);
   }
 }
 
