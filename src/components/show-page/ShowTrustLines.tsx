@@ -4,6 +4,7 @@ import type { ComputedShow } from '@/lib/data-core';
 import { featureFlags } from '@/config/feature-flags';
 import { hasReachedStage, isAuRegionalShow, isLondonMarket, isUkRegionalShow, isUkTour, isUsRegionalShow } from '@/lib/market-utils';
 import { getTourParentLabel } from '@/lib/tour-display';
+import { usRegionalLine } from '../../../scripts/lib/show-page-lines';
 
 /**
  * Owner decision 2026-11-10 (BRO-7259): a Broadway page's top card carries no
@@ -106,7 +107,7 @@ export default function ShowTrustLines({ show }: { show: ComputedShow }) {
                 </Link>
               </span>
             ) : (
-              <span className="text-gray-400">: tracked as a buzzy, well-reviewed show that could transfer to Broadway.</span>
+              <span className="text-gray-400">{usRegionalLine(show)}</span>
             )}
           </p>
         );
