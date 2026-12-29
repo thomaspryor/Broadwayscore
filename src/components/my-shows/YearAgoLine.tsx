@@ -2,7 +2,7 @@
 /** One quiet line at the top of Seen when a show was seen on this day in an earlier year (BRO-10232). */
 import Link from 'next/link';
 import MiniStars from '@/components/user/Stars';
-import { yearAgoLead } from '@/lib/stats';
+import { yearAgoLead } from '@/lib/stats/year-ago';
 
 export interface YearAgoShow {
   id: string;

@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pickYearAgo, yearAgoLead } from '../../src/lib/stats/year-ago';
 
 const row = (show_id: string, date_seen: string | null, rating = 4) => ({ show_id, date_seen, rating });
@@ -30,4 +32,13 @@ test('wording', () => {
   assert.equal(yearAgoLead(1), 'A year ago today');
   assert.equal(yearAgoLead(3), 'Three years ago today');
   assert.equal(yearAgoLead(27), '27 years ago today');
+});
+
+// The '@/lib/stats' index brings every Stats calculation with it. Imported by
+// My Shows for one small line, it pushed the page over its size limit.
+test('what My Shows loads first never imports the whole Stats library', () => {
+  for (const file of ['src/app/my-shows/MyShowsClient.tsx', 'src/components/my-shows/YearAgoLine.tsx']) {
+    const src = readFileSync(join(__dirname, '../..', file), 'utf8');
+    assert.doesNotMatch(src, /^import (?!type).*from '@\/lib\/stats';/m, `${file}: import the one file it needs, e.g. '@/lib/stats/year-ago'`);
+  }
 });

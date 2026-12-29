@@ -38,11 +38,11 @@ import { createLazyChunk, LazyChunkBoundary, LAZY_PANEL_ERROR_MESSAGE } from '@/
 import { AddShowCard, ShowSearchDropdown } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
 import YearAgoLine from '@/components/my-shows/YearAgoLine';
-import OwnShowSheet from '@/components/my-shows/OwnShowSheet';
 import { useOwnShows } from '@/hooks/useOwnShows';
 import { createOwnShow } from '@/lib/own-shows-store';
 import { OWN_CATEGORY, isOwnShowId, type OwnShow, type OwnShowFields } from '@/lib/own-shows';
-import { pickYearAgo } from '@/lib/stats';
+// Not '@/lib/stats': that loads every Stats calculation before the page shows (+10kB).
+import { pickYearAgo } from '@/lib/stats/year-ago';
 import { TitleTabs, DiarySegmented } from '@/components/my-shows/MyShowsNav';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
 import { selectUnratedLoggedEntries } from '@/lib/unrated';
@@ -69,6 +69,7 @@ const TAB_LOAD_FAILED = <p className="text-center py-12 text-fg-muted">Couldn’
 const sharePlansChunk = createLazyChunk(() => import('@/components/user/SharePlansModal'));
 const shareDiaryChunk = createLazyChunk(() => import('@/components/user/ShareDiaryModal'));
 const ratingEditorChunk = createLazyChunk(() => import('@/components/user/RatingEditor'));
+const ownShowChunk = createLazyChunk(() => import('@/components/my-shows/OwnShowSheet'));
 
 function ShareIcon() {
   return (
@@ -233,6 +234,7 @@ export default function MyShowsClient() {
   const SharePlansModal = sharePlansChunk.get();
   const ShareDiaryModal = shareDiaryChunk.get();
   const RatingEditor = ratingEditorChunk.get();
+  const OwnShowSheet = ownShowChunk.get();
   // Shows saved in this browser while signed out (BRO-4616). The signed-out
   // view lists them above the sign-in pitch (BRO-4903); unknown ids are
   // dropped by selectDeviceSavedShows, so an empty result keeps the old view.
@@ -1386,12 +1388,16 @@ export default function MyShowsClient() {
       )}
 
       {ownSheet && (
+        <LazyChunkBoundary onError={() => { ownShowChunk.reset(); setOwnSheet(null); showToast?.(LAZY_PANEL_ERROR_MESSAGE, 'error'); }}>
+        <Suspense fallback={null}>
         <OwnShowSheet
           initial={{ title: ownSheet.title }}
           submitLabel={ownSheet.context === 'diary' ? 'Continue to rating' : 'Add to To See'}
           onSubmit={handleOwnShowSubmit}
           onClose={() => setOwnSheet(null)}
         />
+        </Suspense>
+        </LazyChunkBoundary>
       )}
       {sharePlansOpen && (
         <LazyChunkBoundary onError={() => { sharePlansChunk.reset(); setSharePlansOpen(false); showToast?.(LAZY_PANEL_ERROR_MESSAGE, 'error'); }}>
