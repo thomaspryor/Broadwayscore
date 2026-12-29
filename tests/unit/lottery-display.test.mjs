@@ -10,7 +10,7 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const root = path.resolve(new URL('../..', import.meta.url).pathname);
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const { programLabel, ACCESS_PROGRAM_NAMES } = require('../../scripts/lib/special-lottery.js');
+const { programLabel, tidyRush, ACCESS_PROGRAM_NAMES } = require('../../scripts/lib/special-lottery.js');
 const { mobileLotteryRush } = require('../../scripts/lib/mobile-feed-fields.js');
 
 const sources = () => execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'src'], { cwd: root, encoding: 'utf8' })
@@ -25,7 +25,7 @@ test('a program name never repeats the price printed beside it', () => {
   assert.equal(programLabel(undefined), undefined);
   for (const name of ACCESS_PROGRAM_NAMES) assert.doesNotMatch(programLabel(name), /[$£]\d/);
   assert.equal(mobileLotteryRush({ specialLottery: { name: 'MTC $35', price: 35 } }).sl.nm, 'MTC');
-  assert.match(read('src/lib/data-lottery.ts'), /labelSpecial\(dropOnlineTwin\(nameTodayTixOptions/);
+  assert.match(read('src/lib/data-lottery.ts'), /labelSpecial\(tidyRush\(nameTodayTixOptions/);
   assert.match(read('scripts/generate-mobile-data.js'), /name: programLabel\(clean\.specialLottery\.name\)/);
 });
 
@@ -54,4 +54,12 @@ test('lottery, rush, standing room, discount and best value tables show every ro
 
 test('no page blames extra performances or prices for capacity above 100%', () => {
   for (const f of sources()) assert.doesNotMatch(read(f), /100%[^'"`<]{0,60}(extra performances|premium pricing)/i, f);
+});
+
+test('an app-only rush is a digital rush wherever it is stored; a window rush never is', () => {
+  const app = { type: 'digital', price: 40, platform: 'TodayTix' };
+  assert.deepEqual(tidyRush({ rush: app }), { rush: null, digitalRush: app });
+  for (const row of [{ rush: { ...app, location: 'Box office' } }, { rush: { type: 'general', price: 25, platform: 'show website' } }, { rush: { type: 'digital', price: 40 } }]) {
+    assert.equal(tidyRush(row), row);
+  }
 });

@@ -122,7 +122,7 @@ export function Chevron({ className = 'w-3.5 h-3.5 text-fg-muted' }: { className
   );
 }
 
-/** Rounded secondary chip button ("8 to see", "3 saw it before it won"). */
+/** Rounded secondary chip button ("8 to see", "3 seen before they won"). */
 export function ChipButton({ children, onClick, testId }: { children: ReactNode; onClick: () => void; testId?: string }) {
   return (
     <button

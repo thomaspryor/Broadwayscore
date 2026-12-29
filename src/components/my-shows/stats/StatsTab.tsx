@@ -407,7 +407,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     }
     const entries = filter === 'before' ? list.entries.filter((e) => e.sawBeforeItWon) : list.entries.filter((e) => e.seen);
     open({
-      title: filter === 'before' ? `${label}: saw it before it won` : `${label} winners you’ve seen`,
+      title: filter === 'before' ? `${label}: seen before they won` : `${label} winners you’ve seen`,
       caption: `${entries.length} of ${list.total}`,
       reviews: reviewsFor(
         entries.map((e) => e.id),

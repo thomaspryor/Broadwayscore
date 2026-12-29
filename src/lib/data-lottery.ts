@@ -5,7 +5,7 @@ import type { ShowLotteryRush } from './data-types';
 import lotteryRushData from '../../data/lottery-rush.json';
 import showsData from '../../data/shows.json';
 import { partitionShowRows } from '../../scripts/lib/show-row-guard';
-import { dropOnlineTwin, programLabel } from '../../scripts/lib/special-lottery';
+import { tidyRush, programLabel } from '../../scripts/lib/special-lottery';
 import { ticketPolicyCheckedAt } from './lottery-rush-freshness';
 
 interface LotteryRushFile {
@@ -60,7 +60,7 @@ export function labelSpecial(entry: ShowLotteryRush): ShowLotteryRush {
 const lotteryRushRaw = lotteryRushData as unknown as LotteryRushFile;
 const lotteryRush: LotteryRushFile = {
   ...lotteryRushRaw,
-  shows: Object.fromEntries(Object.entries(lotteryRushRaw.shows).map(([id, e]) => [id, labelSpecial(dropOnlineTwin(nameTodayTixOptions(dropUnpricedOptions(mapLegacySpecial(e)))))])),
+  shows: Object.fromEntries(Object.entries(lotteryRushRaw.shows).map(([id, e]) => [id, labelSpecial(tidyRush(nameTodayTixOptions(dropUnpricedOptions(mapLegacySpecial(e)))))])),
 };
 const rawShows = partitionShowRows(showsData.shows).valid as Array<{ id: string; slug: string }>;
 

@@ -39,12 +39,18 @@ function programLabel(name) {
   return bare || name;
 }
 
-/** A rush sold at the window that also carries its online twin's link sent
- *  "Box Office Rush" to TodayTix (& Juliet, Now You See Me Live, BRO-10235).
- *  The digital rush beside it keeps the link. */
-function dropOnlineTwin(row) {
+/** Puts each rush under the kind it is, once, for every page and feed (BRO-10235).
+ *  - An app-only rush stored as the general one (Harry Potter, The Fantasticks)
+ *    showed the box office badge and a map pin beside "TodayTix": it is a digital rush.
+ *  - A rush sold at the window that also carries its online twin's link sent
+ *    "Box Office Rush" to TodayTix (& Juliet, Now You See Me Live): the digital
+ *    rush beside it keeps the link. */
+function tidyRush(row) {
   const { rush, digitalRush } = row || {};
-  if (!rush || !digitalRush || !rush.platform || rush.platform !== digitalRush.platform || !String(rush.location || '').trim()) return row;
+  if (!rush || !rush.platform) return row;
+  const hasWindow = !!String(rush.location || '').trim();
+  if (!digitalRush && !hasWindow && rush.type === 'digital') return { ...row, rush: null, digitalRush: rush };
+  if (!digitalRush || !hasWindow || rush.platform !== digitalRush.platform) return row;
   return { ...row, rush: { ...rush, platform: '', url: '' } };
 }
 
@@ -52,4 +58,4 @@ const ACCESS_LABELS = new Set([...ACCESS_PROGRAM_NAMES].map(programLabel));
 /** True for a stored or a printed access program name. */
 const isAccessLabel = (name) => ACCESS_PROGRAM_NAMES.has(name) || ACCESS_LABELS.has(name);
 
-module.exports = { dropOnlineTwin, isAccessLabel, programLabel, mapSpecialToSpecialLottery, isAccessProgram, ACCESS_PROGRAM_NAMES };
+module.exports = { tidyRush, isAccessLabel, programLabel, mapSpecialToSpecialLottery, isAccessProgram, ACCESS_PROGRAM_NAMES };

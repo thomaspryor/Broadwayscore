@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
 import { gateScore } from '@/lib/gate-score';
-import { openLotteryPrice, rushPlace } from '@/lib/rush-sellers';
+import { openLotteryPrice, rushAtBoxOffice, rushPlace } from '@/lib/rush-sellers';
 import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
@@ -157,7 +157,7 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
         <div className="mt-2 text-sm text-gray-400 space-y-1">
           {rush && (
             <p className="flex items-start gap-1.5">
-              <LocationIcon />
+              {rushAtBoxOffice(rush) && <LocationIcon />}
               <span>{[rushPlace(rush), rush.time].filter(part => part?.trim()).join(' · ')}</span>
             </p>
           )}
