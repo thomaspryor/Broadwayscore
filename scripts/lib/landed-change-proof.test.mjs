@@ -136,6 +136,20 @@ test('needsFollowUp: full day behind them, carded once, missed nights caught up,
   assert.equal(dayMinus('2026-03-01', 1), '2026-02-28');
 });
 
+// RULE21 BRO-9138: 6 commits whose land said "a run would email / spend" were carded anyway, asking for that run.
+test('BRO-9138: a recorded NO-LIVE-RUN is not carded; a failed test, a failed run or an uncovered file still is', () => {
+  const r = (sha, files, verdict = 'not_run') => ({ sha, landedDay: '2026-11-16', verdict, auditDay: '2026-11-18', files });
+  const f = (extra) => ({ file: 'x', verdict: 'not_run', ...extra });
+  const out = needsFollowUp([
+    r('covered', [f({ landRecord: 'bypass' })]),
+    r('test-failed', [f({ landRecord: 'bypass', safeRun: { ok: false } })]),
+    r('partly', [f({ landRecord: 'bypass' }), f({})]),
+    r('failed', [f({ landRecord: 'bypass' }), { file: 'y', verdict: 'failed' }], 'failed'),
+  ]);
+  assert.deepEqual(out.map((x) => x.sha), ['test-failed', 'partly', 'failed']);
+  assert.match(noRunReason(f({ kind: 'script', landRecord: 'bypass' })), /NO-LIVE-RUN/);
+});
+
 test('cardBody: names cloud-session misses and carries a safe-form VERIFY line', () => {
   const body = cardBody([{ sha: 'abcdef123456', source: 'cloud', session: 'https://claude.ai/code/session_01X', verdict: 'not_run', subject: 'fix', files: [{ file: 'scripts/nightly-job.js', verdict: 'not_run' }] }], { auditDay: '2026-11-18' });
   assert.match(body, /live-run-stop\.mjs/);

@@ -307,6 +307,12 @@ test('a wrapper before the interpreter still counts as a direct run; text that m
   }
 });
 
+test('BRO-9138: node flags with a separate value (--import tsx --require x) still count as a direct run', () => {
+  const ev = [...edit('scripts/fixture-job.js'), ...landed()];
+  assert.equal(decide([...ev, ...bash('node --import tsx --require /lab/h.cjs scripts/fixture-job.js --x')]).decision, 'allow');
+  assert.equal(decide([...ev, ...bash('node --import tsx --check scripts/fixture-job.js')]).decision, 'block');
+});
+
 test('a wrapped cloud-dispatch of the workflow counts as a dispatch', () => {
   const ev = [...edit('.github/workflows/sentry-triage.yml'), ...landed()];
   assert.equal(decide([...ev, ...bash('timeout 600 node scripts/cloud-dispatch.js sentry-triage.yml --wait')]).decision, 'allow');

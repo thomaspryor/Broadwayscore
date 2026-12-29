@@ -407,7 +407,10 @@ export function needsFollowUp(rows, existing = []) {
     // A file the audit ran itself and passed, or whose proving workflow it dispatched tonight, is not a miss yet:
     // the next night reads the run (a dispatch that never lands shows up again as not_run and is carded then).
     const open = (r.files || []).filter((f) => f.verdict === 'not_run');
-    return r.verdict === 'not_run' && open.length > 0 && open.every((f) => (f.safeRun && f.safeRun.ok) || f.dispatch?.requested);
+    return r.verdict === 'not_run' && open.length > 0 && open.every((f) => (f.safeRun && f.safeRun.ok) || f.dispatch?.requested
+      // BRO-9138: its land says a run would spend money or send email, so a card can only ask for the impossible. The
+      // verdict stays not_run (ledger, digest); a unit test that ran and failed is still carded.
+      || (f.landRecord === 'bypass' && f.safeRun?.ok !== false));
   };
   return rows.filter((r) => r.landedDay && r.landedDay <= dayMinus(r.auditDay, 2) && !carded.has(r.sha)
     && (r.verdict === 'failed' || r.verdict === 'not_run') && !selfProven(r));
@@ -476,6 +479,7 @@ export function retroCoverageGaps(rows, retroRows, landedDay, ledgerSessions = [
 export function noRunReason(f) {
   if (f.verdict !== 'not_run' || f.dispatch || f.safeRun?.ok || f.safeRun?.wouldRun) return null;
   if (f.safeRun) return `its unit test (${f.safeRun.cmd || 'colocated test'}) ran and failed (exit ${f.safeRun.exit}): fix it`;
+  if (f.landRecord === 'bypass') return 'its land recorded NO-LIVE-RUN (a run would spend money or send email): no card, still counted as not run';
   if (f.kind === 'src') return 'site code not live in the READY Vercel production deploy yet: the next deploy proves it';
   if (f.kind === 'workflow') return 'workflow file: only its own next run proves it (dispatch it or wait for its cron)';
   const wfs = f.workflows || [];

@@ -85,6 +85,9 @@ const LAND_DONE_CMD_RE = /\bwait-for-land\.js\b/;
 // A command, not text that mentions one (echo/grep of the script name): it must start the command or follow a separator.
 // A wrapper before the interpreter (timeout 300, FOO=1, nohup, nice -n 10, env, time) still runs it.
 const CMD_START = `(?:^|[;&|(\\n])\\s*(?:${CMD_WRAPPER_PREFIX}\\s+)*`;
+// Flags between the interpreter and the script. The listed ones take a separate value (`node --import tsx --require x.cjs
+// scripts/y.ts` is a real run, BRO-9138); shared with land-run-proof.mjs so the two checks accept the same runs.
+export const INTERPRETER_FLAGS = '(?:(?:--import|--require|--loader|--experimental-loader|--env-file|-r)\\s+\\S+\\s+|-\\S+\\s+)*';
 const GH_API_DISPATCH_RE = new RegExp(`${CMD_START}gh\\s+api\\b(?=[^\\n;&|]*(?:-X\\s*POST|--method\\s+POST|\\s-[fF]\\s))[^\\n;&|]*\\/actions\\/workflows\\/[\\w.-]+\\/dispatches\\b`);
 const FAILED_OUTPUT_RE = /^\s*(?:\w*Error|Error \[\w+\]):|Traceback \(most recent call last\)|\bUnhandled(?:PromiseRejection)?\b|\b(?:404|422) Not Found|\bNot Found\b/m;
 const NOT_A_RUN_RE = /(?:^|\s)(?:--help|-h|--version)(?:\s|$)/;
@@ -167,7 +170,7 @@ export function liveRunFor(events, edit, lastLand) {
   }
   if (/\.github\/workflows\//.test(edit.file)) return null;
   const base = edit.file.replace(/[.]/g, '\\.');
-  const runRe = new RegExp(`${CMD_START}(?:node|npx\\s+tsx|tsx|bash|sh|python3?)\\s+(?:-\\S+\\s+)*(?:\\S*/)?${base}(?=\\s|$|[;&|)])([^\\n;&|]*)`);
+  const runRe = new RegExp(`${CMD_START}(?:node|npx\\s+tsx|tsx|bash|sh|python3?)\\s+${INTERPRETER_FLAGS}(?:\\S*/)?${base}(?=\\s|$|[;&|)])([^\\n;&|]*)`);
   for (let i = edit.lastEdit + 1; i < events.length; i++) {
     const e = events[i];
     if (e.kind !== 'assistant_tool_use' || e.name !== 'Bash' || !ok(e)) continue;

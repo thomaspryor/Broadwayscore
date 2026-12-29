@@ -179,6 +179,7 @@ async function main() {
   // weeks after filing, and cloud workers on a shallow clone could never run one (five paused sessions).
   const shaStart = typeof only === 'string' ? shaLookbackStartFor(lib, auditDay, only.split(',').filter(Boolean)) : null;
   let commits = readCommits(typeof only === 'string' ? `${shaStart}T00:00:00Z` : windowStart, typeof only === 'string' ? asOf : windowEnd);
+  const windowCommits = commits; // before the --sha filter: a session's other commits can carry the NO-LIVE-RUN line
   if (typeof only === 'string') {
     const ps = only.split(',').filter(Boolean);
     commits = commits.filter((c) => ps.some((p) => c.sha.startsWith(p)));
@@ -236,6 +237,10 @@ async function main() {
   };
   const rows = commits.map((c) => lib.auditCommit(c, { index, libIndex, auditDay, runsFor, incomplete, posOf, headPos, isDeployed, ranWork, commentOnly }))
     .filter((r) => r.verdict !== 'exempt');
+  // BRO-9138: a not-run file whose land recorded an accepted NO-LIVE-RUN is marked, so no card asks for that run again.
+  const { landBypasses } = await import('./lib/land-run-proof.mjs');
+  const bypassed = landBypasses([...windowCommits].reverse(), { index, libIndex });
+  for (const r of rows) for (const f of r.files) if (f.verdict === 'not_run' && bypassed.get(r.sha)?.has(f.file)) f.landRecord = 'bypass';
 
   // Safe form: run vetted read-only commands for not-run scripts (only those the safe-form gate accepts).
   const { explainUnsafeCheckCommand } = require('./lib/autonomous-triage-core.js');

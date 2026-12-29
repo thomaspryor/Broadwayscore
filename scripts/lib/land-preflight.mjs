@@ -1064,6 +1064,20 @@ export function coordinatorWarnings({ root, src, target, seams = {} }) {
 }
 
 /**
+ * BRO-9138: advisory. land.yml's run-proof warning prints after the push, in a log no session reads (87% of judged lands
+ * had no record, 12/10-12/29). Say it to the session instead. Never blocks; off with LAND_RUN_PROOF_DISABLED=true.
+ */
+export function runProofWarning({ root, src = 'HEAD', base = 'origin/main', env = process.env, run = spawnSync }) {
+  try {
+    const cli = path.join(root, 'scripts', 'land-run-proof-check.js');
+    if (env.LAND_RUN_PROOF_DISABLED === 'true' || !fs.existsSync(cli)) return null;
+    const r = run(process.execPath, [cli, '--session', `--base=${base}`, `--tip=${src}`], { cwd: root, encoding: 'utf8', timeout: 15000 });
+    const text = r.status === 0 ? String(r.stdout || '').trim() : '';
+    return text.startsWith('run proof (') ? text : null; // an older tree's CLI ignores --session and prints its log lines
+  } catch { return null; }
+}
+
+/**
  * BRO-5730: advisory. Claude worker lands were refused ~24% of the time (10/28-11/02; Codex,
  * which runs the gauntlet first, ~7%), mostly by repo-wide test gates that
  * scripts/lib/land-local-check.js catches before the push. Look up that check's recorded verdict
@@ -1539,6 +1553,9 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
       // BRO-9010: the weakened test is one a card's LOCKED VERIFY runs (advisory, rule 19).
       const lw2 = (seams.lockedVerifyWeakeningWarning || lockedVerifyWeakeningWarning)({ root, src: t.src || 'HEAD', base, env });
       if (lw2) v.warnings = [...(v.warnings || []), lw2];
+      // BRO-9138: scripts, libs or workflows changed with no run record (advisory, rule 19).
+      const rpw = (seams.runProofWarning || runProofWarning)({ root, src: t.src || 'HEAD', base, env });
+      if (rpw) v.warnings = [...(v.warnings || []), rpw];
     }
     results.push(v);
   }

@@ -15,11 +15,18 @@
 //                                                              "it runs on cron" alone is refused there and here)
 // A bare NO-LIVE-RUN: <reason> covers the branch only when it edits a single runnable script (as in live-run-stop).
 //
+// Two more readers (BRO-9138, 2026-12-29: the class came back because land.yml prints its warning after the session has
+// pushed, 87% of judged lands carried no record, and the audit carded even an accepted NO-LIVE-RUN):
+//   sessionWarning()  shown to the session itself by the land-push preflight (land-preflight.mjs, advisory), and it also
+//                     covers workflow files and untested libs, which land.yml's verdict does not judge.
+//   landBypasses()    lets the daily audit skip the follow-up card for a file whose land says running it would spend
+//                     money or send email. EXECUTED: lines are never honoured there: the audit stays independent.
+//
 // Pure functions only; the CLI (scripts/land-run-proof-check.js) does the git I/O and always exits 0.
 import { classifyPath, safeRunCommand } from './landed-change-proof.mjs';
 import { CMD_WRAPPER_PREFIX } from './review-coverage.mjs';
 
-import { NO_LIVE_RUN_RE as NO_LIVE_RUN_LINE_RE, bypassAccepted } from './live-run-stop.mjs';
+import { NO_LIVE_RUN_RE as NO_LIVE_RUN_LINE_RE, INTERPRETER_FLAGS, bypassAccepted } from './live-run-stop.mjs';
 
 // CMD_START and NOT_A_RUN_RE stay local on purpose: NOT_A_RUN_RE here also refuses --check/-c (a syntax check is not a
 // run), which live-run-stop's does not. The NO-LIVE-RUN line and the bypass reason rules come from live-run-stop.mjs
@@ -56,12 +63,18 @@ export function evidenceIn(body) {
   return { commands, bypass };
 }
 
+/** PURE. Does this command run `file` itself (not its unit test)? */
+export function commandRunsDirect(cmd, file) {
+  const c = String(cmd || '');
+  const direct = new RegExp(`${CMD_START}(?:node|npx\\s+tsx|npx\\s+ts-node|tsx|ts-node|bash|sh|python3?)\\s+${INTERPRETER_FLAGS}(?:\\S*/)?${esc(file)}(?=\\s|$|[;&|)])([^\\n;&|]*)`);
+  const m = direct.exec(c);
+  return !!m && !NOT_A_RUN_RE.test(m[1]) && !/\s(?:--check|-c)\s/.test(m[0]);
+}
+
 /** PURE. Does this command run `file` for real (directly, or through its own unit test)? */
 export function commandRunsFile(cmd, file) {
   const c = String(cmd || '');
-  const direct = new RegExp(`${CMD_START}(?:node|npx\\s+tsx|npx\\s+ts-node|tsx|ts-node|bash|sh|python3?)\\s+(?:-\\S+\\s+)*(?:\\S*/)?${esc(file)}(?=\\s|$|[;&|)])([^\\n;&|]*)`);
-  const m = direct.exec(c);
-  if (m && !NOT_A_RUN_RE.test(m[1]) && !/\s(?:--check|-c)\s/.test(m[0])) return true;
+  if (commandRunsDirect(c, file)) return true;
   // Share the audit's reviewed suite and runner, including grouped suites that need tsx.
   const testCmd = safeRunCommand(file, () => ({ ok: true }), (t) => c.includes(t));
   if (testCmd && !NOT_A_RUN_RE.test(c)) {
@@ -75,25 +88,30 @@ export function commandRunsFile(cmd, file) {
 /**
  * PURE. Judge a land's commits. commits: oldest first, [{ sha, body, files: [{ path, status }] }] (status from
  * git --name-status: 'A' | 'M' | 'D' | ...). index: workflowScriptIndex() of the branch tree.
+ * Optional, off by default so land.yml's recorded verdict keeps its meaning: libIndex (lib -> workflows) also judges libs,
+ * libScripts (lib -> workflow scripts that load it) lets a run of such a script count for the lib, and workflows: true
+ * judges workflow files, which only a file-scoped NO-LIVE-RUN can cover (nothing can run them before they land).
  * -> { status: 'none' | 'ok' | 'missing', judged: n, files: [{ file, workflows, verdict: 'run'|'bypass'|'missing', sha }] }
  */
-export function judgeRunProof({ commits = [], index = new Map() } = {}) {
+export function judgeRunProof({ commits = [], index = new Map(), libIndex = new Map(), libScripts = new Map(), workflows = false } = {}) {
+  const judgedKind = (k) => k === 'script' || (k === 'lib' && libIndex.size > 0) || (k === 'workflow' && workflows);
   const last = new Map(); // file -> { at, sha, workflows, deleted }
   commits.forEach((c, at) => {
     for (const f of c.files || []) {
-      const cls = classifyPath(f.path, { index });
-      if (cls.kind !== 'script') continue;
-      last.set(f.path, { at, sha: c.sha, workflows: cls.workflows, deleted: /^D/.test(f.status || '') });
+      const cls = classifyPath(f.path, { index, libIndex });
+      if (!judgedKind(cls.kind)) continue;
+      last.set(f.path, { at, sha: c.sha, kind: cls.kind, workflows: cls.workflows, deleted: /^D/.test(f.status || '') });
     }
   });
   const live = [...last].filter(([, v]) => !v.deleted);
   const ev = commits.map((c) => evidenceIn(c.body));
   const files = live.map(([file, v]) => {
     const after = ev.slice(v.at);
-    if (after.some((e) => e.commands.some((cmd) => commandRunsFile(cmd, file)))) return { file, workflows: v.workflows, verdict: 'run', sha: v.sha };
-    const bare = live.length === 1 && after.some((e) => e.bypass.some((b) => b.file === null));
-    if (bare || after.some((e) => e.bypass.some((b) => b.file === file))) return { file, workflows: v.workflows, verdict: 'bypass', sha: v.sha };
-    return { file, workflows: v.workflows, verdict: 'missing', sha: v.sha };
+    const ran = (cmd) => commandRunsFile(cmd, file) || (libScripts.get(file) || []).some((s) => commandRunsDirect(cmd, s));
+    const bare = live.length === 1 && v.kind === 'script' && after.some((e) => e.bypass.some((b) => b.file === null));
+    const bypassed = bare || after.some((e) => e.bypass.some((b) => b.file === file)); // kept apart: a run record must not hide it
+    const run = v.kind !== 'workflow' && after.some((e) => e.commands.some(ran));
+    return { file, kind: v.kind, workflows: v.workflows, verdict: run ? 'run' : bypassed ? 'bypass' : 'missing', bypassed, sha: v.sha };
   });
   const status = !files.length ? 'none' : files.some((f) => f.verdict === 'missing') ? 'missing' : 'ok';
   return { status, judged: files.length, files };
@@ -105,6 +123,50 @@ export function formatRunProof(result) {
   for (const f of result.files) {
     if (f.verdict !== 'missing') { out.push(`  ${f.verdict}: ${f.file}`); continue; }
     out.push(`::warning title=BRO-9138 no run record (advisory)::${f.file} (run by ${f.workflows.slice(0, 3).join(', ')}) was edited on this branch (last in ${String(f.sha).slice(0, 10)}) and no branch commit from that one on says it was run. Run it for real (a --dry-run counts, --help does not) and add "EXECUTED: node ${f.file} ... — <what it showed>" to the commit message, or "NO-LIVE-RUN: ${f.file}: <why running it would spend money or send email>".`);
+  }
+  return out;
+}
+
+const SELF_PROVING_WORKFLOWS = new Set(['.github/workflows/land.yml', '.github/workflows/test.yml']); // the land itself runs these
+
+/**
+ * PURE. The land-push preflight's text for the session, or null. result: judgeRunProof() with every option on.
+ * hasOwnTest(file): the audit can run the file's own unit test, so an unrecorded lib is not a miss.
+ * commentOnly(file): the whole branch only changes comments in that workflow file. libScripts: as in judgeRunProof.
+ */
+export function sessionWarning(result, { hasOwnTest = () => false, commentOnly = () => false, libScripts = new Map(), max = 5 } = {}) {
+  const open = result.files.filter((f) => f.verdict === 'missing'
+    && !(f.kind === 'lib' && hasOwnTest(f.file))
+    && !(f.kind === 'workflow' && (SELF_PROVING_WORKFLOWS.has(f.file) || commentOnly(f.file))));
+  if (!open.length) return null;
+  const how = (f) => {
+    if (f.kind === 'workflow') return `after it lands, dispatch it (node scripts/cloud-dispatch.js ${f.workflows[0]} --wait) and read the run`;
+    if (f.kind === 'lib') { const s = (libScripts.get(f.file) || [])[0]; return s ? `run a script that loads it, e.g. ${s}` : 'run a script that loads it'; }
+    return `run it now (a --dry-run counts, --help does not); ${f.workflows.slice(0, 2).join(', ')} runs it`;
+  };
+  return [
+    `run proof (BRO-9138, advisory): this land changes ${open.length} file(s) a workflow runs, and no commit message says they were run. The daily audit files a card for each one nothing has run two days from now.`,
+    ...open.slice(0, max).map((f) => `- ${f.file}: ${how(f)}`),
+    ...(open.length > max ? [`- and ${open.length - max} more`] : []),
+    'Fix what the run shows and land again. Record it in a commit message on the branch: "EXECUTED: <command> — <what it showed>". If running it would spend money or send email: "NO-LIVE-RUN: <file>: <why>".',
+  ].join('\n');
+}
+
+/**
+ * PURE. For the daily audit: sha -> Set(files) whose land recorded an accepted NO-LIVE-RUN. commits: oldest first,
+ * [{ sha, body, files: [path] }]. Commits sharing a Claude-Session trailer are one land; a commit without one stands alone.
+ */
+export function landBypasses(commits, { index, libIndex } = {}) {
+  const groups = new Map();
+  for (const c of commits) {
+    const key = (String(c.body || '').match(/^Claude-Session:\s*(\S+)/m) || [])[1] || c.sha;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ sha: c.sha, body: c.body, files: (c.files || []).map((path) => ({ path })) });
+  }
+  const out = new Map();
+  for (const g of groups.values()) {
+    const by = new Set(judgeRunProof({ commits: g, index, libIndex, workflows: true }).files.filter((f) => f.bypassed).map((f) => f.file));
+    if (by.size) for (const c of g) out.set(c.sha, by);
   }
   return out;
 }
