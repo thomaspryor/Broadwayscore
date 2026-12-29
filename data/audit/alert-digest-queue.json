@@ -1651,5 +1651,19 @@
       }
     ],
     "queuedAt": "2026-12-29T06:55:49.959Z"
+  },
+  {
+    "conditionKey": "ugc:signup-source-drop:header",
+    "title": "Sign-ups from \"Sign-in button (top of page)\" fell by more than half",
+    "description": "3 people finished signing up from \"Sign-in button (top of page)\" in the last 7 days, against an average of 6.5 a week over the 4 weeks before. Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).",
+    "severity": "error",
+    "url": "https://broadwayscorecard.com/admin/accounts",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T07:14:49.906Z"
   }
 ]
