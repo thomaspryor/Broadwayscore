@@ -12,15 +12,20 @@ const open = (id, extra = {}) => ({ id, status: 'open', openingDate: '2026-01-01
 
 test('index size cap with the real schedule file, and the index stays inside the horizon', () => {
   const sched = JSON.parse(readFileSync(new URL('../../data/show-schedules.json', import.meta.url))).shows;
-  // Every scheduled show, as if all were running: a worst case for size.
-  const shows = Object.keys(sched).map((id) => open(id));
+  // Every scheduled show of one city, as if all were running: a worst case for size.
+  // No page or feed indexes both cities at once (BRO-10206: the trip planner has one file per city).
+  const LONDON = /-(west-end|off-west-end)-/;
   // Start at the schedule file's own current Monday so the days measured always hold real weeks.
   const from = JSON.parse(readFileSync(new URL('../../data/show-schedules.json', import.meta.url))).currentMonday.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
   const ttWorst = JSON.parse(readFileSync(new URL('../../data/todaytix-showtimes.json', import.meta.url))).shows;
-  const idx = W.buildIndex(shows, (id) => sched[id], from, (id) => ttWorst[id] && ttWorst[id].showtimes);
-  assert.ok(W.indexBytes(idx) <= W.INDEX_MAX_BYTES, `index is ${W.indexBytes(idx)} bytes, cap ${W.INDEX_MAX_BYTES}`);
-  assert.ok(idx.last <= W.addDays(from, W.HORIZON_DAYS));
-  assert.ok(Object.values(idx.days).some((d) => d.p.length > 0), 'index holds real performances');
+  for (const [city, inCity] of [['New York', (id) => !LONDON.test(id)], ['London', (id) => LONDON.test(id)]]) {
+    const shows = Object.keys(sched).filter(inCity).map((id) => open(id));
+    assert.ok(shows.length > 20, `${city} has scheduled shows`);
+    const idx = W.buildIndex(shows, (id) => sched[id], from, (id) => ttWorst[id] && ttWorst[id].showtimes);
+    assert.ok(W.indexBytes(idx) <= W.INDEX_MAX_BYTES, `${city} index is ${W.indexBytes(idx)} bytes, cap ${W.INDEX_MAX_BYTES}`);
+    assert.ok(idx.last <= W.addDays(from, W.HORIZON_DAYS));
+    assert.ok(Object.values(idx.days).some((d) => d.p.length > 0), `${city} index holds real performances`);
+  }
   // The page's own set (Broadway + Off-Broadway, open or previews) is far smaller.
   let all;
   try { all = JSON.parse(readFileSync(new URL('../../data/shows.json', import.meta.url))); } catch { return; }
