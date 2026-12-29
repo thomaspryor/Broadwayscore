@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8488",
   "planId": "e413f090-a73a-47d1-86b7-99a32f117859",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T11:08:51.274Z",
   "submitter": {
     "name": null,
@@ -40,5 +40,14 @@
         "reason": "BRO-8488: listed on the theatre's own 2026-27 season page, November 28 to December 24, 2026; no review listing carries it"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T12:19:05.459Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-regional-2026-a-noise-within"
+    }
+  ],
+  "executedIn": "ci"
 }
