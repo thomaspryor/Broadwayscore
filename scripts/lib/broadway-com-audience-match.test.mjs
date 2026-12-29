@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { matchBroadwayComToShows, laterProductions, ratingBelongsToLater } = require('./broadway-com-audience-match');
+const { matchBroadwayComToShows, laterProductions, ratingBelongsToLater, pageSlugs } = require('./broadway-com-audience-match');
 
 const billy = {
   id: 'billy-crystal-860-2026', title: 'Billy Crystal 860', akaTitles: ['860'],
@@ -102,4 +102,9 @@ test('missing dates or counts never cost a show its rating', () => {
   assert.deepEqual(laterProductions(undated, [undated, play('x-1984', 'X', '1984-01-01', '1984-02-01')], '2026-12-29'), []);
   const all = [play('y-2015', 'Y', '2015-01-01', '2016-01-01'), play('y-2026', 'Y', '2026-05-01', null)];
   assert.equal(ratingBelongsToLater(all[0], { score: 90 }, [all[1]], {}), false);
+});
+
+test("a longer title is not looked up at another show's page", () => {
+  assert.deepEqual(pageSlugs('The Great Gatsby: The Immersive Show', new Set(['the-great-gatsby'])), ['the-great-gatsby-the-immersive-show', 'the-great-gatsby-the']);
+  assert.ok(pageSlugs('A Wonderful World: The Louis Armstrong Musical', new Set()).includes('a-wonderful-world'));
 });

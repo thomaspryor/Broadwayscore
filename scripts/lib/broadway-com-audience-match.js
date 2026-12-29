@@ -143,4 +143,17 @@ function matchBroadwayComToShows(bcShows, ourShows) {
   return matches;
 }
 
-module.exports = { matchBroadwayComToShows, laterProductions, ratingBelongsToLater };
+const slugOf = (title) => title.toLowerCase().replace(/['\u2018\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/**
+ * Page addresses to try for a title: its own, then its first three or four words ("A Wonderful World: The Louis Armstrong
+ * Musical" is at a-wonderful-world), unless those words are another show's whole title ("The Great Gatsby: The Immersive Show").
+ */
+function pageSlugs(title, titleSlugs) {
+  const own = slugOf(title);
+  const parts = own.split('-');
+  const short = parts.length > 3 ? [parts.slice(0, 3).join('-'), parts.slice(0, 4).join('-')] : [];
+  return [own, ...short.filter((slug) => slug !== own && !titleSlugs.has(slug))];
+}
+
+module.exports = { matchBroadwayComToShows, laterProductions, ratingBelongsToLater, pageSlugs, slugOf };

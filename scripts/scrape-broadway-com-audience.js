@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { calculateCombinedScore, getDesignation, isBroadwayComMarket } = require('./lib/audience-weighting');
-const { matchBroadwayComToShows, laterProductions } = require('./lib/broadway-com-audience-match');
+const { matchBroadwayComToShows, laterProductions, pageSlugs, slugOf } = require('./lib/broadway-com-audience-match');
 const { fetchPage } = require('./lib/scraper');
 const { withTimeout } = require('./lib/with-timeout');
 const { discoverShows, discoverFromSitemap } = require('./lib/broadway-com-discovery');
@@ -182,6 +182,7 @@ async function main() {
       sitemapNormMap.set(slug.toLowerCase(), slug);
     }
 
+    const titleSlugs = new Set(showsData.shows.filter(s => isBroadwayComMarket(s.category)).map(s => slugOf(s.title)));
     let sitemapMatched = 0;
     for (const show of showsData.shows) {
       if (matchedIds.has(show.id)) continue; // Already matched via listing
@@ -191,20 +192,7 @@ async function main() {
 
       if (laterProductions(show, showsData.shows, today).length) continue; // the page rates the latest production (BRO-10182)
 
-      // Generate candidate slugs from show title
-      const titleSlug = show.title.toLowerCase()
-        .replace(/['\u2018\u2019]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-
-      // Also try without common suffixes
-      const candidates = [titleSlug];
-      // Try shorter versions (e.g., "a-wonderful-world" from "a-wonderful-world-the-louis-armstrong-musical")
-      const parts = titleSlug.split('-');
-      if (parts.length > 3) {
-        candidates.push(parts.slice(0, 3).join('-'));
-        candidates.push(parts.slice(0, 4).join('-'));
-      }
+      const candidates = pageSlugs(show.title, titleSlugs);
 
       for (const candidate of candidates) {
         if (sitemapNormMap.has(candidate)) {
@@ -241,10 +229,7 @@ async function main() {
       } else if (show && laterProductions(show, showsData.shows, today).length) {
         console.log(`Show ${wanted} has a later production; Broadway.com's page rates that one, skipping`);
       } else if (show) {
-        const titleSlug = show.title.toLowerCase()
-          .replace(/['\u2018\u2019]/g, '')
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '');
+        const titleSlug = slugOf(show.title);
         toProcess.push({
           bc: { title: show.title, slug: titleSlug, url: `https://www.broadway.com/shows/${titleSlug}/` },
           show,
