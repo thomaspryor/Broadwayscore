@@ -1229,5 +1229,36 @@
     "tracked": "BRO-9331",
     "fields": [],
     "queuedAt": "2026-12-29T01:14:05.316Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10189-diary-pages",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10189-diary-pages",
+    "description": "land.yml did not land land/bro-10189-diary-pages: the scripts-lib-tests gate went red at 98db419346. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52431399556",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10189-diary-pages"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "98db41934639bdb01536106a8cc49b7e8ead8101"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52431399556"
+      }
+    ],
+    "queuedAt": "2026-12-29T02:26:38.654Z"
   }
 ]
