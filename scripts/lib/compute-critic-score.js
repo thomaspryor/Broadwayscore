@@ -94,10 +94,11 @@ function isTopCriticReview(review, outletRegistry = {}) {
   // Look the outlet up before asking whether the registry is empty: that question
   // walks all ~1,600 keys each time, and was half the cost of scoring every show
   // on a cold server (BRO-10114).
-  if (id && Object.hasOwn(outletRegistry, id)) {
-    return Object.hasOwn(OUTLET_TIER_OVERRIDES, id) || !outletRegistry[id].autoRegistered;
+  const registry = outletRegistry || {}; // null behaves as empty, as before
+  if (id && Object.hasOwn(registry, id)) {
+    return Object.hasOwn(OUTLET_TIER_OVERRIDES, id) || !registry[id].autoRegistered;
   }
-  for (const _ in outletRegistry) return !!id && Object.hasOwn(OUTLET_TIER_OVERRIDES, id);
+  for (const _ in registry) return !!id && Object.hasOwn(OUTLET_TIER_OVERRIDES, id);
   return true;
 }
 
