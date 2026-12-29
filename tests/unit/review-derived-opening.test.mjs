@@ -124,6 +124,7 @@ test('one preview-week blog neither vetoes a stated night nor hides a date store
   // No first performance on record: moving past the blog would hide it, so it still counts.
   assert.equal(S.nightBeforeWave({ ...london, previewsStartDate: null }, run), null);
   assert.equal(heldEvidence({ ...show, previewsStartDate: null }, files, c).firstReview, '2026-10-13');
+  assert.equal(heldEvidence({ ...show, previewsStartDate: '2026-10-15' }, files, c).firstReview, '2026-10-13', 'a review before previews says the previews date is wrong');
 });
 
 test('a review cluster never moves a date a person set', () => {

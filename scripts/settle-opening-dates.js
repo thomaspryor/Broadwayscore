@@ -56,7 +56,7 @@ function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue, a
 }
 
 /** Enough outlets held to say when reviews began; one early write-up, or the stored date, then counts for nothing. */
-const knowsStart = (show, run) => !!show.previewsStartDate && new Set(run.map((r) => r.outlet)).size > MIN_OUTLETS_TO_ANCHOR;
+const knowsStart = (show, run) => !!show.previewsStartDate && run.every((r) => r.date >= show.previewsStartDate) && new Set(run.map((r) => r.outlet)).size > MIN_OUTLETS_TO_ANCHOR;
 /** The day a stated night is measured against. `others`: a stored review date (sometimes of a review we do not hold) and contradictions. */
 const anchorDay = (show, { run, firstReview }, others) => (knowsStart(show, run) ? firstReview : [firstReview, ...others].filter(Boolean).sort()[0] || null);
 

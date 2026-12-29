@@ -239,9 +239,12 @@ function reviewsBegan(items) {
 
 /**
  * The review day an opening night is measured against. An early write-up is set aside only when the first performance is
- * on record: without it, ingest would hold that review back as a pre-opening post once the opening moves later.
+ * on record and earlier still: otherwise ingest would hold that review back as a pre-opening post once the opening moves later.
  */
-const anchorReview = (show, items) => (show.previewsStartDate ? reviewsBegan(items) : (items || []).map((i) => i.date).sort()[0] || null);
+function anchorReview(show, items) {
+  const first = (items || []).map((i) => i.date).sort()[0] || null;
+  return first && show.previewsStartDate && first >= show.previewsStartDate ? reviewsBegan(items) : first;
+}
 
 /**
  * Stored openingDate equals previewsStartDate (or has no openingDateSource) while
