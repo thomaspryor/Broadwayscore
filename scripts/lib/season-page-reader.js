@@ -9,7 +9,7 @@ const { geminiThinkingOff } = require('./llm-batch.js'); // 2.x: thinkingBudget 
 
 const MODEL = require('./models').GEMINI_FLASH;
 
-const decode = (s) => String(s || '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&[lr]squo;/g, "'");
+const decode = (s) => String(s || '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&[nm]dash;/g, '\u2013').replace(/&[lr]squo;/g, "'");
 
 /** { text, links }: visible page text with each anchor kept as "label (absolute url)", and the page's absolute link set. */
 function pageToText(html, baseUrl) {

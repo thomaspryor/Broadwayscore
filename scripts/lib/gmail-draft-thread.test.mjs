@@ -136,3 +136,14 @@ test('skipIfAnswered:false still drafts the second reply after an answer', async
   const d = await G.createGmailDraft({ to: 'terrence.fixed@example.com', subject: 's', text: 't', repliedSinceIso: SUBMITTED, threadWithSubmission: true, skipIfAnswered: false, env, fetchImpl: m.fetchImpl });
   assert.equal(d.id, 'd-new');
 });
+
+test('BRO-10282: the owner mail a reader is answering is not an answer to that reader', async () => {
+  const mail = (id, label, at, to) => ({ id, labelIds: [label], internalDate: String(at), payload: { headers: [{ name: 'To', value: to }] } });
+  const run = (messages) => G.ownerRepliedInThread({
+    token: 't', threadId: 'T', parentMessageId: '<r@example.com>', parentSentAt: 2000, readerEmail: 'reader@example.com',
+    fetchImpl: async () => ({ ok: true, json: async () => ({ messages }) }),
+  });
+  const thread = [mail('welcome', 'SENT', 1000, 'reader@example.com'), mail('r', 'INBOX', 2000, 'hi@example.com')];
+  assert.equal(await run(thread), false, 'the earlier welcome mail is not a reply');
+  assert.equal(await run([...thread, mail('ans', 'SENT', 3000, 'reader@example.com')]), true, 'a later mail is');
+});

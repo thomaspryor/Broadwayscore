@@ -20,6 +20,7 @@ const { buildReplyText } = require('./feedback-reply-drafts.js');
 const { buildDispatchUrl } = require('./dispatch-link.js');
 const { detectCombinedRoles } = require('./systematic-fix-detection.js');
 const { foldDiacritics } = require('./url-slug');
+const { factConflicts } = require('./reader-fact-conflicts.js');
 
 const BASE_URL = 'https://broadwayscorecard.com';
 const LEDGER_PATH = path.join(__dirname, '../../data/audit/feedback-proposals.json');
@@ -162,7 +163,9 @@ function onlyUkTourMatches(text, matches) {
 
 function selectAutoCloseMatch(message, submitterShow, shows) {
   const asked = `${message || ''} ${submitterShow || ''}`;
-  const matches = onlyUkTourMatches(asked, findCatalogMatches(asked, shows));
+  // BRO-10282: an entry whose dates, venue or type the reader contradicts is work, never a match to close on.
+  const agrees = (m) => { const s = (shows || []).find((x) => x && x.id === m.id); return !s || factConflicts(message, s, [submitterShow]).length === 0; };
+  const matches = onlyUkTourMatches(asked, findCatalogMatches(asked, shows)).filter(agrees);
   if (matches.length === 0) return [];
   const showNorm = norm(submitterShow);
   const exact = showNorm ? matches.filter((m) => norm(m.title) === showNorm) : [];

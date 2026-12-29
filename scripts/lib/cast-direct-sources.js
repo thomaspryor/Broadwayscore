@@ -298,11 +298,13 @@ ${excerpt}`;
 }
 
 const unshoutWord = (w) => w.replace(/\p{L}+/gu, (p) => (p.length < 2 ? p : p[0] + p.slice(1).toLowerCase()))
+  .replace(/^\P{L}*\p{Lu}[Jj]$/u, w.toUpperCase()) // TJ, AJ
   .replace(/^Mc(\p{Ll})/u, (_, c) => `Mc${c.toUpperCase()}`);
 /** "TYRONE HUNTLEY" -> "Tyrone Huntley"; "Alex ABH" and "Kat B" stay. */
 function unshout(s) {
   const words = String(s || '').split(' ');
-  const shouted = (w) => w === w.toUpperCase() && w.replace(/[^\p{L}]/gu, '').length >= 4;
+  // "McVETY" and "McCREDIE" are shouted too.
+  const shouted = (w) => w.replace(/^Mc/, 'MC') === w.toUpperCase() && w.replace(/[^\p{L}]/gu, '').length >= 4;
   const all = words.length > 1 && s === s.toUpperCase() && words.some(shouted);
   return words.map((w) => (all || shouted(w) ? unshoutWord(w) : w)).join(' ');
 }

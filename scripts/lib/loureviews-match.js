@@ -2,7 +2,7 @@
 /**
  * loureviews-match.js — pure matching helpers for the LouReviews blog poller.
  *
- * loureviews.blog is a SINGLE-CRITIC WordPress blog (Louise Penn). Each review
+ * loureviews.blog is a WordPress blog run by Louise Penn, with a small team (byline-from-text.js reads who wrote it). Each review
  * post is one review by her, titled like:
  *   "Play review: The P Word at Bush Theatre"
  *   "Musical review: Avenue Q at Shaftesbury Theatre"

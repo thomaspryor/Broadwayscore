@@ -30,6 +30,7 @@ const { shouldSendThankYouNow } = require('./lib/feedback-thank-you-gate.js');
 const { settleItems, workPath, roomToday, takeForRun } = require('./lib/feedback-needs-work.js');
 const { maskEmail, redactEmails } = require('./lib/pii-scan.js');
 const submitterStore = require('./lib/feedback-submitter-store.js');
+const { fetchEmailedFeedback } = require('./lib/feedback-email-intake.js');
 const { settleSpamFlagged } = require('./lib/feedback-spam-rescue.js');
 const { settleAmbiguousRequest } = require('./lib/feedback-ambiguity-pick.js');
 
@@ -347,8 +348,15 @@ async function main() {
     // Load dedup tracking
     const tracking = loadTracking();
 
-    const allSubmissions = await fetchFormspreeSubmissions();
-    console.log(`Fetched ${allSubmissions.length} submissions from Formspree\n`);
+    const formSubmissions = await fetchFormspreeSubmissions();
+    console.log(`Fetched ${formSubmissions.length} submissions from Formspree\n`);
+    // BRO-10282: readers also write to us by email; those used to reach nobody but the owner.
+    const emailed = await fetchEmailedFeedback({
+      knownReaders: Object.values(submitterStore.loadStore().entries).map((e) => e && e.email),
+      processedIds: tracking.processedIds,
+    });
+    for (const line of emailed.log) console.log(line);
+    const allSubmissions = [...formSubmissions, ...emailed.submissions];
 
     // Filter out already-processed and spam
     const newFiltered = filterSubmissions(allSubmissions, tracking);
@@ -432,7 +440,7 @@ async function main() {
       // becomes an issue and gets its reply when the issue closes.
       if (!shouldSendThankYouNow(cat)) continue;
 
-      if (sub.email) {
+      if (sub.email && !sub._followUp) { // "Thanks!" to the owner's own mail needs no reply
         pendingReplies.push({ cat, sub, emailCategory: cat.category });
       }
     }

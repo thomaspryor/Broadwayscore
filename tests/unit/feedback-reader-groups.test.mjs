@@ -59,13 +59,15 @@ test('a request with no model wording is not called a mistake; another reader\'s
 
 const env = { GMAIL_CLIENT_ID: 'i', GMAIL_CLIENT_SECRET: 's', GMAIL_REFRESH_TOKEN: 'r' };
 const json = (body) => ({ ok: true, status: 200, json: async () => body });
-async function draftWith(waiting) {
+const FORM_THREAD = { messages: [{ labelIds: ['INBOX'], payload: { headers: [{ name: 'From', value: 'Formspree <noreply@formspree.io>' }] } }] };
+async function draftWith(waiting, thread = FORM_THREAD) {
   const writes = [];
   const fetchImpl = async (url, init = {}) => {
     if (url === G.TOKEN_URL) return json({ access_token: 'tok' });
     if (init.method) { writes.push({ method: init.method, raw: Buffer.from(JSON.parse(init.body).message.raw, 'base64url').toString() }); return json({ id: 'new' }); }
     if (url.startsWith(`${G.DRAFTS_URL}?`)) return json(/newer_than/.test(url) && waiting ? { drafts: [{ id: 'w' }] } : {});
     if (url.startsWith(`${G.DRAFTS_URL}/w`)) return json({ id: 'w', message: { threadId: 'T1', snippet: '', ...waiting } });
+    if (url.startsWith(`${G.THREADS_URL}/T1`)) return json(thread);
     return json({});
   };
   const out = await G.createGmailDraft({ to: 'a@example.com', subject: 'Re: Bug', text: `Hi Sam,\n\nBug news\n\n${CLOSING}\n\nTom`, addition: 'Bug: news', reports: [2], env, fetchImpl });
@@ -90,6 +92,20 @@ test('a draft the owner wrote or edited is never changed, and no second one is m
     assert.equal(out.otherDraft, true);
     assert.deepEqual(writes, []);
   }
+});
+
+test('an unsent mail about something else is not the answer to their report (#1266)', async () => {
+  const msg = (from, to, labels = ['INBOX']) => ({ labelIds: labels, payload: { headers: [{ name: 'From', value: from }, { name: 'To', value: to }] } });
+  // The weekly volunteer sheet: only our own mail and the draft in the thread.
+  const sheet = { messages: [msg('Tom <hi@broadwayscorecard.com>', 'a@example.com', ['SENT']), msg('a@example.com', 'owner@example.com'), msg('hi@broadwayscorecard.com', 'a@example.com', ['DRAFT'])] };
+  for (const thread of [sheet, {}]) {
+    const { out, writes } = await draftWith(plain(TEXT), thread);
+    assert.equal(out.otherDraft, undefined);
+    assert.deepEqual(writes.map((w) => w.method), ['POST']);
+  }
+  // His own answer to mail they sent to the reader inbox does count.
+  const mailed = { messages: [msg('Ann <A@example.com>', 'hi@broadwayscorecard.com')] };
+  assert.equal((await draftWith(plain(TEXT), mailed)).out.otherDraft, true);
 });
 
 test('a retry does not add the same news twice; an acknowledgement does not count as the reply', async () => {

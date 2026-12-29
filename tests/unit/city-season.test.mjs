@@ -170,3 +170,46 @@ test('buildShow: untyped row uses the shared musical title list', () => {
   assert.equal(build({ title: 'School Girls; Or, The African Mean Girls Play' }).type, 'play');
   assert.equal(build({ title: 'Rent', type: 'play' }).type, 'play'); // a source-given type still wins
 });
+
+// BRO-10282: a reader found The Interestings ending five weeks early. The listing was wrong, the theatre's own page was
+// right, and nothing ever compared the two for a show already on the site.
+test('a weekday-printed run, a menu of other runs, and a ticket-label "preview" are read correctly', () => {
+  const berkeley = 'Get tickets The Interestings Sun, Jan 31, 2027 - Sun, Mar 21, 2027 Get tickets Music and Lyrics by Someone';
+  const r = S.runRangeFromShowPage(berkeley, { year: 2027, title: 'The Interestings' });
+  assert.deepEqual([r.first, r.end], ['2027-01-31', '2027-03-21']);
+  const menu = 'Shows Rent December 11, 2026 - February 6, 2027 Clue March 1 - April 2, 2027 Lizard Boy February 19 - April 3, 2027 Tickets';
+  assert.equal(S.runRangeFromShowPage(menu, { year: 2027, title: 'Lizard Boy' }).first, '2027-02-19');
+  assert.equal(S.runRangeFromShowPage(menu, { year: 2027 }).first, '2026-12-11', 'without a title the first run stands');
+  const label = 'Pay What You Can Preview Runs Jan 21 – Feb 14, 2027 Written by';
+  assert.equal(S.runRangeFromShowPage(label, { year: 2027 }).opening, '2027-01-21', 'never an opening after the closing');
+});
+
+test('a listed show is corrected from its theatre page, and only where the listing was the source', () => {
+  const show = { id: 'x-regional-2027', type: 'play', status: 'upcoming', openingDate: '2027-01-31', openingDateSource: 'broadwayworld-regional-listing', closingDate: '2027-02-17', closingDateSource: 'broadwayworld-regional-listing' };
+  const row = { source: 'theatre-show-page', start: '2027-02-17', firstPerformance: '2027-01-31', end: '2027-03-21', type: 'musical', dateNote: 'production page' };
+  const got = Object.fromEntries(S.correctListed(show, row).map((a) => [a.field, a.newValue]));
+  assert.deepEqual(got, { closingDate: '2027-03-21', closingDateSource: 'production page', previewsStartDate: '2027-01-31', openingDate: '2027-02-17', openingDateSource: 'production page', type: 'musical' });
+  assert.deepEqual(S.correctListed({ ...show, type: 'musical', openingDateSource: 'press', closingDateSource: 'press' }, row), []);
+  assert.deepEqual(S.correctListed(show, { ...row, source: 'broadwayworld-regional-listing' }), [], 'a listing never corrects a listing');
+  assert.deepEqual(S.correctListed({ ...show, status: 'closed' }, row), []);
+  const read = { ...show, type: 'musical', openingDate: '2027-02-17', closingDate: '2027-03-21', openingDateSource: 'production page "a" (u)', closingDateSource: 'production page "a" (u)' };
+  assert.deepEqual(S.correctListed(read, row), [], 'nothing moved');
+  assert.deepEqual(S.correctListed(read, { ...row, end: '2027-04-04' }).map((a) => a.field), ['closingDate', 'closingDateSource'], 'an extension is followed');
+});
+
+test('type comes from a printed score credit, not from the word "musical" in a menu', () => {
+  assert.equal(S.typeFromShowPage('Lizard Boy Book, Music and Lyrics by Justin Huertas'), 'musical');
+  assert.equal(S.typeFromShowPage('Book and Lyrics by A, Music by B'), 'musical');
+  assert.equal(S.typeFromShowPage('Our next musical is Rent. Topdog/Underdog by Suzan-Lori Parks'), null);
+  assert.equal(S.typeFromShowPage('Hamlet by William Shakespeare. Original score by Jane Doe', 'Hamlet'), null, 'incidental music');
+  assert.equal(S.typeFromShowPage(`Rent Music and Lyrics by Jonathan Larson ${'about the season '.repeat(50)} Hamlet by William Shakespeare`, 'Hamlet'), null, "another show's credit");
+  assert.equal(S.typeFromShowPage('Lizard Boy Book, Music and Lyrics by Justin Huertas', 'Lizard Boy'), 'musical');
+});
+
+test('one-night events are not productions; a longer page title is the same show', () => {
+  assert.ok(!S.usableWindow({ start: '2026-12-01', end: '2026-12-01' }, TODAY));
+  const have = [{ id: 'coriolanus-regional-2027', title: 'Coriolanus', venue: 'Magic Theatre, San Francisco, CA', openingDate: '2027-03-31', closingDate: '2027-04-18' }];
+  const row = { title: 'Coriolanus Translated by Sean San José', theatre: 'Magic Theatre', start: '2027-03-31', end: '2027-04-18' };
+  assert.equal(S.findExisting(row, have).id, 'coriolanus-regional-2027');
+  assert.equal(S.findExisting({ ...row, start: '2027-05-31', end: '2027-06-18' }, have), null, 'another run is another show');
+});

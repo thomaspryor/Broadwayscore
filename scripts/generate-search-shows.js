@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { buildShowsWithScores, isTourIndexableSlim } = require('./lib/search-shows-scores');
 const { isCategoryEnabled } = require('./lib/markets');
+const { headerArchiveShows } = require('./lib/header-search-archive');
 const { isLocalOnlyShow } = require('./lib/local-market');
 const { castNamesForSearch } = require('./lib/show-search-match');
 const { versionedImagePath } = require('./lib/versioned-image-path');
@@ -130,7 +131,7 @@ fs.writeFileSync(outputPath, JSON.stringify(searchShows));
 // consumers (my-shows import, list builders, admin forms) don't download them:
 //  - cast: top-billed names per indexed show, so performer searches find
 //    their show (BRO-4225).
-//  - archive: unscored closed shows. They have live, indexable /show pages,
+//  - archive (header-search-archive.js): live local shows, and unscored closed shows. They have live, indexable /show pages,
 //    but leaving them out of search made "fleabag" and "alice in wonderland"
 //    dead ends (BRO-3628); HeaderSearch ranks them last. Same category flags
 //    as above; tours are excluded (an unscored closed tour is noindexed, see
@@ -141,11 +142,10 @@ for (const show of visibleShows) {
   const names = castNamesForSearch(show.cast);
   if (names) cast[show.id] = names;
 }
-const archive = shows
-  .filter(show => !visibleIds.has(show.id) && show.status === 'closed'
-    && show.category !== 'tour' && isCategoryEnabled(show.category) && !isLocalOnlyShow(show))
+const archive = headerArchiveShows(shows, { visibleIds, isCategoryEnabled })
   .map(show => {
     const entry = { id: show.id, title: show.title, slug: show.slug, status: show.status, archived: true };
+    if (show.status !== 'closed' && show.venue) entry.venue = show.venue; // a live local show: say where it plays
     if (show.category && show.category !== 'broadway') entry.category = show.category;
     if (show.type === 'opera') entry.type = 'opera';
     if (Array.isArray(show.akaTitles) && show.akaTitles.length) entry.akaTitles = show.akaTitles;

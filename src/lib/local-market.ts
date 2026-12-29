@@ -20,5 +20,7 @@ export function isLocalOnlyShow(
 ): boolean {
   if (!show) return false;
   const { localOnly, discoverySource } = show as { localOnly?: boolean; discoverySource?: string };
+  // BRO-10282: an explicit false wins. A Broadway-bound tryout found by a city feed (The Interestings) is not local.
+  if (localOnly === false) return false;
   return localOnly === true || (!!discoverySource && LOCAL_DISCOVERY_SOURCES.includes(discoverySource));
 }

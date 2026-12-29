@@ -10,7 +10,7 @@
  * paraphrase of its public summary, never the private message, name or email)
  * with the catalog rows it needs. The checker replays the real intake router on
  * it: the condition is absent when the router now closes the ask as already in
- * the catalog. tests/unit/feedback-rootcause-cases.test.mjs replays every case,
+ * the catalog (or, with staysOpen, no longer closes it). tests/unit/feedback-rootcause-cases.test.mjs replays every case,
  * so a later router change that reopens one fails CI.
  */
 'use strict';
@@ -26,6 +26,17 @@ const CASES = {
       { id: '13-going-on-30-manchester-regional-2025', title: '13 Going on 30', venue: 'Manchester Opera House, Manchester', city: 'manchester-uk', market: 'regional', category: 'regional', status: 'closed', openingDate: '2025-09-21' },
     ],
     expect: { alreadyInCatalog: ['13-going-on-30-toronto-regional-2026'] },
+  },
+  1266: {
+    issue: 'https://github.com/thomaspryor/Broadwayscore/issues/1266',
+    why: 'We listed The Interestings as a play ending Feb 17; the reader gave the right run and type and was told it was already on the site.',
+    show: 'The Interestings',
+    message: 'Please add The Interestings, a Sara Bareilles musical at Berkeley Repertory Theatre (Jan 31 to Mar 21, 2027).',
+    shows: [
+      { id: 'the-interestings-regional-2027', title: 'The Interestings', type: 'play', venue: 'Berkeley Repertory Theatre, Berkeley, CA', city: 'berkeley-ca', market: 'regional', category: 'regional', status: 'upcoming', openingDate: '2027-01-31', closingDate: '2027-02-17' },
+    ],
+    // The reader contradicts our record, so it must stay open as a correction.
+    expect: { staysOpen: 'the-interestings-regional-2027' },
   },
 };
 
@@ -49,6 +60,12 @@ function replayCase(issueNumber, cases = CASES) {
   const { planContentRequestActions } = require('./content-request-routing.js');
   const { isAlreadyInCatalog } = require('./feedback-issue-body.js');
   const actions = planContentRequestActions({ message: c.message, show: c.show, shows: c.shows });
+  if (c.expect.staysOpen) {
+    const held = actions.some((a) => a && a.showId === c.expect.staysOpen && a.alreadyInCatalog === false);
+    return held && !isAlreadyInCatalog(actions)
+      ? { code: 0, message: `PASS: intake router keeps reader report #${issueNumber} open as a correction to ${c.expect.staysOpen}` }
+      : { code: 1, message: `FAIL: intake router still closes reader report #${issueNumber} as already in the catalog` };
+  }
   const want = [...c.expect.alreadyInCatalog].sort();
   const got = [...new Set(actions.map((a) => a && a.showId).filter(Boolean))].sort();
   if (isAlreadyInCatalog(actions) && JSON.stringify(got) === JSON.stringify(want)) {

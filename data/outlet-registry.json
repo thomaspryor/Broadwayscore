@@ -9708,6 +9708,7 @@
       "accessModel": "free",
       "defaultCritic": "Louise Penn",
       "multiAuthor": false,
+      "multiAuthorNote": "BRO-10282: Louise Penn has a team, but every review by a colleague opens with a line naming them (byline-from-text.js extractLouReviewsByline reads it and wins over any stored name). A review with no such line is Louise's own, so the default stays.",
       "starScale": 5
     },
     "north-west-end": {

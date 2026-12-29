@@ -98,19 +98,24 @@ async function findSubmissionMessage({ token, readerEmail, submittedAtIso, fetch
   const known = Number.isFinite(Date.parse(submittedAtIso || ''));
   const at = known ? Math.floor(Date.parse(submittedAtIso) / 1000) : Math.floor(Date.now() / 1000);
   const window = known ? `after:${at - 3 * DAY_S} before:${at + 2 * DAY_S}` : 'newer_than:120d';
-  const q = encodeURIComponent(`from:${FORMSPREE_FROM} "${readerEmail.trim()}" ${window}`);
-  const list = await fetchImpl(`${MESSAGES_URL}?maxResults=5&q=${q}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  // A reader who emailed us (BRO-10282) has no notification: the report is their own mail, sent at that exact time.
+  const q = encodeURIComponent(known
+    ? `{(from:${FORMSPREE_FROM} "${readerEmail.trim()}") from:${readerEmail.trim()}} ${window}`
+    : `from:${FORMSPREE_FROM} "${readerEmail.trim()}" ${window}`);
+  const list = await fetchImpl(`${MESSAGES_URL}?maxResults=${known ? 15 : 5}&q=${q}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   const body = await list.json().catch(() => ({}));
   if (!list.ok || !Array.isArray(body.messages) || !body.messages.length) return null;
   let best = null;
   for (const m of body.messages) {
-    const r = await fetchImpl(`${MESSAGES_URL}/${encodeURIComponent(m.id)}?format=metadata&metadataHeaders=Message-ID&metadataHeaders=Subject`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const r = await fetchImpl(`${MESSAGES_URL}/${encodeURIComponent(m.id)}?format=metadata&metadataHeaders=Message-ID&metadataHeaders=Subject&metadataHeaders=From`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     const msg = await r.json().catch(() => ({}));
     if (!r.ok || !msg.threadId) continue;
     const gap = Math.abs(Number(msg.internalDate || 0) / 1000 - at);
-    if (!best || gap < best.gap) best = { gap, id: msg.id || m.id, threadId: msg.threadId, messageId: cleanMessageId(hdr(msg, 'Message-ID')), subject: hdr(msg, 'Subject') };
+    const from = String(hdr(msg, 'From') || '').toLowerCase();
+    if (from.includes(readerEmail.trim().toLowerCase()) && gap > 120) continue; // some other mail of theirs
+    if (!best || gap < best.gap) best = { gap, sentAt: Number(msg.internalDate) || null, id: msg.id || m.id, threadId: msg.threadId, messageId: cleanMessageId(hdr(msg, 'Message-ID')), subject: hdr(msg, 'Subject') };
   }
-  return best && best.messageId ? { id: best.id, threadId: best.threadId, messageId: best.messageId, subject: best.subject } : null;
+  return best && best.messageId ? { id: best.id, sentAt: best.sentAt, threadId: best.threadId, messageId: best.messageId, subject: best.subject } : null;
 }
 
 /**
@@ -118,9 +123,10 @@ async function findSubmissionMessage({ token, readerEmail, submittedAtIso, fetch
  * every Formspree notification with the same subject into shared threads, so a
  * SENT message counts only when it replies to this notification (its
  * In-Reply-To/References name the notification's Message-ID: covers a resend to
- * a corrected address, #1203) or is addressed to this reader.
+ * a corrected address, #1203) or is addressed to this reader after the report came in: a reader who answers one of
+ * the owner's own mails sits under that mail, which is no answer to them (BRO-10282).
  */
-async function ownerRepliedInThread({ token, threadId, parentMessageId, readerEmail, fetchImpl }) {
+async function ownerRepliedInThread({ token, threadId, parentMessageId, parentSentAt = null, readerEmail, fetchImpl }) {
   const q = ['To', 'In-Reply-To', 'References'].map((h) => `metadataHeaders=${h}`).join('&');
   const r = await fetchImpl(`${THREADS_URL}/${encodeURIComponent(threadId)}?format=metadata&${q}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   const t = await r.json().catch(() => ({}));
@@ -132,6 +138,7 @@ async function ownerRepliedInThread({ token, threadId, parentMessageId, readerEm
     if (!labels.includes('SENT') || labels.includes('DRAFT')) return false;
     const refs = `${hdr(m, 'In-Reply-To') || ''} ${hdr(m, 'References') || ''}`;
     if (parentId && refs.includes(parentId)) return true;
+    if (parentSentAt && Number(m.internalDate) && Number(m.internalDate) < parentSentAt) return false;
     return Boolean(reader) && String(hdr(m, 'To') || '').toLowerCase().includes(reader);
   });
 }
@@ -147,6 +154,22 @@ async function draftHasText({ token, draftId, text, fetchImpl }) {
   const snippet = decodeSnippet(d && d.message && d.message.snippet);
   const want = decodeSnippet(text).slice(0, 80);
   return Boolean(r.ok && snippet && want && snippet.startsWith(want.slice(0, Math.min(want.length, snippet.length))));
+}
+
+const READER_INBOXES = ['hi@broadwayscorecard.com', 'updates@broadwayscorecard.com'];
+
+/** Whether a Gmail thread holds a form notification, or mail from this reader to our reader inboxes. */
+async function isReaderMessageThread({ get, threadId, to }) {
+  if (!threadId) return false;
+  const t = await get(`${THREADS_URL}/${encodeURIComponent(threadId)}?format=metadata&${['From', 'To', 'Cc', 'Delivered-To'].map((h) => `metadataHeaders=${h}`).join('&')}`);
+  const reader = String(to || '').trim().toLowerCase();
+  return (Array.isArray(t.messages) ? t.messages : []).some((m) => {
+    if ((m.labelIds || []).includes('DRAFT')) return false;
+    const from = String(hdr(m, 'From') || '').toLowerCase();
+    if (from.includes(FORMSPREE_FROM)) return true;
+    const sentTo = ['To', 'Cc', 'Delivered-To'].map((h) => String(hdr(m, h) || '').toLowerCase()).join(' ');
+    return Boolean(reader) && from.includes(reader) && READER_INBOXES.some((a) => sentTo.includes(a));
+  });
 }
 
 /**
@@ -173,7 +196,13 @@ async function foldIntoWaitingDraft({ token, to, addition, reports, fetchImpl })
       ? Buffer.from(payload.body.data, 'base64url').toString('utf8').replace(/\r\n/g, '\n') : '';
     const at = body.lastIndexOf(READER_REPLY_CLOSING_LINE);
     const answers = String(hdr(m, OURS_HEADER) || '').split(',').map(Number).filter(Boolean);
-    if (!answers.length || at < 0) return { ...waiting, otherDraft: true };
+    if (!answers.length || at < 0) {
+      // BRO-10282: an unsent weekly-sheet mail to a volunteer who is also a reader was taken for the
+      // answer to their report, so no reply was drafted. An unmarked draft counts only in a thread
+      // that holds the reader's own message to us.
+      if (await isReaderMessageThread({ get, threadId: m.threadId, to })) return { ...waiting, otherDraft: true };
+      continue;
+    }
     if (reports.every((n) => answers.includes(n))) return waiting;
     const raw = buildRawMessage({ to, subject: hdr(m, 'Subject'), text: `${body.slice(0, at)}${addition}\n\n${body.slice(at)}`, inReplyTo: hdr(m, 'In-Reply-To'), reports: [...new Set([...answers, ...reports])] });
     const res = await fetchImpl(`${DRAFTS_URL}/${encodeURIComponent(d.id)}`, {
@@ -208,7 +237,7 @@ async function createGmailDraft({ to, subject, text, addition = null, reports = 
       ? await findSubmissionMessage({ token: auth.token, readerEmail: to, submittedAtIso: repliedSinceIso, fetchImpl }).catch(() => null)
       : null;
     // A reply to this notification in its thread means he already answered (#1203).
-    if (skipIfAnswered && parent && await ownerRepliedInThread({ token: auth.token, threadId: parent.threadId, parentMessageId: parent.messageId, readerEmail: to, fetchImpl }).catch(() => false)) {
+    if (skipIfAnswered && parent && await ownerRepliedInThread({ token: auth.token, threadId: parent.threadId, parentMessageId: parent.messageId, parentSentAt: parent.sentAt, readerEmail: to, fetchImpl }).catch(() => false)) {
       return { ok: false, reason: 'already-replied', alreadyReplied: true };
     }
     const draftSubject = parent ? replySubject(parent.subject || subject) : subject;
@@ -255,4 +284,4 @@ async function createGmailDraft({ to, subject, text, addition = null, reports = 
   }
 }
 
-module.exports = { accessToken, buildRawMessage, replySubject, cleanMessageId, findSubmissionMessage, ownerRepliedInThread, encodeHeader, isPlainAddress, createGmailDraft, DRAFTS_URL, MESSAGES_URL, THREADS_URL, TOKEN_URL };
+module.exports = { accessToken, buildRawMessage, replySubject, cleanMessageId, findSubmissionMessage, ownerRepliedInThread, encodeHeader, isPlainAddress, createGmailDraft, READER_INBOXES, DRAFTS_URL, MESSAGES_URL, THREADS_URL, TOKEN_URL };

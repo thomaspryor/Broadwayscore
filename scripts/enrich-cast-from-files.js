@@ -145,8 +145,10 @@ function main() {
       if (dryRun) console.log(show.castBilling ? `  Would enrich billing: ${show.id} - ${show.castBilling.slice(0, 4).join(', ')}` : `  Would clear alphabetical billing: ${show.id}`);
     }
 
-    // Skip if already has cast and not forcing
-    if (show.cast && show.cast.length > 0 && !force) {
+    // Skip if already has cast and not forcing. A tour's file is re-read daily and its company
+    // changes every season, so the app's copy follows the file (BRO-10282).
+    const followsFile = show.category === 'tour' && castFiles.has(show.id);
+    if (show.cast && show.cast.length > 0 && !force && !followsFile) {
       skippedExisting++;
       continue;
     }
@@ -187,6 +189,8 @@ function main() {
       console.log(`  Warning: Invalid cast entries for ${show.id}, skipping`);
       continue;
     }
+
+    if (followsFile && JSON.stringify(show.cast) === JSON.stringify(cast)) { skippedExisting++; continue; }
 
     if (dryRun) {
       console.log(`  Would enrich: ${show.id} (${show.title}) — ${cast.length} members`);

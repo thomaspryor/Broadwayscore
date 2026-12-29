@@ -94,8 +94,10 @@ async function settleDates(row, getPage) {
   const u = productionPage(row);
   const r = u ? await getPage(u) : null;
   const text = r ? pageToText(r.content, r.finalUrl).text : '';
-  const range = r ? S.runRangeFromShowPage(text, { year: Number(row.start.slice(0, 4)) }) : null;
+  const range = r ? S.runRangeFromShowPage(text, { year: Number(row.start.slice(0, 4)), title: row.title }) : null;
   const out = S.settleRunDates(row, range, u);
+  // BRO-10282: a page that credits a score is a musical's, whatever the listing or title list said.
+  if (r && S.typeFromShowPage(text, row.title)) out.row = { ...out.row, type: 'musical' };
   // BRO-8402: a multi-house company (ArtsEmerson) is not a building; the venue is the house the production page prints.
   const houses = MULTI_HOUSE_COMPANIES[row.theatre];
   const venue = houses && r ? S.venueFromShowPage({ text, html: r.content }, houses) : null;
@@ -212,7 +214,8 @@ async function main() {
   const rows = S.mergeSeason([bww, pages]);
 
   const actions = [];
-  const report = { city: city.key, today, read: { bww: bww.length, pages: pages.length }, pageStats, added: [], existing: [], skipped: [] };
+  const report = { city: city.key, today, read: { bww: bww.length, pages: pages.length }, pageStats, added: [], corrected: [], existing: [], skipped: [] };
+  const corrections = [];
   const cands = [];
   for (const merged of rows) {
     const settled = await settleDates(merged, getPage);
@@ -221,7 +224,12 @@ async function main() {
     if (row !== merged && (row.start !== merged.start || row.end !== merged.end)) log.push(`${row.title}: production page run ${row.start}..${row.end} replaces ${merged.start}..${merged.end}`);
     if (!S.usableWindow({ ...row, start: row.firstPerformance || row.start }, today)) { report.skipped.push(`${row.title}: production page run ${row.start}..${row.end} is outside the window`); continue; }
     const have = S.findExisting(row, [...hubShows, ...pending]);
-    if (have) { report.existing.push(`${row.title} (${have.id})`); continue; }
+    if (have) {
+      const edits = pending.includes(have) ? [] : S.correctListed(have, row);
+      if (edits.length) { corrections.push(...edits); report.corrected.push(`${have.id}: ${edits.map((e) => `${e.field} ${have[e.field] ?? null} -> ${e.newValue}`).join('; ')}`); }
+      report.existing.push(`${row.title} (${have.id})`);
+      continue;
+    }
     const id = S.showId(row, taken);
     if (!id || retired(id)) { report.skipped.push(`${row.title}: id taken or retired`); continue; }
     if (cands.length >= (Number(arg('max', 0)) || Infinity) + 2) { report.skipped.push(`${row.title}: over the per-run cap`); continue; } // before the art download; +2 spare for banner rejects
@@ -259,6 +267,7 @@ async function main() {
     actions.push({ type: 'add-show', show, description: `add ${c.id}` });
     report.added.push({ id: c.id, title: c.row.title, theatre: c.row.theatre, venue: show.venue, start: c.row.start, end: c.row.end, sources: c.row.sources }); // venue-write-guard-ok: report row only, show.venue was already sanitized by buildShow
   }
+  actions.push(...corrections);
   const out = arg('out', path.join(process.env.TMPDIR || '/tmp', `${planId}-actions.json`));
   if (flag('apply')) fs.writeFileSync(out, JSON.stringify(actions, null, 1) + '\n');
   fs.mkdirSync(path.join(ROOT, 'data', 'audit'), { recursive: true });
@@ -266,6 +275,7 @@ async function main() {
   console.log(log.join('\n'));
   console.log(`${city.key}: ${report.added.length} new (${flag('apply') ? `actions -> ${out}` : 'dry run'}), ${report.existing.length} already on the hub, ${report.skipped.length} skipped`);
   for (const a of report.added) console.log(`  + ${a.title} @ ${a.theatre} ${a.start}..${a.end} [${a.sources.join('+')}]`);
+  for (const c of report.corrected) console.log(`  ~ ${c}`);
   for (const s of report.skipped) console.log(`  - ${s}`);
 }
 

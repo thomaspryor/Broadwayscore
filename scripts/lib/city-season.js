@@ -43,6 +43,9 @@ const isIso = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !Number.isNa
 function usableWindow(row, today, horizonDays = HORIZON_DAYS) {
   if (!isIso(row.start) || !isIso(row.end) || row.start > row.end) return false;
   if ((Date.parse(row.end) - Date.parse(row.start)) / 86400000 > MAX_RUN_DAYS) return false;
+  // BRO-10282: one night is a reading or a concert, not a production (the emit path already said so;
+  // this path listed six of them as plays). A run already narrowed by its page keeps its first performance.
+  if (row.start === row.end) return false;
   return row.end >= today && row.start <= addDays(today, horizonDays);
 }
 
@@ -221,7 +224,9 @@ function pendingShows(plans) {
 const MON_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const MON_N = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 const DASH = '\\s*(?:-|–|—|to|through|thru)\\s*';
-const RANGE_RE = new RegExp(`\\b${MON_RE}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?${DASH}(?:${MON_RE}\\.?\\s+)?(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?`, 'gi');
+// "Sun, Jan 31, 2027 - Sun, Mar 21, 2027" (Berkeley Rep, BRO-10282): the closing date may carry its weekday too.
+const WEEKDAY = '(?:(?:sun|mon|tues?|wed(?:nes)?|thur?s?|fri|sat(?:ur)?)(?:day)?\\.?,?\\s+)?';
+const RANGE_RE = new RegExp(`\\b${MON_RE}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?${DASH}${WEEKDAY}(?:${MON_RE}\\.?\\s+)?(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?`, 'gi');
 const PREVIEW_RE = new RegExp(`preview(?:s|ing)?\\b[^.:]{0,20}:?\\s*${MON_RE}\\.?\\s+\\d{1,2}${DASH}(?:${MON_RE}\\.?\\s+)?(\\d{1,2})(?!\\d)(?:,?\\s+20\\d\\d)?(\\s+mat(?:inee)?\\b)?`, 'i');
 const OPENS_RE = new RegExp(`\\b(?:opening(?:\\s+night)?|opens|official opening)\\s*:?\\s*(?:(?:sun|mon|tues?|wed(?:nes)?|thur?s?|fri|sat(?:ur)?)(?:day)?\\.?,?\\s+)?${MON_RE}\\.?\\s+(\\d{1,2})(?!\\d)`, 'i');
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -243,12 +248,25 @@ function runFromMatch(m, year) {
   if (days < 1 || days > MAX_RUN_DAYS) return null; // a single performance window or a season banner
   return { first, end, y1 };
 }
+/** The run printed straight after the title ("Lizard Boy February 19 - April 3, 2027"), as { index }, or null. */
+function runAfterTitle(t, title, year) {
+  const key = norm(title);
+  if (!key) return null;
+  for (const m of t.matchAll(new RegExp(RANGE_RE.source, RANGE_RE.flags))) {
+    const before = norm(t.slice(Math.max(0, m.index - title.length - 40), m.index).replace(new RegExp(`${WEEKDAY}$`, 'i'), ''));
+    if ((before === key || before.endsWith(` ${key}`)) && runFromMatch(m, year)) return { index: m.index };
+  }
+  return null;
+}
 /**
  * The first run printed, as { first, end, opening, snippet, runs }. `runs` lists EVERY run the page prints
  * ({ first, end }, the first one included) so a caller can tell "last year's dates" from "only last year's dates".
  */
-function runRangeFromShowPage(text, { year } = {}) {
+function runRangeFromShowPage(text, { year, title } = {}) {
   const t = String(text || '').replace(/\s+/g, ' ');
+  // BRO-10282: a site menu can print other shows' runs above this one's (San Francisco Playhouse). When the page
+  // prints the title directly followed by a run, that run is this show's; otherwise the first run stands.
+  const titled = title ? runAfterTitle(t, title, year) : null;
   const re = new RegExp(RANGE_RE.source, RANGE_RE.flags);
   let m;
   let out = null;
@@ -258,7 +276,7 @@ function runRangeFromShowPage(text, { year } = {}) {
     if (!run) continue;
     const { first, end, y1 } = run;
     runs.push({ first, end });
-    if (out) continue;
+    if (out || (titled && m.index !== titled.index)) continue;
     let opening = first;
     const pv = PREVIEW_RE.exec(t);
     const op = OPENS_RE.exec(t);
@@ -268,10 +286,30 @@ function runRangeFromShowPage(text, { year } = {}) {
     const opened = op && pick(op[1], op[2]);
     const lastPreview = pv && pick(pv[2] || pv[1], pv[3]);
     if (opened) opening = opened;
-    else if (lastPreview) opening = pv[4] ? lastPreview : addDays(lastPreview, 1);
+    // "Pay What You Can Preview Runs Jan 21 – Feb 14" (City Lights) is a ticket label beside the run, not the previews.
+    else if (lastPreview && lastPreview < end) opening = pv[4] ? lastPreview : addDays(lastPreview, 1);
     out = { first, end, opening, snippet: t.slice(Math.max(0, m.index - 30), m.index + m[0].length + 10).trim() };
   }
   return out && { ...out, runs };
+}
+
+/**
+ * BRO-10282: 'musical' when the production's own page credits a score, else null. The title list in city-finder-emit
+ * cannot know a new title, so The Interestings and Lizard Boy went up as plays while their pages credit "Music and
+ * Lyrics by". A credit is required: "musical" alone also appears in site menus and other shows' blurbs. It must follow this
+ * show's title, since the same page also advertises other shows with their credits. "Original score by" is no evidence:
+ * plays credit their incidental music that way.
+ */
+const SCORE_CREDIT_RE = /\b(?:music\s*(?:and|&|,)\s*lyrics|book\s*(?:and|&|,)\s*(?:music|lyrics)|lyrics)\s*(?:(?:and|&)\s*(?:book|music)\s*)?by\b/gi;
+const CREDIT_REACH = 600; // a credit this far or less below the show's own title is that show's
+function typeFromShowPage(text, title = '') {
+  if (/\bplay with music\b/i.test(`${title} ${text}`)) return null;
+  const t = String(text || '').replace(/\s+/g, ' ');
+  const key = norm(title);
+  for (const m of t.matchAll(SCORE_CREDIT_RE)) {
+    if (!key || ` ${norm(t.slice(Math.max(0, m.index - CREDIT_REACH), m.index))} `.includes(` ${key} `)) return 'musical';
+  }
+  return null;
 }
 
 /** Days between two ISO dates (absolute). */
@@ -345,9 +383,15 @@ function settleRunDates(row, range, pageUrl) {
 function findExisting(row, shows) {
   const yr = (d) => String(d || '').slice(0, 4);
   const same = shows.filter((s) => norm(s.title) === norm(row.title) && [yr(s.openingDate), yr(s.closingDate)].some((y) => y && (y === yr(row.start) || y === yr(row.end))));
-  if (!same.length) return null;
   const names = companyVenueNames(row.theatre).filter(Boolean).map((n) => norm(n).replace(/^the /, '')).filter(Boolean);
-  return same.find((s) => names.some((th) => norm(s.venue || '').includes(th))) || null;
+  const atHouse = (s) => names.some((th) => norm(s.venue || '').includes(th));
+  // BRO-10282: one run at one theatre is one show even when a page adds words to its title ("Coriolanus Translated by
+  // Sean San José" beside our "Coriolanus").
+  const extended = (a, b) => a.startsWith(`${b} `) || b.startsWith(`${a} `);
+  const near = (a, b) => isIso(a) && isIso(b) && gapDays(a, b) <= DATE_CONFLICT_DAYS;
+  return same.find(atHouse)
+    || shows.find((s) => atHouse(s) && extended(norm(s.title), norm(row.title)) && near(s.closingDate, row.end) && (near(s.openingDate, row.start) || near(s.previewsStartDate, row.start)))
+    || null;
 }
 
 /**
@@ -415,6 +459,7 @@ function buildShow(row, { id, hubSlug, hub, city, today }) {
     // BRO-9052: BWW listing rows carry no type; use the shared emit musical list (Rent was typed play).
     type: row.type === 'musical' || row.type === 'play' ? row.type : typeForTitle(row.title),
     category: 'regional', market: 'regional',
+    ...(row.firstPerformance && row.firstPerformance < row.start ? { previewsStartDate: row.firstPerformance } : {}),
     openingDate: row.start, openingDateSource: row.dateNote || row.source,
     closingDate: row.end, closingDateSource: row.dateNote || row.source,
     discoverySource: hub.discoverySource,
@@ -422,6 +467,30 @@ function buildShow(row, { id, hubSlug, hub, city, today }) {
     discoveredAt: today,
     evidenceUrls: [row.pageUrl, row.bwwUrl].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i).slice(0, 3),
   };
+}
+
+/**
+ * BRO-10282: field edits that bring a hub show already listed from BroadwayWorld in line with the run its own theatre
+ * prints. Until now a listed show was skipped on every later run, so a wrong listing (The Interestings closing five weeks
+ * early, Topdog/Underdog two months early) stayed for good. Dates from the listing, or read earlier from the production's
+ * own page (a run gets extended), are replaced, and only by that page; dates a person or another check set are left alone.
+ */
+const LISTING_SOURCE = 'broadwayworld-regional-listing';
+const PAGE_SOURCES = new Set(['theatre-show-page']);
+// No oldValue: new-fix-plan.js fills it in plan order (an openingDate edit rewrites openingDateSource first).
+function correctListed(show, row) {
+  if (!show || !PAGE_SOURCES.has(row.source) || show.status === 'closed') return [];
+  const out = [];
+  const set = (field, newValue) => { if (newValue && show[field] !== newValue) out.push({ type: 'data-edit', file: 'shows.json', showId: show.id, field, newValue }); };
+  const fromPage = (src) => /^production page "/.test(src || '');
+  const due = (src, moved) => src === LISTING_SOURCE || (fromPage(src) && moved); // no edit just to reword the note
+  if (due(show.closingDateSource, show.closingDate !== row.end)) { set('closingDate', row.end); set('closingDateSource', row.dateNote); }
+  if (due(show.openingDateSource, show.openingDate !== row.start)) {
+    if (row.firstPerformance && row.firstPerformance < row.start) set('previewsStartDate', row.firstPerformance);
+    set('openingDate', row.start); set('openingDateSource', row.dateNote);
+  }
+  if (row.type === 'musical' && show.type === 'play') set('type', 'musical');
+  return out;
 }
 
 /**
@@ -440,4 +509,4 @@ function planArt(cands) {
   });
 }
 
-module.exports = { casedFromMeta, casedSpelling, planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify, venueFromShowPage };
+module.exports = { correctListed, typeFromShowPage, casedFromMeta, casedSpelling, planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify, venueFromShowPage };

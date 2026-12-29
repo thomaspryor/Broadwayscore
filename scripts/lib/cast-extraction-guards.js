@@ -182,6 +182,8 @@ function castWebSkipReason(show) {
 function castSearchLocation(show, isLondon) {
   if (isLondon) return 'west end london';
   const venue = String((show && show.venue) || '').trim();
+  // Our tours have no house of their own; their site is the place to look (BRO-10282).
+  if (show.category === 'tour' && (!venue || /\btour\b/i.test(venue))) return 'national tour official site';
   if ((show.category === 'regional' || show.category === 'tour') && venue) return venue;
   return 'off-broadway new york';
 }
@@ -236,7 +238,29 @@ function venueMentioned(pageText, venue) {
   return tokens.some(t => new RegExp(`\\b${t}\\b`).test(text));
 }
 
-function validateCastPageContext(pageText, show, shows = [], { ownSite = false } = {}) {
+// BRO-10282: a tour has no house of its own ("North American Tour") and its site seldom prints a year, so every tour page
+// was refused and none of our 47 running tours had a cast. For a tour the page must name the show, say it is touring,
+// not be the UK tour, and either be the show's own site or print the tour's launch year (or a later one).
+const UK_TOUR_PAGE_RE = /\b(?:uk|u\.k\.|british|ireland)\b[^.]{0,30}\btour\b/i;
+const TOUR_PAGE_RE = /\b(?:north american|national|us|u\.s\.|broadway) tour\b|\bon tour\b|\btour (?:dates|cities|schedule|cast|company|stops?)\b|\btouring\b/i;
+function validateTourCastPage(pageText, show, url) {
+  const text = foldDiacritics(String(pageText || '')).toLowerCase();
+  const title = foldDiacritics(String(show.title || '')).toLowerCase().split(/:\s/)[0].replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!text.replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').includes(title)) return { ok: false, reason: 'tour-title-missing' };
+  let host = '', path = '';
+  try { const u = new URL(url); host = u.hostname.toLowerCase(); path = u.pathname.toLowerCase(); } catch { /* text checks only */ }
+  if (/\.uk$/.test(host) || (UK_TOUR_PAGE_RE.test(text) && !/\b(?:north american|national) tour\b/i.test(text))) return { ok: false, reason: 'uk-tour' };
+  const key = title.replace(/^(?:the|a|an) /, '').replace(/ /g, '');
+  const own = key.length >= 4 && host.replace(/[^a-z0-9]/g, '').includes(key.slice(0, 14));
+  if (!TOUR_PAGE_RE.test(text) && !(own && /tour/.test(host + path))) return { ok: false, reason: 'not-a-tour-page' };
+  if (own) return { ok: true };
+  const launch = Number(String(show.openingDate || '').slice(0, 4));
+  const years = (text.match(/\b20\d{2}\b/g) || []).map(Number);
+  return launch && years.some((y) => y >= launch) ? { ok: true } : { ok: false, reason: 'unconfirmed-tour-year' };
+}
+
+function validateCastPageContext(pageText, show, shows = [], { ownSite = false, url = null } = {}) {
+  if (show.category === 'tour') return validateTourCastPage(pageText, show, url);
   const titleKey = title => foldDiacritics(String(title || '')).toLowerCase().trim();
   const ambiguous = shows.some(s => s.id !== show.id && titleKey(s.title) === titleKey(show.title));
   if (!ambiguous) {

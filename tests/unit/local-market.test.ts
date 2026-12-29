@@ -24,6 +24,7 @@ test('predicate: field or discoverySource marks a show local-only; both mirrors 
     [{ localOnly: true }, true],
     [{ discoverySource: 'theatreinchicago' }, true],
     [{ localOnly: false, discoverySource: 'guardian-review' }, false],
+    [{ localOnly: false, discoverySource: 'theatreinchicago' }, false], // a tryout a city feed found
     [{ category: 'regional', discoverySource: 'playbill' }, false],
     [{}, false],
     [null, false],
@@ -58,8 +59,18 @@ test('every cross-market enumerator applies the local-only rule', () => {
   assert.match(feed, /if \(isLocalOnlyShow\(show\)\) entry\.lo = 1/, 'iOS feed tags local shows so the app can scope them');
   assert.match(read('scripts/send-daily-digest.js'), /if \(show\.lo\) continue/, 'owner digest skips local shows');
   const search = read('scripts/generate-search-shows.js');
-  assert.equal((search.match(/isLocalOnlyShow\(show\)/g) || []).length, 2, 'search (live + archive)');
+  assert.match(search, /!isLocalOnlyShow\(show\) && \/\/ BRO-6518/, 'main search index leaves local shows out');
   assert.match(read('src/app/welcome-shows.json/route.ts'), /!isLocalOnlyShow\(s\)/, 'welcome grid');
+});
+
+test('header search finds live local shows, ranked last; a closed one stays out (BRO-10282)', () => {
+  const { headerArchiveShows } = require('../../scripts/lib/header-search-archive.js');
+  const local = { id: 'the-interestings-regional-2027', title: 'The Interestings', slug: 'the-interestings-regional-2027', status: 'upcoming', category: 'regional', localOnly: true, venue: 'Berkeley Rep', openingDate: '2027-02-17' };
+  const pick = headerArchiveShows([local, { ...local, id: 'old', status: 'closed' }, { ...local, id: 'indexed' }], { visibleIds: new Set(['indexed']), isCategoryEnabled: () => true });
+  assert.deepEqual(pick.map((s: any) => s.id), ['the-interestings-regional-2027']);
+  const { mergeSearchResults, withHeaderSearchExtra } = require('../../scripts/lib/show-search-match.js');
+  const index = withHeaderSearchExtra([{ id: 'x', title: 'Interesting Times', slug: 'x', status: 'open' }], { archive: [{ id: local.id, title: local.title, slug: local.slug, status: 'upcoming', archived: true }] });
+  assert.ok(mergeSearchResults(index, 'the interestings', [], 8, () => []).some((s: any) => s.id === local.id));
 });
 
 test('add-show accepts the localOnly field', () => {

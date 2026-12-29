@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * poll-loureviews.js — discover & ingest Louise Penn's LouReviews (loureviews.blog)
- * reviews for shows currently in our DB.
+ * poll-loureviews.js — discover & ingest LouReviews (loureviews.blog) reviews
+ * for shows currently in our DB.
  *
- * loureviews.blog is a single-critic WordPress blog. Each review post IS one
- * review by Louise Penn. Rather than per-show API searches (800+ calls), we pull
+ * loureviews.blog is Louise Penn's WordPress blog. Every post sits under her
+ * account, but a team also writes for it; Louise names the colleague in the
+ * first lines, which postCritic() reads (BRO-10282). Rather than per-show API searches (800+ calls), we pull
  * her recent feed ONCE via wp-json and match titles against shows.json using the
  * pure helpers in scripts/lib/loureviews-match.js (unit-tested).
  *
  * Discovered posts are ingested as full-text review-text files (outletId
- * "loureviews", critic "Louise Penn"). They are NOT scored here — the downstream
+ * "loureviews", critic from postCritic). They are NOT scored here — the downstream
  * llm-ensemble-score + rebuild pipeline (same as every other source) scores them
  * and its wrong-production check is the final safety net against any mis-match.
  *
@@ -28,7 +29,9 @@ const { parseReviewPost, matchPostToShow } = require('./lib/loureviews-match');
 const { extractArticleTextFromUrl, extractPublishDate } = require('./lib/article-extractor');
 const { buildManualReviewFields, detectIngestCollision } = require('./lib/manual-review-fields');
 const { createOrMergeReviewFile } = require('./lib/review-file-writer');
+const { generateReviewFilename } = require('./lib/review-normalization');
 const { isDurablyRejected, recordDurableRejection, bucketWriteResult } = require('./lib/ingest-rejection-cache');
+const { extractBylineFromText } = require('./lib/byline-from-text');
 const { normalizeUrl } = require('./lib/poller-blocklist');
 const { loureviewsUrlsOnDisk } = require('./lib/loureviews-match');
 
@@ -41,6 +44,11 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36';
 function arg(name, dflt) {
   const a = process.argv.slice(2).find((x) => x.startsWith(`--${name}=`));
   return a ? a.split('=').slice(1).join('=') : dflt;
+}
+/** Who wrote the post: the colleague its opening lines name, else Louise Penn. `text` may be the feed excerpt's HTML. */
+function postCritic(text) {
+  const hit = extractBylineFromText('loureviews', String(text || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' '));
+  return (hit && hit.name) || 'Louise Penn';
 }
 const hasFlag = (n) => process.argv.slice(2).includes(`--${n}`);
 
@@ -74,7 +82,7 @@ async function main() {
   // Paginate the feed since the floor (oldest-first so partial runs are stable).
   let posts = [];
   for (let page = 1; page <= 10; page++) {
-    const url = `${WP_BASE}?after=${encodeURIComponent(after)}&per_page=100&page=${page}&orderby=date&order=asc&_fields=id,date,link,title`;
+    const url = `${WP_BASE}?after=${encodeURIComponent(after)}&per_page=100&page=${page}&orderby=date&order=asc&_fields=id,date,link,title,excerpt`;
     let batch;
     try { batch = await fetchJson(url); } catch (e) {
       if (/HTTP 400/.test(e.message)) break; // page past the end
@@ -97,8 +105,10 @@ async function main() {
     if (!m) continue;
     summary.matched++;
     const showDir = path.join(REVIEW_TEXTS_DIR, m.showId);
-    const target = path.join(showDir, 'loureviews--louise-penn.json');
-    if (fs.existsSync(target) || onDisk.has(normalizeUrl(p.link))) { summary.skippedExisting++; continue; }
+    const excerptCritic = postCritic(p.excerpt && p.excerpt.rendered);
+    const target = path.join(showDir, generateReviewFilename('loureviews', excerptCritic));
+    // An excerpt that names nobody may still be a colleague's: Louise's own file must not hide it (BRO-10282).
+    if (onDisk.has(normalizeUrl(p.link)) || (excerptCritic !== 'Louise Penn' && fs.existsSync(target))) { summary.skippedExisting++; continue; }
     // BRO-2926: a permanently refused post never lands a file, so the exists
     // check above never skips it; without this it is re-fetched every poll.
     if (isDurablyRejected(showDir, p.link)) { summary.rejected++; continue; }
@@ -107,14 +117,16 @@ async function main() {
       const text = extractArticleTextFromUrl(html, p.link);
       if (!text || text.length < 300) { summary.weak++; console.log(`  weak-extract ${m.showId} (${text ? text.length : 0}c)`); continue; }
       const publishDate = (p.date || '').slice(0, 10) || extractPublishDate(html, p.link) || null;
-      const collision = detectIngestCollision({ showDir, outletId: 'loureviews', criticName: 'Louise Penn', url: p.link, publishDate, forceClearStale: false });
+      const criticName = postCritic(text) === 'Louise Penn' ? excerptCritic : postCritic(text);
+      if (fs.existsSync(path.join(showDir, generateReviewFilename('loureviews', criticName)))) { summary.skippedExisting++; continue; }
+      const collision = detectIngestCollision({ showDir, outletId: 'loureviews', criticName, url: p.link, publishDate, forceClearStale: false });
       if (!collision.ok) { summary.collisions++; console.log(`  collision ${m.showId}: ${collision.reason}`); continue; }
       if (dryRun) { summary.ingested++; console.log(`  [dry] would ingest ${m.showId} <- ${parsed.showTitle} (${text.length}c, ${publishDate})`); continue; }
       // operatorTrust:false — automated poller, not an operator vouching for the
       // review. Stays subject to all guards (see manual-review-fields.js; Notion 386637c5).
       const fields = buildManualReviewFields({ humanScore: null, provisional: false, fullText: text, originalScore: null, originalScoreSource: null, publishDate, operatorTrust: false });
       const result = createOrMergeReviewFile(m.showId, {
-        outletId: 'loureviews', outlet: 'LouReviews', criticName: 'Louise Penn',
+        outletId: 'loureviews', outlet: 'LouReviews', criticName,
         url: p.link, source: 'loureviews-poller', fields,
       }, { dryRun: false });
       const bucket = bucketWriteResult(result);
@@ -139,4 +151,5 @@ async function main() {
   console.log(`__LOUREVIEWS_NEW__=${summary.ingested}`);
 }
 
-main().catch((e) => { console.error('poll-loureviews fatal:', e.stack || e.message); console.log('__LOUREVIEWS_NEW__=0'); process.exit(0); });
+if (require.main === module) main().catch((e) => { console.error('poll-loureviews fatal:', e.stack || e.message); console.log('__LOUREVIEWS_NEW__=0'); process.exit(0); });
+module.exports = { postCritic };

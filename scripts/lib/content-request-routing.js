@@ -42,6 +42,7 @@
 
 const { resolveShowMatches, extractShowTitlesFromText, labelShowCandidates } = require('./resolve-show.js');
 const { foldDiacritics } = require('./title-match');
+const { factConflicts } = require('./reader-fact-conflicts.js');
 
 /** Workflows this module is allowed to name. Keep in sync with .github/workflows/. */
 const WORKFLOW_IMAGE = 'fetch-all-image-formats.yml';
@@ -858,6 +859,7 @@ function planContentRequestActions({
         seenReviewShowIds.add(existing.id);
         actions.push(planReviewGather(existing));
       } else {
+        const disagrees = factConflicts(message, existing, [requestedTitle]);
         // Real work, but not something this module can safely pick a workflow
         // for. Park it WITH the resolution so a human (or a later kind) starts
         // from a resolved show, not a string.
@@ -869,8 +871,10 @@ function planContentRequestActions({
           // stays on the structured showId field for machine/ledger use.
           reason:
             `show "${requestedTitle}"${market ? ` (${market})` : ''} already in catalog as ` +
-            `"${existing.title}" and is already live on the site (nothing to add); ` +
-            `ask is not a recognised image or review-gap request`,
+            `"${existing.title}" and is already live on the site ` +
+            (disagrees.length
+              ? `but the reader's facts differ from ours: ${disagrees.join('; ')}. Check the theatre's own page and correct ours if the reader is right`
+              : `(nothing to add); ask is not a recognised image or review-gap request`),
           showId: existing.id,
           // BRO-7919: the workflow closes the issue on this (nothing left to do).
           // Only for a bare "is X on here / please add X" ask: any wording that
@@ -902,6 +906,9 @@ function planContentRequestActions({
  */
 function isBareAskForExisting(message, pinnedBy, show, { titles = [], shows = [] } = {}) {
   if (show && show.status === 'closed') return false;
+  // BRO-10282: "please add X, it runs Jan 31 to Mar 21" about a show we list as ending Feb 17 is a
+  // correction, whatever verb the reader used.
+  if (factConflicts(message, show, titles).length) return false;
   const msg = stripBareAdd(message, [...titles, show && show.title]);
   if (CHANGE_REQUEST_RE.test(msg)) return false;
   const markets = marketsIn(msg);
@@ -920,6 +927,7 @@ function isBareAskForExisting(message, pinnedBy, show, { titles = [], shows = []
 }
 
 module.exports = {
+  factConflicts,
   planContentRequestActions,
   isBareAskForExisting,
   namesAnotherProduction,

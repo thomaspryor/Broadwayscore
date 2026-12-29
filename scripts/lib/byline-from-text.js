@@ -312,6 +312,30 @@ function extractHundredWordReviewByline(text) {
   return name ? { name, known: true } : null;
 }
 
+// LouReviews (loureviews.blog, BRO-10282): Louise Penn posts every review under one WordPress account, and since 2025
+// has a team. Louise introduces a colleague's review in the first lines: "Helena Featherstone went along to review this
+// gritty play for us", "Guest reviewer Alexa Gardner headed to the Apollo", "Claire Hogan heads out for us". Nine stored
+// reviews carried that line while credited to Louise. A name counts when it is a listed team member (about page) or is
+// called the guest reviewer, or when they went, headed or reviewed something "for us" in one unbroken clause; a performer who
+// "heads to London", or a writer who "explores what the crisis means for us", is not.
+const LOU_TEAM = ["Cheryl Bird", "Helen Cox", "Helena Featherstone", "Alexa Gardner", "Alisha Gohil", "Claire Hogan", "Linnie Reedman", "Elaine Chapman"];
+const HANDOFF_VERB = String.raw`(?:went|goes|heads?|headed|visit(?:s|ed)|explores?|explored|reviews?|reviewed|reports?|reported|checks?|checked|took|takes|was there|caught|catches)\b`;
+const HANDOFF_RE = new RegExp(String.raw`([Gg]uest reviewer\s+)?(${PRINTED_NAME}?)\s+${HANDOFF_VERB}([^.!?]{0,200})`, "gu");
+const HANDOFF_ERRAND_RE = /^\s+(?:went|goes|heads?|headed|visit(?:s|ed)|reviews?|reviewed|checks|checked)\b[^,;:–—]{0,160}\bfor us\b/;
+const CREATIVE_TITLE_RE = /^(?:writer|playwright|director|composer|actor|actress|star|choreographer|author|producer)\b/i;
+function extractGuestHandoff(text, team = []) {
+  if (!text) return null;
+  const head = String(text).slice(0, 1200).replace(/\s+/g, " ");
+  for (const m of head.matchAll(HANDOFF_RE)) {
+    const member = team.find((n) => m[2] === n || m[2].endsWith(" " + n));
+    const name = member || printedPerson(m[2]);
+    if (!name) continue;
+    if (member || m[1] || (HANDOFF_ERRAND_RE.test(m[0].slice(m[0].indexOf(m[2]) + m[2].length)) && !CREATIVE_TITLE_RE.test(name))) return { name, known: true };
+  }
+  return null;
+}
+const extractLouReviewsByline = (text) => extractGuestHandoff(text, LOU_TEAM);
+
 const BYLINE_EXTRACTORS = {
   "plays-international": extractPlaysInternationalByline,
   "theater-scene": extractTheaterSceneByline,
@@ -330,6 +354,7 @@ const BYLINE_EXTRACTORS = {
   "the-morning-star": extractMorningStarByline,
   "chicagotheaterandarts": extractChicagoTheaterAndArtsByline,
   "the-100-word-review": extractHundredWordReviewByline,
+  "loureviews": extractLouReviewsByline,
 };
 
 /**
@@ -347,6 +372,7 @@ const PRINTED_BYLINE_OVERRIDES = new Map([
   ["stage-raw", { requireUrlSlug: false }],
   ["the-show-report", { requireUrlSlug: false }],
   ["chicagotheaterandarts", { requireUrlSlug: false }],
+  ["loureviews", { requireUrlSlug: false }],
 ]);
 
 const foldName = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
@@ -442,6 +468,8 @@ function otherNamedCriticAtOutlet(seenKeys, outletKey, criticKey) {
 }
 
 module.exports = {
+  extractGuestHandoff,
+  extractLouReviewsByline,
   BYLINE_READER_OUTLETS: Object.keys(BYLINE_EXTRACTORS),
   extractHundredWordReviewByline,
   extractChicagoTheaterAndArtsByline,

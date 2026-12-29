@@ -198,7 +198,7 @@ const registryId = (finderId) => REGISTRY_ID[finderId] || finderId;
  * is read from BroadwayWorld's regional listing only (the Old Globe and San Diego Rep block fetchers).
  */
 const SEASON_SOURCES = {
-  'The Old Globe': { venues: ['old globe theatre', 'donald and darlene shiley stage', 'sheryl and harvey white theatre', 'lowell davies festival theatre'] },
+  'The Old Globe': { pages: ['https://www.theoldglobe.org/shows--tickets/current-and-upcoming/'], venues: ['old globe theatre', 'donald and darlene shiley stage', 'sheryl and harvey white theatre', 'lowell davies festival theatre'] },
   'La Jolla Playhouse': { pages: ['https://lajollaplayhouse.org/shows-events/'], venues: ['mandell weiss theatre', 'potiker theatre', 'la jolla playhouse mandell weiss'] },
   // BRO-7976: the season page links each production on the .org host.
   'Cygnet Theatre': { pages: ['https://www.cygnettheatre.com/shows/'], siteHosts: ['cygnettheatre.org'] },
@@ -226,6 +226,16 @@ const SEASON_SOURCES = {
   'Gloucester Stage Company': { pages: ['https://gloucesterstage.com/upcoming-events/'] },
   'Commonwealth Shakespeare Company': { pages: ['https://commshakes.org/'] },
   'Company One Theatre': { pages: ['https://companyone.org/'] },
+  // BRO-10282: the listing alone was wrong on 2 of 35 (The Interestings closing five weeks early, Topdog/Underdog
+  // two months early); these season pages were each read and dated on 2026-12-29.
+  'American Conservatory Theater': { pages: ['https://www.act-sf.org/whats-on/'] },
+  'Berkeley Repertory Theatre': { pages: ['https://www.berkeleyrep.org/shows/'] },
+  'San Francisco Playhouse': { pages: ['https://sfplayhouse.org/2026-2027-season/'] },
+  'Marin Theatre Company': { pages: ['https://www.marintheatre.org/'] },
+  'New Conservatory Theatre Center': { pages: ['https://nctcsf.org/'] },
+  'City Lights Theater Company': { pages: ['https://cltc.org/current-events/'] },
+  'San Jose Stage Company': { pages: ['https://www.thestage.org/season-44'] },
+  'Magic Theatre': { pages: ['https://magictheatre.org/calendar'] },
   // The season is a client-rendered app; the HTML shell has no production dates.
   "Actors' Shakespeare Project": { pages: ['https://actorsshakespeareproject.org/'], fetchOptions: { preferPlaywright: true, renderJs: true } },
   "Boston Playwrights' Theatre": { venues: ['boston playwrights theatre'] },
@@ -242,7 +252,8 @@ const SEASON_SOURCES = {
  */
 const SEASON_SOURCE_OPT_OUT = new Set([
   // BRO-9052: SF Bay Area pro houses read from BroadwayWorld's regional listing until each season page is verified.
-  'American Conservatory Theater', 'Berkeley Repertory Theatre', 'San Francisco Playhouse', 'Magic Theatre', 'Marin Theatre Company', 'TheatreWorks Silicon Valley', 'Shotgun Players', 'Aurora Theatre Company', 'California Shakespeare Theater', 'The Marsh', 'Oakland Theater Project', 'Center REP', 'San Jose Stage Company', 'New Conservatory Theatre Center', 'Theatre Rhinoceros', 'City Lights Theater Company', 'Marin Shakespeare Company', 'Central Works', 'Z Space', 'Crowded Fire Theater', 'Lorraine Hansberry Theatre', 'Golden Thread Productions', 'African-American Shakespeare Company', 'San Francisco Mime Troupe', 'inkBoat', 'The Freight',
+  // The Marsh (no dates on its list) and Apollinaire (titles in capitals only) were read on 2026-12-29 and give nothing usable.
+  'TheatreWorks Silicon Valley', 'Shotgun Players', 'Aurora Theatre Company', 'California Shakespeare Theater', 'The Marsh', 'Oakland Theater Project', 'Center REP', 'Theatre Rhinoceros', 'Marin Shakespeare Company', 'Central Works', 'Z Space', 'Crowded Fire Theater', 'Lorraine Hansberry Theatre', 'Golden Thread Productions', 'African-American Shakespeare Company', 'San Francisco Mime Troupe', 'inkBoat', 'The Freight',
   'Ion Theatre', 'Intrepid Shakespeare Company', 'The Roustabouts Theatre Co', 'Welk Resort Theatre',
   // BRO-8711: the home page has no dated upcoming season; use the regional listing until one is published.
   'OnWord Theatre',

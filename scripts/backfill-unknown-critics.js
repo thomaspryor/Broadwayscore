@@ -357,8 +357,8 @@ function phaseA(unknownOutlets) {
 const CRITIC_RETRY_DAYS = 14;
 // Which generation of stored-text readers a no-author stamp was made with (BRO-7165). Bump it when an
 // outlet reader is added to byline-from-text.js / critic-byline-backfill.js: files stamped by an older
-// generation whose text now names the critic skip the cooldown once. 3 = The 100 Word Review sign-off.
-const STORED_TEXT_VERSION = 4;
+// generation whose text now names the critic skip the cooldown once. 3 = The 100 Word Review sign-off. 5 = LouReviews hand-off line.
+const STORED_TEXT_VERSION = 5;
 // A fetch error says nothing about the page (scraper outage, credits out),
 // so it cools down for a day, not two weeks. fetch-error-breaker.js stops a run
 // whose failures span several sites instead of stamping its whole batch.

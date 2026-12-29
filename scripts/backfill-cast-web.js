@@ -50,6 +50,7 @@ const { shouldTombstone, shouldAbortMassWipe, CAST_NOT_APPLICABLE_SHOW_IDS } = r
 const { selectShowsByFilter } = require('./lib/cast-show-filter');
 const { crossCheckCast, loadEvidenceTexts } = require('./lib/cast-review-crosscheck');
 const { cleanRole } = require('./lib/cast-role');
+const { tourCastFromHtml, tourCastUrl, tourCastDue, tourCastChanged, isOtherCompany } = require('./lib/tour-cast');
 const { directCastPages, isStoredOwnSite, namesPrintedIn, tidyKnownCast, betterCast, knownPagePrompt, isLongRun } = require('./lib/cast-direct-sources');
 const { geminiThinkingOff } = require('./lib/llm-batch.js'); // 2.x: thinkingBudget 0, 3.x: thinkingLevel minimal (BRO-7511)
 
@@ -267,6 +268,7 @@ function deriveMarketLabel(category) {
   if (!category) return null;
   if (category === 'broadway') return 'Broadway';
   if (category === 'off-broadway') return 'Off-Broadway, New York';
+  if (category === 'tour') return 'North American touring production (use the touring cast, not the Broadway or original cast)';
   if (category === 'west-end' || category === 'off-west-end') return 'West End, London';
   return category;
 }
@@ -359,6 +361,13 @@ const DIRECT_ENOUGH = 8; // a list this long is not just the leads
 async function castFromKnownPages(show, shows, services = {}) {
   const ask = services.askForCast || askForCast;
   let best = null;
+  // A tour's listing page prints its company as plain "NAME (Role)", so no model is needed (BRO-10282).
+  const tourUrl = tourCastUrl(show);
+  if (tourUrl) {
+    const { ok, reasons, cleaned } = validateCastExtraction(tourCastFromHtml(await (services.fetchHtml || fetchKnownPage)(tourUrl)), show.title);
+    console.log(`  Tour page: ${ok ? `${(cleaned || []).length} names` : reasons.join(', ')}: ${tourUrl}`);
+    if (ok && isViableCastExtraction(cleaned)) return { fetchFailed: false, cast: cleaned, sourceUrl: tourUrl, direct: true };
+  }
   for await (const page of directCastPages(show, { shows, venueInfo: services.venueInfo || venueInfo(), fetchHtml: services.fetchHtml || fetchKnownPage, log: (m) => console.log(m) })) {
     let cast;
     try {
@@ -395,7 +404,7 @@ async function processShow(show, shows = [], services = {}) {
     show.previewsStartDate ? show.previewsStartDate.split('-')[0] : null;
 
   // Only for a show on stage: these pages describe today's production, not a closed one's.
-  if (services.castFromKnownPages && (show.status === 'open' || show.status === 'previews')) {
+  if (services.castFromKnownPages && (show.status === 'open' || show.status === 'previews' || tourCastDue(show, null))) {
     const known = await services.castFromKnownPages(show, shows);
     if (known) return known;
     if (services.directOnly) return { fetchFailed: true, cast: [] };
@@ -457,7 +466,7 @@ async function processShow(show, shows = [], services = {}) {
       continue;
     }
 
-    const contextCheck = validateCastPageContext(pageText, show, shows, { ownSite: isStoredOwnSite(sr.url, show) });
+    const contextCheck = validateCastPageContext(pageText, show, shows, { ownSite: isStoredOwnSite(sr.url, show), url: sr.url });
     if (!contextCheck.ok) {
       console.log(`  Rejected page (${contextCheck.reason})`);
       // Uncorroborated pages do not prove this production has no cast.
@@ -551,7 +560,7 @@ async function main() {
   if (directOnly) {
     // Unlike the search run, an old "nothing found" stamp does not hold a show back here.
     const { pageHasCast } = require('./lib/cast-page-gaps');
-    shows = shows.filter(s => (s.status === 'open' || s.status === 'previews')
+    shows = shows.filter(s => (tourCastDue(s, readCastFile(s.id)) && !CAST_NOT_APPLICABLE_SHOW_IDS.has(s.id)) || (s.status === 'open' || s.status === 'previews')
       && ['off-broadway', 'west-end', 'off-west-end'].includes(s.category)
       && !CAST_NOT_APPLICABLE_SHOW_IDS.has(s.id) && !pageHasCast(readCastFile(s.id)) && mayOverwrite(s.id));
   }
@@ -651,6 +660,7 @@ async function main() {
     console.log(`\n[${i + 1}/${shows.length}] ${show.title} (${show.id}) [${show.category}]`);
 
     try {
+      const castBefore = JSON.stringify(readCastFile(show.id));
       const result = await processShow(show, showsData.shows, { castFromKnownPages, directOnly });
       if (result.skipped) { skipped++; continue; }
 
@@ -719,19 +729,29 @@ async function main() {
       // Reviews are independent evidence of who is in the production. A scraped list
       // that none of >=3 full reviews names is another production's cast
       // (King of the Yees, Oct 2026: profiletheatre.org's cast written for Signature).
-      const castCheck = crossCheckCast(result.cast, loadEvidenceTexts(path.join(REVIEW_TEXTS_DIR, show.id)));
+      // A tour's own page is this season's company; its reviews are often of an earlier one (BRO-10282).
+      const castCheck = result.sourceUrl === tourCastUrl(show) ? { verdict: 'ok' } : crossCheckCast(result.cast, loadEvidenceTexts(path.join(REVIEW_TEXTS_DIR, show.id)));
       if (castCheck.verdict === 'contradicted') {
         console.log(`  Cast from ${result.sourceUrl} is named in none of ${castCheck.texts} reviews (${castCheck.missing.slice(0, 3).join(', ')}...) — NOT writing`);
         failed++;
         continue;
       }
 
+      if (isOtherCompany(show, result.cast, showsData.shows, readCastFile)) {
+        console.log(`  Cast from ${result.sourceUrl} is another production's company, not the tour's — NOT writing`);
+        failed++;
+        continue;
+      }
+      const tourRefresh = result.sourceUrl === tourCastUrl(show) && tourCastDue(show, readCastFile(show.id))
+        && JSON.stringify(readCastFile(show.id)) === castBefore;
+      if (tourRefresh && !tourCastChanged(readCastFile(show.id), result.cast.map(m => ({ name: m.name, role: cleanRole(m.role) })))) { console.log('  Same company as before'); skipped++; continue; }
+
       // Another job may have written this show's cast since selection (BRO-7381): never overwrite it.
-      if (!force && !mayOverwrite(show.id)) { console.log('  Cast file changed during the run; leaving it alone'); skipped++; continue; }
+      if (!force && !tourRefresh && !mayOverwrite(show.id)) { console.log('  Cast file changed during the run; leaving it alone'); skipped++; continue; }
 
       // Today's page of a long run lists tonight's cast, not the opening night one.
       const onStage = show.status === 'open' || show.status === 'previews';
-      const longRun = result.direct && onStage && isLongRun(show);
+      const longRun = result.direct && onStage && (isLongRun(show) || !!tourCastUrl(show));
       // Write cast file in standard format
       const keptOpening = longRun ? ((readCastFile(show.id) || {}).openingNightCast || []) : [];
       const castFile = {
