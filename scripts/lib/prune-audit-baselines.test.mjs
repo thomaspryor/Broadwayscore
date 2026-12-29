@@ -24,10 +24,10 @@ const full = {
   'data/audit/aggregator-archive-integrity-baseline.json': JSON.stringify({ knownBad: ['dtli/show-a'] }),
   'data/aggregator-archive/dtli/show-a.html': '<html>',
 };
-const skipped = (root, opts) => planPrune(root, { minShowDirs: 2, ...opts }).filter((r) => r.skip).map((r) => r.script);
+const skipped = (root, opts) => planPrune(root, { minShowDirs: 2, runnerTemp: null, ...opts }).filter((r) => r.skip).map((r) => r.script);
 
 test('complete inputs: every data-driven baseline is pruned', () => {
-  assert.deepEqual(skipped(fixture(full), { runnerTemp: undefined }), []);
+  assert.deepEqual(skipped(fixture(full), {}), []);
 });
 
 test('a partial review corpus skips the corpus audits, so hits are not pruned as stale', () => {
@@ -50,4 +50,11 @@ test('check-corpus-drift.yml runs the prune before the live-data assertions', ()
   const prune = yml.indexOf('node scripts/prune-audit-baselines.js');
   assert.ok(prune > yml.indexOf('node scripts/heal-sibling-misroutes.js --apply'));
   assert.ok(prune < yml.indexOf('name: Live-data assertions'));
+  // An earlier audit failure must not skip the prune; a failed checkout must.
+  const head = yml.slice(yml.indexOf('name: Prune stale audit baselines'), prune);
+  for (const id of ['co_core', 'co_archive', 'co_reviews']) {
+    assert.ok(head.includes(`steps.${id}.outcome == 'success'`), id);
+    assert.ok(yml.includes(`id: ${id}\n`), id);
+  }
+  assert.ok(head.includes('!cancelled()'));
 });

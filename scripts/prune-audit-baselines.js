@@ -63,7 +63,7 @@ function main(argv) {
     if (skip) { console.log(`::warning::prune skipped for ${script}: ${skip}`); continue; }
     if (argv.includes('--list')) { console.log(`would prune: ${script}`); continue; }
     const r = spawnSync(process.execPath, [path.join('scripts', script), '--prune-stale'], {
-      cwd: ROOT, encoding: 'utf8', timeout: 100_000, maxBuffer: 64 * 1024 * 1024,
+      cwd: ROOT, encoding: 'utf8', timeout: 180_000, maxBuffer: 64 * 1024 * 1024,
     });
     console.log(`--- ${script}\n${`${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-6).join('\n')}`);
     if (r.status !== 0) { failed++; console.log(`::warning::${script} --prune-stale exited ${r.status ?? r.signal}`); }
