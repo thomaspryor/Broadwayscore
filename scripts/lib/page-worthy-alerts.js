@@ -358,9 +358,9 @@ const OWNER_ACTIONS = {
   'opening-night-poller.yml': 'Nothing is needed from you. You asked to hear about Broadway opening-night review poller failures; the automation is handling the fix.',
   // Mac-side launcher (opening-night-monitor-launch.js, launchd): only a
   // person at the Mac can fix these, and the Mac-local digest is never read.
-  'on-monitor-launch-failed-': 'Check the Mac is on and not frozen; restart it if needed. Tonight\'s opening-night monitor could not start.',
-  'on-monitor-auth-starved-sustained-': 'Restart the Mac or close apps: it is too short of memory to run the opening-night monitor.',
-  'on-monitor-dead-session-': 'Restart the Mac: the opening-night monitor keeps getting killed for lack of memory.',
+  'on-monitor-launch-failed-': 'Check the Mac is on and responsive. Tonight\'s opening-night monitor could not start. Do not restart the Mac remotely: FileVault leaves it at a password screen.',
+  'on-monitor-auth-starved-sustained-': 'Close unneeded apps: the Mac is too short of memory to run the opening-night monitor. Do not restart the Mac remotely: FileVault leaves it at a password screen.',
+  'on-monitor-dead-session-': 'Close unneeded apps: the opening-night monitor keeps getting killed for lack of memory. Do not restart the Mac remotely: FileVault leaves it at a password screen.',
   // Kept as emails by the owner (option A, 2026-10-16).
   [FINAL_REPORT_ENTRY]: 'Read tonight\'s opening-night result for this show.',
   'broadcast:overdue:': 'Send the opening-night email; it is overdue.',

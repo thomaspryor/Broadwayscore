@@ -1,7 +1,7 @@
 'use strict';
 // BRO-10180: sampled by the existing hourly low-disk check, even on a healthy disk.
 const { execFileSync } = require('child_process');
-const { parseTopProcess, FSEVENTSD_RECOVERY } = require('./swap-pressure.js');
+const { parseTopProcess } = require('./swap-pressure.js');
 const WARN_GIB = 10;
 const RECOVERED_GIB = 1; // hysteresis: hovering around 10 GiB is still one episode
 
@@ -45,16 +45,22 @@ function episodeDecision(previous, process) {
 
 function noticeArgs(sample) {
   return ['create', 'Mac Studio: clear the returning file-tracker memory leak', '--priority', '1',
-    '--park', "Needs Tom's Mac password", '--condition-key', 'mac-fseventsd-memory', '--source', 'gc-merged-worktrees',
+    // Retries must reuse this daemon's card, but a new daemon needs a fresh
+    // owner task even if an older episode's card is still open or answered.
+    '--park', "Needs Tom's Mac password", '--condition-key', `mac-fseventsd-memory-${sample.fseventsd.pid}`,
+    '--new-anyway', 'A new daemon episode needs its own owner task; the condition key deduplicates retries.',
+    '--source', 'gc-merged-worktrees',
     '--notes', [
       // person-hold-ok: clearing this system process requires Tom's Mac password, which automation does not have.
       'DECISION NEEDED: Clear the Mac Studio file-tracker memory leak?',
       `In plain words: fseventsd, the built-in file-change tracker, is using ${sample.fseventsd.gib.toFixed(2)} GiB, above the ${WARN_GIB} GiB early-warning threshold. It can fill the disk and block app builds again.`,
       "Why this is your call: it needs your Mac password. Automation will not stop the process.",
-      FSEVENTSD_RECOVERY,
-      "Option A - I'll type the line: clear the process memory now.",
-      'Option B - Wait: the leak may keep growing and block app tests.',
-      'My recommendation: Option A, which cleared the previous leak without restarting the Mac.',
+      // The owner email renders labelled steps only. Keep the command plain:
+      // inline code is stripped by the decision parser.
+      'Owner step 1: Open Terminal on the Mac Studio.',
+      'Owner step 2: Type this line and enter your Mac password: sudo killall fseventsd',
+      'Owner step 3: Do not restart the Mac remotely: FileVault leaves it at a password screen. macOS starts fseventsd again automatically.',
+      'My recommendation: Clear the process memory now, which cleared the previous leak without restarting the Mac.',
       'Default: nothing is stopped.',
       '',
       'Background: BRO-10180, BRO-9646. After the owner acts, check the next hourly MAC-MEMORY log for recovery. The underlying cause remains unproven.',

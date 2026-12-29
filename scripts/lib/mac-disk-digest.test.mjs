@@ -9,10 +9,58 @@ const require = createRequire(import.meta.url);
 const { macDiskLine, statusDescription } = require('./mac-disk-digest.js');
 const { swapDiskNote } = require('./swap-pressure.js');
 const monitor = require('./fseventsd-monitor.js');
+const { buildDecisionEmail } = require('./owner-decision-email.js');
+const { ownerActionFor } = require('./page-worthy-alerts.js');
 const { main, cardArgs, blockedCardArgs } = require('./low-disk-card.js');
 const proc = (gib, pid = 562) => ({ pid, uid: 0, gib, name: 'fseventsd' });
 const sample = (gib, pid) => ({ fseventsd: proc(gib, pid), runningJobs: 2, jobIds: ['BRO-1', 'BRO-2'], activity: { builds: 1, simulators: 1, codex: 1, claude: 1, git: 0 } });
 const unsafe = /restart frees it|owner has to restart|at a restart of the Mac/;
+
+test('early warning email shows the recovery command and FileVault warning as an owner task', (t) => {
+  // Reported incident measurements from BRO-10180, replayed without live reads.
+  const rows = [16.57, 59, 4.6 / 1024];
+  const emails = rows.filter((gib) => monitor.episodeDecision(null, proc(gib)).notify).map((gib) => {
+    const args = monitor.noticeArgs(sample(gib));
+    const description = args[args.indexOf('--notes') + 1];
+    return buildDecisionEmail({
+      decision: { identifier: 'BRO-123', title: args[1], question: description.split('\n')[0].replace('DECISION NEEDED: ', '') },
+      description, secret: 'test-only-secret', now: 0,
+    });
+  });
+  t.diagnostic(`Historical email replay: ${rows.length} records; eligible=${emails.length}; command=${emails.filter((e) => e.html.includes('sudo killall fseventsd')).length}; FileVault=${emails.filter((e) => e.html.includes('FileVault')).length}`);
+  assert.equal(emails.length, 2);
+  for (const { html, subject } of emails) {
+    assert.match(html, /sudo killall fseventsd/);
+    assert.match(html, /Mac password/);
+    assert.match(html, /Do not restart the Mac.*FileVault.*password screen/);
+    assert.match(html, /Open Terminal on the Mac Studio/);
+    assert.match(subject, /^Task for you:/);
+    assert.match(html, /Done, I did it/);
+    assert.doesNotMatch(html, /Choose Option/);
+  }
+});
+
+test('new daemon episodes use distinct card keys while retries keep the same key', () => {
+  const first = monitor.noticeArgs(sample(16.57, 562));
+  const retry = monitor.noticeArgs(sample(59, 562));
+  const next = monitor.noticeArgs(sample(16.57, 563));
+  const key = (args) => args[args.indexOf('--condition-key') + 1];
+  assert.equal(key(first), key(retry), 'a failed state write must not create another card');
+  assert.notEqual(key(first), key(next), 'a new episode must not reuse an answered card');
+  for (const args of [first, retry, next]) {
+    const optOut = args.indexOf('--new-anyway');
+    assert.ok(optOut >= 0, 'title matching must not fold a new episode into an older open card');
+    assert.ok(args[optOut + 1].trim().length >= 10, 'dedupe override needs an explicit reason');
+  }
+});
+
+test('related Mac monitor alerts never advise a remote restart with FileVault on', () => {
+  for (const key of ['on-monitor-launch-failed-', 'on-monitor-auth-starved-sustained-', 'on-monitor-dead-session-']) {
+    const action = ownerActionFor(`${key}2026-12-29`);
+    assert.match(action, /Do not restart the Mac remotely: FileVault.*password screen/);
+    assert.doesNotMatch(action, /Restart the Mac|restart it if needed/);
+  }
+});
 
 test('both low-disk callers and the 140-character digest carry the safe remedy', () => {
   const swapNote = swapDiskNote({ swap: { totalMB: 31.6 * 1024 }, top: proc(59) });
@@ -78,7 +126,7 @@ test('hourly caller logs every sample and warns once per episode before disk is 
   assert.ok(args.includes('--park'));
   assert.ok(!args.includes('--dispatch'));
   assert.match(notes, /^DECISION NEEDED:/);
-  assert.match(notes, /^sudo killall fseventsd$/m);
+  assert.match(notes, /^Owner step 2: .*sudo killall fseventsd$/m);
   assert.match(notes, /Mac password/);
   assert.match(notes, /FileVault.*password screen/);
   const measurements = f.logs.filter((l) => l.startsWith('MAC-MEMORY ')).map((l) => JSON.parse(l.slice(11)));
@@ -119,7 +167,7 @@ test('recorded incident replay: two high readings warn, recovered baseline does 
   f.run(sample(rows[1]), { free: 14, swap: { totalMB: 31.6 * 1024 } });
   f.run(sample(rows[2]), { free: 40 });
   const measured = f.logs.filter((l) => l.startsWith('MAC-MEMORY ')).map((l) => JSON.parse(l.slice(11)));
-  const early = f.notices.filter((a) => a[a.indexOf('--condition-key') + 1] === 'mac-fseventsd-memory');
+  const early = f.notices.filter((a) => a[a.indexOf('--condition-key') + 1].startsWith('mac-fseventsd-memory'));
   t.diagnostic(`Historical replay: 3 records; memory logs=${measured.length}; early notices=${early.length}; sizes GiB=${rows.join(',')}`);
   assert.equal(measured.length, 3);
   assert.equal(early.length, 1, '16.57 warns; 59 is the same episode; 4.6 MB rearms');
