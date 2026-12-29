@@ -8,7 +8,7 @@
  * Also reads photos of Playbills and programmes for the iOS app's "Scan a
  * Playbill" (BRO-10205): body { kind: 'playbill', images } answers
  * {ok:true, shows, unreadableImages, dropped} (playbill.mjs). It lives here so
- * both share one key, one image check and one set of spend limits.
+ * both share one key, one image check and one spend log.
  *
  * Why screenshots: Theatr has no data export, and its profile pages and API
  * all require a Theatr login (probed 2026-10-04). Reading the user's own
@@ -43,13 +43,20 @@ import { PLAYBILL_OUTPUT_SCHEMA, PLAYBILL_SYSTEM_PROMPT, normalizePlaybillShows,
 // Clients send at most 30 screenshots per import in batches of 6 (5 calls),
 // so 15 leaves room for a retry or two.
 const MAX_CALLS_PER_HOUR = 15;
-// Someone working through a drawer of Playbills sends one photo per call.
-const MAX_PLAYBILL_CALLS_PER_HOUR = 40;
 // One account cannot use up the site-wide day on its own (60 calls = 360 screenshots).
 const MAX_CALLS_PER_USER_PER_DAY = 60;
 // Global spend ceiling: ~$0.05-0.10 per 6-image call, so 300/day caps a
 // runaway at roughly $30/day while covering ~60 full imports.
 const MAX_CALLS_PER_DAY = 300;
+
+// Each kind counts on its own (20261229b_playbill_photo_limits.sql), so scanning
+// a drawer of Playbills never blocks a Theatr import. Scans are mostly one photo
+// per call (about $0.01-0.02), hence more calls for a smaller daily bill.
+const LIMITS = {
+  theatr: { hourly: MAX_CALLS_PER_HOUR, daily: MAX_CALLS_PER_USER_PER_DAY, all: MAX_CALLS_PER_DAY },
+  playbill: { hourly: 40, daily: 120, all: 600 },
+};
+type Kind = keyof typeof LIMITS;
 
 const ALLOWED_ORIGINS = [
   'https://broadwayscorecard.com',
@@ -92,23 +99,24 @@ function userIdFromJwt(req: Request): string | null {
   }
 }
 
-/** Check and log in one database step (reserve_theatr_screenshot_call), so
+/** Check and log in one database step (reserve_photo_read_call), so
  *  calls sent at the same moment see each other. Refused calls leave no row:
  *  the global daily count would otherwise let one user's refused retries lock
  *  everyone out. Any failure fails CLOSED (throw → 500). */
-async function checkAndLogRateLimit(userId: string, imageCount: number, hourly: number): Promise<'ok' | 'rate_limited' | 'busy' | 'unauthorized'> {
+async function checkAndLogRateLimit(userId: string, imageCount: number, kind: Kind): Promise<'ok' | 'rate_limited' | 'busy' | 'unauthorized'> {
   const base = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!base || !key) throw new Error('missing service credentials');
-  const res = await fetch(`${base}/rest/v1/rpc/reserve_theatr_screenshot_call`, {
+  const res = await fetch(`${base}/rest/v1/rpc/reserve_photo_read_call`, {
     method: 'POST',
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       p_user_id: userId,
       p_image_count: imageCount,
-      p_user_hourly: hourly,
-      p_user_daily: MAX_CALLS_PER_USER_PER_DAY,
-      p_all_daily: MAX_CALLS_PER_DAY,
+      p_user_hourly: LIMITS[kind].hourly,
+      p_user_daily: LIMITS[kind].daily,
+      p_all_daily: LIMITS[kind].all,
+      p_kind: kind,
     }),
   });
   if (!res.ok) throw new Error(`rate-limit reserve failed: ${res.status}`);
@@ -126,7 +134,10 @@ Deno.serve(async (req) => {
     const validated = validateImages(body);
     if (!validated.ok) return json(req, { ok: false, error: validated.error });
 
-    const isPlaybill = body?.kind === 'playbill';
+    // Theatr callers send no kind; a kind this version doesn't know is refused, not guessed.
+    const kind: Kind | null = body?.kind === undefined ? 'theatr' : body.kind === 'playbill' ? 'playbill' : null;
+    if (!kind) return json(req, { ok: false, error: 'invalid_images' });
+    const isPlaybill = kind === 'playbill';
 
     const userId = userIdFromJwt(req);
     if (!userId) return json(req, { ok: false, error: 'unauthorized' });
@@ -136,11 +147,9 @@ Deno.serve(async (req) => {
       console.error('theatr-screenshot-import: ANTHROPIC_API_KEY is not set');
       return json(req, { ok: false, error: 'not_configured' });
     }
-    const limit = await checkAndLogRateLimit(
-      userId, validated.images.length, isPlaybill ? MAX_PLAYBILL_CALLS_PER_HOUR : MAX_CALLS_PER_HOUR,
-    );
+    const limit = await checkAndLogRateLimit(userId, validated.images.length, kind);
     if (limit !== 'ok') {
-      if (limit === 'busy') console.error('theatr-screenshot-import: global daily cap reached');
+      if (limit === 'busy') console.error('theatr-screenshot-import: ' + kind + ' global daily cap reached');
       return json(req, { ok: false, error: limit });
     }
 

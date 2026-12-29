@@ -27,6 +27,7 @@ test('limits on visitor-written tables hold on a local Postgres', (t) => {
     'scripts/test-plan-shares-sql.sh',
     'tests/fixtures/visitor-tables-base.sql',
     'supabase/migrations/20261224b_visitor_table_limits.sql',
+    'supabase/migrations/20261229b_playbill_photo_limits.sql',
     'tests/sql/visitor-table-limits.test.sql',
   ], { cwd: root, encoding: 'utf-8', timeout: 240_000 });
   const out = `${r.stdout}\n${r.stderr}`;

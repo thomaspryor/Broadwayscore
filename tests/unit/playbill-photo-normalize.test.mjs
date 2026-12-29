@@ -40,6 +40,8 @@ describe('normalizePlaybillShows', () => {
   it('merges one programme seen twice but keeps two productions of a title', () => {
     const { shows } = clean(row(), row(), row({ title: 'Gypsy', venue: 'St. James Theatre', year: 2008 }), row({ title: 'Gypsy', venue: 'Majestic Theatre', year: 2024 }));
     assert.deepStrictEqual(shows.map((s) => `${s.title} ${s.year}`), ['Hadestown 2019', 'Gypsy 2008', 'Gypsy 2024']);
+    const bare = { title: 'Macbeth', venue: null, year: null };
+    assert.strictEqual(clean(row(bare), row(bare)).shows.length, 2, 'title-only covers may be different productions');
   });
 
   it('caps a runaway answer', () => {
@@ -58,7 +60,7 @@ describe('normalizePlaybillShows', () => {
 describe('theatr-screenshot-import index.ts', () => {
   const src = readFileSync(new URL('../../supabase/functions/theatr-screenshot-import/index.ts', import.meta.url), 'utf8');
   it('checks images and spend limits before a Playbill photo reaches the model', () => {
-    const order = ['validateImages(body)', "body?.kind === 'playbill'", 'await checkAndLogRateLimit(', 'messages.create('].map((s) => src.indexOf(s));
+    const order = ['validateImages(body)', "body.kind === 'playbill'", 'await checkAndLogRateLimit(', 'messages.create('].map((s) => src.indexOf(s));
     assert.ok(order.every((n) => n > 0), JSON.stringify(order));
     assert.deepStrictEqual(order, [...order].sort((a, b) => a - b));
   });
