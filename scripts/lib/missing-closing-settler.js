@@ -24,7 +24,8 @@ const MAX_RUN_DAYS = 200; // runEndCandidates reads no further than this either
 const RECHECK_DAYS = 3;
 const RECHECK_DAYS_LATER = 7; // once the run is older than SETTLED_IN_DAYS
 const SETTLED_IN_DAYS = 60;
-const REREAD_DAYS = 4; // around a stored end, once a day: has it been extended?
+const REREAD_DAYS = 4; // around a stored end, every other day: has it been extended?
+const REREAD_EVERY_DAYS = 2;
 const EARLY_NEWS_DAYS = 60; // older than this before the opening = last year's run, unless the date prints its year
 const LATE_REVIEW_DAYS = 7;
 // A first booking period that is later extended runs for months (Little Shop 94 days, Witness for the Prosecution 139);
@@ -56,16 +57,24 @@ function isCandidate(show, today) {
   return age >= FIRST_LOOK_DAYS && age <= MAX_RUN_DAYS;
 }
 
-/** A row this settler dated, about to end or just ended: read once a day for an extension. */
+const settledHere = (show) => String(show.closingDateSource || '').startsWith(SOURCE_PREFIX);
+
+/**
+ * A run about to end or just ended: has it been extended? Whoever stored the date: on Dec 29 2026 at least 9 of 757
+ * finished shows had been extended and nothing had noticed. A row closed by somebody else is left closed, and a date set by
+ * hand in New York or London has its own daily press check (pinned-closing-extension.js).
+ */
 function needsReread(show, today) {
-  if (!show || !['open', 'closed'].includes(show.status) || show.humanCorrectedClosingDate || !isDay(show.closingDate)) return false;
-  if (!String(show.closingDateSource || '').startsWith(SOURCE_PREFIX)) return false;
-  if (String((show.closingDateCheck || {}).at || '').slice(0, 10) >= today) return false;
-  return Math.abs(diffDays(show.closingDate, today)) <= REREAD_DAYS;
+  if (!show || !CATEGORIES.has(show.category) || !isDay(show.closingDate) || !isDay(show.openingDate) || isUkTourVenue(show.venue)) return false;
+  if (show.status !== 'open' && !(show.status === 'closed' && settledHere(show))) return false;
+  if (show.humanCorrectedClosingDate && show.category !== 'regional') return false;
+  const at = String((show.closingDateCheck || {}).at || '').slice(0, 10);
+  if (isDay(at) && diffDays(today, at) < REREAD_EVERY_DAYS) return false;
+  return Math.abs(diffDays(show.closingDate, today)) <= REREAD_DAYS && diffDays(today, show.openingDate) <= MAX_RUN_DAYS;
 }
 
 /** A regional row closed by its age alone, or one our own date closed, may be reopened by a stated end. Any other "closed" was said by someone. */
-const mayReopen = (show) => !!show.closingDate || (show.category === 'regional'
+const mayReopen = (show) => (show.closingDate ? settledHere(show) : show.category === 'regional'
   && (show.closingDateSource === 'estimated' || /-review(?:-age)?$/.test(String(show.statusSource || ''))));
 
 /** A longer run in New York or London: its first booking period is often extended. A row that has an end is only ever moved later. */
@@ -170,24 +179,40 @@ function quotesEnd(src, quote, end, opening) {
   }));
 }
 
-/**
- * A different end that more than twice as many sites print, unless a site calls this one the extended end. Two of seven said
- * October 25 for All My Sons in Boston; it closed on the 18th. Not asked about a stored end: a review keeps quoting the first run.
- */
+// The run itself was extended: "has extended X", "now extended", "the run was extended". Not "an extended run in London", "not been extended".
+const RUN_EXTENDED = /(?<!\bnot )(?:\b(?:has|have|been|now|just|recently) extended|\b(?:run|engagement|production|season) (?:is |was )?extended)\b(?! (?:run|act|hours?|scene|sequence|version|cut|holiday)\b)[^.!?]*$/i;
+/** Does the sentence that prints this end say the run was extended to it? */
+const saysExtended = (p, c) => c.extended || RUN_EXTENDED.test(p.slice(Math.max(0, c.from - 200), c.from));
+
+/** Do any of these sources say the run was extended to this end? */
+const extendedTo = (show, end, sources) => sources.some((s) => s.passages.some((p) => runEnds(p, show.openingDate, s.published).some((c) => c.date === end && saysExtended(p, c))));
+
+/** Another end that more than twice as many sites print. An earlier one is no objection once a source says the run was extended: reviews keep quoting the first plan. */
 function rivalEnd(show, end, sources) {
   const sites = new Map();
-  let extended = false;
   for (const s of sources.filter((x) => x.ours)) {
     for (const c of s.passages.flatMap((p) => runEnds(p, show.openingDate, s.published))) {
       if (!sites.has(c.date)) sites.set(c.date, new Set());
       sites.get(c.date).add(s.host);
-      if (c.extended && c.date === end) extended = true;
     }
   }
-  if (extended || show.closingDate) return null;
   const own = (sites.get(end) || new Set()).size;
-  const rival = [...sites].filter(([d]) => d !== end).sort((a, b) => b[1].size - a[1].size)[0];
+  const extended = !!show.closingDate || extendedTo(show, end, backing(sources, end, show.openingDate)); // a stored end has laterProblem
+  const rival = [...sites].filter(([d]) => (extended ? d > end : d !== end)).sort((a, b) => b[1].size - a[1].size)[0];
   return rival && rival[1].size > own * 2 ? rival[0] : null;
+}
+
+/**
+ * Why a stored end may not move later. A listing that still prints the first plan looks just like an extension (Music City
+ * was announced to October 31 and closed September 19), so a source has to say "extended", and it must not be an extension already recorded.
+ */
+function laterProblem(show, end, sources) {
+  const from = backing(sources, end, show.openingDate);
+  if ((show.closingExtensions || []).some((e) => e && e.to === end)) return 'that extension was already taken back';
+  if (/\bearly\b/i.test(show.closingDateSource || '')) return 'an early closing was announced';
+  if (!extendedTo(show, end, from)) return 'no source says it was extended';
+  if (show.humanCorrectedClosingDate && new Set(from.map((s) => s.host)).size < 2) return 'only one site states it';
+  return null;
 }
 
 /**
@@ -199,7 +224,7 @@ function pastProblem(show, end, sources, { searched, reviewDays = [] }) {
   const from = backing(sources, end, show.openingDate);
   if (!searched) return 'needs a web search';
   if (new Set(from.map((s) => s.host)).size < 2) return 'only one site states it';
-  if (sources.some((s) => s.ours && s.passages.some((p) => runEnds(p, show.openingDate, s.published).some((c) => c.extended && c.date > end)))) return 'a source says it was extended';
+  if (sources.some((s) => s.ours && s.passages.some((p) => runEnds(p, show.openingDate, s.published).some((c) => c.date > end && saysExtended(p, c))))) return 'a source says it was extended';
   if (reviewDays.filter((d) => diffDays(d, end) > LATE_REVIEW_DAYS).length >= 2) return 'reviewed after it';
   if (mayBeExtended(show, end)) {
     const final = from.some((s) => s.passages.some((p) => runEnds(p, show.openingDate, s.published).some((c) => c.date === end && FINAL_WORDS.test(p.slice(Math.max(0, c.from - 80), c.to + 40)))));
@@ -226,6 +251,11 @@ function decide(show, votes, sources, { today, searched = false, reviewDays = []
   if (!source) return { none: true, reason: `no quote states ${end}` };
   const rival = rivalEnd(show, end, sources);
   if (rival) return { none: true, reason: `${end}: most sites say ${rival}` };
+  if (show.closingDate) {
+    if (end <= show.closingDate) return { end, source }; // no news
+    const problem = laterProblem(show, end, sources);
+    if (problem) return { none: true, reason: `${end}: ${problem}` };
+  }
   if (show.status === 'closed' && end >= today && !mayReopen(show)) return { none: true, reason: `${end}: already closed` };
   // A closed row coming back to life is as visible a change as a closing one.
   if (end < today || show.status === 'closed' || mayBeExtended(show, end)) {

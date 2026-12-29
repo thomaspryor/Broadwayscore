@@ -2,10 +2,10 @@
 'use strict';
 /**
  * settle-missing-closings.js (BRO-10269): find the end of a run for Off-Broadway, Off-West End and regional shows that
- * have no closing date, by model vote, and close the ones already over. Rules: scripts/lib/missing-closing-settler.js.
+ * have no closing date, by model vote, close the ones already over, and catch extensions of runs about to end. Rules: scripts/lib/missing-closing-settler.js.
  *
- * Reads the write-ups we hold, then searches when they do not settle it (always, for a day already past). A row it dated is
- * read again in the days around its end, in case the run was extended. Nobody is asked; unsettled rows are read again.
+ * Reads the write-ups we hold, then searches when they do not settle it (always, for a day already past). A run about to
+ * end is read again, whoever dated it, in case it was extended. Nobody is asked; unsettled rows are read again.
  * Daily in audit-we-closing-dates.yml. Kill switch: CLOSING_DATE_SETTLER_DISABLED=true.
  */
 const path = require('path');
@@ -68,7 +68,7 @@ async function main() {
   const S = require('./lib/missing-closing-settler');
   const held = require('./lib/opening-date-contradiction');
   const { loadShows, saveShows } = require('./lib/shows-write-guard');
-  const { writeClosingDate } = require('./lib/closing-date-guard');
+  const { writeClosingDate, extendPinnedClosingDate } = require('./lib/closing-date-guard');
   const { getMarketDate, closeExpiredShows } = require('./lib/auto-close-expired');
   const { isPerennialClosingOverlap } = require('./lib/show-date-integrity');
   const { pageMatchesShowTitle } = require('./lib/show-title-match');
@@ -88,8 +88,8 @@ async function main() {
   const reread = (s) => S.needsReread(s, todayFor(s));
   const candidates = shows.filter((s) => (!only.size || only.has(s.id)) && (S.isCandidate(s, todayFor(s)) || reread(s)));
   const due = candidates.filter((s) => only.size || reread(s) || S.isDue(s, todayFor(s)))
-    // Runs about to end first, then shows still marked as playing, then never-read rows, then the oldest look.
-    .sort((a, b) => Number(reread(b)) - Number(reread(a)) || Number(b.status === 'open') - Number(a.status === 'open')
+    // Shows marked as playing first (undated ones and runs about to end alike), then never-read rows, then the oldest look.
+    .sort((a, b) => Number(b.status === 'open' || reread(b)) - Number(a.status === 'open' || reread(a))
       || String((a.closingDateCheck || {}).at || '').localeCompare(String((b.closingDateCheck || {}).at || '')));
   const batch = BACKTEST ? backtestRows(shows, S, at.slice(0, 10), BACKTEST) : due.slice(0, LIMIT);
   console.log(BACKTEST ? `Backtest on ${batch.length} finished shows` : `Shows without a closing date: ${candidates.length}; due: ${due.length}; this run: ${batch.length}${APPLY ? '' : ' (dry run)'}`);
@@ -162,7 +162,9 @@ async function main() {
       else if (!d.none) {
         const wasClosed = show.status === 'closed';
         if (wasClosed && d.end >= today) show.status = 'open'; // first: an extension is not recorded on a closed row
-        const wrote = writeClosingDate(show, d.end, `${S.SOURCE_PREFIX}${d.source.url || d.source.label}`, { todayStr: at.slice(0, 10), recordExtension: !!stored });
+        const from = `${S.SOURCE_PREFIX}${d.source.url || d.source.label}`;
+        const wrote = show.humanCorrectedClosingDate ? extendPinnedClosingDate(show, d.end, from, { todayStr: at.slice(0, 10) })
+          : writeClosingDate(show, d.end, from, { todayStr: at.slice(0, 10), recordExtension: !!stored });
         if (!wrote && wasClosed) show.status = 'closed';
         const closed = wrote && closeExpiredShows([show], { apply: true, now: new Date(at) }).length;
         result = !wrote ? 'refused' : closed ? 'closed' : stored ? 'extended' : 'dated';

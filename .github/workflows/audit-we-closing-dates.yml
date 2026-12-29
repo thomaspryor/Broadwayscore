@@ -146,7 +146,7 @@ jobs:
           fi
 
       # BRO-10269: Off-Broadway, Off-West End and regional shows with no closing date. No other job read them, so
-      # finished ones stayed under "now playing". Reads the reviews we hold, then searches; closes what is over.
+      # finished ones stayed under "now playing". Reads the reviews we hold, then searches; closes what is over. Runs about to end are read again: extended?
       - name: Settle missing closing dates
         timeout-minutes: 9
         # lint-allow-swallow: unread shows are read on the next run, and the health check warns when none are; must not hold back the push below
@@ -167,7 +167,7 @@ jobs:
         run: |
           APPLY="--apply"
           if [ "${INPUT_DRY_RUN}" = "true" ]; then APPLY=""; fi
-          node scripts/settle-missing-closings.js $APPLY --show="${INPUT_SHOWS}" --limit=60 --max-usd=1 --time-budget-min=6.5
+          node scripts/settle-missing-closings.js $APPLY --show="${INPUT_SHOWS}" --limit=90 --max-usd=1 --time-budget-min=6.5
 
       - name: Validate shows.json before push (rollback on failure)
         id: validate

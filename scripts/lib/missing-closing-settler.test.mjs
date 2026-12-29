@@ -49,13 +49,20 @@ describe('which shows', () => {
     assert.equal(S.isCandidate(row({ humanCorrectedClosingDate: true }), TODAY), false);
     assert.equal(S.isCandidate(row({ category: 'west-end' }), TODAY), false);
   });
-  it('reads a stored end once a day around its last night, never one set elsewhere', () => {
+  it('reads a stored end again around its last night, whoever stored it', () => {
     const dated = row({ closingDate: '2026-12-31', closingDateSource: `${S.SOURCE_PREFIX}https://x.example` });
+    const checked = (day) => ({ closingDateCheck: { at: `${day}T09:00:00Z` } });
     assert.equal(S.needsReread(dated, TODAY), true);
-    assert.equal(S.needsReread({ ...dated, closingDateCheck: { at: `${TODAY}T09:00:00Z` } }, TODAY), false, 'read today');
+    assert.equal(S.needsReread({ ...dated, ...checked('2026-12-28') }, TODAY), false, 'read yesterday');
+    assert.equal(S.needsReread({ ...dated, ...checked('2026-12-27') }, TODAY), true);
     assert.equal(S.needsReread({ ...dated, status: 'closed' }, '2027-01-02'), true, 'an extension announced on the last night');
     assert.equal(S.needsReread(dated, '2027-01-10'), false);
-    assert.equal(S.needsReread({ ...dated, closingDateSource: 'Playbill' }, TODAY), false);
+    assert.equal(S.needsReread({ ...dated, closingDateSource: 'ShowScore' }, TODAY), true);
+    assert.equal(S.needsReread({ ...dated, closingDateSource: 'ShowScore', status: 'closed' }, TODAY), false, 'somebody else closed it');
+    assert.equal(S.needsReread({ ...dated, humanCorrectedClosingDate: true }, TODAY), true);
+    assert.equal(S.needsReread({ ...dated, humanCorrectedClosingDate: true, category: 'off-broadway' }, TODAY), false, 'has its own press check');
+    assert.equal(S.needsReread({ ...dated, category: 'broadway' }, TODAY), false);
+    assert.equal(S.needsReread({ ...dated, openingDate: '2026-01-05' }, TODAY), false, 'too long a run for the parser to read');
     assert.equal(isAnnouncedClose(dated.closingDateSource), true, 'the daily press check must follow it too');
   });
   it('is overdue only when the daily job missed its own schedule', () => {
@@ -89,6 +96,7 @@ describe('decide', () => {
   });
   it('refuses a past end when a source says the run was extended, or critics came later', () => {
     const ext = [...two, doc('c.example', 'The run has been extended until 14 November.')];
+    assert.match(run(row(), [...two, doc('d.example', 'The Crucible has extended the play, now live until 14 November.')], '2026-10-31', said).reason, /extended/);
     assert.match(run(row(), ext, '2026-10-31', said).reason, /extended/);
     assert.match(run(row(), two, '2026-10-31', said, { reviewDays: ['2026-11-20', '2026-11-22'] }).reason, /reviewed after/);
   });
@@ -131,11 +139,25 @@ describe('decide', () => {
     assert.deepEqual(S.runEnds('It plays until 3 January.', '2026-11-20', '2025-12-02').map((c) => c.date), []);
     assert.deepEqual(S.runEnds('It plays until 3 January 2027.', '2026-11-20', '2026-06-02').map((c) => c.date), ['2027-01-03']);
   });
-  it('refuses an end most sites contradict (All My Sons, Boston 2026)', () => {
+  it('takes the extended end the later reviews print (All My Sons, Boston 2026)', () => {
     const show = row({ openingDate: '2026-09-18' });
-    const docs = [doc('late1.example', 'It runs through October 25.', { published: '2026-09-28' }), doc('late2.example', 'It runs through October 25.', { published: '2026-10-05' }),
+    const docs = [doc('late1.example', 'It runs through October 25.', { published: '2026-09-28' }), doc('late2.example', 'The theater has extended the play, live at the Crucible through Sunday, October 25.', { published: '2026-10-05' }),
       ...[1, 2, 3, 4, 5].map((i) => doc(`p${i}.example`, 'It runs through October 18.', { published: '2026-09-21' }))];
-    assert.match(run(show, docs, '2026-10-25', 'runs through October 25').reason, /most sites say 2026-10-18/);
+    assert.equal(run(show, docs, '2026-10-25', 'runs through October 25').end, '2026-10-25');
+    assert.match(run(show, docs.map((d) => ({ ...d, text: d.text.replace('October 25', 'October 11') })), '2026-10-11', 'runs through October 11').reason, /most sites say 2026-10-18/);
+    const stale = docs.map((d) => ({ ...d, text: d.text.replace(/The theater has extended.*through/, 'It runs through') }));
+    assert.match(run(show, stale, '2026-10-25', 'runs through October 25').reason, /most sites say 2026-10-18/, 'nobody says extended');
+    assert.equal(run({ ...show, status: 'open', closingDate: '2026-10-18' }, docs, '2026-10-25', 'runs through October 25').end, '2026-10-25');
+  });
+  it('does not undo an early closing because old listings still print the first plan (Music City, 2026)', () => {
+    const show = row({ category: 'off-broadway', openingDate: '2026-06-24', closingDate: '2026-09-19' });
+    const docs = ['a.example', 'b.example', 'c.example'].map((h) => doc(h, 'Music City plays through October 31 at the Crucible.', { published: '2026-06-27' }));
+    assert.match(run(show, docs, '2026-10-31', 'plays through October 31').reason, /no source says it was extended/);
+    const ext = docs.map((d) => ({ ...d, text: d.text.replace('plays', 'extended') }));
+    for (const t of ['After an extended run in London, it plays through October 31 at the Crucible.', 'With an extended second act, it plays through October 31.', 'The run has not been extended and it plays through October 31.'])
+      assert.match(run(show, docs.map((d) => ({ ...d, text: t })), '2026-10-31', 'plays through October 31').reason, /no source says it was extended/, t);
+    assert.match(run({ ...show, closingDateSource: 'new closing date, early close announced x' }, ext, '2026-10-31', 'extended through October 31').reason, /early closing/);
+    assert.match(run({ ...show, closingExtensions: [{ to: '2026-10-31' }] }, ext, '2026-10-31', 'extended through October 31').reason, /taken back/);
   });
 });
 
