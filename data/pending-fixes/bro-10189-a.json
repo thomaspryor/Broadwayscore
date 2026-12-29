@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-a",
   "planId": "66cbae40-493e-4bb0-ad75-ea84a6b662c2",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T01:25:45.382Z",
   "submitter": {
     "name": null,
@@ -109,5 +109,24 @@
         "inheritReviews": false
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T03:40:38.694Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added kims-convenience-regional-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added harry-potter-and-the-cursed-child-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added harry-potter-and-the-cursed-child-regional-2019 (priorRuns link on harry-potter-and-the-cursed-child-regional-2022)"
+    }
+  ],
+  "executedIn": "ci"
 }
