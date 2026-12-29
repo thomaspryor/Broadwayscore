@@ -5,7 +5,7 @@
 // The same statements rebuilt a blank hosted database in the Dec 29 2026 drill.
 // Read-only against the source. Restore steps: header of supabase-backup-restore.js.
 
-const REVOKE = ['tables', 'sequences', 'functions'].map((kind) =>
+const REVOKE = ['tables', 'sequences', 'routines'].map((kind) =>
   `revoke all on all ${kind} in schema public from anon, authenticated, service_role, public;`);
 
 // [name, SQL returning one statement per row in column d]. Order matters.
@@ -39,6 +39,8 @@ union all select 'standalone sequence ' || c.relname from pg_class c join pg_nam
 union all select 'trigger ' || t.tgname || ' on ' || n.nspname from pg_trigger t join pg_class c on c.oid = t.tgrelid
   join pg_namespace n on n.oid = c.relnamespace join pg_proc p on p.oid = t.tgfoid join pg_namespace f on f.oid = p.pronamespace
   where not t.tgisinternal and n.nspname not in ('public', 'auth') and f.nspname = 'public'
+union all select 'trigger not in its default state ' || t.tgname from pg_trigger t join pg_class c on c.oid = t.tgrelid
+  join pg_namespace n on n.oid = c.relnamespace where not t.tgisinternal and n.nspname in ('public', 'auth') and t.tgenabled <> 'O'
 union all select 'realtime table ' || tablename from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public'
 union all select 'type ' || t.typname from pg_type t join pg_namespace n on n.oid = t.typnamespace
   left join pg_class c on c.oid = t.typrelid
