@@ -7,7 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { selectCvPromotedNonReview, isCvPromotedNonReviewCandidate, isUnansweredVerdict, reverifyExitCode } = require('../../scripts/lib/cv-promoted-nonreview-selector.js');
+const { selectCvPromotedNonReview, isCvPromotedNonReviewCandidate, isUnansweredVerdict, reverifyExitCode, alreadyReverified } = require('../../scripts/lib/cv-promoted-nonreview-selector.js');
+const { contentHash } = require('../../scripts/lib/content-verifier.js');
 const { isStuckCvPromotedNonReview } = require('../../scripts/lib/unadjudicated-cv-flags.js');
 
 const base = { isNonReview: true, isNonReviewReason: 'CV-promoted (not a review): x', fullText: 'x'.repeat(400) };
@@ -41,11 +42,18 @@ test('includeOlderPure adds older rows only when that label is the sole flag, ne
   assert.deepEqual(ids({ openedSince: '2026-01-01', includeOlderPure: true }), ['new-2026/a--b.json', 'old-2014/a--b.json', 'undated/a--b.json']);
 });
 
+test('a row an earlier outage stored a keyword verdict on is looked at again', () => {
+  const cv = (verifiedBy) => ({ ...base, contentVerification: { reverifiedFrom: 'stored-fullText', verifiedBy, contentHash: contentHash(base.fullText) } });
+  assert.equal(alreadyReverified(cv('heuristic')), false);
+  assert.equal(alreadyReverified(cv('llm:claude-haiku')), true);
+});
+
 test('a verdict no model gave is never stored, and a run with none at all fails', () => {
   for (const v of [undefined, {}, { verifiedBy: 'heuristic' }]) assert.equal(isUnansweredVerdict(v), true);
   for (const verifiedBy of ['llm:claude-haiku', 'skip-short']) assert.equal(isUnansweredVerdict({ verifiedBy }), false);
   assert.equal(reverifyExitCode({ tried: 3, unanswered: 3 }), 1);
   assert.equal(reverifyExitCode({ tried: 3, unanswered: 2 }), 0);
+  assert.equal(reverifyExitCode({ tried: 3, unanswered: 2, errors: 1 }), 1);
   assert.equal(reverifyExitCode({ tried: 1, unanswered: 1 }), 0);
   assert.equal(reverifyExitCode({ tried: 0, unanswered: 0 }), 0);
   const src = fs.readFileSync(new URL('../../scripts/reverify-stale-cv-promoted.js', import.meta.url), 'utf8');

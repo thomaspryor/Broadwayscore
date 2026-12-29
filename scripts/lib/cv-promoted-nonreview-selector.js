@@ -36,8 +36,8 @@ function isUnansweredVerdict(result) {
 }
 
 /** @returns {number} 1 when three or more rows were tried and no model answered any (one odd reply is not an outage). */
-function reverifyExitCode({ tried, unanswered }) {
-  return tried >= 3 && unanswered === tried ? 1 : 0;
+function reverifyExitCode({ tried, unanswered = 0, errors = 0 }) {
+  return tried >= 3 && unanswered + errors >= tried ? 1 : 0;
 }
 
 // Same human-adjudication gates as reverify-stale-cv-promoted.js isProtected().
@@ -139,6 +139,7 @@ function alreadyReverified(d) {
   const cv = d?.contentVerification;
   if (cv?.reverifiedFrom !== 'stored-fullText') return false;
   if (typeof d.fullText !== 'string') return false;
+  if (cv.verifiedBy === 'heuristic') return false; // stored by an earlier outage (BRO-10200)
   // BRO-6745: a clean, confident verdict on a row that kept its label means a
   // clear guard refused it (title-mismatch false positives held real Guardian /
   // The Stage reviews). Re-select it so a fixed guard gets another look; the
