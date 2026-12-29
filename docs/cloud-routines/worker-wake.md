@@ -31,7 +31,7 @@ with `list_triggers`. Call `fire_trigger` on it once, with no text, only when al
 are true:
 
 - it is `enabled` (a switched-off task stays off: never start or enable it),
-- its `last_fired_at` is earlier than the request time (a later one means a
+- its `last_fired_at` is empty or earlier than the request time (a later one means a
   worker has already started since the request, and takes every waiting card), and
 - its `next_run_at` is more than 15 minutes away.
 
