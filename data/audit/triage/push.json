@@ -1,7 +1,7 @@
 {
   "system": "push",
   "status": "pass",
-  "lastChecked": "2026-12-28T10:00:03.958Z",
+  "lastChecked": "2026-12-29T09:49:50.345Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Push: Git Data API fallback usage (24h)",
       "status": "pass",
-      "message": "83 push(es) landed via the API fallback instead of a normal local push in the last 24h — Execute Approved Fix: 1, Gather Review Data: 32, LLM Ensemble Score Reviews: 4, Check Corpus Drift: 1, Audit Aggregator Review Gap: 5, Ingest Review URLs: 15, Land: 2, Opening Night Poller: 3, Rebuild Reviews Data: 2, Backfill Cast Data: 1, Audit WE Closing Dates: 1, Rebuild Reviews (Fast): 2, Collect Talkin' Broadway Index: 1, Enrich Reviews: 4, Enrich West End Dates: 5, Scrape New Aggregators: 1, Collect Review Texts: 2, Reverse Discovery Audit: 1."
+      "message": "123 push(es) landed via the API fallback instead of a normal local push in the last 24h — Enrich West End Dates: 3, Enrich Reviews: 3, LLM Ensemble Score Reviews: 1, Gather Review Data: 27, Opening Night Poller: 1, Re-verify CV-promoted isNonReview backlog: 2, Ingest Review URLs: 81, Collect Review Texts: 1, Update Show Score Data: 1, Enrich Runtimes: 2, Re-verify CV-promoted exclusions (weekly): 1."
     }
   ]
 }
