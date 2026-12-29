@@ -1,0 +1,127 @@
+// BRO-10182: reading a review page's own printed rating at any outlet.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { ratingView, countRuns } = require('../../scripts/lib/page-rating-view.js');
+const { parseReply, decide, evidenceOnPage } = require('../../scripts/lib/page-rating-vote.js');
+const P = require('../../scripts/lib/page-rating-policy.js');
+
+const prose = 'The evening moves slowly and the two leads do what they can with a thin script about a mother and her daughter. '.repeat(12);
+const page = ({ before = '', after = '', rest = '' }) => `<html><head><title>Backstroke review</title></head><body>
+<nav>★★★★★ our top shows</nav><article><h1>Backstroke, Donmar Warehouse</h1>${before}<p>${prose}</p>${after}</article>${rest}</body></html>`;
+
+test('stars in a related-posts list are not this review\'s rating (The Reviews Hub, Backstroke)', () => {
+  const related = `<section class="related-posts"><h4>Related Posts</h4><article class="l-post"><h4><a href="/x">The Scottish Christmas Songbook</a></h4>
+    <span class="star-rating"><span class="main-stars"><span style="width: 80%;"><strong class="rating">8</strong></span></span></span></article></section>`;
+  const r = ratingView(page({ rest: related }), 'Backstroke');
+  assert.equal(r.hasRatingMarkup, false);
+  assert.doesNotMatch(r.view, /80%|Scottish|our top shows/);
+});
+
+test('a list under a "Latest reviews" heading goes even without a telling class name', () => {
+  const r = ratingView(page({ rest: '<div><h3>Latest reviews</h3><ul><li>Peter Pan ★★★★</li><li>Dracula ★★</li></ul></div>' }), 'Backstroke');
+  assert.doesNotMatch(r.view, /Peter Pan|Dracula/);
+});
+
+test('the review\'s own rating survives as text, icons, filled bar and image', () => {
+  assert.match(ratingView(page({ after: '<p>★★★☆☆</p>' }), 'Backstroke').view, /★★★☆☆ \(3 filled, 2 empty\)/);
+  assert.match(ratingView(page({ before: '<div class="article-rating"><span class="icon-star-full"></span><span class="icon-star-full"></span><span class="icon-star-full is-empty"></span></div>' }), 'Backstroke').view,
+    /icon-star-full⟧\(×2\) ⟦span class=icon-star-full is-empty⟧/);
+  assert.match(ratingView(page({ after: '<img src="/i/3-Star-Rating.png?x=1">' }), 'Backstroke').view, /img=3-Star-Rating\.png/);
+  assert.match(ratingView(page({ after: '<div class="stars"><span class="stars-on" style="width:60%"></span></div>' }), 'Backstroke').view, /filled=60%/);
+});
+
+test('a rating box in a utility class called bg-body-secondary is kept (WhatsOnStage)', () => {
+  const box = '<div id="article-star-rating-container" class="d-flex bg-body-secondary"><div class="rating-star-container"><img src="yellow.png" alt="Star"></div><div class="rating-star-container"><img src="yellow.png" alt="Star"></div><div class="rating-star-container"><img src="star-grey.png" alt="Star"></div></div>';
+  const { view } = ratingView(page({ before: box }), 'Backstroke');
+  assert.match(view, /⟦img label=Star⟧\(×2\)/);
+  assert.match(view, /star-grey\.png/);
+});
+
+test('runs are counted for the models', () => {
+  assert.match(countRuns('Verdict: ★★★★½'), /\(4\.5 filled\)/);
+  assert.match(countRuns('Our rating: *** '), /\(3 asterisks\)/);
+  assert.equal(countRuns('a *very* good night'), 'a *very* good night');
+});
+
+const yes = (rating, scale, evidence) => ({ rating, scale, evidence });
+test('a rating counts only when every answering model agrees and the evidence is on the page', () => {
+  const view = 'text ★★★★ more text';
+  assert.equal(decide([yes(4, 5, '★★★★'), yes(4, null, '★★★★')], view).result, 'rating');
+  assert.equal(decide([yes(4, 5, '★★★★'), yes(null, null, '')], view).result, 'split');
+  assert.equal(decide([yes(4, 5, '★★★★'), yes(5, 5, '★★★★')], view).result, 'split');
+  assert.equal(decide([yes(4, 5, 'four stars'), yes(4, 5, '4/5')], view).result, 'split');
+  assert.equal(decide([yes(null, null, ''), yes(null, null, '')], view).result, 'none');
+  assert.equal(decide([yes(4, 5, '★★★★'), null], view).result, 'failed', 'one model alone settles nothing');
+  assert.equal(evidenceOnPage('', view), false);
+});
+
+test('replies: fenced JSON, "3 out of 5", grades, percentages, junk', () => {
+  assert.deepEqual(parseReply('```json\n{"rating": "3 out of 5", "scale": 5, "evidence": "3 out of 5 stars"}\n```'), yes(3, 5, '3 out of 5 stars'));
+  assert.equal(parseReply('{"rating":"b+","scale":null,"evidence":"B+"}').rating, 'B+');
+  assert.equal(parseReply('{"rating":"80%","scale":100,"evidence":"80%"}').rating, 80);
+  assert.equal(parseReply('{"rating":7,"scale":5,"evidence":"x"}'), null);
+  assert.equal(parseReply('no idea'), null);
+});
+
+test('the scale counts only when the page shows it', () => {
+  assert.equal(P.shownScale(4, '****', 'Topdog/Underdog **** (4 asterisks) an evening'), null, 'models answer 4/4 for a bare ****');
+  assert.equal(P.shownScale(4, '3 stars out of 4', 'gets 3 stars out of 4.'), 4);
+  assert.equal(P.shownScale(null, '★★★★☆', 'review ★★★★☆ (4 filled, 1 empty) by'), 5);
+  assert.equal(P.shownScale(4, 'reviewRating 3.5', 'reviewRating 3.5 (best 4) of "Misery"'), 4);
+});
+
+test('storing: outlet scale, four-star papers, icons that never vary, averages, unset widgets', () => {
+  const stat = (o) => ({ read: 5, printed: 5, lastRead: 0, scales: {}, top: 0, iconValues: new Set(), ...o });
+  assert.deepEqual(P.storable({ rating: 4 }, stat({ top: 5 })), { value: '4/5 stars', normalized: 80 });
+  assert.deepEqual(P.storable({ rating: 3 }, stat({ scales: { 4: 6 } })), { value: '3/4 stars', normalized: 75 });
+  assert.deepEqual(P.storable({ rating: 4 }, stat({ top: 4 })), { hold: 'scale-unknown' });
+  assert.deepEqual(P.storable({ rating: 5 }, stat({ scales: { 100: 3 }, top: 5 })), { value: '5/5 stars', normalized: 100 }, 'JKs Theatre Scene: five drawn stars were read as 5/100');
+  assert.deepEqual(P.storable({ rating: 4 }, stat({ scales: { 10: 3 }, top: 4 })), { hold: 'scale-unknown' }, "Bob's Theater Blog: **** was read as 4/10");
+  assert.deepEqual(P.storable({ rating: 4 }, stat({ scales: { 4: 9 }, top: 5 })), { hold: 'scale-unknown' }, 'a 5 at a four-star outlet: the evidence conflicts');
+  assert.deepEqual(P.storable({ rating: 4, iconsOnly: true }, stat({ top: 5, iconValues: new Set([4]) })), { hold: 'icons-never-vary' });
+  assert.deepEqual(P.storable({ rating: 4.1, shownScale: 5 }, stat({})), { hold: 'looks-averaged' });
+  assert.deepEqual(P.storable({ rating: 0, shownScale: 5 }, stat({})), { hold: 'zero' });
+  assert.deepEqual(P.storable({ rating: 'C-' }, stat({})).value, 'C-');
+  assert.deepEqual(P.storable({ rating: 80, shownScale: 100 }, stat({})), { value: '80%', normalized: 80 });
+  assert.equal(P.iconsOnly('⟦svg class=icon-star⟧(×4)', null), true);
+  assert.equal(P.iconsOnly('⟦img img=five-star.png⟧', null), false);
+});
+
+test('an outlet that prints ratings is read in full; a silent one is only sampled', () => {
+  const now = Date.parse('2026-12-29');
+  const file = { outletId: 'x', url: 'https://x.org/1' };
+  const st = (o) => ({ read: 0, printed: 0, lastRead: 0, ...o });
+  assert.equal(P.wantsRead(file, st({ read: 3 }), now), true);
+  assert.equal(P.wantsRead(file, st({ read: 4, lastRead: now - 864e5 }), now), false);
+  assert.equal(P.wantsRead(file, st({ read: 4, lastRead: now - 60 * 864e5 }), now), true, 'sampled again, so a new habit is noticed');
+  assert.equal(P.wantsRead(file, st({ read: 400, printed: 1, lastRead: now }), now), true);
+  const seen = { ...file, pageRatingCheck: { result: 'none', url: file.url, at: '2026-12-01' } };
+  assert.equal(P.wantsRead(seen, st({ read: 9, printed: 9 }), now), false);
+  assert.equal(P.wantsRead({ ...seen, url: 'https://x.org/2' }, st({ read: 9, printed: 9 }), now), true, 'a corrected link is read again');
+});
+
+test('a stored percentage is held to within 5 points, not to a star band', () => {
+  const { detectBandFromReviewFile } = require('../../scripts/lib/star-reliability.js');
+  const { band } = detectBandFromReviewFile({ outletId: 'front-row-center', originalScore: '80%', originalScoreNormalized: 80, originalScoreSource: P.SOURCE });
+  assert.deepEqual([band.floor, band.ceiling], [75, 85]);
+});
+
+test('a reading waits for its outlet, but not once the review points at another page', () => {
+  const c = { result: 'unproven', url: 'https://x.org/1', rating: 3 };
+  const files = [{ d: { url: 'https://x.org/1', pageRatingCheck: c } }, { d: { url: 'https://x.org/2', pageRatingCheck: c } }, { d: { url: 'https://x.org/3' } }];
+  assert.deepEqual(P.waitingReads(files).map((w) => [w.f.d.url, w.check.result]), [['https://x.org/1', 'rating']]);
+});
+
+test('only a live review with a page and no rating is read', () => {
+  const { isUnrated } = require('../../scripts/settle-page-ratings.js');
+  const show = { id: 'hamlet-west-end-2025', title: 'Hamlet', category: 'west-end', openingDate: '2025-05-01', status: 'closed' };
+  const d = { showId: show.id, outletId: 'a-youngish-perspective', outlet: 'A Youngish Perspective', criticName: 'A Critic', url: 'https://ayoungishperspective.co.uk/hamlet', publishDate: '2025-05-02', fullText: 'Hamlet at the theatre is a fine production. '.repeat(40) };
+  assert.equal(isUnrated(d, show, 'x.json'), true);
+  assert.equal(isUnrated({ ...d, originalScore: '3/5 stars' }, show, 'x.json'), false);
+  assert.equal(isUnrated({ ...d, originalScoreCleared: true }, show, 'x.json'), false, 'a deliberate clear stands');
+  assert.equal(isUnrated({ ...d, wrongProduction: true }, show, 'x.json'), false);
+  assert.equal(isUnrated({ ...d, outletId: 'london-theatre' }, show, 'x.json'), false, 'that site prints no critic rating');
+});

@@ -1,0 +1,125 @@
+'use strict';
+/**
+ * page-rating-policy.js (BRO-10182): which review pages get read for a printed rating, and which readings are stored.
+ * Pure decisions for scripts/settle-page-ratings.js.
+ *
+ * Before this, a rating was only looked for at outlets with a hand-written reader. Sampled Dec 2026, about 125
+ * outlets print ratings and most had none, so their reviews were scored from the words alone. Nobody needs to list
+ * outlets here: each file remembers what its page showed (pageRatingCheck), and an outlet that has ever printed a
+ * rating is read in full while one that never has is only sampled again now and then.
+ */
+const { LETTER_GRADES } = require('./score-parsers');
+
+const SOURCE = 'page-rating-vote';
+const SAMPLE_PAGES = 4; // reads before an outlet counts as printing none
+const RESAMPLE_DAYS = 45; // then one new review this often, so an outlet that starts printing ratings is noticed
+const RETRY_DAYS = { failed: 1, nopage: 30, noview: 30, split: 60, unproven: 60, none: 3650, rating: 3650 };
+const DAY = 864e5;
+
+const blank = (v) => v === null || v === undefined || String(v).trim() === '';
+
+/** Per outlet: how many pages were read, how many printed a rating, the scales and icon counts seen. */
+function outletStats(files) {
+  const stats = {};
+  for (const d of files) {
+    if (!d || !d.outletId) continue;
+    const s = stats[d.outletId] || (stats[d.outletId] = { read: 0, printed: 0, lastRead: 0, scales: {}, top: 0, iconValues: new Set() });
+    const own = /^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+)/.exec(String(d.originalScore ?? ''));
+    if (own && [4, 5, 10, 100].includes(Number(own[2])) && d.originalScoreSource !== SOURCE) s.scales[own[2]] = (s.scales[own[2]] || 0) + 1;
+    const c = d.pageRatingCheck;
+    if (!c) continue;
+    if (['rating', 'none', 'split', 'unproven'].includes(c.result)) { s.read++; s.lastRead = Math.max(s.lastRead, Date.parse(c.at) || 0); }
+    if (c.result !== 'rating' && c.result !== 'unproven') continue;
+    s.printed++;
+    if (c.shownScale) s.scales[c.shownScale] = (s.scales[c.shownScale] || 0) + 1;
+    if (typeof c.rating === 'number' && c.rating <= 5) s.top = Math.max(s.top, c.rating);
+    if (c.iconsOnly) s.iconValues.add(c.rating);
+  }
+  return stats;
+}
+
+/** Should this file's page be read now? The caller has already checked it is a live review with no rating. */
+function wantsRead(d, stat, now = Date.now(), version = null) {
+  const c = d.pageRatingCheck;
+  // A changed prompt reads again the pages the old one found nothing on.
+  const outdated = !!(version && c && c.v !== version && c.result === 'none');
+  if (c && !outdated && c.url === d.url && now - Date.parse(c.at) < (RETRY_DAYS[c.result] || 30) * DAY) return false;
+  if (!stat || stat.printed > 0 || stat.read < SAMPLE_PAGES) return true;
+  return now - stat.lastRead > RESAMPLE_DAYS * DAY;
+}
+
+/**
+ * Readings kept as "unproven", to be judged again now that more of the outlet's pages are known.
+ * @param {{d:object}[]} files  live reviews that still have no rating
+ */
+function waitingReads(files) {
+  return files.filter((f) => f.d.pageRatingCheck && f.d.pageRatingCheck.result === 'unproven' && f.d.pageRatingCheck.url === f.d.url)
+    .map((f) => ({ f, check: { ...f.d.pageRatingCheck, result: 'rating' } }));
+}
+
+const WORD = { 4: 'four', 5: 'five', 10: 'ten' };
+/**
+ * Does the page really show what the rating is out of? Models answer "4 of 4" for a bare "****", so the scale counts
+ * only when the evidence, or the text right around it, states it or draws the unfilled marks.
+ */
+function shownScale(scale, evidence, view) {
+  // The models may leave the scale out where the marks draw it ("★★★★☆").
+  if (!scale) return [5, 4, 10].find((n) => shownScale(n, evidence, view)) || null;
+  const at = view.indexOf(evidence);
+  const near = at < 0 ? evidence : view.slice(Math.max(0, at - 40), at + evidence.length + 60);
+  const word = WORD[scale] ? `|${WORD[scale]}` : '';
+  if (new RegExp(`(?:/|\\bout of|\\bof)\\s*(?:${scale}${word})\\b|\\bbest ${scale}\\b|[a-z]\\D{0,3}[\\d.]+/${scale}\\b`, 'i').test(near)) return scale;
+  if (scale === 100 && /%/.test(near)) return scale;
+  const runs = [...near.matchAll(/\((\d+)(?:\.5)? filled, (\d+) empty\)/g)];
+  if (runs.some((m) => Number(m[1]) + Number(m[2]) === scale)) return scale;
+  // Icons: filled and unfilled tokens side by side.
+  if (/⟦[^⟧]*(?:empty|grey|gray|outline|star-o\b|open|no-?star|off)[^⟧]*⟧/i.test(near) && scale === 5) return scale;
+  return null;
+}
+
+/** Evidence that is only repeated icons, with no unfilled one and no number: some themes draw five and hide the rest. */
+function iconsOnly(evidence, scaleShown) {
+  if (scaleShown || !/⟦/.test(evidence)) return false;
+  return !/\d|(?<![a-z])(?:one|two|three|four|five)(?![a-z])/i.test(evidence.replace(/\(×\d+\)/g, '').replace(/⟦[^⟧]*\b(?:fa|h|col|mb|me|icon)-?\d+[^⟧]*⟧/g, '')) && !/half/i.test(evidence);
+}
+
+/**
+ * What the outlet's ratings are out of, from its registry entry or from its other reviews; null when nothing says.
+ * Only 4 or 5 is ever assumed: a rating out of 10 or 100 must show it on its own page. (One stray "/100" once turned
+ * an outlet's five drawn stars into 5/100.) A rating above 4 rules out a four-star scale.
+ */
+function outletScale(stat, registryScale) {
+  if (registryScale === 4 || registryScale === 5) return registryScale;
+  if (!stat) return null;
+  const four = stat.scales[4] || 0;
+  const five = stat.scales[5] || 0;
+  const above4 = stat.top > 4 && stat.top <= 5;
+  if (five >= 4 * four && (five > 0 || above4)) return 5;
+  if (four >= 4 * five && four > 0 && !above4) return 4;
+  return null;
+}
+
+/**
+ * Turn an agreed reading into a stored rating, or say why not.
+ * @returns {{value:string, normalized:number}|{hold:string}}
+ */
+function storable(check, stat, registryScale) {
+  if (typeof check.rating === 'string') {
+    const n = LETTER_GRADES[check.rating];
+    return n === undefined ? { hold: 'unknown-grade' } : { value: check.rating, normalized: n };
+  }
+  if (!(check.rating > 0)) return { hold: 'zero' }; // an unset rating widget prints 0.00
+  if (check.iconsOnly && !(stat && stat.iconValues.size >= 2)) return { hold: 'icons-never-vary' };
+  const scale = check.shownScale || outletScale(stat, registryScale);
+  if (!scale) return { hold: 'scale-unknown' };
+  if (![4, 5, 10, 100].includes(scale)) return { hold: 'odd-scale' };
+  // 4.1 out of 5 is an average of readers' votes; a critic gives whole or half stars.
+  if (scale <= 5 && (check.rating * 2) % 1 !== 0) return { hold: 'looks-averaged' };
+  if (check.rating > scale) return { hold: 'above-scale' };
+  // "80%", not "80/100": a printed percentage is a score, read within 5 points; 80/100 would be read as four stars.
+  const value = scale === 100 ? `${check.rating}%` : `${check.rating}/${scale} stars`;
+  const normalized = Math.round((check.rating / scale) * 100);
+  return { value, normalized };
+}
+
+module.exports = { SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, waitingReads, shownScale, iconsOnly, outletScale, storable };
