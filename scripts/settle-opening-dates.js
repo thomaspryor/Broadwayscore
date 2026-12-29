@@ -4,8 +4,8 @@
  * settle-opening-dates.js (BRO-10089): replace estimated opening dates with the real opening night, by model vote.
  *
  * Regional and Off-West End importers can only store the date of the first review they found, or the first
- * performance. For each such show: read the write-ups we already hold, then (if they do not say) search and read up to
- * MAX_PAGES pages; every answering model must name the same night and quote the words that state it
+ * performance. For each such show: read the write-ups we already hold, then (if they do not say) search and read a few
+ * pages (lib/settler-web-docs.js); every answering model must name the same night and quote the words that state it
  * (scripts/lib/opening-date-settlement.js). A settled row gets openingDateSource 'opening-night-vote', which every
  * other date writer treats as confirmed. Nothing found: tried once more after 30 days, then the estimate stays,
  * still marked as one. No person is asked.
@@ -29,16 +29,12 @@ const arg = (name, dflt) => { const a = argv.find((x) => x.startsWith(`--${name}
 const REVIEW_TEXTS = path.join(__dirname, '..', 'data', 'review-texts');
 const DAY = 864e5;
 const WORKERS = 8;
-const PAGE_DEADLINE_MS = 25_000; // a blocked site walks every provider and then a browser: give it up
-const MAX_PAGES = 4;
 const MIN_HELD_SHOWS = 1000;
 const MIN_OUTLETS_TO_ANCHOR = 5;
 const SAVED_FIELDS = ['openingDate', 'openingDateSource', 'previewsStartDate', 'openingDateCheck'];
 const SAVE_EVERY = 10; // a cancelled step keeps what was settled
 // One show is at worst a search, four parallel page fetches and two votes.
 const MIN_REMAINING_MS_TO_START = 90_000;
-// Our own pages repeat the estimate this job is checking; ticket resellers and social pages never state a press night.
-const SKIP_URL_RE = /broadwayscorecard\.com|vividseats|stubhub|seatgeek|ticketmaster|(?:facebook|instagram|youtube|tiktok|x)\.com|\.pdf(?:$|\?)/i;
 
 const near = (d, anchor, days) => Math.abs(Date.parse(d) - Date.parse(anchor)) <= days * DAY;
 
@@ -88,7 +84,7 @@ async function main() {
   const { loadShows, saveShows } = require('./lib/shows-write-guard');
   const { buildVoters, castVote } = require('./lib/model-vote');
   const { pool } = require('./lib/dual-model-client');
-  const { pagePlainText } = require('./lib/pending-claim-verify');
+  const { searchAndRead } = require('./lib/settler-web-docs');
   const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
   const fs = require('fs');
@@ -146,19 +142,7 @@ async function main() {
   };
   const webDocs = async (show) => {
     const uk = !/, [A-Z]{2}$/.test(show.venue || '');
-    let results = null;
-    try { results = await web.serpQuery(`"${show.title}" ${show.venue || ''} ${show.openingDate.slice(0, 4)} ${uk ? 'press night' : '"opening night" OR "press opening" previews'}`, { nbResults: 8, preferSpeed: true }); } catch { /* counted below */ }
-    if (!results) return null;
-    const hits = results.filter((r) => r && r.url && !SKIP_URL_RE.test(r.url));
-    const pages = await pool(hits.slice(0, MAX_PAGES), MAX_PAGES, async (r) => {
-      let timer;
-      const page = await Promise.race([
-        web.fetchPage(r.url, { timeout: 20_000, fast: true }).catch(() => null),
-        new Promise((resolve) => { timer = setTimeout(resolve, PAGE_DEADLINE_MS, null); }),
-      ]).finally(() => clearTimeout(timer));
-      return { label: `web page ${r.url}`, published: null, url: r.url, text: pagePlainText(typeof page === 'string' ? page : (page && page.content) || '') };
-    });
-    return [...pages.filter((p) => p && p.text), ...hits.map((r) => ({ label: `search result ${r.url}`, published: null, url: r.url, text: `${r.title || ''}. ${r.description || r.snippet || ''}` }))];
+    return searchAndRead(web, `"${show.title}" ${show.venue || ''} ${show.openingDate.slice(0, 4)} ${uk ? 'press night' : '"opening night" OR "press opening" previews'}`);
   };
 
   try {

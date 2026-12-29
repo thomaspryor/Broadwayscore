@@ -238,6 +238,7 @@ const PLAIN_HEALTH = [
   [/^Sync: baseline drift/, () => 'The site is showing fewer shows/reviews than yesterday'],
   [/^Sync: cast coverage/, () => 'Some shows are missing cast lists'],
   [/^Quality: opening date vs review dates/, () => 'Some shows have an opening date later than their reviews, hiding those reviews'],
+  [/^Quality: closing dates being read/, () => 'Some small-theater shows have no closing date and nobody has looked for one'],
   [/^Quality: star-vs-score mismatch/, () => 'A few review scores contradict the critic\u2019s own star rating'],
   [/^Quality: extractor vs hand-corrected ratings/, () => 'Our star reader still gets wrong some ratings that were already corrected once'],
   [/^Quality: corpus drift/, () => 'Some data-quality checks are drifting from their baselines'],

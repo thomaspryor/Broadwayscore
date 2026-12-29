@@ -405,6 +405,10 @@ const AUTO_FIX_PLAYBOOK = [
     ownerText: "Some shows have a stored opening date later than the date critics reviewed them, which hides real first-night reviews from the score. Nothing is needed from you.",
     workerInstruction: "Check the opening date vs review dates warning and fix the stored opening dates." },
 
+  { match: /^Quality: closing dates being read$/, urgency: 'this-week',
+    ownerText: "Some small-theater and regional shows have no closing date and the daily job has not looked for one, so a finished show could still be listed as playing. Nothing is needed from you.",
+    workerInstruction: "Check why the Settle missing closing dates step in audit-we-closing-dates.yml is not reading these shows and fix it." },
+
   { match: /^Quality:/, urgency: 'this-week',
     ownerText: "The share of reviews that have a score has dropped. Nothing is needed from you.",
     workerInstruction: "Find why the scored review percentage dropped and fix it." },
@@ -1396,6 +1400,16 @@ function checkQuality() {
         return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${settlingNote}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
       }
       return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${settlingNote}${earlyNote}` };
+    }),
+
+    // BRO-10269: 13 finished shows sat under "now playing" because no job read closing dates for these groups.
+    runCheck('Quality: closing dates being read', () => {
+      const name = 'Quality: closing dates being read';
+      const { overdue } = require('./lib/missing-closing-settler');
+      const showsData = readJSON(path.join(DATA_DIR, 'shows.json'));
+      const late = overdue(Array.isArray(showsData) ? showsData : (showsData?.shows || []), new Date().toISOString().slice(0, 10));
+      if (!late.length) return { name, status: 'pass', message: 'Every Off-Broadway, Off-West End and regional show without a closing date was read on schedule' };
+      return { name, status: 'warn', message: `${late.length} show(s) without a closing date have not been read on schedule: ${late.slice(0, 3).map((s) => s.id).join('; ')}`, hint: 'Check the "Settle missing closing dates" step in audit-we-closing-dates.yml' };
     }),
 
     runCheck('Quality: star-vs-score mismatch', () => {

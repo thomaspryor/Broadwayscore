@@ -12,6 +12,19 @@ const MON = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|a
 const LEAD = '(extended\\s+(?:through|thru|until|to)|(?:running|runs|continues|playing|plays|performances?|on\\s+stage|continuing|open(?:s)?\\s+run)\\s+(?:through|thru|until)|through|thru|until|closes|closing(?:\\s+(?:on|night))?|ends|final\\s+performance(?:\\s+is)?(?:\\s+on)?|last\\s+performance(?:\\s+is)?(?:\\s+on)?)';
 const RE = new RegExp(`\\b${LEAD}[:,]?\\s+(?:(?:sun|mon|tues?|wed(?:nes)?|thurs?|fri|sat(?:ur)?)(?:day)?\\.?,?\\s+)?${MON}\\.?\\s+(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?`, 'gi');
 
+// Day first ("until 31 October", "till Sat 7 Nov", "runs to 24 October"): how UK reviews print it (BRO-10269).
+// Read only when the caller asks, so the US hub harvester keeps its own reading.
+const WDAY = '(?:(?:sun|mon|tues?|wed(?:nes)?|thurs?|fri|sat(?:ur)?)(?:day)?\\.?,?\\s+)?';
+const RE_DAY_FIRST = new RegExp(`\\b(?:${LEAD}|(till|(?:runs?|running|plays?|playing|continues?|on)\\s+(?:to|till)))[:,]?\\s+(?:the\\s+)?${WDAY}(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MON}\\b\\.?(?:,?\\s+(20\\d\\d))?`, 'gi');
+// "closes on October 25", "must end 25 October", "performances end October 25".
+const STOPS = '(?:clos(?:es|ed|ing)|(?:must|performances)\\s+end|ends|ended|finish(?:es|ed))';
+const RE_STOPS_MONTH_FIRST = new RegExp(`\\b${STOPS}\\s+(?:on\\s+)?${WDAY}${MON}\\.?\\s+(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?`, 'gi');
+const RE_STOPS_DAY_FIRST = new RegExp(`\\b${STOPS}\\s+(?:on\\s+)?(?:the\\s+)?${WDAY}(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MON}\\b\\.?(?:,?\\s+(20\\d\\d))?`, 'gi');
+// A printed run ("3-17 October", "16 October to 7 November", "Oct 1 - Nov 15")).
+const DASH = '\\s*(?:[-–—]|to|until|till|through|thru)\\s*';
+const RE_RANGE_DAY_FIRST = new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?(?:\\s+${MON}\\.?)?(?:,?\\s+20\\d\\d)?${DASH}${WDAY}(\\d{1,2})(?:st|nd|rd|th)?\\s+${MON}\\b\\.?(?:,?\\s+(20\\d\\d))?`, 'gi');
+const RE_RANGE_MONTH_FIRST = new RegExp(`\\b${MON}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+20\\d\\d)?${DASH}${WDAY}(?:${MON}\\.?\\s+)?(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?`, 'gi');
+
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 const valid = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCMonth() === m - 1 && t.getUTCDate() === d; };
@@ -19,19 +32,28 @@ const valid = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); return t
 /**
  * @param {string} text   article text (tags already stripped)
  * @param {{ opening: string, articleDate?: string|null }} ctx   production opening date (YYYY-MM-DD)
- * @returns {{ date: string, extended: boolean, snippet: string }[]}  candidates inside [opening, opening + 200 days]
+ * @param {{ broad?: boolean }} [opts]   broad: also read day-first dates ("until 31 October") and a printed run ("3-17 October") as its last day
+ * @returns {{ date: string, extended: boolean, snippet: string, from: number, to: number }[]}  candidates inside [opening, opening + 200 days]; from/to = where in the text
  */
-function runEndCandidates(text, ctx) {
+function runEndCandidates(text, ctx, { broad = false } = {}) {
   const open = ctx.opening;
   const base = ctx.articleDate || open;
   const out = [];
-  RE.lastIndex = 0;
-  let m;
-  while ((m = RE.exec(text))) {
-    const mon = MONTHS[m[2].toLowerCase().slice(0, 4)] || MONTHS[m[2].toLowerCase().slice(0, 3)];
-    const day = Number(m[3]);
+  const found = [
+    ...[...text.matchAll(RE)].map((m) => ({ m, lead: m[1], month: m[2], day: m[3], yr: m[4] })),
+    ...(broad ? [
+      ...[...text.matchAll(RE_DAY_FIRST)].map((m) => ({ m, lead: m[1] || m[2], month: m[4], day: m[3], yr: m[5] })),
+      ...[...text.matchAll(RE_STOPS_MONTH_FIRST)].map((m) => ({ m, lead: '', month: m[1], day: m[2], yr: m[3] })),
+      ...[...text.matchAll(RE_STOPS_DAY_FIRST)].map((m) => ({ m, lead: '', month: m[2], day: m[1], yr: m[3] })),
+      ...[...text.matchAll(RE_RANGE_DAY_FIRST)].map((m) => ({ m, lead: '', month: m[3], day: m[2], yr: m[4] })),
+      ...[...text.matchAll(RE_RANGE_MONTH_FIRST)].map((m) => ({ m, lead: '', month: m[2] || m[1], day: m[3], yr: m[4] })),
+    ] : []),
+  ].sort((a, b) => a.m.index - b.m.index);
+  for (const { m, lead, month, day: dayText, yr } of found) {
+    const mon = monNum(month);
+    const day = Number(dayText);
     if (!mon) continue;
-    let year = m[4] ? Number(m[4]) : null;
+    let year = yr ? Number(yr) : null;
     if (!year) {
       const by = Number(base.slice(0, 4));
       // the first year whose date lands on/after the article's own date (reviews run in-season)
@@ -44,7 +66,7 @@ function runEndCandidates(text, ctx) {
     if (date < lo || date > hi) continue;
     // "it will get extended to Oct 31" / "could be extended" is a wish, not an announcement (real: misery-regional-2024)
     const hypothetical = /\b(?:will|would|could|should|might|may|hope(?:fully)?|if|likely)\b[^.!?]{0,20}$/i.test(text.slice(Math.max(0, m.index - 40), m.index));
-    out.push({ date, extended: /^extended/i.test(m[1]) && !hypothetical, snippet: text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 20).replace(/\s+/g, ' ') });
+    out.push({ date, extended: /^extended/i.test(lead) && !hypothetical, from: m.index, to: m.index + m[0].length, snippet: text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 20).replace(/\s+/g, ' ') });
   }
   return out;
 }
