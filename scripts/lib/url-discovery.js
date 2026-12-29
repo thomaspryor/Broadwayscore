@@ -566,7 +566,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
       let rows = [];
       for (const r of organic.slice(0, 10)) {
         const resolved = resolveSerpLink(r);
-        const base = { title: r.title || '', snippet: r.description || r.snippet || '' };
+        const base = { title: r.title || '', snippet: r.description || r.snippet || '', date: r.date || r.published_date || null };
         if (!resolved) {
           const token = r.link || r.url || r.redirect_link || '';
           if (callAttempt.resolveOpaque && token) rows.push({ ...base, url: token, displayed_link: r.displayed_link || '', _token: true });
@@ -668,6 +668,7 @@ async function _serpViaScrapingBee(query, apiKey, log, dateRange, page = 0) {
         url: r.url || r.link,
         title: r.title || '',
         snippet: r.description || r.snippet || '',
+        date: r.date || r.published_date || null,
       }));
     } catch (error) {
       const status = error.response?.status;
@@ -846,6 +847,7 @@ async function _serpViaBrightDataSerpApi(query, apiKey, log, geoOverride, page =
           url: r.link || r.url || '',
           title: r.title || '',
           snippet: r.description || r.snippet || '',
+          date: r.date || r.published_date || null,
         }));
       }
       if (data.response_id) continue;
@@ -896,6 +898,7 @@ async function _serpViaBrightDataWebUnlocker(query, apiKey, log, geoOverride, pa
         url: r.link || r.url || '',
         title: r.title || '',
         snippet: r.description || r.snippet || '',
+        date: r.date || r.published_date || null,
       }));
     }
 
@@ -1867,6 +1870,13 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     }
     if (isSlugless && !titleHasShow) {
       log(`    ✗ Slugless URL, show title not in result title for "${showInfo.title}": ${url.substring(0, 80)}`);
+      continue;
+    }
+
+    // Search providers can ignore the date window for historical productions.
+    const siblingRun = require('./serp-sibling-run').siblingRunForCandidate(showInfo, _showsJsonCache?.shows, result.date);
+    if (siblingRun) {
+      log(`    ✗ SERP date clusters with sibling ${siblingRun}: ${url.substring(0, 80)}`);
       continue;
     }
 
