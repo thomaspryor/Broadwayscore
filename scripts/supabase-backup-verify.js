@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const core = require('./lib/supabase-backup-core');
 const { countLines, extrasProblems } = require('./lib/backup-drill');
+const { unplannedTables } = require('./lib/supabase-restore-plan');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 if (hasHelpFlag(process.argv.slice(2))) {
@@ -53,6 +54,7 @@ async function main() {
   }
   exported.auth_users = authLines; live.auth_users = liveAuth;
   const problems = core.compareCounts(exported, live).concat(extrasProblems(dir, manifest),
+    unplannedTables(manifest.tables).map((t) => `table ${t} would block a restore: add it to supabase-restore-plan.js`),
     core.unlistedBuckets(manifest.buckets || []).map((b) => `bucket ${b} is new: mark it copy or skipped in BUCKETS (supabase-backup-core.js)`),
     (manifest.schema?.unsupported || []).map((x) => `${x} is not covered by supabase-schema-snapshot.js`));
   for (const [k, v] of Object.entries(exported)) console.log(`${k}: backup ${v} live ${live[k]}`);
