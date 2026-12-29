@@ -15,8 +15,10 @@ const SHOWTIMES_MAX_WEEKS = 4;
  *
  * @param {{ weeks?: Record<string, Array<{m: string|null, e: string|null}>> } | undefined} schedule
  * @param {string | null | undefined} currentMonday "YYYYMMDD" from show-schedules.json
+ * @param {boolean} [fromSeller] the times came from a ticket seller: sends `sl`, so the app gives
+ *   the Broadway schedule source no credit line (BRO-10206)
  */
-function mobileShowtimes(schedule, currentMonday) {
+function mobileShowtimes(schedule, currentMonday, fromSeller = false) {
   const weeks = schedule && schedule.weeks;
   if (!weeks) return null;
   const keys = Object.keys(weeks).filter(k => /^\d{8}$/.test(k) && Array.isArray(weeks[k])).sort();
@@ -33,6 +35,7 @@ function mobileShowtimes(schedule, currentMonday) {
     out.ws = {};
     for (const k of sent) out.ws[k] = weeks[k];
   }
+  if (fromSeller) out.sl = 1;
   return out;
 }
 
