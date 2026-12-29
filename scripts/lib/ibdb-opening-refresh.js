@@ -19,11 +19,15 @@
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const NEAR_BEFORE_DAYS = 45;   // a press night up to 45 days away can still be moved
+// Every dated Broadway show still to open. It was 45 days until BRO-10182: Small Mouth Sounds moved its previews
+// and opening up a week while 79 days out, and the page would have shown the old dates for another month while
+// tickets were on sale. The whole list is about 20 shows, one page each.
+const NEAR_BEFORE_DAYS = 270;
 const NEAR_AFTER_DAYS = 14;    // a stored press night up to 14 days past may have been a postponed one
 const MAX_SHIFT_DAYS = 60;     // single-source cap, same as discovery-reconcile.js RECONCILE_MAX_SHIFT_DAYS: a bigger
                                // jump from IBDB alone is more likely a parse error or another production
 const MAX_PREVIEWS_SHIFT_DAYS = 30;
+const WINDOW_REASON = `not within ${NEAR_AFTER_DAYS} days past / ${NEAR_BEFORE_DAYS} days ahead of press night`;
 const { isUnconfirmedDateSource } = require('./date-source-confidence');
 const { REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
 const ACTIVE_STATUSES = new Set(['announced', 'upcoming', 'previews', 'open']);
@@ -35,7 +39,7 @@ function dayMs(iso) {
 }
 
 /**
- * Broadway shows whose stored press night is within [now - 14d, now + 45d], or that have no opening date but
+ * Broadway shows whose stored press night is within [now - 14d, now + 270d], or that have no opening date but
  * previews within that window. These are the shows a moved opening would hurt, and few enough to check daily.
  */
 function selectNearOpeningShows(shows, nowMs, { beforeDays = NEAR_BEFORE_DAYS, afterDays = NEAR_AFTER_DAYS } = {}) {
@@ -55,8 +59,8 @@ function selectNearOpeningShows(shows, nowMs, { beforeDays = NEAR_BEFORE_DAYS, a
 function decideOpeningRefresh(show, ibdbOpeningDate, nowMs, { afterDays = NEAR_AFTER_DAYS } = {}) {
   const no = (reason) => ({ refresh: false, reason });
   if (!show || !show.openingDate) return no('no stored opening date (the fill-missing path owns it)');
-  // Only shows near press night: a far-future date can wait until it enters the window, and history stays put.
-  if (selectNearOpeningShows([show], nowMs, { afterDays }).length === 0) return no('not within 14 days past / 45 days ahead of press night');
+  // Only shows still to open or just opened: history stays put.
+  if (selectNearOpeningShows([show], nowMs, { afterDays }).length === 0) return no(WINDOW_REASON);
   const ibdbMs = dayMs(ibdbOpeningDate);
   const storedMs = dayMs(show.openingDate);
   if (!Number.isFinite(ibdbMs) || !Number.isFinite(storedMs)) return no('a date is not YYYY-MM-DD');
@@ -79,14 +83,14 @@ function decideOpeningRefresh(show, ibdbOpeningDate, nowMs, { afterDays = NEAR_A
  *
  * previewsStartDate has no source stamp, so three things must hold before IBDB may move
  * it: nobody corrected this show's dates by hand, the stored first preview has not
- * happened yet, and IBDB is not behind us (it agrees on the opening, and its preview
- * is later, not earlier). Anything else is left to the opening-date audit's card.
+ * happened yet, and IBDB is not behind us (it agrees on the opening and its preview is
+ * later, or it moved the opening too and we are taking that move). Anything else is left to the opening-date audit's card.
  * @returns {{refresh: boolean, reason: string}}
  */
 function decidePreviewsRefresh(show, { previewsStartDate: ibdbPreviewsDate, openingDate: ibdbOpeningDate }, nowMs) {
   const no = (reason) => ({ refresh: false, reason });
   if (!show || !show.previewsStartDate) return no('no stored first preview (the fill-missing path owns it)');
-  if (selectNearOpeningShows([show], nowMs).length === 0) return no('not within 14 days past / 45 days ahead of press night');
+  if (selectNearOpeningShows([show], nowMs).length === 0) return no(WINDOW_REASON);
   const ibdbMs = dayMs(ibdbPreviewsDate);
   const storedMs = dayMs(show.previewsStartDate);
   if (!Number.isFinite(ibdbMs) || !Number.isFinite(storedMs)) return no('a date is not YYYY-MM-DD');
@@ -95,13 +99,20 @@ function decidePreviewsRefresh(show, { previewsStartDate: ibdbPreviewsDate, open
   // New York's calendar day: a postponement on the day itself still counts as not yet played.
   const todayNy = new Date(nowMs).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   if (show.previewsStartDate < todayNy) return no(`the first preview ${show.previewsStartDate} has already happened`);
-  if (show.openingDate && ibdbOpeningDate !== show.openingDate) return no(`IBDB's opening ${ibdbOpeningDate || '(none)'} is not ours (${show.openingDate}): one of us is behind`);
-  // Later only. There is no source stamp on this field, and an earlier IBDB date is
-  // usually IBDB lagging a postponement we already took from press (Downstate, BRO-5556).
-  if (ibdbMs < storedMs) return no(`IBDB date ${ibdbPreviewsDate} is earlier than ${show.previewsStartDate}: IBDB may not have caught up`);
+  if (show.openingDate && ibdbOpeningDate !== show.openingDate) {
+    // The whole run moved (BRO-10182): the opening follows IBDB in this same pass and the first preview moved the
+    // same way, so both come from one reading of one page. Otherwise one of us is behind.
+    const opening = decideOpeningRefresh(show, ibdbOpeningDate, nowMs);
+    const sameWay = Math.sign(ibdbMs - storedMs) === Math.sign(dayMs(ibdbOpeningDate) - dayMs(show.openingDate));
+    if (!opening.refresh || !sameWay) return no(`IBDB's opening ${ibdbOpeningDate || '(none)'} is not ours (${show.openingDate}): one of us is behind`);
+  } else if (ibdbMs < storedMs) {
+    // Later only. There is no source stamp on this field, and an earlier IBDB date is
+    // usually IBDB lagging a postponement we already took from press (Downstate, BRO-5556).
+    return no(`IBDB date ${ibdbPreviewsDate} is earlier than ${show.previewsStartDate}: IBDB may not have caught up`);
+  }
   if (Math.abs(ibdbMs - storedMs) > MAX_PREVIEWS_SHIFT_DAYS * DAY_MS) return no(`IBDB date ${ibdbPreviewsDate} is over ${MAX_PREVIEWS_SHIFT_DAYS} days from ${show.previewsStartDate}: check by hand`);
-  const openingMs = dayMs(show.openingDate);
-  if (Number.isFinite(openingMs) && ibdbMs >= openingMs) return no(`IBDB date ${ibdbPreviewsDate} is not before the opening ${show.openingDate}`);
+  const newOpening = ibdbOpeningDate || show.openingDate;
+  if (dayMs(newOpening) <= ibdbMs) return no(`IBDB date ${ibdbPreviewsDate} is not before the opening ${newOpening}`);
   return { refresh: true, reason: `IBDB moved the first preview ${show.previewsStartDate} -> ${ibdbPreviewsDate}` };
 }
 

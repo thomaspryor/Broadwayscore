@@ -10,7 +10,7 @@
  *
  * Options:
  *   --dry-run       Show what would change without modifying files
- *   --near-opening  Check every Broadway show with a press night 14 days ago to 45 days ahead (BRO-8188)
+ *   --near-opening  Check every Broadway show with a press night 14 days ago to 270 days ahead (BRO-8188, BRO-10182)
  *   --show=SLUG     Only process a specific show by slug
  *   --missing-only  Only fill in null/missing dates (default behavior)
  *   --verify        Compare IBDB dates vs shows.json, report discrepancies (no writes)
@@ -53,7 +53,7 @@ const missingOnly = !force; // Default: only fill missing
 // BRO-8188: daily pass over Broadway shows whose press night is near, regardless of missing fields, so a
 // postponed opening that IBDB moved is picked up (the missing-only filter skipped every fully-dated show).
 const nearOpening = args.includes('--near-opening');
-const { selectNearOpeningShows, decideOpeningRefresh, decidePreviewsRefresh } = require('./lib/ibdb-opening-refresh');
+const { selectNearOpeningShows, decideOpeningRefresh, decidePreviewsRefresh, NEAR_BEFORE_DAYS } = require('./lib/ibdb-opening-refresh');
 
 const showArg = args.find(a => a.startsWith('--show='));
 const showSlug = showArg ? showArg.split('=')[1] : null;
@@ -216,7 +216,7 @@ async function main() {
   // If missing-only mode, filter to shows with incomplete dates or empty creative team
   if (nearOpening && !showSlug) {
     shows = selectNearOpeningShows(shows, Date.now());
-    console.log(`Near-opening mode: ${shows.length} Broadway show(s) with a press night from 14 days ago to 45 days ahead`);
+    console.log(`Near-opening mode: ${shows.length} Broadway show(s) with a press night from 14 days ago to ${NEAR_BEFORE_DAYS} days ahead`);
   } else if (missingOnly && !mergeCredits && !verify && !showSlug) {
     shows = shows.filter(s =>
       !s.previewsStartDate || !s.openingDate || !s.closingDate ||
