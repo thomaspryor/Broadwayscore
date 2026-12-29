@@ -79,7 +79,7 @@ function otherRuns(shows) {
  * @param {Array<{id?:string, title?:string, priorRuns?:Array<{id?:string}>, transferOf?:string, transferredTo?:string}>} shows
  * @param {Array<{showId?:string}>} reviews
  * @param {{perShowReviewKeys?:Object<string,string>}} baseline without keys nothing is excused
- * @param {{hidden: Map<string,Set<string>>, moved: Map<string,Set<string>>, onFile?: (show:string, key:string) => boolean}} [planned] from planned-review-removals.js
+ * @param {{hidden: Map<string,Set<string>>, moved: Map<string,Set<string>>, onFile?: (show:string, key:string) => boolean|undefined}} [planned] from planned-review-removals.js
  * @returns {Map<string,number>} show id to accounted reviews (absent = none)
  */
 function accountedReviews(shows, reviews, baseline, planned = { hidden: new Map(), moved: new Map() }) {
@@ -95,8 +95,9 @@ function accountedReviews(shows, reviews, baseline, planned = { hidden: new Map(
     const siblings = [...(others.get(id) || [])].filter((o) => here.has(o));
     // A returning show also lists its earlier run's reviews, whose files stay with that run (prior-run-sibling.js).
     const filedUnder = [id, ...(earlier.get(id) || [])];
-    const onPurpose = (k) => filedUnder.some((f) => planned.hidden.has(`${f}|${k}`)
-      || (!!planned.onFile && planned.onFile(f, k))
+    // The show's own copy speaks first; the earlier run's only when the show has none.
+    const decided = (k) => !!planned.onFile && filedUnder.map((f) => planned.onFile(f, k)).find((v) => v !== undefined) === true;
+    const onPurpose = (k) => decided(k) || filedUnder.some((f) => planned.hidden.has(`${f}|${k}`)
       || [...(planned.moved.get(`${f}|${k}`) || [])].some((to) => {
         const [page, there = k] = to.split('|');
         return (here.has(page) && here.get(page).has(there)) || planned.hidden.has(`${page}|${there}`);

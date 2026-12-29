@@ -177,6 +177,11 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
       ['guard-naming-a-card', 5, () => ({ wrongShow: true, wrongShowReason: 'Write guard (BRO-4383): fullText never names it' }), true],
       ['guard-note-opening-with-a-card', 5, () => ({ wrongShow: true, wrongShowNote: 'BRO-9342: belongs to other-show-2026' }), true],
       ['put-back-by-hand', 5, () => ({ ...wrong('BRO-4599: cleared; reviews this run'), wrongProductionManualClear: true }), true],
+      ['fetch-failed', 5, () => vote({ wrongShow: undefined, rejectionReason: 'garbage_text' }), true],
+      ['error-page', 5, () => vote({ wrongShow: undefined, isNonReview: true, rejectionReason: 'not_a_review' }), true],
+      ['vote-on-something-else', 5, () => vote({ wrongShow: undefined, wrongProduction: true, wrongProductionNote: 'Date guard: x' }), true],
+      ['old-card-reason-under-a-new-guard-flag', 5, () => ({ ...wrong('BRO-1: other run'), wrongProductionNote: 'Date guard: x' }), true],
+      ['reason-says-cleared', 5, () => wrong('BRO-4599: cleared; reviews this run'), true],
       ['one-model', 5, () => vote({ rejectionAgreeCount: 1 }), true],
       ['vote-older-than-the-baseline', 5, () => vote({ rejectedAt: ran(-7 * 86400e3) }), true],
       ['no-reason', 5, () => ({ wrongProduction: true }), true],
@@ -212,7 +217,7 @@ test('BRO-9844: a review its own file says was taken off by a card or a vote is 
       fs.writeFileSync(path.join(root, 'voted-off', 'copy.json'), JSON.stringify({ url: url('voted-off0'), ...copy }));
       assert.equal(decided(), false);
     }
-    assert.equal(loadPlannedRemovals(AT, path.join(root, 'none'), { reviewTextsDir: root, shows: [] }).onFile('fosse-1999', key), false);
+    assert.equal(loadPlannedRemovals(AT, path.join(root, 'none'), { reviewTextsDir: root, shows: [] }).onFile('fosse-1999', key), undefined);
     // Decisions that go wrong in bulk still fire: the floor on the total excuses nothing.
     const { total } = reviewLosses(shows, [], { ...base, totalReviews: was.length }, loadPlannedRemovals(AT, path.join(root, 'none'), files));
     assert.deepEqual(total, { was: was.length, now: 0 });
@@ -226,4 +231,21 @@ test('BRO-9844: both callers hand over the review files, or decisions written th
     assert.equal(calls.length, 1, f);
     assert.match(calls[0], /loadPlannedRemovals\(baseline\.updatedAt, \w+, \{ reviewTextsDir: (REVIEW_TEXTS_ROOT|path\.join\(DATA_DIR, 'review-texts'\)), shows/, f);
   }
+});
+
+test('BRO-9844: the show\'s own copy of a review speaks before the earlier run\'s', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'decided-'));
+  try {
+    const shows = [{ id: 'back', title: 'Back', priorRuns: [{ id: 'first' }] }, { id: 'first', title: 'First' }];
+    for (const s of shows) fs.mkdirSync(path.join(root, s.id));
+    const write = (show, n, rec) => fs.writeFileSync(path.join(root, show, `${n}.json`), JSON.stringify({ url: url(n), ...rec }));
+    const off = { wrongProduction: true, wrongProductionReason: 'BRO-1: reviews another run' };
+    const was = filed('back', 0, 5);
+    const base = { totalReviews: 0, perShowReviews: { back: 5 }, perShowReviewKeys: reviewKeysByShow(was) };
+    const named = () => reviewLosses(shows, [], base, loadPlannedRemovals(AT, path.join(root, 'none'), { reviewTextsDir: root, shows })).shows.map((s) => s.id);
+    range(0, 5).forEach((n) => write('first', n, off));
+    assert.deepEqual(named(), []); // filed only with the earlier run, taken off there
+    range(0, 5).forEach((n) => write('back', n, {}));
+    assert.deepEqual(named(), ['back']); // the right copy is here, nobody hid it, and it is gone
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

@@ -28,8 +28,9 @@ const HIDING_FIELDS = Object.freeze(new Set([
   'isSyndicatedDuplicate', 'duplicateOf', 'duplicateTextOf', 'rejectionReason', 'fabricatedEntry',
 ]));
 
-// The flags a vote of the scoring models sets.
-const VOTED_FLAGS = Object.freeze(new Set(['wrongProduction', 'wrongShow', 'isNonReview', 'rejectionReason']));
+// The flag each vote of the scoring models stands for. "garbage_text" and "not_a_review" are left out: a failed fetch
+// that overwrote a good review gets the same vote, and that is a real loss.
+const VOTE_FLAG = Object.freeze({ wrong_production: 'wrongProduction', wrong_show: 'wrongShow' });
 
 const showOf = (file) => { const s = String(file || ''); const i = s.indexOf('/'); return i > 0 ? s.slice(0, i) : null; };
 const isMove = (a) => a.operation === 'move' || a.operation === 'rename';
@@ -121,14 +122,16 @@ function plannedRemovals(plans, baselineAt) {
 /**
  * PURE. Is this flag on a review file somebody's decision? Two or more scoring models voted it off since the baseline,
  * or its reason opens with the card that decided it ("BRO-5420: review of a London production"; the settlers' own
- * "BRO-9286 model vote: ..." counts on purpose, several models agreed). Only the reason counts: a guard's note can open
- * with its own card ("BRO-9342: belongs to ..."). An automatic rule (date guard, cross-market guard, one model's
+ * "BRO-9286 model vote: ..." counts on purpose, several models agreed). A note beside it means a guard set the flag,
+ * maybe after the card's reason was written, so that one is not excused. An automatic rule (date guard, cross-market guard, one model's
  * opinion) is not a decision: a broken rule that empties a page is what the alarm is for. Nor is a flag with no reason.
  */
 function isDecidedFlag(rec, flag, since) {
   if (!rec[flag] || rec[flag] === 'false') return false;
-  if (/^BRO-\d+\b/.test(String(rec[`${flag}Reason`] || ''))) return true;
-  return VOTED_FLAGS.has(flag) && !!rec.rejectionReason && rec.rejectedBy === 'ensemble-scoreability-check'
+  const why = String(rec[`${flag}Reason`] || '');
+  if (/^BRO-\d+\b/.test(why) && !/^BRO-\d+\W+(re)?clear/i.test(why) && !rec[`${flag}Note`]) return true;
+  const voted = VOTE_FLAG[rec.rejectionReason];
+  return !!voted && (flag === voted || flag === 'rejectionReason') && !rec.rejectionFlagNotApplied && rec.rejectedBy === 'ensemble-scoreability-check'
     && Number(rec.rejectionAgreeCount) >= 2 && Date.parse(rec.rejectedAt || '') >= since;
 }
 
@@ -137,7 +140,8 @@ function isDecidedFlag(rec, flag, since) {
  * (explainExclusion) names what keeps a file off the site, and that must be the decided flag itself: a flag since
  * cleared or overridden excuses nothing, whatever else hides the file now.
  * @param {Array<{id?:string}>} shows a folder whose show is not listed excuses nothing
- * @returns {(show:string, key:string) => boolean} true when every copy filed there was taken off by a decision
+ * @returns {(show:string, key:string) => boolean|undefined} true when every copy filed there was taken off by a
+ *   decision; undefined when none is filed there
  */
 function decidedOnFiles(reviewTextsDir, baselineAt, shows) {
   const { explainExclusion } = require('./review-guards'); // large: loaded only by callers that read files
@@ -163,7 +167,7 @@ function decidedOnFiles(reviewTextsDir, baselineAt, shows) {
   };
   return (show, key) => {
     if (!byShow.has(show)) byShow.set(show, read(show));
-    return byShow.get(show).get(key) === true;
+    return byShow.get(show).get(key);
   };
 }
 
