@@ -13,6 +13,8 @@
  * happening this week is the reopening.
  */
 
+const { isReturnRun } = require('./return-run.js');
+
 /**
  * @param show a shows.json entry (or null)
  * @param inWeekFn (dateStr) => boolean — the caller's week-window predicate
@@ -21,7 +23,8 @@
 function classifyOpeningEvent(show, inWeekFn) {
   if (!show) return null;
   if (inWeekFn(show.reopeningDate)) return { isReopening: true };
-  if (inWeekFn(show.openingDate)) return { isReopening: false };
+  // A run coming back to the theatre it left months ago reopened (BRO-10186).
+  if (inWeekFn(show.openingDate)) return { isReopening: isReturnRun(show) };
   return null;
 }
 

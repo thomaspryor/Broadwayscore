@@ -130,11 +130,11 @@ export function composeWeekVoice({ bw = [], ob = [], counts = {}, announcedIds =
       subjectOptions.push(`${list.length} ${mk} shows get reviews, ${T} ${tied.length > 1 ? 'tie for highest' : 'scores highest'} with critics`);
     }
   }
-  if (n >= 2) {
+  if (n >= 2 && !list.some(o => o.isReopening)) {
     subjectOptions.push(`${L} and ${n - 1} other show${n - 1 === 1 ? '' : 's'} open ${M.on} this week`);
   } else if (total <= 2 && (!typical || weekSize(total, typical.total) === 'quiet')) {
     subjectOptions.push(`${L} ${verb} ${leadWhere} in a quiet week`);
-  } else {
+  } else if (otherN > 0) {
     subjectOptions.push(`${L} ${verb} ${leadWhere}, plus ${word(otherN)} ${OM.on} opening${otherN === 1 ? '' : 's'}`);
   }
   subjectOptions.push(`${L} ${verb} ${leadWhere} this week`);

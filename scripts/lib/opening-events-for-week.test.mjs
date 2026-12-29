@@ -39,3 +39,10 @@ test('null show -> null', () => {
 test('show with neither field set -> null', () => {
   assert.equal(classifyOpeningEvent({}, inWeek), null);
 });
+
+test('BRO-10186: openingDate in week but the same theatre had it months ago -> reopening', () => {
+  const priorRuns = [{ venue: 'Playwrights Horizons', openingDate: '2026-05-01', closingDate: '2026-06-20' }];
+  const show = { openingDate: '2026-08-25', venue: 'Playwrights Horizons', priorRuns };
+  assert.deepEqual(classifyOpeningEvent(show, inWeek), { isReopening: true });
+  assert.deepEqual(classifyOpeningEvent({ ...show, venue: 'Booth Theatre' }, inWeek), { isReopening: false });
+});

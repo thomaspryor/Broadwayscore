@@ -238,9 +238,10 @@ export function scoreCandidates(input) {
     // BRO-7126: a grace-window catch-up (openingDate outside this week, scored
     // late) did NOT open this week — never word it as "opens".
     const catchUp = !!item.isCatchUp;
+    const weVerb = item.isReopening ? (catchUp ? 'recently reopened' : 'reopens') : catchUp ? 'recently opened' : 'opens';
     const headline = verdict
-      ? `${s.title}${venueSuffix} ${catchUp ? 'recently opened' : 'opens'}${loc} ${scorePhrase(agg)}`
-      : `${s.title}${venueSuffix} ${catchUp ? 'recently opened' : 'opens'}${loc}`;
+      ? `${s.title}${venueSuffix} ${weVerb}${loc} ${scorePhrase(agg)}`
+      : `${s.title}${venueSuffix} ${weVerb}${loc}`;
     // Catch-ups carry no verdictTier: that keeps them out of the 3+ opening
     // fold (which would imply they opened alongside this week's shows) and
     // out of the verdict-variant swap.

@@ -102,6 +102,7 @@ const weekStartStr = argDate;
 const weekEndDate = new Date(argDate + 'T12:00:00'); weekEndDate.setDate(weekEndDate.getDate() + 6);
 const weekEndStr = weekEndDate.toISOString().slice(0, 10);
 // Openings the data has not dated yet (BRO-9727): in memory only.
+const { isReturnRun } = cjsRequire(path.join(repo, 'scripts/lib/return-run'));
 const { classifyGenre, isEventShow } = cjsRequire(path.join(repo, 'scripts/lib/genre-classification'));
 for (const s of shows) if (s.status !== 'closed' && !s.genre && (s.category === 'west-end' || s.category === 'off-west-end') && classifyGenre(s) === 'dance') s.genre = 'dance'; // so a ballet is not tagged PLAY
 const { fillOpeningDatesFromReviews } = await import('./opening-gaps.mjs');
@@ -761,6 +762,8 @@ function openingClosingLine(show) {
 
 // SHOW ROW — uses POSTER image (2:3) on left for vertical fill; audience chip lives in score column under the critic badge
 function showRow(show, opts = {}) {
+  // A run back at the same theatre within a year is a return, in every section (Degenerates, 2026-12-28).
+  if (!opts.isReopening && isReturnRun(show)) opts = { ...opts, isReopening: true };
   const a = aggregateScore(show.id);
   const eligible = a && a.count >= minReviews(show);
   const score = eligible ? a.avg : null;
@@ -943,7 +946,7 @@ function offBroadwayOpenings() {
   markFeatured(...list.map(s => s.id));
   markOpening('offbroadway-openings', list);
   const body = list.map(s => showRow(s, {})).join('');
-  return { html: sectionWrap(sectionHeading('Opened Off-Broadway'), body), list };
+  return { html: sectionWrap(sectionHeading(list.every(isReturnRun) ? 'Reopened Off-Broadway' : 'Opened Off-Broadway'), body), list };
 }
 
 // SECTION: Out of Town — a US regional/pre-Broadway-tryout show (category
@@ -1912,7 +1915,7 @@ function recentOpeningRows(list) {
       <td valign="middle" width="68" style="padding:12px 10px 12px 0;${border}">${thumb(s, 56)}</td>
       <td valign="middle" style="padding:12px 0;${border}">
         <div style="font-size:16px;color:#fff;font-weight:700;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)}</div>
-        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews${sameTitleVenue(s) ? ` · ${sameTitleVenue(s)}` : ''}</div>${closing ? `
+        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">${isReturnRun(s) ? 'Reopened' : 'Opened'} ${fmt(s.openingDate)} · ${a.count} reviews${sameTitleVenue(s) ? ` · ${sameTitleVenue(s)}` : ''}</div>${closing ? `
         <div style="font-size:13px;font-weight:600;color:${CLOSING_COLOR};margin-top:2px;">${closingLineHtml(closing)}</div>` : ''}
       </td>
       <td valign="middle" width="48" align="right" style="padding:12px 0;${border}">${smallBadge(a.avg, 48, s)}</td>
@@ -2414,7 +2417,7 @@ function seasonStandingFor(openedShow, isReopening) {
            the plain colored prose text already used elsewhere in this email
            (e.g. the tier labels above), which has never needed the PNG fix. */
         isHighlight ? '<div style="display:inline-block;margin-top:4px;padding:1px 6px;border:1px solid #d4a574;border-radius:999px;color:#d4a574;font-size:9px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Just opened</div>' : ''}
-        <div style="font-size:11px;color:#9ca3af;margin-top:${isHighlight ? '4' : '2'}px;">Opened ${fmt(x.s.openingDate)} · ${x.agg.count} reviews</div>
+        <div style="font-size:11px;color:#9ca3af;margin-top:${isHighlight ? '4' : '2'}px;">${isReturnRun(x.s) ? 'Reopened' : 'Opened'} ${fmt(x.s.openingDate)} · ${x.agg.count} reviews</div>
       </td>
       <td valign="middle" width="48" align="right" style="padding:10px 12px 10px 0;${!isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : ''}${rowBg}">
         ${smallBadge(x.agg.avg, 48, x.s)}
@@ -2821,7 +2824,7 @@ const obO = IS_WE ? { html: null, list: [] } : offBroadwayOpenings();
 // quietBroadwayWeek immediately below (that flag is `!IS_WE && ...`, so the
 // WE-branch's value never affects it either way).
 let bwEvents = IS_WE ? [] : bwO.list.map(s => ({ show: s }));
-const obEvents = IS_WE ? [] : obO.list.map(s => ({ show: s }));
+const obEvents = IS_WE ? [] : obO.list.map(s => ({ show: s, isReopening: isReturnRun(s) }));
 // A genuinely dead Broadway/Off-Broadway OPENINGS week (no new BW/OB show
 // this week — a closing, mover, or recoupment can still be real news and
 // will still outrank a relaxed-gate WE opening on weight; see the
@@ -3064,7 +3067,7 @@ const _subjHasScore = (s) => { const a = aggregateScore(s.id); return a && a.cou
 // weBwO has no reopening concept (weBroadwaySection() doesn't track it), so
 // the WE-edition arm is unaffected either way.
 bwEvents = IS_WE
-  ? weBwO.list.map(s => ({ show: s }))
+  ? weBwO.list.map(s => ({ show: s, isReopening: isReturnRun(s) }))
   : bwO.list.map(s => ({ show: s, isReopening: bwO.reopeningIds.has(s.id) }));
 // West End openings that lead the subject/lede: Recommended-or-better (score
 // >= 75), not gold-only — a marquee WE opening like Jesus Christ Superstar
@@ -3078,7 +3081,7 @@ bwEvents = IS_WE
 // entry here is the one the subject/lede names. weOpeningStories() ranks
 // most-reviewed-first and londonSection floats the same show to the top card,
 // so subject, lede, and card stack always agree.
-const weGoldEvents = weOpeningStories().map(x => ({ show: x.s, isCatchUp: !!x.isCatchUp }));
+const weGoldEvents = weOpeningStories().map(x => ({ show: x.s, isCatchUp: !!x.isCatchUp, isReopening: isReturnRun(x.s) }));
 
 const newsworthyInputs = {
   edition: EDITION,  // West End openings are primary in the WE edition, secondary in the US edition
@@ -3193,7 +3196,7 @@ function _typicalWeekly(pred) {
   return (counts[3] + counts[4]) / 2;
 }
 // lateWeekend: count last Sat/Sun openings the prior email missed, like the lead (BRO-9681).
-const _calendarOpenings = (cat) => openingEventsForWeek(cat, { lateWeekend: true }).filter(e => !excludedShowIds.has(e.show.id)).length;
+const _calendarOpenings = (cat) => openingEventsForWeek(cat, { lateWeekend: true }).filter(e => !excludedShowIds.has(e.show.id) && !isReturnRun(e.show)).length;
 // Broadway openings that already had their own opening-night email: the
 // voice leads with Off Broadway instead of repeating them (owner, 2026-11-02).
 const _announcedIds = announcedShowIds(loadSentShows(repo), bwEvents.map(e => e.show.id), 'broadway');
@@ -3205,7 +3208,7 @@ const _weekVoice = (!IS_WE && process.env.NEWSLETTER_VOICE !== 'legacy' && _NYC_
     bw: _dropSet.has('broadway-openings') ? [] : bwEvents.map(e => ({ show: e.show, agg: aggregateScore(e.show.id), isReopening: !!e.isReopening })),
     // isWeekNews, not inWeek (BRO-9681): the template lede led with Wild Rose (60) over
     // A View from the Bridge (86, more reviews), which opened Sunday too late for last week's email.
-    ob: _dropSet.has('offbroadway-openings') ? [] : obEvents.filter(e => isWeekNews(e.show)).map(e => ({ show: e.show, agg: aggregateScore(e.show.id) })),
+    ob: _dropSet.has('offbroadway-openings') ? [] : obEvents.filter(e => isWeekNews(e.show)).map(e => ({ show: e.show, agg: aggregateScore(e.show.id), isReopening: !!e.isReopening })),
     counts: { bw: _calendarOpenings('broadway'), ob: _calendarOpenings('off-broadway') },
     typical: {
       // Intentionally NOT isBroadwayCategory: strict categories, matching openingEventsForWeek()'s counts.
@@ -3592,6 +3595,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     const fresh = !isWeekNews(s) && _freshReturns.get(s.id);
     // oldCount 0: the earlier link was a pre-review mention, so nothing to say about it.
     const when = !s.openingDate ? 'opened recently'
+      : isReturnRun(s) ? `a return of an earlier run at the same theatre, back since ${DAY(s.openingDate)} (say it returned or reopened, never that it opened)`
       : inWeek(s.openingDate) ? `opened this week, on ${DAY(s.openingDate)}`
       : isWeekNews(s) ? `opened on ${DAY(s.openingDate)}, too late for last week's email, so its reviews are this week's news and it counts as one of this week's openings`
       : `opened recently, on ${DAY(s.openingDate)}`;
@@ -3612,7 +3616,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     .sort((x, y) => y.a.avg - x.a.avg).slice(0, 6);
   for (const { s, a } of closing) {
     use(s);
-    lines.push(`Closing soon: ${s.title}, ${MKT[s.category]}${s.venue ? ` at ${s.venue}` : ''}${s.openingDate ? `, opened ${DAY(s.openingDate)}` : ''}. Final performance ${DAY(s.closingDate)}. ${scoreBit(s, a)}.`);
+    lines.push(`Closing soon: ${s.title}, ${MKT[s.category]}${s.venue ? ` at ${s.venue}` : ''}${s.openingDate ? `, ${isReturnRun(s) ? 'returned' : 'opened'} ${DAY(s.openingDate)}` : ''}. Final performance ${DAY(s.closingDate)}. ${scoreBit(s, a)}.`);
   }
   if (ravepan) {
     const { rave, pan } = findWeekRavePan();
@@ -3639,10 +3643,12 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
   }
   const primaryCats = IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway'];
   const scored = (s) => { const a = aggregateScore(s.id); return a && a.count >= minReviews(s); };
+  // A return to the same theatre is news but never one of the week's new productions.
+  const isNewThisWeek = (s) => isWeekNews(s) && !isReturnRun(s);
   // Count only the in-week openings this email shows, so the count matches
   // the cards the reader sees (review, 2026-11-08: sheet said 9, body had 7).
   const nNow = [...seen].map(id => shows.find(x => x.id === id))
-    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isWeekNews(s) && !waivesFreshRunGate(_editorialOverrides, s.id)).length;
+    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isNewThisWeek(s) && !waivesFreshRunGate(_editorialOverrides, s.id)).length;
   const typical = _typicalWeekly(s => primaryCats.includes(s.category) && scored(s));
   if (typical > 0) lines.push(`Week size: ${nNow} new ${IS_WE ? 'London' : 'New York'} productions opened this week with enough reviews for a Critic Score; a typical recent week has about ${Math.round(typical)}.`);
   if (!IS_WE && box) {
@@ -3663,15 +3669,15 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     .map(s => s.title).filter(Boolean);
   // This week's openings in this edition's own market: the roundup's lead story.
   const leadTitles = [...seen].map(id => shows.find(x => x.id === id))
-    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isWeekNews(s)).map(s => s.title);
+    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isNewThisWeek(s)).map(s => s.title);
   // The edition's main market (Broadway / West End) outranks its off market:
   // when any of those opened, the lede leads with one (owner, 2026-11-15).
   const mainCat = IS_WE ? 'west-end' : 'broadway';
   const topLeadTitles = [...seen].map(id => shows.find(x => x.id === id))
-    .filter(s => s && s.category === mainCat && !isOperaShow(s) && isWeekNews(s) && !waivesFreshRunGate(_editorialOverrides, s.id)).map(s => s.title);
+    .filter(s => s && s.category === mainCat && !isOperaShow(s) && isNewThisWeek(s) && !waivesFreshRunGate(_editorialOverrides, s.id)).map(s => s.title);
   // Of those, the ones that opened last weekend (BRO-9681), so the stated count can say so.
   const lateLeadTitles = [...seen].map(id => shows.find(x => x.id === id))
-    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isWeekNews(s) && !inWeek(s.openingDate)).map(s => s.title);
+    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isNewThisWeek(s) && !inWeek(s.openingDate)).map(s => s.title);
   return { edition: EDITION, lines, titles: [...titles.values()], knownTitles, leadTitles, lateLeadTitles, topLeadTitles, reception };
 }
 
