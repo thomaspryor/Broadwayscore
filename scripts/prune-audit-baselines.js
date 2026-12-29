@@ -21,6 +21,8 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { corpusDirProblem } = require('./lib/list-show-dirs');
+const { hasHelpFlag } = require('./lib/cli-help');
+const { exitFlushed } = require('./lib/exit-flushed');
 
 const ROOT = path.resolve(__dirname, '..');
 const MIN_SHOW_DIRS = 1000;
@@ -58,6 +60,7 @@ function planPrune(root, { minShowDirs = MIN_SHOW_DIRS, runnerTemp = process.env
 }
 
 function main(argv) {
+  if (hasHelpFlag(argv)) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); return 0; }
   let failed = 0;
   for (const { script, skip } of planPrune(ROOT)) {
     if (skip) { console.log(`::warning::prune skipped for ${script}: ${skip}`); continue; }
@@ -71,6 +74,6 @@ function main(argv) {
   return failed ? 1 : 0;
 }
 
-if (require.main === module) process.exit(main(process.argv.slice(2)));
+if (require.main === module) exitFlushed(main(process.argv.slice(2)));
 
 module.exports = { planPrune, missingArchiveSources };

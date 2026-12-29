@@ -70,8 +70,8 @@ jobs:
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
-          # BRO-2388 (task #466 class): timeout is now 30 min (BRO-5729), so the final ledger commit needs depth 300.
-          fetch-depth: 300
+          # BRO-2388 (task #466 class): BRO-10134 took the job past 2h (138 min), so the final ledger commit needs depth 1000.
+          fetch-depth: 1000
 
       - name: Checkout core data
         id: co_core
