@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T22:10:40.887Z",
+  "generatedAt": "2026-12-29T15:23:19.684Z",
   "shows": {
     "parade-2023": {
       "capitalization": 7000000,
@@ -99,6 +99,93 @@
         "reason": "grosses through the recoup month are 0.00x capitalization, under 1.5x",
         "round": 1
       }
+    },
+    "private-lives": {
+      "capitalization": 1750000,
+      "capitalizationSource": "Form D: Notice of Sale of Securities Pursuant to Regulation D, Section 4(6), and/or Uniform Limited Offering Exemption - The Private Lives Company, LLC: \"Total $1,750,000\" https://www.sec.gov/Archives/edgar/vprr/0202/02025842.pdf",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Announced Broadway revival with no performance dates or venue disclosed. No verified financial data or current-production SEC filing was found in the specified sources.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://www.broadwaynews.com/noel-coward-comedy-private-lives-will-come-to-broadway-for-the-2026-27-season-2/",
+          "date": "2025-03-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.jrabroadway.com/productions",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/vprr/0202/02025842.pdf",
+          "date": "2002-04-01"
+        }
+      ],
+      "secondResearcher": {
+        "model": "gemini-3.8-flash",
+        "filled": [
+          "capitalization"
+        ]
+      },
+      "title": "Private Lives",
+      "slug": "private-lives",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-12-29T15:21:58.387Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "let-the-good-times-roll": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Announced Broadway production targeting the 2026-2027 season. No verified capitalization, weekly running cost, Form D filing, or recoupment information was found; the completed Phoenix engagement was a regional world premiere, not the Broadway production.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/article/jack-viertel-conceived-let-the-good-times-roll-musical-aiming-for-broadway-next-season",
+          "date": "2025-09-18"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwaynews.com/jack-viertels-let-the-good-times-roll-musical-will-bow-on-broadway/",
+          "date": "2025-09-18"
+        }
+      ],
+      "title": "Let the Good Times Roll",
+      "slug": "let-the-good-times-roll",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-12-29T15:23:19.684Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
     }
   },
   "lastUpdated": "2026-12-28T17:22:13.022Z"
