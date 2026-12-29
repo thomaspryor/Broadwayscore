@@ -259,7 +259,7 @@ function stripTags(s) {
 const DATELINE_ATTR = /\b(?:class|id|itemprop)=["']([^"']*)["']/gi;
 const DATELINE_NAME = /(publish|submitted|pub-?date|post-?date|posted|entry-date|article-date|date-published|datepublished|dateline|byline|post-meta|entry-meta|article-meta|meta-date|(?:^|[\s_-])date(?:$|[\s_-]))/i;
 // Named date elements that are not the publish date (fetch date, show dates, edits, print edition).
-const NOT_PUBLISH_NAME = /(current|today|clock|update|modif|edited|print|comment|event|show-?date|opening|closing|preview|performance|(?:^|[\s_-])run|schedule|booking)/i;
+const NOT_PUBLISH_NAME = /(current|today|clock|update|modif|edited|print|comment|event|show-?date|opening|closing|preview|performance|(?:^|[\s_-])run|schedule|booking|(?:^|[\s_-])(?:start|end)[-_]?date)/i;
 // A date preceded by one of these words is not the publish date.
 const NOT_PUBLISH_PREFIX = /\b(updated|modified|edited|revised|print|opening|opens|opened|closing|closes|closed|previews?|through|until|runs?|playing|performances?|comments?|replied)\b(?:\W+[a-z]{1,10}){0,3}\W*$/i;
 
@@ -325,6 +325,18 @@ function fromVisibleDateline(html, pageUrl) {
     const close = after.search(new RegExp(`</${m[1]}>`, 'i'));
     const inner = stripTags(close >= 0 ? after.slice(0, close) : after.slice(0, 200));
     if (inner.length > 160) continue; // a container, not a dateline
+    // <span class="date">10 December 2026</span> to <span class="date">3 January 2027</span>: a run split over
+    // elements. Neither end is the publish date, so go on after the end date.
+    ANY_DATE.lastIndex = 0; // matchAll starts at the shared regex's lastIndex
+    const last = [...inner.matchAll(ANY_DATE)].pop();
+    if (last && close >= 0) {
+      const closeAt = m.index + m[0].length + close;
+      if (runFollows(`${inner.slice(last.index + last[0].length)} ${body.slice(closeAt, closeAt + 300)}`)) {
+        ANY_DATE.lastIndex = closeAt;
+        if (ANY_DATE.exec(body)) openTag.lastIndex = ANY_DATE.lastIndex;
+        continue;
+      }
+    }
     // Drupal's <p class="submitted">Mon, 10/26/2026 - 5:50pm by X</p> (Spotlight on Lake, BRO-9312).
     const stamp = require('./printed-dateline').printedDateline(inner);
     const d = (stamp && stamp.date) || firstPublishDateIn(inner);
@@ -340,6 +352,7 @@ function fromVisibleDateline(html, pageUrl) {
   let timed;
   while ((timed = timedRe.exec(text)) !== null) {
     if (labelled(timed.index)) continue;
+    if (runFollows(text.slice(timedRe.lastIndex))) { timedRe.exec(text); continue; } // neither end of a run
     const d = ymd(timed[3], monthIndex(timed[1]), timed[2]);
     // BRO-7565: a UTC-rendered dateline is converted to the publisher's local day via the page's own Z stamp.
     const shifted = d ? utcShiftedDatelineDay(d, timed[0], html, pageUrl) : null;
@@ -363,7 +376,7 @@ function fromVisibleDateline(html, pageUrl) {
   // 5c-3. The author's profile link followed directly by the date: the only pair right under the headline (read
   // from the whole page, SFCV prints its headline above <article>). The headline is the page's one <h1>, or its one
   // entry-title when that <h1> is the site's name (Adrian Dimanlig). A pair anywhere else is a teaser or a commenter.
-  const page = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ');
+  const page = stripBlocks(html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' '));
   const h1s = [...page.matchAll(/<h1\b([^>]*)>[\s\S]*?<\/h1>/gi)];
   const heads = h1s.length === 1 && /\b(?:id|class)=["'][^"']*\bsite-title\b/i.test(h1s[0][1])
     ? [...page.matchAll(/<(h[12])\b[^>]*\bclass=["'][^"']*\bentry-title\b[^>]*>[\s\S]*?<\/\1>/gi)] : h1s;

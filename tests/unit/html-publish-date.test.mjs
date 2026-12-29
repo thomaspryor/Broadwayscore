@@ -119,6 +119,24 @@ describe('extractPublishDateFromHtml: visible datelines (BRO-5674)', () => {
     }
   });
 
+  test('a run split over class-named elements, or with clock times, gives neither end (BRO-9312)', () => {
+    const at = (body) => extractPublishDateFromHtml(`<html><body>${body}${PAD}</body></html>`, 'https://example.com/x');
+    const span = (d, c = 'date') => `<span class="${c}">${d}</span>`;
+    for (const join of [' to ', ' &ndash; ', '&nbsp;to&nbsp;', ' <b>until</b> ', ' - ']) {
+      assert.equal(at(`<p>${span('10 December 2026')}${join}${span('3 January 2027')}</p>`), null, join);
+      assert.equal(at(`<p>October 19, 2026 7:30 PM${join}November 1, 2026 9:00 PM</p>`), null, `timed ${join}`);
+    }
+    assert.equal(at(`${span('10 December 2026 to')} ${span('3 January 2027')}`), null);
+    assert.equal(at(span('10 December 2026', 'start-date') + span('3 January 2027', 'end-date')), null);
+    // The real dateline after a run is still read.
+    assert.equal(at(`${span('10 December 2026')} to ${span('3 January 2027')}<p class="posted-on">12 December 2026</p>`), '2026-12-12');
+  });
+
+  test('a comment right under the headline is not the author (BRO-9312)', () => {
+    const html = `<html><body><h1>Review</h1><div class="comments"><a href="/author/bob/">Bob</a> on October 4, 2026</div>${PAD}</body></html>`;
+    assert.equal(extractPublishDateFromHtml(html, 'https://example.com/x'), null);
+  });
+
   test('a dash or a sentence after a byline date is not a run (BRO-9312)', () => {
     for (const after of [' - 5 min read', ' &ndash; Theatre', '</p><p>To say that this works', '</p><p>Through the fog a figure walks']) {
       const html = `<html><body><p>By Jordan Ruben | October 19, 2026${after}</p>${PAD}</body></html>`;
