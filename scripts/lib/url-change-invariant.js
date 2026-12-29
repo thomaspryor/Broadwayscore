@@ -83,8 +83,6 @@ const URL_DERIVED_FIELDS = Array.from(new Set([
   'urlPlaceholderSuspect',
   // BRO-7171 Stage 4: "the OLD url's text cannot be recovered" says nothing about a new url.
   'textUnrecoverable',
-  // "Stop fetching" was decided on the OLD url's failures. Kept, the corrected link gets one try at most (BRO-10189).
-  'fetchDiscoveryAbandoned', 'fetchAbandonmentReason', 'fetchAbandonmentDate', 'fetchRetryAfter', 'fetchPrePubFailures',
   // rediscover-review-urls.js Phase 2 refusal of THIS url's redirect; moot once the url moves.
   'redirectRefused',
   // The OLD url's 404/410 (rediscover-review-urls Phase 2, gap-recovery

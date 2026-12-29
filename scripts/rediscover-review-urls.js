@@ -24,8 +24,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const { OUTLET_DOMAINS, DOMAIN_REDIRECTS, discoverCorrectUrl } = require('./lib/url-discovery');
 const { shouldRetryUrlDiscovery, recordSerpAttempt } = require('./lib/review-guards');
-const { updateFileUrlWithInvariant } = require('./lib/url-change-invariant');
-const { isCrossOutletUrl } = require('./lib/review-normalization');
+const { updateFileUrlWithInvariant, urlChangeRefusal } = require('./lib/url-change-invariant');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { pushWithRetry } = require('./lib/push-with-retry.js');
 const { markReviewTextsPushed } = require('./lib/review-texts-pushed-marker.js'); // BRO-5308
@@ -162,7 +161,7 @@ function loadCandidates() {
 function updateReviewUrl(candidate, newUrl, method) {
   if (CONFIG.dryRun) {
     console.log(`  [DRY RUN] Would update ${candidate.reviewId}: ${candidate.url} → ${newUrl} (${method})`);
-    return;
+    return true;
   }
 
   // Cross-outlet refusal (Louise Penn 'Cambridge' incident, 2026-07-12):
@@ -170,9 +169,12 @@ function updateReviewUrl(candidate, newUrl, method) {
   // indistinguishable from "same canonical URL", and the fallback branch
   // below writes data.url directly — so a refused URL would land anyway.
   // Check explicitly and bail before either write path.
-  if (candidate.outletId && isCrossOutletUrl(candidate.outletId, newUrl)) {
-    console.log(`  ✗ Cross-outlet refusal: ${candidate.reviewId} (${candidate.outletId}) must not take ${newUrl}`);
-    return;
+  // Same for a link another critic's file already holds, or a round-up page (BRO-10189).
+  const keep = { preserveFields: new Set(AGGREGATOR_FIELDS) };
+  const refusal = urlChangeRefusal(candidate.filePath, candidate.data, newUrl, keep);
+  if (refusal) {
+    console.log(`  ✗ Refused (${refusal.reason}): ${candidate.reviewId} (${candidate.outletId}) must not take ${newUrl}`);
+    return false;
   }
 
   const data = candidate.data;
@@ -197,9 +199,12 @@ function updateReviewUrl(candidate, newUrl, method) {
   // pre-publication tally (BRO-4281) must go too or the new URL starts with
   // free failures.
   metadata.fetchPrePubFailures = undefined;
+  // So must the verdict and cooldown those failures produced (BRO-10189).
+  metadata.fetchDiscoveryAbandoned = undefined;
+  metadata.fetchRetryAfter = undefined;
   // Same review at a new address: aggregator excerpts/stars/grades describe the
   // review, not the old page, and are not re-gathered for old shows.
-  const updated = updateFileUrlWithInvariant(candidate.filePath, newUrl, metadata, { preserveFields: new Set(AGGREGATOR_FIELDS) });
+  const updated = updateFileUrlWithInvariant(candidate.filePath, newUrl, metadata, keep);
   if (!updated) {
     // Same canonical URL (protocol/tracking-only rewrite) or unreadable file —
     // stamp metadata AND keep the legacy same-URL flag reset: a flagged
@@ -257,6 +262,7 @@ function updateReviewUrl(candidate, newUrl, method) {
 
   // Clear from failed-fetches.json if present
   clearFromFailedFetches(candidate.reviewId);
+  return true;
 }
 
 /**
@@ -444,10 +450,16 @@ async function fetchListingJson(url) {
 
 /** The headline is right but the post number is not (BRO-10189): take the site's own address for it. */
 async function relinkWrongPostNumber(c, body) {
-  const livePost = await findLivePost(c.url, body, fetchListingJson);
+  let livePost = null;
+  try {
+    livePost = await findLivePost(c.url, body, fetchListingJson);
+  } catch (e) {
+    console.log(`  [listing failed] ${c.reviewId}: ${e.message}`);
+    stats.phase2.errors++;
+  }
   if (!livePost) return;
   console.log(`  [relinked] ${c.reviewId}\n    ${c.url} → ${livePost}`);
-  updateReviewUrl(c, livePost, 'site-listing');
+  if (!updateReviewUrl(c, livePost, 'site-listing')) return;
   stats.phase2.relinked++;
   stats.phase2.redirectsFound++; // counts toward the checkpoint pushes in runPhase2
 }

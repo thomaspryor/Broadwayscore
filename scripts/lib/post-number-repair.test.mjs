@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -57,10 +61,40 @@ test('the weekly link repair uses it when a page answers 200', () => {
   assert.match(src, /findLivePost\(c\.url, body, fetchListingJson\)/);
 });
 
-test('a corrected link starts with a clean retry record', () => {
-  const { applyUrlChangeInvariant } = require('./url-change-invariant.js');
-  const old = { showId: 's', outletId: 'theatermania', url: OLD, fetchDiscoveryAbandoned: true, fetchRetryAfter: '2027-01-01T00:00:00Z', fetchPrePubFailures: 2 };
-  const after = { ...old, url: NEW };
-  assert.equal(applyUrlChangeInvariant(old, after).changed, true);
-  for (const k of ['fetchDiscoveryAbandoned', 'fetchRetryAfter', 'fetchPrePubFailures']) assert.ok(after[k] == null, k);
+// Runs the real script on a throwaway review folder; a stub stands in for the site.
+function runRepair(files, ledger) {
+  const dir = mkdtempSync(join(tmpdir(), 'relink-'));
+  const show = join(dir, 'data/review-texts/in-clay-regional-2025');
+  mkdirSync(show, { recursive: true });
+  for (const [name, data] of Object.entries(files)) writeFileSync(join(show, name), JSON.stringify(data));
+  writeFileSync(join(dir, 'data/review-texts/failed-fetches.json'), JSON.stringify(ledger));
+  const stub = join(dir, 'stub.cjs');
+  writeFileSync(stub, `globalThis.fetch = async (u) => String(u).includes('wp-json')
+    ? new Response(${JSON.stringify(JSON.stringify([{ slug: SLUG, link: NEW }]))}) : new Response(${JSON.stringify(GONE)});`);
+  const env = { ...process.env, CI: '', GITHUB_ACTIONS: '' };
+  const out = execFileSync(process.execPath, ['--require', stub, fileURLToPath(new URL('../rediscover-review-urls.js', import.meta.url)), '--phase=2'], { cwd: dir, env, encoding: 'utf8' });
+  const read = (n) => JSON.parse(readFileSync(join(show, n), 'utf8'));
+  const result = { out, stub: read('theatermania--unknown.json'), ledger: JSON.parse(readFileSync(join(dir, 'data/review-texts/failed-fetches.json'), 'utf8')) };
+  rmSync(dir, { recursive: true, force: true });
+  return result;
+}
+const REVIEW = { showId: 'in-clay-regional-2025', outletId: 'theatermania', outlet: 'TheaterMania', criticName: 'Unknown', url: OLD, incompleteReason: 'scraper_garbage', fetchDiscoveryAbandoned: true, fetchRetryAfter: '2099-01-01T00:00:00Z' };
+const LEDGER = [{ reviewId: 'in-clay-regional-2025/theatermania--unknown.json', url: OLD, failureReason: 'garbage_content', failureCount: 3 }];
+
+test('the repair corrects the link and lets the review be fetched again', () => {
+  const r = runRepair({ 'theatermania--unknown.json': REVIEW }, LEDGER);
+  assert.equal(r.stub.url, NEW);
+  assert.equal(r.stub.fetchDiscoveryAbandoned, undefined);
+  assert.equal(r.stub.fetchRetryAfter, undefined);
+  assert.deepEqual(r.ledger, []);
+});
+
+test('a live link another critic already holds is refused, and nothing is written', () => {
+  const r = runRepair({
+    'theatermania--unknown.json': { ...REVIEW, criticName: 'Pat Example' },
+    'theatermania--sam-sample.json': { ...REVIEW, criticName: 'Sam Sample', url: NEW, fullText: 'x'.repeat(2000), incompleteReason: undefined },
+  }, LEDGER);
+  assert.equal(r.stub.url, OLD);
+  assert.equal(r.ledger.length, 1);
+  assert.match(r.out, /Refused \(skippedUrlOwnedByOtherCritic\)/);
 });
