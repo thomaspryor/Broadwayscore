@@ -1,6 +1,6 @@
 'use strict';
 
-const { mergeJson } = require('./json-three-way-merge');
+const { mergeJson } = require('./json-three-way-merge-core');
 const isRecord = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
 
 // A missing map in a readable document is empty, not an unreadable base.

@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { scanReadOnly } from '../audit-safe-form-allowlist.js';
 import { CORE_DATA_MERGE_REGISTRY, findEntry, activeEntriesFor, apiFallbackSafeEntriesFor, apiFallbackMergeEntriesFor, alwaysReconcileEntriesFor } from './core-data-merge-registry.js';
 import { explicitMergerFor } from './reconcile-merged-json.js';
+
+test('merge registry stays write-free across its require graph for read-only audit callers', () => {
+  const file = fileURLToPath(new URL('./core-data-merge-registry.js', import.meta.url));
+  const { hazards } = scanReadOnly(file);
+  assert.deepEqual(hazards, [], 'Keep CLI writers separate from pure registered mergers');
+});
 
 test('every entry has a file, surface, and valid status', () => {
   const validStatuses = new Set(['active', 'special', 'deferred', 'single-writer']);
