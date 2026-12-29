@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// review-guards.js builds lookups from shows.json: never the live one.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'other-2020', title: 'Other', openingDate: '2020-01-01' }]));
 const { plannedRemovals, loadPlannedRemovals, reviewUrlBefore, REBUILD_LAG_MS } = require('./planned-review-removals.js');
 const { reviewLosses, reviewKeysByShow } = require('./baseline-review-drops.js');
 
