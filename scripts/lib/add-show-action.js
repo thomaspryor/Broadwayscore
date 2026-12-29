@@ -99,7 +99,7 @@ function marketShapeProblem(shows, show) {
 
 const { findTitleFragmentDupes, findSharedTicketIdentityDupes, findSameRunLeadingTitleDupes } = require('./show-duplicate-detection');
 const { findDuplicateShows, rowsSharingKey } = require('./shows-duplicate-rule');
-const { findTourStopPages } = require('./tour-stop-duplicate');
+const { tourStopTwins } = require('./tour-stop-duplicate');
 const { settledLondonGenre } = require('./genre-classification');
 
 const titleWords = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3);
@@ -119,6 +119,9 @@ function newRowDuplicate(shows, show, distinctFrom, { ticketOnly = false } = {})
     const other = h.a === show.id ? h.b : h.b === show.id ? h.a : null;
     if (other && !ok.has(other)) return { other, reason: h.reason || 'title-fragment' };
   }
+  // BRO-10254: a UK tour and a page for one of its London weeks sit in different markets, so the rule below misses them.
+  const twin = tourStopTwins(shows, show).find(id => !ok.has(id));
+  if (twin) return { other: twin, reason: 'tour-stop' };
   if (ticketOnly) return null;
   // The prebuild gate's rule (BRO-6578): the fragment detector skips an
   // identical title at the same venue, which the build then fails on. Declared
@@ -126,10 +129,6 @@ function newRowDuplicate(shows, show, distinctFrom, { ticketOnly = false } = {})
   const rule = findDuplicateShows([...rowsSharingKey(shows.filter(s => !ok.has(s.id) && s.id !== show.id), show), { ...show }]);
   const f = rule.find(x => x.show.id === show.id);
   if (f) return { other: f.existing.id, reason: f.reason };
-  // BRO-10254: a UK tour and a page for one of its London weeks sit in different markets, so the rule above misses them.
-  const stop = findTourStopPages([...near, show]).find(p => p.stop === show.id || p.tour === show.id);
-  const twin = stop && (stop.stop === show.id ? stop.tour : stop.stop);
-  if (twin && !ok.has(twin)) return { other: twin, reason: 'tour-stop' };
   return null;
 }
 

@@ -7,33 +7,36 @@
  * compares rows in the same market. Pure.
  *
  * A pair: same title, one row a UK tour, the other not a tour, its dates inside
- * the tour's, and it plays a London receiving house or the tour's own first
- * theatre. A West End or Sadler's Wells season inside a tour's dates is its own
- * production page and is left alone.
+ * the tour's, playing a London receiving house (those take tours in, they do not
+ * produce). A West End, Sadler's Wells or Theatre Royal Stratford East season
+ * inside a tour's dates is its own page and is left alone, and so is a pair either
+ * row declares in `distinctFrom`.
  */
 const { normalizeTitle } = require('./deduplication');
 const { isLondonReceivingHouse } = require('./venue-classification');
 
 const isUkTour = (s) => (Array.isArray(s.tags) && s.tags.includes('uk-tour')) || /-uk-tour-/.test(s.id || '');
-const theatre = (v) => String(v || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(',')[0].replace(/[^a-z0-9]+/g, ' ').trim();
 const start = (s) => s.previewsStartDate || s.openingDate || null;
+const declares = (a, b) => Array.isArray(a.distinctFrom) && a.distinctFrom.includes(b.id);
 
 function isStopOf(stop, tour) {
-  if (!isUkTour(tour) || isUkTour(stop) || stop.id === tour.id) return false;
-  if (normalizeTitle(stop.title || '') !== normalizeTitle(tour.title || '')) return false;
+  if (!isUkTour(tour) || isUkTour(stop) || !isLondonReceivingHouse(stop.venue)) return false;
+  if (declares(stop, tour) || declares(tour, stop)) return false;
   const [from, to, at, end] = [start(tour), tour.closingDate, start(stop), stop.closingDate];
   if (!from || !to || !at || at < from || at > to || (end && end > to)) return false;
-  return isLondonReceivingHouse(stop.venue) || (theatre(stop.venue) !== '' && theatre(stop.venue) === theatre(tour.venue));
+  return normalizeTitle(stop.title || '') === normalizeTitle(tour.title || '');
 }
 
 /** @returns {{stop: string, tour: string}[]} every pair among the rows. */
 function findTourStopPages(rows) {
   const shows = (rows || []).filter((s) => s && s.id && s.title);
-  const pairs = [];
-  for (const tour of shows.filter(isUkTour)) {
-    for (const stop of shows) if (isStopOf(stop, tour)) pairs.push({ stop: stop.id, tour: tour.id });
-  }
-  return pairs;
+  const stops = shows.filter((s) => !isUkTour(s) && isLondonReceivingHouse(s.venue));
+  return shows.filter(isUkTour).flatMap((tour) => stops.filter((stop) => isStopOf(stop, tour)).map((stop) => ({ stop: stop.id, tour: tour.id })));
 }
 
-module.exports = { findTourStopPages, isStopOf };
+/** Ids of the rows that make a pair with `show`, whichever side it is. */
+function tourStopTwins(rows, show) {
+  return (rows || []).filter((s) => s && s.id && s.title && s.id !== show.id && (isStopOf(s, show) || isStopOf(show, s))).map((s) => s.id);
+}
+
+module.exports = { findTourStopPages, tourStopTwins, isStopOf };

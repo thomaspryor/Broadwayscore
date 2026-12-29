@@ -41,6 +41,7 @@
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const { normalizeVenueName } = require('./venue-classification');
 const { normalizeTitle, foldDiacritics } = require('./title-match');
+const { isStopOf } = require('./tour-stop-duplicate');
 const { isStrictTitleSubset, isSameRunLeadingTitle, findSharedTicketIdentityDupes } = require('./show-duplicate-detection');
 
 // Same building: normalized names equal, or one is the other plus only a
@@ -274,8 +275,10 @@ function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, pha
   // isSameRunLeadingTitle: "Honor" / "Honor, An Artist Lecture", same house, same dates (BRO-7156).
   if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !misspeltTitle(kept, row) && !articlePluralTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
   const hosted = hostedRun(kept, row);
-  if (!hosted && !sameHouse(kept.venue, row.venue) && !(wrongHouseDuplicate(kept, row, evidenceUrl, wrongHouseFlag, phantomFlag) && normalizeTitle(kept.title) === normalizeTitle(row.title))) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
-  if ((kept.market || null) !== (row.market || null)) return `market ${row.market} differs from ${kept.market}`;
+  // BRO-10254: a London week of a UK tour that got its own page folds into the tour's page.
+  const tourStop = isStopOf(row, kept);
+  if (!hosted && !tourStop && !sameHouse(kept.venue, row.venue) && !(wrongHouseDuplicate(kept, row, evidenceUrl, wrongHouseFlag, phantomFlag) && normalizeTitle(kept.title) === normalizeTitle(row.title))) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
+  if (!tourStop && (kept.market || null) !== (row.market || null)) return `market ${row.market} differs from ${kept.market}`;
   if (!hosted && !evidenceDup && !phantomReturnRun(kept, row, evidenceUrl, phantomFlag) && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;
   if (typeof reviewCount !== 'function') return 'review count unavailable';
   const n = reviewCount(row.id);
