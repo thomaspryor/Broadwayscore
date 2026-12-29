@@ -220,3 +220,26 @@ test('the alarm script takes its mode and plan from the health module and gives 
   assert.equal(isSafeCheckCommand(`node --test --test-name-pattern=a;rm tests/live/codex-repeat-rejection-clean.test.mjs`), false);
   assert.equal(isSafeCheckCommand('node --test tests/live/codex-lane-alarm-clean.test.mjs'), true, 'the lane-wide cards keep their line');
 });
+
+// BRO-10173 follow-up. Every repo rule that has turned back a runner card and that Codex can follow
+// from a sentence is stated in the prompt with the command that checks it. Counted over the hand-back
+// notes that name their failing check (Dec 25 to 28 2026): live-data-lane 8 cards, the teardown guard 5,
+// the in-place sed rule 1, cloud-env isolation 1, top-level script coverage 1. A rule joins this list
+// when the lane alarm (or a hand-back note) names its guard.
+test('every repo rule that has turned back a runner card is in the prompt with its check command', () => {
+  const prompt = readFileSync(join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8');
+  const RULES = [
+    { guard: 'tests/unit/tmp-git-repo-teardown-retries.test.mjs', check: 'node --test tests/unit/tmp-git-repo-teardown-retries.test.mjs' },
+    { guard: 'tests/unit/ci-config-hygiene.test.mjs', check: 'node --test tests/unit/ci-config-hygiene.test.mjs' },
+    { guard: 'scripts/tests/cloud-env-test-isolation.test.mjs', check: 'node --test scripts/tests/cloud-env-test-isolation.test.mjs' },
+    { guard: 'scripts/audit-toplevel-script-test-yml-coverage.js', check: 'scripts/audit-toplevel-script-test-yml-coverage.js' },
+    { guard: 'scripts/lib/land-gauntlet.sh', check: 'lint-workflows::live-data-lane' },
+  ];
+  for (const r of RULES) {
+    assert.ok(existsSync(join(ROOT, r.guard)), `${r.guard} still exists (a renamed guard needs its prompt line updated)`);
+    assert.ok(prompt.includes(r.check), `the prompt names ${r.check}`);
+  }
+  // The helper the prompt tells Codex to call is real.
+  assert.match(readFileSync(join(ROOT, 'tests/helpers/cloud-env.mjs'), 'utf8'), /export function scrubCloudEnv\(/);
+  assert.ok(prompt.includes('scrubCloudEnv()'));
+});
