@@ -73,8 +73,16 @@ test('one-price readers take whichever rush the show has', () => {
   assert.equal(anyRush({ rush: { price: 49 }, digitalRush: app }), app);
   assert.equal(anyRush({}), null);
   const files = [...sources(), 'scripts/send-welcome-series.js'];
-  // DiscountTicketsTable gets rows whose `rush` its page already picked.
-  const blind = files.filter((f) => !f.endsWith('DiscountTicketsTable.tsx') && /\b(?:lr|lotteryRush|lotteryData|sroData|rushData|data)\??\.rush\b/.test(read(f)) && !/anyRush|digitalRush/.test(read(f)));
+  // DiscountTicketsTable gets rows whose `rush` its page already picked. A page may list both
+  // rushes side by side, but once it asks anyRush, one right reader must not excuse a blind one.
+  const blind = files.filter((f) => !f.endsWith('DiscountTicketsTable.tsx')).flatMap((f) => {
+    const text = read(f);
+    if (!/anyRush/.test(text) && /digitalRush/.test(text)) return [];
+    const lines = text.split('\n');
+    return lines.flatMap((line, i) =>
+      /\b(?:lr|lotteryRush|lotteryData|sroData|rushData|data)\??\.rush\b/.test(line)
+      && !/anyRush|digitalRush/.test(lines.slice(i, i + 3).join('\n')) ? [`${f}:${i + 1}`] : []);
+  });
   assert.deepEqual(blind, []);
 });
 
