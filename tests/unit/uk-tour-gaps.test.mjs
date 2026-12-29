@@ -200,3 +200,52 @@ test('misfiled tour reviews reach the card even in a week with no new tour, can 
   assert.equal(unread.reviewsUnread, true);
   assert.equal(unread.tours.length, 1);
 });
+
+test('reviews of a listed London run do not count towards the tour, nor get offered for its page', () => {
+  // Heathers, 2026-W53: eight outlets on the card, six of them reviewing the London run we list.
+  const london = { id: 'heathers-london', title: 'Heathers the Musical', category: 'off-west-end', venue: 'The Arts at Marble Arch', openingDate: '2026-07-14', closingDate: '2026-08-22' };
+  const hub = (d, house) => ({ o: 'thereviewshub', d, h: `Heathers the Musical – ${house}`, u: `https://www.thereviewshub.com/heathers-${d}/` });
+  const inLondon = [hub('2026-07-14', 'The Arts at Marble Arch, London'),
+    ...['thestage', 'allthatdazzles', 'theatreweekly'].map((o) => row(o, '2026-07-14', 'Heathers the Musical review'))];
+  const onTheRoad = [hub('2026-09-16', 'Belgrade Theatre, Coventry'), hub('2026-09-23', 'Darlington Hippodrome'), hub('2026-10-22', 'Lyceum Theatre, Sheffield')];
+  const held = inLondon.map((r) => ({ showId: london.id, url: r.u.replace('https://', 'https://www.').replace('www.www.', 'www.') }));
+  const rows = [...inLondon, ...onTheRoad];
+  const [lead] = missingTours(rows, [london], { reviews: held });
+  assert.deepEqual(lead.outlets, ['thereviewshub'], 'only the outlet that saw it on the road');
+  assert.deepEqual(lead.houses.filter((h) => /London/.test(h)), [], 'the card names only theatres on the road');
+  assert.equal(lead.short, true, 'still listed, marked as needing a search');
+  assert.match(cardNotes({ week: '2026-W53', tours: [lead], capped: [], misfiled: [] }), /search the web for more reviews/);
+
+  const own = ['theatreandtonic', 'fairypowered'].map((o) => row(o, '2026-10-01', 'Heathers the Musical review'));
+  const [t] = missingTours([...rows, ...own], [london], { reviews: held });
+  assert.equal(t.short, false);
+  assert.deepEqual([...t.outlets].sort(), ['fairypowered', 'theatreandtonic', 'thereviewshub']);
+  const urls = (l) => l.map((r) => r.u);
+  assert.deepEqual(urls(t.reviews).filter((u) => urls(inLondon).includes(u)), []);
+
+  // Not filed on any page yet: the theatre in the headline or link is enough (High Society at the Barbican, 2026-12-29).
+  const at = (d, h, u) => ({ o: 'british-theatre', d, h, u: `https://www.britishtheatreguide.info/reviews/${u}` });
+  const arch = at('2026-07-16', 'Heathers the Musical', 'heathers-the-musical-arts-at-marble-arch-1');
+  const leeds = at('2026-08-20', 'Heathers the Musical', 'heathers-the-musical-darlington-hippodrome-2');
+  const [n] = missingTours([...rows, arch, leeds], [london], { reviews: [{ showId: london.id, url: leeds.u }] });
+  assert.equal(urls(n.reviews).includes(arch.u), false, 'London review nobody has filed');
+  assert.equal(urls(n.reviews).includes(inLondon[0].u), false, 'the hub names London itself');
+  assert.equal(urls(n.reviews).includes(leeds.u), true, 'a road review filed on the London page');
+
+  // A tour stop filed on the London page by mistake still counts: by its theatre, or by a date outside the run.
+  const misfiled = [...held, { showId: london.id, url: onTheRoad[0].u }, ...own.map((r) => ({ showId: london.id, url: r.u }))];
+  assert.equal(missingTours([...rows, ...own], [london], { reviews: misfiled })[0].short, false);
+});
+
+test('a tour only The Reviews Hub reviewed is still listed, marked short', () => {
+  // Matilda, Dirty Dancing and Jersey Boys had one or two of the outlets we list and up to thirteen on the web (2026-12-29).
+  const hub = (d, house, title = 'Dirty Dancing') => ({ o: 'thereviewshub', d, h: `${title} – ${house}`, u: `https://www.thereviewshub.com/x-${d}-${house.length}/` });
+  const stops = ['Sunderland Empire', 'King’s Theatre, Glasgow', 'Edinburgh Playhouse'];
+  const [t, ...rest] = missingTours(stops.map((h, i) => hub(`2026-10-0${i + 1}`, h)), []);
+  assert.equal(rest.length, 0);
+  assert.equal(t.short, true);
+  assert.equal(missingTours(HAMILTON, [])[0].short, false);
+  // Two theatres and nobody calling it a tour is usually two productions; dance companies and concerts have no page.
+  assert.equal(missingTours(stops.slice(0, 2).map((h, i) => hub(`2026-10-0${i + 1}`, h)), []).length, 0);
+  assert.equal(missingTours(stops.map((h, i) => hub(`2026-10-0${i + 1}`, h, 'Northern Ballet’s Merlin')), []).length, 0);
+});
