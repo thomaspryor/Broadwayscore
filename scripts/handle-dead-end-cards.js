@@ -7,6 +7,8 @@
  *   node scripts/handle-dead-end-cards.js            plan, print counts only, write nothing
  *   node scripts/handle-dead-end-cards.js --apply    park/re-scope paused-repeatedly cards, comment derived
  *                                                    VERIFY lines, file one close-out batch (capped per run)
+ *                                                    and hand back cards parked on a date that fixes nothing
+ *                                                    (BRO-10187, scripts/lib/parked-work-judge.js, max 10)
  *   --only BRO-N   consider one card (a by-hand first run)
  *
  * Kill switch: DEAD_END_HANDLER_DISABLED=1|true. Runs from data-health-check.yml after the stuck-card
@@ -34,6 +36,7 @@ const REPO = path.join(__dirname, '..');
 const USAGE = 'Usage: node scripts/handle-dead-end-cards.js [--census] [--apply] [--only BRO-N]';
 
 const PAUSED_QUERY = `query($after:String){ issues(first:50, after:$after, filter:{team:{key:{eq:"BRO"}}, state:{type:{in:["backlog","unstarted"]}}, comments:{some:{body:{startsWith:"**Session report (paused"}}}}){ pageInfo{hasNextPage endCursor} nodes{ id identifier title priority updatedAt description state{name type} comments(first:250){nodes{body createdAt}} } } }`;
+const WAITING_QUERY = `query($after:String){ issues(first:50, after:$after, filter:{team:{key:{eq:"BRO"}}, state:{name:{in:["Paused","Backlog"]}}, comments:{some:{body:{contains:"RECHECK-AFTER"}}}}){ pageInfo{hasNextPage endCursor} nodes{ id identifier title description state{name type} comments(first:250){nodes{body createdAt}} } } }`;
 const IN_REVIEW_QUERY = `query($after:String){ issues(first:50, after:$after, filter:{team:{key:{eq:"BRO"}}, state:{name:{eq:"In Review"}}}){ pageInfo{hasNextPage endCursor} nodes{ id identifier title priority updatedAt createdAt description labels{nodes{name}} state{name type} comments(first:250){nodes{body createdAt}} } } }`;
 const BY_IDENTIFIER_QUERY = `query($id:String!){ issue(id:$id){ id identifier title priority updatedAt createdAt description state{name type} comments(first:250){nodes{body createdAt}} } }`;
 
@@ -199,6 +202,25 @@ async function main(argv = process.argv.slice(2)) {
           }
         }
       } catch { out.batchErrors++; fail('batch'); }
+    }
+  }
+
+  // Population 3 (BRO-10187): cards waiting on a date although work is left, or an outside service is the only reason.
+  // After the parks above, on a fresh read, so a card parked a moment ago is judged as it stands now.
+  const parkedWork = require('./lib/parked-work-judge.js');
+  if (!census && parkedWork.enabled()) {
+    try {
+      let cards = await pages(linear.graphql, WAITING_QUERY);
+      if (only) cards = cards.filter((i) => i.identifier === only);
+      let rowHistory = null;
+      try { rowHistory = JSON.parse(fs.readFileSync(path.join(REPO, 'data/audit/health-digest-snapshot.json'), 'utf8')).rowHistory; } catch { /* no fact line then */ }
+      const { ids: _ids, ...counts } = await parkedWork.sweep({
+        cards: cards.map((i) => ({ ...i, comments: i.comments.nodes })), rowHistory, linear, apply, nowMs,
+      });
+      out.waiting = counts; // ids stay out of the public log
+    } catch {
+      out.failed++;
+      output.error('::warning::dead-end parked-work check failed');
     }
   }
 

@@ -706,6 +706,7 @@ const { rowAbsentCheckCmd, alertAbsentCheckCmd, sanitizeRowText } = require('./h
 const { CONDITION_PREFIX: LAND_CONDITION_PREFIX } = require('./land-alert.js');
 const { testIdMarker } = require('./test-identity.js');
 const { rowRecord, QUIET_DAYS } = require('./health-row-history.js');
+const { COMES_BACK_HEADING, CASES_COVERED_BRIEF } = require('./root-cause-cases-covered.js');
 
 // BRO-6475: what a folded row's affected items are. The "<condition> on <X>"
 // fold is shape-based, so land.yml's "Landing blocked: <gate> red on <land ref>"
@@ -744,9 +745,10 @@ function returnHistoryLines(row) {
   if (!rec || rec.times < 2) return [];
   const spans = rec.episodes.slice(-8).map(([a, b]) => (a.slice(0, 10) === b.slice(0, 10) ? a.slice(0, 10) : `${a.slice(0, 10)} to ${b.slice(0, 10)}`));
   return [
-    '## This problem keeps coming back',
+    COMES_BACK_HEADING,
     `It has appeared ${rec.times} separate times since ${rec.firstEver.slice(0, 10)}: ${spans.join('; ')}. Earlier cards closed when it went quiet for a day.`,
     `Clearing today's rows by hand is not a fix. Find the earlier cards (\`node scripts/linear-brain.js find "${row.title.replace(/["`$\\]/g, '')}"\`), say why their fix missed this return, and fix what lets new cases appear.`,
+    CASES_COVERED_BRIEF,
     '',
   ];
 }

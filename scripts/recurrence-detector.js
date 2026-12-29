@@ -555,7 +555,56 @@ function earlySnapshot(snap, prev) {
   return { ...snap, classes: snap.classes.map((c) => { const p = prevById.get(c.key); return p && p.instances ? { ...c, instances: p.instances } : c; }) };
 }
 
-async function apply(snapshot, prevSnapshot, cards = []) {
+/**
+ * PURE (BRO-10187). One ticket per problem. 47 morning-digest tickets were filed while a root-cause ticket for the
+ * same problem was open, so a fix landed on one while the other waited out its own date.
+ *  - hold: a class with no root card whose digest ticket is open. That ticket owns the problem; no root card is filed.
+ *  - covers: open root cards that do not yet name the digest rows they answer for (`covers-digest-row:`, the line
+ *    digest-autofix.js already reads), so the digest files no second ticket while the root card is open.
+ */
+function oneTicketPlan(classes, cards, openIssues, subjects = loadSubjects()) {
+  const digest = (c) => c && /^BSC Daily: /.test(c.title || '') && !rc.rootCauseMarker(c.description);
+  const titleOf = new Map((cards || []).map((c) => [c.identifier, c.title]));
+  const openById = new Map((openIssues || []).map((c) => [c.identifier, c]));
+  const openDigest = new Map();
+  for (const c of (openIssues || []).filter(digest)) openDigest.set(rc.cardClassKey(c, { subjects }), c.identifier);
+  const { numberFreeTitle } = require('./lib/card-dedupe.js');
+  const { coveredRowTitles } = require('./lib/digest-autofix.js');
+  const hold = new Map();
+  const covers = [];
+  for (const cls of classes || []) {
+    const keys = [cls.key, ...(cls.mergedFrom || [])];
+    const owner = keys.map((k) => openDigest.get(k)).find(Boolean);
+    if (!cls.rootCause) { if (owner) hold.set(cls.key, owner); continue; }
+    const root = openById.get(cls.rootCause);
+    if (!root || !rc.rootCauseMarker(root.description)) continue;
+    const have = coveredRowTitles([root]);
+    const rows = new Map();
+    for (const id of cls.instances || []) {
+      const m = /^BSC Daily: (.+)$/.exec(titleOf.get(id) || '');
+      // Only the root's own rows: a class can hold cards of another title that joined it by files touched.
+      if (m && keys.includes(rc.cardClassKey({ title: `BSC Daily: ${m[1]}` }, { subjects })) && !have.has(numberFreeTitle(m[1]))) rows.set(numberFreeTitle(m[1]), m[1]);
+    }
+    if (rows.size) covers.push({ id: root.id, identifier: root.identifier, lines: [...rows.values()].map((r) => `covers-digest-row: ${r}`) });
+  }
+  return { hold, covers };
+}
+
+const COVERS_PER_RUN = 10; // each is a read and a write inside the CI step's time limit
+async function writeCovers(list, lc = require('./lib/linear-client.js')) {
+  const done = [];
+  for (const c of list.slice(0, COVERS_PER_RUN)) {
+    try {
+      const fresh = await lc.getIssue(c.identifier);
+      const missing = c.lines.filter((l) => !String(fresh.description || '').includes(l));
+      if (missing.length) await lc.updateIssue(fresh.id, { description: `${String(fresh.description || '').trimEnd()}\n\n${missing.join('\n')}` });
+      done.push(c.identifier);
+    } catch (e) { console.warn(`[recurrence] could not add covers line to ${c.identifier}: ${String(e.message).slice(0, 120)}`); }
+  }
+  return done;
+}
+
+async function apply(snapshot, prevSnapshot, cards = [], hold = new Map()) {
   const lc = require('./lib/linear-client.js');
   const { createLinearIssue } = require('./lib/linear-issue-create.js');
   const prevById = new Map(((prevSnapshot && prevSnapshot.classes) || []).map((c) => [c.key, c]));
@@ -570,6 +619,7 @@ async function apply(snapshot, prevSnapshot, cards = []) {
       continue;
     }
     if (!cls.rootCause) {
+      if (hold.has(cls.key)) { cls.digestCard = hold.get(cls.key); continue; } // BRO-10187: one ticket per problem
       if (filed.length >= NEW_ROOT_CAP) { pending++; continue; }
       if (cls.kind === 'first-pass-miss' && filed.filter((f) => f.miss).length >= MISS_ROOT_CAP) { pending++; continue; }
       const { issue } = await createLinearIssue({
@@ -1238,7 +1288,13 @@ async function main() {
       // never happened and every recurrence check read a stale snapshot. The final write
       // below still overwrites this one when apply finishes.
       if (!has('--no-write')) fs.writeFileSync(SNAPSHOT, JSON.stringify(earlySnapshot(snap, prev), null, 2) + '\n');
-      const r = await apply(snap, prev, cards);
+      // Fail-soft: without the open tickets the detector files as before.
+      let one = { hold: new Map(), covers: [] };
+      try { one = oneTicketPlan(snap.classes, cards, await require('./lib/linear-client.js').listOpenIssuesWithDescriptions()); }
+      catch (e) { console.warn(`[recurrence] open tickets not read (${String(e.message).slice(0, 120)}); one-ticket rule skipped this run`); }
+      const r = await apply(snap, prev, cards, one.hold);
+      const covered = await writeCovers(one.covers);
+      console.log(`one ticket per problem: ${one.hold.size} class(es) left to their open digest ticket, ${covered.length} of ${one.covers.length} root card(s) now name their digest row`);
       console.log(`apply: filed ${r.filed.length} root-cause card(s)${r.filed.length ? ` (${r.filed.map((f) => f.card).join(', ')})` : ''}, commented on ${r.commented.length}, ${r.pending} waiting behind the cap`);
       const back = await handBackFailedFixes(handbacks);
       console.log(`failed fixes: ${handbacks.length} waiting, handed back ${back.length}${back.length ? ` (${back.join(', ')})` : ''}`);
@@ -1261,6 +1317,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  oneTicketPlan, writeCovers,
   fixOutcomes, failedFixHandbacks, handBackFailedFixes, fixAttemptTimes, caseTimesFrom, addRowReturns, quietDaysForSlug, withFixOutcomesHistory, fetchRootCardsWithComments,
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
   sample, alreadyNoted, freshCaseIds, loadSubjects, retiredRootKeys, readableName, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };

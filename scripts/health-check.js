@@ -1820,7 +1820,11 @@ function checkQuality() {
       // BRO-9301: improvementLine leaves "came back" counts to fixHeldLine once fixOutcomes exists.
       const rcl = require('./lib/recurrence-classes.js');
       const held = rcl.fixHeldLine(snap);
-      return { name, status: 'pass', message: [held && held.text, rcl.improvementLine(snap)].filter(Boolean).join(' ') };
+      // BRO-10187: read from yesterday's snapshot; today's is written after the checks.
+      const H = require('./lib/health-row-history.js');
+      const snapPath = path.join(AUDIT_DIR, 'health-digest-snapshot.json');
+      const oldProblems = fs.existsSync(snapPath) ? H.oldProblemsLine(H.historyOf(readJSON(snapPath))) : null;
+      return { name, status: 'pass', message: [held && held.text, rcl.improvementLine(snap, oldProblems)].filter(Boolean).join(' ') };
     }),
 
     // BRO-7138: of the Done claims the nightly recheck could actually test,

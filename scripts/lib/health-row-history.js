@@ -124,8 +124,33 @@ function justConfirmed(history, name, nowMs = Date.now()) {
   return !!rec && rec.measuredGone && rec.quietUntilMs <= nowMs && nowMs - rec.quietUntilMs < DAY_MS;
 }
 
+/**
+ * PURE (BRO-10187). The one number for "do problems keep coming back": how many visitor-facing problems listed in a
+ * Monday-to-Sunday week were first seen 7 or more days earlier. A new problem is not counted, one that flaps is counted
+ * once, and one that never clears is counted every week, so it falls only when old problems really stop.
+ */
+function oldProblemsInWeek(history, weekStartMs) {
+  const end = weekStartMs + 7 * DAY_MS - 1;
+  const names = [];
+  for (const v of Object.values(history || {})) {
+    if (!v || !Array.isArray(v.ep) || !v.ep.length || !quietRuleApplies(v.name)) continue;
+    const first = Date.parse(v.ep[0][0]);
+    if (v.ep.some(([a, b]) => { const to = Math.min(Date.parse(b), end); return Math.max(Date.parse(a), weekStartMs) <= to && to - first >= 7 * DAY_MS; })) names.push(v.name);
+  }
+  return names;
+}
+const mondayOf = (ms) => { const d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); };
+
+/** The sentence the morning email shows: last full week, and the four before it. null without enough history. */
+function oldProblemsLine(history, nowMs = Date.now()) {
+  if (!history || !Object.keys(history).length) return null;
+  const last = mondayOf(nowMs) - 7 * DAY_MS;
+  const counts = [4, 3, 2, 1, 0].map((w) => oldProblemsInWeek(history, last - w * 7 * DAY_MS).length);
+  return `Old problems still showing up: ${counts[4]} in the week of ${isoDay(last)} (the four weeks before: ${counts.slice(0, 4).join(', ')}). It should fall.`;
+}
+
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 /** First stamp day (midnight UTC) on which the check can pass. */
 const recheckDay = (rec) => isoDay(rec.quietUntilMs + DAY_MS);
 
-module.exports = { QUIET_DAYS, NEW_EPISODE_GAP_MS, SEED_FILE, historyKey, historyOf, updateRowHistory, rowRecord, quietRuleApplies, quietWait, justConfirmed, recheckDay, isoDay };
+module.exports = { QUIET_DAYS, NEW_EPISODE_GAP_MS, SEED_FILE, historyKey, historyOf, updateRowHistory, rowRecord, quietRuleApplies, quietWait, justConfirmed, recheckDay, isoDay, oldProblemsInWeek, oldProblemsLine };
