@@ -2878,6 +2878,9 @@ on:
       - 'scripts/check-alert-condition-absent.js'
       # BRO-5371: acceptance probe for commercial review cards; its test is scripts/lib/check-review-item-resolved.test.mjs.
       - 'scripts/check-review-item-resolved.js'
+      # BRO-10167: both are named by scripts/lib/network-check-unreadable.test.mjs.
+      - 'scripts/check-jackals-off-upcoming.js'
+      - 'scripts/produce-press-night-digest-snapshot.js'
       # Backlog drain shared lib (task #654): scripts/lib/backlog-drain.test.mjs
       # runs in the scripts/lib/*.test.mjs glob step. Its Notion-era dispatcher
       # CLI (the top-level backlog-drain script) was retired in BRO-5146.
@@ -3846,6 +3849,8 @@ on:
       - 'scripts/cloud-worker-pick.js'
       - 'scripts/owed-gathers.js'
       - 'scripts/prune-stale-land-refs.js'
+      # BRO-10134: imported by scripts/lib/prune-audit-baselines.test.mjs
+      - 'scripts/prune-audit-baselines.js'
   pull_request:
     branches: [main]
   schedule:

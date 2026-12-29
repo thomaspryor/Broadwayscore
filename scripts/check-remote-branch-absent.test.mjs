@@ -23,8 +23,8 @@ test('exitCodeForLsRemote: git 2 (no match) is absent, a listed ref is present, 
   assert.equal(exitCodeForLsRemote(2, '', 'land/x'), 0);
   assert.equal(exitCodeForLsRemote(0, 'abc123\trefs/heads/land/x\n', 'land/x'), 1);
   assert.equal(exitCodeForLsRemote(0, 'abc123\trefs/heads/land/x-2\n', 'land/x'), 0);
-  assert.equal(exitCodeForLsRemote(128, '', 'land/x'), 2);
-  assert.equal(exitCodeForLsRemote(-1, '', 'land/x'), 2);
+  assert.equal(exitCodeForLsRemote(128, '', 'land/x'), 3);
+  assert.equal(exitCodeForLsRemote(-1, '', 'land/x'), 3);
 });
 
 test('safe-form gate admits the command shape and agrees with the script on bad names', () => {

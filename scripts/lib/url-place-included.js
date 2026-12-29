@@ -10,7 +10,9 @@
  * judged it:
  *   unjudged     no verdict, or a verdict on an older body (stale)  -> re-verify queue
  *   contradicted a fresh verdict says "right production" but the url names another place
- *                (the BRO-8440 thestage--matt-barton case)          -> listed, needs a look
+ *                (the BRO-8440 thestage--matt-barton case)          -> the three-model vote (BRO-9606), listed until it rules
+ *   awaiting-vote the same, inside VOTE_HOURS of the verdict         -> not a finding yet
+ *   settled      the vote or a person has ruled on this url + body, or the page declares that run -> done
  *   flagged      verdict says another production (the rebuild excludes it) -> not a leak
  *   acked        a reviewer judged it a transfer / same production  -> data/audit/url-place-judged.json
  *                (ack = { why, url }; an ack whose url differs from the file's is stale and ignored)
@@ -24,6 +26,7 @@ const path = require('path');
 const { urlStagedElsewhere } = require('./census-other-place');
 const { showMarket } = require('./other-production-signal');
 const { computeCvIsStale } = require('./review-guards');
+const { venueQuestionSettled, inDeclaredRun } = require('./live-wrong-production-settlement');
 
 const ACK_FILE = path.join(__dirname, '..', '..', 'data', 'audit', 'url-place-judged.json');
 
@@ -110,9 +113,24 @@ function withinGrace(d, now) {
   return t !== null && n - t >= 0 && n - t < GRACE_HOURS * 3600 * 1000;
 }
 
+// BRO-9606: a contradicted or held row goes to the vote in settle-live-wrong-production.js (every 6 h), so it is a
+// finding only once the vote has had this long. Before that nothing answered these and each new one filed a card.
+const VOTE_HOURS = 36;
+function awaitingVote(stamp, now) {
+  const age = (now instanceof Date ? now.getTime() : Number(now)) - Date.parse(stamp || '');
+  return age >= 0 && age < VOTE_HOURS * 3600 * 1000;
+}
+
+/** The place to ask the three-model vote about (contradicted or held, no reviewer ack, no ruling yet), or null. */
+function needsUrlPlaceVote(d, show, acks, key, now = new Date()) {
+  const c = classifyUrlPlaceFile(d, show, now);
+  if (!c || !['contradicted', 'held', 'awaiting-vote'].includes(c.state)) return null;
+  return ackStatus(acks, key, d.url) === 'acked' ? null : c.place;
+}
+
 /**
  * State of one review-text file against its show, or null when its url names no other place.
- * @returns {{place:string, state:'unjudged'|'pending'|'held'|'contradicted'|'flagged'}|null}
+ * @returns {{place:string, state:'unjudged'|'pending'|'held'|'contradicted'|'awaiting-vote'|'settled'|'flagged'}|null}
  */
 function classifyUrlPlaceFile(d, show, now = new Date()) {
   if (!d || !show || !d.url) return null;
@@ -122,12 +140,14 @@ function classifyUrlPlaceFile(d, show, now = new Date()) {
   if (!place) return null;
   // Already carries an exclusion flag: the rebuild drops it, nothing to judge or queue.
   if (d.wrongProduction === true || d.wrongShow === true || d.isNonReview === true) return { place, state: 'flagged' };
+  if (venueQuestionSettled(d, now instanceof Date ? now.getTime() : Number(now)) || inDeclaredRun(d, show)) return { place, state: 'settled' };
   const cv = d.contentVerification;
   if (!cv || computeCvIsStale(d)) {
-    if (urlPlaceHeldIsCurrent(d)) return { place, state: 'held' };
+    if (urlPlaceHeldIsCurrent(d)) return { place, state: awaitingVote(d.urlPlaceHeld.at, now) ? 'awaiting-vote' : 'held' };
     return { place, state: withinGrace(d, now) ? 'pending' : 'unjudged' };
   }
-  return { place, state: cv.wrongProduction === true ? 'flagged' : 'contradicted' };
+  if (cv.wrongProduction === true) return { place, state: 'flagged' };
+  return { place, state: awaitingVote(cv.verifiedAt, now) ? 'awaiting-vote' : 'contradicted' };
 }
 
 /**
@@ -164,7 +184,7 @@ function collectUrlPlaceHits({ reviews, shows, reviewTextsDir, acks = {}, now = 
 
 /** Hits still needing a verdict (the daily check's "unjudged" count). */
 const unjudged = (hits) => hits.filter((h) => h.state === 'unjudged' && !h.acked);
-/** Needs a person: a fresh "right production" verdict that disagrees with the url place, or a verdict the drain held. */
+/** Still open after the vote's normal hours: a fresh "right production" verdict that disagrees with the url place, or a verdict the drain held. */
 const contradicted = (hits) => hits.filter((h) => (h.state === 'contradicted' || h.state === 'held') && !h.acked);
 
 /** Findings in the shape reverify-stale-cv-promoted.js's --file mode takes. */
@@ -182,4 +202,4 @@ function urlPlaceMayStoreExclusion(result) {
   return Boolean(result && result.wrongProduction === true && result.confidence === 'high' && !result.wrongArticle && !result.isFilmTv);
 }
 
-module.exports = { GRACE_HOURS, ingestedAt, withinGrace, shouldStampUrlPlaceHeld, buildUrlPlaceHeld, urlPlaceHeldIsCurrent, ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };
+module.exports = { GRACE_HOURS, VOTE_HOURS, needsUrlPlaceVote, ingestedAt, withinGrace, shouldStampUrlPlaceHeld, buildUrlPlaceHeld, urlPlaceHeldIsCurrent, ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };

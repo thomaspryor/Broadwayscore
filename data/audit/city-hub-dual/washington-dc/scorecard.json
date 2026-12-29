@@ -1,30 +1,30 @@
 {
  "city": "washington-dc",
- "today": "2026-12-22",
+ "today": "2026-12-29",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 63,
+  "shows": 64,
   "images": 61,
-  "publishedReviews": 278,
+  "publishedReviews": 291,
   "excludedFiles": 20,
-  "reviewsWithoutText": 25,
+  "reviewsWithoutText": 27,
   "tourStops": 12,
-  "coverageShows": 44,
+  "coverageShows": 47,
   "totalShows": 84,
-  "totalPublished": 302
+  "totalPublished": 312
  },
- "flaggedByGemini": 90,
- "flaggedByOpenAI": 79,
- "flaggedLocalChecks": 11,
+ "flaggedByGemini": 91,
+ "flaggedByOpenAI": 81,
+ "flaggedLocalChecks": 9,
  "flaggedAny": 121,
- "flaggedByBoth": 58,
- "triagedItems": 132,
- "confirmed": 43,
+ "flaggedByBoth": 59,
+ "triagedItems": 135,
+ "confirmed": 46,
  "falsePositives": 89,
- "fixed": 31,
+ "fixed": 34,
  "remaining": [
   {
    "item": "coverage:the-score-regional-2026",
@@ -194,14 +194,6 @@
    "id": "carla-hall-please-underestimate-me-regional-2026",
    "label": "Carla Hall - Please Underestimate Me",
    "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-06-14 / page 2026-06-03"
-  },
-  {
-   "kind": "show",
-   "id": "carla-hall-please-underestimate-me-regional-2026",
-   "label": "Carla Hall - Please Underestimate Me",
-   "model": "gemini",
    "code": "closing-date",
    "detail": "ours 2026-07-26 / page 2026-07-12"
   },
@@ -212,14 +204,6 @@
    "model": "gemini",
    "code": "preview-date-missing",
    "detail": "page 2026-06-03, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "carla-hall-please-underestimate-me-regional-2026",
-   "label": "Carla Hall - Please Underestimate Me",
-   "model": "openai",
-   "code": "opening-date",
-   "detail": "ours 2026-06-14 / page 2026-05-27"
   },
   {
    "kind": "show",
@@ -395,7 +379,7 @@
    "label": "Frida...A Self Portrait",
    "model": "gemini",
    "code": "opening-date",
-   "detail": "ours 2026-10-14 / page 2026-10-20"
+   "detail": "ours 2026-10-13 / page 2026-10-20"
   },
   {
    "kind": "show",
@@ -419,7 +403,7 @@
    "label": "Venus",
    "model": "gemini",
    "code": "opening-date",
-   "detail": "ours 2026-09-16 / page 2026-09-10"
+   "detail": "ours 2026-09-14 / page 2026-09-10"
   },
   {
    "kind": "show",
@@ -436,14 +420,6 @@
    "model": "openai",
    "code": "preview-date-missing",
    "detail": "page 2026-08-22, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "hundred-days-regional-2026",
-   "label": "Hundred Days",
-   "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-10-13 / page 2026-10-10"
   },
   {
    "kind": "show",
@@ -695,38 +671,6 @@
   },
   {
    "kind": "show",
-   "id": "entre-dos-sombras-regional-2026",
-   "label": "Entre Dos Sombras",
-   "model": "gemini",
-   "code": "opening-date",
-   "detail": "ours 2026-11-16 / page 2026-11-13"
-  },
-  {
-   "kind": "show",
-   "id": "entre-dos-sombras-regional-2026",
-   "label": "Entre Dos Sombras",
-   "model": "gemini",
-   "code": "closing-date",
-   "detail": "ours 2026-11-22 / page 2026-11-15"
-  },
-  {
-   "kind": "show",
-   "id": "entre-dos-sombras-regional-2026",
-   "label": "Entre Dos Sombras",
-   "model": "openai",
-   "code": "opening-date",
-   "detail": "ours 2026-11-16 / page 2026-11-13"
-  },
-  {
-   "kind": "show",
-   "id": "entre-dos-sombras-regional-2026",
-   "label": "Entre Dos Sombras",
-   "model": "openai",
-   "code": "closing-date",
-   "detail": "ours 2026-11-22 / page 2026-11-15"
-  },
-  {
-   "kind": "show",
    "id": "takes-all-kinds-regional-2026",
    "label": "Takes All Kinds",
    "model": "gemini",
@@ -759,22 +703,6 @@
   },
   {
    "kind": "show",
-   "id": "tropical-secrets-regional-2026",
-   "label": "Tropical Secrets",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "step-afrikas-magical-musical-holiday-step-show-regional-2026",
-   "label": "Step Afrika's! Magical Musical Holiday Step Show",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "the-secret-garden-regional-2026",
    "label": "The Secret Garden",
    "model": "local",
@@ -783,35 +711,11 @@
   },
   {
    "kind": "review",
-   "id": "a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|",
-   "label": "A Christmas Carol | Rachel Reviews Theatre / null",
+   "id": "a-midsummer-nights-dream-harman-regional-2026|https://www.metroweekly.com/2026/12/midsummer-nights-dream-review-shakespeare-theatre|kate wingfield",
+   "label": "A Midsummer Night's Dream | Metro Weekly / Kate Wingfield",
    "model": "gemini",
-   "code": "wrong-production",
-   "detail": "This production of A Christmas Carol is put on in their Lindsay Legacy Theater"
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|",
-   "label": "A Christmas Carol | Rachel Reviews Theatre / null",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "“the good folks over at The Ruth”"
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|",
-   "label": "A Christmas Carol | Rachel Reviews Theatre / null",
-   "model": "openai",
-   "code": "score-vs-text",
-   "detail": "text reads rave, score 80"
-  },
-  {
-   "kind": "review",
-   "id": "an-irish-carol-regional-2026|https://www.broadwayworld.com/washington-dc/article/review-an-irish-carol-at-keegan-theatre-20261208|jake bridges",
-   "label": "An Irish Carol | BroadwayWorld / Jake Bridges",
-   "model": "gemini",
-   "code": "score-vs-text",
-   "detail": "text reads positive, score 60"
+   "code": "byline",
+   "detail": "ours \"Kate Wingfield\" / article \"André Hereford\""
   },
   {
    "kind": "review",
@@ -1031,14 +935,6 @@
   },
   {
    "kind": "review",
-   "id": "precarious-regional-2026|https://morristheatredc.com/reviews/review-precarious-mosaic-theater-company|",
-   "label": "Precarious | Morris Theatre DC / null",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "Mosaic Theater Company D20 D2X CaBi ♿ 1333 H St NE, Washington, DC 20002"
-  },
-  {
-   "kind": "review",
    "id": "purlie-victorious-regional-2026|https://www.broadwayworld.com/washington-dc/article/review-purlie-victorious-at-studio-theatre-20260511|jake bridges",
    "label": "Purlie Victorious | BroadwayWorld / Jake Bridges",
    "model": "gemini",
@@ -1151,6 +1047,30 @@
   },
   {
    "kind": "review",
+   "id": "the-old-man-and-the-old-moon-regional-2026|https://www.hillrag.com/2026/11/25/the-old-man-and-the-old-moon|matthew mcclure",
+   "label": "The Old Man and The Old Moon | Hill Rag / Matthew McClure",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "brought to luminous life on a local stage this holiday season by Allison Arkell Stockman and Anderson Wells of Constellation Theatre Company."
+  },
+  {
+   "kind": "review",
+   "id": "the-old-man-and-the-old-moon-regional-2026|https://www.hillrag.com/2026/11/25/the-old-man-and-the-old-moon|matthew mcclure",
+   "label": "The Old Man and The Old Moon | Hill Rag / Matthew McClure",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "“The Old Man and The Old Moon” ... has been brought to luminous life ... by Allison Arkell Stockman and Anderson Wells of Constellation Theatre Company."
+  },
+  {
+   "kind": "review",
+   "id": "the-old-man-and-the-old-moon-regional-2026|https://mdtheatreguide.com/2026/11/theatre-review-the-old-man-and-the-old-moon-presented-by-constellation-theatre-company-at-atlas-performing-arts-center|alyssa mutterperl",
+   "label": "The Old Man and The Old Moon | Maryland Theatre Guide / Alyssa Mutterperl",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2026-11-26 / article 2026-11-08"
+  },
+  {
+   "kind": "review",
    "id": "the-play-that-goes-wrong-regional-2026|https://www.metroweekly.com/2026/06/the-play-that-goes-wrong-review-keegan-theatre|andre hereford",
    "label": "The Play That Goes Wrong | Metro Weekly / André Hereford",
    "model": "gemini",
@@ -1163,7 +1083,7 @@
    "label": "The Play That Goes Wrong | Metro Weekly / André Hereford",
    "model": "openai",
    "code": "star-band",
-   "detail": "article prints (★★★☆☆) should score 51-70, scored 74"
+   "detail": "article prints ★★★☆☆ should score 51-70, scored 74"
   },
   {
    "kind": "review",
@@ -2508,6 +2428,94 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "Hill Rag / Matthew McClure 2026-11-08 https://www.hillrag.com/2026/11/08/theater-night-11/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-war-of-the-worlds-regional-2026",
+   "label": "The War of the Worlds",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / Aileen Johnson 2026-10-31 https://dctheaterarts.org/2026/10/31/we-happy-fews-gripping-war-of-the-worlds-is-a-winner/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-war-of-the-worlds-regional-2026",
+   "label": "The War of the Worlds",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Aidan O'Connor 2026-10-31 https://www.broadwayworld.com/washington-dc/article/Review-THE-WAR-OF-THE-WORLDS-at-We-Happy-Few-20261031"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-war-of-the-worlds-regional-2026",
+   "label": "The War of the Worlds",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Aidan O'Connor 2026-10-31 https://www.broadwayworld.com/washington-dc/article/Review-THE-WAR-OF-THE-WORLDS-at-We-Happy-Few-20261031"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-war-of-the-worlds-regional-2026",
+   "label": "The War of the Worlds",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / Aileen Johnson 2026-10-31 https://dctheaterarts.org/2026/10/31/we-happy-fews-gripping-war-of-the-worlds-is-a-winner/"
+  },
+  {
+   "kind": "coverage",
+   "id": "madama-butterfly-regional-2026",
+   "label": "Madama Butterfly",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / Gina Jun 2026-11-09 https://dctheaterarts.org/2026/11/09/wno-reinvigorates-madama-butterfly-at-dar-constitution-hall/"
+  },
+  {
+   "kind": "coverage",
+   "id": "madama-butterfly-regional-2026",
+   "label": "Madama Butterfly",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "DC Theater Arts / Gina Jun 2026-11-09 https://dctheaterarts.org/2026/11/09/wno-reinvigorates-madama-butterfly-at-dar-constitution-hall/"
+  },
+  {
+   "kind": "coverage",
+   "id": "madama-butterfly-regional-2026",
+   "label": "Madama Butterfly",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Georgetowner / Robert Devaney 2026-11-12 https://georgetowner.com/articles/2026/11/12/wnos-madama-butterfly-a-feat-of-sound-sight/"
+  },
+  {
+   "kind": "coverage",
+   "id": "madama-butterfly-regional-2026",
+   "label": "Madama Butterfly",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Parterre Box / Andrew Lokay 2026-11-13 https://parterre.com/2026/11/13/un-bel-dar/"
+  },
+  {
+   "kind": "coverage",
+   "id": "madama-butterfly-regional-2026",
+   "label": "Madama Butterfly",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "AndyManshel.nyc / Heidi Waleson 2026-11-23 https://andymanshel.nyc/2026/11/23/madama-butterfly-and-nixon-in-china-review-washington-national-operas-triumphant-transition/"
+  },
+  {
+   "kind": "coverage",
+   "id": "nixon-in-china-regional-2026",
+   "label": "Nixon in China",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Washington Classical Review / Charles T. Downey 2026-11-15 https://washingtonclassicalreview.com/2026/11/15/wno-makes-the-best-of-a-problematic-venue-with-a-starry-stripped-down-nixon-in-china/"
+  },
+  {
+   "kind": "coverage",
+   "id": "nixon-in-china-regional-2026",
+   "label": "Nixon in China",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Musical America / Thomas May 2026-11-17 https://www.musicalamerica.com/news/newsstory.cfm?archived=0&storyID=69546&categoryID=3"
   }
  ]
 }

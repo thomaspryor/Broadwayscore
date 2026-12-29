@@ -30,6 +30,7 @@
 
 const { isPlaceholderByline } = require('./placeholder-byline');
 const { isRoundupUrl, isQuotingRoundupHostUrl, isRoundupPageAsReview } = require('./review-guards');
+const { getSyndicationPrimaries } = require('./syndication-pairs');
 
 /**
  * BRO-7080 (BRO-4875 class): a manual entry whose URL is a multi-outlet roundup
@@ -154,7 +155,7 @@ function manualUrlIsAggregatorOverOwn(manual, twin) {
  * @param {object[]} reviews - mutated in place
  * @param {object[]} manualEntries
  * @param {(url: string) => string|null} normalizeUrl
- * @param {{baseline?: Set<string>|null, priorHeld?: object[]}} opts  held = unprovenanced rows displaced by a scored twin (full rows)
+ * @param {{baseline?: Set<string>|null, priorHeld?: object[], showById?: Record<string, object>}} opts  held = unprovenanced rows displaced by a scored twin (full rows)
  * @returns {{held: object[], preserved: number, appended: number, matchedByUrl: number, matchedCrossOutlet: number, refusedRoundup: string[]}}
  */
 function mergeManualEntries(reviews, manualEntries, normalizeUrl, opts = {}) {
@@ -237,7 +238,35 @@ function mergeManualEntries(reviews, manualEntries, normalizeUrl, opts = {}) {
     // nothing scoreable — appending here would duplicate, so do nothing.
   }
 
-  return { preserved, appended, matchedByUrl, matchedCrossOutlet, refusedRoundup, unprovenanced, held };
+  const { reprints } = dropHandRowReprints(reviews, opts.showById);
+  for (const r of reprints) if (r.manualEntry === true && !held.some(h => manualEntryKey(h) === manualEntryKey(r))) held.push(r);
+
+  return { preserved, appended, matchedByUrl, matchedCrossOutlet, refusedRoundup, unprovenanced, held, reprints };
+}
+
+/**
+ * BRO-9183: the rebuild's syndication check reads review files, and a hand row has none, so a reprint entered by hand
+ * shipped next to the critic's original (Paranormal Activity in San Francisco: Local News Matters and Piedmont Exedra).
+ * Drops, in place, a scored row whose critic also has a scored row at the outlet it reprints, when either one is a hand row
+ * (pairs of pipeline rows were already judged from their files).
+ */
+function dropHandRowReprints(reviews, showById = null) {
+  const scored = reviews.filter(r => r && Number.isFinite(r.assignedScore));
+  const handShows = new Set(scored.filter(r => r.manualEntry === true).map(r => r.showId));
+  const rows = scored.filter(r => handShows.has(r.showId));
+  const reprints = new Set();
+  for (const r of rows) {
+    const same = rows.filter(p => p !== r && p.showId === r.showId && criticKey(p.criticName) === criticKey(r.criticName));
+    const primaries = getSyndicationPrimaries(r.criticName, r.outletId,
+      { show: showById && showById[r.showId], sameCriticOutlets: same.map(p => p.outletId) }); // outlets: the Yahoo/MSN portal rule
+    for (const p of same) {
+      if (!primaries.includes(p.outletId) || !(r.manualEntry === true || p.manualEntry === true)) continue;
+      if (reprints.has(r) || reprints.has(p)) continue;
+      reprints.add(tierRank(r) > tierRank(p) ? p : r); // like the file check, the fuller text wins over a cut-off original
+    }
+  }
+  for (const r of reprints) reviews.splice(reviews.indexOf(r), 1);
+  return { reprints: [...reprints] };
 }
 
 /** Grandfather / report key of a manual row. */
@@ -251,4 +280,4 @@ function loadManualEntryBaseline(root = require('path').join(__dirname, '..', '.
   try { return new Set(JSON.parse(require('fs').readFileSync(require('path').join(root, MANUAL_ENTRY_BASELINE), 'utf8')).keys); } catch (_) { return null; }
 }
 
-module.exports = { MANUAL_ENTRY_BASELINE, loadManualEntryBaseline, manualEntryKey, hasManualProvenance, isRoundupManualEntry, manualUrlIsAggregatorOverOwn, criticKey, tierRank, isUnknownByline, isMergeFossilAnchor, findPipelineTwin, mergeManualEntries };
+module.exports = { dropHandRowReprints, MANUAL_ENTRY_BASELINE, loadManualEntryBaseline, manualEntryKey, hasManualProvenance, isRoundupManualEntry, manualUrlIsAggregatorOverOwn, criticKey, tierRank, isUnknownByline, isMergeFossilAnchor, findPipelineTwin, mergeManualEntries };

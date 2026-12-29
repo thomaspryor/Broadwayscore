@@ -1,7 +1,7 @@
 ---
 name: visual-qa
 version: "1.0.0"
-description: "MANDATORY for any UI change before push. Sweeps localhost at 5 widths (360-1440), takes element-cropped legibility shots (full pixel resolution — NOT thumbnail), runs structural overflow probe (scrollWidth > clientWidth), and (optionally) runs two-model LLM diff review against reference designs. Writes verdict.json with contentHash. Always run the sweep. Review all crops at full size and show screenshots inline for owner choices. Follow Step 5 for the existing fix-only exception and prior approvals. Ask only about unapproved items. Never ask the owner for a hash."
+description: "MANDATORY for any UI change before push. Sweeps localhost at 5 widths (360-1440), takes element-cropped legibility shots (full pixel resolution — NOT thumbnail), runs structural overflow probe (scrollWidth > clientWidth), and has ChatGPT and Gemini look at the finished pictures (or compare them with reference designs). Writes verdict.json with contentHash. Always run the sweep. Review all crops at full size and show screenshots inline for owner choices. Follow Step 5 for the existing fix-only exception and prior approvals. Ask only about unapproved items. Never ask the owner for a hash."
 allowed-tools: Bash, Read, Write
 user-invocable: true
 ---
@@ -48,7 +48,8 @@ node scripts/visual-qa.mjs \
 - `--url` — **must be `http://localhost:*`**. Production URLs are rejected — gate is "local preview before push."
 - `--paths` — comma-separated routes you touched. Defaults to `/`.
 - `--elements` — comma-separated CSS selectors. **PASS THIS.** Without it, the runner only takes full-page screenshots, which render as thumbnails when you Read them and silently hide clipping/overflow ("HISTORICAL ACCURA" class of bug). Element crops are tight, viewport-sized images per breakpoint that you can actually legibility-check at full pixel resolution.
-- `--refs` — comma-separated paths to reference design images the user provided. When set, both gpt-5.4-mini and Gemini (`GEMINI_PRO` in `scripts/lib/models.js`) diff the implementation against the reference. Both must PASS for `overallPass=true`. If the user did NOT supply a reference, omit; the runner still captures + runs overflow probe.
+- `--refs` — comma-separated paths to reference design images the user provided. When set, both gpt-5.4-mini and Gemini (`GEMINI_PRO` in `scripts/lib/models.js`) diff the implementation against the reference. Both must PASS for `overallPass=true`. If the user did NOT supply a reference, omit it: ChatGPT and Gemini then review the finished pictures themselves (next bullet).
+- **Outside look (BRO-10228, automatic without `--refs`)**: gpt-5.6-sol and gemini-4-neon look at the crops at 360/768/1440 plus one whole phone page and list what is broken and what could be better. Neither looked: the run fails. One down: it passes and says which. Both list something broken: it fails until you fix it, or re-run with `--review-answer="<point by point, why it is not a real problem>"`. Saved in `verdict.json` as `finishedReview` (outside the content hash) and shown with the approval request. Your own look and a Claude reviewer do not replace it.
 - `--ref-roles` — per-reference role aligned with `--refs`. Values: `goal` (default; impl MUST match this reference) or `before` (impl MUST differ from this reference; the diff IS the user's requested change). **If the user attaches a screenshot and asks for a change away from it (e.g. "move Choreography from A tier to B tier"), the attached image is a `before` reference. ASK the user once if the role is not obvious from context; passing the wrong role will mark the requested change as a regression.**
 
 ### 3. Read every element crop at FULL RESOLUTION
@@ -76,9 +77,9 @@ Element crops (full resolution):
 Overflow findings: <N>
 [if non-empty, list 3-5 with selector + dims + text preview]
 
-LLM review (if --refs):
-  - OpenAI: PASS|FAIL — <specific issues>
-  - Gemini: PASS|FAIL — <specific issues>
+Outside look:
+  - ChatGPT: <what it flagged, and what you did about it>
+  - Gemini: <what it flagged, and what you did about it>
 ```
 
 For each change, name the page, say what changed and what stayed the same, and
@@ -106,6 +107,8 @@ For both cases, include the running work and owner action lines from `/wrap-up`.
 Keep links above the final four plain lines. A preference, a recommendation or
 silence never authorizes a push. Never infer approval for another item. If an answer is
 missing or unclear, hold only that item and continue independent work.
+
+**In a project thread** (website or iPhone app pictures) `visual-compare.mjs` gets the same outside look, and the message must say in one line what ChatGPT and Gemini said. Word the go-live card "Put these screens live?" or "Put the "<name>" page live on the website and app?" with the yes option "Ship it"; other wordings are sent back because the landing check cannot read the yes.
 
 **Check the scope before asking.** Follow Step 5 first. When sign-off is
 needed, never ask the owner to type or copy a hash. Keep it out of chat.
@@ -144,9 +147,9 @@ Otherwise the gate is firm. If you genuinely cannot run /visual-qa (cloud sandbo
 
 | Code | Meaning |
 |------|---------|
-| 0 | overallPass=true (either no refs supplied, or both models PASS) |
+| 0 | overallPass=true (with refs: both models PASS; without: the outside look is settled) |
 | 1 | bad args (missing --url, missing ref file, etc.) |
-| 2 | dev server unreachable, localhost-only violation, OR LLM review returned FAIL |
+| 2 | dev server unreachable, localhost-only violation, LLM review returned FAIL, or the outside look is missing or unsettled |
 
 ## See also
 

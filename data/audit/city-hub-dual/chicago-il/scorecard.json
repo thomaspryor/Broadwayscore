@@ -1,6 +1,6 @@
 {
  "city": "chicago-il",
- "today": "2026-12-22",
+ "today": "2026-12-29",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
@@ -8,22 +8,22 @@
  "itemsChecked": {
   "shows": 27,
   "images": 0,
-  "publishedReviews": 138,
+  "publishedReviews": 143,
   "excludedFiles": 0,
-  "reviewsWithoutText": 163,
+  "reviewsWithoutText": 156,
   "tourStops": 0,
-  "coverageShows": 17,
-  "totalShows": 814,
-  "totalPublished": 5879
+  "coverageShows": 20,
+  "totalShows": 817,
+  "totalPublished": 5942
  },
  "flaggedByGemini": 37,
- "flaggedByOpenAI": 47,
- "flaggedLocalChecks": 20,
- "flaggedAny": 80,
- "flaggedByBoth": 24,
- "triagedItems": 13,
+ "flaggedByOpenAI": 51,
+ "flaggedLocalChecks": 21,
+ "flaggedAny": 86,
+ "flaggedByBoth": 23,
+ "triagedItems": 14,
  "confirmed": 3,
- "falsePositives": 10,
+ "falsePositives": 11,
  "fixed": 2,
  "remaining": [
   {
@@ -31,7 +31,7 @@
    "reason": "Porchlight theatre page says \"Show closes December 20\" (extended). status+closingDate fixed by pending-fix plan bro-9437. BRO-9437."
   }
  ],
- "untriaged": 80,
+ "untriaged": 86,
  "flags": [
   {
    "kind": "show",
@@ -80,6 +80,14 @@
    "model": "openai",
    "code": "venue",
    "detail": "ours \"Steppenwolf Theatre Company, Chicago, IL\" / page \"The Downstairs Theater\""
+  },
+  {
+   "kind": "show",
+   "id": "come-from-away-regional-2026",
+   "label": "Come From Away",
+   "model": "gemini",
+   "code": "closing-date",
+   "detail": "ours 2026-10-25 / page 2026-10-18"
   },
   {
    "kind": "show",
@@ -235,14 +243,6 @@
   },
   {
    "kind": "show",
-   "id": "next-to-normal-regional-2023",
-   "label": "Next To Normal",
-   "model": "openai",
-   "code": "preview-date-missing",
-   "detail": "page 2023-07-26, ours empty"
-  },
-  {
-   "kind": "show",
    "id": "what-the-constitution-means-to-me-regional-2023",
    "label": "What the Constitution Means to Me",
    "model": "openai",
@@ -291,14 +291,6 @@
   },
   {
    "kind": "show",
-   "id": "its-a-wonderful-life-a-live-radio-play-regional-2025",
-   "label": "It's a Wonderful Life - A Live Radio Play",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "the-princess-bride-regional-2027",
    "label": "The Princess Bride",
    "model": "local",
@@ -309,14 +301,6 @@
    "kind": "show",
    "id": "a-christmas-carol-regional-2026-goodman-theatre",
    "label": "A Christmas Carol",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "its-a-wonderful-life-live-in-chicago-regional-2026",
-   "label": "It's A Wonderful Life Live in Chicago",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -371,16 +355,16 @@
   },
   {
    "kind": "show",
-   "id": "the-house-without-a-christmas-tree-regional-2026",
-   "label": "The House Without A Christmas Tree",
+   "id": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+   "label": "Hairspray",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
   },
   {
    "kind": "show",
-   "id": "whos-holiday-regional-2026",
-   "label": "Who's Holiday!",
+   "id": "the-other-cinderella-regional-2026",
+   "label": "The Other Cinderella",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -472,6 +456,14 @@
    "model": "openai",
    "code": "wrong-production",
    "detail": "Presented October 7-31 by PrideArts, 4139 N Broadway, Chicago."
+  },
+  {
+   "kind": "review",
+   "id": "42-balloons-regional-2025|https://www.chi-mt.com/reviews/chicago-shakes-42-balloons-theo-diana-bic-porchlight-titanique-jun-25|patrick o brien",
+   "label": "42 Balloons | Chi Mt / Patrick O'Brien",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads negative, score 59"
   },
   {
    "kind": "review",
@@ -613,14 +605,6 @@
    "kind": "review",
    "id": "a-christmas-carol-regional-2025|https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-goodman-reviewed-by-julia-w-rath|julia w rath",
    "label": "A Christmas Carol | Around the Town Chicago / Julia W. Rath",
-   "model": "gemini",
-   "code": "score-vs-text",
-   "detail": "text reads rave, score 76"
-  },
-  {
-   "kind": "review",
-   "id": "a-christmas-carol-regional-2025|https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-goodman-reviewed-by-julia-w-rath|julia w rath",
-   "label": "A Christmas Carol | Around the Town Chicago / Julia W. Rath",
    "model": "openai",
    "code": "byline",
    "detail": "ours \"Julia W. Rath\" / article \"Alan Bresloff\""
@@ -707,6 +691,22 @@
   },
   {
    "kind": "review",
+   "id": "a-clockwork-orange-a-play-with-music-regional-2026|https://aroundthetownchicago.com/theatre-reviews/a-clockwork-orange-a-play-with-music|wayne mell",
+   "label": "A Clockwork Orange: A Play with Music | Around the Town Chicago / Wayne Mell",
+   "model": "gemini",
+   "code": "byline",
+   "detail": "ours \"Wayne Mell\" / article \"Alan Bresloff\""
+  },
+  {
+   "kind": "review",
+   "id": "a-clockwork-orange-a-play-with-music-regional-2026|https://aroundthetownchicago.com/theatre-reviews/a-clockwork-orange-a-play-with-music|wayne mell",
+   "label": "A Clockwork Orange: A Play with Music | Around the Town Chicago / Wayne Mell",
+   "model": "openai",
+   "code": "byline",
+   "detail": "ours \"Wayne Mell\" / article \"Alan Bresloff\""
+  },
+  {
+   "kind": "review",
    "id": "paranormal-activity-chicago-regional-2025|https://stageandcinema.com/2025/10/18/paranormal-activity-chicago-shakespeare|emma s rund",
    "label": "paranormal-activity-chicago-regional-2025 | Stage and Cinema",
    "model": "local",
@@ -735,6 +735,26 @@
   },
   {
    "kind": "show",
+   "id": "cruel-intentions-the-90-musical-regional-2022",
+   "label": "Cruel Intentions: The '90 Musical",
+   "model": "local",
+   "code": "title-spelling",
+   "detail": "ours \"Cruel Intentions: The '90 Musical\" (0x) / reviews print \"Cruel Intentions: The '90s Musical\" 13x in 6 texts",
+   "fix": {
+    "field": "title",
+    "value": "Cruel Intentions: The '90s Musical"
+   }
+  },
+  {
+   "kind": "show",
+   "id": "jacob-marleys-christmas-carol-regional-2025",
+   "label": "jacob marley s christmas carol|lifeline theatre chicago il",
+   "model": "local",
+   "code": "duplicate-show",
+   "detail": "jacob-marleys-christmas-carol-regional-2025, jacob-marleys-christmas-carol-regional-2026"
+  },
+  {
+   "kind": "show",
    "id": "a-christmas-carol-regional-2025",
    "label": "a christmas carol|goodman theatre chicago il",
    "model": "local",
@@ -748,6 +768,14 @@
    "model": "local",
    "code": "duplicate-show",
    "detail": "its-a-wonderful-life-live-in-chicago-regional-2023, its-a-wonderful-life-live-in-chicago-regional-2026"
+  },
+  {
+   "kind": "show",
+   "id": "its-a-wonderful-life-a-live-radio-play-regional-2025",
+   "label": "it s a wonderful life a live radio play|oil lamp theater glenview il",
+   "model": "local",
+   "code": "duplicate-show",
+   "detail": "its-a-wonderful-life-a-live-radio-play-regional-2025, its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater"
   },
   {
    "kind": "coverage",
@@ -1019,14 +1047,6 @@
    "label": "Dead Girl's Quinceanera",
    "model": "openai",
    "code": "missing-review-candidate",
-   "detail": "Buzz Center Stage / Wesley David 2026-09-28 https://buzznews.net/theatre/theatre-reviews/item/6754-goodman-s-dead-girl-s-quinceanera-when-fifteen-meets-the-adult-world.html"
-  },
-  {
-   "kind": "coverage",
-   "id": "dead-girls-quinceanera-regional-2026",
-   "label": "Dead Girl's Quinceanera",
-   "model": "openai",
-   "code": "missing-review-candidate",
    "detail": "Third Coast Review / Emily Werner 2026-10-07 https://third-coast-nextjs.vercel.app/stages/2026/10/07/review-dead-girls-quinceanera-goodman-theatre"
   },
   {
@@ -1196,6 +1216,62 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "Chicago On Stage / Joe De Rosa 2026-10-16 https://chicagoonstage.com/drink-it-up-this-ones-for-you-jimmy-buffetts-escape-to-margaritaville-is-a-lovely-cruise/"
+  },
+  {
+   "kind": "coverage",
+   "id": "mean-girls-regional-2026",
+   "label": "Mean Girls",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "PicksInSix / Joan Curto 2026-09-06 https://ed-tracy-m5sp.squarespace.com/picksinsix?category=Chicago+Theatre&offset=1789271245501"
+  },
+  {
+   "kind": "coverage",
+   "id": "mean-girls-regional-2026",
+   "label": "Mean Girls",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Tina St. Angelo 2026-09-07 https://www.broadwayworld.com/chicago/article/Review-MEAN-GIRLS-at-Paramount-Theatre-Aurora-IL-20260907"
+  },
+  {
+   "kind": "coverage",
+   "id": "mean-girls-regional-2026",
+   "label": "Mean Girls",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Chicago On Stage / Kelly MacBlane 2026-09-08 https://chicagoonstage.com/mean-girls-at-the-paramount-fresh-funny-and-fetch/"
+  },
+  {
+   "kind": "coverage",
+   "id": "black-girl-from-a-white-suburb-regional-2026",
+   "label": "Black Girl from a White Suburb",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Angela Lin 2026-09-19 https://www.broadwayworld.com/chicago/article/review-black-girl-from-a-white-suburb-at-american-blues-theater-20260919"
+  },
+  {
+   "kind": "coverage",
+   "id": "black-girl-from-a-white-suburb-regional-2026",
+   "label": "Black Girl from a White Suburb",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage and Cinema / C.J. Fernandes 2026-09-26 https://stageandcinema.com/2026/09/26/black-girl-from-a-white-suburb-american-blues/"
+  },
+  {
+   "kind": "coverage",
+   "id": "a-strange-loop-regional-2026",
+   "label": "A Strange Loop",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Buzz Center Stage / John Accrocco 2026-10-17 https://buzzcenterstage.buzznews.net/theatre/now-playing/itemlist/tag/A%2BStrange%2BLoop.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "a-strange-loop-regional-2026",
+   "label": "A Strange Loop",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Chicago Reader / Kerry Reid 2026-10-23 https://bit.ly/47ycdV1"
   }
  ]
 }

@@ -19,5 +19,6 @@ export * from './align-critics';
 export * from './theater-completion';
 export * from './canon-progress';
 export * from './ratings-histogram';
+export * from './year-recap';
 export * from './season-openings';
 export * from './year-ago';

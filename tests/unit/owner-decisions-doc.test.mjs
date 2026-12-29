@@ -41,7 +41,7 @@ test('visual decisions keep full review evidence and only ask about unapproved c
     const text = step.replace(/\s+/g, ' ');
     assert.doesNotMatch(source, /share manifest with user|paste the manifest|owner is still asked every time|any plain (yes|affirmative)|blocks pushes without APPROVED|Look good\? Reply/i);
     assert.match(header, /full size.*inline.*Step 5.*fix-only/);
-    assert.match(text, /Visual QA — branch .*Element crops .*Overflow findings:.*LLM review/);
+    assert.match(text, /Visual QA — branch .*Element crops .*Overflow findings:.*Outside look:.*ChatGPT.*Gemini/);
     assert.match(text, /name the page.*preview from a live result.*screenshot inline.*link the full-size view.*owner can open/);
     assert.match(text, /Routine sign-off for one item only.*only when Step 5.*Reply "yes" to ship only.*Never use this single-item prompt for a group.*Only when there is a choice.*DECISION NEEDED:.*each choice.*benefit and downside/);
     assert.match(text, /recommendation and why.*plain affirmative.*Without approval.*on hold/);

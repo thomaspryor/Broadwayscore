@@ -86,3 +86,14 @@ test('a run that opened and closed this week keeps its card, above last week\'s 
   assert.doesNotMatch(body, /Fixture Gone/);
   assert.match(body, /Closed (&nbsp;)?Aug(&nbsp;| )30/, 'a finished run is not still closing');
 });
+
+// The Choir of Man came back at a new theatre. Its committed `reopened` row must
+// hold in any week and either edition, not only the issue it was written for.
+test('a show on the reopened list says Reopened at a different theatre, in any week and both emails', () => {
+  const CHOIR = show('the-choir-of-man-marble-arch-off-west-end-2026', 'Fixture Choir', '2026-08-25', { category: 'off-west-end', isRevival: true, priorRuns: TRANSFER.priorRuns });
+  for (const edition of ['west-end', 'broadway']) {
+    const { text } = generate([CHOIR, TRANSFER], edition);
+    assert.match(text, /Fixture Choir[\s\S]{0,200}Reopened \w+,? Aug 25/, edition);
+    assert.doesNotMatch(text, /Fixture Choir[\s\S]{0,60}Revival/i, edition);
+  }
+});

@@ -12,6 +12,7 @@
 //   --paths <comma-sep>         routes to capture (default "/")
 //   --elements <css-selectors>  comma-separated selectors to crop at full size per viewport
 //   --refs <paths|"none">       comma-separated reference images for LLM review (or omit)
+//   --review-answer <text>      why the things both models called broken are not real problems
 //   --branch <name>             defaults to current git branch
 //   --out <dir>                 defaults to .claude/visual-qa/<branch>/
 //
@@ -21,12 +22,11 @@
 
 import './lib/llm-usage-install.js'; // LLM spend meter: keep it the first import (BRO-5043)
 import { execSync, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import models from './lib/models.js';
-import llmBatch from './lib/llm-batch.js';
 import { computeContentHash, generateRunId, VERDICT_SCHEMA_VERSION } from './lib/verdict-hash.mjs';
 import { parseDemoFeatures, detectFlagGatedChangedFiles } from './lib/visual-qa-flag-awareness.mjs';
 import { rolePromptHeader, parseVerdictJson } from './lib/visual-qa-prompt.mjs';
@@ -35,6 +35,8 @@ import { WIDTHS, AD_NETWORK_URL_RE, launchChromium } from './lib/visual-capture.
 import { devServerReachable } from './lib/dev-server-reachable.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { probeOpenMenus } from './lib/open-menu-probe.mjs';
+import { askOpenAI, askGemini, reviewPictures, reportLines } from './lib/picture-review.mjs';
+import { loadAllImages } from './lib/load-all-images.mjs';
 
 // BRO-7849: cloud-visual-qa.mjs waits on this same check before it starts a capture.
 export { devServerReachable };
@@ -68,6 +70,7 @@ function parseArgs(argv) {
     elements: [],
     refs: null,
     refRoles: null, // null → all default to 'goal'; otherwise aligned with refs[]
+    reviewAnswer: '',
     branch: null,
     out: null,
     features: null, // null → not explicitly passed; falls back to process.env.NEXT_PUBLIC_FEATURES
@@ -97,6 +100,7 @@ function parseArgs(argv) {
       // Or a single value applies to all refs.
       args.refRoles = val.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
     }
+    else if (key === 'review-answer') args.reviewAnswer = val || '';
     else if (key === 'branch') args.branch = val;
     else if (key === 'out') args.out = val;
     else if (key === 'features') args.features = val.split(',').map(s => s.trim()).filter(Boolean);
@@ -137,6 +141,8 @@ Options:
                             Use this for anything the agent needs to legibility-check
                             (a thumbnail-Read of a 5-width full-page screenshot is the
                             silent-PASS root cause).
+  --review-answer <text>    ChatGPT and Gemini look at the finished pictures on every run without --refs. When both
+                            call something broken and it is not a real problem, say why here (the owner sees it).
   --refs <path,path|none>   reference design images for LLM diff review (GPT-4o + Gemini).
                             Omit OR pass "none" to skip LLM review (structural-only verdict).
   --ref-roles <r1,r2,...>   per-reference role aligned with --refs. Values: goal | before.
@@ -338,6 +344,7 @@ async function captureScreenshots({ url, paths, branch, outDir, elements }) {
           }
 
           const file = join(dir, `${width}.png`);
+          await loadAllImages(page);
           await page.screenshot({ path: file, fullPage: true });
           screenshots.push({ path, width, file });
 
@@ -426,22 +433,9 @@ async function reviewWithOpenAI({ refPaths, refRoles, implPaths, apiKey, model =
     ],
   }];
 
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-    // gpt-5.4-mini rejects max_tokens (400: unsupported_parameter); max_completion_tokens
-    // works for it and for gpt-4o/-mini alike.
-    body: JSON.stringify({ model, messages, max_completion_tokens: 2048, temperature: 0 }),
-    signal: AbortSignal.timeout(60000),
-  });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`OpenAI HTTP ${res.status}: ${text.slice(0, 200)}`);
-  }
-  const body = await res.json();
-  const content = body?.choices?.[0]?.message?.content;
-  if (!content) throw new Error('OpenAI returned no content');
+  // gpt-5.4-mini rejects max_tokens (400: unsupported_parameter); max_completion_tokens
+  // works for it and for gpt-4o/-mini alike.
+  const content = await askOpenAI({ messages, model, apiKey, timeoutMs: 60000, max_completion_tokens: 2048, temperature: 0 });
   return parseVerdictJson(content, { beforeOnly: roles.length > 0 && roles.every(r => r === 'before') });
 }
 
@@ -456,28 +450,12 @@ async function reviewWithGemini({ refPaths, refRoles, implPaths, apiKey, model =
   for (const p of implPaths) parts.push({ inlineData: { mimeType: 'image/png', data: imageToBase64(p) } });
   parts.push({ text: '\nReturn the verdict JSON now.' });
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      // The Pro-class model (models.js GEMINI_PRO) thinks by default (BRO-7511).
-      // Omit thinkingConfig to use the model's default budget. maxOutputTokens
-      // must cover thinking tokens TOO — at 2048 the model's thoughts alone hit
-      // the cap and it returns no content (finishReason=MAX_TOKENS, empty
-      // candidates) on multi-ref reviews. 8192 leaves room for both.
-      generationConfig: { temperature: 0, maxOutputTokens: 8192 },
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`Gemini HTTP ${res.status}: ${text.slice(0, 200)}`);
-  }
-  const body = await res.json();
-  const content = llmBatch.geminiReplyText(body); // all non-thought parts (BRO-7511)
-  if (!content) throw new Error(`Gemini returned no content (finishReason=${body?.candidates?.[0]?.finishReason}, ${JSON.stringify(body).slice(0, 200)})`);
+  // The Pro-class model (models.js GEMINI_PRO) thinks by default (BRO-7511).
+  // Omit thinkingConfig to use the model's default budget. maxOutputTokens
+  // must cover thinking tokens TOO: at 2048 the model's thoughts alone hit
+  // the cap and it returned no content (finishReason=MAX_TOKENS, empty
+  // candidates) on multi-ref reviews. 8192 leaves room for both.
+  const content = await askGemini({ parts, model, apiKey, timeoutMs: 60000, generationConfig: { temperature: 0, maxOutputTokens: 8192 } });
   return parseVerdictJson(content, { beforeOnly: roles.length > 0 && roles.every(r => r === 'before') });
 }
 
@@ -495,6 +473,14 @@ async function safeLLMReview(label, fn) {
       }
     }
   }
+}
+
+/** What the outside reviewers see: the crops of the changed parts at three widths plus each whole phone page. */
+export function finishedPictures({ screenshots, elementCrops }) {
+  const at = (list) => (list || []).filter((x) => [360, 768, 1440].includes(x.width));
+  const crops = at(elementCrops).map((c) => ({ file: c.file, label: `${c.path} at ${c.width}px wide, part of the page (${c.selector})` }));
+  const pages = at(screenshots).map((s) => ({ file: s.file, label: `${s.path} at ${s.width}px wide, whole page from the top` }));
+  return crops.length ? [...crops, ...pages.filter((_, i) => at(screenshots)[i].width === 360)] : pages;
 }
 
 async function runLLMReview({ refPaths, refRoles, screenshots, elementCrops }) {
@@ -757,7 +743,7 @@ Then re-run this command.`);
     console.error(DEMO_SCOPE_INSTRUCTION);
   }
 
-  const overallPass = redirectReport.length > 0
+  const structuralPass = redirectReport.length > 0
     ? false // screenshots are of the wrong page — nothing below can be trusted
     : menuReport.length > 0
       ? false // a menu opens hidden under other content (BRO-9113)
@@ -765,7 +751,38 @@ Then re-run this command.`);
       ? false // changed file is invisible in production — never a silent PASS
       : verdicts
         ? verdicts.openai.verdict === 'PASS' && verdicts.gemini.verdict === 'PASS'
-        : true; // structural-only mode (no refs) trusts the agent + user to eye the screenshots
+        : true; // no refs: the outside look below decides
+
+  let uiPatchId = null;
+  // Bound into contentHash. Dirty UI files: id comes from the working tree (the screenshots show it), not committed HEAD.
+  try {
+    const D = createRequire(import.meta.url)('./lib/visual-approval-durable.js');
+    const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8' }).split('\n').some((l) => D.UI_RE.test(l.slice(3)));
+    // BRO-8164: dirty tree -> id of the working-tree UI content (equals the committed id once the same content is committed).
+    uiPatchId = (dirty ? D.uiPatchIdWorkingTree(process.cwd()) : D.uiPatchId(process.cwd())) || null;
+  } catch { /* optional */ }
+  const verdictPath = join(outDir, 'verdict.json');
+  const existing = existsSync(verdictPath)
+    ? safeReadJson(verdictPath) : null;
+
+  // BRO-10228: no reference design used to mean nobody outside looked and the run passed itself (58 of 58 saved
+  // verdicts). ChatGPT and Gemini now look at the finished pictures; picture-review.mjs holds the rule.
+  let finishedReview = null;
+  if (!verdicts && structuralPass) {
+    const pictures = finishedPictures({ screenshots, elementCrops });
+    console.error(`[visual-qa] ChatGPT and Gemini are looking at ${pictures.length} finished picture(s)…`);
+    try {
+      finishedReview = await reviewPictures(pictures, {
+        answer: args.reviewAnswer,
+        context: `Pages: ${args.paths.join(', ')}. Changed files: ${getChangedSourceFiles().slice(0, 12).join(', ') || 'none'}.`,
+        scope: JSON.stringify([args.paths, args.elements]),
+        previous: existing?.finishedReview,
+      });
+    } catch (err) {
+      finishedReview = { ok: false, why: `the outside look failed: ${err?.message}` };
+    }
+  }
+  const overallPass = structuralPass && (verdicts ? true : finishedReview?.ok === true);
 
   // Build the verdict using stable inputs only — see scripts/lib/verdict-hash.mjs
   // for the full inputs list. Anything mutable (timestamps, runIds, raw file
@@ -804,6 +821,8 @@ Then re-run this command.`);
     verdicts,
     features: runFeatures, // NEXT_PUBLIC_FEATURES this run rendered with — part of hash (changes screenshot content)
     overallPass,
+    finishedReview, // NOT part of hash; the hash uses structuralPass in place of overallPass when this is set
+    structuralPass,
     // Metadata — NOT part of hash:
     screenshots,
     elementCrops,
@@ -815,20 +834,11 @@ Then re-run this command.`);
     runId: generateRunId(),
     contentHash: null, // filled in next
   };
-  // Bound into contentHash. Dirty UI files: id comes from the working tree (the screenshots show it), not committed HEAD.
-  try {
-    const D = createRequire(import.meta.url)('./lib/visual-approval-durable.js');
-    const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8' }).split('\n').some((l) => D.UI_RE.test(l.slice(3)));
-    // BRO-8164: dirty tree -> id of the working-tree UI content (equals the committed id once the same content is committed).
-    const pid = dirty ? D.uiPatchIdWorkingTree(process.cwd()) : D.uiPatchId(process.cwd());
-    if (pid) verdict.uiPatchId = pid;
-  } catch { /* optional */ }
+  if (uiPatchId) verdict.uiPatchId = uiPatchId;
   verdict.contentHash = computeContentHash(verdict);
 
-  const verdictPath = join(outDir, 'verdict.json');
-  // S1-T8: skip rewrite if computed contentHash matches existing file.
-  const existing = existsSync(verdictPath)
-    ? safeReadJson(verdictPath) : null;
+  // S1-T8: skip rewrite if computed contentHash matches existing file (and nothing new was said about the pictures).
+  const reviewMoved = JSON.stringify(existing?.finishedReview ?? null) !== JSON.stringify(finishedReview);
   // BRO-8156: record which UI files these screenshots covered (and their blobs) and since when this file set has
   // been shown on the branch, so a re-run or a tweak to the same files does not restart the owner's yes. Outside the hash.
   try {
@@ -842,10 +852,13 @@ Then re-run this command.`);
     verdict.scopeFirstAt = S.carryScopeFirstAt(existing, verdict.uiFiles, verdict.timestamp);
   } catch { /* optional: without it the gate falls back to the verdict file's mtime */ }
   const scopeMoved = (() => { try { return createRequire(import.meta.url)('./lib/visual-scope.js').scopeMetadataChanged(existing, verdict); } catch { return false; } })();
-  if (existing && existing.contentHash === verdict.contentHash && !scopeMoved) {
+  if (existing && existing.contentHash === verdict.contentHash && !scopeMoved && !reviewMoved) {
     console.error(`[visual-qa] contentHash unchanged (${verdict.contentHash}); preserving existing verdict.json`);
   } else {
+    // Only what the models said is new: keep the file's time, or an owner's yes given since would read as older than it.
+    const keep = existing && existing.contentHash === verdict.contentHash && !scopeMoved ? statSync(verdictPath) : null;
     writeFileSync(verdictPath, JSON.stringify(verdict, null, 2));
+    if (keep) utimesSync(verdictPath, keep.atime, keep.mtime);
     console.error(`[visual-qa] wrote ${verdictPath} (contentHash=${verdict.contentHash})`);
   }
 
@@ -897,6 +910,14 @@ Then re-run this command.`);
   if (verdicts) {
     console.log(`OpenAI: ${verdicts.openai.verdict}${verdicts.openai.issues.length ? ' — ' + verdicts.openai.issues.slice(0, 3).join(' | ') : ''}`);
     console.log(`Gemini: ${verdicts.gemini.verdict}${verdicts.gemini.issues.length ? ' — ' + verdicts.gemini.issues.slice(0, 3).join(' | ') : ''}`);
+  }
+  if (finishedReview) {
+    console.log('');
+    console.log(`${finishedReview.ok ? 'OUTSIDE LOOK' : '🛑 OUTSIDE LOOK'}: ${finishedReview.why}`);
+    for (const l of reportLines(finishedReview)) console.log(`  ${l}`);
+    console.log(finishedReview.ok
+      ? '  Fix what is real before you ask, and tell the owner in one line what ChatGPT and Gemini said.'
+      : '  Fix what is real and re-run. If every broken point is a false alarm, re-run with --review-answer="<point by point, why>"; the answer is shown to the owner.');
   }
   console.log('');
   console.log('AGENT INSTRUCTIONS:');

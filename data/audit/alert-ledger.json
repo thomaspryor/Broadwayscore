@@ -3733,13 +3733,12 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-29T11:51:08.113Z",
-      "lastNotifiedAt": "2026-12-28T16:21:53.455Z",
+      "lastSeen": "2026-12-29T16:29:13.141Z",
+      "lastNotifiedAt": "2026-12-29T16:29:13.141Z",
       "lastSurfacedAt": "2026-12-23T14:19:26.924Z",
-      "notifyCount": 92,
+      "notifyCount": 93,
       "cardId": null,
-      "linearIdentifier": "BRO-4515",
-      "silentRefires": 9
+      "linearIdentifier": "BRO-4515"
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4038,17 +4037,17 @@
     },
     "corpus-drift:url-downgrade": {
       "status": "resolved",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Corpus drift: maybeUpgradeUrl() swapped a review URL for a PRIOR production of the same revived show (#1416)",
       "firstSeen": "2026-09-17T11:13:02.794Z",
-      "incidentOpenedAt": "2026-12-03T03:56:00.579Z",
-      "lastSeen": "2026-12-07T15:04:42.449Z",
-      "lastNotifiedAt": "2026-12-07T15:04:42.449Z",
-      "lastSurfacedAt": "2026-12-03T03:56:00.579Z",
-      "notifyCount": 21,
+      "incidentOpenedAt": "2026-12-29T15:01:56.749Z",
+      "lastSeen": "2026-12-29T15:01:56.749Z",
+      "lastNotifiedAt": "2026-12-29T15:01:56.749Z",
+      "lastSurfacedAt": "2026-12-29T15:01:56.749Z",
+      "notifyCount": 22,
       "cardId": null,
-      "linearIdentifier": "BRO-8719",
-      "resolvedAt": "2026-12-07T18:27:43.023Z"
+      "linearIdentifier": "BRO-10262",
+      "resolvedAt": "2026-12-29T15:42:55.390Z"
     },
     "opening-night-publish-date-pre-opening:missing:thelma-and-louise-a-new-musical-off-west-end-2026": {
       "status": "resolved",
@@ -4931,13 +4930,12 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-29T11:51:07.992Z",
-      "lastNotifiedAt": "2026-12-28T16:21:53.193Z",
+      "lastSeen": "2026-12-29T16:29:12.755Z",
+      "lastNotifiedAt": "2026-12-29T16:29:12.755Z",
       "lastSurfacedAt": "2026-12-25T16:06:13.832Z",
-      "notifyCount": 64,
+      "notifyCount": 65,
       "cardId": null,
-      "linearIdentifier": "BRO-5563",
-      "silentRefires": 9
+      "linearIdentifier": "BRO-5563"
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6698,13 +6696,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-28T21:23:33.097Z",
-      "lastSeen": "2026-12-29T11:51:07.832Z",
+      "lastSeen": "2026-12-29T16:29:12.639Z",
       "lastNotifiedAt": "2026-12-28T21:23:33.097Z",
       "lastSurfacedAt": "2026-12-24T03:56:05.984Z",
       "notifyCount": 78,
       "cardId": null,
       "linearIdentifier": "BRO-9345",
-      "silentRefires": 6
+      "silentRefires": 11
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -10368,13 +10366,13 @@
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
       "firstSeen": "2026-10-03T11:51:42.151Z",
       "incidentOpenedAt": "2026-12-29T05:02:53.321Z",
-      "lastSeen": "2026-12-29T11:51:08.079Z",
+      "lastSeen": "2026-12-29T16:29:13.118Z",
       "lastNotifiedAt": "2026-12-29T05:02:53.321Z",
       "lastSurfacedAt": "2026-12-24T01:52:06.550Z",
       "notifyCount": 67,
       "cardId": null,
       "linearIdentifier": "BRO-5823",
-      "silentRefires": 5
+      "silentRefires": 10
     },
     "broadcast-gate:checklist:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -15165,19 +15163,18 @@
       "resolveReason": "stale-signature"
     },
     "test-yml:red:Design Token Drift Guard:621920d2": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "main test.yml red: Design Token Drift Guard / Lint design tokens",
       "firstSeen": "2026-10-11T06:47:48.163Z",
-      "incidentOpenedAt": "2026-10-11T06:47:48.163Z",
-      "lastSeen": "2026-10-11T06:47:48.163Z",
-      "lastNotifiedAt": "2026-10-11T06:47:48.163Z",
+      "incidentOpenedAt": "2026-12-29T15:05:48.276Z",
+      "lastSeen": "2026-12-29T16:47:35.525Z",
+      "lastNotifiedAt": "2026-12-29T15:05:48.276Z",
       "lastSurfacedAt": null,
-      "notifyCount": 1,
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": "BRO-5037",
-      "resolvedAt": "2026-10-11T08:39:21.885Z",
-      "resolveReason": "job-green"
+      "linearIdentifier": "BRO-10256",
+      "silentRefires": 1
     },
     "land:land/bro-5022-strict-google-images": {
       "status": "resolved",
@@ -28329,7 +28326,7 @@
       "resolveReason": "absent"
     },
     "live-show-art:wrong-work": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "18 live show(s) carry art of another work",
       "firstSeen": "2026-10-26T13:17:13.050Z",
@@ -28507,7 +28504,9 @@
         "operation-mincemeat-tour-2026",
         "petra-off-broadway-2026",
         "who-the-f-are-you-off-west-end-2026"
-      ]
+      ],
+      "resolvedAt": "2026-12-29T12:42:42.321Z",
+      "resolveReason": "full sweep found no live show with art of another work"
     },
     "land:land/bro-6298-az-v2": {
       "status": "resolved",
@@ -39405,19 +39404,21 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-cv-flag-contradiction.js: baseline holds no stale entries": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: audit-cv-flag-contradiction.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T11:21:44.323Z",
-      "lastNotifiedAt": "2026-12-28T13:46:59.738Z",
-      "lastSurfacedAt": "2026-12-28T13:46:59.738Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-29T16:03:36.620Z",
+      "lastNotifiedAt": "2026-12-29T14:02:16.364Z",
+      "lastSurfacedAt": "2026-12-29T14:02:16.364Z",
+      "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-29T16:46:53.294Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -40093,22 +40094,21 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
-      "incidentOpenedAt": "2026-12-28T21:09:02.988Z",
+      "incidentOpenedAt": "2026-12-29T13:56:32.452Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T21:09:02.988Z",
-      "lastNotifiedAt": "2026-12-28T21:09:02.988Z",
-      "lastSurfacedAt": "2026-12-28T21:09:02.988Z",
-      "notifyCount": 38,
+      "lastSeen": "2026-12-29T16:33:14.359Z",
+      "lastNotifiedAt": "2026-12-29T13:02:11.241Z",
+      "lastSurfacedAt": "2026-12-29T13:02:11.241Z",
+      "notifyCount": 39,
       "cardId": null,
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "resolvedAt": "2026-12-28T21:20:24.584Z",
-      "resolveReason": "step passed"
+      "silentRefires": 4
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -41802,20 +41802,18 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-bro-1397-prior-run-former-cast-sweep-needs-review-texts": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Data audit failing: Run BRO-1397 prior-run former-cast sweep (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.363Z",
-      "incidentOpenedAt": "2026-11-10T15:36:09.363Z",
+      "incidentOpenedAt": "2026-12-29T16:33:14.326Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-10T15:36:09.363Z",
-      "lastNotifiedAt": "2026-11-10T15:36:09.363Z",
-      "lastSurfacedAt": "2026-11-10T15:36:09.363Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-29T16:33:14.326Z",
+      "lastNotifiedAt": "2026-12-29T16:33:14.326Z",
+      "lastSurfacedAt": "2026-12-29T16:33:14.326Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-11-10T15:55:14.139Z",
-      "resolveReason": "step passed"
+      "linearIdentifier": null
     },
     "test-yml:data-validation-red:run-bro-3092-addams-wsj-dedup-acceptance-test-needs-review-texts": {
       "status": "resolved",
@@ -41871,17 +41869,17 @@
       "disposition": "digest",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
-      "incidentOpenedAt": "2026-12-29T00:00:23.641Z",
+      "incidentOpenedAt": "2026-12-29T14:45:06.535Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T00:00:23.641Z",
-      "lastNotifiedAt": "2026-12-29T00:00:23.641Z",
-      "lastSurfacedAt": "2026-12-29T00:00:23.641Z",
-      "notifyCount": 24,
+      "lastSeen": "2026-12-29T15:00:06.295Z",
+      "lastNotifiedAt": "2026-12-29T13:59:16.552Z",
+      "lastSurfacedAt": "2026-12-29T13:59:16.552Z",
+      "notifyCount": 25,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
       "sweptTracker": "BRO-8847",
-      "resolvedAt": "2026-12-29T00:12:44.041Z",
+      "resolvedAt": "2026-12-29T15:37:23.606Z",
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
@@ -44418,20 +44416,17 @@
       "resolvedAt": "2026-11-15T22:21:44.190Z"
     },
     "sibling-production-cast:live-hits": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Wrong production: 2 scored reviews name only a sibling production's cast",
+      "title": "Wrong production: 6 scored reviews name only a sibling production's cast",
       "firstSeen": "2026-11-15T22:03:42.171Z",
-      "incidentOpenedAt": "2026-12-29T05:03:04.416Z",
-      "lastSeen": "2026-12-29T10:56:01.048Z",
-      "lastNotifiedAt": "2026-12-29T05:03:04.416Z",
+      "incidentOpenedAt": "2026-12-29T16:29:24.050Z",
+      "lastSeen": "2026-12-29T16:29:24.050Z",
+      "lastNotifiedAt": "2026-12-29T16:29:24.050Z",
       "lastSurfacedAt": null,
-      "notifyCount": 18,
+      "notifyCount": 19,
       "cardId": null,
-      "linearIdentifier": "BRO-9873",
-      "silentRefires": 4,
-      "resolvedAt": "2026-12-29T11:51:23.798Z",
-      "resolveReason": "no scored sibling-cast mismatch"
+      "linearIdentifier": "BRO-9873"
     },
     "utc-shifted-publish-dates:found": {
       "status": "resolved",
@@ -53312,18 +53307,18 @@
     },
     "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold": {
       "status": "resolved",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
       "firstSeen": "2026-11-29T14:27:26.219Z",
-      "incidentOpenedAt": "2026-12-28T13:46:59.815Z",
+      "incidentOpenedAt": "2026-12-29T15:20:06.995Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T13:46:59.815Z",
-      "lastNotifiedAt": "2026-12-28T13:46:59.815Z",
-      "lastSurfacedAt": "2026-12-28T13:46:59.815Z",
-      "notifyCount": 14,
+      "lastSeen": "2026-12-29T15:20:06.995Z",
+      "lastNotifiedAt": "2026-12-29T15:20:06.995Z",
+      "lastSurfacedAt": "2026-12-29T15:20:06.995Z",
+      "notifyCount": 15,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-28T14:32:38.385Z",
+      "linearIdentifier": "BRO-10264",
+      "resolvedAt": "2026-12-29T16:03:36.819Z",
       "resolveReason": "live-data test green"
     },
     "land:land/bro-8498-dead-end": {
@@ -55479,21 +55474,19 @@
       "resolveReason": "absent"
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
       "firstSeen": "2026-12-04T05:49:35.336Z",
-      "incidentOpenedAt": "2026-12-27T05:21:12.780Z",
+      "incidentOpenedAt": "2026-12-29T15:20:06.828Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.149Z",
-      "lastNotifiedAt": "2026-12-27T05:21:12.780Z",
-      "lastSurfacedAt": "2026-12-27T05:21:12.780Z",
-      "notifyCount": 7,
+      "lastSeen": "2026-12-29T16:46:53.076Z",
+      "lastNotifiedAt": "2026-12-29T15:20:06.828Z",
+      "lastSurfacedAt": "2026-12-29T15:20:06.828Z",
+      "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5,
-      "resolvedAt": "2026-12-27T14:55:14.295Z",
-      "resolveReason": "live-data test green"
+      "silentRefires": 2
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -56354,7 +56347,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: audit-sibling-title-misroute.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
       "firstSeen": "2026-12-07T00:00:27.669Z",
@@ -56366,7 +56359,9 @@
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 11,
+      "resolvedAt": "2026-12-29T16:46:53.317Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -59226,26 +59221,24 @@
       "resolvedAt": "2026-12-11T06:55:15.386Z"
     },
     "workflow-alert:ugc-tests-red-on-main": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "UGC tests are red on main",
       "firstSeen": "2026-12-11T04:55:31.435Z",
-      "incidentOpenedAt": "2026-12-19T01:36:52.314Z",
-      "lastSeen": "2026-12-19T02:36:32.409Z",
-      "lastNotifiedAt": "2026-12-19T01:36:52.314Z",
+      "incidentOpenedAt": "2026-12-29T13:04:12.519Z",
+      "lastSeen": "2026-12-29T16:45:54.754Z",
+      "lastNotifiedAt": "2026-12-29T13:04:12.519Z",
       "lastSurfacedAt": null,
-      "notifyCount": 2,
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-9572",
+      "linearIdentifier": "BRO-10245",
       "dispatch": {
-        "requestedAt": "2026-12-19T01:25:33.900Z",
+        "requestedAt": "2026-12-29T13:04:12.519Z",
         "mode": "dispatch-at-filing",
-        "runId": "48715675221",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715675221"
+        "runId": "52519435017",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52519435017"
       },
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-19T05:23:03.290Z",
-      "resolveReason": "clear in latest run"
+      "silentRefires": 5
     },
     "land:land/bro-9170-top10": {
       "status": "resolved",
@@ -63285,17 +63278,16 @@
     },
     "audit-reverse-discovery:validate-failed": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed",
       "firstSeen": "2026-12-19T15:33:06.947Z",
       "incidentOpenedAt": "2026-12-19T15:33:06.947Z",
-      "lastSeen": "2026-12-27T01:52:41.288Z",
-      "lastNotifiedAt": "2026-12-26T11:11:55.087Z",
-      "lastSurfacedAt": "2026-12-26T11:11:55.087Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-29T12:55:00.160Z",
+      "lastNotifiedAt": "2026-12-29T12:55:00.160Z",
+      "lastSurfacedAt": "2026-12-29T12:55:00.160Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": "BRO-10243"
     },
     "live-data-test:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page overrides": {
       "status": "resolved",
@@ -65173,13 +65165,13 @@
       "title": "Sign-ups from \"Saving a rating\" fell by more than half",
       "firstSeen": "2026-12-24T01:32:02.294Z",
       "incidentOpenedAt": "2026-12-24T01:32:02.294Z",
-      "lastSeen": "2026-12-29T07:14:49.877Z",
+      "lastSeen": "2026-12-29T16:06:20.356Z",
       "lastNotifiedAt": "2026-12-24T01:32:02.294Z",
       "lastSurfacedAt": "2026-12-24T01:32:02.294Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 27
+      "silentRefires": 28
     },
     "ugc:signup-source-drop:money_scorecard_email": {
       "status": "resolved",
@@ -66335,13 +66327,13 @@
       "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
       "firstSeen": "2026-12-27T04:11:55.252Z",
       "incidentOpenedAt": "2026-12-29T05:42:34.412Z",
-      "lastSeen": "2026-12-29T11:57:52.211Z",
+      "lastSeen": "2026-12-29T16:53:39.763Z",
       "lastNotifiedAt": "2026-12-29T05:42:34.412Z",
       "lastSurfacedAt": "2026-12-29T05:42:34.412Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 43
     },
     "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)": {
       "status": "open",
@@ -66350,13 +66342,13 @@
       "firstSeen": "2026-12-27T04:39:51.229Z",
       "incidentOpenedAt": "2026-12-29T07:56:14.124Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T11:21:44.474Z",
+      "lastSeen": "2026-12-29T16:46:53.249Z",
       "lastNotifiedAt": "2026-12-29T07:56:14.124Z",
       "lastSurfacedAt": "2026-12-29T07:56:14.124Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 9
     },
     "corpus-drift:missing-earlier-runs": {
       "status": "open",
@@ -66364,16 +66356,16 @@
       "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
       "firstSeen": "2026-12-27T05:45:45.284Z",
       "incidentOpenedAt": "2026-12-28T18:31:50.071Z",
-      "lastSeen": "2026-12-29T11:51:07.907Z",
+      "lastSeen": "2026-12-29T16:29:12.693Z",
       "lastNotifiedAt": "2026-12-28T18:31:50.071Z",
       "lastSurfacedAt": "2026-12-28T18:31:50.071Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 13
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-duplicate-shows.js: baseline holds no stale entries": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: audit-duplicate-shows.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
       "firstSeen": "2026-12-27T06:10:04.384Z",
@@ -66385,7 +66377,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 17,
+      "resolvedAt": "2026-12-29T16:46:53.341Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-10054-repeat-failure-repair": {
       "status": "resolved",
@@ -66408,13 +66402,13 @@
       "title": "Test red on main: London opera show pages read as Opera in the nav, not West End [testCodeFailure]",
       "firstSeen": "2026-12-27T08:07:49.291Z",
       "incidentOpenedAt": "2026-12-29T06:11:47.369Z",
-      "lastSeen": "2026-12-29T11:57:52.249Z",
+      "lastSeen": "2026-12-29T16:53:39.790Z",
       "lastNotifiedAt": "2026-12-29T06:11:47.369Z",
       "lastSurfacedAt": "2026-12-29T06:11:47.369Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 39
     },
     "land:land/bro-10056-no-card-asks": {
       "status": "resolved",
@@ -66467,13 +66461,13 @@
       "firstSeen": "2026-12-27T10:50:26.161Z",
       "incidentOpenedAt": "2026-12-29T07:56:14.158Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T11:21:44.512Z",
+      "lastSeen": "2026-12-29T16:46:53.272Z",
       "lastNotifiedAt": "2026-12-29T07:56:14.158Z",
       "lastSurfacedAt": "2026-12-29T07:56:14.158Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 9
     },
     "live-data-test:tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\"": {
       "status": "resolved",
@@ -66560,13 +66554,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T11:21:44.283Z",
-      "lastNotifiedAt": "2026-12-28T13:46:59.694Z",
-      "lastSurfacedAt": "2026-12-28T13:46:59.694Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-29T16:46:53.157Z",
+      "lastNotifiedAt": "2026-12-29T14:02:16.325Z",
+      "lastSurfacedAt": "2026-12-29T14:02:16.325Z",
+      "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 3
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
@@ -66782,13 +66776,13 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-29T03:52:35.061Z",
-      "lastSeen": "2026-12-29T11:57:52.174Z",
+      "lastSeen": "2026-12-29T16:53:39.737Z",
       "lastNotifiedAt": "2026-12-29T03:52:35.061Z",
       "lastSurfacedAt": "2026-12-29T03:52:35.061Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 30
+      "silentRefires": 49
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -66811,13 +66805,13 @@
       "firstSeen": "2026-12-27T22:36:56.609Z",
       "incidentOpenedAt": "2026-12-29T05:20:00.216Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T11:21:44.440Z",
+      "lastSeen": "2026-12-29T16:46:53.227Z",
       "lastNotifiedAt": "2026-12-29T05:20:00.216Z",
       "lastSurfacedAt": "2026-12-29T05:20:00.216Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 10
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",
@@ -67025,13 +67019,13 @@
       "title": "Sign-ups from \"Google one-tap card (desktop)\" fell by more than half",
       "firstSeen": "2026-12-28T11:38:49.533Z",
       "incidentOpenedAt": "2026-12-28T11:38:49.533Z",
-      "lastSeen": "2026-12-29T07:14:49.847Z",
+      "lastSeen": "2026-12-29T16:06:20.304Z",
       "lastNotifiedAt": "2026-12-28T11:38:49.533Z",
       "lastSurfacedAt": "2026-12-28T11:38:49.533Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-10128-split-votes": {
       "status": "resolved",
@@ -67263,7 +67257,7 @@
       "linearIdentifier": null
     },
     "theater-newsletter-facts:40eba590b558cede": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Review 1 Broadway business fact from theater newsletters",
       "firstSeen": "2026-12-28T21:34:02.120Z",
@@ -67282,7 +67276,9 @@
           "value": "2027-01-10",
           "issueUrl": "https://www.broadway.com/buzz/208074/galileo-starring-raul-esparza-to-close-on-broadway/"
         }
-      ]
+      ],
+      "resolvedAt": "2026-12-29T15:11:15.110Z",
+      "resolveReason": "every fact is now on file (read-theater-newsletters)"
     },
     "cron-health-failed:Weekly Show Origins": {
       "status": "open",
@@ -67531,13 +67527,13 @@
       "title": "Corpus drift: award category we do not collect or score, or an award article that could not be read",
       "firstSeen": "2026-12-29T05:02:53.743Z",
       "incidentOpenedAt": "2026-12-29T05:02:53.743Z",
-      "lastSeen": "2026-12-29T11:51:08.273Z",
+      "lastSeen": "2026-12-29T16:29:13.359Z",
       "lastNotifiedAt": "2026-12-29T05:02:53.743Z",
       "lastSurfacedAt": "2026-12-29T05:02:53.743Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 10
     },
     "live-data-test:tests/unit/awards-person-winner-pairing.test.mjs::outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll Let You#df22c14b": {
       "status": "open",
@@ -67546,13 +67542,13 @@
       "firstSeen": "2026-12-29T05:20:00.192Z",
       "incidentOpenedAt": "2026-12-29T05:20:00.192Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T11:21:44.403Z",
+      "lastSeen": "2026-12-29T16:46:53.203Z",
       "lastNotifiedAt": "2026-12-29T05:20:00.192Z",
       "lastSurfacedAt": "2026-12-29T05:20:00.192Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 10
     },
     "land:land/bro-10200-recheck-older": {
       "status": "resolved",
@@ -67574,13 +67570,13 @@
       "title": "Test red on main: outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll L",
       "firstSeen": "2026-12-29T05:42:34.293Z",
       "incidentOpenedAt": "2026-12-29T05:42:34.293Z",
-      "lastSeen": "2026-12-29T11:57:52.098Z",
+      "lastSeen": "2026-12-29T16:53:39.686Z",
       "lastNotifiedAt": "2026-12-29T05:42:34.293Z",
       "lastSurfacedAt": "2026-12-29T05:42:34.293Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 43
     },
     "land-preexisting:tests/unit/awards-person-winner-pairing.test.mjs::Precursor → awards.json: no silent winner drops (Lost Boys invariant)": {
       "status": "open",
@@ -67588,13 +67584,13 @@
       "title": "Test red on main: Precursor → awards.json: no silent winner drops (Lost Boys invariant)",
       "firstSeen": "2026-12-29T05:42:34.338Z",
       "incidentOpenedAt": "2026-12-29T05:42:34.338Z",
-      "lastSeen": "2026-12-29T11:57:52.136Z",
+      "lastSeen": "2026-12-29T16:53:39.712Z",
       "lastNotifiedAt": "2026-12-29T05:42:34.338Z",
       "lastSurfacedAt": "2026-12-29T05:42:34.338Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 43
     },
     "land-preexisting:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (#747923f5b9": {
       "status": "open",
@@ -67602,13 +67598,13 @@
       "title": "Test red on main: BRO-3792: one-night WE show is closed with closingDate (not audited) [testCodeFailure]",
       "firstSeen": "2026-12-29T06:06:08.941Z",
       "incidentOpenedAt": "2026-12-29T06:06:08.941Z",
-      "lastSeen": "2026-12-29T11:57:52.051Z",
+      "lastSeen": "2026-12-29T16:53:39.653Z",
       "lastNotifiedAt": "2026-12-29T06:06:08.941Z",
       "lastSurfacedAt": "2026-12-29T06:06:08.941Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 21
+      "silentRefires": 40
     },
     "land:land/bro-10065-column-stars": {
       "status": "resolved",
@@ -67657,12 +67653,13 @@
       "title": "Sign-ups from \"Sign-in button (top of page)\" fell by more than half",
       "firstSeen": "2026-12-29T07:14:49.904Z",
       "incidentOpenedAt": "2026-12-29T07:14:49.904Z",
-      "lastSeen": "2026-12-29T07:14:49.904Z",
+      "lastSeen": "2026-12-29T16:06:20.402Z",
       "lastNotifiedAt": "2026-12-29T07:14:49.904Z",
       "lastSurfacedAt": "2026-12-29T07:14:49.904Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:scripts/lib/vetted-rating-extractor-agreement.live.test.mjs::real corpus (when present): no vetted rating is contradicted by the real extractor": {
       "status": "resolved",
@@ -67688,13 +67685,13 @@
       "firstSeen": "2026-12-29T07:56:14.019Z",
       "incidentOpenedAt": "2026-12-29T07:56:14.019Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T11:21:44.366Z",
+      "lastSeen": "2026-12-29T16:46:53.180Z",
       "lastNotifiedAt": "2026-12-29T07:56:14.019Z",
       "lastSurfacedAt": "2026-12-29T07:56:14.019Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 9
     },
     "corpus-drift:self-contradictory-clears": {
       "status": "open",
@@ -67702,13 +67699,13 @@
       "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
       "firstSeen": "2026-12-29T09:51:24.264Z",
       "incidentOpenedAt": "2026-12-29T09:51:24.264Z",
-      "lastSeen": "2026-12-29T11:51:08.027Z",
+      "lastSeen": "2026-12-29T16:29:13.083Z",
       "lastNotifiedAt": "2026-12-29T09:51:24.264Z",
       "lastSurfacedAt": "2026-12-29T09:51:24.264Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 7
     },
     "health-check:Quality: extractor vs hand-corrected ratings": {
       "status": "open",
@@ -67753,7 +67750,7 @@
       "resolvedAt": "2026-12-29T11:01:46.110Z"
     },
     "land:land/bro-10206-trip-planner": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10206-trip-planner",
       "firstSeen": "2026-12-29T10:39:15.539Z",
@@ -67763,10 +67760,11 @@
       "lastSurfacedAt": "2026-12-29T10:39:15.539Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T12:21:34.554Z"
     },
     "land:land/bro-5457-audit-refused-drafts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: git-timeout red on land/bro-5457-audit-refused-drafts",
       "firstSeen": "2026-12-29T11:19:57.875Z",
@@ -67776,7 +67774,8 @@
       "lastSurfacedAt": "2026-12-29T11:19:57.875Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T12:11:46.784Z"
     },
     "land:land/bro-10204-year-recap": {
       "status": "open",
@@ -67805,7 +67804,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-10200-clears-that-hold": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/bro-10200-clears-that-hold",
       "firstSeen": "2026-12-29T11:20:37.901Z",
@@ -67815,7 +67814,8 @@
       "lastSurfacedAt": "2026-12-29T11:20:37.901Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T12:23:58.959Z"
     },
     "opening-night-remediation-exhausted-empty-cast:la-fanciulla-del-west-off-broadway-2026": {
       "status": "open",
@@ -67823,15 +67823,16 @@
       "title": "Auto-remediation gave up on la-fanciulla-del-west-off-broadway-2026",
       "firstSeen": "2026-12-29T11:19:59.400Z",
       "incidentOpenedAt": "2026-12-29T11:19:59.400Z",
-      "lastSeen": "2026-12-29T11:19:59.400Z",
+      "lastSeen": "2026-12-29T14:52:36.756Z",
       "lastNotifiedAt": "2026-12-29T11:19:59.400Z",
       "lastSurfacedAt": "2026-12-29T11:19:59.400Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-10186-returning-shows": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10186-returning-shows",
       "firstSeen": "2026-12-29T11:50:00.875Z",
@@ -67841,20 +67842,250 @@
       "lastSurfacedAt": "2026-12-29T11:50:00.875Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T12:42:05.283Z"
     },
     "land:land/bro-10228-picture-review": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10228-picture-review",
       "firstSeen": "2026-12-29T11:55:07.545Z",
       "incidentOpenedAt": "2026-12-29T11:55:07.545Z",
-      "lastSeen": "2026-12-29T11:55:07.545Z",
+      "lastSeen": "2026-12-29T12:27:05.198Z",
       "lastNotifiedAt": "2026-12-29T11:55:07.545Z",
       "lastSurfacedAt": "2026-12-29T11:55:07.545Z",
       "notifyCount": 1,
       "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-29T13:17:57.287Z"
+    },
+    "land:land/bro-10204-year-recap-v2": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: rebase red on land/bro-10204-year-recap-v2",
+      "firstSeen": "2026-12-29T12:25:19.698Z",
+      "incidentOpenedAt": "2026-12-29T12:25:19.698Z",
+      "lastSeen": "2026-12-29T12:25:19.698Z",
+      "lastNotifiedAt": "2026-12-29T12:25:19.698Z",
+      "lastSurfacedAt": "2026-12-29T12:25:19.698Z",
+      "notifyCount": 1,
+      "cardId": null,
       "linearIdentifier": null
+    },
+    "land:land/bro-10230-short-title-import": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/bro-10230-short-title-import",
+      "firstSeen": "2026-12-29T12:27:37.639Z",
+      "incidentOpenedAt": "2026-12-29T12:27:37.639Z",
+      "lastSeen": "2026-12-29T13:37:55.644Z",
+      "lastNotifiedAt": "2026-12-29T12:27:37.639Z",
+      "lastSurfacedAt": "2026-12-29T12:27:37.639Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-29T14:26:05.293Z"
+    },
+    "uncollected-blackout:dirty-dancing-uk-tour-regional-2026": {
+      "status": "resolved",
+      "disposition": "auto",
+      "title": "Live show has ZERO critic reviews on site: Dirty Dancing",
+      "firstSeen": "2026-12-29T13:33:12.213Z",
+      "incidentOpenedAt": "2026-12-29T13:33:12.213Z",
+      "lastSeen": "2026-12-29T13:33:12.213Z",
+      "lastNotifiedAt": "2026-12-29T13:33:12.213Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-10251",
+      "resolvedAt": "2026-12-29T14:09:38.915Z",
+      "resolveReason": "audit-uncollected-live-reviews: no longer a total blackout"
+    },
+    "land:land/bro-10236-cast": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10236-cast",
+      "firstSeen": "2026-12-29T13:02:43.388Z",
+      "incidentOpenedAt": "2026-12-29T13:02:43.388Z",
+      "lastSeen": "2026-12-29T13:02:43.388Z",
+      "lastNotifiedAt": "2026-12-29T13:02:43.388Z",
+      "lastSurfacedAt": "2026-12-29T13:02:43.388Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "test-yml:red:E2E Tests:2a2181ba": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/my-shows-signed-out-device.spec.ts › My Shows signed out: shows saved on this device (390px) › lists saved shows (open first, unknown id skipped) above the sign-in pitch\"",
+      "firstSeen": "2026-12-29T15:05:48.513Z",
+      "incidentOpenedAt": "2026-12-29T15:05:48.513Z",
+      "lastSeen": "2026-12-29T16:47:35.568Z",
+      "lastNotifiedAt": "2026-12-29T15:05:48.513Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-10257",
+      "silentRefires": 1
+    },
+    "live-wrong-production:settler-stuck": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "The model vote keeps failing on 2 live wrong-production reviews",
+      "firstSeen": "2026-12-29T13:36:36.287Z",
+      "incidentOpenedAt": "2026-12-29T13:36:36.287Z",
+      "lastSeen": "2026-12-29T16:29:51.657Z",
+      "lastNotifiedAt": "2026-12-29T13:36:36.287Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-10253",
+      "silentRefires": 3
+    },
+    "land:land/bro-10233-compact-listings": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10233-compact-listings",
+      "firstSeen": "2026-12-29T13:16:54.242Z",
+      "incidentOpenedAt": "2026-12-29T13:16:54.242Z",
+      "lastSeen": "2026-12-29T13:16:54.242Z",
+      "lastNotifiedAt": "2026-12-29T13:16:54.242Z",
+      "lastSurfacedAt": "2026-12-29T13:16:54.242Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/tests/gc-safe-dirty-generated.test.mjs::dry-run predicts force-removal of generated churn and skips real edits": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Live-data test failing: dry-run predicts force-removal of generated churn and skips real edits (scripts/tests/gc-safe-dirty-generated.test.mjs)",
+      "firstSeen": "2026-12-29T14:02:16.284Z",
+      "incidentOpenedAt": "2026-12-29T14:02:16.284Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-29T14:02:16.284Z",
+      "lastNotifiedAt": "2026-12-29T14:02:16.284Z",
+      "lastSurfacedAt": "2026-12-29T14:02:16.284Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T15:20:11.793Z",
+      "resolveReason": "live-data test green"
+    },
+    "land:land/bro-9988-returning-alerts": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9988-returning-alerts",
+      "firstSeen": "2026-12-29T14:01:34.426Z",
+      "incidentOpenedAt": "2026-12-29T14:01:34.426Z",
+      "lastSeen": "2026-12-29T14:01:34.426Z",
+      "lastNotifiedAt": "2026-12-29T14:01:34.426Z",
+      "lastSurfacedAt": "2026-12-29T14:01:34.426Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T14:45:17.415Z"
+    },
+    "land:land/bro-10134-prune": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10134-prune",
+      "firstSeen": "2026-12-29T14:22:49.977Z",
+      "incidentOpenedAt": "2026-12-29T14:22:49.977Z",
+      "lastSeen": "2026-12-29T14:41:50.940Z",
+      "lastNotifiedAt": "2026-12-29T14:22:49.977Z",
+      "lastSurfacedAt": "2026-12-29T14:22:49.977Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-29T16:00:25.359Z"
+    },
+    "land:land/bro-10240-known-cast-pages": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10240-known-cast-pages",
+      "firstSeen": "2026-12-29T14:47:39.250Z",
+      "incidentOpenedAt": "2026-12-29T14:47:39.250Z",
+      "lastSeen": "2026-12-29T14:47:39.250Z",
+      "lastNotifiedAt": "2026-12-29T14:47:39.250Z",
+      "lastSurfacedAt": "2026-12-29T14:47:39.250Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T15:25:45.811Z"
+    },
+    "land:land/bro-10254-choir-of-man": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: resolve red on land/bro-10254-choir-of-man",
+      "firstSeen": "2026-12-29T15:30:45.335Z",
+      "incidentOpenedAt": "2026-12-29T15:30:45.335Z",
+      "lastSeen": "2026-12-29T15:30:45.335Z",
+      "lastNotifiedAt": "2026-12-29T15:30:45.335Z",
+      "lastSurfacedAt": "2026-12-29T15:30:45.335Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: the whole registry has no unreviewed run-together display names (scripts/lib/outlet-registry-field-shape.test.mjs)",
+      "firstSeen": "2026-12-29T16:03:36.525Z",
+      "incidentOpenedAt": "2026-12-29T16:03:36.525Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-29T16:46:53.105Z",
+      "lastNotifiedAt": "2026-12-29T16:03:36.525Z",
+      "lastSurfacedAt": "2026-12-29T16:03:36.525Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1
+    },
+    "live-data-test:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: registry has no unreviewed slug-shaped display names after the proposals (scripts/lib/outlet-registry.test.mjs)",
+      "firstSeen": "2026-12-29T16:03:36.562Z",
+      "incidentOpenedAt": "2026-12-29T16:03:36.562Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-29T16:46:53.134Z",
+      "lastNotifiedAt": "2026-12-29T16:03:36.562Z",
+      "lastSurfacedAt": "2026-12-29T16:03:36.562Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1
+    },
+    "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: the whole registry has no unreviewed run-together display names [testCodeFailure]",
+      "firstSeen": "2026-12-29T15:51:16.266Z",
+      "incidentOpenedAt": "2026-12-29T15:51:16.266Z",
+      "lastSeen": "2026-12-29T16:53:39.813Z",
+      "lastNotifiedAt": "2026-12-29T15:51:16.266Z",
+      "lastSurfacedAt": "2026-12-29T15:51:16.266Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 3
+    },
+    "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure]",
+      "firstSeen": "2026-12-29T15:51:16.305Z",
+      "incidentOpenedAt": "2026-12-29T15:51:16.305Z",
+      "lastSeen": "2026-12-29T16:53:39.837Z",
+      "lastNotifiedAt": "2026-12-29T15:51:16.305Z",
+      "lastSurfacedAt": "2026-12-29T15:51:16.305Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 3
     }
   }
 }

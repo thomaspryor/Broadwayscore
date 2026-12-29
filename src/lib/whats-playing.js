@@ -29,7 +29,7 @@ const HORIZON_DAYS = PICK_HORIZON_DAYS + 1;
 /**
  * Index size cap (bytes of JSON) enforced by the unit test. The page's real
  * index (about 120 Broadway + Off-Broadway shows) is about 80KB; the cap is the
- * worst case of every scheduled show on the site, West End included.
+ * worst case of every scheduled show in one city (New York or London).
  */
 const INDEX_MAX_BYTES = 200 * 1024;
 

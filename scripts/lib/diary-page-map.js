@@ -31,6 +31,9 @@ const titleKey = t => foldDiacritics(String(t || '')).toLowerCase()
   .replace(/\(musical\)\s*$/, '') // "Redwood (Musical)"
   .replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|a|an) (?=.)/, '')
   .replace(/(?<=.) (the|a|a new|the new) musical$/, '');
+/** "CrazySexyCool: The TLC Musical" and "Caroline (Play, 2025)" without the extra words. Same cut as src/lib/run-choice.ts; short-title-match.test.mjs compares them. */
+const withoutSubtitle = t => String(t || '').replace(/ at the kit kat club$/i, '').split(/:(?!\d)| \((?=[^)]*\)?$)| [\u2013\u2014-] /)[0].trim();
+const coreKey = t => titleKey(withoutSubtitle(t));
 // Same run, but the diary has another title or a wrong opening date. Each checked by hand (BRO-10189).
 const CHECKED = {
   '44-the-musical-us-regional-2025': '44-the-obama-musical-regional-2025',
@@ -116,6 +119,11 @@ function buildPageMap({ shows, tours = {} }) {
   };
   // A page's declared earlier runs (priorRuns) are not matched: that visit was not this production.
   const pages = group(shows);
+  const byCore = new Map(); // short title -> every page it could mean
+  for (const s of shows) if (coreKey(s.title)) byCore.set(coreKey(s.title), [...(byCore.get(coreKey(s.title)) || []), s]);
+  /** Pages whose title differs from the row's only by a subtitle one of them leaves out (BRO-10230). */
+  const subtitled = row => (byCore.get(coreKey(row.title)) || [])
+    .filter(p => titleKey(p.title) !== titleKey(row.title) && [titleKey(p.title), titleKey(row.title)].includes(coreKey(row.title)));
   const pageIds = new Set(shows.map(s => s.id));
   const pageById = new Map(shows.map(s => [s.id, s]));
   const only = (list, reason) => (list.length === 1 ? { id: list[0].id, reason } : null);
@@ -146,9 +154,11 @@ function buildPageMap({ shows, tours = {} }) {
     if (pageIds.has(CHECKED[row.id])) return { id: CHECKED[row.id], reason: 'checked-by-hand' };
     const same = pages.get(titleKey(row.title)) || [];
     const t = time(row.openingDate);
-    if (!same.length || Number.isNaN(t)) return null;
-    const here = same.filter(p => !isTour(p) && row.venue && samePlace(p, row)
-      && sameBuilding(p.venue, row.venue, null, row.city) && running(p, t, 45, 0));
+    if (Number.isNaN(t)) return null;
+    const isHere = p => !isTour(p) && row.venue && samePlace(p, row)
+      && sameBuilding(p.venue, row.venue, null, row.city) && running(p, t, 45, 0);
+    let here = same.filter(isHere);
+    if (!here.length) here = subtitled(row).filter(isHere);
     if (here.length) {
       const exact = here.filter(p => running(p, t));
       return only(exact.length ? exact : here, 'same-run');
@@ -170,4 +180,4 @@ function buildPageMap({ shows, tours = {} }) {
   return { pageForRow, pageForVisit };
 }
 
-module.exports = { buildPageMap, sameBuilding, samePlace, running, titleKey };
+module.exports = { buildPageMap, sameBuilding, samePlace, running, titleKey, withoutSubtitle };

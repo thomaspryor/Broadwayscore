@@ -32,10 +32,10 @@
 # Planning-tier check (CLAUDE.md §20, BRO-6249); before the self-skip so no kill switch but PLANNING_TIER_MODE=off hides it.
 input=$(cat) || exit 0
 # Project-thread posts, merged here instead of new hook files. BRO-9346: an image or Artifact needs a live side-by-side and a
-# review first. BRO-10034: a "this is fixed/live" post is read by a separate model for the owner's questions (why, what else).
-if printf '%s' "$input" | grep -qE '"tool_name" *: *"mcp__hearthbot__(post_message|edit_message)"'; then
+# review first. BRO-10034: a "this is fixed/live" post is read by a separate model for the owner's questions (why, what else). BRO-10228: go-live card wording.
+if printf '%s' "$input" | grep -qE '"tool_name" *: *"mcp__hearthbot__(post_message|edit_message|request_decision)"'; then
   _tv="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)/scripts/lib"; command -v node >/dev/null 2>&1 || exit 0
-  for _g in thread-visual-show-gate.mjs thread-done-claim-review.mjs; do [ ! -f "$_tv/$_g" ] || printf '%s' "$input" | node "$_tv/$_g" || exit $?; done; exit 0
+  for _g in go-live-card-gate.mjs thread-visual-show-gate.mjs thread-done-claim-review.mjs; do [ ! -f "$_tv/$_g" ] || printf '%s' "$input" | node "$_tv/$_g" || exit $?; done; exit 0
 fi
 # The same text is the Mac master ~/.claude/hooks/worktree-enforce.sh (BRO-8077, scripts/check-cloud-parity.js). There the repo
 # copy has already run the planning check, and only the owner's one Broadwayscore checkout is enforced.

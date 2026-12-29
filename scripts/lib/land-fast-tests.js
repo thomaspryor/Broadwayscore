@@ -47,10 +47,12 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const INVARIANT_TESTS = [
   'scripts/V1-V3-dispatch-status.test.mjs',
   'scripts/audit-broadway-category-predicate.test.mjs',
+  'scripts/audit-run-budget-coverage.test.mjs', // scans all workflows and scripts/; refused BRO-10135's third land (run 52426647995)
   'scripts/audit-run-budget-slack.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'scripts/audit-test-yml-lib-deps.test.mjs',
   'scripts/audit-toplevel-script-test-yml-coverage.test.mjs',
   'scripts/audit-venue-write-guard.test.mjs',
+  'scripts/lib/aggregator-serp.test.mjs', // lists scripts/ against its inventory; refused BRO-10135's third land (run 52426647995)
   'scripts/lib/api-fallback-writer-drift.test.mjs',
   'scripts/lib/bare-node-test-guard.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'scripts/lib/build-script-dependencies.test.mjs', // 3.7s; refused 3 lands in the 7 days to 2026-11-29 (BRO-8395, land-timing-report --check-invariants)
@@ -67,6 +69,7 @@ const INVARIANT_TESTS = [
   'scripts/lib/safe-form-allowlist.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'scripts/lib/test-yml-manifest-paths.test.mjs',
   'scripts/lib/tmpdir-for-tests.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
+  'scripts/lib/with-timeout.test.mjs', // 1s; scans scripts/ and src/ for uncleared race timers; refused BRO-10228's land after a CLEAN local check (run 52514847754)
   'scripts/lib/workflow-queue-cap-coverage.test.mjs', // scans all of scripts/ for capped dispatches; refused BRO-7741 (land run 44241355564)
   'scripts/tests/global-instructions.test.mjs',
   'scripts/tests/help-flag-safety-guard.test.mjs',
@@ -83,6 +86,7 @@ const INVARIANT_TESTS = [
   'tests/unit/count-plurals.test.mjs',
   'tests/unit/gemini-thinking-budget-guard.test.mjs',
   'tests/unit/guidance-refs.test.mjs', // 0.14s, refused BRO-9948 after 28 min (run 51885430634)
+  'tests/unit/llm-usage-install-coverage.test.mjs', // 1.7s; scans scripts/ for unmetered model calls; refused BRO-10228's land after a CLEAN local check (run 52514847754)
   'tests/unit/morning-digest-quiet.test.mjs',
   'tests/unit/opening-night-lane-flaggers.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'tests/unit/sanitize-venue-guard.test.mjs',

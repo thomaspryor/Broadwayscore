@@ -40,6 +40,8 @@ export interface RunHints {
 const DAY = 24 * 3600 * 1000;
 /** Previews before press night: most runs preview under 10 weeks. */
 const PREVIEW_DAYS = 75;
+/** Few runs preview longer than this. */
+const USUAL_PREVIEW_DAYS = 45;
 const AFTER_CLOSE_DAYS = 30;
 /** A diary-only production with this many ratings was a major run, not a local staging. */
 const NOTABLE_RATINGS = 50;
@@ -104,6 +106,19 @@ const isNotable = (c: RunCandidate) => {
   return !c.diaryOnly || (c.ratingsCount ?? 0) >= NOTABLE_RATINGS;
 };
 
+/** A show page of ours. Unscored ones arrive through the diary catalog, whose own rows never have a closing date. */
+export const hasPage = (c: RunCandidate) => !c.diaryOnly || !!c.closingDate;
+
+const isMajor = (c: RunCandidate) => isNotable(hasPage(c) ? { ...c, diaryOnly: false } : c);
+
+function playedIn(c: RunCandidate, year: number): boolean {
+  const from = yearOf(c.openingDate);
+  if (from === null) return false;
+  // A run still open covers every year since it opened (Wicked, "Broadway 2024").
+  const to = yearOf(c.closingDate) ?? (endUnknown(c) ? from : Number.POSITIVE_INFINITY);
+  return year >= from && year <= to;
+}
+
 /** Candidates that agree with the printed market and year; all of them when none do. */
 export function narrowByHints<T extends RunCandidate>(candidates: T[], hints: RunHints): T[] {
   let out = candidates;
@@ -114,16 +129,43 @@ export function narrowByHints<T extends RunCandidate>(candidates: T[], hints: Ru
   }
   if (hints.year) {
     const year = hints.year;
-    const hit = out.filter(c => {
-      const from = yearOf(c.openingDate);
-      if (from === null) return false;
-      // A run still open covers every year since it opened (Wicked, "Broadway 2024").
-      const to = yearOf(c.closingDate) ?? (endUnknown(c) ? from : Number.POSITIVE_INFINITY);
-      return year >= from && year <= to;
-    });
+    const hit = out.filter(c => playedIn(c, year));
     if (hit.length > 0) out = hit;
   }
   return out;
+}
+
+/** "Doubt: A Parable" is Doubt; "2:22" and "The (Very Gay) Christmas Prince" have no subtitle. The Kit Kat Club is spelled out because "at the" can't be a rule ("Picnic at Hanging Rock" isn't Picnic). */
+export const withoutSubtitle = (title: string): string =>
+  title.replace(/ at the kit kat club$/i, '').split(/:(?!\d)| \((?=[^)]*\)?$)| [–—-] /)[0].trim();
+
+/**
+ * BRO-10230: a source says "Cats" for the show we list as "CATS: The Jellicle Ball", and the exact-title
+ * lookup sent it to a Skokie staging. Productions that differ only by a subtitle join the choice, unless
+ * a major run of the title as written already fits the row. At the source's theater (`atTheater`) any of
+ * them may; elsewhere only a major run whose own dates agree with the row, since the title alone proves nothing.
+ */
+export function withSubtitled<T extends RunCandidate>(asWritten: T[], subtitled: T[], hints: RunHints, atTheater = false): T[] {
+  if (subtitled.length === 0) return asWritten;
+  if (asWritten.length === 0) return subtitled;
+  const seen = time(hints.dateSeen);
+  // An announced run may have only its closing date so far.
+  const aheadUndated = (c: RunCandidate) => time(c.openingDate) === null && !c.closed && (time(c.closingDate) ?? 0) >= (seen ?? Infinity);
+  // A closed page with no closing date on file may well have been playing.
+  const maybeRunning = (c: RunCandidate) => endUnknown(c) && (time(c.openingDate) ?? Infinity) <= seen! && !endedLongBefore(c, hints.dateSeen!);
+  const fits = (c: RunCandidate) => (!hints.planned || !c.closed)
+    && (!hints.market || inMarket(c, hints.market))
+    && (!hints.year || playedIn(c, hints.year))
+    && (seen !== null ? fit(c, seen).tier < 2 || aheadUndated(c) || maybeRunning(c) : !hints.notAfter || openedBy(c, hints.notAfter));
+  const pages = asWritten.filter(c => hasPage(c) && fits(c));
+  // Regent's Park's "Cats" opened 66 days after a June visit to the Jellicle Ball: too early for its previews.
+  const running = seen !== null && subtitled.some(c => isMajor(c) && fit(c, seen).tier === 0);
+  const tooEarly = (c: RunCandidate) => running && time(c.openingDate)! - seen! > USUAL_PREVIEW_DAYS * DAY;
+  if (pages.some(c => isMajor(c) && !tooEarly(c))) return asWritten;
+  if (atTheater) return pages.length > 0 ? [...asWritten, ...subtitled.filter(isMajor)] : [...asWritten, ...subtitled];
+  // Something must vouch for it: the date, the printed year, or a printed market the title as written has no run in.
+  const vouched = hints.planned || seen !== null || !!hints.year || (!!hints.market && !asWritten.some(c => inMarket(c, hints.market!)));
+  return vouched ? [...asWritten, ...subtitled.filter(c => isMajor(c) && time(c.openingDate) !== null && fits(c))] : asWritten;
 }
 
 /** Real show pages first, Broadway first among them, then the latest to open. */

@@ -1,7 +1,10 @@
 import { test } from 'node:test';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { ticketTableShow, boxOfficeTableRow } from '../../src/lib/ticket-table-show.ts';
 
+const require = createRequire(import.meta.url);
+require('tsx/cjs/api').register();
 const identity = { id: 'play-2026', slug: 'play', title: 'A “Play” & Co.', status: 'previews' };
 const officialUrl = 'https://example.org/play';
 const venue = 'Example Theatre';
@@ -13,7 +16,7 @@ const full = Object.freeze({
 });
 
 test('preserves click identity, scores and only the link fallbacks each table uses', () => {
-  const core = { ...identity, criticScore: score };
+  const core = { ...identity, thumbnail: 'thumb', criticScore: score };
   for (const [kind, wanted] of [
     ['lottery', core],
     ['rush', { ...core, officialUrl }],
@@ -24,6 +27,20 @@ test('preserves click identity, scores and only the link fallbacks each table us
     assert.notEqual(actual.criticScore, full.criticScore);
   }
   assert.equal(full.criticScore.reviews.length, 1);
+});
+
+test('ticket rows carry one square thumbnail with a poster fallback, never the gallery', () => {
+  for (const kind of ['lottery', 'rush', 'standing-room']) {
+    for (const [images, expected] of [
+      [full.images, 'thumb'], [{ poster: 'p' }, 'p'], [{ thumbnail: '', poster: 'p' }, 'p'],
+      [undefined, undefined], [null, undefined], [{ hero: 'banner' }, undefined],
+    ]) {
+      const row = ticketTableShow({ ...full, images }, kind);
+      assert.equal(row.thumbnail, expected);
+      assert.equal('images' in row, false);
+      assert.ok(!JSON.stringify(row).includes('unused'));
+    }
+  }
 });
 
 test('does not conflate absent scores, pending scores and zeroes', () => {
@@ -68,4 +85,72 @@ test('a bigger review collection changes neither the ticket payload nor the box 
     assert.doesNotMatch(json, /marker|"(reviews|breakdown|synopsis)":/);
     assert.ok(Buffer.byteLength(json) < Buffer.byteLength(JSON.stringify(large)) / 20);
   }
+});
+
+// Exercise the real renderers, including callers that have not opted in.
+function setupTableRender(t) {
+  const React = require('react');
+  const prev = globalThis.React;
+  globalThis.React = React;
+  t.after(() => { globalThis.React = prev; });
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const { JSDOM } = require('jsdom');
+  return (component, props) => {
+    const html = renderToStaticMarkup(React.createElement(component, props));
+    return JSDOM.fragment(html).querySelector('table');
+  };
+}
+
+test('all ticket types keep a separate disclosure beside the linked thumbnail, title and subtitle', t => {
+  const table = setupTableRender(t);
+  const { LotteryTable, StandingRoomTable, RushTable } = require('../../src/components/SortableLotteryRushTables.tsx');
+  for (const [component, kind, details, subtitle] of [
+    [LotteryTable, 'lottery', { lotteryData: { lottery: { price: 10, platform: 'Example App' } } }, 'Example App'],
+    [StandingRoomTable, 'standing-room', { sroData: { standingRoom: { price: 20 } } }, venue],
+    [RushTable, 'rush', { rushData: { rush: { price: 30 } } }, 'Box Office'],
+  ]) {
+    const show = ticketTableShow(full, kind);
+    const row = table(component, { data: [{ show, ...details }], market: 'west-end' }).querySelector('tbody tr');
+    const link = row.querySelector('a[href="/show/play"]');
+    assert.equal(link.querySelector('img').getAttribute('src'), 'thumb');
+    assert.ok(link.textContent.includes(full.title));
+    assert.ok(link.textContent.includes(subtitle));
+    const toggle = link.nextElementSibling;
+    assert.equal(toggle.tagName, 'BUTTON');
+    assert.equal(toggle.getAttribute('type'), 'button');
+    assert.ok(toggle.getAttribute('aria-label').includes(full.title));
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    assert.ok(row.nextElementSibling.hidden);
+    assert.ok(row.nextElementSibling.id);
+    assert.equal(toggle.getAttribute('aria-controls'), row.nextElementSibling.id);
+    assert.equal(row.hasAttribute('tabindex'), false);
+    assert.ok(toggle.querySelector('svg'));
+    assert.match(row.cells[2].textContent, /£/);
+    const missing = table(component, { data: [{ show: { ...show, thumbnail: undefined }, ...details }] });
+    assert.ok(missing.querySelector('tbody tr a .poster-placeholder'));
+  }
+});
+
+test('only standard compact Box Office tables get the square option and keep their desktop art', t => {
+  const render = setupTableRender(t);
+  const { ThisWeekTable, AllTimeTable } = require('../../src/components/SortableBoxOfficeTable.tsx');
+  const data = [boxOfficeTableRow({ show: full, grosses: { thisWeek: { gross: 100 }, allTime: { gross: 200 } } })];
+  const table = (component, props) => render(component, { data, ...props });
+  for (const component of [ThisWeekTable, AllTimeTable]) {
+    const ordinary = table(component, {});
+    assert.equal(ordinary.classList.contains('compact-grosses'), false);
+    assert.equal(ordinary.querySelectorAll('img').length, 1);
+    const compact = table(component, { compactMobile: true });
+    assert.ok(compact.classList.contains('compact-grosses'));
+    assert.equal(compact.querySelectorAll('th').length, 6);
+    const link = compact.querySelector('a[href="/show/play"]');
+    assert.equal(link.textContent, full.title);
+    const art = link.querySelector('img[width="36"]');
+    assert.equal(art.getAttribute('src'), 'thumb');
+    assert.equal(art.getAttribute('loading'), 'lazy');
+    assert.equal(art.getAttribute('alt'), '');
+    assert.ok(link.querySelector('img[src="poster"]'));
+  }
+  const custom = table(ThisWeekTable, { compactMobile: true, hideColumns: ['attendance'] });
+  assert.equal(custom.classList.contains('compact-grosses'), false);
 });

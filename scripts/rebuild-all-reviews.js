@@ -7320,10 +7320,11 @@ let heldManualEntries = [];
       const manualEntries = manualGate.kept;
       const liveManualKeys = new Set(manualLive.map(manualEntryKey)); // a live row supersedes its held copy, refused or not
       const heldGate = admitPostLoopRows(priorHeld.filter(r => r && !liveManualKeys.has(manualEntryKey(r))), 'held hand row');
-      const { preserved, appended, matchedByUrl, refusedRoundup = [], unprovenanced = [], held = [] } =
-        mergeManualEntries(allReviews, manualEntries, normalizeUrlForDedup, { baseline, priorHeld: heldGate.kept });
+      const { preserved, appended, matchedByUrl, refusedRoundup = [], unprovenanced = [], held = [], reprints = [] } =
+        mergeManualEntries(allReviews, manualEntries, normalizeUrlForDedup, { baseline, priorHeld: heldGate.kept, showById });
       heldManualEntries = [...held, ...manualGate.refused, ...heldGate.refused];
-      if (held.length) console.warn(`⚠️  ${held.length} hand row(s) held in reviews.json _meta.heldManualEntries (pipeline row stands; re-enter with --reason to restore).`);
+      if (held.length) console.warn(`⚠️  ${held.length} hand row(s) held in reviews.json _meta.heldManualEntries (a pipeline row or the critic's original stands; a displaced row returns when re-entered with --reason, a reprint does not).`);
+      for (const r of reprints) console.log(`  Reprint not published (the same critic's original is): ${manualEntryKey(r)}`);
       for (const key of unprovenanced) {
         console.warn(`⚠️  Manual entry without a recorded reason (not grandfathered): ${key}. Re-enter it with manual-review-direct.js --reason=...`);
       }

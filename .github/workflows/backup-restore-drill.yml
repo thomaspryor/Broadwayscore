@@ -12,17 +12,23 @@ run-name: Backup Restore Drill${{ inputs.hosted_target && ' (partial drill)' || 
 # BRO-9944: dispatching with hosted_target=<ref of a temporary restore-drill-* branch>
 # skips the hour of git bundles and imports the daily export into that branch instead. The
 # script refuses the live project and anything that is not such a branch. Create the branch
-# and its schema first (the export holds rows only), WITHOUT triggers and with
+# and its schema first for that rows-only mode, WITHOUT triggers and with
 # money_welcome_kick_config empty, and delete the branch afterwards, all by hand. The run
 # title ends "(partial drill)" so check-cron-health.yml does not count it as a monthly pass.
 
+# For the full snapshot mode use the verified daily run's encrypted digest and prefix
+# in hosted_target: snapshot:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256
+# Create ONE blank, unseeded restore-drill-snapshot-ID-ATTEMPT preview first.
+# Do not create the schema, turn on providers or reuse the ordinary branch option.
+# Remain present and delete the branch after any outcome, including cancellation.
+# Confirm deletion independently. Never point this job at an existing project.
 on:
   schedule:
     - cron: '23 9 2 * *'  # 2nd of each month, 09:23 UTC
   workflow_dispatch:
     inputs:
       hosted_target:
-        description: 'Ref of a temporary restore-drill-* branch to import into (blank = normal monthly drill)'
+        description: 'Temporary branch ref for rows, or snapshot:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256 for a new blank preview. Blank runs the normal drill.'
         required: false
         default: ''
 
@@ -51,6 +57,10 @@ jobs:
           sparse-checkout: |
             scripts/backup-restore-drill.js
             scripts/lib/backup-drill.js
+            scripts/lib/hosted-snapshot.js
+            scripts/lib/hosted-snapshot-sql.js
+            scripts/lib/supabase-schema-snapshot.js
+            scripts/lib/supabase-backup-files.js
             scripts/lib/supabase-restore-plan.js
             scripts/lib/supabase-backup-core.js
             scripts/supabase-backup-restore.js
@@ -117,15 +127,30 @@ jobs:
           done
 
       - name: Restore daily Supabase export (download, sha256, decrypt, recount)
+        env:
+          HOSTED_TARGET: ${{ inputs.hosted_target }}
         run: |
           S="$RUNNER_TEMP/drill/supabase"; mkdir -p "$S/data"; cd "$S"
           for f in supabase-data.tar.gz.gpg MANIFEST.sha256 BACKUP_MANIFEST.json; do
             aws s3 cp "s3://${R2_BUCKET}/${DAILY_PREFIX}/${f}" "$f" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           done
+          if [[ "$HOSTED_TARGET" == snapshot:* ]]; then
+            # Bind the exact encrypted bytes to the daily set verified by the operator.
+            # Stop even if the new set's replacement checksum is internally consistent.
+            digest=$(sha256sum supabase-data.tar.gz.gpg | cut -d' ' -f1)
+            [[ "$HOSTED_TARGET" == "snapshot:${DAILY_PREFIX}:$digest" ]] || {
+              echo "::error::Snapshot differs from the verified daily set"; exit 1
+            }
+          fi
           sha256sum -c MANIFEST.sha256
           gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
             --output supabase-data.tar.gz --decrypt supabase-data.tar.gz.gpg
           tar -C data -xzf supabase-data.tar.gz
+          if [[ "$HOSTED_TARGET" == snapshot:* ]]; then
+            tar --compare -C data -zf supabase-data.tar.gz >/dev/null 2>&1 || {
+              echo "::error::Extracted snapshot does not match archive"; exit 1
+            }
+          fi
           cd "$GITHUB_WORKSPACE"
           node scripts/backup-restore-drill.js supabase "$S/data" "$S/BACKUP_MANIFEST.json"
 

@@ -19,6 +19,7 @@
  */
 
 const { foldDiacritics } = require('./title-match');
+const { isReturnRun, venueKey } = require('./return-run');
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -153,6 +154,37 @@ function missingStoryFindings({ meta, reviews, shows, scoreOf, minNewReviews = 4
   return [`Drew new reviews this week but not featured as an opening or in the subject/intro: ${missed.join(', ')}. Feature the ones readers would expect, or say why they stay out.`];
 }
 
+/**
+ * A card that says "Opened" for a show whose earlier run in the same city ended
+ * within about a year (Dec 29 2026: The Choir of Man, back at a new theatre 11
+ * months after its long West End run). The dates cannot tell a return from a
+ * transfer or a new staging of the same title, so someone decides per show: a
+ * row in the `reopened` list of editorial-overrides.json settles it for good.
+ */
+function returnRunFindings({ meta, shows, decisions }) {
+  const cityOf = (c) => (/west-end/.test(c || '') ? 'london' : /broadway/.test(c || '') ? 'new-york' : null);
+  const decided = new Set((decisions || []).filter((o) => o && typeof o.reopened === 'boolean').map((o) => o.showId));
+  const byId = new Map((shows || []).map((s) => [s.id, s]));
+  const day = (d) => Date.parse(d) / 86400000;
+  // A second run can be stored as "Pride - Bridge Theatre".
+  const plain = (x) => norm(x.venue && String(x.title).endsWith(` - ${x.venue}`) ? x.title.slice(0, -(x.venue.length + 3)) : x.title);
+  const asks = [];
+  for (const ref of (meta && meta.openingShows) || []) {
+    const s = byId.get(ref && ref.id);
+    const city = s && cityOf(s.category);
+    if (!city || !s.openingDate || s.type === 'opera' || decided.has(s.id) || isReturnRun(s)) continue;
+    const runs = (shows || []).filter((o) => o.id !== s.id && cityOf(o.category) === city && plain(o) === plain(s));
+    const prior = [...runs, ...(s.priorRuns || [])]
+      .map((r) => ({ theatre: r.venue, closed: r.closingDate, gap: day(s.openingDate) - day(r.closingDate) }))
+      // Under three months at another theatre is a transfer.
+      .filter((r) => r.gap <= 400 && r.gap >= (venueKey(s.venue) && venueKey(r.theatre) === venueKey(s.venue) ? 0 : 90))
+      .sort((a, b) => a.gap - b.gap)[0];
+    if (prior) asks.push(`"${escapeHtml(s.title)}" (${s.id}; earlier run at ${escapeHtml(prior.theatre || 'an unknown theatre')} closed ${prior.closed})`);
+  }
+  if (!asks.length) return [];
+  return [`Says Opened, but an earlier run closed within about a year: ${asks.join(', ')}. Add each to the "reopened" list in scripts/newsletter/editorial-overrides.json as {showId, reopened, approvedBy}: true if the same production came back, false for a transfer or a new staging.`];
+}
+
 function addDays(ymd, n) {
   const d = new Date(`${ymd}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
@@ -247,6 +279,7 @@ module.exports = {
   quoteProblems,
   quoteCompletenessFindings,
   missingStoryFindings,
+  returnRunFindings,
   subjectLeadFindings,
   weekReviewCounts,
 };

@@ -40,10 +40,10 @@
  * Pure (CLAUDE.md §15): scripts/settle-live-wrong-production.js reads files and casts votes.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
+const { STAMP, binding } = require('./live-vote-binding');
 const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS, MAX_TEXT_CHARS } = require('./coverage-hole-settlement');
 const { buildSecondRoundPrompt } = require('./held-out-settlement');
 
-const STAMP = 'liveWrongProductionSettlement';
 const SETTLER = 'live-wrong-production-settler';
 // BRO-9988: a first-round split used to be kept live and only asked again 30 days later, so real errors (a review of the
 // 2014 film on a stage page) stayed up and re-fired the daily row. A vote from before this day gets its second round now.
@@ -58,11 +58,6 @@ const MAX_FAILURES = 3;
 // another rule with its own evidence, and a hand verdict (manual clear, humanReviewedWrongProduction) is never
 // re-asked.
 const ADVISORY_REASONS = new Set(['cv-advisory', 'own-cast-evidence']);
-
-function binding(d) {
-  const b = approvedFixBinding(d);
-  return `${b.url}|${b.contentHash}`;
-}
 
 /** The live verdict, or null (none, judged other content, a failure, or past its recheck). */
 function liveSettlement(d, now = Date.now()) {
@@ -115,6 +110,14 @@ function failureCount(d) {
   return Number(s.failures) || 0;
 }
 
+// BRO-9988: a row that failed MAX_FAILURES times was never asked again, so fixing the cause did not settle it. One more
+// try a day, on the same cheap vote; between tries it still counts as failing, so the alert stays up while it fails.
+const FAILED_RETRY_HOURS = 20;
+function failedVoteRetryDue(d, now) {
+  const at = Date.parse((d[STAMP] || {}).at || '');
+  return Number.isFinite(at) && now - at >= FAILED_RETRY_HOURS * 3600000;
+}
+
 /**
  * Is this record a row for the settler? A live review (explainExclusion null) whose content check says another
  * production, kept advisory by `promotion` (cvWrongProductionPromotion's answer), with no hand verdict and no live
@@ -146,7 +149,7 @@ function whyNotRow(d, { live, promotion, venueMismatch = false, articleDoubt = f
   }
   if (!String(d.fullText || '').trim()) return 'no-text';
   if (liveSettlement(d, now)) return 'settled';
-  if (failureCount(d) >= MAX_FAILURES) return 'settler-failing';
+  if (failureCount(d) >= MAX_FAILURES && !failedVoteRetryDue(d, now)) return 'settler-failing';
   return null;
 }
 
@@ -238,7 +241,7 @@ function stampOf(d, fields, now) {
  * @param {object|null} tally tallyVotes() output; null asks for a vote
  * @returns {{action:string, needsVote?:boolean, edits?:object, stamp?:object, votes?:object}}
  */
-function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = false, doubted = contentCheckDoubts(d), now = Date.now() } = {}) {
+function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() } = {}) {
   const stamped = (fields) => stampOf(d, { ...fields, ...(round > 1 ? { round } : {}) }, now);
   if (!tally) return { action: 'vote', needsVote: true };
   if (tally.outcome === 'no-quorum') {
@@ -272,7 +275,7 @@ function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = 
     };
   }
   if (nobodyKeeps || tally.verdict === 'other_production') {
-    const why = !(votes.other_production > 0) ? 'does not review this production' : d.contentVerification && d.contentVerification.reviewedVenue
+    const why = !(votes.other_production > 0) ? 'does not review this production' : urlPlace ? `reviews the production at ${urlPlace} (named in the url)` : d.contentVerification && d.contentVerification.reviewedVenue
       ? `reviews the production at ${String(d.contentVerification.reviewedVenue).slice(0, 120)}`
       : 'reviews a different production';
     return {
@@ -333,14 +336,14 @@ function decideStuckAlert(out) {
  * { action, next, changed, votes }; the input is not mutated. A flag is re-checked with `explain`: if the review is
  * still live after it, nothing is written and the attempt counts as a failure.
  */
-async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, doubted = contentCheckDoubts(d), now = Date.now() }) {
+async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() }) {
   // Under two voters no vote can reach quorum: count the failure without paying for a call.
   const base = voterCount >= 2 ? prompt() : '';
   let votes = voterCount >= 2 ? await castVote(base) : [];
   // BRO-10082: an old show's kept verdict is settled for its body too: nothing about it changes, so asking again every 45
   // days would only re-bill the same answer across the whole back catalogue. A refetched body reopens it (binding).
   const settledForBody = venueRow || !inScope(show, { recentDays: KEPT_RECHECK_SHOW_DAYS, now });
-  let plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, articleDoubt, doubted, now });
+  let plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, articleDoubt, urlPlace, doubted, now });
   if (plan.needsDeliberation) {
     // Same second round, same rules as held-out-settlement.js settleRecord: everyone who answered must answer again, or
     // a dissenter lost to an error would leave a "unanimous" flag behind.
@@ -352,7 +355,7 @@ async function settleRecord(d, { show, filePath, explain, castVote, prompt, vote
       return { action: 'deferred (spend cap in second round)', changed: false, next: d, votes };
     }
     const tally = missing.length ? { outcome: 'no-quorum', answered: votes.filter((v) => v && VERDICTS.includes(v.verdict)).length } : tallyVotes(votes);
-    plan = planRow(d, { tally, round: 2, venueRow: settledForBody, articleDoubt, doubted, now });
+    plan = planRow(d, { tally, round: 2, venueRow: settledForBody, articleDoubt, urlPlace, doubted, now });
   }
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
   if (plan.action.startsWith('flag-') && explain(next, show, filePath) === null) {
@@ -370,14 +373,26 @@ async function settleRecord(d, { show, filePath, explain, castVote, prompt, vote
 function namesAnotherVenue(d, show) {
   const { reviewedVenueContradicts, computeCvIsStale } = require('./review-guards');
   if (!reviewedVenueContradicts(d, show) || computeCvIsStale(d)) return false;
+  return !inDeclaredRun(d, show);
+}
+
+/** Was this review published during an earlier run or tour leg the show's own page declares as the same production? */
+function inDeclaredRun(d, show) {
   const { isWithinPriorRun, isWithinOptOutPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
   // An earlier run that has its own page (inheritReviews: false) explains nothing: its reviews belong there.
   const counted = isWithinPriorRun(d.publishDate, show.priorRuns) && !isWithinOptOutPriorRun(d.publishDate, show.priorRuns);
-  return !counted && !isWithinTourLeg(d.publishDate, show.tourLegs);
+  return !!counted || !!isWithinTourLeg(d.publishDate, show.tourLegs);
+}
+
+/** The prompt note one settler row needs. The url's place goes first: its note caught about twice as many (BRO-9606). */
+function promptContext(row, venueNamed) {
+  if (row.urlPlace) return { urlPlace: row.urlPlace };
+  if (row.venueInText) return { venueMismatch: row.venueInText, venueInText: true };
+  return { venueMismatch: row.venueMismatch ? venueNamed() : null };
 }
 
 /** The vote prompt: the shared dispute question with the other productions of the title listed. */
-function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false } = {}) {
+function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false, urlPlace = null } = {}) {
   const question = buildDisputePrompt(show, d, { siblings });
   const at = question.indexOf('\nAnswer with one verdict:');
   const add = (text, note) => (at === -1 ? text + note : text.slice(0, at) + note + text.slice(at));
@@ -388,6 +403,21 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
     'Note: if the page itself says this outlet is re-running its earlier review because the same staging has transferred',
     'to THIS production (same director and company), it is the outlet\'s review of this production: "review".',
   ].join('\n'));
+  // BRO-9606: the url stages the show somewhere else, and the content check approved it anyway. Replayed Dec 29 on 33 reviews
+  // judged ours and 28 judged another staging: asked with the venue note below both models caught 7 of the 28; told to
+  // compare the people, 13 and 14 in two runs. One real one was lost per run (Cyrano 2026, now held by a reviewer ack).
+  // Softening "different lead actors" for recasts did not save it and dropped the catch to 10, so the line stays.
+  if (urlPlace) {
+    const directors = (Array.isArray(show.creativeTeam) ? show.creativeTeam : []).filter((c) => c && /^(co-)?director$/i.test(String(c.role || '').trim()) && c.name).map((c) => c.name).slice(0, 2);
+    return add(question, [
+      '',
+      ...directors.length ? [`The production at the venue above is directed by ${directors.join(' and ')}.`] : [],
+      `Note: the page URL names a different place (${urlPlace}). Two cases look alike, so compare the people. Name to yourself the`,
+      'director, lead actors and choreographer in the text, and what you know of the director and lead actors of the production at the venue above.',
+      'If they match, the staging transferred or toured and this is "review". If the production above had a different director or different lead actors,',
+      'it is another staging: "other_production", even when the text never names a venue. In "why", name the person who decided it.',
+    ].join('\n'));
+  }
   if (!venueMismatch) return base;
   // BRO-9400: a venue-URL row is asked about the venue the URL names. A production that played that venue before
   // transferring here (e.g. Almeida -> West End) is the SAME production: only a different staging is other_production.
@@ -405,5 +435,5 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
 module.exports = {
   presentsAsReview,
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SECOND_ROUND_FROM, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, contentCheckDoubts, queuedAgainSince, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, contentCheckDoubts, inDeclaredRun, promptContext, queuedAgainSince, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
 };

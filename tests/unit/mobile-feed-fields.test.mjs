@@ -96,3 +96,8 @@ test('ticket links carry pf only for a positive numeric price', () => {
   ]);
   assert.deepEqual(f.mobileTicketLinks(undefined), []);
 });
+
+test('times from a ticket seller carry `sl`, others do not (BRO-10206)', () => {
+  assert.equal(f.mobileShowtimes(sched, '20261207', true).sl, 1);
+  assert.equal('sl' in f.mobileShowtimes(sched, '20261207'), false);
+});

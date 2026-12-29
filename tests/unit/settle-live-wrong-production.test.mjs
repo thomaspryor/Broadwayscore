@@ -189,6 +189,9 @@ test('rows the vote failed on 3x are reported as stuck and reach a worker-card a
   const out = collectRows({ now: NOW, reviewDir: path.join(dir, 'reviews'), showsPath: path.join(dir, 'shows.json') });
   assert.equal(out.rows.length, 0);
   assert.equal(out.stuck.length, 1);
+  // BRO-9988: a day later it is asked again, and stays listed as stuck until a vote lands.
+  const later = collectRows({ now: NOW + 24 * 3600000, reviewDir: path.join(dir, 'reviews'), showsPath: path.join(dir, 'shows.json') });
+  assert.deepEqual([later.rows.length, later.stuck.length], [1, 1]);
   const [alert] = S.decideStuckAlert({ scanned: out.scanned, rows: out.stuck });
   assert.ok(alert, 'one alert decision');
   assert.ok(!JSON.stringify(alert).includes('riot of a panto'), 'never carries review text');

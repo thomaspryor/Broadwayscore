@@ -167,10 +167,12 @@ test('the corpus-drift workflow runs the heal before the audits and before the o
 
 test('a baselined hit is never healed', () => {
   const { notBaselined } = require('../heal-sibling-misroutes.js');
-  const file = new URL('../../data/audit/sibling-title-misroute-baseline.json', import.meta.url);
-  const first = JSON.parse(fs.readFileSync(file, 'utf8')).hits[0];
+  // Fixture: the live baseline can empty out as it is pruned (BRO-10134).
+  const first = { type: 'reroute', showId: 'show-a', file: 'x--y.json', targetShowId: 'show-b' };
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'misroute-baseline-')), 'baseline.json');
+  fs.writeFileSync(file, JSON.stringify({ hits: [first] }));
   const fresh = { ...first, file: 'not-in-the-baseline.json' };
-  assert.deepEqual(notBaselined([first, fresh]), [fresh]);
+  assert.deepEqual(notBaselined([first, fresh], file), [fresh]);
 });
 
 test('an excerpt counts as text, and a held copy or a poorer target keeps the review where it is', () => {

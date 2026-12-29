@@ -75,6 +75,9 @@ async function request(argv) {
   try { verdict = JSON.parse(fs.readFileSync(path.join(dir, 'verdict.json'), 'utf8')); } catch { console.error(`Refused: no verdict.json in ${dir}. Run node scripts/visual-qa.mjs first.`); return 1; }
   if (!verdict.contentHash) { console.error('Refused: verdict.json has no contentHash.'); return 1; }
   if (verdict.overallPass !== true) { console.error('Refused: the visual check did not pass. Fix the findings, re-run visual-qa, then ask.'); return 1; }
+  // BRO-10228: the owner is asked only about pictures ChatGPT or Gemini has looked at.
+  if (!verdict.verdicts && verdict.finishedReview?.ok !== true) { console.error(`Refused: ${verdict.finishedReview?.why || 'neither ChatGPT nor Gemini looked at the finished pictures'}. Re-run node scripts/visual-qa.mjs.`); return 1; }
+  const outsideLook = verdict.finishedReview ? (await import('./lib/picture-review.mjs')).ownerLine(verdict.finishedReview) : '';
   if (verdict.headSha && verdict.headSha !== va.git(['rev-parse', 'HEAD'], { cwd })) { console.error('Refused: the verdict was made on a different commit than HEAD. Re-run node scripts/visual-qa.mjs.'); return 1; }
 
   const patch = va.patchId('origin/main', 'HEAD', cwd);
@@ -108,7 +111,7 @@ async function request(argv) {
   // Screenshot URLs name the evidence COMMIT, not the branch: a branch can be force-pushed after the owner was emailed.
   const ev = va.buildEvidenceCommit(files, cwd, `Visual evidence for ${issueId}\n\nHeld tip: ${heldSha}`, heldSha);
   const evidence = thumbs.map((t) => ({ label: va.labelFor(t.full), url: va.rawUrl(ev, t.name) }));
-  const block = va.buildBlock({ what, patch, verdict: verdict.contentHash, hold, evidence, summary: arg(argv, 'summary') });
+  const block = va.buildBlock({ what, patch, verdict: verdict.contentHash, hold, evidence, summary: arg(argv, 'summary'), outsideLook });
 
   if (dryRun) { console.log(`[dry-run] would push HEAD -> ${hold} and ${files.length} files -> ${evBranch}\n\n${block}`); return 0; }
 

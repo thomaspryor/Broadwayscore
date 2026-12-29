@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import CompactTableThumbnail from '@/components/CompactTableThumbnail';
 import ShowImage from '@/components/ShowImage';
 import { getOptimizedImageUrl } from '@/lib/images';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
@@ -92,9 +93,9 @@ function ChangeIndicator({ current, previous, mode = 'percent' }: { current: num
   );
 }
 
-function ShowThumbnail({ show }: { show: ShowGrossesData['show'] }) {
+function ShowThumbnail({ show, compact }: { show: ShowGrossesData['show']; compact: boolean }) {
   return (
-    <div className="relative flex-shrink-0 w-10 h-14 rounded overflow-hidden bg-surface-overlay">
+    <div className={`relative flex-shrink-0 w-10 h-14 rounded overflow-hidden bg-surface-overlay ${compact ? 'hidden sm:block' : ''}`}>
       <ShowImage
         sizes="40px"
         sources={[
@@ -145,6 +146,7 @@ export interface ExtraColumn {
 
 interface ThisWeekTableProps {
   data: ShowGrossesData[];
+  compactMobile?: boolean;
   extraColumns?: ExtraColumn[];
   hideColumns?: BaseColumn[];
   /** Optional line under the title (e.g. a phone-only summary of columns that scroll off). */
@@ -155,9 +157,10 @@ interface ThisWeekTableProps {
 const NO_EXTRA_COLUMNS: ExtraColumn[] = [];
 const NO_HIDDEN_COLUMNS: BaseColumn[] = [];
 
-export function ThisWeekTable({ data, extraColumns = NO_EXTRA_COLUMNS, hideColumns = NO_HIDDEN_COLUMNS, titleNote }: ThisWeekTableProps) {
+export function ThisWeekTable({ data, compactMobile = false, extraColumns = NO_EXTRA_COLUMNS, hideColumns = NO_HIDDEN_COLUMNS, titleNote }: ThisWeekTableProps) {
   const [sortColumn, setSortColumn] = useState<ThisWeekColumn>('gross');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const compact = compactMobile && !extraColumns.length && !hideColumns.length && !titleNote;
   const shown = (c: BaseColumn) => !hideColumns.includes(c);
 
   const handleSort = (column: ThisWeekColumn) => {
@@ -223,7 +226,7 @@ export function ThisWeekTable({ data, extraColumns = NO_EXTRA_COLUMNS, hideColum
   return (
     <div className="card overflow-hidden">
       <div className="table-sticky-head">
-        <table className={`w-full text-sm ${extraColumns.length ? 'min-w-[860px]' : 'min-w-[640px]'}`}>
+        <table className={`w-full text-sm ${compact ? 'compact-grosses compact-grosses-week sm:min-w-[640px]' : extraColumns.length ? 'min-w-[860px]' : 'min-w-[640px]'}`}>
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
               <th className="text-left py-3 pl-3 pr-1 sm:px-4 text-gray-400 font-medium text-sm w-6 sm:w-8">#</th>
@@ -291,7 +294,8 @@ export function ThisWeekTable({ data, extraColumns = NO_EXTRA_COLUMNS, hideColum
                 </td>
                 <td className="py-3 px-2 sm:px-4 min-w-0 align-middle">
                   <Link href={`/show/${item.show.slug}`} className="flex items-center gap-3 group">
-                    <ShowThumbnail show={item.show} />
+                    <ShowThumbnail show={item.show} compact={compact} />
+                    {compact && <CompactTableThumbnail sources={[item.show.images?.thumbnail, item.show.images?.poster, item.show.images?.hero]} />}
                     {titleNote ? (
                       <span className="block min-w-0">
                         <span className="text-white group-hover:text-brand transition-colors font-medium text-sm sm:text-base leading-tight line-clamp-2 break-words">
@@ -358,9 +362,11 @@ type AllTimeColumn = 'show' | 'gross' | 'performances' | 'attendance' | 'status'
 
 interface AllTimeTableProps {
   data: ShowGrossesData[];
+  compactMobile?: boolean;
 }
 
-export function AllTimeTable({ data }: AllTimeTableProps) {
+export function AllTimeTable({ data, compactMobile = false }: AllTimeTableProps) {
+  const compact = compactMobile;
   const [sortColumn, setSortColumn] = useState<AllTimeColumn>('gross');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
@@ -423,7 +429,7 @@ export function AllTimeTable({ data }: AllTimeTableProps) {
   return (
     <div className="card overflow-hidden">
       <div className="table-sticky-head">
-        <table className="w-full text-sm min-w-[640px]">
+        <table className={`w-full text-sm ${compact ? 'compact-grosses sm:min-w-[640px]' : 'min-w-[640px]'}`}>
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
               <th className="text-left py-3 pl-3 pr-1 sm:px-4 text-gray-400 font-medium text-sm w-6 sm:w-8">#</th>
@@ -479,7 +485,8 @@ export function AllTimeTable({ data }: AllTimeTableProps) {
                 </td>
                 <td className="py-3 px-2 sm:px-4 min-w-0 align-middle">
                   <Link href={`/show/${item.show.slug}`} className="flex items-center gap-3 group">
-                    <ShowThumbnail show={item.show} />
+                    <ShowThumbnail show={item.show} compact={compact} />
+                    {compact && <CompactTableThumbnail sources={[item.show.images?.thumbnail, item.show.images?.poster, item.show.images?.hero]} />}
                     <span className="text-white group-hover:text-brand transition-colors font-medium text-sm sm:text-base leading-tight line-clamp-2 break-words">
                       {item.show.title}
                     </span>

@@ -1,32 +1,32 @@
 {
  "city": "san-francisco-ca",
- "today": "2026-12-22",
+ "today": "2026-12-29",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 8,
+  "shows": 10,
   "images": 0,
-  "publishedReviews": 48,
+  "publishedReviews": 63,
   "excludedFiles": 0,
   "reviewsWithoutText": 13,
   "tourStops": 0,
-  "coverageShows": 6,
-  "totalShows": 75,
-  "totalPublished": 65
+  "coverageShows": 9,
+  "totalShows": 77,
+  "totalPublished": 71
  },
- "flaggedByGemini": 13,
- "flaggedByOpenAI": 17,
+ "flaggedByGemini": 19,
+ "flaggedByOpenAI": 23,
  "flaggedLocalChecks": 0,
- "flaggedAny": 19,
- "flaggedByBoth": 11,
+ "flaggedAny": 26,
+ "flaggedByBoth": 16,
  "triagedItems": 1,
  "confirmed": 0,
  "falsePositives": 1,
  "fixed": 0,
  "remaining": [],
- "untriaged": 19,
+ "untriaged": 26,
  "flags": [
   {
    "kind": "show",
@@ -64,12 +64,28 @@
    "kind": "show",
    "id": "pictures-from-home-regional-2026",
    "label": "Pictures from Home",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-05-07, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "pictures-from-home-regional-2026",
+   "label": "Pictures from Home",
    "model": "openai",
    "code": "closing-date-missing",
    "detail": "page 2026-05-31, ours empty"
   },
   {
    "kind": "show",
+   "id": "pictures-from-home-regional-2026",
+   "label": "Pictures from Home",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-05-07, ours empty"
+  },
+  {
+   "kind": "show",
    "id": "la-cage-aux-folles-regional-2026",
    "label": "La Cage aux Folles",
    "model": "gemini",
@@ -96,14 +112,6 @@
    "kind": "show",
    "id": "shakespeare-over-my-shoulder-regional-2026",
    "label": "Shakespeare Over My Shoulder",
-   "model": "gemini",
-   "code": "venue",
-   "detail": "ours \"African-American Shakespeare Company, San Francisco, CA\" / page \"Theatre 33\""
-  },
-  {
-   "kind": "show",
-   "id": "shakespeare-over-my-shoulder-regional-2026",
-   "label": "Shakespeare Over My Shoulder",
    "model": "openai",
    "code": "closing-date-missing",
    "detail": "page 2026-06-07, ours empty"
@@ -114,7 +122,7 @@
    "label": "Shakespeare Over My Shoulder",
    "model": "openai",
    "code": "venue",
-   "detail": "ours \"African-American Shakespeare Company, San Francisco, CA\" / page \"Theater 33\""
+   "detail": "ours \"Theatre 33, San Francisco, CA\" / page \"Theater 33\""
   },
   {
    "kind": "show",
@@ -163,6 +171,70 @@
    "model": "openai",
    "code": "closing-date-missing",
    "detail": "page 2026-06-14, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "anthropology-regional-2026",
+   "label": "anthropology",
+   "model": "gemini",
+   "code": "closing-date-missing",
+   "detail": "page 2026-06-07, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "anthropology-regional-2026",
+   "label": "anthropology",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-05-14, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "anthropology-regional-2026",
+   "label": "anthropology",
+   "model": "openai",
+   "code": "closing-date-missing",
+   "detail": "page 2026-06-07, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "anthropology-regional-2026",
+   "label": "anthropology",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-05-14, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "house-of-bernarda-alba-regional-2026",
+   "label": "House of Bernarda Alba",
+   "model": "gemini",
+   "code": "closing-date-missing",
+   "detail": "page 2026-06-07, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "house-of-bernarda-alba-regional-2026",
+   "label": "House of Bernarda Alba",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-05-22, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "house-of-bernarda-alba-regional-2026",
+   "label": "House of Bernarda Alba",
+   "model": "openai",
+   "code": "closing-date-missing",
+   "detail": "page 2026-06-07, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "house-of-bernarda-alba-regional-2026",
+   "label": "House of Bernarda Alba",
+   "model": "openai",
+   "code": "venue",
+   "detail": "ours \"Oakland Theater Project, Oakland, CA\" / page \"Omni Commons\""
   },
   {
    "kind": "review",
@@ -219,6 +291,22 @@
    "model": "gemini",
    "code": "pre-run-date",
    "detail": "article dated 2025, run opens 2026-09-22"
+  },
+  {
+   "kind": "review",
+   "id": "the-bumpy-road-less-traveled-regional-2026|https://theatrius.com/2026/07/18/the-bumpy-road-less-traveled-exposes-school-to-prison-pipeline-at-the-marsh|robert m gardner",
+   "label": "The Bumpy Road Less Traveled | Theatrius / Robert M. Gardner",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "“The Bumpy Road Less Traveled” –written & performed by Anthony Michael Jefferson , directed by Dylan Russell, at The Marsh, Berkeley."
+  },
+  {
+   "kind": "review",
+   "id": "the-death-of-meyerhold-regional-2026|https://www.mercurynews.com/2026/12/14/curtain-calls-the-death-of-meyerhold-explores-russian-history-in-berkeley-show|sally hogarty",
+   "label": "The Death of Meyerhold | San Jose Mercury News / Sally Hogarty",
+   "model": "gemini",
+   "code": "non-review:roundup",
+   "detail": "This is a theatre column rounding up multiple shows and events, including a review of 'The Death of Meyerhold'."
   },
   {
    "kind": "coverage",
@@ -523,6 +611,150 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "Local News Matters / Jean Schiffman 2026-09-21 https://localnewsmatters.org/2026/09/21/review-lorraine-hansberry-theatres-african-stew-serves-up-familial-clashes-at-one-couples-dinner-party/"
+  },
+  {
+   "kind": "coverage",
+   "id": "manning-regional-2026",
+   "label": "Manning",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Local News Matters / Jean Schiffman 2026-09-16 https://localnewsmatters.org/2026/09/16/review-crowded-fire-theaters-uneven-manning-explores-complexities-of-grief/"
+  },
+  {
+   "kind": "coverage",
+   "id": "manning-regional-2026",
+   "label": "Manning",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Theatrius / Kheven Lee LaGrone 2026-09-16 https://theatrius.com/2026/09/16/manning-summons-fantasy-to-awaken-human-feelings-at-cft/"
+  },
+  {
+   "kind": "coverage",
+   "id": "manning-regional-2026",
+   "label": "Manning",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Theatrius / Kheven Lee LaGrone 2026-09-16 https://theatrius.com/2026/09/16/manning-summons-fantasy-to-awaken-human-feelings-at-cft/"
+  },
+  {
+   "kind": "coverage",
+   "id": "manning-regional-2026",
+   "label": "Manning",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Local News Matters / Jean Schiffman 2026-09-16 https://localnewsmatters.org/2026/09/16/review-crowded-fire-theaters-uneven-manning-explores-complexities-of-grief/"
+  },
+  {
+   "kind": "coverage",
+   "id": "manning-regional-2026",
+   "label": "Manning",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "48 Hills / Charles Lewis III 2026-09-16 https://48hills.org/2026/09/sf-opera-orchestra-strike-manning-african-stew-theater-reviews/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-glass-menagerie-regional-2026",
+   "label": "The Glass Menagerie",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Steve Murray 2026-09-19 https://www.broadwayworld.com/san-francisco/article/Review-THE-GLASS-MENAGERIE-at-Center-Rep-20260919"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-glass-menagerie-regional-2026",
+   "label": "The Glass Menagerie",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "North Bay Stage and Screen / Barry Willis 2026-09-23 https://northbaystageandscreen.com/2026/09/23/review-the-glass-menagerie-in-walnut-creek/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-glass-menagerie-regional-2026",
+   "label": "The Glass Menagerie",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Francisco Chronicle / Lily Janiak 2026-09-17 https://www.sfchronicle.com/entertainment/theater/article/center-rep-glass-menagerie-22404772.php"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-glass-menagerie-regional-2026",
+   "label": "The Glass Menagerie",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Steve Murray 2026-09-19 https://www.broadwayworld.com/san-francisco/article/review-the-glass-menagerie-at-center-rep-20260919"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-glass-menagerie-regional-2026",
+   "label": "The Glass Menagerie",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage and Cinema / Chuck Louden 2026-09-20 https://stageandcinema.com/2026/09/20/glass-menagerie-center-rep-review/"
+  },
+  {
+   "kind": "coverage",
+   "id": "the-glass-menagerie-regional-2026",
+   "label": "The Glass Menagerie",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "North Bay Stage and Screen / Barry Willis 2026-09-23 https://northbaystageandscreen.com/2026/09/23/review-the-glass-menagerie-in-walnut-creek/"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-shop-of-horrors-new-regional-2026",
+   "label": "Little Shop of Horrors",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Broadway with AJ / AJ Jaffari 2026-09-21 https://broadwaywithaj.com/review-little-shop-of-horrors-at-new-conservatory-the-center/"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-shop-of-horrors-new-regional-2026",
+   "label": "Little Shop of Horrors",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Francisco Chronicle / Lily Janiak 2026-09-20 https://www.sfchronicle.com/entertainment/theater/article/trans-actors-bay-area-theater-22404824.php"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-shop-of-horrors-new-regional-2026",
+   "label": "Little Shop of Horrors",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Broadway with AJ / AJ Jaffari 2026-09-21 https://broadwaywithaj.com/2026/09/21/review-little-shop-of-horrors-at-new-conservatory-theatre-center/"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-shop-of-horrors-new-regional-2026",
+   "label": "Little Shop of Horrors",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Bay Area Reporter / Jim Gladstone 2026-09-22 https://www.ebar.com/story/170506"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-shop-of-horrors-new-regional-2026",
+   "label": "Little Shop of Horrors",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "48 Hills / Charles Lewis III 2026-09-24 https://48hills.org/2026/09/drama-masks-theres-a-flesh-eating-alien-plant-inside-the-queer-theater/"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-shop-of-horrors-new-regional-2026",
+   "label": "Little Shop of Horrors",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage and Cinema / Chuck Louden 2026-09-26 https://stageandcinema.com/2026/09/26/little-shop-of-horrors-nctc-review/"
+  },
+  {
+   "kind": "coverage",
+   "id": "little-shop-of-horrors-new-regional-2026",
+   "label": "Little Shop of Horrors",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Talkin' Broadway / Patrick Thomas 2026-09-27 https://a.talkinbroadway.com/page/regional/sanfran/s2346.html"
   }
  ]
 }

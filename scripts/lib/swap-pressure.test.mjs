@@ -73,7 +73,7 @@ test('swapDiskNote: silent under the limit; else measurements and who can clear 
   assert.match(swapDiskNote({ swap: null, top }), /could not be read/, 'unreadable is not the same as fine');
   assert.equal(swapDiskNote({ swap: { totalMB: 8191 }, top }), '');
   assert.match(swapDiskNote({ swap: { totalMB: 8192 }, top }), /hold 8\.0 GiB/);
-  assert.match(swapDiskNote({ swap, top }), /if it is the cause, the owner has to restart/);
+  assert.match(swapDiskNote({ swap, top }), /sudo killall fseventsd/);
   assert.doesNotMatch(swapDiskNote({ swap, top: { ...top, uid: 501 } }), /owner has to restart/);
   assert.match(swapDiskNote({ swap, top: { ...top, gib: 2 } }), /No single process/);
   assert.match(swapDiskNote({ swap, top: null }), /top -l 1/);

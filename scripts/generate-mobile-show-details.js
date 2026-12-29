@@ -426,10 +426,12 @@ try {
 
 // Show schedules — keyed by showId
 let showSchedules = {};
+let sellerSchedules = {};
 let schedulesCurrentMonday = null;
 try {
   const schedulesFile = JSON.parse(fs.readFileSync(path.join(dataDir, 'show-schedules.json'), 'utf-8'));
   showSchedules = schedulesFile.shows || {};
+  sellerSchedules = schedulesFile.supplements || {};
   schedulesCurrentMonday = schedulesFile.currentMonday || null;
   console.log(`✓ Show schedules: ${Object.keys(showSchedules).length} shows`);
 } catch (err) {
@@ -439,7 +441,7 @@ try {
 // Showtimes weeks sent for a show; also the per-show hash input, since the
 // file's currentMonday moves the window without the show's row changing.
 function showtimesFor(show) {
-  return mobileShowtimes(showSchedules[show.id], schedulesCurrentMonday);
+  return mobileShowtimes(showSchedules[show.id], schedulesCurrentMonday, Object.hasOwn(sellerSchedules, show.id));
 }
 
 // Box office grosses — keyed by show slug

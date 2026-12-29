@@ -16,8 +16,10 @@
  * fetches the most recent matching run and asserts its conclusion itself,
  * so the exit code is a real pass/fail signal.
  *
- * Exit codes: 0 conclusion matches --expect · 1 no match / no runs / gh
- * error · 2 usage error
+ * Exit codes: 0 conclusion matches --expect · 1 no match / no runs / GitHub
+ * says the workflow does not exist · 2 usage error · 3 cannot verify: GitHub
+ * could not be read (rate limit, network), which is no verdict on the runs
+ * (BRO-10167; runVerify maps 3 to 'unverifiable', the Done gate still refuses)
  *
  * No gh auth (the done-gate's token-free env): falls back to the public REST
  * API, see fetchWorkflowRuns (BRO-5661).
@@ -131,6 +133,7 @@ async function classifyCancels(runs, api, { maxCalls = MAX_CLASSIFY_API_CALLS } 
       run.cancelKind = cancelKindFrom(await api(`/repos/${PUBLIC_REPO}/actions/runs/${run.id}/jobs?per_page=100`));
     } catch (e) {
       run.cancelKind = 'unknown';
+      run.classifyUnread = true;
       console.error(`(could not classify cancelled run ${run.id}: ${e.message}; it counts as a cancel)`);
     }
     if (!isSkippableCancel(run)) break;
@@ -159,6 +162,28 @@ async function evaluateJob(runs, { expect, job, since }, api) {
     return { ok, message: `${ok ? 'MATCH' : 'MISMATCH'} — job '${job}' last ran with '${hit.conclusion}'${ok ? '' : `, expected '${expect}'`} (${run.url})` };
   }
   return { ok: false, message: `MISMATCH — job '${job}' did not run in the ${looked} most recent run(s)${since ? ` started after ${since}` : ''}` };
+}
+
+/**
+ * PURE. Exit code for an error raised while reading GitHub. A 404/410 or an
+ * unknown workflow is GitHub's answer (1); anything else is no answer (3).
+ */
+function exitCodeForReadError(err) {
+  const text = `${(err && err.stderr) || ''}\n${(err && err.message) || ''}`;
+  return /\bHTTP (?:404|410)\b|workflow '.*' not found in |could not find any workflows? named/i.test(text) ? 1 : 3;
+}
+
+/**
+ * PURE. Exit code for a single-run verdict. A mismatch that rests only on a
+ * cancelled run whose jobs could not be read is no verdict (3): it would be a
+ * pass if that cancel, and any behind it, had never run a step.
+ */
+function exitCodeForVerdict(ok, runs, opts) {
+  if (ok) return 0;
+  const from = runs.findIndex((r) => r.classifyUnread);
+  if (from === -1) return 1;
+  const best = runs.map((r, i) => (i >= from && r.conclusion === 'cancelled' ? { ...r, cancelKind: 'queued' } : r));
+  return evaluate(best, opts).ok ? 3 : 1;
 }
 
 /** Pure verdict: runs is gh's newest-first array. Returns { ok, message }. */
@@ -374,7 +399,7 @@ async function main(argv) {
   } catch (err) {
     if (!isGhAuthError(err)) {
       console.error(`gh run list failed: ${err.message}`);
-      process.exit(1);
+      process.exit(exitCodeForReadError(err));
     }
     try {
       runs = await fetchWorkflowRuns({ workflow, branch, limit: fetchLimit, completedOnly: !job });
@@ -382,7 +407,7 @@ async function main(argv) {
       api = (path) => getJson(proxyAwareFetch(), `${API}${path}`);
     } catch (e) {
       console.error(`gh not authenticated and public API fallback failed: ${e.message}${e.cause ? ` (${e.cause.code || e.cause.message})` : ''}`);
-      process.exit(1);
+      process.exit(exitCodeForReadError(e));
     }
   }
 
@@ -391,19 +416,32 @@ async function main(argv) {
       runs = JSON.parse(stdout).map((r) => ({ ...r, id: r.databaseId }));
     } catch {
       console.error(`gh returned non-JSON output: ${stdout.slice(0, 200)}`);
-      process.exit(1);
+      process.exit(3);
     }
   }
 
   if (!job && limit === undefined && expect !== 'cancelled') await classifyCancels(runs, api);
-  const { ok, message } = job ? await evaluateJob(runs, { expect, job, since }, api) : evaluate(runs, { expect, limit, minMatch, maxMatch });
+  const opts = { expect, limit, minMatch, maxMatch };
+  let verdict;
+  if (job) {
+    let readError = null;
+    const read = async (path) => { try { return await api(path); } catch (e) { readError = e; throw e; } };
+    try {
+      verdict = await evaluateJob(runs, { expect, job, since }, read);
+    } catch (e) {
+      if (!readError) throw e;
+      console.error(`could not read the jobs of a ${workflow} run: ${e.message}`);
+      process.exit(exitCodeForReadError(e));
+    }
+  } else verdict = evaluate(runs, opts);
+  const { ok, message } = verdict;
   const label = `${workflow}${branch ? `@${branch}` : ''}`;
   (ok ? console.log : console.error)(`${label}: ${message}`);
-  process.exit(ok ? 0 : 1);
+  process.exit(job ? (ok ? 0 : 1) : exitCodeForVerdict(ok, runs, opts));
 }
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch((e) => { console.error(e.stack || e.message); process.exit(1); });
 }
 
-module.exports = { workflowNotInRepo, parseArgs, evaluate, evaluateJob, MAX_JOB_LOOKUPS, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO };
+module.exports = { exitCodeForReadError, exitCodeForVerdict, workflowNotInRepo, parseArgs, evaluate, evaluateJob, MAX_JOB_LOOKUPS, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO };

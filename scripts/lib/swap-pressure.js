@@ -157,18 +157,19 @@ function currentVmPressure() {
  */
 const SWAP_HOG_GIB = 8; // normal load on this Mac leaves a few GiB; a leak passes this
 const PROC_HOG_GIB = 10; // digest line only: over a quarter of this Mac's 36 GB is a leak, not a workload
-/** macOS gives people uids from 501. Below that is the system: root daemons, but also WindowServer (88), never to be quit. */
+/** macOS gives people uids from 501. Lower uids are system processes: never stop them automatically. */
 const isSystemUid = (uid) => uid < 500;
+const FSEVENTSD_RECOVERY = "Tom can clear fseventsd with his Mac password:\nsudo killall fseventsd\nmacOS starts the process again. Do not restart the Mac remotely: FileVault leaves it at a password screen.";
 
 /** Parse `top -l 1 -o mem -stats pid,uid,mem,command`: the biggest process, or null. */
-function parseTopProcess(output) {
+function parseTopProcess(output, name = null) {
   const lines = String(output || '').split('\n');
   const head = lines.findIndex((l) => /^PID\s+UID\s+MEM\s+COMMAND/.test(l));
   if (head < 0) return null;
   let best = null;
   for (const l of lines.slice(head + 1)) {
     const m = /^\s*(\d+)\*?\s+(\d+)\s+([\d.]+)([BKMGT])[+-]?\s+(.+?)\s*$/.exec(l);
-    if (!m) continue;
+    if (!m || (name && m[5] !== name)) continue;
     const gib = Number(m[3]) * { B: 1 / 1024 ** 3, K: 1 / 1024 ** 2, M: 1 / 1024, G: 1, T: 1024 }[m[4]];
     if (Number.isFinite(gib) && (!best || gib > best.gib)) best = { pid: Number(m[1]), uid: Number(m[2]), gib, name: m[5] };
   }
@@ -189,12 +190,13 @@ function currentTopProcess() {
 function swapDiskNote({ swap, top }) {
   if (!swap) return 'Swap size could not be read. Check it by hand: `sysctl vm.swapusage` (swap files use this same disk).';
   if (!(swap.totalMB / 1024 >= SWAP_HOG_GIB)) return '';
-  const size = `Swap files hold ${(swap.totalMB / 1024).toFixed(1)} GiB of this disk. The cleanup scripts cannot free that part; it comes back when the process holding the memory exits, or at a restart of the Mac.`;
+  const size = `Swap files hold ${(swap.totalMB / 1024).toFixed(1)} GiB of this disk. The cleanup scripts cannot free that part; it can come back when the process holding the memory exits.`;
   if (!top) return `${size} Find the biggest process: \`top -l 1 -o mem -n 5\`.`;
   const who = `The largest process now is ${top.name} (pid ${top.pid}, uid ${top.uid}) at ${top.gib.toFixed(1)} GiB.`;
   if (top.gib < SWAP_HOG_GIB) return `${size} ${who} No single process explains it: look for many jobs running at once.`;
+  if (top.name === 'fseventsd' && top.uid === 0) return `${size} ${who} ${FSEVENTSD_RECOVERY}`;
   return `${size} ${who} Find out what it is and why it grew. ${isSystemUid(top.uid)
-    ? 'It is a system process, so never stop it: if it is the cause, the owner has to restart the Mac.'
+    ? 'It is a system process, so never stop it automatically. Investigate with the owner; do not restart the Mac remotely because FileVault leaves it at a password screen.'
     : 'If it is the cause, ending it frees the space; never end the owner\'s own apps without asking.'}`;
 }
 
@@ -212,7 +214,7 @@ function currentSwapHog() {
 }
 
 module.exports = {
-  SWAP_HOG_GIB, parseTopProcess, currentTopProcess, swapDiskNote, swapHog, currentSwapHog,
+  FSEVENTSD_RECOVERY, SWAP_HOG_GIB, parseTopProcess, currentTopProcess, swapDiskNote, swapHog, currentSwapHog,
   parseSwapUsage, currentSwapUsage, isSwapPressureCritical,
   VM_PRESSURE_LEVELS, classifyVmPressureLevel, currentVmPressure,
 };

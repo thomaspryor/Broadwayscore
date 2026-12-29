@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { parseArgs, evaluate, evaluateJob, MAX_JOB_LOOKUPS, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO } = require('./check-workflow-run-status.js');
+const { exitCodeForReadError, exitCodeForVerdict, parseArgs, evaluate, evaluateJob, MAX_JOB_LOOKUPS, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO } = require('./check-workflow-run-status.js');
 const { isSafeCheckCommand } = require('./lib/autonomous-triage-core.js');
 
 const r = (c) => ({ conclusion: c, status: 'completed', url: 'u' });
@@ -326,4 +326,25 @@ test('--job is a safe card check, never combined with --limit', () => {
   assert.equal(isSafeCheckCommand(`${base} --job=deploy`), true);
   assert.equal(isSafeCheckCommand(`${base} --job=deploy --since=2026-12-27T05:00:00.000Z`), true);
   assert.equal(isSafeCheckCommand(`${base} --job=deploy --limit=3 --min-match=3`), false);
+});
+
+// BRO-10167: no answer from GitHub is exit 3; an answer that says no stays 1.
+test('BRO-10167: exitCodeForReadError tells no answer from GitHub saying no', () => {
+  for (const m of ['GET https://api.github.com/x -> HTTP 403', 'HTTP 429', 'HTTP 502', 'fetch failed', 'Command failed: gh run list\nerror connecting to api.github.com']) {
+    assert.equal(exitCodeForReadError(new Error(m)), 3, m);
+  }
+  for (const m of ['GET https://api.github.com/x -> HTTP 404', "workflow 'X' not found in a/b", 'could not find any workflows named X']) {
+    assert.equal(exitCodeForReadError(new Error(m)), 1, m);
+  }
+});
+
+test('BRO-10167: a mismatch resting only on an unreadable cancel is no verdict; any other stays a failure', () => {
+  const opts = { expect: 'success' };
+  const unread = c('unknown', { classifyUnread: true });
+  assert.equal(exitCodeForVerdict(true, [r('success')], opts), 0);
+  assert.equal(exitCodeForVerdict(false, [unread, r('success')], opts), 3);
+  assert.equal(exitCodeForVerdict(false, [unread, c(undefined), r('success')], opts), 3, 'the cancels behind it were never read either');
+  assert.equal(exitCodeForVerdict(false, [unread, r('failure')], opts), 1, 'red whatever the cancel was');
+  assert.equal(exitCodeForVerdict(false, [{ ...unread, attempt: 2 }, r('success')], opts), 1, 'a cancelled re-run decides anyway');
+  assert.equal(exitCodeForVerdict(false, [c('ran'), r('success')], opts), 1);
 });

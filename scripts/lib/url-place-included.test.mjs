@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
-const { classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged, urlPlaceMayStoreExclusion, loadAcks, ACK_FILE, buildUrlPlaceHeld, urlPlaceHeldIsCurrent, shouldStampUrlPlaceHeld } = require('./url-place-included.js');
+const { classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged, urlPlaceMayStoreExclusion, loadAcks, ACK_FILE, buildUrlPlaceHeld, urlPlaceHeldIsCurrent, shouldStampUrlPlaceHeld, needsUrlPlaceVote, VOTE_HOURS } = require('./url-place-included.js');
 const { decideUrlPlaceAlerts, UNJUDGED_KEY, CONTRADICTED_KEY } = require('./url-place-included-alert.js');
 
 const SHOW = { id: 'peter-pan-off-west-end-2026', title: 'Peter Pan', category: 'off-west-end', venue: 'Polka Theatre', previewsStartDate: '2026-11-14', openingDate: '2026-11-14' };
@@ -129,7 +129,8 @@ test('audit --strict exits 1 on contradicted rows, not only unjudged', () => {
 test('BRO-9323: a held row is "held" (needs a look), not unjudged, until its url or text changes', () => {
   assert.equal(classifyUrlPlaceFile(base, SHOW).state, 'unjudged');
   const held = { ...base, urlPlaceHeld: buildUrlPlaceHeld(base, 'low confidence') };
-  assert.equal(classifyUrlPlaceFile(held, SHOW).state, 'held');
+  assert.equal(classifyUrlPlaceFile(held, SHOW, new Date(Date.parse(held.urlPlaceHeld.at) + 37 * 3600e3)).state, 'held', 'still unruled after the vote had 36 h');
+  assert.equal(classifyUrlPlaceFile(held, SHOW, new Date(Date.parse(held.urlPlaceHeld.at) + 3600e3)).state, 'awaiting-vote');
   assert.equal(urlPlaceHeldIsCurrent(held), true);
   const hits = [{ state: 'held', acked: false }, { state: 'unjudged', acked: false }, { state: 'held', acked: true }];
   assert.equal(unjudged(hits).length, 1, 'held rows leave the re-verify queue / unjudged card');
@@ -204,4 +205,46 @@ test('BRO-9323: only-pending rows never resolve an open unjudged card', () => {
   assert.equal(decideUrlPlaceAlerts({ unjudged: [], contradicted: [], pending: 0 }).length, 2, 'clean resolves as before');
   assert.equal(decideUrlPlaceAlerts({ unjudged: [{ showId: 's', file: 'f', place: 'x-y' }], contradicted: [], pending: 2 }).length, 2);
   void keys; void UNJUDGED_KEY;
+});
+
+// BRO-9606: the Nottingham Playhouse Sweet Charity on the Donmar page. The content check approved it ("the venue is
+// explicitly named as Donmar Warehouse"; it is not), so it was "contradicted" and nothing ever ruled on it.
+test('a contradicted url place goes to the model vote, is a finding only after VOTE_HOURS, and is done once ruled on', () => {
+  const S = require('./live-wrong-production-settlement.js');
+  const at = Date.parse('2026-12-29T06:37:00Z');
+  const approved = { ...base, contentVerification: { wrongProduction: false, confidence: 'high', verifiedAt: new Date(at).toISOString() } };
+  const early = new Date(at + 3600e3), late = new Date(at + (VOTE_HOURS + 1) * 3600e3);
+  assert.equal(classifyUrlPlaceFile(approved, SHOW, early).state, 'awaiting-vote');
+  assert.equal(classifyUrlPlaceFile(approved, SHOW, late).state, 'contradicted');
+  for (const now of [early, late]) assert.equal(needsUrlPlaceVote(approved, SHOW, {}, 'k', now), 'birmingham-rep');
+  assert.equal(needsUrlPlaceVote(approved, SHOW, { k: { why: 'transfer', url: base.url } }, 'k', late), null, 'a reviewer already ruled');
+  assert.equal(needsUrlPlaceVote(base, SHOW, {}, 'k', late), null, 'never checked: the re-verify queue owns it');
+  const ruled = { ...approved, [S.STAMP]: { by: S.SETTLER, boundTo: S.binding(approved), verdict: 'review', votes: { review: 2 } } };
+  assert.equal(classifyUrlPlaceFile(ruled, SHOW, late).state, 'settled');
+  assert.equal(classifyUrlPlaceFile({ ...ruled, fullText: 'z'.repeat(300) }, SHOW, late).state, 'contradicted', 'new text re-opens it');
+  assert.deepEqual(decideUrlPlaceAlerts({ unjudged: [], contradicted: [], awaitingVote: 1 }).map((x) => x.conditionKey), [UNJUDGED_KEY], 'waiting neither files nor clears the card');
+});
+
+test('the settler picks the row up and asks the vote to compare the people', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'url-place-vote-'));
+  after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const rt = path.join(dir, 'review-texts', SHOW.id);
+  fs.mkdirSync(rt, { recursive: true });
+  const d = { ...base, showId: SHOW.id, outlet: 'The Reviews Hub', criticName: 'A Critic', assignedScore: 70, contentTier: 'complete', isFullReview: true, fullText: 'A lively staging with a fine cast and a clear verdict. '.repeat(40), contentVerification: { isValid: true, wrongProduction: false, confidence: 'high', reviewedVenue: 'Polka Theatre', verifiedAt: '2026-12-01T00:00:00Z' } };
+  fs.writeFileSync(path.join(rt, 'thereviewshub--a-critic.json'), JSON.stringify(d));
+  const showsPath = path.join(dir, 'shows.json');
+  fs.writeFileSync(showsPath, JSON.stringify({ shows: [SHOW] }));
+  const { collectRows } = require('../settle-live-wrong-production.js');
+  const { rows } = collectRows({ reviewDir: path.join(dir, 'review-texts'), showsPath, now: Date.parse('2026-12-10T00:00:00Z') });
+  assert.deepEqual(rows.map((r) => r.urlPlace), ['birmingham rep']);
+  const S = require('./live-wrong-production-settlement.js');
+  const directed = { ...SHOW, creativeTeam: [{ name: 'Pat Example', role: 'Director' }] };
+  // the content check naming the other house too must not drop the row back to the weaker note
+  const prompt = S.buildPrompt(directed, d, [], S.promptContext({ ...rows[0], venueInText: 'Birmingham Rep' }, () => 'x'));
+  assert.match(prompt, /directed by Pat Example/);
+  const plan = S.planRow(d, { tally: { outcome: 'decided', verdict: 'other_production', counts: { other_production: 2 }, answered: 2 }, urlPlace: rows[0].urlPlace });
+  assert.match(plan.edits.wrongProductionReason, /birmingham rep/, 'names the place in the url, not our own venue');
+  const touring = { ...SHOW, tourLegs: [{ venue: 'Birmingham Rep', startDate: '2026-11-20', endDate: '2026-11-28' }] };
+  assert.equal(needsUrlPlaceVote(d, touring, {}, 'k', new Date('2026-12-10T00:00:00Z')), null, 'a leg the page declares is this production');
+  assert.match(prompt, /birmingham rep[\s\S]*compare the people[\s\S]*Answer with one verdict:/);
 });

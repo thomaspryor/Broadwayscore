@@ -78,6 +78,22 @@ function ShareIcon() {
   );
 }
 
+/** One quiet row that opens the trip planner (BRO-10206): the controls row has no room left on a phone. */
+function PlanTripLink({ className }: { className: string }) {
+  return (
+    <Link href="/my-shows/trip" data-testid="plan-trip-link" className={`toolbar-control w-full !justify-start !h-11 ${className}`}>
+      <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      <span className="shrink-0">Plan a trip</span>
+      <span className="min-w-0 truncate text-sm font-normal text-fg-muted">Your shows by date</span>
+      <svg className="w-4 h-4 shrink-0 ml-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </Link>
+  );
+}
+
 type Tab = 'diary' | 'feed' | 'stats' | 'watchlist' | 'lists';
 const DIARY_GROUP: Tab[] = ['diary', 'feed', 'stats'];
 type DiarySort = 'date-desc' | 'date-asc' | 'rating-desc';
@@ -735,6 +751,7 @@ export default function MyShowsClient() {
                 />
               ))}
             </div>
+            <PlanTripLink className="mt-4" />
           </section>
         )}
         <div className={`text-center max-w-sm mx-auto ${deviceSavedShows.length > 0 ? 'pt-8 pb-12' : 'py-12'}`}>
@@ -986,6 +1003,8 @@ export default function MyShowsClient() {
           />
         </div>
       )}
+
+      {activeTab === 'watchlist' && watchlist.length > 0 && <PlanTripLink className="mb-3" />}
 
       {/* Diary tab */}
       {activeTab === 'diary' && (

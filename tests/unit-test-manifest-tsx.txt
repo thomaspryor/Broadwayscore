@@ -247,6 +247,8 @@ tests/unit/shared-plans-select.test.ts
 tests/unit/shared-plans-share-url.test.ts
 tests/unit/shared-plans-view-model.test.ts
 tests/unit/shared-plans.test.mjs
+tests/unit/short-title-match-live.test.mjs
+tests/unit/short-title-match.test.mjs
 tests/unit/show-date-line-parity.test.mjs
 tests/unit/show-faq-extras.test.ts
 tests/unit/show-filter-predicates.test.ts
@@ -290,6 +292,7 @@ tests/unit/stats-theater-completion.test.mjs
 tests/unit/stats-ui.test.mjs
 tests/unit/stats-venue-match.test.mjs
 tests/unit/stats-west-end-theaters.test.mjs
+tests/unit/stats-year-recap.test.mjs
 tests/unit/strip-inline-markdown.test.ts
 tests/unit/test-fixture-host.test.ts
 tests/unit/theatr-import.test.ts
@@ -310,6 +313,7 @@ tests/unit/tour-listing.test.ts
 tests/unit/tour-schedule-now-next.test.ts
 tests/unit/tour-seo.test.ts
 tests/unit/trim-short-section.test.mjs
+tests/unit/trip-plan.test.ts
 tests/unit/truncated-chunk-error.test.ts
 tests/unit/ugc-analytics.test.ts
 tests/unit/ugc-soft-launch-flags.test.mjs

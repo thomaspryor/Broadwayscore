@@ -21,7 +21,9 @@
  * Opt-in per call (url-discovery chainOpts.resolveOpaque, set by URL_FIND only):
  * press-night flows must never wait on pacing.
  *
- * Env: SERP_OPAQUE_RESOLVE=0 kill switch; SERP_OPAQUE_RESOLVE_MAX per-process cap (default 1500).
+ * Env: SERP_OPAQUE_RESOLVE=0 kill switch; SERP_OPAQUE_RESOLVE_MAX per-process cap (default 1500);
+ * SERP_OPAQUE_RESOLVE_GAP_MS slower pacing for an unhurried job (default and floor 3000). BRO-10236,
+ * 2026-12-29: at 3s Google blocked the 3rd GET of a run, at 12s the 13th.
  */
 
 const { isOpaqueGoogleRedirect, isUnresolvableRedirectUrl } = require('./unresolvable-url');
@@ -101,6 +103,12 @@ function processCap(env = process.env) {
   return Number.isFinite(n) && n >= 0 ? n : 1500;
 }
 
+/** Pause between GETs: never under GAP_MS. Pure. */
+function gapMs(env = process.env) {
+  const n = parseInt(env.SERP_OPAQUE_RESOLVE_GAP_MS || '', 10);
+  return Number.isFinite(n) ? Math.max(GAP_MS, n) : GAP_MS;
+}
+
 /** The absolute URL to GET for a token (Bright Data's are relative). Pure. */
 function tokenFetchUrl(token) {
   return String(token).startsWith('/') ? `https://www.google.com${token}` : String(token);
@@ -124,8 +132,10 @@ async function resolveToken(token, { fetchImpl = globalThis.fetch, now = Date.no
   if (state.openUntil > t) return { url: null, why: 'breaker' };
   // Reserve the slot synchronously (before any await) so parallel searches queue at the gap.
   const slot = Math.max(t, state.nextSlotMs);
-  if (slot - t > MAX_WAIT_MS) return { url: null, why: 'busy' };
-  state.nextSlotMs = slot + GAP_MS;
+  const gap = gapMs(env);
+  // One search may use its own PER_SEARCH_MAX slots back to back at any gap.
+  if (slot - t > Math.max(MAX_WAIT_MS, gap)) return { url: null, why: 'busy' };
+  state.nextSlotMs = slot + gap;
   state.used++;
   if (slot > t) {
     await sleep(slot - t);
@@ -183,5 +193,5 @@ async function resolveOpaqueResults(results, query, deps = {}) {
 module.exports = {
   __test: { openFor(t, ms) { state.openUntil = t + ms; } },
   resolveOpaqueResults, resolveToken, worthResolving, siteHosts, queryTerms, isOpaqueToken, tokenFetchUrl, acceptableTarget,
-  resetOpaqueResolveState, PER_SEARCH_MAX, GAP_MS, MAX_WAIT_MS, BREAKER_BASE_MS, BREAKER_MAX_MS,
+  resetOpaqueResolveState, gapMs, PER_SEARCH_MAX, GAP_MS, MAX_WAIT_MS, BREAKER_BASE_MS, BREAKER_MAX_MS,
 };

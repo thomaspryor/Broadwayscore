@@ -128,6 +128,7 @@ const { cleanText, stripTrailingJunk, TRAILING_JUNK_PATTERNS, hasStrippableConse
 const { preCleanForStorage, storedTextForm } = require('./lib/stored-text-form');
 
 // LLM-based content verification
+const { settledRecheckVerdict, confirmSettledVerdict } = require('./lib/settled-recheck-verdict');
 const { verifyContent, quickValidityCheck, resolveCvMarket, contentHash, isCvVerdictFromTruncatedFetch, isCvVerdictFromPartialWindow } = require('./lib/content-verifier');
 const { isLongRunningProduction: _isLongRunner } = require('./lib/long-runner-registry');
 
@@ -5770,7 +5771,8 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     // The rebuild's fullText tour scan reads allowTourSignal, so record it or
     // the review is dropped there as tourContaminationInText.
     Object.assign(data, require('./lib/tour-stop-carveout').tourStopAllowFields(contentVerification, data));
-    data.contentVerification = {
+    const { settledRecheck, ...settledVerdict } = contentVerification;
+    data.contentVerification = settledRecheck ? confirmSettledVerdict(settledVerdict, cleanedText) : {
       isValid: contentVerification.isValid,
       confidence: contentVerification.confidence,
       truncated: contentVerification.truncated,
@@ -7520,6 +7522,12 @@ async function verifyFetchedContent(review, result, validation, { discoveredUrl 
       if (stored.refused) {
         console.log('  LLM Verification skipped: multi-show post has no unique section for this show');
         return null;
+      }
+      // BRO-10200: two vendors already settled these exact words; asking the first one again re-hid the review.
+      const settled = discoveredUrl ? null : settledRecheckVerdict(reviewData, stored.text || result.text);
+      if (settled) {
+        console.log(`  LLM Verification skipped: a recheck already settled this text (${settled.verifiedBy})`);
+        return { ...settled, issues: settled.issues || [], settledRecheck: true };
       }
       const cvArgs = {
         scrapedText: stored.text || result.text,

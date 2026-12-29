@@ -12,8 +12,9 @@
  * reaches git; SAFE_CHECK_FORMS in scripts/lib/check-paths.js admits the same
  * token shape.
  *
- * Exit codes: 0 absent · 1 present · 2 usage error or git could not answer
- * (network, no remote). An unanswered probe is never a pass.
+ * Exit codes: 0 absent · 1 present · 2 usage error · 3 cannot verify: git could
+ * not answer (network, no remote). An unanswered probe is never a pass, and
+ * never "the branch is back" either (BRO-10167).
  *
  * Usage: node scripts/check-remote-branch-absent.js --branch=<name>
  */
@@ -42,12 +43,12 @@ function exitCodeForLsRemote(gitStatus, stdout, branch) {
     return listed ? 1 : 0;
   }
   if (gitStatus === 2) return 0;
-  return 2;
+  return 3;
 }
 
 function main(argv) {
   if (hasHelpFlag(argv)) {
-    console.log('Usage: node scripts/check-remote-branch-absent.js --branch=<name>\nExit 0 when the branch is not on origin, 1 when it is, 2 on a usage or git error.');
+    console.log('Usage: node scripts/check-remote-branch-absent.js --branch=<name>\nExit 0 when the branch is not on origin, 1 when it is, 2 on a usage error, 3 when git could not answer.');
     return 0;
   }
   const arg = argv.find((a) => a.startsWith('--branch='));

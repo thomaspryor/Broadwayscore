@@ -94,6 +94,12 @@ test('every listed invariant and slow test exists in a fast gate of this tree', 
   for (const f of F.SLOW_TESTS) assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} exists`);
 });
 
+// BRO-10228: both scan all of scripts/, name no changed file, and refused a land the local check had passed.
+test('a brand-new script always runs the spend-meter and uncleared-timer scans', () => {
+  const picked = F.selectFastTests({ changed: ['scripts/lib/brand-new-file.mjs'], universe: F.universeFor(ROOT), readText: () => '' }).files.map((f) => f.file);
+  for (const f of ['scripts/lib/with-timeout.test.mjs', 'tests/unit/llm-usage-install-coverage.test.mjs']) assert.ok(picked.includes(f), f);
+});
+
 test('parseArgs requires a command and --base', () => {
   assert.ok(F.parseArgs(['select']).error);
   assert.ok(F.parseArgs(['nope', '--base', 'x']).error);

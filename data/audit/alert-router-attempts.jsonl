@@ -1,7 +1,3 @@
-{"ts":"2026-11-29T10:26:31.386Z","conditionKey":"health-check:Data: UK regional opening dates","title":"BSC Daily: Data: UK regional opening dates","ok":true,"error":null}
-{"ts":"2026-11-29T10:27:16.311Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-11-29T10:27:14.296Z","ok":true,"error":null}
-{"ts":"2026-11-29T10:27:18.043Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-11-29T10:27:16.611Z","ok":true,"error":null}
-{"ts":"2026-11-29T10:30:11.593Z","conditionKey":"approved-fix-drift:unexplained","title":"Approved-fix drift: 1 approved exclusion verdict silently undone","ok":true,"error":null}
 {"ts":"2026-11-29T20:45:39.583Z","conditionKey":"arm-yield:workflow:scrape-bww-reviews","title":"scrape-bww-reviews has stopped updating (37 days)","ok":true,"error":null}
 {"ts":"2026-11-29T20:46:42.596Z","conditionKey":"cron-fire-rate:process-feedback.yml","title":"process-feedback.yml is running 2% of the time it should","ok":true,"error":null}
 {"ts":"2026-11-29T20:46:44.661Z","conditionKey":"cron-fire-rate:send-welcome-emails.yml","title":"send-welcome-emails.yml is running 3% of the time it should","ok":true,"error":null}
@@ -280,3 +276,13 @@
 {"ts":"2026-12-28T23:48:52.757Z","conditionKey":"commercial-broadway-journal-uncited-posts","title":"Broadway Journal: 1 post quoting financial filings are not cited in commercial data","ok":true,"error":null}
 {"ts":"2026-12-29T09:52:42.811Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-12-29T09:52:41.552Z","ok":true,"error":null}
 {"ts":"2026-12-29T09:52:43.865Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-12-29T09:52:42.923Z","ok":true,"error":null}
+{"ts":"2026-12-29T12:36:06.534Z","conditionKey":"test-yml:data-validation-red:run-data-validation","title":"Data audit failing: Run data validation","ok":true,"error":null}
+{"ts":"2026-12-29T12:55:01.628Z","conditionKey":"audit-reverse-discovery:validate-failed","title":"Reverse Discovery Audit: core-data validation failed, date backfill not pushed","ok":true,"error":null}
+{"ts":"2026-12-29T13:04:13.712Z","conditionKey":"workflow-alert:ugc-tests-red-on-main","title":"UGC tests are red on main","ok":true,"error":null}
+{"ts":"2026-12-29T13:33:14.785Z","conditionKey":"uncollected-blackout:dirty-dancing-uk-tour-regional-2026","title":"Live show has ZERO critic reviews on site: Dirty Dancing","ok":true,"error":null}
+{"ts":"2026-12-29T13:36:37.786Z","conditionKey":"live-wrong-production:settler-stuck","title":"The model vote keeps failing on 2 live wrong-production reviews","ok":true,"error":null}
+{"ts":"2026-12-29T14:03:47.082Z","conditionKey":"test-yml:red:Design Token Drift Guard:621920d2","title":"main test.yml red: Design Token Drift Guard / Lint design tokens","ok":true,"error":null}
+{"ts":"2026-12-29T14:03:48.860Z","conditionKey":"test-yml:red:E2E Tests:2a2181ba","title":"main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/my-shows-signed-out-device.spec.ts › My Shows signed out: shows saved on this device (390px) › lists saved shows (open first, unknown id skipped) above the sign-in pitch\"","ok":true,"error":null}
+{"ts":"2026-12-29T15:01:58.755Z","conditionKey":"corpus-drift:url-downgrade","title":"Corpus drift: maybeUpgradeUrl() swapped a review URL for a PRIOR production of the same revived show (#1416)","ok":true,"error":null}
+{"ts":"2026-12-29T15:20:11.747Z","conditionKey":"live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold","title":"Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)","ok":true,"error":null}
+{"ts":"2026-12-29T16:29:25.361Z","conditionKey":"sibling-production-cast:live-hits","title":"Wrong production: 6 scored reviews name only a sibling production's cast","ok":true,"error":null}

@@ -232,17 +232,20 @@ function pickEmailImage(evidence) {
   return list.find((e) => /\b(414|390|375|360)\b/.test(String(e.label))) || list[0] || null;
 }
 
-function buildBlock({ what, patch, verdict, hold, evidence, summary }) {
+function buildBlock({ what, patch, verdict, hold, evidence, summary, outsideLook = '' }) {
   const clean = String(what || 'the website').replace(/[\r\n|()]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, QUESTION_LABEL_MAX);
   const tag = link.visualBinding(patch, verdict);
   const checked = String(summary || 'the automatic visual check passed at phone, tablet and desktop widths').replace(/[\r\n]+/g, ' ').slice(0, 160);
+  // On the recommendation line because the email and the card show only the lines they know (BRO-10228). Model text: no
+  // characters or labels the block's own parser reads.
+  const look = String(outsideLook).replace(/[\r\n|]+/g, ' ').replace(/\b(Option [A-E]|Default|Evidence|DECISION NEEDED|VISUAL-APPROVAL)(?=\s*[:—–-])/gi, '$1,').slice(0, 700);
   return [
     // person-hold-ok: a visual design change; taste is the owner's call
     `DECISION NEEDED: Does the change to ${clean} look right? (ref ${tag})`,
     'Why this is your call: It changes how the website looks, and only you can judge that. The automatic checks already ran.',
     'Option A — Approve: the change goes live by itself in about 20 minutes / if something looks off, it stays live until it is fixed',
     'Option B — Reject: nothing changes on the site / the fix waits until the work is redone',
-    `My recommendation: Approve, because ${checked}.`,
+    `My recommendation: Approve, because ${checked}.${look ? ` ${look}` : ''}`,
     'Default: Nothing ships; the change waits.',
     ...evidence.slice(0, MAX_CROPS).map((e) => `Evidence: ${e.label} | ${e.url}`),
     `VISUAL-APPROVAL: patch=${patch} verdict=${verdict} hold=${hold}`,

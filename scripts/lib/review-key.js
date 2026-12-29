@@ -6,4 +6,17 @@ const KEY_LEN = 4; // base64 characters: 24 bits, only ever compared between pag
 
 const reviewKey = (url) => crypto.createHash('sha256').update(String(url).trim().toLowerCase()).digest('base64').slice(0, KEY_LEN);
 
-module.exports = { reviewKey, KEY_LEN };
+/**
+ * The address to key a review by. One with no web address (an old print notice: 3,353 of 67,438 on 2026-12-29) is named by
+ * its show, outlet and critic, so a fix plan that hides it can be matched to it (BRO-9829). The show is part of it, so
+ * the same critic's review of another run never matches. '' when even those are missing.
+ */
+function reviewAddress(r, showId = r && r.showId) {
+  if (!r) return '';
+  if (r.url) return String(r.url);
+  const plain = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ''); // the rebuild tidies names: "MichaelArditti"
+  const who = [String(showId || '').toLowerCase(), String(r.outletId || '').toLowerCase(), plain(r.criticName)];
+  return who[0] && who[1] ? `no-address:${who.join('|')}` : '';
+}
+
+module.exports = { reviewKey, reviewAddress, KEY_LEN };

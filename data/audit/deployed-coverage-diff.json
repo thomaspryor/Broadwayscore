@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2026-12-29T11:43:16.719Z",
+  "generatedAt": "2026-12-29T15:10:58.739Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 342,
-  "clean": 342,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 348,
+  "clean": 346,
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "back-to-the-future-uk-tour-regional-2026",
+      "title": "Back to the Future: The Musical",
+      "openingDate": "2026-10-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 81.91 vs local 84.21 (Δ2.3)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-29T14:10:27.277Z"
+    },
+    {
+      "showId": "matilda-the-musical-uk-tour-regional-2025",
+      "title": "Matilda The Musical",
+      "openingDate": "2025-10-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 91.84 vs local 95.79 (Δ3.95)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-29T14:10:27.277Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

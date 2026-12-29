@@ -30,6 +30,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
 const { SWAP_HOG_GIB, currentSwapUsage, currentTopProcess, swapDiskNote } = require('./swap-pressure.js');
+const { sampleMacMemory, memoryLog, episodeDecision, noticeArgs } = require('./fseventsd-monitor.js');
 const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
 const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats, recordHeartbeat } = require('./app-heartbeat.js');
 
@@ -90,7 +91,7 @@ function decide({ state, free, floorGb, nowMs, appTestLease }) {
     return { file: false, low: false, state: state || {} };
   }
   const kept = {};
-  for (const k of ['filedAt', 'blockedFiledAt']) if (state && state[k]) kept[k] = state[k];
+  for (const k of ['filedAt', 'blockedFiledAt', 'fseventsd']) if (state && state[k]) kept[k] = state[k];
   if (free >= floorGb) return { file: false, low: false, state: kept };
   const since = Date.parse(state && state.lowSince);
   const known = Number.isFinite(since) && since <= nowMs;
@@ -156,7 +157,7 @@ function fileCard(repo, args) {
   return id ? id[0] : '(no id in output)';
 }
 
-function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measure = freeGb, swap = currentSwapUsage, top = currentTopProcess } = {}) {
+function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measure = freeGb, swap = currentSwapUsage, top = currentTopProcess, memory = sampleMacMemory } = {}) {
   const get = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
   const repo = get('repo');
   const stateFile = get('state');
@@ -178,6 +179,28 @@ function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measur
       return false;
     }
   };
+  // Log before heartbeat/network calls, on every hourly run, including healthy
+  // disk and active app leases. The six-hour digest throttle cannot hide this.
+  let sample = null;
+  try { sample = memory(); } catch (err) { console.error(`Mac memory sample failed: ${err.message}`); }
+  const episode = episodeDecision(state?.fseventsd, sample?.fseventsd);
+  if (sample) console.log(memoryLog(sample, free, nowMs));
+  if (episode.state) d.state = { ...d.state, fseventsd: episode.state };
+  else { d.state = { ...d.state }; delete d.state.fseventsd; }
+  if (argv.includes('--dry-run')) {
+    console.log(`fseventsd notice (dry-run): would ${episode.notify ? '' : 'not '}file`);
+  } else if (episode.notify) {
+    // Persist only successful notices. Failed filing retries next hour, while a
+    // missing sample never clears a previous success. The condition key also
+    // keeps a disk-full state-write failure on the same card.
+    try {
+      const id = file(repo, noticeArgs(sample));
+      d.state.fseventsd = { ...episode.state, notifiedAt: new Date(nowMs).toISOString() };
+      save(d.state);
+      console.log(`fseventsd notice: filed ${id}`);
+      return 0;
+    } catch (err) { console.error(`fseventsd notice failed: ${String(err.message).split('\n')[0]}`); }
+  }
   const what = `${free.toFixed(1)}GiB free, floor ${floorGb}, ${d.low ? `low since ${d.state.lowSince}` : 'not low'}`;
   let streak = { blocked: false, since: null };
   let beat;

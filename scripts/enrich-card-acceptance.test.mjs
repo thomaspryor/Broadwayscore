@@ -252,6 +252,7 @@ test('eligible card: LLM drafts a mutating command — rejected before ever writ
   // same way and is not a shape problem. Covered in
   // tests/unit/enrich-card-acceptance-drafting.test.mjs.
   assert.match(r.detail, /draft rejected \((?:shape|mutating-script)\)/);
+  assert.equal(r.draftRejected, true, 'a refused draft must not read as a dead provider (BRO-5457)');
   assert.match(r.detail, /rebuild-all-reviews\.js/);
   assert.equal(calls.length, 0);
 });
@@ -1324,4 +1325,17 @@ test('BRO-8566: close-out batch cards are never LLM-drafted (no invented test pa
   assert.equal(result.action, 'skipped');
   assert.match(result.detail, /close-out batch/);
   assert.equal(llm, 0);
+});
+
+test('selectRefusedLinearIdentifiers: a standing card is never drafted, even when asked for by id (BRO-5457)', () => {
+  const issues = [{ identifier: 'BRO-9243', description: 'log' }, { identifier: 'BRO-1', description: 'work' }];
+  assert.deepEqual(selectRefusedLinearIdentifiers(issues), ['BRO-1']);
+  assert.deepEqual(selectRefusedLinearIdentifiers(issues, { identifiers: ['BRO-9243', 'BRO-1'] }), ['BRO-1']);
+});
+
+test('an explicit empty command is a declined draft, not a dead provider (BRO-5457)', async () => {
+  const r = await enrichOneCard({ id: 'c1', name: 'Fix thing', notes: 'do it', tags: [] },
+    { callLLM: async () => JSON.stringify({ command: '', acceptanceCriteria: '' }), dryRun: true });
+  assert.equal(r.action, 'failed');
+  assert.equal(r.draftRejected, true);
 });

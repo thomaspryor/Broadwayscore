@@ -53,7 +53,7 @@ export function StatTile({
       data-testid={testId}
       onClick={onClick}
       aria-label={`${value} ${label}. Opens the list.`}
-      className={`${pressable} group rounded-xl bg-surface-overlay/70 hover:bg-surface-overlay border border-white/5 hover:border-white/10 px-3.5 py-3 sm:py-4 min-h-[88px] flex flex-col justify-center min-w-0`}
+      className={`${pressable} group rounded-xl bg-surface-overlay/70 hover:bg-surface-overlay border border-white/5 hover:border-white/10 px-3.5 py-3 sm:py-4 min-h-[88px] flex flex-col justify-start min-w-0`}
     >
       <span className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums leading-tight truncate">{value}</span>
       <span className="text-xs text-gray-300 mt-1.5">{label}</span>
@@ -70,7 +70,7 @@ export function RecordPill({ label, value, onClick, testId }: { label: string; v
       data-testid={testId}
       onClick={onClick}
       disabled={!onClick}
-      className={`${pressable} rounded-lg bg-surface-overlay/70 hover:bg-surface-overlay border border-white/5 hover:border-white/10 px-3 py-2 min-h-[44px] min-w-0`}
+      className={`${pressable} rounded-lg bg-surface-overlay/70 hover:bg-surface-overlay border border-white/5 hover:border-white/10 px-3 py-2 min-h-[44px] flex flex-col justify-start min-w-0`}
     >
       <span className="block text-xs text-fg-muted truncate">{label}</span>
       <span className="block text-sm font-semibold text-white tabular-nums break-words mt-0.5">{value}</span>

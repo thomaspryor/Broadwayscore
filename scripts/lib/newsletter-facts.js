@@ -147,7 +147,7 @@ Rules:
 - Include only show-level facts about a specific production, with field one of: ${FACT_FIELDS.join(', ')}.
   capitalization: total capitalization in whole US dollars (number). weeklyCost: weekly running cost / nut in whole US dollars (number).
   recouped: value is the string "recouped", only if the issue says in so many words that the production recouped its investment. profit: profit or loss in whole US dollars (number, negative for a loss).
-  investorReturn: a short statement of what investors got back. closing: a short statement only if the show is closing for financial reasons.
+  investorReturn: a short statement of what investors got back. closing: only if the show is closing for financial reasons; start with the final performance date as YYYY-MM-DD when the issue states it, then a short reason, and include no other date (not the announcement date).
 - broadway is true only for productions on Broadway. Set it false for Off-Broadway, West End, touring or international productions.
 - explicit is true only when the issue states the fact in so many words, not when you infer it from grosses or attendance.
 - Grosses, attendance, ticket prices and index scores are NOT business facts for this purpose. Skip them.
@@ -246,7 +246,36 @@ function factDate(text) {
   return `${m[3]}-${mm}-${String(m[2]).padStart(2, '0')}`;
 }
 
-function diffFact(fact, record, show = null) {
+/** Every date in a fact's text, as YYYY-MM-DD. */
+function factDates(text) {
+  const all = String(text || '').match(new RegExp(`${ISO_DATE.source}|${MONTH_DATE.source}`, 'gi')) || [];
+  return all.map(factDate);
+}
+
+/**
+ * The publish date an article page declares (meta tag or JSON-LD), or null. A page can carry other
+ * dated objects (videos, related stories), so the LATEST one wins: a later asOf only ever means
+ * more alerts, never a hidden one.
+ */
+function publishedDate(html) {
+  const found = [...String(html || '').matchAll(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})|article:published_time"\s+content="(\d{4}-\d{2}-\d{2})/g)];
+  return found.map((m) => m[1] || m[2]).sort().pop() || null;
+}
+
+/**
+ * BRO-10219: is a closing date a source names just out of date, rather than news? Two shapes only:
+ * a date the run was extended from, in a source published BEFORE that extension was announced
+ * (Galileo, BRO-10171; a later article naming it may be a real cut back), and a wrong year: the
+ * booked month and day, already gone by (Schmigadoon "June 13, 2026", BRO-9724). Any other past
+ * date may be a real early close, so it still alerts.
+ */
+function outOfDateClosing(show, named, current, asOf, today) {
+  const extensions = Array.isArray(show.closingExtensions) ? show.closingExtensions : [];
+  if (asOf && extensions.some((e) => e && String(e.from).slice(0, 10) === named && asOf < String(e.announcedAt || '').slice(0, 10))) return true;
+  return named < today && current >= today && named < current && named.slice(5) === current.slice(5);
+}
+
+function diffFact(fact, record, show = null, { today = new Date().toISOString().slice(0, 10) } = {}) {
   const cites = ((record && record.sources) || []).some((s) => s && s.url === fact.issueUrl);
   if (cites) return { status: 'known', existing: null };
   // BRO-9400: commercial.json has no `closing` field (0 of 485 records), so every closing fact read as 'new' and
@@ -255,8 +284,10 @@ function diffFact(fact, record, show = null) {
   if (fact.field === 'closing') {
     if (!show || !show.closingDate) return { status: 'new', existing: null };
     // A closing date named in the fact that differs from the record is a real conflict (ship-check), not "known".
-    const named = factDate(fact.value);
-    return named && named !== String(show.closingDate).slice(0, 10)
+    const current = String(show.closingDate).slice(0, 10);
+    // Every named date counts: "was January 24, now February 28" is news although its first date is not.
+    const stale = (d) => d === current || outOfDateClosing(show, d, current, fact.asOf, today);
+    return !factDates(fact.value).every(stale)
       ? { status: 'conflict', existing: show.closingDate }
       : { status: 'known', existing: show.closingDate };
   }
@@ -320,7 +351,8 @@ function factsForLedger(items) {
     show: fact.show,
     slug: slug || null,
     field: fact.field,
-    value: fact.field === 'closing' ? factDate(fact.value) : fact.field === 'investorReturn' ? null : fact.value,
+    ...(fact.asOf ? { asOf: fact.asOf } : {}),
+    value: fact.field === 'closing' ? factDates(fact.value).join(' ') || null : fact.field === 'investorReturn' ? null : fact.value,
     issueUrl: fact.issueUrl,
   }));
 }
@@ -336,6 +368,9 @@ const LEGACY_CONDITION_FACTS = {
     { show: 'Two Strangers (Carry a Cake Across New York)', slug: 'two-strangers', field: 'closing', value: '2026-11-29', issueUrl: 'https://www.broadwaynews.com/two-strangers-to-transfer-to-off-broadway-after-broadway-closing/' },
   ],
 };
+
+// Publish dates of articles read before facts kept them (BRO-10171, the page's own datePublished).
+const LEGACY_PUBLISHED = { 'https://www.broadway.com/buzz/208074/galileo-starring-raul-esparza-to-close-on-broadway/': '2026-12-15' };
 
 // Fields commercial.json has no place for: the issue URL in the show's sources is the only possible record.
 const CITATION_ONLY_FIELDS = new Set(['profit', 'investorReturn']);
@@ -358,7 +393,8 @@ function outstandingFacts(conditionKey, entry, { shows, commercialShows }) {
     // issue's other facts here, so the value itself has to be on file wherever it can be stored.
     let record = match && match.record;
     if (record && !CITATION_ONLY_FIELDS.has(f.field)) record = { ...record, sources: [] };
-    return diffFact(f, record, match && match.show).status !== 'known';
+    const dated = f.asOf ? f : { ...f, asOf: LEGACY_PUBLISHED[f.issueUrl] };
+    return diffFact(dated, record, match && match.show).status !== 'known';
   });
 }
 
@@ -386,6 +422,7 @@ function buildFetchFailureAlertOpts(message) {
 
 module.exports = {
   factDate,
+  publishedDate,
   EMAIL_SENDERS,
   WEB_SOURCES,
   FACT_FIELDS,

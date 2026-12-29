@@ -20,6 +20,8 @@ function buildTombstoneRows(sourceFile, stats, now = new Date()) {
     ...((stats && stats.unknownBylineFossilsDroppedKeys) || []).map((k) => ({ ...k, reason: 'unknown-byline-fossil' })),
     // BRO-4852: remote-only rows our rebuild excluded (three-way rule).
     ...((stats && stats.droppedByOursKeys) || []).map((k) => ({ ...k, reason: 'excluded-by-our-rebuild' })),
+    // BRO-9183: hand rows one side's rebuild holds in _meta.heldManualEntries.
+    ...((stats && stats.heldHandRowsDroppedKeys) || []).map((k) => ({ ...k, reason: 'held-hand-row' })),
   ];
   return keys.map((k) => ({
     at: now.toISOString(),

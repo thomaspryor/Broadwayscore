@@ -82,3 +82,46 @@ test('issue-closed: a pull request number is never read as a closed issue', () =
   const curlPr = cmd => (cmd === 'gh' ? { status: 4, stdout: '' } : { status: 0, stdout: '{"state":"closed","pull_request":{"url":"x"}}' });
   assert.equal(issueState('1', { spawn: curlPr }), null);
 });
+
+// BRO-10167: a rate-limited read reopened six finished cards. No answer is exit 3, an answer is 0 or 1.
+const API = 'repos/thomaspryor/Broadwayscore/issues/1261';
+const github = ({ state = 'closed', comments = [], issue } = {}) => (cmd, args) => {
+  if (cmd !== 'gh') return { status: 22, stdout: '', stderr: 'curl: (22) The requested URL returned error: 403' };
+  if (args.includes('--jq')) return { status: 0, stdout: `${state}\n` };
+  const body = args[1] === API ? issue : comments;
+  return body == null ? { status: 1, stdout: '', stderr: 'gh: HTTP 403' } : { status: 0, stdout: JSON.stringify(body) };
+};
+const run = (mode, spawn) => {
+  const { main } = require('../check-review-item-resolved.js');
+  const { log, error } = console;
+  console.log = console.error = () => {};
+  try { return main(['n', 's', `--${mode}=1261`], { spawn }); } finally { console.log = log; console.error = error; }
+};
+const closedReport = { number: 1261, state: 'closed', closed_at: '2026-12-28T10:00:00Z', title: 'Audience score wrong', body: 'x', labels: [{ name: 'feedback' }, { name: 'bug' }] };
+const fixed = 'Fixed: the audience score is right now.';
+const wider = 'WIDER-CHECK: read the audience score of all 671 closed shows, 0 others were wrong\nCAUSE-FIXED: closed shows were never read again; a weekly job now re-reads them';
+const comment = (body) => ({ body, created_at: '2026-12-28T09:59:00Z', author_association: 'OWNER', user: { login: 'thomaspryor', type: 'User' } });
+
+test('main: an unreadable issue is exit 3, an open one stays exit 1', () => {
+  const down = () => ({ status: 22, stdout: '', stderr: 'curl: (22) The requested URL returned error: 403' });
+  for (const mode of ['issue-closed', 'report-closed']) {
+    assert.equal(run(mode, down), 3, mode);
+    assert.equal(run(mode, () => null), 3, `${mode}: spawn gave nothing`);
+    assert.equal(run(mode, github({ state: 'open' })), 1, mode);
+  }
+  assert.equal(run('issue-closed', github()), 0);
+});
+
+test('main: a pull request or a missing issue is an answer, exit 1', () => {
+  assert.equal(run('issue-closed', github({ state: 'pr' })), 1);
+  assert.equal(run('issue-closed', () => ({ status: 1, stdout: '', stderr: 'gh: Not Found (HTTP 404)' })), 1);
+  assert.equal(run('issue-closed', (cmd) => (cmd === 'gh' ? { status: 4, stdout: '', stderr: 'gh auth login' } : { status: 22, stdout: '', stderr: 'curl: (22) The requested URL returned error: 404' })), 1);
+});
+
+test('main --report-closed: unreadable details or comments are exit 3, missing lines stay exit 1', () => {
+  assert.equal(run('report-closed', github({ issue: null })), 3);
+  assert.equal(run('report-closed', github({ issue: closedReport, comments: null })), 3);
+  assert.equal(run('report-closed', github({ issue: closedReport, comments: { message: 'odd' } })), 3);
+  assert.equal(run('report-closed', github({ issue: closedReport, comments: [comment(fixed)] })), 1);
+  assert.equal(run('report-closed', github({ issue: closedReport, comments: [comment(`${fixed}\n${wider}`)] })), 0);
+});

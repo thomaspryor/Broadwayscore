@@ -93,6 +93,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { synopsisSourceProblem } = require('./lib/synopsis-source');
 const { checkAwardClaims, findSharedSentences, loadAwardsByShow, ledeTitleMismatch, synopsisTextProblems } = require('./lib/synopsis-fact-check');
 const { openingDateSourceHint, venuePageDomainSourceProblem } = require('./lib/opening-date-sources');
+const { findTourStopPages } = require('./lib/tour-stop-duplicate');
 const { needsOpeningDate, loadBaselineIds, findStaleBaselineIds } = require('./lib/opening-date-required');
 const MISSING_OPENING_BASELINE = loadBaselineIds();
 const { looksLikeUrlCriticName } = require('./lib/byline-normalization');
@@ -843,6 +844,7 @@ function validateDates(shows) {
 
   // Same-title groups for the inherited-date check (distinct productions of one title).
   const sameTitleGroups = new Map();
+  const tourStopPages = new Map(findTourStopPages(shows).map((p) => [p.stop, p.tour]));
   for (const s of shows) {
     const k = normTitle(s.title);
     if (!k) continue;
@@ -1091,6 +1093,10 @@ function validateDates(shows) {
     // BRO-3793: advisory (new gates land warn-only, CLAUDE.md rule 19).
     const domainSourceProblem = show.openingDate ? venuePageDomainSourceProblem(show) : null;
     if (domainSourceProblem) warn(`Show "${show.title}" (${show.id}) ${domainSourceProblem}`);
+
+    // BRO-10254: one UK tour with a second page for its London week (advisory, rule 19).
+    const tourOfStop = tourStopPages.get(show.id);
+    if (tourOfStop) warn(`Show "${show.title}" (${show.id}) is a stop of the UK tour page (${tourOfStop}): move its reviews there and retire this page.`);
 
     // Inherited namesake date: this show's opening/previews date is byte-identical to a
     // DIFFERENT same-title production's — the date cloned from the namesake (a-few-good-men-2026
@@ -6186,6 +6192,9 @@ function validateTodayTixShowtimes(shows) {
 
   const showCount = Object.keys(ttData.shows).length;
   const openWithTTId = shows.filter(s => (s.status === 'open' || s.status === 'previews') && s.todaytixId).length;
+  // The feed also carries shows that have not opened yet (BRO-10206). Only
+  // running shows count toward coverage, or upcoming ones would hide a gap.
+  const openCount = shows.filter(s => (s.status === 'open' || s.status === 'previews') && Object.hasOwn(ttData.shows, s.id)).length;
 
   // Staleness check
   if (ttData.lastUpdated) {
@@ -6198,8 +6207,8 @@ function validateTodayTixShowtimes(shows) {
   // Coverage check
   if (showCount === 0) {
     warn('todaytix-showtimes.json has 0 shows');
-  } else if (showCount < openWithTTId * 0.5) {
-    warn(`todaytix-showtimes.json has ${showCount} shows but ${openWithTTId} open shows have todaytixId (< 50% coverage)`);
+  } else if (openCount < openWithTTId * 0.5) {
+    warn(`todaytix-showtimes.json has ${openCount} running shows but ${openWithTTId} open shows have todaytixId (< 50% coverage)`);
   }
 
   // Structural check: all showtime IDs must be positive integers
@@ -6220,7 +6229,7 @@ function validateTodayTixShowtimes(shows) {
   }
 
   if (badIds === 0) {
-    ok(`${showCount} shows with valid showtime IDs (${openWithTTId} eligible)`);
+    ok(`${showCount} shows with valid showtime IDs (${openCount} of ${openWithTTId} eligible running shows, ${showCount - openCount} others)`);
   }
 }
 

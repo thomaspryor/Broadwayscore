@@ -101,6 +101,7 @@ jobs:
       # (routeAlert files Linear issues through scripts/lib/linear-client.js).
       # The Notion SDK reason this step was first added for is gone (BRO-3018).
       - name: Install dependencies
+        id: install
         run: npm ci --prefer-offline --no-audit --no-fund
 
       # Enrich drafts acceptance criteria for open LINEAR issues only
@@ -133,6 +134,9 @@ jobs:
       # description rewrite, BRO-2796); --allow-human-written because most vacuous cards
       # are human-filed and would otherwise stay flagged forever.
       - name: Rearm vacuous Linear cards
+        # BRO-5457: runs even when the enrich step fails. That failure used to skip this step too, so the
+        # report froze and the health row kept listing cards that were already fixed.
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 15
         # lint-allow-swallow: a failed rearm draft (exitCode 1 when every attempted card fails) must not skip the "Audit Linear cards" step below; the row stays flagged and the next daily run retries
         continue-on-error: true
@@ -147,6 +151,9 @@ jobs:
       # schedule. Its own step: the audit re-fetches every flagged issue (~475 round trips), so it gets its own
       # timeout and cannot fail the job or skip the commit step if it hangs.
       - name: Audit Linear cards
+        # BRO-5457: runs even when the enrich step fails. That failure used to skip this step too, so the
+        # report froze and the health row kept listing cards that were already fixed.
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 15
         # lint-allow-swallow: a hung Linear read must not fail the job or skip the always() commit step below; the report is rebuilt next run and a timeout kill needs continue-on-error to stay non-fatal
         continue-on-error: true

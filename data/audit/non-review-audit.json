@@ -1,16 +1,17 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-22T12:26:24.114Z",
-    "totalScanned": 73870,
-    "flagged": 86,
+    "generatedAt": "2026-12-29T13:20:57.259Z",
+    "totalScanned": 82204,
+    "flagged": 90,
     "byType": {
       "preview_article": 58,
       "obituary": 8,
-      "garbage_scrape": 4,
+      "garbage_scrape": 5,
       "press_release": 4,
       "awards_coverage": 7,
-      "news_article": 4,
-      "interview": 1
+      "news_article": 5,
+      "interview": 2,
+      "cast_announcement": 1
     }
   },
   "flagged": [
@@ -42,7 +43,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and navigation menu, not a theater revi",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation of a theatri",
       "outlet": "TheaterMania",
       "critic": "Andy Propst",
       "score": 77
@@ -53,7 +54,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website error page (\"page not found\") with unrelated sidebar conte",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a 404 page-not-found error message containing website navigation and unrelat",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 90
@@ -64,7 +65,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: This text is a website error or 404 page containing a search bar and unrelated promotion",
+      "evidence": "First Look at | LLM: NOT_REVIEW: This text is a website \"404 Not Found\" error page with unrelated site navigation and a p",
       "outlet": "TheaterMania",
       "critic": "Adam Feldman",
       "score": 77
@@ -86,7 +87,7 @@
       "type": "obituary",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "passed away | LLM: NOT_REVIEW: The text is a personal reflection and tribute to the late actor Joseph Ziegler rather th",
+      "evidence": "passed away | LLM: NOT_REVIEW: The text is a personal reflection and obituary for actor Joseph Ziegler rather than a pe",
       "outlet": "So Sumi",
       "critic": "Glenn Sumi",
       "score": 43
@@ -97,7 +98,7 @@
       "type": "press_release",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "Tickets on sale | LLM: NOT_REVIEW: This text is a promotional preview and plot summary that announces the show's arrival in",
+      "evidence": "Tickets on sale | LLM: NOT_REVIEW: This text is a promotional preview and plot summary rather than a theatrical evaluation,",
       "outlet": "Oklahoma City Free Press",
       "critic": "Adrienne Proctor",
       "score": 81
@@ -108,7 +109,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error message (\"It seems we can't find what you're looking for\") a",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"Page Not Found\" error message rather than a theater review.",
       "outlet": "TheaterMania",
       "critic": "David Finkle",
       "score": 62
@@ -130,7 +131,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error page (\"page not found\") rather than a theater review.",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page containing a search bar and a unrelated news ",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 76
@@ -141,7 +142,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"page not found\" error message containing site navigation and a co",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is a website \"404 Not Found\" error page rather than a theatrical evaluation.",
       "outlet": "TheaterMania",
       "critic": "Andy Propst",
       "score": 81
@@ -150,9 +151,9 @@
       "showId": "bring-it-on-the-musical-2012",
       "file": "theatermania--charles-isherwood.json",
       "type": "preview_article",
-      "confidence": "high",
-      "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation or mention o",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "First Look at",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 71
@@ -163,7 +164,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website \"page not found\" error message containing a search bar and",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a \"404 Page Not Found\" error message from the website.",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 76
@@ -174,7 +175,7 @@
       "type": "obituary",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "died in June 2014 aged 62 | LLM: NOT_REVIEW\n\nReason: The text is cut off and functions as a contextual introduction/retrospective abo",
+      "evidence": "died in June 2014 aged 62 | LLM: NOT_REVIEW: The text cuts off mid-sentence and functions as an introductory or retrospective article",
       "outlet": "The Telegraph",
       "critic": "Dominic Cavendish",
       "score": 79
@@ -185,7 +186,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page and contains no evaluation or mention of the ",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page rather than a theatrical review.",
       "outlet": "TheaterMania",
       "critic": "Adam Feldman",
       "score": 78
@@ -196,7 +197,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page and does not contain any evaluation of a thea",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page rather than a theatrical review.",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 81
@@ -205,9 +206,9 @@
       "showId": "cyrano-de-bergerac-2012",
       "file": "theatermania--david-finkle.json",
       "type": "preview_article",
-      "confidence": "high",
-      "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW\n\nReason: The text is a website \"404 Not Found\" error page rather than a theatrical evalua",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "First Look at",
       "outlet": "TheaterMania",
       "critic": "David Finkle",
       "score": 76
@@ -218,7 +219,7 @@
       "type": "news_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "has been cancelled | LLM: NOT_REVIEW: This text is a news announcement about the cancellation of a preview performance due to ",
+      "evidence": "has been cancelled | LLM: NOT_REVIEW: This text is a news announcement reporting the cancellation of a preview performance due",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 78
@@ -229,7 +230,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and navigation menu, not a theater revi",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error message (\"404 Not Found\") combined with unrelated site navig",
       "outlet": "TheaterMania",
       "critic": "David Finkle",
       "score": 50
@@ -240,7 +241,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error message (\"page not found\") combined with a site navigation m",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page containing a search bar and unrelated news ra",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 79
@@ -251,7 +252,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a standard \"404 Page Not Found\" error message from a website rather than a t",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a standard \"404 Page Not Found\" error message from a website, not a theatric",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 50
@@ -273,7 +274,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website \"404 Not Found\" error page rather than an evaluation of a ",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website \"page not found\" error message accompanied by unrelated si",
       "outlet": "TheaterMania",
       "critic": "David Rooney",
       "score": 83
@@ -284,18 +285,29 @@
       "type": "obituary",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "passed away | LLM: NOT_REVIEW: The text cuts off mid-sentence during a plot summary of the original myth and does not e",
+      "evidence": "passed away | LLM: NOT_REVIEW\n\nReason: The text cuts off mid-sentence during the plot summary before providing any eval",
       "outlet": "Chicago Theatre Review",
       "critic": "Colin Douglas",
       "score": 63
     },
     {
+      "showId": "even-these-things-royal-exchange-regional-2026",
+      "file": "jadar--jay-darcy.json",
+      "type": "news_article",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "final performance",
+      "outlet": "JADAR",
+      "critic": "Jay Darcy",
+      "score": 78
+    },
+    {
       "showId": "evita-2012",
       "file": "theatermania--david-finkle.json",
       "type": "preview_article",
-      "confidence": "medium",
-      "method": "heuristic-only",
-      "evidence": "First Look at",
+      "confidence": "high",
+      "method": "heuristic+llm",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error page containing a search bar and a completely unrelated news",
       "outlet": "TheaterMania",
       "critic": "David Finkle",
       "score": 50
@@ -315,9 +327,9 @@
       "showId": "giant-2026",
       "file": "nytg--gillian-russo.json",
       "type": "preview_article",
-      "confidence": "high",
-      "method": "heuristic+llm",
-      "evidence": "first look at | LLM: NOT_REVIEW: This text is a promotional preview and photo gallery announcement rather than a critical",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "first look at",
       "outlet": "New York Theatre Guide",
       "critic": "Gillian Russo",
       "score": 62
@@ -328,7 +340,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website \"404 Not Found\" error page rather than an evaluation of a ",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is a website \"404 Not Found\" error page rather than a theatrical evaluation.",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 50
@@ -339,7 +351,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page containing a search bar and a promotional blu",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error/404 page rather than an evaluation of a theatrical productio",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 61
@@ -354,6 +366,17 @@
       "outlet": "Chicago Theatre Review",
       "critic": "Colin Douglas",
       "score": 87
+    },
+    {
+      "showId": "groundhog-day-2017",
+      "file": "nypost--michael-riedel.json",
+      "type": "awards_coverage",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "Tony nominations",
+      "outlet": "New York Post",
+      "critic": "Michael Riedel",
+      "score": 82
     },
     {
       "showId": "gutenberg-2023",
@@ -372,10 +395,21 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation of a theatri",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page rather than a theatrical review.",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 50
+    },
+    {
+      "showId": "hamlet-off-broadway-2015",
+      "file": "huffpost--isa-freeling.json",
+      "type": "garbage_scrape",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "Please upgrade your browser",
+      "outlet": "HuffPost",
+      "critic": "Isa Freeling",
+      "score": 73
     },
     {
       "showId": "hand-to-god-2015",
@@ -383,7 +417,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is simply a website's \"404 Not Found\" error page containing a search bar and an",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website \"404 Not Found\" error page with a search bar and unrelated",
       "outlet": "TheaterMania",
       "critic": "Adam Feldman",
       "score": 82
@@ -394,7 +428,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Page Not Found\" error message rather than a review of a show.",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Page Not Found\" error message, not a theater review.",
       "outlet": "TheaterMania",
       "critic": "David Finkle",
       "score": 50
@@ -405,7 +439,7 @@
       "type": "interview",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "Q&A with | LLM: NOT_REVIEW\n\nReason: This text is about a National Theatre Live screen adaptation of Arthur Miller's ",
+      "evidence": "Q&A with | LLM: NOT_REVIEW: The text discusses a screening of Arthur Miller's *All My Sons*, which is a play, rather",
       "outlet": "The Upcoming",
       "critic": "Benedetta Mancusi",
       "score": 88
@@ -425,9 +459,9 @@
       "showId": "illinoise-2024",
       "file": "theatermania--jesse-green.json",
       "type": "preview_article",
-      "confidence": "high",
-      "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a \"404 Page Not Found\" error message from a website, not a theater r",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "First Look at",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 83
@@ -438,7 +472,7 @@
       "type": "news_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "closing notice | LLM: NOT_REVIEW: This text is a news article reporting on the extension of the play's Broadway run rather",
+      "evidence": "closing notice | LLM: NOT_REVIEW: This text reports on a show's extension announcement and box-office news rather than eva",
       "outlet": "TheaterMania",
       "critic": "Dan Bacalzo",
       "score": 82
@@ -460,7 +494,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation of a theatri",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation of a show.",
       "outlet": "TheaterMania",
       "critic": "David Gordon",
       "score": 50
@@ -471,7 +505,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and navigation menu, not a theater revi",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation or mention o",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 70
@@ -482,7 +516,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page containing a search bar and a completely unre",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page rather than a theatrical review.",
       "outlet": "TheaterMania",
       "critic": "David Gordon",
       "score": 50
@@ -493,7 +527,7 @@
       "type": "awards_coverage",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "Award winners | LLM: NOT_REVIEW: The text is a promotional news article about a show currently in previews, featuring a p",
+      "evidence": "Award winners | LLM: NOT_REVIEW: The text is a promotional news article about a show currently in previews and only provi",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 43
@@ -504,7 +538,7 @@
       "type": "awards_coverage",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "Tony nominations | LLM: NOT_REVIEW: The text is a press roundup or preview aggregating other critics' opinions rather than a",
+      "evidence": "Tony nominations | LLM: NOT_REVIEW: The text is a press roundup or preview aggregating other critics' reviews rather than an",
       "outlet": "The Stage",
       "critic": "Sam Marlowe",
       "score": 42
@@ -513,9 +547,9 @@
       "showId": "motown-the-musical-2013",
       "file": "theatermania--david-rooney.json",
       "type": "preview_article",
-      "confidence": "high",
-      "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is a \"Page Not Found\" error message with site navigation and a completely unre",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "First Look at",
       "outlet": "TheaterMania",
       "critic": "David Rooney",
       "score": 50
@@ -526,7 +560,7 @@
       "type": "awards_coverage",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "Tony nominations | LLM: NOT_REVIEW: The text focuses on promotional hyperbole, past awards, and tour announcements rather th",
+      "evidence": "Tony nominations | LLM: NOT_REVIEW\n\nReason: The text reads like a promotional press release or preview, focusing on past Ton",
       "outlet": "BroadwayWorld",
       "critic": "Shanti M. Kennedy",
       "score": 93
@@ -537,7 +571,7 @@
       "type": "garbage_scrape",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "Please upgrade your browser | LLM: NOT_REVIEW: The text is a 404 \"Page Not Found\" error page containing website navigation menus rather",
+      "evidence": "Please upgrade your browser | LLM: NOT_REVIEW - The text is merely a collection of website navigation links and an error message (\"Page",
       "outlet": "Associated Press",
       "critic": "Michael Kuchwara",
       "score": 82
@@ -546,9 +580,9 @@
       "showId": "nice-work-if-you-can-get-it-2012",
       "file": "theatermania--david-gordon.json",
       "type": "preview_article",
-      "confidence": "high",
-      "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is a website error message (\"page not found\") containing site navigation and u",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "First Look at",
       "outlet": "TheaterMania",
       "critic": "David Gordon",
       "score": 75
@@ -568,9 +602,9 @@
       "showId": "once-upon-a-one-more-time-2023",
       "file": "theatermania--adam-feldman.json",
       "type": "preview_article",
-      "confidence": "medium",
-      "method": "heuristic-only",
-      "evidence": "First Look at",
+      "confidence": "high",
+      "method": "heuristic+llm",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website \"404 Not Found\" error page with a search bar and unrelated",
       "outlet": "TheaterMania",
       "critic": "Adam Feldman",
       "score": 50
@@ -592,7 +626,7 @@
       "type": "press_release",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "announces that | LLM: NOT_REVIEW: The text is a preview/commentary rather than a review, as it anticipates a production ra",
+      "evidence": "announces that | LLM: NOT_REVIEW: The text is a preview/commentary anticipating the production rather than an evaluation o",
       "outlet": "The Times",
       "critic": "Libby Purves",
       "score": 75
@@ -614,7 +648,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is simply a website \"404 Not Found\" error page with a search bar and a recommen",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation of a show.",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 86
@@ -625,7 +659,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page rather than a theater review.",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is a website \"404 Not Found\" error page and contains no evaluation of a theatr",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 79
@@ -647,7 +681,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is simply a website \"404 Not Found\" error page and navigation boilerplate rathe",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error page (\"Page Not Found\") containing navigation links and unre",
       "outlet": "TheaterMania",
       "critic": "Frank Scheck",
       "score": 79
@@ -658,7 +692,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is a \"Page Not Found\" error message with site navigation and unrelated news ra",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a standard \"page not found\" error message accompanied by site navigation and",
       "outlet": "TheaterMania",
       "critic": "David Rooney",
       "score": 76
@@ -669,7 +703,7 @@
       "type": "awards_coverage",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "Award winners | LLM: NOT_REVIEW: This text is an awards announcement and nominee/winner list for the Outer Critics Circle",
+      "evidence": "Award winners | LLM: NOT_REVIEW: This text is an awards announcement listing nominees and winners rather than an evaluati",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 84
@@ -680,7 +714,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page containing a search bar and unrelated site na",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" page containing a search bar and a promotional new",
       "outlet": "TheaterMania",
       "critic": "David Finkle",
       "score": 50
@@ -691,7 +725,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Page Not Found\" error message rather than a theater review.",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation of a show.",
       "outlet": "TheaterMania",
       "critic": "David Gordon",
       "score": 50
@@ -702,7 +736,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page rather than a theatrical evaluation.",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation of a theater",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 50
@@ -713,7 +747,7 @@
       "type": "press_release",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "tickets now on sale | LLM: NOT_REVIEW: This text is a webpage excerpt from a ticketing site containing browser compatibility wa",
+      "evidence": "tickets now on sale | LLM: NOT_REVIEW: This text is a webpage excerpt containing browser requirements, site navigation links, a",
       "outlet": "Schoolofrockthemusical.com/tickets",
       "critic": "Unknown",
       "score": 50
@@ -724,7 +758,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and unrelated site navigation rather th",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"page not found\" error message containing navigation links and unr",
       "outlet": "TheaterMania",
       "critic": "David Finkle",
       "score": 50
@@ -735,7 +769,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error/not-found page combined with unrelated video links and news,",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page rather than a theater review.",
       "outlet": "TheaterMania",
       "critic": "David Rooney",
       "score": 77
@@ -746,10 +780,21 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation or mention o",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page rather than a theater review.",
       "outlet": "TheaterMania",
       "critic": "David Gordon",
       "score": 78
+    },
+    {
+      "showId": "sinatra-the-musical-west-end-2026",
+      "file": "theatre-weekly--greg-stewart.json",
+      "type": "obituary",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "passed away",
+      "outlet": "Theatre Weekly",
+      "critic": "Greg Stewart",
+      "score": 82
     },
     {
       "showId": "skeleton-crew-2022",
@@ -757,21 +802,10 @@
       "type": "news_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "close on | LLM: NOT_REVIEW: The text focuses on the real-world context of the production and quotes the playwright r",
+      "evidence": "close on | LLM: NOT_REVIEW: The text focuses on the play's real-world timing amid the pandemic and an interview quot",
       "outlet": "The Hollywood Reporter",
       "critic": "Angie Han",
       "score": 77
-    },
-    {
-      "showId": "south-pacific-2008",
-      "file": "ap--michael-kuchwara.json",
-      "type": "obituary",
-      "confidence": "high",
-      "method": "heuristic+llm",
-      "evidence": "has died | LLM: NOT_REVIEW: This text is an obituary announcing the death of actor Mitzi Gaynor rather than an evalu",
-      "outlet": "Associated Press",
-      "critic": "Michael Kuchwara",
-      "score": 83
     },
     {
       "showId": "stand-up-if-youre-here-tonight-regional-2022",
@@ -779,7 +813,7 @@
       "type": "press_release",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "announce the | LLM: NOT_REVIEW: This text is a press release announcing the premiere and a new theater space rather than",
+      "evidence": "announce the | LLM: NOT_REVIEW: This text is a preview and announcement of the show's premiere and new theater location ",
       "outlet": "Chicago Now",
       "critic": "Unknown",
       "score": 76
@@ -788,9 +822,9 @@
       "showId": "standing-at-the-skys-edge-west-end-2023",
       "file": "nytimes--matt-wolf.json",
       "type": "news_article",
-      "confidence": "high",
-      "method": "heuristic+llm",
-      "evidence": "close on | LLM: NOT_REVIEW: The text is an essay discussing the state of British musicals and briefly mentions multi",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "close on",
       "outlet": "The New York Times",
       "critic": "Matt Wolf",
       "score": 77
@@ -801,7 +835,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website \"404 Not Found\" error page rather than a theatrical review",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation or mention o",
       "outlet": "TheaterMania",
       "critic": "Jackson McHenry",
       "score": 50
@@ -823,7 +857,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a 404 error page with site navigation and a promotional blurb, not a theatri",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page with navigational links and a brief new",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 50
@@ -834,7 +868,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Error\" or page-not-found message combined with site navig",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is a website \"404 Not Found\" error page and contains no evaluation or mention ",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 50
@@ -856,7 +890,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and navigation menu, not a critique of ",
+      "evidence": "First Look at | LLM: NOT_REVIEW - The text is simply a website \"404 Not Found\" error page with a search bar and unrelated",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 50
@@ -873,15 +907,15 @@
       "score": 50
     },
     {
-      "showId": "the-notebook-tour-2025",
-      "file": "the-news-herald--mark-meszoros.json",
-      "type": "awards_coverage",
-      "confidence": "medium",
-      "method": "heuristic-only",
-      "evidence": "Award nominations",
-      "outlet": "The News Herald",
-      "critic": "Mark Meszoros",
-      "score": 78
+      "showId": "the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026",
+      "file": "theamerican--bertolt-brecht.json",
+      "type": "interview",
+      "confidence": "high",
+      "method": "heuristic+llm",
+      "evidence": "in an interview | LLM: NOT_REVIEW: The text cuts off in the middle of a sentence and discusses the play's themes rather tha",
+      "outlet": "Theamerican",
+      "critic": "Bertolt Brecht",
+      "score": 63
     },
     {
       "showId": "the-road-to-mecca-2012",
@@ -889,7 +923,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and navigation template rather than a t",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error page (\"404 Not Found\") with a search bar and unrelated site ",
       "outlet": "TheaterMania",
       "critic": "David Rooney",
       "score": 50
@@ -900,7 +934,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation or mention o",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website error message (\"It seems we can't find what you're looking for\") a",
       "outlet": "TheaterMania",
       "critic": "Adam Feldman",
       "score": 50
@@ -917,12 +951,23 @@
       "score": 50
     },
     {
+      "showId": "the-woman-in-black-uk-tour-regional-2023",
+      "file": "west-end-best-friend--rachel-louise-martin.json",
+      "type": "cast_announcement",
+      "confidence": "medium",
+      "method": "heuristic-only",
+      "evidence": "has been cast",
+      "outlet": "West End Best Friend",
+      "critic": "Rachel Louise Martin",
+      "score": 93
+    },
+    {
       "showId": "trouble-in-mind-2021",
       "file": "theatermania--jesse-green.json",
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a standard \"404 Page Not Found\" error message from a website, not a theater ",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page and contains no evaluation of a theatri",
       "outlet": "TheaterMania",
       "critic": "Jesse Green",
       "score": 50
@@ -931,9 +976,9 @@
       "showId": "twelfth-night-2013",
       "file": "theatermania--charles-isherwood.json",
       "type": "preview_article",
-      "confidence": "medium",
-      "method": "heuristic-only",
-      "evidence": "First Look at",
+      "confidence": "high",
+      "method": "heuristic+llm",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page combined with a sidebar containing news",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 50
@@ -944,7 +989,7 @@
       "type": "garbage_scrape",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "Please upgrade your browser | LLM: NOT_REVIEW: The text is a website error message (\"Page Not Found\") and navigation menu rather than a",
+      "evidence": "Please upgrade your browser | LLM: NOT_REVIEW: The text is merely a generic website error message (\"Page Not Found\") and site navigatio",
       "outlet": "Associated Press",
       "critic": "Michael Kuchwara",
       "score": 71
@@ -955,7 +1000,7 @@
       "type": "preview_article",
       "confidence": "high",
       "method": "heuristic+llm",
-      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a standard \"404 Page Not Found\" error message from a website, not a theater ",
+      "evidence": "First Look at | LLM: NOT_REVIEW: The text is a website \"404 Not Found\" error page rather than a theater review.",
       "outlet": "TheaterMania",
       "critic": "Charles Isherwood",
       "score": 50

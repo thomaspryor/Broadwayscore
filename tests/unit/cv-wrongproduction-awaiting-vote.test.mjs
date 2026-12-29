@@ -14,6 +14,7 @@ const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const check = require('../../scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
 const S = require('../../scripts/lib/live-wrong-production-settlement.js');
+const { computeCvIsStale } = require('../../scripts/lib/review-guards.js');
 const { newViolationKeysSince } = require('../../scripts/lib/cv-lifetime-snapshot-mode.js');
 
 const H = 3600000;
@@ -99,14 +100,54 @@ test('a fresh verdict the rebuild will act on is awaiting-rebuild; stale after t
   assert.equal(check.awaitingSettlement(d, show, NOW + (check.AWAITING_VOTE_GRACE_HOURS + 4) * H), null);
 });
 
-test('the window is the verdict\'s age: a re-touched textFetchedAt does not reopen it, a stale verdict is never set aside', () => {
+test('the window is the verdict\'s age: a re-touched textFetchedAt does not reopen it, a refetch does not reset it', () => {
   const old = new Date(NOW - 72 * H).toISOString();
   const touched = rec({ firstSeenAt: old, textFetchedAt: new Date(NOW - 80 * H).toISOString(), contentVerification: { ...rec().contentVerification, verifiedAt: old } });
   touched.textFetchedAt = new Date(NOW - 75 * H).toISOString();
   assert.equal(check.awaitingSettlement(touched, show, NOW), null, 'verdict 72h old stays a violation');
-  // url swap: text refetched after the verdict -> computeCvIsStale -> not awaiting
-  const swapped = rec({ textFetchedAt: new Date(NOW - 1 * H).toISOString() });
-  assert.equal(check.awaitingSettlement(swapped, show, NOW), null);
+});
+
+test('BRO-9988: text refetched after the check still waits for the vote, on the check\'s own clock, and never for the rebuild', () => {
+  const refetched = (over = {}) => rec({ textFetchedAt: new Date(NOW - 1 * H).toISOString(), ...over });
+  assert.equal(computeCvIsStale(refetched()), true, 'fixture: the check is older than the text');
+  assert.equal(check.awaitingSettlement(refetched(), show, NOW), 'awaiting-live-vote');
+  const at = new Date(NOW - (check.AWAITING_VOTE_GRACE_HOURS + 1) * H).toISOString();
+  assert.equal(check.awaitingSettlement(refetched({ firstSeenAt: at, contentVerification: { ...rec().contentVerification, verifiedAt: at } }), show, NOW), null, 'a refetch does not reopen the window');
+  // The rebuild ignores a stale verdict, so a high-confidence one is not on its way out.
+  const high = { ...rec().contentVerification, confidence: 'high', issues: ['Reviews the Greenwich Theatre panto, a different production'] };
+  assert.notEqual(check.awaitingSettlement(refetched({ contentVerification: high }), show, NOW), 'awaiting-rebuild');
+  // Not in the vote's queue (it keeps failing): alarms.
+  const failing = refetched();
+  failing[S.STAMP] = { failures: S.MAX_FAILURES, boundTo: S.binding(failing), at: new Date(NOW - H).toISOString() };
+  assert.equal(check.awaitingSettlement(failing, show, NOW), null);
+});
+
+test('BRO-9988: a review the vote just took down waits for the rebuild; still live after the window, it alarms', () => {
+  const flagged = (hoursAgo, over = {}) => {
+    const d = rec({ firstSeenAt: '2026-10-01T00:00:00Z', ...over });
+    const at = NOW - hoursAgo * H;
+    return S.applyPlan(d, S.planRow(d, { tally: { outcome: 'decided', verdict: 'other_production', counts: { other_production: 3 }, answered: 3 }, now: at }), at);
+  };
+  const read = (d) => check.handledReason(d, show, '/x/south-london--michael-holland.json', { exactShipped: true, now: NOW });
+  assert.equal(flagged(1).wrongProduction, true);
+  assert.equal(read(flagged(1)), 'awaiting-rebuild');
+  assert.equal(read(flagged(check.AWAITING_VOTE_GRACE_HOURS + 1)), null, 'the flag did not work');
+  const byHand = rec({ wrongProduction: true });
+  assert.equal(read(byHand), null, 'a flag no vote set is not waiting for anything known');
+});
+
+test('BRO-9988: a vote that failed three times is asked again a day later, and alarms in between', () => {
+  const d = rec();
+  const at = (h) => ({ failures: S.MAX_FAILURES, boundTo: S.binding(d), at: new Date(NOW - h * H).toISOString() });
+  const why = () => S.whyNotRow(d, { live: true, promotion: { promote: false, reason: 'cv-advisory' }, now: NOW });
+  d[S.STAMP] = at(6);
+  assert.equal(why(), 'settler-failing');
+  d[S.STAMP] = at(24);
+  assert.equal(why(), null);
+});
+
+test('BRO-9988: Claude has room to reason before its verdict', () => {
+  assert.ok(require('../../scripts/lib/model-vote.js').CLAUDE_MAX_TOKENS >= 1000);
 });
 
 test('a fresh low-confidence verdict the rebuild will NOT act on goes to the vote, not awaiting-rebuild', () => {

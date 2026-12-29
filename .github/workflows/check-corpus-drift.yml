@@ -62,7 +62,7 @@ jobs:
     # BRO-9865: 110->118 (archive heal: 180s cap + 5 min push cap).
     # BRO-9345: 104->110 (sibling-misroute heal: 300s cap + one review-texts push).
     # BRO-9657: 92->104 (orphan auto-draft step: 600s cap + two data pushes + ledger commit).
-    timeout-minutes: 118 # BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
+    timeout-minutes: 138 # BRO-10134: +20. BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
 
     steps:
       - name: Checkout repository
@@ -70,15 +70,17 @@ jobs:
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
-          # BRO-2388 (task #466 class): timeout is now 30 min (BRO-5729), so the final ledger commit needs depth 300.
-          fetch-depth: 300
+          # BRO-2388 (task #466 class): BRO-10134 took the job past 2h (138 min), so the final ledger commit needs depth 1000.
+          fetch-depth: 1000
 
       - name: Checkout core data
+        id: co_core
         uses: ./.github/actions/checkout-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       - name: Checkout aggregator-archive (private repo)
+        id: co_archive
         # BRO-3535 ship-check catch (Codex): audit-aggregator-archive-integrity.js
         # was moved here without this checkout. It does `if (!fs.existsSync(dir))
         # continue;` per source (scripts/audit-aggregator-archive-integrity.js) —
@@ -91,6 +93,7 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       - name: Checkout review-texts (private repo)
+        id: co_reviews
         uses: ./.github/actions/checkout-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
@@ -704,6 +707,28 @@ jobs:
       # BRO-447: the bro3887 probe now asserts repo Actions cache usage (< 8 GiB,
       # the cause of SERP-cache eviction) via the GitHub API instead of a fixed
       # credits/day ceiling, hence GH_TOKEN here and actions: write above (the heal step needs it).
+      - name: Prune stale audit baselines before the live-data check (BRO-10134)
+        # Data fixes remove violations; the baseline entry left behind reddens the stale-baseline
+        # live-data test and files a card. --prune-stale only removes entries. Runs after an earlier audit
+        # failure too, but never when a checkout failed. Skipped when the orphan auto-draft's data did not reach the private repos.
+        if: >-
+          !cancelled() && steps.co_core.outcome == 'success' && steps.co_archive.outcome == 'success' && steps.co_reviews.outcome == 'success'
+          && (steps.orphan_draft.outcome == 'skipped' || (steps.orphan_draft_core.outcome == 'success' && steps.orphan_draft_reviews.outcome == 'success'))
+        continue-on-error: true # lint-allow-swallow: self-heal; the stale-baseline live-data test still reports what it leaves
+        timeout-minutes: 20 # five audits at 3 min plus publishing, so a slow run is not killed half-pruned
+        run: |
+          before=$(git rev-parse HEAD)
+          node scripts/prune-audit-baselines.js || echo "::warning::some baselines were not pruned"
+          FILES="$(printf 'data/audit/%s-baseline.json ' cv-flag-contradiction duplicate-shows sibling-title-misroute show-score-urls aggregator-archive-integrity)"
+          if git status --porcelain $FILES | grep -q .; then
+            git config --local user.email "github-actions[bot]@users.noreply.github.com"
+            git config --local user.name "github-actions[bot]"
+            git add -u -- $FILES
+            git commit -m "audit: prune stale baseline entries (corpus-drift, BRO-10134) [skip ci]"
+            # An unpublished prune must not let the live-data test pass on local files.
+            bash scripts/lib/push-with-retry.sh || { git checkout "$before" -- $FILES; echo "::warning::baseline prune was not published"; exit 1; }
+          fi
+
       # BRO-7506: evict rebuildable caches (never the SERP cache) before the
       # BRO-3887 probe reads usage, so a spike since the daily heal cannot redden it.
       - name: Heal Actions cache budget

@@ -493,6 +493,65 @@ test('closing facts are known when the show already has a closing date, new when
   assert.equal(m.show.closingDate, '2027-06-13', 'matchShow hands back the shows.json record');
 });
 
+// BRO-10219: the past cases that still raised a card after BRO-9400 (BRO-9724, BRO-10171).
+const galileoShow = { id: 'g', slug: 'g', title: 'G', closingDate: '2027-01-24', closingExtensions: [{ announcedAt: '2026-12-21', from: '2027-01-10', to: '2027-01-24' }] };
+const closingStatus = (value, show, asOf, today = '2026-12-29') => nf.diffFact({ show: 'X', field: 'closing', value, asOf, issueUrl: URL1 }, null, show, { today }).status;
+
+test('an article older than the extension, or a wrong year, is not a conflict', () => {
+  const jan10 = 'will play its final performance on January 10, 2027';
+  assert.equal(closingStatus(jan10, galileoShow, nf.publishedDate('{"datePublished": "2026-12-15T21:03:39+00:00"}')), 'known');
+  assert.equal(closingStatus('Closing June 13, 2026', { closingDate: '2027-06-13' }, '2026-12-06'), 'known');
+});
+
+test('closing news that may be real still alerts', () => {
+  const jan10 = 'Will now close January 10, 2027';
+  assert.equal(closingStatus(jan10, galileoShow, '2026-12-28'), 'conflict', 'cut back after the extension');
+  assert.equal(closingStatus(jan10, galileoShow, null), 'conflict', 'publish date unknown');
+  assert.equal(closingStatus('Closed December 27, 2026', galileoShow, '2026-12-27'), 'conflict', 'early close already happened');
+  assert.equal(closingStatus('Set to close January 10, 2027, now February 28, 2027', galileoShow, '2026-12-15'), 'conflict', 'a second, new date');
+  assert.equal(closingStatus('Closing January 3, 2027', galileoShow, '2026-12-15'), 'conflict');
+  assert.equal(closingStatus(jan10, { closingDate: null }, '2026-12-15'), 'new');
+});
+
+test('the ledger keeps the publish date and every named date, so the resolve pass agrees', () => {
+  const fact = { show: 'G', field: 'closing', value: 'Closing January 10, 2027', asOf: '2026-12-15', issueUrl: URL1 };
+  const facts = nf.factsForLedger([{ fact, slug: 'g', status: 'new' }]);
+  assert.equal(facts[0].asOf, '2026-12-15');
+  assert.deepEqual(nf.outstandingFacts('k', { facts }, { shows: [galileoShow], commercialShows: {} }), []);
+  const two = nf.factsForLedger([{ fact: { ...fact, value: 'January 10, 2027, now February 28, 2027' }, slug: 'g', status: 'new' }]);
+  assert.equal(two[0].value, '2027-01-10 2027-02-28');
+  assert.equal(nf.outstandingFacts('k', { facts: two }, { shows: [galileoShow], commercialShows: {} }).length, 1);
+});
+
+test('the publish date reaches the diff and the items from both readers', async () => {
+  const shows = [{ ...galileoShow, slug: 'galileo', title: 'Galileo' }];
+  const facts = [{ show: 'Galileo', field: 'closing', value: 'final performance January 10, 2027', broadway: true, explicit: true }];
+  const page = (day) => async () => ({ ok: true, body: `<meta property="article:published_time" content="${day}T10:00:00Z"><article>${LONG}</article>` });
+  const run = (day) => processMessages([msg()], base(extractor(facts), { shows, fetchArticle: page(day) }));
+  assert.equal((await run('2026-12-15')).items.length, 0, 'article older than the extension');
+  const late = await run('2026-12-28');
+  assert.equal(late.items[0].fact.asOf, '2026-12-28');
+
+  const post = async (source, url, date) => {
+    const items = [];
+    await processPosts(source, [{ url, date, text: LONG }], { extract: extractor(facts), shows, commercial: COMMERCIAL, items, bump: () => {} });
+    return items;
+  };
+  const cox = nf.WEB_SOURCES.find((x) => x.key === 'abroadway');
+  assert.equal((await post(cox, 'https://gordoncox.substack.com/p/x', '2026-12-15')).length, 0);
+  assert.equal((await post(CHROMO, 'https://chromolume.io/blog/composite-december-13-2026', '2026-12-13')).length, 1, 'a URL date hides nothing');
+  const items = [];
+  await processPosts(CHROMO, [{ url: 'https://chromolume.io/blog/composite-december-13-2026', date: '2026-12-13', published: '2026-12-13', text: LONG }], { extract: extractor(facts), shows, commercial: COMMERCIAL, items, bump: () => {} });
+  assert.equal(items.length, 0, 'the page own publish date counts');
+  assert.match(nf.buildExtractionPrompt({ senderLabel: 's', subject: 's', date: 'd', text: 't' }), /closing:[^\n]*YYYY-MM-DD[^\n]*no other date/);
+  assert.equal(nf.publishedDate('{"datePublished": "2025-01-01"} {"datePublished":"2026-12-28"}'), '2026-12-28');
+});
+
+test('the Galileo condition raised without a publish date resolves (BRO-10171)', () => {
+  const facts = [{ show: 'Galileo', slug: 'g', field: 'closing', value: '2027-01-10', issueUrl: 'https://www.broadway.com/buzz/208074/galileo-starring-raul-esparza-to-close-on-broadway/' }];
+  assert.deepEqual(nf.outstandingFacts('k', { facts }, { shows: [galileoShow], commercialShows: {} }), []);
+});
+
 // BRO-9292: the reader raised theater-newsletter-facts:<hash> conditions and never resolved one.
 const withRouter = (conditions, fn) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nf-ledger-'));

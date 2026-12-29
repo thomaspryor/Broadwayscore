@@ -36,7 +36,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Edit|Write|NotebookEdit|mcp__(Claude_Code_Remote|claude-code-remote)__send_message|mcp__hearthbot__(post_message|edit_message)",
+        "matcher": "Bash|Edit|Write|NotebookEdit|mcp__(Claude_Code_Remote|claude-code-remote)__send_message|mcp__hearthbot__(post_message|edit_message|request_decision)",
         "hooks": [
           {
             "type": "command",

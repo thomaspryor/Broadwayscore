@@ -9,6 +9,7 @@ const {
   quoteProblems,
   quoteCompletenessFindings,
   missingStoryFindings,
+  returnRunFindings,
   subjectLeadFindings,
 } = require('./newsletter-editorial-checks.js');
 
@@ -177,4 +178,19 @@ test('a show the intro names that is not an opening (closing or recoup line) is 
 test('no lede text: the intro check is skipped, not guessed from list order', () => {
   const m = { ...meta, subject: "How NYC's openings scored", lede: undefined };
   assert.deepEqual(subjectLeadFindings({ meta: m, reviews, shows, scoreOf }), []);
+});
+
+test('Dec 29: an Opened card for a show back within a year at another theatre asks for a decision', () => {
+  const choir = { id: 'choir-26', title: 'The Choir of Man', category: 'off-west-end', venue: 'The Arts at Marble Arch', openingDate: '2026-12-16' };
+  const old = { id: 'choir-25', title: 'The Choir of Man', category: 'west-end', venue: 'Arts Theatre', closingDate: '2026-01-04' };
+  const m = { openingShows: [{ id: 'choir-26' }] };
+  const run = (all, decisions = []) => returnRunFindings({ meta: m, shows: all, decisions });
+  assert.match(run([choir, old])[0], /Choir of Man" \(choir-26; earlier run at Arts Theatre closed 2026-01-04\)/);
+  for (const reopened of [true, false]) assert.deepEqual(run([choir, old], [{ showId: 'choir-26', reopened }]), []);
+  assert.equal(run([{ ...choir, title: 'The Choir of Man - The Arts at Marble Arch' }, old]).length, 1, 'title stored with its theatre');
+  assert.deepEqual(run([choir, { ...old, closingDate: '2026-11-01' }]), [], 'a quick move is a transfer');
+  assert.deepEqual(run([choir, { ...old, category: 'broadway' }]), [], 'another city is not a return');
+  assert.deepEqual(run([choir, { ...old, closingDate: '2024-12-31' }]), [], 'two years ago is not a return');
+  assert.deepEqual(run([{ ...choir, priorRuns: [{ venue: 'Arts at Marble Arch', closingDate: '2026-06-01' }] }]), [], 'the card already says Reopened');
+  assert.equal(run([choir, { ...old, venue: 'Arts at Marble Arch', closingDate: '2026-12-01' }]).length, 1, 'same theatre, earlier run not linked to the show');
 });

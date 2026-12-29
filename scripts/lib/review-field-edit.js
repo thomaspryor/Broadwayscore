@@ -249,6 +249,18 @@ function verifiedNonReviewSameHost(record, v) {
   } catch { return false; }
 }
 
+/**
+ * BRO-9988: a listing swapped this file's url for the article of another run, and the model vote then ruled that
+ * article another production (Hand to God 2014: the Daily News review gave way to the 2015 Broadway one, and the page
+ * lost its real review). A plan may put back the url the swap replaced: the file's own record of it (urlUpdatedFrom, never
+ * urlCorrectedFrom, which also names urls a plan found wrong), and
+ * only while the vote's ruling is about the url and text now stored.
+ */
+function undoesSwapVotedDown(record, v) {
+  if (!v || record.urlUpdatedFrom !== v || record.wrongProduction !== true) return false;
+  return require('./live-vote-binding').ruledOtherProduction(record);
+}
+
 const FIELD_VALUE_CHECKS = {
   fullTextWrongAuthor: (v, record) => (v === false && record.fullTextWrongAuthor === true && wrongAuthorFlagEvidenceGone(record)
     ? null : 'fullTextWrongAuthor may only be cleared (false), when the stored fullText (500+ chars) no longer names the author the flag detected'),
@@ -427,8 +439,9 @@ const FIELD_VALUE_CHECKS = {
         && require('./review-slot-guards').isTbSameDaySuffixRepair(current, v)
         && !require('./review-slot-guards').tbDatedPageHeldByOtherShow({ reviewTextsDir: ctx.reviewTextsDir, folder: ctx.folder, url: v }))
       || unverifiedSearchUrl
-      || verifiedNonReviewSameHost(record, v);
-    if (!currentWrong) return 'url: the current url is not provably wrong (aggregator, non-review page, another critic\'s review, another show\'s review, or an unverified legacy web-search url)';
+      || verifiedNonReviewSameHost(record, v)
+      || undoesSwapVotedDown(record, v);
+    if (!currentWrong) return 'url: the current url is not provably wrong (aggregator, non-review page, another critic\'s review, another show\'s review, a swap the model vote ruled another production, or an unverified legacy web-search url)';
     if (v === '') {
       // BRO-5374: '' keeps the text (it is not a url change for the invariant).
       // Allowed for an aggregator url, a url that is not a url at all, or a

@@ -5,7 +5,7 @@
  * decided by run-choice.ts, the same file in both.
  */
 import { localToday } from '@/lib/date-utils';
-import { chooseRun, endedLongBefore, inMarket, openedBy, type RunCandidate, type RunHints } from '@/lib/run-choice';
+import { chooseRun, endedLongBefore, inMarket, openedBy, hasPage, withoutSubtitle, withSubtitled, type RunCandidate, type RunHints } from '@/lib/run-choice';
 import type { RawImportEntry } from '@/lib/show-import';
 
 export interface CatalogShow {
@@ -74,7 +74,7 @@ export const normTitle = (t: string): string =>
     .replace(/[\u201c\u201d\u201e\u2033"]/g, '')
     .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
+    .trim() || t.trim().toLowerCase(); // a Persian or Hebrew title is not every other one
 
 // Leading 'the' stripped: 'The Metropolitan Opera' must match 'Metropolitan Opera House'.
 const venueNorm = (v: string) => v.toLowerCase().replace(/theat(re|er)s?/gi, '').replace(/^the\s+/, '').trim();
@@ -85,6 +85,54 @@ const sameVenue = (candidate: string | undefined, wanted: string): boolean => {
   const cand = venueNorm(candidate);
   return wanted.length < 5 || cand.length < 5 ? cand === wanted : cand.includes(wanted);
 };
+
+interface TitleIndex<T> { norms: string[]; byTitle: Map<string, T[]>; byCore: Map<string, T[]> }
+const indexes = new WeakMap<object, TitleIndex<CatalogShow>>();
+/** Titles as written, and the shows listed with a subtitle by their short title. Built once per catalog. */
+function titleIndex<T extends CatalogShow>(shows: T[]): TitleIndex<T> {
+  let index = indexes.get(shows);
+  if (!index || index.norms.length !== shows.length) {
+    index = { norms: [], byTitle: new Map(), byCore: new Map() };
+    const add = (m: Map<string, CatalogShow[]>, key: string, s: CatalogShow) => {
+      const bucket = m.get(key);
+      if (bucket) bucket.push(s);
+      else m.set(key, [s]);
+    };
+    for (const s of shows) {
+      const full = normTitle(s.title);
+      const core = normTitle(withoutSubtitle(s.title));
+      index.norms.push(full);
+      add(index.byTitle, full, s);
+      if (core && core !== full) add(index.byCore, core, s);
+    }
+    indexes.set(shows, index);
+  }
+  return index as TitleIndex<T>;
+}
+
+/**
+ * Every production a source's title could mean, for the "Find it" list: with a subtitle we have and the source
+ * doesn't, or the reverse. Shows with a page come first, nearest the date seen ("Cats" has some 100 tour stops).
+ */
+export function productionsOfTitle<T extends CatalogShow & { id: string }>(shows: T[], name: string, dateSeen?: string | null): T[] {
+  const { byTitle, byCore } = titleIndex(shows);
+  const full = normTitle(name);
+  const core = normTitle(withoutSubtitle(name));
+  const all = [byTitle.get(full), byCore.get(full), core === full ? null : byTitle.get(core)].flatMap(l => l ?? []);
+  const once = [...new Map(all.map(s => [s.id, s])).values()];
+  const seen = Date.parse(dateSeen ?? '');
+  const gap = (s: T) => (Number.isNaN(seen) ? 0 : daysOutside(s, seen));
+  const page = (s: T) => hasPage({ diaryOnly: s.dy, closingDate: s.cd });
+  return [...once.filter(page).sort((a, b) => gap(a) - gap(b)), ...once.filter(s => !page(s))];
+}
+
+/** How far `at` falls outside the run; unknown dates go last. */
+function daysOutside(s: CatalogShow, at: number): number {
+  const od = Date.parse(s.od ?? '');
+  if (Number.isNaN(od)) return Number.MAX_SAFE_INTEGER;
+  const cd = s.cd ? Date.parse(s.cd) : s.status === 'closed' ? od : Infinity;
+  return Math.max(0, od - at, at - cd);
+}
 
 export function matchCatalogShow<T extends CatalogShow>(
   shows: T[], fuzzy: FuzzyIndex<T> | null, name: string, venue?: string, hints: RunHints = {},
@@ -104,14 +152,16 @@ export function matchCatalogShow<T extends CatalogShow>(
 
   // Tier 1: exact normalized title. Tier 2: one title is a prefix of the other
   // ('Sweeney Todd' vs 'Sweeney Todd: The Demon Barber of Fleet Street').
-  let exactAll = shows.filter(s => normTitle(s.title) === nameNorm);
+  const { norms, byTitle, byCore } = titleIndex(shows);
+  const withSubtitle = byCore.get(nameNorm) ?? [];
+  let exactAll = byTitle.get(nameNorm) ?? [];
   let tierScore = 1;
   // "Sweeney Todd: The Demon Barber of Fleet Street (Broadway)" must reach the Broadway
   // run listed as "Sweeney Todd", not a regional one that prints the full title.
   const wrongMarket = !!hints.market && !exactAll.some(s => inMarket(toRun(s), hints.market!));
   if ((exactAll.length === 0 || wrongMarket) && nameNorm.length >= 8) {
-    const byPrefix = shows.filter(s => {
-      const c = normTitle(s.title);
+    const byPrefix = shows.filter((_, i) => {
+      const c = norms[i];
       if (c.length < 8) return false;
       return c.startsWith(nameNorm + ' ') || nameNorm.startsWith(c + ' ');
     });
@@ -120,22 +170,32 @@ export function matchCatalogShow<T extends CatalogShow>(
       tierScore = 0.85;
     }
   }
-  if (exactAll.length > 0) {
-    if (!venue) return withSanity(pickRun(exactAll), tierScore, exactAll.length === 1);
-    const wanted = venueNorm(venue);
-    const venueMatches = exactAll.filter(s => sameVenue(s.venue, wanted));
+  const join = (asWritten: T[], subtitled: T[], atTheater = false): T[] => {
+    const wrap = (list: T[]) => list.map(s => ({ ...toRun(s), show: s }));
+    // The prefix tier may have them already.
+    return withSubtitled(wrap(asWritten), wrap(subtitled.filter(s => !asWritten.includes(s))), hints, atTheater).map(r => r.show);
+  };
+  // The source may print a subtitle we leave out, too; only the theater makes that safe
+  // ("Dracula: A Feminist Revenge Fantasy" isn't every Dracula).
+  const core = normTitle(withoutSubtitle(name));
+  const plain = venue && core !== nameNorm ? (byTitle.get(core) ?? []).filter(s => sameVenue(s.venue, venueNorm(venue))) : [];
+  if (exactAll.length > 0 || withSubtitle.length > 0 || plain.length > 0) {
+    if (venue) {
+      const wanted = venueNorm(venue);
+      const atVenue = (s: T) => sameVenue(s.venue, wanted);
+      const venueMatches = join(exactAll.filter(atVenue), [...withSubtitle.filter(atVenue), ...plain], true);
+      if (venueMatches.length > 0) return withSanity(pickRun(venueMatches), tierScore, true);
+    }
     // No venue agreement: the date is the next-best way to tell same-title runs apart.
-    return venueMatches.length > 0
-      ? withSanity(pickRun(venueMatches), tierScore, true)
-      : withSanity(pickRun(exactAll), tierScore * 0.95);
+    const pool = join(exactAll, withSubtitle);
+    return withSanity(pickRun(pool), venue ? tierScore * 0.95 : tierScore, !venue && pool.length === 1);
   }
 
   const results = fuzzy.search(name, { limit: 5 });
   if (results.length === 0) return { match: null, score: 0, dateSuspect: false };
   // A misspelled title still names one show: choose among ALL its runs, not the first Fuse listed.
   const runsOf = (title: string) => {
-    const key = normTitle(title);
-    return shows.filter(s => normTitle(s.title) === key);
+    return byTitle.get(normTitle(title)) ?? [];
   };
 
   // If venue provided, prefer matches with the same venue.

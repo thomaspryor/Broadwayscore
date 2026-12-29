@@ -15,6 +15,8 @@
  *   --force            Re-process shows with existing cast files
  *   --rotate=N         Shift the --limit window by N windows (unattended runs)
  *   --show-filter=ID   Process a single show, or several as a comma-separated list (no spaces)
+ *   --direct-only      Only read pages already known for shows on stage with no cast (theater sites,
+ *                      TodayTix, SeatPlan): no search, and a show left empty is not stamped (BRO-10240)
  *   --limit=N          Max shows to process (default: unlimited)
  *
  * Requires: a scraping provider key, ANTHROPIC_API_KEY (or GEMINI_API_KEY)
@@ -30,6 +32,7 @@ const https = require('https');
 require('./lib/load-env').loadEnv();
 
 const { serpQuery } = require('./lib/url-discovery');
+const { worthResolving, PER_SEARCH_MAX } = require('./lib/serp-opaque-resolve');
 const { isLondonMarket } = require('./lib/venue-classification');
 const {
   castWebSkipReason,
@@ -43,10 +46,11 @@ const {
   isViableCastExtraction,
 } = require('./lib/cast-extraction-guards');
 const { GEMINI_FLASH, CLAUDE_HAIKU } = require('./lib/models');
-const { shouldTombstone, shouldAbortMassWipe } = require('./lib/cast-tombstone');
+const { shouldTombstone, shouldAbortMassWipe, CAST_NOT_APPLICABLE_SHOW_IDS } = require('./lib/cast-tombstone');
 const { selectShowsByFilter } = require('./lib/cast-show-filter');
 const { crossCheckCast, loadEvidenceTexts } = require('./lib/cast-review-crosscheck');
 const { cleanRole } = require('./lib/cast-role');
+const { directCastPages, isStoredOwnSite, namesPrintedIn, tidyKnownCast, betterCast, knownPagePrompt, isLongRun } = require('./lib/cast-direct-sources');
 const { geminiThinkingOff } = require('./lib/llm-batch.js'); // 2.x: thinkingBudget 0, 3.x: thinkingLevel minimal (BRO-7511)
 
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
@@ -66,6 +70,7 @@ const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const force = args.includes('--force');
+const directOnly = args.includes('--direct-only');
 
 function getArgValue(prefix) {
   const arg = args.find(a => a.startsWith(prefix));
@@ -119,7 +124,7 @@ function httpRequest(url, options = {}) {
 // SERP search via ScrapingBee
 // ============================================================================
 
-async function searchCast(show, shows) {
+async function searchCast(show, shows, { serp = serpQuery } = {}) {
   const { title, category } = show;
   const year = (show.openingDate || show.previewsStartDate || '').slice(0, 4);
   const isWestEnd = isLondonMarket(category);
@@ -128,8 +133,16 @@ async function searchCast(show, shows) {
   // Broad query — no site: filters (they eliminate too many valid results for OB/WE)
   const query = `"${title}" cast ${year || ''} ${location}`.trim();
 
-  const results = await serpQuery(query);
-  if (!results) return [];
+  // BRO-10236: Scrapingdog hides ~8 in 10 links behind Google tokens. Ask for them to be opened, and
+  // count the ones about this show that stay hidden: a search we could not read proves nothing.
+  const hidden = [];
+  const results = await serp(query, { resolveOpaque: true, hiddenRows: hidden });
+  if (!results) throw new Error('every search provider failed');
+  // Headlines drop the subtitle ("Heated Rivalry parody cast"), so match on the part before it.
+  const shortTitle = title.split(/:\s|\s[–—-]\s/)[0];
+  // When a full set of links did open, the rest is Google's long tail: the pages read decide.
+  const opened = results.filter(r => r.tokenResolved).length;
+  const hiddenRelevant = opened >= PER_SEARCH_MAX ? 0 : hidden.filter(r => worthResolving(r, `"${shortTitle}"`)).length;
 
   // Score via shared lib so tests can verify historical bad URLs would be
   // rejected (see tests/unit/cast-extraction-guards.test.mjs). Pass year +
@@ -137,11 +150,12 @@ async function searchCast(show, shows) {
   // fire (added 2026-05-24).
   const scored = results.map(r => scoreSerpResult(r, { ...show, year }, shows));
 
-  return scored
+  const picked = scored
     .filter(r => r.score >= SERP_MIN_SCORE && r.url)
     .sort((a, b) => b.score - a.score)
     .slice(0, 4)
     .map(r => ({ url: r.url, title: r.title }));
+  return Object.assign(picked, { hiddenRelevant });
 }
 
 // ============================================================================
@@ -183,10 +197,6 @@ async function fetchPageText(url) {
 // ============================================================================
 
 async function extractCastWithLLM(pageText, showTitle, showYear, showVenue) {
-  // Try Gemini first (cheapest), then Anthropic
-  const geminiKey = process.env.GEMINI_API_KEY;
-  const anthropicKey = process.env.ANTHROPIC_API_KEY;
-
   const yearLine = showYear ? `Year/season: ${showYear}` : '';
   const venueLine = showVenue ? `Venue/market: ${showVenue}` : '';
 
@@ -220,7 +230,13 @@ Example output:
 
 Web page text:
 ${pageText}`;
+  return askForCast(prompt);
+}
 
+async function askForCast(prompt) {
+  // Try Gemini first (cheapest), then Anthropic
+  const geminiKey = process.env.GEMINI_API_KEY;
+  const anthropicKey = process.env.ANTHROPIC_API_KEY;
   if (geminiKey) {
     try {
       return await callGemini(prompt, geminiKey);
@@ -318,6 +334,50 @@ function parseJsonFromLLM(text) {
 // Main
 // ============================================================================
 
+// ============================================================================
+// Pages we already know (BRO-10240): no search engine involved
+// ============================================================================
+
+let venueInfoCache;
+function venueInfo() {
+  if (venueInfoCache === undefined) {
+    try { venueInfoCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'venue-info.json'), 'utf8')); } catch { venueInfoCache = null; }
+  }
+  return venueInfoCache;
+}
+
+// Free direct read only: a site that refuses us is left alone, never paid for.
+async function fetchKnownPage(url) {
+  try {
+    return (await require('./lib/scraper').fetchPage(url, { directOnly: true, skipVerify: true })).content;
+  } catch { return null; }
+}
+
+const knownPageAsks = { answered: 0, failed: 0 };
+const DIRECT_ENOUGH = 8; // a list this long is not just the leads
+/** Cast from pages we already know, or null (see betterCast for which list wins). */
+async function castFromKnownPages(show, shows, services = {}) {
+  const ask = services.askForCast || askForCast;
+  let best = null;
+  for await (const page of directCastPages(show, { shows, venueInfo: services.venueInfo || venueInfo(), fetchHtml: services.fetchHtml || fetchKnownPage, log: (m) => console.log(m) })) {
+    let cast;
+    try {
+      cast = await ask(knownPagePrompt(show, page.excerpt));
+    } catch (e) {
+      console.log(`  LLM error: ${e.message}`);
+      knownPageAsks.failed++;
+      continue;
+    }
+    knownPageAsks.answered++;
+    const { ok, reasons, cleaned } = validateCastExtraction(tidyKnownCast(namesPrintedIn(cast, page.excerpt), page.excerpt), show.title);
+    console.log(`  Known page (${page.kind}): ${ok ? `${cleaned.length} names` : reasons.join(', ')}: ${page.url}`);
+    if (!ok || !isViableCastExtraction(cleaned)) continue;
+    best = betterCast(best, { fetchFailed: false, cast: cleaned, sourceUrl: page.url, direct: true });
+    if (best.cast.length >= DIRECT_ENOUGH) break;
+  }
+  return best;
+}
+
 // Returns { fetchFailed, cast, sourceUrl? }. fetchFailed distinguishes a
 // transient failure (SERP error, page fetch error, LLM error, or a blocked/
 // too-short page we can't actually read) from a genuine empty (search
@@ -334,6 +394,13 @@ async function processShow(show, shows = [], services = {}) {
   const year = show.openingDate ? show.openingDate.split('-')[0] :
     show.previewsStartDate ? show.previewsStartDate.split('-')[0] : null;
 
+  // Only for a show on stage: these pages describe today's production, not a closed one's.
+  if (services.castFromKnownPages && (show.status === 'open' || show.status === 'previews')) {
+    const known = await services.castFromKnownPages(show, shows);
+    if (known) return known;
+    if (services.directOnly) return { fetchFailed: true, cast: [] };
+  }
+
   // Step 1: Search for cast pages
   console.log(`  Searching for cast pages...`);
   let searchResults;
@@ -344,13 +411,15 @@ async function processShow(show, shows = [], services = {}) {
     return { fetchFailed: true, cast: [] };
   }
 
+  // Set by searchCast: results about this show whose link the provider hid (BRO-10236).
+  const hiddenRelevant = searchResults.hiddenRelevant || 0;
   if (searchResults.length === 0) {
-    console.log(`  No search results found`);
-    return { fetchFailed: false, cast: [] };
+    console.log(hiddenRelevant ? `  No readable results, ${hiddenRelevant} about this show had a hidden link` : `  No search results found`);
+    return { fetchFailed: hiddenRelevant > 0, cast: [] };
   }
 
   // Step 2: Fetch page text and extract cast
-  let anyTransientFailure = false;
+  let anyTransientFailure = hiddenRelevant > 0;
 
   for (const sr of searchResults) {
     const sourceCheck = validateCastSourceUrl(sr.url, show, shows);
@@ -388,7 +457,7 @@ async function processShow(show, shows = [], services = {}) {
       continue;
     }
 
-    const contextCheck = validateCastPageContext(pageText, show, shows);
+    const contextCheck = validateCastPageContext(pageText, show, shows, { ownSite: isStoredOwnSite(sr.url, show) });
     if (!contextCheck.ok) {
       console.log(`  Rejected page (${contextCheck.reason})`);
       // Uncorroborated pages do not prove this production has no cast.
@@ -434,6 +503,8 @@ async function processShow(show, shows = [], services = {}) {
 }
 
 async function main() {
+  // No rush here, so open hidden Google links slowly enough not to be blocked (BRO-10236).
+  process.env.SERP_OPAQUE_RESOLVE_GAP_MS ||= '12000';
   console.log('='.repeat(60));
   console.log('BACKFILL CAST DATA VIA WEB SEARCH');
   console.log('='.repeat(60));
@@ -477,6 +548,14 @@ async function main() {
     });
   }
 
+  if (directOnly) {
+    // Unlike the search run, an old "nothing found" stamp does not hold a show back here.
+    const { pageHasCast } = require('./lib/cast-page-gaps');
+    shows = shows.filter(s => (s.status === 'open' || s.status === 'previews')
+      && ['off-broadway', 'west-end', 'off-west-end'].includes(s.category)
+      && !CAST_NOT_APPLICABLE_SHOW_IDS.has(s.id) && !pageHasCast(readCastFile(s.id)) && mayOverwrite(s.id));
+  }
+
   shows = shows.filter(show => {
     const reason = castWebSkipReason(show);
     if (reason) console.log(`  Skipping ${show.id} (${reason})`);
@@ -489,7 +568,7 @@ async function main() {
   // reprocess and could tombstone it with no backup and no circuit-breaker
   // check (both are gated on `force` below) — undercutting this fix's whole
   // purpose for the single-show retry case an operator is most likely to hit.
-  if (!force) {
+  if (!force && !directOnly) {
     const beforeExisting = shows.length;
     // BRO-7381: a show on stage now whose empty cast file is over a month old is retried.
     let staleRetries = 0;
@@ -545,7 +624,7 @@ async function main() {
   // Only eligible work needs credentials or a writable cast directory.
   const hasSerp = !!(process.env.SCRAPINGDOG_API_KEY || process.env.SCRAPINGBEE_API_KEY || process.env.BRIGHTDATA_TOKEN);
   const hasLLM = !!process.env.GEMINI_API_KEY || !!process.env.ANTHROPIC_API_KEY;
-  if (!hasSerp) { console.error('A scraping provider key (SCRAPINGDOG_API_KEY / SCRAPINGBEE_API_KEY / BRIGHTDATA_TOKEN) required'); process.exit(1); }
+  if (!hasSerp && !directOnly) { console.error('A scraping provider key (SCRAPINGDOG_API_KEY / SCRAPINGBEE_API_KEY / BRIGHTDATA_TOKEN) required'); process.exit(1); }
   if (!hasLLM) { console.error('GEMINI_API_KEY or ANTHROPIC_API_KEY required'); process.exit(1); }
   console.log(`  SERP: provider chain | LLM: ${process.env.GEMINI_API_KEY ? 'Gemini Flash' : 'Claude Haiku'}`);
   if (!fs.existsSync(CAST_DIR)) fs.mkdirSync(CAST_DIR, { recursive: true });
@@ -572,7 +651,7 @@ async function main() {
     console.log(`\n[${i + 1}/${shows.length}] ${show.title} (${show.id}) [${show.category}]`);
 
     try {
-      const result = await processShow(show, showsData.shows);
+      const result = await processShow(show, showsData.shows, { castFromKnownPages, directOnly });
       if (result.skipped) { skipped++; continue; }
 
       if (!result.cast || !isViableCastExtraction(result.cast)) {
@@ -580,6 +659,7 @@ async function main() {
         // be tombstoned — a tombstone permanently blocks re-scraping (default
         // runs skip shows with an existing cast file), so one bad run would
         // empty a show forever. Same class as the IBDB Hamilton incident.
+        if (directOnly) { console.log('  No known page lists a cast'); skipped++; continue; }
         if (!shouldTombstone(result)) {
           console.log(`  Transient search/fetch failure — NOT tombstoning; will retry next run`);
           // A stale-tombstone retry that failed: stamp the attempt so it waits another month (BRO-7381).
@@ -649,17 +729,22 @@ async function main() {
       // Another job may have written this show's cast since selection (BRO-7381): never overwrite it.
       if (!force && !mayOverwrite(show.id)) { console.log('  Cast file changed during the run; leaving it alone'); skipped++; continue; }
 
+      // Today's page of a long run lists tonight's cast, not the opening night one.
+      const onStage = show.status === 'open' || show.status === 'previews';
+      const longRun = result.direct && onStage && isLongRun(show);
       // Write cast file in standard format
+      const keptOpening = longRun ? ((readCastFile(show.id) || {}).openingNightCast || []) : [];
       const castFile = {
         showId: show.id,
         source: 'web-search',
         sourceUrl: result.sourceUrl,
         scrapedAt: new Date().toISOString(),
-        openingNightCast: result.cast.map(m => ({
+        openingNightCast: longRun ? keptOpening : result.cast.map(m => ({
           name: m.name,
           role: cleanRole(m.role),
         })),
-        currentCast: (show.status === 'open' || show.status === 'previews')
+        ...(longRun ? { currentCastUpdatedAt: new Date().toISOString().slice(0, 10) } : {}),
+        currentCast: onStage
           ? result.cast.map(m => ({ name: m.name, role: cleanRole(m.role) }))
           : null,
       };
@@ -677,7 +762,7 @@ async function main() {
     }
 
     // Rate limit
-    if (i < shows.length - 1) await sleep(SERP_DELAY_MS);
+    if (i < shows.length - 1) await sleep(directOnly ? 0 : SERP_DELAY_MS);
   }
 
   // Summary
@@ -688,6 +773,10 @@ async function main() {
   console.log(`  No data:  ${skipped}`);
   console.log(`  Failed:   ${failed}`);
   console.log(`  Total:    ${shows.length}`);
+  if (directOnly && knownPageAsks.failed >= 3 && !knownPageAsks.answered) {
+    console.error('Every model call failed, so no page could be read');
+    process.exitCode = 1;
+  }
 
   // GitHub Actions output
   if (process.env.GITHUB_OUTPUT) {
@@ -696,7 +785,7 @@ async function main() {
   }
 }
 
-module.exports = { processShow };
+module.exports = { processShow, searchCast, castFromKnownPages };
 
 if (require.main === module) {
   main().catch(e => {

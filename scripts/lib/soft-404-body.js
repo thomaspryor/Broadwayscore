@@ -29,6 +29,7 @@ const STRONG_SIGNATURES = [
   /\bthe link you['’]re trying to access is either broken or no longer exists\b/i, // Columbus Dispatch (Gannett)
   /\bwe couldn['’]t find the page you were looking for\b/i, // offoffonline
   /\boops!? that page can['’]t be found\b/i, // WordPress default theme
+  /\bit seems we can['’]t find what you['’]re looking for\. perhaps searching\b/i, // WordPress "nothing found" (TheaterMania, BRO-10189)
   /\bcurtain['’]s down on this page\b/i, // New York Theatre Guide
 ];
 // A body that OPENS with a not-found page title ("Page not found – New York

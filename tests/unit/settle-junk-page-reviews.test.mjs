@@ -146,3 +146,67 @@ test('a rating read off the junk page goes with it; one a listing supplied stays
   assert.equal(star(null, 'anchored-v6'), '4/5');
   assert.doesNotThrow(() => J.setJunkPageAside(base({ url: null, previousUrl: 'https://a.com/x', urlDiscoveryMethod: 'serp' })));
 });
+
+// BRO-10200: the live settler reads only the stored page. On Dec 27-29 2026 it hid again reviews this settler had brought
+// back on their quote (a new fetch had stored another wrong page), and its approval then kept this settler out for good.
+const { applyPlan, planRow } = require('../../scripts/lib/live-wrong-production-settlement.js');
+const { approvedFixBinding, hasApprovedFlag } = require('../../scripts/lib/approved-fix-flag.js');
+const LINK = 'https://www.usatoday.com/story/1/'; // a link that does not say "review", so the live settler may flag it
+const liveSettlerHides = (d) => {
+  const plan = planRow(d, { tally: { outcome: 'majority', verdict: 'not_review', answered: 3, counts: { not_review: 3 } }, articleDoubt: true });
+  assert.equal(plan.action, 'flag-not-a-review');
+  return applyPlan(structuredClone(d), plan);
+};
+const planHides = (d, reason, fixId = 'plan-1') => {
+  const next = { ...structuredClone(d), isNonReview: true, isNonReviewReason: reason };
+  next.approvedFixes = [...(d.approvedFixes || []), { fixId, field: 'isNonReviewReason', newValue: reason }, { fixId, field: 'isNonReview', newValue: true, boundTo: approvedFixBinding(next) }];
+  return next;
+};
+
+test('a "not a review" verdict on the stored page does not keep the quoted review hidden, and the release holds', () => {
+  const live = base({ url: LINK });
+  for (const d of [liveSettlerHides(live), planHides(live, 'manual (not a review): stored body is a travel advertorial')]) {
+    assert.equal(hasApprovedFlag(d, 'isNonReview'), true);
+    assert.equal(explainExclusion(d, show, FP), 'nonReview');
+    assert.equal(J.junkPageCase(d, { rule: 'nonReview' }).ok, true);
+    const { next, still } = releaseRecord(d, show, FP, { rule: 'nonReview', votes: { review: 3 }, explain: explainExclusion });
+    assert.equal(still, null);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'junk-page-'));
+    try {
+      const file = path.join(dir, show.id, 'usatoday--jane-critic.json');
+      fs.mkdirSync(path.dirname(file));
+      fs.writeFileSync(file, JSON.stringify(d));
+      assert.ok(safeWriteReview(file, next));
+      const written = JSON.parse(fs.readFileSync(file, 'utf8'));
+      assert.equal(explainExclusion(written, show, FP), null, 'after the write guard');
+      reconcileProtectedFields(written, d, null, { staleCheckoutGuard: true });
+      assert.equal(explainExclusion(written, show, FP), null, 'after the push restore');
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  }
+});
+
+test('an approved verdict on the review itself, on another flag, or not tied to the page still stands', () => {
+  const live = base({ url: LINK });
+  const why = (d) => J.junkPageCase(d, { rule: 'nonReview' }).why;
+  assert.equal(why(planHides(live, 'manual (not a review): interview with the star')), 'set by hand');
+  assert.equal(why(planHides(live, 'a preview, not a review')), 'an approved fix hid it');
+  const page = planHides(live, 'manual (not a review): stored body is a travel advertorial');
+  assert.equal(why({ ...page, approvedFixes: page.approvedFixes.map(({ boundTo, ...f }) => f) }), 'set by hand');
+  assert.equal(why({ ...page, _locked: true }), 'set by hand');
+  const alsoOther = { ...page, wrongShow: true, approvedFixes: [...page.approvedFixes, { fixId: 'plan-1', field: 'wrongShow', newValue: true, boundTo: approvedFixBinding(page) }] };
+  assert.equal(why(alsoOther), 'an approved fix hid it');
+  // Someone else's approval about the review itself, still in force, under a later page verdict.
+  const interview = planHides(live, 'manual (not a review): interview with the star');
+  assert.equal(why(planHides(interview, 'manual (not a review): stored body is a travel advertorial', 'plan-2')), 'set by hand');
+  assert.equal(why(liveSettlerHides({ ...interview, isNonReview: false })), 'an approved fix hid it');
+  // A reason written by hand after the settler's vote is a later verdict.
+  assert.equal(why({ ...liveSettlerHides(live), isNonReviewReason: 'manual (not a review): interview with the star' }), 'set by hand');
+  // The same with the page changed since, so the settler's approval no longer counts.
+  assert.equal(why({ ...liveSettlerHides(live), fullText: `${JUNK} More.`, isNonReviewReason: 'manual (not a review): interview with the star' }), 'set by hand');
+});
+
+test('an approval about an earlier page does not block the quote vote on the page stored now', () => {
+  const old = planHides(base({ url: LINK, fullText: 'An earlier page. '.repeat(60) }), 'manual (not a review): interview with the star');
+  const now = liveSettlerHides({ ...old, isNonReview: null, isNonReviewReason: null, fullText: JUNK });
+  assert.equal(J.junkPageCase(now, { rule: 'nonReview' }).ok, true);
+});

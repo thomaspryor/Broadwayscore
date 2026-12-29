@@ -260,9 +260,19 @@ function stripCriticNameDecoration(raw) {
 // slips past the empty-unknown guard. Canonicalise to the transitional 'Unknown'.
 const NULLISH_CRITIC_NAME = /^(?:unknown(?:\s+(?:critic|author|reviewer|writer|byline))?|n\/?a|null|undefined|none|tbd|tba|tbc|unavailable|no\s+byline|not\s+(?:listed|available|specified)|[-–—?.]+)$/i;
 
+// BRO-10255: a page that prints its byline twice gave "Ann Lee Ann Lee". One name of
+// two or more words, said twice, is stored once ("Duran Duran" stays).
+function foldRepeatedName(name) {
+  const words = name.trim().split(/\s+/);
+  const half = words.length / 2;
+  if (words.length < 4 || words.length % 2) return name;
+  const first = words.slice(0, half).join(' ').replace(/[,;|]$/, '');
+  return first.toLowerCase() === words.slice(half).join(' ').toLowerCase() ? first : name;
+}
+
 function sanitizeCriticName(raw) {
   if (!raw || typeof raw !== 'string') return raw;
-  raw = stripCriticNameDecoration(raw) || 'Unknown';
+  raw = foldRepeatedName(stripCriticNameDecoration(raw) || 'Unknown');
   if (NULLISH_CRITIC_NAME.test(raw)) return 'Unknown';
   if (!looksLikeUrlCriticName(raw)) return raw;
   const cleaned = normalizeCriticName(raw);

@@ -566,7 +566,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
       let rows = [];
       for (const r of organic.slice(0, 10)) {
         const resolved = resolveSerpLink(r);
-        const base = { title: r.title || '', snippet: r.description || r.snippet || '' };
+        const base = { title: r.title || '', snippet: r.description || r.snippet || '', date: r.date || r.published_date || null };
         if (!resolved) {
           const token = r.link || r.url || r.redirect_link || '';
           if (callAttempt.resolveOpaque && token) rows.push({ ...base, url: token, displayed_link: r.displayed_link || '', _token: true });
@@ -668,6 +668,7 @@ async function _serpViaScrapingBee(query, apiKey, log, dateRange, page = 0) {
         url: r.url || r.link,
         title: r.title || '',
         snippet: r.description || r.snippet || '',
+        date: r.date || r.published_date || null,
       }));
     } catch (error) {
       const status = error.response?.status;
@@ -846,6 +847,7 @@ async function _serpViaBrightDataSerpApi(query, apiKey, log, geoOverride, page =
           url: r.link || r.url || '',
           title: r.title || '',
           snippet: r.description || r.snippet || '',
+          date: r.date || r.published_date || null,
         }));
       }
       if (data.response_id) continue;
@@ -896,6 +898,7 @@ async function _serpViaBrightDataWebUnlocker(query, apiKey, log, geoOverride, pa
         url: r.link || r.url || '',
         title: r.title || '',
         snippet: r.description || r.snippet || '',
+        date: r.date || r.published_date || null,
       }));
     }
 
@@ -1322,6 +1325,12 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
     }
     const d = dropUnresolvableSerpResults(rs);
     _tokensDropped += d.dropped;
+    // BRO-10236: a caller counting hidden results must hear about these too, not only Scrapingdog's.
+    if (_hiddenRows && d.dropped) {
+      const kept = new Set(d.results.map((r) => r.title));
+      const known = new Set(_hiddenRows.map((r) => r.title));
+      for (const r of rs) if (r && !kept.has(r.title) && !known.has(r.title || '')) noteHidden({ hiddenRows: _hiddenRows }, r);
+    }
     return d.results;
   };
   let results = await _readable(await withSpendFallback(_fallbackFrom, () => _withGeo(primary.fn)(query, primary.key, log, dateRange)));
@@ -1867,6 +1876,13 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     }
     if (isSlugless && !titleHasShow) {
       log(`    ✗ Slugless URL, show title not in result title for "${showInfo.title}": ${url.substring(0, 80)}`);
+      continue;
+    }
+
+    // Search providers can ignore the date window for historical productions.
+    const siblingRun = require('./serp-sibling-run').siblingRunForCandidate(showInfo, _showsJsonCache?.shows, result.date);
+    if (siblingRun) {
+      log(`    ✗ SERP date clusters with sibling ${siblingRun}: ${url.substring(0, 80)}`);
       continue;
     }
 

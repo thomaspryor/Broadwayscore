@@ -252,3 +252,61 @@ test.describe('a show no catalog has (BRO-10232)', () => {
     await expect(page.getByRole('heading', { name: 'Show not found' })).toBeVisible({ timeout: 30_000 });
   });
 });
+
+test.describe('trip planner (BRO-10206)', () => {
+  // The feed is generated and dated, so the test takes a show and day from it rather than naming them.
+  async function firstPick(page: Page) {
+    const feed = await (await page.request.get('/data/trip/new-york.json')).json();
+    const from = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const day = Object.keys(feed.index.days).filter(d => d > from && feed.index.days[d].p.length > 0).sort()[0];
+    return { day, showId: feed.index.ids[feed.index.days[day].p[0][0]] as string };
+  }
+
+  test('a tapped time is saved, survives a reload, and Undo and a second tap both clear it', async ({ page }) => {
+    const be = await setup(page);
+    const { day, showId } = await firstPick(page);
+    be.tables.watchlist.push({ id: 'w1', user_id: USER_ID, show_id: showId, planned_date: null, time_slot: null, curtain_time: null, created_at: '2026-01-01T00:00:00.000Z' });
+    const saved = () => be.tables.watchlist[0].planned_date;
+    const url = `/my-shows/trip?city=new-york&from=${day}&to=${day}`;
+    await page.goto(url);
+    const chip = page.locator('[data-testid="trip-row"] button[aria-pressed]').first();
+    await expect(chip).toHaveAttribute('aria-pressed', 'false', { timeout: 60_000 });
+
+    await chip.click();
+    await expect.poll(saved).toBe(day);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(saved).toBeNull();
+
+    await chip.click();
+    await expect.poll(saved).toBe(day);
+    await page.goto(url);
+    await expect(chip).toHaveAttribute('aria-pressed', 'true', { timeout: 60_000 });
+    await chip.click();
+    await expect.poll(saved).toBeNull();
+    expect(be.tables.watchlist).toHaveLength(1);
+  });
+
+  test('a longer trip has a row of days that marks the planned day, and a new pick replaces the message', async ({ page }) => {
+    const be = await setup(page);
+    const { day, showId } = await firstPick(page);
+    be.tables.watchlist.push({ id: 'w1', user_id: USER_ID, show_id: showId, planned_date: null, time_slot: null, curtain_time: null, created_at: '2026-01-01T00:00:00.000Z' });
+    const last = new Date(Date.parse(`${day}T12:00:00Z`) + 13 * 86400000).toISOString().slice(0, 10);
+    await page.goto(`/my-shows/trip?city=new-york&from=${day}&to=${last}`);
+    const days = page.getByTestId('trip-day-jump').getByRole('button');
+    await expect(days).toHaveCount(14, { timeout: 60_000 });
+    const chips = page.locator('[data-testid="trip-row"] button[aria-pressed]');
+    await chips.first().click();
+    await expect(days.first()).toHaveAccessibleName(/1 planned/);
+    await expect(page.getByText(/^Planned: /)).toBeVisible();
+    await chips.last().click();
+    await expect(page.getByText(/^Moved: /)).toBeVisible();
+    // Well inside the 5 seconds a message stays up on its own.
+    await expect(page.getByText(/^Planned: /)).toHaveCount(0, { timeout: 1000 });
+    await expect(days.first()).not.toHaveAccessibleName(/planned/);
+    // The row stays on screen after a jump to the last day.
+    await days.last().click();
+    await expect(page.locator('[data-testid="trip-day"]').last()).toBeInViewport();
+    await expect(days.last()).toBeInViewport();
+    await expect(page.locator('[data-testid="trip-day"] h2').last()).toBeFocused();
+  });
+});

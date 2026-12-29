@@ -272,6 +272,18 @@ function sameArticle(url, publishedUrl) {
   return a.startsWith(`${b}/`) && !a.slice(b.length + 1).includes('/') && (b.split('/').pop().match(/-/g) || []).length >= 3;
 }
 
+/**
+ * BRO-5825: the name (show/file.json) this record had when a ledger decision may have been written about it. A byline
+ * backfill renames the file ("unknown" to the critic) and the decision, keyed by name, no longer matched, so settled rows
+ * came back as undecided. Null when it was not renamed, or when nothing proves it is still the same article (another url, or
+ * an old stamp that recorded none): that is a new question.
+ */
+function decidedUnderName(d) {
+  const r = d && d._renamedFrom;
+  if (!r || !r.file || !normA(r.url) || normA(r.url) !== normA(d.url)) return null;
+  return String(r.file);
+}
+
 /** The URL changed since the failure: the file was renamed from another URL, or its failed-fetch entry is for another URL. */
 function urlChanged(d, fetchFailure) {
   if (d._renamedFrom && d._renamedFrom.url && normA(d._renamedFrom.url) !== normA(d.url)) return true;
@@ -343,4 +355,4 @@ function terminalA(d, show, { published = [], fetchFailure = null, bucket = null
   return null;
 }
 
-module.exports = { terminalA, sameArticle, RETRY_SCHEDULED_MAX_DAYS, TERMINAL_A_RECHECK_DAYS, inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
+module.exports = { decidedUnderName, terminalA, sameArticle, RETRY_SCHEDULED_MAX_DAYS, TERMINAL_A_RECHECK_DAYS, inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
