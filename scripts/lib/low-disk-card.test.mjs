@@ -259,6 +259,7 @@ test('a run that files either card puts the measured swap and process above the 
       heartbeats: () => heartbeats,
       free: () => 24,
       memory: () => null,
+      lease: () => null, // never the real Mac lease file: a live app build made this test fail (BRO-9605 land)
       swap: () => ({ totalMB: swapGiB * 1024 }),
       top: () => ({ pid: 562, uid: 0, gib: 38, name: 'fseventsd' }),
     });

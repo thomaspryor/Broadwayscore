@@ -157,7 +157,7 @@ function fileCard(repo, args) {
   return id ? id[0] : '(no id in output)';
 }
 
-function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measure = freeGb, swap = currentSwapUsage, top = currentTopProcess, memory = sampleMacMemory } = {}) {
+function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measure = freeGb, swap = currentSwapUsage, top = currentTopProcess, memory = sampleMacMemory, lease = readAppTestLease } = {}) {
   const get = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
   const repo = get('repo');
   const stateFile = get('state');
@@ -167,7 +167,7 @@ function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measur
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
   const free = measure(repo);
   const nowMs = Date.now();
-  const appTestLease = readAppTestLease(repo);
+  const appTestLease = lease(repo);
   const d = decide({ state, free, floorGb, nowMs, appTestLease });
   // Best effort: on a completely full disk this write fails, and that is exactly
   // when the card must still be filed. Temp + rename never truncates the old state.
