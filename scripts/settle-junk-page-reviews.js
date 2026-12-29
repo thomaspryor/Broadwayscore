@@ -62,11 +62,11 @@ function collectCandidates({ shows, reviewDir = REVIEW_DIR, only = null }) {
   for (const q of quoted) {
     const filePath = path.join(reviewDir, q.file);
     const d = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    const rule = explainExclusion(d, q.show, filePath);
+    const rule = explainExclusion(d, q.show, filePath) || (J.junkPageReturned(d, q.show) ? J.RETURNED_RULE : null);
     // Combined reviews (one article on two or three shows) carry their own marks and are left alone.
     const sharedBody = !!q.hash && !d.isCombinedReview && !d.allowCrossShowDuplicate && titlesByBody.get(q.hash).size >= SHARED_SHOWS;
     if (!rule && !sharedBody) continue;
-    const c = J.junkPageCase(d, { rule, sharedBody });
+    const c = J.junkPageCase(d, { rule, sharedBody, show: q.show });
     if (!c.ok) continue;
     if (!wayOut(d, q.show, () => evidenceFor({ reviewDir, show: q.show, file: q.file }, d, { shows, criticShows }))) continue;
     if (quotedByLiveTwin(reviewDir, q, d, explainExclusion)) continue;

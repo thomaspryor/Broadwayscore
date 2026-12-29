@@ -541,7 +541,8 @@ async function updateReviewJson(review, text, archivePath, method) {
     }
   }
 
-  persistReviewSnapshot({ filePath: review.filePath, data: updatedData });
+  const persisted = persistReviewSnapshot({ filePath: review.filePath, data: updatedData });
+  if (persisted.junkPageRefused) throw new Error('the page already set aside as not this review came back (BRO-9080)');
 }
 
 // Record failed fetch

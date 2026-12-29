@@ -4866,6 +4866,11 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     console.log(`    → Flagged for rescore: truncated text (${fullTextBeforeUpdate.length} chars) replaced by ${cleanedText.length}`);
   }
   data.fullText = cleanedText;
+  // BRO-9080: known junk stops here, before a byline, date or verdict is read from it. The write below only stamps the refusal.
+  if (require('./lib/persist-review-snapshot').fileRefusesPage(review.filePath, cleanedText)) {
+    persistReviewSnapshot({ filePath: review.filePath, data });
+    return { junkPageRefused: true };
+  }
   data.isFullReview = cleanedText.length > 1500;
   data.textWordCount = cleanedText.split(/\s+/).filter(w => w.length > 0).length;
   data.archivePath = archivePath;
@@ -6133,6 +6138,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   if (review._forceRefetch === true) data._allowTextShrink = 'forced refetch';
   else if (urlCorrectedBefore) data._allowTextShrink = 'url corrected';
   const persisted = persistReviewSnapshot({ filePath: review.filePath, data: data });
+  if (persisted && persisted.junkPageRefused) return { junkPageRefused: true };
   if (persisted && persisted.textDowngradeRefused) console.log(`    [PROTECTED] kept stored text: ${persisted.textDowngradeRefused}`);
 
   // BRO-4431: a multi-show article (photo-caption sections, capsule round-ups
@@ -7478,6 +7484,15 @@ function clearFailedFetch(reviewId) {
 // ============================================================================
 
 
+// BRO-9080: the link served the page already set aside as not this review. Counted as a failed fetch, so the usual
+// cooldown and give-up rules stop the same link from being paid for on every run.
+function junkPageFailure(review, result) {
+  console.log('  ✗ KNOWN JUNK PAGE: the page already set aside as not this review came back; not stored');
+  recordFailedFetch(review, 'url_content_mismatch', { method: result.method, mismatchReason: 'page already set aside as not this review', textLength: result.text.length });
+  stats.totalFailed++;
+  return { success: false, error: 'url_content_mismatch', reason: 'known junk page' };
+}
+
 // Once-per-stored-text stamp for consent-layer re-verifies (BRO-4185 A).
 function stampSalvage(review) {
   if (!review || !review.filePath) return;
@@ -8049,7 +8064,8 @@ async function processReviewInner(review) {
     }
 
     // Update JSON (pass HTML for score extraction)
-    await updateReviewJson(review, result.text, validation, archivePath, result.method, result.attempts, result.archiveData || {}, result.html || '', contentVerification, result.apiMeta || null);
+    const stored = await updateReviewJson(review, result.text, validation, archivePath, result.method, result.attempts, result.archiveData || {}, result.html || '', contentVerification, result.apiMeta || null);
+    if (stored && stored.junkPageRefused) return junkPageFailure(review, result);
 
     // Persist URL discovery metadata if URL was changed via showNotMentioned recovery.
     // ORDERING NOTE: updateReviewJson above already wrote the NEW article's
@@ -8354,7 +8370,8 @@ async function processReviewInner(review) {
             return { success: false, error: 'discovered_url_write_refused' };
           }
 
-          await updateReviewJson(review, retryResult.text, validation, archivePath, retryResult.method, retryResult.attempts, retryResult.archiveData || {}, retryResult.html || '', retryVerification, retryResult.apiMeta || null);
+          const stored = await updateReviewJson(review, retryResult.text, validation, archivePath, retryResult.method, retryResult.attempts, retryResult.archiveData || {}, retryResult.html || '', retryVerification, retryResult.apiMeta || null);
+          if (stored && stored.junkPageRefused) return junkPageFailure(review, retryResult);
 
           const retryMethodKey = retryResult.method === 'direct-cookies' ? 'directCookies' : retryResult.method;
           if (retryMethodKey && state.tierBreakdown[retryMethodKey]) {

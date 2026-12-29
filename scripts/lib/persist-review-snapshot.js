@@ -132,8 +132,19 @@ function adoptSnapshot(review, merged) {
   if (carriesSnapshot) review.data[READ_SNAPSHOT] = { filePath: path.resolve(review.filePath), data: _clone(merged) };
 }
 
+/** Is `text` the page a vote set aside on this record, arriving for a record that has no body now (BRO-9080)? */
+function bringsJunkPageBack(disk, text, filePath) {
+  if (!disk || (disk.fullText || '').trim()) return false;
+  return require('./junk-page-settlement').isKnownJunkPage(disk, text, require('./review-write-guard')._getShowById(disk.showId || (filePath && path.basename(path.dirname(filePath)))));
+}
+
+/** The same question asked of the file, before anything is read from the page. */
+function fileRefusesPage(filePath, text) {
+  try { return bringsJunkPageBack(JSON.parse(fs.readFileSync(filePath, 'utf8')), text, filePath); } catch { return false; }
+}
+
 function persistReviewSnapshot(review, log = console.log) {
-  const { merged, ...result } = prepareReviewSnapshot(review, log);
+  let { merged, ...result } = prepareReviewSnapshot(review, log);
   // BRO-6983: this write bypasses safeWriteReview, so run its cross-market (class A)
   // check here. Without it a collector-filled page date from a sibling production's
   // run landed live (maybe-happy-ending-2024 / theatrely--joey-sims).
@@ -141,6 +152,13 @@ function persistReviewSnapshot(review, log = console.log) {
   try { priorOnDisk = JSON.parse(fs.readFileSync(review.filePath, 'utf8')); } catch { /* new file */ }
   const guard = require('./review-write-guard');
   guard.flagSiblingEraDateOnPersist(review.filePath, priorOnDisk, merged);
+  // BRO-9080: the page a model vote set aside as "not this review" came back (the collector refetched the same link).
+  // safeWriteReview refuses it; this write did not, so 6 reviews carried such a page again. Nothing read from it is kept.
+  if (bringsJunkPageBack(priorOnDisk, merged.fullText, review.filePath)) {
+    merged = require('./junk-page-settlement').withoutArrivingPage({ ...priorOnDisk, fullText: merged.fullText }, priorOnDisk);
+    result.junkPageRefused = true;
+    log(`    [persist] ${review.filePath}: fetched page refused (the page already set aside as not this review)`);
+  }
   // BRO-8646: same shorter-text rule safeWriteReview applies (the collector
   // writes here): keep the stored review when the new text drops its prose.
   if (priorOnDisk && priorOnDisk._locked !== true) {
@@ -150,6 +168,9 @@ function persistReviewSnapshot(review, log = console.log) {
       log(`    [persist] ${review.filePath}: kept stored text: ${tg.reason}`);
     }
   } else if (merged) delete merged._allowTextShrink;
+  // BRO-9080: and the same pin on approved exclusions (BRO-8953), last, after every step that can clear a flag.
+  const pinned = require('./approved-fix-writer-guards').keepApprovedExclusions(merged, priorOnDisk, { log, name: path.basename(review.filePath) });
+  if (pinned.length) result.pinnedApprovedExclusions = pinned;
   // Atomic (BRO-7171): a crash mid-write must never leave a torn review file.
   guard.writeReviewFileAtomic(review.filePath, JSON.stringify(merged, null, 2) + (review.trailingNewline ? '\n' : ''));
   adoptSnapshot(review, merged);
@@ -181,6 +202,8 @@ function persistReviewViaSafeWrite(review, options = {}, log = console.log) {
 // into the collector's trailing write. A refused rename changes nothing.
 function renameReviewSnapshot(review, newPath, options = {}, log = console.log) {
   const { merged } = prepareReviewSnapshot(review, log);
+  // BRO-9080: the new name would come from the junk page, and at the new path nothing would know it was refused.
+  if (fileRefusesPage(review.filePath, merged.fullText)) return { wrote: false, skipped: 'known-junk-page' };
   const result = require('./review-write-guard').safeRenameReview(review.filePath, newPath, { ...options, newData: merged });
   if (result.wrote) {
     review.filePath = newPath;
@@ -189,4 +212,4 @@ function renameReviewSnapshot(review, newPath, options = {}, log = console.log) 
   return result;
 }
 
-module.exports = { readReviewForUpdate, renameReviewSnapshot, mergeOntoDisk, persistReviewSnapshot, persistReviewViaSafeWrite, RECOVERED_SCORE_FIELDS };
+module.exports = { fileRefusesPage, readReviewForUpdate, renameReviewSnapshot, mergeOntoDisk, persistReviewSnapshot, persistReviewViaSafeWrite, RECOVERED_SCORE_FIELDS };

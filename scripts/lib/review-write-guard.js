@@ -3135,15 +3135,7 @@ function safeWriteReview(filePath, newData, options = {}) {
   if (newData && fs.existsSync(filePath)) {
     let disk = null;
     try { disk = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* unreadable: nothing on disk to keep */ }
-    const pinned = require('./approved-fix-writer-guards').pinApprovedExclusions(newData, disk);
-    pinnedApprovedExclusions = pinned;
-    if (pinned.length) {
-      if (disk && disk.contentTier === 'invalid' && newData.contentTier !== 'invalid') {
-        newData.contentTier = 'invalid';
-        if (disk.contentTierReason) newData.contentTierReason = disk.contentTierReason;
-      }
-      console.warn(`[review-write-guard] ${path.basename(filePath)}: kept approved exclusion ${pinned.map((p) => `${p.field}=true (fix ${p.fixId || '?'}, writer sent ${JSON.stringify(p.was)})`).join(', ')}`);
-    }
+    pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(newData, disk, { name: path.basename(filePath) });
   }
 
   // BRO-5367: a cleared wrongShow/wrongProduction leaves the 'invalid' tier it
@@ -4053,7 +4045,14 @@ function safeRenameReview(srcPath, dstPath, options = {}) {
     // the source article's URL is unchanged, including when newData is used.
     url: typeof srcData.url === 'string' ? srcData.url : null,
   } };
-  fs.writeFileSync(dstPath, JSON.stringify(contentToWrite, null, 2) + '\n');
+  // BRO-9080: a rename inside the show folder is an in-place write of the source record, so its approved exclusions are
+  // kept too. Without this the collector's byline rename cleared one, and the later write compared with the cleared copy.
+  // A move to another show is a new question about the review: clearStaleLocationFlags decides that one.
+  let pinnedApprovedExclusions = [];
+  if (path.resolve(path.dirname(srcPath)) === path.resolve(path.dirname(dstPath))) {
+    pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(contentToWrite, srcData, { name: dstBasename });
+  }
+  writeReviewFileAtomic(dstPath, JSON.stringify(contentToWrite, null, 2) + '\n');
   fs.unlinkSync(srcPath);
 
   const sister = _updateSisterStoresOnRename(srcPath, dstPath);
@@ -4061,6 +4060,7 @@ function safeRenameReview(srcPath, dstPath, options = {}) {
   return {
     wrote: true,
     renamed: true,
+    ...(pinnedApprovedExclusions.length ? { pinnedApprovedExclusions } : {}),
     sisterStoreMoved: sister.llmScoreMoved,
     sisterStoreConflict: sister.sisterStoreConflict,
     sisterStoreError: sister.sisterStoreError,
@@ -4512,4 +4512,4 @@ function flagSiblingEraDateOnPersist(filePath, priorRecord, record) {
 }
 
 module.exports = {
-  _quarantineTarget, safeWriteReview, writeReviewFileAtomic, flagSiblingEraDateOnPersist, safeRenameReview, safeUnlinkReview, checkForDataLoss, getEffectiveProtectedFields, checkUrlCollision, isExcludedIgnoringDuplicate, shouldMarkUrlCollisionDuplicate, shouldMarkPostCorrectionDuplicate, wouldFormDuplicateCycle, coerceAssignedScore, shouldSkipPollerUpdate, shouldSkipLockedEnrichment, hasPlaceholderUrlPattern, preserveFlaggedFields, protectStagedDeletions, PROTECTED_FIELDS, CLEAR_BREADCRUMBS, CLEARABLE_VERDICT_FLAGS, isIntentionalClear, invalidateWrongProductionAutoClear, retractScriptWrongProductionClear, isScriptWrongProductionClear, WRONG_PRODUCTION_CLEAR_MARKERS, retractScriptWrongShowClear, isScriptWrongShowClear, WRONG_SHOW_CLEAR_MARKERS, isFreshWrongProductionAutoClear: _freshWrongProductionAutoClear, invalidateWrongShowAutoClear, isFreshWrongShowAutoClear: _freshWrongShowAutoClear, _setShowsCacheForTest, SUBSTANTIVE_BODY_CHARS, NEAR_EMPTY_BODY_CHARS, _flipFlopShouldTakeIncoming, writeReviewOrThrow, isRegressedUrlSwap: _isRegressedUrlSwap };
+  _quarantineTarget, _getShowById, safeWriteReview, writeReviewFileAtomic, flagSiblingEraDateOnPersist, safeRenameReview, safeUnlinkReview, checkForDataLoss, getEffectiveProtectedFields, checkUrlCollision, isExcludedIgnoringDuplicate, shouldMarkUrlCollisionDuplicate, shouldMarkPostCorrectionDuplicate, wouldFormDuplicateCycle, coerceAssignedScore, shouldSkipPollerUpdate, shouldSkipLockedEnrichment, hasPlaceholderUrlPattern, preserveFlaggedFields, protectStagedDeletions, PROTECTED_FIELDS, CLEAR_BREADCRUMBS, CLEARABLE_VERDICT_FLAGS, isIntentionalClear, invalidateWrongProductionAutoClear, retractScriptWrongProductionClear, isScriptWrongProductionClear, WRONG_PRODUCTION_CLEAR_MARKERS, retractScriptWrongShowClear, isScriptWrongShowClear, WRONG_SHOW_CLEAR_MARKERS, isFreshWrongProductionAutoClear: _freshWrongProductionAutoClear, invalidateWrongShowAutoClear, isFreshWrongShowAutoClear: _freshWrongShowAutoClear, _setShowsCacheForTest, SUBSTANTIVE_BODY_CHARS, NEAR_EMPTY_BODY_CHARS, _flipFlopShouldTakeIncoming, writeReviewOrThrow, isRegressedUrlSwap: _isRegressedUrlSwap };

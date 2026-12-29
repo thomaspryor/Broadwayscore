@@ -139,4 +139,20 @@ function pinApprovedExclusions(incoming, disk) {
   return pinned;
 }
 
-module.exports = { canChangeApprovedField, canRecoverReview, canRepairCircularPair, holdsApprovedValue, latestBoundApproval, pinApprovedExclusions, PINNED_EXCLUSION_FIELDS };
+/**
+ * The whole pin step for a writer about to replace a review file: pinApprovedExclusions, plus the 'invalid' tier the
+ * kept exclusion put on the disk copy. Both write paths call it: safeWriteReview, and persistReviewSnapshot, which
+ * writes on its own and had no pin until BRO-9080. Mutates `incoming`; returns the pins.
+ */
+function keepApprovedExclusions(incoming, disk, { log = console.warn, name = '' } = {}) {
+  const pinned = pinApprovedExclusions(incoming, disk);
+  if (!pinned.length) return pinned;
+  if (disk.contentTier === 'invalid' && incoming.contentTier !== 'invalid') {
+    incoming.contentTier = 'invalid';
+    if (disk.contentTierReason) incoming.contentTierReason = disk.contentTierReason;
+  }
+  log(`[review-write-guard] ${name}: kept approved exclusion ${pinned.map((p) => `${p.field}=true (fix ${p.fixId || '?'}, writer sent ${JSON.stringify(p.was)})`).join(', ')}`);
+  return pinned;
+}
+
+module.exports = { keepApprovedExclusions, canChangeApprovedField, canRecoverReview, canRepairCircularPair, holdsApprovedValue, latestBoundApproval, pinApprovedExclusions, PINNED_EXCLUSION_FIELDS };

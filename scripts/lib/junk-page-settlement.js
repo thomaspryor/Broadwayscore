@@ -48,6 +48,9 @@ const PAGE_RULES = new Set(['nonReview', 'rejectionReason', 'rejectedAt', 'rejec
 // Rules about the link alone: the link is a ticket page, a listing or a dead news host, and the quote is still a review.
 const LINK_RULES = new Set(['listingPageUrl', 'blockedReviewUrl', 'namedNonReviewUrl']);
 
+// No rule hides the review, but its body is the page already set aside (junkPageReturned).
+const RETURNED_RULE = 'junkPageReturned';
+
 const FLAG_FIELDS = Object.freeze([
   'isNonReview', 'isNonReviewReason', 'nonReviewType', 'nonReviewClassifiedBy', 'classifiedAt', 'nonReviewFlag', 'nonReviewEvidence',
   'nonReviewFlaggedAt', 'nonReviewMethod', 'nonReviewContent',
@@ -120,6 +123,28 @@ function releasedBefore(d) {
   return !!(s && s.verdict === 'review' && s.boundTo === quoteBinding(d));
 }
 
+/**
+ * Is `text` the page this record's vote set aside, and one that never names the show (BRO-9080)? The vote judged the
+ * quote, not the page: 6 of the 12 pages that had come back by 2026-12-29 were real reviews (Be More Chill, Oklahoma!)
+ * whose wording differs from the listing's. A page that names the show is left to the ordinary checks.
+ */
+function isKnownJunkPage(d, text, show) {
+  const a = d && d[ASIDE];
+  if (!a || !a.textHash || typeof text !== 'string' || !text.trim() || textHash(text) !== a.textHash) return false;
+  const named = show && show.title ? show : { title: d.showTitle };
+  const { countTitleMentions, screenWrongArticle } = require('./wrong-article-screen');
+  // A page that names the cast or the venue instead of the title is left alone too.
+  return !!named.title && countTitleMentions(text, named) === 0 && !screenWrongArticle(text, named).identityKeyword;
+}
+
+/**
+ * The junk page is the live body again (stored by a path that did not refuse it) and the vote that set it aside still
+ * speaks for these quotes. No exclusion rule hides such a row: the page is simply read as the review.
+ */
+function junkPageReturned(d, show) {
+  return !!d && d._locked !== true && releasedBefore(d) && isKnownJunkPage(d, d.fullText, show);
+}
+
 /** Did a release remove this very link from the record? A listing import must not fill it back in. */
 function isRemovedLink(existing, url) {
   const a = existing && existing[ASIDE];
@@ -153,14 +178,16 @@ function verdictNamesThePage(d) {
  *   stored for three or more shows (the rebuild drops those as cross-show duplicates, which explainExclusion cannot see)
  * @returns {{ok:boolean, why?:string, body?:string}}
  */
-function junkPageCase(d, { rule, sharedBody = false } = {}) {
+function junkPageCase(d, { rule, sharedBody = false, show = null } = {}) {
   const no = (why) => ({ ok: false, why });
   if (!d || typeof d !== 'object') return no('no data');
-  if (!PAGE_RULES.has(rule) && !LINK_RULES.has(rule) && !sharedBody) return no('hidden by another rule or live');
+  if (!PAGE_RULES.has(rule) && !LINK_RULES.has(rule) && !sharedBody && !(rule === RETURNED_RULE && junkPageReturned(d, show))) return no('hidden by another rule or live');
   if (d.duplicateOf || d.isRoundupArticle || d.fabricatedEntry === true || d.wrongAttribution === true || d.wrongProduction === true) return no('another verdict stands');
   // A verdict that says itself it was about the stored page ("stored body is a travel advertorial") is the case this settler
   // exists for: the page is wrong, the quoted review is not. It is asked about the quote like any other row.
-  const aboutThePage = verdictNamesThePage(d);
+  // A returned page also brings back the approval tied to it, while the flag stays off: ask of the flag as it was cleared.
+  const was = rule === RETURNED_RULE && !d.isNonReview ? (d[ASIDE].flags || {}) : {};
+  const aboutThePage = verdictNamesThePage(was.isNonReview === true ? { ...d, isNonReview: was.isNonReview, isNonReviewReason: was.isNonReviewReason } : d);
   if (require('./error-page-verdict').hasHumanOwner(aboutThePage ? { ...d, isNonReviewReason: null } : d)) return no('set by hand');
   const { hasApprovedFlag } = require('./approved-fix-flag');
   const flagged = ['isNonReview', 'nonReviewFlag', 'wrongShow', 'isNotReview'].filter((f) => hasApprovedFlag(d, f));
@@ -322,6 +349,6 @@ function withoutArrivingPage(incoming, existing) {
 
 module.exports = {
   STAMP, ASIDE, SETTLER, MAX_FAILURES, PAGE_RULES, LINK_RULES, FLAG_FIELDS, BODY_FIELDS, LISTED_QUOTE_FIELDS,
-  listedQuotes, quoteInBody, quoteBinding, settled, votedWithoutVenueNames, junkPageCase, verdictNamesThePage, buildQuotePrompt, decide, setJunkPageAside, dropJunkLink, stampVerdict, releasedBefore, isRemovedLink,
+  listedQuotes, quoteInBody, quoteBinding, settled, votedWithoutVenueNames, junkPageCase, verdictNamesThePage, buildQuotePrompt, decide, setJunkPageAside, dropJunkLink, stampVerdict, releasedBefore, isKnownJunkPage, junkPageReturned, RETURNED_RULE, isRemovedLink,
   junkPageClearedField, refusesArrivingPage, withoutArrivingPage, textHash, parseVerdict,
 };
