@@ -1,133 +1,71 @@
 {
-  "updatedAt": "2026-12-29T15:04:35.081Z",
-  "processed": 267,
-  "failed": 151,
-  "successRate": "63.9%",
+  "updatedAt": "2026-12-29T15:15:01.267Z",
+  "processed": 53,
+  "failed": 21,
+  "successRate": "71.6%",
   "tierBreakdown": {
-    "playwright": 199,
-    "amp": 5,
-    "browserbase": 32,
+    "playwright": 32,
+    "amp": 2,
+    "browserbase": 7,
     "directCookies": 0,
-    "scrapingdog": 25,
+    "scrapingdog": 2,
     "scrapingbee": 0,
-    "brightdata": 25,
-    "archiveToday": 41,
-    "archive": 21
+    "brightdata": 9,
+    "archiveToday": 7,
+    "archive": 7
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 6,
   "recentActivity": [
     {
-      "t": "2026-12-29T14:12:32.235Z",
+      "t": "2026-12-29T14:49:49.798Z",
+      "event": "bb-session",
+      "session": "662ded3f",
+      "url": "https://deadline.com/2024/08/reefer-madness-legacy-concert-kristen-bell-chipped-"
+    },
+    {
+      "t": "2026-12-29T14:57:14.603Z",
+      "event": "bb-session",
+      "session": "4eae95b6",
+      "url": "https://www.washingtonpost.com/entertainment/theater/2025/06/12/a-wrinkle-in-tim"
+    },
+    {
+      "t": "2026-12-29T14:57:15.100Z",
       "event": "bb-cookie-inject",
-      "domain": "bloomberg.com"
+      "domain": "washingtonpost.com"
     },
     {
-      "t": "2026-12-29T14:07:28.622Z",
+      "t": "2026-12-29T15:00:31.217Z",
       "event": "bb-session",
-      "session": "87508a73",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+      "session": "93da7b6e",
+      "url": "https://www.metrmag.com/latest-reviews/john-proctor-is-the-villain-by-kimberly-b"
     },
     {
-      "t": "2026-12-29T14:07:29.409Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-29T14:09:22.967Z",
+      "t": "2026-12-29T15:09:14.250Z",
       "event": "bb-session",
-      "session": "92d2f50d",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+      "session": "07c4f1d2",
+      "url": "https://www.nytimes.com/topic/organization/second-stage-theater"
     },
     {
-      "t": "2026-12-29T14:10:50.568Z",
-      "event": "bb-session",
-      "session": "0f539c88",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-29T14:11:10.328Z",
-      "event": "bb-session",
-      "session": "2c2e8cb4",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-29T14:12:54.930Z",
-      "event": "bb-session",
-      "session": "fa05ec7d",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2026-12-29T14:17:56.634Z",
-      "event": "bb-session",
-      "session": "3aa32438",
-      "url": "https://www.nytimes.com/2015/08/30/theater/exploring-hamilton-and-hip-hop-steepe"
-    },
-    {
-      "t": "2026-12-29T14:17:57.517Z",
+      "t": "2026-12-29T15:09:14.730Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T14:18:49.396Z",
+      "t": "2026-12-29T15:09:55.417Z",
       "event": "bb-session",
-      "session": "2d17dbdc",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+      "session": "088964b7",
+      "url": "https://www.washingtonpost.com/entertainment/theater_dance/once-upon-a-one-more-"
     },
     {
-      "t": "2026-12-29T14:18:50.138Z",
+      "t": "2026-12-29T15:09:55.815Z",
       "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
+      "domain": "washingtonpost.com"
     },
     {
-      "t": "2026-12-29T14:19:06.992Z",
+      "t": "2026-12-29T15:12:47.417Z",
       "event": "bb-session",
-      "session": "764ef879",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-29T14:19:07.756Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-29T14:49:46.067Z",
-      "event": "bb-session",
-      "session": "5d2cc7fa",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-29T14:50:17.790Z",
-      "event": "bb-session",
-      "session": "b74e07e4",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-29T14:50:18.347Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-29T14:50:34.122Z",
-      "event": "bb-session",
-      "session": "a4b6c412",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-29T14:51:20.416Z",
-      "event": "bb-session",
-      "session": "4816f7b9",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2026-12-29T14:53:15.906Z",
-      "event": "bb-session",
-      "session": "7caf5729",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-29T14:53:16.446Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
+      "session": "9fceab45",
+      "url": "https://deadline.com/2019/09/steven-pasquale-sondheim-assassins-off-broadway-rev"
     }
   ]
 }
