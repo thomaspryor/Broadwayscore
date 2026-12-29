@@ -224,7 +224,8 @@ function planHeldRows(ours, remote, base, oursNewer) {
   const heldIds = new Set();
   if (baseLive.size) {
     for (const [v, r] of [...a, ...b]) {
-      if (baseHeld.has(v)) continue;
+      // One version both live and held in base is an earlier blend that got published: still a hold to act on.
+      if (baseHeld.has(v) && !baseLive.has(v)) continue;
       if (baseLive.has(v)) heldVersions.add(v);
       else heldIds.add(rowId(r));
     }
@@ -242,7 +243,9 @@ function planHeldRows(ours, remote, base, oursNewer) {
       && (inBase(v) === inBase(w) ? !mineNewer : inBase(v)));
   });
   const held = new Map([...pick(a, b, oursNewer !== false), ...pick(b, a, oursNewer === false)]);
-  return { isHeldAgain, held, version };
+  // A row taken out is always kept as held, unless a newer version of it already is.
+  const keepAsHeld = r => { if (![...held.values()].some(h => rowId(h) === rowId(r))) held.set(version(r), r); };
+  return { isHeldAgain, held, version, keepAsHeld };
 }
 
 function mergeReviewsJson(ours, remote, base) {
@@ -253,6 +256,7 @@ function mergeReviewsJson(ours, remote, base) {
   const withoutHeldRows = snapshot => (Array.isArray(snapshot.reviews) ? snapshot.reviews : []).filter(r => {
     if (!heldPlan.isHeldAgain(r)) return true;
     heldRowsDropped.set(heldPlan.version(r), r);
+    heldPlan.keepAsHeld(r);
     return false;
   });
   const oursReviews = withoutHeldRows(ours);

@@ -909,3 +909,17 @@ test('mergeReviewsJson: two hand rows under one key but with different urls are 
   const both = mergeReviewsJson(side('2026-12-29T13:22:00Z', [b], [a]), side('2026-12-29T13:20:00Z', [a], [b]), base).merged;
   assert.deepEqual(both._meta.heldManualEntries.map((r) => r.url).sort(), [a.url, b.url].sort(), 'each side held a different one: both copies kept');
 });
+
+test('mergeReviewsJson: an already published blend (one version live AND held in base) is cleared, never lost (BRO-9183)', () => {
+  const { reprint, live, holding, copy } = heldFixture();
+  const blend = (at) => { const h = holding(at); h.reviews.push(copy(reprint)); return h; };
+  const base = blend('2026-12-29T14:37:00Z');
+  const rebuilds = [holding('2026-12-29T14:50:00Z'), blend('2026-12-29T14:50:00Z'), live('2026-12-29T14:50:00Z')];
+  for (const ours of rebuilds) {
+    for (const [a, b] of [[ours, blend('2026-12-29T14:45:00Z')], [blend('2026-12-29T14:45:00Z'), ours]]) {
+      const { merged } = mergeReviewsJson(copy(a), copy(b), base);
+      assert.deepEqual(outletsOf(merged), ['localnewsmatters']);
+      assert.deepEqual(merged._meta.heldManualEntries.map((r) => r.outletId), ['piedmontexedra']);
+    }
+  }
+});
