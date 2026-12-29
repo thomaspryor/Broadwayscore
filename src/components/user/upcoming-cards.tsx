@@ -35,11 +35,11 @@ export function CardLinkOrDiv({ href, className, children, ariaLabel }: { href: 
 /** Poster image that degrades to the "Image coming soon" placeholder when the URL is
  *  missing OR fails to load — a stored poster path that 404s otherwise renders as a
  *  broken-image icon in the diary grid (owner report, 2026-07-14). */
-export function Poster({ url, title, sizes }: { url: string | null | undefined; title?: string; sizes?: string }) {
+export function Poster({ url, title, sizes, noImageComing }: { url: string | null | undefined; title?: string; sizes?: string; noImageComing?: boolean }) {
   // Grid cards without a printed name pass the title so the placeholder
   // names the show (UX audit, BRO-3861); in a short box the name wins over the
   // words. List rows and the Upcoming card already print the title next to / under it.
-  return <ShowImage key={url} sources={[url]} alt="" sizes={sizes} className="w-full h-full object-cover" fallback={<PosterPlaceholder title={title} />} />;
+  return <ShowImage key={url} sources={[url]} alt="" sizes={sizes} className="w-full h-full object-cover" fallback={<PosterPlaceholder title={title} noImageComing={noImageComing} />} />;
 }
 
 /** The fields bookabilityLabel reads (a ShowLookup satisfies it). */
@@ -97,8 +97,9 @@ export function PosterBadge({ badge }: { badge: { text: string; cls: string } | 
  * deletes the rating and removes it from the watchlist (owner, 2026-10-03:
  * delete by clicking into it). `badge` is the top-left status pill;
  * `children` extra poster overlays; `footer` controls under the name.
+ * `noImageComing`: the reader added this show by hand, so its tile shows the name.
  */
-export function PosterGridCard({ href, posterUrl, date, title, ariaLabel, badge, meta, footer, children }: {
+export function PosterGridCard({ href, posterUrl, date, title, ariaLabel, badge, meta, footer, noImageComing, children }: {
   href: string | null;
   posterUrl?: string | null;
   date: string | null;
@@ -107,13 +108,14 @@ export function PosterGridCard({ href, posterUrl, date, title, ariaLabel, badge,
   badge?: { text: string; cls: string } | null;
   meta?: ReactNode;
   footer?: ReactNode;
+  noImageComing?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div data-testid="poster-grid-card" className="group/grid flex flex-col min-w-0">
       <CardLinkOrDiv href={href} className="block" ariaLabel={ariaLabel ?? (date ? `View ${title}, ${date}` : `View ${title}`)}>
         <div data-testid="poster-grid-image" className="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-overlay">
-          <Poster url={posterUrl} sizes="(min-width: 768px) 174px, (min-width: 640px) calc((100vw - 72px) / 4), calc((100vw - 48px) / 3)" />
+          <Poster url={posterUrl} noImageComing={noImageComing} title={noImageComing ? title : undefined} sizes="(min-width: 768px) 174px, (min-width: 640px) calc((100vw - 72px) / 4), calc((100vw - 48px) / 3)" />
           {badge !== undefined && <PosterBadge badge={badge} />}
           {children}
           {date && (
@@ -198,9 +200,10 @@ function dateBlock(plannedDate: string): { day: string; month: string } {
  * renders above the row link (the owner's remove button); `extra` sits under
  * the countdown.
  */
-export function UpcomingListRow({ href, posterUrl, title, venue, plannedDate, note, actions, extra }: {
+export function UpcomingListRow({ href, posterUrl, noImageComing, title, venue, plannedDate, note, actions, extra }: {
   href: string | null;
   posterUrl?: string | null;
+  noImageComing?: boolean;
   title: string;
   venue?: string | null;
   plannedDate?: string | null;
@@ -221,7 +224,7 @@ export function UpcomingListRow({ href, posterUrl, title, venue, plannedDate, no
         </div>
       )}
       <div className="relative z-[1] flex-shrink-0 w-10 h-14 rounded-lg overflow-hidden bg-surface-overlay pointer-events-none">
-        <Poster url={posterUrl} sizes="40px" />
+        <Poster url={posterUrl} noImageComing={noImageComing} sizes="40px" />
       </div>
       <div className="relative z-[1] flex-1 min-w-0 pointer-events-none">
         <h4 className="font-bold text-white text-base truncate">{title}</h4>

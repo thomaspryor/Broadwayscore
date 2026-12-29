@@ -9,6 +9,7 @@
  * rule, venueToday). Tonight's show and anything later are plans and never
  * appear here, even though get_shared_diary() returns rows up to UTC today.
  */
+import { isOwnShowId } from '@/lib/own-shows';
 import { venueToday, type PlanShowLike } from '@/lib/shared-plans/select';
 
 /** What get_shared_diary() returns (supabase/migrations/20261004_diary_shares.sql). */
@@ -86,7 +87,8 @@ export function selectSharedDiary<T extends PlanShowLike>(
 export function toSharedDiaryEntries(
   reviews: ReadonlyArray<{ show_id: string; date_seen: string | null; rating: number; review_text?: string | null; created_at?: string; id?: string }>,
 ): SharedDiaryEntry[] {
-  return [...reviews]
+  // Shows added by hand stay private: get_shared_diary() leaves them out too.
+  return reviews.filter(r => !isOwnShowId(r.show_id))
     .sort((a, b) => {
       if (a.date_seen !== b.date_seen) {
         if (a.date_seen === null) return 1;

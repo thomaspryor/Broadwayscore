@@ -439,13 +439,13 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     const { season } = bundle;
     if (which === 'unseen') {
       open({
-        title: 'This season, still to see',
+        title: 'Unseen this season',
         caption: `${season.unseen.length} of ${season.total} openings`,
         shows: catalogShows(season.unseen.map((e) => e.id)),
       });
     } else {
       open({
-        title: 'This season, seen',
+        title: 'Seen this season',
         caption: `${season.seen} of ${season.total} openings`,
         reviews: reviewsFor(season.entries.filter((e) => e.seen).map((e) => e.id), sortedAll),
         emptyText: 'None yet this season.',

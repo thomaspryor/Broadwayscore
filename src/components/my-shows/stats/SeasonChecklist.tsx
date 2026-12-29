@@ -1,7 +1,8 @@
 'use client';
 /**
  * This season's Broadway openings as a checklist (BRO-10232): the same shelf
- * as the Tony winner lists, newest opening first, unseen posters dimmed.
+ * as the Tony winner lists. Seen shows lead, so a short list never opens on a
+ * row of dimmed posters.
  */
 import ScrollRow from '@/components/ScrollRow';
 import { Poster, formatPillDate } from '@/components/user/upcoming-cards';
@@ -20,19 +21,21 @@ export default function SeasonChecklist({
   if (season.total === 0) return null;
   return (
     <StatsCard>
-      <ModuleHeader title="This season on Broadway" caption={`Shows that have opened in ${season.label}`} />
-      <button
-        type="button"
-        data-testid="stats-season"
-        onClick={() => onOpenList('seen')}
-        aria-label={`${season.seen} of ${season.total} openings seen. Opens the list.`}
-        className={`${pressableClass} w-full flex items-center justify-between gap-3 mb-1 rounded`}
-      >
-        <span className="text-sm font-bold text-white">Openings seen</span>
-        <span className="text-sm font-bold text-gray-300 tabular-nums">
-          {season.seen} <span className="text-fg-muted font-semibold">of {season.total}</span>
-        </span>
-      </button>
+      <ModuleHeader
+        title="Broadway this season"
+        caption={`${season.label} openings`}
+        right={
+          <button
+            type="button"
+            data-testid="stats-season"
+            onClick={() => onOpenList('seen')}
+            aria-label={`${season.seen} of ${season.total} openings seen. Opens the list.`}
+            className={`${pressableClass} rounded text-sm font-bold text-gray-300 tabular-nums whitespace-nowrap`}
+          >
+            {season.seen} <span className="text-fg-muted font-semibold">of {season.total} seen</span>
+          </button>
+        }
+      />
       <GoldTrack pct={season.completion} />
       <ScrollRow className="flex gap-2.5 overflow-x-auto py-3 -mx-4 px-4 sm:-mx-5 sm:px-5 scrollbar-hide">
         {season.entries.map((e) => (
@@ -46,7 +49,7 @@ export default function SeasonChecklist({
           >
             <span
               className={`relative block w-full aspect-[2/3] rounded-lg overflow-hidden bg-surface-overlay border ${
-                e.seen ? 'border-brand/50' : 'border-white/5 opacity-35 grayscale group-hover:opacity-60'
+                e.seen ? 'border-brand/50' : 'border-white/5 opacity-50 grayscale group-hover:opacity-75'
               } transition-opacity`}
             >
               <Poster url={e.posterUrl} title={e.title} />
@@ -59,7 +62,7 @@ export default function SeasonChecklist({
       </ScrollRow>
       {season.unseen.length > 0 && (
         <ChipButton testId="stats-season-unseen" onClick={() => onOpenList('unseen')}>
-          {season.unseen.length} to go
+          {season.unseen.length} unseen
         </ChipButton>
       )}
     </StatsCard>

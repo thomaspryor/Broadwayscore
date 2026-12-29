@@ -15,6 +15,8 @@ export interface OpeningShow {
   /** "YYYY-MM-DD" */
   openingDate?: string | null;
   posterUrl?: string | null;
+  /** Rows from outside our catalog: their category is only a default. */
+  diaryOnly?: boolean;
 }
 
 export interface SeasonOpening {
@@ -32,7 +34,7 @@ export interface SeasonOpenings {
   seen: number;
   /** seen / total, 0-1. */
   completion: number;
-  /** Newest opening first. */
+  /** Seen first, then unseen; newest opening first in each. */
   entries: SeasonOpening[];
   unseen: SeasonOpening[];
 }
@@ -54,10 +56,10 @@ export function seasonOpenings(
   const entries: SeasonOpening[] = [];
   for (const s of Array.from(shows)) {
     const d = s.openingDate;
-    if (s.category !== 'broadway' || !d || !ISO_DAY.test(d) || d < seasonStart || d > today) continue;
+    if (s.diaryOnly || s.category !== 'broadway' || !d || !ISO_DAY.test(d) || d < seasonStart || d > today) continue;
     entries.push({ id: s.id, title: s.title, openingDate: d, posterUrl: s.posterUrl ?? null, seen: seenIds.has(s.id) });
   }
-  entries.sort((a, b) => b.openingDate.localeCompare(a.openingDate) || a.title.localeCompare(b.title));
+  entries.sort((a, b) => Number(b.seen) - Number(a.seen) || b.openingDate.localeCompare(a.openingDate) || a.title.localeCompare(b.title));
   const seen = entries.filter((e) => e.seen).length;
   const startYear = parseInt(seasonStart.slice(0, 4), 10);
   return {

@@ -10,6 +10,7 @@
  *
  * Pure: no I/O, no React, no clock reads — `nowMs` is passed in.
  */
+import { isOwnShowId } from '@/lib/own-shows';
 import { resolveTimeZone, utcToWallTime } from '@/lib/calendar/timezone';
 
 /** What get_shared_plans() returns (supabase/migrations/20261001_plan_shares.sql). */
@@ -104,7 +105,8 @@ export function toSharedEntries(
   watchlist: ReadonlyArray<{ show_id: string; planned_date: string | null; curtain_time?: string | null }>,
   reviews: ReadonlyArray<{ show_id: string; date_seen: string | null }>,
 ): SharedPlanEntry[] {
-  return watchlist.map(w => ({
+  // Shows added by hand stay private: get_shared_plans() leaves them out too.
+  return watchlist.filter(w => !isOwnShowId(w.show_id)).map(w => ({
     show_id: w.show_id,
     planned_date: w.planned_date,
     curtain_time: w.curtain_time ?? null,

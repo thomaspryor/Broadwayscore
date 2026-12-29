@@ -225,8 +225,8 @@ export default function ShowSearchDropdown({
                 </div>
               )}
               {onAddOwn && (!enableLiveLookup || liveState === 'empty' || liveState === 'error') && (
-                <button type="button" onClick={() => onAddOwn(query.trim())} className="btn-secondary text-sm mt-3 max-w-full" data-testid="add-own-show">
-                  <span className="truncate">Add &ldquo;{query.trim()}&rdquo; yourself</span>
+                <button type="button" onClick={() => onAddOwn(query.trim())} className="btn-secondary text-sm mt-3" data-testid="add-own-show">
+                  Add it yourself
                 </button>
               )}
             </div>
@@ -265,6 +265,16 @@ export default function ShowSearchDropdown({
               <div className="flex-shrink-0 text-[10px] text-brand">{addingLiveId === candidate.id ? 'Adding...' : '+ Add'}</div>
             </button>
           ))}
+          {onAddOwn && (results.length > 0 || (enableLiveLookup && liveState === 'results')) && (
+            <button
+              type="button"
+              onClick={() => onAddOwn(query.trim())}
+              className="w-full min-h-[44px] px-3 py-2 text-left text-xs text-fg-muted hover:bg-white/5 border-t border-white/[0.06] transition-colors"
+              data-testid="add-own-show"
+            >
+              Not the right show? <span className="text-gray-300 underline underline-offset-2">Add it yourself</span>
+            </button>
+          )}
         </div>
       )}
     </div>

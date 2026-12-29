@@ -34,6 +34,7 @@ const OUR_MARKETS = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-e
 
 /** `venue` tells a UK tour from a US tryout: both are stored as `regional`. */
 export function marketLabel(category: string | null, venue?: string | null): string {
+  if (category === 'own') return '';
   if (!category) return 'Regional';
   if (isUkTourDiaryRow(category, venue)) return 'UK Tour';
   if (MARKET_LABELS[category]) return MARKET_LABELS[category];
