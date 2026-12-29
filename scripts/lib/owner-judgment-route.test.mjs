@@ -4,8 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { ownerJudgmentLimboCards } = require('./owner-judgment-limbo-guard.js');
-const { headlessUnfitReason, releasedToWorker, leaveCodexCards } = require('./cloud-worker-pick.js');
+const guard = require('./owner-judgment-limbo-guard.js');
+const { headlessUnfitReason, releasedToWorker, leaveCodexCards, takesHandedOffCard } = require('./cloud-worker-pick.js');
+const ownerJudgmentLimboCards = (cards, nowMs) => guard.ownerJudgmentLimboCards(cards, nowMs, { takenByWorker: takesHandedOffCard });
 const park = require('./owner-judgment-park.js');
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
@@ -83,4 +84,10 @@ test('a due stamp in the description does not make a handed-off card look strand
 test('a handed-off card is never left for Codex, which refuses it', () => {
   const issue = card({ comments: [MARK, HANDOFF] });
   assert.deepEqual(leaveCodexCards([{ issue, tier: 'p3' }], { nowMs: NOW }).left, []);
+});
+
+test('the audit passes the picker check in, and the recheck state names match', () => {
+  const fs = require('fs');
+  assert.match(fs.readFileSync(new URL('../audit-card-verifiability.js', import.meta.url), 'utf8'), /takenByWorker: require\('\.\/lib\/cloud-worker-pick\.js'\)\.takesHandedOffCard/);
+  assert.deepEqual([...require('./recheck-handoff.js').HANDOFF_STATE_NAMES], ['Paused', 'Backlog']);
 });

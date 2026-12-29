@@ -23,25 +23,17 @@ function inScope(issue) {
 
 // BRO-9605: a card someone is already due to look at is not limbo.
 const RECHECK_GRACE_MS = 48 * 3600000; // same window as the picker's RECHECK_DUE_GRACE_MS
-function hasRoute(issue, nowMs) {
-  const bodies = sortedCommentBodies(issue);
-  // A Paused/Backlog card with a RECHECK-AFTER date: the nightly recheck closes it or hands it to a worker.
-  const { HANDOFF_STATE_NAMES } = require('./recheck-handoff.js');
-  if (HANDOFF_STATE_NAMES.includes(issue.state && issue.state.name)
-    && !require('./recheck-past-date.js').isHeldForHandoff(issue.description)) {
-    const stamp = require('./recheck-stamp.js').parseRecheckAfterFromCard({ notes: issue.description, comments: bodies });
-    if (stamp != null && stamp + RECHECK_GRACE_MS > nowMs) return true;
-  }
-  // Already handed to a worker, and the picker will really take it.
-  const pick = require('./cloud-worker-pick.js');
-  if (!(issue.state && issue.state.type === 'unstarted' && Number(issue.priority) >= 1 && pick.releasedToWorker(issue))) return false;
-  if (pick.headlessUnfitReason(issue, { appRepo: true, ignoreDueRecheckStamps: true, nowMs })) return false;
-  // A pause cooldown only delays the pick; any other history skip means no worker takes it.
-  const skip = pick.historySkipReason(issue, (issue.comments && issue.comments.nodes) || [], nowMs);
-  return !skip || skip === 'recently-paused';
+// This module loads in the morning digest, so it must stay light: the picker check (takenByWorker)
+// is passed in by scripts/audit-card-verifiability.js. Mirrors recheck-handoff.js HANDOFF_STATE_NAMES.
+const RECHECK_STATE_NAMES = ['Paused', 'Backlog'];
+function hasDatedRoute(issue, nowMs) {
+  if (!RECHECK_STATE_NAMES.includes(issue.state && issue.state.name)) return false;
+  if (require('./recheck-past-date.js').isHeldForHandoff(issue.description)) return false;
+  const stamp = require('./recheck-stamp.js').parseRecheckAfterFromCard({ notes: issue.description, comments: sortedCommentBodies(issue) });
+  return stamp != null && stamp + RECHECK_GRACE_MS > nowMs;
 }
 
-function ownerJudgmentLimboCards(issues, nowMs = Date.now()) {
+function ownerJudgmentLimboCards(issues, nowMs = Date.now(), { takenByWorker = () => false } = {}) {
   const pending = (issues || []).filter(inScope);
   // Share the emailer's definition: a real question in the description or the
   // awaiting-owner label. A question in a comment alone is not emailed today.
@@ -53,7 +45,7 @@ function ownerJudgmentLimboCards(issues, nowMs = Date.now()) {
     // BRO-9544: an OWNER-CLEARED / answered comment settles the card (the owner answered; nothing is waiting on
     // an email). The board and the emailer already honour it; the limbo count did not and kept BRO-7691 listed.
     if (require('./headless-dispatchability.js').commentClearsOwnerGate(sortedCommentBodies(issue), issue.description)) return [];
-    if (hasRoute(issue, nowMs)) return [];
+    if (hasDatedRoute(issue, nowMs) || takenByWorker(issue, nowMs)) return [];
     return [{
       id: issue.identifier, name: redactEmails(issue.title || ''),
       priority: issue.priority, url: issue.url || null, source: gate.source,
@@ -76,7 +68,7 @@ async function auditOwnerJudgmentLimbo(issues, opts = {}) {
   const checked = pending.filter(i => comments.has(i.identifier));
   return {
     total: pending.length, checked: checked.length, complete: checked.length === pending.length,
-    cards: ownerJudgmentLimboCards(checked.map(i => ({ ...i, comments: { nodes: comments.get(i.identifier) } }))),
+    cards: ownerJudgmentLimboCards(checked.map(i => ({ ...i, comments: { nodes: comments.get(i.identifier) } })), Date.now(), opts),
   };
 }
 

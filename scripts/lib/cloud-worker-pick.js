@@ -371,6 +371,15 @@ function isReleasedTodo(issue) {
   return !!(issue && issue.state && issue.state.type === 'unstarted') && ownerJudgmentMarked(issue) && releasedToWorker(issue);
 }
 
+/** PURE (BRO-9605). A handed-off card the Claude lane will really take, so the limbo row need not list it. */
+function takesHandedOffCard(issue, nowMs = Date.now()) {
+  if (!(Number(issue.priority) >= 1) || !isReleasedTodo(issue)) return false;
+  if (headlessUnfitReason(issue, { appRepo: true, ignoreDueRecheckStamps: true, nowMs })) return false;
+  // A pause cooldown only delays the pick; any other history skip means no worker takes it.
+  const skip = historySkipReason(issue, (issue.comments && issue.comments.nodes) || [], nowMs);
+  return !skip || skip === 'recently-paused';
+}
+
 const DISPATCH_PROBE_TITLE_RE = /^\W*CANARY:/i;
 
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
@@ -1028,7 +1037,7 @@ function findResumeCard(issues, landRefs, opts) {
   return findResumeCandidates(issues, landRefs, opts)[0] || null;
 }
 
-module.exports = { releasedToWorker,
+module.exports = { releasedToWorker, takesHandedOffCard,
   leaveCodexCards,
   isMachineComment, RECLAIM_TO_BACKLOG_RE, laneUnworkableReason, LANE_UNWORKABLE_MAX_MS,
   IDLE_MS, STRANDED_MS, RESUME_WINDOW_MS, MAX_LAND_RUNS, RECENT_PAUSE_MS, RECENT_PAUSE_URGENT_MS, MAX_PAUSES, AWAITING_OWNER_MAX_MS, isPausedBacklog,

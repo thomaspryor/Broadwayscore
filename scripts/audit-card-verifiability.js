@@ -325,7 +325,7 @@ async function runLinearAudit(limit, opts = {}) {
   const evaluated = await evaluateLinearIssues(issues.slice(0, limit), readOpts);
   const report = buildReport(evaluated);
   report.standing = standing;
-  report.ownerJudgmentLimbo = await auditOwnerJudgmentLimbo(issues.slice(0, limit), readOpts);
+  report.ownerJudgmentLimbo = await auditOwnerJudgmentLimbo(issues.slice(0, limit), { ...readOpts, takenByWorker: require('./lib/cloud-worker-pick.js').takesHandedOffCard });
   // A manually limited audit must not advertise a complete board-wide count.
   if (limit < issues.length) report.ownerJudgmentLimbo.complete = false;
   if (opts.measureOnly) return report;
