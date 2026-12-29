@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-29T22:16:51.898Z",
-    "totalFlagged": 26,
+    "generatedAt": "2026-12-29T22:31:10.353Z",
+    "totalFlagged": 28,
     "reasons": {
       "aggregator-thumb-contradicts-llm": 9,
-      "originalScore-llm-conflict": 6,
+      "originalScore-llm-conflict": 8,
       "venue-url-mismatch": 8,
       "possible-tour-fulltext": 1,
       "borderline-rave": 1,
@@ -139,6 +139,20 @@
       "flaggedAt": "2026-12-29T22:15:46.150Z"
     },
     {
+      "showId": "mother-courage-and-her-children-globe-off-west-end-2026",
+      "outletId": "london-theatre-reviews",
+      "criticName": "Damien Russell",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 88 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 88,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-29T22:30:39.046Z"
+    },
+    {
       "showId": "noises-off-west-end-2023",
       "outletId": "theatre-weekly",
       "criticName": "Greg Stewart",
@@ -234,7 +248,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-29T22:16:13.625Z"
+      "flaggedAt": "2026-12-29T22:30:46.557Z"
     },
     {
       "showId": "south-pacific-off-west-end-2022",
@@ -251,6 +265,20 @@
       "flaggedAt": "2026-12-29T21:58:37.436Z"
     },
     {
+      "showId": "space-dogs-off-west-end-2026",
+      "outletId": "london-theatre-reviews",
+      "criticName": "Jack Shaw",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 87 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 87,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-29T22:30:46.765Z"
+    },
+    {
       "showId": "sweat-2017",
       "outletId": "nydailynews",
       "criticName": "Joe Dziemianowicz",
@@ -262,7 +290,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-29T22:16:16.060Z"
+      "flaggedAt": "2026-12-29T22:30:47.818Z"
     },
     {
       "showId": "the-addams-family-2010",
@@ -346,7 +374,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-29T22:16:22.798Z"
+      "flaggedAt": "2026-12-29T22:30:52.692Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
