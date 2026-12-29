@@ -1,0 +1,241 @@
+{
+  "issueNumber": "bro-10200-clears-that-hold",
+  "planId": "d456afff-ac6c-4889-a65b-c03fc77cbc29",
+  "status": "pending",
+  "createdAt": "2026-12-29T10:18:04.809Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Make 11 real reviews stay visible after a half-finished clear, unhide 6 real reviews held by spring rejection stamps, one held by a stale wrong-show flag and one checked against the wrong run",
+    "steps": [
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Read in full Dec 29: a real review of this show",
+      "Real review, hidden again by a stale stored check",
+      "Real review, hidden again by a stale stored check",
+      "Reviews the Sadler's Wells run this page is for; the check compared it with the 2011 Barbican run before the file moved",
+      "same",
+      "Read Dec 29: the right review of this show",
+      "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it",
+      "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it",
+      "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it",
+      "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it",
+      "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it",
+      "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it",
+      "Reviews the Nashville stop of this tour; the flag came from a not-a-review verdict since overruled",
+      "same",
+      "Put its parked text back once the flag is cleared"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-least-problematic-woman-in-the-world-off-broadway-2025/vulture--jackson-mchenry.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "morgan-bassichis-can-i-be-frank-off-broadway-2026/front-row-center--david-walters.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "alabama-story-regional-2024/chicago-reader--kerry-reid.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ghost-of-john-mccain-off-broadway-2024/theatrely--joey-sims.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "till-the-stars-come-down-west-end-2024/monstagigz--unknown.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cuckoo-west-end-2023/financialtimes--sarah-hemming.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "patriots-off-west-end-2022/financialtimes--sarah-hemming.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021/financialtimes--alice-saville.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "looped-2010/nydailynews--joe-dziemianowicz.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "camelot-regional-2022/splash-magazines--mira-temkin.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "groan-ups-west-end-2019/mail-on-sunday--robert-gore-langton.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read in full Dec 29: a real review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "camelot-regional-2022/splash-magazines--mira-temkin.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Real review, hidden again by a stale stored check"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "groan-ups-west-end-2019/mail-on-sunday--robert-gore-langton.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Real review, hidden again by a stale stored check"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "south-pacific-off-west-end-2022/abundantart--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the Sadler's Wells run this page is for; the check compared it with the 2011 Barbican run before the file moved"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "south-pacific-off-west-end-2022/abundantart--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "same"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "groan-ups-west-end-2019/mail-on-sunday--robert-gore-langton.json",
+        "field": "wrongArticleManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Read Dec 29: the right review of this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-west-end-2021/times-uk--ann-treneman.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-04-27T09:42:08.420Z",
+        "newValue": null,
+        "description": "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "harry-potter-and-the-cursed-child-both-parts-west-end-2021/sunday-times--maxie-szalwinska.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-05-17T02:54:41.255Z",
+        "newValue": null,
+        "description": "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cabaret-at-the-kit-kat-club-west-end-2021/timeout-london--andrzej-lukowski.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-04-03T16:22:58.654Z",
+        "newValue": null,
+        "description": "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-devil-wears-prada-west-end-2024/times-uk--clive-davis.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-05-17T02:38:50.730Z",
+        "newValue": null,
+        "description": "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tootsie-2019/mashable--erin-strecker.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-04-27T11:58:52.186Z",
+        "newValue": null,
+        "description": "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-2017/thestage--mark-shenton.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-10-01T01:36:56.996Z",
+        "newValue": null,
+        "description": "Read Dec 29: a real review of this show; the spring rejection stamp judged page menus around it"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beauty-and-the-beast-tour-2025/the-tennessee-tribune--tn-tribune.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Reviews the Nashville stop of this tour; the flag came from a not-a-review verdict since overruled"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beauty-and-the-beast-tour-2025/the-tennessee-tribune--tn-tribune.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "same"
+      },
+      {
+        "type": "run-script",
+        "description": "Put its parked text back once the flag is cleared",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--file=south-pacific-off-west-end-2022/abundantart--unknown.json --apply"
+      }
+    ]
+  }
+}

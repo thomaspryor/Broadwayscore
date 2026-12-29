@@ -23,7 +23,7 @@ const fs = require('fs');
 const { orphanFilesAfterNulling } = require('./image-null-orphan-files');
 const os = require('os');
 const path = require('path');
-const { executeReviewFieldEditIn } = require('./review-field-edit');
+const { executeReviewFieldEditIn, resolveRenamedReviewPath } = require('./review-field-edit');
 const { MAX_PLAN_ACTIONS } = require('./pending-fix-limits');
 const { planStatusAction } = require('./plan-status');
 const { resolveReviewTextsDir, isReviewTextsCheckout } = require('./review-texts-dir');
@@ -36,6 +36,7 @@ const htmlHandoff = require('./html-handoff');
 const { handoffPlanProblems } = require('./pending-fix-plan-checks');
 const { movePlanWarnings } = require('./move-plan-checks');
 const { criticEditPlanProblems } = require('./critic-edit-plan-checks');
+const { nonReviewClearPlanChecks } = require('./non-review-clear-plan-checks');
 
 const { followedSource } = require('./review-file-op');
 
@@ -229,6 +230,15 @@ function preflight(planPaths, { reviewTextsDir = pickReviewTextsTree(), coreData
         if (res.ok) ok++;
         else { failed++; log(`  FAIL ${id} ${a.file} ${a.field}: ${res.reason}`); }
       }
+      // BRO-10200: a "this is a review" clear the next rebuild undoes. Read from the replayed copy, after every edit.
+      // Same renamed-file lookup the edit itself uses, or a renamed review would pass unread.
+      const readAfter = (rel) => {
+        const abs = path.join(tmp, rel);
+        try { return JSON.parse(fs.readFileSync(fs.existsSync(abs) ? abs : resolveRenamedReviewPath(tmp, rel), 'utf8')); } catch { return null; }
+      };
+      const clears = nonReviewClearPlanChecks(actions, { readAfter, showFor: (sid) => (showsList() || []).find((s) => s.id === sid) || null });
+      for (const p of clears.problems) { failed++; log(`  FAIL ${id} ${p}`); }
+      for (const w of clears.warnings) log(`  WARN ${id} ${w}`);
       // The record rules execute-approved-fix.js runs after the plan and rolls the WHOLE plan back on (BRO-5528).
       if (touchedCommercial.size) {
         const problems = touchedRecordProblems(loadData('commercial.json'), showsList() || [], [...touchedCommercial], priorCommercial);
