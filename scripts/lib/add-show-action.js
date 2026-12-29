@@ -99,6 +99,7 @@ function marketShapeProblem(shows, show) {
 
 const { findTitleFragmentDupes, findSharedTicketIdentityDupes, findSameRunLeadingTitleDupes } = require('./show-duplicate-detection');
 const { findDuplicateShows, rowsSharingKey } = require('./shows-duplicate-rule');
+const { findTourStopPages } = require('./tour-stop-duplicate');
 const { settledLondonGenre } = require('./genre-classification');
 
 const titleWords = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3);
@@ -125,6 +126,10 @@ function newRowDuplicate(shows, show, distinctFrom, { ticketOnly = false } = {})
   const rule = findDuplicateShows([...rowsSharingKey(shows.filter(s => !ok.has(s.id) && s.id !== show.id), show), { ...show }]);
   const f = rule.find(x => x.show.id === show.id);
   if (f) return { other: f.existing.id, reason: f.reason };
+  // BRO-10254: a UK tour and a page for one of its London weeks sit in different markets, so the rule above misses them.
+  const stop = findTourStopPages([...near, show]).find(p => p.stop === show.id || p.tour === show.id);
+  const twin = stop && (stop.stop === show.id ? stop.tour : stop.stop);
+  if (twin && !ok.has(twin)) return { other: twin, reason: 'tour-stop' };
   return null;
 }
 

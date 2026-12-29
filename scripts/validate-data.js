@@ -93,6 +93,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { synopsisSourceProblem } = require('./lib/synopsis-source');
 const { checkAwardClaims, findSharedSentences, loadAwardsByShow, ledeTitleMismatch, synopsisTextProblems } = require('./lib/synopsis-fact-check');
 const { openingDateSourceHint, venuePageDomainSourceProblem } = require('./lib/opening-date-sources');
+const { findTourStopPages } = require('./lib/tour-stop-duplicate');
 const { needsOpeningDate, loadBaselineIds, findStaleBaselineIds } = require('./lib/opening-date-required');
 const MISSING_OPENING_BASELINE = loadBaselineIds();
 const { looksLikeUrlCriticName } = require('./lib/byline-normalization');
@@ -843,6 +844,7 @@ function validateDates(shows) {
 
   // Same-title groups for the inherited-date check (distinct productions of one title).
   const sameTitleGroups = new Map();
+  const tourStopPages = new Map(findTourStopPages(shows).map((p) => [p.stop, p.tour]));
   for (const s of shows) {
     const k = normTitle(s.title);
     if (!k) continue;
@@ -1091,6 +1093,10 @@ function validateDates(shows) {
     // BRO-3793: advisory (new gates land warn-only, CLAUDE.md rule 19).
     const domainSourceProblem = show.openingDate ? venuePageDomainSourceProblem(show) : null;
     if (domainSourceProblem) warn(`Show "${show.title}" (${show.id}) ${domainSourceProblem}`);
+
+    // BRO-10254: one UK tour with a second page for its London week (advisory, rule 19).
+    const tourOfStop = tourStopPages.get(show.id);
+    if (tourOfStop) warn(`Show "${show.title}" (${show.id}) is a stop of the UK tour page (${tourOfStop}): move its reviews there and retire this page.`);
 
     // Inherited namesake date: this show's opening/previews date is byte-identical to a
     // DIFFERENT same-title production's — the date cloned from the namesake (a-few-good-men-2026

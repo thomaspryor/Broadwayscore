@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-10254-c",
+  "planId": "daf5d135-aab9-4f13-b2df-a5de01e29a64",
+  "status": "pending",
+  "createdAt": "2026-12-29T15:27:27.600Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "The Dear England tour page gets its two New Wimbledon reviews",
+    "steps": [
+      "Reviews the UK tour at New Wimbledon Theatre; belongs on the tour page",
+      "Reviews the UK tour at New Wimbledon Theatre; belongs on the tour page"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "dear-england-new-wimbledon-theatre-off-west-end-2026/all-that-dazzles-uk--sam-waite.json",
+        "destPath": "dear-england-uk-tour-regional-2025/all-that-dazzles-uk--sam-waite.json",
+        "description": "Reviews the UK tour at New Wimbledon Theatre; belongs on the tour page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "dear-england-new-wimbledon-theatre-off-west-end-2026/londontheatre1--john-groves.json",
+        "destPath": "dear-england-uk-tour-regional-2025/londontheatre1--john-groves.json",
+        "description": "Reviews the UK tour at New Wimbledon Theatre; belongs on the tour page"
+      }
+    ]
+  }
+}
