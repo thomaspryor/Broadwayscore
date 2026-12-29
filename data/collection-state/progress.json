@@ -717,7 +717,8 @@
       "data/review-texts/after-the-fall-2004/nytimes--ben-brantley.json",
       "data/review-texts/flower-drum-song-2002/nytimes--ben-brantley.json",
       "data/review-texts/pal-joey-2008/nytimes--patrick-healy.json",
-      "pal-joey-2008/nytimes--patrick-healy.json"
+      "pal-joey-2008/nytimes--patrick-healy.json",
+      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -852,7 +853,7 @@
     ]
   },
   "startTime": "2026-12-28T20:26:23.775Z",
-  "lastProcessed": "falls-for-jodie-off-broadway-2026/sydneydramaturgical--unknown.json",
+  "lastProcessed": "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
   "log": [
     {
       "t": "2026-12-28T20:28:55.412Z",
@@ -1024,6 +1025,12 @@
       "t": "2026-12-29T02:50:05.411Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-29T03:53:02.505Z",
+      "event": "bb-session",
+      "session": "cfc2627f",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
