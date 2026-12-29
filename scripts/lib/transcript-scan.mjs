@@ -247,6 +247,22 @@ const TITLED_SUBJECT_RE = /^(?:the |this )?(?:new |updated |revised )?«title» 
 const HOLDING_TITLE_RE = /\b(?:hold|wait|not|don['’]?t|never|until|unless|after|later|draft|cancel|remove)\b/i;
 const HOLDING_WORDS_RE = /\b(?:hold|wait|not|don['’]?t|never|until|unless|after|before|when|once|if|or|instead|later|preview|draft|cancel|remove|keep|publish|email|list)\b/i;
 
+// "Put the three new diary features live on the website and app?": only when the card names the website as the place.
+const PLACED_FEATURE_RE = /^(?:the |these |this )?(?:(?:two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) )?(?:new |updated |revised )?(?:(?:diary|stats|search|home page|show page) )?features?$/i;
+
+/**
+ * BRO-10283: the app rewrites a card's inner "quotes" as 'quotes' when it reports the tap, so the owner's yes on
+ * Put the "Cast box" page live? was never read and he was asked again. Undo exactly that, for a card tap only.
+ * Apostrophes (show's, '26, 'til) never open or close a title, and a title holding or/keep/instead is left alone: those
+ * words may be the card's own ("the '26 recap or keep the critics' page"). Anything unpaired stays as it came (no yes).
+ */
+const TAPPED_TITLE_RE = /(^|[\s(])(?:'(?!\d\d\b|(?:tis|twas|til|em|n|cause|round)\b)([^\s'"“”][^"“”\n]*?)'|‘([^\s‘’"“”][^"“”\n]*?)’)(?=$|[\s?.,!;:)])/gi;
+export function asPosted(text) {
+  return String(text || '').replace(/\s+/g, ' ').trim()
+    .replace(TAPPED_TITLE_RE, (all, before, a, b) => (/\s$/.test(a || b) || /\b(?:or|keep|instead)\b/i.test(a || b) ? all : `${before}"${a || b}"`));
+}
+const asTapped = (text) => asPosted(String(text || '').replace(/["“”]/g, "'"));
+
 export function visualCardAnswer(q, label) {
   const place = PLACE_RE.exec(q || '');
   if (!place) return releaseAnswer(q, label, false);
@@ -272,7 +288,7 @@ function releaseAnswer(q, label, placed) {
   if (publish) {
     const subject = (publish[1] || publish[2]).replace(/^it: /i, '').replace(/ \(critic and audience lists\)$/i, '');
     const namedYes = !PRONOUN.test(subject) && /^yes[.!]?$/i.test(label);
-    return (displaySubject(subject) || (placed && TITLED_SUBJECT_RE.test(subject))) && (SHIP_LABEL.test(label) || namedYes);
+    return (displaySubject(subject) || (placed && (TITLED_SUBJECT_RE.test(subject) || PLACED_FEATURE_RE.test(subject)))) && (SHIP_LABEL.test(label) || namedYes);
   }
   // A positive opinion or design preference is not a release. Require an explicit ship button.
   if (!SHIP_LABEL.test(label) || /^go live[.!]?$/i.test(label)) return false;
@@ -286,21 +302,22 @@ function releaseAnswer(q, label, placed) {
  * refused BEFORE he is asked (scripts/lib/go-live-card-gate.mjs). null = fine to post.
  */
 export function goLiveCardProblem({ question, options } = {}) {
-  const q = String(question || '').trim();
+  const q = asPosted(question);
   const labels = (Array.isArray(options) ? options : []).map((o) => String(o?.label || ''));
   const asked = q.replace(/"[^"]*"|“[^”]*”/g, ' ');
   if (!GO_LIVE_RE.test(asked) || NON_VISUAL_CARD_RE.test(q)) return null;
   // An app release is not a website release: never steer it into wording that would also release the website.
   if (/\b(?:app|iPhone|iOS|TestFlight)\b/i.test(asked) && !/\b(?:website|site)\b/i.test(asked)) return null;
   if (!VISUAL_NOUN_RE.test(q) && !/\b(?:website|site|app)\b/i.test(asked)) return null;
-  if (labels.some((l) => visualCardAnswer(q, l))) return null;
+  // Readable as written AND as the tap comes back (BRO-10283).
+  if (labels.some((l) => visualCardAnswer(q, l) && visualCardAnswer(asTapped(question), asTapped(l)))) return null;
   return 'The landing check cannot read a yes on this card, so the owner would be asked twice. Keep your other options and use one of these forms: '
-    + '"Put these screens live?" or "Put the "<name of the page or feature>" page live on the website and app?" (it must end in page, screen, picture, section, tab, card or button), with the yes option worded "Ship it".';
+    + '"Put these screens live?" or "Put the "<name of the page or feature>" page live on the website and app?" (it must end in page, screen, picture, section, tab, card or button, with no apostrophe in the name), with the yes option worded "Ship it".';
 }
 
 function unescapeXml(s) {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&#(\d{1,7});/g, (m, n) => { const c = Number(n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; }).replace(/&amp;/g, '&');
+    .replace(/&#(\d{1,7}|x[0-9a-f]{1,6});/gi, (m, n) => { const c = Number(/^x/i.test(n) ? `0${n}` : n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; }).replace(/&amp;/g, '&');
 }
 export function ownerWakeText(r, text) {
   if (process.env.THREAD_OWNER_TEXT_DISABLED === '1') return null;
@@ -319,7 +336,7 @@ export function ownerWakeText(r, text) {
   // Preserve a batch intact: combining a release tap with any other answer loses scope.
   const out = parts.join('\n');
   const pick = parts.length === 1 && CARD_PICK_RE.exec(out);
-  if (pick && !CARD_CONTEXT_RE.test(pick[2]) && visualCardAnswer(pick[2], pick[1])) return pick[1];
+  if (pick && !CARD_CONTEXT_RE.test(pick[2]) && visualCardAnswer(asPosted(pick[2]), asPosted(pick[1]))) return pick[1];
   return out || null;
 }
 
