@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10247",
   "planId": "8a340acb-f0bf-4625-87f8-108609cb89af",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T13:28:42.006Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: potus-off-broadway-2026.status"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T14:52:06.870Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for potus-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for potus-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
