@@ -127,6 +127,8 @@ test('BRO-8034: features and announcements naming the show and its house are nev
     const { filed } = await ftRun(ftItem(h, d, '2026-12-11'), [show], page(h, `${d}. ${show.title}, with Imelda Staunton. To January 13, nationaltheatre.org.uk`));
     assert.deepEqual(filed, [], h);
   }
+  // A related story's stars are not this article's rating.
+  assert.deepEqual((await ftRun(ftItem('Cloud 9 and the politics of gender', '', '2026-12-11'), [c9], page('Cloud 9 and the politics of gender', 'In the room with Rosa Vale', 'Related: Hamlet ★★★★☆ Sign up to our newsletter'))).filed, []);
   // An unreadable page files nothing.
   assert.deepEqual((await ftRun(ftItem('Cloud 9 and the politics of gender', '', '2026-12-11'), [c9], '')).filed, []);
   // Dated outside the run: not even read.
@@ -138,6 +140,8 @@ test('BRO-8034: the rating line proves a run only by its last night and its hous
   assert.equal(helpers.starLineNamesRun('After Cinderella ... ★★★★☆ Sadler’s Wells to February 20', cinderella), false);
   assert.equal(helpers.starLineNamesRun('★★★★☆ Sadler’s Wells to January 17', cinderella), true);
   assert.equal(helpers.starLineNamesRun('★★★★☆ Sadler’s Wells to January 17', { ...cinderella, closingDate: null }), false);
+  // The house in the paragraph after the booking site is not in the rating line.
+  assert.equal(helpers.starLineNamesRun('★★★★☆ To January 17, publictheater.org Earlier at Sadler’s Wells to January 17', cinderella), false);
   // One common word that is also half a theatre's name is not its house.
   for (const [venue, line] of [['Phoenix Theatre', 'A phoenix rises'], ['Trafalgar Theatre', 'after Trafalgar'], ['Sondheim Theatre', 'Sondheim at his best'], ['Olivier Theatre', 'an Olivier winner']]) {
     assert.equal(helpers.starLineNamesRun(`${line} ★★★★☆ To January 13`, { ...cloud9, venue }), false, venue);

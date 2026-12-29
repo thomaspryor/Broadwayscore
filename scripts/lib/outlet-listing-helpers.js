@@ -1606,8 +1606,15 @@ function unlabeledPageReadsAsReview(text) {
 // Blitz-era Cinderella finds romance amid the rubble"), which no headline rule can tell from a feature ("National Theatre
 // to stage Cloud 9"). The article page can: FT closes a review with its rating and run, "★★★★☆ To January 13,
 // nationaltheatre.org.uk"; features carry no stars.
-const STAR_LINE_RE = /[\u2605\u2606]{5}([^\u2605\u2606]{0,120})/g;
-function pageIsStarRated(text) { return /[\u2605\u2606]{5}/.test(String(text || '')); }
+// The rating line is the stars, then the run's dates, ending at the booking site (the next paragraph is not part of it).
+// Stars with no dates after them ("Hamlet ★★★★☆" in a related-stories box) are another piece's rating.
+const MONTH_DAY_RE = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b/i;
+function ratingLines(text) {
+  return [...String(text || '').matchAll(/[\u2605\u2606]{5}([^\u2605\u2606]{0,120})/g)]
+    .map(([, tail]) => (/^[^]*?\b[a-z0-9-]+\.(?:com|co\.uk|org\.uk|org|net|uk|eu|[a-z]{2})\b/i.exec(tail) || [tail])[0])
+    .filter((line) => MONTH_DAY_RE.test(line));
+}
+function pageIsStarRated(text) { return ratingLines(text).length > 0; }
 /** The rating line is this production's: it gives the show's last night AND its house. Either alone is not
  *  proof (another city's run can end the same day; another show plays the same house). Used when the page names none of the
  *  credits on file, or breaks the title up as Cinderella's does. */
@@ -1617,7 +1624,7 @@ function starLineNamesRun(text, show) {
   const month = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][Number(end[1]) - 1];
   const lastNight = new RegExp(`\\bto\\s+${month}[a-z]*\\.?\\s+${Number(end[2])}\\b`, 'i');
   const houses = headlineHouses(show, venueForms(show)).filter((f) => f.split(/\s+/).length >= 2).map(oneTheatreSpelling);
-  return [...String(text || '').matchAll(STAR_LINE_RE)].some(([, line]) => lastNight.test(line)
+  return ratingLines(text).some((line) => lastNight.test(line)
     && houses.some((f) => oneTheatreSpelling(pageHay(line)).includes(` ${f} `)));
 }
 
