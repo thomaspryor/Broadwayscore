@@ -1620,5 +1620,36 @@
       }
     ],
     "queuedAt": "2026-12-29T06:39:49.770Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-8973-my8axi3t",
+    "title": "Landing blocked: scripts-lib-tests red on land/job/linear-BRO-8973-my8axi3t",
+    "description": "land.yml did not land land/job/linear-BRO-8973-my8axi3t: the scripts-lib-tests gate went red at 29996fcbfe. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52463701526",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8973-my8axi3t"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "29996fcbfeaf08530973ad95ebaf581499f874a4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52463701526"
+      }
+    ],
+    "queuedAt": "2026-12-29T06:55:49.959Z"
   }
 ]
