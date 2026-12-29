@@ -47,10 +47,12 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const INVARIANT_TESTS = [
   'scripts/V1-V3-dispatch-status.test.mjs',
   'scripts/audit-broadway-category-predicate.test.mjs',
+  'scripts/audit-run-budget-coverage.test.mjs', // scans all workflows and scripts/; refused BRO-10135's third land (run 52426647995)
   'scripts/audit-run-budget-slack.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'scripts/audit-test-yml-lib-deps.test.mjs',
   'scripts/audit-toplevel-script-test-yml-coverage.test.mjs',
   'scripts/audit-venue-write-guard.test.mjs',
+  'scripts/lib/aggregator-serp.test.mjs', // lists scripts/ against its inventory; refused BRO-10135's third land (run 52426647995)
   'scripts/lib/api-fallback-writer-drift.test.mjs',
   'scripts/lib/bare-node-test-guard.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'scripts/lib/build-script-dependencies.test.mjs', // 3.7s; refused 3 lands in the 7 days to 2026-11-29 (BRO-8395, land-timing-report --check-invariants)
