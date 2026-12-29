@@ -81,6 +81,12 @@ jobs:
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
 
+      - name: Drop ratings that belong to a later production
+        # BRO-10182. Broadway.com keeps one page per title; the rules live in broadway-com-audience-match.js.
+        # Before the scrape: a copy is known by sharing its successor's review count, which the scrape moves on.
+        if: inputs.dry_run != true
+        run: node scripts/recalculate-audience-buzz.js
+
       - name: Run Broadway.com scraper
         env:
           SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
@@ -120,12 +126,6 @@ jobs:
             fi
             node scripts/scrape-broadway-com-audience.js $BASE_ARGS $LIMIT_ARG
           fi
-
-      - name: Drop ratings that belong to a later production
-        # BRO-10182. Broadway.com keeps one page per title; the rules live in broadway-com-audience-match.js.
-        # Before the written reviews, so those are never collected for a production that lost its page.
-        if: always() && inputs.dry_run != true
-        run: node scripts/recalculate-audience-buzz.js
 
       - name: Collect written audience reviews from Broadway.com (Audience Take)
         # BRO-9266. Writes audience-text/broadway-com/ in the core-data checkout; the

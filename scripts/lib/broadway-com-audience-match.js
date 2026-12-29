@@ -34,8 +34,12 @@ const startOf = (s) => s.previewsStartDate || s.openingDate || '';
  * and its rating is the latest production's (BRO-10182: every Death of a Salesman since 1975 showed the 2026 run's).
  */
 function laterProductions(show, shows, today) {
+  if (!startOf(show)) return []; // undated: nothing can be said to come after it
   const key = normalize(show.title);
+  // A Broadway run still playing keeps its page while an Off-Broadway one opens beside it.
+  const keepsPage = isBroadwayCategory(show) && show.status !== 'closed';
   return shows.filter((s) => s.id !== show.id && isBroadwayComMarket(s.category) && normalize(s.title) === key
+    && (!keepsPage || isBroadwayCategory(s))
     && startOf(s) > startOf(show) && startOf(s) <= today);
 }
 
@@ -50,7 +54,8 @@ const FIRST_REVIEWED_CLOSING = '2011-01-01';
 function ratingBelongsToLater(show, entry, later, buzzShows) {
   if (!later.length) return false;
   if (show.closingDate && show.closingDate < FIRST_REVIEWED_CLOSING) return true;
-  return later.some((s) => startOf(s) < COLLECTING_SINCE || buzzShows[s.id]?.sources?.broadwayCom?.reviewCount === entry.reviewCount);
+  return later.some((s) => startOf(s) < COLLECTING_SINCE 
+    || (entry.reviewCount != null && buzzShows[s.id]?.sources?.broadwayCom?.reviewCount === entry.reviewCount));
 }
 
 function matchBroadwayComToShows(bcShows, ourShows) {
@@ -97,7 +102,9 @@ function matchBroadwayComToShows(bcShows, ourShows) {
       const eligible = sameCategory.length > 0 ? sameCategory : started.filter(s => isBroadwayComMarket(s.category));
       const best = eligible.sort((a, b) => (b.openingDate || '').localeCompare(a.openingDate || ''))[0];
       if (best) {
-        matches.push({ bc, show: best, confidence: 'exact' });
+        // Little Shop closed on Broadway in 2004; its page now describes the Off-Broadway run.
+        const later = laterProductions(best, ourShows, today).sort((a, b) => startOf(b).localeCompare(startOf(a)))[0];
+        matches.push({ bc, show: later || best, confidence: 'exact' });
         continue;
       }
     }

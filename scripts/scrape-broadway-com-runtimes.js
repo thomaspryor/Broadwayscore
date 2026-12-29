@@ -135,7 +135,7 @@ async function main() {
     const showsMissingAge = shows.filter(s => !s.ageRecommendation && (s.status === 'open' || s.status === 'previews'));
     if (showsMissingAge.length > 0 && currentEntries.length > 0) {
       console.log(`\n--- Phase 1.5: Age recommendations (${showsMissingAge.length} open/preview shows missing) ---`);
-      await batchScrapeAgeRecommendations(currentEntries, shows, enrichments);
+      await batchScrapeAgeRecommendations(currentEntries, shows.filter(s => s.status !== 'closed'), enrichments);
       // Apply any age recommendations found
       for (const show of shows) {
         const entry = entryForRunningShow(enrichments, show);

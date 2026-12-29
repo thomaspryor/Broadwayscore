@@ -88,3 +88,18 @@ test("the listing's Joe Turner goes to the latest production", () => {
   const all = [play('joe-2009', "Joe Turner's Come and Gone", '2009-04-16', '2009-06-14'), play('joe-2026', "Joe Turner's Come and Gone", '2026-04-25', '2026-08-02')];
   assert.equal(matchBroadwayComToShows([{ title: "Joe Turner's Come and Gone", slug: 'x', url: 'x' }], all)[0].show.id, 'joe-2026');
 });
+
+test('a page moves to the Off-Broadway run once the Broadway one has closed, not before', () => {
+  const bway = { ...play('shop-2003', 'Little Shop of Horrors', '2003-10-02', '2004-08-22'), status: 'closed' };
+  const off = { ...play('shop-off-2019', 'Little Shop of Horrors', '2019-10-17', null, 'off-broadway'), status: 'open' };
+  const listed = [{ title: 'Little Shop of Horrors', slug: 'x', url: 'x' }];
+  assert.equal(matchBroadwayComToShows(listed, [bway, off])[0].show.id, 'shop-off-2019');
+  assert.equal(matchBroadwayComToShows(listed, [{ ...bway, status: 'open', closingDate: null }, off])[0].show.id, 'shop-2003');
+});
+
+test('missing dates or counts never cost a show its rating', () => {
+  const undated = play('x', 'X', null, null);
+  assert.deepEqual(laterProductions(undated, [undated, play('x-1984', 'X', '1984-01-01', '1984-02-01')], '2026-12-29'), []);
+  const all = [play('y-2015', 'Y', '2015-01-01', '2016-01-01'), play('y-2026', 'Y', '2026-05-01', null)];
+  assert.equal(ratingBelongsToLater(all[0], { score: 90 }, [all[1]], {}), false);
+});
