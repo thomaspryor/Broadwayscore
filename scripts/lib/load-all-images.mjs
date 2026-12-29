@@ -5,12 +5,8 @@
  */
 export async function loadAllImages(page, ms = 8000) {
   try {
-    await page.evaluate((limit) => {
-      const imgs = [...document.images];
-      for (const i of imgs) if (i.loading === 'lazy') i.loading = 'eager';
-      const done = Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener('load', r); i.addEventListener('error', r); }))));
-      return Promise.race([done.then(() => null), new Promise((r) => { setTimeout(r, limit); })]);
-    }, ms);
+    await page.evaluate(() => { for (const i of document.images) if (i.loading === 'lazy') i.loading = 'eager'; });
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: ms }).catch(() => {}); // a stuck image does not hold the shot
     await page.waitForTimeout(400); // fade-ins
   } catch { /* the page moved on; the screenshot is still taken */ }
 }

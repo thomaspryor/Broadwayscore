@@ -7,6 +7,7 @@
 // Rule (decide): somebody outside must have looked. One model down is allowed and named. A problem only one of them
 // reports is shown, not blocking (single reports are often false alarms); when BOTH report something broken the picture
 // is held until it is fixed or each point is answered in writing.
+import './llm-usage-install.js'; // LLM spend meter: keep it the first import (BRO-5043)
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
