@@ -53,6 +53,11 @@ jobs:
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
+      - name: Checkout core data
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
       - uses: ./.github/actions/setup-node
 
       - name: Run audit (report)
@@ -85,12 +90,11 @@ jobs:
       - name: Credit reviews to the critic the page names
         id: printed
         if: inputs.dry_run != 'true'
-        timeout-minutes: 8
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/settle-printed-bylines.js --apply --limit=100 --max-usd=0.5
+        run: timeout 480 node scripts/settle-printed-bylines.js --apply --limit=100 --max-usd=0.5
 
       - name: Push the credits
         if: always() && steps.printed.conclusion != 'skipped'

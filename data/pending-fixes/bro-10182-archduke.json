@@ -1,16 +1,22 @@
 {
   "issueNumber": "bro-10182-archduke",
-  "planId": "5977ef74-87a6-4380-8d90-412af3d9f772",
+  "planId": "12924e26-1b59-4330-b09a-90c9add2e6d2",
   "status": "pending",
-  "createdAt": "2026-12-29T03:11:55.332Z",
+  "createdAt": "2026-12-29T03:25:13.542Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Archduke's Everything Theatre review is by Matilda Beaumont",
+    "summary": "Four reviews credited to the critic their own page names (write guards keep the daily job off them)",
     "steps": [
       "BRO-10182: the review page names Matilda Beaumont",
+      "review-file-op",
+      "BRO-6940: article byline prints Neil Durham; file was credited to Unknown",
+      "review-file-op",
+      "BRO-6940: article byline prints Michael Kuchwara; file was credited to null",
+      "review-file-op",
+      "BRO-10182: the page prints Jim Compton-Hall",
       "review-file-op"
     ],
     "riskLevel": "low",
@@ -28,6 +34,48 @@
         "operation": "move",
         "sourcePath": "archduke-west-end-2026/everything-theatre--maisie-johnson.json",
         "destPath": "archduke-west-end-2026/everything-theatre--matilda-beaumont.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-jungle-book-west-end-2026/monstagigz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Neil Durham",
+        "description": "BRO-6940: article byline prints Neil Durham; file was credited to Unknown"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-jungle-book-west-end-2026/monstagigz--unknown.json",
+        "destPath": "the-jungle-book-west-end-2026/monstagigz--neil-durham.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "in-the-next-room-2009/ap--unknown.json",
+        "field": "criticName",
+        "oldValue": null,
+        "newValue": "Michael Kuchwara",
+        "description": "BRO-6940: article byline prints Michael Kuchwara; file was credited to null"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "in-the-next-room-2009/ap--unknown.json",
+        "destPath": "in-the-next-room-2009/ap--michael-kuchwara.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "inter-alia-west-end-2026/theupcoming--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jim Compton-Hall",
+        "description": "BRO-10182: the page prints Jim Compton-Hall"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "inter-alia-west-end-2026/theupcoming--unknown.json",
+        "destPath": "inter-alia-west-end-2026/theupcoming--jim-compton-hall.json"
       }
     ]
   }
