@@ -48,7 +48,10 @@ export default function OwnShowClient({ id }: { id: string }) {
     };
     return (
       <>
-        <DiaryShowClient show={ownShowToDetail(show)} onEditDetails={() => setEditing(true)} />
+        {/* A name typed by hand stays out of replays and click analytics entirely. */}
+        <div className="ph-no-capture">
+          <DiaryShowClient show={ownShowToDetail(show)} onEditDetails={() => setEditing(true)} />
+        </div>
         {editing && (
           <OwnShowSheet mode="edit" initial={show} submitLabel="Save" onSubmit={save} onClose={() => setEditing(false)} />
         )}
