@@ -1,5 +1,9 @@
 export type SortDirection = 'asc' | 'desc';
 
+/** Why a show can sell over 100%. Capacity already divides by the performances
+ *  played and never sees prices, so neither can cause it (BRO-10235). */
+export const CAPACITY_OVER_100_NOTE = 'Capacity above 100% means standing room or extra seats were sold.';
+
 /**
  * The owner's rule (Dec 2026): no em dashes in reader-facing prose (BRO-9347).
  * Same rules as scripts/lib/strip-inline-markdown.js replaceEmDashes: a number
@@ -124,4 +128,10 @@ export function formatTicketPriceRange(
 ): string {
   const symbol = isLondonTicketMarket(market) ? '£' : '$';
   return `${symbol}${low}-${high}`;
+}
+
+/** First sentence of an entry-time note, without its final period. Splits only
+ *  before a new sentence, so "9 a.m. to 3 p.m." stays whole. */
+export function firstSentence(text: string): string {
+  return text.trim().split(/(?<!\b[aApP]\.[mM])\.\s+(?=[A-Z])/)[0].replace(/\.$/, '');
 }

@@ -7,6 +7,7 @@ import { ScoreBadge } from '@/components/show-cards';
 import { ensureHttps } from '@/lib/url-utils';
 import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 import { formatTicketPrice } from '@/lib/formatting';
+import { rushAtBoxOffice, rushHeading, rushSellers } from '@/lib/ticket-table-show';
 
 type SortDirection = 'asc' | 'desc';
 type TicketMarket = 'broadway' | 'west-end';
@@ -48,7 +49,7 @@ function TicketShowCell({ show, subtitle, detailsId, onToggle, expanded }: {
   expanded: boolean;
 }) {
   return (
-    <td className="py-2 pl-1.5 pr-0 sm:py-3 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
+    <td className="py-2 pl-1.5 pr-0 sm:py-3 sm:px-4 max-w-0 w-full lg:w-auto lg:max-w-none">
       <div className="flex items-center sm:gap-1.5">
         <Link
           href={`/show/${show.slug}`}
@@ -212,8 +213,8 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
   const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
-    <div className="card overflow-hidden">
-      <div className="table-sticky-head">
+    <div className="card overflow-clip">
+      <div className="table-sticky-page">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -263,7 +264,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                   </td>
                   <TicketShowCell
                     show={item.show}
-                    subtitle={lottery?.platform || special?.platform}
+                    subtitle={lottery?.platform || special?.platform || special?.name}
                     detailsId={detailsId}
                     onToggle={onToggle}
                     expanded={isExpanded}
@@ -278,7 +279,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                     {(() => {
                       const platform = lottery?.platform || special?.platform;
                       const rawUrl = ensureHttps(lottery?.url || special?.url);
-                      if (!platform) return <span className="text-fg-muted">–</span>;
+                      if (!platform) return <span className={special?.name ? 'text-gray-300' : 'text-fg-muted'}>{special?.name || '–'}</span>;
                       if (rawUrl) {
                         const { url, isAffiliate, marker } = affiliateLink(rawUrl, platform || '', 'lottery');
                         return (
@@ -477,8 +478,8 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
   const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
-    <div className="card overflow-hidden">
-      <div className="table-sticky-head">
+    <div className="card overflow-clip">
+      <div className="table-sticky-page">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -697,8 +698,8 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
   const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
-    <div className="card overflow-hidden">
-      <div className="table-sticky-head">
+    <div className="card overflow-clip">
+      <div className="table-sticky-page">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -735,7 +736,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
               const rushPrices = [rush?.price, digital?.price, student?.price]
                 .filter((p): p is number => typeof p === 'number' && !Number.isNaN(p));
               const cheapestPrice = rushPrices.length > 0 ? Math.min(...rushPrices) : null;
-              const rushType = rush ? 'Box Office' : digital ? 'Digital' : 'Student';
+              const sellers = rushSellers(item.rushData);
               const score = item.show.criticScore?.score;
               const isExpanded = expandedSlug === item.show.slug;
               const hasDetails = !!(rush || digital || student);
@@ -757,7 +758,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                   </td>
                   <TicketShowCell
                     show={item.show}
-                    subtitle={rushType}
+                    subtitle={sellers.phone}
                     detailsId={detailsId}
                     onToggle={onToggle}
                     expanded={isExpanded}
@@ -771,17 +772,18 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                   <td className="py-3 px-4 hidden sm:table-cell">
                     <div className="flex flex-wrap gap-1 items-center">
                       {rush && (() => {
-                        const rawUrl = ensureHttps(rush.url) || (rush.platform ? undefined : ensureHttps(item.show.officialUrl));
-                        const label = rush.platform || 'Box Office';
+                        // A window rush may carry its online twin's link: "Box Office" must not open TodayTix.
+                        const rawUrl = rush.platform && rushAtBoxOffice(rush) ? undefined : ensureHttps(rush.url) || (rush.platform ? undefined : ensureHttps(item.show.officialUrl));
+                        const label = sellers.general;
                         if (rawUrl) {
                           const affiliateResult = rush.url ? affiliateLink(rawUrl, rush.platform || '', 'rush') : { url: rawUrl, isAffiliate: false, marker: undefined };
                           return <a href={affiliateResult.url} target="_blank" rel={affiliateRel(affiliateResult.isAffiliate)} data-affiliate-platform={affiliateResult.marker} className="inline-flex items-center text-emerald-400 hover:text-emerald-300 font-medium transition-colors" onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: rush.platform || '', pageType: 'rush', showStatus: item.show.status, isAffiliate: affiliateResult.isAffiliate }); }}>{label}<ExternalLinkIcon /></a>;
                         }
                         return <span className="text-emerald-400">{label}</span>;
                       })()}
-                      {digital && (() => {
+                      {digital && sellers.digital && (() => {
                         const rawUrl = ensureHttps(digital.url);
-                        const label = digital.platform || 'Digital';
+                        const label = sellers.digital;
                         const prefix = rush ? ' + ' : '';
                         if (rawUrl) {
                           const { url, isAffiliate, marker } = affiliateLink(rawUrl, digital.platform || '', 'rush');
@@ -820,7 +822,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                           {rush && (
                             <div className="flex-1 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-3">
                               <div className="flex items-start justify-between gap-2 mb-2">
-                                <span className="font-semibold text-emerald-300 text-sm">Box Office Rush</span>
+                                <span className="font-semibold text-emerald-300 text-sm">{rushHeading(rush)}</span>
                                 <span className="font-bold text-white text-lg">{formatTicketPrice(rush.price, market)}</span>
                               </div>
                               {rush.time && (

@@ -40,3 +40,22 @@ export function boxOfficeTableRow<G>({ show, grosses }: { show: BoxOfficeShow; g
     grosses,
   };
 }
+
+type Rush = { platform?: string | null; location?: string | null } | null | undefined;
+
+/** Sold at the theater's own window: a place is given, or no online seller is. */
+export const rushAtBoxOffice = (rush: Rush) => !!rush && (!!rush.location?.trim() || !rush.platform);
+
+export const rushHeading = (rush: Rush) => (rushAtBoxOffice(rush) ? 'Box Office Rush' : 'Rush Tickets');
+
+// Where a rush is bought, as the rush tables print it. An online-only rush names its
+// seller, and one seller is never printed twice.
+export function rushSellers(data: { rush?: Rush; digitalRush?: Rush; studentRush?: unknown }) {
+  const general = !data.rush ? null : rushAtBoxOffice(data.rush) ? 'Box Office' : data.rush.platform!;
+  const digital = data.digitalRush ? data.digitalRush.platform || 'Digital' : null;
+  return {
+    general,
+    digital: digital === general ? null : digital,
+    phone: general || digital || (data.studentRush ? 'Student' : null),
+  };
+}

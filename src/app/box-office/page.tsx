@@ -1,3 +1,4 @@
+import { CAPACITY_OVER_100_NOTE } from '@/lib/formatting';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
@@ -141,7 +142,7 @@ export default function BoxOfficePage() {
             </p>
             <ThisWeekTable data={showsWithGrosses} compactMobile />
             <p className="text-xs text-fg-muted mt-3">
-              <span aria-hidden="true">*</span> Capacity above 100% reflects extra performances or premium pricing reported by The Broadway League.
+              <span aria-hidden="true">*</span> {CAPACITY_OVER_100_NOTE}
             </p>
           </section>
 

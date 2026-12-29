@@ -34,12 +34,15 @@ function parseOlivierPage(html) {
     let year = null;
     // A shaded cell can span rows when one person won for several shows.
     let spanning = null;
+    // So can the show, when two of its cast were up against each other.
+    let showSpan = null;
     for (const row of rows.slice(1)) {
       let cells = Array.from(row.children);
       const m = cells[0] && text(cells[0]).match(/^((?:19|20)\d{2})\b/);
       if (m && !cells[0].querySelector('i')) {
         year = Number(m[1]);
         spanning = null;
+        showSpan = null;
         cells = cells.slice(1);
       }
       if (!year || !cells.length) continue;
@@ -54,9 +57,16 @@ function parseOlivierPage(html) {
       const span = parseInt(cells[0].getAttribute('rowspan') || '1', 10);
       if (span > 1 && people) spanning = { people, won, left: span - 1 };
       const list = byYear.get(year) || byYear.set(year, []).get(year);
-      for (const i of row.querySelectorAll('i')) {
-        const show = showName(text(i));
-        if (show.length < 2 || /^no award/i.test(show) || i.parentElement.closest('i')) continue;
+      const italics = Array.from(row.querySelectorAll('i'));
+      const named = italics.filter((i) => !i.parentElement.closest('i')).map((i) => showName(text(i)));
+      const showCell = cells.find((c) => c.querySelector('i') && parseInt(c.getAttribute('rowspan') || '1', 10) > 1);
+      if (!italics.length && people && showSpan && showSpan.left > 0) named.push(...showSpan.shows);
+      if (showCell) {
+        const shows = Array.from(showCell.querySelectorAll('i')).filter((i) => !i.parentElement.closest('i')).map((i) => showName(text(i)));
+        showSpan = { shows, left: parseInt(showCell.getAttribute('rowspan'), 10) - 1 };
+      } else if (showSpan) showSpan.left--;
+      for (const show of named) {
+        if (show.length < 2 || /^no award/i.test(show)) continue;
         if (!list.some((e) => e.show === show && e.people === (people || undefined))) {
           list.push({ show, ...(people ? { people } : {}), won });
         }
@@ -254,7 +264,7 @@ function attributeOliviers(source, shows) {
         const key = `${year}|${title}`;
         const g = groups.get(key) || groups.set(key, { year, title, names: new Set(), honors: [] }).get(key);
         people(e.people).forEach((n) => g.names.add(n));
-        g.honors.push({ category, won: e.won });
+        g.honors.push({ category, won: e.won, page, names: people(e.people) });
       }
     }
   }
@@ -279,11 +289,17 @@ function attributeOliviers(source, shows) {
     // One production, one ceremony: with several, keep the one with most honors.
     const best = Math.max(...groupsForShow.map((g) => g.honors.length));
     const year = groupsForShow.find((g) => g.honors.length === best).year;
-    const node = { year, nominatedFor: [], wins: [] };
-    for (const h of groupsForShow.filter((g) => g.year === year).flatMap((g) => g.honors)) {
+    const node = { year, nominatedFor: [], wins: [], nominationCount: 0 };
+    const honorsThatYear = groupsForShow.filter((g) => g.year === year).flatMap((g) => g.honors);
+    honorsThatYear.forEach((h, i) => {
       node.nominatedFor.push(h.category);
       if (h.won) node.wins.push(h.category);
-    }
+      // One per nominee, so two Best Actor nominees count twice, but not one nominee
+      // printed on two pages of the same award ("Best Set Design", "Best Set Designer").
+      const twin = honorsThatYear.slice(0, i).some((o) => o.category === h.category && o.page !== h.page
+        && (h.names.length === 0 || o.names.some((n) => h.names.includes(n))));
+      if (!twin) node.nominationCount++;
+    });
     const uniq = (a) => [...new Set(a)].sort();
     node.nominatedFor = uniq(node.nominatedFor);
     node.wins = uniq(node.wins);
@@ -305,8 +321,8 @@ function applyOliviers(stored, honors) {
     result.removed.push(id);
     if (!Object.keys(entry).length) delete stored[id];
   }
-  for (const [id, { year, nominatedFor, wins }] of honors) {
-    const node = { season: `${year - 1}-${String(year).slice(2)}`, nominations: nominatedFor.length, nominatedFor, wins };
+  for (const [id, { year, nominatedFor, wins, nominationCount }] of honors) {
+    const node = { season: `${year - 1}-${String(year).slice(2)}`, nominations: nominatedFor.length, ...(nominationCount && { nominationCount }), nominatedFor, wins };
     const old = stored[id]?.olivier;
     if (!old) result.added.push(id);
     else if (JSON.stringify(old) !== JSON.stringify(node)) result.changed.push(id);

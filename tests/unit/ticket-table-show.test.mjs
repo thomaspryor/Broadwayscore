@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { ticketTableShow, boxOfficeTableRow } from '../../src/lib/ticket-table-show.ts';
+import { ticketTableShow, boxOfficeTableRow, rushHeading, rushSellers } from '../../src/lib/ticket-table-show.ts';
 
 const require = createRequire(import.meta.url);
 require('tsx/cjs/api').register();
@@ -153,4 +154,22 @@ test('only standard compact Box Office tables get the square option and keep the
   }
   const custom = table(ThisWeekTable, { compactMobile: true, hideColumns: ['attendance'] });
   assert.equal(custom.classList.contains('compact-grosses'), false);
+});
+
+test('a rush sold online is never labelled Box Office, and one seller prints once (BRO-10235)', () => {
+  const todayTix = { platform: 'TodayTix' };
+  const windowRush = { location: 'Belasco Theatre box office' };
+  assert.deepEqual(rushSellers({ rush: todayTix }), { general: 'TodayTix', digital: null, phone: 'TodayTix' });
+  assert.equal(rushHeading(todayTix), 'Rush Tickets');
+  assert.deepEqual(rushSellers({ rush: todayTix, digitalRush: todayTix }), { general: 'TodayTix', digital: null, phone: 'TodayTix' });
+  // & Juliet: sold at the window and on TodayTix.
+  assert.deepEqual(rushSellers({ rush: { ...todayTix, ...windowRush }, digitalRush: todayTix }), { general: 'Box Office', digital: 'TodayTix', phone: 'Box Office' });
+  assert.equal(rushHeading(windowRush), 'Box Office Rush');
+  assert.equal(rushHeading({}), 'Box Office Rush');
+  assert.equal(rushSellers({ digitalRush: {} }).phone, 'Digital');
+  assert.equal(rushSellers({ studentRush: {} }).phone, 'Student');
+  for (const file of ['LotteryRushCard', 'SortableLotteryRushTables']) {
+    const source = readFileSync(new URL(`../../src/components/${file}.tsx`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /'Box Office|>Box Office Rush</, `${file} must ask ticket-table-show for the label`);
+  }
 });

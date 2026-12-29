@@ -3,6 +3,7 @@
  * week's movers, money per seat and the standouts. Server-rendered; the page
  * renders them only when featureFlags.commercial && boxOfficeV2.
  */
+import { CAPACITY_OVER_100_NOTE } from '@/lib/formatting';
 import type { ReactNode } from 'react';
 import type { MarketPage, MoverRow } from '@/lib/box-office-display';
 import { money } from '@/lib/box-office-display';
@@ -161,7 +162,7 @@ export function PriceMapSection({ dots, children }: { dots: number; children: Re
         cheaper seating or group sales. Bigger dots are bigger theaters. Top right is the place to be.
       </p>
       {children}
-      <p className="m-0 text-xs text-gray-400">Capacity above 100% means standing room or extra seats were sold.</p>
+      <p className="m-0 text-xs text-gray-400">{CAPACITY_OVER_100_NOTE}</p>
     </section>
   );
 }

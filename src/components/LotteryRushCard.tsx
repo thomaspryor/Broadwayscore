@@ -6,6 +6,7 @@ import type { ShowLotteryRush } from '@/lib/data-types';
 import { ensureHttps } from '@/lib/url-utils';
 import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 import { getCurrencySymbol } from '@/lib/market-utils';
+import { rushHeading } from '@/lib/ticket-table-show';
 
 interface LotteryRushCardProps {
   data: ShowLotteryRush;
@@ -178,7 +179,7 @@ export default function LotteryRushCard({ data, showId, showName, showStatus, sh
             link={linkFor(data.specialLottery.url, data.specialLottery.platform, 'lottery', data.specialLottery.platform ? `Enter on ${data.specialLottery.platform}` : 'Enter lottery')} />
         )}
         {data.rush && (
-          <DiscountOption tone="emerald" icon={<TicketIcon />} title={data.rush.type === 'general' ? 'Box Office Rush' : 'Rush Tickets'} price={`${currency}${data.rush.price}`}
+          <DiscountOption tone="emerald" icon={<TicketIcon />} title={rushHeading(data.rush)} price={`${currency}${data.rush.price}`}
             time={data.rush.time} location={data.rush.location} instructions={data.rush.instructions}
             link={linkFor(data.rush.url, data.rush.platform, 'rush', data.rush.platform ? `Get on ${data.rush.platform}` : 'More info')} />
         )}

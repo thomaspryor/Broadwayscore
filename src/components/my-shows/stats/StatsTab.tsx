@@ -269,7 +269,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
 
   const openMonth = (monthKey: string) => {
     const rows = sortedInScope.filter((r) => (r.date_seen ?? '').startsWith(monthKey));
-    open({ title: formatMonth(monthKey), caption: `${rows.length} ${rows.length === 1 ? 'show' : 'shows'}`, reviews: rows });
+    open({ title: formatMonth(monthKey), caption: `${rows.length} ${rows.length === 1 ? 'visit' : 'visits'}`, reviews: rows });
   };
 
   const openRecord = (kind: 'busiest' | 'streak') => {
