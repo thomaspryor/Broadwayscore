@@ -82,15 +82,51 @@ test('push-with-retry.sh first-attempt tip check transfers nothing for an unknow
   } finally { fs.rmSync(f.tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
-test('no commit probe in the push and land paths may lazy-fetch', () => {
-  const files = ['scripts/lib/push-via-git-api.sh', 'scripts/lib/push-with-retry.sh', 'scripts/hooks/pre-push', '.github/workflows/land.yml'];
+test('heal_phantom_shallow drops a phantom in a blob:none clone instead of downloading it', () => {
+  const f = fixture();
+  try {
+    const shallow = path.join(f.tmp, 'shallow');
+    git(f.tmp, 'clone', '-q', '--depth=3', '--filter=blob:none', `file://${f.origin}`, 'shallow');
+    const file = path.join(shallow, '.git/shallow');
+    const real = fs.readFileSync(file, 'utf8');
+    const phantom = git(f.origin, 'rev-parse', 'main~20');
+    fs.appendFileSync(file, `${phantom}\n`);
+    const r = spawnSync('bash', ['-c', 'source "$1"; heal_phantom_shallow', '_', path.join(LIB, 'heal-phantom-shallow.sh')], { cwd: shallow, env, encoding: 'utf8' });
+    assert.equal(r.status, 0, `reported nothing to heal: ${r.stdout}${r.stderr}`);
+    assert.equal(fs.readFileSync(file, 'utf8'), real);
+    assert.equal(packedCommits(shallow), 3, 'the phantom must not be downloaded');
+  } finally { fs.rmSync(f.tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+// Shell and workflow half; js-tip-probe-no-lazy.test.mjs sweeps the JS half.
+const PROBE = /\bgit\b[^|&;]*\bcat-file\s+-e\s[^|&;]*\^\{commit\}/;
+const unguarded = (line) => PROBE.test(line) && !/GIT_NO_LAZY_FETCH=1 git\b/.test(line);
+
+test('no commit probe in any shell script, hook or workflow may lazy-fetch', () => {
+  const bad = [];
   let seen = 0;
-  for (const file of files) {
-    fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n').forEach((line, i) => {
-      if (/^\s*#/.test(line) || !/git cat-file -e "\$\{?\w+\}?\^\{commit\}"/.test(line)) return;
-      seen++;
-      assert.match(line, /GIT_NO_LAZY_FETCH=1 git cat-file/, `${file}:${i + 1} probes a commit without GIT_NO_LAZY_FETCH=1`);
-    });
-  }
-  assert.ok(seen >= 6, `expected the known probe sites, saw ${seen}`);
+  const walk = (rel) => {
+    for (const ent of fs.readdirSync(path.join(ROOT, rel), { withFileTypes: true })) {
+      const r = `${rel}/${ent.name}`;
+      if (ent.isDirectory()) { if (ent.name !== 'node_modules') walk(r); continue; }
+      if (!ent.isFile() || /\.test\./.test(ent.name)) continue;
+      if (!/\.(sh|ya?ml)$/.test(ent.name) && !rel.startsWith('scripts/hooks')) continue;
+      fs.readFileSync(path.join(ROOT, r), 'utf8').split('\n').forEach((line, i) => {
+        if (/^\s*#/.test(line) || !PROBE.test(line)) return;
+        seen++;
+        if (unguarded(line)) bad.push(`${r}:${i + 1}`);
+      });
+    }
+  };
+  walk('scripts');
+  walk('.github');
+  assert.deepEqual(bad, [], 'add GIT_NO_LAZY_FETCH=1 before git on these probes');
+  assert.ok(seen >= 11, `expected the known probe sites, saw ${seen}`);
+});
+
+test('the probe sweep catches the forms in use', () => {
+  assert.ok(unguarded('if git cat-file -e "$LOST^^{commit}"; then'));
+  assert.ok(unguarded('! git -C "$dest" cat-file -e "$sha^{commit}"'));
+  assert.ok(!unguarded('GIT_NO_LAZY_FETCH=1 git -C "$d" cat-file -e "$sha^{commit}"'));
+  assert.ok(!unguarded('git cat-file -e "HEAD:$f"'));
 });

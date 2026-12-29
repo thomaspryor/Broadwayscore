@@ -6034,7 +6034,7 @@ jobs:
           if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
             echo "No pushed-from commit; skipping."; exit 0
           fi
-          git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+          GIT_NO_LAZY_FETCH=1 git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
             || git_net 180 fetch --no-tags --depth=1 origin "$BEFORE" \
             || { echo "Could not fetch $BEFORE; skipping."; exit 0; }
           # stdout carries the ::warning:: line for the log; the summary gets the table only.

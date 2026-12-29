@@ -51,8 +51,8 @@ fi
 # its data/audit writes nor scope staging to its paths, and staging the whole
 # regenerated tree would revert other writers' newer show files.
 LOST="${REBUILD_FAST_LOST_COMMIT:-}"
-if [ -z "$LOST" ] || ! git cat-file -e "$LOST^{commit}" 2>/dev/null \
-   || ! git cat-file -e "$LOST^^{commit}" 2>/dev/null; then
+if [ -z "$LOST" ] || ! GIT_NO_LAZY_FETCH=1 git cat-file -e "$LOST^{commit}" 2>/dev/null \
+   || ! GIT_NO_LAZY_FETCH=1 git cat-file -e "$LOST^^{commit}" 2>/dev/null; then
   echo "::error::rebuild-fast redo refused: cannot read lost commit '${LOST}' or its parent (needed to replay data/audit and scope staging)"
   exit 1
 fi

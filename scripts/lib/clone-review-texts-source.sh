@@ -27,7 +27,7 @@ clone_review_texts_source() {
     return 1
   fi
   if sha="$(git -C "$src" rev-parse -q --verify 'refs/remotes/origin/main^{commit}')"; then
-    if ! git -C "$dest" cat-file -e "$sha^{commit}" 2>/dev/null; then
+    if ! GIT_NO_LAZY_FETCH=1 git -C "$dest" cat-file -e "$sha^{commit}" 2>/dev/null; then
       if ! git -C "$dest" fetch -q --update-shallow "$src" '+refs/remotes/origin/main:refs/remotes/source/main' >&2; then
         echo "ERROR: Could not fetch origin/main ($sha) from $src." >&2
         return 1

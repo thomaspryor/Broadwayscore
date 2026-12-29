@@ -45,10 +45,12 @@ heal_phantom_shallow() {
   # so back off; while we hold it, a concurrent fetch cannot interleave.
   ( set -o noclobber; : > "$lock_file" ) 2>/dev/null || return 1
 
+  # GIT_NO_LAZY_FETCH: in a blob:none clone a bare probe downloads the phantom
+  # and calls it present, so nothing is healed (BRO-4688).
   while IFS= read -r sha || [ -n "$sha" ]; do
     sha="${sha%$'\r'}"
     [ -z "$sha" ] && continue
-    if git cat-file -e "${sha}^{commit}" 2>/dev/null; then
+    if GIT_NO_LAZY_FETCH=1 git cat-file -e "${sha}^{commit}" 2>/dev/null; then
       printf '%s\n' "$sha" >> "$lock_file"
       kept=$((kept + 1))
     else
