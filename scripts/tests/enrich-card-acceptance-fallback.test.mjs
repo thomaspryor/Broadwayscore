@@ -57,7 +57,8 @@ test('allFailed: nothing attempted at all (all skipped/owner-judgment) → false
 test('allFailed: only rejected drafts left -> false, the provider chain answered', () => {
   const rejected = { action: 'failed', draftRejected: true };
   assert.equal(allFailed([rejected, rejected, { action: 'skipped' }, rejected, { action: 'human-territory' }]), false);
-  assert.equal(allFailed([rejected, { action: 'failed' }]), false, 'one answer proves the chain, like one llm-enriched');
+  assert.equal(allFailed([rejected, { action: 'failed' }]), true, 'a refusal must not hide write/fetch failures');
+  assert.equal(allFailed([rejected, { action: 'failed' }, { action: 'llm-enriched' }]), false);
   assert.equal(allFailed([{ action: 'failed' }, { action: 'failed' }]), true, 'no answer at all is still fatal');
 });
 

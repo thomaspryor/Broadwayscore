@@ -1009,10 +1009,11 @@ function makeLinearRearmWriteCard(linearClient, teamId) {
 // BRO-5457: a draft our own guards refused (draftRejected) proves the chain answered, so it is not
 // evidence of a dead one. Counting it failed the daily run whenever the only cards left were ones no
 // draft can fix, i.e. exactly when the board was nearly clean (runs 52310587386, 52317381289).
-const attemptedResults = (results) => results.filter(r => r.action === 'failed' || r.action === 'llm-enriched');
+// A refused draft is neutral: not proof of a dead chain, and not proof that writes work either.
+const attemptedResults = (results) => results.filter(r => r.action === 'llm-enriched' || (r.action === 'failed' && !r.draftRejected));
 function allFailed(results) {
   const attempted = attemptedResults(results);
-  return attempted.length > 0 && attempted.every(r => r.action === 'failed' && !r.draftRejected);
+  return attempted.length > 0 && attempted.every(r => r.action === 'failed');
 }
 
 // Splice draftedSection into notes, replacing an existing (unarmed) Acceptance
@@ -1295,7 +1296,7 @@ async function enrichOneCard(card, opts = {}) {
       raw = await opts.callLLM(prompt);
     } catch (e) {
       const why = lastRejection ? ` (retry of: ${lastRejection.reason})` : '';
-      return { id: card.id, name: card.name, action: 'failed', detail: `LLM call failed: ${e.message}${why}` };
+      return { id: card.id, name: card.name, action: 'failed', detail: `LLM call failed: ${e.message}${why}`, draftRejected: !!lastRejection };
     }
 
     // Carry the first attempt's rejection into any second-attempt transport or
@@ -1306,11 +1307,13 @@ async function enrichOneCard(card, opts = {}) {
     try {
       parsed = parseEnrichResponse(raw);
     } catch (e) {
-      return { id: card.id, name: card.name, action: 'failed', detail: `unparseable LLM response: ${e.message}${because}` };
+      return { id: card.id, name: card.name, action: 'failed', detail: `unparseable LLM response: ${e.message}${because}`, draftRejected: !!lastRejection };
     }
     if (!parsed || typeof parsed.command !== 'string' || !parsed.command.trim()
         || typeof parsed.acceptanceCriteria !== 'string' || !parsed.acceptanceCriteria.trim()) {
-      return { id: card.id, name: card.name, action: 'failed', detail: `LLM response missing command/acceptanceCriteria${because}` };
+      // An explicit empty command is the prompt's own "no probe covers this" answer.
+      const declined = !!lastRejection || (parsed && typeof parsed.command === 'string' && !parsed.command.trim());
+      return { id: card.id, name: card.name, action: 'failed', draftRejected: declined, detail: `LLM response missing command/acceptanceCriteria${because}` };
     }
 
     // Deterministic repair BEFORE validation: a missing `--test` is the
@@ -1662,7 +1665,7 @@ async function runLinearRearmLeg(args, { dryRun, limit }) {
   }
 
   const identifiers = parseIdentifiersArg(args);
-  const candidates = selectRearmCandidates(openIssues, defaultExistsOnOriginMain, { identifiers }).slice(0, limit);
+  const candidates = selectRearmCandidates(openIssues.filter(i => !Object.hasOwn(STANDING_CARDS, i.identifier)), defaultExistsOnOriginMain, { identifiers }).slice(0, limit);
   console.error(`[enrich-card-acceptance] linear rearm: ${candidates.length} armed-but-vacuous issue(s) to process (mode=${dryRun ? 'dry-run' : 'LIVE'}, model=${MODEL})`);
   if (!candidates.length) return [];
 
@@ -1825,7 +1828,7 @@ async function runLinearMarkerRecheckLeg(args, { dryRun, limit }) {
   const identifiers = parseIdentifiersArg(args);
   const wanted = identifiers && identifiers.length ? new Set(identifiers) : null;
   const marked = openIssues
-    .filter(i => OWNER_JUDGMENT_RE.test(i.description || '') && (!wanted || wanted.has(i.identifier)))
+    .filter(i => !Object.hasOwn(STANDING_CARDS, i.identifier) && OWNER_JUDGMENT_RE.test(i.description || '') && (!wanted || wanted.has(i.identifier)))
     .sort((a, b) => linearIssueNumber(a.identifier) - linearIssueNumber(b.identifier));
   console.error(`[enrich-card-acceptance] marker recheck: ${marked.length} open issue(s) carry the marker (mode=${dryRun ? 'dry-run' : 'LIVE'})`);
 

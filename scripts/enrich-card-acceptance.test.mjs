@@ -1332,3 +1332,10 @@ test('selectRefusedLinearIdentifiers: a standing card is never drafted, even whe
   assert.deepEqual(selectRefusedLinearIdentifiers(issues), ['BRO-1']);
   assert.deepEqual(selectRefusedLinearIdentifiers(issues, { identifiers: ['BRO-9243', 'BRO-1'] }), ['BRO-1']);
 });
+
+test('an explicit empty command is a declined draft, not a dead provider (BRO-5457)', async () => {
+  const r = await enrichOneCard({ id: 'c1', name: 'Fix thing', notes: 'do it', tags: [] },
+    { callLLM: async () => JSON.stringify({ command: '', acceptanceCriteria: '' }), dryRun: true });
+  assert.equal(r.action, 'failed');
+  assert.equal(r.draftRejected, true);
+});
