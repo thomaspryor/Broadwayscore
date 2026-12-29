@@ -25,6 +25,7 @@ import { getMobileStarRowState } from '@/lib/mobile-star-row';
 import { saveLocalRating } from '@/lib/local-ratings';
 import { removeLocalShow } from '@/lib/local-watchlist';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
+import { getLocalRatings } from '@/lib/local-ratings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
 import { TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
@@ -45,7 +46,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   const { user, isAuthenticated, loading: authLoading, showSignIn } = useAuth();
   const { reviews, getReviewsForShow, deleteReview } = useUserReviews(user?.id || null);
   const { showToast } = useToastSafe();
-  const { getLocalRating } = useLocalRatings();
+  const { localRatings, getLocalRating } = useLocalRatings();
   const localRating = !isAuthenticated ? getLocalRating(show.id) : null;
   const RatingEditor = ratingEditorChunk.get();
   const searchParams = useSearchParams();
@@ -73,12 +74,14 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   // here, or when a link asked to rate or edit it, since the show page would not have it.
   const router = useRouter();
   const deepLinked = searchParams.get('rate') === '1' || searchParams.get('edit') === '1';
-  const ownEntryHere = deepLinked || !!localRating || !!latestReview || ratePanelOpen;
+  const ownEntryHere = deepLinked || localRatings.some(r => r.showId === show.id) || !!latestReview || ratePanelOpen;
   const leaving = !!show.pageSlug && !ownEntryHere;
   const settled = !authLoading && (!isAuthenticated || reviewsSynced);
   useEffect(() => {
+    // Read storage itself: the hook's list is still empty on the first pass.
+    if (getLocalRatings().some(r => r.showId === show.id)) return;
     if (leaving && settled) router.replace(`/show/${show.pageSlug}`);
-  }, [leaving, settled, router, show.pageSlug]);
+  }, [leaving, settled, router, show.pageSlug, show.id]);
 
   // Signed-out ratings just moved into the account: show them without a reload.
   useEffect(() => {
