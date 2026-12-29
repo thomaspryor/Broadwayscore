@@ -117,6 +117,11 @@ function shownScale(scale, evidence, view, rating = null) {
   return null;
 }
 
+/** A four-star outlet's "3-5-Star-Rating.png" is three and a half stars; elsewhere it could mean 3 of 5, so it stays. */
+function halfStarNames(view, registryScale) {
+  return registryScale === 4 ? view.replace(/(img=)([0-3])[-_]5(?=[-_]stars?)/gi, '$1$2.5') : view;
+}
+
 /** Evidence that is only repeated icons, with no unfilled one and no number: some themes draw five and hide the rest. */
 function iconsOnly(evidence, scaleShown) {
   if (scaleShown || !/⟦/.test(evidence)) return false;
@@ -166,4 +171,4 @@ function storable(check, stat, registryScale) {
   return { value, normalized };
 }
 
-module.exports = { SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };
+module.exports = { halfStarNames, SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };

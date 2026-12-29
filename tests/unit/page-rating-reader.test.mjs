@@ -224,3 +224,9 @@ test('the text reader stores the scale a review prints, or its four-star outlet\
   for (const t of ['3 stars. Performances until 12/5.', '3 stars. One out of five New Yorkers', '★★★ Runs through 4/5.']) assert.match(read(t, 'third-coast-review'), /^3\/4/, t);
   for (const t of ['3 stars out of 5', '3 stars of 5', '3 stars out of a possible 5', 'Rating: ★★★ of 5', '★★★☆☆', '★★★½☆', 'Three out of five stars', '3/5 stars']) assert.match(read(t, 'toronto-star'), /^3\/5/, `the page itself says five: ${t}`);
 });
+
+test('a half star in an image name is read as a half only where ratings are out of four (Third Coast Review)', () => {
+  assert.equal(P.halfStarNames('⟦img=3-5-Star-Rating-1.png⟧', 4), '⟦img=3.5-Star-Rating-1.png⟧');
+  assert.equal(P.halfStarNames('⟦img=4-Star-Rating.png⟧', 4), '⟦img=4-Star-Rating.png⟧');
+  assert.equal(P.halfStarNames('⟦img=3-5-stars.png⟧', undefined), '⟦img=3-5-stars.png⟧');
+});
