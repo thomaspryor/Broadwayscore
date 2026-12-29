@@ -1,13 +1,33 @@
 {
-  "generatedAt": "2026-12-29T12:06:07.300Z",
+  "generatedAt": "2026-12-29T13:33:06.206Z",
   "maxAgeHours": 12,
-  "showsAffected": 0,
+  "showsAffected": 1,
   "strandedFiles": 0,
-  "blackoutShows": [],
+  "blackoutShows": [
+    "dirty-dancing-uk-tour-regional-2026"
+  ],
   "agedStubHours": 48,
-  "agedStubFiles": 44,
-  "agedStubShows": 42,
+  "agedStubFiles": 27,
+  "agedStubShows": 25,
   "agedStubs": [
+    {
+      "showId": "a-dolls-house-part-2-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nbcny--robert-kahn.json",
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-A-Dolls-House-Part2-Hnath-420520874.html",
+          "outlet": "NBC New York",
+          "ageHours": 7323.597557222222
+        },
+        {
+          "file": "philadelphia-inquirer--toby-zinman.json",
+          "url": "http://www.philly.com/philly/blogs/the-arts/Dolls-House-Part-2-Entertaining-but-unsurprising.html",
+          "outlet": "The Philadelphia Inquirer",
+          "ageHours": 7525.1281127777775
+        }
+      ]
+    },
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
       "status": "closed",
@@ -23,24 +43,6 @@
           "url": "https://www.vulture.com/2013/03/theater-review-rodgers-hammersteins-cinderella.html",
           "outlet": "Vulture",
           "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "the-color-purple-off-west-end-2013",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--michael-davies.json",
-          "url": "https://www.whatsonstage.com/news/review-the-color-purple-curve-leicester_49389/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 48.98260666666667
-        },
-        {
-          "file": "whatsonstage--sarah-crompton.json",
-          "url": "https://www.whatsonstage.com/news/review-the-color-purple-curve-leicester-online_53399/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 48.98272638888889
         }
       ]
     },
@@ -76,18 +78,6 @@
           "file": "times-uk--ann-treneman.json",
           "url": "https://www.thetimes.com/uk/culture/theatre/article/the-hills-of-california-review-broadhurst-theatre-broadway-lbjr9k6qj",
           "outlet": "the-times-uk",
-          "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "home-2024",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "broadwaynews--brittani-samuel.json",
-          "url": "https://www.broadwaynews.com/the-broadway-review-home-is-melodious-poetry-in-motion/",
-          "outlet": "Broadway News",
           "ageHours": null
         }
       ]
@@ -129,25 +119,13 @@
       ]
     },
     {
-      "showId": "the-little-prince-2022",
+      "showId": "take-me-out-2022",
       "status": "closed",
       "stubs": [
         {
-          "file": "dailybeast--tim-teeman.json",
-          "url": "https://www.thedailybeast.com/the-little-prince-is-one-strange-and-beautiful-broadway-show/?via=twitter_page",
-          "outlet": "The Daily Beast",
-          "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "oklahoma-2019",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "front-row-center--tulis-mccall.json",
-          "url": "https://thefrontrowcenter.com/2019/04/oklahoma/",
-          "outlet": "Front Row Center",
+          "file": "nypost--johnny-oleksinski.json",
+          "url": "https://nypost.com/2022/04/04/broadways-take-me-out-is-an-explosive-funny-baseball-play/?utm_campaign=SocialFlow&utm_source=NYPTwitter&utm_medium=SocialFlow",
+          "outlet": "New York Post",
           "ageHours": null
         }
       ]
@@ -165,18 +143,6 @@
       ]
     },
     {
-      "showId": "summer-2018",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "timeout--adam-feldman.json",
-          "url": "https://www.timeout.com/newyork/theater/best-shows-on-broadway-and-beyond-to-see-this-summer",
-          "outlet": "Time Out New York",
-          "ageHours": null
-        }
-      ]
-    },
-    {
       "showId": "escape-to-margaritaville-2018",
       "status": "closed",
       "stubs": [
@@ -189,26 +155,14 @@
       ]
     },
     {
-      "showId": "the-cripple-of-inishmaan-2014",
+      "showId": "long-days-journey-into-night-2016",
       "status": "closed",
       "stubs": [
         {
-          "file": "guardian--jesse-green.json",
-          "url": "https://www.theguardian.com/stage/2014/apr/21/daniel-radcliffe-broadway-the-cripple-of-inishmaan-reviews",
-          "outlet": "The Guardian",
+          "file": "nytg--diandra-rivera.json",
+          "url": "http://nytheatreguide.com/2016/04/broadway-review-long-days-journey-into-night-at-american-airlines-theatre/",
+          "outlet": "New York Theatre Guide",
           "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "the-anarchist-2012",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "curtainup--elyse-sommer.json",
-          "url": "https://www.curtainup.com/anarchist12.html",
-          "outlet": "CurtainUp",
-          "ageHours": 1947.2852222222223
         }
       ]
     },
@@ -225,6 +179,18 @@
       ]
     },
     {
+      "showId": "other-desert-cities-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--erik-haagensen.json",
+          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-other-desert-cities-1005474472.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "come-fly-away-2010",
       "status": "closed",
       "stubs": [
@@ -232,18 +198,6 @@
           "file": "hollywood-reporter--unknown.json",
           "url": "http://www.hollywoodreporter.com/hr/film-reviews/come-fly-away-theater-review-1004078494.story",
           "outlet": "The Hollywood Reporter",
-          "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "pal-joey-2008",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "nytimes--patrick-healy.json",
-          "url": "https://www.nytimes.com/2008/12/18/theater/18joey.html",
-          "outlet": "The New York Times",
           "ageHours": null
         }
       ]
@@ -297,98 +251,26 @@
       ]
     },
     {
-      "showId": "these-paper-bullets-off-broadway-2015",
+      "showId": "burlesque-off-west-end-2026",
       "status": "closed",
       "stubs": [
         {
-          "file": "nytg--diandra-rivera.json",
-          "url": "http://nytheatreguide.com/2015/12/off-broadway-review-these-paper-bullets-at-linda-gross-theater/",
-          "outlet": "New York Theatre Guide",
-          "ageHours": 1418.0379427777777
+          "file": "standard--nick-curtis.json",
+          "url": "https://www.standard.co.uk/culture/theatre/burlesque-savoy-theatre-review-b1239600.html",
+          "outlet": "Evening Standard",
+          "ageHours": null
         }
       ]
     },
     {
-      "showId": "the-breach-off-west-end-2022",
+      "showId": "sons-of-the-prophet-off-broadway-2011",
       "status": "closed",
       "stubs": [
         {
-          "file": "whatsonstage--sarah-crompton.json",
-          "url": "https://www.whatsonstage.com/news/the-breach-at-hampstead-theatre-review_56503/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 99.66896722222222
-        }
-      ]
-    },
-    {
-      "showId": "the-false-servant-off-west-end-2022",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--alun-hood.json",
-          "url": "https://www.whatsonstage.com/news/the-false-servant-at-orange-tree-theatre-review_56711/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 99.81936222222222
-        }
-      ]
-    },
-    {
-      "showId": "the-dance-of-death-off-west-end-2022",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--alun-hood.json",
-          "url": "https://www.whatsonstage.com/news/the-dance-of-death-at-arcola-theatre-review_56880/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 99.79777694444445
-        }
-      ]
-    },
-    {
-      "showId": "spring-awakening-off-west-end-2021",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--sarah-crompton.json",
-          "url": "https://www.whatsonstage.com/news/spring-awakening-review-a-piercing-beam-of-light-at-the-almeida_55581/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 83.04636472222222
-        }
-      ]
-    },
-    {
-      "showId": "the-doctor-off-west-end-2019",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--kris-hallett.json",
-          "url": "https://www.whatsonstage.com/news/dr-semmelweis-review-mark-rylance-hands-the-disgraced-doctor-a-place-in-history_55808/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 80.9643525
-        }
-      ]
-    },
-    {
-      "showId": "the-weatherman-off-west-end-2019",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--alun-hood.json",
-          "url": "https://www.whatsonstage.com/news/review-the-weatherman-park-theatre_49732/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 80.9212575
-        }
-      ]
-    },
-    {
-      "showId": "the-p-word-off-west-end-2022",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--frey-kwa-hawking.json",
-          "url": "https://www.whatsonstage.com/news/the-p-word-at-the-bush-theatre-review_57364/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 79.38023555555556
+          "file": "backstage--david-sheward.json",
+          "url": "http://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i36b78a4f9d935fbbb11c4a5101abd0cb",
+          "outlet": "Backstage",
+          "ageHours": null
         }
       ]
     },
@@ -400,103 +282,31 @@
           "file": "dailyinfo--unknown.json",
           "url": "https://www.dailyinfo.co.uk/reviews/a-christmas-carol-the-haunted-service",
           "outlet": "Daily Info",
-          "ageHours": 70.68616638888889
+          "ageHours": 72.1358625
         }
       ]
     },
     {
-      "showId": "wife-off-west-end-2019",
+      "showId": "raya-off-west-end-2021",
       "status": "closed",
       "stubs": [
         {
-          "file": "whatsonstage--michael-davies.json",
-          "url": "https://www.whatsonstage.com/news/review-the-provoked-wife-royal-shakespeare-theatre-stratford-upon-avon_49042/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 66.02691416666667
+          "file": "london-theatre--matt-wolf.json",
+          "url": "https://www.londontheatre.co.uk/reviews/raya-at-hampstead-theatre",
+          "outlet": "London Theatre",
+          "ageHours": 72.05029527777778
         }
       ]
     },
     {
-      "showId": "sweat-off-west-end-2018",
+      "showId": "the-ferryman-gielgud-west-end-2017",
       "status": "closed",
       "stubs": [
         {
-          "file": "whatsonstage--sarah-crompton.json",
-          "url": "https://www.whatsonstage.com/news/review-sweat-donmar-warehouse_48220/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 63.767355277777774
-        }
-      ]
-    },
-    {
-      "showId": "when-the-crows-visit-off-west-end-2019",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--alun-hood.json",
-          "url": "https://www.whatsonstage.com/news/review-when-the-crows-visit-kiln-theatre_50233/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 60.34155388888889
-        }
-      ]
-    },
-    {
-      "showId": "soho-cinders-off-west-end-2019",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--daniella-harrison.json",
-          "url": "https://www.whatsonstage.com/news/review-soho-cinders-charing-cross-theatre_50228/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 60.30941333333333
-        }
-      ]
-    },
-    {
-      "showId": "the-arrival-off-west-end-2019",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "whatsonstage--alex-wood.json",
-          "url": "https://www.whatsonstage.com/news/review-the-arrival-bush-theatre_50447/",
-          "outlet": "WhatsOnStage",
-          "ageHours": 60.29645083333333
-        }
-      ]
-    },
-    {
-      "showId": "the-plough-and-the-stars-west-end-2016",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "times-uk--ann-treneman.json",
-          "url": "https://www.thetimes.com/life-style/article/theatre-the-plough-and-the-stars-at-the-lyttelton-theatre-mb52cfgxr",
-          "outlet": "The Times (UK)",
-          "ageHours": 51.79591472222222
-        }
-      ]
-    },
-    {
-      "showId": "the-motive-and-the-cue-lyttelton-west-end-2023",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "times-uk--clive-davis.json",
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/the-motive-and-the-cue-review-burton-and-gielgud-clash-in-battle-of-wits-sf75tth6d",
-          "outlet": "The Times (UK)",
-          "ageHours": 49.25125666666667
-        }
-      ]
-    },
-    {
-      "showId": "the-school-for-scandal-off-west-end-2011",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "times-uk--dominic-maxwell.json",
-          "url": "https://www.thetimes.com/travel/destinations/uk-travel/england/london-travel/the-school-for-scandal-at-the-barbican-ec2-hvz67j6gwds",
-          "outlet": "The Times (UK)",
-          "ageHours": 49.138887777777775
+          "file": "sunday-times--david-jays.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/the-penny-dreadful-star-sarah-greene-on-joining-the-cast-of-the-ferryman-5bvhlnm2j",
+          "outlet": "The Sunday Times",
+          "ageHours": 48.44349888888889
         }
       ]
     },
@@ -508,18 +318,6 @@
           "file": "whatsonoffbroadway--scott-mitchell.json",
           "url": "https://whatsonoffbroadway.com/2015/10/26/lifes-struggles-and-victories-with-the-humans/",
           "outlet": "What's On Off Broadway",
-          "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "hallelujah-baby-off-broadway-2018",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "zeal-nyc--chris-caggiano.json",
-          "url": "https://zealnyc.com/review-hallelujah-baby-is-no-cause-to-celebrate/",
-          "outlet": "Zeal NYC",
           "ageHours": null
         }
       ]
@@ -576,13 +374,22 @@
       "usable": 2
     },
     {
-      "showId": "heathers-uk-tour-regional-2026",
-      "usable": 9
-    },
-    {
-      "showId": "the-mousetrap-uk-tour-regional-2026",
+      "showId": "jersey-boys-uk-tour-regional-2026",
       "usable": 3
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "showId": "dirty-dancing-uk-tour-regional-2026",
+      "title": "Dirty Dancing",
+      "status": "open",
+      "stranded": [],
+      "usable": 0,
+      "discovered": 2,
+      "siteCount": 0,
+      "diskNotOnSite": false,
+      "pendingCollection": 0,
+      "totalBlackout": true
+    }
+  ]
 }
