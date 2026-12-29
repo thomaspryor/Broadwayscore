@@ -38,6 +38,7 @@ const { isBroadwayCategory } = require('./lib/venue-classification');
 const BWAYRUSH_URL = 'https://bwayrush.com/';
 const PLAYBILL_URL = 'https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003';
 const OUTPUT_PATH = path.join(__dirname, '../data/lottery-rush.json');
+const { mergeSchedules } = require('./lib/show-schedule-merge');
 const SCHEDULE_PATH = path.join(__dirname, '../data/show-schedules.json');
 const { archiveOutgoingSchedule } = require('./lib/show-schedule-history.js');
 const SHOWS_PATH = path.join(__dirname, '../data/shows.json');
@@ -463,18 +464,14 @@ async function extractAndWriteScheduleData(html) {
     // Don't throw — let lottery/playbill/twopenny scrapers finish their own work first.
     let existing = null;
     try { existing = JSON.parse(fs.readFileSync(SCHEDULE_PATH, 'utf8')); } catch { /* none */ }
-    const verdict = decideScheduleFailure(existing);
+    const primaryIds = new Set(allShows.map(show => show.id));
+    const verdict = decideScheduleFailure(existing, new Date(), undefined, primaryIds);
     if (verdict.fatal) {
       console.error(`::error::[Schedule] ${verdict.reason} — failing the job.`);
       process.exitCode = 1;
     } else {
       console.log(`::warning::[Schedule] Calendar refresh failed but ${verdict.reason}; keeping it, job stays green.`);
     }
-    return;
-  }
-
-  if (dryRun) {
-    console.log(`[Schedule] [Dry Run] Would write ${matchedCount} shows to show-schedules.json`);
     return;
   }
 
@@ -493,19 +490,27 @@ async function extractAndWriteScheduleData(html) {
     console.log(`[Schedule] Removed ${removedSchedules} non-active shows from schedules`);
   }
 
-  // Write schedule data (overwrite entirely — always trust source of truth)
-  const output = {
-    lastUpdated: new Date().toISOString(),
-    source: 'https://bwayrush.com/',
-    currentMonday,
-    shows: scheduleShows,
-  };
-
-  // Keep the weeks this overwrite drops (BRO-6877): fold the outgoing file into
-  // data/show-schedule-history.json before replacing it.
+  const outgoing = JSON.parse(fs.readFileSync(SCHEDULE_PATH, 'utf8'));
+  const priorFeed = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/todaytix-showtimes.json'), 'utf8'));
+  const output = mergeSchedules({
+    previous: outgoing, catalog: showsData.shows, priorFeed,
+    primary: { source: 'https://bwayrush.com/', currentMonday, shows: scheduleShows },
+  });
+  if (dryRun) {
+    console.log('[Schedule] [Dry Run] Would write ' + Object.keys(output.shows).length + ' shows to show-schedules.json');
+    return;
+  }
+  const temp = fs.mkdtempSync(path.join(path.dirname(SCHEDULE_PATH), '.schedules-'));
   try {
-    const outgoing = JSON.parse(fs.readFileSync(SCHEDULE_PATH, 'utf8'));
-    const a = archiveOutgoingSchedule(outgoing, currentMonday);
+    const next = path.join(temp, 'schedule');
+    fs.writeFileSync(next, JSON.stringify(output, null, 2) + '\n');
+    fs.renameSync(next, SCHEDULE_PATH);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+  // Archive the outgoing file once, and only after the replacement succeeds.
+  try {
+    const a = archiveOutgoingSchedule(outgoing, output.currentMonday);
     console.log(`[Schedule] History: +${a.added} show-weeks archived, ${a.updated} revised (${a.shows} shows)`);
   } catch (err) {
     // Never block the live schedule on the archive; a missed week can be
@@ -513,8 +518,7 @@ async function extractAndWriteScheduleData(html) {
     console.log(`::warning::[Schedule] Could not archive past weeks: ${err.message}`);
   }
 
-  fs.writeFileSync(SCHEDULE_PATH, JSON.stringify(output, null, 2) + '\n');
-  console.log(`[Schedule] Wrote show-schedules.json with ${Object.keys(scheduleShows).length} shows, ${futureWeeksFetched + 1} weeks`);
+  console.log(`[Schedule] Wrote show-schedules.json with ${Object.keys(output.shows).length} shows, ${futureWeeksFetched + 1} weeks`);
 }
 
 function parseBwayRushMarkdown(markdown) {

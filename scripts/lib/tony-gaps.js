@@ -40,6 +40,14 @@ const SPECIAL_EVENTS = [
   ['2008-09', 'youre-welcome-america-2009'],
 ].map(([season, showId, won = false]) => ({ season, showId, category: SPECIAL_EVENT, name: '', won }));
 
+/** The season a date falls in by the calendar: May to April. Null for no usable date. */
+function seasonOfDate(date) {
+  const m = /^(\d{4})-(\d{2})/.exec(typeof date === 'string' ? date : '');
+  if (!m) return null;
+  const from = Number(m[1]) - (Number(m[2]) >= 5 ? 0 : 1);
+  return `${from}-${String(from + 1).slice(2)}`;
+}
+
 /** scrape-tony-awards.js still updates these seasons; two writers could undo each other. */
 const UNSETTLED_FROM = '2020';
 
@@ -49,15 +57,46 @@ const isActing = (category) => /\b(?:Actor|Actress)\b/.test(category);
 const categoryIn = (category, season) =>
   (/^Best Revival of a (?:Play|Musical)$/.test(category) && Number(season.slice(0, 4)) < FIRST_SPLIT_REVIVAL ? 'Best Revival' : category);
 
+const startYear = (season) => Number(season.slice(0, 4));
+const ordinal = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+
+/**
+ * A show opening around the ceremony is stored under the season its opening date suggests, which can be a year off the
+ * season it was nominated in (70, Girls, 70 opened April 1971, after that spring's Tonys). When no
+ * row names the stored season and every stored category is in the rows of one other season, the rows are right: one year
+ * apart, the season is corrected; further apart, the nominations were another production's (Company's 1995 revival on
+ * the 1993 concert's page) and leave this one.
+ * @returns {string|null} what was changed
+ */
+function reseason(id, show, seasons) {
+  const node = show && show.tony;
+  if (!node || !(node.nominatedFor || []).length || !node.season || node.season >= UNSETTLED_FROM) return null;
+  if (seasons.size !== 1 || seasons.has(node.season)) return null;
+  const [[season, { cats, ceremony }]] = seasons;
+  if (!node.nominatedFor.every((c) => cats.has(categoryIn(c, season)))) return null;
+  const from = node.season;
+  if (Math.abs(startYear(season) - startYear(from)) > 1) { delete show.tony; return `${id} lost the ${season} nominations of another production`; }
+  node.season = season;
+  if (ceremony) node.ceremony = ordinal(ceremony);
+  return `${id} moved from ${from} to ${season}`;
+}
+
 /**
  * Adds missing categories to the shows' tony nodes, in place. Never removes one,
  * except where REBUILD says the stored record is another production's.
  * @param {Record<string, object>} awardsShows
  * @param {Array<{season: string, showId: string, category: string, name: string, won: boolean, ceremony?: number}>} nominations
  * @param {(id: string) => string | null} seasonOf the season a show opened in
- * @returns {string[]} what was added
+ * @param {(id: string) => string | null} [openedOn] its opening date, YYYY-MM-DD
+ * @returns {string[]} what was added or moved
  */
-function fillTonyGaps(awardsShows, nominations, seasonOf) {
+function fillTonyGaps(awardsShows, nominations, seasonOf, openedOn = () => null) {
+  // Shows still open to nomination in May or June belong to the season then ending (Grease, May 11, 1994).
+  const openedInTime = (id, season) => {
+    const d = String(openedOn(id) || '');
+    return seasonOf(id) === season || (d.slice(0, 4) === String(startYear(season) + 1) && /^0[56]$/.test(d.slice(5, 7)));
+  };
+  const seasonsOf = new Map(); // showId -> season -> { cats, ceremony }
   const byShow = new Map(); // "showId|season" -> category -> { count, won }
   for (const row of [...nominations, ...SPECIAL_EVENTS]) {
     if (row.season >= UNSETTLED_FROM) continue;
@@ -67,6 +106,10 @@ function fillTonyGaps(awardsShows, nominations, seasonOf) {
     const season = REBUILD[row.showId] === row.season ? seasonOf(row.showId) : (applies && fix.season) || row.season;
     if (!showId || !season) continue;
     const category = categoryIn(row.category, season);
+    if (!seasonsOf.has(showId)) seasonsOf.set(showId, new Map());
+    const inSeason = seasonsOf.get(showId);
+    if (!inSeason.has(season)) inSeason.set(season, { cats: new Set(), ceremony: row.ceremony });
+    inSeason.get(season).cats.add(category);
     const key = `${showId}|${season}`;
     if (!byShow.has(key)) byShow.set(key, new Map());
     const cats = byShow.get(key);
@@ -77,11 +120,15 @@ function fillTonyGaps(awardsShows, nominations, seasonOf) {
   }
 
   const added = [];
+  for (const [id, seasons] of seasonsOf) {
+    const moved = !REBUILD[id] && reseason(id, awardsShows[id], seasons);
+    if (moved) added.push(moved);
+  }
   for (const [key, cats] of byShow) {
     const [id, season] = key.split('|');
     const stored = awardsShows[id] && awardsShows[id].tony;
     // Another season's row belongs to another production, unless there is no record to disagree with.
-    if (stored && (stored.nominatedFor || []).length ? stored.season !== season : seasonOf(id) !== season) continue;
+    if (stored && (stored.nominatedFor || []).length ? stored.season !== season : !openedInTime(id, season)) continue;
     const show = awardsShows[id] || (awardsShows[id] = {});
     const node = show.tony || (show.tony = { season });
     node.season = season;
@@ -111,4 +158,4 @@ function fillTonyGaps(awardsShows, nominations, seasonOf) {
   return added;
 }
 
-module.exports = { fillTonyGaps, SPECIAL_EVENT };
+module.exports = { fillTonyGaps, seasonOfDate, SPECIAL_EVENT };

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { chooseRun as choose, inMarket, isSameRun, latestPossibleDates, narrowByHints, openedBy } from '../../src/lib/run-choice.ts';
+import { chooseRun as choose, inMarket, isSameRun, endedLongBefore, venueKey, latestPossibleDates, narrowByHints, openedBy } from '../../src/lib/run-choice.ts';
 
 const chooseRun = (pool, hints, today = '2026-12-24') => choose(pool, hints, today);
 
@@ -107,6 +107,16 @@ test('isSameRun: one building under two spellings, but not an earlier staging th
 // The website and the app each keep a copy. A copy that drifts gives two answers for one import.
 test('this copy matches the one in the other repo', () => {
   const sha = createHash('sha256').update(readFileSync(new URL('../../src/lib/run-choice.ts', import.meta.url))).digest('hex');
-  assert.equal(sha, 'c75254e59f1067643f9c76f8a15ef0f401b69c2820856d01cd981ed62f8dd35f',
+  assert.equal(sha, '6cf420f6b3a15bbc9bcb1d652c3000894733682b069f018518828fc4f51d9e7a',
     'run-choice.ts changed: copy it to the other repo (website src/lib, app lib) and update this hash in both tests');
+});
+
+test('a run with no recorded end cannot claim a visit more than a year after it opened (BRO-10189)', () => {
+  const copy = { openingDate: '2024-02-01', diaryOnly: true };
+  assert.ok(endedLongBefore(copy, '2025-09-20'));
+  assert.ok(!endedLongBefore(copy, '2024-12-01'));
+  assert.ok(!endedLongBefore({ openingDate: '2024-02-01' }, '2026-09-20'), 'an open run of ours is still running');
+  assert.ok(!endedLongBefore({ ...copy, closed: false }, '2026-09-20'), 'a tour still out, listed only in the diary catalog');
+  assert.ok(!endedLongBefore({ ...copy, closingDate: '2025-12-01' }, '2025-11-01'), 'a recorded end decides');
+  assert.equal(venueKey('59E59 Theaters'), venueKey('59E59 Theater'));
 });

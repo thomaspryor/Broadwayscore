@@ -1053,6 +1053,7 @@ const LANE_SOURCE_SAMPLE_REVIEW = {
   nytg: 'https://www.newyorktheatreguide.com/reviews/review-of-a-soldiers-play-starring-david-alan-grier-blair-underwood-on-broadway',
   timeout: 'https://www.timeout.com/newyork/news/broadway-review-aaron-sorkins-a-few-good-men-103026',
   theatrely: 'https://www.theatrely.com/post/a-dolls-house-a-directors-choice-review',
+  washpost: 'https://www.washingtonpost.com/entertainment/theater/2026/12/02/cult-love-round-house-theatre-is-gift-that-keeps-giving/',
   'lighting-and-sound-america': 'http://www.lightingandsoundamerica.com/news/story.asp?ID=TMZ190',
   'the-100-word-review': 'https://www.the100wordreview.com/billy-crystals-860-at-the-imperial-theatre',
   independent: 'https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/billy-crystal-860-broadway-review-b3070230.html',

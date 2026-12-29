@@ -322,7 +322,7 @@ const PLAIN_HEALTH = [
   // BRO-8152: this queue is cleared by the daily automatic check (commercial-pending-daily.yml), never a person.
   [/^Commercial pending-review queue/, () => 'Profitability research results are waiting for the daily automatic check'],
   [/^Commercial: rows held for a person/, () => 'Some profitability research results need a closer look; a fix worker is settling them'],
-  [/^Commercial model: Boring Waltz fit/, () => 'The recoupment model fits one show poorly'],
+  [/^Commercial model: Boring Waltz fit/, () => 'The weekly analyst check on the recoupment model needs a look'],
   [/^Commercial model: running-show bar revisit/, () => 'Some running shows\u2019 recoupment estimates need a fresh look'],
   [/^Commercial: season share cards/, () => 'Season share cards for the commercial page are out of date'],
   [/^Cookies: expiration/, () => 'A scraper login cookie is about to expire'],
@@ -384,10 +384,14 @@ function plainHealthFromMessage(name, message) {
     return m && Number(m[1]) > 1 ? `${m[1]} reviews across ${m[2]} show${m[2] === '1' ? '' : 's'} may belong to a different production` : null;
   }
   if (/^Cron: failing every scheduled run/.test(name)) {
-    const failing = msg.split(/\.\s+\d+ disabled on purpose/)[0];
+    // Everything after the failing list (switched off, passed when re-run, lookups) is not failing. Counting those
+    // names told the owner "5 jobs have failed on every run" on 2026-12-28, when 1 had (BRO-10187).
+    const failing = msg.split(/\.\s+\d+ (?:disabled on purpose|passed when re-run|lookup)/)[0];
+    const total = Number((msg.match(/^(\d+) of \d+ scheduled/) || [])[1]) || 0;
     const jobs = [...failing.matchAll(/([a-z0-9-]+)\.ya?ml\b/g)].map((x) => x[1].replace(/-/g, ' '));
     if (!jobs.length) return null;
-    return jobs.length === 1 ? `The scheduled "${jobs[0]}" job has failed on every run` : `${jobs.length} scheduled jobs have failed on every run, including "${jobs[0]}"`;
+    const n = Math.max(total, jobs.length); // the message names at most 10
+    return n === 1 ? `The scheduled "${jobs[0]}" job has failed on every run` : `${n} scheduled jobs have failed on every run, including "${jobs[0]}"`;
   }
   if (/^Quality: Show Score gap/.test(name)) {
     const m = msg.match(/^(\d+) opened show\(s\).*\(([^)]*)\)/);

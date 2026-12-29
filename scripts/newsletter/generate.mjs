@@ -17,7 +17,7 @@ import { compactEmailHtml } from './compact-html.mjs';
 const BEYOND_NYC_MAX = 5;
 import { pickAudienceSnapshot } from './audience-snapshot-pick.mjs';
 import { hasFreshRunReview, freshCutoffFor } from './fresh-run-reviews.mjs';
-import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix } from './editorial-overrides.mjs';
+import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix, applyReopened } from './editorial-overrides.mjs';
 import { createCompositeScoreLoader, createReviewScoresLoader, createPublishedReviewsLoader } from './composite-score.mjs';
 
 // Path setup: `repo` resolves to the repo root via __dirname so the generator
@@ -125,6 +125,7 @@ const PRIMARY = IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadwa
 const _editorialOverrides = activeOverrides(loadOverrides(), { weekStart: weekStartStr, edition: EDITION });
 // Display title applies in memory only (shows.json is never written here) so the
 // card, alt text, lede, subject facts and meta all agree on one name.
+for (const sh of shows) applyReopened(_editorialOverrides, sh);
 for (const sh of shows) sh.title = displayTitleFor(_editorialOverrides, sh.id, stripVenueSuffix(sh.title, sh.venue));
 const cardTitle = (show) => show.title;
 const isPrimaryMarket = (s) => s && PRIMARY.includes(s.category);
@@ -757,7 +758,9 @@ function sameTitleVenue(show) {
 // date is not a closing, so tours never carry it.
 function openingClosingLine(show) {
   if (show.category === 'tour') return '';
-  return closingLine(show, [], new Date(`${weekEndStr}T17:00:00Z`), { dropNearbyYear: true });
+  // A run that ended on the week's last day is over by the time anyone reads this.
+  const day = show.status === 'closed' ? _daysBefore(-7) : weekEndStr;
+  return closingLine(show, [], new Date(`${day}T17:00:00Z`), { dropNearbyYear: true });
 }
 
 // SHOW ROW — uses POSTER image (2:3) on left for vertical fill; audience chip lives in score column under the critic badge
@@ -914,7 +917,10 @@ function offBroadwayOpenings() {
   const cutoffDate = new Date(weekStartStr + 'T12:00:00'); cutoffDate.setDate(cutoffDate.getDate() - 14);
   const cutoff = cutoffDate.toISOString().slice(0, 10);
   const withScore = shows
-    .filter(s => s.category === 'off-broadway' && s.status === 'open' && !isOperaShow(s)
+    // A run that opened AND closed this week still opened this week (owner,
+    // 2026-12-29: Tim and Scrooge, Dec 21 to 27, led the draft until its status
+    // flipped to closed). Only a catch-up must still be running.
+    .filter(s => s.category === 'off-broadway' && (s.status === 'open' || (s.status === 'closed' && isWeekNews(s))) && !isOperaShow(s)
       && s.openingDate && s.openingDate >= cutoff && s.openingDate <= weekEndStr
       // openingAlreadyCovered() (grace-window.mjs) suppresses a re-surface within the grace window — but
       // never a show whose openingDate falls IN THIS WEEK: that event could not
@@ -929,9 +935,10 @@ function offBroadwayOpenings() {
       && !excludedShowIds.has(s.id))
     .map(s => ({ s, agg: aggregateScore(s.id) }))
     .filter(x => x.agg && x.agg.count >= minReviews('off-broadway') && hasFreshRunCoverage(x.s))
-    // Most-reviewed first, then score — the same lead rule as Broadway and
+    // This week's openings before grace-window catch-ups (same rule as London),
+    // then most-reviewed first, then score — the same lead rule as Broadway and
     // London (owner decision 2026-10-04, BRO-3921; see opening-story-order.js).
-    .sort((a, b) => compareOpeningStories(a.agg, b.agg));
+    .sort((a, b) => (Number(isWeekNews(b.s)) - Number(isWeekNews(a.s))) || compareOpeningStories(a.agg, b.agg));
   // Editorial lead override: NEWSLETTER_OB_LEAD=<showId> floats one opening to
   // the top of this section regardless of score (e.g. a marquee revival the
   // editor wants leading even if a higher-scored show also opened). Off by
@@ -3425,9 +3432,9 @@ let _ai = null, _aiOff = null, _weekSubject = null;
 // typed into its Resend draft (null when none). Read here, outside the AI
 // block, because the owner-wording step below needs them too (BRO-9699).
 const _prevIssueThisWeek = (_priorState.issues || []).find(i => i && i.weekStart === weekStartStr && _issueEdition(i) === EDITION);
-let _ownerSubject = null;
-try { _ownerSubject = await ownerEditedSubject(_prevIssueThisWeek); }
-catch (e) { process.stderr.write(`[newsletter] could not read the draft's subject: ${String(e.message || e).slice(0, 160)}\n`); }
+let _ownerSubject = null, _ownerLede = null;
+try { ({ subject: _ownerSubject, lede: _ownerLede } = await ownerDraftEdits(_prevIssueThisWeek)); }
+catch (e) { process.stderr.write(`[newsletter] could not read the draft's wording: ${String(e.message || e).slice(0, 160)}\n`); }
 // The whole block is best-effort: any error keeps the template subject.
 try {
   const _sw = await import('./subject-writer.mjs');
@@ -3509,11 +3516,13 @@ for (const o of _editorialOverrides.filter(x => x.waiveFreshRunGate)) {
 // opening rule: the owner's paragraph is used exactly as written.
 // A manual run's SUBJECT_OVERRIDE / LEDE_OVERRIDE is the newer, explicit ask
 // for that run, so it beats the stored wording for that field.
+const _writerLede = ledeText;
 const _ownerWording = _ownerWordingLib.resolveOwnerWording(
   _prevIssueThisWeek && _prevIssueThisWeek.ownerWording,
   { subject: null, preheader: null, lede: ledeText },
   _ownerSubject,
   new Date().toISOString(),
+  _ownerLede,
 );
 if (process.env.SUBJECT_OVERRIDE && _ownerWording.used.subject) { _ownerWording.used.subject = false; process.stderr.write('[newsletter] SUBJECT_OVERRIDE beats the stored owner subject for this run\n'); }
 if (process.env.LEDE_OVERRIDE && _ownerWording.used.lede) { _ownerWording.used.lede = false; if (_ownerWording.derivedPreheader) _ownerWording.used.preheader = false; process.stderr.write('[newsletter] LEDE_OVERRIDE beats the stored owner opening for this run\n'); }
@@ -3681,13 +3690,16 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
   return { edition: EDITION, lines, titles: [...titles.values()], knownTitles, leadTitles, lateLeadTitles, topLeadTitles, reception };
 }
 
-// The subject on this issue's Resend draft when it differs from the one this
-// generator last wrote: the owner swapped one in by hand. null otherwise.
-async function ownerEditedSubject(prev) {
-  if (!prev || !prev.subject || !process.env.RESEND_API_KEY) return null;
-  const { draftSubject } = await import('./resend-subject-history.mjs');
-  const cur = await draftSubject(process.env.RESEND_API_KEY, `${IS_WE ? 'West End' : 'Scorecard'} Weekly — ${weekStartStr}`);
-  return cur && cur !== prev.subject ? cur : null;
+// The subject and opening paragraph on this issue's Resend draft where they
+// differ from what this generator last wrote: the owner retyped them by hand.
+// null for each one that was not touched.
+async function ownerDraftEdits(prev) {
+  if (!prev || !process.env.RESEND_API_KEY) return { subject: null, lede: null };
+  const { draftBroadcast } = await import('./resend-subject-history.mjs');
+  const cur = await draftBroadcast(process.env.RESEND_API_KEY, `${IS_WE ? 'West End' : 'Scorecard'} Weekly — ${weekStartStr}`);
+  const edits = _sentEdits.draftEdits(prev, cur);
+  for (const [k, v] of Object.entries(edits)) if (v) process.stderr.write(`[newsletter] keeping the ${k} typed into the Resend draft: ${v}\n`);
+  return edits;
 }
 
 // Last four opening paragraphs, both editions, newest first: the writer must
@@ -3843,7 +3855,7 @@ const html = `<!DOCTYPE html>
 </td></tr>
 ${ledeText ? `<tr><td style="padding:6px 4px 20px;">
   <div>
-    <div style="font-size:14px;line-height:1.55;color:#d1d5db;"><!-- LEDE_START -->${ledeHtml}<!-- LEDE_END --></div>
+    <div style="font-size:14px;line-height:1.55;color:#d1d5db;"><!-- LEDE_STAMP:${_sentEdits.ledeStamp(ledeHtml)} --><!-- LEDE_START -->${ledeHtml}<!-- LEDE_END --></div>
     ${ledeSecondaryHtml ? `<div style="font-size:14px;line-height:1.55;color:#d1d5db;margin-top:10px;">${ledeSecondaryHtml}</div>` : ''}
     ${ledeBulletsHtml ? `<div style="margin-top:10px;">${ledeBulletsHtml}</div>` : ''}
   </div>
@@ -3952,6 +3964,8 @@ try {
     if (_ai) _e.ai = { subject: _ai.subject, writerSubject: _ai.writerSubject || _ai.subject, preheader: _ai.preheader, lede: _ai.lede, angle: _ai.angle, alternates: _ai.alternates || [] };
     // The opening paragraph as drafted, plain text: compared with the sent one (BRO-8561).
     _e.draftLede = _sentEdits.normalizeLede(ledeText);
+    // What the generator would have opened with, so an owner opening still counts as an edit.
+    if (_ownerWording.used.lede) _e.writerLede = _sentEdits.normalizeLede(_writerLede); else delete _e.writerLede;
     // Owner wording stays on the issue for later runs (BRO-9699).
     if (_ownerWording.next !== undefined) _e.ownerWording = _ownerWording.next;
     fs.writeFileSync(STATE_PATH, JSON.stringify(_st, null, 2) + '\n');

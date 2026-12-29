@@ -34,6 +34,38 @@ test('weeks run Monday to Sunday in New York', () => {
   assert.equal(D.holidayIn('2026-11-29'), 'Thanksgiving week'); assert.equal(D.holidayIn('2026-12-27'), 'Christmas week'); assert.equal(D.holidayIn('2026-12-13'), null);
 });
 
+test('iPhone reports follow merged people through sign-in, including the owner and first-use date', () => {
+  const q = S.appQueries(END, ['owner']);
+  for (const sql of Object.values(q)) {
+    assert.match(sql, /person_id NOT IN \(SELECT person_id FROM events.*user_id\) IN \('owner'\)/);
+  }
+  for (const sql of [q.days, q.counts, q.launch]) assert.doesNotMatch(sql, /\bdistinct_id\b/);
+  assert.equal(q.cold.match(/PARTITION BY distinct_id, properties\.\$device_name, properties\.\$device_id ORDER BY/g)?.length, 2);
+  assert.match(q.days, /DISTINCT person_id AS id.*JOIN \(SELECT person_id AS id.*GROUP BY person_id/);
+  assert.match(q.counts, /count\(DISTINCT person_id\)/);
+  assert.doesNotMatch(S.appQueries(END, []).days, /user_id/);
+});
+
+test('the Monday brief filters the owner on both queries and counts stars like the dashboard', async () => {
+  const queries = [];
+  const { gatherApp } = require('./weekly-brief-gather');
+  await gatherApp({ start: iso(6), end: END }, {
+    phQuery: async sql => { queries.push(sql); return { results: [] }; },
+    fetchImpl: async () => { throw new Error('offline'); },
+  });
+  assert.equal(queries.length, 2);
+  for (const sql of queries) {
+    // The app and website can have different PostHog people but share a sign-in.
+    assert.match(sql, /person_id NOT IN \(SELECT person_id FROM events\s+WHERE properties\.\$lib='posthog-react-native'/);
+    assert.match(sql, /user_id\) IN \(SELECT toString\(properties\.user_id\).*?'is_owner'.*?= 'true'/s);
+    assert.equal(sql.match(/length\(toString\(properties\.user_id\)\) >= 20/g)?.length, 2);
+  }
+  for (const sql of [S.appQueries(END, []).counts, S.funnelQueries(END).actions, queries[0]]) {
+    assert.match(sql, /toFloat\(properties\.rating\)\s*>=\s*0\.5/);
+    assert.doesNotMatch(sql, /post_rating_sheet_action/);
+  }
+});
+
 test('customer type comes from the rate TodayTix paid', () => {
   const m = M.buildModel(fixture({ orders: [order(1, 1), order(2, 1, { Payout: '1.00' }), order(3, 1, { Payout: '0.00', PromoCode: 'SAVE' }), order(4, 1, { State: 'REVERSED' })] }));
   assert.deepEqual([m.customers.now.new.orders, m.customers.now.existing.orders, m.customers.now.zero.orders, m.customers.all.now.orders], [1, 1, 1, 3]);

@@ -26,12 +26,15 @@ function parseWeekKey(k) {
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
 }
 
-function decideScheduleFailure(existing, now = new Date(), minLookaheadDays = MIN_LOOKAHEAD_DAYS) {
+function decideScheduleFailure(existing, now = new Date(), minLookaheadDays = MIN_LOOKAHEAD_DAYS, primaryIds) {
   if (!existing || typeof existing !== 'object' || !existing.shows) {
     return { fatal: true, reason: 'no existing show-schedules.json to preserve' };
   }
   const counts = new Map();
-  for (const s of Object.values(existing.shows)) {
+  for (const [id, s] of Object.entries(existing.shows)) {
+    // The failed fetch may itself have missed productions. Use known
+    // Broadway IDs and the attribution in the *preserved* file only.
+    if ((primaryIds && !primaryIds.has(id)) || Object.hasOwn(existing.supplements || {}, id)) continue;
     for (const w of Object.keys((s && s.weeks) || {})) {
       if (Number.isFinite(parseWeekKey(w))) counts.set(w, (counts.get(w) || 0) + 1);
     }

@@ -102,6 +102,21 @@ function conditionSourceReadable(key, { unknown = [], handBacksReadable = false 
  * not been shown fixed. repeatCheck (a slug) narrows it to one card's own check, so check A's
  * card verifies while check B is still refusing cards.
  */
+/**
+ * BRO-10184. The two ways a --strict run says it could not look, as the exact lines the alarm prints.
+ * Without Linear the alarm reads neither the hand-back notes nor the run summaries, and a breach it
+ * 'confirms' from GitHub alone can be false (a deliberate stand-down whose reason sits in a Linear
+ * note). So a run that printed either line is 'cannot tell', whatever else it printed.
+ */
+const NO_SOURCE_READABLE = 'codex-lane-alarm: no source readable (git, Linear, GitHub runs)';
+const HAND_BACKS_UNREADABLE = 'codex-lane-alarm: --strict: the hand-back notes could not be read';
+/** True when a finished --strict run could not judge (a check built on it must skip, never pass or fail). Pure. */
+function strictRunCannotTell({ status, stderr = '' } = {}) {
+  const err = String(stderr || '');
+  if (status === 2 && err.includes(NO_SOURCE_READABLE)) return true;
+  return status !== 0 && err.includes(HAND_BACKS_UNREADABLE);
+}
+
 function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false, repeatOnly = false, repeatOpen = [], repeatCheck = null } = {}) {
   if (repeatOnly) {
     if (!handBacksReadable) return 1;
@@ -426,4 +441,4 @@ function confirmedBreaches(inputs, { consecutive = 2 } = {}) {
   return { now, prev, confirmed };
 }
 
-module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan };
+module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, strictRunCannotTell, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan };

@@ -100,7 +100,7 @@ async function fileCardForIssue(issue, { planState, planReason, cardedLastDay = 
   }
   if (res.filed && opts.startNow) {
     const w = await (wake || require('./board-worker-wake.js').requestWake)({ reason: `reader report #${issue.number}` });
-    console.log(`  #${issue.number}: ${w.requested ? 'worker started' : `worker not started (${w.why}); the next scheduled one takes it`}`);
+    console.log(`  #${issue.number}: ${w.requested ? 'worker start requested' : `worker not requested (${w.why}); the next scheduled one takes it`}`);
   }
   return { status: res.filed ? 'filed' : 'reused', identifier: res.identifier || null, startNow: opts.startNow };
 }

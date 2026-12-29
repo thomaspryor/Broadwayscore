@@ -30,11 +30,23 @@ function isRedditRetired({ file = DEFAULT_FILE, env = process.env } = {}) {
   }
 }
 
+/**
+ * The one approved exception (BRO-10135, owner 2026-12-29): reading the weekly analyst's posts through Bright Data.
+ * On only while the config says so; a missing or malformed file is off, so removing the key stops the reads and the spend.
+ */
+function isAnalystReaderEnabled({ file = DEFAULT_FILE } = {}) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'))?.reddit?.analystReader?.enabled === true;
+  } catch {
+    return false;
+  }
+}
+
 function isRedditRetiredError(e) {
   return Boolean(e && e.code === 'REDDIT_RETIRED');
 }
 
-module.exports = { isRedditRetired, RedditRetiredError, isRedditRetiredError, DEFAULT_FILE };
+module.exports = { isRedditRetired, isAnalystReaderEnabled, RedditRetiredError, isRedditRetiredError, DEFAULT_FILE };
 
 if (require.main === module) {
   process.stdout.write(isRedditRetired() ? 'true\n' : 'false\n');

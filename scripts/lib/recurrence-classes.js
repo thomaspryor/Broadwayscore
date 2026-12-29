@@ -633,15 +633,17 @@ function recurredAfterRootClosed(root, instances) {
   return instances.filter((c) => ms(c.createdAt) > closedAt).map((c) => c.identifier);
 }
 
-function improvementLine(snap) {
+/** BRO-10187: `oldProblems` (health-row-history.js oldProblemsLine) leads, in place of the count of repeat classes. */
+function improvementLine(snap, oldProblems = null) {
   if (!snap || !snap.share) return null;
   const tw = snap.share.thisWeek || {};
   const lw = snap.share.lastWeek || {};
   const pct = (v) => (v == null ? 'n/a' : `${Math.round(v)}%`);
   const waiting = snap.recurringCount - snap.withRootCause;
   const parts = [
+    ...(oldProblems ? [oldProblems] : []),
     `Fixing causes: ${pct(tw.share)} of the ${tw.total || 0} cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week ${pct(lw.share)}).`,
-    `${snap.recurringCount} problem${snap.recurringCount === 1 ? '' : 's'} keep coming back; ${snap.withRootCause} ha${snap.withRootCause === 1 ? 's' : 've'} a card to fix the cause${waiting > 0 ? `, ${waiting} more get one over the next days` : ''}.`,
+    ...(oldProblems ? [] : [`${snap.recurringCount} problem${snap.recurringCount === 1 ? '' : 's'} keep coming back; ${snap.withRootCause} ha${snap.withRootCause === 1 ? 's' : 've'} a card to fix the cause${waiting > 0 ? `, ${waiting} more get one over the next days` : ''}.`]),
   ];
   // BRO-9301: once the snapshot has fixOutcomes, fixHeldLine says whether fixes held, dated from
   // the land. These two older counts use other clocks (filing, close), so they would disagree with it.

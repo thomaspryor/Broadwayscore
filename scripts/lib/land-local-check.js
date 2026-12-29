@@ -262,7 +262,7 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
   const changed = FT.changedFiles(root, base, head);
   const picked = changed ? FT.colocatedTests(root, changed) : [];
   // A .env in this checkout is read by load-env.js whatever the environment says (the Land runner has none).
-  const res = { files: picked.map((c) => c.file), warnings: [], notes: [], notJudged: [], envFile: picked.length > 0 && fs.existsSync(path.join(root, '.env')) };
+  const res = { files: picked.map((c) => c.file), warnings: [], notes: [], notJudged: [], unproven: [], envFile: picked.length > 0 && fs.existsSync(path.join(root, '.env')) };
   if (!picked.length) return res;
   const deadline = now() + budgetMs;
   const argvFor = (tsx, files) => (tsx ? ['npx', 'tsx', '--test', '--test-reporter=tap', ...files] : ['node', '--test', '--test-reporter=tap', ...files]);
@@ -288,6 +288,12 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
     // the test the very keys checksEnv removed.
     const stripped = { ...AC.checksEnv({ env, home }), BSC_REPO_ROOT: root };
     let universe = null;
+    // In a CI test gate: the three fast gates gateFor knows, or the e2e-unit manifest (CI runs those too).
+    const inGate = (file) => {
+      if (!universe) universe = FT.universeFor(root, { includeE2e: true });
+      return Boolean(FT.gateFor(file, universe)) || Boolean(universe.e2eSet && universe.e2eSet.has(file));
+    };
+    const unjudgedTogether = new Set();
     for (const tsx of [false, true]) {
       const files = picked.filter((c) => Boolean(c.tsx) === tsx).map((c) => c.file);
       if (!files.length) continue;
@@ -300,8 +306,7 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
         if (alone === true) continue;
         if (alone === null) { res.notJudged.push(file); continue; }
         failedAlone++;
-        if (!universe) universe = FT.universeFor(root);
-        if (!FT.gateFor(file, universe)) { res.warnings.push({ file, kind: 'ungated', detail: alone.detail }); continue; }
+        if (!inGate(file)) { res.warnings.push({ file, kind: 'ungated', detail: alone.detail }); continue; }
         const withEnv = tryRun(tsx, [file], env);
         if (withEnv === null) res.notJudged.push(file);
         else if (withEnv === true) res.warnings.push({ file, kind: 'needs-secret', detail: alone.detail });
@@ -310,8 +315,13 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
       if (failedAlone || files.length === 1 || files.some((f) => res.notJudged.includes(f))) continue;
       // Every file passes alone, yet the batch (which is what the Land job runs) did not.
       if (all) res.warnings.push({ file: files.join(' '), kind: 'together', detail: all.detail });
-      else res.notJudged.push(`the ${files.length} files run together`);
+      else { res.notJudged.push(`the ${files.length} files run together`); files.forEach((f) => unjudgedTogether.add(f)); }
     }
+    // A never-CI test (tests/live and the like) that passed or skipped here proves little: it reads
+    // live sources, and the Land runner reaches some this machine cannot (it reads GitHub and the full
+    // git history but not Linear). Seen on this step's first real use: one skipped here and failed there.
+    const flagged = new Set([...res.warnings.flatMap((w) => w.file.split(' ')), ...res.notes.map((n) => n.file), ...res.notJudged, ...unjudgedTogether]);
+    res.unproven = res.files.filter((f) => !flagged.has(f) && !inGate(f));
   } finally {
     fs.rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
@@ -319,7 +329,7 @@ function landColocatedAdvisory({ root, base, head, env = process.env, timeoutMs 
 }
 
 /** The lines main prints for an advisory result. Pure. */
-function colocatedAdvisoryLines({ files, warnings, notes = [], notJudged, envFile = false }) {
+function colocatedAdvisoryLines({ files, warnings, notes = [], notJudged, envFile = false, unproven = [] }) {
   if (!files.length) return [];
   const out = [];
   const head = 'land-local-check: WARNING, the Land job would likely refuse this branch:';
@@ -331,7 +341,9 @@ function colocatedAdvisoryLines({ files, warnings, notes = [], notJudged, envFil
   }
   for (const n of notes) out.push(`land-local-check: note, ${n.file} fails here with and without this session's keys (${n.detail}). The gates above compare it with the base; the Land job does not, so check it is not this branch's doing.`);
   if (notJudged.length) out.push(`land-local-check: ${notJudged.length} changed test file(s) could not be tried the way the Land job runs them (timed out, out of budget, or could not start): ${notJudged.slice(0, 5).join(', ')}`);
-  if (!warnings.length && !notes.length && !notJudged.length) out.push(`land-local-check: the ${files.length} changed test file(s) hold up the way the Land job runs them (no secrets)`);
+  if (unproven.length) out.push(`land-local-check: note, ${unproven.length} changed test file(s) belong to no CI test gate and passed or skipped here without secrets: ${unproven.slice(0, 4).join(', ')}. That is not proof for the Land job: a test kept out of the gates usually reads live sources, and the Land runner reaches some this machine cannot (GitHub, the full git history). If it does, make it skip whenever a source it needs cannot be read.`);
+  const proven = files.length - unproven.length;
+  if (!warnings.length && !notes.length && !notJudged.length && proven > 0) out.push(`land-local-check: the ${proven} changed test file(s) ${unproven.length ? 'in a CI gate ' : ''}hold up the way the Land job runs them (no secrets)`);
   if (envFile) out.push('land-local-check: this checkout has a .env, which a test can still read; a test that needs a key may pass here and fail in the Land job.');
   return out;
 }

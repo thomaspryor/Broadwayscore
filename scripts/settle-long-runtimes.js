@@ -2,7 +2,8 @@
 'use strict';
 /**
  * settle-long-runtimes.js (BRO-9400, owner rule 2026-12-15): runtimes over 3.5 hours are checked by models, never
- * by a person. For each show with a held long runtime (runtime-check-guard.js) or a long published runtime nobody
+ * by a person. Also settles a listing's runtime that differs from ours (compare-listing-runtimes.js, BRO-10182).
+ * For each show with a held long runtime (runtime-check-guard.js) or a long published runtime nobody
  * verified, search for its running time, let Claude, OpenAI and Gemini read up to MAX_PAGES pages, and:
  *   - a page every answering model agrees on (quote found on the page) confirms the value -> runtimeVerified, published
  *   - it states a different time -> a published value is left as it is; a held value is retried
@@ -45,6 +46,7 @@ async function main() {
   const { loadShows, saveShows } = require('./lib/shows-write-guard');
   const { isVerifiedRuntime } = require('./lib/runtime-check-guard');
   const S = require('./lib/long-runtime-settlement');
+  const { independentUrls, nextCheck } = require('./lib/listing-runtime');
   const { pagePlainText } = require('./lib/pending-claim-verify');
 
   const data = loadShows();
@@ -86,15 +88,17 @@ async function main() {
       if (!searched) {
         console.log('  no search answered; not counted as an attempt');
         // Stamp the try so this show goes to the back of the line and cannot starve the others.
-        if (APPLY) { show.runtimeCheck = { ...(show.runtimeCheck && show.runtimeCheck.value === cand.value ? show.runtimeCheck : { value: cand.value, attempts: 0 }), triedAt: at }; save(); }
+        if (APPLY) { show.runtimeCheck = nextCheck(show.runtimeCheck, { ...(show.runtimeCheck && show.runtimeCheck.value === cand.value ? show.runtimeCheck : { value: cand.value, attempts: 0 }), triedAt: at }); save(); }
         continue;
       }
 
+      // A listing's value that differs from ours (compare-listing-runtimes.js) needs a second site, not the same one again.
+      const evidence = independentUrls(urls, cand.kind === 'held' ? show.runtimeHeld : null);
       let found = null;
       // Did any page give a real answer (2+ models read it, or it loaded and names no running time)? Only then does this
       // check count toward MAX_ATTEMPTS; failed fetches and model outages do not.
       let read = false;
-      for (const url of urls.slice(0, MAX_PAGES)) {
+      for (const url of evidence.slice(0, MAX_PAGES)) {
         let text = '';
         try {
           const page = await fetchPage(url, { timeout: 25_000 });
@@ -116,7 +120,7 @@ async function main() {
       const attemptsBefore = show.runtimeCheck && show.runtimeCheck.value === cand.value ? (show.runtimeCheck.attempts || 0) : 0;
       if (!found && !read) {
         console.log('  no page could be read (fetch or model failures); not counted as an attempt');
-        if (APPLY) { show.runtimeCheck = { ...(show.runtimeCheck && show.runtimeCheck.value === cand.value ? show.runtimeCheck : { value: cand.value, attempts: 0 }), triedAt: at }; save(); }
+        if (APPLY) { show.runtimeCheck = nextCheck(show.runtimeCheck, { ...(show.runtimeCheck && show.runtimeCheck.value === cand.value ? show.runtimeCheck : { value: cand.value, attempts: 0 }), triedAt: at }); save(); }
         continue;
       }
       const outcome = S.settle(cand, found, attemptsBefore);
@@ -129,13 +133,13 @@ async function main() {
         if (show.runtimeHeld && show.runtimeHeld.source) show.runtimeSource = show.runtimeHeld.source;
         if (show.runtimeHeld) delete show.runtimeHeld;
         show.runtime = outcome.runtime;
-        show.runtimeCheck = { value: cand.value, at, attempts: attemptsBefore + 1, done: true, result: 'verified', source };
+        show.runtimeCheck = nextCheck(show.runtimeCheck, { value: cand.value, at, attempts: attemptsBefore + 1, done: true, result: 'verified', source });
       } else if (outcome.action === 'drop') {
         delete show.runtimeHeld; // never published; the earlier runtime (or none) stays
-        show.runtimeCheck = { value: cand.value, at, attempts: attemptsBefore + 1, done: true, result: `dropped: ${outcome.reason}`, source };
+        show.runtimeCheck = nextCheck(show.runtimeCheck, { value: cand.value, at, attempts: attemptsBefore + 1, done: true, result: `dropped: ${outcome.reason}`, source });
       } else {
         const done = outcome.action === 'stop';
-        show.runtimeCheck = { value: cand.value, at, attempts: attemptsBefore + 1, done, result: done ? `left as published: ${outcome.reason}` : (outcome.reason ? `not confirmed yet: ${outcome.reason}` : 'no source yet'), source };
+        show.runtimeCheck = nextCheck(show.runtimeCheck, { value: cand.value, at, attempts: attemptsBefore + 1, done, result: done ? `left as published: ${outcome.reason}` : (outcome.reason ? `not confirmed yet: ${outcome.reason}` : 'no source yet'), source });
       }
       changed++;
       save(); // per show: a cancelled step keeps what was settled

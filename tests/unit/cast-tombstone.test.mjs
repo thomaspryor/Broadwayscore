@@ -166,3 +166,53 @@ describe('ibdbPageAppearedSinceTombstone (daily --open-only pass must include it
     assert.equal(ibdbPageAppearedSinceTombstone({ ibdbUrl: null, openingNightCast: [{ name: 'A' }] }, { ibdbUrl: 'https://www.ibdb.com/x' }), false);
   });
 });
+
+describe('closed shows and runs in the same year (BRO-10182)', () => {
+  const { shouldRetryTombstone, parseIbdbOpeningDate } = require('../../scripts/lib/cast-tombstone');
+  const { ibdbWrongProduction } = require('../../scripts/lib/ibdb-year-guard');
+  const ibdbUrl = 'https://www.ibdb.com/broadway-production/x-4756';
+  const empty = { openingNightCast: [], ibdbUrl, scrapedAt: '2026-02-19T00:00:00Z' };
+  const closed = { id: 'x-1997', status: 'closed', openingDate: '1997-10-23', ibdbUrl };
+
+  it('looks again at a closed show stamped empty half a year ago, not at a recent stamp', () => {
+    assert.equal(shouldRetryTombstone(empty, closed, Date.parse('2026-12-29')), true);
+    assert.equal(shouldRetryTombstone(empty, closed, Date.parse('2026-04-01')), false);
+    assert.equal(shouldRetryTombstone({ ...empty, openingNightCast: [{ name: 'A' }] }, closed, Date.parse('2026-12-29')), false);
+    assert.equal(shouldRetryTombstone(empty, { ...closed, ibdbUrl: null }, Date.parse('2026-12-29')), false);
+  });
+
+  it('refuses the April Macbeth for the November one, keeps a small date disagreement', () => {
+    const nov = { id: 'macbeth-2013', status: 'closed', openingDate: '2013-11-21' };
+    assert.equal(ibdbWrongProduction(nov, { openingDate: '2013-04-21' }), true);
+    assert.equal(ibdbWrongProduction(nov, { openingDate: '2013-11-21' }), false);
+    assert.equal(ibdbWrongProduction({ id: 'into-the-woods-2022', status: 'closed', openingDate: '2022-07-10' }, { openingDate: '2022-08-06' }), false);
+    assert.equal(ibdbWrongProduction({ id: 'new-2026', status: 'previews', openingDate: '2026-03-01' }, { openingDate: '2026-05-20' }), false, 'a new show may carry its first preview as its opening');
+  });
+
+  it('re-reads a populated cast file once the show link points at another page', () => {
+    const file = { openingNightCast: [{ name: 'Tommy Tune' }], ibdbUrl: ibdbUrl + '9', scrapedAt: new Date().toISOString() };
+    assert.equal(shouldRetryTombstone(file, closed), true);
+    assert.equal(shouldRetryTombstone({ ...file, ibdbUrl }, closed), false);
+  });
+
+  it('backfill-cast.js and the lookup are wired to these checks', async () => {
+    const fs = await import('node:fs');
+    const job = fs.readFileSync(new URL('../../scripts/backfill-cast.js', import.meta.url), 'utf8');
+    assert.match(job, /openingDate: show\.openingDate \|\| null,\s*status: show\.status,/);
+    assert.match(job, /castFileNeedsReread\(JSON\.parse/);
+    const lookup = fs.readFileSync(new URL('../../scripts/lib/ibdb-cast.js', import.meta.url), 'utf8');
+    assert.ok(lookup.indexOf('openedOnAnotherRun(options') > 0 && lookup.indexOf('openedOnAnotherRun(options') < lookup.indexOf('No OBC extracted'));
+  });
+
+  it('removes the stored page and cast of another run, so the show is not asked daily forever', () => {
+    const { shouldPurgeWrongProduction } = require('../../scripts/lib/cast-tombstone');
+    const r = { productionMismatch: true, rejectReason: 'opened-on-another-date', rejectedUrl: ibdbUrl };
+    assert.equal(shouldPurgeWrongProduction(r, closed, true, 0, ibdbUrl), true);
+    assert.equal(shouldPurgeWrongProduction({ ...r, rejectedUrl: ibdbUrl + '1' }, closed, true, 0, ibdbUrl), false);
+  });
+
+  it('reads the opening date printed on the page', () => {
+    assert.equal(parseIbdbOpeningDate('Opening Date  Apr 21, 2013 Closing'), '2013-04-21');
+    assert.equal(parseIbdbOpeningDate('Opening Date TBA'), null);
+  });
+});

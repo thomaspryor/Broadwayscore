@@ -104,7 +104,7 @@ async function fileCard(finding, { api, linear, create, wake, settle, now, dryRu
     return { status: 'twin', identifier: twin.identifier };
   }
   const w = await wake({ reason: `repeat failure ${finding.workflow}` });
-  log(`${finding.workflow}: repair started on ${issue.identifier}${w.requested ? '' : ` (worker not woken: ${w.why}; the next scheduled one takes it)`}`);
+  log(`${finding.workflow}: repair requested on ${issue.identifier}${w.requested ? '' : ` (worker not asked for: ${w.why}; the next scheduled one takes it)`}`);
   return { status: 'filed', identifier: issue.identifier };
 }
 

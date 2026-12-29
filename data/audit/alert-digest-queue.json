@@ -737,20 +737,6 @@
     "queuedAt": "2026-12-28T21:12:58.743Z"
   },
   {
-    "conditionKey": "review-gap:opening-window:a-wonderful-life-regional-2026",
-    "title": "Review gap — \"A Wonderful Life\" missing 8 cited review(s)",
-    "description": "A Wonderful Life (a-wonderful-life-regional-2026): 8 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=a-wonderful-life-regional-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-28T22:02:00.901Z"
-  },
-  {
     "conditionKey": "cron-health-failed:Scrape New Aggregators",
     "title": "Cron's latest run failed (not yet stale): Scrape New Aggregators",
     "description": "Scrape New Aggregators: Latest run failed (last success 51h ago). Not stale yet; fix it before it is.",
@@ -1122,5 +1108,259 @@
       }
     ],
     "queuedAt": "2026-12-29T01:09:20.403Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10182-page-ratings",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10182-page-ratings",
+    "description": "land.yml did not land land/bro-10182-page-ratings: the scripts-lib-tests gate went red at a1e0e10db1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52422115895",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10182-page-ratings"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "a1e0e10db1e8d0928db07faa0e5b82ecdcc32eab"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52422115895"
+      }
+    ],
+    "queuedAt": "2026-12-29T01:26:12.333Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10192-review-derived",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10192-review-derived",
+    "description": "land.yml did not land land/bro-10192-review-derived: the unit-tests-node gate went red at ad1b61ff75. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52424811649",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10192-review-derived"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "ad1b61ff756ce938a8cf76fdb73efad491b78fb8"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52424811649"
+      }
+    ],
+    "queuedAt": "2026-12-29T01:32:12.658Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10184-sibling",
+    "title": "Landing blocked: colocated-tests red on land/bro-10184-sibling",
+    "description": "land.yml did not land land/bro-10184-sibling: the colocated-tests gate went red at 35462617a0. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10184-sibling @ 35462617a0 (origin/land/bro-10184-sibling) → origin/main @ d3ea22b585 [land] attempt 1/3: rebased onto 4414a069b8, 2 file(s) changed — running checks [land] verified-base: main moved 69684ac3fa → 4414a069b8 across 303 file(s), substantive — re-checking on the merged tree (+7 test file(s) changed on main since the verified base); small re-check: only mergeable ledger Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52423115635",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10184-sibling"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "35462617a0550a27103ffdafca186a8b2c8c53cb"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52423115635"
+      }
+    ],
+    "queuedAt": "2026-12-29T01:41:21.542Z"
+  },
+  {
+    "conditionKey": "dispatch-launch-refusals",
+    "title": "Dispatch paused: the Mac keeps refusing new workers (still open — BRO-9331)",
+    "description": "Still firing after 28 notifications since it was filed. Tracked at BRO-9331.\n\nlaunch refusals: the last 3 launches were all refused by the runner (newest 2026-12-29T01:12:30.691Z: disk-pressure: Storage deferred: 28.8 GiB free, 36.0 GiB needed (3 this job + 18 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9331",
+    "fields": [],
+    "queuedAt": "2026-12-29T01:14:05.316Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10189-diary-pages",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10189-diary-pages",
+    "description": "land.yml did not land land/bro-10189-diary-pages: the scripts-lib-tests gate went red at 98db419346. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52431399556",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10189-diary-pages"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "98db41934639bdb01536106a8cc49b7e8ead8101"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52431399556"
+      }
+    ],
+    "queuedAt": "2026-12-29T02:26:38.654Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10182-awards-isolated",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10182-awards-isolated",
+    "description": "land.yml did not land land/bro-10182-awards-isolated: the scripts-lib-tests gate went red at 15a33d40d5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52437242299",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10182-awards-isolated"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "15a33d40d53138764afbd6adc1e9133c500c151c"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52437242299"
+      }
+    ],
+    "queuedAt": "2026-12-29T03:11:08.417Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10182-date-moves",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10182-date-moves",
+    "description": "land.yml did not land land/bro-10182-date-moves: the unit-tests-node gate went red at 18932d622a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52435073076",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10182-date-moves"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "18932d622abe7491a92f182be9a3a0dfeb4047b4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52435073076"
+      }
+    ],
+    "queuedAt": "2026-12-29T03:09:40.156Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
+    "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]",
+    "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10182-date-moves. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52439861145",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52439861145"
+      }
+    ],
+    "queuedAt": "2026-12-29T04:07:11.361Z"
+  },
+  {
+    "conditionKey": "test-yml:data-validation-red:audit-review-contamination",
+    "title": "Data audit failing: Audit review contamination",
+    "description": "The \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52443882415",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Audit review contamination"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52443882415)"
+      }
+    ],
+    "queuedAt": "2026-12-29T04:05:33.613Z"
   }
 ]

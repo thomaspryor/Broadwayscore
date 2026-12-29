@@ -18,7 +18,6 @@ const S = require('../../scripts/lib/live-wrong-production-settlement.js');
 
 const SHOW = { id: 'live-vote-fixture-2026', title: 'Fixture Show', category: 'off-west-end', venue: 'Fixture Theatre', openingDate: '2026-12-10' };
 const FUTURE = new Date(Date.now() + 30 * 864e5).toISOString();
-const PAST = new Date(Date.now() - 864e5).toISOString();
 
 function record(extra = {}) {
   return {
@@ -32,6 +31,7 @@ function record(extra = {}) {
 function stamped(d, stamp) {
   return { ...d, [S.STAMP]: { by: S.SETTLER, boundTo: S.binding(d), at: new Date().toISOString(), ...stamp } };
 }
+const late = (d) => handledReason(d, SHOW, `/nonexistent/${SHOW.id}/fixture.json`, { now: S.SECOND_ROUND_FROM + 20 * 864e5 });
 const reason = (d) => handledReason(d, SHOW, `/nonexistent/${SHOW.id}/fixture.json`);
 
 describe('cv-wrongproduction-unhandled honours the live model vote (BRO-9511)', () => {
@@ -44,11 +44,22 @@ describe('cv-wrongproduction-unhandled honours the live model vote (BRO-9511)', 
   it('no vote stays a violation', () => {
     assert.equal(reason(record()), null);
   });
-  it('a split stays a violation', () => {
-    assert.equal(reason(stamped(record(), { verdict: 'split-kept-live', votes: { review: 1, other_production: 1 }, recheckAfter: FUTURE })), null);
+  it('a first-round split from before the second round waits for it, for the vote\'s own hours, then alarms', () => {
+    const d = stamped(record({ firstSeenAt: '2026-11-01T00:00:00Z' }), { verdict: 'split-kept-live', votes: { review: 1, other_production: 1 }, recheckAfter: FUTURE });
+    const at = (h) => handledReason(d, SHOW, `/nonexistent/${SHOW.id}/fixture.json`, { now: S.SECOND_ROUND_FROM + h * 3600000 });
+    assert.equal(at(10), 'awaiting-live-vote');
+    assert.equal(at(40), null);
   });
-  it('a non-unanimous keep stays a violation', () => {
-    assert.equal(reason(stamped(record(), { verdict: 'review', votes: { review: 2, other_production: 1 }, recheckAfter: FUTURE })), null);
+  it('what stood after the second round is settled (BRO-9988)', () => {
+    for (const s of [{ verdict: 'split-kept-live', votes: { review: 1, other_production: 2 } }, { verdict: 'review', votes: { review: 2, other_production: 1 }, recheckAfter: FUTURE }]) {
+      assert.equal(reason(stamped(record(), { ...s, round: 2 })), 'live-vote-kept');
+    }
+  });
+  it('a first-round split the vote no longer reads is a violation', () => {
+    assert.equal(late(stamped(record(), { verdict: 'split-kept-live', votes: { review: 1, other_production: 1 }, recheckAfter: FUTURE })), null);
+  });
+  it('a first-round keep that was not unanimous is not a ruling', () => {
+    assert.equal(late(stamped(record(), { verdict: 'review', votes: { review: 2, other_production: 1 }, recheckAfter: FUTURE })), null);
   });
   it('a single-voter keep stays a violation', () => {
     assert.equal(reason(stamped(record(), { verdict: 'review', votes: { review: 1 }, recheckAfter: FUTURE })), null);
@@ -64,8 +75,12 @@ describe('cv-wrongproduction-unhandled honours the live model vote (BRO-9511)', 
     d.fullText = 'A different body fetched later.';
     assert.equal(reason(d), null);
   });
-  it('a verdict past its recheck date stays a violation', () => {
-    assert.equal(reason(stamped(record(), { verdict: 'review', votes: { review: 3 }, recheckAfter: PAST })), null);
+  it('a verdict past its recheck date gets the vote\'s hours again, then alarms (BRO-9988)', () => {
+    // It used to alarm the same morning, so every kept review came back as a "new" row 45 days later.
+    const day = 864e5;
+    const due = (ago) => reason(stamped(record({ firstSeenAt: '2026-11-01T00:00:00Z' }), { verdict: 'review', votes: { review: 3 }, recheckAfter: new Date(Date.now() - ago).toISOString() }));
+    assert.equal(due(day), 'awaiting-live-vote');
+    assert.equal(due(3 * day), null);
   });
 });
 

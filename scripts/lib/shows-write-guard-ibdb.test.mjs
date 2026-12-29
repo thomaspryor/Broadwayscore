@@ -157,12 +157,12 @@ test('a restored url taken by another row in the same save falls back to null (n
   assert.equal(shows[2].ibdbUrl, U);
 });
 
-test('backfill-cast sync applies a corrected swap (A: U->V, B: V->U)', () => {
+test("backfill-cast sync never overwrites a show's own link with an older cast file's (BRO-10182)", () => {
   const V = 'https://www.ibdb.com/broadway-production/v';
-  const shows = [{ id: 'a', ibdbUrl: U }, { id: 'b', ibdbUrl: V }];
-  const cast = { a: { ibdbUrl: V }, b: { ibdbUrl: U } };
+  const shows = [{ id: 'a', ibdbUrl: V }, { id: 'b', ibdbUrl: null }];
+  const cast = { a: { ibdbUrl: U }, b: { ibdbUrl: U } };
   const r = syncIbdbUrlsFromCastFiles(shows, (id) => cast[id]);
-  assert.deepEqual(r.synced, ['a', 'b']);
+  assert.deepEqual(r.synced, ['b']);
   assert.deepEqual(shows.map((s) => s.ibdbUrl), [V, U]);
 });
 

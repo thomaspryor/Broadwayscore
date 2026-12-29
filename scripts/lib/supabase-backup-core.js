@@ -97,5 +97,30 @@ const OBJECTS_SQL = `select bucket_id b, name n, coalesce((metadata->>'size')::b
 
 const COVERAGE_NOTE = 'Covers every public base table (all columns) and auth.users records (id, email, phone, metadata, timestamps, identities). Also the public schema as SQL (schema/) and the files of the buckets marked copy (files/). Excludes password hashes, MFA factors, sessions, other buckets and edge function code (in the repo).';
 
-module.exports = { TABLES_SQL, PAGE_SIZE, parseTableRows, keysetParams, countTolerance, compareCounts, projectRefFromUrl, listTables, catalogQuery,
+// BRO-9944: sign-in settings (providers, allowed addresses, sign-in emails) live only in the
+// Supabase dashboard, not in the database. Secrets are left out and listed by name: they are
+// re-entered by hand on a rebuild.
+const SETTING_SECRET = /secret|_pass$|_key$|_api_key|auth_token|access_key|private|test_otp/i;
+function splitSignInSettings(config) {
+  // Null for these means a partial answer: the live site cannot sign anyone in without them.
+  if (['site_url', 'uri_allow_list', 'mailer_templates_magic_link_content', 'smtp_host'].some((k) => typeof config?.[k] !== 'string' || !config[k])) throw new Error('unexpected sign-in settings answer');
+  const settings = {}; const leftOut = [];
+  for (const [k, v] of Object.entries(config)) {
+    if (!SETTING_SECRET.test(k)) settings[k] = v;
+    // A secret may come back masked as empty, so one whose service is on is named anyway.
+    else if ((v !== null && v !== '' && v !== false) || k === 'smtp_pass' || config[k.replace(/_secret$/, '_enabled')] === true) leftOut.push(k);
+  }
+  return { settings, leftOut };
+}
+async function signInSettings(ref, token) {
+  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/config/auth`, {
+    headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(60000),
+  });
+  if (!res.ok) throw new Error(`sign-in settings: HTTP ${res.status}`);
+  // A JSON error quotes the answer, which holds secrets: never pass it on.
+  const config = await res.json().catch(() => { throw new Error('sign-in settings: unreadable answer'); });
+  return splitSignInSettings(config);
+}
+
+module.exports = { splitSignInSettings, signInSettings, TABLES_SQL, PAGE_SIZE, parseTableRows, keysetParams, countTolerance, compareCounts, projectRefFromUrl, listTables, catalogQuery,
   BUCKETS, unlistedBuckets, copiedBuckets, OBJECTS_SQL, COVERAGE_NOTE };

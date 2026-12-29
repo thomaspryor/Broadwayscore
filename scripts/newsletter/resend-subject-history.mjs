@@ -20,14 +20,14 @@ export async function recentWeeklySubjects(key, skipWeek, limit = 8) {
   } catch { return []; }
 }
 
-/** The subject currently on the draft broadcast with this exact name, or null. */
-export async function draftSubject(key, name) {
+/** The unsent draft broadcast with this exact name (subject, preview_text, html), or null. */
+export async function draftBroadcast(key, name) {
   if (!key) return null;
   try {
-    const list = await getJson('https://api.resend.com/broadcasts?limit=40', key);
+    const list = await getJson('https://api.resend.com/broadcasts?limit=100', key);
     const b = (list.data || []).find(x => x.name === name && x.status === 'draft');
     if (!b) return null;
     const j = await getJson(`https://api.resend.com/broadcasts/${b.id}`, key);
-    return (j && j.subject) || null;
+    return j && j.id ? j : null;
   } catch { return null; }
 }

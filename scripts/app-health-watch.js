@@ -13,7 +13,7 @@
  *   node scripts/app-health-watch.js --dry-run [--state=...]             # prints counts, sends nothing
  *   node scripts/app-health-watch.js --dry-run --print-card              # local only: prints the investigation card
  *
- * A problem files one investigation card and wakes a board worker at once (BRO-9837).
+ * A problem files one investigation card and asks for a board worker within the hour (BRO-9837).
  * Tom sees each alert and its answer in the next morning digest, never one email
  * per alert (BRO-9871). The one exception, 3+ people crashing within a day, emails
  * him right away, at most once a day. --drill runs only that part,
@@ -174,7 +174,7 @@ async function startInvestigation({ card, key, nowIso, drill = false }) {
 async function wake(inv, nowIso) {
   const w = await require('./lib/board-worker-wake.js').requestWake({ reason: `app-watch ${inv.id}` });
   if (w.requested) { inv.wokenAt = nowIso; inv.wakes = (inv.wakes || 0) + 1; }
-  log(`investigation ${inv.id}: ${w.requested ? 'worker started' : `worker not started (${w.why})`}`);
+  log(`investigation ${inv.id}: ${w.requested ? 'worker start requested' : `worker not requested (${w.why})`}`);
 }
 
 /** Open investigations: forget the closed ones, wake again when nobody took one. */
@@ -335,7 +335,7 @@ async function main() {
 
   const problem = L.hasProblem(L.problemsIn(found));
   // Overwritten below when this run files something; a retried emergency email reads what is open.
-  let status = !INVESTIGATE ? 'off' : (state.unfiled || []).length ? 'failed' : !(state.investigations || []).length ? 'done' : state.investigations.at(-1).wokenAt ? 'started' : 'queued';
+  let status = !INVESTIGATE ? 'off' : (state.unfiled || []).length ? 'failed' : !(state.investigations || []).length ? 'done' : L.investigationStatus(state.investigations.at(-1), Date.parse(nowIso));
   if (DRY) {
     log(`DRY RUN: ${problem ? `would start an investigation (${L.problemIds(found).length} findings)` : 'no problems'}; ${found.reviews.length} reviews${found.rating ? ' and a star count change' : ''} for the digest; ${emergency ? `would email Tom now (${emergency} people)` : 'no emergency email'}`);
     if (flag('print-card') && problem) console.log(L.buildInvestigationCard({ found, key: 'app-watch-preview', nowIso }));
@@ -350,13 +350,13 @@ async function main() {
       try {
         const inv = await startInvestigation({ card, key, nowIso });
         state.investigations = [...(state.investigations || []), inv];
-        status = inv.wokenAt ? 'started' : 'queued';
+        status = L.investigationStatus(inv, Date.parse(nowIso));
       } catch (e) {
         log(`investigation not filed: ${e.message}`);
         state.unfiled = [...(state.unfiled || []), { key, card, tries: 1 }].slice(-10);
         status = 'failed';
       }
-    } else status = known.wokenAt ? 'started' : known.id ? 'queued' : 'failed';
+    } else status = known.id ? L.investigationStatus(known, Date.parse(nowIso)) : 'failed';
   } else if (!problem) log('no problems');
   // Investigations switched off: the digest still has to say the alert happened.
   const uninvestigated = problem && !INVESTIGATE ? L.problemWords(L.problemsIn(found)) : '';

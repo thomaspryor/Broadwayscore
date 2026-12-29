@@ -56,7 +56,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           ISSUE: ${{ inputs.issue || '' }}
           BOARD_WORKER_WAKE_ENABLED: 'true'
-          GITHUB_TOKEN: ${{ github.token }}   # requestWake dispatches board-worker-wake.yml (the only holder of the routine token)
+          GITHUB_TOKEN: ${{ github.token }}   # requestWake dispatches board-worker-wake.yml (a request the hourly task reads)
         run: |
           ONLY=()
           if [ -n "$ISSUE" ]; then ONLY=(--issue "$ISSUE"); fi

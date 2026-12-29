@@ -65,10 +65,11 @@ const HANDLERS = {
     invocation: 'node scripts/owner-hold-sweep.js --apply', mode: 'apply',
     does: 'releases owner-worded holds that are worker work, asks the owner on the rest; leaves password/money/device blocks on their board row (the keep-or-close ask is off by default, BRO-9096)',
   },
-  'wake-board-worker': {
-    script: 'scripts/wake-board-worker.js', workflow: '.github/workflows/board-worker-wake.yml',
-    invocation: 'node scripts/wake-board-worker.js "$REASON"', mode: 'apply',
-    does: 'the 2-hourly board worker routine (a scheduled cloud session) takes the next ready card; this workflow only starts it early',
+  // Not a workflow: a scheduled cloud session follows this doc, so the test reads the doc for the command.
+  'board-worker': {
+    script: 'scripts/cloud-worker-pick.js', workflow: 'docs/cloud-routines/board-workers.md',
+    invocation: 'node scripts/cloud-worker-pick.js', mode: 'apply',
+    does: 'the 2-hourly board workers (a scheduled cloud session) take the next ready cards; an urgent card gets one within the hour (docs/cloud-routines/worker-wake.md)',
   },
   'codex-runner': {
     script: 'scripts/codex/daily-runner.js', workflow: '.github/workflows/codex-runner.yml',

@@ -289,6 +289,7 @@ async function main() {
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
       show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt,
+      ...(row.verdictFrom ? { doubted: true } : {}), // the doubt is on the same-url duplicate (BRO-9511)
       prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), row.venueInText ? { venueMismatch: row.venueInText, venueInText: true } : { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });

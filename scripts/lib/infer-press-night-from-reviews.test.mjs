@@ -41,7 +41,7 @@ test('collapsed WE show with a 5-day review cluster IS corrected (floor lowered 
   assert.equal(out.length, 1, 'should infer one correction');
   assert.equal(out[0].isCollapsed, true);
   const opening = out[0].changes.find(c => c.field === 'openingDate');
-  assert.equal(opening.new, '2026-03-06', 'press night = earliest clustered review date (offset 0, BRO-2489)');
+  assert.equal(opening.new, '2026-03-05', 'London: the night before the busiest review day (BRO-10192)');
   const prev = out[0].changes.find(c => c.field === 'previewsStartDate');
   assert.equal(prev.new, '2026-03-01', 'preview start preserved as the old opening date');
 });
@@ -136,7 +136,7 @@ test('collapsed show with a review cluster BEFORE the stored date IS corrected',
   assert.equal(out[0].direction, 'reverse');
   assert.equal(out[0].gapDays, 16, 'cluster sits 16 days before the stored date');
   const opening = out[0].changes.find(c => c.field === 'openingDate');
-  assert.equal(opening.new, '2025-11-12', 'press night = earliest clustered review date');
+  assert.equal(opening.new, '2025-11-12', 'the night before the busiest review day, 13 November');
   const prev = out[0].changes.find(c => c.field === 'previewsStartDate');
   assert.equal(prev.new, null, 'preview start is cleared, never fabricated');
   const src = out[0].changes.find(c => c.field === 'openingDateSource');
@@ -308,7 +308,7 @@ test('forward wins when both a before- and an after-cluster qualify', () => {
   assert.equal(out.length, 1, 'exactly one correction, never two for the same show');
   assert.equal(out[0].direction, 'forward');
   const opening = out[0].changes.find(c => c.field === 'openingDate');
-  assert.equal(opening.new, '2025-12-05', 'forward rule uses the shared offset 0 (BRO-2489)');
+  assert.equal(opening.new, '2025-12-04', 'forward rule uses the same night-before-the-wave rule (BRO-10192)');
   const prev = out[0].changes.find(c => c.field === 'previewsStartDate');
   assert.equal(prev.new, '2025-11-28', 'forward rule still preserves the old opening as previews');
 });
@@ -379,11 +379,11 @@ test('reverse: ISO timestamps do not shift the calendar day', () => {
     openingDateSource: 'todaytix',
   };
   // 20:00 New York time on 2025-11-12 is 2025-11-13 in UTC; normalizeDate takes
-  // the literal date part, so the press night stays on the 12th.
+  // the literal date part, so the review day stays the 12th and the night the 11th.
   const reviews = reviewsOn('we-reverse-timestamp-2025', '2025-11-12T20:00:00-05:00', 5);
   const out = inferPressNightFromReviews({ candidateShows: [show], reviews, now: NOW });
   assert.equal(out.length, 1);
-  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-12');
+  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-11');
 });
 
 // --- Regressions found by the pre-ship QA pass ---
@@ -410,7 +410,7 @@ test('reverse: a correction is idempotent — the next weekly run is a no-op', (
   const run1 = inferPressNightFromReviews({ candidateShows: [show], reviews, now: NOW });
   assert.equal(run1.length, 1);
   assert.equal(run1[0].direction, 'reverse');
-  assert.equal(run1[0].changes.find(c => c.field === 'openingDate').new, '2025-11-12');
+  assert.equal(run1[0].changes.find(c => c.field === 'openingDate').new, '2025-11-11');
 
   // Apply run 1 exactly as scripts/enrich-west-end-dates.js does.
   const corrected = { ...show };
@@ -433,15 +433,15 @@ test('reverse: an early stray does not drag the press night backwards', () => {
     openingDateSource: 'todaytix',
   };
   // One outlet jumps the gun 3 days early. Anchoring on the winning window's
-  // first day would emit 2025-11-09; the press night is the first day that
-  // carries ≥2 outlets.
+  // first day would emit 2025-11-08; the press night is the one before the
+  // busiest day.
   const reviews = [
     ...reviewsOn('we-reverse-stray-2025', '2025-11-09', 1),
     ...reviewsOn('we-reverse-stray-2025', '2025-11-12', 15),
   ];
   const out = inferPressNightFromReviews({ candidateShows: [show], reviews, now: NOW });
   assert.equal(out.length, 1);
-  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-12');
+  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-11');
 });
 
 test('reverse: a wave smeared one-outlet-per-day is not a press night', () => {
@@ -498,7 +498,7 @@ test('reverse: rows with a null publishDate are ignored', () => {
   ];
   const out = inferPressNightFromReviews({ candidateShows: [show], reviews, now: NOW });
   assert.equal(out.length, 1, 'undated rows neither block nor feed the inference');
-  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-12');
+  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-11');
 });
 
 test('reverse: a dominance tie still passes', () => {
@@ -521,7 +521,7 @@ test('reverse: a dominance tie still passes', () => {
   ];
   const out = inferPressNightFromReviews({ candidateShows: [show], reviews, now: NOW });
   assert.equal(out.length, 1, 'tie goes to the correction');
-  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-12');
+  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-11');
 });
 
 test('reverse: the default `now` is the real clock (no injection needed)', () => {
@@ -537,17 +537,10 @@ test('reverse: the default `now` is the real clock (no injection needed)', () =>
   const reviews = reviewsOn('we-reverse-defaultnow-2025', '2025-11-12', 5);
   const out = inferPressNightFromReviews({ candidateShows: [show], reviews });
   assert.equal(out.length, 1, 'omitting `now` must not disable the branch');
-  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-12');
+  assert.equal(out[0].changes.find(c => c.field === 'openingDate').new, '2025-11-11');
 });
 
 // --- BRO-2489: one offset, and month-only dates cannot anchor the forward branch ---
-test('BRO-2489: a single PRESS_NIGHT_OFFSET_DAYS constant, value 0', () => {
-  const mod = require('./infer-press-night-from-reviews.js');
-  assert.equal(mod.PRESS_NIGHT_OFFSET_DAYS, 0);
-  const src = require('fs').readFileSync(require.resolve('./infer-press-night-from-reviews.js'), 'utf8');
-  assert.ok(!/FORWARD_OFFSET_DAYS|REVERSE_OFFSET_DAYS/.test(src), 'the two per-direction offsets are gone');
-});
-
 test('BRO-2489: forward: month-only publishDates never fabricate a press night', () => {
   const show = {
     id: 'we-forward-partial-2025', title: 'Forward Partial', slug: 'we-forward-partial-2025',

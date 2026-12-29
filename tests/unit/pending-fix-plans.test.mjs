@@ -38,6 +38,11 @@ test('pending bro-* plans write no synopsis validate-data.js would refuse (BRO-8
   assert.deepEqual(plans().flatMap(([f, plan]) => planSynopsisProblems(f, plan)), []);
 });
 
+// BRO-7976: the city and tour-link checks ran only in the local pre-push check, which a push without hooks skips.
+test('pending bro-* plans pass every check the pre-push hook runs', () => {
+  assert.deepEqual(plans().flatMap(([f, plan]) => pendingPlanProblems(f, plan)), []);
+});
+
 // BRO-5647: the executor tags each status it writes with where it ran; a
 // local run's status on main means CI skipped the plan as done.
 test('no bro-* plan carries a status a local execute-approved-fix run wrote', () => {

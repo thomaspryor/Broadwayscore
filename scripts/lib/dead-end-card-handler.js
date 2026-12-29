@@ -118,8 +118,12 @@ const PARK_TEXT = Object.freeze({
   'cloud-cannot': 'Needs a credential the cloud workers lack (see its last pause report).',
   mac: 'Needs the Mac Studio, which the cloud workers cannot reach (see its last pause report).',
   'paid-spend': 'Needs paid spend beyond a worker budget (see its last pause report).',
-  'no-progress': 'Paused again after a re-scope; a person has to split it or close it (see its last pause reports).',
+  // BRO-10187: this used to say a person has to split or close it, and none ever did (BRO-8432, the failing-jobs
+  // row, sat there while the digest listed it). parked-work-judge.js lifts the line, capped, when work is left.
+  'no-progress': 'Paused again after a re-scope. The daily parked-work check gives it back to a worker while its problem is still seen.',
 });
+/** The park line above, old wording or new, in a description with Linear's escapes removed. */
+const NO_PROGRESS_LINE_RE = /^\s*PARKED:\s*\[dead-end-handler BRO-8498\]\s*Paused again after a re-scope\b.*$/m;
 
 function sortedComments(comments) {
   return (Array.isArray(comments) ? comments : [])
@@ -400,7 +404,7 @@ function buildCloseOutBatch(cards, now = new Date()) {
 }
 
 module.exports = {
-  MAX_SURFACE_PER_RUN, hasParkMarker, unescapeMd, extractDecisionBlock, formatDecisionBlock, isOwnerCall, surfacedDescription,
+  MAX_SURFACE_PER_RUN, NO_PROGRESS_LINE_RE, hasParkMarker, unescapeMd, extractDecisionBlock, formatDecisionBlock, isOwnerCall, surfacedDescription,
   BATCHED_MARKER,
   PARK_MARKER, RESCOPE_MARKER, VERIFY_MARKER, BATCH_TITLE_PREFIX, PARK_TEXT,
   MAX_PARKS_PER_RUN, MAX_RESCOPES_PER_RUN, MAX_VERIFY_PER_RUN,

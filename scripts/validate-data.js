@@ -489,7 +489,7 @@ function validateNoDuplicates(shows) {
     ok('No shared ibdbUrls across shows');
   }
 
-  // BRO-6279: backfill-cast.js copies data/cast/<id>.json ibdbUrl back into shows.json, so a
+  // BRO-6279: backfill-cast.js copied data/cast/<id>.json ibdbUrl back into shows.json (only onto a show with none since BRO-10182), so a
   // cast file on a different production page (e.g. the 1964 page on a 2020 revival)
   // reverts any ibdbUrl correction. Advisory first (CLAUDE.md §19).
   const castDir = path.join(__dirname, '..', 'data', 'cast');
@@ -504,7 +504,7 @@ function validateNoDuplicates(shows) {
         if (cu && cu !== s.ibdbUrl) castMismatch.push(s.id);
       } catch { /* unreadable cast file is not this check's concern */ }
     }
-    if (castMismatch.length > 0) warn(`${castMismatch.length} cast file(s) carry a different ibdbUrl than shows.json (backfill-cast.js will revert shows.json): ${castMismatch.slice(0, 10).join(', ')}`);
+    if (castMismatch.length > 0) warn(`${castMismatch.length} cast file(s) carry a different ibdbUrl than shows.json (backfill-cast.js re-reads the cast from the show's link on its next daily run): ${castMismatch.slice(0, 10).join(', ')}`);
     else ok('Cast-file ibdbUrls match shows.json');
   }
 

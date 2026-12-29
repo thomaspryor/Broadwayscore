@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { findReviewsBeforeOpening, namesVenue } = require('../../scripts/lib/opening-date-contradiction');
 const { isUnconfirmedDateSource } = require('../../scripts/lib/date-source-confidence');
-const { SEEDED_SOURCES } = require('../../scripts/lib/uk-regional-opening-date');
+const { SEEDED_SOURCES, REVIEW_WAVE_SOURCES } = require('../../scripts/lib/uk-regional-opening-date');
 const { estimateKind } = require('../../scripts/lib/opening-date-settlement');
 
 const show = { id: 'twelfth-night-regional-2025', title: 'Twelfth Night', venue: 'Royal Shakespeare Theatre, Stratford-upon-Avon', category: 'regional', openingDate: '2025-01-12' };
@@ -46,15 +46,15 @@ test('every label an importer puts on a review date is an estimate for all date 
   }
 });
 test('no script stores a review-date label that nothing knows is an estimate', () => {
-  // Press nights worked out from a whole review cluster, or stated in a review's words, are not a review's own date.
-  const DERIVED = /^(?:review-derived-press-night|inferred-from-reviews(?:-mode|-reverse)?|bww-review-text(?::first-performance)?)$/;
+  // Stated in a review's words, so not worked out from its date.
+  const STATED = /^bww-review-text(?::first-performance)?$/;
   const dir = new URL('../../scripts/', import.meta.url);
   const unknown = [];
   for (const f of fs.readdirSync(dir, { recursive: true })) {
     if (!/\.(?:js|mjs|ts)$/.test(f) || /test\.|node_modules|^fixes/.test(f)) continue;
     for (const line of fs.readFileSync(new URL(f, dir), 'utf8').split('\n')) {
       if (!/openingDateSource['"]?\s*(?::|=(?!=))/.test(line)) continue;
-      for (const [, label] of line.matchAll(/'([a-z0-9:-]*(?<!p)review[a-z0-9:-]*)'/g)) if (!DERIVED.test(label) && !SEEDED_SOURCES.has(label)) unknown.push(`${f}: ${label}`);
+      for (const [, label] of line.matchAll(/'([a-z0-9:-]*(?<!p)review[a-z0-9:-]*)'/g)) if (!STATED.test(label) && !SEEDED_SOURCES.has(label) && !REVIEW_WAVE_SOURCES.has(label)) unknown.push(`${f}: ${label}`);
     }
   }
   assert.deepEqual(unknown, []);

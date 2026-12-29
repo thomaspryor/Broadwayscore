@@ -17,6 +17,9 @@ export interface DiaryShowDetail {
   category: string | null;
   openingDate: string | null;
   posterUrl: string | null;
+  /** Slug of the show page for this same production, when we have one (BRO-10189). The client sends the
+   *  reader there, unless their own entry is still here. */
+  pageSlug?: string | null;
 }
 
 const MARKET_LABELS: Record<string, string> = {

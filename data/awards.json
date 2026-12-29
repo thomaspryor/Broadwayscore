@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Broadway and West End show awards data - Tony Awards, Drama Desk, Outer Critics Circle, Drama League, Laurence Olivier Awards",
-    "lastUpdated": "2026-12-28T09:32:44.847Z",
+    "lastUpdated": "2026-12-29T04:38:08.618Z",
     "sources": [
       "Wikipedia",
       "Playbill",
@@ -28821,18 +28821,7 @@
         }
       }
     },
-    "company-1993": {
-      "tony": {
-        "season": "1992-93",
-        "ceremony": "47th",
-        "nominations": 2,
-        "nominatedFor": [
-          "Best Featured Actress in a Musical",
-          "Best Revival of a Musical"
-        ],
-        "wins": []
-      }
-    },
+    "company-1993": {},
     "the-me-nobody-knows-1970": {
       "tony": {
         "season": "1970-71",
@@ -29325,7 +29314,26 @@
         "nominatedFor": []
       }
     },
-    "grease-1994": {},
+    "grease-1994": {
+      "tony": {
+        "season": "1993-94",
+        "nominatedFor": [
+          "Best Revival of a Musical",
+          "Best Featured Actress in a Musical",
+          "Best Choreography"
+        ],
+        "wins": [],
+        "nominations": 3
+      },
+      "dramadesk": {
+        "season": "1993-94",
+        "wins": [],
+        "nominatedFor": [
+          "Outstanding Choreography",
+          "Outstanding Featured Actor in a Musical"
+        ]
+      }
+    },
     "jesus-christ-superstar-1971": {
       "tony": {
         "season": "1971-72",
@@ -50276,8 +50284,8 @@
     },
     "whos-afraid-of-virginia-woolf-1976": {
       "tony": {
-        "season": "1975-76",
-        "ceremony": "30th",
+        "season": "1976-77",
+        "ceremony": "31st",
         "nominations": 2,
         "nominatedFor": [
           "Best Actor in a Play",
@@ -50628,8 +50636,8 @@
     },
     "my-fat-friend-1974": {
       "tony": {
-        "season": "1973-74",
-        "ceremony": "28th",
+        "season": "1974-75",
+        "ceremony": "29th",
         "nominations": 1,
         "nominatedFor": [
           "Best Featured Actor in a Play"
@@ -51094,8 +51102,8 @@
     },
     "all-over-1971": {
       "tony": {
-        "season": "1970-71",
-        "ceremony": "25th",
+        "season": "1971-72",
+        "ceremony": "26th",
         "nominations": 1,
         "nominatedFor": [
           "Best Actress in a Play"
@@ -51125,8 +51133,8 @@
     },
     "70-girls-70-1971": {
       "tony": {
-        "season": "1970-71",
-        "ceremony": "25th",
+        "season": "1971-72",
+        "ceremony": "26th",
         "nominations": 1,
         "nominatedFor": [
           "Best Actress in a Musical"
@@ -52436,8 +52444,8 @@
     },
     "elizabeth-i-1972": {
       "tony": {
-        "season": "1971-72",
-        "ceremony": "26th",
+        "season": "1972-73",
+        "ceremony": "27th",
         "nominations": 1,
         "nominatedFor": [
           "Best Featured Actress in a Play"
@@ -52477,8 +52485,8 @@
     },
     "lost-in-the-stars-1972": {
       "tony": {
-        "season": "1971-72",
-        "ceremony": "26th",
+        "season": "1972-73",
+        "ceremony": "27th",
         "nominations": 2,
         "nominatedFor": [
           "Best Actor in a Musical",
@@ -57481,22 +57489,11 @@
       },
       "outerCriticsCircle": {
         "season": "2025-26",
-        "wins": [
-          "John Gassner Award",
-          "Outstanding Lead Performer in an Off-Broadway Play"
-        ],
+        "wins": [],
         "nominatedFor": [
           "John Gassner Award",
           "Outstanding Lead Performer in an Off-Broadway Play"
-        ],
-        "winnerNames": {
-          "John Gassner Award": [
-            "Bubba Weiler"
-          ],
-          "Outstanding Lead Performer in an Off-Broadway Play": [
-            "Quincy Tyler Bernstine"
-          ]
-        }
+        ]
       }
     },
     "the-25th-annual-putnam-county-spelling-bee-off-broadway-2025": {
@@ -76276,6 +76273,80 @@
           "Drama"
         ],
         "year": 1990
+      }
+    },
+    "inner-city-1971": {
+      "tony": {
+        "season": "1971-72",
+        "nominatedFor": [
+          "Best Featured Actress in a Musical"
+        ],
+        "wins": [
+          "Best Featured Actress in a Musical"
+        ],
+        "nominations": 1
+      }
+    },
+    "ah-wilderness-1988": {
+      "tony": {
+        "season": "1988-89",
+        "nominatedFor": [
+          "Best Revival"
+        ],
+        "wins": [],
+        "nominations": 1
+      }
+    },
+    "3-penny-opera-1989": {
+      "tony": {
+        "season": "1989-90",
+        "nominatedFor": [
+          "Best Actress in a Musical"
+        ],
+        "wins": [],
+        "nominations": 1
+      }
+    },
+    "conduct-unbecoming-1970": {
+      "tony": {
+        "season": "1970-71",
+        "nominatedFor": [
+          "Best Featured Actor in a Play"
+        ],
+        "wins": [],
+        "nominations": 1
+      }
+    },
+    "well-ill-let-you-go-off-broadway-2025": {
+      "dramadesk": {
+        "season": "2025-26",
+        "wins": [],
+        "nominatedFor": [
+          "Outstanding Director of a Play",
+          "Outstanding Featured Performance in a Play",
+          "Outstanding Lead Performance in a Play",
+          "Outstanding Lighting Design of a Play",
+          "Outstanding Play"
+        ]
+      },
+      "outerCriticsCircle": {
+        "season": "2025-26",
+        "wins": [
+          "John Gassner Award",
+          "Outstanding Lead Performer in an Off-Broadway Play"
+        ],
+        "nominatedFor": [
+          "John Gassner Award",
+          "Outstanding Lead Performer in an Off-Broadway Play"
+        ],
+        "winnerNames": {
+          "John Gassner Award": [
+            "Bubba Weiler"
+          ],
+          "Outstanding Lead Performer in an Off-Broadway Play": [
+            "Quincy Tyler Bernstine"
+          ]
+        }
       }
     }
   }

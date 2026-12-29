@@ -735,9 +735,11 @@ export const PENDING_PLAN_RE = /^data\/pending-fixes\/bro-[^/]+\.json$/;
 // The checker and its dependencies must come from the same tree as the plan.
 // Otherwise a branch adding an allowed script is refused by the hook's older
 // allowlist (BRO-10044, incident BRO-10039). Include the checker's data tables.
-const PENDING_PLAN_DATA = [
+export const PENDING_PLAN_DATA = [
   'data/venue-metros.json', 'data/uk-regional-venues.json',
   'data/au-regional-venues.json', 'data/awards.json',
+  'data/west-end-venues.json', 'data/off-broadway-venues.json',
+  'data/outlet-registry.json', 'data/auto-critic-aliases.json',
 ];
 
 /** -> { status: 'clean' | 'pass' | 'fail' | 'skip', problems?, warnings?, reason? } */

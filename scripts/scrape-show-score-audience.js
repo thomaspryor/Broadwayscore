@@ -51,6 +51,8 @@ const { gateScrapedSynopsis } = require('./lib/synopsis-fact-check');
 const { setSynopsis } = require('./lib/synopsis-source');
 const { extractShowScoreSynopsis } = require('./lib/show-score-synopsis');
 const { extractShowScoreRuntime } = require('./lib/show-score-runtime');
+const { applyListingRuntime } = require('./lib/listing-runtime');
+const { parseRuntimeMinutes } = require('./lib/parse-runtime');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { launchExtras } = require('./lib/playwright-exe'); // BRO-7448: cloud chromium build differs from the pinned one
@@ -1236,6 +1238,13 @@ async function main() {
               show.runtime = data.metadata.runtime;
               enriched = true;
               console.log(`  ✓ Enriched runtime: ${data.metadata.runtime}`);
+            } else if (data.metadata.runtime) {
+              // Different from ours by more than 10 minutes: held for a second source (BRO-10182), never overwritten here.
+              const minutes = parseRuntimeMinutes(data.metadata.runtime);
+              if (minutes && applyListingRuntime(show, { minutes, url: data.url || 'https://www.show-score.com/' }, { today: new Date().toISOString().slice(0, 10) }) === 'held') {
+                enriched = true;
+                console.log(`  ? Runtime differs: ours ${show.runtime}, Show Score ${data.metadata.runtime} (held)`);
+              }
             }
             if (data.metadata.synopsis && !show.synopsis) {
               // Show Score's blurb is producer marketing copy. Gate it (BRO-4853:

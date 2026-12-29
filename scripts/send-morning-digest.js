@@ -1821,7 +1821,11 @@ async function main() {
   try {
     const snap = JSON.parse(fs.readFileSync(path.join(REPO, 'data/audit/recurrence-classes.json'), 'utf8'));
     const ageH = (Date.now() - Date.parse(snap.generatedAt)) / 36e5;
-    improvementLine = ageH <= 48 ? require('./lib/recurrence-classes.js').improvementLine(snap)
+    // BRO-10187: the one number for "do problems keep coming back" leads this line.
+    const H = require('./lib/health-row-history.js');
+    let oldProblems = null;
+    try { oldProblems = H.oldProblemsLine(H.historyOf(JSON.parse(fs.readFileSync(path.join(REPO, 'data/audit/health-digest-snapshot.json'), 'utf8')))); } catch { /* line goes out without it */ }
+    improvementLine = ageH <= 48 ? require('./lib/recurrence-classes.js').improvementLine(snap, oldProblems)
       : `Fixing causes: not measured this morning (the repeat-problem check last ran ${Math.round(ageH)} hours ago).`;
     if (ageH <= 48) fixHeld = require('./lib/recurrence-classes.js').fixHeldLine(snap);
   } catch (err) {

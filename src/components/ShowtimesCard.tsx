@@ -5,6 +5,7 @@ import type { ShowSchedule, WeekSchedule } from '@/lib/data-types';
 import TicketLink from '@/components/TicketLink';
 import type { TicketLinkData } from '@/lib/ticket-utils';
 import type { TodayTixShowtimeData } from '@/lib/data-showtimes';
+import { BOOKING_MAX_AGE_MS, isBookingFeedCurrent } from '@/lib/booking-freshness';
 import { getCurrencySymbol } from '@/lib/market-utils';
 // Extracted to src/lib/calendar so the showtime picker formats clock times
 // identically to this grid (it reads its suggestions from the same data).
@@ -19,7 +20,7 @@ interface ShowtimesCardProps {
   currentMonday: string;
   showStatus: string;
   ticketLinks?: TicketLinkData[];
-  todaytixShowtimes?: TodayTixShowtimeData;
+  todaytixShowtimes?: TodayTixShowtimeData & { importedAt?: number };
   showName?: string;
   showId?: string;
   showSlug?: string;
@@ -69,7 +70,31 @@ export default function ShowtimesCard({ schedule, currentMonday, showStatus, tic
 
   // Use client-side date for staleness + today highlight (not SSG build time)
   const [clientNow, setClientNow] = useState<Date | null>(null);
-  useEffect(() => { setClientNow(new Date()); }, []);
+  const importedAt = todaytixShowtimes?.importedAt;
+  useEffect(() => {
+    // A ticket tab can stay open past the lifetime of its imported seat links.
+    // Only refresh the clock here. Rendering resolves the current week and seller.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function refresh() {
+      clearTimeout(timer);
+      const now = new Date();
+      setClientNow(now);
+      if (importedAt !== undefined && isBookingFeedCurrent(importedAt, now.getTime())) {
+        // The final millisecond of the 48-hour window is still valid.
+        timer = setTimeout(refresh, importedAt + BOOKING_MAX_AGE_MS + 1 - now.getTime());
+      }
+    }
+    refresh();
+    if (importedAt === undefined) return;
+    // Browsers can pause timers in background tabs and the back/forward cache.
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [importedAt]);
 
   // Clamp weekIndex if data changes and current index is out of bounds
   const clampedIndex = Math.min(weekIndex, Math.max(0, weekKeys.length - 1));
@@ -106,6 +131,8 @@ export default function ShowtimesCard({ schedule, currentMonday, showStatus, tic
   function getTicketUrl(dayIndex: number, slot: 'm' | 'e'): string | undefined {
     if (!hasTicketLink) return undefined;
     if (!isTodayTixPrimary) return primaryLink!.url;
+    // The server matched the exact time. Recheck feed age after hydration on cached pages.
+    if (clientNow && !isBookingFeedCurrent(importedAt, clientNow.getTime())) return primaryLink!.url;
     const dateStr = getMondayPlusDayDate(selectedMonday, dayIndex);
     const showtimeId = todaytixShowtimes!.showtimes[dateStr]?.[slot];
     if (showtimeId) {

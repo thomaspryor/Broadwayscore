@@ -37,10 +37,22 @@ const BANDS = [
   { key: 'high', label: '>=1.3x', max: Infinity },
 ];
 
+// Which profit structure scored an entry. 2: the variable-cost band the live
+// model has used for musicals on his costs since BRO-5872. Entries before it
+// (no field) scored musicals with the flat deduction, so they read high-gross
+// weeks about 9% of cost too high and are no baseline for drift (BRO-10135).
+const FORMULA = 2;
+// He posts every Tuesday: a run holding nothing newer than POST_DUE_DAYS has
+// missed one. Warn SOURCE_DOWN_DAYS after that, about ten days after the last
+// post, instead of POSTS_STALE_DAYS.
+const POST_DUE_DAYS = 8;
+const SOURCE_DOWN_DAYS = 2;
+
 /** Our pre-recoupment profit for one week at his posted cost, from the model itself. */
 function ourWeeklyProfit(gross, nut, show) {
   const category = rm.classifyShow(show);
-  return rm.calcWeeklyProfit(gross, nut, rm.getBaseVariableRate(category), false, STEADY_WEEK, false, null, null, show.type, category).profit;
+  const costPath = /^musical/.test(category) && rm.MUSICAL_LIVE_OPTS.varBandMusicalsWaltz ? { varBandMusicals: true } : null;
+  return rm.calcWeeklyProfit(gross, nut, rm.getBaseVariableRate(category), false, STEADY_WEEK, false, null, null, show.type, category, costPath).profit;
 }
 
 /** 0 when inside [low, high], else the signed distance to the nearer bound. */
@@ -92,7 +104,7 @@ function groupStats(rows) {
 
 /** Aggregate the trailing WINDOW_DAYS of rows ending at the newest post. */
 function summarizeFit(rows, generatedAt = new Date().toISOString().slice(0, 10)) {
-  if (!rows.length) return { asOf: null, generatedAt, weeks: 0, overall: { n: 0, suppressed: true }, bands: {} };
+  if (!rows.length) return { asOf: null, generatedAt, formula: FORMULA, weeks: 0, overall: { n: 0, suppressed: true }, bands: {} };
   const asOf = rows.reduce((a, r) => (r.postDate > a ? r.postDate : a), rows[0].postDate);
   const cutoff = new Date(Date.parse(asOf) - WINDOW_DAYS * 864e5).toISOString().slice(0, 10);
   const inWindow = rows.filter((r) => r.postDate > cutoff);
@@ -101,13 +113,36 @@ function summarizeFit(rows, generatedAt = new Date().toISOString().slice(0, 10))
     const lo = BANDS[BANDS.indexOf(b) - 1]?.max ?? 0;
     bands[b.key] = groupStats(inWindow.filter((r) => r.ratio >= lo && r.ratio < b.max));
   }
-  return { asOf, generatedAt, windowDays: WINDOW_DAYS, weeks: new Set(inWindow.map((r) => r.postDate)).size, overall: groupStats(inWindow), bands };
+  return { asOf, generatedAt, formula: FORMULA, windowDays: WINDOW_DAYS, weeks: new Set(inWindow.map((r) => r.postDate)).size, overall: groupStats(inWindow), bands };
 }
 
 /** Append (or replace the same-asOf entry), keeping the newest HISTORY_KEEP. */
 function recordFit(history, summary) {
   const kept = (Array.isArray(history) ? history : []).filter((h) => h && h.asOf !== summary.asOf);
   return [...kept, summary].sort((a, b) => String(a.asOf).localeCompare(String(b.asOf))).slice(-HISTORY_KEEP);
+}
+
+/**
+ * Can we still read him? Judged on the newest weekly post held, not on whether
+ * a request returned 200: he posts every Tuesday, so more than POST_DUE_DAYS
+ * without one means the sources are failing (or he skipped a week).
+ * @param {object|undefined} prev the last stored source state
+ */
+function nextSourceState(prev, { via, newestPostAt, now }) {
+  const failing = !newestPostAt || Date.parse(now) - Date.parse(newestPostAt) > POST_DUE_DAYS * 864e5;
+  return {
+    via,
+    checkedAt: now,
+    newestPostOn: newestPostAt ? newestPostAt.slice(0, 10) : prev?.newestPostOn ?? null,
+    failingSince: failing ? prev?.failingSince ?? now : null,
+  };
+}
+
+/** Known posts inside the fit window that we hold no text for. */
+function missingWindowPosts(anchors, heldIds, now) {
+  const cutoff = new Date(Date.parse(now) - WINDOW_DAYS * 864e5).toISOString().slice(0, 10);
+  const held = new Set(heldIds);
+  return [...new Set(anchors.filter((a) => a && a.postId && a.asOf >= cutoff).map((a) => a.postId))].filter((id) => !held.has(id));
 }
 
 function bandLine(summary) {
@@ -122,6 +157,13 @@ function bandLine(summary) {
  */
 function fitCheckStatus(file, now = new Date()) {
   const history = file && Array.isArray(file.history) ? file.history : [];
+  // Judged on its own clock: neither a refreshed run date nor the age of the
+  // last post may hide that nothing new can be read.
+  const down = file?.source?.failingSince;
+  const downDays = down ? Math.floor((now.getTime() - Date.parse(down)) / 864e5) : 0;
+  if (downDays >= SOURCE_DOWN_DAYS) {
+    return { status: 'warn', message: `No source has returned a new Boring Waltz post for ${downDays} days (since ${String(down).slice(0, 10)}); the newest one held is ${file.source.newestPostOn || 'unknown'}. The model keeps running on his earlier costs` };
+  }
   const latest = history[history.length - 1];
   if (!latest || !latest.asOf) {
     return { status: 'warn', message: 'No Boring Waltz fit summary yet (scrape-waltz-costs.yml writes it every Monday)' };
@@ -134,7 +176,7 @@ function fitCheckStatus(file, now = new Date()) {
   if (days(latest.asOf) > POSTS_STALE_DAYS) {
     return { status: 'warn', message: `No new Boring Waltz post in ${days(latest.asOf)} days: ${line}` };
   }
-  const prior = history.slice(0, -1).filter((h) => h.overall && !h.overall.suppressed);
+  const prior = history.slice(0, -1).filter((h) => h.overall && !h.overall.suppressed && h.formula === latest.formula);
   if (latest.overall && !latest.overall.suppressed && prior.length >= 3) {
     const base = median(prior.map((h) => h.overall.insidePct));
     if (base - latest.overall.insidePct >= DRIFT_POINTS) {
@@ -144,4 +186,4 @@ function fitCheckStatus(file, now = new Date()) {
   return { status: 'pass', message: line };
 }
 
-module.exports = { buildFitRows, summarizeFit, recordFit, fitCheckStatus, ourWeeklyProfit, rangeError, MIN_ROWS, MIN_SHOWS };
+module.exports = { buildFitRows, summarizeFit, recordFit, fitCheckStatus, ourWeeklyProfit, rangeError, nextSourceState, missingWindowPosts, MIN_ROWS, MIN_SHOWS };

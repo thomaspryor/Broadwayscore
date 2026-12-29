@@ -2617,6 +2617,7 @@ function scoreToThumb(score) {
 // 'guardian-svg-stars', 'telegraph-svg', 'timeout-star-widget'. Never emitted
 // by any extractor; safe to remove.
 const OUTLET_VERIFIED_SOURCES = new Set([
+  'page-rating-vote', // page-rating-policy.js SOURCE: two models agreed on what the outlet's own page prints (BRO-10182)
   'json-ld', 'guardian-api', 'guardian-star-svg',
   'wos-star-images', 'stage-star-svg',
   'telegraph-svg-stars', 'dailymail-rating-img', 'dailymail-css-stars', 'fivestar-widget',

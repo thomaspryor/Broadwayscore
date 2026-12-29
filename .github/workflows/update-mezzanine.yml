@@ -453,6 +453,16 @@ jobs:
         if: always()
         uses: ./.github/actions/dispatch-deploy
 
+      - name: Move diary entries onto pages that now cover them
+        # BRO-10189. After the regenerate step so tonight's new rows count. It only moves an entry to
+        # a page that already answers on the live site, so a page added today moves tomorrow.
+        # Independent of the Mezzanine sign-in: an expired token must not stop it.
+        if: always()
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/refile-diary-entries.js --apply
+
       - name: Notify on failure
         if: failure()
         uses: ./.github/actions/notify-failure

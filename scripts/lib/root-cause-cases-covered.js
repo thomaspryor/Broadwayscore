@@ -35,6 +35,11 @@ const CASES_COVERED_BRIEF = 'Before you land, replay the change against EVERY pa
   'Several causes can sit behind one alarm: fix each one. Then put in your report `CASES-COVERED: N of M`, and `REMAINING:` with the cause of any case it does not stop. ' +
   'If the alarm itself was wrong and that is all you changed, write `ALARM-ONLY: <reason>` instead.';
 
+/** BRO-10187: a digest ticket whose problem has already come back (digest-autofix.js returnHistoryLines) owes the same
+ * answer. It is the only ticket for that problem now, and 65 of the 146 returns since October followed a landed fix. */
+const COMES_BACK_HEADING = '## This problem keeps coming back';
+const isRepeatDigestCard = (description) => String(description || '').includes(COMES_BACK_HEADING);
+
 /** Every past case the card knows of: its bullet list plus the ids in detector status comments. */
 function knownCases(description, comments = []) {
   const ids = new Set();
@@ -56,14 +61,14 @@ function knownCases(description, comments = []) {
  * -> null when nothing is owed, else { reason }.
  */
 function checkCasesCovered({ description, comments = [], report } = {}) {
-  if (!rc.rootCauseMarker(description)) return null;
+  if (!rc.rootCauseMarker(description) && !isRepeatDigestCard(description)) return null;
   const before = new Set((comments || []).flatMap(landedShas).map((h) => h.slice(0, 7)));
   if (!landedShas(report || '').some((h) => !before.has(h.slice(0, 7)))) return null; // no new fix announced
   const text = String(report || '');
   if (/\bALARM-ONLY:(?:\*\*)?\s*(?:[-*]\s*)?\w/i.test(text)) return null;
   const known = knownCases(description, comments);
   const m = text.match(/\bCASES-COVERED:(?:\*\*)?\s*(\d+)\s*(?:out of|of|\/)\s*(\d+)/i);
-  if (!m) return { reason: `This card tracks a problem that keeps coming back (${known.size} past case${known.size === 1 ? '' : 's'}), and the report does not say how many of them the fix stops.` };
+  if (!m) return { reason: `This card tracks a problem that keeps coming back${known.size ? ` (${known.size} past case${known.size === 1 ? '' : 's'})` : ''}, and the report does not say how many of them the fix stops.` };
   const [n, total] = [Number(m[1]), Number(m[2])];
   if (total < known.size) return { reason: `CASES-COVERED counts ${total} case(s) but this card knows of ${known.size}: ${[...known].join(', ')}.` };
   if (n < total && !/\bREMAINING:(?:\*\*)?\s*(?:[-*]\s*)?\w/i.test(text)) return { reason: `CASES-COVERED says ${n} of ${total}, with no REMAINING: line saying what causes the other ${total - n}.` };
@@ -75,4 +80,4 @@ function casesCoveredBlocking(nowMs = Date.now(), env = process.env) {
   return nowMs >= Date.parse(`${CASES_COVERED_BLOCKING_FROM}T00:00:00Z`);
 }
 
-module.exports = { landedShas, knownCases, checkCasesCovered, casesCoveredBlocking, CASES_COVERED_BRIEF, CASES_COVERED_BLOCKING_FROM };
+module.exports = { landedShas, knownCases, checkCasesCovered, casesCoveredBlocking, COMES_BACK_HEADING, CASES_COVERED_BRIEF, CASES_COVERED_BLOCKING_FROM };

@@ -82,11 +82,18 @@ function treeSize(dir) {
 // Exports from before Dec 29 2026 have neither key.
 function extrasProblems(dir, manifest) {
   const problems = [];
-  if (!manifest.schema && !manifest.files && !(Date.parse(manifest.created) >= Date.parse('2026-12-31'))) return problems;
+  if (!manifest.schema && !manifest.files && !manifest.sign_in && !(Date.parse(manifest.created) >= Date.parse('2026-12-31'))) return problems;
   for (const part of ['schema', 'files']) {
     if (!manifest[part] || manifest[part].error) problems.push(`${part} not saved: ${manifest[part]?.error || 'missing from the manifest'}`);
   }
-  if (problems.length) return problems;
+  const partsMissing = problems.length > 0;
+  // Sign-in settings joined later on Dec 29 2026; archives between have schema and files only.
+  if (manifest.sign_in || Date.parse(manifest.created) >= Date.parse('2026-12-31')) {
+    let saved = 0;
+    try { saved = Object.keys(JSON.parse(fs.readFileSync(path.join(dir, 'sign-in-settings.json'), 'utf8')).settings).length; } catch { /* reported below */ }
+    if (!saved || saved !== manifest.sign_in?.saved) problems.push(`sign-in settings not saved: ${manifest.sign_in?.error || 'missing or different from the manifest'}`);
+  }
+  if (partsMissing) return problems;
   const read = (f) => { try { return fs.readFileSync(path.join(dir, 'schema', f), 'utf8'); } catch { return ''; } };
   const pre = read('pre.sql');
   for (const name of Object.keys(manifest.tables || {})) {

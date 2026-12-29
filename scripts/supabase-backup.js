@@ -80,6 +80,13 @@ async function main() {
     console.log(`private files: ${manifest.files.saved} saved, ${manifest.files.deleted} deleted while running, failed ${JSON.stringify(manifest.files.failed)}`);
   } catch (e) { manifest.files = { error: e.message }; console.error('private files not saved:', e.message); }
 
+  try {
+    const { settings, leftOut } = await core.signInSettings(need('SUPABASE_PROJECT_REF'), need('SUPABASE_ACCESS_TOKEN'));
+    fs.writeFileSync(path.join(out, 'sign-in-settings.json'), JSON.stringify({ settings, leftOut }, null, 2));
+    manifest.sign_in = { saved: Object.keys(settings).length, left_out: leftOut.length };
+    console.log(`sign-in settings: ${manifest.sign_in.saved} saved, ${leftOut.length} secrets left out`);
+  } catch (e) { manifest.sign_in = { error: e.message }; console.error('sign-in settings not saved:', e.message); }
+
   fs.writeFileSync(path.join(out, 'BACKUP_MANIFEST.json'), JSON.stringify(manifest, null, 2));
 }
 main().catch((e) => { console.error('backup failed:', e.message); process.exit(1); });

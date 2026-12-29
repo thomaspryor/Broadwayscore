@@ -25,8 +25,11 @@
 
 'use strict';
 
+const { REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
+
 // Sources that are unconfirmed regardless of market.
 const ALWAYS_UNCONFIRMED = new Set([
+  ...REVIEW_WAVE_SOURCES, // BRO-10192: worked out from review dates, stated by nobody
   'todaytix',
   'showscore',
   'unknown',
@@ -35,8 +38,7 @@ const ALWAYS_UNCONFIRMED = new Set([
   // a collapsed TodayTix date. That is a weaker claim than the forward
   // inference — the reviews it reads could belong to another production — so
   // it stays overwritable by Theatremonkey / Playbill instead of being
-  // terminal. Deliberately NOT symmetrical with the forward branch's
-  // 'inferred-from-reviews', which is a confirmed source.
+  // terminal.
   //
   // This does not make the inference re-fire on the next run: a
   // reverse-corrected show has previewsStartDate null (no longer collapsed,

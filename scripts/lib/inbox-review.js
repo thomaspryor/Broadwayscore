@@ -616,7 +616,7 @@ const PREVIEW_SUBJECT = /^\s*\[(?:test|preview|draft)\b/i;
 // Only its "fix already started" form is skipped; "could not start a fix" is still reviewed.
 // The watcher's crash warning also goes out when no card exists (off, or filing failed): review those.
 const CRASH_WARNING_SUBJECT = /iPhone app: \d+ people had crashes/i;
-const CRASH_HANDLED = /Claude\s+(?:is\s+already\s+working\s+on\s+it|starts\s+on\s+it\s+within\s+the\s+hour|has\s+already\s+looked\s+into\s+it)/i;
+const CRASH_HANDLED = /Claude\s+(?:is\s+already\s+working\s+on\s+it|starts\s+on\s+it\s+within\s+(?:the\s+hour|two\s+hours)|already\s+has\s+an\s+investigation\s+open\s+on\s+it|has\s+already\s+looked\s+into\s+it)/i;
 const UGC_PAGE_SUBJECT = /Urgent: signed-in users may be unable to save/i;
 const UGC_FIX_STARTED = /A\s+fix\s+has\s+already\s+been\s+started\s+automatically\s+\(BRO-\d+\)/i;
 

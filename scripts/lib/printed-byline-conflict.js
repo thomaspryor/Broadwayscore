@@ -394,6 +394,22 @@ function mergeCorpusCritics(registryIndex, corpusCache) {
   return out;
 }
 
+/**
+ * The page names two people and the outlet's own credit reader (byline-from-text.js) says the writer is the OTHER one.
+ * Theatre and Tonic heads every page "Written by Emmie Newitt" (the account that posts them) and signs off
+ * "Written by Annie for Theatre and Tonic": the head byline is not the critic (BRO-10182).
+ */
+const POSTER_HEAD_OUTLETS = new Set(['theatreandtonic']); // no sign-off found there = the writer is not known
+function headNameIsNotTheWriter(outletId, fullText, name) {
+  const own = require('./byline-from-text').extractBylineFromText(outletId, fullText);
+  if (!own || !own.known || !own.name) return POSTER_HEAD_OUTLETS.has(outletId);
+  if (sameCritic(own.name, name)) return false;
+  // A first name alone, or with an initial ("Penny", "Liam A"), agrees with the full name it starts.
+  const [a, b] = [_tokens(own.name), _tokens(name)];
+  const shortForm = a.length === 1 || (a.length === 2 && a[1].length === 1 && b.length > 1 && b[b.length - 1][0] === a[1]);
+  return !(shortForm && a[0] === b[0]);
+}
+
 /** Critic names the registry lists for an outlet (`buildKnownCriticsIndex` result), [] when none. */
 function knownCriticsForOutlet(index, outletId) {
   if (!index || typeof index.get !== 'function') return [];
@@ -435,10 +451,25 @@ function decidePrintedByline({ criticName, outletId, fullText, knownCritics, cor
   const hit = unnamed
     ? findPrintedKnownByline({ fullText, knownCritics })
     : findPrintedBylineConflict({ criticName, fullText, knownCritics });
+  if (hit && headNameIsNotTheWriter(outletId, fullText, hit.printedName)) return null;
   return hit ? { printedName: hit.printedName, unnamed } : null;
 }
 
+/**
+ * May a printed credit be stored without a person looking? The models read the page without being told which name we
+ * expect; at least two must answer, and every one that answers must name the same person. Null replies do not count
+ * for or against. Pure.
+ * @param {string} printedName
+ * @param {Array<string|null>} authors what each model says
+ */
+function authorsAgree(printedName, authors) {
+  const said = (authors || []).filter((a) => typeof a === 'string' && a.trim());
+  return said.length >= 2 && said.every((a) => normalizeForAttestation(a) === normalizeForAttestation(printedName));
+}
+
 module.exports = {
+  authorsAgree,
+  headNameIsNotTheWriter,
   decidePrintedByline,
   looksLikeListingHead,
   NO_FILL_OUTLETS,

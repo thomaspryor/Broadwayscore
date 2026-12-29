@@ -11,12 +11,12 @@
 // refresh-drafts.sh), so a refresh never brings the old wording back.
 //
 // Shape on the issue entry (data/newsletter-state.json issues[]):
-//   ownerWording: { subject?, preheader?, lede?, pending?: ['subject', ...], updatedAt }
+//   ownerWording: { subject?, preheader?, lede?, pending?: ['subject', ...], cleared?: [...], updatedAt }
 // `pending` lists fields set by a wording run whose draft PATCH has not
 // succeeded yet (set-owner-wording.mjs --applied clears it after the PATCH).
 // A pending subject beats a subject Tom typed into the Resend draft himself
 // (it is the newer ask); once applied, a later Resend hand edit wins and
-// drops ours. Pending is cleared only after the PATCH, never by generate.mjs,
+// replaces ours. Pending is cleared only after the PATCH, never by generate.mjs,
 // because pre-send-check.mjs can re-run generate.mjs before the PATCH and that
 // second run must still see the request as the newer one.
 //
@@ -72,7 +72,13 @@ function setOwnerWording(state, req, nowIso) {
   const ow = { ...(issue.ownerWording || {}) };
   const pending = new Set(Array.isArray(ow.pending) ? ow.pending : []);
   for (const [f, v] of Object.entries(sets)) { ow[f] = v; pending.add(f); }
-  for (const f of clears) { delete ow[f]; pending.delete(f); }
+  // `cleared` until the PATCH: the draft still shows the old words, and they
+  // must not be read back as something Tom just typed.
+  const cleared = new Set(Array.isArray(ow.cleared) ? ow.cleared : []);
+  for (const f of Object.keys(sets)) cleared.delete(f);
+  for (const f of clears) { delete ow[f]; pending.delete(f); cleared.add(f); }
+  ow.cleared = FIELDS.filter((f) => cleared.has(f));
+  if (!ow.cleared.length) delete ow.cleared;
   ow.pending = FIELDS.filter((f) => pending.has(f));
   if (!ow.pending.length) delete ow.pending;
   ow.updatedAt = nowIso || new Date().toISOString();
@@ -85,29 +91,29 @@ function setOwnerWording(state, req, nowIso) {
 
 // What the draft should say, given this run's own words (`current`) and the
 // issue's stored ownerWording. `resendSubject` is a subject Tom typed into the
-// Resend draft himself (generate.mjs ownerEditedSubject), or null.
+// Resend draft himself (generate.mjs ownerDraftEdits), or null; `resendLede` is
+// the same for the opening paragraph.
 // Returns { subject, preheader, lede, used, next }: `next` is the ownerWording
-// to store back (subject dropped when Tom's own Resend edit superseded it), or
+// to store back (with Tom's own Resend edits in it), or
 // undefined when the issue had none.
-function resolveOwnerWording(ownerWording, current, resendSubject, nowIso) {
+function resolveOwnerWording(ownerWording, current, resendSubject, nowIso, resendLede = null) {
   const out = { subject: current.subject, preheader: current.preheader, lede: current.lede, used: {} };
-  if (!ownerWording || typeof ownerWording !== 'object') return { ...out, next: undefined };
-  const ow = { ...ownerWording };
+  const stored = ownerWording && typeof ownerWording === 'object' ? ownerWording : null;
+  if (!stored && !resendSubject && !resendLede) return { ...out, next: undefined };
+  const ow = { ...stored };
   const pending = new Set(Array.isArray(ow.pending) ? ow.pending : []);
-  if (ow.subject) {
-    if (resendSubject && !pending.has('subject') && resendSubject !== ow.subject) {
-      // Tom retyped the subject in Resend after our edit: his wins from now on
-      // (used here too, so it holds even when the AI subject writer is off).
-      delete ow.subject;
-      // Newer stamp, so a racing older copy that still has our subject loses the merge.
-      ow.updatedAt = nowIso || new Date().toISOString();
-      out.subject = resendSubject;
-      out.used.subject = true;
-    } else {
-      out.subject = ow.subject;
-      out.used.subject = true;
-    }
+  // Words Tom typed into the Resend draft himself win over ours unless a newer
+  // request is still pending, and are stored, so every later refresh keeps them
+  // (2026-12-29: a refresh kept his subject but put the old opening back).
+  for (const [f, typed] of [['subject', resendSubject], ['lede', resendLede]]) {
+    if (!typed || pending.has(f) || (ow.cleared || []).includes(f) || typed === ow[f]) continue;
+    ow[f] = typed;
+    // A preview line written for the old opening no longer fits a new one.
+    if (f === 'lede' && !pending.has('preheader')) delete ow.preheader;
+    // Newer stamp, so a racing older copy loses the ledger merge.
+    ow.updatedAt = nowIso || new Date().toISOString();
   }
+  if (ow.subject) { out.subject = ow.subject; out.used.subject = true; }
   if (ow.lede) { out.lede = ow.lede; out.used.lede = true; }
   // The inbox preview must match the opening: with a new opening and no
   // preview line of the owner's own, preview its first two sentences (the
@@ -136,8 +142,9 @@ function markOwnerWordingApplied(state, weekStart, edition) {
   if (!['broadway', 'west-end'].includes(edition)) throw new Error(`edition must be broadway or west-end (got "${edition}")`);
   const issue = findIssue(state, weekStart, edition);
   if (!issue) throw new Error(`no ${edition} issue for ${weekStart} in the newsletter ledger`);
-  if (!issue || !issue.ownerWording || !issue.ownerWording.pending) return false;
+  if (!issue || !issue.ownerWording || !(issue.ownerWording.pending || issue.ownerWording.cleared)) return false;
   delete issue.ownerWording.pending;
+  delete issue.ownerWording.cleared;
   return true;
 }
 

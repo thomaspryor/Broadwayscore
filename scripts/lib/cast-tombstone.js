@@ -25,12 +25,13 @@ function shouldTombstone(result) {
 // for backfill-cast.js; MAX_WRONG_PRODUCTION_PURGES caps one run so a guard regression cannot
 // delete the library.
 const MAX_WRONG_PRODUCTION_PURGES = 5;
-// Purges only on the production-id rejection (never the softer year check, which can be wrong
+const PURGE_REASONS = new Set(['predates-show', 'no-production-id', 'opened-on-another-date']);
+// Purges only on the production-id or full-opening-date rejection (never the softer year check, which can be wrong
 // about a correct stored url) and only when the rejected url IS the one stored on the show or in
 // its cast file, so a search that stumbles on an old run cannot delete a correct cast.
 function shouldPurgeWrongProduction(result, show, hasCastFile, purgedSoFar = 0, castFileUrl = null) {
   if (!result || !result.productionMismatch || !show) return false;
-  if (result.rejectReason !== 'predates-show' && result.rejectReason !== 'no-production-id') return false;
+  if (!PURGE_REASONS.has(result.rejectReason)) return false;
   if (!show.ibdbUrl && !hasCastFile) return false;
   const stored = [show.ibdbUrl, castFileUrl].filter(Boolean);
   if (!result.rejectedUrl || !stored.includes(result.rejectedUrl)) return false;
@@ -63,6 +64,13 @@ function parseIbdbProductionYear(docTitle) {
 function parseIbdbOpeningYear(bodyText) {
   const m = /Opening Date\s*[A-Z][a-z]{2,8}\s+\d{1,2},\s*((?:18|19|20)\d{2})/.exec(bodyText || '');
   return m ? parseInt(m[1], 10) : null;
+}
+
+/** The page's own "Opening Date Nov 08, 1928" as YYYY-MM-DD, or null. */
+function parseIbdbOpeningDate(bodyText) {
+  const m = /Opening Date\s*([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2}),\s*((?:18|19|20)\d{2})/.exec(bodyText || '');
+  const mon = m ? 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1]) / 3 + 1 : 0;
+  return Number.isInteger(mon) && mon > 0 ? `${m[3]}-${String(mon).padStart(2, '0')}-${m[2].padStart(2, '0')}` : null;
 }
 
 // True only when both years are known and the IBDB production is more than a
@@ -124,15 +132,38 @@ function ibdbPageAppearedSinceTombstone(castFile, show) {
   return !castFile.ibdbUrl && !!show.ibdbUrl;
 }
 
+// One bad bulk run (2026-02-19) stamped 37 closed Broadway shows "no cast" though IBDB lists one, and
+// nothing looked again: retries covered running shows only (BRO-10182). A closed show with an IBDB page
+// is asked again twice a year.
+const CLOSED_RETRY_MS = 180 * 864e5;
+function closedTombstoneIsStale(castFile, show, now = Date.now()) {
+  if (!castFile || !show || show.status !== 'closed' || !show.ibdbUrl) return false;
+  if (CAST_NOT_APPLICABLE_SHOW_IDS.has(show.id)) return false;
+  if (Array.isArray(castFile.openingNightCast) && castFile.openingNightCast.length > 0) return false;
+  const at = Date.parse(castFile.scrapedAt);
+  return !Number.isFinite(at) || now - at >= CLOSED_RETRY_MS;
+}
+
+/** The show's IBDB link was corrected after this cast was read, so the cast is another run's (BRO-10182). */
+function castReadFromAnotherPage(castFile, show) {
+  return !!(castFile && show && castFile.ibdbUrl && show.ibdbUrl && castFile.ibdbUrl !== show.ibdbUrl);
+}
+
+/** One answer for "ask IBDB again although a cast file exists", for shows no longer or not yet running. */
+function castFileNeedsReread(castFile, show, now = Date.now()) {
+  return castReadFromAnotherPage(castFile, show) || ibdbPageAppearedSinceTombstone(castFile, show) || closedTombstoneIsStale(castFile, show, now);
+}
+
 function shouldRetryTombstone(castFile, show, now = Date.now()) {
   if (!castFile || !show) return false;
+  if (castReadFromAnotherPage(castFile, show)) return true;
   if (CAST_NOT_APPLICABLE_SHOW_IDS.has(show.id)) return false;
   if (Array.isArray(castFile.openingNightCast) && castFile.openingNightCast.length > 0) return false;
   // A source appeared after the empty scrape: the tombstone was written with no IBDB page
   // (ibdbUrl null) and the show has one now. Retry once regardless of status/opening date
   // (IBDB sometimes posts the opening-night cast months early). One-shot: the rescrape
   // stamps ibdbUrl into the file, so a still-empty page is not retried again.
-  if (ibdbPageAppearedSinceTombstone(castFile, show)) return true;
+  if (castFileNeedsReread(castFile, show, now)) return true;
   if (show.status !== 'open' && show.status !== 'previews') return false;
   // Bounded: only within TOMBSTONE_RETRY_WINDOW_DAYS after openingDate, so a show that is
   // genuinely empty on IBDB is not re-scraped (and the daily job not woken) forever. No
@@ -181,6 +212,7 @@ function classifyCastCoverage(show, castFile, now = Date.now()) {
 }
 
 module.exports = {
+  parseIbdbOpeningDate, castFileNeedsReread,
   ibdbPageAppearedSinceTombstone, classifyCastCoverage, CAST_NOT_APPLICABLE_SHOW_IDS, shouldRetryTombstone, TOMBSTONE_RETRY_MS, TOMBSTONE_RETRY_WINDOW_DAYS,
   shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, MAX_WRONG_PRODUCTION_PURGES, parseIbdbProductionYear, parseIbdbOpeningYear, isProductionYearMismatch,
   expectedOpeningYear, castFileMismatchReason,

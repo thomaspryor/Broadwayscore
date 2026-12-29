@@ -27,6 +27,7 @@ const {
   parseRuntimeText,
 } = require('./lib/broadway-com-runtimes');
 const { cleanup } = require('./lib/scraper');
+const { confirmedRuntimeStands } = require('./lib/listing-runtime');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -227,7 +228,7 @@ function applyChanges(shows, changes) {
   for (const change of changes) {
     const s = shows.find(x => x.id === change.show.id);
     if (!s) continue;
-    if (change.runtime) s.runtime = change.runtime;
+    if (change.runtime && !confirmedRuntimeStands(s)) s.runtime = change.runtime; // BRO-10182
     if (change.intermissions != null) s.intermissions = change.intermissions;
     if (change.ageRecommendation && !s.ageRecommendation) s.ageRecommendation = change.ageRecommendation;
   }

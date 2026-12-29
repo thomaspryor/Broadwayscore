@@ -25,8 +25,10 @@ check ran on a two-day-old copy of this file (BRO-10130). Then re-read this file
 Call `list_triggers` (claude-code-remote MCP; load with ToolSearch) and find the
 routine whose name starts with "Board workers". Record `enabled`,
 `last_fired_at` and `last_run.status`. Unhealthy if it is disabled without an
-`ended_reason` a person set, if `last_fired_at` is more than 5 hours old, or if
-`last_run.status` is FAILED.
+`ended_reason` a person set, if `last_fired_at` is more than 5 hours old, if `next_run_at` is empty, in the past
+or more than 5 hours ahead (early starts, see worker-wake.md, also move
+`last_fired_at`, so it alone can hide a dead schedule), or if `last_run.status`
+is FAILED.
 
 ## 2. Is work landing?
 

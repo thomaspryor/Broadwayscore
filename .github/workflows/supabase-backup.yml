@@ -52,6 +52,7 @@ jobs:
             scripts/lib/supabase-schema-snapshot.js
             scripts/lib/supabase-backup-files.js
             scripts/lib/backup-drill.js
+            scripts/lib/supabase-restore-plan.js
             scripts/lib/cli-help.js
             .github/actions/notify-failure
             scripts/lib/discord-notify.js

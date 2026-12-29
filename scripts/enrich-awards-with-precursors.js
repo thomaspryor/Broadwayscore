@@ -50,7 +50,7 @@ const {
   winnerIsAlwaysShow, wentToNamesake, londonCandidates, isNewWorkCategory, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, NOT_THE_NAMESAKE, pairedShowIndex, marketFits, reconcileWinnerNames,
 } = require('./lib/precursor-attribution');
 const { dropContradicted } = require('./lib/award-contradictions');
-const { fillTonyGaps } = require('./lib/tony-gaps');
+const { fillTonyGaps, seasonOfDate } = require('./lib/tony-gaps');
 const { cameFromLondon } = require('./lib/olivier-attribution');
 
 const PUBLIC_AWARDS = path.join(__dirname, '..', 'data', 'awards.json');
@@ -142,13 +142,7 @@ function ceremonyYearToTonySeason(y) {
  *  Used by pass 4 to attribute past-season DD/OCC/DL/Pulitzer noms to
  *  non-Tony-nominated Broadway shows that aren't already in awards.json. */
 function seasonForOpeningDate(openingDate, { anySeason = false } = {}) {
-  if (!openingDate || typeof openingDate !== 'string' || openingDate.length < 7) return null;
-  const year = parseInt(openingDate.slice(0, 4), 10);
-  const month = parseInt(openingDate.slice(5, 7), 10);
-  if (Number.isNaN(year) || Number.isNaN(month)) return null;
-  // Tony season: May Y → April Y+1 = season "Y-(Y+1)%100"
-  const startYear = month >= 5 ? year : year - 1;
-  const season = `${startYear}-${String(startYear + 1).slice(2)}`;
+  const season = seasonOfDate(openingDate);
   return anySeason || PREDICTIONS_ERA.includes(season) ? season : null;
 }
 
@@ -1105,9 +1099,10 @@ function main() {
     const s = showsById.get(id);
     return s ? seasonForOpeningDate(s.openingDate || s.previewsStartDate, { anySeason: true }) : null;
   };
-  const tonyAdded = fillTonyGaps(awardsShows, getTonyNoms(), openingSeason);
+  const openedOn = (id) => { const s = showsById.get(id); return s ? s.openingDate : null; };
+  const tonyAdded = fillTonyGaps(awardsShows, getTonyNoms(), openingSeason, openedOn);
   if (tonyAdded.length) {
-    console.log(`Added ${tonyAdded.length} missing Tony credit(s):`);
+    console.log(`Added ${tonyAdded.length} missing or misfiled Tony credit(s):`);
     for (const line of tonyAdded) console.log(`  + ${line}`);
   }
   canonicalizeAllShows(awardsShows);
@@ -1227,7 +1222,7 @@ function main() {
     migratePulitzer(sh);
     if (JSON.stringify(sh.pulitzer) !== before) migrated2++;
   }
-  fillTonyGaps(secondShows, getTonyNoms(), openingSeason);
+  fillTonyGaps(secondShows, getTonyNoms(), openingSeason, openedOn);
   canonicalizeAllShows(secondShows);
   // Idempotency check uses the same matcher opts so pass 4 lookups behave consistently.
   applyDDOCCDL(DRAMA_DESK, 'dramadesk', secondShows, titleById, matcherOpts);

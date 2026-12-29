@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 
 const SCRIPTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-// Paid endpoints only: page fetch (/request) and SERP (/serp/req).
-const PAID_BD_RE = /api\.brightdata\.com\/(?:request|serp\/req)\b/;
+// Paid endpoints only: page fetch (/request), SERP (/serp/req) and dataset jobs.
+const PAID_BD_RE = /api\.brightdata\.com\/(?:request|serp\/req|datasets\/v3)\b/;
 const CONSULT_RE = /\bconsultBrightData\s*\(/;
 
 const ALLOWED = new Map([

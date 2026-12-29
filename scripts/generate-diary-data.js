@@ -44,7 +44,12 @@ try {
 // app's picker can find them. Read the feed from public/data (not outputDir).
 const { catalogueGapShows, toSearchEntry, toLookupEntry } = require('./lib/catalogue-search-gap');
 const { cleanDiaryVenue } = require('./lib/diary-venue');
+const { buildPageMap } = require('./lib/diary-page-map');
+const { isPublishedShowFile } = require('./lib/markets');
 let gapShows = [];
+// BRO-10189: diary id -> slug of the page that covers it. These rows leave search, so nobody can
+// file a visit on a copy of a show we have a page for; the lookup row keeps the slug to redirect by.
+const pageSlugOf = new Map();
 const showsJsonPath = path.join(dataDir, 'shows.json');
 if (fs.existsSync(showsJsonPath)) {
   // shows.json present: a missing or unparsable feed is an error, not "no gap rows"
@@ -54,7 +59,24 @@ if (fs.existsSync(showsJsonPath)) {
   ).valid;
   const feed = JSON.parse(fs.readFileSync(path.join(publicDataDir, 'mobile-shows.json'), 'utf-8'));
   if (!Array.isArray(feed.shows)) throw new Error('mobile-shows.json has no shows array');
-  gapShows = catalogueGapShows(catalogue, new Set(feed.shows.map(s => s.id)), diaryShows);
+  const feedIds = new Set(feed.shows.map(s => s.id));
+  const toursPath = path.join(dataDir, 'tour-schedules.json');
+  const tours = fs.existsSync(toursPath) ? JSON.parse(fs.readFileSync(toursPath, 'utf-8')).tours : {};
+  const bySlug = new Map(catalogue.map(s => [s.id, s.slug || s.id]));
+  // Only shows the site serves: a page behind an off switch would redirect to a 404.
+  const { pageForRow } = buildPageMap({ shows: catalogue.filter(s => isPublishedShowFile(s.category)), tours });
+  for (const d of diaryShows) {
+    const hit = pageForRow(d);
+    if (hit) pageSlugOf.set(d.id, bySlug.get(hit.id));
+  }
+  // Computed from the rows that stay, so a page outside the feed takes the place of its hidden copy.
+  gapShows = catalogueGapShows(catalogue, feedIds, diaryShows.filter(d => !pageSlugOf.has(d.id)));
+  // Every hidden copy's page must be findable by the app (feed + this file) and the website
+  // (search-shows.json + this file), which leave out different shows.
+  const webIds = new Set(JSON.parse(fs.readFileSync(path.join(publicDataDir, 'search-shows.json'), 'utf-8')).map(s => s.id));
+  const inThisFile = new Set([...gapShows, ...diaryShows.filter(d => !pageSlugOf.has(d.id))].map(s => s.id));
+  const hiddenFor = new Set(pageSlugOf.values());
+  gapShows.push(...catalogue.filter(s => hiddenFor.has(s.slug || s.id) && !inThisFile.has(s.id) && !(feedIds.has(s.id) && webIds.has(s.id))));
 }
 // else: no private data (pre-build checkout): diary rows only.
 
@@ -67,7 +89,7 @@ if (diaryShows.length === 0 && gapShows.length === 0) {
 }
 
 // diary-search.json — minimal fields for Fuse.js fuzzy search
-const searchEntries = diaryShows.map(show => {
+const searchEntries = diaryShows.filter(show => !pageSlugOf.has(show.id)).map(show => {
   const entry = {
     id: show.id,
     title: show.title,
@@ -110,6 +132,7 @@ const lookupEntries = diaryShows.map(show => {
   if (show.city) entry.ci = show.city;
   if (show.country) entry.co = show.country;
   if (show.posterUrl) entry.p = show.posterUrl;
+  if (pageSlugOf.has(show.id)) entry.pg = pageSlugOf.get(show.id);
   Object.assign(entry, statsFieldsFor({ ...show, venue: cleanDiaryVenue(show.venue) }));
   return entry;
 });

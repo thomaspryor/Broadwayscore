@@ -1,106 +1,134 @@
 {
-  "updatedAt": "2026-12-29T01:20:12.278Z",
-  "processed": 112,
-  "failed": 68,
-  "successRate": "62.2%",
+  "updatedAt": "2026-12-29T04:44:31.771Z",
+  "processed": 384,
+  "failed": 188,
+  "successRate": "67.1%",
   "tierBreakdown": {
-    "playwright": 75,
-    "amp": 1,
-    "browserbase": 13,
+    "playwright": 260,
+    "amp": 3,
+    "browserbase": 24,
     "directCookies": 0,
-    "scrapingdog": 15,
+    "scrapingdog": 41,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 15,
-    "archive": 16
+    "brightdata": 27,
+    "archiveToday": 28,
+    "archive": 53
   },
-  "browserbaseSessions": 3,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
-      "t": "2026-12-28T20:28:55.412Z",
-      "event": "bb-session",
-      "session": "853bfa94",
-      "url": "http://www.hollywoodreporter.com/review/a-streetcar-named-desire-theater-721866"
-    },
-    {
-      "t": "2026-12-28T20:29:52.172Z",
-      "event": "bb-session",
-      "session": "9b6a2607",
-      "url": "https://www.wsj.com/articles/a-streetcar-named-desire-review-tennessee-williams-"
-    },
-    {
-      "t": "2026-12-28T20:29:53.005Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-28T20:30:55.369Z",
-      "event": "bb-session",
-      "session": "d0d586b9",
-      "url": "https://bachtrack.com/review-a-streetcar-named-desire-scottish-ballet-glasgow-ap"
-    },
-    {
-      "t": "2026-12-28T20:42:34.721Z",
-      "event": "bb-session",
-      "session": "990cdb9c",
-      "url": "https://www.newyorker.com/magazine/2015/02/09/hamiltons-america"
-    },
-    {
-      "t": "2026-12-28T20:42:35.542Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-28T20:44:51.343Z",
-      "event": "bb-session",
-      "session": "ff51f273",
-      "url": "http://deadline.com/2015/02/musical-hamilton-opens-public-theater-1201375233/"
-    },
-    {
-      "t": "2026-12-28T20:46:23.914Z",
-      "event": "bb-session",
-      "session": "c281e969",
-      "url": "https://www.wsj.com/articles/hamilton-review-a-star-spangled-success-1424385184"
-    },
-    {
-      "t": "2026-12-28T20:46:24.807Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-28T20:53:59.653Z",
-      "event": "bb-session",
-      "session": "725d7ba1",
-      "url": "https://www.theaterscene.net/musicals/hamilton/victor-gluck/"
-    },
-    {
-      "t": "2026-12-28T21:21:55.205Z",
-      "event": "bb-session",
-      "session": "f74a7bf6",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-29T00:51:44.446Z",
-      "event": "bb-session",
-      "session": "46522a02",
-      "url": "http://www.forbes.com/feeds/ap/2009/03/29/ap6226824.html"
-    },
-    {
-      "t": "2026-12-29T00:54:52.209Z",
-      "event": "bb-session",
-      "session": "c69773f6",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c03e7dd1431f937a15753c1"
-    },
-    {
-      "t": "2026-12-29T00:54:52.638Z",
+      "t": "2026-12-29T02:39:27.371Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T01:02:49.504Z",
+      "t": "2026-12-29T02:42:34.699Z",
       "event": "bb-session",
-      "session": "2e27c8e4",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+      "session": "4c3bd47e",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-29T02:50:04.601Z",
+      "event": "bb-session",
+      "session": "93e300cf",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T02:50:05.411Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-29T03:54:26.103Z",
+      "event": "bb-session",
+      "session": "6214c20d",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-29T03:58:59.733Z",
+      "event": "bb-session",
+      "session": "f94a4757",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-29T04:27:41.955Z",
+      "event": "bb-session",
+      "session": "a9ac9c90",
+      "url": "https://www.ft.com/content/793deb01-35f9-40f5-9ac4-36bcd4354dfa?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-29T04:27:42.434Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    },
+    {
+      "t": "2026-12-29T04:29:37.856Z",
+      "event": "bb-session",
+      "session": "307d8414",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-29T04:30:17.260Z",
+      "event": "bb-session",
+      "session": "a598d2e3",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-29T04:30:32.361Z",
+      "event": "bb-session",
+      "session": "cff93960",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-29T04:30:32.779Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-29T04:31:17.704Z",
+      "event": "bb-session",
+      "session": "9503c142",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-29T04:32:06.263Z",
+      "event": "bb-session",
+      "session": "5f34f1e9",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T04:32:06.660Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-29T04:32:22.867Z",
+      "event": "bb-session",
+      "session": "29d8967f",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T04:32:23.291Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-29T04:38:31.718Z",
+      "event": "bb-session",
+      "session": "f51ceba0",
+      "url": "https://littlelondonwhispers.substack.com/p/london-theatre-review-hay-fever"
+    },
+    {
+      "t": "2026-12-29T04:41:11.071Z",
+      "event": "bb-session",
+      "session": "9bacf0ea",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-29T04:41:59.977Z",
+      "event": "bb-session",
+      "session": "69a08215",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
     }
   ]
 }

@@ -145,3 +145,10 @@ test('markup in the draft lede is not an edit', () => {
   const state = { issues: [{ weekStart: '2026-11-23', edition: 'west-end', sentSubject: 'S', subject: 'S', draftLede: 'A busy week. <em>The Afronauts</em> opens at 61/100 &amp; more.', sentLede: 'A busy week. The Afronauts opens at 61/100 & more.' }] };
   assert.equal(ownerEditPairs(state, 'west-end')[0].ledeEdited, false);
 });
+
+test('an owner opening kept through a refresh still counts as an edit for the writer', () => {
+  const st = { issues: [{ weekStart: '2026-12-21', edition: 'broadway', subject: 'S', sentSubject: 'S', draftLede: 'Tom wrote this.', writerLede: 'The writer wrote that.', sentLede: 'Tom wrote this.' }] };
+  const [p] = ownerEditPairs(st, 'broadway');
+  assert.equal(p.ledeEdited, true);
+  assert.equal(p.draftLede, 'The writer wrote that.');
+});

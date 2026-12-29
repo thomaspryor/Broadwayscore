@@ -12,8 +12,11 @@
  * no key; draft-reddit-opening-posts.js reads it too). Reddit refuses CI
  * runners' unauthenticated requests, so the plain fetch this used before
  * failed every week from 2026-04 on, and the proxies in scripts/lib/reddit-api.js
- * are capped or refused. While Reddit is retired an archive outage skips
- * this import with a warning. The separate model refresh can still run.
+ * are capped or refused. When the archive is down or has stopped collecting
+ * (it was blocked in December 2026), his posts come from Bright Data's Reddit
+ * dataset plus our own private copy (scripts/lib/analyst-posts.js, BRO-10135).
+ * With no source at all the import is skipped with a warning. The separate
+ * model refresh can still run.
  *
  * Usage:
  *   node scripts/scrape-boring-waltz-costs.js [--dry-run]
@@ -32,10 +35,11 @@ const { decideWaltzCostWrite, waltzCostPatch, isPlausibleWeeklyCost } = require(
 const { commercialRecordErrors } = require('./lib/commercial-record-checks');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { waltzAnchor, appendWaltzAnchors, waltzJumpFlags, castEventsFor, shouldAlertNoAnchors } = require('./lib/waltz-cost-history');
-const { buildFitRows, summarizeFit, recordFit } = require('./lib/waltz-model-fit');
+const { buildFitRows, summarizeFit, recordFit, nextSourceState, missingWindowPosts } = require('./lib/waltz-model-fit');
 const { fitWarning } = require('./lib/waltz-fit-outcome');
 const { applyAnalystRecoupEstimates, runsNear, newestFigureInRun } = require('./lib/waltz-recoup-estimates');
 const { archiveStatus, saveHistory } = require('./lib/waltz-observations');
+const { readNewPosts, mergePosts, loadPosts, savePosts } = require('./lib/analyst-posts');
 
 // Commercial-specific aliases (same as update-commercial-data.js)
 const COMMERCIAL_ALIASES = {
@@ -78,6 +82,11 @@ const BACKFILL = args.includes('--backfill');
 // workflow (BRO-4989: no commercial.json history writes before BRO-4985 lands).
 // Without it the history is computed and reported as a preview.
 const WRITE_HISTORY = args.includes('--record-history') && !DRY_RUN;
+const CORE_CHECKOUT = '/tmp/core-data-checkout';
+// Only the weekly workflow writes private research files to the full checkout.
+const IS_LIVE_RUN = WRITE_HISTORY && process.env.GITHUB_ACTIONS === 'true' &&
+  process.env.GITHUB_REPOSITORY?.toLowerCase() === 'thomaspryor/broadwayscore' &&
+  process.env.GITHUB_WORKFLOW === 'Scrape Waltz Weekly Costs';
 const USAGE = `Usage: node scripts/scrape-boring-waltz-costs.js [--dry-run] [--backfill] [--record-history]
 
 Stores separate analyst weekly costs from u/Boring_Waltz_9545's r/Broadway
@@ -217,13 +226,52 @@ async function fetchAllPosts() {
     console.log('  Archive returned no posts.');
     if (require('./lib/reddit-status').isRedditRetired()) return { source: 'empty', posts: [] };
   } catch {
-    if (require('./lib/reddit-status').isRedditRetired()) {
-      console.warn('::warning::Weekly analyst archive unavailable. Import skipped. Existing estimates retained.');
-      return { source: 'unavailable', posts: [] };
-    }
+    if (require('./lib/reddit-status').isRedditRetired()) return { source: 'unavailable', posts: [] };
   }
   console.log('  Using the enabled fallback.');
   return { source: 'fallback', posts: await fetchFromReddit() };
+}
+
+// A weekly post is due every Tuesday, so with none this recent the archive has
+// stopped collecting, even if it still answers.
+const ARCHIVE_FRESH_DAYS = 6.5;
+const isWeekly = (p) => isRelevantPost(p) && /grosses/i.test(p.title);
+const newestWeekly = (posts) => posts.filter(isWeekly).reduce((a, p) => Math.max(a, p.created_utc || 0), 0);
+
+/**
+ * The archive's posts, joined with our private copy and, when the archive is
+ * down or behind, with a fresh read. No source going down can remove a post
+ * an earlier run already saw.
+ */
+async function gatherPosts(commercial) {
+  const first = await fetchAllPosts();
+  if (first.source === 'fallback') return first;
+  const stored = IS_LIVE_RUN ? loadPosts(CORE_CHECKOUT) : [];
+  const known = [...stored, ...first.posts];
+  const now = Date.now();
+  // Once a week's post is held, the later runs that week pay for nothing.
+  const behind = now - newestWeekly(known) * 1000 > ARCHIVE_FRESH_DAYS * 86400_000;
+  const held = known.map((p) => p.id);
+  const missing = missingWindowPosts(costAnchors(commercial), held, new Date(now).toISOString());
+  let fresh = { ok: false, posts: [] };
+  if ((behind || missing.length > MAX_MISSING_FIT_POSTS) && !DRY_RUN) {
+    fresh = await readNewPosts({
+      haveIds: held,
+      wantIds: missing,
+      serpQuery: (...args) => require('./lib/url-discovery').serpQuery(...args),
+    });
+    console.log(`  Second source: ${fresh.ok ? `${fresh.posts.length} posts` : 'unavailable'}; held from earlier runs: ${stored.length}`);
+  }
+  const posts = mergePosts(stored, fresh.posts, first.posts);
+  if (IS_LIVE_RUN) {
+    try { savePosts(CORE_CHECKOUT, posts); } catch { console.warn('::warning::Private copy of the weekly analyst posts was not saved.'); }
+  }
+  if (!first.posts.length && !fresh.ok) {
+    if (!behind) console.log("  Archive down. This week's post is already held from an earlier run.");
+    else if (first.source === 'unavailable') console.warn('::warning::Weekly analyst archive unavailable. Import skipped. Existing estimates retained.');
+    return { source: first.source, posts: [], held: posts };
+  }
+  return { source: fresh.ok ? 'reader' : 'archive', posts, held: posts };
 }
 
 async function fetchFromReddit() {
@@ -301,6 +349,38 @@ const isBroadwayShow = isBroadwayCategory;
 
 const MODEL_FIT_PATH = path.join(DATA_DIR, 'audit', 'waltz-model-fit.json');
 
+function updateFitFile(change) {
+  let file = {};
+  try { file = JSON.parse(fs.readFileSync(MODEL_FIT_PATH, 'utf8')) || {}; } catch { /* first run */ }
+  const { source, history } = change(file);
+  fs.writeFileSync(MODEL_FIT_PATH, JSON.stringify({
+    _meta: { source: 'scripts/scrape-boring-waltz-costs.js via scripts/lib/waltz-model-fit.js', note: 'Aggregates only. Our single-week profit at his posted cost vs his closed profit ranges.' },
+    ...(source ? { source } : {}),
+    history: history || [],
+  }, null, 2) + '\n');
+}
+
+/** Record whether he can still be read, on every live run, an outage included. */
+function writeSourceState(via, posts) {
+  const newest = newestWeekly(posts);
+  try {
+    updateFitFile((file) => ({ ...file, source: nextSourceState(file.source, {
+      via, newestPostAt: newest ? new Date(newest * 1000).toISOString() : null, now: new Date().toISOString(),
+    }) }));
+  } catch {
+    console.warn('::warning::Weekly analyst source state not written.');
+  }
+}
+
+const costAnchors = (commercial) => Object.values(commercial.shows || {}).flatMap((rec) => rec?.costHistory || []);
+
+// A fit over part of the window is not comparable with the others. Two posts
+// may be missing for good (deleted, or renamed past our matching).
+const MAX_MISSING_FIT_POSTS = 2;
+function missingFitPosts(commercial, posts) {
+  return missingWindowPosts(costAnchors(commercial), posts.map((p) => p.id), new Date().toISOString()).length;
+}
+
 function writeModelFit(relevantPosts, lookup) {
   let stage = 'buildError';
   try {
@@ -314,13 +394,7 @@ function writeModelFit(relevantPosts, lookup) {
     const line = `Model fit: ${rows.length} usable rows (${summary.overall.n} in the trailing window), overall ${summary.overall.suppressed ? 'suppressed' : summary.overall.insidePct + '% inside'} (to ${summary.asOf})`;
     if (DRY_RUN) { console.log(`${line} [dry run, not written]\n`); return 'preview'; }
     stage = 'writeError';
-    let prev = null;
-    try { prev = JSON.parse(fs.readFileSync(MODEL_FIT_PATH, 'utf8')); } catch { /* first run */ }
-    const history = recordFit(prev && prev.history, summary);
-    fs.writeFileSync(MODEL_FIT_PATH, JSON.stringify({
-      _meta: { source: 'scripts/scrape-boring-waltz-costs.js via scripts/lib/waltz-model-fit.js', note: 'Aggregates only. Our single-week profit at his posted cost vs his closed profit ranges.' },
-      history,
-    }, null, 2) + '\n');
+    updateFitFile((file) => ({ ...file, history: recordFit(file.history, summary) }));
     console.log(`${line}\n`);
     return 'written';
   } catch {
@@ -349,7 +423,7 @@ async function main() {
   const lookup = buildShowLookup(shows);
 
   // Fetch posts
-  const { source, posts } = await fetchAllPosts();
+  const { source, posts, held } = await gatherPosts(commercial);
   const relevantPosts = posts.filter(isRelevantPost);
   console.log(`Relevant posts (Grosses/Post-Mortem): ${relevantPosts.length}\n`);
 
@@ -366,20 +440,21 @@ async function main() {
     }
     // Capture the prior estimate before the importer replaces it. This is
     // advisory research in the private clone, never a commercial write.
-    if (WRITE_HISTORY && process.env.GITHUB_ACTIONS === 'true' &&
-        process.env.GITHUB_REPOSITORY?.toLowerCase() === 'thomaspryor/broadwayscore' &&
-        process.env.GITHUB_WORKFLOW === 'Scrape Waltz Weekly Costs') {
+    if (IS_LIVE_RUN) {
       try {
-        saveHistory('/tmp/core-data-checkout', { source, now, posts: relevantPosts, records: commercial.shows, match });
+        saveHistory(CORE_CHECKOUT, { source, now, posts: relevantPosts, records: commercial.shows, match });
       } catch {
         console.warn('::warning::Weekly analyst history could not be verified. Check the private checkout.');
       }
     }
   }
   const outcome = source === 'unavailable' ? 'unavailable'
-    : relevantPosts.length === 0 ? 'noPosts' : writeModelFit(relevantPosts, lookup);
+    : relevantPosts.length === 0 ? 'noPosts'
+      : missingFitPosts(commercial, relevantPosts) > MAX_MISSING_FIT_POSTS ? 'partialWindow'
+        : writeModelFit(relevantPosts, lookup);
   const warning = fitWarning(outcome, DRY_RUN);
   if (warning) console.warn(warning);
+  if (IS_LIVE_RUN && held) writeSourceState(source, held);
   if (source === 'unavailable') return;
   if (relevantPosts.length === 0) {
     console.log('No relevant posts found. Exiting.');
@@ -457,6 +532,17 @@ async function main() {
     if (!decision.write) {
       stats.skipped++;
       skippedOther.push({ slug, reason: `${decision.reason}; his estimate $${data.cost.toLocaleString()}` });
+      continue;
+    }
+
+    // A read that missed his newest post must not move the cost back in time.
+    // The stored date stays put while his figure repeats, so the dated history
+    // says when he last gave one.
+    const lastGiven = (existing.costHistory || []).filter((a) => a.postId).map((a) => a.asOf)
+      .concat(existing.analystWeeklyCostAsOf || []).sort().pop();
+    if (lastGiven > data.postDate) {
+      stats.skipped++;
+      skippedOther.push({ slug, reason: 'a newer figure is already stored' });
       continue;
     }
 

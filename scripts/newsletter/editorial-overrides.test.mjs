@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix } from './editorial-overrides.mjs';
+import { createRequire } from 'node:module';
+import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix, applyReopened } from './editorial-overrides.mjs';
 
 const ROW = { weekStart: '2026-11-09', edition: 'west-end', showId: 'pride-x', displayTitle: 'Pride', waiveFreshRunGate: true };
 
@@ -57,4 +58,16 @@ test('stripVenueSuffix drops a trailing copy of the show\'s own venue only', () 
   assert.equal(stripVenueSuffix('Adriana Mater - English National Opera', 'London Coliseum'), 'Adriana Mater - English National Opera');
   assert.equal(stripVenueSuffix('Bridge Theatre', 'Bridge Theatre'), 'Bridge Theatre');
   assert.equal(stripVenueSuffix('Hamilton', null), 'Hamilton');
+});
+
+test('a reopened row labels only its own show a return, not a revival', () => {
+  const { isReturnRun } = createRequire(import.meta.url)('../lib/return-run.js');
+  const mk = (id) => ({ id, venue: 'New House', openingDate: '2026-12-16', isRevival: true, priorRuns: [{ venue: 'Old House', closingDate: '2026-01-04' }] });
+  const rows = [{ showId: 'choir', reopened: true }];
+  const back = applyReopened(rows, mk('choir'));
+  assert.equal(isReturnRun(back), true);
+  assert.equal(back.isRevival, false);
+  const other = applyReopened(rows, mk('pride'));
+  assert.equal(isReturnRun(other), false);
+  assert.equal(other.isRevival, true);
 });

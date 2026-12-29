@@ -119,6 +119,18 @@ function realUsersWhere(extraFingerprints = []) {
   AND NOT (${all.map(fingerprintClause).join(' OR ')})`;
 }
 const REAL_USERS_WHERE = realUsersWhere();
+const IPHONE_RELEASE_WHERE = "properties.$lib='posthog-react-native' AND properties.$app_namespace='com.broadwayscorecard.app' AND properties.$device_name LIKE 'iPhone%' AND properties.$app_build IS NOT NULL AND toString(properties.$app_build) NOT IN ('','1','null')";
+// For reports without the dashboard's private account list. The owner flag lives on
+// web events. Cross to the app by account, then exclude the whole merged app person.
+const APP_NON_OWNER_WHERE = `person_id NOT IN (SELECT person_id FROM events
+  WHERE properties.$lib='posthog-react-native' AND timestamp >= now() - INTERVAL 400 DAY
+    AND length(toString(properties.user_id)) >= 20
+    AND toString(properties.user_id) IN (SELECT toString(properties.user_id) FROM events
+      WHERE timestamp >= now() - INTERVAL 60 DAY
+        AND coalesce(JSONExtractString(properties,'is_owner'),'') = 'true'
+        AND properties.user_id IS NOT NULL AND length(toString(properties.user_id)) >= 20))`;
+// Marking a show Seen without stars also emits rating_submitted.
+const HAS_STARS = 'toFloat(properties.rating) >= 0.5';
 
 async function authCheck() {
   const res = await fetch(`${API_BASE}/api/projects/${PROJECT_ID}/`, {
@@ -311,6 +323,9 @@ module.exports = {
   phQuery,
   phQueryFull,
   REAL_USERS_WHERE,
+  IPHONE_RELEASE_WHERE,
+  APP_NON_OWNER_WHERE,
+  HAS_STARS,
   authCheck,
   tracked,
   getTopPages,

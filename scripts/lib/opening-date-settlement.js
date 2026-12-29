@@ -12,8 +12,10 @@
  * ("opened Thursday night") that resolves to it from the write-up's own publish date.
  * Pure functions here; scripts/settle-opening-dates.js does the network and the write.
  */
-const { SEEDED_SOURCES } = require('./uk-regional-opening-date');
-const { PLACEHOLDER_SOURCES } = require('./opening-date-contradiction');
+const { SEEDED_SOURCES, REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
+const { pressWaveNight, pressNightFromReviewDay } = require('./opening-signal');
+const { MODE_INFERENCE_SOURCE } = require('./we-historical-dates');
+const { PLACEHOLDER_SOURCES, anchorReview } = require('./opening-date-contradiction');
 const { vetoBrokenDateChanges, inheritedDateFromSibling, normTitle } = require('./show-date-integrity');
 const { buildVenueContext } = require('./venue-aliases');
 
@@ -26,8 +28,10 @@ const PASSAGE_PAD = 180;
 const SETTLED_SOURCE = 'opening-night-vote';
 // Nobody states the night, but two critics at the venue wrote before the stored date: their first day is the better estimate.
 const EARLIER_REVIEW_SOURCE = 'first-review-date';
-// Estimates that are a run's first performance, not its press night. The London and New York enrichers own the other
-// unconfirmed labels (ibdb, todaytix, inferred-*): this settler leaves those alone.
+/** The stored night came from a whole wave of reviews: two early write-ups do not outweigh it. */
+const fromWave = (show) => REVIEW_WAVE_SOURCES.has(show.openingDateSource);
+// Estimates that are a run's first performance, not its press night. The London and New York enrichers own the rest
+// (ibdb, playbill schedules): this settler leaves those alone.
 const FIRST_PERFORMANCE_SOURCES = new Set([...PLACEHOLDER_SOURCES,
   // An earlier search found no press night, or the source was never recorded: a review may still state it.
   'first-performance-no-press-night-found', 'first-performance-no-press-night', 'unknown', 'todaytix', 'venue-listing', 'venue-listing-from-date']);
@@ -36,10 +40,19 @@ const MAX_DAYS_BEFORE_FIRST_REVIEW = 21;
 // Never move an opening further past a review than the ingest grace (content-filters.js DEFAULT_GRACE_DAYS_BEFORE_OPENING):
 // that would hold the review back as a pre-opening post. Dry run: a date 13 days late was another theatre's run.
 const MAX_DAYS_AFTER_FIRST_REVIEW = 2;
+// A wave further than this from the stored date may be another run's.
+const MAX_WAVE_MOVE_DAYS = 7;
 // With no review to anchor it, press night follows the first performance by at most this.
 const MAX_PREVIEW_DAYS = 45;
 // A bare "opens October 9" in a listing often means the first performance: it counts only this close to the reviews.
 const MAX_DAYS_LISTING_OPENS = 2;
+// Critics are let in on press night. With this many outlets held, a "night" further before the first of them is the first
+// preview, which listings and catalogues also call the opening ("opened 27 November" for Cyrano 2019, reviewed 9 December).
+// Of 1,740 London and New York openings from a listing or a person, 97% were reviewed within 3 days; other cities' critics go later in the week.
+const MIN_OUTLETS_TO_DATE = 3;
+const MAX_DAYS_TO_FIRST_REVIEW = 3;
+const MAX_DAYS_TO_FIRST_REVIEW_ELSEWHERE = 7;
+const NIGHTLY_CRITICS = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
 // What the quote must say right beside the date. "opening scene/number" is about the show, not the night.
 const OPENING_CUE = /\b(?:(?:press|media) (?:night|opening|performance)|open(?:s|ed)|open(?= (?:on|at|this|last)\b)|(?:official |gala |grand )?opening (?:night|performance)|official opening|opening(?! (?:scene|number|song|line|act|moment|sequence|monologue|image|minutes|weekend|week|lines|numbers|season|credits))|premi[eè]re[sd]?)\b/gi;
 const PREVIEW_CUE = /\b(?:previews?|previewing|performances? (?:begin|start|run|from)|began|begins|runs?|running|through|until|clos(?:es|ed|ing)|extended|matin[eé]es?)\b/gi;
@@ -56,15 +69,53 @@ const diffDays = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 const squash = (s) => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 const plain = (s) => squash(s).toLowerCase();
 
-/** 'review' = the date is a write-up's publish date; 'first-performance'; null = not an estimate this settler owns. */
+/** 'review' = the date is a write-up's publish date, or was worked out from several; 'first-performance'; null = not an estimate this settler owns. */
 function estimateKind(show) {
-  if (SEEDED_SOURCES.has(show.openingDateSource)) return 'review';
+  if (SEEDED_SOURCES.has(show.openingDateSource) || REVIEW_WAVE_SOURCES.has(show.openingDateSource)) return 'review';
   return FIRST_PERFORMANCE_SOURCES.has(show.openingDateSource) ? 'first-performance' : null;
 }
 
 /** Shows this settler works on: an estimated opening date, already past, that no person set. */
 function isCandidate(show, today) {
   return !!(show && isDay(show.openingDate) && show.openingDate <= today && !show.humanCorrectedOpeningDate && estimateKind(show));
+}
+
+/**
+ * Nobody states the night: the better estimate for a London row that stores a review day is the night before its busiest
+ * review day (BRO-10192). Null when there is no wave, the row already holds that night, or it is not such a row.
+ * Never a night a real share of outlets reviewed well before: ingest would then hold that review back.
+ * @param {Array<{date: string, outlet: string}>} run this run's reviews
+ */
+function nightBeforeWave(show, run) {
+  if (!REVIEW_WAVE_SOURCES.has(show.openingDateSource) || show.openingDateSource === MODE_INFERENCE_SOURCE) return null;
+  const day = pressWaveNight(run);
+  const night = pressNightFromReviewDay(show, day);
+  if (!night || night === day || night === show.openingDate || Math.abs(diffDays(night, show.openingDate)) > MAX_WAVE_MOVE_DAYS) return null;
+  return dateProblem(show, night, anchorReview(show, run)) ? null : night;
+}
+
+/**
+ * Too long before the first review to be the press night: the first preview, most often.
+ * @param {Array<{date: string, outlet: string}>} run this run's reviews
+ */
+function looksLikeFirstPreview(show, date, run) {
+  if (!isDay(date) || new Set((run || []).map((r) => r.outlet)).size < MIN_OUTLETS_TO_DATE) return false;
+  const first = run.map((r) => r.date).sort()[0];
+  return diffDays(first, date) > (NIGHTLY_CRITICS.has(show.category) ? MAX_DAYS_TO_FIRST_REVIEW : MAX_DAYS_TO_FIRST_REVIEW_ELSEWHERE);
+}
+
+/**
+ * A vote that took the first preview: go back to the date it replaced, or to the first review's day (an estimate again)
+ * when that one was too early as well or was never labelled. Mutates show.
+ */
+function reopen(show, run) {
+  if (show.humanCorrectedOpeningDate || show.openingDateSource !== SETTLED_SOURCE || !looksLikeFirstPreview(show, show.openingDate, run)) return false;
+  const { was, wasSource } = show.openingDateCheck || {};
+  const usable = isDay(was) && wasSource && !looksLikeFirstPreview(show, was, run);
+  show.openingDate = usable ? was : run.map((r) => r.date).sort()[0];
+  show.openingDateSource = usable ? wasSource : EARLIER_REVIEW_SOURCE;
+  delete show.openingDateCheck;
+  return true;
 }
 
 /** A finished check covers the stored date it looked at; a new date is checked again. */
@@ -202,7 +253,7 @@ function dateProblem(show, date, firstReview) {
 /**
  * @returns {{opening:string, source:object}|{none:true, reason:string}}
  */
-function decide(show, votes, sources, firstReview) {
+function decide(show, votes, sources, firstReview, run = []) {
   const answered = votes.filter((v) => v.verdict);
   if (answered.length < 2) return { none: true, outage: true, reason: `${answered.length} model(s) answered` };
   const dates = [...new Set(answered.map((v) => v.verdict.opening))];
@@ -221,6 +272,7 @@ function decide(show, votes, sources, firstReview) {
   if (!best.firm && opening > show.openingDate && estimateKind(show) !== 'first-performance') return { none: true, reason: `only a listing puts it later (${opening})` };
   const problem = dateProblem(show, opening, firstReview);
   if (problem) return { none: true, reason: `${opening} is ${problem}` };
+  if (looksLikeFirstPreview(show, opening, run)) return { none: true, reason: `${opening} is too long before the first review: the first preview` };
   return { opening, source: best.src };
 }
 
@@ -228,9 +280,10 @@ function decide(show, votes, sources, firstReview) {
  * Write a settled date onto the row, unless it would break a rule every shows.json writer must keep (validate-data's
  * date gates and same-title sibling error, the write guard's duplicate rule). Mutates show only when it returns null.
  * @param {string} [source] the label to store; EARLIER_REVIEW_SOURCE keeps the date an estimate
+ * @param {boolean} [wasFirstPreview] the stored date is known to be the first performance, whatever its label
  * @returns {string|null} why it was refused
  */
-function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
+function applyOpening(show, opening, shows, source = SETTLED_SOURCE, wasFirstPreview = false) {
   const { newDuplicateFindings } = require('./shows-duplicate-rule');
   const changes = [{ field: 'openingDate', old: show.openingDate, new: opening }];
   // The night is before the "first preview": that date was the same wrong one, and nothing says when previews really began.
@@ -246,11 +299,11 @@ function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
   const dup = newDuplicateFindings([show, ...namesakes], [moved, ...namesakes])[0];
   if (dup) return 'would look like a duplicate row';
   // The first performance stays on record, or a review from the preview weeks would look like another production's.
-  if (estimateKind(show) === 'first-performance' && !show.previewsStartDate && opening > show.openingDate) show.previewsStartDate = show.openingDate;
+  if ((wasFirstPreview || estimateKind(show) === 'first-performance') && !show.previewsStartDate && opening > show.openingDate) show.previewsStartDate = show.openingDate;
   if (clearPreviews) show.previewsStartDate = null;
   show.openingDate = opening;
   show.openingDateSource = source;
   return null;
 }
 
-module.exports = { SETTLED_SOURCE, EARLIER_REVIEW_SOURCE, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };
+module.exports = { SETTLED_SOURCE, NIGHTLY_CRITICS, EARLIER_REVIEW_SOURCE, WAVE_SOURCE: MODE_INFERENCE_SOURCE, nightBeforeWave, fromWave, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, looksLikeFirstPreview, reopen, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };

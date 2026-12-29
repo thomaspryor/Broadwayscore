@@ -291,7 +291,7 @@ async function handleDispatch(req: NextRequest, method: 'GET' | 'POST'): Promise
 
     return html(startNow ? 'Starting' : 'Queued',
       (startNow
-        ? `<h1>Starting</h1><p>This card goes to the front of the board, and ${woke ? 'a worker was woken to pick it up now' : 'the next worker run picks it up first'}. It closes the report when the fix is live, or tells you if it needs you.</p>`
+        ? `<h1>Starting</h1><p>This card goes to the front of the board, and ${woke ? 'a worker starts on it within the hour' : 'the next worker run picks it up first'}. It closes the report when the fix is live, or tells you if it needs you.</p>`
         : '<h1>Queued</h1><p>A fix session will pick this up from the board. You\'ll hear back when it finishes, or if it needs you.</p>') +
       openLink(created, 'Watch') + backLink);
   } catch (err) {

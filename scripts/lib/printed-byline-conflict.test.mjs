@@ -8,6 +8,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const {
@@ -26,7 +28,14 @@ const {
   isMastheadLabel,
   REJECTED_FILES,
   bylineContinuesList,
+  authorsAgree,
+  headNameIsNotTheWriter,
 } = require('./printed-byline-conflict.js');
+
+// The write path looks shows up; the corpus below is made up, so no show list is needed (BRO-7101).
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
+const { settle } = require('../settle-printed-bylines.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 const FILLER = ' The company plays the old protest piece straight and the room responds to it with real heat from the first scene to the last.'.repeat(3);
 const NYSR = ['Michael Sommers', 'Frank Scheck', 'David Finkle', 'Rob Weinert-Kendt'];
@@ -236,4 +245,80 @@ test('BRO-6947: a byline followed by a title, outlet or date is a single author,
   }
   assert.ok(bylineContinuesList(`By Jesse Green and Maya Phillips${FILLER}`, 'Jesse Green'));
   assert.ok(bylineContinuesList(`By Jesse Green, Maya Phillips, Helen Shaw${FILLER}`, 'Jesse Green'));
+});
+
+// BRO-10182: Theatre and Tonic heads every page with the account that posted it and signs off with the critic.
+const TT = (critic) => `Annie at Kiln Theatre Review Reviews 27 Nov Written by Emmie Newitt The show looks back.${FILLER} ★★★★ Written by ${critic} for Theatre and Tonic, November 2026.`;
+
+test('BRO-10182: the account that posted the page is never credited over the critic the page signs off with', () => {
+  const ask = (fullText, criticName = 'Unknown') => decidePrintedByline({ criticName, outletId: 'theatreandtonic', fullText, knownCritics: ['Emmie Newitt'] });
+  assert.equal(ask(TT('Annie')), null);
+  assert.equal(ask(TT('Annie'), 'Annie Smith'), null);
+  assert.equal(headNameIsNotTheWriter('theatreandtonic', TT('Annie'), 'Emmie Newitt'), true);
+  // The critic really is that person, by full name or first name alone.
+  assert.equal(ask(TT('Emmie Newitt')).printedName, 'Emmie Newitt');
+  assert.equal(ask(TT('Emmie')).printedName, 'Emmie Newitt');
+  assert.equal(headNameIsNotTheWriter('theatreandtonic', TT('Liam A'), 'Liam Arnold'), false);
+  // Another person who shares the first name is still another person.
+  assert.equal(ask(TT('Emmie Smith')), null);
+  assert.equal(headNameIsNotTheWriter('theatreandtonic', TT('Liam B'), 'Liam Arnold'), true);
+  // An outlet with no reader of its own is judged by the head credit, as before.
+  assert.equal(decidePrintedByline({ criticName: 'Unknown', outletId: 'x', fullText: `By Jane Rivera${FILLER}`, knownCritics: ['Jane Rivera'] }).printedName, 'Jane Rivera');
+});
+
+test('BRO-10182: a credit is stored only when two or more models name the same person, and none disagrees', () => {
+  assert.equal(authorsAgree('Steve Dinneen', ['Steve Dinneen', 'STEVE DINNEEN', null]), true);
+  assert.equal(authorsAgree('Steve Dinneen', ['Steve Dinneen', null, null]), false);
+  assert.equal(authorsAgree('Steve Dinneen', ['Steve Dinneen', 'Steve Dinneen', 'Adam Bloodworth']), false);
+  assert.equal(authorsAgree('Ross It', ['Ross', 'Steven Ross']), false);
+  assert.equal(authorsAgree('Steve Dinneen', []), false);
+});
+
+test('BRO-10182: Theatre and Tonic with no readable sign-off names nobody', () => {
+  const text = `Annie at Kiln Theatre Review Reviews 27 Nov Written by Emmie Newitt The show looks back.${FILLER} London Annie Emmie Newitt`;
+  assert.equal(decidePrintedByline({ criticName: 'Unknown', outletId: 'theatreandtonic', fullText: text, knownCritics: ['Emmie Newitt'] }), null);
+});
+
+// A small corpus: Steve Dinneen is known at City AM (3 files, 2+ shows), and one more review prints his name.
+function corpus(t, extra = {}) {
+  const root = makeTmpDir(t, 'printed-bylines-');
+  const put = (show, name, r) => {
+    fs.mkdirSync(path.join(root, show), { recursive: true });
+    fs.writeFileSync(path.join(root, show, name), JSON.stringify({ outletId: 'city-am', outlet: 'City AM', url: `https://www.cityam.com/${show}/`, ...r }));
+  };
+  for (const s of ['aa-west-end-2019', 'bb-west-end-2019', 'cc-west-end-2019']) put(s, 'city-am--steve-dinneen.json', { criticName: 'Steve Dinneen', fullText: `By: Steve Dinneen${FILLER}` });
+  put('dd-west-end-2019', 'city-am--adam-bloodworth.json', { criticName: 'Adam Bloodworth', fullText: `A blistering debut By: Steve Dinneen${FILLER}`, ...extra });
+  return root;
+}
+const files = (root) => fs.readdirSync(path.join(root, 'dd-west-end-2019'));
+const run = (root, authors, apply = true) => {
+  let asked = 0;
+  const castVote = async () => { asked++; return authors.map((author) => ({ verdict: { author } })); };
+  return settle({ root, voters: [], castVote, apply, log: () => {} }).then((n) => ({ ...n, calls: asked }));
+};
+
+test('BRO-10182: agreement moves the review to the critic it prints; a dry run changes nothing', async (t) => {
+  const root = corpus(t);
+  assert.equal((await run(root, ['Steve Dinneen', 'Steve Dinneen'], false)).credited, 1);
+  assert.deepEqual(files(root), ['city-am--adam-bloodworth.json']);
+  assert.equal((await run(root, ['Steve Dinneen', 'Steve Dinneen'])).credited, 1);
+  assert.deepEqual(files(root), ['city-am--steve-dinneen.json']);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'dd-west-end-2019', files(root)[0]))).criticName, 'Steve Dinneen');
+  assert.equal((await run(root, ['Steve Dinneen', 'Steve Dinneen'])).open, 0);
+});
+
+test('BRO-10182: a "no" keeps the credit and is not asked again; no answer is', async (t) => {
+  const root = corpus(t);
+  assert.equal((await run(root, [])).unanswered, 1);
+  assert.equal((await run(root, ['Steve Dinneen', 'Adam Bloodworth'])).kept, 1);
+  assert.deepEqual(files(root), ['city-am--adam-bloodworth.json']);
+  const again = await run(root, ['Steve Dinneen', 'Steve Dinneen']);
+  assert.equal(again.open, 0);
+  assert.equal(again.calls, 0);
+});
+
+test('BRO-10182: a locked review is never asked about, and a row that breaks is reported', async (t) => {
+  assert.equal((await run(corpus(t, { _locked: true }), ['Steve Dinneen', 'Steve Dinneen'])).calls, 0);
+  const n = await settle({ root: corpus(t), voters: [], castVote: async () => { throw new Error('x'); }, apply: true, log: () => {} });
+  assert.equal(n.errors, 1);
 });

@@ -8,9 +8,10 @@ const rv = (outletId, publishDate, x = {}) => ({ showId: 'n', outletId, publishD
 const wave = [rv('a', '2026-12-18'), rv('b', '2026-12-18'), rv('c', '2026-12-18'), rv('d', '2026-12-19')];
 
 test('an undated open show gets its opening from the press wave, even one from the last 3 days', () => {
+  // The Nutcracker opened Dec 17; its reviews came out the day after (BRO-10192).
   const s = nutcracker();
-  assert.deepEqual(fillOpeningDatesFromReviews([s], wave, '2026-12-20'), [{ id: 'n', date: '2026-12-18', outlets: 3 }]);
-  assert.equal(s.openingDate, '2026-12-18');
+  assert.deepEqual(fillOpeningDatesFromReviews([s], wave, '2026-12-20'), [{ id: 'n', date: '2026-12-17', outlets: 3 }]);
+  assert.equal(s.openingDate, '2026-12-17');
 });
 
 test('no guess from a lone review, an earlier run, flagged reviews, a dated show or a show still in previews', () => {

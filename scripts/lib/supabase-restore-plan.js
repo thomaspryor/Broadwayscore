@@ -10,7 +10,7 @@ const { isDeepStrictEqual } = require('node:util');
 const AUTH = 'auth.users';
 const CONFIG = 'money_welcome_kick_config';
 const generatedLogs = new Set([
-  'follow_events', 'import_fetch_log', 'mezzanine_search_log', 'push_alert_log',
+  'diary_refiles', 'follow_events', 'import_fetch_log', 'mezzanine_search_log', 'push_alert_log',
   'show_events', 'theatr_screenshot_log', 'unmatched_imports',
 ]);
 const uuid = x => typeof x === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(x);
@@ -297,5 +297,12 @@ function prepareRestore({ dir, only, includeAuth, skipConfig }) {
   return plan;
 }
 
-module.exports = { AUTH, CONFIG, authPayload, authMatches, RestoreError, ensure, prepareRestore, orderTables, keys,
+// Tables in a backup that prepareRestore would refuse. The daily verify step reports them,
+// so a new table is noticed the day it appears and not during a recovery (BRO-9944).
+function unplannedTables(tables) {
+  return Object.entries(tables).filter(([name, t]) => name === AUTH || !Object.hasOwn(pk, name) ||
+    !isDeepStrictEqual(t.pk, keys(name))).map(([name]) => name);
+}
+
+module.exports = { AUTH, unplannedTables, CONFIG, authPayload, authMatches, RestoreError, ensure, prepareRestore, orderTables, keys,
   rowKey, indexRows, checkParents, mayRegenerate: name => generatedLogs.has(name) };

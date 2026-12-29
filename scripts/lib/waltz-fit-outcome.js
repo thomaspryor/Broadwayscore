@@ -4,6 +4,7 @@
 const REASONS = {
   unavailable: 'archive unavailable',
   noPosts: 'no relevant posts',
+  partialWindow: 'some posts in the window could not be read',
   noRows: 'no usable rows',
   buildError: 'building rows failed',
   summaryError: 'summarizing failed',

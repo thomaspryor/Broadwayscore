@@ -7,7 +7,7 @@
  * are summaries; build-ceo-dashboard.js keeps the last good one, with its date.
  * This repo's logs are public: errors become a source name and a short code, never a provider's text.
  */
-const { phQueryFull, REAL_USERS_WHERE } = require('../posthog-query');
+const { phQueryFull, REAL_USERS_WHERE, IPHONE_RELEASE_WHERE, HAS_STARS } = require('../posthog-query');
 const { siteQueries, gatherSite } = require('../monday-report-gather');
 const { addDays, dayIndex, nyDay, parseTs, nyMidnight, TZ } = require('./dates');
 
@@ -33,7 +33,7 @@ function funnelQueries(end) {
     tapperVisits: `SELECT toString(person_id) p, min(toUnixTimestamp64Milli(timestamp)) s, argMin(${SRC},timestamp) src, any(properties.$device_type) FROM events WHERE event='$pageview' AND ${from} AND ${to} AND ${REAL_USERS_WHERE} AND person_id IN (SELECT person_id FROM events WHERE event='ticket_click' AND ${from} AND ${to}) GROUP BY p, properties.$session_id LIMIT 50000`,
     showViewers: `SELECT properties.$pathname p, uniq(person_id) FROM events WHERE event='$pageview' AND properties.$host='broadwayscorecard.com' AND startsWith(p,'/show/') AND timestamp>=${nyBound(addDays(end, -27))} AND ${to} AND ${REAL_USERS_WHERE} GROUP BY p ORDER BY 2 DESC LIMIT 1500`,
     accountDays: `SELECT toString(properties.user_id) u, toString(toDate(toTimeZone(timestamp,'${TZ}'))) d FROM events WHERE timestamp>=${nyBound(ACCOUNTS_FROM)} AND ${to} AND properties.user_id IS NOT NULL AND toString(properties.user_id)!='' AND properties.$lib IS NOT NULL AND ${REAL_USERS_WHERE} GROUP BY u,d LIMIT 50000`,
-    actions: `SELECT intDiv(${E}-${D},7) k, event, count(), count(DISTINCT person_id) FROM events WHERE event IN ('sign_in_prompt_shown','sign_in_started','sign_in_completed','rating_submitted','watchlist_add','email_captured','money_gate_unlocked','search_performed','page_crash') AND ${from} AND ${to} AND ${REAL_USERS_WHERE} AND ifNull(properties.$lib,'web')!='posthog-react-native' GROUP BY 1,2 LIMIT 2000`,
+    actions: `SELECT intDiv(${E}-${D},7) k, event, count(), count(DISTINCT person_id) FROM events WHERE event IN ('sign_in_prompt_shown','sign_in_started','sign_in_completed','rating_submitted','watchlist_add','email_captured','money_gate_unlocked','search_performed','page_crash') AND ${from} AND ${to} AND ${REAL_USERS_WHERE} AND ifNull(properties.$lib,'web')!='posthog-react-native' AND (event!='rating_submitted' OR ${HAS_STARS}) GROUP BY 1,2 LIMIT 2000`,
   };
 }
 
@@ -43,17 +43,20 @@ function soFarQuery(yesterday, days) {
   return `SELECT v.per, count(), countIf(v.tc>0) FROM (SELECT person_id, intDiv(${E}-${D},7) per, countIf(event='$pageview') pv, countIf(event='ticket_click') tc FROM events WHERE ${SEEN} AND ${D}>${E}-63 AND modulo(${E}-${D},7)<${days} GROUP BY person_id,per HAVING pv>0) v INNER JOIN (${people}) w ON v.person_id=w.person_id WHERE w.q<=${E}-7*v.per GROUP BY v.per ORDER BY v.per LIMIT 20`;
 }
 
-/** iPhone app: release builds only, the owner's own phones left out by account id. */
+/** Sign-in changes distinct_id. Count and exclude the same merged person on both sides of it. */
 function appQueries(end, ownerIds) {
-  let W = `properties.$lib='posthog-react-native' AND properties.$app_build IS NOT NULL AND toString(properties.$app_build) NOT IN ('','1','null')`;
-  if (ownerIds.length) W += ` AND distinct_id NOT IN (SELECT distinct_id FROM events WHERE properties.$lib='posthog-react-native' AND toString(properties.user_id) IN (${ownerIds.map(sqlStr).join(',')}) AND timestamp > now() - INTERVAL 400 DAY)`;
+  let W = IPHONE_RELEASE_WHERE;
+  if (ownerIds.length) W += ` AND person_id NOT IN (SELECT person_id FROM events WHERE properties.$lib='posthog-react-native' AND toString(properties.user_id) IN (${ownerIds.map(sqlStr).join(',')}) AND timestamp > now() - INTERVAL 400 DAY)`;
   const to = `timestamp<${nyBound(addDays(end, 1))}`; const week = `timestamp>=${nyBound(addDays(end, -6))} AND ${to}`;
+  // A restart crosses sessions. Keep the original event stream separate from a
+  // person's other phones and pre-sign-in history. Older releases lack $device_id.
+  const timeline = 'PARTITION BY distinct_id, properties.$device_name, properties.$device_id ORDER BY timestamp ROWS BETWEEN 1 PRECEDING AND CURRENT ROW';
   const nyd = (x) => `toString(toDate(toTimeZone(${x},'${TZ}')))`;
   return {
-    days: `SELECT e.id, e.d, fi.fd FROM (SELECT DISTINCT distinct_id AS id, ${nyd('timestamp')} AS d FROM events WHERE ${W} AND timestamp>=${nyBound(APP_FROM)} AND ${to}) e JOIN (SELECT distinct_id AS id, ${nyd('min(timestamp)')} AS fd FROM events WHERE ${W} GROUP BY distinct_id) fi ON fi.id=e.id LIMIT 50000`,
-    counts: `SELECT event, count(), count(DISTINCT distinct_id) FROM events WHERE ${W} AND ${week} GROUP BY event ORDER BY count() DESC LIMIT 1000`,
+    days: `SELECT e.id, e.d, fi.fd FROM (SELECT DISTINCT person_id AS id, ${nyd('timestamp')} AS d FROM events WHERE ${W} AND timestamp>=${nyBound(APP_FROM)} AND ${to}) e JOIN (SELECT person_id AS id, ${nyd('min(timestamp)')} AS fd FROM events WHERE ${W} AND ${to} GROUP BY person_id) fi ON fi.id=e.id LIMIT 50000`,
+    counts: `SELECT event, count(), count(DISTINCT person_id) FROM events WHERE ${W} AND ${week} AND (event!='rating_submitted' OR ${HAS_STARS}) GROUP BY event ORDER BY count() DESC LIMIT 1000`,
     launch: `SELECT quantile(0.5)(toFloat(properties.process_to_home_ms)), count() FROM events WHERE ${W} AND ${week} AND event='app_launch_timing' AND toString(properties.start_type)='cold'`,
-    cold: `SELECT id, person, ts, build, version, prevEvent, prevTs FROM (SELECT toString(uuid) AS id, distinct_id AS person, timestamp AS ts, event, toString(properties.$app_build) AS build, toString(properties.$app_version) AS version, lagInFrame(event) OVER (PARTITION BY distinct_id ORDER BY timestamp ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS prevEvent, lagInFrame(timestamp) OVER (PARTITION BY distinct_id ORDER BY timestamp ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS prevTs FROM events WHERE ${W} AND timestamp>=${nyBound(addDays(end, -7))} AND ${to} AND event!='app_launch_timing') WHERE event='Application Opened' AND ts>=${nyBound(addDays(end, -6))} ORDER BY ts LIMIT 5000`,
+    cold: `SELECT id, person, ts, build, version, prevEvent, prevTs FROM (SELECT toString(uuid) AS id, person_id AS person, timestamp AS ts, event, toString(properties.$app_build) AS build, toString(properties.$app_version) AS version, lagInFrame(event) OVER (${timeline}) AS prevEvent, lagInFrame(timestamp) OVER (${timeline}) AS prevTs FROM events WHERE ${W} AND timestamp>=${nyBound(addDays(end, -7))} AND ${to} AND event!='app_launch_timing') WHERE event='Application Opened' AND ts>=${nyBound(addDays(end, -6))} ORDER BY ts LIMIT 5000`,
   };
 }
 

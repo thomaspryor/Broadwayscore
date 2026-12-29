@@ -373,3 +373,10 @@ test('account access flags survive the import and are checked before loading pub
     assert.deepEqual(r.writes, [['users', null]]);
   }
 });
+
+test('a table the planner would refuse is named by the daily check', () => {
+  assert.deepEqual(plan.unplannedTables({ reviews: { pk: ['id'] }, diary_refiles: { pk: ['id'] } }), []);
+  assert.deepEqual(plan.unplannedTables({ reviews: { pk: ['user_id'] }, new_table: { pk: ['id'] }, constructor: { pk: ['id'] } }),
+    ['reviews', 'new_table', 'constructor']);
+  assert.ok(plan.mayRegenerate('diary_refiles'));
+});

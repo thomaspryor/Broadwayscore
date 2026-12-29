@@ -5,7 +5,7 @@
 // description edit leaves no history in the API). Usage: node scripts/locked-verify-dryrun.js [days]
 const lc = require('./lib/linear-client.js');
 const { evaluateVerifiability } = require('./lib/verify-gate.js');
-const { norm, findVerifyChange } = require('./lib/locked-verify.js');
+const { norm, findVerifyChange, sameCheck } = require('./lib/locked-verify.js');
 
 const Q = `query($teamKey:String!,$after:String,$since:DateTimeOrDuration!){ issues(first:50, after:$after, filter:{team:{key:{eq:$teamKey}}, completedAt:{gte:$since}}){ pageInfo{hasNextPage endCursor} nodes{ identifier title description comments(first:250){ nodes{ body createdAt } } } } }`;
 
@@ -28,7 +28,7 @@ async function main(days) {
     withVerify++;
     const last = evaluateVerifiability(r.description || '', bodies);
     const now = last.cmd ? norm(last.cmd) : null;
-    if (now !== norm(first.cmd) && !findVerifyChange([r.description || '', ...bodies])) drifted.push({ id: r.identifier, from: norm(first.cmd).slice(0, 70), to: now ? now.slice(0, 70) : (last.kind || 'none') });
+    if (!sameCheck(norm(first.cmd), now) && !findVerifyChange([r.description || '', ...bodies])) drifted.push({ id: r.identifier, from: norm(first.cmd).slice(0, 70), to: now ? now.slice(0, 70) : (last.kind || 'none') });
   }
   return { days, completed: rows.length, withDescriptionVerify: withVerify, verifyDriftedNoReason: drifted.length, sample: drifted.slice(0, 8) };
 }

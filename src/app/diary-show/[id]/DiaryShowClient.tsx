@@ -3,7 +3,7 @@
 import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { diaryDetailText } from '@/lib/review-showtime';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserReviews } from '@/hooks/useUserReviews';
@@ -25,6 +25,7 @@ import { getMobileStarRowState } from '@/lib/mobile-star-row';
 import { saveLocalRating } from '@/lib/local-ratings';
 import { removeLocalShow } from '@/lib/local-watchlist';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
+import { getLocalRatings } from '@/lib/local-ratings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
 import { TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
@@ -43,9 +44,9 @@ export default function DiaryShowClient({ show }: { show: DiaryShowDetail }) {
 
 function Inner({ show }: { show: DiaryShowDetail }) {
   const { user, isAuthenticated, loading: authLoading, showSignIn } = useAuth();
-  const { reviews, getReviewsForShow, deleteReview } = useUserReviews(user?.id || null);
+  const { reviews, error: reviewsError, getReviewsForShow, deleteReview } = useUserReviews(user?.id || null);
   const { showToast } = useToastSafe();
-  const { getLocalRating } = useLocalRatings();
+  const { localRatings, getLocalRating } = useLocalRatings();
   const localRating = !isAuthenticated ? getLocalRating(show.id) : null;
   const RatingEditor = ratingEditorChunk.get();
   const searchParams = useSearchParams();
@@ -68,6 +69,19 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   const reviewsSynced = !!user && reviewsSyncedFor === user.id;
 
   const latestReview = reviews[0] || null;
+
+  // This production has a real page (BRO-10189): go there. Not while the reader's own rating is still
+  // here (or could not be looked up), or when a link asked to rate or edit it, since the show page would not have it.
+  const router = useRouter();
+  const deepLinked = searchParams.get('rate') === '1' || searchParams.get('edit') === '1';
+  const ownEntryHere = deepLinked || localRatings.some(r => r.showId === show.id) || !!latestReview || !!reviewsError || ratePanelOpen;
+  const leaving = !!show.pageSlug && !ownEntryHere;
+  const settled = !authLoading && (!isAuthenticated || reviewsSynced);
+  useEffect(() => {
+    // Read storage itself: the hook's list is still empty on the first pass.
+    if (getLocalRatings().some(r => r.showId === show.id)) return;
+    if (leaving && settled) router.replace(`/show/${show.pageSlug}`);
+  }, [leaving, settled, router, show.pageSlug, show.id]);
 
   // Signed-out ratings just moved into the account: show them without a reload.
   useEffect(() => {
@@ -235,6 +249,8 @@ function Inner({ show }: { show: DiaryShowDetail }) {
 
   const unrated = !latestReview && !localRating;
   const marketDetail = [show.city, marketLabel(show.category, show.venue)].filter(Boolean).join(' · ');
+
+  if (leaving) return null;
 
   return (
     <div className="ph-mask max-w-2xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16">
