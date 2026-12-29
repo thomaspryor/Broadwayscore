@@ -24246,13 +24246,13 @@
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-29T18:11:27.095Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T18:57:47.959Z",
+      "lastSeen": "2026-12-29T19:51:42.317Z",
       "lastNotifiedAt": "2026-12-29T18:11:27.095Z",
       "lastSurfacedAt": "2026-12-29T18:11:27.095Z",
       "notifyCount": 18,
       "cardId": null,
       "linearIdentifier": "BRO-10273",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -55485,7 +55485,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
       "firstSeen": "2026-12-04T05:49:35.336Z",
@@ -55497,7 +55497,9 @@
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-29T19:51:42.345Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
