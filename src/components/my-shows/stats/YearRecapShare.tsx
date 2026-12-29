@@ -17,7 +17,6 @@ import { canShareImages, shareOrSaveImage } from '@/lib/share-image';
 import { captureEvent } from '@/lib/posthog-events';
 import { pressableClass } from './primitives';
 
-const SITE_URL = 'https://broadwayscorecard.com';
 
 interface Props {
   bundle: StatsBundle;
@@ -108,7 +107,8 @@ function RecapSheet({ recap, shows, waiting, onClose }: { recap: YearRecap; show
     setNotice(null);
     setSharing(true);
     try {
-      const outcome = await shareOrSaveImage(picture.blob, `my-${recap.year}-in-theater.png`, SITE_URL);
+      // The picture alone (it names the site): a link beside it can hide image-only apps like Instagram.
+      const outcome = await shareOrSaveImage(picture.blob, `my-${recap.year}-in-theater.png`);
       if (outcome === 'cancelled') return;
       captureEvent('year_recap_shared', { year: recap.year, method: outcome === 'shared' ? 'share_sheet' : 'download' });
       if (outcome === 'saved') setNotice('Saved to your downloads.');
