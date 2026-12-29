@@ -10010,13 +10010,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 12 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 17 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-28T10:02:53.210Z",
-      "lastNotifiedAt": "2026-12-28T10:02:53.210Z",
+      "lastSeen": "2026-12-29T09:52:47.490Z",
+      "lastNotifiedAt": "2026-12-29T09:52:47.490Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
-      "notifyCount": 84,
+      "notifyCount": 85,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -18857,14 +18857,14 @@
     },
     "llm-scoring:daily-cost-breach": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2026-12-28T10:06:36.624Z",
-      "lastSeen": "2026-12-28T10:06:36.624Z",
-      "lastNotifiedAt": "2026-12-28T10:06:36.624Z",
-      "lastSurfacedAt": "2026-12-28T10:06:36.624Z",
-      "notifyCount": 30,
+      "lastSeen": "2026-12-29T09:56:41.028Z",
+      "lastNotifiedAt": "2026-12-29T09:56:41.028Z",
+      "lastSurfacedAt": "2026-12-29T09:56:41.028Z",
+      "notifyCount": 31,
       "cardId": null,
       "linearIdentifier": "BRO-10125"
     },
@@ -40522,13 +40522,13 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 46 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 28 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-28T10:03:08.582Z",
-      "lastNotifiedAt": "2026-12-28T10:03:08.582Z",
+      "lastSeen": "2026-12-29T09:53:12.865Z",
+      "lastNotifiedAt": "2026-12-29T09:53:12.865Z",
       "lastSurfacedAt": null,
-      "notifyCount": 46,
+      "notifyCount": 47,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -40554,10 +40554,10 @@
       "title": "Approved-fix drift: 2 approved exclusion verdicts silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
       "incidentOpenedAt": "2026-12-27T08:58:19.698Z",
-      "lastSeen": "2026-12-28T10:04:19.908Z",
-      "lastNotifiedAt": "2026-12-28T10:04:19.908Z",
+      "lastSeen": "2026-12-29T09:54:39.623Z",
+      "lastNotifiedAt": "2026-12-29T09:54:39.623Z",
       "lastSurfacedAt": null,
-      "notifyCount": 13,
+      "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": "BRO-10069",
       "notifyCountAtRelease": 8,
@@ -66435,7 +66435,7 @@
       "resolvedAt": "2026-12-27T10:25:43.529Z"
     },
     "land:land/codex-bro-10022": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/codex-bro-10022",
       "firstSeen": "2026-12-27T10:14:42.360Z",
@@ -66445,7 +66445,9 @@
       "lastSurfacedAt": "2026-12-27T10:14:42.360Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T09:55:27.029Z",
+      "resolveReason": "card BRO-10022 is completed; the branch was left behind (BRO-9066)"
     },
     "live-data-test:tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End": {
       "status": "open",
@@ -66512,7 +66514,7 @@
       "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10073-uk-tour-checks": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: colocated-tests red on land/bro-10073-uk-tour-checks",
       "firstSeen": "2026-12-27T12:14:32.679Z",
@@ -66522,7 +66524,9 @@
       "lastSurfacedAt": "2026-12-27T12:14:32.679Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T09:55:27.182Z",
+      "resolveReason": "card BRO-10073 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-10036-stranded": {
       "status": "resolved",
@@ -66639,7 +66643,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-10035-moved-rejections": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10035-moved-rejections",
       "firstSeen": "2026-12-27T19:39:35.014Z",
@@ -66649,7 +66653,9 @@
       "lastSurfacedAt": "2026-12-27T19:39:35.014Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T09:55:27.330Z",
+      "resolveReason": "card BRO-10035 is completed; the branch was left behind (BRO-9066)"
     },
     "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b": {
       "status": "resolved",
@@ -67101,7 +67107,7 @@
       "linearIdentifier": null
     },
     "land-preexisting:scripts/lib/audit-archived-in-progress.test.mjs::dispatchedTaskIds: a real ledger yields a non-empty#807e81079a": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: dispatchedTaskIds: a real ledger yields a non-empty Set of string ids [testCodeFailure]",
       "firstSeen": "2026-12-28T19:42:08.756Z",
@@ -67112,7 +67118,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-29T09:54:44.457Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "bot-fingerprint:Windows|Chrome|945": {
       "status": "open",
@@ -67159,7 +67167,7 @@
       "resolveReason": "step passed"
     },
     "land:land/bro-10153-batb": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-10153-batb",
       "firstSeen": "2026-12-28T20:23:06.359Z",
@@ -67169,7 +67177,9 @@
       "lastSurfacedAt": "2026-12-28T20:23:06.359Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T09:55:27.474Z",
+      "resolveReason": "superseded: land/bro-10153-batb-2 landed after this ref's last failure (BRO-9066)"
     },
     "feedback-outcomes:2026-12-28T20:39:04.852254+00:00": {
       "status": "open",
@@ -67277,7 +67287,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-10153-archive": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10153-archive",
       "firstSeen": "2026-12-28T22:10:01.064Z",
@@ -67287,10 +67297,12 @@
       "lastSurfacedAt": "2026-12-28T22:10:01.064Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T09:55:27.654Z",
+      "resolveReason": "superseded: land/bro-10153-archive-v3 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10153-archive-v2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10153-archive-v2",
       "firstSeen": "2026-12-28T22:47:36.839Z",
@@ -67300,7 +67312,9 @@
       "lastSurfacedAt": "2026-12-28T22:47:36.839Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T09:55:27.709Z",
+      "resolveReason": "superseded: land/bro-10153-archive-v3 landed after this ref's last failure (BRO-9066)"
     },
     "feedback-outcomes:2026-12-28T23:09:37.803201+00:00": {
       "status": "open",
@@ -67444,7 +67458,7 @@
       "resolvedAt": "2026-12-29T02:13:23.184Z"
     },
     "land:land/bro-10184-sibling": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: colocated-tests red on land/bro-10184-sibling",
       "firstSeen": "2026-12-29T01:41:21.541Z",
@@ -67454,7 +67468,9 @@
       "lastSurfacedAt": "2026-12-29T01:41:21.541Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-29T09:55:27.849Z",
+      "resolveReason": "superseded: land/bro-10184-sibling-2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10189-diary-pages": {
       "status": "resolved",

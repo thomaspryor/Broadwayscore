@@ -212,6 +212,20 @@
     "queuedAt": "2026-12-29T09:49:51.344Z"
   },
   {
+    "conditionKey": "llm-scoring:daily-cost-breach",
+    "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
+    "description": "Still firing after 31 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $14.75/day over the last 7 measured days, above the $10 llmScoringDailyUsd line (2026-12-28: $8.36).",
+    "severity": "warning",
+    "url": null,
+    "decision": true,
+    "info": false,
+    "decisionPrompt": "LLM scoring daily spend over budget: about $14.75/day for the last 7 days against a $10/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?",
+    "model": null,
+    "tracked": "BRO-10125",
+    "fields": [],
+    "queuedAt": "2026-12-29T09:56:41.150Z"
+  },
+  {
     "conditionKey": "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)",
     "title": "Live-data test failing: classify-market-routing parity vs committed baseline (95 samples) (tests/unit/classify-market-routing-parity.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"classify-market-routing parity vs committed baseline (95 samples)\" in tests/unit/classify-market-routing-parity.test.mjs is red against the live corpus.\n\nParity regression: 1 diff(s) vs data/audit/classify-parity-baseline.json.\nFirst 1:\n- [decision-mismatch] beetlejuice-2022\nurl: https://www.abqjournal.com/lifestyle/national-tour-of-broadways-beetlejuice-takes-popejoy-audience-on-a-roller-coaster-of-emotions/article_dcaaf37c-0d00-11ef-8904-033a710ec94e.html\nbaseline: {\"action\":\"accept\"}\ncurrent:  {\"action\":\"accept\",\"flag\":\"wrongProduction\",\"reason\":\"ambiguous-production\",\"signalsByCandidate\":[{\"id\":\"beetlejuice-regional-2018\",\"signals\":[\"venue-substring\"]},{\"id\":\"beetlejuice-2022\",\"signals\":[]},{\"id\":\"beetlejuice-2025\",\"signals\":[]},{\"id\":\"beetlejuice-2019\",\"signals\":[]}]}\n\nIf this change is intentional:\n1. Add an entry to ALLOWED_DIFFS in this test with a justification comment, OR\n2. Regenerate the baseline (re-run the one-shot generator from plan task S3-T2) and commit it together with the policy change.",
