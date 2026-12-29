@@ -1,64 +1,63 @@
 {
-  "updatedAt": "2026-12-29T14:22:36.475Z",
-  "processed": 300,
-  "failed": 180,
-  "successRate": "62.5%",
+  "updatedAt": "2026-12-29T14:29:35.657Z",
+  "processed": 234,
+  "failed": 140,
+  "successRate": "62.6%",
   "tierBreakdown": {
-    "playwright": 205,
+    "playwright": 177,
     "amp": 5,
-    "browserbase": 36,
-    "directCookies": 7,
+    "browserbase": 32,
+    "directCookies": 0,
     "scrapingdog": 20,
     "scrapingbee": 0,
-    "brightdata": 36,
-    "archiveToday": 37,
-    "archive": 14
+    "brightdata": 25,
+    "archiveToday": 35,
+    "archive": 15
   },
-  "browserbaseSessions": 13,
+  "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2026-12-29T11:49:38.303Z",
+      "t": "2026-12-29T14:03:56.123Z",
       "event": "bb-session",
-      "session": "521dcdfd",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/paradise-square-04-25-22"
+      "session": "7abeedf1",
+      "url": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/evita-107264/"
     },
     {
-      "t": "2026-12-29T11:49:39.164Z",
+      "t": "2026-12-29T14:06:25.441Z",
+      "event": "bb-session",
+      "session": "93d1c2a8",
+      "url": "https://www.nytimes.com/2022/04/07/theater/the-wanderer-dion-musical-review.html"
+    },
+    {
+      "t": "2026-12-29T14:06:25.881Z",
       "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
+      "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T13:03:56.133Z",
+      "t": "2026-12-29T14:08:55.071Z",
       "event": "bb-session",
-      "session": "3b901709",
-      "url": "https://newyork.timeout.com/articles/theater/83480/a-behanding-in-spokane-at-ger"
+      "session": "55a84243",
+      "url": "https://deadline.com/2019/09/steven-pasquale-sondheim-assassins-off-broadway-rev"
     },
     {
-      "t": "2026-12-29T13:04:04.400Z",
+      "t": "2026-12-29T14:11:57.752Z",
       "event": "bb-session",
-      "session": "20402713",
-      "url": "https://newyork.timeout.com/articles/theater/83480/a-behanding-in-spokane-at-ger"
+      "session": "05062a2e",
+      "url": "https://www.wsj.com/articles/lin-manuel-miranda-brings-star-power-to-the-hamilto"
     },
     {
-      "t": "2026-12-29T13:24:47.018Z",
+      "t": "2026-12-29T14:11:58.221Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-29T14:12:31.779Z",
       "event": "bb-session",
-      "session": "05593dc5",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+      "session": "a141cc7c",
+      "url": "https://www.wsj.com/arts-culture/film/the-hunchback-of-notre-dame-lon-chaney-cha"
     },
     {
-      "t": "2026-12-29T13:30:08.862Z",
-      "event": "bb-session",
-      "session": "d5a39e5a",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-29T13:57:54.764Z",
-      "event": "bb-session",
-      "session": "f1ebd95e",
-      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
-    },
-    {
-      "t": "2026-12-29T13:57:55.481Z",
+      "t": "2026-12-29T14:12:32.235Z",
       "event": "bb-cookie-inject",
       "domain": "bloomberg.com"
     },

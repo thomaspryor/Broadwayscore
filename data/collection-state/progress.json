@@ -228,7 +228,12 @@
     "the-lion-king-west-end-2021/hampstead-highgate-express--bridget-galton.json",
     "mamma-mia-west-end-2021/standard--jessie-thompson.json",
     "perfect-crime-off-broadway-1987/front-row-center--sarah-downs.json",
-    "perfect-crime-off-broadway-1987/times-square-chronicles--suzanna-bowling.json"
+    "perfect-crime-off-broadway-1987/times-square-chronicles--suzanna-bowling.json",
+    "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
+    "sherlocks-last-tape-off-west-end-2026/theupcoming--unknown.json",
+    "monument-west-end-2026/north-west-end--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
   ],
   "failed": [
     "moby-dick-regional-2019/theatermania--unknown.json",
@@ -260,7 +265,6 @@
     "roman-holiday-regional-2017/theatre-arts-daily--unknown.json",
     "freaky-friday-regional-2016/thewrap--unknown.json",
     "freaky-friday-regional-2016/billboard--unknown.json",
-    "hamilton-regional-2016/wsj--john-jurgensen.json",
     "the-hunchback-of-notre-dame-regional-2015/wsj--david-mermelstein.json",
     "_superseded-misattributed/ruthless-the-musical-off-broadway-2015--stagezine--scott-harrah--1796493195729.json",
     "_superseded-misattributed/ruthless-the-musical-off-broadway-2015--stagezine--scott-harrah--1795441332336.json",
@@ -548,7 +552,11 @@
       "the-lion-king-west-end-2021/hampstead-highgate-express--bridget-galton.json",
       "mamma-mia-west-end-2021/standard--jessie-thompson.json",
       "perfect-crime-off-broadway-1987/front-row-center--sarah-downs.json",
-      "perfect-crime-off-broadway-1987/times-square-chronicles--suzanna-bowling.json"
+      "perfect-crime-off-broadway-1987/times-square-chronicles--suzanna-bowling.json",
+      "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
+      "monument-west-end-2026/north-west-end--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
     ],
     "amp": [
       "data/review-texts/a-wonderful-world-the-louis-armstrong-musical-regional-2023/chicagotribune--unknown.json",
@@ -590,15 +598,6 @@
       "the-great-gatsby-2024/deadline--greg-evans.json",
       "data/review-texts/hamilton-2015/nytimes--maya-phillips.json",
       "hamilton-2015/nytimes--maya-phillips.json"
-    ],
-    "directCookies": [
-      "hercules-regional-2023/newyorker--michael-schulman.json",
-      "life-of-pi-regional-2022/newyorker--dan-stahl.json",
-      "the-sound-of-music-paper-mill-playhouse-regional-2022/newyorker--katia-bachko.json",
-      "sing-street-regional-2022/newyorker--rollo-romig.json",
-      "a-monster-calls-regional-2022/newyorker--unknown.json",
-      "a-strange-loop-regional-2021/newyorker--michael-schulman.json",
-      "paradise-square-regional-2021/newyorker--alexandra-schwartz.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -702,11 +701,12 @@
       "ceilidh-the-musical-off-west-end-2026/daily-echo--william-dalgleish.json",
       "the-lives-of-others-west-end-2026/lsbo--unknown.json",
       "derren-brown-only-human-off-west-end-2026/lbc--johnny-jenkins.json",
-      "the-notebook-tour-2025/broadwayworld--steve-murray.json"
+      "the-notebook-tour-2025/broadwayworld--steve-murray.json",
+      "sherlocks-last-tape-off-west-end-2026/theupcoming--unknown.json"
     ]
   },
   "startTime": "2026-12-29T10:57:04.591Z",
-  "lastProcessed": "perfect-crime-off-broadway-1987/times-square-chronicles--suzanna-bowling.json",
+  "lastProcessed": "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
   "log": [
     {
       "t": "2026-12-29T13:52:41.130Z",
@@ -860,5 +860,8 @@
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
     }
+  ],
+  "recoveredAfterFailure": [
+    "hamilton-regional-2016/wsj--john-jurgensen.json"
   ]
 }
