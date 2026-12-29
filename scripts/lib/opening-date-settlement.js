@@ -12,7 +12,9 @@
  * ("opened Thursday night") that resolves to it from the write-up's own publish date.
  * Pure functions here; scripts/settle-opening-dates.js does the network and the write.
  */
-const { SEEDED_SOURCES } = require('./uk-regional-opening-date');
+const { SEEDED_SOURCES, REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
+const { pressWaveNight, pressNightFromReviewDay } = require('./opening-signal');
+const { MODE_INFERENCE_SOURCE } = require('./we-historical-dates');
 const { PLACEHOLDER_SOURCES } = require('./opening-date-contradiction');
 const { vetoBrokenDateChanges, inheritedDateFromSibling, normTitle } = require('./show-date-integrity');
 const { buildVenueContext } = require('./venue-aliases');
@@ -26,8 +28,8 @@ const PASSAGE_PAD = 180;
 const SETTLED_SOURCE = 'opening-night-vote';
 // Nobody states the night, but two critics at the venue wrote before the stored date: their first day is the better estimate.
 const EARLIER_REVIEW_SOURCE = 'first-review-date';
-// Estimates that are a run's first performance, not its press night. The London and New York enrichers own the other
-// unconfirmed labels (ibdb, todaytix, inferred-*): this settler leaves those alone.
+// Estimates that are a run's first performance, not its press night. The London and New York enrichers own the rest
+// (ibdb, playbill schedules): this settler leaves those alone.
 const FIRST_PERFORMANCE_SOURCES = new Set([...PLACEHOLDER_SOURCES,
   // An earlier search found no press night, or the source was never recorded: a review may still state it.
   'first-performance-no-press-night-found', 'first-performance-no-press-night', 'unknown', 'todaytix', 'venue-listing', 'venue-listing-from-date']);
@@ -36,6 +38,8 @@ const MAX_DAYS_BEFORE_FIRST_REVIEW = 21;
 // Never move an opening further past a review than the ingest grace (content-filters.js DEFAULT_GRACE_DAYS_BEFORE_OPENING):
 // that would hold the review back as a pre-opening post. Dry run: a date 13 days late was another theatre's run.
 const MAX_DAYS_AFTER_FIRST_REVIEW = 2;
+// A wave further than this from the stored date may be another run's.
+const MAX_WAVE_MOVE_DAYS = 7;
 // With no review to anchor it, press night follows the first performance by at most this.
 const MAX_PREVIEW_DAYS = 45;
 // A bare "opens October 9" in a listing often means the first performance: it counts only this close to the reviews.
@@ -56,15 +60,27 @@ const diffDays = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 const squash = (s) => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 const plain = (s) => squash(s).toLowerCase();
 
-/** 'review' = the date is a write-up's publish date; 'first-performance'; null = not an estimate this settler owns. */
+/** 'review' = the date is a write-up's publish date, or was worked out from several; 'first-performance'; null = not an estimate this settler owns. */
 function estimateKind(show) {
-  if (SEEDED_SOURCES.has(show.openingDateSource)) return 'review';
+  if (SEEDED_SOURCES.has(show.openingDateSource) || REVIEW_WAVE_SOURCES.has(show.openingDateSource)) return 'review';
   return FIRST_PERFORMANCE_SOURCES.has(show.openingDateSource) ? 'first-performance' : null;
 }
 
 /** Shows this settler works on: an estimated opening date, already past, that no person set. */
 function isCandidate(show, today) {
   return !!(show && isDay(show.openingDate) && show.openingDate <= today && !show.humanCorrectedOpeningDate && estimateKind(show));
+}
+
+/**
+ * Nobody states the night: the better estimate for a London row that stores a review day is the night before its busiest
+ * review day (BRO-10192). Null when there is no wave, the row already holds that night, or it is not such a row.
+ * @param {Array<{date: string, outlet: string}>} run this run's reviews
+ */
+function nightBeforeWave(show, run) {
+  if (!REVIEW_WAVE_SOURCES.has(show.openingDateSource) || show.openingDateSource === MODE_INFERENCE_SOURCE) return null;
+  const day = pressWaveNight(run);
+  const night = pressNightFromReviewDay(show, day);
+  return night && night !== day && night !== show.openingDate && Math.abs(diffDays(night, show.openingDate)) <= MAX_WAVE_MOVE_DAYS ? night : null;
 }
 
 /** A finished check covers the stored date it looked at; a new date is checked again. */
@@ -253,4 +269,4 @@ function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
   return null;
 }
 
-module.exports = { SETTLED_SOURCE, EARLIER_REVIEW_SOURCE, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };
+module.exports = { SETTLED_SOURCE, EARLIER_REVIEW_SOURCE, WAVE_SOURCE: MODE_INFERENCE_SOURCE, nightBeforeWave, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };

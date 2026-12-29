@@ -41,7 +41,7 @@ const SKIP_URL_RE = /broadwayscorecard\.com|vividseats|stubhub|seatgeek|ticketma
 
 const near = (d, anchor, days) => Math.abs(Date.parse(d) - Date.parse(anchor)) <= days * DAY;
 
-/** The write-ups we hold for this run (those naming the venue first) and the date of its earliest review. */
+/** The write-ups we hold for this run (those naming the venue first) its reviews' days, and the earliest of them. */
 function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue }) {
   // A write-up a rule set aside is evidence only when it names this venue: a casting story is no review, but it is where
   // "press night is 8 October" is printed; one about another city's production is neither.
@@ -50,8 +50,8 @@ function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue })
     .filter((d) => !d.published || near(d.published, show.openingDate, 90))
     .sort((a, b) => Number(b.named) - Number(a.named) || String(a.published || '9').localeCompare(String(b.published || '9')));
   // Within 45 days: a review of another run of the title must not become the anchor.
-  const firstReview = files.filter(countsAsRunReview).map((f) => reviewDay(f.publishDate || f.date)).filter((d) => d && near(d, show.openingDate, 45)).sort()[0] || null;
-  return { docs, firstReview };
+  const run = files.filter(countsAsRunReview).map((f) => ({ date: reviewDay(f.publishDate || f.date), outlet: f.outletId || f.outlet })).filter((r) => r.date && near(r.date, show.openingDate, 45));
+  return { docs, run, firstReview: run.map((r) => r.date).sort()[0] || null };
 }
 
 /** Only an estimate gives way to a first review when nobody states the night; a listing's date needs a stated one (BRO-7895). */
@@ -101,7 +101,7 @@ async function main() {
   if (voters.length < 2) { console.log(`::warning::only ${voters.length} model key(s) set; an opening date needs 2+ models. Nothing settled.`); process.exitCode = 1; return; }
   const web = WEB ? { ...require('./lib/scraper'), serpQuery: require('./lib/url-discovery').serpQuery } : null;
   const budget = createRunBudget(parseTimeBudgetMin(argv));
-  const tally = { moved: 0, confirmed: 0, 'earlier review': 0, 'not found': 0, 'not counted': 0, refused: 0, waiting: 0, outages: 0 };
+  const tally = { moved: 0, confirmed: 0, 'earlier review': 0, 'night before reviews': 0, 'not found': 0, 'not counted': 0, refused: 0, waiting: 0, outages: 0 };
 
   // The write guard refuses a whole save over one bad row: put this batch's rows back and carry on with the rest.
   let unsaved = [];
@@ -142,7 +142,7 @@ async function main() {
   try {
     await pool(batch, WORKERS, async (show) => {
       if (totalUsd() >= MAX_USD || !budget.canStartItem(MIN_REMAINING_MS_TO_START)) { tally.waiting++; return; }
-      const { docs, firstReview: seen } = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
+      const { docs, run, firstReview: seen } = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
       // The stored date of a review-dated row is itself a review's date, sometimes of one we do not hold.
       const firstReview = [seen, contradicted.get(show.id), disproved.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null].filter(Boolean).sort()[0] || null;
       let d = await ask(show, docs, firstReview);
@@ -162,6 +162,15 @@ async function main() {
         tally['earlier review']++;
         show.openingDateCheck = { value: earlier, at, attempts: 1, done: false, result: 'moved to the first review', was: stored, wasSource: before.openingDateSource || null };
         console.log(`  ${show.id}: ${stored} -> ${earlier} (first review at the venue; the night itself is not stated)`);
+        unsaved.push({ show, before });
+        if (unsaved.length >= SAVE_EVERY) save();
+        return;
+      }
+      const eve = d.none && read && !earlier && S.nightBeforeWave(show, run);
+      if (eve && !S.applyOpening(show, eve, shows, S.WAVE_SOURCE)) {
+        tally['night before reviews']++;
+        show.openingDateCheck = { value: eve, at, attempts: 1, done: false, result: 'moved to the night before the reviews', was: stored, wasSource: before.openingDateSource || null };
+        console.log(`  ${show.id}: ${stored} -> ${eve} (the night before most reviews; the night itself is not stated)`);
         unsaved.push({ show, before });
         if (unsaved.length >= SAVE_EVERY) save();
         return;

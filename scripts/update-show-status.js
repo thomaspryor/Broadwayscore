@@ -955,12 +955,13 @@ async function updateShowStatuses() {
         || openingDateCorrectionFromRoundup(show, isDateReached);
       if (fix) {
         changes.status = { from: show.status, to: 'open' };
-        // A real opening tonight must still reach opening-night automation.
-        if (fix.date < new Date().toISOString().slice(0, 10)) changes.reviewDriven = true;
+        // A real opening tonight must still reach opening-night automation: reviews out today count, though London's
+        // night is stored as the day before (BRO-10192).
+        if ((fix.reviewDay || fix.date) < new Date().toISOString().slice(0, 10)) changes.reviewDriven = true;
         changes.openingDate = { from: show.openingDate, to: fix.date };
         changes.note = fix.roundupDate
           ? `BWW Review Roundup published ${fix.roundupDate}, before stored openingDate ${show.openingDate}: date corrected to ${fix.date}`
-          : `${fix.earlyOutlets} of ${fix.outlets} outlets reviewed on ${fix.date}, before stored openingDate ${show.openingDate}: date corrected`;
+          : `${fix.earlyOutlets} of ${fix.outlets} outlets reviewed on ${fix.reviewDay}, before stored openingDate ${show.openingDate}: date corrected`;
         console.log(`  ⚠️  ${show.title} (${show.id}): ${changes.note}`);
         if (!dryRun) {
           show.status = 'open';
@@ -1084,7 +1085,7 @@ async function updateShowStatuses() {
       const fix = openingDateFixForOpenShow(show, items, isDateReached);
       if (fix) {
         changes.openingDate = { from: show.openingDate || 'null', to: fix.date };
-        changes.note = `${fix.kind === 'fill' ? 'press wave fills missing' : 'press wave of ' + fix.outlets + ' outlets contradicts review-derived'} openingDate (${fix.outlets} outlets on ${fix.date})`;
+        changes.note = `${fix.kind === 'fill' ? 'press wave fills missing' : 'press wave of ' + fix.outlets + ' outlets contradicts review-derived'} openingDate (${fix.outlets} outlets on ${fix.reviewDay})`;
         console.log(`  ⚠️  ${show.title} (${show.id}): ${changes.note}`);
         if (!dryRun) {
           show.openingDate = fix.date;

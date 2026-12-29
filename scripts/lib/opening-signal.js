@@ -186,6 +186,19 @@ const CONTRADICT_MAX_DAYS = 14;
 // Sources that mean "a review guessed this"; confirmed sources (ibdb, playbill, a human pin) are never touched.
 const REVIEW_DERIVED_SOURCES = new Set(['review-derived-press-night', 'review-open-signal', 'discovery-open-signal', 'roundup-press-night']);
 
+// UK papers carry the review the morning after. London shows with a Theatremonkey press night and a wave: the busiest day
+// was the night itself on 2 of 71 and the day after on 63 (BRO-10192, 2026-12-29).
+const LONDON = new Set(['west-end', 'off-west-end']);
+
+/** The press night behind the busiest review day: the day before in London, the same day elsewhere. */
+function pressNightFromReviewDay(show, day) {
+  if (!day || !show || !LONDON.has(show.category)) return day;
+  const before = new Date(Date.parse(day) - 86400000);
+  const night = before.toISOString().slice(0, 10);
+  // London press nights are not on Sundays, and never before the first performance.
+  return before.getUTCDay() === 0 || (show.previewsStartDate && night < show.previewsStartDate) ? day : night;
+}
+
 /**
  * Press-wave night from [{date, outlet}]: the modal day among days that have at least `minOutlets`
  * distinct outlets (ties break to the earliest). null when no day has a wave.
@@ -354,7 +367,7 @@ function chooseOpeningDateBackfill(show, dates, isDateReached, dayOutlets) {
     ? pressWaveNight(runDayOutlets(show, dayOutlets))
     : estimatePressNight(runDates(show, dates));
   if (pressNight && isDateReached(pressNight)) {
-    return { date: pressNight, source: 'review-derived-press-night' };
+    return { date: pressNightFromReviewDay(show, pressNight), source: 'review-derived-press-night' };
   }
   return null;
 }
@@ -486,7 +499,7 @@ const CLUSTER_EARLY_DAYS = 2;
  * CLUSTER_EARLY_DAYS before the stored date; press night (modal date) reached.
  *
  * @param files parsed discovery-layer review JSON for the show
- * @returns {{date, source, outlets, earlyOutlets}|null}
+ * @returns {{date, source, reviewDay, outlets, earlyOutlets}|null} reviewDay = the wave's busiest day
  */
 function openingDateCorrectionFromCluster(show, files, isDateReached) {
   // previews/upcoming only: 'announced' rows go through blockAnnouncedCatchUp.
@@ -516,7 +529,7 @@ function openingDateCorrectionFromCluster(show, files, isDateReached) {
   // Previews-week blog posts scattered over several days must not move a date:
   // the press wave itself has to be 3+ outlets on the same day.
   if (early.filter((d) => d === pressNight).length < CLUSTER_MIN_OUTLETS) return null;
-  return { date: pressNight, source: 'review-derived-press-night', outlets: days.length, earlyOutlets: early.length };
+  return { date: pressNightFromReviewDay(show, pressNight), source: 'review-derived-press-night', reviewDay: pressNight, outlets: days.length, earlyOutlets: early.length };
 }
 
 /**
@@ -574,7 +587,7 @@ function isEarlyOpeningPollCandidate(show, now) {
  * Confirmed sources and human pins are never touched. Wave days must be reached and on/after previews.
  *
  * @param items [{date, outlet}] from clean reviews of THIS show
- * @returns {{date, kind: 'fill'|'correct', outlets}|null}
+ * @returns {{date, kind: 'fill'|'correct', reviewDay, outlets}|null}
  */
 function openingDateFixForOpenShow(show, items, isDateReached) {
   if (!show || (show.status !== 'open' && show.status !== 'closed')) return null;
@@ -590,16 +603,17 @@ function openingDateFixForOpenShow(show, items, isDateReached) {
   if (!stored) {
     const date = pressWaveNight(run, PRESS_WAVE_MIN_OUTLETS);
     if (!date || !isDateReached(date) || !inBounds(date)) return null;
-    return { date, kind: 'fill', outlets: new Set(run.filter((i) => i.date === date).map((i) => i.outlet)).size };
+    return { date: pressNightFromReviewDay(show, date), kind: 'fill', reviewDay: date, outlets: new Set(run.filter((i) => i.date === date).map((i) => i.outlet)).size };
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(stored) || !REVIEW_DERIVED_SOURCES.has(show.openingDateSource)) return null;
-  const date = pressWaveNight(run, CONTRADICT_MIN_OUTLETS);
+  const waveDay = pressWaveNight(run, CONTRADICT_MIN_OUTLETS);
+  const date = pressNightFromReviewDay(show, waveDay);
   if (!date || date === stored || !isDateReached(date) || !inBounds(date)) return null;
   const gap = Math.abs(Date.parse(date + 'T00:00:00Z') - Date.parse(stored + 'T00:00:00Z')) / 86400000;
   if (!(gap <= CONTRADICT_MAX_DAYS)) return null;
   const storedOutlets = new Set(run.filter((i) => i.date === stored).map((i) => i.outlet)).size;
   if (storedOutlets > 1) return null;
-  return { date, kind: 'correct', outlets: new Set(run.filter((i) => i.date === date).map((i) => i.outlet)).size };
+  return { date, kind: 'correct', reviewDay: waveDay, outlets: new Set(run.filter((i) => i.date === waveDay).map((i) => i.outlet)).size };
 }
 
 /**
@@ -700,6 +714,7 @@ module.exports = {
   waveKey,
   isFlaggedNonCoverage,
   pressWaveNight,
+  pressNightFromReviewDay,
   runDayOutlets,
   dayOutletsFromDiscoveredReviews,
   openingDateFixForOpenShow,

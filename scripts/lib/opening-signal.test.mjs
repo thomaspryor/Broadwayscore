@@ -573,9 +573,10 @@ test('BRO-8446: fix needs previewsStartDate, respects closingDate', () => {
 test('BRO-9727: a West End or Broadway opening is dated the day after its press wave, not 3 days later', () => {
   // Nutcracker: opened Thu 2026-12-17, still undated on Sunday, so the roundup said the week had no West End opening.
   const w = items(['2026-12-17', 'a'], ['2026-12-17', 'b']);
-  for (const category of ['west-end', 'broadway', 'off-west-end']) {
+  // The night itself is the day before the wave in London, the wave's day in New York (BRO-10192).
+  for (const [category, night] of [['west-end', '2026-12-16'], ['broadway', '2026-12-17'], ['off-west-end', '2026-12-16']]) {
     const show = { status: 'open', openingDate: null, previewsStartDate: '2026-12-10', category };
-    assert.equal(wave.openingDateFixForOpenShow(show, w, on('2026-12-18')).date, '2026-12-17', category);
+    assert.equal(wave.openingDateFixForOpenShow(show, w, on('2026-12-18')).date, night, category);
   }
 });
 

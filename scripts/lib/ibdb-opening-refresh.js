@@ -25,6 +25,7 @@ const MAX_SHIFT_DAYS = 60;     // single-source cap, same as discovery-reconcile
                                // jump from IBDB alone is more likely a parse error or another production
 const MAX_PREVIEWS_SHIFT_DAYS = 30;
 const { isUnconfirmedDateSource } = require('./date-source-confidence');
+const { REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
 const ACTIVE_STATUSES = new Set(['announced', 'upcoming', 'previews', 'open']);
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -62,7 +63,8 @@ function decideOpeningRefresh(show, ibdbOpeningDate, nowMs, { afterDays = NEAR_A
   if (ibdbOpeningDate === show.openingDate) return no('IBDB agrees');
   if (show.humanCorrectedOpeningDate) return no('a person corrected this date');
   const fromIbdb = show.openingDateSource === 'ibdb' && (show.category || 'broadway') === 'broadway';
-  if (!fromIbdb && !isUnconfirmedDateSource(show)) return no(`openingDateSource ${show.openingDateSource} outranks IBDB`);
+  // A Broadway press wave has already happened: it beats a schedule (busiest day = the night on 354 of 373, BRO-10192).
+  if (!fromIbdb && (REVIEW_WAVE_SOURCES.has(show.openingDateSource) || !isUnconfirmedDateSource(show))) return no(`openingDateSource ${show.openingDateSource} outranks IBDB`);
   if (Math.abs(ibdbMs - storedMs) > MAX_SHIFT_DAYS * DAY_MS) return no(`IBDB date ${ibdbOpeningDate} is over ${MAX_SHIFT_DAYS} days from ${show.openingDate}: another production`);
   const previewsMs = dayMs(show.previewsStartDate);
   if (Number.isFinite(previewsMs) && ibdbMs < previewsMs) return no(`IBDB date ${ibdbOpeningDate} is before previews ${show.previewsStartDate}`);

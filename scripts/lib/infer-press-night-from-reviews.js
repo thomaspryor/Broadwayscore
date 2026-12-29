@@ -6,7 +6,7 @@
  * press night, we can sometimes infer the press night from the cluster of
  * earliest critic-review publish dates. Critics attend the press performance
  * and UK embargoes usually lift that same evening, so a tight cluster of
- * reviews on date X implies press night was X (see PRESS_NIGHT_OFFSET_DAYS).
+ * reviews on date X implies press night was X or, in London, the day before (see pressNightOfWave).
  *
  * History: this logic was inline in scripts/enrich-west-end-dates.js Phase 4
  * (lines 595-646). Lifted to lib/ on 2026-04-28 so the new off-Broadway date
@@ -28,7 +28,8 @@
 'use strict';
 
 const { isUnconfirmedDateSource } = require('./date-source-confidence');
-const { SEEDED_SOURCES } = require('./uk-regional-opening-date');
+const { SEEDED_SOURCES, REVIEW_WAVE_SOURCES } = require('./uk-regional-opening-date');
+const { estimatePressNight, pressNightFromReviewDay } = require('./opening-signal');
 const { MODE_INFERENCE_SOURCE, NO_PRESS_NIGHT_FOUND_SOURCE } = require('./we-historical-dates');
 const { normalizeDate } = require('./date-utils');
 const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
@@ -96,21 +97,10 @@ const REVERSE_SOURCE = 'inferred-from-reviews-reverse';
 // out-of-town tryout wrongly attached to this show entry, not a date bug.
 const MAX_GAP_DAYS = 90;
 
-// Days to subtract from the earliest clustered review date to get press night.
-// ONE constant for both directions (BRO-2489). The original forward rule used 1
-// ("critics publish the morning after"), but measured against the West End /
-// Off-West End shows with a TRUSTED openingDate (theatremonkey / playbill /
-// ibdb) and a review cluster, the offset between press night and the earliest
-// clustered review date is 0 days in 35 of 53 shows and +1 in 9 (re-measured
-// 2026-10-13; BRO-2280's first pass: 32 of 46 and 8). UK press-night embargoes
-// usually lift the same evening, so the earliest cluster date IS press night.
-// The only caller is enrich-west-end-dates.js Phase 4 (WE/OWE). Shows already
-// stamped 'inferred-from-reviews' under the old -1 are NOT re-dated: that
-// source is confirmed, so this function never revisits them, and spot checks
-// show the minority +1 case among them (the-devil-wears-prada-west-end-2024:
-// press night 2024-12-05, every review dated 12-06), so a blanket shift would
-// break correct rows. Phase 3's authoritative sources still overwrite them.
-const PRESS_NIGHT_OFFSET_DAYS = 0;
+// A press wave: the first clustered review day and the three days after it. The night is worked out from its busiest day
+// (pressNightOfWave). The earliest day itself, used until BRO-10192, was the night on about half of the London shows
+// with a sourced press night; the day before the busiest day was on 157 of 187 (2026-12-29).
+const WAVE_DAYS = 3;
 
 /**
  * Cluster probe used by both directions: given ascending review publish dates,
@@ -207,6 +197,10 @@ function findDominantCluster(entries) {
   };
 }
 
+/** The busiest day of a wave, turned into the night: in London the day before it (opening-signal.js, BRO-10192). */
+const pressNightOfWave = (show, dates) => pressNightFromReviewDay(show, estimatePressNight(dates));
+const waveFrom = (dates, startMs) => dates.filter((d) => Date.parse(d) >= startMs && Date.parse(d) <= startMs + WAVE_DAYS * DAY_MS);
+
 /**
  * Infer press-night dates from review-publish clustering.
  *
@@ -215,7 +209,7 @@ function findDominantCluster(entries) {
  *   - Show must have ≥3 valid review publish dates AFTER the current openingDate.
  *   - The earliest publish date must have ≥2 reviews within a 3-day window
  *     (clustering check — single early outlier doesn't qualify).
- *   - Inferred press night = earliest review date (PRESS_NIGHT_OFFSET_DAYS = 0).
+ *   - Inferred press night = pressNightOfWave of that cluster.
  *   - Gap between current openingDate and the earliest review must be within
  *     [minGap, 90] days, where minGap is 8 by default but 2 for COLLAPSED shows
  *     (openingDate === previewsStartDate — see the floor docs above). Below
@@ -231,8 +225,8 @@ function findDominantCluster(entries) {
  *     reviews are the likeliest contamination. It must hold ≥3 reviews and
  *     outweigh both the rest of the pre-date reviews and everything published
  *     on or after the stored date.
- *   - Inferred press night = that cluster's anchor date (offset 0 — see
- *     PRESS_NIGHT_OFFSET_DAYS), gap in [2, 90] days.
+ *   - Inferred press night = pressNightOfWave of that cluster; the
+ *     cluster sits [2, 90] days before the stored date.
  *   - previewsStartDate is set to null, not fabricated, and the source is
  *     stamped 'inferred-from-reviews-reverse' (deliberately off the
  *     press-night-trust.js whitelist).
@@ -261,21 +255,17 @@ function inferPressNightFromReviews({ candidateShows, reviews, enabled = true, s
     // is no longer collapsed (previewsStartDate was cleared), so on the next
     // weekly run the FORWARD branch would apply its 8-day default floor and
     // re-date the show to any straggler wave ≥8 days after the inferred press
-    // night — stamping 'inferred-from-reviews', which is NOT on the unconfirmed
-    // list, making that wrong date permanent. Only Phase 3's authoritative
+    // night. Only Phase 3's authoritative
     // sources may revise a reverse inference.
-    if (show.openingDateSource === REVERSE_SOURCE) continue;
-    // Same for the BRO-5080 review-mode repair (scripts/lib/we-historical-dates.js):
-    // a non-collapsed row whose forward re-run would chase straggler waves.
-    if (show.openingDateSource === MODE_INFERENCE_SOURCE) continue;
+    // Same for every other date already worked out from reviews (BRO-5080, BRO-10192).
+    if (REVIEW_WAVE_SOURCES.has(show.openingDateSource)) continue;
     // BRO-5171: a Guardian review date is a press night bound already (press
     // night was on or before it). A later straggler wave must not move it
-    // forward and stamp the confirmed 'inferred-from-reviews'.
+    // forward and stamp it 'inferred-from-reviews-mode'.
     // BRO-6697: 'first-review-date' is the same bound after the earliest-review reconcile re-stamps it.
     if (SEEDED_SOURCES.has(show.openingDateSource)) continue;
     // BRO-5851: a sourced search found no press night (a reopening or transfer
-    // with none). A review wave must not invent one and stamp the confirmed
-    // 'inferred-from-reviews'; only an authoritative source may replace it.
+    // with none). A review wave must not invent one; only an authoritative source may replace it.
     if (show.openingDateSource === NO_PRESS_NIGHT_FOUND_SOURCE) continue;
 
     const openingMs = new Date(show.openingDate).getTime();
@@ -304,8 +294,7 @@ function inferPressNightFromReviews({ candidateShows, reviews, enabled = true, s
       const minGapDays = isCollapsed ? COLLAPSED_MIN_GAP_DAYS : DEFAULT_MIN_GAP_DAYS;
 
       if (gapDays >= minGapDays && gapDays <= MAX_GAP_DAYS) {
-        const pressNightIso = new Date(afterCluster.earliestMs - PRESS_NIGHT_OFFSET_DAYS * DAY_MS)
-          .toISOString().split('T')[0];
+        const pressNightIso = pressNightOfWave(show, waveFrom(afterDates, afterCluster.earliestMs));
 
         inferred.push({
           id: show.id,
@@ -319,7 +308,7 @@ function inferPressNightFromReviews({ candidateShows, reviews, enabled = true, s
           changes: [
             { field: 'previewsStartDate', old: show.previewsStartDate, new: show.openingDate },
             { field: 'openingDate', old: show.openingDate, new: pressNightIso },
-            { field: 'openingDateSource', old: show.openingDateSource, new: 'inferred-from-reviews' },
+            { field: 'openingDateSource', old: show.openingDateSource, new: MODE_INFERENCE_SOURCE },
           ],
         });
         continue;
@@ -390,8 +379,8 @@ function inferPressNightFromReviews({ candidateShows, reviews, enabled = true, s
     if (gapDays < REVERSE_MIN_GAP_DAYS) continue;
     if (gapDays > MAX_GAP_DAYS) continue;
 
-    const pressNightIso = new Date(cluster.anchorMs - PRESS_NIGHT_OFFSET_DAYS * DAY_MS)
-      .toISOString().split('T')[0];
+    // The stored previews date is the wrong date being replaced, so it does not bound the night.
+    const pressNightIso = pressNightOfWave({ ...show, previewsStartDate: null }, waveFrom(beforeEntries.map((e) => e.date), cluster.anchorMs));
 
     // The old openingDate was the collapsed first-performance date, which is
     // now AFTER the inferred press night — keeping it as previewsStartDate
@@ -440,7 +429,6 @@ module.exports = {
   REVERSE_MIN_CLUSTER,
   REVERSE_SOURCE,
   MAX_GAP_DAYS,
-  PRESS_NIGHT_OFFSET_DAYS,
   // Exported for tests / debug only — call sites use inferPressNightFromReviews.
   findEarliestCluster,
   findDominantCluster,

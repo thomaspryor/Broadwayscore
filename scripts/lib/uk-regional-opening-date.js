@@ -17,6 +17,14 @@
  */
 const SEEDED_SOURCES = new Set(['guardian-review', 'census-review', 'first-review-date', 'tic-first-review', 'bww-first-review',
   'census-earliest-review-date', 'earliest-review-date', 'earliest-published-review-date', 'orphan-review-dates-estimate']); // BRO-10089
+/**
+ * BRO-10192: labels for a press night worked out from the days critics published. No source stated the night, so these are
+ * estimates too: on London shows with a Theatremonkey press night, 69 of 71 waves peaked on another day than the night
+ * (2026-12-29), yet two of these labels counted as confirmed and nothing could correct them. Kept apart from
+ * SEEDED_SOURCES, whose date is an upper bound that reconcileOpeningDate moves to the first review.
+ */
+const REVIEW_WAVE_SOURCES = new Set(['inferred-from-reviews', 'inferred-from-reviews-mode', 'inferred-from-reviews-reverse',
+  'review-derived-press-night', 'review-open-signal', 'discovery-open-signal', 'roundup-press-night']);
 const MAX_GAP_DAYS = 14;
 // BRO-7895 (frozen-marriott-regional-2026, BRO-9324): a BroadwayWorld regional review
 // can land weeks after press night (stored 2026-12-02, four outlets 2026-11-12..18).
@@ -87,9 +95,9 @@ function reconcileOpeningDate(show, publishDates, { minReviews = 1, wideGapDays 
   return { action: 'move', openingDate: first, openingDateSource: FIRST_REVIEW_SOURCE, gapDays: gap };
 }
 
-/** The stored opening is only the first review's date: site and app show its month, never a day (BRO-10089). */
+/** No published opening night, only review dates: site and app show the month, never a day (BRO-10089, BRO-10192). */
 function isEstimatedOpening(show) {
-  return !!(show.openingDate && SEEDED_SOURCES.has(show.openingDateSource));
+  return !!(show.openingDate && !show.humanCorrectedOpeningDate && (SEEDED_SOURCES.has(show.openingDateSource) || REVIEW_WAVE_SOURCES.has(show.openingDateSource)));
 }
 
-module.exports = { isEstimatedOpening, reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };
+module.exports = { REVIEW_WAVE_SOURCES, isEstimatedOpening, reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };
