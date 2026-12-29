@@ -1,160 +1,131 @@
 {
-  "generatedAt": "2026-12-28T10:11:21.297Z",
+  "generatedAt": "2026-12-29T10:03:07.408Z",
   "shadow": true,
-  "checkoutSha": "10d4ff5aaff5802dce984bfeeb6afd34ce323ca0",
-  "totalCandidates": 277,
-  "eligibleCandidates": 168,
+  "checkoutSha": "13ed223c169af0260b6c1a2b171aa9d1a18c5ab8",
+  "totalCandidates": 294,
+  "eligibleCandidates": 180,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 6,
-    "fail": 5,
-    "unverifiable": 19,
-    "generic": 1,
-    "prepassed": 2
+    "pass": 2,
+    "fail": 1,
+    "unverifiable": 27,
+    "generic": 0,
+    "prepassed": 0
   },
-  "genericVerify": [
-    {
-      "id": "BRO-10121"
-    }
-  ],
-  "prepassed": [
-    {
-      "id": "BRO-10101"
-    },
-    {
-      "id": "BRO-10091"
-    }
-  ],
+  "genericVerify": [],
+  "prepassed": [],
   "alreadyDone": [
     {
-      "id": "BRO-10101",
-      "verifyCmd": null,
+      "id": "BRO-10149",
+      "verifyCmd": "node --test tests/unit/opening-night-lane-wapo-discovery.test.mjs",
       "detail": null
     },
     {
-      "id": "BRO-10092",
-      "verifyCmd": "node --test tests/unit/theatre-record-one-copy.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-10091",
-      "verifyCmd": "node --test scripts/lib/scraper-spend-ledger-size.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-10086",
-      "verifyCmd": "node --test tests/unit/watchdog-yields-to-mac-lane.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-10077",
-      "verifyCmd": "node --test tests/unit/talkinbroadway-trailing-markup.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9950",
-      "verifyCmd": "node --test tests/unit/revival-leftovers-data.test.mjs",
+      "id": "BRO-10138",
+      "verifyCmd": "node --test tests/unit/roundup-headline-body-mismatch.test.mjs",
       "detail": null
     }
   ],
   "failing": [
     {
-      "id": "BRO-10121"
-    },
-    {
-      "id": "BRO-10044"
-    },
-    {
-      "id": "BRO-10027"
-    },
-    {
-      "id": "BRO-9937"
-    },
-    {
-      "id": "BRO-9900"
+      "id": "BRO-10219"
     }
   ],
   "unverifiable": [
     {
-      "id": "BRO-10124"
+      "id": "BRO-10222"
     },
     {
-      "id": "BRO-10120"
+      "id": "BRO-10221"
     },
     {
-      "id": "BRO-10119"
+      "id": "BRO-10220"
     },
     {
-      "id": "BRO-10118"
+      "id": "BRO-10218"
     },
     {
-      "id": "BRO-10117"
+      "id": "BRO-10217"
     },
     {
-      "id": "BRO-10116"
+      "id": "BRO-10216"
     },
     {
-      "id": "BRO-10114"
+      "id": "BRO-10215"
     },
     {
-      "id": "BRO-10112"
+      "id": "BRO-10214"
     },
     {
-      "id": "BRO-10110"
+      "id": "BRO-10213"
     },
     {
-      "id": "BRO-10100"
+      "id": "BRO-10212"
     },
     {
-      "id": "BRO-10095"
+      "id": "BRO-10211"
     },
     {
-      "id": "BRO-10084"
+      "id": "BRO-10210"
     },
     {
-      "id": "BRO-10064"
+      "id": "BRO-10209"
     },
     {
-      "id": "BRO-10062"
+      "id": "BRO-10208"
     },
     {
-      "id": "BRO-10061"
+      "id": "BRO-10203"
     },
     {
-      "id": "BRO-10053"
+      "id": "BRO-10202"
     },
     {
-      "id": "BRO-10001"
+      "id": "BRO-10199"
     },
     {
-      "id": "BRO-9980"
+      "id": "BRO-10193"
     },
     {
-      "id": "BRO-9933"
+      "id": "BRO-10188"
+    },
+    {
+      "id": "BRO-10173"
+    },
+    {
+      "id": "BRO-10166"
+    },
+    {
+      "id": "BRO-10163"
+    },
+    {
+      "id": "BRO-10161"
+    },
+    {
+      "id": "BRO-10151"
+    },
+    {
+      "id": "BRO-10148"
+    },
+    {
+      "id": "BRO-10144"
+    },
+    {
+      "id": "BRO-10139"
     }
   ],
   "landedButOpen": [
     {
-      "id": "BRO-10092",
-      "sha": "1d8d60bf3965d29c760dd9fd07a8151272495dee",
-      "landedAt": "2026-12-28T08:17:52.158Z"
+      "id": "BRO-10149",
+      "sha": "fc0ac9678a9b797cc2497877512f38de7ef93d19",
+      "landedAt": "2026-12-29T04:34:36.266Z"
     },
     {
-      "id": "BRO-10086",
-      "sha": "e373cce2722a923a976b727b12c57166f8aa1369",
-      "landedAt": "2026-12-27T17:44:25.557Z"
-    },
-    {
-      "id": "BRO-10077",
-      "sha": "ffbff4a55afa17239e2da5c53ecc11cd96ec2737",
-      "landedAt": "2026-12-28T06:20:04.454Z"
-    },
-    {
-      "id": "BRO-9950",
-      "sha": "6be8ec6896e7b97e7a82eb7facffd3e557184b71",
-      "landedAt": "2026-12-27T02:46:02.002Z"
+      "id": "BRO-10138",
+      "sha": "8e518c486bb9ccfd05947ffd42ce5ae5a353e495",
+      "landedAt": "2026-12-29T08:26:40.955Z"
     }
   ]
 }
