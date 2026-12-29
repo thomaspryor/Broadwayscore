@@ -15,6 +15,15 @@ const path = require('path');
 const CV_PROMOTED_NON_REVIEW_PREFIX = 'CV-promoted (not a review):';
 const MIN_TEXT_LENGTH = 200;
 
+// A "this is a review" note these scripts wrote themselves. A refetch can put the
+// label back after such a clear; read as a human hold it hid the review for good
+// (Guardian's 45 Years, cleared Nov 1 2026 and re-flagged Nov 9).
+const AUTOMATED_OVERRIDE_RE = /^(?:reverify-(?:stale|nulled)-cv-promoted\.js|collect-review-texts|Auto-recovered)\b/;
+
+function isAutomatedNonReviewOverride(value) {
+  return AUTOMATED_OVERRIDE_RE.test(String(value || ''));
+}
+
 // Same human-adjudication gates as reverify-stale-cv-promoted.js isProtected().
 function isHumanProtected(d) {
   return Boolean(
@@ -24,7 +33,7 @@ function isHumanProtected(d) {
     d.humanReviewedWrongProduction === false ||
     d._locked === true ||
     d.manualContentTier === 'complete' ||
-    d.nonReviewOverride
+    (d.nonReviewOverride && !isAutomatedNonReviewOverride(d.nonReviewOverride))
   );
 }
 
@@ -39,13 +48,19 @@ function isCvPromotedNonReviewCandidate(d) {
 /**
  * @param {string} reviewTextsDir
  * @param {Array<{id:string, openingDate?:string}>} shows
- * @param {{openedSince?:string}} opts  ISO date; shows opened before it are skipped
+ * @param {{openedSince?:string, includeOlderPure?:boolean}} opts  openedSince: ISO date; shows
+ *   opened before it are skipped, unless includeOlderPure (BRO-10200): then their rows whose ONLY
+ *   exclusion is the "not a review" label are taken too. An older row that also carries
+ *   wrongShow/wrongProduction stays out: clearing it stamps a permanent override.
  * @returns {Array<{showId:string, file:string}>}
  */
-function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince } = {}) {
+function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince, includeOlderPure = false } = {}) {
   const out = [];
-  for (const show of shows) {
-    if (openedSince && !(show.openingDate && show.openingDate >= openedSince)) continue;
+  // Newest first, so a capped weekly run reaches new labels before an old backlog.
+  const ordered = [...shows].sort((a, b) => String(b.openingDate || '').localeCompare(String(a.openingDate || '')));
+  for (const show of ordered) {
+    const older = Boolean(openedSince) && !(show.openingDate && show.openingDate >= openedSince);
+    if (older && !includeOlderPure) continue;
     const dir = path.join(reviewTextsDir, show.id);
     let files;
     try { files = fs.readdirSync(dir); } catch { continue; }
@@ -54,6 +69,7 @@ function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince } = {}) 
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
       if (!isCvPromotedNonReviewCandidate(d)) continue;
+      if (older && (d.wrongShow || d.wrongProduction)) continue;
       if (alreadyReverified(d)) continue;
       out.push({
         showId: show.id,
@@ -139,6 +155,7 @@ function storedVerdictCleanButHeld(d) {
 }
 
 module.exports = {
+  isAutomatedNonReviewOverride,
   planClear,
   alreadyReverified,
   storedVerdictCleanButHeld,

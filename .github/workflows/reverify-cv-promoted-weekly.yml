@@ -77,11 +77,13 @@ jobs:
           if [ "$DAILY_URLPLACE_ONLY" != "true" ]; then
           node scripts/reverify-stale-cv-promoted.js --limit=$LIMIT "${EXTRA[@]}" 2>&1 | tee /tmp/reverify-stale.log
           node scripts/reverify-nulled-cv-promoted.js --limit=$LIMIT "${EXTRA[@]}" 2>&1 | tee /tmp/reverify-nulled.log
-          # BRO-6745: CV-promoted "not a review" labels on the last year's shows.
+          # BRO-6745: CV-promoted "not a review" labels.
           # Only manual dispatch reached them before, so labels formed on an old
           # fetch (a cookie banner, a teaser) stayed on real reviews for months.
+          # BRO-10200: older shows too (--include-older), where that label is the only flag;
+          # the one-year cut-off left real reviews hidden for good.
           SINCE=$(date -u -d '365 days ago' +%F)
-          node scripts/reverify-stale-cv-promoted.js --cv-promoted-nonreview --opened-since=$SINCE --limit=$LIMIT "${EXTRA[@]}" 2>&1 | tee /tmp/reverify-nonreview.log
+          node scripts/reverify-stale-cv-promoted.js --cv-promoted-nonreview --opened-since=$SINCE --include-older --limit=$LIMIT "${EXTRA[@]}" 2>&1 | tee /tmp/reverify-nonreview.log
           fi
           # BRO-8449: included reviews whose url names another place (tour or regional) with no fresh verdict.
           # Small population, so a fixed limit of 100 covers it; held rows stay listed by the daily audit.
@@ -113,7 +115,7 @@ jobs:
             echo "## Weekly CV-promoted re-verify"
             echo '### stale-hash'; echo '```'; tail -25 /tmp/reverify-stale.log 2>/dev/null; echo '```'
             echo '### nulled'; echo '```'; tail -25 /tmp/reverify-nulled.log 2>/dev/null; echo '```'
-            echo '### CV-promoted not-a-review (last 365 days)'; echo '```'; tail -25 /tmp/reverify-nonreview.log 2>/dev/null; echo '```'
+            echo '### CV-promoted not-a-review'; echo '```'; tail -25 /tmp/reverify-nonreview.log 2>/dev/null; echo '```'
             echo '### url-place (included reviews, url names another place)'; echo '```'; tail -25 /tmp/reverify-urlplace.log 2>/dev/null; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

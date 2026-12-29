@@ -60,6 +60,7 @@ Usage:
   node scripts/reverify-stale-cv-promoted.js --cv-promoted-nonreview --opened-since=2026-07-01
                                                          select CV-promoted isNonReview files (any hash state)
                                                          on shows opened since the date instead of stale-hash findings
+                                                         (--include-older adds older shows' rows whose only flag is that label)
   node scripts/reverify-stale-cv-promoted.js --url-place [--limit=N] [--dry-run]   (BRO-8449: included reviews whose url names another place, no fresh verdict)
   node scripts/reverify-stale-cv-promoted.js --file=<show-id>/<file>.json[,...] --dry-run
                                                          re-verify just these unflagged files' stored text;
@@ -146,7 +147,7 @@ async function main() {
       console.error(`--opened-since must be YYYY-MM-DD, got "${openedSince}"`);
       process.exit(1);
     }
-    findings = selectCvPromotedNonReview(REVIEW_TEXTS_DIR, showsData.shows, { openedSince });
+    findings = selectCvPromotedNonReview(REVIEW_TEXTS_DIR, showsData.shows, { openedSince, includeOlderPure: args.includes('--include-older') });
   } else {
     ({ findings } = audit());
   }
@@ -203,6 +204,14 @@ async function main() {
 
       console.log(`  New: isValid=${result.isValid} wrongArticle=${result.wrongArticle} articleType=${result.articleType}/${result.articleTypeConfidence} wrongProduction=${result.wrongProduction} isFilmTv=${result.isFilmTv} confidence=${result.confidence}`);
       if (fileArg) console.log(`  issues=${JSON.stringify(result.issues || [])} reasoning=${String(result.reasoning || '').slice(0, 400)}`);
+
+      // Models down: verifyContent answers with its keyword heuristic. Stored, that would
+      // count as a re-check and the row would never be looked at again (BRO-10200).
+      if (result.verifiedBy === 'heuristic') {
+        console.log('  Not written: no model answered (heuristic verdict); stays queued');
+        stats.errors++;
+        continue;
+      }
 
       // DETERMINISTIC REFUSAL GATE (2026-08-15 incident, six CI errors incl. a
       // manufactured same-URL duplicate). The LLM's booleans are a NECESSARY
