@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// Before anything reads show titles: a fixed list, never the live file.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'hamilton-2015', title: 'Hamilton' }, { id: 'wicked-2003', title: 'Wicked' }]));
 const { listDisagreements } = require('./vetted-rating-extractor-agreement.js');
-const { showTitleForId } = require('./known-show-titles.js');
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 function corpus(t, records) {
@@ -35,14 +36,13 @@ test('agreement, extractor abstaining, and non-vetted sources are not flagged', 
 test('BRO-10065: the extractor is told which show the file is for, even when the file carries no title', (t) => {
   const root = makeTmpDir(t, 'vetted-');
   const seen = [];
-  const ids = ['hamilton-2015', 'wicked-2003'].filter((id) => showTitleForId(id));
-  if (!ids.length) return t.skip('shows.json not present');
+  const ids = ['hamilton-2015', 'wicked-2003'];
   for (const id of ids) {
     fs.mkdirSync(path.join(root, id));
     fs.writeFileSync(path.join(root, id, 'r.json'), JSON.stringify({ originalScore: '3/5 stars', originalScoreSource: 'manual-verified', fullText: 'x', outletId: 'o' }));
   }
   listDisagreements(root, { extractScore: (_h, _t, _o, title) => { seen.push(title); return null; } });
-  assert.deepEqual(seen.sort(), ids.map(showTitleForId).sort());
+  assert.deepEqual(seen.sort(), ['Hamilton', 'Wicked']);
 });
 
 test('BRO-10065: every script that reads a star from a page names the show, or a multi-show page gives another show\'s star', () => {

@@ -8,8 +8,8 @@
  * fresh checkout, some CI jobs) gives an empty set, so that rule abstains.
  */
 const fs = require('fs');
-const path = require('path');
 const { normalizeTitle } = require('./title-match');
+const { showsJsonPath } = require('./shows-json-path');
 
 /**
  * normalizeTitle() with "+" read as "and", so "Romeo + Juliet" and "Romeo and
@@ -28,7 +28,7 @@ function load() {
   const t = new Set();
   const m = new Map();
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'shows.json'), 'utf8'));
+    const raw = JSON.parse(fs.readFileSync(showsJsonPath(), 'utf8'));
     for (const s of (raw.shows || raw)) {
       if (!s) continue;
       if (s.id) m.set(s.id, s.title || '');
