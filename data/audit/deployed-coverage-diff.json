@@ -1,35 +1,15 @@
 {
-  "generatedAt": "2026-12-29T14:10:30.591Z",
+  "generatedAt": "2026-12-29T15:10:58.739Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 348,
-  "clean": 337,
-  "defective": 11,
+  "clean": 346,
+  "defective": 2,
   "byType": {
-    "missing-from-prod": 11,
-    "score-drift": 1
+    "score-drift": 2
   },
   "shows": [
-    {
-      "showId": "mary-poppins-regional-2026",
-      "title": "Mary Poppins",
-      "openingDate": "2026-11-22",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: njarts, outinjersey"
-        }
-      ],
-      "missingFromProd": [
-        "njarts",
-        "outinjersey"
-      ],
-      "localCount": 2,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
     {
       "showId": "back-to-the-future-uk-tour-regional-2026",
       "title": "Back to the Future: The Musical",
@@ -37,109 +17,13 @@
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "3 scored outlet(s) absent from the deployed payload: broadwayworld, the-scotsman, whatsonstage"
+          "type": "score-drift",
+          "detail": "deployed cs 81.91 vs local 84.21 (Δ2.3)"
         }
       ],
-      "missingFromProd": [
-        "broadwayworld",
-        "the-scotsman",
-        "whatsonstage"
-      ],
+      "missingFromProd": [],
       "localCount": 3,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
-    {
-      "showId": "cats-uk-tour-regional-2026",
-      "title": "Cats",
-      "openingDate": "2026-10-06",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: broadwayworld, thereviewshub"
-        }
-      ],
-      "missingFromProd": [
-        "broadwayworld",
-        "thereviewshub"
-      ],
-      "localCount": 2,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
-    {
-      "showId": "pride-and-prejudice-sort-of-uk-tour-regional-2026",
-      "title": "Pride and Prejudice* (*sort of)",
-      "openingDate": "2026-09-11",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: thereviewshub"
-        }
-      ],
-      "missingFromProd": [
-        "thereviewshub"
-      ],
-      "localCount": 1,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
-    {
-      "showId": "heathers-uk-tour-regional-2026",
-      "title": "Heathers",
-      "openingDate": "2026-08-26",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
-        }
-      ],
-      "missingFromProd": [
-        "theatreandtonic"
-      ],
-      "localCount": 9,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
-    {
-      "showId": "dirty-dancing-uk-tour-regional-2026",
-      "title": "Dirty Dancing",
-      "openingDate": "2026-08-25",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: a-youngish-perspective, thereviewshub"
-        }
-      ],
-      "missingFromProd": [
-        "a-youngish-perspective",
-        "thereviewshub"
-      ],
-      "localCount": 2,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
-    {
-      "showId": "jersey-boys-uk-tour-regional-2026",
-      "title": "Jersey Boys",
-      "openingDate": "2026-06-17",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: thereviewshub"
-        }
-      ],
-      "missingFromProd": [
-        "thereviewshub"
-      ],
-      "localCount": 1,
-      "deployedCount": 0,
+      "deployedCount": 6,
       "firstDefectAt": "2026-12-29T14:10:27.277Z"
     },
     {
@@ -149,76 +33,13 @@
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "3 scored outlet(s) absent from the deployed payload: broadwayworld, theqr, thereviewshub"
-        }
-      ],
-      "missingFromProd": [
-        "broadwayworld",
-        "theqr",
-        "thereviewshub"
-      ],
-      "localCount": 3,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
-    {
-      "showId": "the-sound-of-music-tour-2025",
-      "title": "The Sound of Music",
-      "openingDate": "2025-09-05",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: buffalo-theatre-guide, syracuse-herald-journal"
-        }
-      ],
-      "missingFromProd": [
-        "buffalo-theatre-guide",
-        "syracuse-herald-journal"
-      ],
-      "localCount": 40,
-      "deployedCount": 38,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
-    {
-      "showId": "my-neighbour-totoro-west-end-2025",
-      "title": "My Neighbour Totoro",
-      "openingDate": "2025-03-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: arbuturian"
-        }
-      ],
-      "missingFromProd": [
-        "arbuturian"
-      ],
-      "localCount": 5,
-      "deployedCount": 4,
-      "firstDefectAt": "2026-12-29T14:10:27.277Z"
-    },
-    {
-      "showId": "hamilton-2015",
-      "title": "Hamilton",
-      "openingDate": "2015-08-06",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: financialtimes"
-        },
-        {
           "type": "score-drift",
-          "detail": "deployed cs 91.7 vs local 91.81 (Δ0.11)"
+          "detail": "deployed cs 91.84 vs local 95.79 (Δ3.95)"
         }
       ],
-      "missingFromProd": [
-        "financialtimes"
-      ],
-      "localCount": 43,
-      "deployedCount": 43,
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 9,
       "firstDefectAt": "2026-12-29T14:10:27.277Z"
     }
   ],
