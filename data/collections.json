@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-26"
+    "lastUpdated": "2026-12-29"
   },
   "collections": {
     "best-of-2026": {
@@ -1537,6 +1537,61 @@
             {
               "title": "The Heart",
               "showId": "the-heart-off-broadway-2026"
+            }
+          ]
+        },
+        {
+          "id": "1wr-charles-passy",
+          "outlet": "The 100 Word Review",
+          "outletShort": "1WR",
+          "critic": "Charles Passy",
+          "url": "https://www.the100wordreview.com/charles-passy-top-10-theater-2026",
+          "publishedDate": null,
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "original",
+          "addedAt": "2026-12-29",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "The Curious Case of Benjamin Button",
+              "showId": "the-curious-case-of-benjamin-button-off-broadway-2026"
+            },
+            {
+              "title": "In the Heights",
+              "showId": "in-the-heights-off-broadway-2026"
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            },
+            {
+              "title": "Cats: The Jellicle Ball",
+              "showId": "cats-the-jellicle-ball-2026"
+            },
+            {
+              "title": "The Fear of 13",
+              "showId": "the-fear-of-13-2026"
+            },
+            {
+              "title": "Ulster American",
+              "showId": "ulster-american-irish-repertory-theatre-off-broadway-2026"
+            },
+            {
+              "title": "Lost in Del Valle",
+              "showId": null
+            },
+            {
+              "title": "The Lost Boys",
+              "showId": "the-lost-boys-2026"
+            },
+            {
+              "title": "House of Waffle",
+              "showId": null
             }
           ]
         }
