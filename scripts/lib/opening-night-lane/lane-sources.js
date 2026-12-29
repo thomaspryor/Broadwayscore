@@ -46,6 +46,8 @@ const T1_SECTION_INDEXES = {
 // Section pages for on-time outlets with no usable feed, each probed with a plain fetch on 2026-11-03 (200 and review
 // links naming recent shows). The first three are the poller's listing-html pages.
 const LANE_SECTION_INDEXES = {
+  // The Post's theater index carries review-labeled article links, independently of its unreliable entertainment feed.
+  washpost: 'https://www.washingtonpost.com/entertainment/theater/',
   theatermania: 'https://www.theatermania.com/news/?categories=reviews',
   nytg: 'https://www.newyorktheatreguide.com/reviews/broadway',
   timeout: 'https://www.timeout.com/newyork/theater/new-york-theater-and-broadway-reviews',
