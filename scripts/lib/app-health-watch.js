@@ -340,9 +340,14 @@ function recentCrashers(prev, judged, nowMs) {
 }
 const isEmergency = (crashers, lastAt, nowMs) => crashers.length >= EMERGENCY_PEOPLE && !(lastAt && nowMs - Date.parse(lastAt) < DAY_MS);
 
-/** The emergency email. status: started | queued | failed | off | done (was a worker asked for?). PURE. */
+/** What the emergency email may say about an investigation: 'started' only for the hour after a worker was
+ *  asked for; later the card may be in progress or paused, so it only says one is open. PURE. */
+const investigationStatus = (inv, nowMs) => (!inv.wokenAt ? 'queued' : nowMs - Date.parse(inv.wokenAt) < 3600000 ? 'started' : 'open');
+
+/** The emergency email. status: started | open | queued | failed | off | done (was a worker asked for?). PURE. */
 function buildEmergencyEmail({ people, status }) {
   const doing = status === 'started' ? 'Claude starts on it within the hour.' : status === 'queued' ? 'Claude starts on it within two hours.'
+    : status === 'open' ? 'Claude already has an investigation open on it.'
     : status === 'done' ? 'Claude has already looked into it.'
     : status === 'off' ? 'Automatic investigations are switched off, so nobody is looking into it yet.' : 'Claude could not start on it yet and keeps trying every hour.';
   return {
@@ -446,7 +451,7 @@ function resolutionText(comments) {
 module.exports = {
   isPhoneBuild, crashVerdict, attachLastRun, sortJudged, FIRST_REPORTING_BUILD,
   problemsIn, problemIds, hasProblem, problemWords, buildInvestigationCard, investigationActions, resolutionText,
-  hashOf, recentCrashers, isEmergency, buildEmergencyEmail, addNews,
+  hashOf, recentCrashers, isEmergency, investigationStatus, buildEmergencyEmail, addNews,
   NORMAL_BEFORE_OPEN, RESTART_MAX_GAP_MS, CRASH_EMAIL_COOLDOWN_MS, CRASH_BURST, FAIL_RED_AFTER, FAIL_TELL_OWNER_AFTER,
   findCrashRestarts, crashesToSend, quietAlert, sentryChanges,
   parseRssReviews, isFeedShape, newReviews, nextReviewSeen, ratingChange,

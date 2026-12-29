@@ -15,7 +15,11 @@ test('the newest request wins, whatever its result and order', () => {
 
 test('nothing in the window is null; old, future and broken rows do not count', () => {
   assert.equal(newestWakeRequest({ workflow_runs: [] }, { now }), null);
-  assert.equal(newestWakeRequest({ workflow_runs: [run('2026-12-28T22:59:00Z'), run('2026-12-29T02:01:00Z'), run('nope'), null] }, { now }), null);
+  assert.equal(newestWakeRequest({ workflow_runs: [run('2026-12-28T22:59:00Z'), run('2026-12-29T02:05:00Z'), run('nope'), null] }, { now }), null);
+});
+
+test('a request stamped a few seconds ahead of our clock still counts', () => {
+  assert.equal(newestWakeRequest({ workflow_runs: [run('2026-12-29T02:00:20Z')] }, { now }), '2026-12-29T02:00:20.000Z');
 });
 
 test('an answer that is not a run list throws, so a failed look is never "nothing waiting"', () => {

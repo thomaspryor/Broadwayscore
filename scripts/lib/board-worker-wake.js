@@ -7,13 +7,14 @@
  */
 
 const WINDOW_HOURS = 3;
+const SKEW_MS = 60000; // GitHub's clock may run a little ahead of this one
 const runsPath = (nowMs, hours = WINDOW_HOURS) => `actions/workflows/board-worker-wake.yml/runs?per_page=30&created=%3E%3D${encodeURIComponent(new Date(nowMs - hours * 3600000).toISOString())}`;
 
 /** The newest request in the window, as an ISO time, or null. Every run counts, whatever its result:
  *  a cancelled or failed run is still somebody asking. Throws on an answer that is not a run list. PURE. */
 function newestWakeRequest(json, { now = Date.now(), hours = WINDOW_HOURS } = {}) {
   if (!json || !Array.isArray(json.workflow_runs)) throw new Error('no run list in the answer');
-  const times = json.workflow_runs.map((r) => Date.parse(r && r.created_at)).filter((t) => t <= now && now - t <= hours * 3600000);
+  const times = json.workflow_runs.map((r) => Date.parse(r && r.created_at)).filter((t) => t <= now + SKEW_MS && now - t <= hours * 3600000);
   return times.length ? new Date(Math.max(...times)).toISOString() : null;
 }
 

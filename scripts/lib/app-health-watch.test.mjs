@@ -218,6 +218,11 @@ test('the emergency email says how many people, that nothing is needed, and only
   const m = L.buildEmergencyEmail({ people: 3, status: 'started' });
   assert.match(m.subject, /3 people had crashes/);
   assert.match(m.html, /Nothing for you to do\. Claude starts on it within the hour/);
+  const at = Date.parse('2026-12-23T12:00:00Z');
+  const say = (inv) => L.buildEmergencyEmail({ people: 3, status: L.investigationStatus(inv, at) }).html;
+  assert.match(say({ wokenAt: '2026-12-23T11:59:00Z' }), /starts on it within the hour/);
+  assert.match(say({ wokenAt: '2026-12-20T11:59:00Z' }), /already has an investigation open/, 'asked days ago: it may be paused, so no promise');
+  assert.match(say({ wokenAt: null }), /within two hours/);
   assert.match(L.buildEmergencyEmail({ people: 3, status: 'queued' }).html, /Claude starts on it within two hours/);
   assert.doesNotMatch(L.buildEmergencyEmail({ people: 3, status: 'failed' }).html, /already working|starts on it/);
   assert.doesNotMatch(L.buildEmergencyEmail({ people: 3, status: 'off' }).html, /already working|starts on it|keeps trying|Nothing for you/);

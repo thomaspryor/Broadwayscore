@@ -13,26 +13,34 @@ key, starts the worker.
 
 ## 1. Is a request waiting?
 
-In /home/user/Broadwayscore, on origin/main: `node scripts/wake-board-worker.js`
+In /home/user/Broadwayscore, always from a fresh copy (an old checkout holds an
+older script of the same name):
+`git fetch -q origin main && git checkout -q --detach origin/main && node scripts/wake-board-worker.js`
 
 - `NONE`: go to step 3.
 - `WAKE-REQUESTED <time>`: go to step 2.
-- Anything else, or a non-zero exit: note the line and go to step 3. The
-  2-hourly schedule still takes the card.
+- Anything else, or a non-zero exit: the check is broken. Tell the coordinator in
+  one `message_coordinator` line what it printed, unless you already did today,
+  then go to step 3. The 2-hourly schedule still takes the card.
 
 ## 2. Start one worker, at most
 
-Call `get_trigger` for the board workers task, `trig_01HgxmKyG26q8tLsTzWkz5Av`.
-Call `fire_trigger` on it once, with no text, only when both are true:
+Call `get_trigger` for the board workers task, `trig_01HgxmKyG26q8tLsTzWkz5Av`. If
+that id is gone, find the enabled task whose name starts with "Board workers"
+with `list_triggers`. Call `fire_trigger` on it once, with no text, only when all
+are true:
 
+- it is `enabled` (a switched-off task stays off: never start or enable it),
 - its `last_fired_at` is earlier than the request time (a later one means a
   worker has already started since the request, and takes every waiting card), and
 - its `next_run_at` is more than 15 minutes away.
 
-A start moves `last_fired_at` past the request, so one request never starts two
-workers. Never change the task itself.
+If a call is refused or fails, tell the coordinator the same way, once a day.
+
+A start moves `last_fired_at` past the request (seen on a real start, 2026-12-29),
+so one request never starts two workers. Never change the task itself.
 
 ## 3. Reply
 
-No message about this check. Carry on with the rest of the hourly task's
+No message to the owner about this check. Carry on with the rest of the hourly task's
 instructions, including when they say to end quietly because there is nothing to ask.

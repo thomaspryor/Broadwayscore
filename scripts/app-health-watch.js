@@ -335,7 +335,7 @@ async function main() {
 
   const problem = L.hasProblem(L.problemsIn(found));
   // Overwritten below when this run files something; a retried emergency email reads what is open.
-  let status = !INVESTIGATE ? 'off' : (state.unfiled || []).length ? 'failed' : !(state.investigations || []).length ? 'done' : state.investigations.at(-1).wokenAt ? 'started' : 'queued';
+  let status = !INVESTIGATE ? 'off' : (state.unfiled || []).length ? 'failed' : !(state.investigations || []).length ? 'done' : L.investigationStatus(state.investigations.at(-1), Date.parse(nowIso));
   if (DRY) {
     log(`DRY RUN: ${problem ? `would start an investigation (${L.problemIds(found).length} findings)` : 'no problems'}; ${found.reviews.length} reviews${found.rating ? ' and a star count change' : ''} for the digest; ${emergency ? `would email Tom now (${emergency} people)` : 'no emergency email'}`);
     if (flag('print-card') && problem) console.log(L.buildInvestigationCard({ found, key: 'app-watch-preview', nowIso }));
@@ -350,13 +350,13 @@ async function main() {
       try {
         const inv = await startInvestigation({ card, key, nowIso });
         state.investigations = [...(state.investigations || []), inv];
-        status = inv.wokenAt ? 'started' : 'queued';
+        status = L.investigationStatus(inv, Date.parse(nowIso));
       } catch (e) {
         log(`investigation not filed: ${e.message}`);
         state.unfiled = [...(state.unfiled || []), { key, card, tries: 1 }].slice(-10);
         status = 'failed';
       }
-    } else status = known.wokenAt ? 'started' : known.id ? 'queued' : 'failed';
+    } else status = known.id ? L.investigationStatus(known, Date.parse(nowIso)) : 'failed';
   } else if (!problem) log('no problems');
   // Investigations switched off: the digest still has to say the alert happened.
   const uninvestigated = problem && !INVESTIGATE ? L.problemWords(L.problemsIn(found)) : '';
