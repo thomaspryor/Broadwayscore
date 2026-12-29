@@ -647,6 +647,12 @@ function urlChangeRefusal(filePath, existing, newUrl, opts = {}) {
       return { reason: refusal, details: { existingUrl: existing.url, incomingUrl: newUrl, outletId: existing.outletId, criticName: existing.criticName, owner } };
     }
   }
+  // Another production's article (BRO-10262): safeWriteReview refuses such a swap, but this chokepoint writes the file
+  // itself, so url rediscovery moved Summer Stock 2023 (Goodspeed) from its own BroadwayWorld review to a 2026 "Newsies
+  // at Summer Stock Austin" one, and the good review left the site.
+  if (canonicalMove && existing.url && require('./review-write-guard').isRegressedUrlSwap(filePath, existing, newUrl)) {
+    return { reason: 'skippedUrlDowngrade', details: { existingUrl: existing.url, incomingUrl: newUrl, outletId: existing.outletId, criticName: existing.criticName } };
+  }
   // Score-loss refusal (BRO-4131, maybeUpgradeUrl's BRO-4128 twin): a move
   // clears originalScore/aggregatorStars as old-URL-derived, so an unflagged
   // scored stub (a paywalled review sits there for good) would lose its real

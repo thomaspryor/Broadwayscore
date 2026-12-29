@@ -1285,3 +1285,33 @@ test('unexpectedChanges (BRO-8654): clearing _duplicateOfCleared tolerates the g
   // a pointer the guard SETS during a clear stays a surprise
   assert.deepEqual(unexpectedChanges({ _duplicateOfCleared: 'auto:x' }, { duplicateOf: 'a.json', duplicateReason: 'url-collision-detected-at-write' }, '_duplicateOfCleared'), ['duplicateOf']);
 });
+
+test('url repair (BRO-10262): a discovery swap to an article dated outside the run may be undone, and only that swap', (t) => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const guard = require('./review-write-guard.js');
+  const { executeReviewFieldEditIn } = require('./review-field-edit.js');
+  const own = 'https://www.broadwayworld.com/connecticut/article/Review-World-Premiere-of-SUMMER-STOCK-Opens-To-A-Standing-Ovation-at-The-Goodspeed-Connecticut-20230801';
+  const other = 'https://www.broadwayworld.com/austin/article/Review-NEWSIES-at-Impact-Arts-Summer-Stock-Austin-20260804';
+  const show = { id: 'summer-stock-test-fixture', title: 'Summer Stock', venue: 'Goodspeed Opera House, East Haddam, CT', category: 'regional', market: 'regional', openingDate: '2023-07-26', closingDate: '2023-08-27' };
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'url-swap-undo-'));
+  guard._setShowsCacheForTest(new Map([[show.id, show]]));
+  t.after(() => { guard._setShowsCacheForTest(null); fs.rmSync(root, { recursive: true, force: true }); });
+  const file = `${show.id}/broadwayworld--unknown.json`;
+  const rec = { showId: show.id, outletId: 'broadwayworld', criticName: 'Unknown', url: other, previousUrl: own, urlDiscoveryMethod: 'google-serp',
+    _urlChangedClear: { from: own, to: other, at: '2026-12-29T14:31:54.708Z', cleared: [] }, wrongProduction: true, wrongProductionReason: 'wrong_city_hub' };
+  const run = (over, newValue = own) => {
+    fs.mkdirSync(path.join(root, show.id), { recursive: true });
+    fs.writeFileSync(path.join(root, file), JSON.stringify({ ...rec, ...over }));
+    return executeReviewFieldEditIn(root, { file, field: 'url', oldValue: other, newValue }, stamp);
+  };
+  assert.equal(run({ urlDiscoveryMethod: undefined }).ok, false, 'not a discovery swap');
+  assert.equal(run({ urlCorrectedReason: 'approved fix x: current url was wrong for this file' }).ok, false, 'a plan had found the old url wrong');
+  assert.equal(run({}, `${own}-other`).ok, false, 'only the url the swap replaced');
+  const res = run({});
+  assert.equal(res.ok, true, res.reason);
+  const after = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+  assert.equal(after.url, own);
+  assert.notEqual(after.wrongProduction, true, 'the flag was about the other article');
+  assert.equal(after.needsRefetch, true);
+});

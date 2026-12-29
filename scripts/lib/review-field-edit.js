@@ -261,6 +261,19 @@ function undoesSwapVotedDown(record, v) {
   return require('./live-vote-binding').ruledOtherProduction(record);
 }
 
+/**
+ * BRO-10262: url rediscovery swapped this file's url for an article dated outside the show's run while the url it replaced
+ * was not (Summer Stock 2023, Goodspeed, given a 2026 "Newsies at Summer Stock Austin" review). A plan may put that url
+ * back: only the one the discovery itself replaced, never one an approved fix had found wrong.
+ */
+function undoesOutOfRunSwap(record, v, ctx) {
+  const swap = record._urlChangedClear;
+  if (!v || !ctx.folder || !record.urlDiscoveryMethod || record.previousUrl !== v) return false;
+  if (!swap || swap.from !== v || swap.to !== record.url || /^approved fix/.test(String(record.urlCorrectedReason || ''))) return false;
+  const file = require('path').join(ctx.folder, ctx.file || 'review.json');
+  return require('./review-write-guard').isRegressedUrlSwap(file, { url: v, outletId: record.outletId }, record.url);
+}
+
 const FIELD_VALUE_CHECKS = {
   fullTextWrongAuthor: (v, record) => (v === false && record.fullTextWrongAuthor === true && wrongAuthorFlagEvidenceGone(record)
     ? null : 'fullTextWrongAuthor may only be cleared (false), when the stored fullText (500+ chars) no longer names the author the flag detected'),
@@ -440,8 +453,9 @@ const FIELD_VALUE_CHECKS = {
         && !require('./review-slot-guards').tbDatedPageHeldByOtherShow({ reviewTextsDir: ctx.reviewTextsDir, folder: ctx.folder, url: v }))
       || unverifiedSearchUrl
       || verifiedNonReviewSameHost(record, v)
-      || undoesSwapVotedDown(record, v);
-    if (!currentWrong) return 'url: the current url is not provably wrong (aggregator, non-review page, another critic\'s review, another show\'s review, a swap the model vote ruled another production, or an unverified legacy web-search url)';
+      || undoesSwapVotedDown(record, v)
+      || undoesOutOfRunSwap(record, v, ctx);
+    if (!currentWrong) return 'url: the current url is not provably wrong (aggregator, non-review page, another critic\'s review, another show\'s review, a swap the model vote ruled another production, a discovery swap to an article dated outside the run, or an unverified legacy web-search url)';
     if (v === '') {
       // BRO-5374: '' keeps the text (it is not a url change for the invariant).
       // Allowed for an aggregator url, a url that is not a url at all, or a

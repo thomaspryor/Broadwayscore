@@ -3404,8 +3404,10 @@ async function discoverCorrectUrl(review) {
       selfFilename: path.basename(review.filePath),
       selfCriticName: review.critic,
     });
-    if (isAggregatorPageUrl(result) || owner) {
-      console.log(`    ⊘ Discovered url refused: ${result} ${owner ? `is ${owner.criticName}'s review (${owner.filename})` : 'is an aggregator/round-up page'}`);
+    // BRO-10262: nor one dated outside this show's run when the current url is not (another production's review).
+    const otherRun = !!review.url && require('./lib/review-write-guard').isRegressedUrlSwap(review.filePath, { url: review.url, outletId: review.outletId }, result);
+    if (isAggregatorPageUrl(result) || owner || otherRun) {
+      console.log(`    ⊘ Discovered url refused: ${result} ${owner ? `is ${owner.criticName}'s review (${owner.filename})` : otherRun ? "is dated outside this show's run" : 'is an aggregator/round-up page'}`);
       stats.urlDiscoveryRefused = (stats.urlDiscoveryRefused || 0) + 1;
       return null;
     }

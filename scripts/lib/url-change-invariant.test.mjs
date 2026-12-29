@@ -1077,6 +1077,28 @@ test('BRO-4131 updateFileUrlWithInvariant refuses a round-up page url', () => {
   fs.rmSync(reviewTextsDir, { recursive: true, force: true });
 });
 
+// BRO-10262: url rediscovery writes through this chokepoint, not safeWriteReview, so the wrong-production url guard has to live here too.
+test('BRO-10262 updateFileUrlWithInvariant refuses a url dated outside the run, and still allows the way back', () => {
+  const { updateFileUrlWithInvariant, urlChangeRefusal } = require('./url-change-invariant.js');
+  const guard = require('./review-write-guard.js');
+  const own = 'https://www.broadwayworld.com/connecticut/article/Review-World-Premiere-of-SUMMER-STOCK-Opens-To-A-Standing-Ovation-at-The-Goodspeed-Connecticut-20230801';
+  const other = 'https://www.broadwayworld.com/austin/article/Review-NEWSIES-at-Impact-Arts-Summer-Stock-Austin-20260804';
+  const show = { id: 'summer-stock-test-fixture', title: 'Summer Stock', category: 'regional', market: 'regional', openingDate: '2023-07-26', closingDate: '2023-08-27' };
+  const reviewTextsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'url-invariant-10262-'));
+  guard._setShowsCacheForTest(new Map([[show.id, show]]));
+  try {
+    const f = makeFixture(reviewTextsDir, show.id, 'broadwayworld--unknown.json', { showId: show.id, outletId: 'broadwayworld', criticName: 'Unknown', url: own, fullText: null });
+    assert.equal(urlChangeRefusal(f, JSON.parse(fs.readFileSync(f, 'utf8')), other).reason, 'skippedUrlDowngrade');
+    assert.equal(quiet(() => updateFileUrlWithInvariant(f, other)), null);
+    assert.equal(JSON.parse(fs.readFileSync(f, 'utf8')).url, own);
+    const lost = makeFixture(reviewTextsDir, show.id, 'broadwayworld--lost.json', { showId: show.id, outletId: 'broadwayworld', criticName: 'Unknown', url: other, fullText: null });
+    assert.equal(quiet(() => updateFileUrlWithInvariant(lost, own)).url, own);
+  } finally {
+    guard._setShowsCacheForTest(null);
+    fs.rmSync(reviewTextsDir, { recursive: true, force: true });
+  }
+});
+
 // BRO-5261 S11: a released body put back by restoreReleasedBody left an identical
 // wrongFullText, which wouldDiscardScore read as "the old url is wrong".
 test('wouldDiscardScore: a released, restored body copy is not wrong-url evidence', () => {
