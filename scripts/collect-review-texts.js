@@ -205,7 +205,7 @@ const { classifyTimeoutPage, isTimeoutUrl, keepsStoredTimeoutReview } = require(
 const { fetchLiveBrowserbaseSessionsToday: _fetchLiveBBSessions } = require('./lib/browserbase-live-usage');
 const { logExclusion } = require('./lib/exclusion-logger');
 const { shouldSkipPollerUpdate, invalidateWrongShowAutoClear, shouldMarkUrlCollisionDuplicate } = require('./lib/review-write-guard');
-const { updateFileUrlWithInvariant, isDifferentArticleRecovery } = require('./lib/url-change-invariant');
+const { updateFileUrlWithInvariant, storedMoveRefusal, isDifferentArticleRecovery } = require('./lib/url-change-invariant');
 const { extractDateFromUrl: extractDateFromUrlCanonical } = require('./lib/rebuild-helpers');
 const { verificationPublishDate } = require('./lib/verification-publish-date');
 const { verifierExcerpt, hasExcerpt } = require('./lib/excerpt-fields');
@@ -3404,10 +3404,10 @@ async function discoverCorrectUrl(review) {
       selfFilename: path.basename(review.filePath),
       selfCriticName: review.critic,
     });
-    // BRO-10262: nor one dated outside this show's run when the current url is not (another production's review).
-    const otherRun = !!review.url && require('./lib/review-write-guard').isRegressedUrlSwap(review.filePath, { url: review.url, outletId: review.outletId }, result);
-    if (isAggregatorPageUrl(result) || owner || otherRun) {
-      console.log(`    ⊘ Discovered url refused: ${result} ${owner ? `is ${owner.criticName}'s review (${owner.filename})` : otherRun ? "is dated outside this show's run" : 'is an aggregator/round-up page'}`);
+    // BRO-10262: nor one the file would refuse to move to (another production's review, dated outside this show's run).
+    const refused = storedMoveRefusal(review.filePath, result, { oldUrlProvenWrong: true });
+    if (isAggregatorPageUrl(result) || owner || refused) {
+      console.log(`    ⊘ Discovered url refused: ${result} ${owner ? `is ${owner.criticName}'s review (${owner.filename})` : refused ? `cannot replace the stored url (${refused.reason})` : 'is an aggregator/round-up page'}`);
       stats.urlDiscoveryRefused = (stats.urlDiscoveryRefused || 0) + 1;
       return null;
     }
@@ -8026,6 +8026,15 @@ async function processReviewInner(review) {
         stats.totalFailed++;
         return { success: false, error: 'discovered_url_unverified', reason: verdict.reason };
       }
+    }
+
+    // BRO-10262: the text below is stored before the url moves. If the file refuses the move (or another writer changed
+    // it meanwhile), storing would leave the new article's text under the old url, so stop first.
+    const moveRefused = review._urlDiscovered && review.filePath ? storedMoveRefusal(review.filePath, review.url, { oldUrlProvenWrong: true }) : null;
+    if (moveRefused) {
+      console.log(`  ✗ DISCOVERED PAGE REFUSED: the stored url cannot move to it (${moveRefused.reason})`);
+      stats.totalFailed++;
+      return { success: false, error: 'discovered_url_unverified', reason: moveRefused.reason };
     }
 
     // Update JSON (pass HTML for score extraction)

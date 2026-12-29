@@ -185,9 +185,7 @@ async function main() {
     }
 
     if (recovery) {
-      console.log(`✓ recovered: ${recovery.url}`);
-      recovered++;
-
+      let moved = true;
       if (!opts.dryRun) {
         // Canonical write chokepoint for a url move (scripts/lib/url-change-invariant.js):
         // re-reads the file fresh, refuses cross-outlet moves, and clears every
@@ -196,12 +194,19 @@ async function main() {
         // provably rode along from the old record — same chokepoint
         // rediscover-review-urls.js uses, so a rebuild between this write and
         // the next refetch can't admit the OLD production's text as current.
-        updateFileUrlWithInvariant(filePath, recovery.url, {
+        moved = !!updateFileUrlWithInvariant(filePath, recovery.url, {
           staleWrongProductionRecovered: true,
           staleWrongProductionRecoveredFrom: recovery.oldUrl,
           staleWrongProductionRecoveredAt: new Date().toISOString(),
           urlDiscoveryMethod: 'stale-wrong-production-serp-retry',
         });
+      }
+      if (moved) {
+        console.log(`✓ recovered: ${recovery.url}`);
+        recovered++;
+      } else {
+        console.log(`✗ refused by the url-move check: ${recovery.url}`);
+        notFound++;
       }
     } else {
       console.log('✗');

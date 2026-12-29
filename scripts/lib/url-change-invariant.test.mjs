@@ -27,6 +27,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { createOrMergeReviewFile } = require('./review-file-writer.js');
@@ -1079,7 +1080,7 @@ test('BRO-4131 updateFileUrlWithInvariant refuses a round-up page url', () => {
 
 // BRO-10262: url rediscovery writes through this chokepoint, not safeWriteReview, so the wrong-production url guard has to live here too.
 test('BRO-10262 updateFileUrlWithInvariant refuses a url dated outside the run, and still allows the way back', () => {
-  const { updateFileUrlWithInvariant, urlChangeRefusal } = require('./url-change-invariant.js');
+  const { updateFileUrlWithInvariant, urlChangeRefusal, storedMoveRefusal } = require('./url-change-invariant.js');
   const guard = require('./review-write-guard.js');
   const own = 'https://www.broadwayworld.com/connecticut/article/Review-World-Premiere-of-SUMMER-STOCK-Opens-To-A-Standing-Ovation-at-The-Goodspeed-Connecticut-20230801';
   const other = 'https://www.broadwayworld.com/austin/article/Review-NEWSIES-at-Impact-Arts-Summer-Stock-Austin-20260804';
@@ -1091,12 +1092,24 @@ test('BRO-10262 updateFileUrlWithInvariant refuses a url dated outside the run, 
     assert.equal(urlChangeRefusal(f, JSON.parse(fs.readFileSync(f, 'utf8')), other).reason, 'skippedUrlDowngrade');
     assert.equal(quiet(() => updateFileUrlWithInvariant(f, other)), null);
     assert.equal(JSON.parse(fs.readFileSync(f, 'utf8')).url, own);
+    assert.equal(storedMoveRefusal(f, other, { oldUrlProvenWrong: true }).reason, 'skippedUrlDowngrade');
+    assert.equal(storedMoveRefusal(f, own), null);
+    assert.equal(storedMoveRefusal(path.join(reviewTextsDir, 'missing.json'), other), null);
     const lost = makeFixture(reviewTextsDir, show.id, 'broadwayworld--lost.json', { showId: show.id, outletId: 'broadwayworld', criticName: 'Unknown', url: other, fullText: null });
     assert.equal(quiet(() => updateFileUrlWithInvariant(lost, own)).url, own);
   } finally {
     guard._setShowsCacheForTest(null);
     fs.rmSync(reviewTextsDir, { recursive: true, force: true });
   }
+});
+
+// The collector stores the fetched text before it moves the url, so it must ask first, at discovery and again right before the write.
+test('BRO-10262 the collector asks storedMoveRefusal before it stores a discovered page', () => {
+  const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'collect-review-texts.js'), 'utf8');
+  assert.match(src, /storedMoveRefusal\(review\.filePath, result,/);
+  const ask = src.indexOf('storedMoveRefusal(review.filePath, review.url');
+  const store = src.indexOf('await updateReviewJson(review, result.text');
+  assert.ok(ask > 0 && ask < store, 'refusal must be checked before the text is stored');
 });
 
 // BRO-5261 S11: a released body put back by restoreReleasedBody left an identical

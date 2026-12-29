@@ -665,6 +665,13 @@ function urlChangeRefusal(filePath, existing, newUrl, opts = {}) {
   return null;
 }
 
+/** urlChangeRefusal against the file as it is on disk now; null when the move is allowed or there is no readable file yet. */
+function storedMoveRefusal(filePath, newUrl, opts = {}) {
+  let existing;
+  try { existing = JSON.parse(require('fs').readFileSync(filePath, 'utf8')); } catch { return null; }
+  return urlChangeRefusal(filePath, existing, newUrl, opts);
+}
+
 // Unique per writer: a fixed `${filePath}.tmp` collided between concurrent
 // writers of the same review (BRO-7171 review), and a dot-prefixed name keeps a
 // crash leftover out of review-file globs.
@@ -766,6 +773,7 @@ module.exports = {
   isUrlFlipFlop,
   updateFileUrlWithInvariant,
   urlChangeRefusal,
+  storedMoveRefusal,
   wouldDiscardScore,
   removeLlmScoreSidecar: _removeLlmScoreSidecar,
   NEW_ERA_FETCH_FIELDS,
