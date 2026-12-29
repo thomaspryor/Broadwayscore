@@ -201,10 +201,10 @@ if (textFile) {
 // scores. Sync text scan first (free); URL fetch only if text scan misses
 // AND a URL was supplied. --no-auto-extract opts out.
 if (!originalScore && !noAutoExtract && _hasDedicatedExtractor(outletId)) {
-  let recovered = recoverFromText(fullText, outletId);
+  let recovered = recoverFromText(fullText, outletId, show.title);
   if (!recovered && url) {
     console.log(`Outlet "${outletId}" has a dedicated rating extractor — fetching URL to recover stars...`);
-    recovered = await recoverFromUrl(url, outletId, { log: (m) => console.log(m) });
+    recovered = await recoverFromUrl(url, outletId, { showTitle: show.title, log: (m) => console.log(m) });
   }
   if (recovered && recovered.normalizedScore != null) {
     originalScore = recovered.originalScore;

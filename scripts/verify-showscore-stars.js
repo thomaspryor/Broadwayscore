@@ -28,7 +28,8 @@ const fs = require('fs');
 const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');
 const path = require('path');
 const https = require('https');
-const { extractScore: extractScoreRuleBased } = require('./lib/score-extractors');
+const { extractScore } = require('./lib/score-extractors');
+const { showTitleForId } = require('./lib/known-show-titles');
 const { setExtractedScore } = require('./lib/score-routing');
 const { cleanup: cleanupScraper } = require('./lib/scraper');
 const { launchExtras } = require('./lib/playwright-exe'); // BRO-7448: cloud chromium build differs from the pinned one
@@ -121,7 +122,7 @@ function phase1LocalExtract(reviews) {
 
     if (text.length < 50) continue;
 
-    const result = extractScoreRuleBased(html, text, review.outletId);
+    const result = extractScore(html, text, review.outletId, showTitleForId(review.showId));
     if (result && result.normalizedScore) {
       found++;
       stats.phase1++;
@@ -245,7 +246,7 @@ async function phase3Scrape(reviews) {
     if (html && html.length > 500) {
       // BRO-10066: a page another critic wrote says nothing about this review's star.
       const otherCritic = require('./lib/page-critic-mismatch').pageIsAnotherCriticsReview(review.data, html);
-      const result = otherCritic ? null : extractScoreRuleBased(html, review.data.fullText || '', review.outletId);
+      const result = otherCritic ? null : extractScore(html, review.data.fullText || '', review.outletId, showTitleForId(review.showId));
       if (result && result.normalizedScore) {
         stats.phase3++;
         applyResult(review, result, 'scraped-html');

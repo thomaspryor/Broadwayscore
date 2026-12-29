@@ -62,6 +62,11 @@ function findHomelessDefaultCritics(registryDoc, reviews) {
  * The live test (default-critic-home.live.test.mjs) still keeps NEW homeless
  * defaults out of the registry; this makes the audit immune to the ones there.
  *
+ * BRO-10065: ONE review at the home is no better when the critic has reviewed more shows
+ * somewhere else and no other listed home is established (Iris Fanger: 1 at edge-boston,
+ * 2 at artsfuse; Dominic Maxwell: 1 at the-sun, 305 at The Times). Such a row made each new
+ * outlet a freelancer writes for a suspect.
+ *
  * @returns {Map<string, string[]>} criticName -> canonical home outletIds
  */
 function buildEvidencedDefaultHomes(registryDoc, reviews) {
@@ -69,18 +74,32 @@ function buildEvidencedDefaultHomes(registryDoc, reviews) {
     throw new Error('buildEvidencedDefaultHomes: registry.outlets and a non-empty reviews array are required (an empty corpus would drop every home)');
   }
   const canon = makeOutletCanonicalizer(registryDoc);
-  const seen = new Set();
+  const showsAt = new Map(); // criticName -> Map(outletId -> Set(showId))
   for (const r of reviews) {
-    if (r && r.criticName) seen.add(`${canon(r.outletId)}||${r.criticName}`);
+    if (!r || !r.criticName) continue;
+    if (!showsAt.has(r.criticName)) showsAt.set(r.criticName, new Map());
+    const byOutlet = showsAt.get(r.criticName);
+    const outlet = canon(r.outletId);
+    if (!byOutlet.has(outlet)) byOutlet.set(outlet, new Set());
+    byOutlet.get(outlet).add(r.showId);
   }
   const homes = new Map();
   for (const [oid, entry] of Object.entries(registryDoc.outlets)) {
     const critic = entry && entry.defaultCritic;
     if (!critic) continue;
     const home = canon(oid);
-    if (!seen.has(`${home}||${critic}`)) continue;
+    const byOutlet = showsAt.get(critic);
+    const atHome = byOutlet && byOutlet.get(home);
+    if (!atHome) continue;
     if (!homes.has(critic)) homes.set(critic, []);
     if (!homes.get(critic).includes(home)) homes.get(critic).push(home);
+  }
+  // Whole critic or nothing: dropping one weak home while keeping another would turn the
+  // reviews at the weak one into suspects (Oscar E Moore, 1 at talk-entertainment).
+  for (const [critic, at] of [...homes]) {
+    const byOutlet = showsAt.get(critic);
+    const established = at.some((home) => byOutlet.get(home).size > 1);
+    if (!established && [...byOutlet.values()].some((shows) => shows.size > 1)) homes.delete(critic);
   }
   return homes;
 }

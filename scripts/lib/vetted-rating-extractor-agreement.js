@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parseRating } = require('./score-conversion-rules');
+const { showTitleForId } = require('./known-show-titles');
 
 const VETTED_SOURCES = new Set(['manual-verified', 'manual', 'human', 'text-footer-corrected', 'human-verified']);
 const GAP = 15; // under one star step (20), over rounding noise
@@ -35,7 +36,7 @@ function listDisagreements(rootDir, { extractScore, gap = GAP } = {}) {
       const p = parseRating(r.originalScore);
       if (p.expected == null || p.unparseable || p.isDesignation) continue;
       let x;
-      try { x = extract('', r.fullText, String(r.outletId || '').toLowerCase(), r.showTitle || r.show); } catch { errors++; continue; }
+      try { x = extract('', r.fullText, String(r.outletId || '').toLowerCase(), r.showTitle || showTitleForId(showId)); } catch { errors++; continue; }
       checked++;
       if (!x || x.normalizedScore == null) { abstained++; continue; }
       if (x && x.normalizedScore != null && Math.abs(x.normalizedScore - p.expected) >= gap) {

@@ -1,0 +1,163 @@
+{
+  "issueNumber": "bro-10065-b-b",
+  "planId": "7f96605f-84ba-466f-90cc-473a38e5975c",
+  "status": "pending",
+  "createdAt": "2026-12-29T09:00:17.099Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back two real reviews hidden by mistake (Sunday Times on Lemons 2023, City AM on Hadestown 2024), credit 14 Sunday Times round-up reviews to the writer whose initials end them, mark one second copy and one Playbill news story (part 2 of 2)",
+    "steps": [
+      "BRO-10065: names the West End cast",
+      "BRO-10065: names the West End cast",
+      "BRO-10065: news story",
+      "BRO-10065: news story",
+      "BRO-10065: staff writer",
+      "BRO-10065: staff writer",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-west-end-2024/city-am--adam-bloodworth.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-10065: names the West End cast"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-west-end-2024/city-am--adam-bloodworth.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10065: names the West End cast"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunchback-of-notre-dame-regional-2015/playbill--carey-purcell.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Playbill opening-night news story, no opinion of the show",
+        "description": "BRO-10065: news story"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunchback-of-notre-dame-regional-2015/playbill--carey-purcell.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10065: news story"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunchback-of-notre-dame-regional-2015/playbill--carey-purcell.json",
+        "field": "crossOutletVerifiedNote",
+        "oldValue": null,
+        "newValue": "Playbill news story on playbill.com under Carey Purcell, a Playbill staff writer",
+        "description": "BRO-10065: staff writer"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunchback-of-notre-dame-regional-2015/playbill--carey-purcell.json",
+        "field": "crossOutletVerified",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-10065: staff writer"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "absolute-hell-west-end-2018/times-uk--david-dougill-helen-hawkins.json",
+        "destPath": "absolute-hell-west-end-2018/times-uk--patricia-nicol.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "anatomy-of-a-suicide-west-end-2017/sunday-times--jane-edwardes.json",
+        "destPath": "anatomy-of-a-suicide-west-end-2017/sunday-times--maxie-szalwinska.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "berberian-sound-studio-off-west-end-2019/times-uk--jane-edwardes-thomas-w-hodgkinson.json",
+        "destPath": "berberian-sound-studio-off-west-end-2019/times-uk--maxie-szalwinska.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "bodies-west-end-2017/sunday-times--david-jays.json",
+        "destPath": "bodies-west-end-2017/sunday-times--patricia-nicol.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "botticelli-in-the-fire-off-west-end-2019/times-uk--david-dougill-jane-edwardes.json",
+        "destPath": "botticelli-in-the-fire-off-west-end-2019/times-uk--patricia-nicol.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "cost-of-living-off-west-end-2019/sunday-times--jane-edwardes.json",
+        "destPath": "cost-of-living-off-west-end-2019/sunday-times--david-jays.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "death-of-a-salesman-west-end-2019/times-uk--jane-edwardes-maxie-szalwinska-and-thomas-w-hodgkinson.json",
+        "destPath": "death-of-a-salesman-west-end-2019/times-uk--jane-edwardes.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "describe-the-night-off-west-end-2018/times-uk--stephen-armstrong.json",
+        "destPath": "describe-the-night-off-west-end-2018/times-uk--jane-edwardes.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "downstate-west-end-2019/sunday-times--jane-edwardes.json",
+        "destPath": "downstate-west-end-2019/sunday-times--david-jays.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "julie-west-end-2018/times-uk--jane-edwardes-thomas-w-hodgkinson.json",
+        "destPath": "julie-west-end-2018/times-uk--jane-edwardes.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "killology-west-end-2017/times-uk--helen-hawkins.json",
+        "destPath": "killology-west-end-2017/times-uk--maxie-szalwinska.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mouthpiece-off-west-end-2019/times-uk--thomas-w-hodgkinson-david-dougill-and-maxie-szalwinska.json",
+        "destPath": "mouthpiece-off-west-end-2019/times-uk--maxie-szalwinska.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-american-clock-west-end-2019/times-uk--jane-edwardes-thomas-w-hodgkinson.json",
+        "destPath": "the-american-clock-west-end-2019/times-uk--jane-edwardes.json"
+      }
+    ]
+  }
+}

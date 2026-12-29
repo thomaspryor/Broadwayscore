@@ -35,9 +35,9 @@ function _hasDedicatedExtractor(outletId) {
  * Try to recover a score from already-pasted text. Sync, no I/O.
  * Returns { originalScore, normalizedScore, source } or null.
  */
-function recoverFromText(text, outletId) {
+function recoverFromText(text, outletId, showTitle) {
   if (!text || !outletId) return null;
-  const result = extractScore('', text, outletId);
+  const result = extractScore('', text, outletId, showTitle);
   if (!result || result.normalizedScore == null) return null;
   return result;
 }
@@ -55,6 +55,7 @@ function recoverFromText(text, outletId) {
  * @param {string} outletId
  * @param {object} [options]
  * @param {Function} [options.fetchPage] Injected fetcher for tests
+ * @param {string} [options.showTitle] So a page reviewing several shows gives this show's rating
  * @param {Function} [options.log] Injected logger; defaults to console.log
  */
 async function recoverFromUrl(url, outletId, options = {}) {
@@ -74,7 +75,7 @@ async function recoverFromUrl(url, outletId, options = {}) {
     log(`  ⚠ recoverFromUrl: no html returned (${result && result.method})`);
     return null;
   }
-  const extracted = extractScore(html, '', outletId);
+  const extracted = extractScore(html, '', outletId, options.showTitle);
   if (!extracted || extracted.normalizedScore == null) {
     log(`  ⚠ recoverFromUrl: extractor returned null on ${html.length}-char html`);
     return null;

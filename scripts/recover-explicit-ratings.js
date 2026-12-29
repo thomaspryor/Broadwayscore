@@ -36,7 +36,7 @@ const { extractExplicitScore } = require('./lib/llm-score-extractor');
 const { isScoreable } = require('./lib/is-scoreable');
 const { explainExclusion } = require('./lib/review-guards');
 const { hasExcerpt } = require('./lib/excerpt-fields');
-const { extractScore: extractScoreRuleBased } = require('./lib/score-extractors');
+const { extractScore } = require('./lib/score-extractors');
 const { buildCookieHeaderForUrl } = require('./lib/cookie-loader');
 const { pageIsAnotherCriticsReview } = require('./lib/page-critic-mismatch');
 const { setExtractedScore } = require('./lib/score-routing');
@@ -410,7 +410,7 @@ async function phase1ExtractLocal(reviews) {
     // out from GitHub runners (BRO-7928), so read it locally first.
     // No showTitle on the file (291 Theater Life files): use the shows.json title.
     let result = footerRatingFromStoredText({ ...review.data, showTitle: review.data.showTitle || showFor(review.data)?.title })
-      || extractScoreRuleBased('', text, review.data.outletId || '', review.data.showTitle || '');
+      || extractScore('', text, review.data.outletId || '', review.data.showTitle || showFor(review.data)?.title);
     // Fall back to LLM if rule-based didn't find anything
     if (!result) {
       result = await extractExplicitScore({
@@ -814,7 +814,7 @@ async function phase3ScrapeURLs(reviews) {
       // archive.org / scraper chain runs exactly as it did before the
       // no-cookie fallback existed (NYT-class text paywalls need archive).
       if (html && !buildCookieHeaderForUrl(url)
-          && !extractScoreRuleBased(html, review.data.fullText || '', review.data.outletId || '', review.data.showTitle || '')) {
+          && !extractScore(html, review.data.fullText || '', review.data.outletId || '', review.data.showTitle || showFor(review.data)?.title)) {
         console.log(`    → no-cookie fetch has no extractable score — falling through`);
         html = null;
       }
@@ -860,7 +860,7 @@ async function phase3ScrapeURLs(reviews) {
 
       if (html && html.length > 500) {
         // Try rule-based extractors first (free, handles SVG/CSS/image star patterns)
-        let result = extractScoreRuleBased(html, review.data.fullText || '', review.data.outletId || '', review.data.showTitle || '');
+        let result = extractScore(html, review.data.fullText || '', review.data.outletId || '', review.data.showTitle || showFor(review.data)?.title);
         // Fall back to LLM-based extraction if rule-based didn't find anything
         if (!result) {
           result = await extractExplicitScore({

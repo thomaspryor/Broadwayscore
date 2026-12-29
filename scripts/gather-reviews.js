@@ -4750,7 +4750,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
           const html = result?.content || (typeof result === 'string' ? result : '');
           if (html && html.length > 500) {
             const outletId = normalizeOutlet(review.outlet || review.outletId);
-            const score = extractScore(html, '', outletId);
+            const score = extractScore(html, '', outletId, show.title);
             if (score && score.normalizedScore != null) {
               const prevRating = review.originalRating || '(none)';
               review.originalRating = score.originalScore || `${Math.round(score.normalizedScore)}/100`;

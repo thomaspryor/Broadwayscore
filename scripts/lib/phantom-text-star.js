@@ -18,6 +18,8 @@
  * Pure: the extractor is injected so the audit and the test use the real one.
  */
 
+const { showTitleForId } = require('./known-show-titles');
+
 const GENERIC_TEXT_SOURCES = new Set(['numeric-stars', 'text-pattern']);
 
 // Same shape the legacy extractor used: no boundaries at all.
@@ -62,7 +64,7 @@ function findPhantomTextStar(data, extractScore) {
   if (!stored || typeof text !== 'string' || text.length < 100) return null;
   const phantoms = phantomRatings(text);
   if (!phantoms.includes(stored)) return null;
-  const now = extractScore('', text, String(data.outletId || '').toLowerCase());
+  const now = extractScore('', text, String(data.outletId || '').toLowerCase(), data.showTitle || showTitleForId(data.showId));
   if (ratingKey(now && now.originalScore) === stored) return null; // a real rating says the same thing
   return { stored, phantoms };
 }
