@@ -30,10 +30,15 @@ function fmtGb(kb) {
  */
 function macDiskLine({ freeGb, worktrees, sizes, floorGb, hog }) {
   const free = Number.isFinite(freeGb) ? `${freeGb}GB free` : 'free space unknown';
+  // Keep the command and FileVault warning inside the 140-character status.
+  if (hog && hog.command === 'fseventsd' && hog.system) {
+    const low = Number.isFinite(freeGb) && Number.isFinite(floorGb) && floorGb > 0 && freeGb < floorGb;
+    return `${low ? 'LOW DISK: ' : ''}Mac ${free}. fseventsd ${hog.memGb}GB; Tom: sudo killall fseventsd (password). Do not reboot: FileVault locks remote access.`;
+  }
   // BRO-8526: below the GC's headroom floor the line leads with what is wrong.
   if (Number.isFinite(freeGb) && Number.isFinite(floorGb) && floorGb > 0 && freeGb < floorGb) {
     // BRO-9646: swap held by a leaking process comes first; cleanup cannot free it.
-    let top = hog ? ` Swap ${hog.swapGb}GB (${hog.command} ${hog.memGb}GB${hog.system ? ', restart frees it' : ''}).` : '';
+    let top = hog ? ` Swap ${hog.swapGb}GB (${hog.command} ${hog.memGb}GB${hog.system ? ', needs owner investigation' : ''}).` : '';
     if (Array.isArray(sizes) && sizes.length) top += ` Biggest: ${[...sizes].sort((a, b) => b.kb - a.kb).slice(0, 3).map((s) => `${s.label} ${fmtGb(s.kb)}`).join(', ')}.`;
     return `LOW DISK: Mac ${freeGb}GB free < ${floorGb}GB floor after GC + cache tiers.${top}`;
   }
