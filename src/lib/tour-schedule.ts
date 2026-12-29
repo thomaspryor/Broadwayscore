@@ -29,6 +29,11 @@ export function getTourNowNext(stops: TourStop[], today: string): TourNowNext {
 const DAY = 86400000;
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 
+/** Two of these stops were playing different cities on the same days: more than one company. */
+function severalCompanies(stops: TourStop[]): boolean {
+  return stops.some((a, i) => stops.slice(i + 1).some(b => a.city !== b.city && a.start < b.end && b.start < a.end));
+}
+
 /**
  * The stop a review was written in, by its publish date: the engagement
  * running that day, or one that ended up to 3 days before (a review of the
@@ -45,10 +50,11 @@ export function stopForReview(stops: TourStop[], publishDate: string | null | un
   // Several companies on the road at once (Hamilton 2017-2024): the date alone
   // can't say which city the critic was in, so no city beats a wrong one.
   // One stop closing the day the next opens is one company moving on.
-  if (running.length > 1 && running.some((s, i) => i > 0 && s.start < running[i - 1].end && s.city !== running[i - 1].city)) return null;
+  const closed = stops.filter(s => s.end < d && d <= addDays(s.end, 3));
+  if (severalCompanies([...running, ...closed])) return null;
   if (running.length) return running[0];
-  const justClosed = stops.find(s => s.end < d && d <= addDays(s.end, 3));
-  if (justClosed) return justClosed;
+  if (closed.length) return closed[0];
+  if (severalCompanies(stops)) return null;
   const started = stops.filter(s => s.start <= d);
   return started.length ? started[started.length - 1] : null;
 }

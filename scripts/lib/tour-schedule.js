@@ -101,6 +101,19 @@ function parseDateRange(cell) {
   // Footnote marks after the date ("May 9-28, 2023 +") are the page's legend
   // (BRO-4723: Hamilton's "+" rows failed to parse and vanished).
   let s = decode(cell).replace(FOOTNOTE_MARKS, '').replace(/\s*[-–—]\s*/g, '–').trim();
+  // One engagement in numbered halves ("(1) December 28, 2021–January 11, 2022 (2) February 1-13, 2022",
+  // Hamilton in Salt Lake City): the first half's start to the last half's end (BRO-10189).
+  const halves = s.split(/\(\d\)/).map(x => x.trim()).filter(Boolean);
+  if (/^\(1\)/.test(s) && halves.length > 1) {
+    const read = halves.map(parseDateRange);
+    const whole = read.every(Boolean) && { start: read[0].start, end: read[read.length - 1].end };
+    return whole && whole.end >= whole.start ? whole : null;
+  }
+  // "May 5,2019", "May 14-26. 2019", "June 9 2019": the comma before the year is often mistyped.
+  s = s.replace(/(\d)[.,\s]+((?:19|20)\d\d)\b/g, '$1, $2');
+  // Day first ("10-15 September 2019", "31 December 2019–12 January 2020"), as the older seasons on
+  // many pages are written (BRO-10189). Turned month first, then read as usual.
+  if (/^\d/.test(s)) s = s.replace(/\b(\d{1,2})(–\d{1,2})? ([A-Za-z]+)\.?( \d{4})?/g, (_, d, to, mon, y) => `${mon} ${d}${to || ''}${y ? `,${y}` : ''}`);
   // A split run in one month ("January 20-24 & 26-27, 2026", Spamalot) is one
   // engagement: its first day to its last.
   s = s.replace(/^([A-Za-z]+\.? \d{1,2})(?:–\d{1,2})?(?: ?& ?\d{1,2}(?:–\d{1,2})?)*? ?& ?(?:\d{1,2}–)?(\d{1,2}, \d{4})$/, '$1–$2');

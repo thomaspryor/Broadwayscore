@@ -170,7 +170,8 @@ function buildPageMap({ shows, tours = {} }) {
 
   /**
    * January 1 is how an import writes "some time in 2018" (theatres are dark or the date is
-   * unknown). The year settles it when one tour, or one run at that theatre, fits the whole year.
+   * unknown). The year settles it when one tour, or one run at that theatre, fits the whole year;
+   * two that fit leave the visit alone, even if one of them was open on January 1.
    */
   function pageForYear(row, year) {
     const from = Date.parse(`${year}-01-01`);
@@ -186,7 +187,7 @@ function buildPageMap({ shows, tours = {} }) {
   function pageForVisit(row, dateSeen) {
     if (!row || pageIds.has(row.id)) return null;
     const at = time(dateSeen);
-    if (!row.openingDate && /^\d{4}-01-01/.test(String(dateSeen || ''))) return pageForUndated(row, at) || pageForYear(row, String(dateSeen).slice(0, 4));
+    if (!row.openingDate && /^\d{4}-01-01/.test(String(dateSeen || ''))) return pageForYear(row, String(dateSeen).slice(0, 4));
     if (!row.openingDate) return Number.isNaN(at) ? null : pageForUndated(row, at);
     const own = pageForRow(row);
     // A visit outside the page's run is a wrong date or another run: leave it alone.

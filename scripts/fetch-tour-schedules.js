@@ -34,7 +34,7 @@ const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
 const OUT_PATH = path.join(ROOT, 'data', 'tour-schedules.json');
 const OVERRIDES_PATH = path.join(ROOT, 'data', 'tour-stop-overrides.json');
-const { validateOverrides, applyStopOverrides, applyAllOverrides, isAllCompanies, withAddedStops } = require('./lib/tour-stop-overrides');
+const { validateOverrides, applyStopOverrides, applyAllOverrides, companyRuleChanged, isAllCompanies, withAddedStops } = require('./lib/tour-stop-overrides');
 
 const iso = d => d.toISOString().slice(0, 10);
 // Tours To You answered 429 to 3 of 13 back-to-back requests (BRO-4601).
@@ -84,19 +84,27 @@ function latestEraSegment(segments, tour, now = new Date()) {
   return last && last.end.getTime() >= now.getTime() - 120 * 86400000 ? last : null;
 }
 
+/** A long city run that has its own page (Hamilton, Chicago 2023) is that page's, never also a stop here. Pure. */
+function hasOwnPage(row, tour, shows) {
+  const norm = t => String(t || '').trim().toLowerCase();
+  return (shows || []).some(s => s.category === 'regional' && norm(s.title) === norm(tour.title)
+    && norm(s.venue).endsWith(norm(row.city)) && s.openingDate
+    && row.start.getTime() <= Date.parse(s.closingDate || '9999-12-31') && row.end.getTime() >= Date.parse(s.openingDate));
+}
+
 function tourStops(tour, html, now = new Date(), opts = {}) {
   const parsed = parseTourSchedule(html);
   const segments = segmentTourRows(parsed);
+  for (const d of unparsedForTour(parsed.unparsedDates, tour)) console.log(`::warning::${tour.id}: could not read date "${d}"; that stop is missing`);
   // Several companies on one page of ours: keep every stop between its launch and its close,
   // across the 2020-21 shutdown too (BRO-10189). A closed tour only, so a new company never joins.
   if (opts.allCompanies && tour.openingDate && tour.closingDate) {
     const close = Date.parse(`${String(tour.closingDate).slice(0, 10)}T00:00:00Z`);
-    const all = rowsFromLaunch(segments.flatMap(s => s.rows), tour).filter(r => r.start.getTime() <= close);
+    const all = rowsFromLaunch(segments.flatMap(s => s.rows), tour).filter(r => r.start.getTime() <= close && !hasOwnPage(r, tour, opts.shows));
     // The source has the same dates twice for one city under two houses (Detroit 2019): the first stands.
     const once = all.filter((r, i) => !all.slice(0, i).some(x => x.city === r.city && +x.start === +r.start && +x.end === +r.end));
     return once.length ? once.map(r => ({ city: r.city, venue: r.venue, start: iso(r.start), end: iso(r.end) })) : null;
   }
-  for (const d of unparsedForTour(parsed.unparsedDates, tour)) console.log(`::warning::${tour.id}: could not read date "${d}"; that stop is missing`);
   // The segment holding the launch; else the one running now, when it began
   // after the launch (Wicked's page starts in Oct 2021, after its Aug 2021
   // restart, BRO-4601).
@@ -149,8 +157,8 @@ function fetchedStops(tour, raw, overrides, { report, onDrop = () => {} } = {}) 
  * kept from a previous run (fetch failed / not reached / closed) alike.
  * Mutates `tours`; returns the number of changes.
  */
-function finishSchedules(tours, shows, overrides, { report, onDrop = () => {} } = {}) {
-  const fixed = applyAllOverrides(tours, overrides, report);
+function finishSchedules(tours, shows, overrides, { report, addStops, onDrop = () => {} } = {}) {
+  const fixed = applyAllOverrides(tours, overrides, report, addStops);
   const { dropped, sorted } = settleSavedStops(tours, shows);
   dropped.forEach(onDrop);
   return fixed.length + dropped.length + sorted.length;
@@ -181,6 +189,7 @@ async function main() {
     changed++;
   }
   const targets = scheduleFetchTargets(shows, out.tours, only);
+  if (!only) targets.push(...shows.filter(s => s.category === 'tour' && !targets.includes(s) && companyRuleChanged(overrides, s, out.tours[s.id])));
   const warnDropped = d => console.log(`::warning::${d.id}: dropped stop ${d.city} ${d.start} (${d.why})`);
 
   let failed = 0;
@@ -191,8 +200,9 @@ async function main() {
     if (budget.exceeded()) { console.log(`Time budget reached; ${targets.length - i} tour(s) keep their saved stops until tomorrow`); break; }
     if (i > 0) await sleep(PAUSE_MS);
     const { url, html } = await fetchSchedule(tour, null, { budget });
-    const raw = url ? tourStops(tour, html, new Date(), { maxLayoffDays: layoffFor(overrides.layoffAllowances, tour.id), allCompanies: isAllCompanies(overrides, tour.id), latestEra: (overrides.latestEraTours || []).some(x => x.tourId === tour.id) }) : null;
-    const stops = fetchedStops(tour, raw && withAddedStops(tour.id, raw, overrides.addStops), overrides.overrides, { report: reportOverride, onDrop: warnDropped });
+    const read = url ? tourStops(tour, html, new Date(), { maxLayoffDays: layoffFor(overrides.layoffAllowances, tour.id), shows, allCompanies: isAllCompanies(overrides, tour.id), latestEra: (overrides.latestEraTours || []).some(x => x.tourId === tour.id) }) : null;
+    const raw = read && withAddedStops(tour.id, read, overrides.addStops);
+    const stops = fetchedStops(tour, raw, overrides.overrides, { report: reportOverride, onDrop: warnDropped });
     if (!stops) { failed++; console.log(`${tour.id}: no schedule (kept ${out.tours[tour.id] ? 'previous' : 'none'})`); continue; }
     // Another show's table on this page (BRO-4601: Come From Away's page showed
     // Operation Mincemeat's tour) must not become this tour's schedule.
@@ -213,12 +223,12 @@ async function main() {
       }
     }
     const prev = out.tours[tour.id];
-    if (prev && prev.source === url && JSON.stringify(prev.stops) === JSON.stringify(stops)) { console.log(`${tour.id}: unchanged`); continue; }
+    if (prev && !companyRuleChanged(overrides, tour, prev) && prev.source === url && JSON.stringify(prev.stops) === JSON.stringify(stops)) { console.log(`${tour.id}: unchanged`); continue; }
     out.tours[tour.id] = { source: url, updatedAt: new Date().toISOString(), ...(isAllCompanies(overrides, tour.id) ? { allCompanies: true } : {}), stops };
     changed++;
     console.log(`${tour.id}: ${stops.length} stops, ${stops[0].city} ${stops[0].start} .. ${stops[stops.length - 1].city} ${stops[stops.length - 1].end}`);
   }
-  changed += finishSchedules(out.tours, shows, overrides.overrides, { report: reportOverride, onDrop: warnDropped });
+  changed += finishSchedules(out.tours, shows, overrides.overrides, { report: reportOverride, addStops: overrides.addStops, onDrop: warnDropped });
   if (changed) fs.writeFileSync(OUT_PATH, JSON.stringify(out, null, 2) + '\n');
   console.log(`${changed} changed, ${failed} failed of ${targets.length}`);
   if (targets.length && failed / targets.length > 0.5) {

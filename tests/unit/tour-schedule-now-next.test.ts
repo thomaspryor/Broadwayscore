@@ -98,4 +98,7 @@ test('two companies playing two cities the same week: the review gets no city ra
   ];
   assert.equal(stopForReview(two, '2018-10-12'), null);
   assert.equal(stopForReview(two, '2018-09-20')?.city, 'Boston, MA');
+  // Charlotte closed two days ago, Boston still playing: either could be the critic's city.
+  assert.equal(stopForReview(two, '2018-11-06'), null);
+  assert.equal(stopForReview(two, '2018-12-20'), null, 'nothing playing: no guess when several companies tour');
 });

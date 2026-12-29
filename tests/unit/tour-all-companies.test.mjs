@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { tourStops } = require('../../scripts/fetch-tour-schedules.js');
-const { validateOverrides, withAddedStops, isAllCompanies } = require('../../scripts/lib/tour-stop-overrides.js');
+const { tourStops, finishSchedules } = require('../../scripts/fetch-tour-schedules.js');
+const { validateOverrides, withAddedStops, isAllCompanies, companyRuleChanged } = require('../../scripts/lib/tour-stop-overrides.js');
+const { parseDateRange } = require('../../scripts/lib/tour-schedule.js');
 const { checkTourData } = require('../../scripts/lib/tour-page-audit.js');
 
 const tr = (c, v, d) => `<tr><td>${c}</td><td>${v}</td><td>${d}</td></tr>`;
@@ -48,4 +49,35 @@ test('overlapping stops are an audit error unless the page is for several compan
   const codes = schedule => checkTourData({ show: tour, parent: null, schedule, today: '2026-12-29' }).map(f => f.code || f.rule || f.type || JSON.stringify(f));
   assert.ok(codes({ stops }).join().includes('stops-overlap'));
   assert.ok(!codes({ stops, allCompanies: true }).join().includes('stops-overlap'));
+});
+
+test('a city run with its own page is not also a stop of the tour (Hamilton, Chicago 2023)', () => {
+  const page = tr('Chicago, IL', 'Nederlander Theatre', 'September 13, 2023\u2013January 28, 2024') + tr('Boston, MA', 'Opera House', 'September 18\u2013November 18, 2018');
+  const own = { id: 'hamilton-regional-2023', title: 'Hamilton', category: 'regional', venue: 'James M. Nederlander Theatre, Chicago, IL', openingDate: '2023-09-14', closingDate: '2024-01-28' };
+  const cities = shows => tourStops(tour, `<table>${page}</table>`, new Date('2026-12-29'), { allCompanies: true, shows }).map(s => s.city);
+  assert.deepEqual(cities([own]), ['Boston, MA']);
+  assert.ok(cities([{ ...own, openingDate: '2016-10-19', closingDate: '2020-01-05' }]).includes('Chicago, IL'), 'another year there is not that run');
+});
+
+test('a saved closed tour is read again when the company rule changes, and takes a stop added later', () => {
+  const doc = { overrides: [], allCompaniesTours: [{ tourId: tour.id, reason: 'r' }] };
+  const stops = [{ city: 'Boston, MA', venue: 'B', start: '2018-09-18', end: '2018-11-18' }];
+  assert.equal(companyRuleChanged(doc, tour, { stops }), true);
+  assert.equal(companyRuleChanged(doc, tour, { stops, allCompanies: true }), false);
+  assert.equal(companyRuleChanged({ overrides: [] }, tour, { stops }), false);
+  const saved = { [tour.id]: { allCompanies: true, stops } };
+  finishSchedules(saved, [tour], [], { addStops: [{ tourId: tour.id, city: 'Reno, NV', venue: 'V', start: '2019-01-02', end: '2019-01-20' }] });
+  assert.deepEqual(saved[tour.id].stops.map(s => s.city), ['Boston, MA', 'Reno, NV']);
+});
+
+test('day-first and numbered-half dates are read, not dropped', () => {
+  const d = c => { const r = parseDateRange(c); return r && [r.start, r.end].map(x => x.toISOString().slice(0, 10)).join(); };
+  assert.equal(d('10-15 September 2019'), '2019-09-10,2019-09-15');
+  assert.equal(d('4-11 March 2020 *'), '2020-03-04,2020-03-11');
+  assert.equal(d('28 January-8 February 2020'), '2020-01-28,2020-02-08');
+  assert.equal(d('31 December 2019\u201312 January 2020'), '2019-12-31,2020-01-12');
+  assert.equal(d('(1) December 28, 2021\u2013January 11, 2022 # (2) February 1-13, 2022'), '2021-12-28,2022-02-13');
+  assert.equal(d('(1) December 28, 2021 (2) dates to come'), null);
+  assert.equal(d('31 September 2019'), null);
+  for (const c of ['April 23–May 5,2019', 'April 23–May 5. 2019', 'April 23–May 5 2019']) assert.equal(d(c), '2019-04-23,2019-05-05');
 });

@@ -110,10 +110,10 @@ function withAddedStops(tourId, stops, addStops) {
 }
 
 /** Apply to every tour in a `tours` map in place; returns ids whose stops changed. */
-function applyAllOverrides(tours, overrides, report) {
+function applyAllOverrides(tours, overrides, report, addStops) {
   const changed = [];
   for (const id of Object.keys(tours || {})) {
-    const next = applyStopOverrides(id, tours[id].stops, overrides, report);
+    const next = applyStopOverrides(id, withAddedStops(id, tours[id].stops || [], addStops), overrides, report);
     if (JSON.stringify(next) !== JSON.stringify(tours[id].stops)) {
       tours[id].stops = next;
       tours[id].updatedAt = new Date().toISOString();
@@ -123,4 +123,12 @@ function applyAllOverrides(tours, overrides, report) {
   return changed;
 }
 
-module.exports = { isAllCompanies, withAddedStops, validateOverrides, applyStopOverrides, applyAllOverrides };
+/**
+ * Tours whose saved schedule was read under the other rule (one company / all companies), so the
+ * page must be read again: a closed tour is otherwise never fetched twice. Pure.
+ */
+function companyRuleChanged(doc, tour, saved) {
+  return Boolean(saved && saved.stops && saved.stops.length) && isAllCompanies(doc, tour.id) !== Boolean(saved.allCompanies);
+}
+
+module.exports = { companyRuleChanged, isAllCompanies, withAddedStops, validateOverrides, applyStopOverrides, applyAllOverrides };

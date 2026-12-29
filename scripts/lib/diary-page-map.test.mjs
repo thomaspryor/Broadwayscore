@@ -136,4 +136,10 @@ test('January 1 is an import saying only the year: the theatre that year settles
   assert.equal(m.pageForVisit(deh, '2017-01-01'), null); // no tour yet that year
   assert.equal(m.pageForVisit(deh, '2018-03-04'), null); // a real date before the tour began
   assert.equal(m.pageForVisit(row('y', 'Rent', 'Goodman Theatre', 'Chicago', 'us-regional', null), '2018-01-01'), null);
+  // Two tours at one house that year: the one open on January 1 is not a better guess than the other.
+  const two = buildPageMap({
+    shows: [page('h17', 'Hamilton', 'North American Tour', 'tour', '2017-03-10', '2024-07-28'), page('h24', 'Hamilton', 'North American Tour', 'tour', '2024-08-16', null)],
+    tours: { h17: { stops: [{ city: 'San Francisco, CA', venue: 'Orpheum Theatre', start: '2023-12-20', end: '2024-02-10' }] }, h24: { stops: [{ city: 'San Francisco, CA', venue: 'Orpheum Theatre', start: '2024-11-27', end: '2025-01-05' }] } },
+  });
+  assert.equal(two.pageForVisit(row('z', 'Hamilton', 'Orpheum Theatre', 'San Francisco', 'us-regional', null), '2024-01-01'), null);
 });
