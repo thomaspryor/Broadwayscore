@@ -857,6 +857,20 @@ function structuralBounceHolds(comments, nowMs) {
   return !after.some((c) => isPersonComment(c.body));
 }
 
+// What a lock commit's tree holds (BRO-10280). No runner reads it, but servers do: Vercel
+// takes git.deploymentEnabled from the pushed branch's own vercel.json, and GitHub reads
+// workflows from the pushed commit. So never the empty tree; and not the whole of main,
+// which made every renewal walk ~95,000 objects.
+const LOCK_TREE_ENTRIES = [['040000 tree', '.github'], ['100644 blob', 'vercel.json']];
+const LOCK_TREE_PATHS = LOCK_TREE_ENTRIES.map(([, p]) => p);
+/** `git ls-tree <ref> -- LOCK_TREE_PATHS` output -> `git mktree` input, or null unless it is exactly those entries. */
+function lockTreeInput(lsTreeOut) {
+  const lines = String(lsTreeOut || '').split('\n').filter(Boolean);
+  const ok = lines.length === LOCK_TREE_ENTRIES.length && LOCK_TREE_ENTRIES.every(([kind, p]) =>
+    lines.some((l) => { const [meta, name] = l.split('\t'); return name === p && new RegExp(`^${kind} [0-9a-f]{40,64}$`).test(meta); }));
+  return ok ? `${lines.join('\n')}\n` : null;
+}
+
 /**
  * Run-lock commit message. It names the cards the run has claimed but not finished, so a
  * run that takes over a dead run's stale lock knows which cards to land or hand back.
@@ -2606,6 +2620,8 @@ module.exports = {
   emptyBatchVerdict,
   parseCheckOutput,
   lockMessage,
+  LOCK_TREE_PATHS,
+  lockTreeInput,
   withFileMutex,
   CONTAINER_LAND_MUTEX,
   lockCards,

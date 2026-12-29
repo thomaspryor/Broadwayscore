@@ -7,6 +7,7 @@
 const phases = new Set([
   'exec', 'review', 'land-wait', 'land-held', 'build-wait', 'build-held',
   'branch', 'isolated', 'base', 'prepare-base', 'build-branch', 'build-base',
+  'lock-commit', 'lock-push',
 ]);
 const gates = new Set(['unit-tests-node', 'scripts-lib-tests', 'lint-workflows']);
 const count = v => Number.isSafeInteger(v) && v >= 0;

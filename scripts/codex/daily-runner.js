@@ -1733,8 +1733,22 @@ let orphanLockMs = NaN;
 let orphanLock = {};
 let lockPhase = 'startup';
 const lockStamp = () => R.lockMessage(new Date().toISOString(), [...openCards]);
+// .github + vercel.json only (R.LOCK_TREE_PATHS). Anything unexpected falls back to main's whole
+// tree (the earlier behaviour); sh, not git(), so the minimal-tree steps add no new throw (keepLock
+// swallows one without its staleness check). --missing: a blob:none clone may lack main's newest blob.
+function lockTree() {
+  const ls = sh('git', ['ls-tree', 'origin/main', '--', ...R.LOCK_TREE_PATHS], { cwd: ROOT });
+  const input = ls.code === 0 ? R.lockTreeInput(ls.stdout) : null;
+  const made = input && sh('git', ['mktree', '--missing'], { cwd: ROOT, input });
+  if (made && made.code === 0) return made.stdout.trim();
+  log(`lock tree: minimal tree unavailable, using main's whole tree (${tail((made || ls).out.trim(), 200) || 'unexpected entries'})`);
+  return git(['rev-parse', 'origin/main^{tree}'], ROOT);
+}
 function lockCommit(msg) {
-  const tree = git(['rev-parse', 'origin/main^{tree}'], ROOT);
+  return timings.time('lock-commit', () => lockCommitNow(msg));
+}
+function lockCommitNow(msg) {
+  const tree = lockTree();
   const body = R.runnerLockBody({ run: RUN_ID, startedMs: RUN_STARTED_MS, hardEndMs: HARD_END_MS, phase: lockPhase });
   const sha = git(['-c', 'user.name=Codex runner', '-c', 'user.email=codex-runner@broadwayscorecard.com', 'commit-tree', tree, '-m', msg, '-m', body], ROOT);
   // %ct is whole seconds; flooring keeps our idea of the stamp's age never younger than theirs.
@@ -1752,6 +1766,9 @@ function lockRemoteTip(ref = LOCK_REF) {
  * 'lost' (a stamp this run never made, so another run moved the lock).
  */
 function lockPush(sha, expect) {
+  return timings.time('lock-push', () => lockPushNow(sha, expect));
+}
+function lockPushNow(sha, expect) {
   let verdict = 'retry';
   let tip = null;
   for (let i = 0; i < 3; i++) {
