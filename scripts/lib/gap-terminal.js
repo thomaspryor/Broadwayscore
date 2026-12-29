@@ -43,6 +43,18 @@ const TERMINAL_REASONS = Object.freeze([...AUTO_REASONS, ...OWNER_REASONS]);
 // Reversible: gap-terminal.js --clear.
 // Most write-offs one standing run may make; more means a rule changed, and the run refuses (ship-check).
 const STANDING_MAX_PER_RUN = 300;
+// BRO-9198: the cap refuses a whole group and the pool only grows, so once over it nothing in that group closes until
+// someone inspects it. 2026-12-23 the tried-to-the-end tally (BRO-8949) put group C over 300 and it was refused every
+// night after. An inspected spike goes here: bounded by `max` and `until`, so the next one still refuses. Inspected
+// 2026-12-29 with the driver's own plan over the full ledger: 317 rows in group C, every one tried on 2 or more
+// separate days (median 9), none a protected class, all under route-exhaustion policy v7.
+const STANDING_INSPECTED = Object.freeze([
+  Object.freeze({ group: 'NOT_FINDABLE', max: 450, until: '2027-01-12T00:00:00Z', why: 'BRO-9198: 317 inspected 2026-12-29 after the BRO-8949 tally' }),
+]);
+/** The per-run cap of one standing group: the default, raised while an inspected allowance is in date. Pure. */
+function standingCapFor(group, { cap = STANDING_MAX_PER_RUN, now = Date.now(), inspected = STANDING_INSPECTED } = {}) {
+  return inspected.filter((a) => a.group === group && now < Date.parse(a.until)).reduce((m, a) => Math.max(m, a.max), cap);
+}
 // BRO-9446: gap classes never written off: the record is our fetch/classifier problem, not proof
 // the text is gone. saved_error_page (a subclass) and unregistered outlets are vetoed separately in groupTerminalCandidates.
 const PROTECTED_GAP_CLASSES = Object.freeze(['GARBAGE_PAGE', 'NEVER_FETCHED', 'BLOCKED', 'DEFERRED', 'UNCLASSIFIED']);
@@ -52,17 +64,24 @@ function ownerBatchGroups(groupNames) { return groupNames.filter((g) => !STANDIN
  * BRO-9365: which standing groups one run may write. The cap is per group, so a spike in one group (a rule or DNS
  * shift) is refused on its own and never blocks the others. Pure.
  * @param {Record<string, any[]>} ownerGroups group -> qualifying items
- * @param {number} cap
- * @returns {{apply: string[], refused: Array<{group:string, count:number}>}}
+ * @param {number|((group:string)=>number)} cap one cap for all, or a cap per group (standingCapFor)
+ * @returns {{apply: string[], refused: Array<{group:string, count:number, cap:number}>}}
  */
 function standingPlan(ownerGroups, cap) {
   const apply = []; const refused = [];
   for (const g of STANDING_APPROVAL.groups) {
     const n = (ownerGroups[g] || []).length;
     if (!n) continue;
-    if (n > cap) refused.push({ group: g, count: n }); else apply.push(g);
+    const max = typeof cap === 'function' ? cap(g) : cap;
+    if (!(n <= max)) refused.push({ group: g, count: n, cap: max }); else apply.push(g);
   }
   return { apply, refused };
+}
+/** One refusal, as gap-terminal.js prints it, and its parser: the nightly puts refusals on its row (BRO-9198). Pure. */
+const standingRefusalLine = (letter, r) => `standing approval: group ${letter} has ${r.count} qualifying, over the ${r.cap} per-run cap; refused (a rule or DNS shift? inspect with a dry run, then add a dated STANDING_INSPECTED allowance in scripts/lib/gap-terminal.js)`;
+function parseStandingRefusals(text) {
+  return [...String(text || '').matchAll(/standing approval: group (\w+) has (\d+) qualifying, over the (\d+) per-run cap; refused/g)]
+    .map((m) => ({ group: m[1], count: Number(m[2]), cap: Number(m[3]) }));
 }
 /** May the standing approval (re)write this review's record? Never after a recorded withdrawal (--clear). Pure. */
 function standingMayWrite(review) { return !(review && review.textUnrecoverableClearReason); }
@@ -313,4 +332,4 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   return { auto, owner, open };
 }
 
-module.exports = { PROTECTED_GAP_CLASSES, STANDING_APPROVAL, STANDING_MAX_PER_RUN, standingMayWrite, ownerBatchGroups, standingPlan, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };
+module.exports = { PROTECTED_GAP_CLASSES, STANDING_APPROVAL, STANDING_MAX_PER_RUN, STANDING_INSPECTED, standingCapFor, standingRefusalLine, parseStandingRefusals, standingMayWrite, ownerBatchGroups, standingPlan, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };

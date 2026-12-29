@@ -180,6 +180,21 @@ function trendRate(rows, { nowMs, windowDays = 7 } = {}) {
   return { ratePerHour: hours > 0 ? Math.max(0, (a.v - b.v) / hours) : null, drained24h: prev ? prev.v - b.v : null, points: win.length, from: a.v, to: b.v, days: round1(hours / 24) };
 }
 
+/**
+ * BRO-9198: the open-review series the forecast projects. openLive (a route is left: tonight, or after a retry timer) as
+ * soon as the newest row carries it, else openTotal; never the two mixed. openTotal also counts rows no drainer will ever
+ * touch (given up, probably complete, adapter off: 1,377 of 4,861 on 2026-12-28), so it could not reach 0 at any pace.
+ * Those come back as `parked`, reported beside the verdict, never dropped silently. Pure.
+ * @returns {{field:string, rows:Array<{ts:string, value:number, parked:number|null}>}}
+ */
+function openSeries(nightlyRows) {
+  const has = (f) => (r) => r && Number.isFinite(r[f]);
+  // The published ledger holds re-ordered rows (2026-12-20 after 12-21): the newest is by date, never by position.
+  const counted = (nightlyRows || []).filter((r) => has('openTotal')(r) && Number.isFinite(Date.parse(r.ts))).sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  const field = counted.length && has('openLive')(counted[counted.length - 1]) ? 'openLive' : 'openTotal';
+  return { field, rows: counted.filter(has(field)).map((r) => ({ ts: r.ts, value: r[field], parked: field === 'openLive' ? Math.max(0, r.openTotal - r.openLive) : null })) };
+}
+
 /** Numeric default of `const x = Number(process.env.NAME ... ? <default> : ...)`-style source; null when absent. */
 function sourceDefault(src, name) {
   const re = new RegExp(`process\\.env\\.${name}\\b[^\\n;]*?(?:\\?|\\|\\|)\\s*(\\d+(?:\\.\\d+)?)`);
@@ -203,10 +218,10 @@ function plistEnv(text) {
  * FAIL row (the one place it is reported, no duplicate digest alert). Mutates row.
  */
 function applyForecast(row, build) {
-  row.backlogForecast = ((build && build.results) || []).map((r) => ({ name: r.name, ok: r.ok, verdict: r.verdict, size: r.size ?? null, daysToEmpty: r.daysToEmpty ?? null }));
+  row.backlogForecast = ((build && build.results) || []).map((r) => ({ name: r.name, ok: r.ok, verdict: r.verdict, size: r.size ?? null, daysToEmpty: r.daysToEmpty ?? null, ...(r.parked ? { parked: r.parked } : {}) }));
   const unmeasured = ((build && build.notes) || []).filter((n) => /unreadable|unknown|^no /.test(n));
   if (unmeasured.length) row.backlogForecastNotes = unmeasured.slice(0, 10);
   return row;
 }
 
-module.exports = { applyForecast, DEFAULT_THRESHOLD_DAYS, projectDays, describeSchedule, forecast, forecastBudget, parseLaneEvents, laneRate, serpSpend, serpCap, trendRate, sourceDefault, plistEnv };
+module.exports = { applyForecast, DEFAULT_THRESHOLD_DAYS, projectDays, describeSchedule, forecast, forecastBudget, parseLaneEvents, laneRate, serpSpend, serpCap, trendRate, openSeries, sourceDefault, plistEnv };

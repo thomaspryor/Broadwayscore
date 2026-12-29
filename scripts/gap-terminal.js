@@ -273,11 +273,12 @@ async function main() {
   if (flag('owner-batch')) writeOwnerBatch(built.groups);
   if (flag('apply-standing')) {
     // BRO-8949: groups the owner answered once for all (GT.STANDING_APPROVAL), judged on tonight's evidence.
-    const cap = Number(process.env.GAP_TERMINAL_STANDING_MAX || GT.STANDING_MAX_PER_RUN);
-    const { apply, refused } = GT.standingPlan(built.groups.owner, cap);
+    // An explicit GAP_TERMINAL_STANDING_MAX wins; otherwise the default cap plus any inspected, dated allowance (BRO-9198).
+    const envMax = process.env.GAP_TERMINAL_STANDING_MAX;
+    const { apply, refused } = GT.standingPlan(built.groups.owner, envMax ? Number(envMax) : (g) => GT.standingCapFor(g));
     // ship-check: a classification change (flaky DNS, adapter flag) must not write off a large batch unattended.
     // BRO-9365: refused per group, so one group's spike never blocks the others; a refusal still fails the run.
-    for (const r of refused) console.error(`standing approval: group ${GROUP_LETTER[r.group]} has ${r.count} qualifying, over the ${cap} per-run cap; refused (a rule or DNS shift? inspect with a dry run before raising GAP_TERMINAL_STANDING_MAX)`);
+    for (const r of refused) console.error(GT.standingRefusalLine(GROUP_LETTER[r.group], r));
     const items = apply.flatMap((g) => built.groups.owner[g].map(({ row, evidence }) => ({ reviewKey: row.reviewKey, url: row.url || null, reason: g, evidence })));
     if (!items.length && !refused.length) console.log('standing approval: nothing qualifies tonight');
     if (items.length) {

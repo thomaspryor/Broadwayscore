@@ -314,7 +314,7 @@ function main() {
     const gt = spawnSync(process.execPath, [path.join(__dirname, 'gap-terminal.js'), '--apply-standing'], { cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', timeout: 30 * 60000, killSignal: 'SIGTERM' });
     const tail = String(gt.stdout || '').trim().split('\n').filter((l) => /^(owner group|auto-terminal|standing|written|  \[checkpoint\])/.test(l)).join(' | ');
     log(`standing write-offs (gap-terminal --apply-standing): exit ${gt.status === null ? 'killed' : gt.status}; ${tail.slice(0, 500)}${gt.status !== 0 ? ` ${String(gt.stderr || '').slice(-300)}` : ''}`);
-    standing = { exit: gt.status === null ? 'killed' : gt.status, written: Number((/written (\d+)/.exec(String(gt.stdout || '')) || [])[1] || 0) };
+    standing = { exit: gt.status === null ? 'killed' : gt.status, written: Number((/written (\d+)/.exec(String(gt.stdout || '')) || [])[1] || 0), refused: require('./lib/gap-terminal').parseStandingRefusals(gt.stderr) };
   }
   const planExit = driver(['--dry-run', `--json=${planPath}`], env, 20);
   const plan = readJsonSafe(planPath);
