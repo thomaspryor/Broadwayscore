@@ -8,6 +8,9 @@ on:
   # and a rotating window so persistently failing shows do not hold the same slots every week.
   schedule:
     - cron: '23 9 * * 1'
+    # BRO-10240: daily, free, no search engine: reads the pages we already know (theater sites, TodayTix,
+    # SeatPlan, WhatsOnStage/TheaterMania casting news) for shows on stage with no cast on their page.
+    - cron: '41 10 * * *'
   workflow_dispatch:
     inputs:
       category:
@@ -29,6 +32,11 @@ on:
         required: false
         default: '0'
         type: string
+      direct_only:
+        description: 'Only read pages already known for on-stage shows with no cast (no search, no paid fetches)'
+        required: false
+        default: false
+        type: boolean
       force:
         description: 'Re-process shows with existing cast files'
         required: false
@@ -81,6 +89,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INPUT_SHOW_FILTER: ${{ inputs.show_filter }}
           INPUT_LIMIT: ${{ inputs.limit }}
+          INPUT_DIRECT_ONLY: ${{ inputs.direct_only }}
         run: |
           FLAGS=""
           if [ -n "${{ inputs.category }}" ] && [ "${{ inputs.category }}" != "all" ]; then
@@ -89,7 +98,13 @@ jobs:
           if [ -n "${INPUT_SHOW_FILTER}" ]; then
             FLAGS="$FLAGS --show-filter=${INPUT_SHOW_FILTER}"
           fi
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${INPUT_DIRECT_ONLY}" = "true" ]; then
+            FLAGS="$FLAGS --direct-only"
+          fi
+          # Must match the daily cron literal above: that pass takes every waiting show, with no limit or rotation.
+          if [ "${{ github.event.schedule }}" = "41 10 * * *" ]; then
+            FLAGS="--direct-only"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
             INPUT_LIMIT=40
             # One category per week, cycling; the window shifts once per full cycle so each
             # category advances through its list instead of re-trying the same shows.

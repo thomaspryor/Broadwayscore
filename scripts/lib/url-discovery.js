@@ -1325,6 +1325,12 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
     }
     const d = dropUnresolvableSerpResults(rs);
     _tokensDropped += d.dropped;
+    // BRO-10236: a caller counting hidden results must hear about these too, not only Scrapingdog's.
+    if (_hiddenRows && d.dropped) {
+      const kept = new Set(d.results.map((r) => r.title));
+      const known = new Set(_hiddenRows.map((r) => r.title));
+      for (const r of rs) if (r && !kept.has(r.title) && !known.has(r.title || '')) noteHidden({ hiddenRows: _hiddenRows }, r);
+    }
     return d.results;
   };
   let results = await _readable(await withSpendFallback(_fallbackFrom, () => _withGeo(primary.fn)(query, primary.key, log, dateRange)));

@@ -236,7 +236,7 @@ function venueMentioned(pageText, venue) {
   return tokens.some(t => new RegExp(`\\b${t}\\b`).test(text));
 }
 
-function validateCastPageContext(pageText, show, shows = []) {
+function validateCastPageContext(pageText, show, shows = [], { ownSite = false } = {}) {
   const titleKey = title => foldDiacritics(String(title || '')).toLowerCase().trim();
   const ambiguous = shows.some(s => s.id !== show.id && titleKey(s.title) === titleKey(show.title));
   if (!ambiguous) {
@@ -244,7 +244,10 @@ function validateCastPageContext(pageText, show, shows = []) {
     // (Signature, Oct 2026) had no same-title row, so another company's cast page (Profile
     // Theatre) passed unchecked and its cast was written to shows.json (BRO-5853). The page
     // must at least name the venue's distinctive word(s).
-    return venueMentioned(pageText, show.venue) ? { ok: true } : { ok: false, reason: 'unconfirmed-production-venue' };
+    if (venueMentioned(pageText, show.venue)) return { ok: true };
+    // BRO-10240: the show's own site, already on its row (cast-direct-sources isStoredOwnSite), rarely prints the theater.
+    const stored = ownSite && !/\b(uk|us|north american|national|world) tour\b|\btour dates\b|\bon tour\b/i.test(pageText);
+    return stored ? { ok: true } : { ok: false, reason: 'unconfirmed-production-venue' };
   }
   const year = String(show.openingDate || show.previewsStartDate || '').slice(0, 4);
   const venue = normalizeVenueName(show.venue);
@@ -262,7 +265,12 @@ function validateCastPageContext(pageText, show, shows = []) {
 // @param {string|{title:string, year?:number|string, category?:string, venue?:string}} show
 //   Target show. Strings are accepted for backward compat (treated as title-
 //   only) but year / market signals require the object form.
+const UNREADABLE_HOST_RE = /(^|\.)(facebook|reddit|instagram|tiktok|twitter|x|threads|youtube)\.(com|net)$/;
 function scoreSerpResult(result, show, shows = []) {
+  // Never readable, and they used to take one of the four page slots (BRO-10240).
+  let resultHost = '';
+  try { resultHost = new URL(result.url || result.link).hostname; } catch { /* validated below */ }
+  if (UNREADABLE_HOST_RE.test(resultHost)) return { score: -Infinity, url: result.url || result.link, title: result.title || '' };
   // Backward-compat: callers passing a bare title string get the title-only
   // scoring path (no year/market signals).
   const showObj = (typeof show === 'string') ? { title: show } : (show || {});
