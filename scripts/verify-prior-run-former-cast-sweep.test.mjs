@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: sweeps the real review corpus against the shows list; the logic is pinned on fixtures in tests/unit/prior-run-review-display.test.mjs
 /**
  * verify-prior-run-former-cast-sweep.test.mjs — corpus-wide regression guard
  * for BRO-1397 (excerptMentionsFormerCast, scripts/lib/excerpt-validation.js).
