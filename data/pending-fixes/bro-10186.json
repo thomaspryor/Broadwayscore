@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10186",
   "planId": "90210603-9792-4ecd-b2b6-dcbcb4d5ccb9",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T00:26:57.684Z",
   "submitter": {
     "name": null,
@@ -94,5 +94,49 @@
         "description": "shows.json: dick-whittington-and-his-cat-off-west-end-2026.revivalVerifiedNot"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T00:56:42.658Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for cinderella-west-end-2026 (tags: [])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: revivalVerifiedNot updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for cinderella-lyric-hammersmith-off-west-end-2026 (tags: [])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: revivalVerifiedNot updated for cinderella-lyric-hammersmith-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for dick-whittington-and-his-cat-off-west-end-2026 (tags: [])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: revivalVerifiedNot updated for dick-whittington-and-his-cat-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
