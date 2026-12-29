@@ -5,16 +5,16 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const yaml = require('js-yaml');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const { steps } = yaml.load(fs.readFileSync(path.join(ROOT, '.github/workflows/update-precursor-awards.yml'), 'utf8')).jobs['update-precursors'];
 
-test('one award that cannot be read does not stop the others, and is reported', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'precursor-'));
+test('one award that cannot be read does not stop the others, and is reported', (t) => {
+  const dir = makeTmpDir(t, 'precursor-');
   const calls = path.join(dir, 'calls');
   const output = path.join(dir, 'output');
   fs.writeFileSync(path.join(dir, 'node'), `#!/bin/bash\necho "$*" >> "${calls}"\n[[ "$1" != *off-broadway-alliance* ]]\n`, { mode: 0o755 });
