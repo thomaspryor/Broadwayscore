@@ -1105,9 +1105,10 @@ function main() {
     const s = showsById.get(id);
     return s ? seasonForOpeningDate(s.openingDate || s.previewsStartDate, { anySeason: true }) : null;
   };
-  const tonyAdded = fillTonyGaps(awardsShows, getTonyNoms(), openingSeason);
+  const openedOn = (id) => { const s = showsById.get(id); return s ? s.openingDate : null; };
+  const tonyAdded = fillTonyGaps(awardsShows, getTonyNoms(), openingSeason, openedOn);
   if (tonyAdded.length) {
-    console.log(`Added ${tonyAdded.length} missing Tony credit(s):`);
+    console.log(`Added ${tonyAdded.length} missing or misfiled Tony credit(s):`);
     for (const line of tonyAdded) console.log(`  + ${line}`);
   }
   canonicalizeAllShows(awardsShows);
@@ -1227,7 +1228,7 @@ function main() {
     migratePulitzer(sh);
     if (JSON.stringify(sh.pulitzer) !== before) migrated2++;
   }
-  fillTonyGaps(secondShows, getTonyNoms(), openingSeason);
+  fillTonyGaps(secondShows, getTonyNoms(), openingSeason, openedOn);
   canonicalizeAllShows(secondShows);
   // Idempotency check uses the same matcher opts so pass 4 lookups behave consistently.
   applyDDOCCDL(DRAMA_DESK, 'dramadesk', secondShows, titleById, matcherOpts);

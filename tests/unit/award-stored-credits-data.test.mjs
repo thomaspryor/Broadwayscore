@@ -23,9 +23,9 @@ test('no show is credited twice with one award', stale, () => {
   assert.deepEqual(twice, []);
 });
 
-test('awards.json holds every Tony win tony-nominations.json has, for settled seasons', stale, () => {
+test('awards.json holds every Tony win and nomination tony-nominations.json has, under the right season, for settled seasons', stale, () => {
   const settled = tonyRows.nominations.filter((n) => n.season < '2020');
   assert.ok(settled.length > 4000);
   const added = fillTonyGaps(structuredClone(awards), settled, (id) => awards[id]?.tony?.season);
-  assert.deepEqual(added.filter((line) => / won /.test(line)), []);
+  assert.deepEqual(added, []);
 });
