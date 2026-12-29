@@ -93,5 +93,21 @@ test('BRO-10048: a notice already live on an earlier run of the same title is no
   // A run whose reviews this page inherits keeps its notices in the census.
   assert.equal(left({ ...now, priorRuns: [{ openingDate: '2022-10-18', closingDate: '2023-01-21' }] }).length, entries.length);
   assert.equal(left({ ...now, priorRuns: [{ openingDate: '2022-10-18', closingDate: '2023-01-21', inheritReviews: false }] }).length, entries.length - 1);
+  // An id-only link (no dates) carries reviews too, and says so only through the sibling entry.
+  assert.equal(left({ ...now, priorRuns: ['x-2022'] }).length, entries.length);
   assert.equal(dropEarlierRunEntries(census, now, undefined, { root }), census);
+  // Two sources, one per run: the outlet stays, pointed at this run's review, whichever source came last.
+  const one = (es) => dropEarlierRunEntries({ hadAnySource: true, count: es.length, entries: es }, now, shows, { root });
+  for (const url of ['https://e.com/old', 'https://e.com/new']) {
+    const both = one([{ outletId: 'nyt', url, urls: ['https://e.com/new', 'https://e.com/old'] }]);
+    assert.equal(both.entries[0].url, 'https://e.com/new');
+  }
+  // Nothing left but the old run: no census yet, never "complete".
+  assert.equal(censusVerdict(one([{ outletId: 'nyt', url: 'https://e.com/old', urls: ['https://e.com/old'] }]), new Set()).verdict, 'no-census-yet');
+});
+
+test('BRO-10048: both census sites of the coverage audit pass the show list to the earlier-run filter', () => {
+  const src = fs.readFileSync(new URL('../audit-opening-night-coverage.js', import.meta.url), 'utf8');
+  assert.equal(src.match(/dropEarlierRunEntries\(filterCensus\([^;]*\), show, shows\);/g)?.length, 2);
+  assert.match(src, /computeShowCells\(show, reviews, [^;]*breakerCtx, shows\);/);
 });
