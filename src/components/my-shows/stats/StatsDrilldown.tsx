@@ -13,6 +13,7 @@ import { Poster } from '@/components/user/upcoming-cards';
 import { showStatusLabel } from '@/lib/show-status-label';
 import MiniStars from '@/components/user/Stars';
 import type { UserReview } from '@/types/user';
+import { OWN_CATEGORY } from '@/lib/own-shows';
 import type { StatsShow } from '@/lib/stats-ui/bundle';
 import { formatDateSeen, groupByVenue, houseShortName } from '@/lib/stats-ui/format';
 
@@ -113,6 +114,7 @@ export default function StatsDrilldown({
               const showId = row.kind === 'review' ? row.review.show_id : row.show.id;
               const show = shows[showId];
               const title = show?.title ?? showId;
+              const own = show?.category === OWN_CATEGORY;
               const subtitle =
                 row.kind === 'review'
                   ? [show?.venue, formatDateSeen(row.review.date_seen)].filter(Boolean).join(' · ')
@@ -124,7 +126,7 @@ export default function StatsDrilldown({
               const inner = (
                 <>
                   <div className="flex-shrink-0 w-12 aspect-square rounded-lg overflow-hidden bg-surface-overlay">
-                    <Poster url={show?.posterUrl} sizes="48px" />
+                    <Poster url={show?.posterUrl} noImageComing={own} sizes="48px" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-white truncate group-hover:text-brand transition-colors">{title}</p>
@@ -138,7 +140,7 @@ export default function StatsDrilldown({
                   <ScoreBadge size="xs" score={score} category={show ? getTierMarket(show) : undefined} />
                 </>
               );
-              const cls = 'group flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/[0.04] transition-colors';
+              const cls = `group flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/[0.04] transition-colors ${own ? 'ph-no-capture' : ''}`;
               return href ? (
                 <Link key={row.key} href={href} className={cls} data-testid="stats-drilldown-row">
                   {inner}

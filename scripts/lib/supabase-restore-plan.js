@@ -69,7 +69,7 @@ const pk = {
   money_scorecard_signups: { email: text }, [CONFIG]: { id: x => x === true },
   score_call_shows: { show_id: text }, score_calls: { ...user, show_id: text },
   seen_unrated: { ...user, show_id: text }, show_refresh_state: { key: text },
-  user_follows: { ...user, key: text }, user_show_stubs: { id: text }, push_tokens: id, push_log: id,
+  user_follows: { ...user, key: text }, user_show_stubs: { id: text }, user_own_shows: { id: text }, push_tokens: id, push_log: id,
 };
 for (const name of generatedLogs) pk[name] = { id: Number.isSafeInteger };
 
@@ -78,7 +78,7 @@ const profile = { user_id: 'profiles' };
 const parents = {
   profiles: { id: AUTH }, lists: profile, list_items: { list_id: 'lists' },
   reviews: profile, user_review_photos: { ...account, review_id: 'reviews' },
-  watchlist: profile, diary_shares: profile, plan_shares: profile, seen_unrated: profile,
+  watchlist: profile, diary_shares: profile, plan_shares: profile, seen_unrated: profile, user_own_shows: profile,
   score_calls: { ...account, show_id: 'score_call_shows' },
   critic_claims: account, critic_profiles: account, critic_requests: account,
   push_tokens: account, push_alert_log: account, user_follows: account,

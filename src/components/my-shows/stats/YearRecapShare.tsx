@@ -13,6 +13,7 @@ import { Modal, ModalCloseButton } from '@/components/show-cards';
 import { computeYearRecap, recapTitle, recapYearFor, type StatsReviews, type YearRecap } from '@/lib/stats';
 import { HOUSE_INDEX, type StatsBundle, type StatsShow } from '@/lib/stats-ui/bundle';
 import { renderRecapPicture } from '@/lib/stats-ui/recap-canvas';
+import { isOwnShowId } from '@/lib/own-shows';
 import { canShareImages, shareOrSaveImage } from '@/lib/share-image';
 import { captureEvent } from '@/lib/posthog-events';
 import { pressableClass } from './primitives';
@@ -30,13 +31,15 @@ interface Props {
 export default function YearRecapShare({ bundle, shows, statsReviews, reviewsLoading, today }: Props) {
   const [open, setOpen] = useState(false);
   const { allRows, showMeta, scope } = bundle;
+  // The picture is made to be posted, and hand-added shows are promised private (BRO-10232).
+  const rows = useMemo(() => allRows.filter(r => !isOwnShowId(r.show_id)), [allRows]);
   const year = recapYearFor(scope, today);
   const recap = useMemo(
     () =>
       year === null
         ? null
-        : computeYearRecap({ rows: allRows, showMeta, reviews: statsReviews, year, today, houseIndex: HOUSE_INDEX }),
-    [allRows, showMeta, statsReviews, year, today],
+        : computeYearRecap({ rows, showMeta, reviews: statsReviews, year, today, houseIndex: HOUSE_INDEX }),
+    [rows, showMeta, statsReviews, year, today],
   );
   if (!recap) return null;
 

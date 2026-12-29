@@ -61,6 +61,8 @@ const NON_BROADWAY_CATEGORIES = new Set([
   'us-regional',
   'uk-regional',
   'touring',
+  // Added by hand: a typed house name proves nothing about where it played.
+  'own',
 ]);
 
 /**

@@ -120,3 +120,19 @@ test('profile onboarding SQL assertions pass on a local Postgres', (t) => {
   assert.match(out, /re-apply does not hide the welcome from new accounts/, 'the re-run assertion must have run');
   assert.match(out, /first apply backfills every existing account/, 'the backfill assertion must have run');
 });
+
+// Shows added by hand (BRO-10232): private, and never in a share link. Runs
+// after the share migrations because it replaces both of their readers.
+test('user_own_shows SQL assertions pass on a local Postgres', (t) => {
+  assert.ok(shareMigrations.some((f) => /20261229c_user_own_shows\.sql$/.test(f)), 'own shows migration found');
+  if (!hasPostgres()) {
+    if (process.env.CI) assert.fail('no PostgreSQL server binaries on this CI runner; the SQL tests did not run');
+    t.skip('no local PostgreSQL server binaries (set PG_BIN to run)');
+    return;
+  }
+  const r = spawnSync('bash', [harness, ...shareMigrations, join(root, 'tests/sql/own-shows.test.sql')], { encoding: 'utf-8', timeout: 240_000 });
+  const out = `${r.stdout}\n${r.stderr}`;
+  assert.equal(r.status, 0, `harness failed:\n${out.slice(-3000)}`);
+  assert.match(out, /all assertions passed/);
+  assert.match(out, /a shared diary leaves out hand-added shows/, 'the share privacy assertion must have run');
+});

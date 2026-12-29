@@ -15,11 +15,13 @@
  * - `title`: the show's name, printed under the words when the card prints no
  *   name of its own. Without it the whole tile is hidden from screen readers
  *   (the image alt or the card text already names the show).
+ * - `noImageComing`: a show the reader added by hand (BRO-10232) will never get
+ *   an image, so the words are left out and only the title prints.
  */
-export default function PosterPlaceholder({ className = '', title }: { className?: string; title?: string }) {
+export default function PosterPlaceholder({ className = '', title, noImageComing = false }: { className?: string; title?: string; noImageComing?: boolean }) {
   return (
     <div className={`poster-placeholder w-full h-full ${className}`} aria-hidden={title ? undefined : true}>
-      <span className="poster-placeholder-text font-semibold text-fg-muted" aria-hidden="true">Image coming soon</span>
+      {!noImageComing && <span className="poster-placeholder-text font-semibold text-fg-muted" aria-hidden="true">Image coming soon</span>}
       {title && <span className="poster-placeholder-title font-semibold text-gray-300 break-words line-clamp-3">{title}</span>}
     </div>
   );

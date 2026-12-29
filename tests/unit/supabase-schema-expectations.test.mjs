@@ -213,15 +213,15 @@ ${fnSql('SELECT 9', 'real_fn')}`;
   assert.deepEqual(extractFunctionBodies(sql).map((f) => f.name), ['real_fn']);
 });
 
-test('real migrations: get_shared_plans expects the newest body (20261101 curtain_time, after 20261002 refuse-GET)', () => {
+test('real migrations: get_shared_plans expects the newest body (20261229 hand-added shows left out, after 20261101 curtain_time)', () => {
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../supabase/migrations');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()
     .map((name) => ({ name, sql: fs.readFileSync(path.join(dir, name), 'utf8') }));
   const entry = deriveExpectations(files).expected.get('function:get_shared_plans');
   assert.ok(entry, 'get_shared_plans should be expected');
-  assert.match(entry.file, /^20261101_plan_shares_curtain_time/);
+  assert.match(entry.file, /^20261229c_user_own_shows/);
   assert.ok(entry.bodyHash, 'body hash should be captured');
-  for (const prefix of ['20261001_plan_shares', '20261002_plan_shares_refuse_get']) {
+  for (const prefix of ['20261001_plan_shares', '20261002_plan_shares_refuse_get', '20261101_plan_shares_curtain_time']) {
     const old = files.find((f) => f.name.startsWith(prefix));
     const oldHash = extractFunctionBodies(old.sql).find((f) => f.name === 'get_shared_plans').hash;
     assert.notEqual(entry.bodyHash, oldHash, prefix);
