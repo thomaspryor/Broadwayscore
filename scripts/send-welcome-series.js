@@ -55,6 +55,7 @@ const { enforceLocalSendGuard } = require('./lib/local-send-guard');
 const { buildFromAddress, buildReplyToAddress, sleep } = require('./lib/email-templates');
 const { applyUtm } = require('./lib/email-utm');
 const db = require('./lib/supabase-service-rest');
+const { anyRush } = require('./lib/special-lottery');
 const series = require('./lib/welcome-series');
 const tpl = require('./lib/welcome-series-templates');
 const { getTierMarket } = require('./lib/market-label');
@@ -124,7 +125,7 @@ async function loadCatalog() {
       audienceGrade: (s.ag && s.ag.g) || null,
       opening: s.od || null, closing: s.cd || null,
       lottery: lr.lottery && lr.lottery.price ? lr.lottery.price : null,
-      rush: lr.rush && lr.rush.price ? lr.rush.price : null,
+      rush: anyRush(lr)?.price || null,
     };
   }
   // Scorecard index exactly as My Shows builds it (bundle.ts + critics.ts).

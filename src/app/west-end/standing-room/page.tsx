@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import { getWestEndShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
 import { gateScore } from '@/lib/gate-score';
-import { openLotteryPrice } from '@/lib/rush-sellers';
+import { anyRush, openLotteryPrice } from '@/lib/rush-sellers';
 import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
@@ -113,16 +113,16 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
           {sro.instructions && <p className="text-fg-muted mt-1">{sro.instructions}</p>}
         </div>
 
-        {(sroData.lottery || sroData.rush) && (
+        {(sroData.lottery || anyRush(sroData)) && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {sroData.lottery && (
               <span className="text-xs px-2 py-0.5 rounded bg-purple-500/10 text-purple-400">
                 + Lottery {formatTicketPrice(openLotteryPrice(sroData), 'west-end')}
               </span>
             )}
-            {sroData.rush && (
+            {anyRush(sroData) && (
               <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
-                + Rush {formatTicketPrice(sroData.rush.price, 'west-end')}
+                + Rush {formatTicketPrice(anyRush(sroData)!.price, 'west-end')}
               </span>
             )}
           </div>

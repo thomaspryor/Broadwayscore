@@ -30,7 +30,7 @@ const scoreChanges = {
 // === SUMMARY REWRITES ===
 const summaryRewrites = {
   "Richard Rodgers Theatre": "The Richard Rodgers offers strong sightlines from most orchestra and front mezzanine seats, with good acoustics for musicals. However, legroom is notably tight throughout, especially in the orchestra, and rear mezzanine seats feel distant from the stage.",
-  "Helen Hayes Theater": "One of Broadway's smallest houses (597 seats) and one of its newest, built in 2015 as Second Stage's permanent home. The intimate scale means excellent sightlines from nearly every seat, though the modern design prioritizes function over grandeur.",
+  "Helen Hayes Theater": "One of Broadway's smallest houses (597 seats). It opened in 1912, and Second Stage renovated it and made it its Broadway home in 2018. The intimate scale means excellent sightlines from nearly every seat, though the updated design prioritizes function over grandeur.",
   "Lunt-Fontanne Theatre": "A handsome Art Deco house with a distinctive celestial ceiling and wide auditorium. Sightlines are good from center seats but the wide layout means far-side seats lose some stage width. Notoriously narrow seats make comfort a challenge for longer shows.",
   "Palace Theatre": "Spectacularly renovated in a $100M+ project that literally raised the theater 30 feet. The restoration preserved its opulent 1913 interior while upgrading acoustics, seating comfort, and accessibility — one of the best-equipped houses on Broadway.",
   "Circle in the Square Theatre": "Broadway's only thrust-stage theater offers an unmatched intimate experience — no seat is more than a few rows from the action. Sightlines are excellent from every angle, though some seats face actors' backs during certain scenes.",

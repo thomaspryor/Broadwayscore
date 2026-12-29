@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTierMarket } from '@/lib/market-utils';
-import { openLotteryPrice } from '@/lib/rush-sellers';
+import { anyRush, openLotteryPrice } from '@/lib/rush-sellers';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import {
@@ -520,7 +520,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
                           </svg>
-                          {openLotteryPrice(lotteryRush) ? `$${openLotteryPrice(lotteryRush)} Lottery` : lotteryRush.rush ? `$${lotteryRush.rush.price} Rush` : 'Discount Tickets'}
+                          {openLotteryPrice(lotteryRush) ? `$${openLotteryPrice(lotteryRush)} Lottery` : anyRush(lotteryRush) ? `$${anyRush(lotteryRush)!.price} Rush` : 'Discount Tickets'}
                         </Link>
                       )}
                     </div>

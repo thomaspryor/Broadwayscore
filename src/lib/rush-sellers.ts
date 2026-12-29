@@ -1,4 +1,5 @@
 import { isAccessLabel } from '../../scripts/lib/special-lottery.js';
+export { anyRush } from '../../scripts/lib/special-lottery.js';
 
 type Rush = { price?: number | null; platform?: string | null; location?: string | null } | null | undefined;
 

@@ -10,7 +10,7 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const root = path.resolve(new URL('../..', import.meta.url).pathname);
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const { programLabel, tidyRush, ACCESS_PROGRAM_NAMES } = require('../../scripts/lib/special-lottery.js');
+const { anyRush, programLabel, tidyRush, ACCESS_PROGRAM_NAMES } = require('../../scripts/lib/special-lottery.js');
 const { mobileLotteryRush } = require('../../scripts/lib/mobile-feed-fields.js');
 
 const sources = () => execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'src'], { cwd: root, encoding: 'utf8' })
@@ -62,4 +62,38 @@ test('an app-only rush is a digital rush wherever it is stored; a window rush ne
   for (const row of [{ rush: { ...app, location: 'Box office' } }, { rush: { type: 'general', price: 25, platform: 'show website' } }, { rush: { type: 'digital', price: 40 } }]) {
     assert.equal(tidyRush(row), row);
   }
+});
+
+// 18 shows had only an app rush, and seven screens plus the welcome email that
+// asked for `rush` alone said "Discount Tickets" or nothing for them.
+test('one-price readers take whichever rush the show has', () => {
+  const app = { price: 45, platform: 'TodayTix' };
+  assert.equal(anyRush({ digitalRush: app }), app);
+  assert.equal(anyRush({ rush: { price: 40 }, digitalRush: app }).price, 40);
+  assert.equal(anyRush({ rush: { price: 49 }, digitalRush: app }), app);
+  assert.equal(anyRush({}), null);
+  const files = [...sources(), 'scripts/send-welcome-series.js'];
+  // DiscountTicketsTable gets rows whose `rush` its page already picked.
+  const blind = files.filter((f) => !f.endsWith('DiscountTicketsTable.tsx') && /\b(?:lr|lotteryRush|lotteryData|sroData|rushData|data)\??\.rush\b/.test(read(f)) && !/anyRush|digitalRush/.test(read(f)));
+  assert.deepEqual(blind, []);
+});
+
+test('list items carry one bullet, and the guide counts only the shows it lists', () => {
+  const doubled = sources().filter((f) => /<li[^>]*>\s*•/.test(read(f)));
+  assert.deepEqual(doubled, []);
+  assert.match(read('src/app/guides/cheap-broadway-tickets/page.tsx'), /lotteryShowCount = openShowsWithDiscounts\./);
+});
+
+test('a theater blurb never gives another building year than the facts beside it', () => {
+  let checked = 0;
+  const walk = (o, name) => {
+    if (!o || typeof o !== 'object') return;
+    if (o.yearBuilt) {
+      const year = String(o.yearBuilt);
+      for (const m of JSON.stringify(o).matchAll(/\bbuilt (?:by [A-Z][\w .]+ )?in (\d{4})/gi)) { checked++; assert.equal(m[1], year, name); }
+    }
+    for (const [k, v] of Object.entries(o)) walk(v, k);
+  };
+  walk(JSON.parse(read('data/theater-metadata.json')), 'root');
+  assert.ok(checked >= 2);
 });

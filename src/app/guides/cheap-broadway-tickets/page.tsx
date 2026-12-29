@@ -1,7 +1,8 @@
+import { anyRush, lotteryPrice } from '@/lib/rush-sellers';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
-import { getLotteryRush, getLotteryShowCount, getRushShowCount } from '@/lib/data-lottery';
+import { getLotteryRush } from '@/lib/data-lottery';
 import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { ScoreBadge } from '@/components/show-cards';
@@ -36,13 +37,12 @@ const GUIDE_DATA = {
   // Source: tdf.org — review annually
   tdfMembershipPrice: 42,
   tdfTicketRange: { min: 11, max: 62.50 },
-  tktsServiceFee: 6,  // Playbill Mar 2026 says $7 — verify at tdf.org
+  tktsServiceFee: 8, // TDF page below, Dec 2026
 
-  // Source: tdf.org/nyc/7/TKTS-Background — review seasonally
+  // Source: tdf.org/discount-ticket-programs/tkts-by-tdf/tkts-live, read Dec 29, 2026. Review seasonally.
   tktsHours: {
-    timesSquare: { evening: 'Mon-Sat 3pm-8pm, Sun 3pm-7pm', matinee: 'Wed & Sat 10am-2pm, Sun 11am-3pm' },
-    lincolnCenter: 'Tue-Sat 12pm-7pm, Sun 12pm-6pm',
-    brooklyn: 'Tue-Sat 11am-6pm',
+    timesSquare: 'Fri-Wed 11am-8pm, closed Thu',
+    lincolnCenter: 'Sat-Wed 11am-6pm, closed Thu & Fri',
   },
 } as const;
 
@@ -61,8 +61,6 @@ export const metadata: Metadata = {
 
 export default function CheapBroadwayTicketsGuide() {
   const allShows = getBroadwayShows();
-  const lotteryShowCount = getLotteryShowCount();
-  const rushShowCount = getRushShowCount();
 
   // Get open shows with discount programs
   const openShowsWithDiscounts = allShows
@@ -73,6 +71,9 @@ export default function CheapBroadwayTicketsGuide() {
     }))
     .filter(s => s.lotteryRush)
     .sort((a, b) => (b.criticScore?.score ?? 0) - (a.criticScore?.score ?? 0));
+  // Counted from the shows listed below: the whole file also holds London and closed shows.
+  const lotteryShowCount = openShowsWithDiscounts.filter(s => lotteryPrice(s.lotteryRush)).length;
+  const rushShowCount = openShowsWithDiscounts.filter(s => anyRush(s.lotteryRush) || s.lotteryRush?.studentRush).length;
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
@@ -106,7 +107,7 @@ export default function CheapBroadwayTicketsGuide() {
         name: 'What is the TKTS booth?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'TKTS is a discount ticket booth in Times Square (and other NYC locations) selling same-day Broadway tickets at 20-50% off. Lines are longest midday; go early morning or after 7pm for shorter waits.',
+          text: 'TKTS is a discount ticket booth in Times Square, with a second booth at Lincoln Center, selling same-day Broadway tickets at 20-50% off. Go right when it opens or after 7pm for shorter waits.',
         },
       },
       {
@@ -131,7 +132,7 @@ export default function CheapBroadwayTicketsGuide() {
     step: [
       { '@type': 'HowToStep', name: 'Enter digital lotteries', text: `Enter daily lotteries via TodayTix or show-specific apps for $${GUIDE_DATA.lotteryRushRange.min}-${GUIDE_DATA.lotteryRushRange.max} orchestra seats. Currently ${lotteryShowCount} shows offer lotteries.` },
       { '@type': 'HowToStep', name: 'Try rush tickets', text: `Visit the box office when it opens (usually 10am) for same-day rush tickets at $${GUIDE_DATA.lotteryRushRange.min}-${GUIDE_DATA.lotteryRushRange.max}. ${rushShowCount} shows currently offer rush.` },
-      { '@type': 'HowToStep', name: 'Visit TKTS booth', text: `Buy same-day tickets at 20-50% off at TKTS in Times Square (${GUIDE_DATA.tktsHours.timesSquare.evening}). Service fee: $${GUIDE_DATA.tktsServiceFee}.` },
+      { '@type': 'HowToStep', name: 'Visit TKTS booth', text: `Buy same-day tickets at 20-50% off at TKTS in Times Square (${GUIDE_DATA.tktsHours.timesSquare}). Service fee: $${GUIDE_DATA.tktsServiceFee}.` },
       { '@type': 'HowToStep', name: 'Use discount codes', text: `Check BroadwayBox and Playbill for discount codes averaging $${GUIDE_DATA.discountCodeAvgPrice} per ticket.` },
       { '@type': 'HowToStep', name: 'Buy at the box office', text: `Skip online service fees ($${GUIDE_DATA.onlineServiceFee}) by buying directly at the theater box office.` },
     ],
@@ -239,11 +240,11 @@ export default function CheapBroadwayTicketsGuide() {
             <div className="card p-4 sm:p-5 bg-emerald-500/10 border border-emerald-500/20">
               <h3 className="font-bold text-emerald-400 mb-2">💡 Pro Tips</h3>
               <ul className="text-gray-300 space-y-1 text-sm">
-                <li>• Enter multiple lotteries daily to increase your chances</li>
-                <li>• Wednesday matinees typically have the best odds (lowest demand)</li>
-                <li>• Some shows allow entering for 1 or 2 tickets. Requesting 1 may improve odds</li>
-                <li>• Set calendar reminders so you don&apos;t forget to enter</li>
-                <li>• Currently <strong className="text-white">{lotteryShowCount} shows</strong> offer digital lotteries</li>
+                <li>Enter multiple lotteries daily to increase your chances</li>
+                <li>Wednesday matinees typically have the best odds (lowest demand)</li>
+                <li>Some shows allow entering for 1 or 2 tickets. Requesting 1 may improve odds</li>
+                <li>Set calendar reminders so you don&apos;t forget to enter</li>
+                <li>Currently <strong className="text-white">{lotteryShowCount} shows</strong> offer digital lotteries</li>
               </ul>
             </div>
           </div>
@@ -281,10 +282,10 @@ export default function CheapBroadwayTicketsGuide() {
             <div className="card p-4 sm:p-5 bg-emerald-500/10 border border-emerald-500/20">
               <h3 className="font-bold text-emerald-400 mb-2">💡 Pro Tips</h3>
               <ul className="text-gray-300 space-y-1 text-sm">
-                <li>• Check each show&apos;s specific rush policy, since times and prices vary</li>
-                <li>• Bring cash for in-person rush (some shows are cash-only)</li>
-                <li>• Weekday mornings have shorter lines than weekends</li>
-                <li>• Currently <strong className="text-white">{rushShowCount} shows</strong> offer rush tickets</li>
+                <li>Check each show&apos;s specific rush policy, since times and prices vary</li>
+                <li>Bring cash for in-person rush (some shows are cash-only)</li>
+                <li>Weekday mornings have shorter lines than weekends</li>
+                <li>Currently <strong className="text-white">{rushShowCount} shows</strong> offer rush tickets</li>
               </ul>
             </div>
           </div>
@@ -307,8 +308,7 @@ export default function CheapBroadwayTicketsGuide() {
                 <div>
                   <strong className="text-white block">Times Square (Red Steps)</strong>
                   Broadway & 47th St, under the red steps<br/>
-                  <span className="text-gray-400">Evening: {GUIDE_DATA.tktsHours.timesSquare.evening}</span><br/>
-                  <span className="text-gray-400">Matinee: {GUIDE_DATA.tktsHours.timesSquare.matinee}</span>
+                  <span className="text-gray-400">{GUIDE_DATA.tktsHours.timesSquare}</span>
                 </div>
                 <div>
                   <strong className="text-white block">Lincoln Center</strong>
@@ -316,25 +316,22 @@ export default function CheapBroadwayTicketsGuide() {
                   <span className="text-gray-400">{GUIDE_DATA.tktsHours.lincolnCenter}</span><br/>
                   <span className="text-emerald-400 text-xs">💡 Usually shorter lines than Times Square</span>
                 </div>
-                <div>
-                  <strong className="text-white block">Brooklyn (Downtown)</strong>
-                  1 MetroTech Center<br/>
-                  <span className="text-gray-400">{GUIDE_DATA.tktsHours.brooklyn}</span><br/>
-                  <span className="text-emerald-400 text-xs">💡 Sells next-day matinee tickets too</span>
-                </div>
+                <p className="text-gray-400">
+                  Hours change around holidays. <a href="https://www.tdf.org/discount-ticket-programs/tkts-by-tdf/tkts-live/" target="_blank" rel="noopener noreferrer" className="text-brand hover:text-brand-hover">Check today&apos;s hours at TDF</a>
+                </p>
               </div>
             </div>
 
             <div className="card p-4 sm:p-5 bg-emerald-500/10 border border-emerald-500/20">
               <h3 className="font-bold text-emerald-400 mb-2">💡 Pro Tips</h3>
               <ul className="text-gray-300 space-y-1 text-sm">
-                <li>• Download the <a href="https://www.tdf.org/nyc/81/TKTS-Background" target="_blank" rel="noopener noreferrer" className="text-brand hover:text-brand-hover">TKTS app</a> to see what&apos;s available before you line up</li>
-                <li>• Arrive right when it opens or after 7pm for shorter waits</li>
-                <li>• Hit shows like Hamilton and Wicked rarely appear. Focus on newer productions</li>
-                <li>• Lincoln Center location often has the same shows with much shorter lines</li>
-                <li>• <strong className="text-white">TKTS Fast Pass:</strong> Buy a ticket, then return within 7 days with your stub to skip the line entirely</li>
-                <li>• You can buy next-day matinee tickets at TKTS (not just same-day)</li>
-                <li>• Accepts credit cards but charges a ${GUIDE_DATA.tktsServiceFee} service fee per ticket</li>
+                <li>Download the <a href="https://www.tdf.org/nyc/81/TKTS-Background" target="_blank" rel="noopener noreferrer" className="text-brand hover:text-brand-hover">TKTS app</a> to see what&apos;s available before you line up</li>
+                <li>Arrive right when it opens or after 7pm for shorter waits</li>
+                <li>Hit shows like Hamilton and Wicked rarely appear. Focus on newer productions</li>
+                <li>Lincoln Center location often has the same shows with much shorter lines</li>
+                <li><strong className="text-white">TKTS Fast Pass:</strong> Return to Times Square within 7 days of buying, show your TKTS stub and skip the line (not offered some holiday weeks)</li>
+                <li>You can buy next-day matinee tickets at TKTS (not just same-day)</li>
+                <li>Accepts credit cards but charges a ${GUIDE_DATA.tktsServiceFee} service fee per ticket</li>
               </ul>
             </div>
           </div>
@@ -602,10 +599,11 @@ export default function CheapBroadwayTicketsGuide() {
               const affiliateResult = lr.lottery?.url
                 ? affiliateLink(lr.lottery.url, lr.lottery.platform, 'guide')
                 : null;
-              const rushUrl = ensureHttps(lr.rush?.url);
-              const actionResult = rushUrl ? affiliateLink(rushUrl, lr.rush?.platform || '', 'rush') : null;
+              const rush = anyRush(lr);
+              const rushUrl = ensureHttps(rush?.url);
+              const actionResult = rushUrl ? affiliateLink(rushUrl, rush?.platform || '', 'rush') : null;
               const lotteryParts = [lr.lottery?.platform, lr.lottery?.time].filter(part => part?.trim());
-              const rushParts = [lr.rush?.type, lr.rush?.time, lr.rush?.instructions].filter(part => part?.trim());
+              const rushParts = [rush?.type, rush?.time, rush?.instructions].filter(part => part?.trim());
               return (
                 <div key={show.id} className="card p-4 sm:p-5">
                   <div className="flex items-start gap-3 sm:gap-4">
@@ -643,9 +641,9 @@ export default function CheapBroadwayTicketsGuide() {
                             🎰 ${lr.lottery.price} Lottery
                           </span>
                         )}
-                        {lr.rush && (
+                        {rush && (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-500/15 text-blue-400 border border-blue-500/20">
-                            🏃 ${lr.rush.price} Rush
+                            🏃 ${rush.price} Rush
                           </span>
                         )}
                       </div>
@@ -683,7 +681,7 @@ export default function CheapBroadwayTicketsGuide() {
                         )}
                       </p>
                     )}
-                    {lr.rush && (
+                    {rush && (
                       <p>
                         <strong className="text-gray-300">Rush:</strong> {rushParts.join(' • ')}
                         {actionResult && <>{rushParts.length > 0 && ' • '}<a
@@ -694,7 +692,7 @@ export default function CheapBroadwayTicketsGuide() {
                           data-affiliate-page={actionResult.marker && 'guide'}
                           data-ticket-click={JSON.stringify({
                             showId: show.id, showName: show.title, showStatus: show.status,
-                            platform: lr.rush.platform || '', pageType: 'guide',
+                            platform: rush.platform || '', pageType: 'guide',
                             isAffiliate: actionResult.isAffiliate, placement: 'rush',
                           })}
                           className="text-brand hover:text-brand-hover"

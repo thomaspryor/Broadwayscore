@@ -54,8 +54,17 @@ function tidyRush(row) {
   return { ...row, rush: { ...rush, platform: '', url: '' } };
 }
 
+/** The one rush a page, chip or email has room for: the cheaper of the general
+ *  and the app rush. 18 shows had only the app one, and every reader that asked
+ *  for `rush` alone showed no price for them (BRO-10235). */
+function anyRush(row) {
+  const { rush, digitalRush } = row || {};
+  if (!rush || !digitalRush) return rush || digitalRush || null;
+  return (digitalRush.price ?? Infinity) < (rush.price ?? Infinity) ? digitalRush : rush;
+}
+
 const ACCESS_LABELS = new Set([...ACCESS_PROGRAM_NAMES].map(programLabel));
 /** True for a stored or a printed access program name. */
 const isAccessLabel = (name) => ACCESS_PROGRAM_NAMES.has(name) || ACCESS_LABELS.has(name);
 
-module.exports = { tidyRush, isAccessLabel, programLabel, mapSpecialToSpecialLottery, isAccessProgram, ACCESS_PROGRAM_NAMES };
+module.exports = { anyRush, tidyRush, isAccessLabel, programLabel, mapSpecialToSpecialLottery, isAccessProgram, ACCESS_PROGRAM_NAMES };
