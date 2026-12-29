@@ -33,7 +33,7 @@ test('writeRegionalFormats writes the three card sizes at the regional paths', a
     const src = await sharp({ create: { width: 800, height: 1000, channels: 3, background: '#203040' } })
       .composite([{ input: stripe, left: 20, top: 0 }, { input: stripe, left: 740, top: 0 }])
       .png().toBuffer();
-    await writeRegionalFormats(sharp, src, dir);
+    await writeRegionalFormats(sharp, src, dir, undefined, undefined, { shows: [] }); // never the live data/shows.json
     const dims = {};
     for (const f of ['poster', 'thumbnail', 'hero']) {
       const m = await sharp(path.join(dir, `${f}.webp`)).metadata();
