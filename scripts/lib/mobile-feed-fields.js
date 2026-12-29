@@ -4,7 +4,7 @@
  * scripts/generate-mobile-data.js (`tl`). Pure: tests/unit/mobile-feed-fields.test.mjs.
  */
 
-const { dropOnlineTwin, programLabel } = require('./special-lottery');
+const { tidyRush, programLabel } = require('./special-lottery');
 
 /** Weeks sent in `sh.ws`: the current week plus up to three ahead. */
 const SHOWTIMES_MAX_WEEKS = 4;
@@ -55,7 +55,7 @@ function mobileDiscountOption(x) {
 /** Per-show `lr`, or null when the show has no option. */
 function mobileLotteryRush(row) {
   if (!row) return null;
-  const lr = dropOnlineTwin(row);
+  const lr = tidyRush(row);
   const obj = {};
   if (lr.lottery) obj.lo = mobileDiscountOption(lr.lottery);
   if (lr.rush) obj.ru = mobileDiscountOption(lr.rush);

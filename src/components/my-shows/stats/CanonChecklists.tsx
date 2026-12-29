@@ -71,7 +71,7 @@ function CanonBlock({
       <div className="flex flex-wrap gap-2">
         {list.sawBeforeItWon > 0 && (
           <ChipButton testId={`stats-canon-${which}-before`} onClick={() => onOpenList(which, 'before')}>
-            <span className="text-brand">★</span> {list.sawBeforeItWon} saw it before it won
+            <span className="text-brand">★</span> {list.sawBeforeItWon} seen before {list.sawBeforeItWon === 1 ? 'it' : 'they'} won
           </ChipButton>
         )}
         {list.unseen.length > 0 && (

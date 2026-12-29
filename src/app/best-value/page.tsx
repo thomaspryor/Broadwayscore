@@ -302,6 +302,11 @@ export default function BestValuePage() {
             <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-purple-500/15 text-purple-300">
               Lottery: Digital entry, random drawing
             </span>
+            {showsWithDiscounts.some(item => item.discountData?.specialLottery) && (
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/15 text-amber-300">
+                Special: One show or theater&apos;s own offer, check who can enter
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-500/15 text-emerald-300">
               Rush: First-come, first-served at box office
             </span>

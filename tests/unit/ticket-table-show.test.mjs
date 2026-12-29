@@ -197,11 +197,11 @@ test('one lottery price is the lowest, and names the lottery it belongs to (BRO-
 });
 
 test('a window rush drops the link of the online rush listed beside it (BRO-10235)', () => {
-  const { dropOnlineTwin } = require('../../scripts/lib/special-lottery.js');
+  const { tidyRush } = require('../../scripts/lib/special-lottery.js');
   const online = { platform: 'TodayTix', url: 'https://www.todaytix.com/x', price: 42 };
   const both = { rush: { ...online, location: 'Belasco Theatre box office' }, digitalRush: online };
-  assert.deepEqual(dropOnlineTwin(both).rush, { platform: '', url: '', price: 42, location: 'Belasco Theatre box office' });
-  assert.equal(dropOnlineTwin(both).digitalRush, online);
-  for (const same of [{ rush: online }, { rush: online, digitalRush: online }, {}]) assert.equal(dropOnlineTwin(same), same);
+  assert.deepEqual(tidyRush(both).rush, { platform: '', url: '', price: 42, location: 'Belasco Theatre box office' });
+  assert.equal(tidyRush(both).digitalRush, online);
+  for (const same of [{ rush: online }, { rush: online, digitalRush: online }, {}]) assert.equal(tidyRush(same), same);
   assert.equal(require('../../scripts/lib/mobile-feed-fields.js').mobileLotteryRush(both).ru.url, '');
 });
