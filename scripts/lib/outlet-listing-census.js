@@ -40,7 +40,7 @@ const MAX_DATED_SITEMAPS = 70;     // one per day for a 60 day lookback
 const DAY_MS = 86400000;
 
 // A round-up lists many reviews; it is never one show's review.
-const ROUNDUP_RE = /\b(?:review|reviews|critics?)[\s_-]*(?:round[\s_-]?up|roundup)\b|\bround[\s_-]?up\b|\bcritics[\s_-]+(?:say|verdict|views?)\b|\bwhat[\s_-]+the[\s_-]+critics\b|\breviews?[\s_-]+(?:of|from)[\s_-]+the[\s_-]+week\b/i;
+const ROUNDUP_RE = /\b(?:review|reviews|critics?)[\s_-]*(?:round[\s_-]?up|roundup)\b|\bround[\s_-]?up\b|\bcritics[\s_-]+(?:are[\s_-]+)?(?:say(?:ing)?|think|thought|verdict|views?)\b|\bwhat[\s_-]+(?:did[\s_-]+)?the[\s_-]+critics\b|\breviews?[\s_-]+(?:of|from)[\s_-]+the[\s_-]+week\b/i;
 
 function isDisabled(env = process.env) {
   return /^(1|true)$/i.test(String(env.CENSUS_LISTING_DISABLED || ''));

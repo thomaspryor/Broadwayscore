@@ -66,3 +66,26 @@ test('the weekly job asks for older shows', () => {
   const yml = fs.readFileSync(new URL('../../.github/workflows/reverify-cv-promoted-weekly.yml', import.meta.url), 'utf8');
   assert.match(yml, /^\s*node scripts\/reverify-stale-cv-promoted\.js --cv-promoted-nonreview .*--include-older/m);
 });
+
+test('a "not a review" label with no written reason is re-checked, a human or explained one is not', () => {
+  const bare = { isNonReview: true, fullText: 'x'.repeat(400) };
+  assert.equal(isCvPromotedNonReviewCandidate({ ...bare, nonReviewClassifiedBy: 'gemini', nonReviewType: 'preview' }), true);
+  assert.equal(isCvPromotedNonReviewCandidate(bare), true);
+  assert.equal(isCvPromotedNonReviewCandidate({ ...bare, isNonReviewReason: 'manual: ticket page' }), false);
+  assert.equal(isCvPromotedNonReviewCandidate({ ...bare, nonReviewMethod: 'manual-verified' }), false);
+  assert.equal(isCvPromotedNonReviewCandidate({ ...bare, nonReviewClassifiedBy: 'manual-audit-2026-12-13' }), false);
+  assert.equal(isCvPromotedNonReviewCandidate({ ...bare, _locked: true }), false);
+});
+
+test('a page whose address says round-up is never cleared as a review, a plain review is', () => {
+  const { assessClearSafety } = require('../../scripts/lib/reverify-clear-guards.js');
+  const result = { isValid: true, confidence: 'high', articleType: 'review', verifiedBy: 'llm:gemini', reasoning: 'A valid opening-week review.' };
+  const codes = (url) => assessClearSafety({ filePath: '/nonexistent/show/a.json', data: { isNonReview: true, url }, show: { title: 'Hamilton' }, result }).refusals.map((r) => r.code);
+  for (const url of [
+    'https://www.thestage.co.uk/reviews/hamilton-at-victoria-palace-theatre-london--review-round-up',
+    'https://www.bestoftheatre.co.uk/blog/post/review-roundup-as-you-like-it-shakespeares-globe',
+    'https://www.latimes.com/scandalous-on-broadway-what-did-the-critics-think-20121116-story.html',
+    'https://deadline.com/2026/08/game-of-thrones-the-mad-king-reviews-what-critics-saying-1237030057/',
+  ]) assert.deepEqual(codes(url), ['roundup-url'], url);
+  assert.deepEqual(codes('https://www.londontheatre1.com/reviews/ballet-shoes-national-theatre-review/'), []);
+});

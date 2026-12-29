@@ -53,10 +53,21 @@ function isHumanProtected(d) {
   );
 }
 
+// The older classifier (classify-non-reviews.js) and some early scripts set the label
+// with no reason at all: one model's opinion, or nobody's. Its own re-check mode was never
+// scheduled, so a wrong label hid the review for good. A written reason, a publisher tag
+// or a manual method is someone's judgement and stays out.
+function isUnexplainedNonReview(d) {
+  if (d.isNonReviewReason || d.nonReviewReason) return false;
+  if (/manual/i.test(`${d.nonReviewClassifiedBy || ''} ${d.nonReviewMethod || ''}`)) return false;
+  return !require('./guardian-publication').isPublisherTaggedNonReview(d);
+}
+
 function isCvPromotedNonReviewCandidate(d) {
   if (!d || d.isNonReview !== true) return false;
-  if (typeof d.isNonReviewReason !== 'string') return false;
-  if (!d.isNonReviewReason.startsWith(CV_PROMOTED_NON_REVIEW_PREFIX)) return false;
+  const reason = d.isNonReviewReason;
+  const cvPromoted = typeof reason === 'string' && reason.startsWith(CV_PROMOTED_NON_REVIEW_PREFIX);
+  if (!cvPromoted && !isUnexplainedNonReview(d)) return false;
   if (typeof d.fullText !== 'string' || d.fullText.length < MIN_TEXT_LENGTH) return false;
   return !isHumanProtected(d);
 }
@@ -171,6 +182,7 @@ function storedVerdictCleanButHeld(d) {
 }
 
 module.exports = {
+  isUnexplainedNonReview,
   isUnansweredVerdict,
   reverifyExitCode,
   isAutomatedNonReviewOverride,
