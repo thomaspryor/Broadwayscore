@@ -3,6 +3,7 @@
 // Broadway.com listings have titles but no venue. Keep source-specific matches here.
 const { isBroadwayCategory } = require('./venue-classification');
 const { isBroadwayComMarket } = require('./audience-weighting');
+const { foldDiacritics } = require('./title-match');
 
 // ---- Title matching ----
 
@@ -143,7 +144,7 @@ function matchBroadwayComToShows(bcShows, ourShows) {
   return matches;
 }
 
-const slugOf = (title) => title.toLowerCase().replace(/['\u2018\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugOf = (title) => foldDiacritics(title).toLowerCase().replace(/['\u2018\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /**
  * Page addresses to try for a title: its own, then its first three or four words ("A Wonderful World: The Louis Armstrong
