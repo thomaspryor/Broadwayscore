@@ -26,7 +26,7 @@ const path = require('path');
 require('./lib/load-env').loadEnv();
 
 const { lookupIBDBCast, RATE_LIMIT_MS } = require('./lib/ibdb-cast');
-const { closedTombstoneIsStale, ibdbPageAppearedSinceTombstone, shouldRetryTombstone, shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, expectedOpeningYear } = require('./lib/cast-tombstone');
+const { castFileNeedsReread, shouldRetryTombstone, shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, expectedOpeningYear } = require('./lib/cast-tombstone');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 const { cleanup } = require('./lib/scraper');
 const showsWriteGuard = require('./lib/shows-write-guard');
@@ -132,8 +132,7 @@ async function main() {
     // cron runs --open-only, so without this the one-shot retry would never fire on schedule.
     shows = shows.filter(s => s.status === 'open' || s.status === 'previews' || (() => {
       try {
-        const file = JSON.parse(fs.readFileSync(path.join(CAST_DIR, `${s.id}.json`), 'utf8'));
-        return ibdbPageAppearedSinceTombstone(file, s) || closedTombstoneIsStale(file, s);
+        return castFileNeedsReread(JSON.parse(fs.readFileSync(path.join(CAST_DIR, `${s.id}.json`), 'utf8')), s);
       } catch { return !!s.ibdbUrl && s.status === 'closed' && !castFileExists(s.id); }
     })());
     console.log(`Open/previews only: ${shows.length} shows`);
@@ -207,6 +206,7 @@ async function main() {
       const result = await lookupIBDBCast(show.title, {
         openingYear,
         openingDate: show.openingDate || null,
+        status: show.status,
         venue: show.venue,
         ibdbUrl: show.ibdbUrl || null,
         category: show.category || 'broadway'

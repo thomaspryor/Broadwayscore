@@ -185,8 +185,30 @@ describe('closed shows and runs in the same year (BRO-10182)', () => {
     const nov = { id: 'macbeth-2013', status: 'closed', openingDate: '2013-11-21' };
     assert.equal(ibdbWrongProduction(nov, { openingDate: '2013-04-21' }), true);
     assert.equal(ibdbWrongProduction(nov, { openingDate: '2013-11-21' }), false);
-    assert.equal(ibdbWrongProduction({ id: 'into-the-woods-2022', openingDate: '2022-07-10' }, { openingDate: '2022-08-06' }), false);
-    assert.equal(ibdbWrongProduction({ id: 'new-2099', openingDate: '2099-03-01' }, { openingDate: '2099-09-01' }), false, 'an opening still ahead can move');
+    assert.equal(ibdbWrongProduction({ id: 'into-the-woods-2022', status: 'closed', openingDate: '2022-07-10' }, { openingDate: '2022-08-06' }), false);
+    assert.equal(ibdbWrongProduction({ id: 'new-2026', status: 'previews', openingDate: '2026-03-01' }, { openingDate: '2026-05-20' }), false, 'a new show may carry its first preview as its opening');
+  });
+
+  it('re-reads a populated cast file once the show link points at another page', () => {
+    const file = { openingNightCast: [{ name: 'Tommy Tune' }], ibdbUrl: ibdbUrl + '9', scrapedAt: new Date().toISOString() };
+    assert.equal(shouldRetryTombstone(file, closed), true);
+    assert.equal(shouldRetryTombstone({ ...file, ibdbUrl }, closed), false);
+  });
+
+  it('backfill-cast.js and the lookup are wired to these checks', async () => {
+    const fs = await import('node:fs');
+    const job = fs.readFileSync(new URL('../../scripts/backfill-cast.js', import.meta.url), 'utf8');
+    assert.match(job, /openingDate: show\.openingDate \|\| null,\s*status: show\.status,/);
+    assert.match(job, /castFileNeedsReread\(JSON\.parse/);
+    const lookup = fs.readFileSync(new URL('../../scripts/lib/ibdb-cast.js', import.meta.url), 'utf8');
+    assert.ok(lookup.indexOf('openedOnAnotherRun(options') > 0 && lookup.indexOf('openedOnAnotherRun(options') < lookup.indexOf('No OBC extracted'));
+  });
+
+  it('removes the stored page and cast of another run, so the show is not asked daily forever', () => {
+    const { shouldPurgeWrongProduction } = require('../../scripts/lib/cast-tombstone');
+    const r = { productionMismatch: true, rejectReason: 'opened-on-another-date', rejectedUrl: ibdbUrl };
+    assert.equal(shouldPurgeWrongProduction(r, closed, true, 0, ibdbUrl), true);
+    assert.equal(shouldPurgeWrongProduction({ ...r, rejectedUrl: ibdbUrl + '1' }, closed, true, 0, ibdbUrl), false);
   });
 
   it('reads the opening date printed on the page', () => {

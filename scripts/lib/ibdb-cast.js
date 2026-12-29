@@ -413,6 +413,12 @@ async function lookupIBDBCast(title, options = {}) {
     // Extract cast from the page
     const castData = await extractCastFromIBDBPage(bestMatch.url);
 
+    // Before the empty check: another run's castless page must not be stamped as this show's answer.
+    if (openedOnAnotherRun(options, castData.productionOpening)) {
+      console.log(`::warning::IBDB page ${bestMatch.url} opened ${castData.productionOpening}, but "${title}" opened ${options.openingDate}: another run, cast not used`);
+      return { ...notFound, ibdbUrl: null, titleMismatch: true, productionMismatch: true, rejectReason: 'opened-on-another-date', rejectedUrl: bestMatch.url };
+    }
+
     if (castData.openingNightCast.length === 0) {
       console.log(`  ❌ No OBC extracted from IBDB page for "${title}"`);
       // Propagate fetchFailed so the caller can tell a transient scrape miss
@@ -425,11 +431,6 @@ async function lookupIBDBCast(title, options = {}) {
     if (isProductionYearMismatch(castData.productionYear, options.openingYear)) {
       console.log(`  ⚠️  IBDB production year ${castData.productionYear} != show opening year ${options.openingYear} — wrong production, skipping`);
       return { ...notFound, ibdbUrl: null, titleMismatch: true, productionMismatch: true };
-    }
-
-    if (openedOnAnotherRun({ openingDate: options.openingDate }, castData.productionOpening)) {
-      console.log(`::warning::IBDB page ${bestMatch.url} opened ${castData.productionOpening}, but "${title}" opened ${options.openingDate}: another run, cast not used`);
-      return { ...notFound, ibdbUrl: null, titleMismatch: true, productionMismatch: true, rejectReason: 'opened-on-another-date', rejectedUrl: bestMatch.url };
     }
 
     // Title validation: skip when using a pre-known stored URL (already verified by prior lookup)

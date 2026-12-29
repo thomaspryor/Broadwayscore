@@ -71,13 +71,14 @@ function ibdbUrlRejectReason(showOrYear, ibdbUrl) {
 }
 
 // Two runs of one title can share a season (the April and November 2013 Macbeths), so the year checks
-// above pass the wrong one. Once a show has opened its date no longer moves, so a page whose opening is
-// more than 45 days off is another run. Measured on 1,984 linked shows (BRO-10182): six are past 45 days,
+// above pass the wrong one. A closed show's opening no longer moves, so a page whose opening is more
+// than 45 days off is another run (a new show's date may still be its first preview, so it is not judged). Measured on 1,984 linked shows (BRO-10182): six are past 45 days,
 // all six wrong runs; the largest gap on a right link is 27 days.
 const OPENED_ELSEWHEN_DAYS = 45;
-function openedOnAnotherRun(show, ibdbOpeningDate, now = Date.now()) {
-  const ours = Date.parse(show && show.openingDate), theirs = Date.parse(ibdbOpeningDate);
-  if (!Number.isFinite(ours) || !Number.isFinite(theirs) || ours > now) return false;
+function openedOnAnotherRun(show, ibdbOpeningDate) {
+  if (!show || show.status !== 'closed') return false;
+  const ours = Date.parse(show.openingDate), theirs = Date.parse(ibdbOpeningDate);
+  if (!Number.isFinite(ours) || !Number.isFinite(theirs)) return false;
   return Math.abs(ours - theirs) > OPENED_ELSEWHEN_DAYS * 864e5;
 }
 

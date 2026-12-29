@@ -129,11 +129,13 @@ function syncIbdbUrlsFromCastFiles(shows, readCastFile) {
   const changed = [];
   for (const show of shows || []) {
     const cast = readCastFile(show.id);
-    if (!cast || !cast.ibdbUrl || cast.ibdbUrl === show.ibdbUrl) continue;
+    // The show's own link wins (BRO-10182): a corrected link was put back to the wrong run from the old
+    // cast file on the next pass. backfill-cast.js re-reads such a file from the corrected link instead.
+    if (!cast || !cast.ibdbUrl || show.ibdbUrl) continue;
     show.ibdbUrl = cast.ibdbUrl;
     changed.push(show.id);
   }
-  // Judge ownership on the whole proposed mapping, so a corrected swap (A: U->V, B: V->U) applies.
+  // Judge ownership on the whole proposed mapping.
   // Same rule (and kill switch) as the shows-write-guard save.
   const held = holdNewlySharedIbdbUrls(shows, () => before);
   const heldIds = new Set(held.map((h) => h.id));
