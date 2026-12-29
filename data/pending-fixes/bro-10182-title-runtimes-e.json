@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10182-title-runtimes-e",
   "planId": "67306c92-2517-44ac-a1e6-5af9cd2f22fd",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T04:23:54.967Z",
   "submitter": {
     "name": null,
@@ -184,5 +184,94 @@
         "description": "shows.json: its-a-wonderful-life-a-live-radio-play-2026.ageRecommendation"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T06:17:44.564Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for the-pirates-of-penzance-1976"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for the-pirates-of-penzance-1976"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for the-wiz-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for the-wiz-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for a-dolls-house-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for a-dolls-house-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for a-dolls-house-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for the-rocky-horror-show-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for the-rocky-horror-show-1975"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for uncle-vanya-1973"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for uncle-vanya-1973"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for uncle-vanya-1973"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for much-ado-about-nothing-1972"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for much-ado-about-nothing-1972"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for much-ado-about-nothing-1972"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for a-few-good-men-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for its-a-wonderful-life-a-live-radio-play-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
