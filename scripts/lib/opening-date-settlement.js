@@ -46,6 +46,13 @@ const MAX_WAVE_MOVE_DAYS = 7;
 const MAX_PREVIEW_DAYS = 45;
 // A bare "opens October 9" in a listing often means the first performance: it counts only this close to the reviews.
 const MAX_DAYS_LISTING_OPENS = 2;
+// Critics are let in on press night. With this many outlets held, a "night" further before the first of them is the first
+// preview, which listings and catalogues also call the opening ("opened 27 November" for Cyrano 2019, reviewed 9 December).
+// Of 1,740 London and New York openings from a listing or a person, 97% were reviewed within 3 days; other cities' critics go later in the week.
+const MIN_OUTLETS_TO_DATE = 3;
+const MAX_DAYS_TO_FIRST_REVIEW = 3;
+const MAX_DAYS_TO_FIRST_REVIEW_ELSEWHERE = 7;
+const NIGHTLY_CRITICS = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
 // What the quote must say right beside the date. "opening scene/number" is about the show, not the night.
 const OPENING_CUE = /\b(?:(?:press|media) (?:night|opening|performance)|open(?:s|ed)|open(?= (?:on|at|this|last)\b)|(?:official |gala |grand )?opening (?:night|performance)|official opening|opening(?! (?:scene|number|song|line|act|moment|sequence|monologue|image|minutes|weekend|week|lines|numbers|season|credits))|premi[eè]re[sd]?)\b/gi;
 const PREVIEW_CUE = /\b(?:previews?|previewing|performances? (?:begin|start|run|from)|began|begins|runs?|running|through|until|clos(?:es|ed|ing)|extended|matin[eé]es?)\b/gi;
@@ -85,6 +92,26 @@ function nightBeforeWave(show, run) {
   const night = pressNightFromReviewDay(show, day);
   if (!night || night === day || night === show.openingDate || Math.abs(diffDays(night, show.openingDate)) > MAX_WAVE_MOVE_DAYS) return null;
   return dateProblem(show, night, anchorReview(show, run)) ? null : night;
+}
+
+/**
+ * Too long before the first review to be the press night: the first preview, most often.
+ * @param {Array<{date: string, outlet: string}>} run this run's reviews
+ */
+function looksLikeFirstPreview(show, date, run) {
+  if (!isDay(date) || new Set((run || []).map((r) => r.outlet)).size < MIN_OUTLETS_TO_DATE) return false;
+  const first = run.map((r) => r.date).sort()[0];
+  return diffDays(first, date) > (NIGHTLY_CRITICS.has(show.category) ? MAX_DAYS_TO_FIRST_REVIEW : MAX_DAYS_TO_FIRST_REVIEW_ELSEWHERE);
+}
+
+/** Put back the date a vote replaced, so the show is checked again. Mutates show. */
+function reopen(show) {
+  const c = show.openingDateCheck;
+  if (show.humanCorrectedOpeningDate || show.openingDateSource !== SETTLED_SOURCE || !c || !c.done || !isDay(c.was) || !c.wasSource) return false;
+  show.openingDate = c.was;
+  show.openingDateSource = c.wasSource;
+  delete show.openingDateCheck;
+  return true;
 }
 
 /** A finished check covers the stored date it looked at; a new date is checked again. */
@@ -222,7 +249,7 @@ function dateProblem(show, date, firstReview) {
 /**
  * @returns {{opening:string, source:object}|{none:true, reason:string}}
  */
-function decide(show, votes, sources, firstReview) {
+function decide(show, votes, sources, firstReview, run = []) {
   const answered = votes.filter((v) => v.verdict);
   if (answered.length < 2) return { none: true, outage: true, reason: `${answered.length} model(s) answered` };
   const dates = [...new Set(answered.map((v) => v.verdict.opening))];
@@ -241,6 +268,7 @@ function decide(show, votes, sources, firstReview) {
   if (!best.firm && opening > show.openingDate && estimateKind(show) !== 'first-performance') return { none: true, reason: `only a listing puts it later (${opening})` };
   const problem = dateProblem(show, opening, firstReview);
   if (problem) return { none: true, reason: `${opening} is ${problem}` };
+  if (looksLikeFirstPreview(show, opening, run)) return { none: true, reason: `${opening} is too long before the first review: the first preview` };
   return { opening, source: best.src };
 }
 
@@ -273,4 +301,4 @@ function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
   return null;
 }
 
-module.exports = { SETTLED_SOURCE, EARLIER_REVIEW_SOURCE, WAVE_SOURCE: MODE_INFERENCE_SOURCE, nightBeforeWave, fromWave, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };
+module.exports = { SETTLED_SOURCE, NIGHTLY_CRITICS, EARLIER_REVIEW_SOURCE, WAVE_SOURCE: MODE_INFERENCE_SOURCE, nightBeforeWave, fromWave, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, looksLikeFirstPreview, reopen, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };

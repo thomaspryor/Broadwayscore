@@ -66,6 +66,11 @@ const fallbackNight = (show, contradicted, today, { isCandidate, fromWave }, { r
   return day && isCandidate(show, today) && !fromWave(show) && !(knowsStart(show, run) && day < firstReview) ? day : null;
 };
 
+const pickFields = (show) => Object.fromEntries(SAVED_FIELDS.map((k) => [k, show[k]]));
+/** Rows whose stored night is worth measuring against the reviews: every vote, and any London or Off-Broadway date.
+ *  Broadway's official opening stands whatever the critics did: Elf 2012 opened November 9 and was reviewed from the 11th on. */
+const datedByCritics = (show, S) => show.openingDateSource === S.SETTLED_SOURCE || (S.NIGHTLY_CRITICS.has(show.category) && show.category !== 'broadway');
+
 async function main() {
   if (process.env.OPENING_DATE_SETTLER_DISABLED === 'true') { console.log('OPENING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }
   const APPLY = argv.includes('--apply');
@@ -93,10 +98,21 @@ async function main() {
   const today = at.slice(0, 10);
   // BRO-7895: a date with a trusted label can be wrong too. When most critics reviewed before it, it is checked like an estimate.
   const disproved = new Map(contradiction.scanOpeningDateContradictions(shows.filter((s) => picked(s) && !s.humanCorrectedOpeningDate), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
-  const candidates = shows.filter((s) => S.isCandidate(s, today) || disproved.has(s.id));
+  // The other way round: a "night" too long before the first critic is the first preview. One of ours is put back and checked
+  // again; a listing's is checked like an estimate.
+  const tooSoon = new Set();
+  const reopened = [];
+  for (const s of shows) {
+    if (!picked(s) || s.humanCorrectedOpeningDate || !s.openingDate || s.openingDate > today || !datedByCritics(s, S)) continue;
+    if (!S.looksLikeFirstPreview(s, s.openingDate, heldEvidence(s, contradiction.readShowReviewFiles(REVIEW_TEXTS, s.id), contradiction).run)) continue;
+    const before = pickFields(s);
+    if (S.reopen(s)) { reopened.push({ show: s, before }); console.log(`  ${s.id}: ${before.openingDate} was the first preview, back to ${s.openingDate} to be checked again`); }
+    tooSoon.add(s.id);
+  }
+  const candidates = shows.filter((s) => S.isCandidate(s, today) || disproved.has(s.id) || tooSoon.has(s.id));
   // Two critics at the venue wrote before the stored date: those go first, anchored on the earlier review.
   const contradicted = new Map(contradiction.scanReviewsBeforeOpening(candidates.filter(picked), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
-  const early = (s) => contradicted.has(s.id) || disproved.has(s.id);
+  const early = (s) => contradicted.has(s.id) || disproved.has(s.id) || tooSoon.has(s.id);
   const due = candidates.filter((s) => picked(s) && (only.size || S.isDue(s))) // a show named by hand is always checked
     // Shows running now first, then never-tried before retries, then the newest.
     .sort((a, b) => Number(early(b)) - Number(early(a)) || Number(b.status === 'open') - Number(a.status === 'open')
@@ -113,7 +129,7 @@ async function main() {
   const tally = { moved: 0, confirmed: 0, 'earlier review': 0, 'night before reviews': 0, 'not found': 0, 'not counted': 0, refused: 0, waiting: 0, outages: 0 };
 
   // The write guard refuses a whole save over one bad row: put this batch's rows back and carry on with the rest.
-  let unsaved = [];
+  let unsaved = reopened;
   let failedSaves = 0;
   const save = () => {
     if (!APPLY || !unsaved.length) return;
@@ -121,15 +137,15 @@ async function main() {
     unsaved = [];
     try { saveShows(data); } catch (e) {
       failedSaves++;
-      for (const { show, before } of rows) { for (const k of SAVED_FIELDS) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } }
+      for (const { show, before } of rows.reverse()) { for (const k of SAVED_FIELDS) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } }
       console.log(`::warning::${rows.length} checked show(s) not saved: ${e.message.split('\n')[0]}`);
     }
   };
 
-  const ask = async (show, docs, firstReview) => {
+  const ask = async (show, docs, firstReview, run) => {
     const sources = S.buildSources(docs);
     if (!sources.length) return { none: true, reason: 'nothing about the opening' };
-    return S.decide(show, await castVote(voters, S.buildPrompt(show, sources, firstReview), S.parseReply), sources, firstReview);
+    return S.decide(show, await castVote(voters, S.buildPrompt(show, sources, firstReview), S.parseReply), sources, firstReview, run);
   };
   const webDocs = async (show) => {
     const uk = !/, [A-Z]{2}$/.test(show.venue || '');
@@ -154,15 +170,15 @@ async function main() {
       const held = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
       const { docs, run } = held;
       const firstReview = anchorDay(show, held, [contradicted.get(show.id), disproved.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null]);
-      let d = await ask(show, docs, firstReview);
+      let d = await ask(show, docs, firstReview, run);
       let read = !d.outage;
       if (d.none && !d.outage && web) {
         const found = await webDocs(show);
-        if (found) { d = await ask(show, found, firstReview); read = read && !d.outage; } else read = false;
+        if (found) { d = await ask(show, found, firstReview, run); read = read && !d.outage; } else read = false;
       }
       if (d.outage) tally.outages++;
       const stored = show.openingDate;
-      const before = Object.fromEntries(SAVED_FIELDS.map((k) => [k, show[k]]));
+      const before = pickFields(show);
       const refused = d.none ? null : S.applyOpening(show, d.opening, shows);
       if (!read && d.none) { tally['not counted']++; console.log(`  ${show.id}: search or models did not answer; tried again next run`); return; }
       const settled = !d.none && !refused;
@@ -208,4 +224,4 @@ if (require.main === module) {
   if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
   main().then(() => process.exit(process.exitCode || 0)).catch((e) => { console.error(e); process.exit(1); });
 }
-module.exports = { heldEvidence, anchorDay, fallbackNight };
+module.exports = { datedByCritics, heldEvidence, anchorDay, fallbackNight };

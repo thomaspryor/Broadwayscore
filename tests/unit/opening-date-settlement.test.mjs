@@ -146,3 +146,41 @@ it('a date whose source was never recorded is checked too, one a person set is n
   assert.equal(isCandidate(show, '2026-12-27'), true);
   assert.equal(isCandidate({ ...show, openingDateSource: 'human-correction' }, '2026-12-27'), false);
 });
+
+describe('a stated "opening" that is really the first preview (BRO-10192)', () => {
+  const run = (...days) => days.map((date, i) => ({ date, outlet: `o${i}` }));
+  const cyrano = { id: 'c', category: 'west-end', openingDate: '2019-12-07', openingDateSource: 'inferred-from-reviews', previewsStartDate: '2019-11-27' };
+  const reviews = run('2019-12-09', '2019-12-09', '2019-12-10');
+  const src = S.buildSources([{ label: 'c', published: null, url: null, text: 'The play opened on November 27, 2019 at the Playhouse Theatre.' }]);
+  const says = (d) => [vote(d, 'The play opened on November 27, 2019'), vote(d, 'The play opened on November 27, 2019')];
+
+  it('refuses it when three outlets all reviewed days later', () => {
+    assert.match(S.decide(cyrano, says('2019-11-27'), src, '2019-12-07', reviews).reason, /first preview/);
+  });
+  it('takes it when critics followed within three days, or too few are held to say', () => {
+    assert.equal(S.decide(cyrano, says('2019-11-27'), src, '2019-11-29', run('2019-11-30', '2019-12-01', '2019-12-01')).opening, '2019-11-27');
+    assert.equal(S.decide(cyrano, says('2019-11-27'), src, '2019-12-07', reviews.slice(0, 2)).opening, '2019-11-27');
+  });
+  it('allows a week outside London and New York', () => {
+    const r = run('2026-06-08', '2026-06-08', '2026-06-09');
+    assert.equal(S.looksLikeFirstPreview({ category: 'regional' }, '2026-06-01', r), false);
+    assert.equal(S.looksLikeFirstPreview({ category: 'regional' }, '2026-05-31', r), true);
+    assert.equal(S.looksLikeFirstPreview({ category: 'off-broadway' }, '2026-06-04', r), true);
+    assert.equal(S.looksLikeFirstPreview({ category: 'off-broadway' }, '2026-06-05', r), false);
+  });
+  it('reopen puts the replaced date back, never over a person\'s', () => {
+    const settled = { ...cyrano, openingDate: '2019-11-27', openingDateSource: S.SETTLED_SOURCE, openingDateCheck: { value: '2019-11-27', done: true, was: '2019-12-07', wasSource: 'inferred-from-reviews' } };
+    const row = { ...settled };
+    assert.equal(S.reopen(row), true);
+    assert.deepEqual(row, cyrano);
+    assert.equal(S.reopen({ ...settled, humanCorrectedOpeningDate: true }), false);
+    assert.equal(S.reopen({ ...cyrano }), false);
+  });
+  it('measures London, Off-Broadway and our own votes, never an official Broadway opening', () => {
+    const { datedByCritics } = require('../../scripts/settle-opening-dates.js');
+    assert.equal(datedByCritics({ category: 'broadway', openingDateSource: 'ibdb' }, S), false);
+    assert.equal(datedByCritics({ category: 'broadway', openingDateSource: S.SETTLED_SOURCE }, S), true);
+    assert.equal(datedByCritics({ category: 'off-broadway', openingDateSource: 'showscore' }, S), true);
+    assert.equal(datedByCritics({ category: 'regional', openingDateSource: 'ibdb' }, S), false);
+  });
+});
