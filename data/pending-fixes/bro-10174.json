@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10174",
   "planId": "31b4d8cb-2f24-4006-9176-c6bfd6ed8fc8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T10:09:42.946Z",
   "submitter": {
     "name": null,
@@ -298,5 +298,24 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T10:50:29.332Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-mousetrap-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-shop-of-horrors-northern-stage-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
