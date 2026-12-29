@@ -40,10 +40,10 @@
  * Pure (CLAUDE.md §15): scripts/settle-live-wrong-production.js reads files and casts votes.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
+const { STAMP, binding } = require('./live-vote-binding');
 const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS, MAX_TEXT_CHARS } = require('./coverage-hole-settlement');
 const { buildSecondRoundPrompt } = require('./held-out-settlement');
 
-const STAMP = 'liveWrongProductionSettlement';
 const SETTLER = 'live-wrong-production-settler';
 // BRO-9988: a first-round split used to be kept live and only asked again 30 days later, so real errors (a review of the
 // 2014 film on a stage page) stayed up and re-fired the daily row. A vote from before this day gets its second round now.
@@ -58,11 +58,6 @@ const MAX_FAILURES = 3;
 // another rule with its own evidence, and a hand verdict (manual clear, humanReviewedWrongProduction) is never
 // re-asked.
 const ADVISORY_REASONS = new Set(['cv-advisory', 'own-cast-evidence']);
-
-function binding(d) {
-  const b = approvedFixBinding(d);
-  return `${b.url}|${b.contentHash}`;
-}
 
 /** The live verdict, or null (none, judged other content, a failure, or past its recheck). */
 function liveSettlement(d, now = Date.now()) {

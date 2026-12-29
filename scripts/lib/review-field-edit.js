@@ -258,8 +258,7 @@ function verifiedNonReviewSameHost(record, v) {
  */
 function undoesSwapVotedDown(record, v) {
   if (!v || record.urlUpdatedFrom !== v || record.wrongProduction !== true) return false;
-  const s = require('./live-wrong-production-settlement').liveSettlement(record);
-  return !!s && s.verdict === 'other_production';
+  return require('./live-vote-binding').ruledOtherProduction(record);
 }
 
 const FIELD_VALUE_CHECKS = {
