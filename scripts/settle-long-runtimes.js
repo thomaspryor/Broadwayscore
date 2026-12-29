@@ -2,7 +2,8 @@
 'use strict';
 /**
  * settle-long-runtimes.js (BRO-9400, owner rule 2026-12-15): runtimes over 3.5 hours are checked by models, never
- * by a person. For each show with a held long runtime (runtime-check-guard.js) or a long published runtime nobody
+ * by a person. Also settles a listing's runtime that differs from ours (compare-listing-runtimes.js, BRO-10182).
+ * For each show with a held long runtime (runtime-check-guard.js) or a long published runtime nobody
  * verified, search for its running time, let Claude, OpenAI and Gemini read up to MAX_PAGES pages, and:
  *   - a page every answering model agrees on (quote found on the page) confirms the value -> runtimeVerified, published
  *   - it states a different time -> a published value is left as it is; a held value is retried
@@ -90,11 +91,13 @@ async function main() {
         continue;
       }
 
+      // A listing's value that differs from ours (compare-listing-runtimes.js) needs a second site, not the same one again.
+      const evidence = require('./lib/listing-runtime').independentUrls(urls, cand.kind === 'held' ? show.runtimeHeld : null);
       let found = null;
       // Did any page give a real answer (2+ models read it, or it loaded and names no running time)? Only then does this
       // check count toward MAX_ATTEMPTS; failed fetches and model outages do not.
       let read = false;
-      for (const url of urls.slice(0, MAX_PAGES)) {
+      for (const url of evidence.slice(0, MAX_PAGES)) {
         let text = '';
         try {
           const page = await fetchPage(url, { timeout: 25_000 });

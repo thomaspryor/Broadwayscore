@@ -1,0 +1,96 @@
+'use strict';
+/**
+ * listing-runtime.js (BRO-10182): a production's running time as its official listing prints it, and what to do when
+ * ours differs. Pure functions for scripts/compare-listing-runtimes.js.
+ *
+ * Why: a runtime was filled once and, after the show closed, never compared with anything. In Dec 2026 about 15% of the
+ * runtimes that Playbill or Official London Theatre could check were off by more than 10 minutes (Redwood said 2h 30m,
+ * it ran 1h 50m). The listing was right in 33 of 42 disagreements checked against reviews and theatre sites and ours in
+ * 8, so a listing never overwrites a runtime by itself: a different value is held (runtimeHeld) until
+ * settle-long-runtimes.js finds it confirmed on another site. A missing runtime is filled straight away.
+ */
+const { parseRuntimeMinutes } = require('./parse-runtime');
+const { formatRuntime } = require('./long-runtime-settlement');
+const { normalizeTitle, stripSuffix, titlesMatch } = require('./title-normalization');
+
+const TOLERANCE_MINUTES = 10;
+const CLOSING_WINDOW_DAYS = 21; // same run: the listing's closing date and ours are this close
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, ninety: 90 };
+
+const pageText = (html) => String(html || '').replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ')
+  .replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;|&#0?38;/g, '&').replace(/&#8217;|&#0?39;|&rsquo;/g, "'").replace(/\s+/g, ' ').trim();
+
+/** Minutes at the START of a text: "2 hours and 35 minutes, including...", "2h15", "3hr 10mins", "90 minutes". */
+function leadingMinutes(text) {
+  const t = String(text || '').toLowerCase().trim().replace(/^(?:approx(?:imately|\.)?|about|around|circa|c\.)\s*/, '')
+    .replace(/\b(one|two|three|four|five|ninety)\b/g, (w) => NUMBER_WORDS[w]);
+  let m = /^(\d{1,2})\s*h(?:ours?|rs?|r)?\.?(?![a-z])(?:\s*(?:and|,|&)?\s*(?:(\d{1,2})(?:\s*m(?:in(?:ute)?s?)?\b|(?![\d-])\b)|(a half)))?/.exec(t);
+  let minutes = null;
+  if (m) minutes = Number(m[1]) * 60 + (m[3] ? 30 : Number(m[2] || 0));
+  else if ((m = /^(\d{2,3})\s*[- ]?m(?:in(?:ute)?s?)?\b/.exec(t))) minutes = Number(m[1]);
+  return minutes !== null && minutes >= 15 && minutes <= 600 ? minutes : null;
+}
+
+/** Playbill production page: <span>Running Time:</span> 2 hours, with no intermission. */
+function playbillRuntime(html) {
+  const m = /Running Time:?\s*<\/[a-z0-9]+>([\s\S]{0,300}?)<\/li>/i.exec(String(html || ''));
+  return m ? leadingMinutes(pageText(m[1])) : null;
+}
+
+/** Official London Theatre show page: title, closing date (YYYY-MM-DD) and running time in minutes. */
+function oltShowPage(html) {
+  const text = pageText(html);
+  const title = pageText((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(String(html || '')) || [])[1]);
+  const c = /\bClosing\s+(\d{2})\/(\d{2})\/(\d{4})/.exec(text);
+  const r = /\bRunning Time\s+(.{1,60})/.exec(text);
+  return { title, closing: c ? `${c[3]}-${c[2]}-${c[1]}` : null, minutes: r ? leadingMinutes(r[1]) : null };
+}
+
+const titleKey = (t) => stripSuffix(normalizeTitle(String(t || ''))).replace(/\s+/g, '');
+const daysApart = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+
+/** The London show whose run this page describes: same title, closing within CLOSING_WINDOW_DAYS; null when unsure. */
+function matchLondonShow(page, shows) {
+  if (!page.title || !page.closing) return null;
+  const key = titleKey(page.title);
+  const near = shows.filter((s) => s.closingDate && titleKey(s.title) === key && titlesMatch(s.title, page.title))
+    .map((show) => ({ show, days: daysApart(show.closingDate, page.closing) }))
+    .filter((x) => x.days <= CLOSING_WINDOW_DAYS).sort((a, b) => a.days - b.days);
+  if (!near.length || (near[1] && near[1].days === near[0].days)) return null;
+  return near[0].show;
+}
+
+/**
+ * Apply a listing's running time to a show row.
+ * @param {object} show  mutated when the result is 'filled' or 'held'
+ * @param {{minutes:number, url:string}} listing
+ * @param {{today:string}} opts
+ * @returns {'filled'|'held'|'agrees'|'settled'|'waiting'}
+ */
+function applyListingRuntime(show, { minutes, url }, { today }) {
+  const value = formatRuntime(minutes);
+  const check = show.runtimeCheck;
+  if (check && check.done && check.value === value) return 'settled'; // the models already ruled on this value
+  const ours = show.runtime ? parseRuntimeMinutes(show.runtime) : null;
+  if (ours !== null && Math.abs(ours - minutes) <= TOLERANCE_MINUTES) return 'agrees';
+  if (show.runtimeVerified && show.runtimeVerified.runtime === show.runtime && show.runtime) return 'settled';
+  if (show.runtimeHeld) return 'waiting';
+  if (!show.runtime) {
+    show.runtime = value; // over 3.5h: shows-write-guard holds it for the model check
+    show.runtimeSource = url;
+    return 'filled';
+  }
+  if (ours === null) return 'settled'; // "varies" and the like: written by hand
+  show.runtimeHeld = { value, heldAt: today, source: url };
+  return 'held';
+}
+
+const siteOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
+/** A listing cannot confirm itself: pages on the site a held value came from are not evidence for it. */
+function independentUrls(urls, held) {
+  const site = held && held.source ? siteOf(held.source) : '';
+  return site ? urls.filter((u) => siteOf(u) !== site) : urls;
+}
+
+module.exports = { TOLERANCE_MINUTES, leadingMinutes, playbillRuntime, oltShowPage, matchLondonShow, applyListingRuntime, independentUrls };

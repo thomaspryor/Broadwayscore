@@ -5,12 +5,14 @@ name: Star-band backfill (BRO-4770)
 #   reflag         flag-late-star-reanchor.js --apply (sets needsRescore, no API spend)
 #   html-dry       backfill-html-only-ratings.js dry run (fetches pages, writes nothing)
 #   html-apply     backfill-html-only-ratings.js --apply (recovers stars, sets needsRescore)
+#   page-dry       settle-page-ratings.js dry run: the rating a page prints, at ANY outlet (model vote, direct fetches)
+#   page-apply     settle-page-ratings.js --apply (stores the ratings; run reflag afterwards to queue the re-score)
 # The anchored rescore itself is drained by llm-ensemble-score.yml --needs-rescore.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'audit | reflag | html-dry | html-apply'
+        description: 'audit | reflag | html-dry | html-apply | page-dry | page-apply'
         required: true
         default: 'audit'
         type: string
@@ -20,9 +22,14 @@ on:
         default: '0'
         type: string
       limit:
-        description: 'html modes: max candidate files to fetch (0 = all)'
+        description: 'html and page modes: max candidate files to fetch (0 = all); reflag: max reviews to queue (0 = all)'
         required: false
         default: '5'
+        type: string
+      outlet:
+        description: 'page modes: only this outlet id (blank = all)'
+        required: false
+        default: ''
         type: string
 
 permissions:
@@ -64,8 +71,8 @@ jobs:
           INPUT_MODE: ${{ inputs.mode }}
         run: |
           case "${INPUT_MODE}" in
-            audit|reflag|html-dry|html-apply) ;;
-            *) echo "::error::mode must be audit|reflag|html-dry|html-apply"; exit 1 ;;
+            audit|reflag|html-dry|html-apply|page-dry|page-apply) ;;
+            *) echo "::error::mode must be audit|reflag|html-dry|html-apply|page-dry|page-apply"; exit 1 ;;
           esac
 
       - name: Audit (before)
@@ -74,8 +81,10 @@ jobs:
 
       - name: Re-flag unanchored star reviews
         if: inputs.mode == 'reflag'
+        env:
+          INPUT_LIMIT: ${{ inputs.limit }}
         shell: bash
-        run: node scripts/flag-late-star-reanchor.js --apply | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node scripts/flag-late-star-reanchor.js --apply --limit="${INPUT_LIMIT:-0}" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: HTML-only rating backfill
         if: startsWith(inputs.mode, 'html-')
@@ -102,15 +111,33 @@ jobs:
           # BRO-5081: stop at 70 min so the push below runs inside the 90-min job.
           node scripts/backfill-html-only-ratings.js $APPLY $LIMIT_ARG --time-budget-min=70 | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Page rating vote
+        if: startsWith(inputs.mode, 'page-')
+        env:
+          # Two voters on purpose (BRO-10182): checked against 444 known ratings with this pair; a third costs about 5x.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AUDIT_OPENAI_MODEL: gpt-5.6-luna
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_LIMIT: ${{ inputs.limit }}
+          INPUT_OUTLET: ${{ inputs.outlet }}
+        shell: bash
+        run: |
+          ARGS=(--max-usd=6 --time-budget-min=65)
+          [ "${INPUT_MODE}" = "page-apply" ] && ARGS+=(--apply)
+          [ "${INPUT_LIMIT:-0}" != "0" ] && ARGS+=("--limit=${INPUT_LIMIT}")
+          [ -n "${INPUT_OUTLET}" ] && ARGS+=("--outlet=${INPUT_OUTLET}")
+          node scripts/settle-page-ratings.js "${ARGS[@]}" | grep '^\[page-ratings\]' | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Push to private repo
-        if: inputs.mode == 'reflag' || inputs.mode == 'html-apply'
+        if: inputs.mode == 'reflag' || inputs.mode == 'html-apply' || inputs.mode == 'page-apply'
         uses: ./.github/actions/push-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: 'chore: star-band backfill (${{ inputs.mode }}) [BRO-4770]'
 
       - name: Commit scraper-spend ledger
-        if: always() && startsWith(inputs.mode, 'html-')
+        if: always() && (startsWith(inputs.mode, 'html-') || startsWith(inputs.mode, 'page-'))
         continue-on-error: true
         uses: ./.github/actions/commit-scraper-spend-ledger
         with:

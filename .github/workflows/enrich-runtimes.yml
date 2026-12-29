@@ -43,7 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     # The TodayTix page audit fetches ~250 show pages via Playwright (~25 min
     # observed 2026-07-20 — run 29749778141 finished at 29 of 30 min).
-    timeout-minutes: 60
+    # +35 for the listing comparison and the settler (BRO-10182).
+    timeout-minutes: 95
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -133,6 +134,32 @@ jobs:
           else
             node scripts/audit-todaytix-runtimes.js --fix
           fi
+
+      # Playbill / Official London Theatre print each production's running time, closed shows too (BRO-10182).
+      # A missing runtime is filled; a different one is held until the next step finds it on a second site.
+      - name: Compare runtimes with Playbill and Official London Theatre
+        if: inputs.mode != 'show'
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=(--time-budget-min=12)
+          [ "${INPUT_DRY_RUN}" = "true" ] || ARGS+=(--apply)
+          [ "${INPUT_MODE}" = "all" ] && ARGS+=(--all)
+          node scripts/compare-listing-runtimes.js "${ARGS[@]}"
+
+      - name: Settle held runtimes (model vote on a second source)
+        # lint-allow-swallow: update-show-status.yml retries the same holds daily; a failure here must not lose the runtimes filled above
+        if: inputs.mode != 'show' && inputs.dry_run != true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+        run: node scripts/settle-long-runtimes.js --apply --limit=40 --max-usd=2 --time-budget-min=20
+        continue-on-error: true
 
       - name: Run validation
         if: inputs.dry_run != true
