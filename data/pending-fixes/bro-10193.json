@@ -1,0 +1,38 @@
+{
+  "issueNumber": "bro-10193",
+  "planId": "f09074be-28b5-417f-87cc-9d01ae094f99",
+  "status": "pending",
+  "createdAt": "2026-12-29T01:29:31.155Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Restore the Palladium Cinderella press night to Thursday Dec 17 2026: dated press photos and Hello! magazine name it; the Dec 21 date applied by bro-10186 was wrong",
+    "steps": [
+      "shows.json: cinderella-west-end-2026.openingDate",
+      "shows.json: cinderella-west-end-2026.openingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "openingDate",
+        "oldValue": "2026-12-21",
+        "newValue": "2026-12-17",
+        "description": "shows.json: cinderella-west-end-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "human-correction",
+        "description": "shows.json: cinderella-west-end-2026.openingDateSource"
+      }
+    ]
+  }
+}
