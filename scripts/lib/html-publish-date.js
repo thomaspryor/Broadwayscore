@@ -295,7 +295,7 @@ function firstPublishDateIn(text) {
   let m;
   while ((m = ANY_DATE.exec(text)) !== null) {
     if (NOT_PUBLISH_PREFIX.test(text.slice(Math.max(0, m.index - 50), m.index))) continue;
-    if (runFollows(text.slice(ANY_DATE.lastIndex))) { ANY_DATE.exec(text); continue; } // neither end of a run
+    if (runFollows(text.slice(ANY_DATE.lastIndex))) { if (!ANY_DATE.exec(text)) break; continue; } // neither end of a run
     const d = parseWrittenDate(m[0]);
     if (d) return d;
   }
@@ -352,7 +352,7 @@ function fromVisibleDateline(html, pageUrl) {
   let timed;
   while ((timed = timedRe.exec(text)) !== null) {
     if (labelled(timed.index)) continue;
-    if (runFollows(text.slice(timedRe.lastIndex))) { timedRe.exec(text); continue; } // neither end of a run
+    if (runFollows(text.slice(timedRe.lastIndex))) { if (!timedRe.exec(text)) break; continue; } // neither end of a run
     const d = ymd(timed[3], monthIndex(timed[1]), timed[2]);
     // BRO-7565: a UTC-rendered dateline is converted to the publisher's local day via the page's own Z stamp.
     const shifted = d ? utcShiftedDatelineDay(d, timed[0], html, pageUrl) : null;
