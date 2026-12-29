@@ -40,6 +40,7 @@
 
 const { hasHumanAssertedFlag } = require('./contradicted-flag-basis');
 const { isTimestampAfter } = require('./review-guards');
+const { toDateMs } = require('./date-utils');
 const { findMatchingPriorRun, isWithinTourLeg, isWithinOptOutPriorRun } = require('./wrong-production-autoclear');
 const { clearWrongProductionFlags, clearHeldReason } = require('./wrong-production-clear');
 const { setScoreSourcePreservingProvenance } = require('./score-source-provenance');
@@ -120,6 +121,29 @@ function isRejectedRefetchOnHold(d, now = new Date()) {
   const at = Date.parse(d.rejectedAt || '');
   if (Number.isNaN(at)) return false;
   return now.getTime() - at < REJECTED_REFETCH_HOLD_HOURS * 3600000;
+}
+
+/**
+ * Collector selection: an OLD page of an OLD show that we fetched in the last
+ * 72h is not fetched again by an untargeted run. Pages settled as "not a
+ * review" and permanently cut-off ones never satisfied the "already has good
+ * text" skip, so every run re-downloaded them and asked the content check again
+ * until one answer flipped: 24 fetches in a week for one real review, 4 or 5 a
+ * day for a 1987 show's anniversary news item (BRO-10200).
+ * Never held: a page dated in the last 14 days or undated, a show opened in the
+ * last 14 days or with no opening date, a never-fetched url, a record someone
+ * asked to re-scrape (needs-rescrape / needsRefetch), and `requested` (a run or
+ * a stored-text trigger that wants this page on purpose).
+ */
+const SETTLED_AGE_MS = 14 * 24 * 3600000;
+const NO_DAY = /^\s*(\d{4}([-/]\d{1,2})?|[a-z]+\.?,? \d{4})\s*$/i; // "2026-12" reads as Dec 1, so it cannot prove age
+function isRecentRefetchOnHold(d, show, { requested = false, now = Date.now() } = {}) {
+  if (requested || !d || !(d.fullText || d.wrongFullText)) return false;
+  if (d.contentTier === 'needs-rescrape' || d.needsRefetch === true) return false;
+  const settled = (v) => !NO_DAY.test(String(v)) && now - toDateMs(v) > SETTLED_AGE_MS; // unreadable date = NaN = not settled
+  if (!settled(show && show.openingDate) || !settled(d.publishDate)) return false;
+  const fetchedAge = now - toDateMs(d.textFetchedAt);
+  return fetchedAge >= 0 && fetchedAge < REJECTED_REFETCH_HOLD_HOURS * 3600000;
 }
 
 /** An automated text-quality rejection (reason + rejecter), regardless of timing. */
@@ -432,6 +456,7 @@ module.exports = {
   clearAutomatedTextRejectionOnRefetch,
   isRejectedTextUnchanged,
   isRejectedRefetchOnHold,
+  isRecentRefetchOnHold,
   REJECTED_REFETCH_HOLD_HOURS,
   isPreContextWrongProduction,
   neutralizePreContextWrongProduction,

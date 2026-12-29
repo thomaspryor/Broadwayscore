@@ -379,3 +379,35 @@ test('BRO-5166: collector holds the refetch of a freshly ensemble-rejected page,
   assert.equal(isRejectedRefetchOnHold(staleRejection({ rejectionReason: null, rejectedAt: '2026-10-12T19:00:00Z' }), now), false);
   assert.equal(isRejectedRefetchOnHold(staleRejection({ rejectionReason: 'not_a_review', rejectedAt: 'garbage' }), now), false);
 });
+
+test('BRO-10200: an old page of an older show is not re-fetched every run; fresh and requested pages never wait', async () => {
+  const { isRecentRefetchOnHold } = await import('./stale-automated-text-verdict.js').then((m) => m.default || m);
+  const now = Date.parse('2026-12-29T18:00:00Z');
+  const show = { openingDate: '2026-02-01' };
+  const page = { isNonReview: true, wrongFullText: 'body', publishDate: 'February 3rd, 2026', textFetchedAt: '2026-12-29T17:04:00Z' };
+  const held = (over = {}, s = show, opts = {}) => isRecentRefetchOnHold({ ...page, ...over }, s, { now, ...opts });
+  assert.equal(held(), true);
+  assert.equal(held({ isNonReview: false, wrongFullText: null, fullText: 'body', contentTier: 'truncated' }), true);
+  assert.equal(held({ textFetchedAt: '2026-12-26T17:00:00Z' }), false, 'tried again after 72h');
+  assert.equal(held({ publishDate: '2026-12-28' }), false, 'a new page of an old show keeps its retries');
+  assert.equal(held({ publishDate: null }), false, 'undated page');
+  for (const v of ['2026-12', '2026', 'December 2026']) assert.equal(held({ publishDate: v }), false, `${v} has no day`);
+  assert.equal(held({ textFetchedAt: null }), false, 'never fetched');
+  assert.equal(held({ wrongFullText: null }), false, 'no stored body');
+  assert.equal(held({ contentTier: 'needs-rescrape' }), false, 're-scrape asked for');
+  assert.equal(held({ needsRefetch: true }), false, 're-fetch asked for');
+  assert.equal(held({}, { openingDate: '2026-12-20' }), false, 'opening window');
+  assert.equal(held({}, { openingDate: null }), false);
+  assert.equal(held({}, null), false);
+  assert.equal(held({}, show, { requested: true }), false, 'targeted run');
+});
+
+test('BRO-10200: the collector wires every reason to fetch on purpose into the hold', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../collect-review-texts.js', import.meta.url), 'utf8');
+  const requested = /const refetchRequested = ([\s\S]*?);\n/.exec(src)?.[1] || '';
+  for (const r of ['reviewFilter', 'showFilter', 'domainFilter', 'contentTierFilter', 'paywallRecheck', 'needsUrlDiscovery',
+    'urlCorrectedRefetch', '_datelessDateRetry', '_wrongShowRetrying', 'hasGarbageText', 'storedTextNeedsConsentRefetch', 'shouldReopenStaleContentMismatch']) {
+    assert.ok(requested.includes(r), r);
+  }
+  assert.match(src, /if \(isRecentRefetchOnHold\(data, showsById\.get\(showId\), \{ requested: refetchRequested \}\)\) \{\s*recentRefetchHeld\+\+;[^\n]*\n\s*continue;/);
+});

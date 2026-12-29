@@ -706,7 +706,7 @@ const { sbHostCooldown } = require('./lib/scrapingbee-host-cooldown');
 const { discoverCorrectUrl: _sharedDiscoverUrl } = require('./lib/url-discovery');
 const { shouldRetryUrlDiscovery, recordSerpAttempt, shouldRetryFetch, recordFetchAttempt, shouldBypassFetchGate, isFetchHotWindow, shouldRetryBbInsufficientText, isFetchLedgerEntryForOtherUrl } = require('./lib/review-guards');
 const { clearFailureFlags } = require('./lib/clear-failure-flags');
-const { clearAutomatedTextRejectionOnRefetch, isRejectedRefetchOnHold } = require('./lib/stale-automated-text-verdict');
+const { clearAutomatedTextRejectionOnRefetch, isRejectedRefetchOnHold, isRecentRefetchOnHold } = require('./lib/stale-automated-text-verdict');
 const { neutralizeStaleFlagsOnBodyReplacement } = require('./lib/stale-flag-neutralization');
 const { emitStage } = require('./lib/stage-latency');
 const { shouldArchiveFirst, pinLiveFirst, isLiveFirst, isStageAccountPage, refuseStageAccountPage } = require('./lib/archive-first');
@@ -6664,6 +6664,7 @@ function findReviewsToProcess() {
     console.log(`  Skipping ${permanentSkipCount} permanently failed reviews (lifecycle-tiered thresholds, BRO-787)`);
   }
 
+  let recentRefetchHeld = 0;
   for (const showId of shows) {
     if (!isInShowScope(showId, CONFIG.showFilterSet, CONFIG.showFilter)) continue;
     if (CONFIG.marketFilter && !showId.includes(CONFIG.marketFilter)) continue;
@@ -6852,6 +6853,15 @@ function findReviewsToProcess() {
             completeSkip: data.contentTier === 'complete' || data.textQuality === 'full',
             scoredSkip: shouldSkipScoredReview(data, CONFIG.reviewFilter.size),
           })) {
+            continue;
+          }
+          // BRO-10200: an old page of an older show fetched in the last 72h is not fetched and re-judged on every run.
+          const refetchRequested = CONFIG.reviewFilter.size > 0 || isShowFilterActive(CONFIG.showFilterSet, CONFIG.showFilter)
+            || CONFIG.domainFilter.length > 0 || !!CONFIG.contentTierFilter || paywallRecheck || needsUrlDiscovery || urlCorrectedRefetch
+            || !!data._datelessDateRetry || !!data._wrongShowRetrying || hasGarbageText || storedTextNeedsConsentRefetch(data)
+            || shouldReopenStaleContentMismatch(failedFetchesByReviewId.get(reviewId), data, URL_CONTENT_CHECK_VERSION);
+          if (isRecentRefetchOnHold(data, showsById.get(showId), { requested: refetchRequested })) {
+            recentRefetchHeld++; // counted, not logExclusion'd: nothing is excluded, and a new reason would page the digest
             continue;
           }
         }
@@ -7131,6 +7141,7 @@ function findReviewsToProcess() {
   // Log sort stats
   const neverAttempted = reviews.filter(r => r.fetchAttempts === 0).length;
   const previouslyAttempted = reviews.length - neverAttempted;
+  if (recentRefetchHeld) console.log(`  Held ${recentRefetchHeld} old page(s) fetched in the last 72h (BRO-10200)`);
   console.log(`  Queue: ${reviews.length} reviews (${neverAttempted} never attempted, ${previouslyAttempted} previously attempted)`);
 
   // Apply max limit
