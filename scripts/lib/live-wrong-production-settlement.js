@@ -27,7 +27,8 @@
  * standard the owner set for disputes (2026-12-13). A flag it places is a settled ruling: the held-out queue skips it
  * (held-out-queue.js queueCandidate), and only a refetched body (new binding) re-opens it.
  *
- * not_review excludes only a review whose FIRST content check doubted it is a review at all (BRO-10082, articleDoubt):
+ * not_review excludes only a review whose FIRST content check doubted it is a review at all (BRO-10082, articleDoubt),
+ * and never one whose own link or headline says "review" (presentsAsReview):
  * nothing else ever asks about those. For every other row it does not exclude, on purpose: that is a different question with its own guards (the cv wrongArticle
  * path, the ensemble scoreability check). This settler only answers "which production".
  *
@@ -209,6 +210,19 @@ function contentCheckDoubts(d) {
   return !!d.contentVerification && d.contentVerification.wrongProduction === true && !require('./review-guards').computeCvIsStale(d);
 }
 
+/**
+ * Does the page itself say it is a review: its link (/reviews/, -broadway-review), its headline "(Broadway review)", or
+ * the content check's own article type? Then a "not a review" vote is about what we saved (a cookie wall, a cut-off
+ * lede, a 200-word capsule), not about the article, and it must not take the review down. 19 of the 77 reviews this
+ * rule hid Dec 27-29 2026 were real ones like that (BRO-9988). Another show's review is "other_production", so this
+ * never shields one.
+ */
+function presentsAsReview(d) {
+  const head = String(d.fullText || '').slice(0, 300);
+  return require('./content-filters').isReviewSlugUrl(d.url) || /\([^()]{0,40}\breview\)/i.test(head)
+    || (d.contentVerification || {}).articleType === 'review';
+}
+
 const recheck = (now, days) => new Date(now + days * 864e5).toISOString();
 function stampOf(d, fields, now) {
   return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
@@ -242,7 +256,7 @@ function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = 
   if (!nobodyKeeps && tally.verdict === 'other_production' && votes.other_production !== tally.answered) {
     return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'not every model said another production, after a second round; kept live (final for this text)' }) };
   }
-  if (articleDoubt && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
+  if (articleDoubt && !presentsAsReview(d) && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
     return {
       action: 'flag-not-a-review',
       // lane-guarded: collectRows hands whyNotRow laneHolds, and an article-doubt row on a lane review is carve-out:lane
@@ -383,6 +397,7 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
 }
 
 module.exports = {
+  presentsAsReview,
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SECOND_ROUND_FROM, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
   binding, liveSettlement, contentCheckDoubts, queuedAgainSince, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
 };
