@@ -24,7 +24,7 @@ const SHOW = {
 const URL = 'https://example.com/twin-fixture-show-review';
 const CV = { wrongProduction: true, confidence: 'high', reasoning: 'Tryout run.', issues: [] };
 
-function run(twinExtra, { shipTwin = false } = {}) {
+function run(twinExtra, { shipTwin = false, printed = 'Sarah Real' } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9094-'));
   try {
     fs.mkdirSync(path.join(root, SHOW.id));
@@ -34,7 +34,7 @@ function run(twinExtra, { shipTwin = false } = {}) {
       publishDate: '2026-06-02', fullText: 'x'.repeat(400), contentVerification: { wrongProduction: false, confidence: 'high', reasoning: '', issues: [] } };
     fs.writeFileSync(path.join(root, SHOW.id, 'twin.json'), JSON.stringify(twin));
     fs.writeFileSync(path.join(root, SHOW.id, 'real.json'), JSON.stringify(real));
-    const rows = [{ url: URL, outletId: 'outlet-x', criticName: 'Sarah Real' }];
+    const rows = [{ url: URL, outletId: 'outlet-x', criticName: printed }];
     if (shipTwin) rows.push({ url: URL, outletId: 'outlet-x', criticName: 'Kris Twin' });
     return check.run(SHOW, { reviewTextsRoot: root, reviewsDoc: { [SHOW.id]: rows }, setAsideHandled: true });
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
@@ -49,6 +49,13 @@ describe('BRO-9094 not-shipped for any rebuild exclusion', () => {
 
   it('plain wrongProduction twin is still set aside (existing behaviour)', () => {
     const r = run({});
+    assert.equal(r.severity, 'ok');
+    assert.equal(r.details.handledCounts['not-shipped'], 1);
+  });
+
+  // BRO-9988: file byline "real", row "Sarah Real". The excluded "Unknown" copy was blamed for its sibling's row.
+  it('the live row prints the sibling\'s byline differently: still the sibling\'s row', () => {
+    const r = run({ criticName: 'Unknown' }, { printed: 'S. Real' });
     assert.equal(r.severity, 'ok');
     assert.equal(r.details.handledCounts['not-shipped'], 1);
   });

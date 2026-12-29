@@ -138,8 +138,10 @@ test('the stored hash is of the stored text, and the daily sweep leaves a first 
   const d = review({ contentVerification: F.firstCheckRecord({ ...doubt, contentHash: 'trimmed' }, NOW, review().fullText) });
   assert.equal(d.contentVerification.contentHash, contentHash(d.fullText));
   const fp = `/tmp/x/${show.id}/a--b.json`;
-  const plan = S.planRow(d, { tally: { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }, now: NOW });
-  assert.equal(handledReason(S.applyPlan(structuredClone(d), plan, NOW), show, fp, { now: NOW }), 'first-check-voted');
+  const plan = S.planRow(d, { tally: { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }, round: 2, now: NOW });
+  assert.equal(handledReason(S.applyPlan(structuredClone(d), plan, NOW), show, fp, { now: NOW }), 'live-vote-kept');
+  const none = S.planRow(d, { tally: { outcome: 'decided', verdict: 'not_review', counts: { not_review: 3 }, answered: 3 }, now: NOW });
+  assert.equal(handledReason(S.applyPlan(structuredClone(d), none, NOW), show, fp, { now: NOW }), 'first-check-voted');
   assert.equal(handledReason(d, show, fp, { now: NOW + 10 * 864e5 }), null, 'a doubt no vote ruled on still alarms');
 });
 

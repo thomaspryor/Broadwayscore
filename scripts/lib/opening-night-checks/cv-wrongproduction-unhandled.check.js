@@ -128,17 +128,18 @@ function isCorroboratedTemporalOverride(data, show) {
  * (settledForChecklist, BRO-9768) and still reports every other class.
  */
 /**
- * BRO-9511: a current live-vote verdict (bound to this url + body, before its recheck date) where every model that
- * answered, at least 2, said "review of this production". A split, a flag verdict or a single voter is not one.
+ * BRO-9511: did the live wrong-production vote rule that this review stays, on this url + body and before its recheck
+ * date? "Review of this production" does (at least 2 models). So does whatever stood after the second round
+ * (BRO-9988): the vote's safe default keeps the review live and nothing asks again, so the row has nothing left to do.
+ * liveSettlement() is null for a vote that still owes its second round.
  */
-function unanimousLiveKeep(data) {
+function liveVoteKept(data, now) {
   const { liveSettlement } = require('../live-wrong-production-settlement');
-  const s = liveSettlement(data);
-  // Only 'review' says "a review of this production"; not_review leaves that question to other guards (ship-check).
-  if (!s || s.verdict !== 'review') return false;
-  const votes = s.votes && typeof s.votes === 'object' ? s.votes : {};
-  const keys = Object.keys(votes).filter((k) => Number(votes[k]) > 0);
-  return keys.length === 1 && keys[0] === s.verdict && Number(votes[s.verdict]) >= 2;
+  const s = liveSettlement(data, now);
+  if (!s || s.verdict === 'other_production') return false;
+  const count = (v) => Number((s.votes || {})[v]) || 0;
+  // A first-round not_review leaves the question to other guards (ship-check).
+  return (s.verdict === 'review' && count('review') >= 2) || s.round >= 2;
 }
 
 /**
@@ -147,7 +148,7 @@ function unanimousLiveKeep(data) {
  * open on 2026-12-24 were only these two, each asking a person about a question the vote had answered hours before.
  */
 function settledForChecklist(data, show, filePath, opts = {}) {
-  if (unanimousLiveKeep(data)) return 'live-vote-kept';
+  if (liveVoteKept(data, opts.now)) return 'live-vote-kept';
   return handledReason(data, show, filePath, opts) === 'not-shipped' ? 'not-shipped' : null;
 }
 
@@ -158,8 +159,7 @@ function handledReason(data, show, filePath, opts = {}) {
   if (shouldSkipWrongProductionAudit(data)) return 'rebuild-skip-audit';
   if (data.wrongProductionSelfHealed === true && data.wrongProduction === false) return 'self-healed';
   // BRO-9511: the live wrong-production vote (settle-live-wrong-production.js, BRO-9286) already ruled on this body.
-  // Every answering model (2+) said it is a review of this production, so the rebuild keeps it live on purpose.
-  if (unanimousLiveKeep(data)) return 'live-vote-kept';
+  if (liveVoteKept(data, opts.now)) return 'live-vote-kept';
   // BRO-10082: a first check's doubt is stored for the vote alone, never for the rebuild, so any live vote on it is the
   // ruling: a split keeps the review live by design and is asked again on its recheck date.
   if (cv.firstCheck && typeof cv.firstCheck === 'object' && require('../live-wrong-production-settlement').liveSettlement(data, opts.now)) return 'first-check-voted';
@@ -180,7 +180,7 @@ function handledReason(data, show, filePath, opts = {}) {
     try { target = JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), data.duplicateOf), 'utf8')); } catch { /* missing/unreadable */ }
     if (target && (target.contentVerification
         || CLEAR_FLAGS.some((f) => target[f] === true) || shouldSkipWrongProductionAudit(target)
-        || unanimousLiveKeep(target))) {
+        || liveVoteKept(target, opts.now))) {
       return 'duplicate-not-shipped';
     }
   }
@@ -242,10 +242,12 @@ function awaitingSettlement(data, show, now = Date.now()) {
   // only for a verdict with no stamp), never textFetchedAt, which many scripts rewrite and would
   // keep resetting the window (ship-check 2026-12-22).
   if (computeCvIsStale(data)) return null;
-  const verdictAt = Date.parse(cv.verifiedAt || data.firstSeenAt || '');
-  if (!Number.isFinite(verdictAt)) return null;
-  const ageMs = now - verdictAt;
-  if (ageMs < 0 || ageMs > AWAITING_VOTE_GRACE_HOURS * 3600000) return null;
+  const S = require('../live-wrong-production-settlement');
+  const fresh = (at) => Number.isFinite(at) && now >= at && now - at <= AWAITING_VOTE_GRACE_HOURS * 3600000;
+  const verdictFresh = fresh(Date.parse(cv.verifiedAt || data.firstSeenAt || ''));
+  // BRO-9988: a kept review whose recheck date came is back in the same 6-hourly queue. It used to alarm that morning,
+  // so every keep was good for one more digest row 45 days later.
+  if (!verdictFresh && !fresh(S.queuedAgainSince(data) ?? NaN)) return null;
   const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
   let laneHolds = false;
   let promotion = null;
@@ -256,8 +258,7 @@ function awaitingSettlement(data, show, now = Date.now()) {
   // The rebuild's own confidence gate (rebuild-all-reviews.js CV pre-pass): it acts only on a
   // high/medium verdict or a low one with strong different-show evidence.
   const rebuildActs = cv.confidence === 'high' || cv.confidence === 'medium' || cvLowButStrong;
-  if (rebuildActs && promotion && promotion.promote === true) return 'awaiting-rebuild';
-  const S = require('../live-wrong-production-settlement');
+  if (verdictFresh && rebuildActs && promotion && promotion.promote === true) return 'awaiting-rebuild';
   if (!S.rowInScope(show, data, { now })) return null;
   // live: true — the sweep only reaches here for a row that shipped in reviews.json. Same
   // effective promotion the settler's collectRows hands whyNotRow.
@@ -345,8 +346,10 @@ function run(show, context) {
     // name normalized differently in reviews.json) treat it as this file's.
     const matchedRows = shippedReviews.filter(r => (data.url && r.url === data.url)
       || (r.outletId === data.outletId && r.criticName === data.criticName));
+    // BRO-9988: the same holds when the url is this file's own. The rebuild prints a byline its own way (file "ross",
+    // row "Steven Ross"), so an excluded "Unknown" copy was blamed for its live sibling's row.
     const exactShipped = matchedRows.length === 0 || matchedRows.some(r => (!siblingKeys.has(
-      `${r.url}::${r.outletId}::${r.criticName}`) && !(data.url && r.url && r.url !== data.url && siblingUrls.has(`${r.url}::${data.outletId}`))) || (r.url === data.url
+      `${r.url}::${r.outletId}::${r.criticName}`) && !(data.url && r.url && siblingUrls.has(`${r.url}::${data.outletId}`))) || (r.url === data.url
       && r.outletId === data.outletId && r.criticName === data.criticName));
     // BRO-4427: judged before the sweep's set-aside so the lifetime audit counts them.
     if (isCorroboratedTemporalOverride(data, show)) {
@@ -423,4 +426,4 @@ function run(show, context) {
   };
 }
 
-module.exports = { name, description, run, handledReason, settledForChecklist, awaitingSettlement, awaitingLiveVote, AWAITING_VOTE_GRACE_HOURS, isCorroboratedTemporalOverride, unanimousLiveKeep, CLEAR_FLAGS };
+module.exports = { name, description, run, handledReason, settledForChecklist, awaitingSettlement, awaitingLiveVote, AWAITING_VOTE_GRACE_HOURS, isCorroboratedTemporalOverride, liveVoteKept, CLEAR_FLAGS };

@@ -76,10 +76,13 @@ test('every model says another production: the review is flagged and the REAL re
 
 test('a flag needs every answering model; a 2-1 or a review verdict keeps the review live', () => {
   const d = base();
-  const twoOne = S.planRow(d, { tally: { outcome: 'decided', verdict: 'other_production', counts: { other_production: 2, review: 1 }, answered: 3 }, now: NOW });
+  const tally = { outcome: 'decided', verdict: 'other_production', counts: { other_production: 2, review: 1 }, answered: 3 };
+  assert.equal(S.planRow(d, { tally, now: NOW }).action, 'deliberate', 'a disagreement gets a second round first');
+  const twoOne = S.planRow(d, { tally, round: 2, now: NOW });
   assert.equal(twoOne.action, 'split-kept-live');
   assert.ok(!twoOne.edits);
-  assert.ok(twoOne.stamp.recheckAfter);
+  assert.equal(twoOne.stamp.recheckAfter, undefined, 'settled for this text');
+  assert.equal(S.whyNotRow(S.applyPlan(base(), twoOne, NOW), rowCtx(d)), 'settled');
   const twoOfTwo = S.planRow(d, { tally: unanimous('other_production', 2), now: NOW });
   assert.equal(twoOfTwo.action, 'flag-wrong-production');
   const keep = S.planRow(d, { tally: unanimous('review'), now: NOW });
@@ -217,7 +220,7 @@ test('venueQuestionSettled: unsettled, then settled by any vote outcome or a han
   const d = venueBase();
   assert.equal(S.venueQuestionSettled(d, NOW), false, 'unsettled rows keep being queued');
   for (const tally of [unanimous('review'), { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }]) {
-    const next = S.applyPlan(JSON.parse(JSON.stringify(d)), S.planRow(d, { tally, now: NOW }), NOW);
+    const next = S.applyPlan(JSON.parse(JSON.stringify(d)), S.planRow(d, { tally, round: 2, now: NOW }), NOW);
     assert.equal(S.venueQuestionSettled(next, NOW), true, `settled after ${tally.outcome}`);
     assert.equal(S.whyNotRow(next, { live: true, promotion: null, venueMismatch: true, now: NOW }), 'settled');
     const refetched = { ...next, fullText: 'A different body of text about the Almeida run. '.repeat(30) };
@@ -239,4 +242,44 @@ test('a venue row kept live has no recheck date (no re-billing old shows); a cv 
   assert.equal(venueKept.stamp.recheckAfter, undefined);
   const cvKept = S.planRow(d, { tally: unanimous('review'), now: NOW });
   assert.ok(cvKept.stamp.recheckAfter);
+});
+
+// BRO-9988: a review of the 2014 film sat on a stage page for weeks because two models said so and the third did not.
+const voters = (...v) => v.map((verdict, i) => (verdict === 'error' ? { model: `m${i}`, verdict: null, error: 'timeout' } : verdict === 'cap' ? { model: `m${i}`, verdict: null, error: 'spend cap' } : { model: `m${i}`, verdict, why: `because ${i}` }));
+async function rounds(first, second, d = base()) {
+  const prompts = [];
+  const r = await S.settleRecord(d, { show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'Q\nPAGE TEXT:\nx', castVote: async (p) => { prompts.push(p); return prompts.length === 1 ? first : second; } });
+  return { ...r, prompts };
+}
+const O = 'other_production';
+
+test('models that disagree see each other\'s reasons and vote again in the same run', async () => {
+  const r = await rounds(voters(O, O, 'review'), voters(O, O, O));
+  assert.equal(r.action, 'flag-wrong-production');
+  assert.equal(r.next[S.STAMP].round, 2);
+  assert.match(r.prompts[1], /Reviewer 3: review \(because 2\)/);
+  assert.equal((await rounds(voters(O, O, O), null)).prompts.length, 1, 'no second round when they agree');
+});
+
+test('still split after the second round: kept live, settled for this text, never asked again', async () => {
+  const r = await rounds(voters(O, O, 'review'), voters(O, 'review', 'review'));
+  assert.equal(r.next.wrongProduction, undefined);
+  assert.equal(S.whyNotRow(r.next, { ...rowCtx(r.next), now: NOW + 20 * 864e5 }), 'settled');
+});
+
+test('a dissenter lost to an error in round two never leaves a unanimous flag behind', async () => {
+  const r = await rounds(voters(O, O, 'review'), voters(O, O, 'error'));
+  assert.equal(r.action, 'failed');
+  assert.equal(r.next.wrongProduction, undefined);
+  const capped = await rounds(voters(O, O, 'review'), voters(O, O, 'cap'));
+  assert.deepEqual([capped.changed, capped.action], [false, 'deferred (spend cap in second round)']);
+});
+
+test('a split from before the second round existed is back in the queue once', () => {
+  const d = base();
+  const old = { ...d, [S.STAMP]: { by: S.SETTLER, boundTo: S.binding(d), verdict: 'split-kept-live', votes: { review: 1, other_production: 2 }, recheckAfter: new Date(NOW + 25 * 864e5).toISOString() } };
+  assert.equal(S.whyNotRow(old, rowCtx(old)), null);
+  assert.equal(S.queuedAgainSince(old), S.SECOND_ROUND_FROM);
+  const done = { ...old, [S.STAMP]: { ...old[S.STAMP], round: 2, recheckAfter: undefined } };
+  assert.equal(S.queuedAgainSince(done), null);
 });

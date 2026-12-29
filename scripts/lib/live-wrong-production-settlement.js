@@ -14,8 +14,9 @@
  *   other_production (every model that answered, 2+)      -> flag wrongProduction=true (an approvedFixes entry bound
  *                                                             to the url + body judged, like an applied fix plan)
  *   review / not_review                                   -> keep it live; stamped so it is not asked again
- *   split                                                 -> safe default: keep it live (what the site shows today),
- *                                                             vote again after SPLIT_RECHECK_DAYS
+ *   not unanimous                                         -> a second round (BRO-9988): each model sees the others'
+ *                                                             answers and reasons, unnamed, and answers again
+ *   still not unanimous                                   -> safe default: keep it live; settled for this body
  *   no quorum                                             -> a failure; MAX_FAILURES in a row on the same body reach
  *                                                             a worker card that fixes the settler, never the owner
  *                                                             (--stuck --alert, check-corpus-drift.yml)
@@ -38,10 +39,13 @@
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
 const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS } = require('./coverage-hole-settlement');
+const { buildSecondRoundPrompt } = require('./held-out-settlement');
 
 const STAMP = 'liveWrongProductionSettlement';
 const SETTLER = 'live-wrong-production-settler';
-const SPLIT_RECHECK_DAYS = 30;
+// BRO-9988: a first-round split used to be kept live and only asked again 30 days later, so real errors (a review of the
+// 2014 film on a stage page) stayed up and re-fired the daily row. A vote from before this day gets its second round now.
+const SECOND_ROUND_FROM = Date.parse('2026-12-29T00:00:00Z');
 const KEEP_RECHECK_DAYS = 45;
 // A kept review is asked about again only while its show is this recent (BRO-10082).
 const KEPT_RECHECK_SHOW_DAYS = 90;
@@ -64,7 +68,25 @@ function liveSettlement(d, now = Date.now()) {
   if (!s || typeof s !== 'object' || !s.verdict) return null;
   if (s.boundTo !== binding(d)) return null;
   if (s.recheckAfter && Date.parse(s.recheckAfter) <= now) return null;
+  if (notUnanimous(s.votes) && !(s.round >= 2)) return null; // voted before the second round existed: re-opened once
   return s;
+}
+
+/** Did the models that answered give more than one answer? */
+function notUnanimous(votes) {
+  return Object.values(votes || {}).filter((n) => Number(n) > 0).length > 1;
+}
+
+/**
+ * When an earlier vote on this same body put the review back in the queue (its recheck date came, or it never had a
+ * second round), or null. The daily sweep gives the vote its normal hours from here before calling the row unhandled.
+ */
+function queuedAgainSince(d) {
+  const s = d && d[STAMP];
+  if (!s || typeof s !== 'object' || !s.verdict || s.boundTo !== binding(d)) return null;
+  if (notUnanimous(s.votes) && !(s.round >= 2)) return SECOND_ROUND_FROM;
+  const at = Date.parse(s.recheckAfter || '');
+  return Number.isFinite(at) ? at : null;
 }
 
 /** A person's earlier ruling on which production this review covers (a manual clear or a reviewed verdict). */
@@ -189,20 +211,22 @@ function stampOf(d, fields, now) {
  * @param {object|null} tally tallyVotes() output; null asks for a vote
  * @returns {{action:string, needsVote?:boolean, edits?:object, stamp?:object, votes?:object}}
  */
-function planRow(d, { tally = null, venueRow = false, articleDoubt = false, now = Date.now() } = {}) {
+function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = false, now = Date.now() } = {}) {
+  const stamped = (fields) => stampOf(d, { ...fields, ...(round > 1 ? { round } : {}) }, now);
   if (!tally) return { action: 'vote', needsVote: true };
   if (tally.outcome === 'no-quorum') {
     return { action: 'failed', stamp: stampOf(d, { verdict: null, failures: failureCount(d) + 1, answered: tally.answered }, now) };
   }
   const votes = tally.counts || {};
+  if (round < 2 && (tally.outcome === 'split' || notUnanimous(votes))) return { action: 'deliberate', needsDeliberation: true, votes };
   if (tally.outcome === 'split') {
-    return { action: 'split-kept-live', stamp: stampOf(d, { verdict: 'split-kept-live', votes, reason: 'models disagreed; kept live (safe default)', recheckAfter: recheck(now, SPLIT_RECHECK_DAYS) }, now) };
+    return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'models still disagreed after seeing each other\'s reasons; kept live (final for this text)' }) };
   }
   // Flagging needs every model that answered (at least 2) to say other_production, the held-out settler's bar: a
   // wrong flag takes a real review off the site, a wrong keep leaves today's site. Backtest (2 voters, 2026-12-13): 16
   // of 19 hand-flagged reviews flagged, 2 of 30 hand-cleared ones flagged.
   if (tally.verdict === 'other_production' && (tally.counts || {}).other_production !== tally.answered) {
-    return { action: 'split-kept-live', stamp: stampOf(d, { verdict: 'split-kept-live', votes, reason: 'not every model said another production; kept live (safe default)', recheckAfter: recheck(now, SPLIT_RECHECK_DAYS) }, now) };
+    return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'not every model said another production, after a second round; kept live (final for this text)' }) };
   }
   if (tally.verdict === 'other_production') {
     const why = d.contentVerification && d.contentVerification.reviewedVenue
@@ -212,7 +236,7 @@ function planRow(d, { tally = null, venueRow = false, articleDoubt = false, now 
       action: 'flag-wrong-production',
       // lane-guarded: collectRows (settle-live-wrong-production.js) passes laneBypasses into cvWrongProductionPromotion; a lane row is carve-out:lane and never reaches here
       edits: { wrongProduction: true, wrongProductionReason: `BRO-9286 model vote: ${why}` },
-      stamp: stampOf(d, { verdict: 'other_production', votes }, now),
+      stamp: stamped({ verdict: 'other_production', votes }),
       votes,
     };
   }
@@ -221,13 +245,13 @@ function planRow(d, { tally = null, venueRow = false, articleDoubt = false, now 
       action: 'flag-not-a-review',
       // lane-guarded: collectRows hands whyNotRow laneHolds, and an article-doubt row on a lane review is carve-out:lane
       edits: { isNonReview: true, isNonReviewReason: 'BRO-10082 model vote: not a review of this show' },
-      stamp: stampOf(d, { verdict: 'not_review', votes }, now),
+      stamp: stamped({ verdict: 'not_review', votes }),
       votes,
     };
   }
   // A venue-URL row kept live is settled for its body: the URL does not change, so re-asking every 45 days would only
   // re-bill the same answer across every old West End show (ship-check). A refetched body reopens it (binding).
-  return { action: 'kept-live', stamp: stampOf(d, { verdict: tally.verdict, votes, ...(venueRow ? {} : { recheckAfter: recheck(now, KEEP_RECHECK_DAYS) }) }, now) };
+  return { action: 'kept-live', stamp: stamped({ verdict: tally.verdict, votes, ...(venueRow ? {} : { recheckAfter: recheck(now, KEEP_RECHECK_DAYS) }) }) };
 }
 
 /**
@@ -277,11 +301,25 @@ function decideStuckAlert(out) {
  */
 async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, now = Date.now() }) {
   // Under two voters no vote can reach quorum: count the failure without paying for a call.
-  const votes = voterCount >= 2 ? await castVote(prompt()) : [];
+  const base = voterCount >= 2 ? prompt() : '';
+  let votes = voterCount >= 2 ? await castVote(base) : [];
   // BRO-10082: an old show's kept verdict is settled for its body too: nothing about it changes, so asking again every 45
   // days would only re-bill the same answer across the whole back catalogue. A refetched body reopens it (binding).
   const settledForBody = venueRow || !inScope(show, { recentDays: KEPT_RECHECK_SHOW_DAYS, now });
-  const plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, articleDoubt, now });
+  let plan = planRow(d, { tally: tallyVotes(votes), venueRow: settledForBody, articleDoubt, now });
+  if (plan.needsDeliberation) {
+    // Same second round, same rules as held-out-settlement.js settleRecord: everyone who answered must answer again, or
+    // a dissenter lost to an error would leave a "unanimous" flag behind.
+    const first = votes;
+    votes = await castVote(buildSecondRoundPrompt(base, first));
+    const again = (m) => votes.find((v) => v && v.model === m);
+    const missing = first.filter((v) => v && VERDICTS.includes(v.verdict) && !VERDICTS.includes((again(v.model) || {}).verdict));
+    if (missing.length && missing.every((m) => /spend cap/i.test(String((again(m.model) || {}).error || '')))) {
+      return { action: 'deferred (spend cap in second round)', changed: false, next: d, votes };
+    }
+    const tally = missing.length ? { outcome: 'no-quorum', answered: votes.filter((v) => v && VERDICTS.includes(v.verdict)).length } : tallyVotes(votes);
+    plan = planRow(d, { tally, round: 2, venueRow: settledForBody, articleDoubt, now });
+  }
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
   if (plan.action.startsWith('flag-') && explain(next, show, filePath) === null) {
     const fail = planRow(d, { tally: { outcome: 'no-quorum', answered: 0 }, now });
@@ -323,6 +361,6 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
 }
 
 module.exports = {
-  STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SPLIT_RECHECK_DAYS, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
+  STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SECOND_ROUND_FROM, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
+  binding, liveSettlement, notUnanimous, queuedAgainSince, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
 };
