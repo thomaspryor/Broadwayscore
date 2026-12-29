@@ -1,14 +1,12 @@
 {
-  "generatedAt": "2026-12-29T13:33:06.206Z",
+  "generatedAt": "2026-12-29T14:09:32.977Z",
   "maxAgeHours": 12,
-  "showsAffected": 1,
+  "showsAffected": 0,
   "strandedFiles": 0,
-  "blackoutShows": [
-    "dirty-dancing-uk-tour-regional-2026"
-  ],
+  "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 27,
-  "agedStubShows": 25,
+  "agedStubFiles": 32,
+  "agedStubShows": 30,
   "agedStubs": [
     {
       "showId": "a-dolls-house-part-2-2017",
@@ -18,13 +16,13 @@
           "file": "nbcny--robert-kahn.json",
           "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-A-Dolls-House-Part2-Hnath-420520874.html",
           "outlet": "NBC New York",
-          "ageHours": 7323.597557222222
+          "ageHours": 7324.204993611111
         },
         {
           "file": "philadelphia-inquirer--toby-zinman.json",
           "url": "http://www.philly.com/philly/blogs/the-arts/Dolls-House-Part-2-Entertaining-but-unsurprising.html",
           "outlet": "The Philadelphia Inquirer",
-          "ageHours": 7525.1281127777775
+          "ageHours": 7525.735549166667
         }
       ]
     },
@@ -167,6 +165,18 @@
       ]
     },
     {
+      "showId": "the-anarchist-2012",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "curtainup--elyse-sommer.json",
+          "url": "https://www.curtainup.com/anarchist12.html",
+          "outlet": "CurtainUp",
+          "ageHours": 1949.3423547222221
+        }
+      ]
+    },
+    {
       "showId": "jesus-christ-superstar-2012",
       "status": "closed",
       "stubs": [
@@ -282,7 +292,7 @@
           "file": "dailyinfo--unknown.json",
           "url": "https://www.dailyinfo.co.uk/reviews/a-christmas-carol-the-haunted-service",
           "outlet": "Daily Info",
-          "ageHours": 72.1358625
+          "ageHours": 72.74329888888889
         }
       ]
     },
@@ -294,7 +304,19 @@
           "file": "london-theatre--matt-wolf.json",
           "url": "https://www.londontheatre.co.uk/reviews/raya-at-hampstead-theatre",
           "outlet": "London Theatre",
-          "ageHours": 72.05029527777778
+          "ageHours": 72.65773166666666
+        }
+      ]
+    },
+    {
+      "showId": "a-christmas-carol-west-end-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "sunday-times--david-jays.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-a-christmas-carol-old-vic-rhys-ifans-scrooge-jack-thorne-2sssndt79",
+          "outlet": "The Sunday Times",
+          "ageHours": 48.19772555555556
         }
       ]
     },
@@ -306,7 +328,43 @@
           "file": "sunday-times--david-jays.json",
           "url": "https://www.thetimes.com/culture/theatre-dance/article/the-penny-dreadful-star-sarah-greene-on-joining-the-cast-of-the-ferryman-5bvhlnm2j",
           "outlet": "The Sunday Times",
-          "ageHours": 48.44349888888889
+          "ageHours": 49.050935277777775
+        }
+      ]
+    },
+    {
+      "showId": "amelie-off-west-end-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "times-uk--clive-davis.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/amelie-the-musical-review-inventive-direction-and-delicate-choreography-make-for-an-exhilarating-experience-dm7gw9gsq",
+          "outlet": "The Times (UK)",
+          "ageHours": 48.259054722222224
+        }
+      ]
+    },
+    {
+      "showId": "twelfth-night-regents-park-off-west-end-2024",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "whatsonstage--matt-barton.json",
+          "url": "https://www.whatsonstage.com/news/twelfth-night-starring-les-dennis-at-shakespeare-north-playhouse-review_1605145/",
+          "outlet": "WhatsOnStage",
+          "ageHours": 48.29252833333334
+        }
+      ]
+    },
+    {
+      "showId": "winnie-the-pooh-the-new-musical-adaptation-off-west-end-2023",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "times-uk--clive-davis.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/winnie-the-pooh-the-new-musical-stage-adaptation-review-a-bear-of-very-little-taste-2q8ngkpg9",
+          "outlet": "The Times (UK)",
+          "ageHours": 48.22669333333333
         }
       ]
     },
@@ -368,28 +426,7 @@
     {
       "showId": "the-parlour-of-deceptions-off-broadway-2026",
       "usable": 1
-    },
-    {
-      "showId": "mary-poppins-regional-2026",
-      "usable": 2
-    },
-    {
-      "showId": "jersey-boys-uk-tour-regional-2026",
-      "usable": 3
     }
   ],
-  "findings": [
-    {
-      "showId": "dirty-dancing-uk-tour-regional-2026",
-      "title": "Dirty Dancing",
-      "status": "open",
-      "stranded": [],
-      "usable": 0,
-      "discovered": 2,
-      "siteCount": 0,
-      "diskNotOnSite": false,
-      "pendingCollection": 0,
-      "totalBlackout": true
-    }
-  ]
+  "findings": []
 }

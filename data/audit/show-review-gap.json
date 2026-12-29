@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-29T13:31:25.690Z",
+  "generatedAt": "2026-12-29T14:08:27.491Z",
   "windowDays": 1095,
-  "targets": 50,
-  "auditedThisRun": 50,
-  "carriedForward": 3525,
+  "targets": 2,
+  "auditedThisRun": 2,
+  "carriedForward": 3573,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 744,
     "missingCurrentRun": 1964,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 909,
+    "totalFlaggedMisses": 910,
     "totalRecoverable": 43,
     "totalRecovered": 286,
-    "humanExcluded": 65,
+    "humanExcluded": 66,
     "automatedExcluded": 941,
     "automatedExcludedListed": 742,
     "priorProductionCitations": 10639
@@ -463682,7 +463682,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -463801,7 +463802,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-29T10:36:23.921Z"
+      "computedAt": "2026-12-29T14:08:27.491Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -530953,16 +530954,16 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.theatreinboston.com/the-complete-works-of-jane-austen-abridged",
         "https://sleeplesscritic.com/2026/12/12/review-merrimack-repertory-theatre-takes-a-brisk-and-inventive-journey-through-the-complete-works-of-jane-austen-abridged/",
         "https://www.theatermirror.net/the-complete-works-of-jane-austen-abridged-commemorates-austen-at-merrimack-rep/",
         "https://www.voicemag.uk/review/15709/the-complete-works-of-jane-austen-abridged-heartfelt-helpful-and-downright-hilarious",
+        "https://www.theatreinboston.com/the-complete-works-of-jane-austen-abridged",
         "https://www.theatreinboston.com/the-complete-works-of-jane-austen-abridged/reviews/2398/",
         "https://www.itsonthehouse.com.au/reviews/review/the-complete-works-of-jane-austen--abridged?id=831"
       ],
       "dirFiles": 3,
-      "dirClean": 3,
-      "inReviewsJson": 3,
+      "dirClean": 2,
+      "inReviewsJson": 2,
       "missing": [
         {
           "url": "https://www.theatreinboston.com/the-complete-works-of-jane-austen-abridged",
@@ -531002,77 +531003,46 @@
         }
       ],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.voicemag.uk/review/15709/the-complete-works-of-jane-austen-abridged-heartfelt-helpful-and-downright-hilarious",
+          "host": "voicemag.uk",
+          "knownOutletId": "voice-magazine",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "voice-magazine--max-partridge.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.voicemag.uk/review/15709/the-complete-works-of-jane-austen-abridged-heartfelt-helpful-and-downright-hilarious"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Complete Works of Jane Austen, Abridged\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Complete Works of Jane Austen, Abridged\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Complete Works of Jane Austen, Abridged\" review merrimack",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Complete Works of Jane Austen, Abridged Merrimack Repertory Theatre, Lowell, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Complete Works of Jane Austen, Abridged Merrimack Repertory Theatre, Lowell, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Complete Works of Jane Austen, Abridged Merrimack Repertory Theatre, Lowell, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "non-review-host": 3,
-          "bare-host": 1,
-          "licensing-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -531102,6 +531072,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -531142,12 +531113,6 @@
             "firstSeenAt": "2026-12-04T08:44:38.421Z"
           },
           {
-            "url": "https://www.voicemag.uk/review/15709/the-complete-works-of-jane-austen-abridged-heartfelt-helpful-and-downright-hilarious",
-            "outletId": "voicemag.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T19:11:44.189Z"
-          },
-          {
             "url": "https://www.theatreinboston.com/the-complete-works-of-jane-austen-abridged",
             "outletId": "theatreinboston.com",
             "state": "GAP",
@@ -531170,11 +531135,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 3,
-        "candidateCount": 5
+        "excluded": [
+          {
+            "url": "https://www.voicemag.uk/review/15709/the-complete-works-of-jane-austen-abridged-heartfelt-helpful-and-downright-hilarious",
+            "host": "voicemag.uk",
+            "reason": "collected-and-excluded"
+          }
+        ],
+        "liveCount": 2,
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-15T13:29:16.724Z"
+      "computedAt": "2026-12-29T14:08:27.491Z"
     },
     {
       "showId": "the-complete-works-of-william-shakespeare-abridged-bristol-old-vic-regional-2026",
@@ -680452,31 +680423,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-29T13:31:25.690Z",
+    "at": "2026-12-29T14:08:27.491Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-other-cinderella-regional-2026",
-      "boop-2025",
-      "call-me-izzy-2025",
-      "a-christmas-carol-regional-2026-goodman-theatre",
-      "peter-pan-off-west-end-2026",
-      "other-bodies-off-broadway-2026",
-      "hole-off-broadway-2026",
-      "a-view-from-the-bridge-regional-2026",
-      "global-majority-off-west-end-2026"
+      "the-complete-works-of-jane-austen-abridged-regional-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "matilda-the-musical-uk-tour-regional-2025",
-      "the-sound-of-music-curve-leicester-regional-2025",
-      "pride-and-prejudice-octagon-bolton-regional-2025",
-      "potted-panto-west-end-2026"
-    ],
-    "neverAuditedDueAtStart": 27,
+    "catalogueAttempted": [],
+    "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "boop-2025",
-      "computedAt": "2026-12-15T12:04:08.083Z",
-      "ageHours": 337.1
+      "showId": "the-complete-works-of-jane-austen-abridged-regional-2026",
+      "computedAt": "2026-12-15T13:29:16.724Z",
+      "ageHours": 336.6
     },
     "oldestDueRowAfterRun": null
   }
