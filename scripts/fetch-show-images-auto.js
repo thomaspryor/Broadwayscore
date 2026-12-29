@@ -2119,7 +2119,7 @@ async function fetchShowImages(show, todayTixInfo, apiData, verifyCtx, fetchOutc
   }
 
   // Small off-West-End shows with no TodayTix page: the house's own page before Google Images (BRO-6836).
-  if (require('./lib/regional-image-venues').useHousePageFirst(show, { hasTodayTix: Boolean(apiData) })) {
+  if (require('./lib/regional-image-venues').useHousePageFirst(show, { hasTodayTix: Boolean(apiData || (todayTixInfo && todayTixInfo.id)) })) {
     const house = await fetchFromRegionalVenue(show, verifyCtx);
     if (house) return house;
     console.log('   ⚠ no usable art on the house page, falling through to generic chain');

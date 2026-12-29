@@ -235,3 +235,10 @@ test('the image bot prunes replaced reviewed art in the commit that replaces it 
   assert.ok(quarantine > 0 && prune > quarantine, 'prune must run after the aspect quarantine restores any rejected replacement');
   assert.ok(stage > prune && commit > stage, 'the pruned allowlist must be staged before the image commit');
 });
+
+test('a named show one look still rejects keeps the alert open (BRO-6836)', async () => {
+  const { sweepProvesClean: proves } = (await import('node:module')).createRequire(import.meta.url)(process.cwd() + '/scripts/lib/live-art-audit.js');
+  const report = { totalChecked: 100, flagged: [], uncheckedIds: [] };
+  assert.equal(proves(report, { openMembers: ['a'] }), true);
+  assert.equal(proves(report, { openMembers: ['a'], unconfirmedIds: ['a'] }), false);
+});

@@ -147,9 +147,11 @@ function alertableRows(flagged) {
  * True when a full sweep proves the condition is over: no row shows another work, at most 2% of shows had a
  * check that errored, and no show the open alert names (openMembers) is among those.
  */
-function sweepProvesClean(report, { openMembers = [] } = {}) {
+function sweepProvesClean(report, { openMembers = [], unconfirmedIds = [] } = {}) {
   const { totalChecked = 0, flagged = [], uncheckedIds = [] } = report || {};
   const unchecked = new Set(uncheckedIds);
+  // A named show one look still rejects is not proven fixed (looks flip between runs).
+  if (openMembers.some(id => new Set(unconfirmedIds).has(id))) return false;
   return totalChecked > 0 && alertableRows(flagged).length === 0
     && unchecked.size <= totalChecked * 0.02 && !openMembers.some(id => unchecked.has(id));
 }

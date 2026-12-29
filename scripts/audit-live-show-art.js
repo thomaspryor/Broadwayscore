@@ -54,6 +54,9 @@ function mimeFor(file) {
 }
 
 /** Vision-check one served image file; null when the art is fine. */
+// Shows one look rejected and the second cleared, this run.
+const unconfirmedIds = new Set();
+
 async function auditFile(show, art, rateLimiter) {
   const rel = art.path.replace(/^\//, '');
   const file = path.join(ROOT, 'public', rel.replace(/^public\//, ''));
@@ -79,6 +82,7 @@ async function auditFile(show, art, rateLimiter) {
     const secondResult = await look();
     const second = classify(secondResult);
     const confirmed = confirmVerdict(cls, second);
+    if (!confirmed && alertableRows([cls]).length) unconfirmedIds.add(show.id);
     if (!confirmed) console.log(`  unconfirmed: ${show.id} [${art.format}] ${cls.kind} on the first look only`);
     if (confirmed === second) result = secondResult;
     cls = confirmed;
@@ -164,7 +168,7 @@ async function main() {
       const opts = buildLiveArtAlert(report.flagged);
       if (!opts) {
         // A full, near error-free sweep where nothing was confirmed is an explicit green, so no quiet period (BRO-6836).
-        if (sweepProvesClean(report, { openMembers: snapshotRollupMembers(LIVE_ART_ALERT_KEY) })) resolveQuietConditions([LIVE_ART_ALERT_KEY], { quietHours: 0, reason: 'full sweep found no live show with art of another work' });
+        if (sweepProvesClean(report, { openMembers: snapshotRollupMembers(LIVE_ART_ALERT_KEY), unconfirmedIds: [...unconfirmedIds] })) resolveQuietConditions([LIVE_ART_ALERT_KEY], { quietHours: 0, reason: 'full sweep found no live show with art of another work' });
         else console.log(`Nothing flagged, but ${report.uncheckedIds.length} of ${report.totalChecked} shows had a check that errored: the alert is left as it is.`);
       } else {
         const items = alertableRows(report.flagged);

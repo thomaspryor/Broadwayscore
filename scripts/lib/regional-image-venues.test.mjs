@@ -100,7 +100,7 @@ test('BRO-6836 an imageless off-West-End show with no TodayTix page uses its hou
   assert.equal(useHousePageFirst({ ...show, category: 'west-end' }), false);
   assert.deepEqual(imageOnlyVenue('The Other Palace').pageUrls(show), ['https://theotherpalace.co.uk/first-notes/']);
   const src = fs.readFileSync(new URL('../fetch-show-images-auto.js', import.meta.url), 'utf8');
-  assert.match(src, /useHousePageFirst\(show, \{ hasTodayTix: Boolean\(apiData\) \}\)/, 'the fetcher asks before its generic chain');
+  assert.match(src, /useHousePageFirst\(show, \{ hasTodayTix: Boolean\(apiData \|\| \(todayTixInfo && todayTixInfo\.id\)\) \}\)/, 'the fetcher asks before its generic chain');
   assert.match(src, /namesShowOnly && !src\.archivePath && !require\('\.\/lib\/regional-image-venues'\)\.ogTitleNamesShow\(html, show\)/, 'the page title is checked before its art is used');
   assert.match(src, /if \(src\.find\) \{ src\.url = await src\.find\(\)/, 'the paid search runs only when the direct page gave no art');
 });
