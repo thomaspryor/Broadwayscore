@@ -5,6 +5,11 @@
  * Activity feed (dates, reactions, the user's reviews and written scores) or
  * the Collection lists.
  *
+ * Also reads photos of Playbills and programmes for the iOS app's "Scan a
+ * Playbill" (BRO-10205): body { kind: 'playbill', images } answers
+ * {ok:true, shows, unreadableImages, dropped} (playbill.mjs). It lives here so
+ * both share one key, one image check and one set of spend limits.
+ *
  * Why screenshots: Theatr has no data export, and its profile pages and API
  * all require a Theatr login (probed 2026-10-04). Reading the user's own
  * screenshots needs nothing from Theatr and no credentials of theirs.
@@ -33,10 +38,13 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@0.131.0';
 import { validateImages, normalizeExtraction } from './normalize.mjs';
 import { MODEL, SYSTEM_PROMPT, OUTPUT_SCHEMA } from './prompt.mjs';
+import { PLAYBILL_OUTPUT_SCHEMA, PLAYBILL_SYSTEM_PROMPT, normalizePlaybillShows, playbillAsk } from './playbill.mjs';
 
 // Clients send at most 30 screenshots per import in batches of 6 (5 calls),
 // so 15 leaves room for a retry or two.
 const MAX_CALLS_PER_HOUR = 15;
+// Someone working through a drawer of Playbills sends one photo per call.
+const MAX_PLAYBILL_CALLS_PER_HOUR = 40;
 // One account cannot use up the site-wide day on its own (60 calls = 360 screenshots).
 const MAX_CALLS_PER_USER_PER_DAY = 60;
 // Global spend ceiling: ~$0.05-0.10 per 6-image call, so 300/day caps a
@@ -88,7 +96,7 @@ function userIdFromJwt(req: Request): string | null {
  *  calls sent at the same moment see each other. Refused calls leave no row:
  *  the global daily count would otherwise let one user's refused retries lock
  *  everyone out. Any failure fails CLOSED (throw → 500). */
-async function checkAndLogRateLimit(userId: string, imageCount: number): Promise<'ok' | 'rate_limited' | 'busy' | 'unauthorized'> {
+async function checkAndLogRateLimit(userId: string, imageCount: number, hourly: number): Promise<'ok' | 'rate_limited' | 'busy' | 'unauthorized'> {
   const base = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!base || !key) throw new Error('missing service credentials');
@@ -98,7 +106,7 @@ async function checkAndLogRateLimit(userId: string, imageCount: number): Promise
     body: JSON.stringify({
       p_user_id: userId,
       p_image_count: imageCount,
-      p_user_hourly: MAX_CALLS_PER_HOUR,
+      p_user_hourly: hourly,
       p_user_daily: MAX_CALLS_PER_USER_PER_DAY,
       p_all_daily: MAX_CALLS_PER_DAY,
     }),
@@ -118,6 +126,8 @@ Deno.serve(async (req) => {
     const validated = validateImages(body);
     if (!validated.ok) return json(req, { ok: false, error: validated.error });
 
+    const isPlaybill = body?.kind === 'playbill';
+
     const userId = userIdFromJwt(req);
     if (!userId) return json(req, { ok: false, error: 'unauthorized' });
 
@@ -126,7 +136,9 @@ Deno.serve(async (req) => {
       console.error('theatr-screenshot-import: ANTHROPIC_API_KEY is not set');
       return json(req, { ok: false, error: 'not_configured' });
     }
-    const limit = await checkAndLogRateLimit(userId, validated.images.length);
+    const limit = await checkAndLogRateLimit(
+      userId, validated.images.length, isPlaybill ? MAX_PLAYBILL_CALLS_PER_HOUR : MAX_CALLS_PER_HOUR,
+    );
     if (limit !== 'ok') {
       if (limit === 'busy') console.error('theatr-screenshot-import: global daily cap reached');
       return json(req, { ok: false, error: limit });
@@ -143,7 +155,9 @@ Deno.serve(async (req) => {
     }));
     content.push({
       type: 'text',
-      text: `List every show on ${validated.images.length === 1 ? 'this screenshot' : `these ${validated.images.length} screenshots`}.`,
+      text: isPlaybill
+        ? playbillAsk(validated.images.length)
+        : `List every show on ${validated.images.length === 1 ? 'this screenshot' : `these ${validated.images.length} screenshots`}.`,
     });
 
     // fallbacks: 'default' re-runs a safety-classifier decline on a fallback
@@ -153,11 +167,11 @@ Deno.serve(async (req) => {
       fallbacks: 'default',
       model: MODEL,
       max_tokens: 16000,
-      system: SYSTEM_PROMPT,
+      system: isPlaybill ? PLAYBILL_SYSTEM_PROMPT : SYSTEM_PROMPT,
       // Transcription, not reasoning: low effort keeps a 6-image batch fast.
       output_config: {
         effort: 'low',
-        format: { type: 'json_schema', schema: OUTPUT_SCHEMA },
+        format: { type: 'json_schema', schema: isPlaybill ? PLAYBILL_OUTPUT_SCHEMA : OUTPUT_SCHEMA },
       },
       messages: [{ role: 'user', content }],
     });
@@ -176,12 +190,16 @@ Deno.serve(async (req) => {
     if (!extraction) return json(req, { ok: false, error: 'internal' });
 
     const today = new Date().toISOString().slice(0, 10);
-    const { entries, dropped } = normalizeExtraction(extraction, today);
     const rawUnreadable = (extraction as { unreadable_images?: unknown }).unreadable_images;
     const unreadable = typeof rawUnreadable === 'number' && Number.isFinite(rawUnreadable)
       ? Math.max(0, Math.min(validated.images.length, Math.trunc(rawUnreadable)))
       : 0;
 
+    if (isPlaybill) {
+      const { shows, dropped } = normalizePlaybillShows(extraction, today);
+      return json(req, { ok: true, shows, unreadableImages: unreadable, dropped });
+    }
+    const { entries, dropped } = normalizeExtraction(extraction, today);
     return json(req, { ok: true, entries, unreadableImages: unreadable, dropped });
   } catch (e) {
     console.error('theatr-screenshot-import error:', e);

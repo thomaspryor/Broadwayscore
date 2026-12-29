@@ -49,7 +49,7 @@ export function isIsoDate(s) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
-function cleanText(v, maxLen) {
+export function cleanText(v, maxLen) {
   if (typeof v !== 'string') return null;
   const s = v.replace(/\s+/g, ' ').trim();
   if (!s) return null;
