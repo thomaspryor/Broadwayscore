@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-28T23:09:51.660Z",
-  "processed": 70,
-  "failed": 23,
-  "successRate": "75.3%",
+  "updatedAt": "2026-12-29T01:20:12.278Z",
+  "processed": 112,
+  "failed": 68,
+  "successRate": "62.2%",
   "tierBreakdown": {
-    "playwright": 41,
+    "playwright": 75,
     "amp": 1,
-    "browserbase": 10,
+    "browserbase": 13,
     "directCookies": 0,
-    "scrapingdog": 13,
+    "scrapingdog": 15,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 10,
-    "archive": 10
+    "brightdata": 5,
+    "archiveToday": 15,
+    "archive": 16
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
       "t": "2026-12-28T20:28:55.412Z",
@@ -78,6 +78,29 @@
       "event": "bb-session",
       "session": "f74a7bf6",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-29T00:51:44.446Z",
+      "event": "bb-session",
+      "session": "46522a02",
+      "url": "http://www.forbes.com/feeds/ap/2009/03/29/ap6226824.html"
+    },
+    {
+      "t": "2026-12-29T00:54:52.209Z",
+      "event": "bb-session",
+      "session": "c69773f6",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c03e7dd1431f937a15753c1"
+    },
+    {
+      "t": "2026-12-29T00:54:52.638Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T01:02:49.504Z",
+      "event": "bb-session",
+      "session": "2e27c8e4",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
