@@ -53,7 +53,7 @@ test('every listed review is in its resolved state', (t) => {
   if (!dir) { t.skip('review texts not present in this checkout'); return; }
   const unresolved = [];
   for (const e of [...list.entries, ...(list.cousins || [])]) {
-    const p = path.join(dir, e.file);
+    const p = path.join(dir, e.file); // a review refiled on another run gets its new folder here, with refiledFrom
     const data = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
     const r = dispositionResolved(data, e.disposition, e.to);
     if (!r.ok) unresolved.push(`${e.file} (${e.disposition}): ${r.reason}`);

@@ -26,6 +26,7 @@ function queueThreeRows() {
     description: 'The Mezzanine audience update failed with an authentication error.',
     severity: 'error', decision: true,
     decisionPrompt: `${MEZZ_TITLE}: renew MEZZANINE_SESSION_TOKEN.`,
+    testId: 'tests/unit/a.test.mjs::the rule holds',
   });
   router.queueDigestLine({
     conditionKey: 'review-gap:some-show', title: 'Review gap on Some Show',

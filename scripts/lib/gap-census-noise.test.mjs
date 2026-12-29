@@ -457,6 +457,8 @@ test('census: "<title> at <another New York house>" (search-only row) is an earl
 test("census: a company review at <company> for a show on that company own stage stays owed", () => {
   const own = (url, title, category, venue) => ny.urlNamesOtherNyHouse(url, { title, category, venue });
   // Reviewer-found false positives: live reviews of the right production.
+  // BRO-9989: the Lincoln Center Festival played the Rose Theater.
+  assert.equal(own('http://theater.nytimes.com/2012/07/09/theater/reviews/alan-cumming-in-macbeth-at-lincoln-center-festival.html', 'Macbeth', 'off-broadway', 'Rose Theater'), null);
   assert.equal(own('https://dcmetrotheaterarts.com/2018/03/29/review-lobby-hero-at-second-stage-theater/', 'Lobby Hero', 'broadway', 'Helen Hayes Theater'), null);
   assert.equal(own('https://exeuntnyc.com/reviews/review-laowang-a-chinatown-king-lear-at-primary-stages/', 'Laowang: A Chinatown King Lear', 'off-broadway', '59E59 Theater A'), null);
   assert.equal(own('https://exeuntnyc.com/reviews/review-the-saviors-at-atlantic-theater-company/', 'The Saviors', 'off-broadway', 'Atlantic Stage 2'), null);

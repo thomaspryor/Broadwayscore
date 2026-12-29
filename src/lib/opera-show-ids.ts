@@ -5,10 +5,10 @@
  * exists so the UI can render opera-aware chrome (Opera pill, methodology
  * footer) on opera show pages without needing per-page data fetches.
  *
- * **Maintenance:** when a new Met production is added to shows.json with
- * `type: 'opera'`, add its ID prefix here. Notion 363637c5-416f-8113 tracks
- * auto-generating this from `getOperaShows()` at build time so the list
- * doesn't drift.
+ * **Fallback only (BRO-9989).** A build reads the operas from shows.json into
+ * NEXT_PUBLIC_OPERA_SHOW_KEYS (scripts/lib/opera-show-keys.js), and that list
+ * decides. This one is used only when a checkout has no shows.json, so a new
+ * opera needs no edit here.
  */
 export const OPERA_SHOW_ID_PREFIXES: ReadonlySet<string> = new Set([
   // English National Opera (BRO-6782; existing West End rows reclassified to opera)
@@ -69,13 +69,27 @@ export const OPERA_SHOW_ID_PREFIXES: ReadonlySet<string> = new Set([
   'tosca-off-broadway',
 ]);
 
+let builtKeysRaw: string | undefined;
+let builtKeys: ReadonlySet<string> | null = null;
+/** The operas shows.json held at build time, or null when the build had no shows.json. */
+function operaKeysFromBuild(): ReadonlySet<string> | null {
+  const raw = process.env.NEXT_PUBLIC_OPERA_SHOW_KEYS || '';
+  if (raw !== builtKeysRaw) {
+    builtKeysRaw = raw;
+    builtKeys = raw ? new Set(raw.split(',')) : null;
+  }
+  return builtKeys;
+}
+
 /**
- * Returns true if the given show ID or slug refers to a Met Opera production.
+ * Returns true if the given show ID or slug refers to an opera production.
  * Accepts ids with or without a trailing -YYYY (e.g. both
  * "eugene-onegin-off-broadway-2026" and "eugene-onegin-off-broadway").
  */
 export function isOperaShowId(idOrSlug: string | null | undefined): boolean {
   if (!idOrSlug) return false;
+  const built = operaKeysFromBuild();
+  if (built) return built.has(idOrSlug);
   // Strip trailing -YYYY year suffix if present
   const stripped = idOrSlug.replace(/-\d{4}$/, '');
   return OPERA_SHOW_ID_PREFIXES.has(stripped);

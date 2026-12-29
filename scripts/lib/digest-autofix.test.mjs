@@ -388,6 +388,15 @@ test('planAutofix: the raw per-show name (both rows) still reaches buildCardNote
   assert.deepEqual(tokens, ['Placeholder synopsis on Show A', 'Placeholder synopsis on Show B']);
 });
 
+test('planAutofix: each "Test red on main" row keeps its own card and test id (BRO-9989: six new failures sat on one paused card)', () => {
+  const queued = ['first rule', 'second rule on the live data'].map((n, i) => ({ title: `Test red on main: ${n}`, description: 'red', conditionKey: `land-preexisting:${i}`, testId: `t${i}.test.mjs::${n}` }));
+  const plan = planAutofix({ health: { errors: [] }, queued, tasks: [] });
+  assert.deepEqual(plan.map((r) => [r.title, r.testId, r.affected]), [
+    ['BSC Daily: Test red on main: first rule', 't0.test.mjs::first rule', undefined],
+    ['BSC Daily: Test red on main: second rule on the live data', 't1.test.mjs::second rule on the live data', undefined],
+  ]);
+});
+
 test('planAutofix: a row with no " on <show>" suffix is byte-identical to today (unaffected by folding)', () => {
   const health = { errors: [{ name: 'Credits: ScrapingDog', message: 'over budget' }] };
   const plan = planAutofix({ health, tasks: [] });

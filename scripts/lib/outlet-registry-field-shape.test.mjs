@@ -36,6 +36,8 @@ const VERIFIED_SINGLE_WORD_DISPLAY_NAMES = Object.freeze({
   // BRO-6991: other genuine one-word names exposed by the wider selector.
   metrosource: 'Metrosource',
   letterboxd: 'letterboxd',
+  // BRO-9989: homepage title and og:site_name read "Speakeysie" on 2026-12-29.
+  speakeysie: 'Speakeysie',
 });
 
 for (const [id, displayName] of Object.entries(VERIFIED_SINGLE_WORD_DISPLAY_NAMES)) {

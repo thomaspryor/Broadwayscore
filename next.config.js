@@ -38,7 +38,9 @@ const nextConfig = {
   agentRules: false,
   deploymentId,
   // NEXT_PUBLIC_BUILD_DATE: the "today" seat-note expiry is judged against, fixed per build so server HTML and client hydration agree (BRO-8057).
-  env: { HELD_BOX_OFFICE_BUILD: heldBoxOfficeBuild ? 'true' : 'false', NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10), SITE_SHELL_SNAPSHOT: siteShellSnapshot },
+  env: { HELD_BOX_OFFICE_BUILD: heldBoxOfficeBuild ? 'true' : 'false', NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10), SITE_SHELL_SNAPSHOT: siteShellSnapshot,
+    // Opera pages by id and slug, so the nav labels a newly added opera without a code change (BRO-9989).
+    NEXT_PUBLIC_OPERA_SHOW_KEYS: require('./scripts/lib/opera-show-keys').operaShowKeysEnv() },
   trailingSlash: false,
   // Type checking and ESLint run separately in test.yml.
   // Next 16 no longer runs ESLint during builds.

@@ -185,7 +185,8 @@ const NY_HOUSE_GROUPS = [
   ['second-stage', 'hayes', 'helen-hayes', 'tony-kiser', 'mcginn-cazale'],
   ['atlantic-theater', 'atlantic', 'linda-gross'], ['signature-theater', 'signature', 'pershing-square-signature'],
   ['new-york-theater-workshop', 'nytw'], ['vineyard-theater'], ['mcc-theater', 'mcc', 'robert-w-wilson'],
-  ['lincoln-center', 'lct', 'mitzi-newhouse', 'mitzi-e-newhouse', 'claire-tow', 'vivian-beaumont', 'beaumont'],
+  ['lincoln-center', 'lct', 'mitzi-newhouse', 'mitzi-e-newhouse', 'claire-tow', 'vivian-beaumont', 'beaumont',
+    'rose-theater', 'gerald-w-lynch'], // Lincoln Center Festival and Jazz at Lincoln Center stages (BRO-9989)
   ['the-shed'], ['park-avenue-armory'], ['st-anns-warehouse'], ['lucille-lortel'], ['minetta-lane'],
   ['soho-rep'], ['primary-stages', '59e59', 'cherry-lane'], ['rattlestick'], ['ars-nova'],
   ['classic-stage-company', 'csc', 'lynn-f-angelson'], ['irish-repertory', 'irish-rep'], ['new-world-stages'],

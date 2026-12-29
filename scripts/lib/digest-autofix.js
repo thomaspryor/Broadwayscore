@@ -220,8 +220,14 @@ const PER_SHOW_KIND_PATTERNS = [
   { re: /^\d+ review\(s\) for ([a-z0-9][a-z0-9-]*) stuck in _pending with no text and no byline$/, condition: 'Reviews stuck in _pending with no text and no byline' },
 ];
 
+// BRO-9989: "Test red on main: <test>" (land-alert.js) names a different broken test each time, not one condition on
+// many shows. Folded, every new red test joined one card, and on Dec 29 2026 six of them sat on a card paused to
+// Jan 3 for tests already fixed. Each test keeps its own card; its shared testId finds one filed elsewhere.
+const NEVER_FOLD_RE = /^Test red on main: /;
+
 function splitOnShowSuffix(name) {
   const display = familyDisplayName(name);
+  if (NEVER_FOLD_RE.test(display)) return null;
   for (const { re, condition } of PER_SHOW_KIND_PATTERNS) {
     const k = re.exec(display);
     if (k) return { condition, show: k[1].trim() };

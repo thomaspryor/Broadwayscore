@@ -16,7 +16,7 @@
  *   - the text names at least two cast members of a same-title sibling entry
  *     who are NOT on this entry,
  *   - the text names NO cast/creative member of this entry,
- *   - the sibling is not a declared return of this production (priorRuns link),
+ *   - neither entry declares the other as an earlier run (priorRuns link),
  *     and is in the same market (cross-market and tour/regional legs reuse names).
  * A review of the right production that mentions an earlier staging in passing
  * almost always names its own cast too, so it is left alone.
@@ -29,8 +29,25 @@ const { toDateMs } = require('./date-utils');
 const MIN_TEXT_CHARS = 400;
 const MIN_SIBLING_NAMES = 2;
 
+// "Zachary W. Desmond" on one entry and "Zachary Desmond" on the other are one person (BRO-9873: six real
+// Degenerates reviews were called another production's). The loose match applies only when one side has no
+// initial: "John A. Smith" and "John B. Smith" stay two people, and "A. R. Gurney" is always matched whole.
+function dropMiddleInitials(folded) {
+  return folded.replace(/([a-z0-9'-]{2,})(?: [a-z])+(?= [a-z0-9'-]{2,})/g, '$1');
+}
+
+/** Same person, both names already folded. */
+function samePerson(a, b) {
+  if (a === b) return true;
+  const sa = dropMiddleInitials(a);
+  const sb = dropMiddleInitials(b);
+  return sa === sb && (a === sa || b === sb);
+}
+
+const hasPerson = (names, n) => names.some((m) => samePerson(m, n));
+
 function foldName(s) {
-  return String(s || '')
+  return String(s || '').replace(/[\u2018\u2019]/g, "'")
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9\s'-]/g, ' ')
@@ -100,6 +117,22 @@ function mentions(foldedText, name) {
   return !/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after);
 }
 
+// Middle initials in prose only count with a dot ("Zachary W. Desmond"): "plan a trip" is not a name.
+function foldText(text) {
+  const raw = String(text || '');
+  return {
+    whole: foldName(raw),
+    noInitials: foldName(raw.replace(/(\p{L}{2,}) (?:\p{Lu}\. ?)+(?=\p{Lu}\p{L})/gu, '$1 ')),
+  };
+}
+
+/** The text names this person as listed, or one of the two spellings leaves the middle initial out. */
+function mentionsPerson(folded, name) {
+  if (mentions(folded.whole, name)) return true;
+  const short = dropMiddleInitials(name);
+  return short === name ? mentions(folded.noInitials, name) : mentions(folded.whole, short);
+}
+
 /**
  * @param {string} text review body
  * @param {object} show shows.json entry the review is filed under
@@ -109,11 +142,13 @@ function mentions(foldedText, name) {
  */
 function findSiblingProductionCastMismatch(text, show, allShows, { publishDate = null } = {}) {
   if (!show || typeof text !== 'string' || text.length < MIN_TEXT_CHARS) return null;
-  const ownAll = new Set(namesOf(show));
-  if (ownAll.size === 0) return null;
-  const folded = foldName(text);
+  const ownAll = namesOf(show);
+  if (ownAll.length === 0) return null;
+  const folded = foldText(text);
   for (const sib of allShows || []) {
-    if (!sib || sib.id === show.id || !sameTitle(sib, show) || declaresReturnOf(show, sib)) continue;
+    if (!sib || sib.id === show.id || !sameTitle(sib, show)) continue;
+    // Either direction: only the returning entry carries priorRuns, but the reviews sit on the original too.
+    if (declaresReturnOf(show, sib) || declaresReturnOf(sib, show)) continue;
     // Cross-market pairs (Broadway vs West End vs a tour) share casts and creatives and have
     // their own market guards; tours/regional legs reuse the parent production's names.
     if (!comparableMarkets(show, sib)) continue;
@@ -122,15 +157,15 @@ function findSiblingProductionCastMismatch(text, show, allShows, { publishDate =
     if (!reviewDateFitsRun(publishDate, sib)) continue;
     // What tells the two productions apart: people on THIS entry who are not on the sibling. The
     // playwright is on both (Simon Stephens), so naming him proves nothing either way.
-    const sibAll = new Set(namesOf(sib));
-    const ownOnly = [...ownAll].filter((n) => !sibAll.has(n));
+    const sibAll = namesOf(sib);
+    const ownOnly = ownAll.filter((n) => !hasPerson(sibAll, n));
     if (ownOnly.length === 0) continue; // cannot tell the productions apart from names
-    if (ownOnly.some((n) => mentions(folded, n))) continue; // names this production's people
+    if (ownOnly.some((n) => mentionsPerson(folded, n))) continue; // names this production's people
     // Cast only, not creatives (every production's reviews name the playwright / composer). Two names
     // are required unless the sibling lists fewer than two (shows.json cast lists are often partial:
     // the 2019 Sea Wall row holds only Tom Sturridge).
-    const sibOnlyCast = namesOf(sib, { castOnly: true }).filter((n) => !ownAll.has(n));
-    const found = sibOnlyCast.filter((n) => mentions(folded, n));
+    const sibOnlyCast = namesOf(sib, { castOnly: true }).filter((n) => !hasPerson(ownAll, n));
+    const found = sibOnlyCast.filter((n) => mentionsPerson(folded, n));
     if (found.length >= Math.max(1, Math.min(MIN_SIBLING_NAMES, sibOnlyCast.length))) {
       return {
         siblingId: sib.id,
@@ -171,10 +206,10 @@ function findCopiedSiblingCasts(allShows) {
         if (!Number.isFinite(yearOf(a)) || !Number.isFinite(yearOf(b))) continue;
         if (Math.abs(yearOf(a) - yearOf(b)) < 3) continue;
         const na = namesOf(a, { castOnly: true });
-        const nb = new Set(namesOf(b, { castOnly: true }));
-        const of = Math.min(na.length, nb.size);
+        const nb = namesOf(b, { castOnly: true });
+        const of = Math.min(na.length, nb.length);
         if (of < 2) continue;
-        const shared = na.filter((n) => nb.has(n)).length;
+        const shared = na.filter((n) => hasPerson(nb, n)).length;
         if (shared / of >= 0.8) {
           // report the LATER entry: an earlier production's cast is the original, the later one inherited it
           const [later, earlier] = yearOf(a) >= yearOf(b) ? [a, b] : [b, a];

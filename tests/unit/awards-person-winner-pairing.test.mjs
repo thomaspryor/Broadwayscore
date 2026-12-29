@@ -1,4 +1,4 @@
-// LIVE-DATA-LANE: reads data/awards.json (read by the test); data/precursors/drama-desk.json (read by the test); data/precursors/outer-critics.json (read by the test); +1 more. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
+// LIVE-DATA-LANE: reads data/awards.json (read by the test); data/precursors/drama-desk.json (read by the test); data/precursors/outer-critics.json (read by the test); data/shows.json; +1 more. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 /**
  * Regression test for pair-based person-winner attribution
  * (scripts/enrich-awards-with-precursors.js applyDDOCCDL, shipped 2026-05-24).
@@ -47,6 +47,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { canonicalizeAwardCategory } = require('../../scripts/lib/award-category-canonical.js');
+const { isReturnOfProduction } = require('../../scripts/lib/prior-run-sibling.js');
 const { parseWinnersNomineesCell } = require('../../scripts/lib/year-page-precursor.js');
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
@@ -63,6 +64,18 @@ function loadPrecursor(file) {
 function precursorRow(precursor, category, year) {
   const rows = (precursor.data || precursor)[category] || [];
   return rows.find((r) => r.year === year) || null;
+}
+
+// A return and the run it came back from are one production with two entries, and the year alone cannot say which
+// of them a season's award went to: Well, I'll Let You Go won for its 2025 run and returned in 2026 (BRO-9989).
+const showsFile = path.join(__dirname, '..', '..', 'data', 'shows.json');
+const catalog = new Map(JSON.parse(fs.readFileSync(showsFile, 'utf8')).shows.map((s) => [s.id, s]));
+function sameProductionIds(showId, awardYear) {
+  const show = catalog.get(showId);
+  if (!show) return [showId];
+  // Only a run that opened in the award's own season counts (two seasons' slack would accept a misplaced win).
+  const inSeason = (d) => d >= `${awardYear - 1}-04-01` && d <= `${awardYear}-06-30`;
+  return [showId, ...[...catalog.values()].filter((s) => isReturnOfProduction(show, s) && inSeason(String(s.openingDate || ''))).map((s) => s.id)];
 }
 
 function findShowsWithWin(fieldKey, category, person) {
@@ -319,7 +332,7 @@ describe('Precursor → awards.json: no silent winner drops (Lost Boys invariant
         it(`${fieldKey} ${row.year} ${category} — ${row.winnerPersonName} (winner=${row.winner} → ${expected})`, () => {
           const hits = findShowsWithWin(fieldKey, category, row.winnerPersonName);
           assert.ok(
-            hits.includes(expected),
+            sameProductionIds(expected, row.year).some((id) => hits.includes(id)),
             `${row.winnerPersonName} won ${fieldKey} ${row.year} ${category} per precursor ` +
               `(winner show: ${row.winner} → ${expected}), but ${expected} does not have this ` +
               `winnerName. Hits elsewhere: ${JSON.stringify(hits)}. ` +

@@ -126,3 +126,36 @@ test('findCopiedSiblingCasts: undated or unparseable rows are skipped, and the y
   assert.equal(hit.length, 1, 'exactly 3 calendar years apart');
   assert.equal(hit[0].year, 2024);
 });
+
+test('a middle initial does not make one actor two people (BRO-9873: Degenerates, Zachary W. Desmond)', () => {
+  const cast = (n) => [{ name: 'Juan Arturo' }, { name: n }];
+  const original = { id: 'degenerates-off-broadway-2026', title: 'Degenerates', category: 'off-broadway', market: 'broadway', openingDate: '2026-09-29', closingDate: '2026-11-08', cast: [...cast('Zachary W. Desmond'), { name: 'Only Original' }] };
+  const other = { id: 'degenerates-off-broadway-2027', title: 'Degenerates', category: 'off-broadway', market: 'broadway', openingDate: '2026-12-15', cast: cast('Zachary Desmond') };
+  for (const spelled of ['Zachary Desmond', 'Zachary W. Desmond']) {
+    assert.equal(findSiblingProductionCastMismatch(`${spelled} is chilling.` + pad, original, [original, other]), null);
+  }
+});
+
+test('initials that are the name are matched in running text (F. Murray Abraham, A. R. Gurney)', () => {
+  const row = (id, year, names) => ({ id, title: 'Initial Play', category: 'broadway', market: 'broadway', openingDate: `${year}-03-01`, cast: names.map((name) => ({ name })) });
+  const sib = row('initial-play-2010', 2010, ['Other Actor', 'Second Human']);
+  for (const [name, text] of [['A. R. Gurney', 'This staging by A. R. Gurney'], ['F. Murray Abraham', 'Starring F. Murray Abraham, this'], ['Paul O\u2019Brien', "With Paul O'Brien, this"], ['Samuel L. Jackson', 'With Samuel Jackson, this']]) {
+    const own = row('initial-play-2020', 2020, [name]);
+    assert.equal(findSiblingProductionCastMismatch(`${text} recalls Other Actor and Second Human.${pad}`, own, [own, sib]), null, name);
+  }
+});
+
+test('two different middle initials are two people', () => {
+  const row = (id, year, names) => ({ id, title: 'Initial Play', category: 'broadway', market: 'broadway', openingDate: `${year}-03-01`, cast: names.map((name) => ({ name })) });
+  const own = row('initial-play-2020', 2020, ['John A. Smith']);
+  const sib = row('initial-play-2010', 2010, ['John B. Smith']);
+  assert.equal(findSiblingProductionCastMismatch(`John B. Smith is superb.${pad}`, own, [own, sib]).siblingId, sib.id);
+});
+
+test('the original run is not told its reviews belong to the declared return', () => {
+  const original = { id: 'x-off-broadway-2026', title: 'X Play', category: 'off-broadway', market: 'broadway', venue: 'Playwrights Horizons', openingDate: '2026-09-29', closingDate: '2026-11-08', cast: [{ name: 'First Actor' }] };
+  const back = { id: 'x-return-off-broadway-2026', title: 'X Play', category: 'off-broadway', market: 'broadway', venue: 'Playwrights Horizons', openingDate: '2026-12-15', cast: [{ name: 'Second Actor' }], priorRuns: [{ venue: 'Playwrights Horizons', openingDate: '2026-09-29', closingDate: '2026-11-08' }] };
+  const text = 'Second Actor carries the evening.' + pad;
+  assert.equal(findSiblingProductionCastMismatch(text, original, [original, back]), null);
+  assert.equal(findSiblingProductionCastMismatch(text, original, [original, { ...back, priorRuns: undefined }]).siblingId, back.id);
+});

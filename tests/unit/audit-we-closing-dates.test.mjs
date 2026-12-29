@@ -247,7 +247,8 @@ test('BRO-3792: one-night WE show is closed with closingDate (not audited)', { s
   const s = allShows.find(x => x.id === 'why-i-stuck-a-flare-up-my-arse-for-england-west-end-2026');
   assert.ok(s, 'show present');
   assert.equal(s.status, 'closed');
-  assert.equal(s.closingDate, '2026-06-22');
+  // The date itself is data a sourced correction may move (it did, 06-22 to 06-21, BRO-10182); the rule is that one exists.
+  assert.ok(s.closingDate && s.closingDate >= s.openingDate, `closingDate ${s.closingDate}, opened ${s.openingDate}`);
 });
 
 test('BRO-3792: closed West End shows always carry a closingDate', { skip: !haveShows }, () => {

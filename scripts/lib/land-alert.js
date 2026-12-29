@@ -13,6 +13,9 @@
 
 'use strict';
 
+const path = require('path');
+const { testIdentity } = require('./test-identity.js');
+
 const CONDITION_PREFIX = 'land:';
 const DEFAULT_COOLDOWN_HOURS = 6;
 
@@ -113,9 +116,13 @@ function preExistingKeyFor(file, name) {
 function buildPreExistingAlert({ file = '', name = '', gate = '', branch = '', runUrl = '' }) {
   if (!file && !name) throw new Error('buildPreExistingAlert requires file or name');
   const label = `${file}::${name}`;
+  // The live-data lane and main's test.yml file cards for the same red test; the shared id makes them one card.
+  const testId = testIdentity(file, String(name).replace(/\s*\[[A-Za-z]+\]\s*$/, ''));
   return {
     conditionKey: preExistingKeyFor(file, name),
-    title: `Test red on main: ${String(name || file).slice(0, 120)}`,
+    ...(testId ? { testId } : {}),
+    // The file is in the title because the exact-title fallback would join two files' same-named tests.
+    title: `Test red on main: ${String(name || file).slice(0, 120)}${name && file ? ` (${path.basename(file)})` : ''}`,
     description: `${label} fails on origin/main itself (${gate || 'a gate'}), so landings pass it as pre-existing. It stays red until someone fixes it.${branch ? ` Seen on ${branch}.` : ''}${runUrl ? ` Run: ${runUrl}` : ''}`,
     hint: `Fix ${label} on main; landings do not block on it.`,
     severity: 'warning',

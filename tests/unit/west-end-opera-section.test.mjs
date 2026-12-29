@@ -17,6 +17,7 @@ globalThis.React = require('react');
 const core = require('../../src/lib/data-core');
 const { getMarketFromPath } = require('../../src/hooks/useCurrentMarket');
 const { isOperaShowPath } = require('../../src/lib/opera-show-ids');
+const { operaShowKeysEnv } = require('../../scripts/lib/opera-show-keys');
 const { SHELF_MAX_ITEMS } = require('../../src/lib/market-list-window');
 const WestEndPage = require('../../src/app/west-end/page').default;
 after(() => {
@@ -80,9 +81,11 @@ test('/west-end lists no opera and gives it its own section below Best Off-West 
 });
 
 test('London opera show pages read as Opera in the nav, not West End', () => {
+  // The build passes the operas in shows.json to the nav (scripts/lib/opera-show-keys.js, BRO-9989).
+  process.env.NEXT_PUBLIC_OPERA_SHOW_KEYS = operaShowKeysEnv();
   for (const s of core.getOperaShows().filter(isLondon)) {
     const path = `/show/${s.slug}`;
-    assert.ok(isOperaShowPath(path), `${s.id} missing from OPERA_SHOW_ID_PREFIXES`);
+    assert.ok(isOperaShowPath(path), `${s.id} missing from NEXT_PUBLIC_OPERA_SHOW_KEYS`);
     // The URL still says west-end; MarketNav must override it for opera pages.
     assert.ok(['west-end', 'off-west-end'].includes(getMarketFromPath(path)), path);
   }

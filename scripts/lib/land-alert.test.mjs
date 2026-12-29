@@ -139,3 +139,13 @@ test('unknown tips and superseded-tip refusals never consult landing receipts', 
   assert.equal(seen.length, changes.length);
   assert.equal(git.mock.callCount(), 0);
 });
+
+test('a red test on main carries the shared test id, so it joins the card another lane filed for it (BRO-9989)', () => {
+  const { buildPreExistingAlert } = createRequire(import.meta.url)('./land-alert.js');
+  const { testIdentity } = createRequire(import.meta.url)('./test-identity.js');
+  const a = buildPreExistingAlert({ file: 'tests/unit/a.test.mjs', name: 'the rule holds [testCodeFailure]' });
+  assert.equal(a.testId, testIdentity('tests/unit/a.test.mjs', 'the rule holds'));
+  assert.equal(buildPreExistingAlert({ file: 'tests/unit/a.test.mjs' }).testId, undefined);
+  // Two files with a same-named test must not share a title: fileCard falls back to the exact title.
+  assert.notEqual(a.title, buildPreExistingAlert({ file: 'tests/unit/b.test.mjs', name: 'the rule holds [testCodeFailure]' }).title);
+});

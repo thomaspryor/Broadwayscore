@@ -96,10 +96,13 @@ test('classify-market-routing parity vs committed baseline (95 samples)', () => 
   // Parity checks the routing code, not later catalog growth: a show discovered
   // after the baseline was generated is a new sibling the baseline never saw, so
   // it would flip decisions with no code change (BRO-5034: the WE 2018-19
-  // historical promotion added hadestown-west-end-2018 and broke main).
-  const baselineAt = Date.parse(baseline.generatedAt);
-  const shows = loadShows().filter(s =>
-    !s.discoveredAt || !(Date.parse(s.discoveredAt) > baselineAt));
+  // historical promotion added hadestown-west-end-2018 and broke main). The
+  // baseline names every same-title production that existed when it was made
+  // (BRO-9989): discoveredAt could not say, hand-added older runs carry none
+  // (beetlejuice-regional-2018). A rename keeps its old id in aliases[].
+  const knownThen = new Set(baseline.catalogIds);
+  assert.ok(knownThen.size >= baseline.composition['same-title-sibling'], 'baseline.catalogIds must list the catalog of its day');
+  const shows = loadShows().filter(s => [s.id, ...(s.aliases || [])].some(id => knownThen.has(id)));
   const showById = new Map(shows.map(s => [s.id, s]));
   // A show renamed after the baseline keeps its old id in aliases[] (BRO-6505:
   // broken-glass-west-end-2026 -> broken-glass-off-west-end-2026). Resolve

@@ -907,7 +907,7 @@ function writeDigestQueueFile(queue) {
 // BRO-5099, which hid every decision row from "Needs your attention").
 const DIGEST_ROW_FIELDS = Object.freeze([
   'conditionKey', 'title', 'description', 'severity', 'url',
-  'decision', 'info', 'decisionPrompt', 'model', 'tracked', 'fields',
+  'decision', 'info', 'decisionPrompt', 'model', 'tracked', 'fields', 'testId',
 ]);
 
 function toSnapshotQueuedRow(q) {
