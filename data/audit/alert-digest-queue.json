@@ -1119,6 +1119,20 @@
     "queuedAt": "2026-12-29T16:59:15.360Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-29.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T17:12:11.105Z"
+  },
+  {
     "conditionKey": "feedback-outcomes:2026-12-29T17:02:55.474728+00:00",
     "title": "Feedback: 1 being worked on",
     "description": "1 message from users came in. 1 being worked on.\n\nThe Interestings  — The site could not do this one by itself: show \"The Interestings\" already in catalog as \"The Interestings\" and is already live on the site (nothing to add); ask is not a recognised image or review-gap request. A worker is on it. You get one email with the outcome when it closes.\n  They wrote: \"Sara Bareilles announced the other week her new regional show The Interestings coming to Berkley Rep Theatre from January 31 thru March 21, 2027.   See Google Search link below! Thanks  for adding Tom! Looks like the show isn't on the site yet (: \r\n\r\nhttps://www.google.com/search?q=the+interestings+musical&rlz=1C5CHFA_enUS906US906&oq=the+interest&gs_lcrp=EgZjaHJvbWUqBggAECMYJzIGCAAQIxgnMgYIARBFGDkyCggCEC4YgAQYtAcyDQgDEC4YgwEYsQMYgAQyCggEEAAYgAQYtAcyCggFEAAYgAQYtAcyBggGEEUYPDIGCAcQRRg80gEINjU4MWo\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1266",
