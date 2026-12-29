@@ -78,12 +78,11 @@ describe('Tony attribution canary (2026-05-17 fixes)', () => {
     // production. scrape-tony-awards.js only covers 2005+, so for these
     // pre-2005 shows a tony block reappearing means a silent merge clobber.
     const PRE_2005_DELETIONS = [
-      'grease-1994',
       'fiddler-on-the-roof-1976',
       'out-cry-1973',
       'purlie-1972',
       // play-on-1997 and a-day-in-the-death-of-joe-egg-2003 left this list in BRO-10106: both were
-      // nominated for their own productions, and tony-gaps.js fills them from tony-nominations.json.
+      // nominated for their own productions, as was grease-1994 (BRO-10182), and tony-gaps.js fills them from tony-nominations.json.
     ];
     const reverted = [];
     for (const id of PRE_2005_DELETIONS) {

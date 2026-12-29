@@ -40,6 +40,14 @@ const SPECIAL_EVENTS = [
   ['2008-09', 'youre-welcome-america-2009'],
 ].map(([season, showId, won = false]) => ({ season, showId, category: SPECIAL_EVENT, name: '', won }));
 
+/** The season a date falls in by the calendar: May to April. Null for no usable date. */
+function seasonOfDate(date) {
+  const m = /^(\d{4})-(\d{2})/.exec(typeof date === 'string' ? date : '');
+  if (!m) return null;
+  const from = Number(m[1]) - (Number(m[2]) >= 5 ? 0 : 1);
+  return `${from}-${String(from + 1).slice(2)}`;
+}
+
 /** scrape-tony-awards.js still updates these seasons; two writers could undo each other. */
 const UNSETTLED_FROM = '2020';
 
@@ -65,7 +73,7 @@ function reseason(id, show, seasons) {
   if (!node || !(node.nominatedFor || []).length || !node.season || node.season >= UNSETTLED_FROM) return null;
   if (seasons.size !== 1 || seasons.has(node.season)) return null;
   const [[season, { cats, ceremony }]] = seasons;
-  if (!node.nominatedFor.every((c) => cats.has(c))) return null;
+  if (!node.nominatedFor.every((c) => cats.has(categoryIn(c, season)))) return null;
   const from = node.season;
   if (Math.abs(startYear(season) - startYear(from)) > 1) { delete show.tony; return `${id} lost the ${season} nominations of another production`; }
   node.season = season;
@@ -150,4 +158,4 @@ function fillTonyGaps(awardsShows, nominations, seasonOf, openedOn = () => null)
   return added;
 }
 
-module.exports = { fillTonyGaps, SPECIAL_EVENT };
+module.exports = { fillTonyGaps, seasonOfDate, SPECIAL_EVENT };

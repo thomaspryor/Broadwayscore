@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { dropContradicted } = require('../../scripts/lib/award-contradictions.js');
-const { fillTonyGaps } = require('../../scripts/lib/tony-gaps.js');
+const { fillTonyGaps, seasonOfDate } = require('../../scripts/lib/tony-gaps.js');
 const { canonicalizeAwardCategory } = require('../../scripts/lib/award-category-canonical.js');
 
 const none = () => false;
@@ -97,4 +97,13 @@ test('a May opening takes the nominations of the season then ending; a revival y
   assert.deepEqual(fillTonyGaps(shows, rows, () => '1994-95', () => '1994-05-11'), ['may-1994 nominated Best Choreography']);
   assert.deepEqual(fillTonyGaps({}, rows, () => '1994-95', () => '1994-09-11'), []);
   assert.deepEqual(fillTonyGaps({}, rows, () => '2010-11', () => '2011-05-11'), []);
+});
+
+test('the shared revival award counts as the split one it is listed under', () => {
+  const shows = { r: { tony: { season: '1987-88', nominatedFor: ['Best Revival of a Play'], wins: [] } } };
+  assert.deepEqual(fillTonyGaps(shows, noms('r', '1988-89', 'Best Revival of a Play'), () => '1987-88'), ['r moved from 1987-88 to 1988-89']);
+});
+
+test('a season runs May to April by the calendar', () => {
+  assert.deepEqual(['1994-05-11', '1994-04-30', '1999-12', '', null, 'TBA'].map(seasonOfDate), ['1994-95', '1993-94', '1999-00', null, null, null]);
 });

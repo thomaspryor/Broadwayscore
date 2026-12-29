@@ -50,7 +50,7 @@ const {
   winnerIsAlwaysShow, wentToNamesake, londonCandidates, isNewWorkCategory, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, NOT_THE_NAMESAKE, pairedShowIndex, marketFits, reconcileWinnerNames,
 } = require('./lib/precursor-attribution');
 const { dropContradicted } = require('./lib/award-contradictions');
-const { fillTonyGaps } = require('./lib/tony-gaps');
+const { fillTonyGaps, seasonOfDate } = require('./lib/tony-gaps');
 const { cameFromLondon } = require('./lib/olivier-attribution');
 
 const PUBLIC_AWARDS = path.join(__dirname, '..', 'data', 'awards.json');
@@ -142,13 +142,7 @@ function ceremonyYearToTonySeason(y) {
  *  Used by pass 4 to attribute past-season DD/OCC/DL/Pulitzer noms to
  *  non-Tony-nominated Broadway shows that aren't already in awards.json. */
 function seasonForOpeningDate(openingDate, { anySeason = false } = {}) {
-  if (!openingDate || typeof openingDate !== 'string' || openingDate.length < 7) return null;
-  const year = parseInt(openingDate.slice(0, 4), 10);
-  const month = parseInt(openingDate.slice(5, 7), 10);
-  if (Number.isNaN(year) || Number.isNaN(month)) return null;
-  // Tony season: May Y → April Y+1 = season "Y-(Y+1)%100"
-  const startYear = month >= 5 ? year : year - 1;
-  const season = `${startYear}-${String(startYear + 1).slice(2)}`;
+  const season = seasonOfDate(openingDate);
   return anySeason || PREDICTIONS_ERA.includes(season) ? season : null;
 }
 
