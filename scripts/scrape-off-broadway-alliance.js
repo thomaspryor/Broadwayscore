@@ -228,6 +228,7 @@ async function main() {
   let failYears = 0;
   let nominationsOnly = 0; // read fine, results not out or a different article
   const seenUrls = new Map();      // url -> first query year that used it
+  const nominationUrls = new Set(); // a second year answered with the same nominations page is not a failure either
   const seenCeremonyYears = new Set(); // canonical ceremony years already recorded
   for (const queryYear of years) {
     let perCat;
@@ -236,7 +237,7 @@ async function main() {
       resolvedUrl = await discoverArticleUrl(queryYear);
       if (resolvedUrl && seenUrls.has(resolvedUrl)) {
         console.log(`  ${queryYear}: skipped (URL already used by query ${seenUrls.get(resolvedUrl)})`);
-        failYears++;
+        if (nominationUrls.has(resolvedUrl)) nominationsOnly++; else failYears++;
         continue;
       }
       perCat = await scrapeYearFromUrl(queryYear, resolvedUrl);
@@ -256,6 +257,7 @@ async function main() {
     if (!Object.values(perCat).some((c) => c.winner)) {
       console.log(`  ${queryYear}: skipped (no winner marked, so this is the nominations article)`);
       nominationsOnly++;
+      nominationUrls.add(resolvedUrl);
       continue;
     }
     if (seenCeremonyYears.has(actualYear)) {
