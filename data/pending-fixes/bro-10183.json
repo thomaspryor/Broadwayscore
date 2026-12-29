@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10183",
   "planId": "95b22575-a38e-4142-a7d9-f1214806816f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T20:39:30.170Z",
   "submitter": {
     "name": null,
@@ -209,5 +209,49 @@
         "description": "commercial.json: cabaret-2024.sources"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T20:56:27.628Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: estimatedRecoupmentPct updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: estimatedRecoupmentSource updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: estimatedRecoupmentDate updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: recoupedSource updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: sources updated for operation-mincemeat"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for cabaret-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: sources updated for cabaret-2024"
+    }
+  ],
+  "executedIn": "ci"
 }
