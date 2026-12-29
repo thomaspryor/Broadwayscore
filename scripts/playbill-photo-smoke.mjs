@@ -92,4 +92,4 @@ if (args.includes('--tile')) {
 } else {
   await Promise.all(sources.map((src) => attempt(src, async () => read(src, await load(src)))));
 }
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0; // not exit(): the spend meter still has to write
