@@ -41,3 +41,11 @@ test('Evening Standard ordinals skip the years with no ceremony', () => {
 test('year lists reach the current year on their own', () => {
   assert.deepEqual(yearsThroughNow(2025, new Date('2027-06-01T12:00:00Z')), [2025, 2026, 2027]);
 });
+
+test('a nominations article is a page read, not a failure; a run with no winners at all is (BRO-10182)', () => {
+  const { mostYearsUnread } = require('../../scripts/lib/verified-award-results.js');
+  assert.equal(mostYearsUnread({ years: 7, okYears: 3, failYears: 0 }), false);
+  assert.equal(mostYearsUnread({ years: 7, okYears: 3, failYears: 4 }), true);
+  assert.equal(mostYearsUnread({ years: 7, okYears: 0, failYears: 0 }), true);
+  assert.equal(mostYearsUnread({ years: 1, okYears: 0, failYears: 0 }), false);
+});

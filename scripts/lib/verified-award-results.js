@@ -134,4 +134,10 @@ function withVerifiedResults(scraped, verified, minYear = 0) {
   return out;
 }
 
-module.exports = { EVENING_STANDARD, OFF_BROADWAY_ALLIANCE, withVerifiedResults };
+/** Should a yearly award read write nothing? A nominations article is a page read correctly with no winners in it, so it
+ *  is not a failure (BRO-10182: four of them held back every Monday refresh). No year at all with winners is: the page changed. */
+function mostYearsUnread({ years, okYears, failYears }) {
+  return years > 0 && (failYears > years / 2 || (years >= 3 && okYears === 0));
+}
+
+module.exports = { EVENING_STANDARD, OFF_BROADWAY_ALLIANCE, withVerifiedResults, mostYearsUnread };

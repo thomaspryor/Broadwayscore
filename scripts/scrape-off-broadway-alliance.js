@@ -30,7 +30,7 @@
 
 const { fetchPage } = require('./lib/scraper');
 const { serpQuery } = require('./lib/url-discovery');
-const { OFF_BROADWAY_ALLIANCE, withVerifiedResults } = require('./lib/verified-award-results');
+const { OFF_BROADWAY_ALLIANCE, withVerifiedResults, mostYearsUnread } = require('./lib/verified-award-results');
 const { writePrecursorJson } = require('./lib/precursor-wikipedia');
 const { JSDOM } = require('jsdom');
 // Shared JSON-LD reader — handles schema.org @graph, which a hand-rolled
@@ -226,6 +226,7 @@ async function main() {
   let result = {};
   let okYears = 0;
   let failYears = 0;
+  let nominationsOnly = 0; // read fine, results not out or a different article
   const seenUrls = new Map();      // url -> first query year that used it
   const seenCeremonyYears = new Set(); // canonical ceremony years already recorded
   for (const queryYear of years) {
@@ -254,7 +255,7 @@ async function main() {
     // The nominations article parses too, and used to be stored as a year with no winners.
     if (!Object.values(perCat).some((c) => c.winner)) {
       console.log(`  ${queryYear}: skipped (no winner marked, so this is the nominations article)`);
-      failYears++;
+      nominationsOnly++;
       continue;
     }
     if (seenCeremonyYears.has(actualYear)) {
@@ -280,13 +281,13 @@ async function main() {
   }
 
   const totalEntries = Object.values(result).reduce((s, arr) => s + arr.length, 0);
-  console.log(`\nDone: ${okYears}/${years.length} years OK, ${failYears} fail, ${totalEntries} category-year entries.`);
+  console.log(`\nDone: ${okYears}/${years.length} years OK, ${failYears} fail, ${nominationsOnly} nominations only, ${totalEntries} category-year entries.`);
   for (const [cat, arr] of Object.entries(result)) {
     console.log(`  ${cat}: ${arr.length} years`);
   }
 
-  if (failYears > years.length / 2 && !FORCE) {
-    console.error('\nMore than half of years failed to parse. Aborting write. Pass --force to override.');
+  if (mostYearsUnread({ years: years.length, okYears, failYears }) && !FORCE) {
+    console.error('\nMost years could not be read. Aborting write. Pass --force to override.');
     process.exit(2);
   }
 

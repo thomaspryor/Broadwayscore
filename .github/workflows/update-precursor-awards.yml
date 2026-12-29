@@ -98,6 +98,7 @@ jobs:
         run: npm ci
 
       - name: Scrape precursor data
+        id: scrape
         env:
           CEREMONY: ${{ inputs.ceremony || 'all' }}
           MIN_YEAR: ${{ inputs.min_year || '2014' }}
@@ -111,10 +112,15 @@ jobs:
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
         run: |
           set -e
+          # One broken source must not throw away what the others read (BRO-10182: on Dec 28 2026 one award's
+          # refusal lost ten awards). Failures are collected here and fail the job after the push below.
+          FAILED=""
           run_scraper() {
-            local script="$1"
+            local script="$1"; shift
+            local flags=("--min-year=$MIN_YEAR")
+            [ "${1:-}" = "--own-years" ] && flags=()
             echo "::group::$script"
-            node "$script" --write --min-year="$MIN_YEAR" $FORCE_FLAG
+            node "$script" --write "${flags[@]}" $FORCE_FLAG || { echo "::warning::$script failed; the other awards are still saved"; FAILED="$FAILED $script"; }
             echo "::endgroup::"
           }
           # Year-page scrapers run AFTER their per-category counterparts so
@@ -140,9 +146,7 @@ jobs:
             obie)             run_scraper scripts/scrape-obie.js ;;
             # OBA: Playbill SERP-discovery; honors --min-year (BRO-5962: bounds SERP spend).
             # Source is one Playbill round-up article per ceremony year; merge-on-write preserves history.
-            oba)              echo "::group::scripts/scrape-off-broadway-alliance.js"
-                              node scripts/scrape-off-broadway-alliance.js --write --min-year="$MIN_YEAR" $FORCE_FLAG
-                              echo "::endgroup::" ;;
+            oba)              run_scraper scripts/scrape-off-broadway-alliance.js ;;
             evening-standard) run_scraper scripts/scrape-evening-standard.js ;;
             whatsonstage)     run_scraper scripts/scrape-whatsonstage.js ;;
             olivier)          echo "Olivier runs in its own job below" ;;
@@ -155,9 +159,7 @@ jobs:
               run_scraper scripts/scrape-critics-circle.js
               run_scraper scripts/scrape-lortel.js
               run_scraper scripts/scrape-obie.js
-              echo "::group::scripts/scrape-off-broadway-alliance.js"
-              node scripts/scrape-off-broadway-alliance.js --write $FORCE_FLAG
-              echo "::endgroup::"
+              run_scraper scripts/scrape-off-broadway-alliance.js --own-years # its default years bound the searches
               run_scraper scripts/scrape-evening-standard.js
               run_scraper scripts/scrape-whatsonstage.js
               # Year-page scrapers — authoritative for covered years (override per-category).
@@ -165,6 +167,7 @@ jobs:
               run_year_page_scraper scripts/scrape-drama-league-year-page.js
               ;;
           esac
+          echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
 
       - name: Check for precursor source changes
         id: changes
@@ -214,6 +217,14 @@ jobs:
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: 'data: Update awards.json from precursor data (private repo sync)'
+
+      - name: Fail when an award could not be read
+        if: ${{ !cancelled() && steps.scrape.outputs.failed != '' }}
+        env:
+          FAILED: ${{ steps.scrape.outputs.failed }}
+        run: |
+          echo "::error::could not read:$FAILED (what the others found is saved)"
+          exit 1
 
       - name: Commit scraper-spend ledger
         if: always()
