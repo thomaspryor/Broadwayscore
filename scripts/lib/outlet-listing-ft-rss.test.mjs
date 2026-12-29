@@ -82,9 +82,9 @@ test('FT feed mixes features in: a match must read as a review (titleLedReviews)
 const { decideFiling } = require('./outlet-item-filing.js');
 const ftShow = (id, title, venue, openingDate, closingDate, extra = {}) => ({ id, title, venue, openingDate, previewsStartDate: openingDate, closingDate, status: 'open', category: 'west-end', market: 'west-end', ...extra });
 const cinderella = ftShow('matthew-bournes-cinderella-off-west-end-2026', "Matthew Bourne's Cinderella", "Sadler's Wells", '2026-12-01', '2027-01-17', { cast: [{ name: 'Hannah Kremer' }] });
-const littleVoice = ftShow('the-rise-and-fall-of-little-voice-west-end-2026', 'The Rise and Fall of Little Voice', 'Dorfman Theatre', '2026-12-10', '2027-01-23');
-const cloud9 = ftShow('cloud-9-west-end-2026', 'Cloud 9', 'Lyttelton Theatre', '2026-11-10', '2027-01-13');
-const adriana = ftShow('adriana-mater-english-national-opera-west-end-2026', 'Adriana Mater - English National Opera', 'London Coliseum', '2026-11-28', '2026-12-12');
+const littleVoice = ftShow('the-rise-and-fall-of-little-voice-west-end-2026', 'The Rise and Fall of Little Voice', 'Dorfman Theatre', '2026-12-10', '2027-01-23', { cast: [{ name: 'Lesley Sharp' }] });
+const cloud9 = ftShow('cloud-9-west-end-2026', 'Cloud 9', 'Lyttelton Theatre', '2026-11-10', '2027-01-13', { cast: [{ name: 'Rosa Vale' }] });
+const adriana = ftShow('adriana-mater-english-national-opera-west-end-2026', 'Adriana Mater - English National Opera', 'London Coliseum', '2026-11-28', '2026-12-12', { cast: [{ name: 'Mira Holt' }] });
 const FT_URL = 'https://www.ft.com/content/6e873766-ea5f-47e9-ae66-00d0b3b75efd';
 const ftItem = (headline, description, publishDate, extra = {}) => ({ url: FT_URL, headline, description, publishDate, ...extra });
 const page = (headline, body, tail = '') => `<html><head><title>${headline}</title></head><body><h1>${headline}</h1><p>${body}</p><p>${tail}</p></body></html>`;
@@ -103,14 +103,14 @@ test('BRO-8034: a sentence headline is filed when its page carries the star rati
   assert.deepEqual(await ftRun(ftItem(cinHead, 'At London’s Sadler’s Wells, this production nods to classic musicals', '2026-12-10'), [cinderella],
     page(cinHead, 'Choreographers have been exploiting Perrault’s fairy tale for centuries.', '★★★★☆ Sadler’s Wells to January 17 then touring to May 8, new-adventures.net')), { filed: [cinderella.id], pages: 1 });
   const lvHead = 'The Rise and Fall of Little Voice reveals poignant truths beneath knockabout comedy';
-  assert.deepEqual(await ftRun(ftItem(lvHead, '', '2026-12-11'), [littleVoice], page(lvHead, 'Jim Cartwright’s play at the National Theatre', '★★★★☆ To January 23, then touring UK to March 20, nationaltheatre.org.uk')), { filed: [littleVoice.id], pages: 1 });
+  assert.deepEqual(await ftRun(ftItem(lvHead, '', '2026-12-11'), [littleVoice], page(lvHead, 'Jim Cartwright’s play stars Lesley Sharp', '★★★★☆ To January 23, then touring UK to March 20, nationaltheatre.org.uk')), { filed: [littleVoice.id], pages: 1 });
   // Standfirst wording never decides (round 1 to 3 regexes refused these).
   for (const [h, d] of [
     ['Caryl Churchill’s groundbreaking play Cloud 9 given rare revival at National Theatre', 'The role-playing, time-shifting work offers a troubling prism'],
     ['Cloud 9 still has plenty to say at the National Theatre', 'The staging reflects on empire'],
     ['Cloud 9 is a tour de force of role-playing', ''],
     ['Churchill’s Cloud 9 dazzles again', 'The action moves from colonial Africa to London in this National Theatre staging'],
-  ]) assert.deepEqual(await ftRun(ftItem(h, d, '2026-11-11'), [cloud9], page(h, 'Cloud 9 by Caryl Churchill at the National Theatre', C9_STARS)), { filed: [cloud9.id], pages: 1 }, h);
+  ]) assert.deepEqual(await ftRun(ftItem(h, d, '2026-11-11'), [cloud9], page(h, 'Cloud 9 by Caryl Churchill, with Rosa Vale', C9_STARS)), { filed: [cloud9.id], pages: 1 }, h);
 });
 
 test('BRO-8034: features and announcements naming the show and its house are never filed', async () => {
@@ -147,14 +147,17 @@ test('BRO-8034: the rating line proves a run only by its last night and its hous
 test('BRO-8034: every match in the music stream needs a star-rated page of this run', async () => {
   const music = { starsOnly: true };
   const aHead = 'Adriana Mater, English National Opera — a tough-minded portrayal of war and sexual violence';
-  assert.deepEqual(await ftRun(ftItem(aHead, '', '2026-11-30', music), [adriana], page(aHead, 'Adriana Mater by Saariaho at the London Coliseum', '★★★★☆ To December 12, eno.org')), { filed: [adriana.id], pages: 1 });
+  assert.deepEqual(await ftRun(ftItem(aHead, '', '2026-11-30', music), [adriana], page(aHead, 'Adriana Mater by Saariaho, with Mira Holt', '★★★★☆ To December 12, eno.org')), { filed: [adriana.id], pages: 1 });
   // An explicit review label with a talkative standfirst is judged by its page, not refused by its words.
   const rHead = 'Adriana Mater review — Saariaho has plenty to say';
-  assert.deepEqual((await ftRun(ftItem(rHead, 'The staging reflects on empire', '2026-11-30', music), [adriana], page(rHead, 'Adriana Mater at the London Coliseum', '★★★★☆ To December 12, eno.org'))).filed, [adriana.id]);
-  // Royal Opera: FT says "Royal Opera", the row says Royal Opera House. The last night settles it.
-  const parsifal = ftShow('parsifal-off-west-end-2026', 'Parsifal', 'Royal Opera House', '2026-10-01', '2026-10-17');
+  assert.deepEqual((await ftRun(ftItem(rHead, 'The staging reflects on empire', '2026-11-30', music), [adriana], page(rHead, 'Adriana Mater, with Mira Holt', '★★★★☆ To December 12, eno.org'))).filed, [adriana.id]);
+  // Royal Opera: FT says "Royal Opera", the row says Royal Opera House. The cast settles it.
+  const parsifal = ftShow('parsifal-off-west-end-2026', 'Parsifal', 'Royal Opera House', '2026-10-01', '2026-10-17', { cast: [{ name: 'Otto Brandt' }] });
   const pHead = 'Parsifal, Royal Opera — a slow-burning triumph';
-  assert.deepEqual((await ftRun(ftItem(pHead, '', '2026-10-02', music), [parsifal], page(pHead, 'Parsifal at the Royal Opera House', '★★★★☆ To October 17, rbo.org.uk'))).filed, [parsifal.id]);
+  assert.deepEqual((await ftRun(ftItem(pHead, '', '2026-10-02', music), [parsifal], page(pHead, 'Parsifal, with Otto Brandt', '★★★★☆ To October 17, rbo.org.uk'))).filed, [parsifal.id]);
+  // Another city's staging that ends the same day and mentions ours.
+  const nHead = 'Cloud 9 finds new life in New York';
+  assert.deepEqual((await ftRun(ftItem(nHead, '', '2026-11-20'), [cloud9], page(nHead, 'Cloud 9 was last seen at the Lyttelton Theatre, part of the National Theatre', '★★★★☆ To January 13, publictheater.org'))).filed, []);
   // Another country's staging, star-rated: not ours.
   const stuarda = ftShow('maria-stuarda-off-broadway-2026', 'Maria Stuarda', 'Bohemian National Hall', '2026-12-15', '2026-12-30');
   const mHead = 'Maria Stuarda — Donizetti’s tale of feuding queens descends into a shouting match';
@@ -162,6 +165,8 @@ test('BRO-8034: every match in the music stream needs a star-rated page of this 
 });
 
 test('BRO-8034: a SERP hit that does not read as a review needs the star rating too', async () => {
+  const late = 'Cloud 9 still has plenty to say at the National Theatre'; // weeks after opening, still running
+  assert.deepEqual((await ftRun(ftItem(late, '', '2026-12-05', { viaSerp: true }), [cloud9], page(late, 'Cloud 9, with Rosa Vale', C9_STARS))).filed, [cloud9.id]);
   const carol = ftShow('a-christmas-carol-west-end-2026', 'A Christmas Carol', 'The Old Vic', '2026-12-12', '2027-01-09');
   const h = 'Tidings from ‘A Christmas Carol’ for the IPO market - Financial Times';
   assert.deepEqual((await ftRun(ftItem(h, '', '2026-12-19', { viaSerp: true }), [carol], page(h, 'A Christmas Carol frames the market'))).filed, []);

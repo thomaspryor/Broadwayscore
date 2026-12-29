@@ -100,7 +100,7 @@ async function decideFiling(item, ctx) {
   let starCheck = [];
   if (outletCfg.starsProof && !viaCensus) {
     const reads = starsOnly || FEATURE_TAIL_RE.test(headline || '') ? [] : feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show));
-    if (reads.length === 0) starCheck = feedMatched.filter(show => !publishDate || publishedInRun(show, publishDate));
+    if (reads.length === 0) starCheck = feedMatched.filter(show => !fromFeed || !publishDate || publishedInRun(show, publishDate));
     feedMatched = reads;
   }
   const byStars = !!starsOnly || starCheck.length > 0;

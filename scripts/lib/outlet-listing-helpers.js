@@ -1608,7 +1608,7 @@ function unlabeledPageReadsAsReview(text) {
 // nationaltheatre.org.uk"; features carry no stars.
 const STAR_LINE_RE = /[\u2605\u2606]{5}([^\u2605\u2606]{0,120})/g;
 function pageIsStarRated(text) { return /[\u2605\u2606]{5}/.test(String(text || '')); }
-/** The rating line is this production's: it gives the show's last night AND the page names its house. Either alone is not
+/** The rating line is this production's: it gives the show's last night AND its house. Either alone is not
  *  proof (another city's run can end the same day; another show plays the same house). Used when the page names none of the
  *  credits on file, or breaks the title up as Cinderella's does. */
 function starLineNamesRun(text, show) {
@@ -1616,9 +1616,9 @@ function starLineNamesRun(text, show) {
   if (!end) return false;
   const month = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][Number(end[1]) - 1];
   const lastNight = new RegExp(`\\bto\\s+${month}[a-z]*\\.?\\s+${Number(end[2])}\\b`, 'i');
-  if (![...String(text || '').matchAll(STAR_LINE_RE)].some(([, line]) => lastNight.test(line))) return false;
-  const hay = oneTheatreSpelling(pageHay(text));
-  return headlineHouses(show, venueForms(show)).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${oneTheatreSpelling(f)} `));
+  const houses = headlineHouses(show, venueForms(show)).filter((f) => f.split(/\s+/).length >= 2).map(oneTheatreSpelling);
+  return [...String(text || '').matchAll(STAR_LINE_RE)].some(([, line]) => lastNight.test(line)
+    && houses.some((f) => oneTheatreSpelling(pageHay(line)).includes(` ${f} `)));
 }
 
 /** The info box names this production by title and house ("Elektra Through Dec. 13 at the Polonsky Shakespeare Center"):
