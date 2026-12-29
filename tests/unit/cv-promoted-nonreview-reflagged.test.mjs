@@ -58,19 +58,23 @@ test('a label only one vendor\'s model has judged is asked again, whichever mode
   assert.equal(alreadyReverified(rechecked('llm:claude-haiku', 'heuristic')), false);
   assert.equal(alreadyReverified(rechecked('llm:gemini', 'llm:claude-haiku')), true);
   assert.equal(alreadyReverified(rechecked('llm:gemini', null, { clearRefusal: { guardVersion: 1, codes: ['second-opinion'] } })), true, 'the vote asked several');
+  const before = (hash) => rechecked('llm:gemini', null, { previousVerification: { verifiedBy: 'llm:claude-haiku', contentHash: hash } });
+  assert.equal(alreadyReverified(before('older text')), false, 'the first opinion was about an earlier fetch');
+  assert.equal(alreadyReverified(before(contentHash(base.fullText))), true);
 });
 
 test('a recheck leaves out the vendor that gave the verdict, and a cut-off reply goes to the next model', async () => {
   const asked = [];
   const model = (name, reply) => ({ name, call: async () => { asked.push(name); return reply; } });
   const cutOff = '{"isValid": false, "issues": ["Article is a preview, not a rev';
-  const chain = [model('claude-haiku', cutOff), model('gemini', '```json\n{"isValid": true}\n```'), model('claude-sonnet', '{}')];
+  const chain = [model('claude-haiku', cutOff), model('gemini', '```json\n{"isValid": true}\n```'), model('claude-sonnet', '{"isValid": false}')];
   assert.equal((await callWithFallback('p', { chain })).provider, 'gemini');
   assert.deepEqual(asked, ['claude-haiku', 'gemini']);
   asked.length = 0;
   assert.equal((await callWithFallback('p', { chain, avoidFamilyOf: 'llm:claude-haiku' })).provider, 'gemini');
   assert.equal((await callWithFallback('p', { chain, avoidFamilyOf: 'llm:gemini' })).provider, 'claude-sonnet');
   assert.equal(await callWithFallback('p', { chain: chain.slice(0, 1), avoidFamilyOf: 'llm:claude-haiku' }), null);
+  assert.equal(await callWithFallback('p', { chain: [{ name: 'openai', call: async () => '{}' }] }), null, 'an empty object is no verdict');
   assert.deepEqual(asked, ['gemini', 'claude-haiku', 'claude-sonnet']);
   assert.equal((await callWithFallback('p', { chain, avoidFamilyOf: 'heuristic' })).provider, 'gemini', 'no vendor to avoid');
 });

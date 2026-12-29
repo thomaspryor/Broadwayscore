@@ -376,11 +376,11 @@ function getProviderChain() {
 // 'llm:claude-haiku' and 'claude-sonnet' are both claude: one vendor's models share blind spots.
 const familyOf = (name) => (String(name || '').match(/claude|gemini|openai/) || [null])[0];
 
-/** The JSON verdict in a model reply, or null when it was cut off or malformed. */
+/** The JSON verdict in a model reply, or null when it was cut off, malformed or gives no verdict. */
 function verdictJson(text) {
   const m = String(text || '').match(/\{[\s\S]*\}/);
   if (!m) return null;
-  try { return JSON.parse(m[0]); } catch { return null; }
+  try { const v = JSON.parse(m[0]); return 'isValid' in v ? v : null; } catch { return null; }
 }
 
 /**

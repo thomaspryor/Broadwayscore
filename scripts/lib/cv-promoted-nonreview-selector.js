@@ -179,7 +179,9 @@ function secondModelLooked(cv) {
   const { familyOf } = require('./content-verifier'); // lazy, as above
   const now = familyOf(cv.verifiedBy);
   const before = familyOf(cv.previousVerification?.verifiedBy);
-  return Boolean(now && before && now !== before);
+  // An opinion on an earlier fetch (a cookie banner) is not a second look at this text. Old records carry no hash.
+  const priorHash = cv.previousVerification?.contentHash;
+  return Boolean(now && before && now !== before && (!priorHash || !cv.contentHash || priorHash === cv.contentHash));
 }
 
 // The verdict a recheck must not simply repeat. A keyword verdict stands in for a model that
@@ -192,7 +194,7 @@ function lastModelVerdict(cv) {
 
 function previousVerificationOf(cv) {
   const last = lastModelVerdict(cv);
-  return last && { issues: last.issues, reasoning: last.reasoning, verifiedBy: last.verifiedBy, verifiedAt: last.verifiedAt };
+  return last && { issues: last.issues, reasoning: last.reasoning, verifiedBy: last.verifiedBy, verifiedAt: last.verifiedAt, contentHash: last.contentHash || null };
 }
 
 /** Quarantined bodies (audit-stale-cv-hash.js nulledFindings) still owed a second vendor's look. */
