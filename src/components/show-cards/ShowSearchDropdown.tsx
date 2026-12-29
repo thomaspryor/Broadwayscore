@@ -47,6 +47,8 @@ interface ShowSearchDropdownProps {
    *  person can tap it again (BRO-6843). */
   enableLiveLookup?: boolean;
   onLiveSelect?: (candidate: MezzanineCandidate) => void | boolean | Promise<void | boolean>;
+  /** Offer to add the show by hand once search has come up short (BRO-10232). */
+  onAddOwn?: (title: string) => void;
 }
 
 type LiveLookupState = 'idle' | 'searching' | 'results' | 'error' | 'empty';
@@ -62,6 +64,7 @@ export default function ShowSearchDropdown({
   includeDiary = false,
   enableLiveLookup = false,
   onLiveSelect,
+  onAddOwn,
 }: ShowSearchDropdownProps) {
   const { query, setQuery, results, ensureData } = useShowSearch<SearchShow>({
     mergeDataUrl: includeDiary ? '/data/diary-search.json' : undefined,
@@ -213,13 +216,18 @@ export default function ShowSearchDropdown({
                 <p className="mt-2 text-gray-400">Searching the wider catalog...</p>
               )}
               {enableLiveLookup && liveState === 'empty' && (
-                <p className="mt-2 text-fg-muted">Not found in the wider catalog either. Try a different spelling, or ask us to add it.</p>
+                <p className="mt-2 text-fg-muted">Not in the wider catalog either.{onAddOwn ? '' : ' Try a different spelling.'}</p>
               )}
               {enableLiveLookup && liveState === 'error' && (
                 <div className="mt-2">
                   <p className="text-red-400">{liveError}</p>
                   <button type="button" onClick={runLiveSearch} className="mt-1 text-brand hover:underline">Try again</button>
                 </div>
+              )}
+              {onAddOwn && (!enableLiveLookup || liveState === 'empty' || liveState === 'error') && (
+                <button type="button" onClick={() => onAddOwn(query.trim())} className="btn-secondary text-sm mt-3 max-w-full" data-testid="add-own-show">
+                  <span className="truncate">Add &ldquo;{query.trim()}&rdquo; yourself</span>
+                </button>
               )}
             </div>
           )}

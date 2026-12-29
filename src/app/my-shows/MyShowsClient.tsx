@@ -37,6 +37,9 @@ import dynamic from 'next/dynamic';
 import { createLazyChunk, LazyChunkBoundary, LAZY_PANEL_ERROR_MESSAGE } from '@/components/ui/LazyChunk';
 import { AddShowCard, ShowSearchDropdown } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
+import YearAgoLine from '@/components/my-shows/YearAgoLine';
+import AddOwnShowSheet from '@/components/my-shows/AddOwnShowSheet';
+import { pickYearAgo } from '@/lib/year-ago';
 import { TitleTabs, DiarySegmented } from '@/components/my-shows/MyShowsNav';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
 import { selectUnratedLoggedEntries } from '@/lib/unrated';
@@ -503,6 +506,8 @@ export default function MyShowsClient() {
     }
   }, [reviews, diarySort]);
 
+  const yearAgo = useMemo(() => pickYearAgo(reviews.filter(r => showMap[r.show_id]), localToday()), [reviews, showMap]);
+
   // Upcoming shows (future date_seen)
   const upcomingReviews = sortedReviews.filter(r => {
     if (!r.date_seen) return false;
@@ -966,6 +971,13 @@ export default function MyShowsClient() {
             />
           ) : (
             <>
+              {yearAgo && (
+                <YearAgoLine
+                  years={yearAgo.years}
+                  shows={yearAgo.entries.map(r => ({ id: r.id, title: showMap[r.show_id].title, href: getShowHref(showMap[r.show_id].slug, showMap[r.show_id].diaryOnly), rating: r.rating }))}
+                />
+              )}
+
               {/* To Be Rated — at top so users notice it */}
               {toBeRatedEntries.length > 0 && (
                 <ToBeRatedSection
@@ -1841,6 +1853,7 @@ function AddShowSearch({
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
+  const [ownTitle, setOwnTitle] = useState<string | null>(null);
 
   // Close on outside click
   useEffect(() => {
@@ -1931,6 +1944,7 @@ function AddShowSearch({
         includeDiary
         enableLiveLookup={!!userId}
         onLiveSelect={handleLiveSelect}
+        onAddOwn={setOwnTitle}
         isDisabled={(show) => addingId === show.id}
         renderAction={(show) => {
           if (context === 'diary') {
@@ -1943,6 +1957,14 @@ function AddShowSearch({
           return <span>+ Add</span>;
         }}
       />
+      {ownTitle !== null && (
+        <AddOwnShowSheet
+          initialTitle={ownTitle}
+          submitLabel={context === 'diary' ? 'Next: rate it' : 'Add to To See'}
+          onSubmit={async (f) => { setOwnTitle(null); onRateDiaryOnly({ id: `custom-${Date.now()}`, title: f.title }); }}
+          onClose={() => setOwnTitle(null)}
+        />
+      )}
     </div>
   );
 }

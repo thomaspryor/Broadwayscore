@@ -19,6 +19,7 @@ import {
   theaterName,
   type CanonEntry,
   type HouseVisit,
+  type SeasonOpening,
   type StatsCanon,
   type StatsReviews,
   type TheaterMarket,
@@ -35,12 +36,14 @@ import {
 import { localToday, scopeSuffix, type ScopeOption } from '@/lib/stats-ui/scope';
 import { reviewerDetail, type Reviewer } from '@/lib/stats-ui/aisle-mates';
 import { formatHours, formatMonth, houseShortName, theaterSplit } from '@/lib/stats-ui/format';
+import { formatPillDate } from '@/components/user/upcoming-cards';
 import ScopePill from './ScopePill';
 import HeroTiles, { type HeroTile } from './HeroTiles';
 import ShowsPerYear from './ShowsPerYear';
 import TheaterTracker, { type HouseRecord } from './TheaterTracker';
 import { AudienceCard, GoldCard, YouVsCritics } from './YouVsCritics';
 import AisleMates from './AisleMates';
+import SeasonChecklist from './SeasonChecklist';
 import CanonChecklists, { type CanonFilter } from './CanonChecklists';
 import RatingsModule from './RatingsModule';
 import StatsDrilldown, { type DrilldownPayload } from './StatsDrilldown';
@@ -432,6 +435,30 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     }
   };
 
+  const openSeasonList = (which: 'seen' | 'unseen') => {
+    const { season } = bundle;
+    if (which === 'unseen') {
+      open({
+        title: 'This season, still to see',
+        caption: `${season.unseen.length} of ${season.total} openings`,
+        shows: catalogShows(season.unseen.map((e) => e.id)),
+      });
+    } else {
+      open({
+        title: 'This season, seen',
+        caption: `${season.seen} of ${season.total} openings`,
+        reviews: reviewsFor(season.entries.filter((e) => e.seen).map((e) => e.id), sortedAll),
+        emptyText: 'None yet this season.',
+      });
+    }
+  };
+
+  const openSeasonEntry = (entry: SeasonOpening) => {
+    const caption = `Opened ${formatPillDate(entry.openingDate, { year: true })}${entry.seen ? '' : ', not seen yet'}`;
+    if (entry.seen) open({ title: entry.title, caption, reviews: reviewsFor([entry.id], sortedAll) });
+    else open({ title: entry.title, caption, shows: catalogShows([entry.id]) });
+  };
+
   const openBucket = (value: number) => {
     const rows = sortedInScope.filter((r) => Math.round(r.rating * 2) / 2 === value);
     open({ title: `${value}★`, caption: `${rows.length} ${rows.length === 1 ? 'show' : 'shows'}${suffix}`, reviews: rows });
@@ -464,6 +491,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
         </div>
       )}
       <AisleMates bundle={bundle} data={loadState(reviewsLoad)} onRetry={retryReviews} onOpenReviewer={openReviewer} />
+      <SeasonChecklist season={bundle.season} onOpenList={openSeasonList} onOpenEntry={openSeasonEntry} />
       <CanonChecklists
         bundle={bundle}
         hasCanon={canon.bestMusical.length + canon.bestPlay.length > 0}

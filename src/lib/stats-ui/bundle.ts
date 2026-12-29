@@ -20,6 +20,7 @@ import {
   canonProgress,
   computeDiaryStats,
   ratingsHistogram,
+  seasonOpenings,
   seasonWindows,
   theaterMarkets,
   type AlignCriticsResult,
@@ -30,6 +31,7 @@ import {
   type StatsReviews,
 } from '@/lib/stats';
 import type { ShowLookup, UserReview } from '@/types/user';
+import { seasonStartIso, seasonStartYearOf } from '../../../scripts/lib/broadway-season-start';
 import houses from './theater-houses.json';
 import { buildScopes, filterRows, type ScopeOption, ALL_TIME } from './scope';
 import {
@@ -75,6 +77,7 @@ export interface StatsShow {
   criticReviewCount: number | null;
   audienceGrade: string | null;
   posterUrl: string | null;
+  openingDate?: string | null;
   diaryOnly: boolean;
   /** Catalog row carried its own display fields (decodeStatsShows only). */
   hasMeta?: boolean;
@@ -153,6 +156,7 @@ export function mergeShows(showMap: Record<string, ShowLookup>, catalog: StatsSh
       criticReviewCount: c?.criticReviewCount ?? null,
       audienceGrade: c?.audienceGrade ?? null,
       posterUrl: s.posterUrl || c?.posterUrl || null,
+      openingDate: s.openingDate ?? null,
       diaryOnly: !!s.diaryOnly,
     };
   }
@@ -210,6 +214,7 @@ export function computeStatsBundle({ reviews, shows, canon, statsReviews, scope,
   const theaters = theaterMarkets(allRows, showMeta, THEATER_HOUSES, { houseIndex: HOUSE_INDEX });
   const windows = seasonWindows(canon, { today });
   const canonStats = canonProgress(allRows, canon, { windows });
+  const season = seasonOpenings(allRows, Object.values(shows), { seasonStart: seasonStartIso(seasonStartYearOf(today) ?? Number(today.slice(0, 4))), today });
   const histogram = ratingsHistogram(rows);
   const critics = youVsCritics(rows, criticIndex);
   const audience = audienceVsYou(allRows, criticIndex);
@@ -230,6 +235,7 @@ export function computeStatsBundle({ reviews, shows, canon, statsReviews, scope,
     diary,
     theaters,
     canonStats,
+    season,
     histogram,
     critics,
     audience,
