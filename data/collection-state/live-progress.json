@@ -1,19 +1,134 @@
 {
-  "updatedAt": "2026-12-29T02:53:26.393Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-29T03:03:05.122Z",
+  "processed": 235,
+  "failed": 155,
+  "successRate": "60.3%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 149,
+    "amp": 3,
+    "browserbase": 21,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 31,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 14,
+    "archiveToday": 19,
+    "archive": 39
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 6,
+  "recentActivity": [
+    {
+      "t": "2026-12-28T21:21:55.205Z",
+      "event": "bb-session",
+      "session": "f74a7bf6",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-29T00:51:44.446Z",
+      "event": "bb-session",
+      "session": "46522a02",
+      "url": "http://www.forbes.com/feeds/ap/2009/03/29/ap6226824.html"
+    },
+    {
+      "t": "2026-12-29T00:54:52.209Z",
+      "event": "bb-session",
+      "session": "c69773f6",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c03e7dd1431f937a15753c1"
+    },
+    {
+      "t": "2026-12-29T00:54:52.638Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T01:02:49.504Z",
+      "event": "bb-session",
+      "session": "2e27c8e4",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-29T01:48:17.463Z",
+      "event": "bb-session",
+      "session": "8a853fd8",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-29T01:48:17.956Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-29T01:48:58.895Z",
+      "event": "bb-session",
+      "session": "3d706da8",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-29T01:50:07.512Z",
+      "event": "bb-session",
+      "session": "fc7fd206",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-29T01:50:25.702Z",
+      "event": "bb-session",
+      "session": "573941f5",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-29T02:34:00.180Z",
+      "event": "bb-session",
+      "session": "f9f11300",
+      "url": "https://www.hollywoodreporter.com/lifestyle/style/on-a-clear-day-you-can-see-for"
+    },
+    {
+      "t": "2026-12-29T02:34:28.539Z",
+      "event": "bb-session",
+      "session": "bbf5da81",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=950ce2d6103df933a05754c0"
+    },
+    {
+      "t": "2026-12-29T02:34:29.442Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T02:35:48.505Z",
+      "event": "bb-session",
+      "session": "e0750b9c",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=FLOWE"
+    },
+    {
+      "t": "2026-12-29T02:35:49.330Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T02:39:26.410Z",
+      "event": "bb-session",
+      "session": "1244ab4c",
+      "url": "https://www.nytimes.com/2008/12/18/theater/18joey.html"
+    },
+    {
+      "t": "2026-12-29T02:39:27.371Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T02:42:34.699Z",
+      "event": "bb-session",
+      "session": "4c3bd47e",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-29T02:50:04.601Z",
+      "event": "bb-session",
+      "session": "93e300cf",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-29T02:50:05.411Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    }
+  ]
 }
