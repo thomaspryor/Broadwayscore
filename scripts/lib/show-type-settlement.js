@@ -16,7 +16,7 @@ const RECENT_FROM = '2024-01-01';
 
 function isTypeCandidate(show) {
   return !!show && SETTLED_CATEGORIES.has(show.category) && (show.type === 'play' || show.type === 'musical')
-    && !show.genre && !show.typeCheck && !show.humanCorrectedType
+    && !show.genre && !show.typeCheck
     && String(show.synopsis || '').length > MIN_SYNOPSIS
     && (show.status !== 'closed' || String(show.openingDate || '') >= RECENT_FROM);
 }

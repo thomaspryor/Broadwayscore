@@ -371,6 +371,8 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
       shows[idx].humanCorrectedClosingDate = true;
       shows[idx].closingDateUpdatedAt = today;
     }
+    // A label set by a plan or a reader report is settled: the weekly model check must not vote on it (BRO-10182).
+    if (field === 'type' || field === 'genre') shows[idx].typeCheck = { at: today, result: 'set by a data edit' };
     // The site also reads tags:'revival', so the flag alone can't clear it (BRO-4436).
     if (field === 'isRevival') require('./revival-tags.js').syncRevivalTags(shows[idx]);
     // A person's "not a revival" must outlive the save: shows-write-guard

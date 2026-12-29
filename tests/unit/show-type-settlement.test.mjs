@@ -9,7 +9,7 @@ const show = { id: 'martin-guerre-west-end-2026', category: 'west-end', type: 'p
 
 test('a recent play or musical with a synopsis is read once; Broadway, tagged and corrected shows are left alone', () => {
   assert.equal(T.isTypeCandidate(show), true);
-  for (const change of [{ category: 'broadway' }, { genre: 'dance' }, { typeCheck: { at: '2026-12-29' } }, { humanCorrectedType: true }, { synopsis: 'short' }, { openingDate: '2012-01-01' }, { type: 'opera' }]) {
+  for (const change of [{ category: 'broadway' }, { genre: 'dance' }, { typeCheck: { at: '2026-12-29' } }, { synopsis: 'short' }, { openingDate: '2012-01-01' }, { type: 'opera' }]) {
     assert.equal(T.isTypeCandidate({ ...show, ...change }), false, JSON.stringify(change));
   }
   assert.equal(T.isTypeCandidate({ ...show, openingDate: '2012-01-01', status: 'open' }), true);

@@ -343,3 +343,12 @@ test('genre is plan-editable, but only to a known performance type (BRO-9843)', 
   assert.deepEqual(edit('The Dancer', 'dance', null), [true, null], 'a wrong label can be cleared');
   assert.deepEqual(edit('Tango After Dark', 'dance', null), [false, 'dance'], 'a clear that validate-data would undo is refused');
 });
+
+test('a type or genre set by an edit is settled: the weekly model check does not vote on it again (BRO-10182)', () => {
+  const { isTypeCandidate } = require('./show-type-settlement.js');
+  const row = () => ({ shows: [{ id: 'm-2026', category: 'west-end', status: 'open', type: 'musical', synopsis: 'x'.repeat(80) }] });
+  assert.equal(isTypeCandidate(row().shows[0]), true);
+  const data = row();
+  assert.equal(applyDataEdit(data, { file: 'shows.json', showId: 'm-2026', field: 'type', oldValue: 'musical', newValue: 'play' }).ok, true);
+  assert.equal(isTypeCandidate(data.shows[0]), false);
+});

@@ -55,33 +55,37 @@ async function main() {
 
   const at = new Date().toISOString().slice(0, 10);
   const checked = []; // { show, typeCheck, fields? }
-  const suspects = [];
-  let unread = 0;
+  let unread = 0; // asked, no usable answer
+  let deferred = 0; // out of time or money: next run
   const groups = [];
   for (let i = 0; i < batch.length; i += BATCH) groups.push(batch.slice(i, i + BATCH));
+  const webCheck = async (show, kind) => {
+    if (!canStart()) { deferred++; return; }
+    let web = null;
+    try { const r = await runOpenAI(T.buildWebPrompt(show)); webUsd += costOf('openai', r.usage) || 0; web = T.parseWebReply(r.text); } catch (e) { console.log(`  ${show.id}: web check failed: ${String(e.message).slice(0, 100)}`); }
+    if (!web) { unread++; return; }
+    if (web.kind !== kind) { checked.push({ show, typeCheck: { at, result: 'stands', text: kind, web: web.kind } }); return; }
+    checked.push({ show, fields: T.fieldsFor(show, kind), typeCheck: { at, result: `was ${show.type}, is ${kind}`, source: web.source } });
+  };
+  // Each group is finished, web checks included, before the next one starts: a run that stops early leaves whole groups,
+  // never a pile of suspects that would trip the move-rate stop below on every later run.
   await pool(groups, WORKERS, async (group) => {
-    if (!canStart()) { unread += group.length; return; }
+    if (!canStart()) { deferred += group.length; return; }
     const votes = await castVote(voters, T.buildTextPrompt(group), T.parseTextReply);
+    const suspects = [];
     group.forEach((show, i) => {
       const kinds = votes.map((v) => v.verdict && v.verdict[i]);
       if (kinds.filter(Boolean).length < 2) { unread++; return; } // an outage: read again next time
       const kind = T.unanimous(kinds);
-      if (T.isMove(show.type, kind)) suspects.push({ show, kind });
+      if (T.isMove(show.type, kind)) suspects.push([show, kind]);
       else checked.push({ show, typeCheck: { at, result: 'stands' } });
     });
-  });
-  await pool(suspects, WORKERS, async ({ show, kind }) => {
-    if (!canStart()) { unread++; return; }
-    let web = null;
-    try { const r = await runOpenAI(T.buildWebPrompt(show)); webUsd += costOf('openai', r.usage); web = T.parseWebReply(r.text); } catch (e) { console.log(`  ${show.id}: web check failed: ${String(e.message).slice(0, 100)}`); }
-    if (!web) { unread++; return; }
-    if (web.kind !== kind) { checked.push({ show, typeCheck: { at, result: 'stands', text: kind, web: web.kind } }); return; }
-    checked.push({ show, fields: T.fieldsFor(show, kind), typeCheck: { at, result: `was ${show.type}, is ${kind}`, source: web.source } });
+    await Promise.all(suspects.map(([show, kind]) => webCheck(show, kind)));
   });
 
   const moves = checked.filter((c) => c.fields);
   for (const { show, fields, typeCheck } of moves) console.log(`  ${show.id}: ${typeCheck.result} -> ${JSON.stringify(fields)} (${typeCheck.source || 'no address given'})`);
-  console.log(`[show-types] read ${checked.length}, moved ${moves.length}, not read ${unread}; model spend $${(totalUsd() + webUsd).toFixed(2)}`);
+  console.log(`[show-types] read ${checked.length}, moved ${moves.length}, no answer ${unread}, left for the next run ${deferred}; model spend $${(totalUsd() + webUsd).toFixed(2)}`);
   if (checked.length >= MOVE_RATE_MIN && moves.length / checked.length > MAX_MOVE_RATE) {
     console.error(`::error::${moves.length} of ${checked.length} shows would change type; that is a prompt or model problem. Nothing written.`);
     process.exitCode = 1;
@@ -91,7 +95,7 @@ async function main() {
     for (const { show, fields, typeCheck } of checked) Object.assign(show, fields, { typeCheck });
     saveShows(data);
   }
-  if (unread > batch.length / 2) { console.log('::error::most shows got no answer: check the model keys'); process.exitCode = 1; }
+  if (unread > (batch.length - deferred) / 2) { console.log('::error::most shows got no answer: check the model keys'); process.exitCode = 1; }
 }
 
 if (require.main === module) {

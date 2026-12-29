@@ -24,6 +24,7 @@
       "shows.json: pigeon-english-west-end-2016.closingDateSource",
       "shows.json: the-village-bike-west-end-2011.closingDate",
       "shows.json: the-village-bike-west-end-2011.closingDateSource",
+      "shows.json: why-i-stuck-a-flare-up-my-arse-for-england-west-end-2026.openingDate",
       "shows.json: why-i-stuck-a-flare-up-my-arse-for-england-west-end-2026.closingDate",
       "shows.json: why-i-stuck-a-flare-up-my-arse-for-england-west-end-2026.closingDateSource",
       "shows.json: the-wind-in-the-willows-west-end-2017.closingDate",
@@ -162,6 +163,15 @@
         "oldValue": "theatricalia",
         "newValue": "officiallondontheatre.com, confirmed by a second read (BRO-10182)",
         "description": "shows.json: the-village-bike-west-end-2011.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "why-i-stuck-a-flare-up-my-arse-for-england-west-end-2026",
+        "field": "openingDate",
+        "oldValue": "2026-06-22",
+        "newValue": "2026-06-21",
+        "description": "shows.json: why-i-stuck-a-flare-up-my-arse-for-england-west-end-2026.openingDate"
       },
       {
         "type": "data-edit",
