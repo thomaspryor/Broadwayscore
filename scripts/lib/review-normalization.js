@@ -806,7 +806,9 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   const incomingUrlGarbage = !!incoming.url && (typeof incoming.url !== 'string'
     || incoming.url.includes('undefined') || !/^https?:\/\//i.test(incoming.url));
   const urlChanged = incoming.url && existing.url && !incomingUrlGarbage
-    && normalizeUrl(incoming.url) !== normalizeUrl(existing.url);
+    && normalizeUrl(incoming.url) !== normalizeUrl(existing.url)
+    // BRO-7702: another spelling of the article whose body we already hold is not a new url.
+    && !holdsBodyForSameArticle(existing, incoming.url);
 
   // Flip-flop breaker (BRO-121): a poller/aggregator alternating between two
   // url variants that normalizeUrl() treats as different articles (most

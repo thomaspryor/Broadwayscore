@@ -1144,3 +1144,14 @@ test('BRO-6676: a force:true cosmetic swap keeps firstSeenAt; a real move with n
   assert.notEqual(moved.firstSeenAt, first);
   assert.equal(moved.firstSeenAtPriorUrl, first);
 });
+
+test('BRO-7702: mergeReviews also keeps the body when only the url spelling differs', () => {
+  const { mergeReviews } = require('./review-normalization');
+  const fullText = 'The production is a triumph of staging and song, and the cast is superb. '.repeat(20).trim();
+  const url = 'https://variety.com/2025/theater/reviews/hamilton-review-1236571652/';
+  const existing = { showId: 'hamilton-test-fixture', outletId: 'variety', outlet: 'Variety', criticName: 'Aramide Tinubu', url, fullText, contentTier: 'complete', assignedScore: 80 };
+  const merged = quiet(() => mergeReviews(existing, { outletId: 'variety', outlet: 'Variety', criticName: 'Aramide Tinubu', url: url.replace('/theater/', '/legit/'), source: 'dtli' }));
+  assert.equal(merged.url, url);
+  assert.equal(merged.fullText, fullText);
+  assert.equal(merged.assignedScore, 80);
+});
