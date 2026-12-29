@@ -21,6 +21,7 @@ This repo is public. Keep entries about the product: no reader details, no priva
 | Theater tracker in Stats | One card with a Broadway / West End switch, each side with its own ring, checklist and records; opens on the side visited more. Approved Dec 2026, site and app. "Home theater" shows only after two visits to the same place | London lumped in as "venues beyond Broadway"; an arbitrary home theater when every theater has one visit | `tests/unit/stats-west-end-theaters.test.mjs` |
 | Best Musicals list page (guides) | Poster size, corners and spacing as they are today, chosen on an adjustable mockup in Dec 2026 | Larger, smaller and rounder versions. Do not offer them again | review |
 | Plan a trip (To See) | A quiet full-width row under the To See controls opening its own page: small city pills, two date buttons, then one flat list per day, best reviewed first, with a chip per showtime (Dec 2026) | None offered. Keep rows still when a time is tapped | review |
+| Plan a trip, second round | Trips of 3+ days get a row of day tiles that stays on screen and jumps to a day, with a check on planned days; one message at a time naming the show and time; "Planned for" takes the theater's line (Dec 2026) | A filled gold time chip for the planned time (it stays tinted) | review |
 | Emails to readers | The site's real pieces: square number badge for critics, bookmark icon for To See, the site's star yellow | Look-alike pieces drawn for the email, and a "+" for To See | review |
 
 ## Adding to it
