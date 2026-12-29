@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9988-ride",
   "planId": "f9366a9f-1980-4d21-b1bf-58072ff468f1",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T01:23:31.649Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: ride-off-west-end-2023.venue"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T03:03:01.330Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for ride-off-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
