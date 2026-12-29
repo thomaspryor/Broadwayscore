@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10174-b-b",
   "planId": "1b2992dd-4701-4da7-b258-871978d8dba0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T10:47:03.042Z",
   "submitter": {
     "name": null,
@@ -400,5 +400,44 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T12:31:22.024Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-sound-of-music-curve-leicester-regional-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-importance-of-being-earnest-say-it-again-sorry-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pride-and-prejudice-sort-of-uk-tour-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wicked-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-red-shoes-uk-tour-regional-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-uk-tour-regional-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024"
+    }
+  ],
+  "executedIn": "ci"
 }
