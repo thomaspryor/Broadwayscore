@@ -87,7 +87,7 @@ async function writeRegionalFormats(sharpLib, buffer, dir, fsImpl = require('fs'
   return null;
 }
 
-const KEY_ART_CATEGORIES = ['regional', 'off-west-end'];
+const KEY_ART_CATEGORIES = ['regional', 'off-west-end', 'off-broadway'];
 
 /** Why an entry cannot be applied, or null. Pure. */
 function entryProblem(entry, show) {
@@ -95,7 +95,8 @@ function entryProblem(entry, show) {
   if (!show) return `show ${entry.showId} not in shows.json`;
   // BRO-8230: off-west-end rows (Rose Kingston, fringe) have the same gap as regional ones:
   // no TodayTix/IBDB page, the producer's page is the only source. Same files, same layout.
-  if (!KEY_ART_CATEGORIES.includes(show.category)) return `${show.id} is ${show.category || 'uncategorised'}, not regional`;
+  // BRO-6836: so do small off-Broadway houses (The Flea's The Master's Tools carried a quote graphic).
+  if (!KEY_ART_CATEGORIES.includes(show.category)) return `${show.id} is ${show.category || 'uncategorised'}, not regional, off-west-end or off-broadway`;
   for (const k of ['page', 'image']) {
     if (typeof entry[k] !== 'string' || !/^https:\/\/\S+$/i.test(entry[k])) return `${k} must be an https URL`;
   }
