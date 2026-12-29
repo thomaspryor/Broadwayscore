@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { checkPendingPlans } from '../../scripts/lib/land-preflight.mjs';
+import { checkPendingPlans, PENDING_PLAN_DATA } from '../../scripts/lib/land-preflight.mjs';
 import { copyPendingPlanChecks } from '../helpers/pending-plan-checks.mjs';
 
 test('pending plans use the proposed tree checker and its allowlist, including the rebased tree', t => {
@@ -66,4 +66,22 @@ test('pending plans use the proposed tree checker and its allowlist, including t
   fs.unlinkSync(path.join(root, 'scripts/lib/pending-fix-plan-checks.js'));
   const missing = commit('checker unavailable');
   assert.equal(check(missing).status, 'skip', 'unavailable evidence is never a pass');
+});
+
+// BRO-7976: a plan with an officialUrl reads data files the judged tree lacked, so the whole check skipped itself.
+test('every data file the plan checks read is copied into the judged tree', () => {
+  const plan = { status: 'pending', planId: 'p', issueNumber: 't', plan: { actions: [
+    { type: 'add-show', show: { id: 'a-uk-tour-regional-2026', title: 'A', category: 'regional', status: 'open', venue: 'Opera House, Manchester (UK Tour)', officialUrl: 'https://a-musical.co.uk/', synopsis: 'A is a play about a town.' } },
+    { type: 'add-show', show: { id: 'b-regional-2026', title: 'B', category: 'regional', status: 'open', venue: 'Chichester Festival Theatre, Chichester' } },
+    { type: 'data-edit', file: 'shows.json', showId: 'b-regional-2026', field: 'officialUrl', oldValue: null, newValue: 'https://b-play.co.uk/' },
+  ] } };
+  const root = path.resolve(import.meta.dirname, '../..');
+  const code = `const fs = require('fs'), read = fs.readFileSync, files = [];
+    fs.readFileSync = (f, ...a) => { files.push(String(f)); return read(f, ...a); };
+    require('./scripts/lib/pending-fix-plan-checks.js').pendingPlanProblems('t', ${JSON.stringify(plan)});
+    process.stdout.write(JSON.stringify([...new Set([...files, ...Object.keys(require.cache)])]))`;
+  const loaded = JSON.parse(execFileSync(process.execPath, ['-e', code], { cwd: root, encoding: 'utf8' }))
+    .map((f) => path.relative(fs.realpathSync(root), f)).filter((f) => f.startsWith('data/'));
+  assert.ok(loaded.includes('data/west-end-venues.json'), 'the officialUrl check still reads the venue tables');
+  assert.deepEqual(loaded.filter((f) => !PENDING_PLAN_DATA.includes(f)), []);
 });
