@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-10200-leftovers",
+  "planId": "f37a50b5-74f3-4a3f-bed5-281220ec5654",
+  "status": "pending",
+  "createdAt": "2026-12-29T09:02:09.241Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back 29 real reviews still hidden as not-a-review after the recheck, and take down one Time Out listing (part 1 of 2)",
+    "steps": [
+      "the-jonathan-larson-project-off-west-end-2026/theatre-weekly--greg-stewart.json: isNonReview",
+      "gwendas-garage-sheffield-regional-2025/thestage--matt-barton.json: isNonReview",
+      "maybe-tomorrow-oran-mor-regional-2025/guardian--mark-fisher.json: isNonReview",
+      "the-least-problematic-woman-in-the-world-off-broadway-2025/vulture--jackson-mchenry.json: isNonReview",
+      "morgan-bassichis-can-i-be-frank-off-broadway-2026/front-row-center--david-walters.json: isNonReview",
+      "grace-pervades-royal-bath-regional-2025/thestage--dave-fargnoli.json: isNonReview",
+      "water-colour-pitlochry-festival-regional-2025/thestage--fergus-morgan.json: isNonReview",
+      "through-the-shortbread-tin-tron-regional-2025/thestage--fergus-morgan.json: isNonReview",
+      "alabama-story-regional-2024/chicago-reader--kerry-reid.json: isNonReview",
+      "anna-anastasia-oran-mor-regional-2024/guardian--mark-fisher.json: isNonReview",
+      "ghost-of-john-mccain-off-broadway-2024/theatrely--joey-sims.json: isNonReview",
+      "a-beautiful-noise-the-neil-diamond-musical-tour-2024/thesuburban--alexandra-cohen.json: isNonReview",
+      "two-strangers-carry-a-cake-across-new-york-west-end-2024/monstagigz--unknown.json: isNonReview",
+      "corruption-off-broadway-2024/front-row-center--kendra-jones.json: isNonReview",
+      "till-the-stars-come-down-west-end-2024/monstagigz--unknown.json: isNonReview",
+      "cuckoo-west-end-2023/financialtimes--sarah-hemming.json: isNonReview",
+      "the-whos-tommy-regional-2023/buzznews--bill-esler.json: isNonReview",
+      "operation-mincemeat-west-end-2024/west-end-wilma--unknown.json: isNonReview",
+      "tick-tick-boom-regional-2023/buzznews--anne-rakowiecki.json: isNonReview",
+      "georgiana-and-kitty-christmas-at-pemberley-regional-2022/chicago-reader--kelly-kleiman.json: isNonReview",
+      "camelot-regional-2022/splash-magazines--mira-temkin.json: isNonReview",
+      "patriots-off-west-end-2022/financialtimes--sarah-hemming.json: isNonReview",
+      "a-strange-loop-2022/dtli--bedatri-dchoudhury.json: isNonReview",
+      "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021/financialtimes--alice-saville.json: isNonReview",
+      "groan-ups-west-end-2019/mail-on-sunday--robert-gore-langton.json: isNonReview"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-jonathan-larson-project-off-west-end-2026/theatre-weekly--greg-stewart.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-jonathan-larson-project-off-west-end-2026/theatre-weekly--greg-stewart.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "gwendas-garage-sheffield-regional-2025/thestage--matt-barton.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "gwendas-garage-sheffield-regional-2025/thestage--matt-barton.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "maybe-tomorrow-oran-mor-regional-2025/guardian--mark-fisher.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "maybe-tomorrow-oran-mor-regional-2025/guardian--mark-fisher.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-least-problematic-woman-in-the-world-off-broadway-2025/vulture--jackson-mchenry.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-least-problematic-woman-in-the-world-off-broadway-2025/vulture--jackson-mchenry.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "morgan-bassichis-can-i-be-frank-off-broadway-2026/front-row-center--david-walters.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "morgan-bassichis-can-i-be-frank-off-broadway-2026/front-row-center--david-walters.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "grace-pervades-royal-bath-regional-2025/thestage--dave-fargnoli.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "grace-pervades-royal-bath-regional-2025/thestage--dave-fargnoli.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "water-colour-pitlochry-festival-regional-2025/thestage--fergus-morgan.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "water-colour-pitlochry-festival-regional-2025/thestage--fergus-morgan.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "through-the-shortbread-tin-tron-regional-2025/thestage--fergus-morgan.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "through-the-shortbread-tin-tron-regional-2025/thestage--fergus-morgan.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "alabama-story-regional-2024/chicago-reader--kerry-reid.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "alabama-story-regional-2024/chicago-reader--kerry-reid.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anna-anastasia-oran-mor-regional-2024/guardian--mark-fisher.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "anna-anastasia-oran-mor-regional-2024/guardian--mark-fisher.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ghost-of-john-mccain-off-broadway-2024/theatrely--joey-sims.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "ghost-of-john-mccain-off-broadway-2024/theatrely--joey-sims.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-beautiful-noise-the-neil-diamond-musical-tour-2024/thesuburban--alexandra-cohen.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "a-beautiful-noise-the-neil-diamond-musical-tour-2024/thesuburban--alexandra-cohen.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "two-strangers-carry-a-cake-across-new-york-west-end-2024/monstagigz--unknown.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "two-strangers-carry-a-cake-across-new-york-west-end-2024/monstagigz--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "corruption-off-broadway-2024/front-row-center--kendra-jones.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "corruption-off-broadway-2024/front-row-center--kendra-jones.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "till-the-stars-come-down-west-end-2024/monstagigz--unknown.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "till-the-stars-come-down-west-end-2024/monstagigz--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cuckoo-west-end-2023/financialtimes--sarah-hemming.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "cuckoo-west-end-2023/financialtimes--sarah-hemming.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-whos-tommy-regional-2023/buzznews--bill-esler.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-whos-tommy-regional-2023/buzznews--bill-esler.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "operation-mincemeat-west-end-2024/west-end-wilma--unknown.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "operation-mincemeat-west-end-2024/west-end-wilma--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tick-tick-boom-regional-2023/buzznews--anne-rakowiecki.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "tick-tick-boom-regional-2023/buzznews--anne-rakowiecki.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "georgiana-and-kitty-christmas-at-pemberley-regional-2022/chicago-reader--kelly-kleiman.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "georgiana-and-kitty-christmas-at-pemberley-regional-2022/chicago-reader--kelly-kleiman.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "camelot-regional-2022/splash-magazines--mira-temkin.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "camelot-regional-2022/splash-magazines--mira-temkin.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "patriots-off-west-end-2022/financialtimes--sarah-hemming.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "patriots-off-west-end-2022/financialtimes--sarah-hemming.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-strange-loop-2022/dtli--bedatri-dchoudhury.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "a-strange-loop-2022/dtli--bedatri-dchoudhury.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021/financialtimes--alice-saville.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021/financialtimes--alice-saville.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "groan-ups-west-end-2019/mail-on-sunday--robert-gore-langton.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "groan-ups-west-end-2019/mail-on-sunday--robert-gore-langton.json: isNonReview"
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "issueNumber": "bro-10200-leftovers-b",
+  "planId": "54f7ba39-91e8-416c-b1f0-7ac7dc244134",
+  "status": "pending",
+  "createdAt": "2026-12-29T09:02:09.241Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back 29 real reviews still hidden as not-a-review after the recheck, and take down one Time Out listing (part 2 of 2)",
+    "steps": [
+      "merrily-we-roll-along-off-broadway-2019/off-script-with-dan-dwyer--dan-dwyer.json: isNonReview",
+      "indecent-2017/stagebuddy--emily-gawlak.json: isNonReview",
+      "youre-a-good-man-charlie-brown-off-broadway-2016/dc-theater-arts--richard-seff.json: isNonReview",
+      "looped-2010/nydailynews--joe-dziemianowicz.json: isNonReview",
+      "the-rat-trap-off-west-end-2026/timeout-london--unknown.json: isNonReviewReason",
+      "the-rat-trap-off-west-end-2026/timeout-london--unknown.json: isNonReview"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "merrily-we-roll-along-off-broadway-2019/off-script-with-dan-dwyer--dan-dwyer.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "merrily-we-roll-along-off-broadway-2019/off-script-with-dan-dwyer--dan-dwyer.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "indecent-2017/stagebuddy--emily-gawlak.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "indecent-2017/stagebuddy--emily-gawlak.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "youre-a-good-man-charlie-brown-off-broadway-2016/dc-theater-arts--richard-seff.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "youre-a-good-man-charlie-brown-off-broadway-2016/dc-theater-arts--richard-seff.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "looped-2010/nydailynews--joe-dziemianowicz.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "looped-2010/nydailynews--joe-dziemianowicz.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-rat-trap-off-west-end-2026/timeout-london--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Time Out listing blurb published before opening, not a review",
+        "description": "the-rat-trap-off-west-end-2026/timeout-london--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-rat-trap-off-west-end-2026/timeout-london--unknown.json",
+        "field": "isNonReview",
+        "oldValue": false,
+        "newValue": true,
+        "description": "the-rat-trap-off-west-end-2026/timeout-london--unknown.json: isNonReview"
+      }
+    ]
+  }
+}
