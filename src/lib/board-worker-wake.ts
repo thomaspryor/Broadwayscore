@@ -1,10 +1,10 @@
 /**
- * Fires board-worker-wake.yml so a cloud worker picks the board now instead of
- * at its next scheduled firing. Shared by the owner-decision route (an answered
+ * Fires board-worker-wake.yml, which records a request: an hourly task sees it and
+ * starts a cloud worker instead of waiting for the next 2-hourly firing (BRO-10179). Shared by the owner-decision route (an answered
  * card) and the autonomous-action dispatch route (BRO-8804: the owner tapped
  * "Start a fix session" in a reader-feedback email). Never throws: a failed
  * wake only means the card waits for the next scheduled firing. Returns whether
- * GitHub accepted the dispatch (the worker may still debounce it).
+ * GitHub accepted the dispatch.
  */
 export async function wakeBoardWorker(reason: string, caller: string): Promise<boolean> {
   const ghToken = process.env.GH_DISPATCH_TOKEN;

@@ -57,10 +57,10 @@ const CATEGORIES = [
   { key: 'parked-prose-wait', label: 'Waits on a time written in words, so never restarts', handlers: ['llm-triage', 'board-hygiene-sweep'] },
   { key: 'parked-other', label: 'Parked for another reason', handlers: ['llm-triage'] },
   { key: 'paused', label: 'Paused', handlers: ['dead-end-card-handler'] },
-  { key: 'ready', label: 'Ready, a worker will pick it up', handlers: ['wake-board-worker', 'close-stuck-verified-cards'] },
-  { key: 'cooling-off', label: 'Cooling off after recent activity', handlers: ['wake-board-worker'] },
+  { key: 'ready', label: 'Ready, a worker will pick it up', handlers: ['board-worker', 'close-stuck-verified-cards'] },
+  { key: 'cooling-off', label: 'Cooling off after recent activity', handlers: ['board-worker'] },
   // BRO-7880: a "check this again later" card (NOT-BEFORE line); a worker takes it once the time passes.
-  { key: 'scheduled', label: 'Scheduled check, a worker takes it at its time', handlers: ['wake-board-worker'] },
+  { key: 'scheduled', label: 'Scheduled check, a worker takes it at its time', handlers: ['board-worker'] },
   { key: 'codex-bounced', label: 'Second-check reviewer rejected it, short wait', handlers: ['codex-runner'] },
   { key: 'owner-gated-no-question', label: 'Held for you, but no question written yet', handlers: ['owner-hold-sweep'] },
   { key: 'needs-safe-check', label: 'Needs a way to prove it works (a daily job drafts these)', handlers: ['enrich-card-acceptance'] },

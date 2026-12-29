@@ -1,14 +1,14 @@
 # Board workers (Claude + Codex), one firing
 
-Read by the "Board workers" routine on every firing. The routine fires into
-one session that has the repositories attached (a fresh routine session does
-not: routine sessions created from a tool call start with no repositories and
-no add_repo, BRO-4956, 2026-10-10), so the routine prompt only says "read this
-file and follow it". Change the workers' behaviour here, not in the routine.
+Read by the "Board workers" routine on every firing. Each firing is a fresh
+session with the repositories attached (checked 2026-12-29, a manual start too),
+and an urgent card gets an extra one within the hour (worker-wake.md). The
+routine prompt only says "read this file and follow it". Change the workers'
+behaviour here, not in the routine.
 
-No human is watching. Earlier firings in this conversation are finished: do not
-continue, re-check or summarise them, and do not re-read files you read before
-unless they may have changed. Keep tool output short (`| tail`, `| head`) so
+No human is watching. If this conversation holds earlier firings, they are
+finished: do not continue, re-check or summarise them, and do not re-read files
+you read before unless they may have changed. Keep tool output short (`| tail`, `| head`) so
 the conversation stays small.
 
 ## 0. Reset
@@ -27,8 +27,8 @@ In /home/user/Broadwayscore: `git fetch origin main && git checkout -f -B worker
 then `bash scripts/cloud-bootstrap-data.sh | tail -4`
 (routine sessions are multi-repo, so no repo hook does this: without it core data
 is the environment snapshot, days old, and review texts are absent; BRO-5008).
-Then remove the Claude lane's worktrees an earlier firing left (every firing
-runs in the same session, so they pile up at about 1.3 GB each; BRO-5384):
+Then remove any Claude lane worktrees an earlier firing left in this container
+(about 1.3 GB each; none in a fresh session; BRO-5384):
 `for w in .claude/worktrees/*/; do case "$(basename "$w")" in codex-runner*) continue ;; esac; [ -z "$(git -C "$w" status --porcelain)" ] && [ -z "$(git -C "$w" log --oneline -1 HEAD --not --remotes)" ] && git worktree remove --force "$w"; done; git worktree prune`.
 It keeps a worktree with uncommitted or unpushed work. Never touch `codex-runner*`:
 a Codex slot from the last firing may still be running. The Codex runner itself deletes stale test temp dirs in /tmp when it starts.
@@ -226,6 +226,10 @@ the owner, "Nothing needed from you." unless something truly is, then one line
 per card: `WORKER RESULT: <claude|codex> <card id|none> <done|closed-already-fixed|paused|bounced|nothing eligible|failed: reason>`.
 
 ## Setting the routine up (one time, from the owner's phone)
+
+(As set up now, checked 2026-12-29: "Board workers: Claude + Codex (fresh session,
+every 2 hours)", a fresh session each firing. The steps below are the older
+one-session form, kept only in case fresh sessions lose the repositories again.)
 
 In a new Claude Code session started with the Broadwayscore repositories (the
 normal way), the owner sends: "Set up the board workers from

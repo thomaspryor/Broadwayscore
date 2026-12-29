@@ -142,7 +142,7 @@ export async function POST(req: NextRequest) {
     if (r.status === 'bad-choice') return notice('Not recognised', 'That choice is not one of the options. Nothing was changed.', 400);
     if (r.status === 'empty') return notice('Nothing typed', 'Go back and type your answer. Nothing was changed.', 400);
     if (r.status !== 'recorded') return staleNotice(r);
-    // BRO-6715: start a board worker now (workflow holds the routine token); fail-soft, never blocks the answer.
+    // BRO-6715: ask for a board worker within the hour (BRO-10179); fail-soft, never blocks the answer.
     // An Approve of a held visual change is shipped by the lander, and "I could not do it" changes nothing, so neither needs a worker
     // (same exclusions as OWNER_TASK_DONE_RE in scripts/lib/cloud-worker-pick.js).
     if (!/^(?:Option A: Approve\b|I could not do it|Could not do it)/i.test(String(r.answer?.label || ''))) await wakeBoardWorker(String(r.issue?.identifier || ''), 'owner-decision');

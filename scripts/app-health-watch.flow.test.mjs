@@ -83,7 +83,7 @@ test('a third person within the day: one emergency email, retried when sending f
   assert.equal(r.status, 0, r.stderr);
   assert.equal(read().cards.length, cards + 1);
   assert.equal(read().emails.length, 1);
-  assert.match(read().emails[0], /3 people had crashes.*already working on it/s);
+  assert.match(read().emails[0], /3 people had crashes.*starts on it within the hour/s);
   assert.doesNotMatch(read().emails[0] + r.stdout, /person-/);
   assert.equal(run().status, 0);
   assert.equal(read().emails.length, 1);

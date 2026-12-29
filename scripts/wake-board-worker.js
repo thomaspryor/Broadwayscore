@@ -1,15 +1,20 @@
 #!/usr/bin/env node
 /**
- * wake-board-worker.js (BRO-6715): fire the board worker routine now. Run by board-worker-wake.yml.
- * Skips when a wake already succeeded in the last 4 minutes (one worker takes every answered card).
- * Prints only whether it fired, never the session link. Exit 0 unless the call itself errored.
+ * wake-board-worker.js (BRO-10179): is a request to start a board worker early waiting? Run by the
+ * hourly cloud task (docs/cloud-routines/worker-wake.md), which starts the worker. Read-only.
+ * Prints `WAKE-REQUESTED <iso>` or `NONE`. Exit 1 with the reason when GitHub could not be asked,
+ * so a failed look is never read as "nothing waiting".
  */
 'use strict';
-const { wakeBoardWorker, recentWakeRun } = require('./lib/board-worker-wake.js');
-(async () => {
-  const recent = await recentWakeRun();
-  if (recent) { console.log(JSON.stringify({ fired: false, why: 'debounced', recentRun: recent.id })); return; }
-  const r = await wakeBoardWorker({ reason: process.argv[2] || '' });
-  console.log(JSON.stringify({ fired: r.fired, why: r.why || null }));
-  if (!r.fired && r.why && r.why !== 'not-configured') process.exitCode = 1;
-})();
+const { execFileSync } = require('child_process');
+const { newestWakeRequest, runsPath } = require('./lib/board-worker-wake.js');
+
+try {
+  const now = Date.now();
+  const out = execFileSync('gh', ['api', `repos/thomaspryor/Broadwayscore/${runsPath(now)}`], { encoding: 'utf8', timeout: 30000, maxBuffer: 1 << 25, stdio: ['ignore', 'pipe', 'pipe'] });
+  const at = newestWakeRequest(JSON.parse(out), { now });
+  console.log(at ? `WAKE-REQUESTED ${at}` : 'NONE');
+} catch (e) {
+  console.error(`could not read wake requests: ${String((e && (e.stderr || e.message)) || e).trim().slice(0, 200)}`);
+  process.exitCode = 1;
+}

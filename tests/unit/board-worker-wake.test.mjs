@@ -1,51 +1,35 @@
-// BRO-6715: waking the board worker is fail-soft and only calls the one allowed URL.
+// BRO-6715, BRO-10179: a run of board-worker-wake.yml is a request; the hourly task reads the newest one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { wakeBoardWorker } = require('../../scripts/lib/board-worker-wake.js');
-const URL_OK = 'https://api.anthropic.com/v1/claude_code/routines/trig_01ABCdef/fire';
+const { newestWakeRequest, runsPath } = require('../../scripts/lib/board-worker-wake.js');
+const now = Date.parse('2026-12-29T02:00:00Z');
+const run = (created_at, conclusion = 'success') => ({ created_at, conclusion });
 
-test('not configured: nothing is called', async () => {
-  let called = false;
-  const r = await wakeBoardWorker({ env: {}, fetchImpl: async () => { called = true; } });
-  assert.deepEqual([r.fired, r.why, called], [false, 'not-configured', false]);
+test('the newest request wins, whatever its result and order', () => {
+  assert.equal(newestWakeRequest({ workflow_runs: [run('2026-12-29T00:10:00Z'), run('2026-12-29T01:40:00Z', 'cancelled'), run('2026-12-29T01:00:00Z', 'failure')] }, { now }), '2026-12-29T01:40:00.000Z');
 });
 
-test('a URL that is not the routine fire endpoint is refused before any request', async () => {
-  let called = false;
-  const r = await wakeBoardWorker({ env: { BOARD_WORKER_FIRE_URL: 'https://evil.example/fire', BOARD_WORKER_FIRE_TOKEN: 't' }, fetchImpl: async () => { called = true; } });
-  assert.deepEqual([r.fired, r.why, called], [false, 'bad-url', false]);
+test('nothing in the window is null; old, future and broken rows do not count', () => {
+  assert.equal(newestWakeRequest({ workflow_runs: [] }, { now }), null);
+  assert.equal(newestWakeRequest({ workflow_runs: [run('2026-12-28T22:59:00Z'), run('2026-12-29T02:01:00Z'), run('nope'), null] }, { now }), null);
 });
 
-test('fires with bearer token and the beta header, returns the session link', async () => {
-  let seen;
-  const r = await wakeBoardWorker({ env: { BOARD_WORKER_FIRE_URL: URL_OK, BOARD_WORKER_FIRE_TOKEN: 'sk-ant-oat01-x' }, reason: 'BRO-1',
-    fetchImpl: async (u, o) => { seen = { u, o }; return { ok: true, json: async () => ({ claude_code_session_url: 'https://claude.ai/code/session_1' }) }; } });
-  assert.equal(r.fired, true);
-  assert.equal(r.session, 'https://claude.ai/code/session_1');
-  assert.equal(seen.u, URL_OK);
-  assert.equal(seen.o.headers.Authorization, 'Bearer sk-ant-oat01-x');
-  assert.equal(seen.o.headers['anthropic-beta'], 'experimental-cc-routine-2026-04-01');
+test('an answer that is not a run list throws, so a failed look is never "nothing waiting"', () => {
+  for (const bad of [null, {}, { message: 'Bad credentials' }]) assert.throws(() => newestWakeRequest(bad, { now }), /no run list/);
 });
 
-test('http errors and thrown errors come back as not fired, never throw', async () => {
-  const env = { BOARD_WORKER_FIRE_URL: URL_OK, BOARD_WORKER_FIRE_TOKEN: 't' };
-  assert.equal((await wakeBoardWorker({ env, fetchImpl: async () => ({ ok: false, status: 429 }) })).why, 'http-429');
-  assert.match((await wakeBoardWorker({ env, fetchImpl: async () => { throw new Error('boom'); } })).why, /^error: boom/);
+test('the query asks for the window only', () => {
+  assert.match(runsPath(now), /board-worker-wake\.yml\/runs\?.*created=%3E%3D2026-12-28T23%3A00%3A00/);
 });
 
-test('debounce: another successful wake run in the window skips; the current run and errors do not', async () => {
-  const { recentWakeRun } = require('../../scripts/lib/board-worker-wake.js');
-  const env = { GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't', GITHUB_RUN_ID: '100' };
-  const ok = (runs) => async () => ({ ok: true, json: async () => ({ workflow_runs: runs }) });
-  assert.equal((await recentWakeRun({ env, fetchImpl: ok([{ id: 99, created_at: 'x' }]) })).id, 99);
-  assert.equal(await recentWakeRun({ env, fetchImpl: ok([{ id: 100 }]) }), null, 'this run does not count');
-  assert.equal(await recentWakeRun({ env, fetchImpl: ok([]) }), null);
-  assert.equal(await recentWakeRun({ env, fetchImpl: async () => ({ ok: false }) }), null, 'fail-open');
-  assert.equal(await recentWakeRun({ env, fetchImpl: async () => { throw new Error('x'); } }), null, 'fail-open');
-  assert.equal(await recentWakeRun({ env: {}, fetchImpl: ok([{ id: 1 }]) }), null, 'no token, no check');
+test('no file that starts a worker reads a stored key (it died with the Dec 25 sign-in reset)', () => {
+  for (const f of ['.github/workflows/board-worker-wake.yml', 'scripts/wake-board-worker.js', 'scripts/lib/board-worker-wake.js']) {
+    assert.doesNotMatch(fs.readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /secrets\.|BOARD_WORKER_FIRE/, f);
+  }
 });
 
 test('requestWake only dispatches inside GitHub Actions and never throws', async () => {

@@ -30,6 +30,7 @@ const ROUTINE_DOCS = [
   'stalled-cards',
   'sunday-newsletter-review',
   'weekly-retro',
+  'worker-wake',
 ];
 
 // Docs no routine reads: records of routines whose prompts live inline on the

@@ -13,7 +13,7 @@
  *   node scripts/app-health-watch.js --dry-run [--state=...]             # prints counts, sends nothing
  *   node scripts/app-health-watch.js --dry-run --print-card              # local only: prints the investigation card
  *
- * A problem files one investigation card and wakes a board worker at once (BRO-9837).
+ * A problem files one investigation card and asks for a board worker within the hour (BRO-9837).
  * Tom sees each alert and its answer in the next morning digest, never one email
  * per alert (BRO-9871). The one exception, 3+ people crashing within a day, emails
  * him right away, at most once a day. --drill runs only that part,
@@ -174,7 +174,7 @@ async function startInvestigation({ card, key, nowIso, drill = false }) {
 async function wake(inv, nowIso) {
   const w = await require('./lib/board-worker-wake.js').requestWake({ reason: `app-watch ${inv.id}` });
   if (w.requested) { inv.wokenAt = nowIso; inv.wakes = (inv.wakes || 0) + 1; }
-  log(`investigation ${inv.id}: ${w.requested ? 'worker started' : `worker not started (${w.why})`}`);
+  log(`investigation ${inv.id}: ${w.requested ? 'worker start requested' : `worker not requested (${w.why})`}`);
 }
 
 /** Open investigations: forget the closed ones, wake again when nobody took one. */

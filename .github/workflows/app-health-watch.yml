@@ -97,7 +97,7 @@ jobs:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           APP_WATCH_INVESTIGATE: ${{ vars.APP_WATCH_INVESTIGATE }}
           BOARD_WORKER_WAKE_ENABLED: 'true'
-          GITHUB_TOKEN: ${{ github.token }}   # requestWake dispatches board-worker-wake.yml (the only holder of the routine token)
+          GITHUB_TOKEN: ${{ github.token }}   # requestWake dispatches board-worker-wake.yml (a request the hourly task reads)
           MODE: ${{ inputs.mode || 'live' }}
         run: |
           if [ "$MODE" = "dry-run" ]; then
