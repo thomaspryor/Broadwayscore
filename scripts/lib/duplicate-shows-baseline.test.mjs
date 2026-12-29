@@ -6,7 +6,8 @@ const require = createRequire(import.meta.url);
 const { pairKey, baselineKeySet, computeNewViolators, dedupeClustersByPair } = require('./duplicate-shows-baseline.js');
 
 test('verified Degenerates encore is baselined without masking a third entry', () => {
-  const baseline = baselineKeySet(require('../../data/audit/duplicate-shows-baseline.json').pairs);
+  // Fixture, not the live file: a pair that stops being detected is pruned from it (BRO-10134).
+  const baseline = baselineKeySet([{ a: 'degenerates-off-broadway-2026', b: 'degenerates-return-off-broadway-2026' }]);
   const original = 'degenerates-off-broadway-2026';
   const encore = 'degenerates-return-off-broadway-2026'; // renamed, BRO-9689
   const third = 'degenerates-extra-stub-off-broadway-2026';
